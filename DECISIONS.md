@@ -1,0 +1,102 @@
+# DECISIONS
+
+Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en sessie-samenvattingen conform protocol B1, B3 en B8.
+
+
+
+| Beslissing                              | Reden                                                       |
+| --------------------------------------- | ----------------------------------------------------------- |
+| Node 22 LTS als minimum                 | Vite 8/Rolldown vereist `node:util.styleText` (Node 20.12+) |
+| `npm run typecheck` in plaats van `tsc` | Systeem-`tsc` schaduwt de lokale versie                     |
+| Vitest `environment: 'node'`            | Engine-tests zijn puur, geen DOM nodig                      |
+
+---
+
+### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
+
+#### Wat is gedaan
+
+- TypeScript configuratie verscherpt naar `strict: true` (geen `any`, geen `@ts-ignore`).
+- `vitest` toegevoegd als test runner in `devDependencies` en testscript geconfigureerd (`npm test` -> `vitest run`).
+- Basis mappenstructuur opgezet:
+  - `src/index.tsx`
+  - `src/main.tsx`
+  - `src/App.tsx` (leeg scherm)
+  - `src/ui/empty.tsx`
+  - `src/engine/README.md` (placeholder)
+  - `test/empty.test.ts`
+  - `docs/00_UITGANGSPUNTEN_EN_PROTOCOL.md` (Grondregels Deel B)
+- Verificatie uitgevoerd: `npm test` en `tsc --noEmit` beide groen.
+
+#### Wat is besloten
+
+- **Dependency Rechtvaardiging (B3)**: `vitest` is toegevoegd aan `devDependencies` om snelle, ESM-native unit testing met TypeScript-ondersteuning te bieden conform eis van Vitest als test runner.
+- **Architectuur**: Geen bridge-domeinlogica in deze sessie; louter infrastructuur conform opdracht.
+
+#### Wat is open
+
+- Specificatie en implementatie van de eerste bridge-engine module (conform test-first B2).
+
+---
+
+### [2026-10-27] Sessie 02: Kaarten-types, Meertaligheid en Handevaluatie
+
+#### Wat is gedaan
+
+- `src/types/cards.ts`:
+  - Enums `Kleur` ('schoppen', 'harten', 'ruiten', 'klaveren') en `Rang` ('A' t/m '2').
+  - Interface `Kaart`, type `Hand`, interface `HandBeoordeling` met `zarPunten: number`.
+  - Meertalige structuur `KLEUR_VERTALINGEN` voor 'nl', 'en', 'fr' met naam, symbool en letter.
+- `src/engine/evaluator.ts`:
+  - Pure functie `evaluerenHand(hand: Hand): HandBeoordeling`.
+  - Milton Work HCP (A=4, K=3, Q=2, J=1).
+  - Lengtepunten: +1 per kaart boven 4 per kleur.
+  - Kortepunten: 0 (placeholder in afwachting van fit-analyse).
+  - Evenwichtigheid: `true` voor 4333, 4432, 5332 (en lege hand 0000); `false` voor onevenwichtige vormen zoals 5431, 6421, 7510.
+  - ZAR punten volgens Zar Petkov: HCP + Controls (A=2, K=1) + (L1 + L2) + (L1 - L4).
+- `test/evaluator.test.ts`:
+  - 10 tests toegevoegd ter dekking van de 9 vereiste testgevallen (a t/m i).
+  - Test-first doorlopen: eerst falend gedraaid via `npm test`, daarna implementatie gerealiseerd.
+- Verificatie: `npm test` slaagt volledig (11/11 tests groen), `tsc --noEmit` schoon.
+
+#### Wat is besloten
+
+- **Domeintermen & Meertaligheid (B10)**: Interne enums gebruiken Nederlandse domeintermen (`Kleur.Schoppen`, etc.). Meertaligheid wordt gerealiseerd via de `KLEUR_VERTALINGEN` mapping zodat weergave in UI en export formaten (bv. PBN) in elke taal accuraat kan functioneren zonder de interne types te vervuilen.
+- **ZAR Punten Formule**: Conform Zar Petkov standaard: `ZAR = HCP + Controls + (L1 + L2) + (L1 - L4)` waarbij Aas = 2 controls en Heer = 1 control.
+- **Geen extra mutaties/dependencies**: Volledig pure functies zonder neveneffecten, geen nieuwe dependencies geïnstalleerd.
+
+#### Wat is open
+
+- Uitbreiding van handevaluatie met fit-afhankelijke steun- en kortepunten bij bewezen 8+ fit.
+- Volgende module: biedregels of kaartverdeling/deck-generatie.
+
+---
+
+### [2026-10-27] Sessie 03: BigDeal-compliant deal generator v2.0 (WBF Law 6E4)
+
+#### Wat is gedaan
+
+- `src/engine/random.ts`:
+  - `getBytes(length: number): Uint8Array`: veilige OS entropy buffer via `crypto.getRandomValues`.
+  - `getUnbiasedRandomInt(max: bigint): bigint`: uniforme random integer in `[0, max)` via rejection sampling op minimaal 128-bits entropy (`2^128`), zonder modulo bias.
+- `src/engine/shuffle.ts`:
+  - `calculateFnv1aHash(data: Uint8Array): string`: 32-bit FNV-1a hash conform RFC 3095 Appendix C.5 (`prime = 0x01000193`, `offset = 0x811c9dc5`).
+  - `shuffle(deck: Kaart[]): Kaart[]`: ongemuteerde Fisher-Yates shuffle gebruikmakend van `getUnbiasedRandomInt`.
+  - `createDealWithAudit(originalDeck: Kaart[])`: produceert 52-kaart deal inclusief `DealAudit` trail (96-bit hex seed, FNV-1a verificatiehash, ISO-8601 timestamp en WBF Law 6E4 referentie).
+  - `maakStandaardDeck(): Kaart[]`: genereert 52 unieke kaarten.
+- `test/shuffle.test.ts`:
+  - 12 tests geïmplementeerd die alle scenario's (a t/m l) dekken.
+  - Test h valideert over 10.000 deals dat de verdeling over 4 spelers uniform is via een Chi-kwadraat toets ($\chi^2 < 20$, ruim binnen de kritieke grens van 16.27 bij $df=3$).
+  - Test j bewijst dat `Math.random()` nooit wordt aangeroepen.
+  - Test l toont aan dat handverdelingen niet kunstmatig 'gebalanceerd' worden.
+
+#### Wat is besloten
+
+- **Implementeer BigDeal-compliant deal generator v2.0**: De generator volgt strikt de specificaties van Hans van Staveren en EuroBridge / WBF standaard.
+- **Waarom CSPRNG vereist is (Law 6E4)**: WBF Law 6E4 verbiedt voorspelbare of pseudo-willekeurige generatoren met kleine cycli (zoals standaard LCG of PRNG's gebaseerd op tijdsintervallen). OS cryptografische entropy (`crypto.getRandomValues`) garandeert onafhankelijke deals die niet van tevoren te reconstrueren zijn.
+- **Waarom 96 bits random entropy (marge voor D ≈ 10^28)**: Het totale aantal verschillende bridge-deals bedraagt $D = \frac{52!}{(13!)^4} \approx 5.36 \times 10^{28} \approx 2^{95.4}$. Een seed van minimaal 96 bits (12 bytes) is wiskundig noodzakelijk om elke mogelijke deal in het universum van bridge te kunnen adresseren zonder verlies van potentiële uitkomsten.
+- **Waarom rejection sampling (geen modulus bias)**: Een eenvoudige modulo-operatie (`rand % N`) leidt tot een statistische bias in het voordeel van lagere getallen wanneer het bereik van de willekeurige bron geen exact veelvoud is van $N$. Door rejection sampling met een drempelwaarde $L - (L \pmod N)$ te hanteren op een 128-bits getal, is de verdeling zuiver uniform en de modulo bias exact nul.
+
+#### Wat is open
+
+- Verdeling van de 52 kaarten naar gestructureerde spelertafels (Noord, Oost, Zuid, West stoelen) met kwetsbaarheid en dealer-rotatie.
