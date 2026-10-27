@@ -2,13 +2,15 @@
 
 Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en sessie-samenvattingen conform protocol B1, B3 en B8.
 
+## 2026-10-27
 
+| Onderwerp | Beslissing | Reden |
+|-----------|------------|-------|
+| Vite versie | 5.4.0 (niet 8.x) | Rolldown (Vite 8) vereist Node 22.12+, Vite 5 werkt op bredere versies |
+| Node minimum | 20.19+ / 22.12+ | `engines`-veld in package.json |
+| Testframework | Vitest 2 | Compatibel met Vite 5, React support |
+| Test-omgeving | `happy-dom` | Voor UI-tests (later), nu geen DOM nodig |
 
-| Beslissing                              | Reden                                                       |
-| --------------------------------------- | ----------------------------------------------------------- |
-| Node 22 LTS als minimum                 | Vite 8/Rolldown vereist `node:util.styleText` (Node 20.12+) |
-| `npm run typecheck` in plaats van `tsc` | Systeem-`tsc` schaduwt de lokale versie                     |
-| Vitest `environment: 'node'`            | Engine-tests zijn puur, geen DOM nodig                      |
 
 ---
 

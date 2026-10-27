@@ -1,6 +1,0 @@
-{
-  "name": "MyBridge",
-  "description": "MyBridge: Bridge card game engine, robot player, and tournament platform.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
