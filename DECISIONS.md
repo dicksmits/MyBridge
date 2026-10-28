@@ -324,3 +324,53 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 #### Wat is open
 
 - Duplicate bridge scoreberekening (Law 77 en Law 78) op basis van `FinalContract`, aantal behaalde slagen en kwetsbaarheid (`Vulnerability`).
+
+---
+
+### [2026-10-28] Sessie 09: Duplicate Bridge Basisscoring (WBF Law 77: Duplicate Bridge Scoring Table)
+
+#### Wat is gedaan
+- `src/types/scoring.ts`:
+  - Interface `ScoreBreakdown` gedefinieerd (`trickScore`, `overtrickScore`, `gameBonus`, `partscoreBonus`, `slamBonus`, `insultBonus`, `penaltyScore`).
+  - Interface `ContractScore` gedefinieerd (`contract`, `tricksMade`, `isVulnerable`, `contractMade`, `tricksDifference`, `breakdown`, `score`, `nsScore`, `ewScore`).
+  - Re-exports voor `FinalContract`, `BodKleur`, `Speler`, `Vulnerability`.
+- `src/engine/scoring.ts`:
+  - `isDeclarerVulnerable(declarer: Speler, vulnerability: Vulnerability): boolean`: toetst kwetsbaarheid van leider op basis van toernooirotatie ('None', 'NS', 'EW', 'All').
+  - `calculateScore(contract: FinalContract, tricksMade: number, isVulnerableOrVulnerability: boolean | Vulnerability): ContractScore`:
+    - Valideert invoer: `tricksMade` geheel getal tussen 0 en 13 (werpt `RangeError` conform B10), `contract.level` tussen 1 en 7.
+    - Contract gemaakt:
+      - Slagenscore (20 pt voor ♣/♦, 30 pt voor ♥/♠, 40 pt eerste slag NT en 30 pt vervolg; 2x bij double, 4x bij redouble).
+      - Manche-bonus (300 niet-kwetsbaar / 500 kwetsbaar bij slagenscore $\ge 100$) vs Deelcontract-bonus (50 pt bij slagenscore $< 100$).
+      - Slem-bonus (klein slem: 500 niet-kwetsbaar / 750 kwetsbaar; groot slem: 1000 niet-kwetsbaar / 1500 kwetsbaar).
+      - Insult-bonus (50 pt bij gedoubleerd gemaakt contract, 100 pt bij geredoubleerd).
+      - Overslagen (normale slagenwaarde ongedoubleerd; 100/200 pt per overslag gedoubleerd; 200/400 pt per overslag geredoubleerd).
+    - Contract down:
+      - Ongedoubleerd: 50 pt per downslag (niet-kwetsbaar), 100 pt per downslag (kwetsbaar).
+      - Gedoubleerd niet-kwetsbaar: 1e downslag 100 pt, 2e en 3e 200 pt per stuk, 4e en volgende 300 pt per stuk.
+      - Gedoubleerd kwetsbaar: 1e downslag 200 pt, 2e en volgende 300 pt per stuk.
+      - Geredoubleerd: exact 2x de gedoubleerde down-straf.
+    - Perspectief-toewijzing: `score` vanuit de leider; `nsScore` en `ewScore` automatisch toegewezen o.b.v. positie van de leider (N/Z vs O/W).
+- `test/scoring.test.ts`:
+  - 28 unit tests ter dekking van alle facetten van Law 77:
+    - Kwetsbaarheidsmatrix voor N, S, E, W over alle 4 toernooistatussen.
+    - Deelcontracten (1C, 1NT, 1NT+1, 2S).
+    - Manches (3NT, 4S, 4H+1, 5D).
+    - Slems (6S klein slem non-vul/vul, 7NT groot slem non-vul/vul).
+    - Gedoubleerde en geredoubleerde contracten (2SX manche-omslag, insult-bonussen, overslagen).
+    - Downslagen ongedoubleerd, gedoubleerd en geredoubleerd over kwetsbaar en niet-kwetsbaar.
+    - Spelersperspectief (`nsScore` / `ewScore`).
+    - Validatie en foutafhandeling (`RangeError` bij ongeldige slagen/niveaus).
+  - Test-first (B2) doorlopen: eerst 28 falende tests geregistreerd, daarna 28 groen gemaakt.
+- Verificatie: `npm test` slaagt volledig (100/100 tests groen over 8 test suites), `npm run typecheck` schoon.
+
+#### Wat is besloten
+- **WBF Law Referenties (B13)**:
+  - `// Law 77 (Duplicate Bridge Scoring Table)`
+- **Spelersperspectief & Signering**: De score is positief bij gemaakt contract en negatief bij down. `nsScore` en `ewScore` worden direct berekend zodat toernooistaten en cross-imp / matchpoints berekeningen niet zelf de leiderpartij hoeven uit te rekenen.
+- **Pure functies (B10)**: Geen mutaties, geen neveneffecten, geen externe dependencies.
+- **Flexibele kwetsbaarheidsinvoer**: `calculateScore` accepteert zowel een `boolean` (`isVulnerable`) als een `Vulnerability` string (`'None' | 'NS' | 'EW' | 'All'`), wat integratie met de board-dealer rotatie direct ondersteunt.
+
+#### Wat is open
+- Toernooiscoring: Matchpoints (MP) berekening en International Match Points (IMP, Law 78: Methods of Scoring and Law 78B: IMP Scale).
+- Complete spellus (veiling -> slagenspel 13 slagen -> automatische scoreberekening).
+
