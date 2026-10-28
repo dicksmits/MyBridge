@@ -149,3 +149,59 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 
 #### Wat is open
 - Vertaling van geparste PBN-deals naar de interne engine-types (`Kaart[]`, handevaluatie en veilingstatus).
+
+---
+
+### [2026-10-28] Sessie 06: Dealer-rotatie & Kwetsbaarheidsberekening (WBF Standard Board Set & Law 6E4)
+
+#### Wat is gedaan
+- `src/types/dealer.ts`:
+  - Typen `Dealer` ('N' | 'E' | 'S' | 'W'), `Vulnerability` ('None' | 'NS' | 'EW' | 'All') en interface `BoardInfo` aangemaakt.
+- `src/engine/dealer.ts`:
+  - `dealerForBoard(boardNumber: number): Dealer`: berekent de gever conform formule `((boardNumber - 1) % 4) -> ['N', 'E', 'S', 'W']`.
+  - `vulnerabilityForBoard(boardNumber: number): Vulnerability`: berekent kwetsbaarheid conform WBF Standard Board Set rotatie (28 boards: None, NS, EW, All cycli met de standaard shift per viertal; board 28 = All; board 29 = None).
+  - `getBoardInfo(boardNumber: number): BoardInfo`: combineert gever, kwetsbaarheid, boardnummer en `standardSet`-indicator.
+  - `validateBoardNumber(boardNumber: number): boolean`: controleert op geldige positieve gehele getallen (> 0).
+- `test/dealer.test.ts`:
+  - 8 tests geïmplementeerd die alle scenario's a) t/m h) dekken.
+  - Test-first (B2) doorlopen: eerst 7 falende tests geregistreerd, daarna groen gemaakt.
+- Verificatie: `npm test` slaagt volledig (47/47 tests groen over 6 test suites), `npm run typecheck` schoon.
+
+#### Wat is besloten
+- **WBF Wetreferenties (B13)**: In code en tests voorzien van Law 6E4 (`// Law 6E4: Dealing procedures — each deal must be independent and random`) en WBF Standard Board Set referentie (`// WBF Standard Board Set rotation — used in international competition`).
+- **WBF 28-Board Toernooiset**: Vastgelegd als een 28-board cyclus (7 tafels × 4 spellen) waarbij board 28 ('W', 'All') de set afsluit en board 29 ('N', 'None') een nieuwe cyclus start.
+- **Foutafhandeling (B10)**: Ongeldige boardnummers ($\le 0$ of niet-geheel) leveren `false` op in `validateBoardNumber` en werpen een expliciete `RangeError` op in `dealerForBoard`, `vulnerabilityForBoard` en `getBoardInfo`.
+
+#### Wat is open
+- Koppeling van dealer en kwetsbaarheid aan de biedmotor en veilingcontext (kwetsbaarheidsafhankelijke scores en strafpunten).
+
+---
+
+### [2026-10-28] Sessie 06b: Correctie naar canonieke WBF Law 2 (16-board cyclus)
+
+#### Wat is gedaan & gecorrigeerd (Grondregels B6 & B13)
+- **Verificatie WBF Law 2 (The Duplicate Boards)**:
+  - De officiële WBF Laws of Duplicate Bridge 2017 specificeren in **Law 2** expliciet een cyclus van **16 boards**, waarbij boards 17–32 en elke opeenvolgende groep van 16 boards exact identiek zijn aan boards 1–16.
+  - De eerdere test f en g gingen uit van een hypothetische 28-board cyclus die eindigde op 'All' bij board 28 en herstartte bij 29. Dit was in strijd met Law 2.
+- **Wijziging in `src/engine/dealer.ts`**:
+  - `VULNERABILITY_CYCLE_16` geïmplementeerd conform Law 2:
+    - Boards 1-4: None, NS, EW, All
+    - Boards 5-8: NS, EW, All, None
+    - Boards 9-12: EW, All, None, NS
+    - Boards 13-16: All, None, NS, EW
+  - Boards 25–28 herhalen boards 9–12:
+    - Board 25: Dealer = N, Vulnerable = EW
+    - Board 26: Dealer = E, Vulnerable = All
+    - Board 27: Dealer = S, Vulnerable = None
+    - Board 28: Dealer = W, Vulnerable = NS
+  - Formule voor kwetsbaarheid bijgewerkt naar `(boardNumber - 1) % 16`.
+- **Wijziging in `test/dealer.test.ts`**:
+  - Test f en g aangepast conform B6 (bewuste correctie met vermelding) om de wettelijke 16-board cyclus van Law 2 te valideren (inclusief board 25–28: EW, All, None, NS; board 32: W/EW; en board 33: N/None).
+- Verificatie: `npm test` slaagt volledig (47/47 tests groen), `npm run typecheck` schoon.
+
+#### Wat is besloten
+- **Strikte wetgetrouwheid (B13)**: De 16-board cyclus van WBF Law 2 is de enige geldige internationale duplicate bridge standaard voor kwetsbaarheden en gevers.
+- **Testcorrectie (B6)**: Tests f en g zijn gecorrigeerd omdat de eerdere tests een niet-bestaande wetreferentie toetsten.
+
+#### Wat is open
+- Koppeling van dealer en kwetsbaarheid aan veilingcontext en scoretabellen.

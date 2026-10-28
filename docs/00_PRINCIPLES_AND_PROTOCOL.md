@@ -11,7 +11,6 @@ Deel C — Sessietemplate	Kopieer en vul in bij de start van elke sessie.
 Deel D — Definition of Done	De poortwachter. Niets is af zonder dit.
 Deel E — Invarianten	Mag nooit breken. Bij twijfel: hier eerst kijken.
 
-
 *Deel A — Uitgangspunten*
 A1. Doel van het project
 
@@ -211,6 +210,7 @@ Bouwer	AI	Implementeert binnen de scope, schrijft tests, rapporteert eerlijk
 Poortwachter	Tests + CI	Objectief oordeel of iets werkt
 
 ## B13. Wetreferenties
+
 - Elke implementatie van een spelregel draagt een commentaar met het
   wetartikel, in de vorm `// Law 18E: rank of the denominations`.
 - Artikelnummers worden **altijd** geverifieerd tegen de officiële brontekst
@@ -222,6 +222,15 @@ Poortwachter	Tests + CI	Objectief oordeel of iets werkt
 - Geldt alleen waar de code daadwerkelijk een wettelijke regel implementeert.
   Datastructuren, naamgeving en prestatie-optimalisaties hebben geen
   wetartikel nodig.
+- **Canonieke editie.** Alle wetverwijzingen gebruiken de Engelstalige
+  WBF Laws of Duplicate Bridge 2017. Vertalingen worden gebruikt om te
+  begrijpen, nooit om te citeren.
+- **Vorm van de verwijzing.** Nummer plus sectiekop, bijvoorbeeld
+  `// Law 6E4 (Dealing Procedures)`. De kop identificeert de passage ook
+  wanneer een editie de letterindeling wijzigt.
+- **Bekende afwijkingen.** De Nederlandse NBB-vertaling (3e druk) voegt
+  Law 6E2 en 6E3 samen en nummert 6E4 als 6E3. Wie de Nederlandse regels
+  naast de code legt, ziet daardoor een verschil dat geen fout is.
 
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
 Deel C — Sessietemplate
