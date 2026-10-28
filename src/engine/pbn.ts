@@ -186,9 +186,7 @@ function vulHandenUitDealTag(
 
   for (let i = 0; i < handStrings.length && i < 4; i++) {
     const targetPlayer = players[(startIdx + i) % 4];
-    if (!hands[targetPlayer] || hands[targetPlayer] === '-') {
-      hands[targetPlayer] = handStrings[i];
-    }
+    hands[targetPlayer] = handStrings[i];
   }
 }
 
@@ -286,6 +284,8 @@ export function parsePBN(pbnText: string): PbnDeal[] {
         vulHandenUitDealTag(tagValue, currentHands);
       } else if (tagName === 'AUCTION') {
         inAuction = true;
+      } else {
+        inAuction = false;
       }
     }
 

@@ -131,7 +131,7 @@ MyBridge/
 
 ---
 
-## 7. Volgende stap: IMP/MP scoring (Law78)
+## 7. Volgende stap: integratie& testen
 
 ---
 

@@ -29,6 +29,8 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 | Vorm van wetverwijzing | Nummer + sectiekop                    | Kop blijft stabiel bij hernummering; nummer alleen is fragiel                                                                     |
 | Spelertype unify       | `Speler` in plaats van `Bieder`       | Eén naam voor één concept — `Bieder` en `Speler` waren synoniem (`north \| south \| east \| west`), dit creëerde dubbele waarheid |
 | Contract extraction    | Toegevoegd aan bidding-engine         | Scoring vereist `FinalContract` met level, suit, declarer, doubled/redoubled status                                               |
+| Integratietest scope | Score validatie met PBN tags, geen [Play]-parsen | Strong: 550 matches PBN tag; Weak: [Play] niet getest |
+| Deal-tag overschrijving | Always overwrite (Deal > individuele tags) | Toernooifiles gebruiken "?"; toekomstige conflicten thrownen mogelijk |
 
 ## 
 
@@ -373,4 +375,38 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 #### Wat is open
 - Toernooiscoring: Matchpoints (MP) berekening en International Match Points (IMP, Law 78: Methods of Scoring and Law 78B: IMP Scale).
 - Complete spellus (veiling -> slagenspel 13 slagen -> automatische scoreberekening).
+
+---
+
+### [2026-10-28] Sessie 10: End-to-End Integratietests en PBN Pipeline Verificatie
+
+#### Wat is gedaan
+- Officiële PBN testfixtures opgehaald en opgeslagen in `test/fixtures/`:
+  - `test/fixtures/optimum_play.pbn`: Cap Gemini World Top Tournament 1998, Board 16 met veiling, 4 gespeelde slagen, [Result "NS 11"] en [Score "NS +550"].
+  - `test/fixtures/optimum_result.pbn`: 99 deals met Optimum Result Tables en handverdelingen.
+- `src/engine/pbn.ts` verfijnd:
+  - `vulHandenUitDealTag`: zorgt ervoor dat de `[Deal]` tag altijd gezaghebbend de kaarten van de 4 spelers toewijst, ook als er eerdere spelersnaam-tags (`[North "Player"]` of `[North "?"]`) aanwezig zijn.
+  - `parsePBN`: beëindigt de `inAuction` status zodra een niet-`AUCTION` tag (zoals `[Play "E"]` of `[Result ...]`) wordt aangetroffen conform PBN 2.1 specificatie sectie 3.2.
+- `test/integration.test.ts` gerealiseerd met 3 end-to-end integratietests:
+  1. **Inline pipeline**: PBN string -> hand parsing -> Law 2 board dealer & vul -> veiling & contractextractie (Law 19, 22, 40) -> 13 slagen deterministisch spelen volgens Law 44 -> scoreberekening volgens Law 77.
+  2. **Echte toernooifixture `optimum_play.pbn`**: board 16 Law 2 controle (Dealer W, Vul EW), veiling contract 5CX declarer North, 11 slagen gemaakt en verificatie van score +550 tegen `[Score "NS +550"]`.
+  3. **Bulk toernooifixture `optimum_result.pbn`**: parsing van 99 deals, verificatie van alle borden tegen de Law 2 16-board cyclus, en score-validatie op Board 1.
+- Test-first (B2) doorlopen: falende tests geregistreerd in de Red phase en opgelost.
+- Verificatie: `npm test` slaagt voor alle 103 tests over 9 test suites, `tsc --noEmit` is schoon.
+
+#### Wat is besloten
+- **WBF Law Referenties (B13)**:
+  - `// Law 2: The duplicate boards — markings for dealer and vulnerability`
+  - `// Law 19: Doubling and redoubling — affects scoring but not contract`
+  - `// Law 22: Auction concluded — 3 consecutive passes after a call`
+  - `// Law 40: Partnership understandings — declarer determination`
+  - `// Law 44: Sequence and Procedure of Play` (44A t/m 44G)
+  - `// Law 77: Duplicate Bridge Scoring Table`
+- **PBN 2.1 Specificatie**: De `[Deal]` tag bevat de daadwerkelijke kaarten van de deal en heeft voorrang op persoonsnaam-tags (`[North ...]`, etc.). Een tag-paar beëindigt een actieve auction-sectie.
+- **Deterministische speelstrategie (Law 44)**: Laagste kaart in de voorgespeelde kleur indien bekennen mogelijk is (Law 44C), anders laagste kaart in de hand bij renonce (Law 44D).
+- **Geen externe dependencies**: Alleen standaard Node `fs`/`path` binnen testfixtures.
+
+#### Wat is open
+- Toernooiberekening: IMP (Law 78B) en Matchpoints (MP) berekening over meerdere tafels.
+
 
