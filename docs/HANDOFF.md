@@ -72,12 +72,14 @@ MyBridge/
 │   │   ├──  pbn.ts                      ← PBN tag definities
 │   │   ├──  cards.ts                    ← Kaart, Kleur, Rang, Hand, HandBeoordeling
 │   │   ├──  play.ts                     ← slagenspel
+|   │   ├──  scoring.ts                  ← Scoring (WBF Law 77)
 |   |   └──  bidding.ts                  ← Bied-types voor MyBridge conform WBF Laws of Duplicate Bridge 2017 (Laws 17-23)
 │   ├── engine/
 |   |   |── bidding.ts                   ← Bied motor
 │   │   ├── evaluator.ts                 ← HCP, lengtepunten, evenwichtigheid
 │   │   ├── pbn.ts                       ← PBN 2.1 parser
 │   │   ├── play.ts                      ← Slagen (WBF Law44)
+|   │   ├──  scoring.ts                  ← Scoring (WBF Law 77)
 │   │   ├── random.ts                    ← CSPRNG, rejection sampling
 │   │   └── shuffle.ts                   ← Fisher-Yates + FNV-1a audit
 │   ├── ui/
@@ -89,6 +91,7 @@ MyBridge/
 │   ├── evaluator.test.ts                ← 10 tests
 │   ├── pbn.test.ts                      ← 6 tests
 │   ├── play.test.ts                     ← 13 tests
+│   ├── scoring.test.ts                  ← 28 tests
 │   └── shuffle.test.ts                  ← 12 tests
 ├── BUGS.md                              ← parkeerplaats voor UI-irritaties
 ├── DECISIONS.md                         ← besluitenlog
@@ -128,7 +131,7 @@ MyBridge/
 
 ---
 
-## 7. Volgende stap: Biedmotor - Scoring
+## 7. Volgende stap: IMP/MP scoring (Law78)
 
 ---
 
