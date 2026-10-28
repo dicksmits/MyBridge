@@ -11,6 +11,9 @@ Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en ses
 | Testframework | Vitest 2 | Compatibel met Vite 5, React support |
 | Test-omgeving | `happy-dom` | Voor UI-tests (later), nu geen DOM nodig |
 
+## 2026-10-28	
+Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële 2017-pdf vóór ze in code, commentaar of documentatie komen. Eerdere verwijzing "Art. 35-37" was fout; correct is Laws 17-23 voor de veiling
+
 
 ---
 

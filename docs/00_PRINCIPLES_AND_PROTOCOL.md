@@ -62,6 +62,16 @@ Het programma volgt de officiële spelregels en toernooistandaarden. Inhoudelijk
     
     Regel: artikelnummers worden nooit uit het hoofd geciteerd. Verwijs naar het officiële WBF- of NBB-reglement en controleer het nummer in de brontekst voordat het in code, commentaar of documentatie belandt. Een verkeerd wetsartikel in een professioneel project is erger dan geen artikel.
 
+**Praktische werkwijze.** Elke functie die een wettelijke regel implementeert,
+draagt het artikelnummer in een commentaar. Dat maakt de code auditbaar: je
+kunt naast de officiële pdf zitten en regel voor regel controleren of de
+implementatie klopt.
+
+Het is tegelijk een rem op het model. Een artikelnummer noemen dwingt tot een
+expliciete bewering, en een expliciete bewering kun je falsificeren. "Iets
+bridge-achtigs" kun je niet falsificeren — en dat is precies waar drift
+ontstaat.
+
 A5. Voorgestelde modulestructuur
 
 Dit is een voorstel, geen erfenis. Bevestig of wijzig het in sessie 1 en leg het vast in DECISIONS.md.
@@ -200,6 +210,19 @@ Architect	Mens	Bepaalt wat er gebouwd wordt, keurt ontwerp goed, bewaakt dit doc
 Bouwer	AI	Implementeert binnen de scope, schrijft tests, rapporteert eerlijk
 Poortwachter	Tests + CI	Objectief oordeel of iets werkt
 
+## B13. Wetreferenties
+- Elke implementatie van een spelregel draagt een commentaar met het
+  wetartikel, in de vorm `// Law 18E: rank of the denominations`.
+- Artikelnummers worden **altijd** geverifieerd tegen de officiële brontekst
+  (Laws of Duplicate Bridge 2017) voordat ze in code, commentaar of
+  documentatie komen. Nooit uit het hoofd.
+- Verwijst de AI naar een artikel dat niet in de brontekst terug te vinden is,
+  dan is dat een **drift-signaal**: stop de sessie en corrigeer de referentie
+  voordat je verder bouwt.
+- Geldt alleen waar de code daadwerkelijk een wettelijke regel implementeert.
+  Datastructuren, naamgeving en prestatie-optimalisaties hebben geen
+  wetartikel nodig.
+
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
 Deel C — Sessietemplate
 
@@ -230,6 +253,9 @@ VERBODEN
 - Nieuwe dependencies toevoegen.
 - Functies, types of bestanden verzinnen die niet zijn aangeleverd.
 - Refactoren zonder testdekking.
+- Verwijzen naar wetartikelen zonder verificatie tegen de officiële brontekst
+- Wetartikelen in commentaar plaatsen bij code die geen wettelijke regel
+  implementeert
 
 DEFINITIE VAN KLAAR
 
@@ -251,6 +277,7 @@ Een taak is af als alle punten waar zijn:
     Betreffende documentatie bijgewerkt.
     Invarianten uit Deel E zijn niet geschonden.
     De wijziging is in één commit vastgelegd met een beschrijvende boodschap.
+    Elke geïmplementeerde spelregel draagt een geverifieerd wetartikel in het commentaar.
 
 Deel E — Invarianten
 
