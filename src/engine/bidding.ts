@@ -255,3 +255,211 @@ export function geefLegaleBiedingen(context: BiedContext): Bieding[] {
 
   return legaleBiedingen;
 }
+
+// ==========================================
+// Contract-extractie functies (WBF Law 19, Law 22, Law 40)
+// ==========================================
+
+import type {
+  Speler,
+  BiedCall,
+  Bod,
+  BodKleur,
+  BodNiveau,
+  FinalContract,
+} from '../types/bidding';
+
+const BIEDER_MAP: Readonly<Record<string, Speler>> = {
+  n: 'north',
+  north: 'north',
+  noord: 'north',
+  e: 'east',
+  east: 'east',
+  oost: 'east',
+  s: 'south',
+  south: 'south',
+  zuid: 'south',
+  w: 'west',
+  west: 'west',
+};
+
+const KLEUR_CODE_MAP: Readonly<Record<string, BodKleur>> = {
+  c: 'clubs',
+  clubs: 'clubs',
+  klaveren: 'clubs',
+  d: 'diamonds',
+  diamonds: 'diamonds',
+  ruiten: 'diamonds',
+  h: 'hearts',
+  hearts: 'hearts',
+  harten: 'hearts',
+  s: 'spades',
+  spades: 'spades',
+  schoppen: 'spades',
+  nt: 'notrump',
+  sa: 'notrump',
+  notrump: 'notrump',
+  sansatout: 'notrump',
+};
+
+/**
+ * Parset een afzonderlijke biedcall-string (bijv. "1C", "Pass", "Double", "Redouble" of "North: 1C").
+ */
+export function parseCall(call: string, defaultSpeler: Speler = 'north'): BiedCall {
+  let bieder = defaultSpeler;
+  let rawCall = call.trim();
+
+  // Ondersteun "North: 1C" of "N: 1C"
+  if (rawCall.includes(':')) {
+    const [spelerPart, restPart] = rawCall.split(':', 2);
+    const lookup = BIEDER_MAP[spelerPart.trim().toLowerCase()];
+    if (lookup) {
+      bieder = lookup;
+    }
+    rawCall = restPart.trim();
+  }
+
+  const normalized = rawCall.toLowerCase();
+
+  if (normalized === 'pass' || normalized === 'p' || normalized === 'pas') {
+    return { callType: 'pass', bieder };
+  }
+
+  if (normalized === 'double' || normalized === 'd' || normalized === 'x') {
+    return { callType: 'double', bieder };
+  }
+
+  if (normalized === 'redouble' || normalized === 'rd' || normalized === 'xx') {
+    return { callType: 'redouble', bieder };
+  }
+
+  // Contractbod: bijv. "1C", "3NT", "7SA", "4H"
+  const match = normalized.match(/^([1-7])\s*([a-z]+)$/);
+  if (match) {
+    const niveau = parseInt(match[1], 10) as BodNiveau;
+    const kleurKey = match[2];
+    const kleur = KLEUR_CODE_MAP[kleurKey];
+    if (kleur) {
+      const bod: Bod = { bieder, niveau, kleur };
+      return { callType: 'bid', bieder, bod };
+    }
+  }
+
+  throw new Error(`Ongeldige biedcall: "${call}"`);
+}
+
+/**
+ * Controleert of de veiling voltooid is conform WBF Law 22.
+ * // Law 22: Auction concluded — 3 consecutive passes after a call
+ */
+export function isContractCompleted(bids: BiedCall[]): boolean {
+  if (bids.length < 4) {
+    return false;
+  }
+
+  const last3 = bids.slice(-3);
+  const last3ArePass = last3.every((b) => b.callType === 'pass');
+  if (!last3ArePass) {
+    return false;
+  }
+
+  // Er moet minstens één bod zijn uitgebracht voorafgaand aan de 3 passen
+  const hadBid = bids.slice(0, -3).some((b) => b.callType === 'bid');
+  return hadBid;
+}
+
+/**
+ * Retourneert het laatste contractbod (exclusief passen, doubles en redoubles).
+ */
+export function getLastBid(bids: BiedCall[]): Bod | null {
+  for (let i = bids.length - 1; i >= 0; i--) {
+    if (bids[i].callType === 'bid' && bids[i].bod) {
+      return bids[i].bod!;
+    }
+  }
+  return null;
+}
+
+/**
+ * Zoekt de laatste actie vóór de eerste van de 3 achtereenvolgende passen.
+ * Bepaalt of het contract gedoubleerd of geredoubleerd is.
+ */
+export function getLastActionBeforeThreePasses(bids: BiedCall[]): BiedCall | null {
+  if (!isContractCompleted(bids)) {
+    return null;
+  }
+  return bids[bids.length - 4];
+}
+
+/**
+ * Bepaalt de leider (declarer) conform WBF Law 40 / WBF Definitions:
+ * De leider is de eerste speler van het winnende partnerschap die de speelsoort van het contract noemde.
+ *
+ * // Law 40: Partnership understandings — declarer determination
+ */
+export function determineDeclarer(
+  bids: BiedCall[],
+  contractSuit: BodKleur,
+  partnerships: { ns: [Speler, Speler]; ew: [Speler, Speler] }
+): Speler {
+  const lastBid = getLastBid(bids);
+  if (!lastBid) {
+    throw new Error('Geen contractbod gevonden om leider te bepalen');
+  }
+
+  const isNs = partnerships.ns.includes(lastBid.bieder);
+  const declaringSide = isNs ? partnerships.ns : partnerships.ew;
+
+  // Zoek de eerste bieder van die partij die de troef/NT-kleur bood
+  for (const call of bids) {
+    if (
+      call.callType === 'bid' &&
+      call.bod &&
+      call.bod.kleur === contractSuit &&
+      declaringSide.includes(call.bieder)
+    ) {
+      return call.bieder;
+    }
+  }
+
+  return lastBid.bieder;
+}
+
+/**
+ * Extraheert het finale contract uit een voltooid biedverloop.
+ *
+ * // Law 19: Doubling and redoubling — affects scoring but not contract
+ * // Law 22: Auction concluded — 3 consecutive passes after a call
+ */
+export function extractFinalContract(bids: BiedCall[]): FinalContract {
+  if (!isContractCompleted(bids)) {
+    throw new Error('Veiling is niet voltooid (vereist 3 opeenvolgende passen na een bod conform Law 22)');
+  }
+
+  const lastBid = getLastBid(bids);
+  if (!lastBid) {
+    throw new Error('Geen contractbod uitgebracht in deze veiling');
+  }
+
+  const lastAction = getLastActionBeforeThreePasses(bids);
+  const isDouble = lastAction?.callType === 'double';
+  const isRedouble = lastAction?.callType === 'redouble';
+
+  const defaultPartnerships: { ns: [Speler, Speler]; ew: [Speler, Speler] } = {
+    ns: ['north', 'south'],
+    ew: ['east', 'west'],
+  };
+
+  const declarer = determineDeclarer(bids, lastBid.kleur, defaultPartnerships);
+
+  return {
+    bod: lastBid,
+    declarer,
+    isDouble,
+    isRedouble,
+    level: lastBid.niveau,
+    suit: lastBid.kleur,
+  };
+}
+
+

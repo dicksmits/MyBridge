@@ -18,17 +18,18 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 
 ## 2. Huidige staat
 
-| Onderdeel                                                         | Status                    |
-| ----------------------------------------------------------------- | ------------------------- |
-| Scaffolding (Vite + React + TypeScript + Vitest)                  | ✅ Werkend                 |
-| Kaart-types en handevaluatie (HCP, lengtepunten, evenwichtigheid) | ✅ 10 tests groen          |
-| Shuffle met CSPRNG + FNV-1a audit (BigDeal v2.0 / WBF Law 6E4)    | ✅ 12 tests groen          |
-| Biedmotor                                                         | ✅ 10 tests groen          |
-| Slagenspel                                                        | ✅ 13 tests groen          |
-| Scoring                                                           | ⬜ Niet begonnen           |
-| Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling          |
-| Double dummy integratie                                           | ⬜ Niet begonnen           |
-| UI                                                                | 🧊 Bevroren (protocol B9) |
+| Onderdeel                                                         | Status                                        |
+| ----------------------------------------------------------------- | --------------------------------------------- |
+| Scaffolding (Vite + React + TypeScript + Vitest)                  | ✅ Werkend                                     |
+| Kaart-types en handevaluatie (HCP, lengtepunten, evenwichtigheid) | ✅ 10 tests groen                              |
+| Shuffle met CSPRNG + FNV-1a audit (BigDeal v2.0 / WBF Law 6E4)    | ✅ 12 tests groen                              |
+| Biedmotor<br/> - Contract extractie                               | ✅ 10 tests groen                              |
+| Refactor sessie: `Bieder` → `Speler` in alle files                | Sed-refactor uitgevoerd, imports gecorrigeerd |
+| Slagenspel                                                        | ✅ 13 tests groen                              |
+| Scoring                                                           | ⬜ Niet begonnen                               |
+| Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling                              |
+| Double dummy integratie                                           | ⬜ Niet begonnen                               |
+| UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -127,9 +128,7 @@ MyBridge/
 
 ---
 
-## 7. Volgende stap: Biedmotor - contract extractie
-
-**
+## 7. Volgende stap: Biedmotor - Scoring
 
 ---
 

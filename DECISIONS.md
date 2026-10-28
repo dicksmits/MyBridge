@@ -13,21 +13,24 @@ Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en ses
 | Testframework | Vitest 2         | Compatibel met Vite 5, React support                                   |
 | Test-omgeving | `happy-dom`      | Voor UI-tests (later), nu geen DOM nodig                               |
 
-## 2026-10-29
-
-| Onderwerp    | Beslissing                          | Reden                                                                |
-| ------------:| ----------------------------------- | -------------------------------------------------------------------- |
-| Board cyclus | WBF Standard Board Set 1-16 (Law 2) | Aanvankelijk verkeerdelijk 1-28 vermeld; gecorrigeerd door gebruiker |
-|  Vulnerability-mapping | Lookup tabel, geen eenvoudige formule | Dealer is mod 4, maar vulnerable is mod 16 met niet-lineair patroon |
-| Ongeldig boardnummer | `throw new Error(...)` | Protocol B10: duidelijke fout boven stille `undefined` |
-| `standardSet`-veld | Geschrapt uit BoardInfo | Semantiek onduidelijk; elk board krijgt een rotatie via modulo |
-| Canonieke weteditie | Engelstalige WBF Laws 2017 | Nederlandse NBB-vertaling (3e druk) wijkt af in Law 6: 6E2/6E3 samengevoegd, 6E4 genummerd als 6E3 |
-| Vorm van wetverwijzing | Nummer + sectiekop | Kop blijft stabiel bij hernummering; nummer alleen is fragiel |
-
-
 ## 2026-10-28
 
 Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële 2017-pdf vóór ze in code, commentaar of documentatie komen. Eerdere verwijzing "Art. 35-37" was fout; correct is Laws 17-23 voor de veiling
+
+## 2026-10-29
+
+| Onderwerp              | Beslissing                            | Reden                                                                                                                             |
+| ----------------------:| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Board cyclus           | WBF Standard Board Set 1-16 (Law 2)   | Aanvankelijk verkeerdelijk 1-28 vermeld; gecorrigeerd door gebruiker                                                              |
+| Vulnerability-mapping  | Lookup tabel, geen eenvoudige formule | Dealer is mod 4, maar vulnerable is mod 16 met niet-lineair patroon                                                               |
+| Ongeldig boardnummer   | `throw new Error(...)`                | Protocol B10: duidelijke fout boven stille `undefined`                                                                            |
+| `standardSet`-veld     | Geschrapt uit BoardInfo               | Semantiek onduidelijk; elk board krijgt een rotatie via modulo                                                                    |
+| Canonieke weteditie    | Engelstalige WBF Laws 2017            | Nederlandse NBB-vertaling (3e druk) wijkt af in Law 6: 6E2/6E3 samengevoegd, 6E4 genummerd als 6E3                                |
+| Vorm van wetverwijzing | Nummer + sectiekop                    | Kop blijft stabiel bij hernummering; nummer alleen is fragiel                                                                     |
+| Spelertype unify       | `Speler` in plaats van `Bieder`       | Eén naam voor één concept — `Bieder` en `Speler` waren synoniem (`north \| south \| east \| west`), dit creëerde dubbele waarheid |
+| Contract extraction    | Toegevoegd aan bidding-engine         | Scoring vereist `FinalContract` met level, suit, declarer, doubled/redoubled status                                               |
+
+## 
 
 ### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
 
@@ -245,6 +248,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 ### [2026-10-28] Sessie 07: Slagenspel & Slagresolutie (WBF Law 44)
 
 #### Wat is gedaan
+
 - `src/types/play.ts`:
   - Types `Kleur`, `Rang`, interface `Kaart`, type `Speler`, interfaces `Hand`, `SlagSpeelbeurt` en `SlagVoltooid` gedefinieerd conform WBF Law 44 specificatie.
 - `src/engine/play.ts`:
@@ -260,6 +264,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 - Verificatie: `npm test` slaagt volledig (60/60 tests groen over 7 test suites), `npm run typecheck` schoon.
 
 #### Wat is besloten
+
 - **WBF Law 44 Referenties (B13)**: In commentaren gekoppeld aan de officiële bepalingen:
   - `// Law 44C: Requirement to Follow Suit — must follow if possible`
   - `// Law 44D: Inability to Follow Suit — may play any card if void in lead suit`
@@ -270,5 +275,52 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 - **Geen scoring of revoke-handling in deze module**: Slagresolutie beperkt zich puur tot beurtlegaliteit en slagevaluatie conform scope (B3).
 
 #### Wat is open
+
 - Volledige speelcyclus (13 slagen per spel, score-berekening na contractafloop conform Law 77/78).
 - Dummy- en leiderrollen (Law 41-43).
+
+---
+
+### [2026-10-28] Sessie 08: Contract-extractie uit biedverloop (WBF Law 19, Law 22, Law 40)
+
+#### Wat is gedaan
+
+- `src/types/bidding.ts`:
+  - Types `Bieder` ('north' | 'south' | 'east' | 'west'), `BodNiveau` (1..7), `BodKleur` ('clubs' | 'diamonds' | 'hearts' | 'spades' | 'notrump') gedefinieerd.
+  - Interfaces `Bod`, `BiedCall` en `FinalContract` (`bod`, `declarer`, `isDouble`, `isRedouble`, `level`, `suit`) toegevoegd.
+- `src/engine/bidding.ts`:
+  - `parseCall(call, defaultBieder)`: robuuste parser voor afzonderlijke calls (bod, pas, dbl, rdbl) met optionele spelervoorvoegsels ("North: 1C").
+  - `isContractCompleted(bids)`: toetst of de veiling voltooid is conform WBF Law 22 (exact 3 opeenvolgende passen na een niet-pass bod; 4x pas levert `false` op).
+  - `getLastBid(bids)`: zoekt het laatste contractbod (exclusief dbl, rdbl en pas).
+  - `getLastActionBeforeThreePasses(bids)`: inspecteert de actie vlak voor de 3 slotpassen om doubling/redoubling status vast te stellen.
+  - `determineDeclarer(bids, contractSuit, partnerships)`: bepaalt de leider conform WBF Law 40 / WBF Definitions (de eerste speler van het winnende partnerschap die de contractspeelsoort heeft geboden).
+  - `extractFinalContract(bids)`: extraheert het volledige `FinalContract` en werpt een fout als de veiling onvoltooid is (Law 22) of is uitgepast zonder biedingen.
+- `test/bidding.test.ts`:
+  - 12 tests toegevoegd die alle scenario's 1 t/m 12 dekken:
+    1. Simple contract (1C, 3x pas)
+    2. Competitive bidding (1C - 1H - 2C - 3x pas)
+    3. No-trump contract (1NT - 2NT - 3x pas)
+    4. Doubled contract (1S - Dbl - 3x pas conform Law 19)
+    5. Redoubled contract (1H - Dbl - Rdbl - 3x pas conform Law 19)
+    6. Higher contract wins (1D - 2C - 3D - 3x pas)
+    7. Declarer NS: opener 1H, partner verhoogt naar 2H -> opener is declarer (Law 40)
+    8. Declarer EW: East opent 1S -> East is declarer
+    9. Last minor suit
+    10. No bids (4x pas -> gooit fout)
+    11. Onvolledige veiling (gooit fout conform Law 22)
+    12. Edge case (7NT redoubled)
+  - Test-first (B2) doorlopen: eerst falende tests getoond, daarna groen gemaakt.
+- Verificatie: `npm test` slaagt volledig (72/72 tests groen over 7 test suites), `npm run typecheck` schoon.
+
+#### Wat is besloten
+
+- **WBF Law Referenties (B13)**:
+  - `// Law 19: Doubling and redoubling — affects scoring but not contract`
+  - `// Law 22: Auction concluded — 3 consecutive passes after a call`
+  - `// Law 40: Partnership understandings — declarer determination` (WBF Definitions: de speler van de bieder-zijde die als eerste de speelsoort noemde is leider, ongeacht wie het uiteindelijke hoogste bod deed).
+- **Passed out deals**: Een veiling van 4 opeenvolgende passen (of 3 passen na pas van dealer) levert geen contract op en gooit een fout bij contractextractie (pass-out moet in toernooicontext worden afgehandeld als 0 score / bord doorgeven).
+- **Pure functies (B10)**: Geen mutaties van de input-biedreeks, geen neveneffecten, geen externe dependencies.
+
+#### Wat is open
+
+- Duplicate bridge scoreberekening (Law 77 en Law 78) op basis van `FinalContract`, aantal behaalde slagen en kwetsbaarheid (`Vulnerability`).

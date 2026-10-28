@@ -32,3 +32,31 @@ export interface BiedContext {
 }
 
 export type BodLegaliteit = 'legaal' | 'onvoldoende' | 'redundant' | 'illegal_bekent_plicht';
+
+export type Speler = 'north' | 'south' | 'east' | 'west';
+export type BodNiveau = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type BodKleur = 'clubs' | 'diamonds' | 'hearts' | 'spades' | 'notrump';
+
+export interface Bod {
+  bieder: Speler;
+  niveau: BodNiveau;
+  kleur: BodKleur;
+}
+
+export type CallType = 'bid' | 'pass' | 'double' | 'redouble';
+
+export interface BiedCall {
+  callType: CallType;
+  bieder: Speler;
+  bod?: Bod; // alleen als callType === 'bid'
+}
+
+export interface FinalContract {
+  bod: Bod; // laatste bod (niet-pass)
+  declarer: Speler; // wie is de uiteindelijke speler
+  isDouble: boolean;
+  isRedouble: boolean;
+  level: number; // 1-7
+  suit: BodKleur;
+}
+
