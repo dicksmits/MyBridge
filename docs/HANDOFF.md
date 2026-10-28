@@ -24,7 +24,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Kaart-types en handevaluatie (HCP, lengtepunten, evenwichtigheid) | ✅ 10 tests groen          |
 | Shuffle met CSPRNG + FNV-1a audit (BigDeal v2.0 / WBF Law 6E4)    | ✅ 12 tests groen          |
 | Biedmotor                                                         | ✅ 10 tests groen          |
-| Slagenspel                                                        | ⬜ Niet begonnen           |
+| Slagenspel                                                        | ✅ 13 tests groen          |
 | Scoring                                                           | ⬜ Niet begonnen           |
 | Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling          |
 | Double dummy integratie                                           | ⬜ Niet begonnen           |
@@ -70,11 +70,13 @@ MyBridge/
 │   ├── types/
 │   │   ├──  pbn.ts                      ← PBN tag definities
 │   │   ├──  cards.ts                    ← Kaart, Kleur, Rang, Hand, HandBeoordeling
+│   │   ├──  play.ts                     ← slagenspel
 |   |   └──  bidding.ts                  ← Bied-types voor MyBridge conform WBF Laws of Duplicate Bridge 2017 (Laws 17-23)
 │   ├── engine/
 |   |   |── bidding.ts                   ← Bied motor
 │   │   ├── evaluator.ts                 ← HCP, lengtepunten, evenwichtigheid
 │   │   ├── pbn.ts                       ← PBN 2.1 parser
+│   │   ├── play.ts                      ← Slagen (WBF Law44)
 │   │   ├── random.ts                    ← CSPRNG, rejection sampling
 │   │   └── shuffle.ts                   ← Fisher-Yates + FNV-1a audit
 │   ├── ui/
@@ -85,6 +87,7 @@ MyBridge/
 │   ├── empty.test.ts
 │   ├── evaluator.test.ts                ← 10 tests
 │   ├── pbn.test.ts                      ← 6 tests
+│   ├── play.test.ts                     ← 13 tests
 │   └── shuffle.test.ts                  ← 12 tests
 ├── BUGS.md                              ← parkeerplaats voor UI-irritaties
 ├── DECISIONS.md                         ← besluitenlog
@@ -124,7 +127,7 @@ MyBridge/
 
 ---
 
-## 7. Volgende stap: Sessie 4/Opdracht 5
+## 7. Volgende stap: Biedmotor - contract extractie
 
 **
 
