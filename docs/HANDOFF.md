@@ -18,17 +18,17 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 
 ## 2. Huidige staat
 
-| Onderdeel                                                         | Status                                            |
-| ----------------------------------------------------------------- | ------------------------------------------------- |
-| Scaffolding (Vite + React + TypeScript + Vitest)                  | ✅ Werkend                                         |
-| Kaart-types en handevaluatie (HCP, lengtepunten, evenwichtigheid) | ✅ 10 tests groen                                  |
-| Shuffle met CSPRNG + FNV-1a audit (BigDeal v2.0 / WBF Law 6E4)    | ✅ 12 tests groen                                  |
-| Biedmotor                                                         | ⬜ Nog niet begonnen — **dit is de volgende stap** |
-| Slagenspel                                                        | ⬜ Niet begonnen                                   |
-| Scoring                                                           | ⬜ Niet begonnen                                   |
-| Importers (PBN/LIN/RRS)                                           | ⬜ Niet begonnen                                   |
-| Double dummy integratie                                           | ⬜ Niet begonnen                                   |
-| UI                                                                | 🧊 Bevroren (protocol B9)                         |
+| Onderdeel                                                         | Status                    |
+| ----------------------------------------------------------------- | ------------------------- |
+| Scaffolding (Vite + React + TypeScript + Vitest)                  | ✅ Werkend                 |
+| Kaart-types en handevaluatie (HCP, lengtepunten, evenwichtigheid) | ✅ 10 tests groen          |
+| Shuffle met CSPRNG + FNV-1a audit (BigDeal v2.0 / WBF Law 6E4)    | ✅ 12 tests groen          |
+| Biedmotor                                                         | ✅ 10 tests groen          |
+| Slagenspel                                                        | ⬜ Niet begonnen           |
+| Scoring                                                           | ⬜ Niet begonnen           |
+| Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling          |
+| Double dummy integratie                                           | ⬜ Niet begonnen           |
+| UI                                                                | 🧊 Bevroren (protocol B9) |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -40,7 +40,7 @@ npm test
 npm run typecheck
 ```
 
-Verwacht: 23 tests groen, typecheck schoon, working tree clean.
+Verwacht: all tests groen, typecheck schoon, working tree clean.
 
 ---
 
@@ -68,17 +68,23 @@ MyBridge/
 │   └── HANDOFF.md                       ← dit bestand
 ├── src/
 │   ├── types/
-│   │   └── cards.ts                     ← Kaart, Kleur, Rang, Hand, HandBeoordeling
+│   │   ├──  pbn.ts                      ← PBN tag definities
+│   │   ├──  cards.ts                    ← Kaart, Kleur, Rang, Hand, HandBeoordeling
+|   |   └──  bidding.ts                  ← Bied-types voor MyBridge conform WBF Laws of Duplicate Bridge 2017 (Laws 17-23)
 │   ├── engine/
+|   |   |── bidding.ts                   ← Bied motor
 │   │   ├── evaluator.ts                 ← HCP, lengtepunten, evenwichtigheid
+│   │   ├── pbn.ts                       ← PBN 2.1 parser
 │   │   ├── random.ts                    ← CSPRNG, rejection sampling
 │   │   └── shuffle.ts                   ← Fisher-Yates + FNV-1a audit
 │   ├── ui/
 │   ├── App.tsx
 │   └── main.tsx
 ├── test/
+│   ├── bidding.test.ts                  ← 10 tests
 │   ├── empty.test.ts
 │   ├── evaluator.test.ts                ← 10 tests
+│   ├── pbn.test.ts                      ← 6 tests
 │   └── shuffle.test.ts                  ← 12 tests
 ├── BUGS.md                              ← parkeerplaats voor UI-irritaties
 ├── DECISIONS.md                         ← besluitenlog
@@ -118,20 +124,9 @@ MyBridge/
 
 ---
 
-## 7. Volgende stap: Sessie 3
+## 7. Volgende stap: Sessie 4/Opdracht 5
 
-**Biedmotor — types en biedlegaliteit.** Geen biedregels, geen conventies.
-
-| Onderdeel | Inhoud                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Bestanden | `src/types/bidding.ts`, `src/engine/bidding.ts`, `test/bidding.test.ts`                                                                                            |
-| Kern      | `checkBiedLegaliteit()`, `geefLegaleBiedingen()`                                                                                                                   |
-| Wetbasis  | Laws of Duplicate Bridge 2017, Laws 17-23                                                                                                                          |
-| Specifiek | Law 18B (bod overtreft vorige bod), 18C/D (voldoende/onvoldoende), 18E (rang van kleuren), Law 19 (dubbelen alleen op laatste bod), Law 36 (ongeoorloofde dubbels) |
-| Bron      | https://www.worldbridge.org/wp-content/uploads/2017/03/2017LawsofDuplicateBridge-nohighlights.pdf                                                                  |
-| Doel      | 10+ tests groen, waaronder de invariant dat de motor nooit een illegaal bod kan produceren                                                                         |
-
-Daarna, in volgorde van voorkeur: PBN-parser (om echte toernooidealings als testfixtures te gebruiken), dan biedregels met DSL en prioriteit, dan slagspel (Law 44, bekenningsplicht).
+**
 
 ---
 

@@ -123,3 +123,29 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 #### Wat is open
 - Biedconventies (Stayman, Jacoby Transfers, etc.) en beëindiging van de veiling (3 opeenvolgende passen na een contractbod, Law 17D).
 - Koppeling van biedingen aan specifieke windrichtingen (N, O, Z, W).
+
+---
+
+### [2026-10-28] Sessie 05: PBN 2.1 Parser (Specificatie PBN 2.1)
+
+#### Wat is gedaan
+- `src/types/pbn.ts`:
+  - Typen `PbnTag`, `PbnHand`, `PbnOptimumResult`, `PbnDeal` en `PbnParserResult` gedefinieerd conform PBN 2.1 specificatie.
+  - Geen `any` toegepast (`optimumResults` getypeerd als `PbnOptimumResult[]`).
+- `src/engine/pbn.ts`:
+  - `parsePBN(pbnText: string): PbnDeal[]`: parset PBN 2.1 invoer met ondersteuning voor meerdere deals per bestand, witregel-scheidingen, en het negeren van commentaarregels (`;`).
+  - `parseHand(handString: string)`: flexibele handparser voor lege handen (`"-"` of `""`), token-formaat (`"SK.SQ.HA"` of `"SA SK SQ"`) en standaard dot-separated PBN formaat (`S.H.D.C`). Normaliseert `"10"` naar `"T"`.
+  - `extractTags(deal: PbnDeal)`: extraheert en normaliseert dealer ('N'|'S'|'E'|'W'), vulnerable ('None'|'NS'|'EW'|'All'), board en result.
+  - `validatePbnDeal(deal: PbnDeal)`: valideert dat gevulde handen exact 13 kaarten tellen en geen dubbele kaarten bevatten over de vier windrichtingen.
+- `test/pbn.test.ts`:
+  - 6 tests geïmplementeerd ter dekking van testgevallen a) t/m f).
+  - Test-first (B2) doorlopen: eerst 6 falende tests geregistreerd, daarna groen gemaakt.
+- Verificatie: `npm test` slaagt volledig (39/39 tests groen over 5 test suites), `npm run typecheck` schoon.
+
+#### Wat is besloten
+- **PBN 2.1 Specificatie**: De parser volgt de officiële PBN 2.1 specificatiestandaard (Sackab / TisTis testfixtures).
+- **Geen Spelregel-logica in Parser**: Conform prompt en B13 is dit puur data-extractie en parsing; er worden geen dealer-rotaties of kwetsbaarheden berekend.
+- **Normalisatie van Rang 10 naar T**: In PBN 2.1 is `T` de canonieke rang voor 10. `parseHand` normaliseert `10` naar `T` zodat elke kaart precies 1 teken in beslag neemt in de suit-strings (`s`, `h`, `d`, `c`).
+
+#### Wat is open
+- Vertaling van geparste PBN-deals naar de interne engine-types (`Kaart[]`, handevaluatie en veilingstatus).
