@@ -2,6 +2,8 @@
 
 Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en sessie-samenvattingen conform protocol B1, B3 en B8.
 
+---
+
 ## 2026-10-27
 
 | Onderwerp | Beslissing | Reden |
@@ -14,13 +16,9 @@ Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en ses
 ## 2026-10-28	
 Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële 2017-pdf vóór ze in code, commentaar of documentatie komen. Eerdere verwijzing "Art. 35-37" was fout; correct is Laws 17-23 voor de veiling
 
-
----
-
 ### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
 
 #### Wat is gedaan
-
 - TypeScript configuratie verscherpt naar `strict: true` (geen `any`, geen `@ts-ignore`).
 - `vitest` toegevoegd als test runner in `devDependencies` en testscript geconfigureerd (`npm test` -> `vitest run`).
 - Basis mappenstructuur opgezet:
@@ -34,12 +32,10 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 - Verificatie uitgevoerd: `npm test` en `tsc --noEmit` beide groen.
 
 #### Wat is besloten
-
 - **Dependency Rechtvaardiging (B3)**: `vitest` is toegevoegd aan `devDependencies` om snelle, ESM-native unit testing met TypeScript-ondersteuning te bieden conform eis van Vitest als test runner.
 - **Architectuur**: Geen bridge-domeinlogica in deze sessie; louter infrastructuur conform opdracht.
 
 #### Wat is open
-
 - Specificatie en implementatie van de eerste bridge-engine module (conform test-first B2).
 
 ---
@@ -47,7 +43,6 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 ### [2026-10-27] Sessie 02: Kaarten-types, Meertaligheid en Handevaluatie
 
 #### Wat is gedaan
-
 - `src/types/cards.ts`:
   - Enums `Kleur` ('schoppen', 'harten', 'ruiten', 'klaveren') en `Rang` ('A' t/m '2').
   - Interface `Kaart`, type `Hand`, interface `HandBeoordeling` met `zarPunten: number`.
@@ -65,13 +60,11 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 - Verificatie: `npm test` slaagt volledig (11/11 tests groen), `tsc --noEmit` schoon.
 
 #### Wat is besloten
-
 - **Domeintermen & Meertaligheid (B10)**: Interne enums gebruiken Nederlandse domeintermen (`Kleur.Schoppen`, etc.). Meertaligheid wordt gerealiseerd via de `KLEUR_VERTALINGEN` mapping zodat weergave in UI en export formaten (bv. PBN) in elke taal accuraat kan functioneren zonder de interne types te vervuilen.
 - **ZAR Punten Formule**: Conform Zar Petkov standaard: `ZAR = HCP + Controls + (L1 + L2) + (L1 - L4)` waarbij Aas = 2 controls en Heer = 1 control.
 - **Geen extra mutaties/dependencies**: Volledig pure functies zonder neveneffecten, geen nieuwe dependencies geïnstalleerd.
 
 #### Wat is open
-
 - Uitbreiding van handevaluatie met fit-afhankelijke steun- en kortepunten bij bewezen 8+ fit.
 - Volgende module: biedregels of kaartverdeling/deck-generatie.
 
@@ -80,7 +73,6 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 ### [2026-10-27] Sessie 03: BigDeal-compliant deal generator v2.0 (WBF Law 6E4)
 
 #### Wat is gedaan
-
 - `src/engine/random.ts`:
   - `getBytes(length: number): Uint8Array`: veilige OS entropy buffer via `crypto.getRandomValues`.
   - `getUnbiasedRandomInt(max: bigint): bigint`: uniforme random integer in `[0, max)` via rejection sampling op minimaal 128-bits entropy (`2^128`), zonder modulo bias.
@@ -96,12 +88,38 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
   - Test l toont aan dat handverdelingen niet kunstmatig 'gebalanceerd' worden.
 
 #### Wat is besloten
-
 - **Implementeer BigDeal-compliant deal generator v2.0**: De generator volgt strikt de specificaties van Hans van Staveren en EuroBridge / WBF standaard.
 - **Waarom CSPRNG vereist is (Law 6E4)**: WBF Law 6E4 verbiedt voorspelbare of pseudo-willekeurige generatoren met kleine cycli (zoals standaard LCG of PRNG's gebaseerd op tijdsintervallen). OS cryptografische entropy (`crypto.getRandomValues`) garandeert onafhankelijke deals die niet van tevoren te reconstrueren zijn.
 - **Waarom 96 bits random entropy (marge voor D ≈ 10^28)**: Het totale aantal verschillende bridge-deals bedraagt $D = \frac{52!}{(13!)^4} \approx 5.36 \times 10^{28} \approx 2^{95.4}$. Een seed van minimaal 96 bits (12 bytes) is wiskundig noodzakelijk om elke mogelijke deal in het universum van bridge te kunnen adresseren zonder verlies van potentiële uitkomsten.
 - **Waarom rejection sampling (geen modulus bias)**: Een eenvoudige modulo-operatie (`rand % N`) leidt tot een statistische bias in het voordeel van lagere getallen wanneer het bereik van de willekeurige bron geen exact veelvoud is van $N$. Door rejection sampling met een drempelwaarde $L - (L \pmod N)$ te hanteren op een 128-bits getal, is de verdeling zuiver uniform en de modulo bias exact nul.
 
 #### Wat is open
-
 - Verdeling van de 52 kaarten naar gestructureerde spelertafels (Noord, Oost, Zuid, West stoelen) met kwetsbaarheid en dealer-rotatie.
+
+---
+
+### [2026-10-28] Sessie 04: Biedmotor: Types & Biedlegaliteit (WBF Laws 18, 19, 36)
+
+#### Wat is gedaan
+- `package.json`: script `"typecheck": "tsc --noEmit"` toegevoegd conform werkwijze-eis.
+- `src/types/bidding.ts`:
+  - Enums `BodType` ('bod', 'pas', 'double', 'redouble') en `Kleur` ('schoppen', 'harten', 'ruiten', 'klaveren', 'sans_atout').
+  - Interfaces `Bieding`, `BiedContext` en type `BodLegaliteit` ('legaal', 'onvoldoende', 'redundant', 'illegal_bekent_plicht').
+- `src/engine/bidding.ts`:
+  - `getVolgordeVanKleuren()`: retourneert denominatierang klaveren < ruiten < harten < schoppen < sans atout (Law 18E).
+  - `isBodHoogGenoeg(huidig, vorige)`: valideert niveaustijging of denominatiestijging bij gelijk niveau (Law 18B/18D/18E).
+  - `checkBiedLegaliteit(bod, context)`: toetst toelaatbaarheid van pas, contractbiedingen (voldoende vs onvoldoende vs redundant), double (alleen na tegenstandersbod, Law 19A / Law 36) en redouble (alleen na tegenstanders double, Law 19B / Law 36).
+  - `geefLegaleBiedingen(context)`: levert alle geldige biedingen (pas, dbl/rdbl indien toelaatbaar, en alle voldoende contractbiedingen).
+- `test/bidding.test.ts`:
+  - 10 tests toegevoegd die alle 10 scenario's a) t/m j) dekken.
+  - Test-first (B2) doorlopen: eerst 10 falende tests getoond, daarna groen gemaakt.
+- Verificatie: `npm test` slaagt volledig (33/33 tests groen over 4 test suites), `npm run typecheck` schoon.
+
+#### Wat is besloten
+- **WBF Law 2017 Referenties (B13)**: Alle spelregels dragen expliciet geverifieerde wetcommentaren in code en tests (Law 18B, 18C, 18D, 18E, 19A, 19B, 36).
+- **Pure functies (B10)**: Geen mutaties van de `BiedContext`, geen I/O, geen conventies of heuristieken in deze legaliteitslaag.
+- **Tegenstanders vs Partner bij Double/Redouble**: Afstandsberekening in `biedverloop` modulo 2 bepaalt of de voorafgaande actie van een tegenstander (oneven afstand) of partner (even afstand) kwam, ter afdwinging van Law 19A/B en Law 36.
+
+#### Wat is open
+- Biedconventies (Stayman, Jacoby Transfers, etc.) en beëindiging van de veiling (3 opeenvolgende passen na een contractbod, Law 17D).
+- Koppeling van biedingen aan specifieke windrichtingen (N, O, Z, W).

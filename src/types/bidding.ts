@@ -1,0 +1,34 @@
+/**
+ * Bied-types voor MyBridge conform WBF Laws of Duplicate Bridge 2017 (Laws 17-23).
+ */
+
+export enum BodType {
+  Bod = 'bod',
+  Pas = 'pas',
+  Double = 'double',
+  Redouble = 'redouble',
+}
+
+export enum Kleur {
+  Schoppen = 'schoppen',
+  Harten = 'harten',
+  Ruiten = 'ruiten',
+  Klaveren = 'klaveren',
+  SansAtout = 'sans_atout',
+}
+
+export interface Bieding {
+  type: BodType;
+  niveau?: number; // 1-7, alleen bij type 'bod'
+  kleur?: Kleur; // alleen bij type 'bod'
+  alert?: boolean; // conventioneel bod
+}
+
+export interface BiedContext {
+  biedverloop: Bieding[]; // historisch verloop van deze veiling
+  isAanBod: boolean; // true als huidige speler mag bieden
+  isGedoubleerd: boolean; // is het laatstelijke bod double
+  isRegedoubleerd: boolean; // is het laatstelijke bod redouble
+}
+
+export type BodLegaliteit = 'legaal' | 'onvoldoende' | 'redundant' | 'illegal_bekent_plicht';

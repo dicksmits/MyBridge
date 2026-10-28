@@ -86,4 +86,17 @@ Reden: UI-werk is zichtbaar en bevredigend, engine-werk is onzichtbaar en taai. 
 | Bouwer | AI | Implementeert binnen de scope, schrijft tests, rapporteert eerlijk |
 | Poortwachter | Tests + CI | Objectief oordeel of iets werkt |
 
+### B13. Wetreferenties
+- Elke implementatie van een spelregel draagt een commentaar met het
+  wetartikel, in de vorm `// Law 18E: rank of the denominations`.
+- Artikelnummers worden **altijd** geverifieerd tegen de officiële brontekst
+  (Laws of Duplicate Bridge 2017) voordat ze in code, commentaar of
+  documentatie komen. Nooit uit het hoofd.
+- Verwijst de AI naar een artikel dat niet in de brontekst terug te vinden is,
+  dan is dat een **drift-signaal**: stop de sessie en corrigeer de referentie
+  voordat je verder bouwt.
+- Geldt alleen waar de code daadwerkelijk een wettelijke regel implementeert.
+  Datastructuren, naamgeving en prestatie-optimalisaties hebben geen
+  wetartikel nodig.
+
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
