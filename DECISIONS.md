@@ -19,18 +19,18 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 
 ## 2026-10-29
 
-| Onderwerp              | Beslissing                            | Reden                                                                                                                             |
-| ----------------------:| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Board cyclus           | WBF Standard Board Set 1-16 (Law 2)   | Aanvankelijk verkeerdelijk 1-28 vermeld; gecorrigeerd door gebruiker                                                              |
-| Vulnerability-mapping  | Lookup tabel, geen eenvoudige formule | Dealer is mod 4, maar vulnerable is mod 16 met niet-lineair patroon                                                               |
-| Ongeldig boardnummer   | `throw new Error(...)`                | Protocol B10: duidelijke fout boven stille `undefined`                                                                            |
-| `standardSet`-veld     | Geschrapt uit BoardInfo               | Semantiek onduidelijk; elk board krijgt een rotatie via modulo                                                                    |
-| Canonieke weteditie    | Engelstalige WBF Laws 2017            | Nederlandse NBB-vertaling (3e druk) wijkt af in Law 6: 6E2/6E3 samengevoegd, 6E4 genummerd als 6E3                                |
-| Vorm van wetverwijzing | Nummer + sectiekop                    | Kop blijft stabiel bij hernummering; nummer alleen is fragiel                                                                     |
-| Spelertype unify       | `Speler` in plaats van `Bieder`       | Eén naam voor één concept — `Bieder` en `Speler` waren synoniem (`north \| south \| east \| west`), dit creëerde dubbele waarheid |
-| Contract extraction    | Toegevoegd aan bidding-engine         | Scoring vereist `FinalContract` met level, suit, declarer, doubled/redoubled status                                               |
-| Integratietest scope | Score validatie met PBN tags, geen [Play]-parsen | Strong: 550 matches PBN tag; Weak: [Play] niet getest |
-| Deal-tag overschrijving | Always overwrite (Deal > individuele tags) | Toernooifiles gebruiken "?"; toekomstige conflicten thrownen mogelijk |
+| Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
+| -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Board cyclus            | WBF Standard Board Set 1-16 (Law 2)              | Aanvankelijk verkeerdelijk 1-28 vermeld; gecorrigeerd door gebruiker                                                              |
+| Vulnerability-mapping   | Lookup tabel, geen eenvoudige formule            | Dealer is mod 4, maar vulnerable is mod 16 met niet-lineair patroon                                                               |
+| Ongeldig boardnummer    | `throw new Error(...)`                           | Protocol B10: duidelijke fout boven stille `undefined`                                                                            |
+| `standardSet`-veld      | Geschrapt uit BoardInfo                          | Semantiek onduidelijk; elk board krijgt een rotatie via modulo                                                                    |
+| Canonieke weteditie     | Engelstalige WBF Laws 2017                       | Nederlandse NBB-vertaling (3e druk) wijkt af in Law 6: 6E2/6E3 samengevoegd, 6E4 genummerd als 6E3                                |
+| Vorm van wetverwijzing  | Nummer + sectiekop                               | Kop blijft stabiel bij hernummering; nummer alleen is fragiel                                                                     |
+| Spelertype unify        | `Speler` in plaats van `Bieder`                  | Eén naam voor één concept — `Bieder` en `Speler` waren synoniem (`north \| south \| east \| west`), dit creëerde dubbele waarheid |
+| Contract extraction     | Toegevoegd aan bidding-engine                    | Scoring vereist `FinalContract` met level, suit, declarer, doubled/redoubled status                                               |
+| Integratietest scope    | Score validatie met PBN tags, geen [Play]-parsen | Strong: 550 matches PBN tag; Weak: [Play] niet getest                                                                             |
+| Deal-tag overschrijving | Always overwrite (Deal > individuele tags)       | Toernooifiles gebruiken "?"; toekomstige conflicten thrownen mogelijk                                                             |
 
 ## 
 
@@ -210,6 +210,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 #### Wat is open
 
 - Koppeling van dealer en kwetsbaarheid aan de biedmotor en veilingcontext (kwetsbaarheidsafhankelijke scores en strafpunten).
+- **Opmerking**: Oorspronkelijk 28 boards vermeld, maar dit was onjuist. Zie sessie 06b voor correctie naar 16-board cyclus conform Law 2.
 
 ---
 
@@ -244,6 +245,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 #### Wat is open
 
 - Koppeling van dealer en kwetsbaarheid aan veilingcontext en scoretabellen.
+- **Impact op eerdere sessies**: Sessie 06 bevatte onjuiste informatie over 28-board cyclus. Deze correctie (06b) is de bron van waarheid voor kwetsbaarheidsberekening.
 
 ---
 
@@ -332,6 +334,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 ### [2026-10-28] Sessie 09: Duplicate Bridge Basisscoring (WBF Law 77: Duplicate Bridge Scoring Table)
 
 #### Wat is gedaan
+
 - `src/types/scoring.ts`:
   - Interface `ScoreBreakdown` gedefinieerd (`trickScore`, `overtrickScore`, `gameBonus`, `partscoreBonus`, `slamBonus`, `insultBonus`, `penaltyScore`).
   - Interface `ContractScore` gedefinieerd (`contract`, `tricksMade`, `isVulnerable`, `contractMade`, `tricksDifference`, `breakdown`, `score`, `nsScore`, `ewScore`).
@@ -366,6 +369,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 - Verificatie: `npm test` slaagt volledig (100/100 tests groen over 8 test suites), `npm run typecheck` schoon.
 
 #### Wat is besloten
+
 - **WBF Law Referenties (B13)**:
   - `// Law 77 (Duplicate Bridge Scoring Table)`
 - **Spelersperspectief & Signering**: De score is positief bij gemaakt contract en negatief bij down. `nsScore` en `ewScore` worden direct berekend zodat toernooistaten en cross-imp / matchpoints berekeningen niet zelf de leiderpartij hoeven uit te rekenen.
@@ -373,6 +377,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 - **Flexibele kwetsbaarheidsinvoer**: `calculateScore` accepteert zowel een `boolean` (`isVulnerable`) als een `Vulnerability` string (`'None' | 'NS' | 'EW' | 'All'`), wat integratie met de board-dealer rotatie direct ondersteunt.
 
 #### Wat is open
+
 - Toernooiscoring: Matchpoints (MP) berekening en International Match Points (IMP, Law 78: Methods of Scoring and Law 78B: IMP Scale).
 - Complete spellus (veiling -> slagenspel 13 slagen -> automatische scoreberekening).
 
@@ -381,6 +386,7 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 ### [2026-10-28] Sessie 10: End-to-End Integratietests en PBN Pipeline Verificatie
 
 #### Wat is gedaan
+
 - Officiële PBN testfixtures opgehaald en opgeslagen in `test/fixtures/`:
   - `test/fixtures/optimum_play.pbn`: Cap Gemini World Top Tournament 1998, Board 16 met veiling, 4 gespeelde slagen, [Result "NS 11"] en [Score "NS +550"].
   - `test/fixtures/optimum_result.pbn`: 99 deals met Optimum Result Tables en handverdelingen.
@@ -392,9 +398,10 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
   2. **Echte toernooifixture `optimum_play.pbn`**: board 16 Law 2 controle (Dealer W, Vul EW), veiling contract 5CX declarer North, 11 slagen gemaakt en verificatie van score +550 tegen `[Score "NS +550"]`.
   3. **Bulk toernooifixture `optimum_result.pbn`**: parsing van 99 deals, verificatie van alle borden tegen de Law 2 16-board cyclus, en score-validatie op Board 1.
 - Test-first (B2) doorlopen: falende tests geregistreerd in de Red phase en opgelost.
-- Verificatie: `npm test` slaagt voor alle 103 tests over 9 test suites, `tsc --noEmit` is schoon.
+- Verificatie: `npm test` slaagt voor alle 108 tests over 9 test suites, `tsc --noEmit` is schoon.
 
 #### Wat is besloten
+
 - **WBF Law Referenties (B13)**:
   - `// Law 2: The duplicate boards — markings for dealer and vulnerability`
   - `// Law 19: Doubling and redoubling — affects scoring but not contract`
@@ -407,6 +414,5 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 - **Geen externe dependencies**: Alleen standaard Node `fs`/`path` binnen testfixtures.
 
 #### Wat is open
+
 - Toernooiberekening: IMP (Law 78B) en Matchpoints (MP) berekening over meerdere tafels.
-
-
