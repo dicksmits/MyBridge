@@ -63,57 +63,29 @@ Verwacht: all tests groen, typecheck schoon, working tree clean.
 
 ## 4. Repo-indeling
 
+De werkelijke bestandslijst staat in git. Genereer hem wanneer je hem nodig hebt:
+
 ```
-MyBridge/
-├── docs/
-│   ├── 00_PRINCIPLES_AND_PROTOCOL.md    ← bindend protocol
-│   └── HANDOFF.md                       ← dit bestand
-├── src/
-│   ├── types/
-│   │   ├──  pbn.ts                      ← PBN tag definities
-│   │   ├──  cards.ts                    ← Kaart, Kleur, Rang, Hand, HandBeoordeling
-│   │   ├──  play.ts                     ← slagenspel
-|   │   ├──  scoring.ts                  ← Scoring (WBF Law 77)
-|   │   ├──  tournament.ts               ← MP/IMP Scoring (WBF Law 78)
-|   |   └──  bidding.ts                  ← Bied-types voor MyBridge conform WBF Laws of Duplicate Bridge 2017 (Laws 17-23)
-│   ├── engine/
-|   |   |── bidding.ts                   ← Bied motor
-│   │   ├── evaluator.ts                 ← HCP, lengtepunten, evenwichtigheid
-│   │   ├── pbn.ts                       ← PBN 2.1 parser
-│   │   ├── play.ts                      ← Slagen (WBF Law44)
-|   │   ├──  scoring.ts                  ← Scoring (WBF Law 77)
-│   │   ├── random.ts                    ← CSPRNG, rejection sampling
-|   │   ├──  tournament.ts               ← MP/IMP Scoring (WBF Law 78)
-│   │   └── shuffle.ts                   ← Fisher-Yates + FNV-1a audit
-│   ├── ui/
-│   ├── App.tsx
-│   └── main.tsx
-├── test/
-│   ├── bidding.test.ts                  ← 10 tests
-│   ├── empty.test.ts
-│   ├── evaluator.test.ts                ← 10 tests
-│   ├── pbn.test.ts                      ← 6 tests
-│   ├── play.test.ts                     ← 13 tests
-│   ├── scoring.test.ts                  ← 28 tests
-│   ├── tournament.test.ts               ← 18 tests
-│   └── shuffle.test.ts                  ← 12 tests
-├── BUGS.md                              ← parkeerplaats voor UI-irritaties
-├── DECISIONS.md                         ← besluitenlog
-├── LICENSES/                            ← licenties van derden
-├── LICENSE                              ← MIT
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
+git ls-files                                 # alle tracked bestanden
+git ls-files | sed 's|[^/]*$||' | sort -u    # alleen mappen
 ```
 
----
+Naamconventie: `src/engine/<onderwerp>.ts` hoort bij `test/<onderwerp>.test.ts`.
+
+Dat is stabiel, kort, en het kan niet uit de pas lopen. De structuur verandert misschien twee keer per jaar; de bestandslijst verandert elke sessie. 
+
+Als je de letterlijke boom toch wilt Dan niet met de hand, maar genereren:
+
+```
+tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
+```
 
 ## 5. Besluitenlog (samenvatting)
 
 > Volledige versie in `DECISIONS.md`.
 
 | Datum      | Beslissing                                                                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------- | -----------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
 | 2026-10-27 | Vite 5.4 in plaats van 8 — minder native binaries, bredere Node-compatibiliteit                                                                                         |
 | 2026-10-27 | Node-minimum vastgelegd in `engines`-veld                                                                                                                               |
 | 2026-10-27 | Vitest als testframework, omgeving `node`                                                                                                                               |
