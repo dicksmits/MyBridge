@@ -47,16 +47,16 @@ Verwacht: all tests groen, typecheck schoon, working tree clean.
 
 ## 3. Technische keuzes
 
-| Aspect       | Keuze                       | Reden                                                                                            |
-| ------------ | --------------------------- | ------------------------------------------------------------------------------------------------ |
-| Node         | 22 LTS (min. 20.19 / 22.12) | Vite vereist `node:util.styleText` (Node 20.12+)                                                 |
-| Vite         | 5.4, niet 8                 | Vite 8 gebruikt Rolldown met native binaries en strengere Node-eis. Bewust conservatief gekozen. |
-| Vitest       | 2.x                         | Compatibel met Vite 5                                                                            |
-| TypeScript   | 5.6, `strict: true`         | Geen `any`, geen `@ts-ignore`                                                                    |
-| Testomgeving | `node`                      | Engine-tests zijn puur; geen DOM nodig. Bij UI-tests omzetten naar `happy-dom`.                  |
-| Typecheck    | `npm run typecheck`         | Nooit `tsc` direct — een systeem-tsc schaduwt de lokale versie                                   |
-| Licentie     | MIT                         | Maximale vrijheid; Apache 2.0 van DDS is compatibel                                              |
-| Attributie   | `LICENSES/` map             | Apache 2.0-tekst + copyrightvermelding voor Bo Haglund (DDS)                                     |
+| Aspect       | Keuze                                                                                                                                                                                                                                                                                                                                   | Reden                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Node         | 22 LTS (min. 20.19 / 22.12)                                                                                                                                                                                                                                                                                                             | Vite vereist `node:util.styleText` (Node 20.12+)                                                 |
+| Vite         | 5.4, niet 8                                                                                                                                                                                                                                                                                                                             | Vite 8 gebruikt Rolldown met native binaries en strengere Node-eis. Bewust conservatief gekozen. |
+| Vitest       | 2.x                                                                                                                                                                                                                                                                                                                                     | Compatibel met Vite 5                                                                            |
+| TypeScript   | 5.6, `strict: true`                                                                                                                                                                                                                                                                                                                     | Geen `any`, geen `@ts-ignore`                                                                    |
+| Testomgeving | `node`                                                                                                                                                                                                                                                                                                                                  | Engine-tests zijn puur; geen DOM nodig. Bij UI-tests omzetten naar `happy-dom`.                  |
+| Typecheck    | `npm run typecheck``********Huidig sessienummer:******** 10 (afgerond) — volgende wordt 11********Conventie:******** Doorlopende nummering in DECISIONS.md, één entry per sessie.********Aandachtspunt:******** AI Studio genereert autonoom sessienummers; controleer altijd tegen DECISIONS.md voordat je een nieuw nummer gebruikt.` | Nooit `tsc` direct — een systeem-tsc schaduwt de lokale versie                                   |
+| Licentie     | MIT                                                                                                                                                                                                                                                                                                                                     | Maximale vrijheid; Apache 2.0 van DDS is compatibel                                              |
+| Attributie   | `LICENSES/` map                                                                                                                                                                                                                                                                                                                         | Apache 2.0-tekst + copyrightvermelding voor Bo Haglund (DDS)                                     |
 
 ---
 
@@ -153,6 +153,13 @@ MyBridge/
 
 **5. Te veel wijzigingen tegelijk.** De architect gaf vier wijzigingen in één bericht, waarna niet meer te achterhalen was welke het brak. Dat is exact wat protocol B3 verbiedt.
 → *Maatregel:* één wijziging, dan verifiëren, dan de volgende. Geldt ook voor de architect.
+
+**6. Sessienummers.** **Huidig sessienummer:** 10 (afgerond) — volgende wordt 11
+**Conventie:** Doorlopende nummering in DECISIONS.md, één entry per sessie.
+**Aandachtspunt:** AI Studio genereert autonoom sessienummers; controleer altijd tegen DECISIONS.md voordat je een nieuw nummer gebruikt.
+
+
+
 
 ---
 

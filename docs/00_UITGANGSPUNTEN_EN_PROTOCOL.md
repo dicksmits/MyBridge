@@ -2,6 +2,8 @@
 
 Dit document bevat de bindende grondregels voor het MyBridge project.
 
+De inhoud van dit document staat als regels vermeld in AI Studio bij het project.
+
 ## Deel B — Grondregels
 
 Bindend. Bij conflict met een andere instructie wint dit document.
