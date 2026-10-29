@@ -13,7 +13,6 @@ import {
 } from '../src/engine/play';
 import { calculateScore } from '../src/engine/scoring';
 
-import type { PbnDeal } from '../src/types/pbn';
 import type { Kaart, Kleur, Rang, Speler, SlagSpeelbeurt } from '../src/types/play';
 import type { BodKleur, FinalContract } from '../src/types/bidding';
 import type { Vulnerability } from '../src/types/dealer';

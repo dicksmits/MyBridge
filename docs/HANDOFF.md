@@ -158,8 +158,7 @@ MyBridge/
 **Conventie:** Doorlopende nummering in DECISIONS.md, één entry per sessie.
 **Aandachtspunt:** AI Studio genereert autonoom sessienummers; controleer altijd tegen DECISIONS.md voordat je een nieuw nummer gebruikt.
 
-
-
+**7. Committen zonder check.** In sessie 10 heb ik gecommit terwijl de typecheck rood was. Oorzaak: ik liep npm test en typecheck los en vergat de laatste. Maatregel: npm run check (typecheck + test in één commando) draaien vóór élke commit. Staand vereiste vanaf nu.
 
 ---
 
