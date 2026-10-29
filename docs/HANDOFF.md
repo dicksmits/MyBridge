@@ -2,7 +2,7 @@
 
 **Doel:** dit bestand is het geheugen van het project. Lees dit als eerste bij een nieuw gesprek, een nieuwe sessie, of na een pauze van weken.
 
-**Laatst bijgewerkt:** 28 oktober 2026
+**Laatst bijgewerkt:** 29 oktober 2026
 
 ---
 
@@ -29,6 +29,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Scoring                                                           | ⬜ Niet begonnen                               |
 | Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling                              |
 | Double dummy integratie                                           | ⬜ Niet begonnen                               |
+| Law 78: MP en IMP scoring                                         | ✅ 18 tests groen                              |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -73,6 +74,7 @@ MyBridge/
 │   │   ├──  cards.ts                    ← Kaart, Kleur, Rang, Hand, HandBeoordeling
 │   │   ├──  play.ts                     ← slagenspel
 |   │   ├──  scoring.ts                  ← Scoring (WBF Law 77)
+|   │   ├──  tournament.ts               ← MP/IMP Scoring (WBF Law 78)
 |   |   └──  bidding.ts                  ← Bied-types voor MyBridge conform WBF Laws of Duplicate Bridge 2017 (Laws 17-23)
 │   ├── engine/
 |   |   |── bidding.ts                   ← Bied motor
@@ -81,6 +83,7 @@ MyBridge/
 │   │   ├── play.ts                      ← Slagen (WBF Law44)
 |   │   ├──  scoring.ts                  ← Scoring (WBF Law 77)
 │   │   ├── random.ts                    ← CSPRNG, rejection sampling
+|   │   ├──  tournament.ts               ← MP/IMP Scoring (WBF Law 78)
 │   │   └── shuffle.ts                   ← Fisher-Yates + FNV-1a audit
 │   ├── ui/
 │   ├── App.tsx
@@ -92,6 +95,7 @@ MyBridge/
 │   ├── pbn.test.ts                      ← 6 tests
 │   ├── play.test.ts                     ← 13 tests
 │   ├── scoring.test.ts                  ← 28 tests
+│   ├── tournament.test.ts               ← 18 tests
 │   └── shuffle.test.ts                  ← 12 tests
 ├── BUGS.md                              ← parkeerplaats voor UI-irritaties
 ├── DECISIONS.md                         ← besluitenlog

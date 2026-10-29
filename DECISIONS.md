@@ -17,7 +17,7 @@ Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en ses
 
 Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële 2017-pdf vóór ze in code, commentaar of documentatie komen. Eerdere verwijzing "Art. 35-37" was fout; correct is Laws 17-23 voor de veiling
 
-## 2026-10-29
+## 2026-10-28
 
 | Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
 | -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,17 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 | Integratietest scope    | Score validatie met PBN tags, geen [Play]-parsen | Strong: 550 matches PBN tag; Weak: [Play] niet getest                                                                             |
 | Deal-tag overschrijving | Always overwrite (Deal > individuele tags)       | Toernooifiles gebruiken "?"; toekomstige conflicten thrownen mogelijk                                                             |
 
-## 
+## 2026-10-29
+
+| Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
+| -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Law 78C en 78D buiten scope | Niet geïmplementeerd in sessie 11 | 78C is triviaal optellen, 78D is toernooiadministratie (VP's) — beide apart van Law 78A/78B                                                |
+| Taal codebase  | De codebase werkt in principe met Nederlandse namen | Consistentie |
+| IMP Schaal (Law 78B) | 24 drempelwaarden `[10, ..., 3990]` | Eerste drempel >= verschil geeft IMPs (0..23), daarboven 24 IMPs conform WBF 2017 schema |
+| Matchpoint toekenning (Law 78A) | 2 units lager, 1 unit gelijk, 0 hoger | Exacte WBF Law 78A specificatie; max MP = 2 * (N - 1) |
+| Matchpoint N=1 randgeval | Max MP = 0, percentage = 0 | Voorkomt deling door nul en `NaN` (Protocol B10) |
+| Geen `-0` bij IMP-verschil | Normalisatie naar canoniek `0` | JavaScript IEEE 754 `-0` bij puntenverschillen <= 10 voorkomen ter bewaking van zuivere getalgelijkheid |
+
 
 ### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
 
@@ -415,4 +425,44 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 
 #### Wat is open
 
-- Toernooiberekening: IMP (Law 78B) en Matchpoints (MP) berekening over meerdere tafels.
+- Toernooiberekening: IMP (Law 78B) en Matchpoints (MP) berekening over meerdere tafels (opgepakt in Sessie 11).
+
+---
+
+### [2026-10-29] Sessie 11 — Law 78: IMP's en Matchpunten
+
+#### Wat is gedaan
+
+- `src/types/tournament.ts`:
+  - `ImpUitslag`: interface voor het resultaat van een IMP-berekening (`verschil: number`, `imp: number`).
+  - `MatchpointUitslag`: interface voor toernooiuitslag volgens Law 78A (`score`, `matchpoints`, `maxMatchpoints`, `percentage`, `positie`).
+- `src/engine/tournament.ts`:
+  - `IMP_DREMPELS`: constante readonly array met de 24 officiële WBF drempelwaarden `[10, 40, ..., 3990]`.
+  - `puntenNaarImp(verschil: number): number`: converteert een niet-negatief puntenverschil naar IMPs (0..24) conform WBF Law 78B. Gooit `RangeError` bij negatief verschil.
+  - `impVerschil(eerste: number, tweede: number): number`: berekent het gesigneerde IMP-verschil tussen twee scores, inclusief normalisatie ter voorkoming van `-0` bij verschillen $\le 10$. Garandeert symmetrie: `impVerschil(a, b) === -impVerschil(b, a)`.
+  - `berekenMatchpoints(scores: readonly number[]): MatchpointUitslag[]`: pure matchpoint-calculator conform WBF Law 78A (+2 per inferieure score, +1 per gelijke score, 0 per superieure score).
+    - Behoudt exact de volgorde van de invoer-array.
+    - Gooit `RangeError` bij een lege array.
+    - Handelt het randgeval $N=1$ deterministisch af (`maxMatchpoints: 0`, `percentage: 0`, geen `NaN`).
+    - Kent bij gedeelde scores dezelfde 0-gebaseerde positie toe (`positie = aantal scores hoger dan deze score`).
+- `test/tournament.test.ts`:
+  - 18 tests die alle vereiste scenario's dekken (a t/m r).
+  - Test-first (B2) doorlopen: falende test aangetoond in de Red phase (module niet aanwezig), waarna implementatie groen is gemaakt.
+- Verificatie: `npm test` slaagt voor alle 121 tests over 10 suites, `npm run typecheck` (`tsc --noEmit`) schoon, `compile_applet` geslaagd.
+
+#### Wat is besloten
+
+- **WBF Law Referenties (B13)**:
+  - `// Law 78A (Matchpoint Scoring)`: 2 eenheden voor lagere score, 1 voor gelijke, 0 voor hogere score. Max MP = $2 \times (N - 1)$.
+  - `// Law 78B (International Matchpoint Scoring)`: WBF-conversieschaal met 24 drempels voor 0 t/m 24 IMPs.
+- **Law 78C en 78D Buiten Scope**: Total Point Scoring (78C) en toernooivoorwaarden / VP-schalen (78D) vallen buiten deze sessie conform eerdere registratie.
+- **Pure functies (B10)**: Geen mutatie van de invoer-array in `berekenMatchpoints`, geen I/O of toernooistatus.
+- **Voorkomen van IEEE 754 `-0` (B10)**: Bij kleine negatieve puntenverschillen (bijv. -10) converteerde `puntenNaarImp(10)` naar `0`, wat bij `-puntenNaarImp(...)` resulteerde in `-0`. Dit is expliciet genormaliseerd naar `0` voor canonieke getalgelijkheid.
+- **Wiskundige Invarianten**:
+  - Som van alle matchpoints in een veld is exact $N \times (N - 1)$.
+  - Gemiddeld percentage in elk veld met $N > 1$ is exact $50\%$ ($\sum \text{percentage} = N \times 50$).
+
+#### Wat is open
+
+- Integratie van Law 78 functies in de toernooipijplijn en cross-IMP / butler berekeningen over complete PBN-sessies.
+
