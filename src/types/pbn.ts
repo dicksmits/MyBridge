@@ -35,6 +35,8 @@ export interface PbnDeal {
   bids?: string[];
   result?: string;
   optimumResults?: PbnOptimumResult[];
+  playTag?: string;
+  playLines?: string[];
 }
 
 export type PbnParserResult = PbnDeal[];

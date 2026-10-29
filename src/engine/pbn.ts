@@ -204,6 +204,9 @@ export function parsePBN(pbnText: string): PbnDeal[] {
   let currentHands = { north: '', south: '', east: '', west: '' };
   let currentBids: string[] = [];
   let inAuction = false;
+  let currentPlayTag: string | undefined;
+  let currentPlayLines: string[] = [];
+  let inPlay = false;
 
   function sluitHuidigeDealAf(): void {
     if (currentTags.length === 0) {
@@ -217,6 +220,11 @@ export function parsePBN(pbnText: string): PbnDeal[] {
 
     if (currentBids.length > 0) {
       deal.bids = [...currentBids];
+    }
+
+    if (currentPlayTag) {
+      deal.playTag = currentPlayTag;
+      deal.playLines = [...currentPlayLines];
     }
 
     // Extraheer dealer, vulnerable, board, result
@@ -233,6 +241,9 @@ export function parsePBN(pbnText: string): PbnDeal[] {
     currentHands = { north: '', south: '', east: '', west: '' };
     currentBids = [];
     inAuction = false;
+    currentPlayTag = undefined;
+    currentPlayLines = [];
+    inPlay = false;
   }
 
   // Regex voor PBN-tag: [TagName "TagValue"]
@@ -284,8 +295,14 @@ export function parsePBN(pbnText: string): PbnDeal[] {
         vulHandenUitDealTag(tagValue, currentHands);
       } else if (tagName === 'AUCTION') {
         inAuction = true;
+        inPlay = false;
+      } else if (tagName === 'PLAY') {
+        inPlay = true;
+        inAuction = false;
+        currentPlayTag = tagValue;
       } else {
         inAuction = false;
+        inPlay = false;
       }
     }
 
@@ -298,6 +315,14 @@ export function parsePBN(pbnText: string): PbnDeal[] {
         } else if (!token.startsWith('{') && !token.startsWith(';')) {
           currentBids.push(token);
         }
+      }
+    }
+
+    // Als de regel geen tags bevatte maar we zijn in play-modus: verzamel speelregels
+    if (!foundTagOnLine && inPlay) {
+      currentPlayLines.push(trimmed);
+      if (trimmed.includes('*')) {
+        inPlay = false;
       }
     }
   }

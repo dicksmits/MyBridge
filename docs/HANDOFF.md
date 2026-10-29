@@ -30,6 +30,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling                              |
 | Double dummy integratie                                           | ⬜ Niet begonnen                               |
 | Law 78: MP en IMP scoring                                         | ✅ 18 tests groen                              |
+| PBN Play-record parser in sessie 12                               | ✅ 17 tests groen                              |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -107,7 +108,9 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ---
 
-## 7. Volgende stap: integratie& testen
+## 7. Volgende stap:
+
+Sessie 13: Integratie `reconstrueerSlagen()` in end-to-end integratietest met automatische scorevalidatie
 
 ---
 

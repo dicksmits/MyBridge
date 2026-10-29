@@ -42,6 +42,17 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 | Matchpoint toekenning (Law 78A) | 2 units lager, 1 unit gelijk, 0 hoger | Exacte WBF Law 78A specificatie; max MP = 2 * (N - 1) |
 | Matchpoint N=1 randgeval | Max MP = 0, percentage = 0 | Voorkomt deling door nul en `NaN` (Protocol B10) |
 | Geen `-0` bij IMP-verschil | Normalisatie naar canoniek `0` | JavaScript IEEE 754 `-0` bij puntenverschillen <= 10 voorkomen ter bewaking van zuivere getalgelijkheid |
+| PBN Deal-parsing | Correct — W-N-E-S volgorde | `vulHandenUitDealTag` gebruikt `['north','east','south','west']` met modulo-wraparound |
+| Play-parsing | Geïmplementeerd in sessie 12 | `[Play]`-tag en speelregels worden geëxtraheerd in `parsePBN()` |
+| Play-kolomvolgorde | PBN 2.1 sectie 3.5.2 | Tagwaarde bepaalt kolom 0, overige 3 kolommen volgen met de klok mee |
+| Speelvolgorde reconstructie | WBF Law 44 | Eerste slag geleid door `[Play]` leider (Law 44A); vervolgslagen geleid door slagwinnaar (Law 44G) |
+| Onvolledige speeldata | Ondersteund via `volledig: boolean` | Onvolledige toernooiverlopen (< 13 slagen zoals 4 slagen in `optimum_play.pbn`) worden geaccepteerd |
+| Play-tag structuur | Vaste kolommen (1 = openingsleider, daarna kloksgewijs) | Spec: openingsleider links uitgelijnd; fixture bevestigt alle 16 kaarten per kolom |
+| Speelvolgorde binnen slag | Reconstructie via Law 44G (winnaar vorige slag leidt volgende) | North wint slag 2 met C7, maar regel 3 begint met East's S6 |
+| Afgebroken speelverloop | Niet ondersteund — gooit Error bij ongelijke aantallen | B10: expliciet falen; zie BUGS.md voor alternatief |
+| Play-record types | `Speelverloop`, `GespeeldeSlag`, `GespeeldeKaart` | Nieuw bestand `src/types/play-record.ts` |
+| Play-record engine | `parsePlayTags`, `reconstrueerSlagen` | Nieuw bestand `src/engine/play-record.ts` |
+| Testdekking sessie 12 | 17 tests, alle randgevallen gedekt | Fixture-integratie, purity, grenswaarden, Law 44A/E/F/G |
 
 
 ### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
@@ -465,4 +476,51 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 #### Wat is open
 
 - Integratie van Law 78 functies in de toernooipijplijn en cross-IMP / butler berekeningen over complete PBN-sessies.
+
+---
+
+### [2026-10-29] Sessie 12: [Play]-parser en reconstructie van de speelvolgorde (WBF Law 44 & PBN 2.1)
+
+#### Wat is gedaan
+
+- `src/types/play-record.ts`:
+  - Interface `GespeeldeKaart`: `{ speler: Speler; kaart: Kaart }`.
+  - Interface `GespeeldeSlag`: `{ slagNummer: number; leider: Speler; kaarten: GespeeldeKaart[]; winnaar: Speler; winnendeKaart: Kaart; reden: 'hoogste_voorgespeelde_kleur' | 'hoogste_troef' }`.
+  - Interface `Speelverloop`: `{ eersteLeider: Speler; troef?: Kleur; slagen: GespeeldeSlag[]; volledig: boolean; slagenPerPartij: { ns: number; ew: number } }`.
+- `src/types/pbn.ts`:
+  - `PbnDeal` uitgebreid met optionele velden `playTag?: string;` en `playLines?: string[];`.
+- `src/engine/pbn.ts`:
+  - `parsePBN()` uitgebreid om de `[Play "..."]` sectie en opeenvolgende speelregels te detecteren, verzamelen en toe te voegen aan het resulterende `PbnDeal` object.
+- `src/engine/play-record.ts`:
+  - `parseKaartCode(code: string): Kaart`: parset 2-karakter tokens (bijv. "SK", "H10", "D7") naar typed `Kaart`, gooit `RangeError` bij ongeldige invoer (B10).
+  - `parsePlayTags(playTagOrText: string, extraLines?: string[] | string): Record<Speler, Kaart[]>`: extraheert kaarten per speler conform PBN 2.1 sectie 3.5.2 (kolom 0 = tag-leider, volgende kolommen met de klok mee). Filtert commentaren (`{...}` en `;`) en respecteert `*` terminator.
+  - `reconstrueerSlagen(eersteLeider: Speler | 'N'|'S'|'E'|'W', handen: Record<Speler, Kaart[]>, gespeeldeKaarten: Record<Speler, Kaart[]>, troef?: Kleur): Speelverloop`:
+    - Valideert dat elke gespeelde kaart daadwerkelijk aanwezig is in de initiële hand van de speler (gooit duidelijke Error indien ontbrekend of dubbel gespeeld).
+    - Bouwt elke slag op vanaf de leider met de klok mee (Law 44A/B).
+    - Bepaalt slagwinnaar met `voltooideSlag()` conform Law 44E (hoogste troef) en Law 44F (hoogste voorgespeelde kleur).
+    - Kent de leiding van de volgende slag toe aan de slagwinnaar conform Law 44G.
+    - Houdt slagentelling per partij bij (`ns` vs `ew`).
+    - Markeert `volledig: true` indien 13 slagen, `false` indien minder (zoals de 4 slagen in `optimum_play.pbn`).
+    - Garandeert immutabiliteit (B10: geen mutatie van `handen` of `gespeeldeKaarten`).
+- `test/play-record.test.ts`:
+  - 17 tests geïmplementeerd die alle aspecten dekken: kaartparsing, validatiefouten, kolomrotaties voor N/E/S/W, Law 44F/E/G speelregels, handvalidatie, slagentelling, immutabiliteit en de echte toernooifixture `optimum_play.pbn` (4 slagen gereconstrueerd, contract 5CX, NS wint 3 slagen en EW 1 slag).
+  - Test-first (B2) doorlopen: falende test aangetoond in de Red phase (module niet aanwezig), waarna implementatie groen is gemaakt.
+- Verificatie: `npm test` slaagt voor alle 138 tests over 11 test suites, `tsc --noEmit` en `compile_applet` schoon.
+
+#### Wat is besloten
+
+- **WBF Law Referenties (B13)**:
+  - `// Law 44A (Lead to a Trick): first card of play is the opening lead`
+  - `// Law 44B: Subsequent Plays — each player plays in turn, 4 cards = 1 trick`
+  - `// Law 44E (Tricks Containing Trumps): highest trump wins`
+  - `// Law 44F (Tricks Not Containing Trumps): highest card of suit led wins`
+  - `// Law 44G (Lead to Next Trick): winner of previous trick leads next`
+- **PBN 2.1 Kolomvolgorde**: Conform Section 3.5.2 van PBN 2.1 representeren de 4 kolommen in een Play-sectie vaste spelersposities geroteerd vanaf de tag-leider, NIET de chronologische speelvolgorde per slag. `reconstrueerSlagen` herleidt de chronologische volgorde dynamisch via Law 44G.
+- **Onvolledige Verlopen (B10)**: Toernooibestanden bevatten geregeld onvolledige speeldata (zoals `optimum_play.pbn` met 4 van 13 slagen). Dit wordt expliciet ondersteund via het veld `volledig: boolean`, zonder excepties te werpen zolang het aantal slagen $\le 13$ is.
+- **Strikte Handvalidatie**: Pogingen om een kaart te spelen die een speler niet bezit werpen onmiddellijk een duidelijke `Error`.
+
+#### Wat is open
+
+- Sessie 13: Volledige integratie van `reconstrueerSlagen` in de end-to-end integratietestpijplijn met automatische scorevalidatie.
+
 
