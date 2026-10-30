@@ -660,8 +660,8 @@ Na het eerste groene npm run check:
     - $\text{Gemiddelde percentage} = 50.00\%$
     - $\text{Max MP per paar} = 2 \times (N - 1)$
   - Deze invarianten worden in de testsuite gehandhaafd en geverifieerd.
-  
-  #### Corpus-classificatie-resultaat
+
+#### Corpus-classificatie-resultaat
 
 | Metric | Value |
 |--------|-------|
@@ -684,3 +684,95 @@ Conclusie: Corpus bevat alleen **resultaat-scores** ([Score] en [Result]), geen 
 
 - Geen Butler-scoring (Law 78D) vereist binnen deze scope (besluit: blijft buiten scope tot expliciet gevraagd).
 - UI-bevriezing (B9) blijft gehandhaafd totdat de toernooilaag en bordmanager volledig zijn afgerond.
+
+---
+
+### [2026-10-30] Sessie 15: Cross-IMP per bord
+
+#### Wat is gedaan
+
+**Corpus-classificatie** (`test/fixtures/`):
+
+| Metric | Waarde |
+| --- | --- |
+| Borden in corpus | 1382 |
+| Unieke `[Deal]`-content | 674 |
+| Meertafel-deals (N > 1) | 574 |
+| Hoogste N per deal | 11 |
+| Deals met N ≥ 3 | 26 |
+
+Meertafel-bronnen geïdentificeerd:
+
+- `Spring Festival May 1970 - Cleveland, OH.pbn` — 11× per deal (11 tafels in parenveld)
+- `17th European Youth Team Championships.pbn` — 2× per deal (Open en Closed room)
+- `Internet World Bridge Championships (Boston).pbn` — 2× per deal (Tafel 1 en Tafel 2 per segment)
+
+Groepering gebeurt op **`[Deal]`-content**, niet op `[Board]`-nummer. Bordnummers herhalen zich per toernooi en per ronde en zijn dus geen identificatie van het fysieke spel.
+
+**`src/types/team-scoring.ts` (nieuw):**
+
+- `DeelnemerScore` — `{ deelnemer: string; score: number }`. Score vanuit eigen perspectief; positief = gunstig voor die deelnemer.
+- `CrossImpUitslag` — `{ deelnemer: string; totaalImp: number; crossImp: number; aantalVergelijkingen: number }`.
+
+**`src/engine/team-scoring.ts` (nieuw):**
+
+- `berekenCrossImpPerBord(scores: readonly DeelnemerScore[]): CrossImpUitslag[]`
+- `normalizeZero(n)` — voorkomt `-0`
+- Pure functie: behoudt invoervolgorde, geen mutatie van parameters
+- Strikte invoervalidatie (B10): `Error` bij lege of duplicaat `deelnemer`; `RangeError` bij niet-geheeltallige score
+
+**Formule (bevroren):**
+
+```
+totaalImp(i)     = Σ over alle j ≠ i van impVerschil(score_i, score_j)
+crossImp(i)      = normalizeZero(round2(totaalImp(i) / (N − 1)))
+round2(x)        = Math.round((x + Number.EPSILON) * 100) / 100
+normalizeZero(x) = (x === 0) ? 0 : x
+```
+
+Randgevallen:
+
+- **N = 1** → `{ totaalImp: 0, crossImp: 0, aantalVergelijkingen: 0 }`, geen `NaN`, geen deling door nul
+- **N = 0** → `RangeError`
+
+`impVerschil` wordt ongewijzigd geïmporteerd uit `src/engine/tournament.ts`. Niet herimplementeerd.
+
+**`test/team-scoring.test.ts` (nieuw): 23 tests, Test-First (B2) doorlopen**
+
+- Invarianten (1–10): som `totaalImp` exact 0; som `crossImp` ≈ 0; volgorde behouden; puur/geen mutatie; symmetrie bij verwisseling; N = 1 randgeval; N = 0 `RangeError`; geen `-0`; determinisme; N = 2-reductie
+- Randgevallen (11–20): N = 2 (±15 IMP bij 1100 verschil); N = 2 gelijke scores (0 IMP); N = 8 gemengde scores; tegengesteld teken (−550 vs +300 → 13 IMP); duplicaat `deelnemer` (`Error`); lege `deelnemer` (`Error`); niet-geheeltallige score (`RangeError`); verschil ≤ 10 (0 IMP); grote spreiding (2210 → 19 IMP); N = 5 gelijke scores (allen 0 IMP)
+- Corpus-integratie (21–23): Cleveland board 1 (N = 11, som `totaalImp` exact 0, 10 vergelijkingen per tafel); European Youth Teams (N = 2, Open vs Closed room, antisymmetrie); Boston IWBC (N = 2, segmenttafels, antisymmetrie)
+
+**Poortwachter-verificatie (B4):**
+
+```
+npm run check   →  typecheck schoon, 212 tests groen over 12 test suites
+```
+
+Geen bestaande test gewijzigd. Sessie 14 had 189 tests; 189 + 23 = 212.
+
+#### Wat is besloten
+
+- **Cross-IMP is geen wetartikel (B13).** Het is een toernooimethode onder Law 78D (Conditions of Contest) die de Law 78B IMP-conversieschaal gebruikt. In code en documentatie staat de bron, niet een artikelnummer: *"each pair's score is 'imp'd' against every other pair"* (Cambridge Bridge Club / Bridge Winners).
+- **Geen aparte tweetafel-teamfunctie.** Bij N = 2 reduceert de formule wiskundig exact tot `impVerschil(scoreA, scoreB)`, waardoor de viertallenvergelijking een natuurlijk speciaal geval van cross-IMP is. Een dunne wrapper zou een tweede naam voor één concept zijn — hetzelfde patroon als `Bieder`/`Speler` dat eerder als dubbele waarheid is geschrapt.
+- **Wiskundige invariant Σ totaalImp = 0.** Door de bewezen antisymmetrie `impVerschil(A, B) === -impVerschil(B, A)` is de som van alle onderlinge vergelijkingen over een bord altijd exact 0. Dit is de sterkste invariant van de module en wordt als harde test (`toBe(0)`, niet `toBeCloseTo`) afgedwongen.
+- **Afronding op 2 decimalen, `-0` genormaliseerd.** Consistent met de keuze in sessie 11 voor `impVerschil`. De caller mag zelf verder afronden.
+- **IMP-tabel: gaten tussen banden zijn geen tekortkoming.** De officiële Law 78B-tabel laat gaten tussen de banden (bijv. 11–19, 81–89). Duplicate-scores zijn altijd veelvouden van 10, dus die gaten treden in de praktijk nooit op. Dit is een eigenschap van het domein, expliciet vastgelegd en niet stilzwijgend aangenomen.
+- **`IMP_DREMPELS` is correct bevonden.** De array in `src/engine/tournament.ts` is op 2026-10-30 cel voor cel tegen de WBF Laws 2017 (Law 78B) gecontroleerd: alle 24 posities komen overeen. Conventie: de array bevat **bovengrenzen, inclusief**; `puntenNaarImp(v)` retourneert de index `i` van de eerste drempel met `v <= drempel[i]`; boven 3990 → 24.
+
+#### Procesnotitie: fout in de sessie-15-spec
+
+De eerste versie van de sessie-15-opdracht schreef een **foutieve drempelarray** voor, uniform met +10 verschoven ten opzichte van de correcte tabel (`[20, 50, 90, …, 4000]` in plaats van `[10, 40, 80, …, 3990]`). De opdracht bevatte daarnaast een interne tegenspraak: de getoonde tabel gebruikte bovengrenzen, de voorgeschreven array ondergrenzen.
+
+AI Studio heeft conform de poortinstructie **gestopt** in plaats van door te bouwen. Dat was correct handelen. De diagnose was echter omgekeerd: niet de repo was fout, maar de spec.
+
+Was de opdracht uitgevoerd, dan zouden `IMP_DREMPELS`, `puntenNaarImp()` én test 1 in `tournament.test.ts` zijn aangepast aan een verkeerde spec — een B6-overtreding, en precies het mechanisme waarmee eerdere trajecten zijn ontspoord.
+
+**Maatregel:** voorgesteld is een aanvulling op B13 — detecteert de bouwer een discrepantie tussen spec en repo, dan is de **spec verdacht tot het tegendeel is aangetoond**, niet de repo. De spec-auteur draagt de bewijslast. Besluit hierover volgt; zie openstaande punten.
+
+#### Wat is open
+
+- **Sessie 16:** Butler-scoring (datumscore / mediane score met trimming, conform Law 78D). Vijf beslispunten moeten eerst bevroren worden: mediaan of gemiddelde; eigen score meetellen of uitsluiten; afronden op 10 punten; welk reglement (NBB/EBU/WBF) met versie en datum; N-drempel.
+- **Sessie 17:** Multi-bord aggregatie (wedstrijdsommatie over meerdere borden).
+- **B14 / aanvulling op B13:** nog niet vastgelegd in `00_PRINCIPLES_AND_PROTOCOL.md`.
+- UI-bevriezing (B9) blijft gehandhaafd.

@@ -125,4 +125,6 @@ Reden: UI-werk is zichtbaar en bevredigend, engine-werk is onzichtbaar en taai. 
   Law 6E2 en 6E3 samen en nummert 6E4 als 6E3. Wie de Nederlandse regels
   naast de code legt, ziet daardoor een verschil dat geen fout is.
 
+**B14:** Detecteert de bouwer een discrepantie tussen spec en repo, dan is de **spec verdacht tot het tegendeel is aangetoond** — niet de repo. De spec-auteur heeft de last van het bewijs.
+
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.

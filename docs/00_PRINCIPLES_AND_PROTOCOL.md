@@ -232,6 +232,8 @@ Poortwachter	Tests + CI	Objectief oordeel of iets werkt
   Law 6E2 en 6E3 samen en nummert 6E4 als 6E3. Wie de Nederlandse regels
   naast de code legt, ziet daardoor een verschil dat geen fout is.
 
+**B14:** Detecteert de bouwer een discrepantie tussen spec en repo, dan is de **spec verdacht tot het tegendeel is aangetoond** — niet de repo. De spec-auteur heeft de last van het bewijs.
+
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
 Deel C — Sessietemplate
 
@@ -323,6 +325,16 @@ Architectuur
     De engine doet geen I/O en kent de UI niet.
     Willekeur komt uitsluitend uit de CSPRNG-module, en is injecteerbaar voor tests.
     De UI kan nooit een illegale zet forceren. Legaliteit wordt in de engine afgedwongen.
+
+**E14 — Constante tabellen in specs dragen hun verificatie bij zich.**
+
+Elke tabel met normatieve constanten in een sessie-opdracht vermeldt expliciet:
+
+(a) **Conventie** — ondergrens/bovengrens, inclusief/exclusief, welke kant de index opgaat.
+(b) **Bron** met versie (bijv. "WBF Laws 2017, Law 78B, PDF versie 2017-03-xx").
+(c) **Verificatiestatus** — welke cellen daadwerkelijk tegen de brontekst zijn gezien en welke uit de standaardtabel zijn overgenomen zonder celverificatie.
+
+Een spec die een tabel voorschrijft zonder deze drie is onbruikbaar als opdracht.
 
 Slot
 
