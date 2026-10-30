@@ -56,3 +56,24 @@ Laag — geen blokkend issue. Aanvullende tests nemen ≈ 10 min.
 
 **Oplossing**  
 Twee aanvullende tests voor sessie 13 als tijd beschikbaar is.  | 3
+
+------------------------------
+## Play-tag: dash-notatie
+
+**Beschrijving**
+Dash (`-`) wordt gebruikt om niet-gespeelde kaarten aan te geven. In de corpus van 1000 borden komen 20.723 dash-tekens voor — gemiddeld 20 per bord.
+
+**Huidige staat**
+Onbekend. `parseKaartCode()` moet worden getest op `-`.
+
+**Impact**
+Zonder dash-ondersteuning zijn 998/1000 borden niet bruikbaar.
+
+**Prioriteit**
+Hoog — blokkerend voor end-to-end validatie.
+
+**Oplossing**
+Analyseer eerst de context van de dash in één bestandsample:
+1. Staat de dash altijd in dezelfde kolom?
+2. Komt een dash voor in het midden van een slag, of alleen aan het begin/einde?
+3. Is de dash consistent (altijd 4 kolommen met soms dash)? | 2

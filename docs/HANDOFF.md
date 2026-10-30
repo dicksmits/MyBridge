@@ -110,7 +110,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
-Sessie 13: Integratie `reconstrueerSlagen()` in end-to-end integratietest met automatische scorevalidatie
+Sessie 13: Integratie `reconstrueerSlagen()` in end-to-end integratietest met automatische scorevalidatie. Bug geconsstateerd on PBN [Play] tag parsing. Er worden zelden 13 slagen uitgespeeld en niet gespeeldekaarten in een slag worden als '-'  waargegeven. Bijvoorbeeld as er halverwege een slag geclaimd wordt. Sessie 13 werkopdracht zalbeide zaken aanpakken.
 
 ---
 
