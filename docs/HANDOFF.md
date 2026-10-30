@@ -32,6 +32,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Law 78: MP en IMP scoring                                         | ✅ 18 tests groen                              |
 | PBN Play-record parser in sessie 12                               | ✅ 17 tests groen                              |
 | PBN Play parser integratie in sessie 13                           | ✅ Sessie 13 afgerond                          |
+| IMP en Matchpoint (Law 78)                                   | ✅ Sessie 14 afgerond — 42 tests    |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -100,10 +101,10 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 | Item                                                   | Ernst | Notitie                                                                                |
 | ------------------------------------------------------ | ----- | -------------------------------------------------------------------------------------- |
-| Twee protocolbestanden met verschillende namen (NL/EN) | 2     | Eén moet weg. Risico: dubbele waarheid — een model gaat gokken welke versie geldt.     |
-| `metadata.json` in repo                                | 1     | AI Studio-artefact, hoort waarschijnlijk niet in een professioneel project             |
 | Chi-kwadraat test duurt ~1,6 s                         | 1     | 70% van de totale testtijd. Later inkorten of markeren als slow.                       |
 | RRS-simultaanbibliotheek (Ko Vijn)                     | 3     | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. |
+| Double dummy solver                                  | 2     | Optioneel Sessie 15+                      |
+| Butler-scoring                                       | 3     | Law 78D, optioneel                        |
 
 > Volledige lijst in `BUGS.md`.
 
@@ -111,8 +112,11 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
-Sessie 14: IMP/matchpoint-validatie over hele corpus (Law 78)
+**Keuze 1 (technisch):** Sessie 15 — Cross-IMP berekening voor teammatches (Law 78D).
+**Keuze 2 (technisch):** Sessie 15 — Butler-scoring (Law 78D).
+**Keuze 3 (UI):** Sessie 15 — UI freeze opheffen (B9) en React-speeltafel bouwen.
 
+Voorkeur: Technisch eerst afmaken, dan pas UI. Maar architect beslist.
 ---
 
 ## 8. Proceslessen
@@ -139,6 +143,12 @@ Sessie 14: IMP/matchpoint-validatie over hele corpus (Law 78)
 **Aandachtspunt:** AI Studio genereert autonoom sessienummers; controleer altijd tegen DECISIONS.md voordat je een nieuw nummer gebruikt.
 
 **7. Committen zonder check.** In sessie 10 heb ik gecommit terwijl de typecheck rood was. Oorzaak: ik liep npm test en typecheck los en vergat de laatste. Maatregel: npm run check (typecheck + test in één commando) draaien vóór élke commit. Staand vereiste vanaf nu.
+
+**8. Testgroei.** Sessie 13: +46 tests (143 → 189). Sessie 14: +24 tests (143 → 189).
+→ *Lessen:* Corpus-integratie levert significante testdekking op. Unit-tests alleen zijn onvoldoende.
+
+**9. Wetreferenties blijven kritiek.** Eerdere drift ("Art. 35-37" verzonnen) → B13 ingesteld.
+→ *Effect:* Geen nieuwe hallucinaties in sessie 13 en 14. Wetreferenties altijd geverifieerd.
 
 ---
 

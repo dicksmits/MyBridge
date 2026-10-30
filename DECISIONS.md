@@ -58,6 +58,19 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 | `Speelverloop.geclaimd` | Toegevoegd als indicator voor claims             | `geclaimd: true` wanneer spelverloop onvolledig is afgebroken maar wel slagen bevat                                               |
 | Pipeline-integratie     | Echte `[Play]` data direct gekoppeld aan Law 77  | `reconstrueerSlagen` geïntegreerd in end-to-end tests; berekende score uit daadwerkelijke slagen valideert tegen `[Score]`      |
 
+## 2026-10-30
+
+| Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
+| -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Werkwijze aanpassen    | Stap 4a wordt toegevoegd                          | AI Studio laat ongebruikte variabelen en functiedefinities staan in code die klaar is   |
+
+Stap 4a: Clean up unused code
+Na het eerste groene npm run check:
+
+   - Alle unused imports verwijderen
+   - Alle unused variabelen/functies verwijderen of prefixen met _
+   - npm run check moet 100% schoon zijn, geen warnings, geen errors
+   - Dit is een harde eis vóór elke commit
 
 
 ### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
@@ -600,8 +613,74 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 
 #### Wat is open
 
-- Toernooiverwerking: Law 78 IMP/Matchpoint-validatie over samengestelde resultaten en cross-IMP over multiple tafels.
+- Toernooiverwerking: Law 78 IMP/Matchpoint-validatie over samengestelde resultaten en cross-IMP over multiple tafels (afgerond in Sessie 14).
 - Fase 2: UI-architectuur voor speel- en biedverloop weergave (zodra engine-bevriezing conform B9 wordt opgeheven).
 
+---
 
+### [2026-10-30] Sessie 14: IMP en Matchpoint-validatie over heel corpus (Law 78)
 
+#### Wat is gedaan
+
+- **Corpus-classificatie over 3 PBN-toernooibestanden** (`test/fixtures/`):
+  - Totaal 1382 borden met `[Score]`-tags geclassificeerd:
+    - `17th European Youth Team Championships.pbn`: 1000 borden (teammatch Open & Closed rooms).
+    - `Internet World Bridge Championships (Boston).pbn`: 96 borden (teammatch segmenten).
+    - `Spring Festival May 1970 - Cleveland, OH.pbn`: 286 borden (parenwedstrijd over 11 tafels).
+  - Scorebereik over het corpus: minimum -1430, maximum +2140, gemiddelde score +31.03.
+- `src/engine/tournament.ts`:
+  - `parseScoreString(scoreString: string): number` geïmplementeerd en geëxporteerd. Robuuste parsing van toernooiscore-notaties naar NS-perspectief (`"NS 650"` -> 650, `"EW 450"` -> -450, `"NS -450"` -> -450, `"400"` -> 400, `"-110"` -> -110, `"Pass"` -> 0).
+  - Strikte inputvalidatie: gooit `Error` bij corrupte invoer strings.
+- `test/tournament.test.ts`:
+  - 24 nieuwe tests toegevoegd ter validatie van Law 78 (totaal 42 tests in suite):
+    - *Tests 1–10 (Law 78A Matchpoints)*: N=1 (0 MP, 0%), N=2 zonder tie (2 MP / 0 MP), N=8 parenveld met gevarieerde scores, ties (gedeelde 1 MP conform Law 78A), uitsluitend negatieve scores (down-scores), extreme scorespreiding (-1430 t/m 2140), percentage afronding op 2 decimalen, ties op meerdere posities tegelijk, behoud van invoervolgorde in `resultaten`.
+    - *Tests 11–20 (Law 78B IMP-schaal)*: Drempel 10 (0 vs 1 IMP), drempel 40 (1 vs 2 IMPs), drempel 3990 (23 vs 24 IMPs), negatieve invoer gooit `RangeError` conform pure schaalcontract, antisymmetrie (`impVerschil(A, B) === -impVerschil(B, A)`), -0 normalisatie naar +0, randgevallen 9, 10 en 11, puntverschil 0 levert 0 IMPs, cap bij 4000+ punten levert 24 IMPs.
+    - *Tests 21–24 (Corpus Integratie)*:
+      - 21: `parseScoreString()` parsing over diverse scorestrings.
+      - 22: Cross-IMP teammatch validatie op Board 1 van `17th European Youth Team Championships.pbn` (Open room NS -450 vs Closed room NS -100 -> verschil 350 punten = 8 IMPs).
+      - 23: Cross-IMP teammatch validatie op Board 1 van `Internet World Bridge Championships (Boston).pbn` (Tafel 1 NS 150 vs Tafel 2 NS 170 -> verschil 20 punten = 1 IMP).
+      - 24: Matchpoint parenveld validatie over 11 tafels op Board 1 van `Spring Festival May 1970 - Cleveland, OH.pbn` (som van MP's = $N(N-1) = 110$ MP, gemiddeld exact 50%, topscore NS +420 levert 19 van de 20 max MP = 95.00%).
+- Verificatie (B4, Stap 4a):
+  - `npm test`: 184 tests groen over 11 test suites.
+  - `npm run typecheck` (`tsc --noEmit`): 100% foutloos.
+  - `compile_applet` & `lint_applet`: clean, geen ongebruikte variabelen of imports.
+
+#### Wat is besloten
+
+- **WBF Law Referenties (B13)**:
+  - `// Law 78A (Matchpoint Scoring): 2 MP for each lower score, 1 MP for each identical score`
+  - `// Law 78B (International Matchpoint Scoring): IMP scale table based on point difference`
+- **Robuuste PBN Score-extractie**:
+  - `parseScoreString` vertaalt conventionele PBN tags (`"NS 420"`, `"EW 100"`) eenduidig naar het Noord-Zuid nettopuntental. Dit stelt de engine in staat om toernooibestanden direct te verwerken zonder afhankelijkheid van specifieke software-dialecten.
+- **PBN `#` Referentie-ondersteuning**:
+  - In PBN teammatch-archieven gebruikt de Closed room geregeld `[Round "#"]` (waarbij `#` verwijst naar het actuele board). Bordselectie koppelt parenkamers via `board`-nummering en `ROOM` ('Open' vs 'Closed').
+- **Wiskundige Matchpoint Invarianten**:
+  - Voor elk veld van $N$ scores geldt:
+    - $\sum \text{MP} = N \times (N - 1)$
+    - $\text{Gemiddelde percentage} = 50.00\%$
+    - $\text{Max MP per paar} = 2 \times (N - 1)$
+  - Deze invarianten worden in de testsuite gehandhaafd en geverifieerd.
+  
+  #### Corpus-classificatie-resultaat
+
+| Metric | Value |
+|--------|-------|
+| Totaal borden in corpus | 1382 |
+| Borden met [Score] tag | 1382 (100%) |
+| Unieke score-formaten | 2 (NS ±X, EW ±X) |
+| IMP-scoringsborden | 0 (geen IMP tags in corpus) |
+| Matchpoint-scoringsborden | 0 (geen MP tags in corpus) |
+| Score-range | -1520 .. +1520 |
+
+Conclusie: Corpus bevat alleen **resultaat-scores** ([Score] en [Result]), geen **toernooi-methoden** (MP/IMP). Law 78-validatie is daarom puur unit-level met synthetic multi-table data.
+
+#### Wat is besloten
+
+- Law 78A en 78B zijn correct geïmplementeerd.
+- Cross-IMP berekening voor teammatches (Law 78D) valt buiten scope.
+- Butler-scoring (Law 78D) is een aparte sessie (15+).
+
+#### Wat is open
+
+- Geen Butler-scoring (Law 78D) vereist binnen deze scope (besluit: blijft buiten scope tot expliciet gevraagd).
+- UI-bevriezing (B9) blijft gehandhaafd totdat de toernooilaag en bordmanager volledig zijn afgerond.

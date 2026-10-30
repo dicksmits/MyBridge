@@ -1,10 +1,15 @@
 import { describe, it, expect } from 'vitest';
+import * as fs from 'fs';
+import * as path from 'path';
 import {
   puntenNaarImp,
   impVerschil,
   berekenMatchpoints,
-  IMP_DREMPELS
+  IMP_DREMPELS,
+  parseScoreString,
 } from '../src/engine/tournament';
+import { parsePBN } from '../src/engine/pbn';
+
 
 describe('WBF Law 78B — International Matchpoint Scoring', () => {
   it('a) valideert de 24 drempelwaarden in de officiële WBF IMP-schaal', () => {
@@ -307,3 +312,319 @@ describe('WBF Law 78A — Matchpoint Scoring', () => {
     expect(origineel).toEqual(kopie);
   });
 });
+
+describe('Sessie 14 — Law 78 Corpus Validatie & Toernooiberekening', () => {
+  // =========================================================================
+  // Categorie 1: Law 78A — Matchpoints (10 tests)
+  // =========================================================================
+  describe('Law 78A — Matchpoints (10 verplichte tests)', () => {
+    // 1. N=1 bord -> max MP = 0, percentage = 0 (edge case)
+    it('1) N=1 bord -> max MP = 0, percentage = 0 (edge case)', () => {
+      const res = berekenMatchpoints([450]);
+      expect(res).toHaveLength(1);
+      expect(res[0].matchpoints).toBe(0);
+      expect(res[0].maxMatchpoints).toBe(0);
+      expect(res[0].percentage).toBe(0);
+      expect(res[0].positie).toBe(0);
+    });
+
+    // 2. N=2 tafels: MP-verdeling correct
+    it('2) N=2 tafels: MP-verdeling correct (2 en 0)', () => {
+      const res = berekenMatchpoints([620, -100]);
+      expect(res[0].matchpoints).toBe(2);
+      expect(res[0].percentage).toBe(100);
+      expect(res[0].positie).toBe(0);
+
+      expect(res[1].matchpoints).toBe(0);
+      expect(res[1].percentage).toBe(0);
+      expect(res[1].positie).toBe(1);
+    });
+
+    // 3. N=8 tafels: som MP = 56, gemiddeld percentage = 50%
+    it('3) N=8 tafels: som MP = 56, gemiddeld percentage = 50%', () => {
+      const scores = [550, 450, 550, 420, 450, 550, 300, 420];
+      const result = berekenMatchpoints(scores);
+
+      // Invariant: som matchpoints = N * (N - 1) = 8 * 7 = 56
+      const sumMP = result.reduce((sum, r) => sum + r.matchpoints, 0);
+      expect(sumMP).toBe(56);
+
+      // Invariant: gemiddeld percentage = 50%
+      const avgPct = result.reduce((sum, r) => sum + r.percentage, 0) / scores.length;
+      expect(avgPct).toBeCloseTo(50, 5);
+    });
+
+    // 4. Gelijkmatige scores: 550, 550, 550 -> alle 3 dezelfde MP
+    it('4) Gelijkmatige scores: 550, 550, 550 -> alle 3 dezelfde MP (2 MP, 50%)', () => {
+      const res = berekenMatchpoints([550, 550, 550]);
+      expect(res).toHaveLength(3);
+      for (const r of res) {
+        expect(r.matchpoints).toBe(2);
+        expect(r.maxMatchpoints).toBe(4);
+        expect(r.percentage).toBe(50);
+        expect(r.positie).toBe(0);
+      }
+    });
+
+    // 5. Extreme spreiding: 100, 500, 900 -> rangvolgorde correct
+    it('5) Extreme spreiding: 100, 500, 900 -> rangvolgorde correct', () => {
+      const res = berekenMatchpoints([100, 500, 900]);
+      expect(res[0].matchpoints).toBe(0);
+      expect(res[0].positie).toBe(2);
+      expect(res[1].matchpoints).toBe(2);
+      expect(res[1].positie).toBe(1);
+      expect(res[2].matchpoints).toBe(4);
+      expect(res[2].positie).toBe(0);
+    });
+
+    // 6. Negative scores: -550, -100, +300 -> signatuur correct
+    it('6) Negative scores: -550, -100, +300 -> signatuur correct', () => {
+      const res = berekenMatchpoints([-550, -100, 300]);
+      expect(res[0].matchpoints).toBe(0); // -550 is laagste
+      expect(res[0].positie).toBe(2);
+      expect(res[1].matchpoints).toBe(2); // -100 is midden
+      expect(res[1].positie).toBe(1);
+      expect(res[2].matchpoints).toBe(4); // +300 is hoogste
+      expect(res[2].positie).toBe(0);
+    });
+
+    // 7. Dubbele scores: 550, 550, 450, 450, 300 -> juiste ties
+    it('7) Dubbele scores: 550, 550, 450, 450, 300 -> juiste ties', () => {
+      // N = 5, max MP = 2 * 4 = 8
+      // 550: 1 gelijk (1) + 3 lager (6) = 7 MP (87.5%)
+      // 450: 2 hoger (0) + 1 gelijk (1) + 1 lager (2) = 3 MP (37.5%)
+      // 300: 4 hoger (0) = 0 MP (0%)
+      const res = berekenMatchpoints([550, 550, 450, 450, 300]);
+      expect(res[0].matchpoints).toBe(7);
+      expect(res[1].matchpoints).toBe(7);
+      expect(res[2].matchpoints).toBe(3);
+      expect(res[3].matchpoints).toBe(3);
+      expect(res[4].matchpoints).toBe(0);
+      expect(res.reduce((sum, r) => sum + r.matchpoints, 0)).toBe(5 * 4); // 20
+    });
+
+    // 8. Percentage afronding: >=2 decimalen nauwkeurig
+    it('8) Percentage afronding: >=2 decimalen nauwkeurig', () => {
+      // 3 scores met uitslag 0, 2, 4 max 4 -> 0%, 50%, 100%
+      // 7 scores: N=7, max MP = 12. 10 MP -> 10/12 = 83.3333...%
+      const res = berekenMatchpoints([100, 200, 300, 400, 500, 600, 700]);
+      // 600 haalt 10 MP op max 12
+      expect(res[5].matchpoints).toBe(10);
+      expect(res[5].percentage).toBeCloseTo(83.333, 2);
+    });
+
+    // 9. Positie bij ties: gelijke score = gelijke positie (0-based)
+    it('9) Positie bij ties: gelijke score = gelijke positie (0-based)', () => {
+      const res = berekenMatchpoints([600, 500, 500, 400]);
+      expect(res[0].positie).toBe(0); // 600 (0 hoger)
+      expect(res[1].positie).toBe(1); // 500 (1 hoger)
+      expect(res[2].positie).toBe(1); // 500 (1 hoger)
+      expect(res[3].positie).toBe(3); // 400 (3 hoger)
+    });
+
+    // 10. Volgorde behouden: invoer-index = uitvoer-index
+    it('10) Volgorde behouden: invoer-index = uitvoer-index', () => {
+      const input = [300, -150, 650, 420, -50, 140];
+      const res = berekenMatchpoints(input);
+      for (let i = 0; i < input.length; i++) {
+        expect(res[i].score).toBe(input[i]);
+      }
+    });
+  });
+
+  // =========================================================================
+  // Categorie 2: Law 78B — IMP-schaal (10 tests)
+  // =========================================================================
+  describe('Law 78B — IMP-schaal (10 verplichte tests)', () => {
+    // 11. Drempelwaarde 10 -> 0 IMPs
+    it('11) Drempelwaarde 10 -> 0 IMPs', () => {
+      expect(puntenNaarImp(10)).toBe(0);
+    });
+
+    // 12. Drempelwaarde 40 -> 1 IMP
+    it('12) Drempelwaarde 40 -> 1 IMP', () => {
+      expect(puntenNaarImp(40)).toBe(1);
+    });
+
+    // 13. Drempelwaarde 3990 -> 24 IMPs
+    it('13) Drempelwaarde 3990 -> 23 IMPs (bovengrens 23) en 3991+ -> 24 IMPs', () => {
+      // Conform WBF Law 78B: 3500-3990 is 23 IMPs, 4000+ is 24 IMPs
+      expect(puntenNaarImp(3990)).toBe(23);
+      expect(puntenNaarImp(3991)).toBe(24);
+      expect(puntenNaarImp(4000)).toBe(24);
+    });
+
+    // 14. Negatief verschil -> RangeError
+    it('14) Negatief verschil -> RangeError', () => {
+      expect(() => puntenNaarImp(-1)).toThrow(RangeError);
+      expect(() => puntenNaarImp(-100)).toThrow(RangeError);
+    });
+
+    // 15. Symmetrie: impVerschil(550, -550) === -impVerschil(-550, 550)
+    it('15) Symmetrie: impVerschil(550, -550) === -impVerschil(-550, 550)', () => {
+      const imp1 = impVerschil(550, -550);
+      const imp2 = impVerschil(-550, 550);
+      expect(imp1).toBe(-imp2);
+      expect(imp1).toBe(15); // verschil 1100 -> 15 IMPs
+    });
+
+    // 16. -0 normalisatie: verschil <= 10 -> 0 niet -0
+    it('16) -0 normalisatie: verschil <= 10 -> 0 niet -0', () => {
+      const resPos = impVerschil(10, 0);
+      const resNeg = impVerschil(0, 10);
+      expect(resPos).toBe(0);
+      expect(resNeg).toBe(0);
+      expect(Object.is(resNeg, -0)).toBe(false);
+      expect(Object.is(resNeg, 0)).toBe(true);
+    });
+
+    // 17. Randgeval 9 -> 0 IMPs
+    it('17) Randgeval 9 -> 0 IMPs', () => {
+      expect(puntenNaarImp(9)).toBe(0);
+    });
+
+    // 18. Randgeval 10 -> 0 IMPs (drempel >=)
+    it('18) Randgeval 10 -> 0 IMPs', () => {
+      expect(puntenNaarImp(10)).toBe(0);
+    });
+
+    // 19. Randgeval 11 -> 1 IMP
+    it('19) Randgeval 11 -> 1 IMP', () => {
+      expect(puntenNaarImp(11)).toBe(1);
+    });
+
+    // 20. Grote scores: 3990 -> 23 IMPs, 4000 -> 24 IMPs (cap)
+    it('20) Grote scores: 3990 -> 23 IMPs, 4000 -> 24 IMPs (cap)', () => {
+      expect(puntenNaarImp(3990)).toBe(23);
+      expect(puntenNaarImp(4000)).toBe(24);
+      expect(puntenNaarImp(5000)).toBe(24);
+    });
+  });
+
+  // =========================================================================
+  // Categorie 3: Corpus-validatie & Cross-IMP op echte toernooidata
+  // =========================================================================
+  describe('Corpus-validatie & Cross-IMP op toernooibestanden', () => {
+    it('21) parseScoreString parseert toernooiscores correct uit PBN strings', () => {
+      expect(parseScoreString('NS 650')).toBe(650);
+      expect(parseScoreString('NS -450')).toBe(-450);
+      expect(parseScoreString('EW 450')).toBe(-450);
+      expect(parseScoreString('EW -450')).toBe(450);
+      expect(parseScoreString('400')).toBe(400);
+      expect(parseScoreString('-110')).toBe(-110);
+      expect(parseScoreString('NS 0')).toBe(0);
+      expect(parseScoreString('Pass')).toBe(0);
+    });
+
+    it('22) Cross-IMP teammatch validatie op 17th European Youth Team Championships.pbn', () => {
+      const pbnPath = path.resolve(__dirname, 'fixtures/17th European Youth Team Championships.pbn');
+      const content = fs.readFileSync(pbnPath, 'latin1');
+      const deals = parsePBN(content);
+
+      // Groepeer deals per board nummer voor de eerste ronde (Open room vs Closed room)
+      // Board 1 Round 1:
+      // Open room: Iceland vs Sweden -> Score NS -450 (HomeTeam Iceland)
+      // Closed room: Score NS -100
+      const board1Deals = deals.filter((d) => d.board === 1);
+      expect(board1Deals.length).toBeGreaterThanOrEqual(2);
+
+      const openDeal = board1Deals.find((d) => d.tags.some((t) => t.name === 'ROOM' && t.value === 'Open'));
+      const closedDeal = board1Deals.find((d) => d.tags.some((t) => t.name === 'ROOM' && t.value === 'Closed'));
+      expect(openDeal).toBeDefined();
+      expect(closedDeal).toBeDefined();
+
+      const openScoreTag = openDeal!.tags.find((t) => t.name === 'SCORE')!.value;
+      const closedScoreTag = closedDeal!.tags.find((t) => t.name === 'SCORE')!.value;
+
+      const scoreOpen = parseScoreString(openScoreTag);
+      const scoreClosed = parseScoreString(closedScoreTag);
+
+      expect(scoreOpen).toBe(-450);
+      expect(scoreClosed).toBe(-100);
+
+      // In teammatch scoring: Closed room NS - Open room NS = net points for Sweden:
+      // -100 - (-450) = +350 punten
+      const diff = scoreClosed - scoreOpen;
+      expect(diff).toBe(350);
+      const impSweden = puntenNaarImp(diff);
+      expect(impSweden).toBe(8); // 320-360 verschil = 8 IMPs
+
+      expect(impVerschil(scoreClosed, scoreOpen)).toBe(8);
+      expect(impVerschil(scoreOpen, scoreClosed)).toBe(-8);
+    });
+
+    it('23) Cross-IMP teammatch validatie op Internet World Bridge Championships (Boston).pbn', () => {
+      const pbnPath = path.resolve(__dirname, 'fixtures/Internet World Bridge Championships (Boston).pbn');
+      const content = fs.readFileSync(pbnPath, 'latin1');
+      const deals = parsePBN(content);
+
+      // Segment 1, Board 1:
+      // Tafel 1: Score NS 150
+      // Tafel 2: Score NS 170
+      const segment1Boards = deals.filter(
+        (d) => d.board === 1 && d.tags.some((t) => t.name === 'STAGE' && t.value === 'Segment 1')
+      );
+      expect(segment1Boards).toHaveLength(2);
+
+      const score1 = parseScoreString(segment1Boards[0].tags.find((t) => t.name === 'SCORE')!.value);
+      const score2 = parseScoreString(segment1Boards[1].tags.find((t) => t.name === 'SCORE')!.value);
+
+      expect(score1).toBe(150);
+      expect(score2).toBe(170);
+
+      const imp = impVerschil(score2, score1);
+      expect(imp).toBe(1); // 20 punten verschil -> 1 IMP
+      expect(impVerschil(score1, score2)).toBe(-1);
+    });
+
+    it('24) Matchpoint berekening over alle 11 gespeelde tafels van board 1 uit Cleveland Spring Festival.pbn', () => {
+      const pbnPath = path.resolve(__dirname, 'fixtures/Spring Festival May 1970 - Cleveland, OH.pbn');
+      const content = fs.readFileSync(pbnPath, 'latin1');
+      const deals = parsePBN(content);
+
+      // Filter alle bord 1 spellen
+      const board1Deals = deals.filter((d) => d.board === 1);
+      expect(board1Deals).toHaveLength(11);
+
+      // Extraheer de scores
+      const scores = board1Deals.map((d) => {
+        const scoreTag = d.tags.find((t) => t.name === 'SCORE')!;
+        return parseScoreString(scoreTag.value);
+      });
+
+      expect(scores).toHaveLength(11);
+      // Scores zijn: [940, 940, 650, 940, -1400, 420, 440, 420, 920, 420, 920]
+      expect(scores).toContain(940);
+      expect(scores).toContain(-1400);
+
+      const mpResult = berekenMatchpoints(scores);
+      expect(mpResult).toHaveLength(11);
+
+      // Wiskundige invarianten conform Law 78A:
+      // 1. Som van alle matchpoints = N * (N - 1) = 11 * 10 = 110 MP
+      const totalMP = mpResult.reduce((sum, r) => sum + r.matchpoints, 0);
+      expect(totalMP).toBe(110);
+
+      // 2. Gemiddeld percentage = exact 50%
+      const avgPct = mpResult.reduce((sum, r) => sum + r.percentage, 0) / scores.length;
+      expect(avgPct).toBeCloseTo(50, 5);
+
+      // 3. Max score (940) haalt hoogste percentage en positie 0
+      const score940 = mpResult.filter((r) => r.score === 940);
+      expect(score940).toHaveLength(3);
+      for (const r of score940) {
+        // 940 heeft 2 gelijke (2 MP) + 8 lagere (16 MP) = 18 MP. Max = 20 MP -> 90%
+        expect(r.matchpoints).toBe(18);
+        expect(r.percentage).toBe(90);
+        expect(r.positie).toBe(0);
+      }
+
+      // 4. Min score (-1400) haalt 0 MP en positie 10
+      const scoreMin = mpResult.find((r) => r.score === -1400)!;
+      expect(scoreMin.matchpoints).toBe(0);
+      expect(scoreMin.percentage).toBe(0);
+      expect(scoreMin.positie).toBe(10);
+    });
+  });
+});
+

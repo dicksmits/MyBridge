@@ -113,3 +113,43 @@ export function berekenMatchpoints(scores: readonly number[]): MatchpointUitslag
     };
   });
 }
+
+/**
+ * Converteert een PBN [Score] string (bijv. "NS 650", "NS -450", "EW 450", "400", "Pass")
+ * naar een numerieke score vanuit het perspectief van Noord-Zuid (NS).
+ *
+ * @param scoreString De PBN score tagwaarde
+ * @returns Numerieke score voor NS
+ * @throws {Error} Indien de score-string niet herkenbaar is conform B10
+ */
+export function parseScoreString(scoreString: string): number {
+  const trimmed = scoreString.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'pass') {
+    return 0;
+  }
+
+  // Check op NS prefix: "NS 650", "NS -450", "NS +550"
+  const nsMatch = /^NS\s*([+-]?\d+)$/i.exec(trimmed);
+  if (nsMatch) {
+    const val = parseInt(nsMatch[1], 10);
+    return Object.is(val, -0) ? 0 : val;
+  }
+
+  // Check op EW prefix: "EW 450" (-450 NS), "EW -450" (+450 NS)
+  const ewMatch = /^EW\s*([+-]?\d+)$/i.exec(trimmed);
+  if (ewMatch) {
+    const rawVal = parseInt(ewMatch[1], 10);
+    const val = -rawVal;
+    return Object.is(val, -0) ? 0 : val;
+  }
+
+  // Direct getal (bijv. "400", "+550" of "-110")
+  const numMatch = /^([+-]?\d+)$/.exec(trimmed);
+  if (numMatch) {
+    const val = parseInt(numMatch[1], 10);
+    return Object.is(val, -0) ? 0 : val;
+  }
+
+  throw new Error(`Ongeldig score-formaat: "${scoreString}"`);
+}
+
