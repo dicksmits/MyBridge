@@ -31,6 +31,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Double dummy integratie                                           | ⬜ Niet begonnen                               |
 | Law 78: MP en IMP scoring                                         | ✅ 18 tests groen                              |
 | PBN Play-record parser in sessie 12                               | ✅ 17 tests groen                              |
+| PBN Play parser integratie in sessie 13                           | ✅ Sessie 13 afgerond                          |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -110,7 +111,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
-Sessie 13: Integratie `reconstrueerSlagen()` in end-to-end integratietest met automatische scorevalidatie. Bug geconsstateerd on PBN [Play] tag parsing. Er worden zelden 13 slagen uitgespeeld en niet gespeeldekaarten in een slag worden als '-'  waargegeven. Bijvoorbeeld as er halverwege een slag geclaimd wordt. Sessie 13 werkopdracht zalbeide zaken aanpakken.
+Sessie 14: IMP/matchpoint-validatie over hele corpus (Law 78)
 
 ---
 

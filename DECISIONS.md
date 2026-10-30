@@ -47,12 +47,17 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 | Play-kolomvolgorde | PBN 2.1 sectie 3.5.2 | Tagwaarde bepaalt kolom 0, overige 3 kolommen volgen met de klok mee |
 | Speelvolgorde reconstructie | WBF Law 44 | Eerste slag geleid door `[Play]` leider (Law 44A); vervolgslagen geleid door slagwinnaar (Law 44G) |
 | Onvolledige speeldata | Ondersteund via `volledig: boolean` | Onvolledige toernooiverlopen (< 13 slagen zoals 4 slagen in `optimum_play.pbn`) worden geaccepteerd |
-| Play-tag structuur | Vaste kolommen (1 = openingsleider, daarna kloksgewijs) | Spec: openingsleider links uitgelijnd; fixture bevestigt alle 16 kaarten per kolom |
-| Speelvolgorde binnen slag | Reconstructie via Law 44G (winnaar vorige slag leidt volgende) | North wint slag 2 met C7, maar regel 3 begint met East's S6 |
-| Afgebroken speelverloop | Niet ondersteund — gooit Error bij ongelijke aantallen | B10: expliciet falen; zie BUGS.md voor alternatief |
-| Play-record types | `Speelverloop`, `GespeeldeSlag`, `GespeeldeKaart` | Nieuw bestand `src/types/play-record.ts` |
-| Play-record engine | `parsePlayTags`, `reconstrueerSlagen` | Nieuw bestand `src/engine/play-record.ts` |
-| Testdekking sessie 12 | 17 tests, alle randgevallen gedekt | Fixture-integratie, purity, grenswaarden, Law 44A/E/F/G |
+
+## 2026-10-30
+
+| Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
+| -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Dash-notatie (`-`)      | Skippen in `parsePlayTags`, claim ondersteuning  | In PBN 2.1 markeert `-` een ongespeelde kaart bij claims; filteren zonder exceptie                                               |
+| Ongelijke kaartaantallen| Geen Error meer, partiële slag reconstructie      | B6: Test 13 bewust aangepast; claims beëindigen het spel abrupt, waardoor spelers ongelijk aantal kaarten hebben                 |
+| Partiële slagen         | `partieel: true`, winnaar bepaald conform Law 44E/F| Invariant `ns + ew === slagen.length` blijft altijd waar; `determineSlagWinnaar` werkt ook op $\le 4$ gespeelde kaarten           |
+| `Speelverloop.geclaimd` | Toegevoegd als indicator voor claims             | `geclaimd: true` wanneer spelverloop onvolledig is afgebroken maar wel slagen bevat                                               |
+| Pipeline-integratie     | Echte `[Play]` data direct gekoppeld aan Law 77  | `reconstrueerSlagen` geïntegreerd in end-to-end tests; berekende score uit daadwerkelijke slagen valideert tegen `[Score]`      |
+
 
 
 ### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
@@ -521,6 +526,82 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 
 #### Wat is open
 
-- Sessie 13: Volledige integratie van `reconstrueerSlagen` in de end-to-end integratietestpijplijn met automatische scorevalidatie.
+- Sessie 13: Volledige integratie van `reconstrueerSlagen` in de end-to-end integratietestpijplijn met automatische scorevalidatie (afgerond).
+
+---
+
+### [2026-10-30] Sessie 13: Play-parser integratie en dash-notatie ondersteuning (WBF Law 44 & Law 77)
+
+#### Wat is gedaan
+
+- `src/types/play-record.ts`:
+  - `GespeeldeSlag` uitgebreid met optioneel veld `partieel?: boolean` ter aanduiding van onvoltooide slagen (< 4 kaarten).
+  - `Speelverloop` uitgebreid met optioneel veld `geclaimd?: boolean` als statusindicator wanneer een spelverloop voortijdig door claim is beëindigd.
+- `src/engine/play-record.ts`:
+  - `parsePlayTags()`: verwerkt dash-notatie (`-`) door tokens expliciet te markeren als claim/ongespeeld en over te slaan zonder fouten. Ondersteunt nu ook chunks aan het einde die korter zijn dan 4 tokens.
+  - `reconstrueerSlagen()`:
+    - Strikte gelijkheidseis op kaartaantallen per speler verwijderd ter ondersteuning van claims en dash-notaties.
+    - Ondersteunt ongelijke kaartaantallen (bijv. West 10, Noord 10, Oost 9, Zuid 9).
+    - Partitieert slagen per ronde over `speelVolgorde` vanaf de actuele leider (Law 44G).
+    - Bepaalt bij partiële slagen (< 4 kaarten) de winnaar conform Law 44E (hoogste troef) en Law 44F (hoogste voorgespeelde kleur) via `determineSlagWinnaar()`.
+    - Bewaakt de wiskundige invariant `slagenPerPartij.ns + slagenPerPartij.ew === slagen.length` te allen tijde.
+    - Stelt `volledig: true` alleen in bij exact 13 volledige slagen (`slagen.every(s => s.kaarten.length === 4)`), anders `false`.
+    - Stelt `geclaimd: true` in bij onvolledige verlopen met $\ge 1$ gereconstrueerde slagen.
+    - Handhaaft strikte purity (B10): geen mutatie van `handen` of `gespeeldeKaarten`.
+- `test/play-record.test.ts`:
+  - Test 13 aangepast conform B6 (zie hieronder): valideert nu dat een ongelijk aantal kaarten leidt tot een partiële slag in plaats van een exceptie.
+  - Testsuite uitgebreid met 20 verplichte tests voor Sessie 13:
+    1. optimum_play.pbn laden en verwerken zonder crash
+    2. optimum_play.pbn: volledig: false met 4 slagen en geclaimd: true
+    3. optimum_play.pbn met claim op slag 4 (partieel met 2 kaarten)
+    4. Dashboard-bord met 13 volledige slagen: volledig: true
+    5. Dashboard-bord: 13 slagen, score matcht [Score]-tag (+400 voor 3NT)
+    6. Bord met lege [Play] tag levert 0 slagen zonder crash
+    7. Bord met [Play] met enkel '-' levert 0 slagen zonder crash
+    8. Multiple borden uit corpus parsed en gereconstrueerd zonder crash
+    9. Claims bij wisselende slagnummers (3, 7, 10 slagen)
+    10. Troefkleur correct gedetecteerd in [Play] (introeven conform Law 44E)
+    11. Sans atout partij zonder troef conform Law 44F
+    12. Ongelijke kaartaantallen: West 10, Noord 10, Oost 9, Zuid 9
+    13. Dashes aan begin van een slag
+    14. Dashes in het midden van een slag
+    15. Dashes aan het einde van een slag
+    16. Invariant: `slagenPerPartij.ns + ew === slagen.length`
+    17. Purity (B10): geen mutatie van input-handen
+    18. Invariant: geen duplicate kaarten in reconstructie
+    19. Invariant: elke gespeelde kaart zat daadwerkelijk in de hand
+    20. Invariant: winnaar van slag N leidt slag N+1 (Law 44G)
+- `test/integration.test.ts`:
+  - Test 2 (`optimum_play.pbn`) verrijkt met echte `[Play]` reconstructie via `parsePlayTags` en `reconstrueerSlagen`, inclusief handvalidatie, winnaarbepaling, slagentelling en Law 77 score NS +550.
+  - Test 3 toegevoegd: volledig speelverloop van 13 slagen gereconstrueerd uit `[Play]`, score berekend conform Law 77 en gevalideerd tegen `[Score "NS +400"]`.
+  - Test 4 toegevoegd: toernooibord met partiële slag (`H3 HA - -`), waarbij slag 4 partieel is (`kaarten.length < 4`).
+- `BUGS.md`:
+  - Status van dash-notatie en ongelijke kaartaantallen bij claims gedocumenteerd als opgelost.
+- Verificatie: `npm test` slaagt voor alle 160 tests over 11 suites (22 nieuwe/aangepaste tests), `tsc --noEmit` is foutloos, `compile_applet` slaagt.
+
+#### Wat is besloten
+
+- **WBF Law Referenties (B13)**:
+  - `// Law 44A (Lead to a Trick): first card of play is the opening lead`
+  - `// Law 44B (Subsequent Plays): each player plays in turn, 4 cards = 1 trick`
+  - `// Law 44E (Tricks Containing Trumps): highest trump wins`
+  - `// Law 44F (Tricks Not Containing Trumps): highest card of lead suit wins`
+  - `// Law 44G (Lead to Next Trick): winner of previous trick leads next`
+  - `// Law 77 (Duplicate Bridge Scoring Table): score calculation from tricks won`
+- **Aanpassing Test 13 conform Grondregel B6**:
+  - *Waarom de test fout was*: Test 13 uit Sessie 12 controleerde of `reconstrueerSlagen()` een `Error` wierp bij een ongelijk aantal kaarten per speler. In duplicate bridge toernooibestanden (PBN 2.1) eindigen spellen echter geregeld voortijdig door een claim (bijv. 4 van de 13 slagen in `optimum_play.pbn` of partiële slagen met dashes). Het werpen van een exceptie blokkeerde het verwerken van geldige toernooigegevens.
+  - *Bewuste aanpassing*: Test 13 is aangepast om te verifiëren dat een ongelijk aantal kaarten leidt tot een partiële slag (`partieel: true`, `volledig: false`) met correcte winnaarbepaling (Law 44E/F), in plaats van een runtime exceptie.
+- **Partiële Slag Resolutie**:
+  - Als een slag minder dan 4 kaarten telt door een claim of dash-notatie, bepaalt `determineSlagWinnaar` de winnaar over de tot dan toe gespeelde kaarten. De slagentelling invariant `ns + ew === slagen.length` blijft te allen tijde gegarandeerd.
+- **Purity & Geen Mutaties (B10)**:
+  - `reconstrueerSlagen` maakt een defensieve shallow copy van de initiële handen en wijzigt de invoerparameters nimmer.
+- **Volledigheidscriterium**:
+  - Een verloop is uitsluitend `volledig: true` indien het exact 13 slagen bevat en elke slag 4 kaarten telt.
+
+#### Wat is open
+
+- Toernooiverwerking: Law 78 IMP/Matchpoint-validatie over samengestelde resultaten en cross-IMP over multiple tafels.
+- Fase 2: UI-architectuur voor speel- en biedverloop weergave (zodra engine-bevriezing conform B9 wordt opgeheven).
+
 
 

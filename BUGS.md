@@ -58,13 +58,17 @@ Laag — geen blokkend issue. Aanvullende tests nemen ≈ 10 min.
 Twee aanvullende tests voor sessie 13 als tijd beschikbaar is.  | 3
 
 ------------------------------
+
 ## Play-tag: dash-notatie
 
 **Beschrijving**
 Dash (`-`) wordt gebruikt om niet-gespeelde kaarten aan te geven. In de corpus van 1000 borden komen 20.723 dash-tekens voor — gemiddeld 20 per bord.
 
 **Huidige staat**
-Onbekend. `parseKaartCode()` moet worden getest op `-`.
+
+
+**[OPGELOST]** Sessie 13 — `reconstrueerSlagen()` accepteert nu partiële verlopen en dash-notatie.
+
 
 **Impact**
 Zonder dash-ondersteuning zijn 998/1000 borden niet bruikbaar.
@@ -74,6 +78,15 @@ Hoog — blokkerend voor end-to-end validatie.
 
 **Oplossing**
 Analyseer eerst de context van de dash in één bestandsample:
+
 1. Staat de dash altijd in dezelfde kolom?
 2. Komt een dash voor in het midden van een slag, of alleen aan het begin/einde?
-3. Is de dash consistent (altijd 4 kolommen met soms dash)? | 2
+3. Is de dash consistent (altijd 4 kolommen met soms dash)? | 4
+
+   
+   - *Probleem*: In PBN-bestanden veroorzaakte dash-notatie (-) bij claims een Error (Ongelijk aantal gespeelde kaarten: ...) in reconstrueerSlagen().
+   - *Oplossing (Sessie 13)*: parsePlayTags() skipt dashes (-) als markering voor claims/niet-gespeelde kaarten. reconstrueerSlagen() ondersteunt nu ongelijke kaartaantallen, reconstrueert partiële slagen (partieel: true, kaarten.length < 4) en markeert het verloop met volledig: false en geclaimd: true. Invariant ns + ew === slagen.length blijft 100% gegarandeerd.
+
+    
+
+   - *Status*: Volledig opgelost en gedekt door 20+ tests over 11 suites.

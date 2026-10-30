@@ -1,6 +1,6 @@
-import type { Kaart, Kleur, Rang, SlagSpeelbeurt, Speler } from '../types/play';
+import type { Kaart, Kleur, Rang, Speler } from '../types/play';
 import type { GespeeldeKaart, GespeeldeSlag, Speelverloop } from '../types/play-record';
-import { volgendeSpeler, voltooideSlag } from './play';
+import { determineSlagWinnaar, volgendeSpeler } from './play';
 
 // Law 44: Sequence and Procedure of Play
 // Law 44A (Lead to a Trick): first card of play is the opening lead
@@ -105,6 +105,8 @@ function getKolomVolgorde(eersteKolomSpeler: Speler): [Speler, Speler, Speler, S
  * 1. parsePlayTags(volledigePbnPlayTekst)
  * 2. parsePlayTags(tagWaarde, speelRegels)
  *
+ * Ondersteunt ook '-' dash-notatie voor niet-gespeelde/geclaimde kaarten conform PBN 2.1.
+ *
  * @returns Kaarten per speler in volgorde van gespeelde slagen: Record<Speler, Kaart[]>
  */
 export function parsePlayTags(
@@ -186,13 +188,13 @@ export function parsePlayTags(
 
   // De tokens worden in viertallen toegewezen aan de kolommen
   for (let i = 0; i < verzameldeTokens.length; i += 4) {
-    if (i + 4 > verzameldeTokens.length) {
-      break; // onvolledige slag aan einde negeren
-    }
-    for (let c = 0; c < 4; c++) {
+    const chunk = verzameldeTokens.slice(i, i + 4);
+    for (let c = 0; c < chunk.length; c++) {
       const speler = kolommen[c];
-      const kaartCode = verzameldeTokens[i + c];
+      const kaartCode = chunk[c];
+      // Als kaartCode '-' is, skip deze en ga naar volgende speler
       if (kaartCode === '-' || kaartCode === '') {
+        // Markering voor claim/niet-gespeeld — niet in result opnemen
         continue;
       }
       const kaart = parseKaartCode(kaartCode);
@@ -204,12 +206,17 @@ export function parsePlayTags(
 }
 
 /**
- * Reconstueert de chronologische speelvolgorde van slagen conform WBF Law 44.
+ * Reconstrueert de chronologische speelvolgorde van slagen conform WBF Law 44.
  *
  * // Law 44A (Lead to a Trick): first card of play is the opening lead
- * // Law 44E (Tricks Containing Trumps): highest trump wins
- * // Law 44F (Tricks Not Containing Trumps): highest card of suit led wins
- * // Law 44G (Lead to Next Trick): winner of previous trick leads next
+// Law 44B: Subsequent Plays — each player plays in turn, 4 cards = 1 trick
+// Law 44C: Requirement to Follow Suit — must follow suit if possible
+// Law 44D: Inability to Follow Suit — may play any card if void in lead suit
+// Law 44E (Tricks Containing Trumps): highest trump wins
+// Law 44F (Tricks Not Containing Trumps): highest card of lead suit wins
+// Law 44G (Lead to Next Trick): winner of previous trick leads next
+ *
+ * Ondersteunt volledige verlopen (13 slagen) alsook partiële verlopen / claims.
  *
  * @param eersteLeider Speler die uitkomt naar slag 1 (Law 44A)
  * @param handen Initiële kaarten in de hand van elke speler
@@ -235,18 +242,16 @@ export function reconstrueerSlagen(
     }
   }
 
-  // Valideer aantal gespeelde slagen
-  const aantalSlagen = gespeeldeKaarten[leider].length;
-  for (const s of SPELERS) {
-    if (gespeeldeKaarten[s].length !== aantalSlagen) {
-      throw new Error(
-        `Ongelijk aantal gespeelde kaarten: ${leider} heeft ${aantalSlagen}, maar ${s} heeft ${gespeeldeKaarten[s].length}`
-      );
-    }
-  }
+  // Bepaal maximaal aantal slagen over alle spelers (max 13)
+  const maxSlagen = Math.max(
+    gespeeldeKaarten.north.length,
+    gespeeldeKaarten.south.length,
+    gespeeldeKaarten.east.length,
+    gespeeldeKaarten.west.length
+  );
 
-  if (aantalSlagen > 13) {
-    throw new RangeError(`Meer dan 13 slagen gespeeld: ${aantalSlagen}`);
+  if (maxSlagen > 13) {
+    throw new RangeError(`Meer dan 13 slagen gespeeld: ${maxSlagen}`);
   }
 
   // Maak ongemuteerde werkkopieën van de spelerhanden (B10: geen mutatie van input)
@@ -260,7 +265,7 @@ export function reconstrueerSlagen(
   const slagen: GespeeldeSlag[] = [];
   let huidigeLeider: Speler = leider;
 
-  for (let slagIdx = 0; slagIdx < aantalSlagen; slagIdx++) {
+  for (let slagIdx = 0; slagIdx < maxSlagen; slagIdx++) {
     const slagNummer = slagIdx + 1;
 
     // // Law 44A: Uitkomst door huidigeLeider
@@ -271,11 +276,14 @@ export function reconstrueerSlagen(
     const p3 = volgendeSpeler(p2);
     const speelVolgorde: [Speler, Speler, Speler, Speler] = [p0, p1, p2, p3];
 
-    const speelbeurten: SlagSpeelbeurt[] = [];
     const kaartenInSlag: GespeeldeKaart[] = [];
 
     for (const speler of speelVolgorde) {
       const gespeeldeKaart = gespeeldeKaarten[speler][slagIdx];
+      if (!gespeeldeKaart) {
+        // Speler heeft geen kaart meer in deze slag (claim / dash / partiële slag)
+        continue;
+      }
 
       // Valideer dat deze kaart daadwerkelijk in de initiële hand van de speler zat
       const handIndex = beschikbareHanden[speler].findIndex(
@@ -291,25 +299,49 @@ export function reconstrueerSlagen(
       // Verwijder uit beschikbare kaarten
       beschikbareHanden[speler].splice(handIndex, 1);
 
-      speelbeurten.push({ speler, kaart: gespeeldeKaart });
       kaartenInSlag.push({ speler, kaart: gespeeldeKaart });
     }
 
+    // Als er geen enkele kaart gespeeld is in deze slag, stoppen we
+    if (kaartenInSlag.length === 0) {
+      break;
+    }
+
+    // Bepaal de voorgespeelde kleur vanaf de eerste daadwerkelijk gespeelde kaart
+    const voorgespeeldeKleur = kaartenInSlag[0].kaart.kleur;
+
     // // Law 44E (Tricks Containing Trumps): highest trump wins
-    // // Law 44F (Tricks Not Containing Trumps): highest card of suit led wins
-    const voltooid = voltooideSlag(speelbeurten, troef);
+    // // Law 44F (Tricks Not Containing Trumps): highest card of lead suit wins
+    const slagMap: {
+      north: Kaart | null;
+      south: Kaart | null;
+      east: Kaart | null;
+      west: Kaart | null;
+    } = {
+      north: null,
+      south: null,
+      east: null,
+      west: null,
+    };
+    for (const { speler, kaart } of kaartenInSlag) {
+      slagMap[speler] = kaart;
+    }
+
+    const winnaarResult = determineSlagWinnaar(slagMap, voorgespeeldeKleur, troef);
+    const isPartieel = kaartenInSlag.length < 4;
 
     slagen.push({
       slagNummer,
       leider: huidigeLeider,
       kaarten: kaartenInSlag,
-      winnaar: voltooid.winnaar,
-      winnendeKaart: voltooid.winnendeKaart,
-      reden: voltooid.reden,
+      winnaar: winnaarResult.winnaar,
+      winnendeKaart: winnaarResult.winnendeKaart,
+      reden: winnaarResult.reden,
+      partieel: isPartieel,
     });
 
     // // Law 44G: Winnaar van de slag leidt de volgende slag
-    huidigeLeider = voltooid.winnaar;
+    huidigeLeider = winnaarResult.winnaar;
   }
 
   let ns = 0;
@@ -322,11 +354,15 @@ export function reconstrueerSlagen(
     }
   }
 
+  const isVolledig = slagen.length === 13 && slagen.every((s) => s.kaarten.length === 4);
+
   return {
     eersteLeider: leider,
     troef,
     slagen,
-    volledig: slagen.length === 13,
+    volledig: isVolledig,
     slagenPerPartij: { ns, ew },
+    geclaimd: !isVolledig && slagen.length > 0,
   };
 }
+

@@ -16,6 +16,7 @@ export interface GespeeldeSlag {
   winnaar: Speler;
   winnendeKaart: Kaart;
   reden: 'hoogste_voorgespeelde_kleur' | 'hoogste_troef';
+  partieel?: boolean;
 }
 
 export interface Speelverloop {
@@ -27,4 +28,6 @@ export interface Speelverloop {
     ns: number;
     ew: number;
   };
+  geclaimd?: boolean;
 }
+

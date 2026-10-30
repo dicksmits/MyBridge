@@ -8,6 +8,8 @@ import {
   reconstrueerSlagen,
 } from '../src/engine/play-record';
 import { parsePBN, parseHand } from '../src/engine/pbn';
+import { calculateScore } from '../src/engine/scoring';
+import { parseCall, extractFinalContract } from '../src/engine/bidding';
 
 import type { Kaart, Kleur, Rang, Speler } from '../src/types/play';
 
@@ -256,7 +258,7 @@ S6 C2 S5 S3
     expect(() => reconstrueerSlagen('east', handen, gespeeld)).toThrow(Error);
   });
 
-  it('13) reconstrueerSlagen gooit Error als spelers ongelijk aantal kaarten hebben gespeeld', () => {
+  it('13) reconstrueerSlagen accepteert ongelijk aantal gespeelde kaarten (claim/partiële slag)', () => {
     const handen: Record<Speler, Kaart[]> = {
       east: [{ kleur: 'schoppen', rang: 'K' }],
       south: [{ kleur: 'schoppen', rang: 'T' }],
@@ -267,10 +269,15 @@ S6 C2 S5 S3
       east: [{ kleur: 'schoppen', rang: 'K' }],
       south: [{ kleur: 'schoppen', rang: 'T' }],
       west: [{ kleur: 'schoppen', rang: '4' }],
-      north: [], // North ontbreekt
+      north: [], // North ontbreekt wegens claim
     };
 
-    expect(() => reconstrueerSlagen('east', handen, gespeeld)).toThrow(Error);
+    const verloop = reconstrueerSlagen('east', handen, gespeeld);
+    expect(verloop.volledig).toBe(false);
+    expect(verloop.slagen).toHaveLength(1);
+    expect(verloop.slagen[0].partieel).toBe(true);
+    expect(verloop.slagen[0].kaarten).toHaveLength(3);
+    expect(verloop.slagen[0].winnaar).toBe('east');
   });
 
   it('14) reconstrueerSlagen gooit RangeError bij meer dan 13 slagen', () => {
@@ -418,4 +425,405 @@ S6 C2 S5 S3
     // Slagentelling na 4 slagen: NS won 3 slagen, EW won 1 slag
     expect(verloop.slagenPerPartij).toEqual({ ns: 3, ew: 1 });
   });
+
+  // =========================================================================
+  // 5. Sessie 13: Testverdedeling conform specificatie (20 verplichte tests)
+  // =========================================================================
+  describe('Sessie 13: 20 Verplichte tests voor Integratie, Dash-notatie & Invarianten', () => {
+    const fixturePath = path.resolve(__dirname, 'fixtures/optimum_play.pbn');
+    const content = fs.readFileSync(fixturePath, 'latin1');
+    const deal16 = parsePBN(content)[0];
+    const deal16Handen: Record<Speler, Kaart[]> = {
+      north: pbnHandToKaarten(parseHand(deal16.hands.north)),
+      east: pbnHandToKaarten(parseHand(deal16.hands.east)),
+      south: pbnHandToKaarten(parseHand(deal16.hands.south)),
+      west: pbnHandToKaarten(parseHand(deal16.hands.west)),
+    };
+
+    // 1. optimum_play.pbn laden en verwerken zonder crash
+    it('1) optimum_play.pbn laden en verwerken zonder crash', () => {
+      expect(deal16).toBeDefined();
+      expect(deal16.playTag).toBe('E');
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloop).toBeDefined();
+      expect(verloop.slagen.length).toBe(4);
+    });
+
+    // 2. optimum_play.pbn: volledig: false met 4 slagen
+    it('2) optimum_play.pbn: volledig: false met 4 slagen', () => {
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloop.volledig).toBe(false);
+      expect(verloop.geclaimd).toBe(true);
+      expect(verloop.slagen).toHaveLength(4);
+    });
+
+    // 3. optimum_play.pbn: partiële laatste slag (claim)
+    it('3) optimum_play.pbn: partiële laatste slag (claim)', () => {
+      // Slag 4 beëindigd door claim met 2 dashes
+      const played = parsePlayTags('E', [
+        'SK ST S4 S2',
+        'HK H5 H2 C7',
+        'S6 C2 S5 S3',
+        'H3 HA - -',
+        '*',
+      ]);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloop.volledig).toBe(false);
+      expect(verloop.slagen).toHaveLength(4);
+      expect(verloop.slagen[3].partieel).toBe(true);
+      expect(verloop.slagen[3].kaarten.length).toBeLessThan(4);
+      expect(verloop.slagen[3].kaarten).toHaveLength(2);
+    });
+
+    // 4. Dashboard-bord met 13 volledige slagen: volledig: true
+    it('4) Dashboard-bord met 13 volledige slagen: volledig: true', () => {
+      const pbn13 = `
+[Deal "N:AK5.654.QJ87.K32 874.JT87.KT9.J64 Q62.AKQ.A652.875 JT93.932.43.AQT9"]
+[Play "W"]
+SJ SK S4 S2
+H2 H4 H7 HA
+H3 H5 H8 HK
+H9 H6 HT HQ
+D3 D7 D9 DA
+D4 DQ DK D2
+C9 C2 HJ C5
+S3 DJ DT D5
+S9 D8 S7 D6
+ST SA S8 S6
+CT S5 C4 SQ
+CA CK C6 C7
+CQ C3 CJ C8
+*
+`;
+      const deal = parsePBN(pbn13)[0];
+      const handen = {
+        north: pbnHandToKaarten(parseHand(deal.hands.north)),
+        east: pbnHandToKaarten(parseHand(deal.hands.east)),
+        south: pbnHandToKaarten(parseHand(deal.hands.south)),
+        west: pbnHandToKaarten(parseHand(deal.hands.west)),
+      };
+      const played = parsePlayTags(deal.playTag!, deal.playLines!);
+      const verloop = reconstrueerSlagen('west', handen, played);
+      expect(verloop.volledig).toBe(true);
+      expect(verloop.geclaimd).toBe(false);
+      expect(verloop.slagen).toHaveLength(13);
+    });
+
+    // 5. Dashboard-bord: 13 slagen, score matcht [Score]-tag
+    it('5) Dashboard-bord: 13 slagen, score matcht [Score]-tag', () => {
+      const pbn13 = `
+[Deal "N:AK5.654.QJ87.K32 874.JT87.KT9.J64 Q62.AKQ.A652.875 JT93.932.43.AQT9"]
+[Declarer "S"]
+[Contract "3NT"]
+[Score "NS +400"]
+[Auction "N"]
+1D Pass 3NT Pass Pass Pass
+[Play "W"]
+SJ SK S4 S2
+H2 H4 H7 HA
+H3 H5 H8 HK
+H9 H6 HT HQ
+D3 D7 D9 DA
+D4 DQ DK D2
+C9 C2 HJ C5
+S3 DJ DT D5
+S9 D8 S7 D6
+ST SA S8 S6
+CT S5 C4 SQ
+CA CK C6 C7
+CQ C3 CJ C8
+*
+`;
+      const deal = parsePBN(pbn13)[0];
+      const handen = {
+        north: pbnHandToKaarten(parseHand(deal.hands.north)),
+        east: pbnHandToKaarten(parseHand(deal.hands.east)),
+        south: pbnHandToKaarten(parseHand(deal.hands.south)),
+        west: pbnHandToKaarten(parseHand(deal.hands.west)),
+      };
+      const played = parsePlayTags(deal.playTag!, deal.playLines!);
+      const verloop = reconstrueerSlagen('west', handen, played);
+      const parsedCalls = [
+        parseCall('1D', 'north'),
+        parseCall('Pass', 'east'),
+        parseCall('3NT', 'south'),
+        parseCall('Pass', 'west'),
+        parseCall('Pass', 'north'),
+        parseCall('Pass', 'east'),
+      ];
+      const contract = extractFinalContract(parsedCalls);
+      const score = calculateScore(contract, verloop.slagenPerPartij.ns, 'None');
+      expect(score.score).toBe(400);
+      expect(score.nsScore).toBe(400);
+      const scoreTag = deal.tags.find((t) => t.name === 'SCORE');
+      expect(scoreTag?.value).toBe(`NS +${score.nsScore}`);
+    });
+
+    // 6. Bord met lege [Play] tag — geen crash
+    it('6) Bord met lege [Play] tag — geen crash', () => {
+      const emptyPlayText = `[Play "E"]\n*`;
+      const played = parsePlayTags(emptyPlayText);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played);
+      expect(verloop.slagen).toHaveLength(0);
+      expect(verloop.volledig).toBe(false);
+      expect(verloop.geclaimd).toBe(false);
+      expect(verloop.slagenPerPartij).toEqual({ ns: 0, ew: 0 });
+    });
+
+    // 7. Bord met [Play] met enkel - (dash-notatie) — geen crash
+    it('7) Bord met [Play] met enkel - (dash-notatie) — geen crash', () => {
+      const dashOnlyPlayText = `[Play "E"]\n- - - -\n- - - -\n*`;
+      const played = parsePlayTags(dashOnlyPlayText);
+      expect(played.east).toHaveLength(0);
+      expect(played.north).toHaveLength(0);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played);
+      expect(verloop.slagen).toHaveLength(0);
+      expect(verloop.volledig).toBe(false);
+    });
+
+    // 8. Multiple borden uit corpus — geen crashes
+    it('8) Multiple borden uit corpus — geen crashes', () => {
+      const resultPath = path.resolve(__dirname, 'fixtures/optimum_result.pbn');
+      const resultPbn = fs.readFileSync(resultPath, 'latin1');
+      const deals = parsePBN(resultPbn);
+      expect(deals.length).toBeGreaterThan(10);
+      for (const d of deals.slice(0, 5)) {
+        const h = {
+          north: pbnHandToKaarten(parseHand(d.hands.north)),
+          east: pbnHandToKaarten(parseHand(d.hands.east)),
+          south: pbnHandToKaarten(parseHand(d.hands.south)),
+          west: pbnHandToKaarten(parseHand(d.hands.west)),
+        };
+        const v = reconstrueerSlagen('north', h, { north: [], south: [], east: [], west: [] });
+        expect(v).toBeDefined();
+      }
+    });
+
+    // 9. Claim bij verschillende slagnummers (3, 7, 10)
+    it('9) Claim bij verschillende slagnummers (3, 7, 10)', () => {
+      const pbn13Lines = [
+        'SJ SK S4 S2',
+        'H2 H4 H7 HA',
+        'H3 H5 H8 HK',
+        'H9 H6 HT HQ',
+        'D3 D7 D9 DA',
+        'D4 DQ DK D2',
+        'C9 C2 HJ C5',
+        'S3 DJ DT D5',
+        'S9 D8 S7 D6',
+        'ST SA S8 S6',
+        'CT S5 C4 SQ',
+        'CA CK C6 C7',
+        'CQ C3 CJ C8',
+      ];
+      const pbn13 = `[Deal "N:AK5.654.QJ87.K32 874.JT87.KT9.J64 Q62.AKQ.A652.875 JT93.932.43.AQT9"]`;
+      const deal = parsePBN(pbn13)[0];
+      const handen = {
+        north: pbnHandToKaarten(parseHand(deal.hands.north)),
+        east: pbnHandToKaarten(parseHand(deal.hands.east)),
+        south: pbnHandToKaarten(parseHand(deal.hands.south)),
+        west: pbnHandToKaarten(parseHand(deal.hands.west)),
+      };
+
+      for (const trickCount of [3, 7, 10]) {
+        const played = parsePlayTags('W', pbn13Lines.slice(0, trickCount));
+        const verloop = reconstrueerSlagen('west', handen, played);
+        expect(verloop.slagen).toHaveLength(trickCount);
+        expect(verloop.volledig).toBe(false);
+        expect(verloop.geclaimd).toBe(true);
+        expect(verloop.slagenPerPartij.ns + verloop.slagenPerPartij.ew).toBe(trickCount);
+      }
+    });
+
+    // 10. Troefkleur correct gedetecteerd in [Play]
+    it('10) Troefkleur correct gedetecteerd in [Play]', () => {
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      // In slag 2 troeft North in met C7 (klaveren is troef conform 5CX contract)
+      const verloopMetTroef = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloopMetTroef.slagen[1].winnaar).toBe('north');
+      expect(verloopMetTroef.slagen[1].reden).toBe('hoogste_troef');
+    });
+
+    // 11. Sans atout partij zonder troef
+    it('11) Sans atout partij zonder troef', () => {
+      const handenNT: Record<Speler, Kaart[]> = {
+        east: [{ kleur: 'schoppen', rang: 'K' }],
+        south: [{ kleur: 'schoppen', rang: 'T' }],
+        west: [{ kleur: 'schoppen', rang: '4' }],
+        north: [{ kleur: 'klaveren', rang: 'A' }], // Noord heeft klaveren A, maar geen troef
+      };
+      const playedNT: Record<Speler, Kaart[]> = {
+        east: [{ kleur: 'schoppen', rang: 'K' }],
+        south: [{ kleur: 'schoppen', rang: 'T' }],
+        west: [{ kleur: 'schoppen', rang: '4' }],
+        north: [{ kleur: 'klaveren', rang: 'A' }],
+      };
+      const verloopNT = reconstrueerSlagen('east', handenNT, playedNT, undefined);
+      // Omdat het Sans Atout is, telt klaveren A niet als troef; voorgespeelde schoppen K wint (Law 44F)
+      expect(verloopNT.slagen[0].winnaar).toBe('east');
+      expect(verloopNT.slagen[0].reden).toBe('hoogste_voorgespeelde_kleur');
+    });
+
+    // 12. Ongelijke kaartaantallen: West 10, Noord 10, Oost 9, Zuid 9
+    it('12) Ongelijke kaartaantallen: West 10, Noord 10, Oost 9, Zuid 9', () => {
+      const kaarten10W: Kaart[] = [
+        { kleur: 'schoppen', rang: '2' },
+        { kleur: 'schoppen', rang: '3' },
+        { kleur: 'schoppen', rang: '4' },
+        { kleur: 'schoppen', rang: '5' },
+        { kleur: 'schoppen', rang: '6' },
+        { kleur: 'schoppen', rang: '7' },
+        { kleur: 'schoppen', rang: '8' },
+        { kleur: 'schoppen', rang: '9' },
+        { kleur: 'schoppen', rang: 'T' },
+        { kleur: 'schoppen', rang: 'J' },
+      ];
+      const kaarten10N: Kaart[] = [
+        { kleur: 'harten', rang: '2' },
+        { kleur: 'harten', rang: '3' },
+        { kleur: 'harten', rang: '4' },
+        { kleur: 'harten', rang: '5' },
+        { kleur: 'harten', rang: '6' },
+        { kleur: 'harten', rang: '7' },
+        { kleur: 'harten', rang: '8' },
+        { kleur: 'harten', rang: '9' },
+        { kleur: 'harten', rang: 'T' },
+        { kleur: 'harten', rang: 'J' },
+      ];
+      const kaarten9E = kaarten10W.slice(0, 9).map((k) => ({ kleur: 'ruiten' as Kleur, rang: k.rang }));
+      const kaarten9S = kaarten10N.slice(0, 9).map((k) => ({ kleur: 'klaveren' as Kleur, rang: k.rang }));
+
+      const handen = {
+        west: [...kaarten10W],
+        north: [...kaarten10N],
+        east: [...kaarten9E],
+        south: [...kaarten9S],
+      };
+      const played = {
+        west: [...kaarten10W],
+        north: [...kaarten10N],
+        east: [...kaarten9E],
+        south: [...kaarten9S],
+      };
+
+      const verloop = reconstrueerSlagen('west', handen, played);
+      expect(verloop.volledig).toBe(false);
+      expect(verloop.slagen).toHaveLength(10);
+      expect(verloop.slagen[9].partieel).toBe(true);
+      expect(verloop.slagen[9].kaarten).toHaveLength(2);
+      expect(verloop.slagenPerPartij.ns + verloop.slagenPerPartij.ew).toBe(10);
+    });
+
+    // 13. Dashes in begin van slag (ongebruikelijk maar mogelijk)
+    it('13) Dashes in begin van slag (ongebruikelijk maar mogelijk)', () => {
+      // East en South dash (-), West en North spelen kaart
+      const played = parsePlayTags('E', [
+        'SK ST S4 S2',
+        '- - H2 C7',
+        '*',
+      ]);
+      expect(played.east).toHaveLength(1);
+      expect(played.south).toHaveLength(1);
+      expect(played.west).toHaveLength(2);
+      expect(played.north).toHaveLength(2);
+
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloop.slagen).toHaveLength(2);
+      expect(verloop.slagen[1].partieel).toBe(true);
+      expect(verloop.slagen[1].kaarten).toHaveLength(2);
+    });
+
+    // 14. Dashes in midden van slag (moeilijker)
+    it('14) Dashes in midden van slag (moeilijker)', () => {
+      // East speelt, South dash, West speelt, North dash
+      const played = parsePlayTags('E', [
+        'SK ST S4 S2',
+        'HK - H2 -',
+        '*',
+      ]);
+      expect(played.east).toHaveLength(2);
+      expect(played.south).toHaveLength(1);
+      expect(played.west).toHaveLength(2);
+      expect(played.north).toHaveLength(1);
+
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloop.slagen).toHaveLength(2);
+      expect(verloop.slagen[1].partieel).toBe(true);
+      expect(verloop.slagen[1].kaarten).toHaveLength(2);
+    });
+
+    // 15. Dashes aan einde van slag (meest frequent)
+    it('15) Dashes aan einde van slag (meest frequent)', () => {
+      const played = parsePlayTags('E', [
+        'SK ST S4 S2',
+        'HK H5 - -',
+        '*',
+      ]);
+      expect(played.east).toHaveLength(2);
+      expect(played.south).toHaveLength(2);
+      expect(played.west).toHaveLength(1);
+      expect(played.north).toHaveLength(1);
+
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloop.slagen).toHaveLength(2);
+      expect(verloop.slagen[1].partieel).toBe(true);
+      expect(verloop.slagen[1].kaarten).toHaveLength(2);
+    });
+
+    // 16. slagenPerPartij.ns + ew === slagen.length altijd waar
+    it('16) Structuur: slagenPerPartij.ns + ew === slagen.length altijd waar', () => {
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(verloop.slagenPerPartij.ns + verloop.slagenPerPartij.ew).toBe(verloop.slagen.length);
+    });
+
+    // 17. Geen mutatie van invoer-handen (purity)
+    it('17) Invariant: Geen mutatie van invoer-handen (purity B10)', () => {
+      const eastCountBefore = deal16Handen.east.length;
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      expect(deal16Handen.east.length).toBe(eastCountBefore);
+    });
+
+    // 18. Geen duplicate kaarten in reconstructie
+    it('18) Invariant: Geen duplicate kaarten in reconstructie', () => {
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      const seen = new Set<string>();
+      for (const slag of verloop.slagen) {
+        for (const k of slag.kaarten) {
+          const key = `${k.speler}-${k.kaart.kleur}-${k.kaart.rang}`;
+          expect(seen.has(key)).toBe(false);
+          seen.add(key);
+        }
+      }
+    });
+
+    // 19. Elke gespeelde kaart zat in de juiste hand
+    it('19) Invariant: Elke gespeelde kaart zat in de juiste hand', () => {
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      for (const slag of verloop.slagen) {
+        for (const k of slag.kaarten) {
+          const inHand = deal16Handen[k.speler].some(
+            (h) => h.kleur === k.kaart.kleur && h.rang === k.kaart.rang
+          );
+          expect(inHand).toBe(true);
+        }
+      }
+    });
+
+    // 20. Winnaar van slag N leidt slag N+1 (Law 44G)
+    it('20) Invariant: Winnaar van slag N leidt slag N+1 (Law 44G)', () => {
+      const played = parsePlayTags(deal16.playTag!, deal16.playLines!);
+      const verloop = reconstrueerSlagen('east', deal16Handen, played, 'klaveren');
+      for (let i = 0; i < verloop.slagen.length - 1; i++) {
+        expect(verloop.slagen[i + 1].leider).toBe(verloop.slagen[i].winnaar);
+      }
+    });
+  });
 });
+
+

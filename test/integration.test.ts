@@ -12,6 +12,7 @@ import {
   rangWaarde,
 } from '../src/engine/play';
 import { calculateScore } from '../src/engine/scoring';
+import { parsePlayTags, reconstrueerSlagen } from '../src/engine/play-record';
 
 import type { Kaart, Kleur, Rang, Speler, SlagSpeelbeurt } from '../src/types/play';
 import type { BodKleur, FinalContract } from '../src/types/bidding';
@@ -321,12 +322,184 @@ describe('MyBridge End-to-End Pipeline Integration', () => {
     expect(scoreTag?.value).toBe('NS +550');
     const resultTag = deal.tags.find((t) => t.name === 'RESULT');
     expect(resultTag?.value).toBe('NS 11');
+
+    // =======================================================================
+    // [Play]-reconstructie conform WBF Law 44 en integratie met echte toernooidata
+    // =======================================================================
+    const hands: Record<Speler, Kaart[]> = {
+      north: handStringsToKaarten(parseHand(deal.hands.north)),
+      east: handStringsToKaarten(parseHand(deal.hands.east)),
+      south: handStringsToKaarten(parseHand(deal.hands.south)),
+      west: handStringsToKaarten(parseHand(deal.hands.west)),
+    };
+
+    expect(deal.playTag).toBe('E');
+    expect(deal.playLines).toBeDefined();
+
+    const played = parsePlayTags(deal.playTag!, deal.playLines!);
+    const troef = contractSuitNaarTroef(contract.suit);
+    const verloop = reconstrueerSlagen(deal.playTag as Speler, hands, played, troef);
+
+    // Structuur en onvolledigheid (4 van de 13 slagen gespeeld vóór claim)
+    expect(verloop.volledig).toBe(false);
+    expect(verloop.geclaimd).toBe(true);
+    expect(verloop.eersteLeider).toBe('east');
+    expect(verloop.slagen.length).toBe(4);
+
+    // Valideer dat elke gespeelde kaart daadwerkelijk in de initiële hand van de speler zat
+    verloop.slagen.forEach((slag) => {
+      slag.kaarten.forEach((g) => {
+        const initialHand = hands[g.speler];
+        const match = initialHand.some(
+          (k) => k.kleur === g.kaart.kleur && k.rang === g.kaart.rang
+        );
+        expect(match).toBe(true);
+      });
+    });
+
+    // Slagtelling invariant: ns + ew === slagen.length
+    const nsWins = verloop.slagen.filter((t) => t.winnaar === 'north' || t.winnaar === 'south').length;
+    const ewWins = verloop.slagen.filter((t) => t.winnaar === 'east' || t.winnaar === 'west').length;
+    expect(verloop.slagenPerPartij.ns + verloop.slagenPerPartij.ew).toBe(verloop.slagen.length);
+    expect(verloop.slagenPerPartij.ns).toBe(nsWins);
+    expect(verloop.slagenPerPartij.ew).toBe(ewWins);
+    expect(verloop.slagenPerPartij.ns).toBe(3);
+    expect(verloop.slagenPerPartij.ew).toBe(1);
   });
 
   // =========================================================================
-  // Testgeval 3: Fixture optimum_result.pbn: bulk parsing, Law 2 rotatie en Law 77 validatie
+  // Testgeval 3: Volledig speelverloop (13 slagen): bereken score uit daadwerkelijke slagen
   // =========================================================================
-  it('3) Fixture optimum_result.pbn: bulk validatie van 99 deals tegen Law 2 rotatie en Law 77 scores', () => {
+  it('3) Volledig speelverloop: bereken score uit 13 daadwerkelijke slagen en valideer tegen [Score]', () => {
+    // Volledig toernooibord met 13 slagen in [Play], contract 3NT door South, None vulnerable
+    const pbnFullPlay = `
+[Event "Full Match Playthrough"]
+[Site "Amsterdam"]
+[Date "2026.10.30"]
+[Board "1"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AK5.654.QJ87.K32 874.JT87.KT9.J64 Q62.AKQ.A652.875 JT93.932.43.AQT9"]
+[Declarer "S"]
+[Contract "3NT"]
+[Score "NS +400"]
+[Result "NS 9"]
+[Auction "N"]
+1D Pass 3NT Pass
+Pass Pass
+[Play "W"]
+SJ SK S4 S2
+H2 H4 H7 HA
+H3 H5 H8 HK
+H9 H6 HT HQ
+D3 D7 D9 DA
+D4 DQ DK D2
+C9 C2 HJ C5
+S3 DJ DT D5
+S9 D8 S7 D6
+ST SA S8 S6
+CT S5 C4 SQ
+CA CK C6 C7
+CQ C3 CJ C8
+*
+`;
+
+    const deals = parsePBN(pbnFullPlay);
+    expect(deals).toHaveLength(1);
+    const deal = deals[0];
+
+    const hands: Record<Speler, Kaart[]> = {
+      north: handStringsToKaarten(parseHand(deal.hands.north)),
+      east: handStringsToKaarten(parseHand(deal.hands.east)),
+      south: handStringsToKaarten(parseHand(deal.hands.south)),
+      west: handStringsToKaarten(parseHand(deal.hands.west)),
+    };
+
+    const played = parsePlayTags(deal.playTag!, deal.playLines!);
+    const parsedCalls = parseAuctionCalls(deal.bids!, 'north');
+    const contract = extractFinalContract(parsedCalls);
+    const troef = contractSuitNaarTroef(contract.suit);
+
+    const verloop = reconstrueerSlagen(deal.playTag as Speler, hands, played, troef);
+
+    // Valideer volledigheid
+    expect(verloop.volledig).toBe(true);
+    expect(verloop.geclaimd).toBe(false);
+    expect(verloop.slagen).toHaveLength(13);
+    expect(verloop.slagen.every((s) => s.kaarten.length === 4)).toBe(true);
+
+    // Invariant
+    expect(verloop.slagenPerPartij.ns + verloop.slagenPerPartij.ew).toBe(13);
+
+    // Bepaal slagen behaald door declarer
+    const isDeclarerNs = contract.declarer === 'north' || contract.declarer === 'south';
+    const declarerTricks = isDeclarerNs ? verloop.slagenPerPartij.ns : verloop.slagenPerPartij.ew;
+    expect(declarerTricks).toBe(9);
+
+    // Bereken Law 77 score uit de daadwerkelijk gespeelde slagen
+    const score = calculateScore(contract, declarerTricks, 'None');
+    expect(score.contractMade).toBe(true);
+    expect(score.score).toBe(400);
+    expect(score.nsScore).toBe(400);
+
+    // Valideer dat berekende score overeenkomt met [Score]-tag
+    const scoreTag = deal.tags.find((t) => t.name === 'SCORE');
+    expect(scoreTag?.value).toBe('NS +400');
+  });
+
+  // =========================================================================
+  // Testgeval 4: Toernooibord met partiële slag (dash-notatie '-') wegens claim
+  // =========================================================================
+  it('4) Toernooibord met dash-notatie claim: laatste slag is partieel (< 4 kaarten)', () => {
+    const pbnPartialPlay = `
+[Event "Partial Trick Claim Match"]
+[Board "16"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:AJ9754.J62.K62.6 32..A954.AQJ9875 KQ86.KQT843.QJ.K T.A975.T873.T432"]
+[Declarer "N"]
+[Contract "5CX"]
+[Score "NS +550"]
+[Auction "W"]
+2D 3C 4H 5C Pass Pass X Pass Pass Pass
+[Play "E"]
+SK ST S4 S2
+HK H5 H2 C7
+S6 C2 S5 S3
+H3 HA - -
+*
+`;
+
+    const deals = parsePBN(pbnPartialPlay);
+    const deal = deals[0];
+
+    const hands: Record<Speler, Kaart[]> = {
+      north: handStringsToKaarten(parseHand(deal.hands.north)),
+      east: handStringsToKaarten(parseHand(deal.hands.east)),
+      south: handStringsToKaarten(parseHand(deal.hands.south)),
+      west: handStringsToKaarten(parseHand(deal.hands.west)),
+    };
+
+    const played = parsePlayTags(deal.playTag!, deal.playLines!);
+    const verloop = reconstrueerSlagen('east', hands, played, 'klaveren');
+
+    expect(verloop.volledig).toBe(false);
+    expect(verloop.geclaimd).toBe(true);
+    expect(verloop.slagen).toHaveLength(4);
+
+    // De 4e slag is partieel met 2 kaarten gespeeld en 2 dashes
+    expect(verloop.slagen[3].partieel).toBe(true);
+    expect(verloop.slagen[3].kaarten.length).toBeLessThan(4);
+    expect(verloop.slagen[3].kaarten.length).toBe(2);
+
+    // Invariant blijft intact
+    expect(verloop.slagenPerPartij.ns + verloop.slagenPerPartij.ew).toBe(4);
+  });
+
+  // =========================================================================
+  // Testgeval 5: Fixture optimum_result.pbn: bulk validatie van 99 deals tegen Law 2 rotatie en Law 77 scores
+  // =========================================================================
+  it('5) Fixture optimum_result.pbn: bulk validatie van 99 deals tegen Law 2 rotatie en Law 77 scores', () => {
     const fixturePath = path.resolve(__dirname, 'fixtures/optimum_result.pbn');
     const content = fs.readFileSync(fixturePath, 'latin1');
 
