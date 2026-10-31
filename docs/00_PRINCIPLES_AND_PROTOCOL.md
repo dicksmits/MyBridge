@@ -234,6 +234,19 @@ Poortwachter	Tests + CI	Objectief oordeel of iets werkt
 
 **B14:** Detecteert de bouwer een discrepantie tussen spec en repo, dan is de **spec verdacht tot het tegendeel is aangetoond** — niet de repo. De spec-auteur heeft de last van het bewijs.
 
+**B15 — Domeinexpert eerst vragen.**
+Bij vragen over bridgelogica: niet zelf zoeken of uitwerken. Eerst aan de architect vragen.
+
+Reden:
+
+- De architect kent het spel, speelt het veel en in wedstrijdverband.- Antwoord van de expert is sneller en betrouwbaarder dan AI-zoekopdrachten.- Vermijdt onnodig tijdverlies en foutieve inferenties.
+  
+- Voorbeeld
+- ❌ "Law 44D zegt dat een renonce elke kaart mag spelen, maar wat als er een double is?" → zelf zoeken- 
+- ✅ "Mag je na een double vrij kiezen bij een renonce?" → aan architect vragen
+
+--------------
+
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
 Deel C — Sessietemplate
 

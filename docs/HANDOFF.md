@@ -32,7 +32,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Law 78: MP en IMP scoring                                         | ✅ 18 tests groen                              |
 | PBN Play-record parser in sessie 12                               | ✅ 17 tests groen                              |
 | PBN Play parser integratie in sessie 13                           | ✅ Sessie 13 afgerond                          |
-| IMP en Matchpoint (Law 78)                                   | ✅ Sessie 14 afgerond — 42 tests    |
+| IMP en Matchpoint (Law 78)                                        | ✅ Sessie 14 afgerond — 42 tests               |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -99,12 +99,12 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 6. Openstaande punten
 
-| Item                                                   | Ernst | Notitie                                                                                |
-| ------------------------------------------------------ | ----- | -------------------------------------------------------------------------------------- |
-| Chi-kwadraat test duurt ~1,6 s                         | 1     | 70% van de totale testtijd. Later inkorten of markeren als slow.                       |
-| RRS-simultaanbibliotheek (Ko Vijn)                     | 3     | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. |
-| Double dummy solver                                  | 2     | Optioneel Sessie 15+                      |
-| Butler-scoring                                       | 3     | Law 78D, optioneel                        |
+| Item                               | Ernst | Notitie                                                                                |
+| ---------------------------------- | ----- | -------------------------------------------------------------------------------------- |
+| Chi-kwadraat test duurt ~1,6 s     | 1     | 70% van de totale testtijd. Later inkorten of markeren als slow.                       |
+| RRS-simultaanbibliotheek (Ko Vijn) | 3     | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. |
+| Double dummy solver                | 2     | Optioneel Sessie 15+                                                                   |
+| Butler-scoring                     | 3     | Law 78D, optioneel                                                                     |
 
 > Volledige lijst in `BUGS.md`.
 
@@ -148,9 +148,10 @@ Voorkeur: Technisch eerst afmaken, dan pas UI. Maar architect beslist.
 → *Lessen:* Corpus-integratie levert significante testdekking op. Unit-tests alleen zijn onvoldoende.
 
 **9. Wetreferenties blijven kritiek.** Eerdere drift ("Art. 35-37" verzonnen) → B13 ingesteld.
-→ *Effect:* Geen nieuwe hallucinaties in sessie 13 en 14. Wetreferenties altijd geverifieerd.
+→ *Effect:* Geen nieuwe hallucinaties in sessie 13 en 14. Wetreferenties altijd geverifieerd
 
----
+**10.Domeinkennis in huis.** De architect is bridge-expert; de AI is software-expert.
+ Wanneer bridgelogica onduidelijk is: vraag de architect, niet het web.
 
 ## 9. Hoe je een nieuw gesprek start
 
