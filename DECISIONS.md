@@ -820,6 +820,63 @@ npm run check   →  typecheck schoon, 0 errors, 0 warnings
 
 #### Wat is open
 
-- **Sessie 17:** Multi-bord aggregatie (wedstrijdsommatie over meerdere borden).
+- **Sessie 17:** Multi-bord aggregatie (afgerond in Sessie 17).
+- **Sessie 18:** VP-conversie (Victory Points volgens NBB/WBF-reglement).
 - **B14 / aanvulling op B13:** nog niet vastgelegd in `00_PRINCIPLES_AND_PROTOCOL.md`.
 - UI-bevriezing (B9) blijft gehandhaafd.
+
+---
+
+### [2026-10-31] Sessie 17: Multi-bord aggregatie
+
+#### Wat is gedaan
+
+**`src/types/wedstrijd-scoring.ts` (nieuw):**
+- `BordImps` interface gedefinieerd: `{ bordId: string, teamA: string, teamB: string, impA: number, impB: number }`.
+- `WedstrijdResultaat` interface gedefinieerd: `{ teamA: { naam: string, totalImps: number }, teamB: { naam: string, totalImps: number }, verschilImps: number, aantalBorden: number }`.
+
+**`src/engine/wedstrijd-scoring.ts` (nieuw):**
+- `berekenWedstrijduitslag(borden: readonly BordImps[]): WedstrijdResultaat` geïmplementeerd conform de vijf bevroren beslispunten:
+  - **Punt 1 (Aggregatieniveau):** uitslag per wedstrijd over alle borden gesommeerd; geen segment-splitting.
+  - **Punt 2 (Invoervorm):** sommeert reeds berekende IMP's per bord (`impA` en `impB`).
+  - **Punt 3 (VP-conversie):** buiten scope (doorgeschoven naar Sessie 18).
+  - **Punt 4 (Team-identiteiten):** groepeert op string-gelijkheid; eerste naam is canoniek, latere afwijkende spellingen loggen `console.warn` en updaten de teamnaam.
+  - **Punt 5 (Error handling):**
+    - Dubbele `bordId` werpt `Error("Dubbel bord: " + bordId)`.
+    - Asymmetrische IMP's (`impA !== -impB`) logt `console.warn` maar sommeert gewoon door.
+    - $N = 0$ borden retourneert `{ totalImps: 0, aantalBorden: 0, verschilImps: 0 }` zonder NaN.
+    - Pure functie: geen mutaties van de invoerarray.
+
+**`test/wedstrijd-scoring.test.ts` (nieuw): 17 tests, Test-First (B2) doorlopen:**
+- *Invarianten (1–5)*: totaal IMPs = 0 bij symmetrische data; verschil = 2 × teamA; aantalBorden === borden.length; puur/geen mutaties; determinisme.
+- *Randgevallen (1–10 + 17)*: N = 0 borden; N = 1 bord; N = 10 met alle IMPs 0; N = 10 met symmetrische data; asymmetrisch (impA !== -impB, warning); dubbele bord-ID (Error); inconsistente teamnamen (eerste naam wint, warning); grote som (100 borden, 5000 IMP); negatief totaal (verliezend team); mixed sign scores (algebraïsch correct); andere tegenstander (Error).
+- *Corpus-integratietest*: 20 borden uit Round 1 van `17th European Youth Team Championships.pbn` (Iceland vs Sweden viertallenwedstrijd), met Open/Closed scores vertaald naar bord-IMPs en geaggregeerd tot de volledige wedstrijduitslag.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  254 tests groen over 13 test suites (237 + 17 = 254)
+npm run check   →  typecheck schoon, 0 errors, 0 warnings
+```
+
+#### Wat is besloten
+
+- **Aggregator is een sommeer-motor, geen spelregelmotor (B13).** De aggregator rekent zelf geen IMPs uit, maar sommeert reeds berekende borduitslagen. Dit houdt de verantwoordelijkheden van `tournament.ts`, `team-scoring.ts` en `wedstrijd-scoring.ts` strikt gescheiden.
+- **Pragmatische fouttolerantie bij team-identiteiten.** Inconsistente teamnamen en asymmetrische bord-IMPs zijn datakwaliteitsissues in toernooibestanden; deze worden gelogd via `console.warn` zonder de wedstrijdsommatie te blokkeren. Dubbele bord-IDs daarentegen duiden op corrupte invoer en werpen direct een `Error`.
+- **Wiskundige invariant verschil = 2 × teamA.** Bij symmetrische wedstrijden geldt dat het IMP-verschil exact twee keer het totaal van team A bedraagt ($\text{teamA} - \text{teamB} = \text{teamA} - (-\text{teamA}) = 2 \times \text{teamA}$).
+
+#### Procesnotitie: twee correcties na eerste implementatie
+
+De oorspronkelijke spec bevatte een tegenstrijdigheid bij team-namen ("eerste is canoniek" maar "gebruik nieuwe naam") en behandelde alle naamvariatie als warning. Na feedback zijn twee wijzigingen aangebracht:
+
+1. **Eerste team-naam wint.** De eerste voorkomende naam wordt canoniek; latere afwijkingen worden gelogd maar niet overgenomen. Dit maakt de uitvoer deterministisch ongeacht invoervolgorde.
+
+2. **Andere tegenstander → Error.** Een bord met een andere tegenstander dan de eerste (bijv. "A vs B" gevolgd door "A vs C") is geen wedstrijd maar twee losse matches. Dit gooit nu een `Error` in plaats van een `Warning`. Een extra test (nr. 17) dekt dit geval.
+
+Beide wijzigingen zijn micro-uitbreidingen op sessie 17 zonder bestaande tests aan te passen (geen B6-conflict). De totale testdekking stijgt van 16 naar 17 tests.
+
+#### Wat is open
+
+- **Sessie 18:** VP-conversie (Victory Points volgens WBF/NBB-schalen, afhankelijk van het aantal gespeelde borden).
+- **B14 / aanvulling op B13:** nog niet vastgelegd in `00_PRINCIPLES_AND_PROTOCOL.md`.
+- UI-bevriezing (B9) blijft gehandhaafd.
+

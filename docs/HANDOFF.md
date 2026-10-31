@@ -26,15 +26,17 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Biedmotor<br/> - Contract extractie                               | ✅ 10 tests groen                              |
 | Refactor sessie: `Bieder` → `Speler` in alle files                | Sed-refactor uitgevoerd, imports gecorrigeerd |
 | Slagenspel                                                        | ✅ 13 tests groen                              |
-| Scoring                                                           | ⬜ Niet begonnen                               |
+| Scoring                                                           | ✅ 28 tests groen                              |
 | Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling                              |
 | Double dummy integratie                                           | ⬜ Niet begonnen                               |
 | Law 78: MP en IMP scoring                                         | ✅ 18 tests groen                              |
 | PBN Play-record parser in sessie 12                               | ✅ 17 tests groen                              |
 | PBN Play parser integratie in sessie 13                           | ✅ Sessie 13 afgerond                          |
 | IMP en Matchpoint (Law 78)                                        | ✅ Sessie 14 afgerond — 42 tests               |
-| Cross-IMP per bord (Law 78D)                           | ✅ Sessie 15 afgerond               |
-| Butler scoring (NBB-methode, Law 78D)                  | ✅ Sessie 16 afgerond — 48 tests    |
+| Cross-IMP per bord (Law 78D)                                      | ✅ Sessie 15 afgerond                          |
+| Butler scoring (NBB-methode, Law 78D)                             | ✅ Sessie 16 afgerond — 48 tests               |
+| Multi-bord aggregatie (wedstrijd-sommatie)                        | ✅ Sessie 17 afgerond — 17 tests               |
+| VP-conversie                                                      | ⬜ Sessie 18                                   |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -105,9 +107,8 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 | ---------------------------------- | ----- | -------------------------------------------------------------------------------------- |
 | Chi-kwadraat test duurt ~1,6 s     | 1     | 70% van de totale testtijd. Later inkorten of markeren als slow.                       |
 | RRS-simultaanbibliotheek (Ko Vijn) | 3     | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. |
-| Multi-bord aggregatie                             | 2     | Sessie 17                                      |
+| VP-conversie                       | 2     | Sessie 18 — NBB reglement opzoeken                                                     |
 | Double dummy solver                | 2     | Optioneel Sessie 15+                                                                   |
-
 
 > Volledige lijst in `BUGS.md`.
 
@@ -115,20 +116,19 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
+**Sessie 18 — VP-conversie (Victory Points).**
 
-**Sessie 17 — Multi-bord aggregatie (wedstrijdsommatie).**
-
-Sommeer IMP's over meerdere borden tot een segment- of wedstrijduitslag.
-Bouwt voort op `berekenCrossImpPerBord` en `berekenButlerPerBord`.
+Converteer totale IMP's naar Victory Points volgens het NBB-reglement.
+Benodigd: NBB wedstrijdleider cursus of reglement voor de VP-schaal.
 
 Beslispunten die eerst bevroren moeten worden:
-- Aggregatieniveau: per bord, per segment, of per wedstrijd?
-- Input-vorm: reeds berekende IMP's, of ruwe scores per bord?
-- VP-conversie meenemen of uitstellen?
+
+- Welk VP-schema (NBB, WBF, EBU)?
+- Afhankelijkheid van aantal borden in de match?
+- Handmatig opzoeken van de schaal of automatisch uit reglement?
 
 Alternatief: UI-bevriezing (B9) opheffen en de speeltafel bouwen.
 Technisch eerst afmaken heeft de voorkeur, maar de architect beslist.
----
 
 ## 8. Proceslessen
 
@@ -163,7 +163,7 @@ Technisch eerst afmaken heeft de voorkeur, maar de architect beslist.
 
 **10.Domeinkennis in huis.** De architect is bridge-expert; de AI is software-expert.
  Wanneer bridgelogica onduidelijk is: vraag de architect, niet het web.
- 
+
 **11. Achtergebleven experimentele regels.** Sessie 16: dode aanroep in een test
 (`const res = ...` zonder gebruik) met verouderd commentaar. `tsc` ving het als TS6133.
 → *Les:* cleanup (stap 4a) betreft niet alleen imports, maar ook achtergebleven
@@ -174,6 +174,16 @@ tests terwijl er 212 groen waren. Sessie 16: verslag meldde 236 terwijl het 237 
 een late toevoeging. Les: check de aantallen tests altijd.
 → *Les:* het testaantal in DECISIONS.md wordt pas vastgelegd ná de laatste groene
 `npm run check`, niet tijdens het schrijven van het verslag. 
+
+**13. Team-naam inconsistentie en andere tegenstander.** Sessie 17: oorspronkelijke spechad een tegenstrijdigheid ("eerste naam is canoniek" maar "gebruik nieuwe naam") en
+behandelde alle naamvariatie als warning. Na feedback: eerste naam wint, en andere
+tegenstander gooit Error (niet Warning).
+→ *Les:* micro-uitbreidingen zonder bestaande tests aan te passen zijn mogelijk enwenselijk om data-kwaliteit issues te vangen.
+
+**14. Viertallen-omzetting Open/Closed.** Sessie 17: corpus-test gebruikte EuropeanYouth Teams (viertallen) in plaats van Cleveland (paren). De omzetting: twee NZ-scores
+van Open en Closed kamer vergelijken, omdat de tegenstanders door de omgekeerde zit
+verwisseld zijn. Dit is de N=2-reductie van Cross-IMP.
+→ *Les:* corpus-classificatie moet onderscheid maken tussen paren- en viertallen-data.
 
 ## 9. Hoe je een nieuw gesprek start
 
