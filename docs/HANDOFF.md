@@ -33,6 +33,8 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | PBN Play-record parser in sessie 12                               | ✅ 17 tests groen                              |
 | PBN Play parser integratie in sessie 13                           | ✅ Sessie 13 afgerond                          |
 | IMP en Matchpoint (Law 78)                                        | ✅ Sessie 14 afgerond — 42 tests               |
+| Cross-IMP per bord (Law 78D)                           | ✅ Sessie 15 afgerond               |
+| Butler scoring (NBB-methode, Law 78D)                  | ✅ Sessie 16 afgerond — 48 tests    |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -103,8 +105,9 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 | ---------------------------------- | ----- | -------------------------------------------------------------------------------------- |
 | Chi-kwadraat test duurt ~1,6 s     | 1     | 70% van de totale testtijd. Later inkorten of markeren als slow.                       |
 | RRS-simultaanbibliotheek (Ko Vijn) | 3     | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. |
+| Multi-bord aggregatie                             | 2     | Sessie 17                                      |
 | Double dummy solver                | 2     | Optioneel Sessie 15+                                                                   |
-| Butler-scoring                     | 3     | Law 78D, optioneel                                                                     |
+
 
 > Volledige lijst in `BUGS.md`.
 
@@ -112,11 +115,19 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
-**Keuze 1 (technisch):** Sessie 15 — Cross-IMP berekening voor teammatches (Law 78D).
-**Keuze 2 (technisch):** Sessie 15 — Butler-scoring (Law 78D).
-**Keuze 3 (UI):** Sessie 15 — UI freeze opheffen (B9) en React-speeltafel bouwen.
 
-Voorkeur: Technisch eerst afmaken, dan pas UI. Maar architect beslist.
+**Sessie 17 — Multi-bord aggregatie (wedstrijdsommatie).**
+
+Sommeer IMP's over meerdere borden tot een segment- of wedstrijduitslag.
+Bouwt voort op `berekenCrossImpPerBord` en `berekenButlerPerBord`.
+
+Beslispunten die eerst bevroren moeten worden:
+- Aggregatieniveau: per bord, per segment, of per wedstrijd?
+- Input-vorm: reeds berekende IMP's, of ruwe scores per bord?
+- VP-conversie meenemen of uitstellen?
+
+Alternatief: UI-bevriezing (B9) opheffen en de speeltafel bouwen.
+Technisch eerst afmaken heeft de voorkeur, maar de architect beslist.
 ---
 
 ## 8. Proceslessen
@@ -152,6 +163,17 @@ Voorkeur: Technisch eerst afmaken, dan pas UI. Maar architect beslist.
 
 **10.Domeinkennis in huis.** De architect is bridge-expert; de AI is software-expert.
  Wanneer bridgelogica onduidelijk is: vraag de architect, niet het web.
+ 
+**11. Achtergebleven experimentele regels.** Sessie 16: dode aanroep in een test
+(`const res = ...` zonder gebruik) met verouderd commentaar. `tsc` ving het als TS6133.
+→ *Les:* cleanup (stap 4a) betreft niet alleen imports, maar ook achtergebleven
+experimentele regels en commentaren die niet meer bij de code passen.
+
+**12. Testaantallen in documentatie lopen achter.** Sessie 15: DECISIONS.md meldde 207
+tests terwijl er 212 groen waren. Sessie 16: verslag meldde 236 terwijl het 237 werd na
+een late toevoeging. Les: check de aantallen tests altijd.
+→ *Les:* het testaantal in DECISIONS.md wordt pas vastgelegd ná de laatste groene
+`npm run check`, niet tijdens het schrijven van het verslag. 
 
 ## 9. Hoe je een nieuw gesprek start
 

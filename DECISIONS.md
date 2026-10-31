@@ -772,7 +772,54 @@ Was de opdracht uitgevoerd, dan zouden `IMP_DREMPELS`, `puntenNaarImp()` én tes
 
 #### Wat is open
 
-- **Sessie 16:** Butler-scoring (datumscore / mediane score met trimming, conform Law 78D). Vijf beslispunten moeten eerst bevroren worden: mediaan of gemiddelde; eigen score meetellen of uitsluiten; afronden op 10 punten; welk reglement (NBB/EBU/WBF) met versie en datum; N-drempel.
+- **Sessie 16:** Butler-scoring (afgerond in Sessie 16).
+- **Sessie 17:** Multi-bord aggregatie (wedstrijdsommatie over meerdere borden).
+- **B14 / aanvulling op B13:** nog niet vastgelegd in `00_PRINCIPLES_AND_PROTOCOL.md`.
+- UI-bevriezing (B9) blijft gehandhaafd.
+
+---
+
+### [2026-10-31] Sessie 16: Butler scoring (NBB-methode / NBBR / Weko-richtlijn)
+
+#### Wat is gedaan
+
+**`src/types/team-scoring.ts` (uitgebreid):**
+- `ButlerBordUitslag` interface toegevoegd:
+  - `datum: number` — centrummaat na trimming, afgerond op tiental (NZ-perspectief)
+  - `aantalScores: number` — N vóór trimming
+  - `aantalGetrimd: number` — per kant weggelaten (0 bij N ≤ 5)
+  - `imps: readonly number[]` — per index: `impVerschil(score, datum)`, `-0` genormaliseerd
+
+**`src/engine/team-scoring.ts` (uitgebreid):**
+- `berekenButlerPerBord(scores: readonly number[]): ButlerBordUitslag` geïmplementeerd conform NBB-methode:
+  - Validatie: N < 3 werpt `RangeError` (Punt 5). Elke score moet een geheel getal zijn (`RangeError`).
+  - Centrummaat en trimming (Punt 1):
+    - N = 3: mediaan van alle 3 (geen trimming)
+    - N = 4–5: gewogen gemiddelde met gewichten 0.5 voor buitenste en 1.0 voor binnenste scores (deler 3.0 resp. 4.0)
+    - N ≥ 6: trimming per zijde conform tabel (N=6..10: 1+1, N=11..20: 2+2, N=21..30: 3+3, N=31..40: 4+4, N>40: ceil(N/10)), gevolgd door mediaan van de resterende scores.
+  - Afronding op tiental (Punt 3): `rondAfOpTiental(x)` met halverwege (.5 of -.5) naar de nul toe afgerond (garandeert `datum_OW = -datum_NZ`).
+  - IMP-berekening (Punt 2 & 4): datum berekend uit alle N scores (inclusief eigen score); IMP's berekend via `impVerschil(score, datum)` en `-0` genormaliseerd.
+
+**`test/team-scoring.test.ts` (uitgebreid met 25 tests, Test-First B2 doorlopen):**
+- Invarianten (1–7): totaal IMP = 0 bij symmetrische scores rond datum en `NZ imps + OW imps === 0`; datum is veelvoud van 10; uniforme scores leveren 0 IMP (getest voor N = 3, 4, 5, 6); datum ± symmetrie; volgorde behouden; N = 3 geen trimming en datum = mediaan; N < 3 werpt `RangeError`.
+- Randgevallen (15 tests conform specificatietabel): N = 1 RangeError; N = 2 RangeError; N = 3 gelijke scores; N = 3 gespreid; N = 4 alle +70 (datum 70, allen 0 IMP); N = 4 gespreid (gewogen gemiddelde, deler 3.0); N = 5 gespreid (gewogen gemiddelde, deler 4.0); N = 6 (1+1 trimmen); N = 11 (2+2 trimmen); halverwege .5 naar nul afronden (335 -> 330); negatief .5 naar nul afronden (-335 -> -330); groot verschil bij N=3 (2210 -> 19 IMP); N=4 met uitschieter (gewogen gemiddelde dempt uiterste score naar 18 IMP); verschil ≤ 10 levert 0 IMP (niet -0); N = 111 (ceil(111/10) = 12 trimmen).
+- Corpus & Randgeval Integratie (3 tests): N = 3 synthetisch; N = 4 uniform (+70); Cleveland Board 1 (N = 11 toernooidata uit corpus, 2+2 trimmen, datum % 10 === 0).
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  237 tests groen over 12 test suites (212 + 25 = 237)
+npm run check   →  typecheck schoon, 0 errors, 0 warnings
+```
+
+#### Wat is besloten
+
+- **Butler is geen spelregelartikel (B13).** Het is een toernooireglementaire scoringsmethode onder Law 78D (Conditions of Contest). Bronvermelding: NBB-cursus wedstrijdleider / NBBR (Weko-richtlijn).
+- **Werkpraktijk gewogen gemiddelde voor N = 4–5.** Vastgelegd dat de formule met gewichten 0.5 voor de uitersten en 1.0 voor het midden werkpraktijk is in het Nederlandse wedstrijdbridge en als zodanig als bevroren werkdefinitie is geïmplementeerd.
+- **Naar-nul-afronding halverwege (.5).** Garandeert dat een datumscore voor NZ en OW exact antisymmetrisch blijft (`rondAfOpTiental(335) === 330`, `rondAfOpTiental(-335) === -330`).
+- **N < 3 minimum.** Butler met N < 3 is reglementair en statistisch betekenisloos (N=2 is equivalent aan cross-IMP); expliciet afgedwongen met `RangeError`.
+
+#### Wat is open
+
 - **Sessie 17:** Multi-bord aggregatie (wedstrijdsommatie over meerdere borden).
 - **B14 / aanvulling op B13:** nog niet vastgelegd in `00_PRINCIPLES_AND_PROTOCOL.md`.
 - UI-bevriezing (B9) blijft gehandhaafd.
