@@ -1060,6 +1060,51 @@ compile_applet  →  build succeeded
 - Toernooiverloop-orkestratie / schema-administratie (verwerken van ronde-uitslagen naar bijgewerkte standen).
 - UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag gereed is.
 
+### [2026-11-01] Sessie 21: Toernooiverloop-orkestratie (Tournament Orchestration)
 
+#### Wat is gedaan
 
+- **`src/types/tournament-orchestration.ts` (nieuw):**
+  - `RondeUitslag` interface (`team1Id`, `team2Id: string | null`, optioneel `impTeam1`, `impTeam2`, `verschilImps`, `vpTeam1`, `vpTeam2`, `aantalBorden`).
+  - `ToernooiRondeResultaat` interface (`rondeNummer: number`, `stand: readonly DeelnemerStand[]`, `volgendeKoppelingen: readonly WedstrijdKoppeling[]`).
+- **`src/engine/tournament-orchestration.ts` (nieuw):**
+  - `verwerkRondeEnGenereerVolgende`: Pure orchestrator-functie die gespeelde wedstrijduitslagen van een ronde verwerkt, via `convertImpsToVp` omzet naar Victory Points (of directe VP's overneemt), cumulatieve standen bijwerkt (`totaalVp`, `totaalImps`, `tegenstanders`, `heeftBye`), en automatisch de volgende koppelingen genereert via de Swiss engine (`genereerVolgendeRonde`).
+  - Reglementaire Bye-afhandeling: bij `team2Id === null` ontvangt het team de standaard Bye-score (10 VP, 0 IMPs, `heeftBye = true`) zonder toevoeging van een tegenstander.
+  - Afronding / End-of-tournament detectie: wanneer alle geldige paringen zijn uitgeput (zoals na ronde 3 bij 4 teams), vangt de orchestrator de rematch-fout op en retourneert `volgendeKoppelingen: []` met de volledige bevroren eindstand.
+  - Diepe bevriezing (`Object.freeze`) op alle geretourneerde arrays en objecten conform B10 immutabiliteitseis.
+- **`test/tournament-orchestration.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - *Invarianten (4 tests)*:
+    1. VP-totaal per normale wedstrijd is exact 20 (`vpTeam1 + vpTeam2 === 20`).
+    2. No-rematch garantie in de gegenereerde volgende koppelingen.
+    3. Immutabiliteit van invoerobjecten en diepe bevriezing van uitvoer.
+    4. Determinisme: identieke invoer levert identieke standen en koppelingen.
+  - *Vier verplichte scenario's conform specificatie (4 tests)*:
+    1. Scenario 1: Ronde 1 uitslagen voor 4 teams met automatische VP-conversie en koppeling van koplopers in ronde 2.
+    2. Scenario 2: Bye-verwerking met reglementair 10 VP, 0 IMPs en `heeftBye = true`.
+    3. Scenario 3: Grote IMP-uitslag levert 20-0 VP en correcte stand-update.
+    4. Scenario 4: Immutabiliteit van diep geneste inputstructuren.
+  - *Specificatie- en randgevallentests (4 tests)*:
+    1. Directe VP-invoer (`vpTeam1`, `vpTeam2`) zonder IMP-conversie.
+    2. Foutafhandeling bij onbekende deelnemer-ID in wedstrijduitslag (`Error`).
+    3. RangeError bij minder dan 6 gespeelde borden bij IMP-conversie conform NBB 2013 reglement.
+    4. Complete toernooicyclus over 3 ronden met 4 teams tot en met toernooiafronding (`volgendeKoppelingen: []`).
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  316 tests groen over 16 test suites (304 + 12 = 316)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+```
+
+#### Wat is besloten
+
+- **WBF Law 80A1 & Law 78D als grondslag.** Verwerken van ronde-uitslagen en genereren van vervolgrondes is de toernooireglementaire aggregatie van duplicate bridge uitslagen.
+- **Automatische VP-conversie of directe VP-overname (Punt 2).** De orchestrator accepteert zowel ruwe IMP-verschillen/teamscores als reeds berekende VP's.
+- **Eindstand-integriteit bij toernooiafronding.** Wanneer alle mogelijke unieke Swiss-combinaties zijn gespeeld (bijvoorbeeld na de laatste ronde), werpt de orchestrator geen fout maar levert `volgendeKoppelingen: []` op met de definitieve toernooistand.
+- **Pure functies en immutabiliteit (Punt 4 & B10).** Geen globale toernooistatus; elke evaluatie produceert een onafhankelijke snapshot.
+
+#### Wat is open
+
+- Toernooi-export en -import (PBN / XML / JSON formaat voor toernooi-uitwisseling).
+- UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag compleet is.
 
