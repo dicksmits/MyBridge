@@ -1156,4 +1156,58 @@ compile_applet  →  build succeeded
 - Toernooi-export en -import (PBN / XML / JSON formaat voor toernooi-uitwisseling).
 - UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag compleet is.
 
+---
+
+### [2026-11-01] Sessie 23: Round Robin Toernooi-orkestratie (Round Robin Orchestration)
+
+#### Wat is gedaan
+
+- **`src/types/round-robin-orchestration.ts` (nieuw):**
+  - `RoundRobinDeelnemerStatistiek` interface (`id`, `naam`, `gespeeld`, `gewonnen`, `gelijk`, `verloren`, `totaalVp`, `totaalImpsVoor`, `totaalImpsTegen`, `impSaldo`).
+  - `RoundRobinToernooiStaat` interface (`deelnemersIds`, `schema`, `gespeeldeRondes`, `statistieken`).
+- **`src/engine/round-robin-orchestration.ts` (nieuw):**
+  - `initialiseerRoundRobinToernooi`: Pure functie die een toernooistaat initialiseert op basis van een deelnemerslijst, via `genereerRoundRobinSchema` het Berger-schema genereert, en voor elke deelnemer lege cumulatieve statistieken klaarzet. Valideert minimaal 2 deelnemers (`RangeError`) en unieke deelnemer-IDs (`Error`).
+  - `verwerkRoundRobinRonde`: Pure functie die ronde-uitslagen verwerkt, via `convertImpsToVp` omzet naar Victory Points (of directe VP's overneemt), cumulatieve statistieken bijwerkt (`gespeeld`, `gewonnen`, `gelijk`, `verloren`, `totaalVp`, `totaalImpsVoor`, `totaalImpsTegen`, `impSaldo`), en reglementaire rustronden (Byes: 10 VP, 0 IMP, `gespeeld += 1`, `gelijk += 1`) verwerkt. Handhaaft chronologische ronde-volgorde.
+  - `berekenRoundRobinRanglijst` / `sorteerRoundRobinStandings`: Pure functie die de actuele ranglijst genereert op basis van totaal VP (aflopend), IMP-saldo (aflopend als tie-breaker), totaal behaalde IMP's voor, en deelnemer-ID als deterministische tie-breaker.
+  - Diepe bevriezing (`Object.freeze`) op alle objecten en arrays conform Protocol B10.
+- **`test/round-robin-orchestration.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - *Randgevallen conform specificatie (5 tests)*:
+    1. Randgeval 1: Initialisatie van een 4-team toernooi levert correcte Berger-schema en lege statistieken.
+    2. Randgeval 2: Verwerken van ronde 1 uitslagen werkt statistieken (gespeeld, VP, IMP's) correct bij.
+    3. Randgeval 3: Verwerken van een Bye in een Round Robin poule met oneven aantal geeft correcte rustronde-status (10 VP, 0 IMP, gespeeld 1).
+    4. Randgeval 4: Ranglijst sortering op VP en IMP-saldo rangschikt teams correct bij gelijke VP.
+    5. Randgeval 5: Immutabiliteitscheck toont dat input-staat onaangetast blijft en uitvoer diep bevroren is.
+  - *Invarianten conform specificatie (3 tests)*:
+    1. Invariant 1: Behoud van Wedstrijden: alle teams ontmoeten elkaar exact één keer over het gehele toernooi.
+    2. Invariant 2: Cumulatieve Correctheid over een compleet toernooi (3 ronden met 4 teams: som VP = 120, som IMP-saldo = 0).
+    3. Invariant 3: Determinisme: identieke invoerreeks levert identieke staat en ranglijst.
+  - *Validaties en Foutafhandeling (7 tests)*:
+    1. RangeError bij minder dan 2 deelnemers bij initialisatie.
+    2. Error bij niet-unieke deelnemer-IDs.
+    3. RangeError bij ongeldig rondenummer (< 1 of > schema.length).
+    4. Error wanneer rondes niet in chronologische volgorde worden verwerkt.
+    5. Error wanneer een ronde dubbel wordt verwerkt.
+    6. Error bij een onbekende deelnemer in de uitslagen.
+    7. Directe VP-invoer (`vpTeam1`, `vpTeam2`) zonder IMP-conversie.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  341 tests groen over 18 test suites (326 + 15 = 341)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+```
+
+#### Wat is besloten
+
+- **WBF Law 80A1, Law 80D & Law 78D als grondslag.** Round Robin administratie, speelschemahandhaving en standsberekening vallen onder de officiële WBF/NBB toernooiorganisatie en reglementen.
+- **Vaste schema-volgorde (Punt 1).** Rondes worden strikt in chronologische volgorde (ronde 1 t/m N) verwerkt om integriteit van cumulatieve data te garanderen.
+- **Tussenstand & Eindstand met tie-breaking (Punt 2).** Ranglijst sorteert primair op `totaalVp` (aflopend), secundair op `impSaldo` (aflopend), tertiair op `totaalImpsVoor` (aflopend), en ten slotte alfabetisch op ID voor determinisme.
+- **Reglementaire Bye-verwerking (Punt 3).** Een Bye levert reglementair 10 VP en 0 IMP-saldo op, verhoogt het aantal gespeelde wedstrijden (`gespeeld += 1`) en telt als gelijkspel (`gelijk += 1`), zodat de invariant `gespeeld === gewonnen + gelijk + verloren` behouden blijft.
+- **Pure functies en immutabiliteit (Punt 4 & B10).** De orkestrator muteert nooit toernooistaten; elke ronde-verwerking levert een nieuw, diep bevroren toernooiobject op.
+
+#### Wat is open
+
+- Toernooi-export en -import (PBN / XML / JSON formaat voor toernooi-uitwisseling).
+- UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag compleet is.
+
 
