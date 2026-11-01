@@ -42,6 +42,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Round Robin Toernooi-indeling                                     | ✅ Sessie 22 afgerond — 10 tests               |
 | Round Robin Toernooi-orkestratie (Round Robin Orchestration)      | ✅ Sessie 23 afgerond — 15 tests               |
 | Paren-schema's (Mitchell-beweging)                                | ✅ Sessie 24 afgerond — 10 tests               |
+| Paren-schema's (Howell-beweging)  3 & 4 tafels                    | ✅ Sessie 25 afgerond — 12 tests               |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -121,7 +122,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
- Sessie 25: Paren-schema's (Howell-beweging)
+ Sessie 26: Paren-wedstrijd orkestratie
 
 -----------
 

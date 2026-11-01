@@ -1257,8 +1257,60 @@ lint_applet     →  schoon
 #### Wat is open
 
 - Mitchell-varianten voor even aantallen tafels (bijv. skip-beweging na ronde $N/2$ of relay/share om te voorkomen dat OW dezelfde spellen ontmoet).
-- Howell-bewegingen (waarbij alle paren tegen elkaar spelen en zowel NZ als OW zitten).
+- Howell-bewegingen (waarbij alle paren tegen elkaar spelen en zowel NZ als OW zitten) — gerealiseerd in Sessie 25.
 - Parentegenstelsel-orkestratie en matchpoint/percentage-standsberekening per lijn.
 - UI-bevriezing (B9) blijft gehandhaafd tot de toernooilaag gereed is.
 
+---
 
+### [2026-11-01] Sessie 25: Paren-schema's (Howell-beweging)
+
+#### Wat is gedaan
+
+- **`src/types/howell-movements.ts` (nieuw):**
+  - `HowellTafelKoppeling` interface (`tafelNummer: number`, `nsPaar: number`, `ewPaar: number`, `spelSetNummer: number`).
+  - `HowellRondeSchema` interface (`rondeNummer: number`, `tafels: readonly HowellTafelKoppeling[]`).
+- **`src/engine/howell-movements.ts` (nieuw):**
+  - `genereerHowellSchema`: Pure functie voor het genereren van een Howell-parenbewegingsschema voor toernooien in één enkele lijn (single-winner contest).
+  - Wetreferenties: WBF Laws of Duplicate Bridge 2017: Law 80A1 (Arrangement of Tables) en Law 80D (Movement of Boards and Contestants).
+  - Gecertificeerde basisschema's conform officiële bridge-standaarden (WBF / ACBL):
+    - **3 tafels (6 paren, 5 ronden):** 15 unieke ontmoetingen (elk paar speelt tegen elk ander paar); 3 verschillende spelsets per ronde (geen bord-botsing); paar 6 als vaste zitter aan tafel 1 NS.
+    - **4 tafels (8 paren, 7 ronden):** 28 unieke ontmoetingen (elk paar speelt tegen elk ander paar); 4 verschillende spelsets per ronde; alle paren spelen alle 7 spelsets; paar 8 als vaste zitter aan tafel 1 NS.
+  - Strikte invoervalidatie conform Protocol B10: `RangeError` indien `aantalTafels` geen integer is of niet gelijk aan 3 of 4.
+  - Diepe immutabiliteit en bevriezing via `Object.freeze` op alle koppelingen, tafellijsten, rondeschema's en het hoofdschema.
+- **`test/howell-movements.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - 12 unit tests conform specificatie:
+    1. 3 tafels: exact 5 ronden met 3 tafels per ronde.
+    2. 3 tafels: 15 unieke ontmoetingen (alle paren spelen 1x tegen elkaar).
+    3. 3 tafels: geen bord-botsing (alle 3 tafels spelen verschillende sets per ronde).
+    4. 3 tafels: alle 6 paren spelen in elke ronde zonder dubbele bezetting.
+    5. 4 tafels: exact 7 ronden met 4 tafels per ronde.
+    6. 4 tafels: 28 unieke ontmoetingen (alle paren spelen 1x tegen elkaar).
+    7. 4 tafels: geen bord-botsing (alle 4 tafels spelen verschillende sets per ronde).
+    8. 4 tafels: alle 8 paren spelen alle 7 spelsets.
+    9. Foutafhandeling: `RangeError` bij niet-ondersteunde aantallen tafels (2, 5, 0, -1).
+    10. Foutafhandeling: `RangeError` bij niet-gehele getallen of `NaN`.
+    11. Immutabiliteitscheck: schema en koppelingen zijn bevroren en niet te muteren in strict mode.
+    12. Determinisme: meervoudige aanroepen leveren identieke gegevens op.
+  - Ongebruikte imports en variabelen geëlimineerd conform Deel B.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  361 tests groen over 20 test suites (349 + 12 = 361)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **WBF Law 80A1 & Law 80D als grondslag.** Tafelinrichting en de beweging van spelers en spellen in een Howell-schema vallen onder de taken van de organiserende instantie en wedstrijdleider conform WBF Law 80.
+- **Klassieke Howell-beweging (Punt 1 & 2).** In tegenstelling tot Mitchell spelen bij Howell alle deelnemers in één gezamenlijke poule (single winner). Paren wisselen van tafel en windrichting (NZ en OW), en ontmoeten elke andere deelnemer exact één keer.
+- **Gecertificeerde basisschema's (Punt 1).** Omdat Howell-bewegingen vaste wiskundige ontwerpen vereisen (in verband met de niet-bestaande orthogonale 1-factorisaties voor $K_6$), zijn de officiële standaardtabellen voor 3 tafels en 4 tafels ingebouwd en gevalideerd tegen alle wiskundige invarianten.
+- **Diepe immutabiliteit (Punt 3 & B10).** Het gegenereerde schema is diep bevroren (`Object.freeze`) en deterministisch.
+
+#### Wat is open
+
+- Howell-uitbreiding voor grotere velden (bijv. 5 t/m 8 tafels of three-quarter Howell varianten).
+- Parenwedstrijd-orkestratie voor de berekening van frequentiestaten, matchpoints en percentages over Howell- en Mitchell-bewegingen.
+- UI-bevriezing (B9) blijft gehandhaafd tot de toernooilaag gereed is.
