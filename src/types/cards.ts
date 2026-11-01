@@ -31,10 +31,20 @@ export enum Rang {
 export interface Kaart {
   kleur: Kleur;
   rang: Rang;
-  id: string;
+  id?: string;
 }
 
 export type Hand = Kaart[];
+
+export type Speler = 'north' | 'south' | 'east' | 'west';
+
+export interface Deal {
+  north: Kaart[];
+  south: Kaart[];
+  east: Kaart[];
+  west: Kaart[];
+  [speler: string]: Kaart[];
+}
 
 export interface HandBeoordeling {
   hcp: number;

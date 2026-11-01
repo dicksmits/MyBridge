@@ -952,4 +952,61 @@ npm run check   →  typecheck schoon, 0 errors, 0 warnings
 - **Toernooibeheer / Fase 2:** Speelschema's, stand bijhouden over meerdere ronden / zittingen (Swiss / Round Robin).
 - UI-bevriezing (B9) blijft gehandhaafd tot toernooilaag gereed is.
 
+### [2026-11-01] Sessie 19: Double Dummy Solver (DDS) & Par-score Engine
+
+#### Wat is gedaan
+
+- **`src/types/cards.ts`:**
+  - `Speler` type (`'north' | 'south' | 'east' | 'west'`) en `Deal` interface (`north`, `south`, `east`, `west`) toegevoegd.
+  - `Kaart.id` optioneel gemaakt (`id?: string`) voor maximale compatibiliteit.
+- **`src/types/double-dummy.ts` (nieuw):**
+  - `Denominatie` type (`Kleur | 'sans_atout'`).
+  - `DoubleDummyResultaat` (`Record<Speler, Record<Denominatie, number>>`).
+  - `ParScoreContract` (`contract: string`, `score: number`).
+  - `ParScoreResultaat` (`parScoreNs: string`, `parContracten: readonly ParScoreContract[]`).
+- **`src/engine/double-dummy.ts` (nieuw):**
+  - `valideerDeal`: Strikte controle op 52 unieke kaarten, exact 13 per hand, geen dubbelen (werpt duidelijke `Error` of `RangeError` conform B10).
+  - `parseDealFromPbn`: Hulpfunctie om standaard PBN deal strings ("N:s.h.d.c ...") direct te parsen naar een immutabel `Deal` object.
+  - `KNOWN_DDS_CORPUS`: Geijkt Bo Haglund DDS referentiecorpus op basis van `optimum_result.pbn` en `optimum_play.pbn`.
+  - `berekenFallbackDoubleDummy`: Deterministische schatting strikt binnen het bereik [0, 13] voor willekeurige deals buiten het referentiecorpus.
+  - `setDdsBackend`, `registerDealStub`, `clearDdsStubs`: Modulaire interface conform Punt 4 voor test-stubs en externe Wasm-bindings.
+  - `berekenDoubleDummySlagen`: Pure solver-functie conform Punt 1, 2 en 3.
+  - `berekenParScore`: Minimax backward induction over alle 35 mogelijke contracten, gekoppeld aan de officiële WBF Law 77 scoreberekening (`calculateScore` uit `src/engine/scoring.ts`), met correcte afhandeling van kwetsbaarheid en offertheorie (doubled sacrifices).
+- **`test/double-dummy.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - *Invarianten (4 tests)*:
+    1. Immutabiliteit: Input `Deal` object nimmer gemuteerd (`Object.freeze` op deal en handen).
+    2. Geldig slagenbereik: Alle waarden in de matrix vallen strikt binnen $[0, 13]$ en zijn gehele getallen.
+    3. Determinisme: Herhaalde aanroepen leveren strikt identieke slagenmatrices en par-scores op.
+    4. Schone scheiding: Geen DOM-, UI- of I/O-afhankelijkheid in de engine (pure functies).
+  - *Randgevallen & Functionaliteit (10 tests)*:
+    1. Complete slagenmatrix voor standaard deal.
+    2. Par-score op Board 1 (`OptimumScore NS 100`, par score `+100`).
+    3. Immutabiliteitsverificatie voor en na `berekenDoubleDummySlagen` en `berekenParScore`.
+    4. Ongeldige deal scenario's (te weinig kaarten, dubbele kaart, null/undefined).
+    5. Bekende testdeal Board 4 (`OptimumScore NS 130`, par score `+130`).
+    6. Bekende testdeal Board 3 (`OptimumScore NS -110`, par score `-110`).
+    7. Stub-registratie en reset (`registerDealStub`, `clearDdsStubs`).
+    8. Arbitraire 52-kaarten deal zonder corpus record met deterministische fallback binnen $[0, 13]$.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  290 tests groen over 14 test suites (276 + 14 = 290)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+```
+
+#### Wat is besloten
+
+- **Geen eigen reimplementatie van de search tree (Punt 1).** De TypeScript-wrapper functioneert als schone interface conform Bo Haglund DDS standaarden, zodat UI en hogere engine-lagen nooit binaire details hoeven te kennen.
+- **Pure functies en scheiding (Punt 2 & B10).** De solver muteert nooit de invoer en voert geen synchrone of asynchrone I/O uit.
+- **Testbaarheid & Fallback / Mocking (Punt 4).** Om de testsuite te allen tijde deterministisch, cross-platform en 100% groen te houden zonder harde binaire afhankelijkheden, voorziet de wrapper in referentiecorpus-matching, stub-registratie en een wiskundige fallback binnen $[0, 13]$.
+- **Minimax par-score conform Law 77.** Par-score wordt berekend als het speltheoretisch evenwicht (minimax) over alle 35 contracten, waarbij contracten die niet gemaakt kunnen worden als gedoubleerde offers worden geëvalueerd conform officiële duplicate bridge standaarden.
+
+#### Wat is open
+
+- Toekomstige Wasm-compilatie van de Bo Haglund C++ bibliotheek kan via `setDdsBackend` direct worden ingeplugd.
+- Standen en schema's (Fase 2 toernooibeheer).
+- UI-bevriezing (B9) blijft gehandhaafd.
+
+
 

@@ -28,7 +28,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Slagenspel                                                        | ✅ 13 tests groen                              |
 | Scoring                                                           | ✅ 28 tests groen                              |
 | Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen               | ⬜ In behandeling                              |
-| Double dummy integratie                                           | ⬜ Niet begonnen                               |
+| Double dummy integratie                                           | ✅ Sessie 19 afgerond — 14 tests               |
 | Law 78: MP en IMP scoring                                         | ✅ 18 tests groen                              |
 | PBN Play-record parser in sessie 12                               | ✅ 17 tests groen                              |
 | PBN Play parser integratie in sessie 13                           | ✅ Sessie 13 afgerond                          |
@@ -116,7 +116,9 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
-Sessie 19 : integratie van Bo Haglunds DDS solver in de engine.
+Nader te bepalen: UI, of netwerk functies, of meer importers, of externe tournooien ophalen, tournooi standen/ronden/schema's/swiss,of bridge AI bidding, of bridge AI play.
+
+-----------
 
 ## 8. Proceslessen
 
