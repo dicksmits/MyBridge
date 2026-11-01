@@ -116,7 +116,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
-Nader te bepalen: UI, of netwerk functies, of meer importers, of externe tournooien ophalen, tournooi standen/ronden/schema's/swiss,of bridge AI bidding, of bridge AI play.
+ Sessie 20: tournooi opzet,scoring, standen: Swiss Pairing
 
 -----------
 
