@@ -1108,3 +1108,52 @@ compile_applet  →  build succeeded
 - Toernooi-export en -import (PBN / XML / JSON formaat voor toernooi-uitwisseling).
 - UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag compleet is.
 
+### [2026-11-01] Sessie 22: Round Robin Toernooi-indeling (Berger-tabellen)
+
+#### Wat is gedaan
+
+- **`src/types/round-robin.ts` (nieuw):**
+  - `RondeSchema` interface met `readonly rondeNummer: number` en `readonly koppelingen: readonly WedstrijdKoppeling[]`.
+  - Hergebruik van de beproefde `WedstrijdKoppeling` interface uit `src/types/swiss.ts` (`deelnemer1Id: string`, `deelnemer2Id: string | null` waarbij `null` staat voor een rustronde/Bye).
+- **`src/engine/round-robin.ts` (nieuw):**
+  - `genereerRoundRobinSchema`: Pure generator-functie voor een compleet Round Robin speelschema op basis van klassieke Berger-tabellen met de vaste spil-methode.
+  - Wetreferenties: WBF Laws of Duplicate Bridge 2017: Law 80A1 (Sponsoring Organization - Powers and Duties), Law 80D (Tournament Director - Duties), en WBF General Tournament Regulations (Round Robin Movements / Berger Tables).
+  - Reglementaire afhandeling van oneven deelnemers via toevoeging van een dummy-speler (`null`), wat resulteert in $N$ ronden waarbij elke deelnemer exact één rustronde (Bye, `deelnemer2Id: null`) toegewezen krijgt.
+  - Even deelnemers resulteren in exact $N - 1$ ronden met elk $N / 2$ directe wedstrijden.
+  - Vaste spil-rotatie: element 0 blijft vast op zijn positie terwijl de overige $M - 1$ deelnemers cyclisch roteren met de klok mee na elke ronde.
+  - Strikte foutafhandeling conform Protocol B10: `RangeError` bij minder dan 2 deelnemers, `Error` bij dubbele deelnemer-IDs.
+  - Diepe immutabiliteit en bevriezing (`Object.freeze`) op alle geretourneerde datastructuren.
+- **`test/round-robin.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - *Invarianten (4 tests)*:
+    1. Invariant 1: Unieke ontmoetingen — elke unieke combinatie van twee deelnemers ontmoet elkaar exact één keer in het totale schema.
+    2. Invariant 2: Juist aantal rondes — $N - 1$ bij even $N$, $N$ bij oneven $N$.
+    3. Invariant 3: Volledige dekking per ronde — alle deelnemers zijn in elke ronde exact 1x ingedeeld (als wedstrijd of als Bye).
+    4. Invariant 4: Immutabiliteit van input, determinisme en diepe bevriezing van de geretourneerde objecten.
+  - *Randgevallen conform specificatie (6 tests)*:
+    1. Randgeval 1: Round Robin met 2 deelnemers levert 1 ronde met 1 koppeling.
+    2. Randgeval 2: Round Robin met 4 deelnemers (even) levert 3 rondes met telkens 2 koppelingen.
+    3. Randgeval 3: Round Robin met 3 deelnemers (oneven) levert 3 rondes met telkens 1 wedstrijd en 1 Bye, waarbij elk team exact 1x een Bye krijgt.
+    4. Randgeval 4: Minder dan 2 deelnemers werpt `RangeError` (voor 0 en 1 deelnemer).
+    5. Randgeval 5: Geen enkele dubbele ontmoeting over alle groottes $N \in [2, 3, 4, 5, 6, 7, 8]$.
+    6. Randgeval 6: Duplicate deelnemer-IDs werpt een `Error`.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  326 tests groen over 17 test suites (316 + 10 = 326)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+```
+
+#### Wat is besloten
+
+- **WBF Law 80A1 & Law 80D als grondslag.** Round Robin toernooischema's en poule-indelingen via Berger-tabellen vallen onder de officiële toernooiorganisatie en reglementen van de WBF/NBB.
+- **Klassieke Berger-tabellen met vaste spil (Punt 1).** Positie 0 blijft gefixeerd; de overige posities roteren cyclisch. Dit garandeert wiskundig dat alle $\frac{N(N-1)}{2}$ unieke paren exact één ontmoeting hebben zonder rematches.
+- **Uniforme Bye-weergave (Punt 2).** Rustronden worden eenduidig gerepresenteerd met `deelnemer2Id: null`, consistent met de `WedstrijdKoppeling` interface uit de Swiss-engine.
+- **Pure functies en diepe immutabiliteit (Punt 3 & B10).** Geen mutatie van invoer, geen state buiten de functies, en alle uitvoerstructuren zijn diep bevroren.
+
+#### Wat is open
+
+- Toernooi-export en -import (PBN / XML / JSON formaat voor toernooi-uitwisseling).
+- UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag compleet is.
+
+
