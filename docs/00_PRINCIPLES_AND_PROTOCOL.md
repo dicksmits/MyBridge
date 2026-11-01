@@ -188,6 +188,10 @@ B9. UI-bevriezing
     Herbeoordeel de lijst pas als de engine staat.
 
 Reden: UI-werk is zichtbaar en bevredigend, engine-werk is onzichtbaar en taai. Zonder deze regel wint de UI altijd, en dat is precies hoe een project verzandt.
+
+UI bevriezing wordt formeel opgeheven m.i.v. Sessie 28. Daarin is deze opdracht ook formeel gegeven.
+
+
 B10. Codekwaliteit
 
     strict: true, geen any, geen @ts-ignore, geen eval.
@@ -240,9 +244,11 @@ Bij vragen over bridgelogica: niet zelf zoeken of uitwerken. Eerst aan de archit
 Reden:
 
 - De architect kent het spel, speelt het veel en in wedstrijdverband.- Antwoord van de expert is sneller en betrouwbaarder dan AI-zoekopdrachten.- Vermijdt onnodig tijdverlies en foutieve inferenties.
-  
+
 - Voorbeeld
+
 - ❌ "Law 44D zegt dat een renonce elke kaart mag spelen, maar wat als er een double is?" → zelf zoeken- 
+
 - ✅ "Mag je na een double vrij kiezen bij een renonce?" → aan architect vragen
 
 --------------

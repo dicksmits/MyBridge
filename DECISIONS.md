@@ -1367,6 +1367,61 @@ lint_applet     →  schoon
 #### Wat is open
 
 - Toernooi-export / PBN-rapportage van frequentiestaten en eindstanden.
-- Automatische koppeling tussen bewegingsschema's (Mitchell/Howell) en invoer/scoring van spellen.
+- Automatische koppeling tussen bewegingsschema's (Mitchell/Howell) en invoer/scoring van spellen — gerealiseerd in Sessie 27.
 - UI-bevriezing (B9) blijft gehandhaafd tot de toernooilaag gereed is.
+
+---
+
+### [2026-11-01] Sessie 27: End-to-End Integratie van Parenwedstrijden (Beweging & Scoring)
+
+#### Wat is gedaan
+
+- **`src/types/pair-tournament-orchestration.ts` (nieuw):**
+  - `RondeInvoerUitslag` interface (`rondeNummer`, `tafelNummer`, `scoreNs`).
+  - `ParenToernooiInput` interface (`bewegingType`, `aantalTafels`, `uitslagenPerRonde`).
+- **`src/engine/pair-tournament-orchestration.ts` (nieuw):**
+  - `verwerkParenToernooi`: Pure functie voor end-to-end toernooiverwerking.
+  - Wetreferenties: WBF Laws of Duplicate Bridge 2017: Law 78A (Matchpoint Scoring), Law 80A1 (Arrangement of Tables) en Law 80D (Movement of Boards and Contestants).
+  - Schema-validatie en spel-identificatie:
+    - Genereert het bewegingsschema via `genereerMitchellSchema` of `genereerHowellSchema`.
+    - Valideert dat ronde- en tafelnummers binnen het schema vallen (`RangeError` bij onbestaande of ongeldige nummers).
+    - Voorkomt dubbele invoer voor dezelfde ronde/tafel via set-validatie (`RangeError`).
+    - Bepaalt automatisch `nsPaar`, `owPaar` en `spelNummer` uit het schema.
+    - Onderscheidt bij Mitchell-bewegingen de OW-paren van de vaste NZ-zitters door $N + \text{ewPaar}$ toe te kennen, zodat $2N$ unieke paren in de wedstrijd participeren conform officiële standaarden.
+    - Roept de Law 78A rekenmotor `berekenParenEindstand` aan voor de frequentiestaten, matchpointberekening en cumulatieve percentages.
+  - Purity & Immutabiliteit conform B10: invoer blijft onaangetast, geretourneerde array is diep bevroren.
+- **`test/pair-tournament-orchestration.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - 9 unit tests conform specificatie:
+    1. Randgeval 1: Compleet Mitchell-toernooi (3 tafels, 9 scores) doorlopen met 6 paren, percentages binnen $[0.00, 100.00]$ en correcte rangschikking.
+    2. Randgeval 2: Compleet Howell-toernooi (3 tafels, 5 ronden, 15 scores) doorlopen met alle 6 paren en percentages.
+    3. Randgeval 3a: `RangeError` bij ongeldig rondenummer ($> N$ of $\le 0$).
+    4. Randgeval 3b: `RangeError` bij ongeldig tafelnummer ($> N$ of $\le 0$).
+    5. Randgeval 3c: `RangeError` bij dubbele score-invoer voor dezelfde ronde en tafel.
+    6. Randgeval 3d: `RangeError` bij lege uitslagenlijst.
+    7. Randgeval 3e: `RangeError` bij onbekend bewegingstype of ongeldig aantal tafels.
+    8. Randgeval 4a: Immutabiliteitscheck (invoer blijft ongewijzigd, output is diep bevroren).
+    9. Randgeval 4b: Determinisme (meervoudige aanroepen leveren identieke standen op).
+- **Stap 4a (Clean up):**
+  - Ongebruikte import `PaarEindStand` in `src/types/pair-tournament-orchestration.ts` verwijderd.
+  - Geen ongebruikte variabelen of imports in engine- of testcode.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  382 tests groen over 22 test suites (373 + 9 = 382)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **WBF Law 80 & Law 78A integratie.** De orkestrator fungeert als de centrale brug tussen de toernooischema's (tafelindeling en spelsets conform Law 80) en de matchpointberekening (Law 78A).
+- **Automatische spel- en paartoewijzing.** Gebruikers voeren uitsluitend `rondeNummer`, `tafelNummer` en `scoreNs` in. De engine herleidt automatisch alle benodigde wedstrijdmetadata direct uit het onderliggende bewegingsschema.
+- **Paar-identificatie bij Mitchell.** In een $N$-tafels Mitchell-toernooi worden de $N$ Noord-Zuidparen genummerd $1 \dots N$ en de $N$ Oost-Westparen genummerd $N+1 \dots 2N$. Dit garandeert dat beide lijnen een eigen, zuivere stand en percentage krijgen binnen het gecombineerde deelnemersveld.
+
+#### Wat is open
+
+- Toernooi-export / PBN-rapportage van frequentiestaten en eindstanden.
+- UI-bevriezing (B9) blijft gehandhaafd tot de engine-laag volledig is afgerond.
+
 

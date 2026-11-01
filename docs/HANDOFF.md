@@ -44,6 +44,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Paren-schema's (Mitchell-beweging)                                       | ✅ Sessie 24 afgerond — 10 tests               |
 | Paren-schema's (Howell-beweging)  3 & 4 tafels                           | ✅ Sessie 25 afgerond — 12 tests               |
 | Parenwedstrijd-orkestratie (Matchpoints, Frequentiestaten & Percentages) | ✅ Sessie 26 afgerond — 12 tests               |
+| End-to-End Integratie van Parenwedstrijden (Beweging & Scoring)          | ✅ Sessie 27 afgerond — 15 tests               |
 | UI                                                                       | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -123,7 +124,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
- Sessie 27: End-to-End Integratie van Parenwedstrijden (Beweging & Scoring)
+ Sessie 28: Opheffen UI-bevriezing en Start UI-fundering
 
 -----------
 
