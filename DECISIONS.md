@@ -1470,9 +1470,55 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- Interactieve biedbox (Bidding Box) component voor het invoeren van veilingen conform WBF Law 18.
+- Interactieve biedbox (Bidding Box) component voor het invoeren van veilingen conform WBF Law 18 — gerealiseerd in Sessie 29.
 - Interactieve speeltafel voor het naspelen van slagen conform WBF Law 44.
 - PBN-bestand import/export interface.
+
+---
+
+### [2026-11-01] Sessie 29: Interactieve Biedbox (Bidding Box & Veiling-UI)
+
+#### Wat is gedaan
+
+- **`src/types/bidding.ts`:**
+  - Type alias `export type Bid = Bieding;` toegevoegd voor naadloze compatibiliteit tussen component-props en bestaande engine-types.
+- **`src/ui/components/BiddingBox.tsx` (nieuw):**
+  - Implementatie van de interactieve BiddingBox component conform de officiële WBF Laws of Duplicate Bridge 2017:
+    - **WBF Law 18B & 18E (Biedmatrix):** 7 rijen (niveaus 1 t/m 7) over 5 denominatiekolommen in officiële rangorde: ♣ (Klaveren), ♦ (Ruiten), ♥ (Harten), ♠ (Schoppen), SA (Sans Atout).
+    - **Actieknoppen:** Pas (groen, Law 17/18A), X (Double, rood, Law 19A/36), XX (Redouble, blauw, Law 19B/36).
+    - **Zuivere engine-scheiding (Punt 1):** Bevat geen eigen legaliteitsregels. Roept uitsluitend de pure engine-functie `checkBiedLegaliteit(kandidaatBod, context)` aan uit `src/engine/bidding.ts`.
+    - **Visuele uitschakeling (Invariant):** Illegale biedingen (onvoldoende biedingen lager dan of gelijk aan het huidige contract, dubbleren van partner of zonder tegenstandersbod, herhaald redoubleren) worden automatisch gedisabled (`disabled=""`, opaciteit verlaagd, niet-klikbaar).
+    - **Veilinghistorie (Punt 3):** Toont een chronologische veilingtabel per windrichting (Noord, Oost, Zuid, West) inclusief actieve beurt-markering en correcte kaartsymbolen (♣, ♦, ♥, ♠, SA).
+- **Integratie in bridgetafel:**
+  - `BiddingBox` geïntegreerd in `src/ui/BoardTable.tsx`, direct verbonden met de actieve gever en beurtrotatie (`aanDeBeurt`), met functionaliteit om veilingen te resetten of op te bouwen.
+  - Geëxporteerd via `src/index.tsx`.
+- **`test/bidding-box.test.tsx` (nieuw, Test-First B2 doorlopen):**
+  - 4 unit tests die de BiddingBox valideren:
+    1. Randgeval 1: Beginstand (lege veiling) — Pas en alle contractbiedingen 1♣ t/m 7SA zijn beschikbaar; X en XX zijn disabled.
+    2. Randgeval 2a: Na 1♠ van tegenstander — 1♣ t/m 1♠ zijn automatisch uitgeschakeld; 1SA en 2♣ t/m 7SA blijven beschikbaar; X is ingeschakeld.
+    3. Randgeval 2b: Na 1♠ en Double door tegenstander — XX is ingeschakeld voor partner.
+    4. Randgeval 3: Veilinghistorie — tabel toont Noord, Oost, Zuid, West met correcte kaartsymbolen.
+- **Stap 4a (Clean up):**
+  - Ongebruikte `React` import in `test/bidding-box.test.tsx` verwijderd. 0 ongebruikte variabelen of imports in het gehele project.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  386 tests groen over 23 test suites (382 + 4 = 386)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **Pure Validatie Delegatie.** Alle beoordelingen over toelaatbaarheid van biedingen worden gedelegeerd aan `checkBiedLegaliteit` uit `src/engine/bidding.ts`. De UI bevat 0 regels validatie-heuristiek.
+- **Consistente Bridge-kleurcodering.** In de biedbox en veilingtabel worden Klaveren en Schoppen donker weergegeven, Harten en Ruiten in rood (`#dc2626`), en Sans Atout in donker/neutraal, conform internationale bridge-standaarden.
+
+#### Wat is open
+
+- Interactieve speeltafel voor het uitspelen en bijhouden van slagen conform WBF Law 44.
+- PBN-bestand import/export interface.
+
 
 
 

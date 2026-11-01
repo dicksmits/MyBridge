@@ -24,6 +24,9 @@ export interface Bieding {
   alert?: boolean; // conventioneel bod
 }
 
+export type Bid = Bieding;
+
+
 export interface BiedContext {
   biedverloop: Bieding[]; // historisch verloop van deze veiling
   isAanBod: boolean; // true als huidige speler mag bieden
@@ -34,6 +37,7 @@ export interface BiedContext {
 export type BodLegaliteit = 'legaal' | 'onvoldoende' | 'redundant' | 'illegal_bekent_plicht';
 
 export type Speler = 'north' | 'south' | 'east' | 'west';
+export type Bieder = Speler; // Backward compatibility alias
 export type BodNiveau = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type BodKleur = 'clubs' | 'diamonds' | 'hearts' | 'spades' | 'notrump';
 

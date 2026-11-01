@@ -3,7 +3,9 @@ import type { Hand, Kaart } from '../types/cards';
 import { getBoardInfo } from '../engine/dealer';
 import { maakStandaardDeck, createDealWithAudit, type DealAudit } from '../engine/shuffle';
 import { HandView } from './HandView';
-import { RefreshCw, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
+import { BiddingBox } from './components/BiddingBox';
+import type { Bid } from '../types/bidding';
+import { RefreshCw, ChevronLeft, ChevronRight, ShieldCheck, RotateCcw } from 'lucide-react';
 
 interface DealState {
   north: Hand;
@@ -30,16 +32,19 @@ export function BoardTable(): ReactElement {
   const [boardNumber, setBoardNumber] = useState<number>(1);
   const [dealState, setDealState] = useState<DealState>(() => deelNieuweKaarten());
   const [geselecteerdeKaart, setGeselecteerdeKaart] = useState<Kaart | null>(null);
+  const [biedHistorie, setBiedHistorie] = useState<Bid[]>([]);
 
   // WBF Law 2 bord-informatie (gever en kwetsbaarheid)
   const boardInfo = useMemo(() => getBoardInfo(boardNumber), [boardNumber]);
 
-  const dealerVolledig = {
-    N: 'Noord',
-    E: 'Oost',
-    S: 'Zuid',
-    W: 'West',
-  }[boardInfo.dealer];
+  const dealerVolledig = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
+    return {
+      N: 'Noord' as const,
+      E: 'Oost' as const,
+      S: 'Zuid' as const,
+      W: 'West' as const,
+    }[boardInfo.dealer];
+  }, [boardInfo.dealer]);
 
   const kwetsbaarheidTekst = {
     None: 'Niemand kwetsbaar',
@@ -51,17 +56,36 @@ export function BoardTable(): ReactElement {
   const isNsKwetsbaar = boardInfo.vulnerability === 'NS' || boardInfo.vulnerability === 'All';
   const isOwKwetsbaar = boardInfo.vulnerability === 'EW' || boardInfo.vulnerability === 'All';
 
+  // Rotatie van bieder conform WBF Law 17: kloksgewijs beginnend bij de gever
+  const aanDeBeurt = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
+    const volgorde: ('Noord' | 'Oost' | 'Zuid' | 'West')[] = ['Noord', 'Oost', 'Zuid', 'West'];
+    const startIdx = volgorde.indexOf(dealerVolledig);
+    const huidigeIdx = (startIdx + biedHistorie.length) % 4;
+    return volgorde[huidigeIdx];
+  }, [dealerVolledig, biedHistorie.length]);
+
   const handleNieuweDeal = () => {
     setDealState(deelNieuweKaarten());
     setGeselecteerdeKaart(null);
+    setBiedHistorie([]);
   };
 
   const handleVorigBoard = () => {
     setBoardNumber((prev) => (prev > 1 ? prev - 1 : 32));
+    setBiedHistorie([]);
   };
 
   const handleVolgendBoard = () => {
     setBoardNumber((prev) => (prev < 32 ? prev + 1 : 1));
+    setBiedHistorie([]);
+  };
+
+  const handleDoeBod = (bod: Bid) => {
+    setBiedHistorie((prev) => [...prev, bod]);
+  };
+
+  const handleResetVeiling = () => {
+    setBiedHistorie([]);
   };
 
   return (
@@ -218,6 +242,32 @@ export function BoardTable(): ReactElement {
             />
           </div>
         </div>
+      </div>
+
+      {/* Interactieve Biedbox & Veilingverloop (WBF Law 17-22) */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            Veiling & Biedbox
+          </span>
+          {biedHistorie.length > 0 && (
+            <button
+              type="button"
+              onClick={handleResetVeiling}
+              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-xs"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset Veiling</span>
+            </button>
+          )}
+        </div>
+
+        <BiddingBox
+          huidigeBiedingHistorie={biedHistorie}
+          aanDeBeurt={aanDeBeurt}
+          onDoeBod={handleDoeBod}
+          gever={dealerVolledig}
+        />
       </div>
 
       {/* Audit & Compliance Footer */}

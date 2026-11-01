@@ -2,4 +2,6 @@ export { default as App } from './App';
 export { BoardTable } from './ui/BoardTable';
 export { HandView } from './ui/HandView';
 export { Card } from './ui/Card';
+export { BiddingBox } from './ui/components/BiddingBox';
+
 
