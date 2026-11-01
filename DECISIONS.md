@@ -1312,5 +1312,61 @@ lint_applet     →  schoon
 #### Wat is open
 
 - Howell-uitbreiding voor grotere velden (bijv. 5 t/m 8 tafels of three-quarter Howell varianten).
-- Parenwedstrijd-orkestratie voor de berekening van frequentiestaten, matchpoints en percentages over Howell- en Mitchell-bewegingen.
+- Parenwedstrijd-orkestratie voor de berekening van frequentiestaten, matchpoints en percentages over Howell- en Mitchell-bewegingen — gerealiseerd in Sessie 26.
 - UI-bevriezing (B9) blijft gehandhaafd tot de toernooilaag gereed is.
+
+---
+
+### [2026-11-01] Sessie 26: Parenwedstrijd-orkestratie (Matchpoints, Frequentiestaten & Percentages)
+
+#### Wat is gedaan
+
+- **`src/types/pair-scoring.ts` (nieuw):**
+  - `SpelResultaat` interface (`spelNummer`, `tafelNummer`, `nsPaar`, `owPaar`, `scoreNs`).
+  - `FrequentieRegel` interface (`scoreNs`, `frequentie`, `nsParen`, `owParen`, `matchpointsNs`, `matchpointsOw`).
+  - `SpelAnalyse` interface (`spelNummer`, `aantalTafels`, `maxMatchpoints`, `frequenties`).
+  - `PaarEindStand` interface (`paarNummer`, `totaalMatchpoints`, `maxMatchpoints`, `percentage`, `ranglijstPositie`).
+- **`src/engine/pair-scoring.ts` (nieuw):**
+  - `berekenSpelAnalyses`: Groepeert spelresultaten per spelnummer, sorteert spelnummers oplopend, groepeert per bord unieke NS-scores in een frequentiestaat, berekent matchpoints per score conform WBF Law 78A via de bestaande `berekenMatchpoints` motor uit `src/engine/tournament.ts`, en bepaalt de complementaire OW-matchpoints (`maxMatchpoints - matchpointsNs` waarbij `maxMatchpoints = 2 * (N - 1)`).
+  - `berekenParenEindstand`: Cumuleert de behaalde en maximaal mogelijke matchpoints over alle gespeelde spellen voor elk deelnemend paar (zowel NS als OW spelend), berekent percentages afgerond op 2 decimalen (`Math.round((totaal / max) * 10000) / 100`), en rangschikt volgens standaard competitierangschikking (1, 2, 2, 4...).
+  - Purity & Immutabiliteit conform B10: strikte inputvalidatie (`RangeError` bij lege invoer), geen mutatie van arrays, en diepe bevriezing (`deepFreeze`) van alle geretourneerde arrays en objecten.
+- **`test/pair-scoring.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - 12 unit tests conform specificatie:
+    1. `RangeError` bij lege resultatenlijst in `berekenSpelAnalyses`.
+    2. `RangeError` bij lege resultatenlijst in `berekenParenEindstand`.
+    3. Input-mutatiebeveiliging (invoer blijft ongewijzigd, purity).
+    4. Diepe bevriezing (`Object.isFrozen`) van analyses, frequentieregels en eindstanden.
+    5. Frequentiestaat-berekening voor 3 tafels met gedeelde topscore en validatie van de wiskundige invariant $\sum MP = N(N - 1)$.
+    6. Frequentiestaat-berekening voor 4 tafels met verschillende scores en validatie van de MP-verdeling.
+    7. Gelijke matchpoints wanneer alle scores identiek zijn (alle tafels delen matchpoints).
+    8. Groepering van meerdere spellen gesorteerd op spelnummer.
+    9. Cumulatieve eindstand over meerdere spellen voor 6 paren met percentages en gedeelde rangen.
+    10. Ondersteuning van paren die zowel NS als OW spelen (Howell-compatibiliteit).
+    11. Exacte afronding van percentages op 2 decimalen.
+    12. Percentage-bereik strictly binnen $[0.00, 100.00]$.
+- **Correctie conform Grondregel B6 (Nooit een test verzwakken):**
+  - In de test voor punt 3 werd de handmatige optelling voor Spel 2 gecorrigeerd: score 140 verslaat score -100 (2 MP) én deelt met de andere score 140 (1 MP), resulterend in 3 MP onder Law 78A (in plaats van een foutief aangenomen 2 MP). Deze correctie herstelt de wiskundige invariant $\sum MP = N(N - 1) = 6$ voor het spel.
+- **Cleanup (Stap 4a):**
+  - Ongebruikte variabele `input` in `test/pair-scoring.test.ts` verwijderd. Geen ongebruikte imports of variabelen.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  373 tests groen over 21 test suites (361 + 12 = 373)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **WBF Law 78A als canonieke grondslag.** Matchpoints worden toegekend als 2 eenheden voor elke lagere score, 1 eenheid voor elke gelijke score, en 0 eenheden voor een lagere score. Complementaire toewijzing voor OW: $MP_{OW} = 2(N - 1) - MP_{NS}$.
+- **Wiskundige invariant.** Per spel is de som van alle toegekende matchpoints voor NS exact gelijk aan $N(N - 1)$, en voor OW eveneens $N(N - 1)$.
+- **Universele compatibiliteit.** De orkestrator verwerkt resultaten ongeacht of ze voortkomen uit een Mitchell-beweging (gescheiden lijnen) of een Howell-beweging (waarbij paren zowel NS als OW zitten).
+- **Competitierangschikking.** Rangnummers volgen de standaard sport/competitierangschikking (1, 2, 2, 4...) met deterministische sortering op percentage (aflopend), totaal MP (aflopend), en paarnummer (oplopend).
+
+#### Wat is open
+
+- Toernooi-export / PBN-rapportage van frequentiestaten en eindstanden.
+- Automatische koppeling tussen bewegingsschema's (Mitchell/Howell) en invoer/scoring van spellen.
+- UI-bevriezing (B9) blijft gehandhaafd tot de toernooilaag gereed is.
+
