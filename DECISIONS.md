@@ -1008,5 +1008,58 @@ compile_applet  →  build succeeded
 - Standen en schema's (Fase 2 toernooibeheer).
 - UI-bevriezing (B9) blijft gehandhaafd.
 
+### [2026-11-01] Sessie 20: Zwitserse Toernooi-indeling (Swiss Pairing Engine)
+
+#### Wat is gedaan
+
+- **`src/types/swiss.ts` (nieuw):**
+  - `DeelnemerStand` interface (`id`, `naam`, `totaalVp`, `totaalImps`, `tegenstanders`, `heeftBye`).
+  - `WedstrijdKoppeling` interface (`deelnemer1Id`, `deelnemer2Id: string | null` waarbij `null` een Bye representeert).
+- **`src/engine/swiss.ts` (nieuw):**
+  - `genereerEersteRonde`: Willekeurige koppeling via BigDeal-conforme Fisher-Yates shuffle (`getUnbiasedRandomInt` uit `./random`), met optionele `randomFn` voor deterministische tests. Bij oneven aantal ontvangt de laatste deelnemer een Bye.
+  - `genereerVolgendeRonde`: Sorteert deelnemers op `totaalVp` (aflopend) en `totaalImps` (aflopend). Koppelt deelnemers van boven naar beneden met een recursief backtracking algoritme (`koppelDeelnemers`) dat rematches strikt uitsluit.
+  - Reglementaire Bye-afhandeling: bij oneven aantal ontvangt de laagste geklasseerde deelnemer die nog geen Bye heeft gehad (`heeftBye === false`) de Bye. Een deelnemer mag nooit twee keer een Bye krijgen.
+  - Strikte validatie: werpt `RangeError` bij `< 2` deelnemers en `Error` wanneer geen geldige indeling mogelijk is zonder rematches of wanneer er geen geldige kandidaat is voor een Bye.
+  - Volledig pure functies met immutabiliteitsgarantie (`Object.freeze` op retourtabellen, geen mutatie van input-arrays).
+- **`test/swiss.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - *Validatie & Error handling (4 tests)*:
+    1. `RangeError` bij minder dan 2 deelnemers in ronde 1.
+    2. `RangeError` bij minder dan 2 deelnemers in volgende ronden.
+    3. `Error` bij onmogelijke indeling door volledige rematch-blokkade.
+    4. Immutabiliteit van input-arrays (`Object.freeze` verificatie).
+  - *Ronde 1 Loting & Bye (3 tests)*:
+    1. Even aantal deelnemers paarsgewijs ingedeeld zonder Byes.
+    2. Oneven aantal deelnemers levert exact 1 Bye op.
+    3. Deterministische loting via geïnjecteerde `randomFn`.
+  - *Volgende Ronden & No-Rematch (4 tests)*:
+    1. Koppeling op actuele stand (1 vs 2, 3 vs 4) zonder eerdere ontmoetingen.
+    2. Sortering op `totaalVp` en `totaalImps` aflopend.
+    3. Vermijding van rematches (doorschuiven naar eerstvolgende mogelijke tegenstander).
+    4. Oplossen van traps/doodlopende takken via backtracking.
+  - *Bye-toekenning oneven veld (3 tests)*:
+    1. Toewijzing aan laagste deelnemer zonder eerdere Bye.
+    2. Overslaan van laagste deelnemer indien deze al een Bye heeft gehad.
+    3. `Error` als alle deelnemers al een Bye hebben gehad.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  304 tests groen over 15 test suites (290 + 14 = 304)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+```
+
+#### Wat is besloten
+
+- **WBF Law 80A1 & NBB Toernooireglement als grondslag.** Swiss pairing is een toernooireglementaire methode voor dynamische veldindeling.
+- **Strikte No-Rematch regel met backtracking (Punt 3).** In een Swiss-toernooi ontmoeten twee deelnemers elkaar nooit tweemaal. Waar een lokaal greedy keuzemodel tot een doodlopende tak kan leiden, garandeert backtracking dat altijd een geldige toernooibrede koppeling wordt gevonden indien wiskundig realiseerbaar.
+- **Bye-toewijzing van onderop (Punt 4).** Een Bye wordt toegekend aan de laagst geklasseerde deelnemer die nog geen Bye heeft gehad. Een deelnemer krijgt nooit een tweede Bye in hetzelfde toernooi.
+- **Pure functies en scheiding (Punt 5 & B10).** Geen I/O, geen DOM, geen mutatie van de invoerstand of tegenstanders-arrays.
+
+#### Wat is open
+
+- Toernooiverloop-orkestratie / schema-administratie (verwerken van ronde-uitslagen naar bijgewerkte standen).
+- UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag gereed is.
+
+
 
 

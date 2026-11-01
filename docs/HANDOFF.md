@@ -37,6 +37,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Butler scoring (NBB-methode, Law 78D)                             | ✅ Sessie 16 afgerond — 48 tests               |
 | Multi-bord aggregatie (wedstrijd-sommatie)                        | ✅ Sessie 17 afgerond — 17 tests               |
 | VP-conversie                                                      | ✅ Sessie 18 afgerond — 22 tests               |
+| Zwitserse Toernooi-indeling (Swiss Pairing Engine)                | ✅ Sessie 20 afgerond — 14 tests               |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -116,7 +117,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
- Sessie 20: tournooi opzet,scoring, standen: Swiss Pairing
+ Sessie 21: Toernooi-orkestratie (Swiss)
 
 -----------
 
