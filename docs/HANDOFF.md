@@ -36,7 +36,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Cross-IMP per bord (Law 78D)                                      | ✅ Sessie 15 afgerond                          |
 | Butler scoring (NBB-methode, Law 78D)                             | ✅ Sessie 16 afgerond — 48 tests               |
 | Multi-bord aggregatie (wedstrijd-sommatie)                        | ✅ Sessie 17 afgerond — 17 tests               |
-| VP-conversie                                                      | ⬜ Sessie 18                                   |
+| VP-conversie                                                      | ✅ Sessie 18 afgerond — 22 tests               |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -116,19 +116,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
-**Sessie 18 — VP-conversie (Victory Points).**
-
-Converteer totale IMP's naar Victory Points volgens het NBB-reglement.
-Benodigd: NBB wedstrijdleider cursus of reglement voor de VP-schaal.
-
-Beslispunten die eerst bevroren moeten worden:
-
-- Welk VP-schema (NBB, WBF, EBU)?
-- Afhankelijkheid van aantal borden in de match?
-- Handmatig opzoeken van de schaal of automatisch uit reglement?
-
-Alternatief: UI-bevriezing (B9) opheffen en de speeltafel bouwen.
-Technisch eerst afmaken heeft de voorkeur, maar de architect beslist.
+Sessie 19 : integratie van Bo Haglunds DDS solver in de engine.
 
 ## 8. Proceslessen
 

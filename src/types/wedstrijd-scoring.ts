@@ -17,3 +17,11 @@ export interface WedstrijdResultaat {
   readonly verschilImps: number; // teamA.totalImps - teamB.totalImps
   readonly aantalBorden: number;
 }
+
+export interface VpUitslag {
+  readonly teamA: { readonly naam: string; readonly totalImps: number; readonly vp: number };
+  readonly teamB: { readonly naam: string; readonly totalImps: number; readonly vp: number };
+  readonly verschilImps: number;
+  readonly aantalBorden: number;
+}
+

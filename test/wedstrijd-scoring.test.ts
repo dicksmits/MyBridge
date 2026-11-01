@@ -3,8 +3,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { parsePBN } from '../src/engine/pbn';
 import { parseScoreString, impVerschil } from '../src/engine/tournament';
-import { BordImps, WedstrijdResultaat } from '../src/types/wedstrijd-scoring';
-import { berekenWedstrijduitslag } from '../src/engine/wedstrijd-scoring';
+import { BordImps, WedstrijdResultaat, VpUitslag } from '../src/types/wedstrijd-scoring';
+import { berekenWedstrijduitslag, convertImpsToVp, berekenVpUitslag } from '../src/engine/wedstrijd-scoring';
 
 describe('Sessie 17 — Multi-bord aggregatie (berekenWedstrijduitslag)', () => {
   // =========================================================================
@@ -281,3 +281,214 @@ describe('Sessie 17 — Multi-bord aggregatie (berekenWedstrijduitslag)', () => 
     });
   });
 });
+
+describe('Sessie 18 — VP-conversie (convertImpsToVp & berekenVpUitslag)', () => {
+  // =========================================================================
+  // Invarianten (harde tests)
+  // =========================================================================
+  describe('Invarianten (harde tests)', () => {
+    // 1. Som VP = 20
+    it('1) Som VP = 20: vpWinnaar + vpVerliezer === 20 voor alle bordaantallen en IMP-verschillen', () => {
+      const testBorden = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 20, 21, 22, 25, 26, 29, 30, 32, 40];
+      const testImps = [0, 1, 2, 4, 7, 11, 15, 19, 25, 33, 45, 55, 75, 100];
+
+      for (const borden of testBorden) {
+        for (const imps of testImps) {
+          const res = convertImpsToVp(imps, borden);
+          expect(res.vpWinnaar + res.vpVerliezer).toBe(20);
+          expect(res.vpWinnaar).toBeGreaterThanOrEqual(10);
+          expect(res.vpWinnaar).toBeLessThanOrEqual(20);
+          expect(res.vpVerliezer).toBeGreaterThanOrEqual(0);
+          expect(res.vpVerliezer).toBeLessThanOrEqual(10);
+        }
+      }
+    });
+
+    // 2. Monotoniteit
+    it('2) Monotoniteit: hogere IMPs levert hogere of gelijke winnaar-VP (non-decreasing)', () => {
+      for (const borden of [6, 8, 12, 16, 20, 24, 28, 32]) {
+        let prevVp = 10;
+        for (let imps = 0; imps <= 100; imps++) {
+          const res = convertImpsToVp(imps, borden);
+          expect(res.vpWinnaar).toBeGreaterThanOrEqual(prevVp);
+          prevVp = res.vpWinnaar;
+        }
+      }
+    });
+
+    // 3. Determinisme
+    it('3) Determinisme: identieke invoer levert identieke uitvoer', () => {
+      const res1 = convertImpsToVp(14, 16);
+      const res2 = convertImpsToVp(14, 16);
+      expect(res1).toEqual(res2);
+    });
+
+    // 4. < 6 borden -> RangeError
+    it('4) < 6 borden werpt RangeError', () => {
+      expect(() => convertImpsToVp(0, 5)).toThrow(RangeError);
+      expect(() => convertImpsToVp(10, 0)).toThrow(RangeError);
+      expect(() => convertImpsToVp(5, -1)).toThrow(RangeError);
+    });
+
+    // 5. Negatief IMP-verschil direct in convertImpsToVp -> RangeError
+    it('5) Negatief IMP-verschil in convertImpsToVp werpt RangeError', () => {
+      expect(() => convertImpsToVp(-1, 8)).toThrow(RangeError);
+      expect(() => convertImpsToVp(-25, 16)).toThrow(RangeError);
+    });
+
+    // 6. >= 30 borden -> gebruikt kolom 30-32
+    it('6) >= 30 borden gebruikt kolom 30-32 (met Infinity bovengrens voor 20-0)', () => {
+      const res30 = convertImpsToVp(77, 30);
+      const res32 = convertImpsToVp(77, 32);
+      const res48 = convertImpsToVp(77, 48);
+      expect(res30).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+      expect(res32).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+      expect(res48).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+
+      // Bij 0-2 IMP levert N=30, 32 en 48 telkens 10-10
+      expect(convertImpsToVp(2, 30)).toEqual({ vpWinnaar: 10, vpVerliezer: 10 });
+      expect(convertImpsToVp(2, 48)).toEqual({ vpWinnaar: 10, vpVerliezer: 10 });
+    });
+  });
+
+  // =========================================================================
+  // Randgevallen (conform specificatietabel)
+  // =========================================================================
+  describe('Randgevallen', () => {
+    // 1. N = 6 borden, 0 IMP verschil -> 10-10
+    it('1) N = 6 borden, 0 IMP verschil levert 10-10', () => {
+      expect(convertImpsToVp(0, 6)).toEqual({ vpWinnaar: 10, vpVerliezer: 10 });
+    });
+
+    // 2. N = 6, 1 IMP verschil -> 11-9
+    it('2) N = 6, 1 IMP verschil levert 11-9 (band 1-2)', () => {
+      expect(convertImpsToVp(1, 6)).toEqual({ vpWinnaar: 11, vpVerliezer: 9 });
+      expect(convertImpsToVp(2, 6)).toEqual({ vpWinnaar: 11, vpVerliezer: 9 });
+    });
+
+    // 3. N = 6, 33+ IMP verschil -> 20-0
+    it('3) N = 6, 33+ IMP verschil levert 20-0', () => {
+      expect(convertImpsToVp(33, 6)).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+      expect(convertImpsToVp(50, 6)).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+    });
+
+    // 4. N = 12, 0 IMP verschil -> 10-10
+    it('4) N = 12, 0 IMP verschil levert 10-10 (band 0-1)', () => {
+      expect(convertImpsToVp(0, 12)).toEqual({ vpWinnaar: 10, vpVerliezer: 10 });
+      expect(convertImpsToVp(1, 12)).toEqual({ vpWinnaar: 10, vpVerliezer: 10 });
+    });
+
+    // 5. N = 12, 17 IMP verschil -> 15-5 (band 16-19)
+    it('5) N = 12, 17 IMP verschil levert 15-5 (band 16-19)', () => {
+      expect(convertImpsToVp(17, 12)).toEqual({ vpWinnaar: 15, vpVerliezer: 5 });
+    });
+
+    // 6. N = 32, 77+ IMP verschil -> 20-0
+    it('6) N = 32, 77+ IMP verschil levert 20-0', () => {
+      expect(convertImpsToVp(77, 32)).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+      expect(convertImpsToVp(100, 32)).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+    });
+
+    // 7. N = 5 -> RangeError
+    it('7) N = 5 borden werpt RangeError', () => {
+      expect(() => convertImpsToVp(10, 5)).toThrow(RangeError);
+    });
+
+    // 8. Gelijkspel (verschil 0) is altijd 10-10
+    it('8) Gelijkspel (verschil 0) is altijd 10-10 voor alle geldige N', () => {
+      for (const n of [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 22, 26, 30, 35]) {
+        expect(convertImpsToVp(0, n)).toEqual({ vpWinnaar: 10, vpVerliezer: 10 });
+      }
+    });
+
+    // 9. berekenVpUitslag met negatief verschilImps (Team A verliest)
+    it('9) berekenVpUitslag met negatief verschilImps: Team A verliest, Team B wint', () => {
+      const wedstrijd: WedstrijdResultaat = {
+        teamA: { naam: 'Team A', totalImps: 15 },
+        teamB: { naam: 'Team B', totalImps: 32 },
+        verschilImps: -17,
+        aantalBorden: 12,
+      };
+      const vpRes: VpUitslag = berekenVpUitslag(wedstrijd);
+      // N = 12, 17 IMP verschil levert 15-5
+      expect(vpRes.teamA.vp).toBe(5); // Verliezer krijgt 5
+      expect(vpRes.teamB.vp).toBe(15); // Winnaar krijgt 15
+      expect(vpRes.teamA.naam).toBe('Team A');
+      expect(vpRes.teamB.naam).toBe('Team B');
+      expect(vpRes.verschilImps).toBe(-17);
+      expect(vpRes.aantalBorden).toBe(12);
+    });
+
+    // 10. Negatief IMP-verschil direct in convertImpsToVp -> RangeError
+    it('10) Negatief IMP-verschil direct in convertImpsToVp werpt RangeError', () => {
+      expect(() => convertImpsToVp(-5, 12)).toThrow(RangeError);
+    });
+
+    // 11. berekenVpUitslag met positief verschilImps (Team A wint)
+    it('11) berekenVpUitslag met positief verschilImps: Team A wint, Team B verliest', () => {
+      const wedstrijd: WedstrijdResultaat = {
+        teamA: { naam: 'Team A', totalImps: 32 },
+        teamB: { naam: 'Team B', totalImps: 15 },
+        verschilImps: 17,
+        aantalBorden: 12,
+      };
+      const vpRes = berekenVpUitslag(wedstrijd);
+      expect(vpRes.teamA.vp).toBe(15);
+      expect(vpRes.teamB.vp).toBe(5);
+    });
+
+    // 12. berekenVpUitslag met 0 verschil (Gelijkspel)
+    it('12) berekenVpUitslag met verschil 0: beide teams krijgen 10 VP', () => {
+      const wedstrijd: WedstrijdResultaat = {
+        teamA: { naam: 'Team A', totalImps: 20 },
+        teamB: { naam: 'Team B', totalImps: 20 },
+        verschilImps: 0,
+        aantalBorden: 16,
+      };
+      const vpRes = berekenVpUitslag(wedstrijd);
+      expect(vpRes.teamA.vp).toBe(10);
+      expect(vpRes.teamB.vp).toBe(10);
+    });
+
+    // 13. Exact op bandgrens (19 IMP bij N=12) -> 15-5
+    it('13) Exact op bovengrens van band (19 IMP bij N=12 in 16-19 band) levert 15-5', () => {
+      expect(convertImpsToVp(19, 12)).toEqual({ vpWinnaar: 15, vpVerliezer: 5 });
+    });
+
+    // 14. Net boven bandgrens (20 IMP bij N=12) -> 16-4 (band 20-24)
+    it('14) Net boven bandgrens (20 IMP bij N=12 in 20-24 band) levert 16-4', () => {
+      expect(convertImpsToVp(20, 12)).toEqual({ vpWinnaar: 16, vpVerliezer: 4 });
+    });
+
+    // 15. Extreem groot aantal borden (N = 48) met 80 IMPs -> 20-0
+    it('15) N = 48 borden met 80 IMPs valt in kolom 30-32 (77+) en levert 20-0', () => {
+      expect(convertImpsToVp(80, 48)).toEqual({ vpWinnaar: 20, vpVerliezer: 0 });
+    });
+  });
+
+  // =========================================================================
+  // Integratietest met European Youth Teams (Round 1, 20 borden)
+  // =========================================================================
+  describe('Integratietest met toernooicorpus (European Youth Teams VP-berekening)', () => {
+    it('converteert de 20-borden uitslag Sweden vs Iceland naar officiële VPs (kolom 18-21)', () => {
+      // 20 borden valt in kolom 18-21 (kolom 7)
+      // Stel Sweden wint met bijv. 28 IMPs
+      const wedstrijd: WedstrijdResultaat = {
+        teamA: { naam: 'Sweden', totalImps: 45 },
+        teamB: { naam: 'Iceland', totalImps: 17 },
+        verschilImps: 28,
+        aantalBorden: 20,
+      };
+
+      const vpRes = berekenVpUitslag(wedstrijd);
+      // In kolom 18-21:
+      // 16-4 is band 26-31
+      // 28 IMP valt in band 26-31 -> 16-4
+      expect(vpRes.teamA.vp).toBe(16);
+      expect(vpRes.teamB.vp).toBe(4);
+      expect(vpRes.teamA.vp + vpRes.teamB.vp).toBe(20);
+      expect(vpRes.aantalBorden).toBe(20);
+    });
+  });
+});
+

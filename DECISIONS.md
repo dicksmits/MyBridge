@@ -876,7 +876,80 @@ Beide wijzigingen zijn micro-uitbreidingen op sessie 17 zonder bestaande tests a
 
 #### Wat is open
 
-- **Sessie 18:** VP-conversie (Victory Points volgens WBF/NBB-schalen, afhankelijk van het aantal gespeelde borden).
+- **Sessie 18:** VP-conversie (afgerond in Sessie 18).
 - **B14 / aanvulling op B13:** nog niet vastgelegd in `00_PRINCIPLES_AND_PROTOCOL.md`.
 - UI-bevriezing (B9) blijft gehandhaafd.
+
+---
+
+### [2026-11-01] Sessie 18: VP-conversie (Victory Points / Winstpunten)
+
+#### Wat is gedaan
+
+**`src/types/wedstrijd-scoring.ts` (uitgebreid):**
+- `VpUitslag` interface gedefinieerd:
+  - `teamA: { naam: string; totalImps: number; vp: number }`
+  - `teamB: { naam: string; totalImps: number; vp: number }`
+  - `verschilImps: number`
+  - `aantalBorden: number`
+
+**`src/engine/wedstrijd-scoring.ts` (uitgebreid):**
+- `NBB_VP_TABEL`: 11 rijen (10-10 t/m 20-0) $\times$ 11 kolommen (6, 7, 8, 9-10, 11-12, 13-14, 15-17, 18-21, 22-25, 26-29, 30-32) conform NBB-reglement 2013 en `VP-tabel.xlsx`.
+- `VP_UITSLAGEN`: 11 VP-paren van `[10, 10]` t/m `[20, 0]`.
+- `KOLOM_GRENZEN`: intervallen voor kolomtoewijzing op basis van gespeelde borden $N$.
+- `convertImpsToVp(verschilImps: number, aantalBorden: number): { vpWinnaar: number; vpVerliezer: number }`:
+  - Validatie: werpt `RangeError` bij $N < 6$ (Punt 4) of bij negatief `verschilImps`.
+  - Kolomkeuze: intervallen 6 t/m 30-32; $N \ge 30$ gebruikt kolom 30-32 met `Infinity` als bovengrens voor de 20-0 rij (Punt 3).
+  - Zoekalgoritme: zoekt van boven naar beneden naar de eerste band waarvoor `verschilImps <= band.max`, wat strikte monotoniteit over het volledige bereik waarborgt.
+  - Pure functie zonder neveneffecten.
+- `berekenVpUitslag(wedstrijd: WedstrijdResultaat): VpUitslag`:
+  - Wrapper die `Math.abs(wedstrijd.verschilImps)` doorgeeft aan `convertImpsToVp` (Punt 7).
+  - Wijst `vpWinnaar` toe aan het winnende team en `vpVerliezer` aan het verliezende team; bij gelijkspel (verschil 0) krijgen beide teams 10 VP.
+
+**`test/wedstrijd-scoring.test.ts` (uitgebreid met 22 nieuwe tests, Test-First B2 doorlopen):**
+- *Invarianten (6 tests)*:
+  1. Som VP = 20 (`vpWinnaar + vpVerliezer === 20`) voor alle bordaantallen en IMP-verschillen.
+  2. Monotoniteit: hogere IMP's leveren hogere of gelijke winnaar-VP (non-decreasing).
+  3. Determinisme: meervoudige aanroep levert identieke resultaten.
+  4. `< 6` borden werpt `RangeError` (getest voor $N = 5, 0, -1$).
+  5. Negatief IMP-verschil direct in `convertImpsToVp` werpt `RangeError`.
+  6. $\ge 30$ borden gebruikt kolom 30-32 (getest voor $N = 30, 32, 48$ en 77+ IMPs).
+- *Randgevallen (15 tests conform specificatietabel)*:
+  1. $N = 6$, 0 IMP verschil $\rightarrow$ 10-10
+  2. $N = 6$, 1-2 IMP verschil $\rightarrow$ 11-9
+  3. $N = 6$, 33+ IMP verschil $\rightarrow$ 20-0
+  4. $N = 12$, 0-1 IMP verschil $\rightarrow$ 10-10
+  5. $N = 12$, 17 IMP verschil $\rightarrow$ 15-5 (band 16-19)
+  6. $N = 32$, 77+ IMP verschil $\rightarrow$ 20-0
+  7. $N = 5$ werpt `RangeError`
+  8. Gelijkspel (verschil 0) is altijd 10-10 voor alle geldige $N$
+  9. `berekenVpUitslag` met negatief `verschilImps` (Team A verliest)
+  10. Negatief IMP-verschil direct in `convertImpsToVp` werpt `RangeError`
+  11. `berekenVpUitslag` met positief `verschilImps` (Team A wint)
+  12. `berekenVpUitslag` met 0 verschil (beide teams 10 VP)
+  13. Exact op bovengrens van band (19 IMP bij $N=12$) $\rightarrow$ 15-5
+  14. Net boven bandgrens (20 IMP bij $N=12$) $\rightarrow$ 16-4
+  15. $N = 48$ met 80 IMPs valt in kolom 30-32 $\rightarrow$ 20-0
+- *Integratietest (1 test)*: European Youth Teams Round 1 (20 borden) Sweden vs Iceland levert met 28 IMP verschil 16-4 in kolom 18-21.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  276 tests groen over 13 test suites (254 + 22 = 276)
+npm run check   →  typecheck schoon, 0 errors, 0 warnings
+```
+
+#### Wat is besloten
+
+- **VP-conversie is een reglementaire toernooikeuze, geen spelregelartikel (B13).** Bronvermelding: NBB wedstrijdleiderscursus (september 2013 tabel) + NBB archieven (kolom 30-32) conform `VP-tabel.xlsx`.
+- **$N \ge 30$ fallback naar kolom 30-32.** Conform NBB-archiefpraktijk wordt voor alle wedstrijden van 30 of meer borden de schaal voor 30-32 borden gebruikt totdat eventueel een vervolgtabel wordt gedefinieerd.
+- **Minimaal 6 borden ($N < 6 \rightarrow \text{RangeError}$).** Wedstrijden korter dan 6 borden komen reglementair niet voor in het NBB viertallenreglement.
+- **Strikte scheiding tussen absolute conversie en richting (Punt 7).** `convertImpsToVp` converteert uitsluitend de absolute magnitude en valideert niet-negativiteit, terwijl `berekenVpUitslag` de toewijzing aan Team A en Team B regelt.
+- **Top-down `verschilImps <= band.max` zoekgedrag.** Waarborgt wiskundige monotoniteit over het volledige domein.
+
+#### Wat is open
+
+- **B14 / aanvulling op B13:** formeel vastleggen in `00_PRINCIPLES_AND_PROTOCOL.md`.
+- **Toernooibeheer / Fase 2:** Speelschema's, stand bijhouden over meerdere ronden / zittingen (Swiss / Round Robin).
+- UI-bevriezing (B9) blijft gehandhaafd tot toernooilaag gereed is.
+
 
