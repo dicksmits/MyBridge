@@ -79,6 +79,8 @@ Documentatie is geen nabewerking. Het is deel van de oplevering.
 
 Reden: UI-werk is zichtbaar en bevredigend, engine-werk is onzichtbaar en taai. Zonder deze regel wint de UI altijd, en dat is precies hoe een project verzandt.
 
+UI formeel ontdooid met Sessie 28.
+
 ### B10. Codekwaliteit
 
 - `strict: true`, geen `any`, geen `@ts-ignore`, geen `eval`.

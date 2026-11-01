@@ -1422,6 +1422,57 @@ lint_applet     →  schoon
 #### Wat is open
 
 - Toernooi-export / PBN-rapportage van frequentiestaten en eindstanden.
-- UI-bevriezing (B9) blijft gehandhaafd tot de engine-laag volledig is afgerond.
+- UI-bevriezing (B9) formeel opgeheven in Sessie 28.
+
+---
+
+### [2026-11-01] Sessie 28: Opheffen UI-bevriezing en Start UI-fundering
+
+#### Context & Regelwijziging
+
+- **Formele opheffing van UI-bevriezing (Protocol B9):** Omdat alle kern-engines (bieden, spelen, scoren, Double Dummy Solver, Swiss-indeling, Round Robin Berger-tabellen, Mitchell- en Howell-bewegingen en end-to-end toernooiorkestratie) volledig zijn gerealiseerd en alle 382 tests groen zijn, is de UI-bevriezing formeel opgeheven. UI-ontwikkeling is vanaf deze sessie toegestaan en gestart.
+
+#### Wat is gedaan
+
+- **Schone UI-fundering (`src/ui/`):**
+  - Strikte architectonische scheiding gewaarborgd: de engine in `src/engine/` blijft 100% puur TypeScript (geen DOM, geen React, geen bijwerkingen), en de UI fungeert louter als consument van de engine-exports.
+  - Bridge-terminologie en symboliek conform Deel B: Aas (A), Heer (H), Vrouw (V), Boer (B), Tien (10), Schoppen (♠), Harten (♥), Ruiten (♦), Klaveren (♣).
+- **Aangemaakte componenten:**
+  - `src/ui/bridgeConstants.ts`: Centrale UI-constanten voor kleursymbolen (♠, ♥, ♦, ♣), Nederlandse rangbenamingen, sorteerlogica en kleurcodering (rood voor ♥ en ♦, donker voor ♠ en ♣).
+  - `src/ui/Card.tsx`: Reusable kaartcomponent met authentieke typografie, rangaanduiding en toegankelijkheidslabels.
+  - `src/ui/HandView.tsx`: Weergave van een 13-kaarten bridgehand gerangschikt per kleur volgens klassieke bridgelayout. Gekoppeld aan de pure engine-functie `evaluerenHand` uit `src/engine/evaluator.ts` voor real-time weergave van HCP (Honneurpunten), lengtepunten, verdelingsvorm (bijv. 5-3-3-2), evenwichtigheid en ZAR-punten.
+  - `src/ui/BoardTable.tsx`: Duplicate bridgetafel met vier windrichtingen (Noord, Oost, Zuid, West) en centraal WBF Law 2 bord-widget:
+    - Berekent gever (dealer) en kwetsbaarheid dynamisch conform WBF Law 2 (16-board duplicate cyclus) via `getBoardInfo` uit `src/engine/dealer.ts`.
+    - Bevat "Deel Nieuwe Kaarten" knop die de Fisher-Yates CSPRNG shuffle met Law 6E4 audit trail (`createDealWithAudit` uit `src/engine/shuffle.ts`) aanroept.
+    - Toont audit verification hash en legal reference.
+  - `src/ui/TournamentView.tsx`: Interactieve demonstratie van de toernooiorkestratie (`verwerkParenToernooi`, `genereerMitchellSchema`, `genereerHowellSchema`) met live weergave van tafelschema's en Law 78A matchpoint-eindstand en percentages.
+  - `src/ui/Header.tsx`: Voldoet aan het Top Bar Contract (3 zones: woordmerk "MyBridge ♠", enkelregelige navigatieknoppen, primaire actieknop).
+  - `src/App.tsx`: Hoofdlayout met tabnavigatie ("Kaartentafel", "Toernooien", "Spelregels & WBF") en footer.
+  - `src/index.css`: Uitgebreid met `@custom-variant dark`.
+- **Stap 4a (Clean up):**
+  - Geen ongebruikte variabelen of imports.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  382 tests groen over 22 test suites (100% pass)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+- **Opschoning scaffolding:**
+  - `src/ui/empty.tsx` verwijderd en de `Empty`-export in `src/index.tsx` geschoond conform Protocol B3/Stap 4a.
+
+#### Wat is besloten
+
+- **Pure Engine - UI Consument Contract.** Alle domeinberekeningen (handevaluatie, board-informatie, toernooikoppelingen, matchpoints, deals) worden exclusief uitgevoerd door de geteste pure functies in `src/engine/`. De UI renderert uitsluitend de resultaten van deze functies.
+- **Nederlandse Bridge-terminologie.** De UI presenteert de kaarten conform de Nederlandse bridge-conventie (A, H, V, B, 10 en Schoppen, Harten, Ruiten, Klaveren) met officiële suitsymbolen.
+
+#### Wat is open
+
+- Interactieve biedbox (Bidding Box) component voor het invoeren van veilingen conform WBF Law 18.
+- Interactieve speeltafel voor het naspelen van slagen conform WBF Law 44.
+- PBN-bestand import/export interface.
+
 
 
