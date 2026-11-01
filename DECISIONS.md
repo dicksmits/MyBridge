@@ -1210,4 +1210,55 @@ compile_applet  →  build succeeded
 - Toernooi-export en -import (PBN / XML / JSON formaat voor toernooi-uitwisseling).
 - UI-bevriezing (B9) blijft gehandhaafd tot engine-toernooilaag compleet is.
 
+---
+
+### [2026-11-01] Sessie 24: Paren-schema's (Mitchell-beweging)
+
+#### Wat is gedaan
+
+- **`src/types/pair-movements.ts` (nieuw):**
+  - `MitchellTafelKoppeling` interface (`tafelNummer: number`, `nsPaar: number`, `ewPaar: number`, `spelSetNummer: number`).
+  - `MitchellRondeSchema` interface (`rondeNummer: number`, `tafels: readonly MitchellTafelKoppeling[]`).
+- **`src/engine/pair-movements.ts` (nieuw):**
+  - `genereerMitchellSchema`: Pure functie voor het genereren van een klassiek Mitchell-bewegingsschema voor parenwedstrijden.
+  - Wetreferenties: WBF Laws of Duplicate Bridge 2017: Law 80A1 (Arrangement of Tables) en Law 80D (Movement of Boards and Contestants).
+  - Rotatie-invarianten conform de standaard clubformule:
+    - NZ-paren zijn de vaste zitters aan tafel $T$ ($NZ_T = T$).
+    - OW-paren schuiven na elke ronde één tafel door met de klok mee ($1 \to 2 \to \dots \to N \to 1$): $OW = ((((T - R) \pmod N) + N) \pmod N) + 1$.
+    - Spelsets schuiven in tegengestelde richting (van tafel 2 naar tafel 1): $\text{Set} = ((T + R - 2) \pmod N) + 1$.
+  - Strikte invoervalidatie conform Protocol B10: `RangeError` indien `aantalTafels < 2` of wanneer de invoer geen geheel getal is.
+  - Diepe immutabiliteit en bevriezing via `Object.freeze` op alle koppelingen, tafellijsten, rondeschemas en het hoofdschema.
+- **`test/pair-movements.test.ts` (nieuw, Test-First B2 doorlopen):**
+  - 8 unit tests conform specificatie:
+    1. Mitchell schema met 3 tafels: exact 3 rondes, alle 9 unieke ontmoetingen tussen OW en NZ.
+    2. Mitchell schema met 5 tafels: verificatie van OW-rotatie en omgekeerde spelset-beweging voor ronde 1 en ronde 2.
+    3. Geen dubbele spellen per ronde (elke set exact 1x per ronde gespeeld over 4 tafels).
+    4. Geen dubbele paren per ronde (geen paar aan twee tafels tegelijk over 6 tafels).
+    5. Randgevallen: $\le 1$ tafel werpt `RangeError` (voor 1, 0, -3).
+    6. Niet-gehele getallen werpen `RangeError` (voor 3.5 en NaN).
+    7. Immutabiliteitscheck: schema en koppelingen zijn bevroren en niet te muteren in strict mode.
+    8. Determinisme: meervoudige aanroepen leveren identieke gegevens op.
+  - Ongebruikte imports preventief geëlimineerd conform Deel B.
+
+**Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+```
+npm test        →  349 tests groen over 19 test suites (341 + 8 = 349)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **WBF Law 80A1 & Law 80D als grondslag.** Tafelinrichting en de beweging van spelers en spellen vallen onder de taken van de organiserende instantie en wedstrijdleider conform WBF Law 80.
+- **Klassieke Mitchell-beweging (Punt 1 & 2).** Noord-Zuidparen blijven zitten; Oost-Westparen lopen met de klok mee op; spellen reizen tegen de klok in. Dit levert in de basisvorm twee onafhankelijke lijnen op (een NZ-klassement en een OW-klassement).
+- **Diepe immutabiliteit (Punt 4 & B10).** Het gegenereerde schema is diep bevroren (`Object.freeze`) en deterministisch.
+
+#### Wat is open
+
+- Mitchell-varianten voor even aantallen tafels (bijv. skip-beweging na ronde $N/2$ of relay/share om te voorkomen dat OW dezelfde spellen ontmoet).
+- Howell-bewegingen (waarbij alle paren tegen elkaar spelen en zowel NZ als OW zitten).
+- Parentegenstelsel-orkestratie en matchpoint/percentage-standsberekening per lijn.
+- UI-bevriezing (B9) blijft gehandhaafd tot de toernooilaag gereed is.
+
 

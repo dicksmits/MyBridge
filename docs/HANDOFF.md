@@ -41,7 +41,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Zwitserse Toernooi-orchestratie (Swiss Pairing Engine)            | ✅ Sessie 21 afgerond — 12 tests               |
 | Round Robin Toernooi-indeling                                     | ✅ Sessie 22 afgerond — 10 tests               |
 | Round Robin Toernooi-orkestratie (Round Robin Orchestration)      | ✅ Sessie 23 afgerond — 15 tests               |
-
+| Paren-schema's (Mitchell-beweging)                                | ✅ Sessie 24 afgerond — 10 tests               |
 | UI                                                                | 🧊 Bevroren (protocol B9)                     |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -121,7 +121,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 7. Volgende stap:
 
- Sessie 24: Paren-schema's (Mitchell-beweging)
+ Sessie 25: Paren-schema's (Howell-beweging)
 
 -----------
 
