@@ -1573,6 +1573,49 @@ lint_applet     →  schoon
 - Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen).
 - PBN-bestand import/export interface.
 
+---
+
+### [2026-11-02] Sessie 31: Fix Dubbele Kaarten & State Sync in PlayTable
+
+#### Wat is gedaan
+
+- **`src/ui/components/PlayTable.tsx`:**
+  - **Zuiveren van de data-binding & Kaart-uniekheid:**
+    - `uniekeHuidigeSlag`: Kaarten in de actieve slag worden ontdubbeld.
+    - `gespeeldeSlagKeys`: Set van sleutels (`kleur-rang`) van alle reeds in de actieve slag liggende kaarten.
+    - `actieveHandSpeler`: Filtert automatisch kaarten die reeds in `gespeeldeSlagKeys` zitten uit de speelbare hand van de actieve speler.
+    - `playHand`: Gebruikt de gefilterde hand voor `magKaartSpelen` zodat validatie (Law 44C/D) plaatsvindt op de werkelijk resterende kaarten.
+    - `gefilterdeAlleHanden`: Filtert per windrichting (Noord, Oost, Zuid, West) alle kaarten weg die reeds in de actieve slag liggen of in de actieve speelhand (`gesorteerdeHand`) getoond worden.
+    - **Uniekheidsinvariante:** Garandeert dat in elk render-frame een specifieke combinatie van kleur en rang exact maximaal één keer over de hele tafel (centrale slag + spelershanden) voorkomt.
+- **`test/play-table.test.tsx` (Test-First B2 doorlopen):**
+  - Eerst 3 falende tests geregistreerd en gedemonstreerd (die faalden met `expected 2 to be 1`).
+  - Vervolgens implementatie doorgevoerd waardoor alle 8 tests in de suite (en 394 in totaal) groen zijn:
+    1. Filtert kaarten in de actieve slag automatisch weg uit `alleHanden` van de spelers.
+    2. Filtert kaarten in de actieve slag automatisch weg uit `handSpeler`.
+    3. Handhaaft de Uniekheidsinvariante: geen enkele kaart komt meer dan 1x voor over de hele tafel.
+- **Stap 4a (Clean up):**
+  - Gecontroleerd op ongebruikte variabelen en imports. 0 waarschuwingen, 0 fouten.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  394 tests groen over 24 test suites (391 + 3 = 394)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **Strikte Uniekheid per Render-frame.** Er mogen nooit overlappende data-bronnen leiden tot duplicaten op de tafel. Kaarten in de actieve slag hebben altijd prioriteit, gevolgd door de interactieve speelhand van de actieve speler, en ten slotte de overige zichtbare handen.
+- **State-sync Robuustheid.** Zelfs wanneer parent components of props met lichte vertraging synchroniseren (bijvoorbeeld bij het achter elkaar uitspelen van kaarten), vangt `PlayTable` dit client-side af zodat de UI altijd visueel consistent blijft conform het slagenspel.
+
+#### Wat is open
+
+- Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen via `src/engine/double-dummy.ts`).
+- PBN-bestand import/export interface.
+- Automatische overgang van veiling (BiddingBox) naar speeltafel (PlayTable) na 3 opeenvolgende passen.
+
+
 
 
 

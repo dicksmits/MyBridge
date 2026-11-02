@@ -161,4 +161,125 @@ describe('Sessie 30 — De Interactieve Speeltafel (Play Table & Slagenspel)', (
       expect(html).toContain('4♠ door Zuid');
     });
   });
+
+  describe('Sessie 31 — Fix Dubbele Kaarten & State Sync in PlayTable', () => {
+    it('filtert kaarten in de actieve slag automatisch weg uit alleHanden van de spelers', () => {
+      // Noord heeft ♠A gespeeld in de actieve slag
+      const huidigeSlag: { speler: string; kaart: Card }[] = [
+        {
+          speler: 'Noord',
+          kaart: { kleur: Kleur.Schoppen, rang: Rang.Aas },
+        },
+      ];
+
+      // alleHanden bevat voor Noord nog ♠A en ♠H
+      const alleHanden = {
+        Noord: [
+          { kleur: Kleur.Schoppen, rang: Rang.Aas },
+          { kleur: Kleur.Schoppen, rang: Rang.Heer },
+        ],
+        Oost: [{ kleur: Kleur.Harten, rang: Rang.Vrouw }],
+        Zuid: [{ kleur: Kleur.Ruiten, rang: Rang.Boer }],
+        West: [{ kleur: Kleur.Klaveren, rang: Rang.Tien }],
+      };
+
+      const html = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={huidigeSlag}
+          handSpeler={[]}
+          aanDeBeurt="Oost"
+          alleHanden={alleHanden}
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      // Aas van Schoppen mag exact één keer in de hele HTML voorkomen (in de slag, niet in Noord's hand)
+      const aasMatches = html.match(/aria-label="Aas van Schoppen"/g);
+      expect(aasMatches?.length).toBe(1);
+
+      // Heer van Schoppen zit wél nog in de hand van Noord
+      const heerMatches = html.match(/aria-label="Heer van Schoppen"/g);
+      expect(heerMatches?.length).toBe(1);
+    });
+
+    it('filtert kaarten in de actieve slag automatisch weg uit handSpeler', () => {
+      // Zuid heeft ♠A gespeeld in de actieve slag
+      const huidigeSlag: { speler: string; kaart: Card }[] = [
+        {
+          speler: 'Zuid',
+          kaart: { kleur: Kleur.Schoppen, rang: Rang.Aas },
+        },
+      ];
+
+      // handSpeler bevat nog ♠A en ♠H
+      const handSpeler: Card[] = [
+        { kleur: Kleur.Schoppen, rang: Rang.Aas },
+        { kleur: Kleur.Schoppen, rang: Rang.Heer },
+      ];
+
+      const html = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={huidigeSlag}
+          handSpeler={handSpeler}
+          aanDeBeurt="West"
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      // Aas van Schoppen mag slechts 1x voorkomen (in de actieve slag, niet dubbel in Zuid's hand)
+      const aasMatches = html.match(/aria-label="Aas van Schoppen"/g);
+      expect(aasMatches?.length).toBe(1);
+
+      // Heer van Schoppen is niet gespeeld en is zichtbaar
+      const heerMatches = html.match(/aria-label="Heer van Schoppen"/g);
+      expect(heerMatches?.length).toBe(1);
+    });
+
+    it('handhaaft de Uniekheidsinvariante: geen enkele kaart komt meer dan 1x voor over de hele tafel', () => {
+      // Slag bevat 2 kaarten
+      const huidigeSlag: { speler: string; kaart: Card }[] = [
+        { speler: 'Noord', kaart: { kleur: Kleur.Schoppen, rang: Rang.Aas } },
+        { speler: 'Oost', kaart: { kleur: Kleur.Schoppen, rang: Rang.Heer } },
+      ];
+
+      // Spelerhanden bevatten per abuis dezelfde kaarten plus extra kaarten
+      const alleHanden = {
+        Noord: [
+          { kleur: Kleur.Schoppen, rang: Rang.Aas },
+          { kleur: Kleur.Harten, rang: Rang.Twee },
+        ],
+        Oost: [
+          { kleur: Kleur.Schoppen, rang: Rang.Heer },
+          { kleur: Kleur.Ruiten, rang: Rang.Drie },
+        ],
+        Zuid: [{ kleur: Kleur.Klaveren, rang: Rang.Vier }],
+        West: [{ kleur: Kleur.Schoppen, rang: Rang.Twee }],
+      };
+
+      const html = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={huidigeSlag}
+          handSpeler={alleHanden.Zuid}
+          aanDeBeurt="Zuid"
+          alleHanden={alleHanden}
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      const alleLabels = [
+        'Aas van Schoppen',
+        'Heer van Schoppen',
+        'Twee van Harten',
+        'Drie van Ruiten',
+        'Vier van Klaveren',
+        'Twee van Schoppen',
+      ];
+
+      for (const label of alleLabels) {
+        const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const matches = html.match(new RegExp(`aria-label="${escaped}"`, 'g'));
+        expect(matches?.length).toBe(1);
+      }
+    });
+  });
 });

@@ -48,6 +48,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Opheffen UI-bevriezing en Start UI-fundering                             | ✅ Sessie 28 afgerond - React basis staat - 6 src/ui files |
 | Interactieve Biedbox (Bidding Box & Veiling-UI)                          | ✅ Sessie 29 afgerond - bidding box - 4 tests              |
 | Interactieve speeltafel en slagenspel                                    | ✅ Sessie 30 afgerond - speeltafel - 5 tests               |
+| Fix Dubbele Kaarten & State Sync in PlayTable                            | ✅ Sessie 31 afgerond - speeltafel - 8(+3) tests           |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -125,7 +126,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 31: Fix Dubbele Kaarten & State Sync in PlayTable
+Sessie 32: to be decided
 
 ---------
 

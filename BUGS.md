@@ -1,7 +1,7 @@
 # BUGS
 
-| Datum      | beschrijvng                                                 | wat ik zag/oplossingsrichting                                                          | ernst 1-5 |
-| ---------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------- |
-| 2026-10-26 | Chi-kwadraat test duurt ~1,6 s, 70% van de totale testtijd. | Later inkorten of markeren als slow                                                    | 2         |
-| 2026-10-26 | RRS-simultaanbibliotheek (Ko Vijn)                          | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. | 4         |
-|            |                                                             |                                                                                        |           |
+| Datum      | beschrijvng                                                 | wat ik zag/oplossingsrichting                                                                                                                     | ernst 1-5 |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 2026-10-26 | Chi-kwadraat test duurt ~1,6 s, 70% van de totale testtijd. | Later inkorten of markeren als slow                                                                                                               | 2         |
+| 2026-10-26 | RRS-simultaanbibliotheek (Ko Vijn)                          | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie.                                                            | 4         |
+| 2026-11-02 | Bridge bugs uit speeltafel halen                            | - kaarten dicht voor uitkomst<br/>- Dummy en eigen hand open<br/>- de juiste volgorde spelen<br/>- kaarten neerleggen na slag conform slageteller | 2         |

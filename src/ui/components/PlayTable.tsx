@@ -69,13 +69,82 @@ export function PlayTable({
   // Bepaal de voorgespeelde kleur indien de slag reeds geopend is (Law 44A/B)
   const voorgespeeldeKleur = huidigeSlag.length > 0 ? huidigeSlag[0].kaart.kleur : null;
 
-  // Converteer hand van de actieve speler naar play engine types voor Law 44C/D validatie
+  // Unieke kaarten in de huidige slag (voorkom dubbele weergave)
+  const uniekeHuidigeSlag = useMemo(() => {
+    const geziene = new Set<string>();
+    return huidigeSlag.filter((b) => {
+      const key = `${b.kaart.kleur}-${b.kaart.rang}`;
+      if (geziene.has(key)) {
+        return false;
+      }
+      geziene.add(key);
+      return true;
+    });
+  }, [huidigeSlag]);
+
+  // Verzamel unieke sleutels van kaarten die in huidigeSlag liggen
+  const gespeeldeSlagKeys = useMemo(() => {
+    return new Set(uniekeHuidigeSlag.map((b) => `${b.kaart.kleur}-${b.kaart.rang}`));
+  }, [uniekeHuidigeSlag]);
+
+  // Filter reeds gespeelde kaarten en duplicaten uit de hand van de actieve speler
+  const actieveHandSpeler = useMemo(() => {
+    const unieke = new Set<string>();
+    const res: Card[] = [];
+    for (const k of handSpeler) {
+      const key = `${k.kleur}-${k.rang}`;
+      if (!gespeeldeSlagKeys.has(key) && !unieke.has(key)) {
+        unieke.add(key);
+        res.push(k);
+      }
+    }
+    return res;
+  }, [handSpeler, gespeeldeSlagKeys]);
+
+  // Converteer gefilterde hand van de actieve speler naar play engine types voor Law 44C/D validatie
   const playHand = useMemo<PlayKaart[]>(() => {
-    return handSpeler.map((k) => ({
+    return actieveHandSpeler.map((k) => ({
       kleur: k.kleur as PlayKleur,
       rang: naarPlayRang(k.rang),
     }));
-  }, [handSpeler]);
+  }, [actieveHandSpeler]);
+
+  const gesorteerdeHand = useMemo(() => sorteerKaarten(actieveHandSpeler), [actieveHandSpeler]);
+
+  // Bereken gefilterde handen voor Noord, Oost, West (en Zuid)
+  // Zodat kaarten in de actieve slag of kaarten in gesorteerdeHand nooit dubbel verschijnen (Uniekheidsinvariante)
+  const gefilterdeAlleHanden = useMemo(() => {
+    if (!alleHanden) {
+      return null;
+    }
+
+    const bezetteKaarten = new Set<string>(gespeeldeSlagKeys);
+    for (const k of gesorteerdeHand) {
+      bezetteKaarten.add(`${k.kleur}-${k.rang}`);
+    }
+
+    const filterHand = (hand: readonly Card[] | undefined): Card[] => {
+      if (!hand) {
+        return [];
+      }
+      const res: Card[] = [];
+      for (const k of hand) {
+        const key = `${k.kleur}-${k.rang}`;
+        if (!bezetteKaarten.has(key)) {
+          bezetteKaarten.add(key);
+          res.push(k);
+        }
+      }
+      return res;
+    };
+
+    return {
+      Noord: filterHand(alleHanden.Noord),
+      Oost: filterHand(alleHanden.Oost),
+      Zuid: filterHand(alleHanden.Zuid),
+      West: filterHand(alleHanden.West),
+    };
+  }, [alleHanden, gespeeldeSlagKeys, gesorteerdeHand]);
 
   // Controleer per kaart of het spelen legaal is via de pure speel-engine
   const isKaartLegaal = (kaart: Card): boolean => {
@@ -139,8 +208,6 @@ export function PlayTable({
     };
   }, [huidigeSlag, troef]);
 
-  const gesorteerdeHand = useMemo(() => sorteerKaarten(handSpeler), [handSpeler]);
-
   const handleKaartKlik = (kaart: Card) => {
     if (!isKaartLegaal(kaart)) {
       return;
@@ -201,9 +268,9 @@ export function PlayTable({
             >
               Noord
             </div>
-            {alleHanden?.Noord && (
+            {gefilterdeAlleHanden?.Noord && (
               <div className="flex items-center justify-center gap-1 flex-wrap max-w-xs">
-                {alleHanden.Noord.map((k) => (
+                {gefilterdeAlleHanden.Noord.map((k) => (
                   <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
                 ))}
               </div>
@@ -223,9 +290,9 @@ export function PlayTable({
               >
                 West
               </div>
-              {alleHanden?.West && (
+              {gefilterdeAlleHanden?.West && (
                 <div className="flex items-center gap-1 flex-wrap max-w-xs">
-                  {alleHanden.West.map((k) => (
+                  {gefilterdeAlleHanden.West.map((k) => (
                     <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
                   ))}
                 </div>
@@ -244,7 +311,7 @@ export function PlayTable({
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-2 flex-wrap my-1">
-                  {huidigeSlag.map((beurt, idx) => (
+                  {uniekeHuidigeSlag.map((beurt, idx) => (
                     <div
                       key={`${beurt.speler}-${idx}`}
                       className="flex flex-col items-center gap-1"
@@ -288,9 +355,9 @@ export function PlayTable({
               >
                 Oost
               </div>
-              {alleHanden?.Oost && (
+              {gefilterdeAlleHanden?.Oost && (
                 <div className="flex items-center justify-end gap-1 flex-wrap max-w-xs">
-                  {alleHanden.Oost.map((k) => (
+                  {gefilterdeAlleHanden.Oost.map((k) => (
                     <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
                   ))}
                 </div>
