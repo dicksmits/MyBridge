@@ -112,14 +112,13 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ## 6. Openstaande punten
 
-| Item                               | Ernst | Notitie                                                                                |
-| ---------------------------------- | ----- | -------------------------------------------------------------------------------------- |
-| Chi-kwadraat test duurt ~1,6 s     | 1     | 70% van de totale testtijd. Later inkorten of markeren als slow.                       |
-| RRS-simultaanbibliotheek (Ko Vijn) | 3     | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. |
-| VP-conversie                       | 2     | Sessie 18 — NBB reglement opzoeken                                                     |
-| Double dummy solver                | 2     | Optioneel Sessie 15+                                                                   |
+De plekken van bugs en wensen:
 
-> Volledige lijst in `BUGS.md`.
+- Lijst open bugs en issues in ./BUGS.md inclusief UI onvolkomenheden
+
+- Opgeloste zaken uit ./BUGS.md worden verplaatst naar docs/BUGS_ARCHIVE.md
+
+- Grotere UI wijzigingen (bijvoorbeeld visuele stijl bidding box) in docs/TODO_UI.md
 
 ---
 
