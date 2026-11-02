@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 348" width="224" height="348">
+<title>9 C</title>
+<rect x="2" y="2" width="220" height="344" rx="12" ry="12" fill="#ffffff" stroke="#888888" stroke-width="3"/>
+<text x="26" y="42" font-size="34" text-anchor="middle" font-family="DejaVu Sans, DejaVu Sans, Arial, sans-serif" font-weight="bold" fill="#000000">9</text><g transform="translate(14 50) scale(0.24)" fill="#000000"><circle cx="50" cy="27" r="22"/><circle cx="26" cy="63" r="22"/><circle cx="74" cy="63" r="22"/><path d="M50 50 C50 74 45 88 35 98 L65 98 C55 88 50 74 50 50 Z"/></g>
+<g transform="rotate(180 112.0 174.0)"><text x="26" y="42" font-size="34" text-anchor="middle" font-family="DejaVu Sans, DejaVu Sans, Arial, sans-serif" font-weight="bold" fill="#000000">9</text><g transform="translate(14 50) scale(0.24)" fill="#000000"><circle cx="50" cy="27" r="22"/><circle cx="26" cy="63" r="22"/><circle cx="74" cy="63" r="22"/><path d="M50 50 C50 74 45 88 35 98 L65 98 C55 88 50 74 50 50 Z"/></g></g>
+<text x="112.0" y="184" font-size="110" text-anchor="middle" font-family="DejaVu Sans, DejaVu Sans, Arial, sans-serif" font-weight="bold" fill="#000000">9</text><g transform="translate(74.0 204) scale(0.76)" fill="#000000"><circle cx="50" cy="27" r="22"/><circle cx="26" cy="63" r="22"/><circle cx="74" cy="63" r="22"/><path d="M50 50 C50 74 45 88 35 98 L65 98 C55 88 50 74 50 50 Z"/></g>
+</svg>
