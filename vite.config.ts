@@ -11,8 +11,8 @@ export default defineConfig({
     },
   },
 
-  test: {
-    environment: 'node',
-    include: ['test/**/*.test.ts'],
+test: {
+    environment: 'node', // (of 'jsdom' als je component-tests draait die de DOM nodig hebben)
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'test/**/*.{test,spec}.{ts,tsx}'],
   },
 })

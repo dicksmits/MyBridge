@@ -46,7 +46,8 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Parenwedstrijd-orkestratie (Matchpoints, Frequentiestaten & Percentages) | ✅ Sessie 26 afgerond — 12 tests                           |
 | End-to-End Integratie van Parenwedstrijden (Beweging & Scoring)          | ✅ Sessie 27 afgerond — 15 tests                           |
 | Opheffen UI-bevriezing en Start UI-fundering                             | ✅ Sessie 28 afgerond - React basis staat - 6 src/ui files |
-| Interactieve Biedbox (Bidding Box & Veiling-UI)                          | ✅ Sessie 29 afgerond - bidding test uitgebreid            |
+| Interactieve Biedbox (Bidding Box & Veiling-UI)                          | ✅ Sessie 29 afgerond - bidding box - 4 tests              |
+| Interactieve speeltafel en slagenspel                                    | ✅ Sessie 30 afgerond - speeltafel - 5 tests               |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -124,9 +125,9 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-bepalen hoe om te gaan met vertalingen en visuele veranderingen.
+Sessie 31: Fix Dubbele Kaarten & State Sync in PlayTable
 
------------
+---------
 
 ## 8. Proceslessen
 

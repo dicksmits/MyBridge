@@ -34,6 +34,9 @@ export interface Kaart {
   id?: string;
 }
 
+export type Card = Kaart;
+
+
 export type Hand = Kaart[];
 
 export type Speler = 'north' | 'south' | 'east' | 'west';

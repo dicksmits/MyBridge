@@ -1516,8 +1516,63 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- Interactieve speeltafel voor het uitspelen en bijhouden van slagen conform WBF Law 44.
+- Interactieve speeltafel voor het uitspelen en bijhouden van slagen conform WBF Law 44 — gerealiseerd in Sessie 30.
 - PBN-bestand import/export interface.
+
+---
+
+### [2026-11-02] Sessie 30: De Interactieve Speeltafel (Play Table & Slagenspel)
+
+#### Wat is gedaan
+
+- **`src/types/cards.ts`:**
+  - Type alias `export type Card = Kaart;` toegevoegd ter ondersteuning van component-interfaces conform de gebruikersopdracht.
+- **`src/ui/Card.tsx`:**
+  - Uitgebreid met `disabled?: boolean` prop om niet-speelbare kaarten visueel en functioneel uit te schakelen (`opacity-35 cursor-not-allowed`).
+- **`src/ui/components/PlayTable.tsx` (nieuw):**
+  - Implementatie van de interactieve speeltafel conform **WBF Law 44** (Sequence and Procedure of Play):
+    - **Punt 1 (Zuivere Scheiding met Speel-engine):** De UI bevat 0 regels eigen slag- of bekennen-logica. Alle controles worden exclusief afgehandeld door de pure engine-functies:
+      - `magKaartSpelen` (`src/engine/play.ts`): Bewaakt de strikte plicht tot kleur bekennen (Law 44C). Alleen bij renonce mag elke kaart worden bijgespeeld (Law 44D). Niet-legale kaarten worden automatisch gedisabled.
+      - `determineSlagWinnaar` (`src/engine/play.ts`): Berekent bij een 4-kaarten slag exact de winnaar conform Law 44E (hoogste troefkaart) of Law 44F (hoogste kaart in de voorgespeelde kleur).
+    - **Punt 2 (Visuele Tafelopstelling N-O-Z-W):**
+      - Centraal speelgebied (de actieve slag met maximaal 4 gespeelde kaarten, gelabeld per windrichting).
+      - Vier windrichtingen (Noord, Oost, Zuid, West) rond de tafel geplaatst, met beurtindicator en weergave van gespeelde kaarten.
+      - Statusbalk met contractweergave (bijv. "4♠ door Zuid"), troefkleur-indicator (♠, ♥, ♦, ♣) en live slagenteller (NZ vs OW).
+      - Slagresultaat-banner met weergave van de winnaar, winnende kaart en de wettelijke reden ("introeven: hoogste troef" of "hoogste voorgespeelde kleur").
+    - **Punt 3 (Kaart assets & jargon):**
+      - Maakt gebruik van de `Card` component met authentieke Bridge-terminologie (Aas, Heer, Vrouw, Boer, 10...) en kaartsymbolen (♠, ♥, ♦, ♣) in traditionele kleurcodering.
+- **Integratie in applicatie:**
+  - `PlayTable` toegevoegd als tabblad "Speeltafel" in `src/ui/Header.tsx` en `src/App.tsx`.
+  - Inclusief volledige speelsessie-simulator (kloksgewijze beurtrotatie conform Law 44B, uitkomst conform Law 44A, slagopruiming conform Law 44G en slagentelling NZ/OW).
+  - Geëxporteerd via `src/index.tsx`.
+- **`test/play-table.test.tsx` (nieuw, Test-First B2 doorlopen):**
+  - 5 unit tests die de Speeltafel valideren:
+    1. Randgeval 1a: Kleur bekennen verplicht — kaarten van een andere kleur zijn disabled als speler de gevraagde kleur heeft (Law 44C).
+    2. Randgeval 1b: Renonce — alle kaarten zijn speelbaar indien speler geen kaarten in de gevraagde kleur heeft (Law 44D).
+    3. Randgeval 2a: Slag voltooien (4 kaarten) — winnaar wordt correct bepaald via de pure engine (hoogste kaart in voorgespeelde kleur) en slagenteller NZ/OW wordt getoond.
+    4. Randgeval 2b: Introeven — troefkaart wint conform Law 44E en "introeven" toelichting wordt getoond.
+    5. Randgeval 3: Tafelopstelling en jargon — alle vier windrichtingen (Noord, Oost, Zuid, West), kaartsymbolen (♠, ♥, ♦, ♣) en contractstatus zijn aanwezig.
+- **Stap 4a (Clean up):**
+  - Ongebruikte imports preventief geëlimineerd. 0 ongebruikte variabelen of imports in het gehele project.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  391 tests groen over 24 test suites (386 + 5 = 391)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **WBF Law 44 Delegatie.** De speeltafel delegeert alle spelregelcontroles naar `magKaartSpelen` en `determineSlagWinnaar` uit `src/engine/play.ts`. De UI toont de geldige keuzes en blokkeert ongeldige acties.
+- **Centraal Slaggebied met Beurtindicator.** De actieve slag toont maximaal 4 kaarten in het midden van het vilt, waarna de winnaar wordt berekend en het recht krijgt op de volgende voorspeelbeurt (Law 44G).
+
+#### Wat is open
+
+- Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen).
+- PBN-bestand import/export interface.
+
 
 
 

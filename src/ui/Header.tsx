@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-export type ActieveTab = 'kaartentafel' | 'toernooien' | 'over';
+export type ActieveTab = 'kaartentafel' | 'speeltafel' | 'toernooien' | 'over';
 
 interface HeaderProps {
   actieveTab: ActieveTab;
@@ -37,6 +37,17 @@ export function Header({
           }`}
         >
           Kaartentafel
+        </button>
+        <button
+          type="button"
+          onClick={() => onTabWissel('speeltafel')}
+          className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            actieveTab === 'speeltafel'
+              ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
+              : ''
+          }`}
+        >
+          Speeltafel
         </button>
         <button
           type="button"

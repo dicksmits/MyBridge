@@ -2,15 +2,178 @@ import { useState, type ReactElement } from 'react';
 import { Header, type ActieveTab } from './ui/Header';
 import { BoardTable } from './ui/BoardTable';
 import { TournamentView } from './ui/TournamentView';
-import { BookOpen, Award, CheckCircle } from 'lucide-react';
+import { PlayTable } from './ui/components/PlayTable';
+import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
+import { determineSlagWinnaar } from './engine/play';
+import { Kleur, type Card } from './types/cards';
+import type { Kaart as PlayKaart, Kleur as PlayKleur, Rang as PlayRang } from './types/play';
+import { BookOpen, Award, CheckCircle, RotateCcw } from 'lucide-react';
+
+interface SpelSessie {
+  handen: {
+    Noord: Card[];
+    Oost: Card[];
+    Zuid: Card[];
+    West: Card[];
+  };
+  huidigeSlag: { speler: string; kaart: Card }[];
+  aanDeBeurt: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  slagenStand: { nz: number; ow: number };
+  contract: string;
+  troef: Kleur;
+}
+
+function startNieuweSpelSessie(): SpelSessie {
+  const deck = maakStandaardDeck();
+  const { deal } = createDealWithAudit(deck);
+  return {
+    handen: {
+      Noord: deal.slice(0, 13),
+      Oost: deal.slice(13, 26),
+      Zuid: deal.slice(26, 39),
+      West: deal.slice(39, 52),
+    },
+    huidigeSlag: [],
+    aanDeBeurt: 'West', // West leidt uit tegen 4♠ door Zuid
+    slagenStand: { nz: 0, ow: 0 },
+    contract: '4♠ door Zuid',
+    troef: Kleur.Schoppen,
+  };
+}
+
+const VOLGENDE_SPELER_NL: Record<'Noord' | 'Oost' | 'Zuid' | 'West', 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
+  Noord: 'Oost',
+  Oost: 'Zuid',
+  Zuid: 'West',
+  West: 'Noord',
+};
+
+const SPELER_NL_TO_EN: Record<string, 'north' | 'east' | 'south' | 'west'> = {
+  Noord: 'north',
+  Oost: 'east',
+  Zuid: 'south',
+  West: 'west',
+};
+
+const SPELER_EN_TO_NL: Record<'north' | 'east' | 'south' | 'west', 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
+  north: 'Noord',
+  east: 'Oost',
+  south: 'Zuid',
+  west: 'West',
+};
 
 export default function App(): ReactElement {
   const [actieveTab, setActieveTab] = useState<ActieveTab>('kaartentafel');
   const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [spelSessie, setSpelSessie] = useState<SpelSessie>(() => startNieuweSpelSessie());
 
   const handleNieuwSpel = () => {
     setRefreshKey((prev) => prev + 1);
-    setActieveTab('kaartentafel');
+    setSpelSessie(startNieuweSpelSessie());
+  };
+
+  const handleSpeelKaart = (kaart: Card) => {
+    if (spelSessie.huidigeSlag.length >= 4) {
+      return;
+    }
+
+    const huidigeSpeler = spelSessie.aanDeBeurt;
+    const nieuweHand = spelSessie.handen[huidigeSpeler].filter(
+      (k) => !(k.kleur === kaart.kleur && k.rang === kaart.rang)
+    );
+
+    const bijgewerkteSlag = [
+      ...spelSessie.huidigeSlag,
+      { speler: huidigeSpeler, kaart },
+    ];
+
+    if (bijgewerkteSlag.length === 4) {
+      // Slag is nu compleet: bepaal winnaar via pure engine
+      const slagObject: {
+        north: PlayKaart | null;
+        east: PlayKaart | null;
+        south: PlayKaart | null;
+        west: PlayKaart | null;
+      } = { north: null, east: null, south: null, west: null };
+
+      for (const b of bijgewerkteSlag) {
+        const enSpeler = SPELER_NL_TO_EN[b.speler];
+        if (enSpeler) {
+          slagObject[enSpeler] = {
+            kleur: b.kaart.kleur as PlayKleur,
+            rang: (b.kaart.rang === '10' ? 'T' : b.kaart.rang) as PlayRang,
+          };
+        }
+      }
+
+      const leadKleur = bijgewerkteSlag[0].kaart.kleur as PlayKleur;
+      const troefKleur = spelSessie.troef as PlayKleur;
+      const uitslag = determineSlagWinnaar(slagObject, leadKleur, troefKleur);
+      const winnaarNl = SPELER_EN_TO_NL[uitslag.winnaar];
+
+      const isNz = winnaarNl === 'Noord' || winnaarNl === 'Zuid';
+      const nieuweStand = {
+        nz: spelSessie.slagenStand.nz + (isNz ? 1 : 0),
+        ow: spelSessie.slagenStand.ow + (isNz ? 0 : 1),
+      };
+
+      setSpelSessie((prev) => ({
+        ...prev,
+        handen: {
+          ...prev.handen,
+          [huidigeSpeler]: nieuweHand,
+        },
+        huidigeSlag: bijgewerkteSlag,
+        slagenStand: nieuweStand,
+      }));
+    } else {
+      // Volgende speler met de klok mee (Law 44B)
+      const volgende = VOLGENDE_SPELER_NL[huidigeSpeler];
+      setSpelSessie((prev) => ({
+        ...prev,
+        handen: {
+          ...prev.handen,
+          [huidigeSpeler]: nieuweHand,
+        },
+        huidigeSlag: bijgewerkteSlag,
+        aanDeBeurt: volgende,
+      }));
+    }
+  };
+
+  const handleVolgendeSlag = () => {
+    if (spelSessie.huidigeSlag.length !== 4) {
+      return;
+    }
+
+    // Bepaal wie won om als eerste uit te komen (Law 44G)
+    const slagObject: {
+      north: PlayKaart | null;
+      east: PlayKaart | null;
+      south: PlayKaart | null;
+      west: PlayKaart | null;
+    } = { north: null, east: null, south: null, west: null };
+
+    for (const b of spelSessie.huidigeSlag) {
+      const enSpeler = SPELER_NL_TO_EN[b.speler];
+      if (enSpeler) {
+        slagObject[enSpeler] = {
+          kleur: b.kaart.kleur as PlayKleur,
+          rang: (b.kaart.rang === '10' ? 'T' : b.kaart.rang) as PlayRang,
+        };
+      }
+    }
+
+    const leadKleur = spelSessie.huidigeSlag[0].kaart.kleur as PlayKleur;
+    const troefKleur = spelSessie.troef as PlayKleur;
+    const uitslag = determineSlagWinnaar(slagObject, leadKleur, troefKleur);
+    const winnaarNl = SPELER_EN_TO_NL[uitslag.winnaar];
+
+    setSpelSessie((prev) => ({
+      ...prev,
+      huidigeSlag: [],
+      aanDeBeurt: winnaarNl,
+    }));
   };
 
   return (
@@ -23,6 +186,36 @@ export default function App(): ReactElement {
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
         {actieveTab === 'kaartentafel' && <BoardTable key={refreshKey} />}
+
+        {actieveTab === 'speeltafel' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Slagenspel Simulator (WBF Law 44)
+              </span>
+              <button
+                type="button"
+                onClick={() => setSpelSessie(startNieuweSpelSessie())}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Nieuw Spel Herstarten</span>
+              </button>
+            </div>
+
+            <PlayTable
+              huidigeSlag={spelSessie.huidigeSlag}
+              handSpeler={spelSessie.handen[spelSessie.aanDeBeurt]}
+              aanDeBeurt={spelSessie.aanDeBeurt}
+              onSpeelKaart={handleSpeelKaart}
+              troef={spelSessie.troef}
+              alleHanden={spelSessie.handen}
+              slagenStand={spelSessie.slagenStand}
+              contract={spelSessie.contract}
+              onVolgendeSlag={handleVolgendeSlag}
+            />
+          </div>
+        )}
 
         {actieveTab === 'toernooien' && <TournamentView />}
 

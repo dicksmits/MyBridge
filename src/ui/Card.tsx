@@ -12,6 +12,7 @@ interface CardProps {
   size?: 'sm' | 'md' | 'lg';
   onClick?: () => void;
   selected?: boolean;
+  disabled?: boolean;
 }
 
 export function Card({
@@ -19,6 +20,7 @@ export function Card({
   size = 'md',
   onClick,
   selected = false,
+  disabled = false,
 }: CardProps): ReactElement {
   const isRood = isRodeKleur(kaart.kleur);
   const symbool = KLEUR_SYMBOLEN[kaart.kleur];
@@ -35,14 +37,20 @@ export function Card({
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={!onClick}
+      onClick={disabled ? undefined : onClick}
+      disabled={disabled || !onClick}
       aria-label={`${rangInfo.naam} van ${KLEUR_NAMEN[kaart.kleur]}`}
       className={`relative inline-flex flex-col items-center justify-between p-1 bg-white border font-bold transition-all select-none shadow-xs ${sizeClasses} ${colorClass} ${
         selected
           ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-1'
           : 'border-slate-300 hover:border-slate-400'
-      } ${onClick ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-default'}`}
+      } ${
+        disabled
+          ? 'opacity-35 cursor-not-allowed'
+          : onClick
+          ? 'cursor-pointer hover:-translate-y-0.5'
+          : 'cursor-default'
+      }`}
     >
       <div className="w-full flex items-center justify-between leading-none">
         <span className="font-mono tracking-tighter">{rangInfo.letter}</span>
