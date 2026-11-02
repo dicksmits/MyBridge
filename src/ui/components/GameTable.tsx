@@ -1,0 +1,425 @@
+import { useState, useMemo, type ReactElement } from 'react';
+import {
+  BodType,
+  Kleur as BiedKleur,
+  type Bid,
+  type BodKleur,
+  type BodNiveau,
+  type BiedCall,
+  type Speler,
+} from '../../types/bidding';
+import { Kleur as CardsKleur, type Card } from '../../types/cards';
+import type { Kaart as PlayKaart, Kleur as PlayKleur, Rang as PlayRang } from '../../types/play';
+import {
+  isContractCompleted,
+  extractFinalContract,
+} from '../../engine/bidding';
+import { determineSlagWinnaar } from '../../engine/play';
+import { maakStandaardDeck, createDealWithAudit } from '../../engine/shuffle';
+import { BiddingBox } from './BiddingBox';
+import { PlayTable } from './PlayTable';
+import { RotateCcw } from 'lucide-react';
+
+export type SpelFase = 'bidding' | 'playing' | 'scored';
+
+export interface SpelStatus {
+  fase: SpelFase;
+  biedingHistorie: readonly Bid[];
+  contract?: {
+    niveau: number;
+    kleur: BiedKleur | 'NT';
+    leider: 'Noord' | 'Oost' | 'Zuid' | 'West';
+    dubbel: 'geen' | 'X' | 'XX';
+  };
+}
+
+export interface GameTableProps {
+  initialHanden?: {
+    Noord: Card[];
+    Oost: Card[];
+    Zuid: Card[];
+    West: Card[];
+  };
+  initialBiedingen?: readonly Bid[];
+  gever?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  onStatusChange?: (status: SpelStatus) => void;
+}
+
+const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
+  'Noord',
+  'Oost',
+  'Zuid',
+  'West',
+];
+
+const SPELER_NL_TO_EN: Record<string, Speler> = {
+  Noord: 'north',
+  Oost: 'east',
+  Zuid: 'south',
+  West: 'west',
+  north: 'north',
+  east: 'east',
+  south: 'south',
+  west: 'west',
+};
+
+const SPELER_EN_TO_NL: Record<Speler, 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
+  north: 'Noord',
+  east: 'Oost',
+  south: 'Zuid',
+  west: 'West',
+};
+
+const VOLGENDE_SPELER_NL: Record<
+  'Noord' | 'Oost' | 'Zuid' | 'West',
+  'Noord' | 'Oost' | 'Zuid' | 'West'
+> = {
+  Noord: 'Oost',
+  Oost: 'Zuid',
+  Zuid: 'West',
+  West: 'Noord',
+};
+
+function bidToBiedCall(bod: Bid, spelerEn: Speler): BiedCall {
+  if (bod.type === BodType.Pas) {
+    return { callType: 'pass', bieder: spelerEn };
+  }
+  if (bod.type === BodType.Double) {
+    return { callType: 'double', bieder: spelerEn };
+  }
+  if (bod.type === BodType.Redouble) {
+    return { callType: 'redouble', bieder: spelerEn };
+  }
+
+  const kleurMap: Record<BiedKleur, BodKleur> = {
+    [BiedKleur.Klaveren]: 'clubs',
+    [BiedKleur.Ruiten]: 'diamonds',
+    [BiedKleur.Harten]: 'hearts',
+    [BiedKleur.Schoppen]: 'spades',
+    [BiedKleur.SansAtout]: 'notrump',
+  };
+
+  const bodKleur = bod.kleur ? kleurMap[bod.kleur] : 'clubs';
+  return {
+    callType: 'bid',
+    bieder: spelerEn,
+    bod: {
+      bieder: spelerEn,
+      niveau: (bod.niveau ?? 1) as BodNiveau,
+      kleur: bodKleur,
+    },
+  };
+}
+
+function converteerNaarBiedCalls(
+  biedingen: readonly Bid[],
+  gever: 'Noord' | 'Oost' | 'Zuid' | 'West'
+): BiedCall[] {
+  const geverIdx = SPELERS_NL.indexOf(gever);
+  return biedingen.map((bod, idx) => {
+    const spelerNl = SPELERS_NL[(geverIdx + idx) % 4];
+    const spelerEn = SPELER_NL_TO_EN[spelerNl];
+    return bidToBiedCall(bod, spelerEn);
+  });
+}
+
+function generateNewDeal(): {
+  Noord: Card[];
+  Oost: Card[];
+  Zuid: Card[];
+  West: Card[];
+} {
+  const deck = maakStandaardDeck();
+  const { deal } = createDealWithAudit(deck);
+  return {
+    Noord: deal.slice(0, 13),
+    Oost: deal.slice(13, 26),
+    Zuid: deal.slice(26, 39),
+    West: deal.slice(39, 52),
+  };
+}
+
+export function GameTable({
+  initialHanden,
+  initialBiedingen = [],
+  gever = 'Noord',
+  onStatusChange,
+}: GameTableProps): ReactElement {
+  const [handen, setHanden] = useState(() => initialHanden ?? generateNewDeal());
+  const [biedingen, setBiedingen] = useState<readonly Bid[]>(initialBiedingen);
+  const [huidigeSlag, setHuidigeSlag] = useState<{ speler: string; kaart: Card }[]>([]);
+  const [slagenStand, setSlagenStand] = useState({ nz: 0, ow: 0 });
+  const [overrideAanDeBeurt, setOverrideAanDeBeurt] = useState<
+    'Noord' | 'Oost' | 'Zuid' | 'West' | null
+  >(null);
+
+  // Evalueer de status van de veiling via de pure engine
+  const veilingStatus = useMemo(() => {
+    const calls = converteerNaarBiedCalls(biedingen, gever);
+    const geverIdx = SPELERS_NL.indexOf(gever);
+
+    // Law 22: 4x achtereenvolgens Pas op openingsronde -> rondgepast (pass out)
+    if (calls.length === 4 && calls.every((c) => c.callType === 'pass')) {
+      const status: SpelStatus = {
+        fase: 'scored',
+        biedingHistorie: biedingen,
+      };
+      return {
+        status,
+        contractString: 'Rondgepast (4x Pas conform WBF Law 22)',
+        troef: null as CardsKleur | null,
+        aanDeBeurt: gever,
+        isRondgepast: true,
+      };
+    }
+
+    // Law 22: Veiling gesloten na 3 opeenvolgende passen na een geldig bod
+    if (isContractCompleted(calls)) {
+      const finalContract = extractFinalContract(calls);
+      const leiderNl = SPELER_EN_TO_NL[finalContract.declarer];
+      // Law 44A: De speler links van de leider leidt uit (opening lead)
+      const uitkomerNl = VOLGENDE_SPELER_NL[leiderNl];
+
+      const SUIT_TO_CARDS_KLEUR: Record<BodKleur, CardsKleur | null> = {
+        spades: CardsKleur.Schoppen,
+        hearts: CardsKleur.Harten,
+        diamonds: CardsKleur.Ruiten,
+        clubs: CardsKleur.Klaveren,
+        notrump: null,
+      };
+
+      const SUIT_SYMBOLEN: Record<BodKleur, string> = {
+        spades: '♠',
+        hearts: '♥',
+        diamonds: '♦',
+        clubs: '♣',
+        notrump: 'SA',
+      };
+
+      const BIED_KLEUR_MAP: Record<BodKleur, BiedKleur | 'NT'> = {
+        spades: BiedKleur.Schoppen,
+        hearts: BiedKleur.Harten,
+        diamonds: BiedKleur.Ruiten,
+        clubs: BiedKleur.Klaveren,
+        notrump: 'NT',
+      };
+
+      const troef = SUIT_TO_CARDS_KLEUR[finalContract.suit];
+      const dubbelStr = finalContract.isRedouble ? ' XX' : finalContract.isDouble ? ' X' : '';
+      const contractString = `${finalContract.level}${SUIT_SYMBOLEN[finalContract.suit]}${dubbelStr} door ${leiderNl}`;
+
+      const status: SpelStatus = {
+        fase: 'playing',
+        biedingHistorie: biedingen,
+        contract: {
+          niveau: finalContract.level,
+          kleur: BIED_KLEUR_MAP[finalContract.suit],
+          leider: leiderNl,
+          dubbel: finalContract.isRedouble ? 'XX' : finalContract.isDouble ? 'X' : 'geen',
+        },
+      };
+
+      return {
+        status,
+        contractString,
+        troef,
+        aanDeBeurt: uitkomerNl,
+        isRondgepast: false,
+      };
+    }
+
+    // Veiling is nog actief
+    const huidigeSpelerIdx = (geverIdx + biedingen.length) % 4;
+    const aanDeBeurt = SPELERS_NL[huidigeSpelerIdx];
+    const status: SpelStatus = {
+      fase: 'bidding',
+      biedingHistorie: biedingen,
+    };
+
+    return {
+      status,
+      contractString: 'Veiling gaande...',
+      troef: null as CardsKleur | null,
+      aanDeBeurt,
+      isRondgepast: false,
+    };
+  }, [biedingen, gever]);
+
+  // Breng optionele ouder-componenten op de hoogte van statuswijzigingen
+  useMemo(() => {
+    onStatusChange?.(veilingStatus.status);
+  }, [veilingStatus.status, onStatusChange]);
+
+  const actieveSpeler = overrideAanDeBeurt ?? veilingStatus.aanDeBeurt;
+
+  const handleDoeBod = (bod: Bid) => {
+    setBiedingen((prev) => [...prev, bod]);
+  };
+
+  const handleNieuwSpel = () => {
+    setHanden(generateNewDeal());
+    setBiedingen([]);
+    setHuidigeSlag([]);
+    setSlagenStand({ nz: 0, ow: 0 });
+    setOverrideAanDeBeurt(null);
+  };
+
+  const handleSpeelKaart = (kaart: Card) => {
+    if (huidigeSlag.length >= 4) {
+      return;
+    }
+
+    const huidigeSpeler = actieveSpeler;
+    const nieuweHand = handen[huidigeSpeler].filter(
+      (k) => !(k.kleur === kaart.kleur && k.rang === kaart.rang)
+    );
+
+    const bijgewerkteSlag = [...huidigeSlag, { speler: huidigeSpeler, kaart }];
+
+    if (bijgewerkteSlag.length === 4) {
+      const slagObject: {
+        north: PlayKaart | null;
+        east: PlayKaart | null;
+        south: PlayKaart | null;
+        west: PlayKaart | null;
+      } = { north: null, east: null, south: null, west: null };
+
+      for (const b of bijgewerkteSlag) {
+        const enSpeler = SPELER_NL_TO_EN[b.speler];
+        if (enSpeler) {
+          slagObject[enSpeler] = {
+            kleur: b.kaart.kleur as PlayKleur,
+            rang: (b.kaart.rang === '10' ? 'T' : b.kaart.rang) as PlayRang,
+          };
+        }
+      }
+
+      const leadKleur = bijgewerkteSlag[0].kaart.kleur as PlayKleur;
+      const troefKleur = veilingStatus.troef as PlayKleur;
+      const uitslag = determineSlagWinnaar(slagObject, leadKleur, troefKleur);
+      const winnaarNl = SPELER_EN_TO_NL[uitslag.winnaar];
+
+      const isNz = winnaarNl === 'Noord' || winnaarNl === 'Zuid';
+      const nieuweStand = {
+        nz: slagenStand.nz + (isNz ? 1 : 0),
+        ow: slagenStand.ow + (isNz ? 0 : 1),
+      };
+
+      setHanden((prev) => ({
+        ...prev,
+        [huidigeSpeler]: nieuweHand,
+      }));
+      setHuidigeSlag(bijgewerkteSlag);
+      setSlagenStand(nieuweStand);
+    } else {
+      const volgende = VOLGENDE_SPELER_NL[huidigeSpeler];
+      setHanden((prev) => ({
+        ...prev,
+        [huidigeSpeler]: nieuweHand,
+      }));
+      setHuidigeSlag(bijgewerkteSlag);
+      setOverrideAanDeBeurt(volgende);
+    }
+  };
+
+  const handleVolgendeSlag = () => {
+    if (huidigeSlag.length !== 4) {
+      return;
+    }
+
+    const slagObject: {
+      north: PlayKaart | null;
+      east: PlayKaart | null;
+      south: PlayKaart | null;
+      west: PlayKaart | null;
+    } = { north: null, east: null, south: null, west: null };
+
+    for (const b of huidigeSlag) {
+      const enSpeler = SPELER_NL_TO_EN[b.speler];
+      if (enSpeler) {
+        slagObject[enSpeler] = {
+          kleur: b.kaart.kleur as PlayKleur,
+          rang: (b.kaart.rang === '10' ? 'T' : b.kaart.rang) as PlayRang,
+        };
+      }
+    }
+
+    const leadKleur = huidigeSlag[0].kaart.kleur as PlayKleur;
+    const troefKleur = veilingStatus.troef as PlayKleur;
+    const uitslag = determineSlagWinnaar(slagObject, leadKleur, troefKleur);
+    const winnaarNl = SPELER_EN_TO_NL[uitslag.winnaar];
+
+    setHuidigeSlag([]);
+    setOverrideAanDeBeurt(winnaarNl);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Top Bar: Spelbediening en herstart */}
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          {veilingStatus.status.fase === 'bidding'
+            ? 'Veilingfase (WBF Law 17-22)'
+            : 'Slagenspel Simulator (WBF Law 44)'}
+        </span>
+        <button
+          type="button"
+          onClick={handleNieuwSpel}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Nieuw Spel Herstarten</span>
+        </button>
+      </div>
+
+      {/* Fase 1: Veiling (BiddingBox) */}
+      {veilingStatus.status.fase === 'bidding' && (
+        <div className="space-y-4">
+          <BiddingBox
+            huidigeBiedingHistorie={biedingen}
+            aanDeBeurt={actieveSpeler}
+            gever={gever}
+            onDoeBod={handleDoeBod}
+          />
+        </div>
+      )}
+
+      {/* Fase 2: Slagenspel (PlayTable) */}
+      {veilingStatus.status.fase === 'playing' && (
+        <PlayTable
+          huidigeSlag={huidigeSlag}
+          handSpeler={handen[actieveSpeler]}
+          aanDeBeurt={actieveSpeler}
+          onSpeelKaart={handleSpeelKaart}
+          troef={veilingStatus.troef}
+          alleHanden={handen}
+          slagenStand={slagenStand}
+          contract={veilingStatus.contractString}
+          onVolgendeSlag={handleVolgendeSlag}
+        />
+      )}
+
+      {/* Rondgepast Status (Pass Out conform Law 22) */}
+      {veilingStatus.isRondgepast && (
+        <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-4 shadow-xs">
+          <div className="inline-block px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold uppercase tracking-wider">
+            WBF Law 22: Passed Out
+          </div>
+          <h3 className="text-lg font-bold text-slate-900">
+            Rondgepast (4x achtereenvolgens Pas)
+          </h3>
+          <p className="text-sm text-slate-600 max-w-md mx-auto">
+            Er is in deze veiling geen contract tot stand gekomen. Het spel is zonder score beëindigd.
+          </p>
+          <button
+            type="button"
+            onClick={handleNieuwSpel}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
+          >
+            Deel Nieuw Spel
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

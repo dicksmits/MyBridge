@@ -49,6 +49,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Interactieve Biedbox (Bidding Box & Veiling-UI)                          | ✅ Sessie 29 afgerond - bidding box - 4 tests              |
 | Interactieve speeltafel en slagenspel                                    | ✅ Sessie 30 afgerond - speeltafel - 5 tests               |
 | Fix Dubbele Kaarten & State Sync in PlayTable                            | ✅ Sessie 31 afgerond - speeltafel - 8(+3) tests           |
+| Automatische Overgang van Biedbox naar Speeltafel                        | ✅ Sessie 32 afgerond - gameflow - 4 tests - BUGS          |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -126,7 +127,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 32: to be decided
+Sessie 33: fix gameflow bugs
 
 ---------
 

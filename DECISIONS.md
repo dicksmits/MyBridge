@@ -1613,7 +1613,56 @@ lint_applet     →  schoon
 
 - Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen via `src/engine/double-dummy.ts`).
 - PBN-bestand import/export interface.
-- Automatische overgang van veiling (BiddingBox) naar speeltafel (PlayTable) na 3 opeenvolgende passen.
+
+---
+
+### [2026-11-02] Sessie 32: Automatische Overgang van Biedbox naar Speeltafel
+
+#### Wat is gedaan
+
+- **`src/ui/components/GameTable.tsx` (nieuw):**
+  - Coördinatie- en state-wrapper die de levenscyclus van een bridgebord (`SpelFase`: `'bidding' | 'playing' | 'scored'`) bestuurt:
+    - **Punt 1 (Zuivere Scheiding met Engine):** De detectie van het einde van de veiling berust 100% op de pure engine-functies:
+      - `isContractCompleted` (`src/engine/bidding.ts`, WBF Law 22): detecteert wanneer de veiling gesloten is (3 opeenvolgende passen na een geldig bod).
+      - `extractFinalContract` (`src/engine/bidding.ts`, WBF Law 19 & Law 40): extraheert het winnende contract (niveau, troefkleur/SA, doublering) en bepaalt de formele leider conform WBF Law 40 (eerste bieder van het partnerschap in die speelsoort).
+      - WBF Law 44A (Opening Lead): Bepaalt automatisch dat de speler links van de leider (`VOLGENDE_SPELER_NL[leider]`) de eerste kaart mag uitspelen.
+      - WBF Law 22 (Passed out): Herkent 4 opeenvolgende passen vanaf de openingsronde en toont direct een duidelijke 'Rondgepast' banner zonder score.
+    - **Punt 2 (Volledige Gebruikersflow):**
+      - Deal generatie met CSPRNG audit (`createDealWithAudit`).
+      - Veiling doorlopen via `BiddingBox`.
+      - Automatische schermtransitie naar `PlayTable` zodra het contract vastligt, inclusief troefkleur, contracttitel en uitkomer.
+      - Slagenspel afhandeling conform WBF Law 44 met automatische slagwinnaars-evaluatie en beurtrotatie.
+- **`src/App.tsx`:**
+  - `GameTable` gemount in het tabblad "Speeltafel" ter vervanging van de statische test-opzet.
+- **`src/index.tsx`:**
+  - `export { GameTable } from './ui/components/GameTable';` toegevoegd.
+- **`test/game-flow.test.tsx` (nieuw, Test-First B2 doorlopen):**
+  - 4 integratietests geïmplementeerd die alle scenario's valideren:
+    1. Randgeval 1: Start in veilingfase met zichtbare Biedbox en nog geen actieve slag.
+    2. Randgeval 2: Automatische overgang na 3 opeenvolgende passen naar PlayTable met contract en uitkomer (Law 22 & 44A).
+    3. Randgeval 3: Complexe veiling met Double en overbieding bepaalt correcte leider en uitkomer conform Law 40.
+    4. Randgeval 4: Rondgepast (4x Pas vanaf begin) conform WBF Law 22.
+- **Stap 4a (Clean up):**
+  - 0 ongebruikte variabelen of imports in het gehele project. `tsc --noEmit` 100% schoon.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  398 tests groen over 25 test suites (394 + 4 = 398)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **Pure Engine Delegatie bij Veilingeinde.** Alle statusovergangen van veiling naar spel worden uitsluitend getriggerd door de pure engine-functies `isContractCompleted` en `extractFinalContract`. De UI implementeert geen eigen regels voor biedingbeëindiging of leiderbepaling.
+- **WBF Law 44A Opening Lead Automatisering.** De uitkomer voor slag 1 is altijd de linker tegenstander van de leider (`VOLGENDE_SPELER_NL[leider]`), direct geïnitialiseerd bij transitie naar de speeltafel.
+
+#### Wat is open
+
+- Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen via `src/engine/double-dummy.ts`).
+- PBN-bestand import/export interface.
+
 
 
 

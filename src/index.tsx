@@ -4,6 +4,7 @@ export { HandView } from './ui/HandView';
 export { Card } from './ui/Card';
 export { BiddingBox } from './ui/components/BiddingBox';
 export { PlayTable } from './ui/components/PlayTable';
+export { GameTable } from './ui/components/GameTable';
 
 
 
