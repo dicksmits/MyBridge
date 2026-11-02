@@ -139,10 +139,10 @@ export function PlayTable({
     };
 
     return {
-      Noord: filterHand(alleHanden.Noord),
-      Oost: filterHand(alleHanden.Oost),
-      Zuid: filterHand(alleHanden.Zuid),
-      West: filterHand(alleHanden.West),
+      Noord: sorteerKaarten(filterHand(alleHanden.Noord)),
+      Oost: sorteerKaarten(filterHand(alleHanden.Oost)),
+      Zuid: sorteerKaarten(filterHand(alleHanden.Zuid)),
+      West: sorteerKaarten(filterHand(alleHanden.West)),
     };
   }, [alleHanden, gespeeldeSlagKeys, gesorteerdeHand]);
 
@@ -365,17 +365,24 @@ export function PlayTable({
             </div>
           </div>
 
-          {/* Zuid Seat & Actieve Speler Kaarten */}
+          {/* Actieve Speler Hand & Zuid Weergave */}
           <div className="text-center space-y-2 w-full">
-            <div
-              className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
-                aanDeBeurt === 'Zuid'
-                  ? 'bg-emerald-500 text-slate-950 font-bold'
-                  : 'bg-slate-800 text-slate-300'
-              }`}
-            >
-              Zuid {aanDeBeurt === 'Zuid' ? '(U bent aan de beurt)' : ''}
+            <div className="inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-emerald-500 text-slate-950 font-bold">
+              {aanDeBeurt} (Aan de beurt)
             </div>
+
+            {gefilterdeAlleHanden?.Zuid && aanDeBeurt !== 'Zuid' && gefilterdeAlleHanden.Zuid.length > 0 && (
+              <div className="text-center space-y-1">
+                <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                  Zuid
+                </span>
+                <div className="flex items-center justify-center gap-1 flex-wrap max-w-xs mx-auto">
+                  {gefilterdeAlleHanden.Zuid.map((k) => (
+                    <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Speelbare hand van de huidige speler */}
             <div className="p-3 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center gap-1.5 flex-wrap max-w-3xl mx-auto">

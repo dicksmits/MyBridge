@@ -16,6 +16,8 @@ import {
 } from '../../engine/bidding';
 import { determineSlagWinnaar } from '../../engine/play';
 import { maakStandaardDeck, createDealWithAudit } from '../../engine/shuffle';
+import { sorteerKaarten } from '../bridgeConstants';
+import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { RotateCcw } from 'lucide-react';
@@ -132,10 +134,10 @@ function generateNewDeal(): {
   const deck = maakStandaardDeck();
   const { deal } = createDealWithAudit(deck);
   return {
-    Noord: deal.slice(0, 13),
-    Oost: deal.slice(13, 26),
-    Zuid: deal.slice(26, 39),
-    West: deal.slice(39, 52),
+    Noord: sorteerKaarten(deal.slice(0, 13)),
+    Oost: sorteerKaarten(deal.slice(13, 26)),
+    Zuid: sorteerKaarten(deal.slice(26, 39)),
+    West: sorteerKaarten(deal.slice(39, 52)),
   };
 }
 
@@ -372,7 +374,7 @@ export function GameTable({
         </button>
       </div>
 
-      {/* Fase 1: Veiling (BiddingBox) */}
+      {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
       {veilingStatus.status.fase === 'bidding' && (
         <div className="space-y-4">
           <BiddingBox
@@ -381,6 +383,23 @@ export function GameTable({
             gever={gever}
             onDoeBod={handleDoeBod}
           />
+
+          {/* Kaarten van de actieve bieder tijdens de veiling */}
+          <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                Hand van {actieveSpeler} (Aan de beurt voor bod)
+              </span>
+              <span className="text-xs text-slate-400 font-mono">
+                {handen[actieveSpeler]?.length ?? 0} kaarten
+              </span>
+            </div>
+            <div className="flex items-center justify-center gap-1.5 flex-wrap p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+              {sorteerKaarten(handen[actieveSpeler] ?? []).map((k) => (
+                <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="md" />
+              ))}
+            </div>
+          </div>
         </div>
       )}
 

@@ -1663,6 +1663,54 @@ lint_applet     →  schoon
 - Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen via `src/engine/double-dummy.ts`).
 - PBN-bestand import/export interface.
 
+---
+
+### [2026-11-02] Sessie 33: Correctiesessie Gameflow & Speeltafel (Fixes op basis van BUGS.md)
+
+#### Wat is gedaan
+
+- **Punt 1 (Zichtbaarheid van kaarten tijdens de veiling):**
+  - In `src/ui/components/GameTable.tsx` de handweergave van de bieder die aan de beurt is (`Hand van ${actieveSpeler} (Aan de beurt voor bod)`) toegevoegd met gesorteerde kaarten en kaartaantal. Hierdoor kan elke speler tijdens de veiling zijn hand inzien alvorens een bod te plaatsen.
+- **Punt 2 (Visuele weergave / Symbolen ipv images):**
+  - Gecontroleerd en gehandhaafd dat `src/ui/Card.tsx` betrouwbare, zuivere UTF-8 bridge-symbolen (♠, ♥, ♦, ♣) en rangen (A, H, V, B, 10...) rendert zonder afhankelijkheid van zware of onvolledig gemapte externe SVG-bestanden.
+- **Punt 3 (Uitkomstbeurt & Engine-koppeling):**
+  - In `src/ui/components/PlayTable.tsx` de hardcoded referentie naar 'Zuid' in het speelbare handgebied vervangen door `{aanDeBeurt} (Aan de beurt)`.
+  - Hierdoor kan elke speler (Noord, Oost, Zuid of West) die volgens WBF Law 44A recht heeft op de uitkomst (de linker tegenstander van de leider) direct als eerste uitkomen.
+  - Als Zuid niet aan de beurt is, wordt Zuid's hand als reguliere seat weergegeven.
+- **Punt 4 (Sortering van alle handen):**
+  - In `src/ui/components/PlayTable.tsx` de helper `sorteerKaarten()` structureel toegepast op alle vier de windrichtingen (`Noord`, `Oost`, `Zuid`, `West`) in `gefilterdeAlleHanden`.
+  - In `src/ui/components/GameTable.tsx` `sorteerKaarten()` toegepast op alle vier de gedeelde handen in `generateNewDeal()`.
+- **Administratie & Archivering:**
+  - Opgeloste bugs uit `BUGS.md` verplaatst en gedocumenteerd in `docs/BUGS_ARCHIVE.md`.
+- **`test/game-flow.test.tsx` (Test-First B2 doorlopen):**
+  - 4 nieuwe tests toegevoegd voor Sessie 33 die vooraf faalden en nu groen zijn:
+    1. Kaarten van de speler aan de beurt zijn zichtbaar tijdens de veiling.
+    2. Kaarten renderen met zuivere symbolen zonder gebroken img/asset-tags.
+    3. Uitkomstbeurt toont de daadwerkelijke uitkomer (Oost/West/Noord) in de speelhand, niet geforceerd Zuid.
+    4. Handen van alle windrichtingen worden correct gesorteerd (Law 18E / bridge-sort).
+- **Stap 4a (Clean up):**
+  - 0 ongebruikte variabelen of imports in het gehele project. `tsc --noEmit` 100% schoon.
+
+**Poortwachter-verificatie (B4):**
+```
+npm test        →  402 tests groen over 25 test suites (398 + 4 = 402)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **Handzichtbaarheid bij Veiling.** Spelers kunnen tijdens het bieden altijd hun eigen hand inspecteren. De weergave roteert mee met `aanDeBeurt`.
+- **Dynamische Speeltafel-oriëntatie.** De actieve speelhand aan de onderkant toont altijd de speler die daadwerkelijk aan de beurt is (`aanDeBeurt`), conform de uitkomstregels van WBF Law 44A.
+- **Universele Bridge-sortering.** Alle handen aan de speeltafel (Noord, Oost, Zuid, West) worden consequent gesorteerd (♠ > ♥ > ♦ > ♣, hoog naar laag).
+
+#### Wat is open
+
+- Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen via `src/engine/double-dummy.ts`).
+- PBN-bestand import/export interface.
+
+
 
 
 
