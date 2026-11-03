@@ -102,7 +102,13 @@ Na het eerste groene npm run check:
 
 
 
+### Besluit: De verdere ontwikkeling van MyBridge als compleet toernooi systeem en training partner wordt beschreven in verschillende architectuur documenten te vinde in de "docs/Architectuur documenten" tree
 
+- **Datum:** **2026-11-03** (Sessie 39+)
+
+- **Status:** Geaccepteerd
+
+- Dit item legt de visie vast
 
 ---
 
@@ -1924,6 +1930,7 @@ lint_applet     →  schoon
 #### Wat is gedaan
 
 - **WASM-assets en integratie (`public/wasm/dds.wasm`, `src/engine/wasm/`):**
+
   - Officiële WebAssembly binary van de C++ Bo Haglund solver uit de `dds-bridge/dds` repository geplaatst in `public/wasm/dds.wasm` (502.926 bytes).
   - Emscripten modulaire JS-glue geplaatst in `src/engine/wasm/dds_web_wasm.js`.
   - Type-safe loader en geheugenbeheer gerealiseerd in `src/engine/wasm/ddsLoader.ts`:
@@ -1932,11 +1939,13 @@ lint_applet     →  schoon
     - `isWasmAvailable()` en `setWasmEnabled()`: status- en controlefuncties voor testbaarheid.
 
 - **Upgrade van `src/engine/double-dummy.ts`:**
+
   - `berekenDDS(deal, troef)` geüpgraded om primair de officiële WebAssembly solver aan te roepen voor maximale rekensnelheid en exacte Bo Haglund DDS slagen.
   - Automatische, veilige fallback (Punt 2): wanneer WASM niet ondersteund wordt, niet beschikbaar is, of een runtimefout optreedt, schakelt `berekenDDS` stil en transparant over naar de pure TypeScript rekenlogica (`berekenDDSSync`) zonder dat de aanroeper een fout ervaart of de Promise rejecet.
   - API-contractbehoud (Punt 1): signaturen en datatypes (`DdsResultaat`, `Deal`, `Denominatie`) blijven 100% identiek.
 
 - **Test-first verificatie (Grondregel B2, `test/double-dummy.test.ts`):**
+
   - Red-fase doorlopen: falende tests aangetoond en gedocumenteerd voorafgaand aan implementatie.
   - 4 nieuwe tests geïmplementeerd (totaal 28 tests in de suite):
     1. `isWasmDdsAvailable` retourneert een boolean Promise zonder fouten.
@@ -1945,6 +1954,7 @@ lint_applet     →  schoon
     4. API Contract: `berekenDDS` retourneert identieke typestructuren en muteert de input deal niet (`Object.freeze`).
 
 - **Stap 4a (Clean up) & Poortwachter (B4):**
+
   - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
   - `npm test`: 421 tests groen over 25 test suites (alle suites slagen).
   - `compile_applet`: Build succeeded.
@@ -2054,3 +2064,65 @@ lint_applet     →  schoon
 
 - Mogelijkheid om per speelbare kaart in de hand een dynamische markering te tonen (min-max te behalen slagen bij uitspelen van díe kaart).
 
+---
+
+### [2026-11-03] Sessie 39: De Speler-Interface (Speler, MensSpeler & RobotSpeler)
+
+#### Wat is gedaan
+
+- **Speler Interface (`src/engine/players/player.ts`):**
+  - Type `SpelerType = 'mens' | 'robot'` gedefinieerd.
+  - Uniforme interface `SpelerInterface` opgesteld met eigenschappen:
+    - `readonly id: string`
+    - `readonly naam: string`
+    - `readonly type: SpelerType`
+    - `positie?: Speler` ('north' | 'east' | 'south' | 'west')
+    - `kiesBod(biedHistorie: readonly Bid[], legaleBiedingen?: readonly Bid[]): Promise<Bid> | Bid` (Law 17: Bidding Procedures)
+    - `kiesSpeelKaart(huidigeSlag: readonly Kaart[], legaleKaarten: readonly Kaart[]): Promise<Kaart> | Kaart` (Law 44/45: Manner of Play)
+- **MensSpeler Implementatie (`src/engine/players/humanPlayer.ts`):**
+  - Implementeert `SpelerInterface` met deferred Promises voor asynchrone invoer vanuit UI-events.
+  - `isAanDeBeurt` getter om real-time te controleren of de speler wacht op een actie.
+  - `ontvangBod(bod: Bid)`: valideert actieve beurt en controleert legaliteit tegen eventuele `legaleBiedingen`; resolveert de wachtende Promise.
+  - `ontvangKaart(kaart: Kaart)`: valideert actieve beurt en controleert strikt of de kaart reglementair legaal is volgens WBF Law 44; resolveert de wachtende Promise.
+  - `annuleerBeurt(reden)`: breekt openstaande Promises netjes af bij spelreset of annulering.
+  - Expliciete foutafhandeling (Grondregel B10) met duidelijke `Error`-berichten bij illegale acties of acties buiten de beurt.
+- **RobotSpeler Implementatie (`src/engine/players/robotPlayer.ts`):**
+  - Implementeert `SpelerInterface` voor geautomatiseerde besluitvorming.
+  - `kiesBod`: kiest bij voorkeur een pasbod indien legaal, of het eerste toegestane bod uit `legaleBiedingen` (standaard `{ type: BodType.Pas }`).
+  - `kiesSpeelKaart`: kiest gegarandeerd een geldige kaart uit `legaleKaarten`; gooit een `Error` bij een lege kaartenlijst.
+  - Ondersteunt optionele `RobotOpties` (`kiesBod`, `kiesKaart`) voor configureerbare strategieën (bijv. DDS-integratie) met strikte validatie dat de geretourneerde kaart daadwerkelijk legaal is.
+- **Barrel Export (`src/engine/players/index.ts`):**
+  - Exporteert alle types en implementaties voor modulaire integratie.
+- **Test-first verificatie (Grondregel B2, `test/players.test.ts`):**
+  - Red-fase doorlopen: falende tests aangetoond (ontbrekende modules en methoden).
+  - 14 tests toegevoegd en volledig groen:
+    1. Contractvalidatie voor `MensSpeler` en `RobotSpeler`.
+    2. `MensSpeler` wachten op `ontvangBod` en inlossen.
+    3. Weigering van `ontvangBod` buiten de beurt.
+    4. Weigering van een illegaal bod tegen `legaleBiedingen`.
+    5. `MensSpeler` wachten op `ontvangKaart` en inlossen.
+    6. Weigering van een niet-legale kaart (Law 44).
+    7. Weigering van `ontvangKaart` buiten de beurt.
+    8. Nette afhandeling van `annuleerBeurt`.
+    9. `RobotSpeler` geautomatiseerd bod uit legale biedingen.
+    10. `RobotSpeler` legale kaartkeuze.
+    11. Foutafhandeling bij lege legale kaartenlijst.
+    12. Ondersteuning voor aangepaste robot-kaartkiezer met validatie.
+    13. Weigering van een illegale kaartkeuze door een robot-strategie.
+    14. Asynchrone uniformiteit en polymorfisme in een gemengde spelerslijst.
+- **Poortwachter-verificatie (B4):**
+  - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
+  - `npm test`: 442 tests groen over 26 test suites (428 + 14 = 442).
+  - `compile_applet`: Build succeeded.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Pure Engine Scheiding (Bevroren Beslispunt 1):** Speler-interfaces en logica bevinden zich uitsluitend in `src/engine/players/`. Geen UI- of DOM-afhankelijkheden. De UI communiceert met `MensSpeler` uitsluitend via `ontvangBod` en `ontvangKaart`.
+- **Asynchrone Uniformiteit (Bevroren Beslispunt 2):** Beide spelertypen leveren hun beslissingen via `Promise<T> | T` (in de praktijk Promises), waardoor de centrale spellus (`GameTable`/game loop) menselijke spelers en robots identiek kan aansturen met `await speler.kiesBod(...)` en `await speler.kiesSpeelKaart(...)`.
+- **Integriteitsbewaking op Robotstrategieën:** Ook wanneer een externe bot-evaluator (zoals Double Dummy Solver) wordt ingezet, verifieert `RobotSpeler` altijd dat de kaart legaal is voordat deze wordt geretourneerd (conform Law 44).
+
+#### Wat is open
+
+- Aansturing van de speeltafel (`GameTable`) en veiling direct koppelen aan 4 geconfigureerde `SpelerInterface`-instanties (mens en/of robots).
+- Mogelijkheid om per speelbare kaart in de hand een dynamische markering te tonen (min-max te behalen slagen bij uitspelen van díe kaart).

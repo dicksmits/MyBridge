@@ -56,7 +56,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Double Dummy Solver (DDS): <br/><br/>Integratie van Bo Haglunds DDS C++implementatie (snel) met de typescript implementatie als fallback wanneer er geen WASM gecompileerde versies geleden kunnen worden. | ✅ Sessie 36 & 37 afgerond - DDS - 29 (24+5) tests<br/>De tree is uitgebreid. Huidige versie in docs/tree.txt |
 | PBN-bestand Import & Export Interface                                                                                                                                                                      | ✅ Sessie 38 afgerond  - +6 tests                                                                             |
 | Architectuur bepaald om van de huidige engine/UI elementen lanngzaam te geen groeien naar een volwaardig bridgetoernooi systeem                                                                            | Zie: docs/Architectuur deel 2.md                                                                             |
-|                                                                                                                                                                                                            |                                                                                                              |
+| De Speler-Interface (`Speler`, `MensSpeler` & `RobotSpeler`)                                                                                                                                               | ✅ Sessie 39 afgerond  - 14 tests                                                                             |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
@@ -144,7 +144,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 39 — De Speler-Interface (`Speler`, `MensSpeler` & `RobotSpeler`)
+Sessie 40: Gelaagde AI-pipeline voor de Robot (Afspel)
 
 ---------
 
