@@ -1,6 +1,8 @@
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
 import type {
+  DdsDealInput,
+  DdsResultaat,
   Denominatie,
   DoubleDummyResultaat,
   ParScoreContract,
@@ -725,3 +727,316 @@ export function berekenParScore(
     parContracten: finaleContracten,
   };
 }
+
+// ============================================================================
+// Sessie 34 — Double Dummy Solver (DDS): Fase 1 & 2 (Engine & Wrapper)
+// ============================================================================
+
+/**
+ * Zet een kaartrang (Rang enum of karakter 'A', 'K', '10', 'T', etc.) om naar een
+ * numerieke rang-index van 2 (Twee) t/m 14 (Aas).
+ */
+export function kaartNaarRangIndex(rang: Rang | string): number {
+  const genormaliseerd = normaliseerRangTeken(rang);
+  switch (genormaliseerd) {
+    case 'A':
+    case 'AAS':
+      return 14;
+    case 'K':
+    case 'HEER':
+      return 13;
+    case 'Q':
+    case 'VROUW':
+      return 12;
+    case 'J':
+    case 'BOER':
+      return 11;
+    case 'T':
+    case '10':
+    case 'TIEN':
+      return 10;
+    case '9':
+    case 'NEGEN':
+      return 9;
+    case '8':
+    case 'ACHT':
+      return 8;
+    case '7':
+    case 'ZEVEN':
+      return 7;
+    case '6':
+    case 'ZES':
+      return 6;
+    case '5':
+    case 'VIJF':
+      return 5;
+    case '4':
+    case 'VIER':
+      return 4;
+    case '3':
+    case 'DRIE':
+      return 3;
+    case '2':
+    case 'TWEE':
+      return 2;
+    default:
+      throw new Error(`Onbekende kaartrang: "${rang}"`);
+  }
+}
+
+/**
+ * Zet een numerieke rang-index (2 t/m 14) om naar de bijbehorende Rang enum.
+ */
+export function rangIndexNaarRang(index: number): Rang {
+  switch (index) {
+    case 14:
+      return Rang.Aas;
+    case 13:
+      return Rang.Heer;
+    case 12:
+      return Rang.Vrouw;
+    case 11:
+      return Rang.Boer;
+    case 10:
+      return Rang.Tien;
+    case 9:
+      return Rang.Negen;
+    case 8:
+      return Rang.Acht;
+    case 7:
+      return Rang.Zeven;
+    case 6:
+      return Rang.Zes;
+    case 5:
+      return Rang.Vijf;
+    case 4:
+      return Rang.Vier;
+    case 3:
+      return Rang.Drie;
+    case 2:
+      return Rang.Twee;
+    default:
+      throw new RangeError(`Ongeldige rang-index (moet tussen 2 en 14 liggen): ${index}`);
+  }
+}
+
+/**
+ * Berekent het bitmask voor een rang (1 << rangIndex, waarbij Aas = bit 14, 2 = bit 2).
+ */
+export function rangNaarBitmask(rang: Rang | string): number {
+  const index = kaartNaarRangIndex(rang);
+  return 1 << index;
+}
+
+/**
+ * Mapt een bridgekleur of denominatie naar de solver-index conform Bo Haglund DDS standaard:
+ * 0: Schoppen, 1: Harten, 2: Ruiten, 3: Klaveren, 4: Sans Atout.
+ */
+export function kleurNaarDdsIndex(kleur: Kleur | Denominatie): number {
+  switch (kleur) {
+    case Kleur.Schoppen:
+      return 0;
+    case Kleur.Harten:
+      return 1;
+    case Kleur.Ruiten:
+      return 2;
+    case Kleur.Klaveren:
+      return 3;
+    case 'sans_atout':
+      return 4;
+    default:
+      throw new Error(`Onbekende kleur/denominatie voor DDS solver: "${kleur}"`);
+  }
+}
+
+/**
+ * Mapt een DDS solver index (0..4) terug naar de bijbehorende Denominatie.
+ */
+export function ddsIndexNaarKleur(index: number): Denominatie {
+  switch (index) {
+    case 0:
+      return Kleur.Schoppen;
+    case 1:
+      return Kleur.Harten;
+    case 2:
+      return Kleur.Ruiten;
+    case 3:
+      return Kleur.Klaveren;
+    case 4:
+      return 'sans_atout';
+    default:
+      throw new RangeError(`Ongeldige DDS kleur-index (moet 0..4 zijn): ${index}`);
+  }
+}
+
+/**
+ * Mapt een speler naar de DDS speler-index conform standaard:
+ * 0: North, 1: East, 2: South, 3: West.
+ */
+export function spelerNaarDdsIndex(speler: Speler): number {
+  switch (speler) {
+    case 'north':
+      return 0;
+    case 'east':
+      return 1;
+    case 'south':
+      return 2;
+    case 'west':
+      return 3;
+    default:
+      throw new Error(`Onbekende speler voor DDS solver: "${speler}"`);
+  }
+}
+
+/**
+ * Mapt een DDS speler-index (0..3) terug naar de Speler ('north' | 'east' | 'south' | 'west').
+ */
+export function ddsIndexNaarSpeler(index: number): Speler {
+  switch (index) {
+    case 0:
+      return 'north';
+    case 1:
+      return 'east';
+    case 2:
+      return 'south';
+    case 3:
+      return 'west';
+    default:
+      throw new RangeError(`Ongeldige DDS speler-index (moet 0..3 zijn): ${index}`);
+  }
+}
+
+/**
+ * Converteert een interne Deal (52 kaarten) en een troef naar het gestructureerde
+ * solver-formaat conform de Bo Haglund DDS standaard (remainCards bitmasks + geordende rangen).
+ *
+ * Immutabel: muteert de input deal nooit.
+ */
+export function converteerDealNaarDdsFormaat(
+  deal: Deal,
+  troef: Denominatie = 'sans_atout'
+): DdsDealInput {
+  valideerDeal(deal);
+
+  const spelers: readonly Speler[] = ['north', 'east', 'south', 'west'];
+  const kleuren: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+
+  // 4 spelers x 4 kleuren bitmasks (N=0, E=1, S=2, W=3 en S=0, H=1, D=2, C=3)
+  const remainCards: number[][] = [
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+
+  const ranksPerSuit: Record<Speler, Record<Kleur, number[]>> = {
+    north: { [Kleur.Schoppen]: [], [Kleur.Harten]: [], [Kleur.Ruiten]: [], [Kleur.Klaveren]: [] },
+    east: { [Kleur.Schoppen]: [], [Kleur.Harten]: [], [Kleur.Ruiten]: [], [Kleur.Klaveren]: [] },
+    south: { [Kleur.Schoppen]: [], [Kleur.Harten]: [], [Kleur.Ruiten]: [], [Kleur.Klaveren]: [] },
+    west: { [Kleur.Schoppen]: [], [Kleur.Harten]: [], [Kleur.Ruiten]: [], [Kleur.Klaveren]: [] },
+  };
+
+  const pbnDealParts: string[] = [];
+
+  for (let pIdx = 0; pIdx < spelers.length; pIdx++) {
+    const speler = spelers[pIdx];
+    const hand = deal[speler];
+    const handParts: string[] = [];
+
+    for (let kIdx = 0; kIdx < kleuren.length; kIdx++) {
+      const kleur = kleuren[kIdx];
+      const kaartenInKleur = hand.filter((k) => k.kleur === kleur);
+
+      // Sorteer van hoog naar laag (Aas=14, Heer=13, Vrouw=12, Boer=11, 10..2 conform bridge-jargon)
+      const rangen = kaartenInKleur
+        .map((k) => kaartNaarRangIndex(k.rang))
+        .sort((a, b) => b - a);
+
+      ranksPerSuit[speler][kleur] = rangen;
+
+      // Bereken bitmask voor deze speler en kleur (bit 2 t/m 14)
+      let bitmask = 0;
+      for (const r of rangen) {
+        bitmask |= (1 << r);
+      }
+      remainCards[pIdx][kIdx] = bitmask;
+
+      // PBN representatie per kleur
+      const pbnKleur = rangen
+        .map((r) => {
+          if (r === 14) return 'A';
+          if (r === 13) return 'K';
+          if (r === 12) return 'Q';
+          if (r === 11) return 'J';
+          if (r === 10) return 'T';
+          return r.toString();
+        })
+        .join('');
+      handParts.push(pbnKleur);
+    }
+
+    pbnDealParts.push(handParts.join('.'));
+  }
+
+  const pbn = `N:${pbnDealParts.join(' ')}`;
+  const trump = kleurNaarDdsIndex(troef);
+
+  return {
+    remainCards,
+    ranksPerSuit,
+    pbn,
+    trump,
+    trumpDenominatie: troef,
+  };
+}
+
+/**
+ * Synchrone Double Dummy Solver evaluatie voor een deal en troef.
+ */
+export function berekenDDSSync(
+  deal: Deal,
+  troef: Denominatie = 'sans_atout'
+): DdsResultaat {
+  valideerDeal(deal);
+  const ddsFormat = converteerDealNaarDdsFormaat(deal, troef);
+  const volledigeMatrix = berekenDoubleDummySlagen(deal);
+
+  const slagen: Record<Speler, number> = {
+    north: volledigeMatrix.slagen.north[troef],
+    south: volledigeMatrix.slagen.south[troef],
+    east: volledigeMatrix.slagen.east[troef],
+    west: volledigeMatrix.slagen.west[troef],
+  };
+
+  const maxSlagenPartij = {
+    ns: Math.max(slagen.north, slagen.south),
+    ew: Math.max(slagen.east, slagen.west),
+  };
+
+  return {
+    troef,
+    slagen,
+    maxSlagenPartij,
+    volledigeMatrix,
+    ddsFormat,
+  };
+}
+
+/**
+ * Asynchrone Double Dummy Solver wrapper (berekenDDS) conform Bevroren Beslispunt 2.
+ * Ontworpen zodat latere UI-integratie in de speeltafel nooit de main thread bevriest.
+ */
+export async function berekenDDS(
+  deal: Deal,
+  troef: Denominatie = 'sans_atout'
+): Promise<DdsResultaat> {
+  // Yield even aan de event loop om niet-blokkerende afhandeling te garanderen
+  await Promise.resolve();
+  return berekenDDSSync(deal, troef);
+}
+

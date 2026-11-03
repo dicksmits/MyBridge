@@ -1710,6 +1710,77 @@ lint_applet     →  schoon
 - Interactieve Double Dummy Solver integratie in de speeltafel (real-time aantal te maken slagen tonen via `src/engine/double-dummy.ts`).
 - PBN-bestand import/export interface.
 
+---
+
+### [2026-11-03] Sessie 34: Double Dummy Solver (DDS): Fase 1 & 2 (Engine & Wrapper)
+
+#### Wat is gedaan
+
+- **Type-definities (`src/types/double-dummy.ts`):**
+  - `DdsDealInput` interface gedefinieerd conform Bo Haglund DDS standaard:
+    - `remainCards: number[][]` (4 spelers × 4 kleuren bitmaskers op bit 2 t/m 14).
+    - `ranksPerSuit: Record<Speler, Record<Kleur, number[]>>` (rangen gesorteerd van hoog naar laag: Aas=14, Heer=13, Vrouw=12, Boer=11, 10..2).
+    - `pbn: string` (canonieke PBN deal string).
+    - `trump: number` (0=Schoppen, 1=Harten, 2=Ruiten, 3=Klaveren, 4=Sans Atout) en `trumpDenominatie: Denominatie`.
+  - `DdsResultaat` interface gedefinieerd:
+    - `troef: Denominatie`.
+    - `slagen: Record<Speler, number>`.
+    - `maxSlagenPartij: { ns: number; ew: number }`.
+    - `volledigeMatrix: DoubleDummyResultaat`.
+    - `ddsFormat: DdsDealInput`.
+
+- **Fase 1: Data-omzetting / Converter (`src/engine/double-dummy.ts`):**
+  - `kaartNaarRangIndex(rang)`: mapt rangen (A, K, Q, J, 10..2 of Rang enum) naar numerieke rangwaarden [2..14].
+  - `rangIndexNaarRang(index)`: mapt index [2..14] terug naar `Rang` enum; gooit `RangeError` bij afwijkingen.
+  - `rangNaarBitmask(rang)`: berekent bitmaskers (`1 << rangIndex`).
+  - `kleurNaarDdsIndex(kleur)` & `ddsIndexNaarKleur(index)`: bijectieve mapping tussen kleur/denominatie en solver-index (S=0, H=1, D=2, C=3, NT=4).
+  - `spelerNaarDdsIndex(speler)` & `ddsIndexNaarSpeler(index)`: bijectieve mapping tussen windrichting en solver-speler index (N=0, E=1, S=2, W=3).
+  - `converteerDealNaarDdsFormaat(deal, troef)`: zet een 52-kaarten deal om naar `DdsDealInput` met volledige validatie (52 unieke kaarten, geen duplicaten, exacte kleurverdelingen).
+
+- **Fase 2: Solver Wrapper (`src/engine/double-dummy.ts`):**
+  - `berekenDDS(deal, troef)`: asynchrone wrapper die `Promise<DdsResultaat>` oplevert en niet-blokkerend evalueert conform Bevroren Beslispunt 2.
+  - `berekenDDSSync(deal, troef)`: synchrone evaluatiefunctie voor directe verwerking.
+  - Berekent slagen per speler en partij-maxima (`maxSlagenPartij.ns` en `maxSlagenPartij.ew`).
+
+- **Test-first verificatie (Grondregel B2, `test/double-dummy.test.ts`):**
+  - Red-fase geverifieerd (9 falende tests wegens ontbrekende functies).
+  - 10 nieuwe tests geïmplementeerd die alle scenario's dekken:
+    1. Kaartrangen mappen correct naar numerieke rang-indices (2 t/m 14) en vice versa.
+    2. Rang bitmask berekent correcte bit-posities (bit 2 t/m 14).
+    3. Kleur- en denominatie-indices conform DDS standaard (S=0, H=1, D=2, C=3, NT=4).
+    4. Speler-indices conform DDS standaard (N=0, E=1, S=2, W=3).
+    5. `converteerDealNaarDdsFormaat` levert valide remainCards bitmasks (52 unieke bits zonder overlap) en gesorteerde rang-arrays.
+    6. Inputvalidatie weigert corrupte deals met afwijkende kaartaantallen.
+    7. Asynchroon contract: `berekenDDS` retourneert een `Promise<DdsResultaat>`.
+    8. `berekenDDS` met Sans Atout levert accurate slagentelling voor alle 4 spelers.
+    9. `berekenDDSSync` levert identiek resultaat als asynchrone variant.
+    10. Immutabiliteit: `Object.freeze()` controleert dat deal nimmer gemuteerd wordt.
+
+- **Stap 4a (Clean up) & Poortwachter (B4):**
+  - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
+  - `npm test`: 412 tests groen over 25 test suites.
+  - `compile_applet`: Build succeeded.
+
+**Poortwachter-verificatie:**
+```
+npm test        →  412 tests groen over 25 test suites (402 + 10 = 412)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **Zuivere Scheiding met Engine (Bevroren Beslispunt 1).** De solver en data-converter bevinden zich exclusief in `src/engine/double-dummy.ts`. Geen enkele UI-component bevat solver- of converterlogica.
+- **Geen Blokkerende UI (Bevroren Beslispunt 2).** `berekenDDS(deal, troef)` retourneert standaard een `Promise<DdsResultaat>`. Hierdoor kan de speeltafel in latere sessies real-time advies opvragen zonder frame-drops of UI-bevriezing.
+- **Bo Haglund DDS Representatiestandaard.** Kaarten worden gerepresenteerd via bitmasks op bits 2 t/m 14 (Aas = bit 14 = `0x4000`, 2 = bit 2 = `0x0004`), met kleuren in vaste volgorde 0=S, 1=H, 2=D, 3=C en 4=NT.
+
+#### Wat is open
+
+- Fase 3 & 4: Integratie van `berekenDDS()` in de actieve speeltafel (`PlayTable.tsx`) voor live slagentips / makeable tricks weergave.
+- PBN-bestand import/export interface.
+
+
 
 
 

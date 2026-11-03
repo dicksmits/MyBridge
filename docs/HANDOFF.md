@@ -18,39 +18,40 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 
 ## 2. Huidige staat
 
-| Onderdeel                                                                | Status                                                    |
-| ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Scaffolding (Vite + React + TypeScript + Vitest)                         | ✅ Werkend                                                 |
-| Kaart-types en handevaluatie (HCP, lengtepunten, evenwichtigheid)        | ✅ 10 tests groen                                          |
-| Shuffle met CSPRNG + FNV-1a audit (BigDeal v2.0 / WBF Law 6E4)           | ✅ 12 tests groen                                          |
-| Biedmotor<br/> - Contract extractie                                      | ✅ 10 tests groen                                          |
-| Refactor sessie: `Bieder` → `Speler` in alle files                       | Sed-refactor uitgevoerd, imports gecorrigeerd             |
-| Slagenspel                                                               | ✅ 13 tests groen                                          |
-| Scoring                                                                  | ✅ 28 tests groen                                          |
-| Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen                      | ⬜ In behandeling                                          |
-| Double dummy integratie                                                  | ✅ Sessie 19 afgerond — 14 tests                           |
-| Law 78: MP en IMP scoring                                                | ✅ 18 tests groen                                          |
-| PBN Play-record parser in sessie 12                                      | ✅ 17 tests groen                                          |
-| PBN Play parser integratie in sessie 13                                  | ✅ Sessie 13 afgerond                                      |
-| IMP en Matchpoint (Law 78)                                               | ✅ Sessie 14 afgerond — 42 tests                           |
-| Cross-IMP per bord (Law 78D)                                             | ✅ Sessie 15 afgerond                                      |
-| Butler scoring (NBB-methode, Law 78D)                                    | ✅ Sessie 16 afgerond — 48 tests                           |
-| Multi-bord aggregatie (wedstrijd-sommatie)                               | ✅ Sessie 17 afgerond — 17 tests                           |
-| VP-conversie                                                             | ✅ Sessie 18 afgerond — 22 tests                           |
-| Zwitserse Toernooi-indeling (Swiss Pairing Engine)                       | ✅ Sessie 20 afgerond — 14 tests                           |
-| Zwitserse Toernooi-orchestratie (Swiss Pairing Engine)                   | ✅ Sessie 21 afgerond — 12 tests                           |
-| Round Robin Toernooi-indeling                                            | ✅ Sessie 22 afgerond — 10 tests                           |
-| Round Robin Toernooi-orkestratie (Round Robin Orchestration)             | ✅ Sessie 23 afgerond — 15 tests                           |
-| Paren-schema's (Mitchell-beweging)                                       | ✅ Sessie 24 afgerond — 10 tests                           |
-| Paren-schema's (Howell-beweging)  3 & 4 tafels                           | ✅ Sessie 25 afgerond — 12 tests                           |
-| Parenwedstrijd-orkestratie (Matchpoints, Frequentiestaten & Percentages) | ✅ Sessie 26 afgerond — 12 tests                           |
-| End-to-End Integratie van Parenwedstrijden (Beweging & Scoring)          | ✅ Sessie 27 afgerond — 15 tests                           |
-| Opheffen UI-bevriezing en Start UI-fundering                             | ✅ Sessie 28 afgerond - React basis staat - 6 src/ui files |
-| Interactieve Biedbox (Bidding Box & Veiling-UI)                          | ✅ Sessie 29 afgerond - bidding box - 4 tests              |
-| Interactieve speeltafel en slagenspel                                    | ✅ Sessie 30 afgerond - speeltafel - 5 tests               |
-| Fix Dubbele Kaarten & State Sync in PlayTable                            | ✅ Sessie 31 afgerond - speeltafel - 8(+3) tests           |
-| Automatische Overgang van Biedbox naar Speeltafel                        | ✅ Sessie 32 afgerond - gameflow - 4 tests - BUGS          |
-| Correctie sessie: Automatische Overgang van Biedbox naar Speeltafel      | ✅ Sessie 33 afgerond - gameflow - 8 (4+4) tests           |
+| Onderdeel                                                                                                                                                                  | Status                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Scaffolding (Vite + React + TypeScript + Vitest)                                                                                                                           | ✅ Werkend                                                 |
+| Kaart-types en handevaluatie (HCP, lengtepunten, evenwichtigheid)                                                                                                          | ✅ 10 tests groen                                          |
+| Shuffle met CSPRNG + FNV-1a audit (BigDeal v2.0 / WBF Law 6E4)                                                                                                             | ✅ 12 tests groen                                          |
+| Biedmotor<br/> - Contract extractie                                                                                                                                        | ✅ 10 tests groen                                          |
+| Refactor sessie: `Bieder` → `Speler` in alle files                                                                                                                         | Sed-refactor uitgevoerd, imports gecorrigeerd             |
+| Slagenspel                                                                                                                                                                 | ✅ 13 tests groen                                          |
+| Scoring                                                                                                                                                                    | ✅ 28 tests groen                                          |
+| Importers (PBN/LIN/RRS)<br/> - PBN  ✅ 6 tests groen                                                                                                                        | ⬜ In behandeling                                          |
+| Double dummy integratie                                                                                                                                                    | ✅ Sessie 19 afgerond — 14 tests                           |
+| Law 78: MP en IMP scoring                                                                                                                                                  | ✅ 18 tests groen                                          |
+| PBN Play-record parser in sessie 12                                                                                                                                        | ✅ 17 tests groen                                          |
+| PBN Play parser integratie in sessie 13                                                                                                                                    | ✅ Sessie 13 afgerond                                      |
+| IMP en Matchpoint (Law 78)                                                                                                                                                 | ✅ Sessie 14 afgerond — 42 tests                           |
+| Cross-IMP per bord (Law 78D)                                                                                                                                               | ✅ Sessie 15 afgerond                                      |
+| Butler scoring (NBB-methode, Law 78D)                                                                                                                                      | ✅ Sessie 16 afgerond — 48 tests                           |
+| Multi-bord aggregatie (wedstrijd-sommatie)                                                                                                                                 | ✅ Sessie 17 afgerond — 17 tests                           |
+| VP-conversie                                                                                                                                                               | ✅ Sessie 18 afgerond — 22 tests                           |
+| Zwitserse Toernooi-indeling (Swiss Pairing Engine)                                                                                                                         | ✅ Sessie 20 afgerond — 14 tests                           |
+| Zwitserse Toernooi-orchestratie (Swiss Pairing Engine)                                                                                                                     | ✅ Sessie 21 afgerond — 12 tests                           |
+| Round Robin Toernooi-indeling                                                                                                                                              | ✅ Sessie 22 afgerond — 10 tests                           |
+| Round Robin Toernooi-orkestratie (Round Robin Orchestration)                                                                                                               | ✅ Sessie 23 afgerond — 15 tests                           |
+| Paren-schema's (Mitchell-beweging)                                                                                                                                         | ✅ Sessie 24 afgerond — 10 tests                           |
+| Paren-schema's (Howell-beweging)  3 & 4 tafels                                                                                                                             | ✅ Sessie 25 afgerond — 12 tests                           |
+| Parenwedstrijd-orkestratie (Matchpoints, Frequentiestaten & Percentages)                                                                                                   | ✅ Sessie 26 afgerond — 12 tests                           |
+| End-to-End Integratie van Parenwedstrijden (Beweging & Scoring)                                                                                                            | ✅ Sessie 27 afgerond — 15 tests                           |
+| Opheffen UI-bevriezing en Start UI-fundering                                                                                                                               | ✅ Sessie 28 afgerond - React basis staat - 6 src/ui files |
+| Interactieve Biedbox (Bidding Box & Veiling-UI)                                                                                                                            | ✅ Sessie 29 afgerond - bidding box - 4 tests              |
+| Interactieve speeltafel en slagenspel                                                                                                                                      | ✅ Sessie 30 afgerond - speeltafel - 5 tests               |
+| Fix Dubbele Kaarten & State Sync in PlayTable                                                                                                                              | ✅ Sessie 31 afgerond - speeltafel - 8(+3) tests           |
+| Automatische Overgang van Biedbox naar Speeltafel                                                                                                                          | ✅ Sessie 32 afgerond - gameflow - 4 tests - BUGS          |
+| Correctie sessie: Automatische Overgang van Biedbox naar Speeltafel                                                                                                        | ✅ Sessie 33 afgerond - gameflow - 8 (4+4) tests           |
+| Integratie DDS in speeltafel:<br/><br/>✅ Fase 1: Architectuur & Bridge-Data Omzetting (De Engine-kant)<br/><br/>✅ Fase 2: De Solver Wrapper & WebAssembly / JS Interfacing | ✅ Sessie 34 afgerond - DDS - 24 (14+10) tests             |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -128,11 +129,11 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 34: Integratie DDS in speeltafel:
+Sessie 34: Double Dummy Solver (DDS): 
 
-- [ ] Fase 1: Architectuur & Bridge-Data Omzetting (De Engine-kant)
+- [ ] Fase 3 Asynchrone State
 
-- [ ] Fase 2: De Solver Wrapper & WebAssembly / JS Interfacing
+- [ ] Fase 4  UI Integratie
 
 ---------
 

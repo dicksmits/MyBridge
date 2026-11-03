@@ -5,9 +5,25 @@ import {
   parseDealFromPbn,
   registerDealStub,
   clearDdsStubs,
+  kaartNaarRangIndex,
+  rangIndexNaarRang,
+  rangNaarBitmask,
+  kleurNaarDdsIndex,
+  ddsIndexNaarKleur,
+  spelerNaarDdsIndex,
+  ddsIndexNaarSpeler,
+  converteerDealNaarDdsFormaat,
+  berekenDDS,
+  berekenDDSSync,
 } from '../src/engine/double-dummy';
-import { Kleur, type Deal } from '../src/types/cards';
-import type { Denominatie, DoubleDummyResultaat, ParScoreResultaat } from '../src/types/double-dummy';
+import { Kleur, Rang, type Deal } from '../src/types/cards';
+import type {
+  Denominatie,
+  DoubleDummyResultaat,
+  ParScoreResultaat,
+  DdsDealInput,
+  DdsResultaat,
+} from '../src/types/double-dummy';
 
 /**
  * Helper om een standaard testdeal van 52 unieke kaarten te construeren.
@@ -252,4 +268,206 @@ describe('Sessie 19 — Double Dummy Solver (DDS) & Par-score Engine', () => {
       expect(par.parScoreNs).toBeDefined();
     });
   });
+
+  describe('Sessie 34 — Double Dummy Solver (DDS): Fase 1 (Data-omzetting / Converter)', () => {
+    it('1) Kaartrangen mappen correct naar numerieke rang-indices (2 t/m 14)', () => {
+      expect(kaartNaarRangIndex(Rang.Aas)).toBe(14);
+      expect(kaartNaarRangIndex('A')).toBe(14);
+      expect(kaartNaarRangIndex(Rang.Heer)).toBe(13);
+      expect(kaartNaarRangIndex('K')).toBe(13);
+      expect(kaartNaarRangIndex(Rang.Vrouw)).toBe(12);
+      expect(kaartNaarRangIndex('Q')).toBe(12);
+      expect(kaartNaarRangIndex(Rang.Boer)).toBe(11);
+      expect(kaartNaarRangIndex('J')).toBe(11);
+      expect(kaartNaarRangIndex(Rang.Tien)).toBe(10);
+      expect(kaartNaarRangIndex('T')).toBe(10);
+      expect(kaartNaarRangIndex('10')).toBe(10);
+      expect(kaartNaarRangIndex(Rang.Negen)).toBe(9);
+      expect(kaartNaarRangIndex(Rang.Twee)).toBe(2);
+      expect(kaartNaarRangIndex('2')).toBe(2);
+
+      // Omgekeerde mapping van index naar rang
+      expect(rangIndexNaarRang(14)).toBe(Rang.Aas);
+      expect(rangIndexNaarRang(13)).toBe(Rang.Heer);
+      expect(rangIndexNaarRang(12)).toBe(Rang.Vrouw);
+      expect(rangIndexNaarRang(11)).toBe(Rang.Boer);
+      expect(rangIndexNaarRang(10)).toBe(Rang.Tien);
+      expect(rangIndexNaarRang(2)).toBe(Rang.Twee);
+
+      // Foutieve rangen gooien Error
+      expect(() => kaartNaarRangIndex('X')).toThrow();
+      expect(() => rangIndexNaarRang(15)).toThrow();
+      expect(() => rangIndexNaarRang(1)).toThrow();
+    });
+
+    it('2) Rang bitmask berekent correcte bit-posities (bit 2 t/m 14)', () => {
+      // 1 << 14 = 16384 (Aas)
+      expect(rangNaarBitmask(Rang.Aas)).toBe(1 << 14);
+      // 1 << 13 = 8192 (Heer)
+      expect(rangNaarBitmask(Rang.Heer)).toBe(1 << 13);
+      // 1 << 2 = 4 (Twee)
+      expect(rangNaarBitmask(Rang.Twee)).toBe(1 << 2);
+    });
+
+    it('3) Kleur- en denominatie-indices mappen conform Bo Haglund DDS standaard (S=0, H=1, D=2, C=3, NT=4)', () => {
+      expect(kleurNaarDdsIndex(Kleur.Schoppen)).toBe(0);
+      expect(kleurNaarDdsIndex(Kleur.Harten)).toBe(1);
+      expect(kleurNaarDdsIndex(Kleur.Ruiten)).toBe(2);
+      expect(kleurNaarDdsIndex(Kleur.Klaveren)).toBe(3);
+      expect(kleurNaarDdsIndex('sans_atout')).toBe(4);
+
+      expect(ddsIndexNaarKleur(0)).toBe(Kleur.Schoppen);
+      expect(ddsIndexNaarKleur(1)).toBe(Kleur.Harten);
+      expect(ddsIndexNaarKleur(2)).toBe(Kleur.Ruiten);
+      expect(ddsIndexNaarKleur(3)).toBe(Kleur.Klaveren);
+      expect(ddsIndexNaarKleur(4)).toBe('sans_atout');
+
+      expect(() => ddsIndexNaarKleur(5)).toThrow();
+    });
+
+    it('4) Speler-indices mappen conform DDS standaard (N=0, E=1, S=2, W=3)', () => {
+      expect(spelerNaarDdsIndex('north')).toBe(0);
+      expect(spelerNaarDdsIndex('east')).toBe(1);
+      expect(spelerNaarDdsIndex('south')).toBe(2);
+      expect(spelerNaarDdsIndex('west')).toBe(3);
+
+      expect(ddsIndexNaarSpeler(0)).toBe('north');
+      expect(ddsIndexNaarSpeler(1)).toBe('east');
+      expect(ddsIndexNaarSpeler(2)).toBe('south');
+      expect(ddsIndexNaarSpeler(3)).toBe('west');
+
+      expect(() => ddsIndexNaarSpeler(4)).toThrow();
+    });
+
+    it('5) converteerDealNaarDdsFormaat levert valide remainCards bitmasks en rang-arrays', () => {
+      const deal = maakTestDeal();
+      const ddsInput: DdsDealInput = converteerDealNaarDdsFormaat(deal, Kleur.Harten);
+
+      // 4 spelers x 4 kleuren
+      expect(ddsInput.remainCards.length).toBe(4);
+      ddsInput.remainCards.forEach((playerSuits) => {
+        expect(playerSuits.length).toBe(4);
+      });
+
+      // Valideer dat de som van bits over alle 4 spelers en alle 4 kleuren exact 52 is
+      let totaalBits = 0;
+      for (let s = 0; s < 4; s++) {
+        let suitMask = 0;
+        for (let p = 0; p < 4; p++) {
+          const mask = ddsInput.remainCards[p][s];
+          // Geen overlapping tussen spelers binnen dezelfde kleur
+          expect(suitMask & mask).toBe(0);
+          suitMask |= mask;
+          // Tel aantal bits in dit masker
+          for (let b = 2; b <= 14; b++) {
+            if (mask & (1 << b)) totaalBits++;
+          }
+        }
+        // Alle 13 kaarten van de kleur moeten aanwezig zijn: bits 2 t/m 14
+        let expectedSuitMask = 0;
+        for (let b = 2; b <= 14; b++) {
+          expectedSuitMask |= (1 << b);
+        }
+        expect(suitMask).toBe(expectedSuitMask);
+      }
+      expect(totaalBits).toBe(52);
+
+      // Valideer ranksPerSuit sortering (hoog naar laag)
+      const noordSchoppen = ddsInput.ranksPerSuit.north[Kleur.Schoppen];
+      // In testdeal Board 1 heeft Noord in Schoppen alleen de 4
+      expect(noordSchoppen).toEqual([4]);
+
+      // Zuid heeft in testdeal Schoppen: AK532 -> [14, 13, 5, 3, 2]
+      const zuidSchoppen = ddsInput.ranksPerSuit.south[Kleur.Schoppen];
+      expect(zuidSchoppen).toEqual([14, 13, 5, 3, 2]);
+
+      // Troef specificatie
+      expect(ddsInput.trump).toBe(1); // Harten = 1
+      expect(ddsInput.trumpDenominatie).toBe(Kleur.Harten);
+
+      // PBN aanwezig
+      expect(typeof ddsInput.pbn).toBe('string');
+      expect(ddsInput.pbn.length).toBeGreaterThan(0);
+    });
+
+    it('6) converteerDealNaarDdsFormaat valideert input en weigert ongeldige deals', () => {
+      const deal = maakTestDeal();
+      const corrupteDeal: Deal = {
+        ...deal,
+        north: deal.north.slice(0, 10), // 10 kaarten ipv 13
+      };
+      expect(() => converteerDealNaarDdsFormaat(corrupteDeal)).toThrow();
+    });
+  });
+
+  describe('Sessie 34 — Double Dummy Solver (DDS): Fase 2 (Solver Wrapper berekenDDS)', () => {
+    it('7) Asynchroon contract: berekenDDS retourneert een Promise die niet-blokkerend afhandelt', async () => {
+      const deal = maakTestDeal();
+      const promise = berekenDDS(deal, Kleur.Klaveren);
+      expect(promise instanceof Promise).toBe(true);
+
+      const resultaat: DdsResultaat = await promise;
+      expect(resultaat).toBeDefined();
+      expect(resultaat.troef).toBe(Kleur.Klaveren);
+
+      // Board 1 Optimum: Klaveren NS haalt 9 slagen
+      expect(resultaat.slagen.north).toBe(9);
+      expect(resultaat.slagen.south).toBe(9);
+      expect(resultaat.slagen.east).toBe(3);
+      expect(resultaat.slagen.west).toBe(3);
+
+      // Max slagen per partij
+      expect(resultaat.maxSlagenPartij.ns).toBe(9);
+      expect(resultaat.maxSlagenPartij.ew).toBe(3);
+
+      // Volledige matrix beschikbaar
+      expect(resultaat.volledigeMatrix.slagen.north[Kleur.Klaveren]).toBe(9);
+      expect(resultaat.volledigeMatrix.slagen.west.sans_atout).toBe(7);
+
+      // Solver formaat aanwezig
+      expect(resultaat.ddsFormat).toBeDefined();
+      expect(resultaat.ddsFormat.remainCards.length).toBe(4);
+    });
+
+    it('8) berekenDDS met Sans Atout levert accurate slagentelling voor alle 4 spelers', async () => {
+      const deal = maakTestDeal();
+      const resultaat: DdsResultaat = await berekenDDS(deal, 'sans_atout');
+
+      expect(resultaat.troef).toBe('sans_atout');
+      expect(resultaat.slagen.north).toBe(6);
+      expect(resultaat.slagen.south).toBe(6);
+      expect(resultaat.slagen.east).toBe(6);
+      expect(resultaat.slagen.west).toBe(7);
+
+      expect(resultaat.maxSlagenPartij.ns).toBe(6);
+      expect(resultaat.maxSlagenPartij.ew).toBe(7);
+    });
+
+    it('9) Synchrone helper berekenDDSSync levert identiek resultaat als asynchrone berekenDDS', async () => {
+      const deal = maakTestDeal();
+      const syncResult = berekenDDSSync(deal, Kleur.Schoppen);
+      const asyncResult = await berekenDDS(deal, Kleur.Schoppen);
+
+      expect(syncResult).toEqual(asyncResult);
+      expect(syncResult.slagen.north).toBe(6);
+      expect(syncResult.slagen.east).toBe(7);
+    });
+
+    it('10) Immutabiliteit: berekenDDS en converteerDealNaarDdsFormaat muteren input deal niet', async () => {
+      const deal = maakTestDeal();
+      const origineel = JSON.stringify(deal);
+
+      Object.freeze(deal);
+      Object.freeze(deal.north);
+      Object.freeze(deal.south);
+      Object.freeze(deal.east);
+      Object.freeze(deal.west);
+
+      await berekenDDS(deal, Kleur.Ruiten);
+      converteerDealNaarDdsFormaat(deal, Kleur.Ruiten);
+
+      expect(JSON.stringify(deal)).toBe(origineel);
+    });
+  });
 });
+
