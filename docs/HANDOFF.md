@@ -55,6 +55,18 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Double Dummy Solver (DDS): <br/><br/>✅ Fase 3 Asynchrone State<br/><br/>✅ Fase 4  UI Integratie                                                                                                            | ✅ Sessie 35 afgerond - Playtable - 13 (8+5) tests<br/>Pure typescript implementatie (slow)                   |
 | Double Dummy Solver (DDS): <br/><br/>Integratie van Bo Haglunds DDS C++implementatie (snel) met de typescript implementatie als fallback wanneer er geen WASM gecompileerde versies geleden kunnen worden. | ✅ Sessie 36 & 37 afgerond - DDS - 29 (24+5) tests<br/>De tree is uitgebreid. Huidige versie in docs/tree.txt |
 | PBN-bestand Import & Export Interface                                                                                                                                                                      | ✅ Sessie 38 afgerond  - +6 tests                                                                             |
+| Architectuur bepaald om van de huidige engine/UI elementen lanngzaam te geen groeien naar een volwaardig bridgetoernooi systeem                                                                            | Zie: docs/Architectuur deel 2.md                                                                             |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
+|                                                                                                                                                                                                            |                                                                                                              |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -132,7 +144,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 39: 
+Sessie 39 — De Speler-Interface (`Speler`, `MensSpeler` & `RobotSpeler`)
 
 ---------
 
