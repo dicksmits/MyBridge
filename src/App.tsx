@@ -1,17 +1,56 @@
-import { useState, type ReactElement } from 'react';
+import { useState, useMemo, type ReactElement } from 'react';
 import { Header, type ActieveTab } from './ui/Header';
 import { BoardTable } from './ui/BoardTable';
 import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
+import { PbnModal } from './ui/components/PbnModal';
 import { BookOpen, Award, CheckCircle } from 'lucide-react';
+import type { SpelState } from './types/pbn';
+import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
+
+function maakDefaultSpelState(): SpelState {
+  const deck = maakStandaardDeck();
+  const { deal } = createDealWithAudit(deck);
+  return {
+    event: 'MyBridge Spel',
+    site: 'MyBridge App',
+    board: 1,
+    dealer: 'N',
+    vulnerable: 'None',
+    deal: {
+      north: deal.slice(0, 13),
+      east: deal.slice(13, 26),
+      south: deal.slice(26, 39),
+      west: deal.slice(39, 52),
+    },
+  };
+}
 
 export default function App(): ReactElement {
   const [actieveTab, setActieveTab] = useState<ActieveTab>('kaartentafel');
   const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
+  const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
 
   const handleNieuwSpel = () => {
+    setActueleSpelState(maakDefaultSpelState());
     setRefreshKey((prev) => prev + 1);
   };
+
+  const handleImporteerSpelState = (state: SpelState) => {
+    setActueleSpelState(state);
+    setActieveTab('speeltafel');
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const geverNl = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
+    return {
+      N: 'Noord' as const,
+      E: 'Oost' as const,
+      S: 'Zuid' as const,
+      W: 'West' as const,
+    }[actueleSpelState.dealer ?? 'N'];
+  }, [actueleSpelState.dealer]);
 
   return (
     <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
@@ -19,13 +58,36 @@ export default function App(): ReactElement {
         actieveTab={actieveTab}
         onTabWissel={setActieveTab}
         onNieuwSpel={handleNieuwSpel}
+        onOpenPbn={() => setIsPbnModalOpen(true)}
+      />
+
+      <PbnModal
+        isOpen={isPbnModalOpen}
+        onClose={() => setIsPbnModalOpen(false)}
+        huidigeSpelState={actueleSpelState}
+        onImporteerSpelState={handleImporteerSpelState}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-        {actieveTab === 'kaartentafel' && <BoardTable key={refreshKey} />}
+        {actieveTab === 'kaartentafel' && (
+          <BoardTable
+            key={refreshKey}
+            initialDeal={actueleSpelState.deal}
+            initialBoard={actueleSpelState.board}
+          />
+        )}
 
         {actieveTab === 'speeltafel' && (
-          <GameTable key={refreshKey} />
+          <GameTable
+            key={refreshKey}
+            initialHanden={{
+              Noord: actueleSpelState.deal.north,
+              Oost: actueleSpelState.deal.east,
+              Zuid: actueleSpelState.deal.south,
+              West: actueleSpelState.deal.west,
+            }}
+            gever={geverNl}
+          />
         )}
 
         {actieveTab === 'toernooien' && <TournamentView />}

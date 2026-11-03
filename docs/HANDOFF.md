@@ -54,6 +54,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Integratie DDS in speeltafel:<br/><br/>✅ Fase 1: Architectuur & Bridge-Data Omzetting (De Engine-kant)<br/><br/>✅ Fase 2: De Solver Wrapper & WebAssembly / JS Interfacing                                 | ✅ Sessie 34 afgerond - DDS - 24 (14+10) tests                                                                |
 | Double Dummy Solver (DDS): <br/><br/>✅ Fase 3 Asynchrone State<br/><br/>✅ Fase 4  UI Integratie                                                                                                            | ✅ Sessie 35 afgerond - Playtable - 13 (8+5) tests<br/>Pure typescript implementatie (slow)                   |
 | Double Dummy Solver (DDS): <br/><br/>Integratie van Bo Haglunds DDS C++implementatie (snel) met de typescript implementatie als fallback wanneer er geen WASM gecompileerde versies geleden kunnen worden. | ✅ Sessie 36 & 37 afgerond - DDS - 29 (24+5) tests<br/>De tree is uitgebreid. Huidige versie in docs/tree.txt |
+| PBN-bestand Import & Export Interface                                                                                                                                                                      | ✅ Sessie 38 afgerond  - +6 tests                                                                             |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -131,7 +132,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 38: PBN-bestand Import & Export Interface
+Sessie 39: 
 
 ---------
 

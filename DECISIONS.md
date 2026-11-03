@@ -2009,6 +2009,48 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- PBN-bestand import/export interface.
 - Mogelijkheid om per speelbare kaart in de hand een dynamische markering te tonen.
+
+---
+
+### [2026-11-03] Sessie 38: PBN-bestand Import & Export Interface
+
+#### Wat is gedaan
+
+- **Type-definities (`src/types/pbn.ts`):**
+  - Interface `SpelState` (en alias `PbnSpelState`) gedefinieerd met `event`, `site`, `date`, `board`, `dealer`, `vulnerable`, `deal: Deal`, `declarer`, `contract`, `result`, `bids`, en `play: PbnPlayState`.
+- **Pure Engine PBN functies (`src/engine/pbn.ts`):**
+  - `formatHandNaarPbn(hand: Kaart[]): string`: converteert een hand naar canonieke PBN-deelstring (`S.H.D.C`), met kaarten binnen elke kleur strikt gesorteerd van hoog naar laag (A..2) conform PBN 2.1 Section 3.4.1.
+  - `parseHandNaarKaarten(handString: string): Kaart[]`: converteert dot-separated handstrings naar getypeerde `Kaart[]`.
+  - `exportNaarPbn(state: SpelState): string`: genereert een conforme PBN 2.1 string met vereiste tags (`[Event]`, `[Site]`, `[Date]`, `[Board]`, `[West]`, `[North]`, `[East]`, `[South]`, `[Dealer]`, `[Vulnerable]`, `[Deal]`, en optioneel `[Declarer]`, `[Contract]`, `[Result]`, `[Auction]` en `[Play]`).
+  - `importeerVanPbn(pbnString: string): SpelState`: parset PBN-tekst via `parsePBN()`, extraheert deal, dealer, kwetsbaarheid, contract en biedingen, en gooit duidelijke `Error` bij lege of ongeldige invoer (B10).
+- **UI Integratie (`src/ui/components/PbnModal.tsx`, `src/ui/Header.tsx`, `src/App.tsx`, `src/ui/BoardTable.tsx`):**
+  - `PbnModal.tsx`: modale dialoog met twee tabbladen:
+    1. *Exporteer PBN*: toont actuele PBN in readonly monospace textarea, met "Download .pbn bestand" en "Kopieer PBN" naar klembord.
+    2. *Importeer PBN*: upload `.pbn` bestand via File API of plak PBN tekst direct, met real-time validatie en "Importeer en Start Spel".
+  - `Header.tsx`: "PBN" actieknop toegevoegd in Zone 3 direct naast "Nieuwe Deal".
+  - `App.tsx`: PBN modal state en automatische speloverdracht gekoppeld aan de actieve speeltafel (`GameTable`) en kaartentafel (`BoardTable`).
+- **Test-first verificatie (Grondregel B2, `test/pbn.test.ts`):**
+  - Red-fase doorlopen: falende tests aangetoond (`exportNaarPbn is not a function`, `importeerVanPbn is not a function`).
+  - 6 nieuwe tests geïmplementeerd (12 tests totaal in `test/pbn.test.ts`):
+    1. Conforme PBN-string export met tags en `[Deal "N:..."]`.
+    2. PBN parsing naar gestructureerde `SpelState` met 13 kaarten per hand.
+    3. Round-trip validatie (`exportNaarPbn` -> `importeerVanPbn` levert identieke deal, contract en biedingen).
+    4. Canonieke kleurvolgorde (S.H.D.C) en rangsortering (hoog naar laag).
+    5. Foutafhandeling met expliciete Error bij ongeldige of lege invoer.
+    6. Behoud van optionele speelhistorie (`[Play]`).
+- **Poortwachter-verificatie (B4):**
+  - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
+  - `npm test`: 428 tests groen over 25 test suites (422 + 6 = 428).
+  - `compile_applet`: Build succeeded.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Pure Engine Scheiding (Bevroren Beslispunt 1):** Alle transformaties tussen `Deal`/`SpelState` en PBN-tekst bevinden zich exclusief in `src/engine/pbn.ts`. De UI componenten handelen uitsluitend bestandsinteracties (FileReader, Blob download, clipboard) en presentatie af.
+- **Standaard PBN Compatibiliteit (Bevroren Beslispunt 2):** Gegenereerde PBN-bestanden volgen strikt de PBN 2.1 specificatie (13-kaart handen, S.H.D.C volgorde, 4 biedingen per veilingregel, Deal tag N:), zodat ze uitwisselbaar zijn met externe bridgeprogramma's (Bridge Base Online, Dealmaster Pro, etc.).
+
+#### Wat is open
+
+- Mogelijkheid om per speelbare kaart in de hand een dynamische markering te tonen (min-max te behalen slagen bij uitspelen van díe kaart).
 

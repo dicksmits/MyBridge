@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 export type ActieveTab = 'kaartentafel' | 'speeltafel' | 'toernooien' | 'over';
@@ -6,12 +7,14 @@ interface HeaderProps {
   actieveTab: ActieveTab;
   onTabWissel: (tab: ActieveTab) => void;
   onNieuwSpel: () => void;
+  onOpenPbn?: () => void;
 }
 
 export function Header({
   actieveTab,
   onTabWissel,
   onNieuwSpel,
+  onOpenPbn,
 }: HeaderProps): ReactElement {
   return (
     <header className="flex items-center justify-between gap-8 px-6 py-4 bg-white border-b border-slate-200 sticky top-0 z-50">
@@ -73,8 +76,18 @@ export function Header({
         </button>
       </nav>
 
-      {/* Zone 3: 1 primary action */}
-      <div className="flex items-center gap-3 shrink-0">
+      {/* Zone 3: Actions */}
+      <div className="flex items-center gap-2.5 shrink-0">
+        {onOpenPbn && (
+          <button
+            type="button"
+            onClick={onOpenPbn}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+          >
+            <FileText className="w-3.5 h-3.5 text-slate-500" />
+            PBN
+          </button>
+        )}
         <button
           type="button"
           onClick={onNieuwSpel}

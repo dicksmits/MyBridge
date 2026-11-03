@@ -40,3 +40,27 @@ export interface PbnDeal {
 }
 
 export type PbnParserResult = PbnDeal[];
+
+import type { Deal } from './cards';
+
+export interface PbnPlayState {
+  leader?: 'N' | 'S' | 'E' | 'W';
+  lines?: string[];
+}
+
+export interface SpelState {
+  event?: string;
+  site?: string;
+  date?: string;
+  board?: number;
+  dealer?: 'N' | 'S' | 'E' | 'W';
+  vulnerable?: 'None' | 'NS' | 'EW' | 'All';
+  deal: Deal;
+  declarer?: 'N' | 'S' | 'E' | 'W';
+  contract?: string;
+  result?: string;
+  bids?: string[];
+  play?: PbnPlayState;
+}
+
+export type PbnSpelState = SpelState;

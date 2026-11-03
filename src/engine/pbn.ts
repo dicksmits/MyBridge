@@ -1,4 +1,5 @@
-import type { PbnDeal, PbnTag } from '../types/pbn';
+import type { PbnDeal, PbnTag, SpelState } from '../types/pbn';
+import { Kleur, Rang, type Deal, type Kaart } from '../types/cards';
 
 /**
  * Normaliseert rang-aanduidingen (zoals "10" naar "T").
@@ -333,4 +334,216 @@ export function parsePBN(pbnText: string): PbnDeal[] {
   }
 
   return deals;
+}
+
+const RANG_VOLGORDE_MAP: Record<Rang, number> = {
+  [Rang.Aas]: 14,
+  [Rang.Heer]: 13,
+  [Rang.Vrouw]: 12,
+  [Rang.Boer]: 11,
+  [Rang.Tien]: 10,
+  [Rang.Negen]: 9,
+  [Rang.Acht]: 8,
+  [Rang.Zeven]: 7,
+  [Rang.Zes]: 6,
+  [Rang.Vijf]: 5,
+  [Rang.Vier]: 4,
+  [Rang.Drie]: 3,
+  [Rang.Twee]: 2,
+};
+
+const CHAR_NAAR_RANG: Record<string, Rang> = {
+  A: Rang.Aas,
+  K: Rang.Heer,
+  Q: Rang.Vrouw,
+  J: Rang.Boer,
+  T: Rang.Tien,
+  '10': Rang.Tien,
+  '9': Rang.Negen,
+  '8': Rang.Acht,
+  '7': Rang.Zeven,
+  '6': Rang.Zes,
+  '5': Rang.Vijf,
+  '4': Rang.Vier,
+  '3': Rang.Drie,
+  '2': Rang.Twee,
+};
+
+function rangNaarPbnChar(rang: Rang): string {
+  if (rang === Rang.Tien) return 'T';
+  return rang;
+}
+
+/**
+ * Converteert een hand (array van kaarten) naar een canonieke PBN-deelstring.
+ * Kleurvolgorde: Schoppen.Harten.Ruiten.Klaveren (S.H.D.C).
+ * Binnen elke kleur gesorteerd van hoog naar laag (A..2).
+ */
+export function formatHandNaarPbn(hand: Kaart[]): string {
+  const kleuren = [Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren];
+  const delen: string[] = [];
+
+  for (const k of kleuren) {
+    const kaartenInKleur = hand.filter((c) => c.kleur === k);
+    kaartenInKleur.sort(
+      (a, b) => (RANG_VOLGORDE_MAP[b.rang] ?? 0) - (RANG_VOLGORDE_MAP[a.rang] ?? 0)
+    );
+    const chars = kaartenInKleur.map((c) => rangNaarPbnChar(c.rang)).join('');
+    delen.push(chars);
+  }
+
+  return delen.join('.');
+}
+
+/**
+ * Converteert een PBN handstring ("AKQJ.T98.76.543") naar een getypeerde Kaart[] array.
+ */
+export function parseHandNaarKaarten(handString: string): Kaart[] {
+  const parsed = parseHand(handString);
+  const kaarten: Kaart[] = [];
+
+  const suits: Array<{ kleur: Kleur; chars: string }> = [
+    { kleur: Kleur.Schoppen, chars: parsed.s },
+    { kleur: Kleur.Harten, chars: parsed.h },
+    { kleur: Kleur.Ruiten, chars: parsed.d },
+    { kleur: Kleur.Klaveren, chars: parsed.c },
+  ];
+
+  for (const { kleur, chars } of suits) {
+    for (const ch of chars) {
+      const rang = CHAR_NAAR_RANG[ch.toUpperCase()];
+      if (rang) {
+        kaarten.push({ kleur, rang });
+      }
+    }
+  }
+
+  return kaarten;
+}
+
+/**
+ * Exporteert een SpelState naar een standaard PBN 2.1 string.
+ * Bevat verplichte tags, de Deal tag (N:...), en optioneel bied- en speelhistorie.
+ */
+export function exportNaarPbn(state: SpelState): string {
+  const tags: Array<{ name: string; value: string }> = [];
+
+  tags.push({ name: 'Event', value: state.event ?? 'MyBridge Game' });
+  tags.push({ name: 'Site', value: state.site ?? 'MyBridge App' });
+  tags.push({
+    name: 'Date',
+    value: state.date ?? new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
+  });
+  tags.push({ name: 'Board', value: String(state.board ?? 1) });
+  tags.push({ name: 'West', value: '-' });
+  tags.push({ name: 'North', value: '-' });
+  tags.push({ name: 'East', value: '-' });
+  tags.push({ name: 'South', value: '-' });
+  tags.push({ name: 'Dealer', value: state.dealer ?? 'N' });
+  tags.push({ name: 'Vulnerable', value: state.vulnerable ?? 'None' });
+
+  // Deal tag: N:north east south west
+  const nStr = formatHandNaarPbn(state.deal.north ?? []);
+  const eStr = formatHandNaarPbn(state.deal.east ?? []);
+  const sStr = formatHandNaarPbn(state.deal.south ?? []);
+  const wStr = formatHandNaarPbn(state.deal.west ?? []);
+  tags.push({ name: 'Deal', value: `N:${nStr} ${eStr} ${sStr} ${wStr}` });
+
+  if (state.declarer) {
+    tags.push({ name: 'Declarer', value: state.declarer });
+  }
+  if (state.contract) {
+    tags.push({ name: 'Contract', value: state.contract });
+  }
+  if (state.result) {
+    tags.push({ name: 'Result', value: state.result });
+  }
+
+  const lines: string[] = [];
+  for (const t of tags) {
+    lines.push(`[${t.name} "${t.value}"]`);
+  }
+
+  // Biedhistorie (Auction)
+  if (state.bids && state.bids.length > 0) {
+    lines.push(`[Auction "${state.dealer ?? 'N'}"]`);
+    for (let i = 0; i < state.bids.length; i += 4) {
+      lines.push(state.bids.slice(i, i + 4).join(' '));
+    }
+  }
+
+  // Speelhistorie (Play)
+  if (state.play && state.play.lines && state.play.lines.length > 0) {
+    lines.push(`[Play "${state.play.leader ?? 'W'}"]`);
+    for (const pl of state.play.lines) {
+      lines.push(pl);
+    }
+    lines.push('*');
+  }
+
+  return lines.join('\n') + '\n';
+}
+
+/**
+ * Parset een PBN-string en converteert deze naar een gestructureerde SpelState.
+ * Gooit duidelijke Error indien de tekst leeg of ongeldig is.
+ */
+export function importeerVanPbn(pbnString: string): SpelState {
+  if (!pbnString || pbnString.trim() === '') {
+    throw new Error('Geen geldige PBN-invoer: tekst is leeg.');
+  }
+
+  const deals = parsePBN(pbnString);
+  if (deals.length === 0) {
+    throw new Error('Geen geldige PBN: geen deals gevonden in de tekst.');
+  }
+
+  const firstDeal = deals[0];
+  const { north: nRaw, east: eRaw, south: sRaw, west: wRaw } = firstDeal.hands;
+
+  if (!nRaw && !eRaw && !sRaw && !wRaw) {
+    throw new Error('Geen geldige PBN: ontbreekt Deal-tag of kaarten voor de handen.');
+  }
+
+  const deal: Deal = {
+    north: parseHandNaarKaarten(nRaw),
+    east: parseHandNaarKaarten(eRaw),
+    south: parseHandNaarKaarten(sRaw),
+    west: parseHandNaarKaarten(wRaw),
+  };
+
+  const getTag = (name: string): string | undefined => {
+    return firstDeal.tags.find((t) => t.name.toUpperCase() === name.toUpperCase())?.value;
+  };
+
+  const boardTag = getTag('BOARD');
+  const boardNum = boardTag ? parseInt(boardTag, 10) : undefined;
+
+  let play: SpelState['play'];
+  if (firstDeal.playLines && firstDeal.playLines.length > 0) {
+    const cleanedLines = firstDeal.playLines
+      .map((l) => l.replace(/\*/g, '').trim())
+      .filter((l) => l.length > 0);
+    const rawTag = firstDeal.playTag ?? getTag('PLAY');
+    const leader = (rawTag?.[0]?.toUpperCase() as 'N' | 'S' | 'E' | 'W') || undefined;
+    play = {
+      leader,
+      lines: cleanedLines,
+    };
+  }
+
+  return {
+    event: getTag('EVENT'),
+    site: getTag('SITE'),
+    date: getTag('DATE'),
+    board: Number.isNaN(boardNum) ? undefined : boardNum,
+    dealer: firstDeal.dealer,
+    vulnerable: firstDeal.vulnerable,
+    deal,
+    declarer: (getTag('DECLARER') as 'N' | 'S' | 'E' | 'W') || undefined,
+    contract: getTag('CONTRACT'),
+    result: getTag('RESULT') ?? firstDeal.result,
+    bids: firstDeal.bids,
+    play,
+  };
 }

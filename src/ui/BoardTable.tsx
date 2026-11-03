@@ -1,5 +1,5 @@
 import { useState, useMemo, type ReactElement } from 'react';
-import type { Hand, Kaart } from '../types/cards';
+import type { Deal, Hand, Kaart } from '../types/cards';
 import { getBoardInfo } from '../engine/dealer';
 import { maakStandaardDeck, createDealWithAudit, type DealAudit } from '../engine/shuffle';
 import { HandView } from './HandView';
@@ -15,6 +15,11 @@ interface DealState {
   audit: DealAudit;
 }
 
+export interface BoardTableProps {
+  initialDeal?: Deal;
+  initialBoard?: number;
+}
+
 function deelNieuweKaarten(): DealState {
   const deck = maakStandaardDeck();
   const { deal, audit } = createDealWithAudit(deck);
@@ -28,9 +33,26 @@ function deelNieuweKaarten(): DealState {
   };
 }
 
-export function BoardTable(): ReactElement {
-  const [boardNumber, setBoardNumber] = useState<number>(1);
-  const [dealState, setDealState] = useState<DealState>(() => deelNieuweKaarten());
+export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}): ReactElement {
+  const [boardNumber, setBoardNumber] = useState<number>(initialBoard ?? 1);
+  const [dealState, setDealState] = useState<DealState>(() => {
+    if (initialDeal) {
+      return {
+        north: initialDeal.north,
+        east: initialDeal.east,
+        south: initialDeal.south,
+        west: initialDeal.west,
+        audit: {
+          timestamp: new Date().toISOString(),
+          algorithm: 'PBN 2.1 Import',
+          seed: 'imported-pbn-seed',
+          verificationHash: 'pbn-verified',
+          legalReference: 'WBF Law 6E4',
+        },
+      };
+    }
+    return deelNieuweKaarten();
+  });
   const [geselecteerdeKaart, setGeselecteerdeKaart] = useState<Kaart | null>(null);
   const [biedHistorie, setBiedHistorie] = useState<Bid[]>([]);
 
