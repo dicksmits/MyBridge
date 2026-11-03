@@ -2126,3 +2126,60 @@ lint_applet     →  schoon
 
 - Aansturing van de speeltafel (`GameTable`) en veiling direct koppelen aan 4 geconfigureerde `SpelerInterface`-instanties (mens en/of robots).
 - Mogelijkheid om per speelbare kaart in de hand een dynamische markering te tonen (min-max te behalen slagen bij uitspelen van díe kaart).
+
+---
+
+### [2026-11-03] Sessie 40: Gelaagde AI-pipeline voor de Robot (Afspel)
+
+#### Wat is gedaan
+
+- **Gelaagde AI-pipeline (`src/engine/ai/playPipeline.ts`, `src/engine/ai/index.ts`):**
+  - **Laag 1 (Wettelijk Filter - Law 44: Manner of Play):**
+    - Controleert `legaleKaarten`: gooit een expliciete `Error` als de lijst leeg is (B10).
+    - Retourneert direct de enige legale kaart bij `legaleKaarten.length === 1` zonder onnodige rekenkracht (gedwongen zet).
+    - Waarborgt dat elke door hogere lagen gekozen kaart strikt behoort tot de reglementair toegestane kaarten (Law 44C/D).
+  - **Laag 2 (Heuristieken en Bridge-wijsheid):**
+    - **4e Hand (Slag afsluiten):** Bepaalt huidige slagwinnaar (`bepaalHuidigeSlagWinnaar` conform Law 44E/F). Wint de slag zo goedkoop mogelijk (laagste kaart of laagste troef die de slag wint) of duikt met de laagste kaart als winnen onmogelijk is.
+    - **3e Hand ("Derde man doet wat hij kan"):** Speelt de hoogste kaart in de voorgespeelde kleur om de slag veilig te stellen of hoge kaarten bij de 4e hand af te dwingen; troeft in met de laagste troef bij renonce.
+    - **2e Hand ("Tweede man laag"):** Speelt de laagste kaart in de voorgespeelde kleur.
+    - **1e Hand (Uitkomst / incasseren winstkaart):** Incasseert een direct zekere winstkaart (Aas) indien aanwezig, of speelt de laagste kaart voor.
+  - **Laag 3 (Analytische Stub & Hook):**
+    - Type `AnalytischeKiezer` gedefinieerd (`(context: SpeelContext) => Promise<Kaart | undefined> | Kaart | undefined`).
+    - Hook geïmplementeerd waarop de WASM Double Dummy Solver of Monte Carlo simulaties naadloos aangesloten kunnen worden zonder de core pipeline aan te passen (Bevroren Beslispunt 2).
+    - Fouttolerante terugval: indien de solver `undefined` oplevert, een exceptie gooit of een ongeldige kaart voorstelt, valt de pipeline geruisloos en veilig terug op Laag 2 heuristieken.
+- **Integratie in RobotSpeler (`src/engine/players/robotPlayer.ts`):**
+  - `RobotSpeler.kiesSpeelKaart` gekoppeld aan `evalueerSpeelKaartPipeline`.
+  - `RobotOpties` uitgebreid met `analytischeKiezer` en `troef` ter configuratie van de robot.
+- **Test-first verificatie (Grondregel B2, `test/ai-play-pipeline.test.ts`):**
+  - Red-fase doorlopen: falende tests aangetoond vóór implementatie.
+  - 14 nieuwe gerichte tests geïmplementeerd:
+    1. Laag 1: foutafhandeling bij lege legale kaarten.
+    2. Laag 1: directe keuze bij 1 legale kaart.
+    3. Laag 1: garantie dat gekozen kaart tot legale kaarten behoort.
+    4. Laag 2 (4e hand): goedkoopste winnende kaart.
+    5. Laag 2 (4e hand): laagste kaart bij onmogelijk te winnen slag.
+    6. Laag 2 (4e hand): laagste troef bij introeven.
+    7. Laag 2 (3e hand): hoogste kaart in kleur spelen.
+    8. Laag 2 (2e hand): tweede man laag.
+    9. Laag 2 (1e hand): incasseren van winnend Aas.
+    10. Laag 3: adoptie van geldige analyse-aanbeveling.
+    11. Laag 3: terugval naar Laag 2 bij `undefined` analyse.
+    12. Laag 3: afwijzing van illegale kaart van analyse en veilige terugval.
+    13. RobotSpeler integratie: automatische aansturing via pipeline.
+    14. RobotSpeler integratie: ondersteuning voor analytische kiezer via opties.
+- **Stap 4a (Clean up) & Poortwachter-verificatie (B4):**
+  - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
+  - `npm test`: 456 tests groen over 27 test suites (442 + 14 = 456).
+  - `compile_applet`: Build succeeded.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Modulaire Scheiding (Bevroren Beslispunt 1):** De gelaagde afspeellogica bevindt zich integraal in `src/engine/ai/playPipeline.ts` binnen de pure TypeScript engine. De UI merkt geen verschil en communiceert enkel asynchroon via de Speler-interface.
+- **Uitbreidbaarheid en Robuustheid (Bevroren Beslispunt 2):** Laag 3 fungeert als uitbreidbare hook. De pipeline dwingt altijd Laag 1 legaliteitsvalidatie af, ongeacht of een aanbeveling afkomstig is van heuristieken of externe solvers.
+
+#### Wat is open
+
+- Aansluiten van de WASM Double Dummy Solver (`berekenDDS`) op de `analytischeKiezer` hook van de robot.
+- Aansturing van de speeltafel (`GameTable`) en veiling direct koppelen aan 4 geconfigureerde `SpelerInterface`-instanties.
+

@@ -2,12 +2,16 @@
  * Robot-speler implementatie voor MyBridge.
  *
  * Voert geautomatiseerd beslissingen uit voor bieden en spelen conform de regels (Law 17 & Law 44).
- * Ondersteunt optioneel een injecteerbare strategie of kiezer (bijvoorbeeld voor DDS of conventionele systemen).
+ * Ondersteunt de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook).
  */
 
 import { BodType } from '../../types/bidding';
 import type { Bid } from '../../types/bidding';
-import type { Kaart, Speler } from '../../types/cards';
+import type { Kaart, Kleur, Speler } from '../../types/cards';
+import {
+  evalueerSpeelKaartPipeline,
+  type AnalytischeKiezer,
+} from '../ai/playPipeline';
 import type { SpelerInterface, SpelerType } from './player';
 
 export type RobotBodKiezer = (
@@ -23,6 +27,8 @@ export type RobotKaartKiezer = (
 export interface RobotOpties {
   kiesBod?: RobotBodKiezer;
   kiesKaart?: RobotKaartKiezer;
+  analytischeKiezer?: AnalytischeKiezer;
+  troef?: Kleur;
 }
 
 function zijnKaartenGelijk(a: Kaart, b: Kaart): boolean {
@@ -67,7 +73,7 @@ export class RobotSpeler implements SpelerInterface {
   }
 
   /**
-   * Kiest geautomatiseerd een legale kaart uit tijdens het spel (Law 44: Manner of Play).
+   * Kiest geautomatiseerd een legale kaart uit tijdens het spel via de gelaagde AI-pipeline (Law 44: Manner of Play).
    */
   async kiesSpeelKaart(
     huidigeSlag: readonly Kaart[],
@@ -77,6 +83,7 @@ export class RobotSpeler implements SpelerInterface {
       throw new Error('Geen legale kaarten beschikbaar om te spelen (Law 44 schending).');
     }
 
+    // Directe override indien expliciet meegegeven via opties
     if (this.opties?.kiesKaart) {
       const gekozen = await this.opties.kiesKaart(huidigeSlag, legaleKaarten);
       const isLegaal = legaleKaarten.some((k) => zijnKaartenGelijk(k, gekozen));
@@ -88,7 +95,13 @@ export class RobotSpeler implements SpelerInterface {
       return gekozen;
     }
 
-    // Basisstrategie: kies de eerste legale kaart
-    return legaleKaarten[0];
+    // Gebruik de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook)
+    return await evalueerSpeelKaartPipeline({
+      huidigeSlag,
+      legaleKaarten,
+      troef: this.opties?.troef,
+      positie: this.positie,
+      analytischeKiezer: this.opties?.analytischeKiezer,
+    });
   }
 }
