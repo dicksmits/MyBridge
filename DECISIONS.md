@@ -34,44 +34,79 @@ Wet-referenties	Alle WBF-artikelnummers voortaan verifiëren tegen de officiële
 
 ## 2026-10-29
 
-| Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
-| -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Law 78C en 78D buiten scope | Niet geïmplementeerd in sessie 11 | 78C is triviaal optellen, 78D is toernooiadministratie (VP's) — beide apart van Law 78A/78B                                                |
-| Taal codebase  | De codebase werkt in principe met Nederlandse namen | Consistentie |
-| IMP Schaal (Law 78B) | 24 drempelwaarden `[10, ..., 3990]` | Eerste drempel >= verschil geeft IMPs (0..23), daarboven 24 IMPs conform WBF 2017 schema |
-| Matchpoint toekenning (Law 78A) | 2 units lager, 1 unit gelijk, 0 hoger | Exacte WBF Law 78A specificatie; max MP = 2 * (N - 1) |
-| Matchpoint N=1 randgeval | Max MP = 0, percentage = 0 | Voorkomt deling door nul en `NaN` (Protocol B10) |
-| Geen `-0` bij IMP-verschil | Normalisatie naar canoniek `0` | JavaScript IEEE 754 `-0` bij puntenverschillen <= 10 voorkomen ter bewaking van zuivere getalgelijkheid |
-| PBN Deal-parsing | Correct — W-N-E-S volgorde | `vulHandenUitDealTag` gebruikt `['north','east','south','west']` met modulo-wraparound |
-| Play-parsing | Geïmplementeerd in sessie 12 | `[Play]`-tag en speelregels worden geëxtraheerd in `parsePBN()` |
-| Play-kolomvolgorde | PBN 2.1 sectie 3.5.2 | Tagwaarde bepaalt kolom 0, overige 3 kolommen volgen met de klok mee |
-| Speelvolgorde reconstructie | WBF Law 44 | Eerste slag geleid door `[Play]` leider (Law 44A); vervolgslagen geleid door slagwinnaar (Law 44G) |
-| Onvolledige speeldata | Ondersteund via `volledig: boolean` | Onvolledige toernooiverlopen (< 13 slagen zoals 4 slagen in `optimum_play.pbn`) worden geaccepteerd |
+| Onderwerp                       | Beslissing                                          | Reden                                                                                                   |
+| -------------------------------:| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Law 78C en 78D buiten scope     | Niet geïmplementeerd in sessie 11                   | 78C is triviaal optellen, 78D is toernooiadministratie (VP's) — beide apart van Law 78A/78B             |
+| Taal codebase                   | De codebase werkt in principe met Nederlandse namen | Consistentie                                                                                            |
+| IMP Schaal (Law 78B)            | 24 drempelwaarden `[10, ..., 3990]`                 | Eerste drempel >= verschil geeft IMPs (0..23), daarboven 24 IMPs conform WBF 2017 schema                |
+| Matchpoint toekenning (Law 78A) | 2 units lager, 1 unit gelijk, 0 hoger               | Exacte WBF Law 78A specificatie; max MP = 2 * (N - 1)                                                   |
+| Matchpoint N=1 randgeval        | Max MP = 0, percentage = 0                          | Voorkomt deling door nul en `NaN` (Protocol B10)                                                        |
+| Geen `-0` bij IMP-verschil      | Normalisatie naar canoniek `0`                      | JavaScript IEEE 754 `-0` bij puntenverschillen <= 10 voorkomen ter bewaking van zuivere getalgelijkheid |
+| PBN Deal-parsing                | Correct — W-N-E-S volgorde                          | `vulHandenUitDealTag` gebruikt `['north','east','south','west']` met modulo-wraparound                  |
+| Play-parsing                    | Geïmplementeerd in sessie 12                        | `[Play]`-tag en speelregels worden geëxtraheerd in `parsePBN()`                                         |
+| Play-kolomvolgorde              | PBN 2.1 sectie 3.5.2                                | Tagwaarde bepaalt kolom 0, overige 3 kolommen volgen met de klok mee                                    |
+| Speelvolgorde reconstructie     | WBF Law 44                                          | Eerste slag geleid door `[Play]` leider (Law 44A); vervolgslagen geleid door slagwinnaar (Law 44G)      |
+| Onvolledige speeldata           | Ondersteund via `volledig: boolean`                 | Onvolledige toernooiverlopen (< 13 slagen zoals 4 slagen in `optimum_play.pbn`) worden geaccepteerd     |
 
 ## 2026-10-30
 
-| Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
-| -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Dash-notatie (`-`)      | Skippen in `parsePlayTags`, claim ondersteuning  | In PBN 2.1 markeert `-` een ongespeelde kaart bij claims; filteren zonder exceptie                                               |
-| Ongelijke kaartaantallen| Geen Error meer, partiële slag reconstructie      | B6: Test 13 bewust aangepast; claims beëindigen het spel abrupt, waardoor spelers ongelijk aantal kaarten hebben                 |
-| Partiële slagen         | `partieel: true`, winnaar bepaald conform Law 44E/F| Invariant `ns + ew === slagen.length` blijft altijd waar; `determineSlagWinnaar` werkt ook op $\le 4$ gespeelde kaarten           |
-| `Speelverloop.geclaimd` | Toegevoegd als indicator voor claims             | `geclaimd: true` wanneer spelverloop onvolledig is afgebroken maar wel slagen bevat                                               |
-| Pipeline-integratie     | Echte `[Play]` data direct gekoppeld aan Law 77  | `reconstrueerSlagen` geïntegreerd in end-to-end tests; berekende score uit daadwerkelijke slagen valideert tegen `[Score]`      |
+| Onderwerp                | Beslissing                                          | Reden                                                                                                                      |
+| ------------------------:| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Dash-notatie (`-`)       | Skippen in `parsePlayTags`, claim ondersteuning     | In PBN 2.1 markeert `-` een ongespeelde kaart bij claims; filteren zonder exceptie                                         |
+| Ongelijke kaartaantallen | Geen Error meer, partiële slag reconstructie        | B6: Test 13 bewust aangepast; claims beëindigen het spel abrupt, waardoor spelers ongelijk aantal kaarten hebben           |
+| Partiële slagen          | `partieel: true`, winnaar bepaald conform Law 44E/F | Invariant `ns + ew === slagen.length` blijft altijd waar; `determineSlagWinnaar` werkt ook op $\le 4$ gespeelde kaarten    |
+| `Speelverloop.geclaimd`  | Toegevoegd als indicator voor claims                | `geclaimd: true` wanneer spelverloop onvolledig is afgebroken maar wel slagen bevat                                        |
+| Pipeline-integratie      | Echte `[Play]` data direct gekoppeld aan Law 77     | `reconstrueerSlagen` geïntegreerd in end-to-end tests; berekende score uit daadwerkelijke slagen valideert tegen `[Score]` |
 
 ## 2026-10-30
 
-| Onderwerp               | Beslissing                                       | Reden                                                                                                                             |
-| -----------------------:| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Werkwijze aanpassen    | Stap 4a wordt toegevoegd                          | AI Studio laat ongebruikte variabelen en functiedefinities staan in code die klaar is   |
+| Onderwerp           | Beslissing               | Reden                                                                                 |
+| -------------------:| ------------------------ | ------------------------------------------------------------------------------------- |
+| Werkwijze aanpassen | Stap 4a wordt toegevoegd | AI Studio laat ongebruikte variabelen en functiedefinities staan in code die klaar is |
 
 Stap 4a: Clean up unused code
 Na het eerste groene npm run check:
 
-   - Alle unused imports verwijderen
-   - Alle unused variabelen/functies verwijderen of prefixen met _
-   - npm run check moet 100% schoon zijn, geen warnings, geen errors
-   - Dit is een harde eis vóór elke commit
+- Alle unused imports verwijderen
+- Alle unused variabelen/functies verwijderen of prefixen met _
+- npm run check moet 100% schoon zijn, geen warnings, geen errors
+- Dit is een harde eis vóór elke commit
 
+---
+
+### Besluit: Architectuurstrategie voor de Double Dummy Solver (DDS) — Van TypeScript-fallback naar WebAssembly (WASM)
+
+- **Datum:** **2026-11-03** (Sessie 34 / 35)
+
+- **Status:** Geaccepteerd
+
+- **Context:**
+  Voor de integratie van de Double Dummy Solver (DDS) op de speeltafel was er behoefte aan een betrouwbare, testbare engine-integratie. In eerste instantie is gekozen voor een pure TypeScript-implementatie en data-omzetting (Fase 1-4) om maximale draagbaarheid, eenvoudige unit-testbaarheid en een schone scheiding zonder complexe native bindings te waarborgen.
+  Tijdens de evaluatie bleek echter dat een pure TypeScript-rekenmotor te traag is. Voor toekomstige AI-functionaliteiten (zoals een afspeel-AI of Monte Carlo-analyses die duizenden DDS-berekeningen per spel vereisen) is native performance noodzakelijk. Het `dds-bridge/dds`-project biedt inmiddels officiële WebAssembly (WASM)-ondersteuning.
+
+- **Besluit:**
+
+  1. We handhaven de bestaande, schone asynchrone wrapper-interface (`src/engine/double-dummy.ts`) als een stabiel contract voor zowel de engine als de UI.
+
+  2. We migreren de onderliggende motor van de wrapper naar de officiële WASM-implementatie afkomstig van de `dds-bridge/dds`-repository, zodat de berekeningen op nagenoeg native C++ snelheid in de browser draaien.
+
+  3. De eerdere TypeScript-rekenlogica wordt behouden als fallback-mechanisme (of voor specifieke testcontexten waar WASM niet direct laadbaar is).
+
+- **Gevolgen / Consequenties:**
+
+  - De UI en hogere engine-lagen (`PlayTable.tsx`, `GameTable.tsx`) blijven ongewijzigd doordat de API-handtekening (`berekenDDS`) identiek blijft.
+
+  - De rekensnelheid wordt geoptimaliseerd, wat noodzakelijk is voor zware AI-functionaliteiten tijdens het afspelen van een spel.
+
+  - Vraagt om gerichte inrichting van de Vite/browser-configuratie voor het asynchroon laden van het `.wasm`-bestand.
+
+
+
+
+
+---
+
+# Besluiten genomen in de sessies met AI Studio:
 
 ### [2026-10-27] Sessie 01: Scaffolding en basisinfrastructuur
 
@@ -663,14 +698,14 @@ Na het eerste groene npm run check:
 
 #### Corpus-classificatie-resultaat
 
-| Metric | Value |
-|--------|-------|
-| Totaal borden in corpus | 1382 |
-| Borden met [Score] tag | 1382 (100%) |
-| Unieke score-formaten | 2 (NS ±X, EW ±X) |
-| IMP-scoringsborden | 0 (geen IMP tags in corpus) |
-| Matchpoint-scoringsborden | 0 (geen MP tags in corpus) |
-| Score-range | -1520 .. +1520 |
+| Metric                    | Value                       |
+| ------------------------- | --------------------------- |
+| Totaal borden in corpus   | 1382                        |
+| Borden met [Score] tag    | 1382 (100%)                 |
+| Unieke score-formaten     | 2 (NS ±X, EW ±X)            |
+| IMP-scoringsborden        | 0 (geen IMP tags in corpus) |
+| Matchpoint-scoringsborden | 0 (geen MP tags in corpus)  |
+| Score-range               | -1520 .. +1520              |
 
 Conclusie: Corpus bevat alleen **resultaat-scores** ([Score] en [Result]), geen **toernooi-methoden** (MP/IMP). Law 78-validatie is daarom puur unit-level met synthetic multi-table data.
 
@@ -693,13 +728,13 @@ Conclusie: Corpus bevat alleen **resultaat-scores** ([Score] en [Result]), geen 
 
 **Corpus-classificatie** (`test/fixtures/`):
 
-| Metric | Waarde |
-| --- | --- |
-| Borden in corpus | 1382 |
-| Unieke `[Deal]`-content | 674 |
-| Meertafel-deals (N > 1) | 574 |
-| Hoogste N per deal | 11 |
-| Deals met N ≥ 3 | 26 |
+| Metric                  | Waarde |
+| ----------------------- | ------ |
+| Borden in corpus        | 1382   |
+| Unieke `[Deal]`-content | 674    |
+| Meertafel-deals (N > 1) | 574    |
+| Hoogste N per deal      | 11     |
+| Deals met N ≥ 3         | 26     |
 
 Meertafel-bronnen geïdentificeerd:
 
@@ -784,6 +819,7 @@ Was de opdracht uitgevoerd, dan zouden `IMP_DREMPELS`, `puntenNaarImp()` én tes
 #### Wat is gedaan
 
 **`src/types/team-scoring.ts` (uitgebreid):**
+
 - `ButlerBordUitslag` interface toegevoegd:
   - `datum: number` — centrummaat na trimming, afgerond op tiental (NZ-perspectief)
   - `aantalScores: number` — N vóór trimming
@@ -791,6 +827,7 @@ Was de opdracht uitgevoerd, dan zouden `IMP_DREMPELS`, `puntenNaarImp()` én tes
   - `imps: readonly number[]` — per index: `impVerschil(score, datum)`, `-0` genormaliseerd
 
 **`src/engine/team-scoring.ts` (uitgebreid):**
+
 - `berekenButlerPerBord(scores: readonly number[]): ButlerBordUitslag` geïmplementeerd conform NBB-methode:
   - Validatie: N < 3 werpt `RangeError` (Punt 5). Elke score moet een geheel getal zijn (`RangeError`).
   - Centrummaat en trimming (Punt 1):
@@ -801,11 +838,13 @@ Was de opdracht uitgevoerd, dan zouden `IMP_DREMPELS`, `puntenNaarImp()` én tes
   - IMP-berekening (Punt 2 & 4): datum berekend uit alle N scores (inclusief eigen score); IMP's berekend via `impVerschil(score, datum)` en `-0` genormaliseerd.
 
 **`test/team-scoring.test.ts` (uitgebreid met 25 tests, Test-First B2 doorlopen):**
+
 - Invarianten (1–7): totaal IMP = 0 bij symmetrische scores rond datum en `NZ imps + OW imps === 0`; datum is veelvoud van 10; uniforme scores leveren 0 IMP (getest voor N = 3, 4, 5, 6); datum ± symmetrie; volgorde behouden; N = 3 geen trimming en datum = mediaan; N < 3 werpt `RangeError`.
 - Randgevallen (15 tests conform specificatietabel): N = 1 RangeError; N = 2 RangeError; N = 3 gelijke scores; N = 3 gespreid; N = 4 alle +70 (datum 70, allen 0 IMP); N = 4 gespreid (gewogen gemiddelde, deler 3.0); N = 5 gespreid (gewogen gemiddelde, deler 4.0); N = 6 (1+1 trimmen); N = 11 (2+2 trimmen); halverwege .5 naar nul afronden (335 -> 330); negatief .5 naar nul afronden (-335 -> -330); groot verschil bij N=3 (2210 -> 19 IMP); N=4 met uitschieter (gewogen gemiddelde dempt uiterste score naar 18 IMP); verschil ≤ 10 levert 0 IMP (niet -0); N = 111 (ceil(111/10) = 12 trimmen).
 - Corpus & Randgeval Integratie (3 tests): N = 3 synthetisch; N = 4 uniform (+70); Cleveland Board 1 (N = 11 toernooidata uit corpus, 2+2 trimmen, datum % 10 === 0).
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  237 tests groen over 12 test suites (212 + 25 = 237)
 npm run check   →  typecheck schoon, 0 errors, 0 warnings
@@ -832,10 +871,12 @@ npm run check   →  typecheck schoon, 0 errors, 0 warnings
 #### Wat is gedaan
 
 **`src/types/wedstrijd-scoring.ts` (nieuw):**
+
 - `BordImps` interface gedefinieerd: `{ bordId: string, teamA: string, teamB: string, impA: number, impB: number }`.
 - `WedstrijdResultaat` interface gedefinieerd: `{ teamA: { naam: string, totalImps: number }, teamB: { naam: string, totalImps: number }, verschilImps: number, aantalBorden: number }`.
 
 **`src/engine/wedstrijd-scoring.ts` (nieuw):**
+
 - `berekenWedstrijduitslag(borden: readonly BordImps[]): WedstrijdResultaat` geïmplementeerd conform de vijf bevroren beslispunten:
   - **Punt 1 (Aggregatieniveau):** uitslag per wedstrijd over alle borden gesommeerd; geen segment-splitting.
   - **Punt 2 (Invoervorm):** sommeert reeds berekende IMP's per bord (`impA` en `impB`).
@@ -848,11 +889,13 @@ npm run check   →  typecheck schoon, 0 errors, 0 warnings
     - Pure functie: geen mutaties van de invoerarray.
 
 **`test/wedstrijd-scoring.test.ts` (nieuw): 17 tests, Test-First (B2) doorlopen:**
+
 - *Invarianten (1–5)*: totaal IMPs = 0 bij symmetrische data; verschil = 2 × teamA; aantalBorden === borden.length; puur/geen mutaties; determinisme.
 - *Randgevallen (1–10 + 17)*: N = 0 borden; N = 1 bord; N = 10 met alle IMPs 0; N = 10 met symmetrische data; asymmetrisch (impA !== -impB, warning); dubbele bord-ID (Error); inconsistente teamnamen (eerste naam wint, warning); grote som (100 borden, 5000 IMP); negatief totaal (verliezend team); mixed sign scores (algebraïsch correct); andere tegenstander (Error).
 - *Corpus-integratietest*: 20 borden uit Round 1 van `17th European Youth Team Championships.pbn` (Iceland vs Sweden viertallenwedstrijd), met Open/Closed scores vertaald naar bord-IMPs en geaggregeerd tot de volledige wedstrijduitslag.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  254 tests groen over 13 test suites (237 + 17 = 254)
 npm run check   →  typecheck schoon, 0 errors, 0 warnings
@@ -887,6 +930,7 @@ Beide wijzigingen zijn micro-uitbreidingen op sessie 17 zonder bestaande tests a
 #### Wat is gedaan
 
 **`src/types/wedstrijd-scoring.ts` (uitgebreid):**
+
 - `VpUitslag` interface gedefinieerd:
   - `teamA: { naam: string; totalImps: number; vp: number }`
   - `teamB: { naam: string; totalImps: number; vp: number }`
@@ -894,6 +938,7 @@ Beide wijzigingen zijn micro-uitbreidingen op sessie 17 zonder bestaande tests a
   - `aantalBorden: number`
 
 **`src/engine/wedstrijd-scoring.ts` (uitgebreid):**
+
 - `NBB_VP_TABEL`: 11 rijen (10-10 t/m 20-0) $\times$ 11 kolommen (6, 7, 8, 9-10, 11-12, 13-14, 15-17, 18-21, 22-25, 26-29, 30-32) conform NBB-reglement 2013 en `VP-tabel.xlsx`.
 - `VP_UITSLAGEN`: 11 VP-paren van `[10, 10]` t/m `[20, 0]`.
 - `KOLOM_GRENZEN`: intervallen voor kolomtoewijzing op basis van gespeelde borden $N$.
@@ -907,6 +952,7 @@ Beide wijzigingen zijn micro-uitbreidingen op sessie 17 zonder bestaande tests a
   - Wijst `vpWinnaar` toe aan het winnende team en `vpVerliezer` aan het verliezende team; bij gelijkspel (verschil 0) krijgen beide teams 10 VP.
 
 **`test/wedstrijd-scoring.test.ts` (uitgebreid met 22 nieuwe tests, Test-First B2 doorlopen):**
+
 - *Invarianten (6 tests)*:
   1. Som VP = 20 (`vpWinnaar + vpVerliezer === 20`) voor alle bordaantallen en IMP-verschillen.
   2. Monotoniteit: hogere IMP's leveren hogere of gelijke winnaar-VP (non-decreasing).
@@ -933,6 +979,7 @@ Beide wijzigingen zijn micro-uitbreidingen op sessie 17 zonder bestaande tests a
 - *Integratietest (1 test)*: European Youth Teams Round 1 (20 borden) Sweden vs Iceland levert met 28 IMP verschil 16-4 in kolom 18-21.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  276 tests groen over 13 test suites (254 + 22 = 276)
 npm run check   →  typecheck schoon, 0 errors, 0 warnings
@@ -989,6 +1036,7 @@ npm run check   →  typecheck schoon, 0 errors, 0 warnings
     8. Arbitraire 52-kaarten deal zonder corpus record met deterministische fallback binnen $[0, 13]$.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  290 tests groen over 14 test suites (276 + 14 = 290)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1042,6 +1090,7 @@ compile_applet  →  build succeeded
     3. `Error` als alle deelnemers al een Bye hebben gehad.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  304 tests groen over 15 test suites (290 + 14 = 304)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1090,6 +1139,7 @@ compile_applet  →  build succeeded
     4. Complete toernooicyclus over 3 ronden met 4 teams tot en met toernooiafronding (`volgendeKoppelingen: []`).
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  316 tests groen over 16 test suites (304 + 12 = 316)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1138,6 +1188,7 @@ compile_applet  →  build succeeded
     6. Randgeval 6: Duplicate deelnemer-IDs werpt een `Error`.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  326 tests groen over 17 test suites (316 + 10 = 326)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1191,6 +1242,7 @@ compile_applet  →  build succeeded
     7. Directe VP-invoer (`vpTeam1`, `vpTeam2`) zonder IMP-conversie.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  341 tests groen over 18 test suites (326 + 15 = 341)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1241,6 +1293,7 @@ compile_applet  →  build succeeded
   - Ongebruikte imports preventief geëlimineerd conform Deel B.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  349 tests groen over 19 test suites (341 + 8 = 349)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1295,6 +1348,7 @@ lint_applet     →  schoon
   - Ongebruikte imports en variabelen geëlimineerd conform Deel B.
 
 **Poortwachter-verificatie (B4 & Stap 4a cleanup):**
+
 ```
 npm test        →  361 tests groen over 20 test suites (349 + 12 = 361)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1350,6 +1404,7 @@ lint_applet     →  schoon
   - Ongebruikte variabele `input` in `test/pair-scoring.test.ts` verwijderd. Geen ongebruikte imports of variabelen.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  373 tests groen over 21 test suites (361 + 12 = 373)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1406,6 +1461,7 @@ lint_applet     →  schoon
   - Geen ongebruikte variabelen of imports in engine- of testcode.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  382 tests groen over 22 test suites (373 + 9 = 382)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1453,6 +1509,7 @@ lint_applet     →  schoon
   - Geen ongebruikte variabelen of imports.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  382 tests groen over 22 test suites (100% pass)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1502,6 +1559,7 @@ lint_applet     →  schoon
   - Ongebruikte `React` import in `test/bidding-box.test.tsx` verwijderd. 0 ongebruikte variabelen of imports in het gehele project.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  386 tests groen over 23 test suites (382 + 4 = 386)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1556,6 +1614,7 @@ lint_applet     →  schoon
   - Ongebruikte imports preventief geëlimineerd. 0 ongebruikte variabelen of imports in het gehele project.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  391 tests groen over 24 test suites (386 + 5 = 391)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1597,6 +1656,7 @@ lint_applet     →  schoon
   - Gecontroleerd op ongebruikte variabelen en imports. 0 waarschuwingen, 0 fouten.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  394 tests groen over 24 test suites (391 + 3 = 394)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1646,6 +1706,7 @@ lint_applet     →  schoon
   - 0 ongebruikte variabelen of imports in het gehele project. `tsc --noEmit` 100% schoon.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  398 tests groen over 25 test suites (394 + 4 = 398)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1692,6 +1753,7 @@ lint_applet     →  schoon
   - 0 ongebruikte variabelen of imports in het gehele project. `tsc --noEmit` 100% schoon.
 
 **Poortwachter-verificatie (B4):**
+
 ```
 npm test        →  402 tests groen over 25 test suites (398 + 4 = 402)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1717,6 +1779,7 @@ lint_applet     →  schoon
 #### Wat is gedaan
 
 - **Type-definities (`src/types/double-dummy.ts`):**
+
   - `DdsDealInput` interface gedefinieerd conform Bo Haglund DDS standaard:
     - `remainCards: number[][]` (4 spelers × 4 kleuren bitmaskers op bit 2 t/m 14).
     - `ranksPerSuit: Record<Speler, Record<Kleur, number[]>>` (rangen gesorteerd van hoog naar laag: Aas=14, Heer=13, Vrouw=12, Boer=11, 10..2).
@@ -1730,6 +1793,7 @@ lint_applet     →  schoon
     - `ddsFormat: DdsDealInput`.
 
 - **Fase 1: Data-omzetting / Converter (`src/engine/double-dummy.ts`):**
+
   - `kaartNaarRangIndex(rang)`: mapt rangen (A, K, Q, J, 10..2 of Rang enum) naar numerieke rangwaarden [2..14].
   - `rangIndexNaarRang(index)`: mapt index [2..14] terug naar `Rang` enum; gooit `RangeError` bij afwijkingen.
   - `rangNaarBitmask(rang)`: berekent bitmaskers (`1 << rangIndex`).
@@ -1738,11 +1802,13 @@ lint_applet     →  schoon
   - `converteerDealNaarDdsFormaat(deal, troef)`: zet een 52-kaarten deal om naar `DdsDealInput` met volledige validatie (52 unieke kaarten, geen duplicaten, exacte kleurverdelingen).
 
 - **Fase 2: Solver Wrapper (`src/engine/double-dummy.ts`):**
+
   - `berekenDDS(deal, troef)`: asynchrone wrapper die `Promise<DdsResultaat>` oplevert en niet-blokkerend evalueert conform Bevroren Beslispunt 2.
   - `berekenDDSSync(deal, troef)`: synchrone evaluatiefunctie voor directe verwerking.
   - Berekent slagen per speler en partij-maxima (`maxSlagenPartij.ns` en `maxSlagenPartij.ew`).
 
 - **Test-first verificatie (Grondregel B2, `test/double-dummy.test.ts`):**
+
   - Red-fase geverifieerd (9 falende tests wegens ontbrekende functies).
   - 10 nieuwe tests geïmplementeerd die alle scenario's dekken:
     1. Kaartrangen mappen correct naar numerieke rang-indices (2 t/m 14) en vice versa.
@@ -1757,11 +1823,13 @@ lint_applet     →  schoon
     10. Immutabiliteit: `Object.freeze()` controleert dat deal nimmer gemuteerd wordt.
 
 - **Stap 4a (Clean up) & Poortwachter (B4):**
+
   - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
   - `npm test`: 412 tests groen over 25 test suites.
   - `compile_applet`: Build succeeded.
 
 **Poortwachter-verificatie:**
+
 ```
 npm test        →  412 tests groen over 25 test suites (402 + 10 = 412)
 tsc --noEmit    →  schoon, 0 errors, 0 warnings
@@ -1780,11 +1848,71 @@ lint_applet     →  schoon
 - Fase 3 & 4: Integratie van `berekenDDS()` in de actieve speeltafel (`PlayTable.tsx`) voor live slagentips / makeable tricks weergave.
 - PBN-bestand import/export interface.
 
+---
 
+### [2026-11-03] Sessie 35: Double Dummy Solver (DDS): Fase 3 & 4 (Asynchrone State & UI Integratie)
 
+#### Wat is gedaan
 
+- **Fase 3: Asynchrone State in Speeltafel (`src/ui/components/PlayTable.tsx`):**
 
+  - Lokale reactieve state toegevoegd voor:
+    - `isBezigMetBerekenen: boolean` (laadstatus indicator).
+    - `ddsResultaat: DdsResultaat | null` (analyse-uitkomst van de solver).
+    - `isDdsOpen: boolean` (in-/uitklapbaarheid van het analysepaneel).
+  - `useEffect`-hook toegevoegd die `berekenDDS(deal, troef)` asynchroon triggert wanneer de speeltafel wordt geopend of wanneer de slag wijzigt.
+  - Vangt fouten en ontbrekende data defensief af (`catch`) zonder dat de speeltafel crasht conform Bevroren Beslispunt 2.
+  - `PlayTableProps` uitgebreid met optionele `deal?: Deal`, `initialDdsOpen?: boolean`, en `initialDdsResultaat?: DdsResultaat | null`.
 
+- **Fase 4: In- en Uitklapbaar DDS Analysepaneel (`src/ui/components/PlayTable.tsx`):**
 
+  - Clean UI-widget geplaatst tussen de HUD-statusbalk en de groene speeltafel.
+  - Bevat een toggle-knop ('Inklappen' / 'Uitklappen') en geanimeerde laadbadge ('Analyseren...') bij actieve berekening.
+  - Toont de maximale slagen per partij (`NZ max: X slagen` en `OW max: Y slagen`) voor de actieve troefsoort.
+  - Toont de volledige 20-cell Double Dummy Matrix (Noord, Oost, Zuid, West over ♠, ♥, ♦, ♣, SA), met visuele accentuering voor de speler die aan de beurt is (`aanDeBeurt`).
+  - Bridge-jargon conform reglement: symbolen ♠, ♥, ♦, ♣, SA en Nederlandse kleurnamen.
 
+- **GameTable Integratie (`src/ui/components/GameTable.tsx`):**
 
+  - `GameTable` slaat de initiële 52-kaarten deal op in de state (`deal`) en geeft deze door aan `PlayTable`.
+  - Ververst de deal automatisch bij een herstart van het spel (`handleNieuwSpel`).
+
+- **Card component robuustheid (`src/ui/Card.tsx`):**
+
+  - `Card.tsx` versterkt met `Rang.Tien` fallback voor `'T'` notatie uit toernooibestanden.
+
+- **Component-tests (Grondregel B2, `test/play-table.test.tsx`):**
+
+  - Red-fase doorlopen (tests faalden vooraf op ontbrekende UI-elementen).
+  - 5 nieuwe unit/component tests toegevoegd voor Sessie 35:
+    1. Toont het DDS analysepaneel met titel, `data-testid="dds-panel"` en bridge-symbolen.
+    2. Toont maximale slagen per partij (NZ en OW) voor de actieve troefsoort.
+    3. Ondersteunt in- en uitklapbaarheid via `initialDdsOpen` (DOM-filtering en knoptekst).
+    4. Toont laadstatus (Analyseren...) wanneer berekening actief is.
+    5. Robuust tegen ontbrekende of onvolledige dealdata (Punt 2 non-blocking: geen crash).
+
+- **Stap 4a (Clean up) & Poortwachter (B4):**
+
+  - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
+  - `npm test`: 417 tests groen over 25 test suites.
+  - `compile_applet`: Build succeeded.
+
+**Poortwachter-verificatie:**
+
+```
+npm test        →  417 tests groen over 25 test suites (412 + 5 = 417)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **Zuivere Scheiding met Engine (Bevroren Beslispunt 1).** `PlayTable.tsx` berekent zelf niets en roept uitsluitend de asynchrone wrapper `berekenDDS` aan uit `src/engine/double-dummy.ts`.
+- **Non-blocking & Graceful Fallback (Bevroren Beslispunt 2).** Asynchrone Promise-afhandeling met actieve laadstatus ('Analyseren...') voorkomt bevriezen van de UI en crasht nimmer op ontbrekende kaartdata.
+- **Inklapbaar DDS-paneel.** De speler kan te allen tijde de Double Dummy analyse in- of uitklappen om schermruimte te besparen of valsspelen / hulplijnen naar wens te verbergen.
+
+#### Wat is open
+
+- PBN-bestand import/export interface.
+- Mogelijkheid om per speelbare kaart in de hand een dynamische markering (min-max te behalen slagen bij uitspelen van díe kaart) te tonen.

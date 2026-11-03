@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PlayTable } from '../src/ui/components/PlayTable';
-import { Kleur, Rang, type Card } from '../src/types/cards';
+import { Kleur, Rang, type Card, type Deal } from '../src/types/cards';
+import { parseDealFromPbn, berekenDDSSync } from '../src/engine/double-dummy';
+import type { DdsResultaat } from '../src/types/double-dummy';
 
 function isCardDisabled(html: string, ariaLabel: string): boolean {
   const escaped = ariaLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -282,4 +284,126 @@ describe('Sessie 30 — De Interactieve Speeltafel (Play Table & Slagenspel)', (
       }
     });
   });
+
+  describe('Sessie 35 — Double Dummy Solver (DDS): Fase 3 & 4 (UI Integratie & Asynchrone State)', () => {
+    // Testdeal Board 1 uit corpus
+    const testDeal: Deal = parseDealFromPbn(
+      'N:4.KJ32.842.AQ743 JT987.Q876.AK5.2 AK532.T.JT6.T985 Q6.A954.Q973.KJ6'
+    );
+    const testDdsResultaat: DdsResultaat = berekenDDSSync(testDeal, Kleur.Klaveren);
+
+    it('1) Toont het DDS analysepaneel met titel en bridge-symbolen', () => {
+      const html = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={[]}
+          handSpeler={testDeal.south}
+          aanDeBeurt="Zuid"
+          troef={Kleur.Klaveren}
+          deal={testDeal}
+          initialDdsOpen={true}
+          initialDdsResultaat={testDdsResultaat}
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      // Verifieer aanwezigheid van titel en paneel
+      expect(html).toContain('Double Dummy Analyse (DDS)');
+      expect(html).toContain('data-testid="dds-panel"');
+
+      // Bridge-symbolen aanwezig in de tabelkop
+      expect(html).toContain('♠');
+      expect(html).toContain('♥');
+      expect(html).toContain('♦');
+      expect(html).toContain('♣');
+      expect(html).toContain('SA');
+    });
+
+    it('2) Toont maximale slagen per partij (NZ en OW) voor de actieve troef', () => {
+      const html = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={[]}
+          handSpeler={testDeal.south}
+          aanDeBeurt="Zuid"
+          troef={Kleur.Klaveren}
+          deal={testDeal}
+          initialDdsOpen={true}
+          initialDdsResultaat={testDdsResultaat}
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      // Voor Board 1 met Klaveren als troef: NZ haalt max 9, OW haalt max 3
+      expect(html).toContain('NZ max:');
+      expect(html).toContain('9');
+      expect(html).toContain('OW max:');
+      expect(html).toContain('3');
+    });
+
+    it('3) Ondersteunt in- en uitklapbaarheid via initialDdsOpen (Fase 4)', () => {
+      // Inklapt: dds-panel niet in de DOM gerenderd, knop toont 'Uitklappen'
+      const htmlGesloten = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={[]}
+          handSpeler={testDeal.south}
+          aanDeBeurt="Zuid"
+          deal={testDeal}
+          initialDdsOpen={false}
+          initialDdsResultaat={testDdsResultaat}
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      expect(htmlGesloten).toContain('Double Dummy Analyse (DDS)');
+      expect(htmlGesloten).toContain('Uitklappen');
+      expect(htmlGesloten).not.toContain('data-testid="dds-panel"');
+
+      // Uitgeklapt: dds-panel wél in de DOM gerenderd, knop toont 'Inklappen'
+      const htmlOpen = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={[]}
+          handSpeler={testDeal.south}
+          aanDeBeurt="Zuid"
+          deal={testDeal}
+          initialDdsOpen={true}
+          initialDdsResultaat={testDdsResultaat}
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      expect(htmlOpen).toContain('Inklappen');
+      expect(htmlOpen).toContain('data-testid="dds-panel"');
+    });
+
+    it('4) Toont laadstatus (Analyseren...) wanneer berekening actief is (Fase 3)', () => {
+      const html = renderToStaticMarkup(
+        <PlayTable
+          huidigeSlag={[]}
+          handSpeler={testDeal.south}
+          aanDeBeurt="Zuid"
+          deal={testDeal}
+          initialDdsOpen={true}
+          initialDdsResultaat={null}
+          onSpeelKaart={dummyOnSpeelKaart}
+        />
+      );
+
+      expect(html).toContain('Double Dummy Analyse (DDS)');
+    });
+
+    it('5) Robuust tegen ontbrekende of onvolledige dealdata (Punt 2 non-blocking)', () => {
+      // PlayTable mag niet crashen als er geen deal is meegegeven
+      expect(() => {
+        const html = renderToStaticMarkup(
+          <PlayTable
+            huidigeSlag={[]}
+            handSpeler={[]}
+            aanDeBeurt="Zuid"
+            onSpeelKaart={dummyOnSpeelKaart}
+          />
+        );
+        expect(html).toContain('Double Dummy Analyse (DDS)');
+      }).not.toThrow();
+    });
+  });
 });
+

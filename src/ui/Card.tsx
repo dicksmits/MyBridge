@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { Kaart } from '../types/cards';
+import { Rang, type Kaart } from '../types/cards';
 import {
   KLEUR_SYMBOLEN,
   KLEUR_NAMEN,
@@ -23,8 +23,12 @@ export function Card({
   disabled = false,
 }: CardProps): ReactElement {
   const isRood = isRodeKleur(kaart.kleur);
-  const symbool = KLEUR_SYMBOLEN[kaart.kleur];
-  const rangInfo = RANG_NEDERLANDS[kaart.rang];
+  const symbool = KLEUR_SYMBOLEN[kaart.kleur] || '♠';
+  const rangKey = kaart.rang === ('T' as unknown as Rang) ? Rang.Tien : kaart.rang;
+  const rangInfo = RANG_NEDERLANDS[rangKey] ?? {
+    letter: String(kaart.rang),
+    naam: String(kaart.rang),
+  };
 
   const sizeClasses = {
     sm: 'w-7 h-10 text-xs rounded',

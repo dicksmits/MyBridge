@@ -8,7 +8,7 @@ import {
   type BiedCall,
   type Speler,
 } from '../../types/bidding';
-import { Kleur as CardsKleur, type Card } from '../../types/cards';
+import { Kleur as CardsKleur, type Card, type Deal } from '../../types/cards';
 import type { Kaart as PlayKaart, Kleur as PlayKleur, Rang as PlayRang } from '../../types/play';
 import {
   isContractCompleted,
@@ -148,6 +148,15 @@ export function GameTable({
   onStatusChange,
 }: GameTableProps): ReactElement {
   const [handen, setHanden] = useState(() => initialHanden ?? generateNewDeal());
+  const [deal, setDeal] = useState<Deal>(() => {
+    const d = initialHanden ?? generateNewDeal();
+    return {
+      north: [...d.Noord],
+      east: [...d.Oost],
+      south: [...d.Zuid],
+      west: [...d.West],
+    };
+  });
   const [biedingen, setBiedingen] = useState<readonly Bid[]>(initialBiedingen);
   const [huidigeSlag, setHuidigeSlag] = useState<{ speler: string; kaart: Card }[]>([]);
   const [slagenStand, setSlagenStand] = useState({ nz: 0, ow: 0 });
@@ -259,7 +268,14 @@ export function GameTable({
   };
 
   const handleNieuwSpel = () => {
-    setHanden(generateNewDeal());
+    const nieuw = generateNewDeal();
+    setHanden(nieuw);
+    setDeal({
+      north: [...nieuw.Noord],
+      east: [...nieuw.Oost],
+      south: [...nieuw.Zuid],
+      west: [...nieuw.West],
+    });
     setBiedingen([]);
     setHuidigeSlag([]);
     setSlagenStand({ nz: 0, ow: 0 });
@@ -412,6 +428,7 @@ export function GameTable({
           onSpeelKaart={handleSpeelKaart}
           troef={veilingStatus.troef}
           alleHanden={handen}
+          deal={deal}
           slagenStand={slagenStand}
           contract={veilingStatus.contractString}
           onVolgendeSlag={handleVolgendeSlag}
