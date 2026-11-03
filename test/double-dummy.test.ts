@@ -15,7 +15,13 @@ import {
   converteerDealNaarDdsFormaat,
   berekenDDS,
   berekenDDSSync,
+  isWasmDdsAvailable,
+  setWasmDdsEnabled,
 } from '../src/engine/double-dummy';
+import {
+  isDdsEnvironmentSupported,
+  loadDdsWasmModule,
+} from '../src/engine/wasm/ddsLoader';
 import { Kleur, Rang, type Deal } from '../src/types/cards';
 import type {
   Denominatie,
@@ -469,5 +475,83 @@ describe('Sessie 19 — Double Dummy Solver (DDS) & Par-score Engine', () => {
       expect(JSON.stringify(deal)).toBe(origineel);
     });
   });
+
+  describe('Sessie 36 — Integratie van de officiële WebAssembly-module (DDS)', () => {
+    it('11) isWasmDdsAvailable retourneert een boolean Promise zonder fouten', async () => {
+      const isAvailable = await isWasmDdsAvailable();
+      expect(typeof isAvailable).toBe('boolean');
+    });
+
+    it('12) berekenDDS levert exact resultaat via WASM (of veilige fallback) voor Bo Haglund Board 1', async () => {
+      const deal = maakTestDeal();
+      const result = await berekenDDS(deal, Kleur.Klaveren);
+
+      expect(result).toBeDefined();
+      expect(result.troef).toBe(Kleur.Klaveren);
+      expect(result.slagen.north).toBe(9);
+      expect(result.slagen.south).toBe(9);
+      expect(result.slagen.east).toBe(3);
+      expect(result.slagen.west).toBe(3);
+      expect(result.maxSlagenPartij.ns).toBe(9);
+      expect(result.maxSlagenPartij.ew).toBe(3);
+    });
+
+    it('13) Veilige fallback: wanneer WASM is uitgeschakeld of faalt, valt berekenDDS transparant terug op TypeScript engine', async () => {
+      const deal = maakTestDeal();
+
+      // Schakel WASM expliciet uit om de fallback-path te forceren
+      setWasmDdsEnabled(false);
+      try {
+        const fallbackResult = await berekenDDS(deal, 'sans_atout');
+        expect(fallbackResult).toBeDefined();
+        expect(fallbackResult.troef).toBe('sans_atout');
+        expect(fallbackResult.slagen.north).toBe(6);
+        expect(fallbackResult.slagen.east).toBe(6);
+        expect(fallbackResult.slagen.south).toBe(6);
+        expect(fallbackResult.slagen.west).toBe(7);
+      } finally {
+        setWasmDdsEnabled(true);
+      }
+    });
+
+    it('14) API Contract: berekenDDS retourneert identieke typestructuren en muteert de input deal niet', async () => {
+      const deal = maakTestDeal();
+      const snapshot = JSON.stringify(deal);
+      Object.freeze(deal);
+
+      const result = await berekenDDS(deal, Kleur.Harten);
+      expect(result.ddsFormat).toBeDefined();
+      expect(result.volledigeMatrix).toBeDefined();
+      expect(result.slagen.north).toBe(5);
+      expect(result.slagen.east).toBe(8);
+      expect(JSON.stringify(deal)).toBe(snapshot);
+    });
+
+    it('15) Omgevingsdetectie: weigert WASM-initialisatie als crossOriginIsolated false is of SharedArrayBuffer ontbreekt', async () => {
+      const originalWindow = (globalThis as unknown as { window?: unknown }).window;
+      try {
+        (globalThis as unknown as { window?: { crossOriginIsolated: boolean } }).window = {
+          crossOriginIsolated: false,
+        };
+
+        expect(isDdsEnvironmentSupported()).toBe(false);
+
+        const mod = await loadDdsWasmModule();
+        expect(mod).toBeNull();
+
+        const deal = maakTestDeal();
+        const res = await berekenDDS(deal, 'sans_atout');
+        expect(res).toBeDefined();
+        expect(res.slagen.north).toBe(6);
+      } finally {
+        if (originalWindow === undefined) {
+          delete (globalThis as unknown as { window?: unknown }).window;
+        } else {
+          (globalThis as unknown as { window?: unknown }).window = originalWindow;
+        }
+      }
+    });
+  });
 });
+
 

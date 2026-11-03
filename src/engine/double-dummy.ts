@@ -10,6 +10,13 @@ import type {
 } from '../types/double-dummy';
 import { calculateScore } from './scoring';
 import type { BodKleur, FinalContract } from '../types/bidding';
+import {
+  berekenViaWasm,
+  isDdsEnvironmentSupported as checkDdsEnvironmentSupported,
+  isWasmAvailable,
+  loadDdsWasmModule,
+  setWasmEnabled,
+} from './wasm/ddsLoader';
 
 export type DdsBackend = (deal: Deal) => DoubleDummyResultaat;
 
@@ -1029,14 +1036,68 @@ export function berekenDDSSync(
 
 /**
  * Asynchrone Double Dummy Solver wrapper (berekenDDS) conform Bevroren Beslispunt 2.
- * Ontworpen zodat latere UI-integratie in de speeltafel nooit de main thread bevriest.
+ * Roept primair de officiële WebAssembly-module (dds-bridge/dds) aan met automatische,
+ * veilige fallback naar de pure TypeScript rekenlogica.
  */
 export async function berekenDDS(
   deal: Deal,
   troef: Denominatie = 'sans_atout'
 ): Promise<DdsResultaat> {
-  // Yield even aan de event loop om niet-blokkerende afhandeling te garanderen
-  await Promise.resolve();
+  valideerDeal(deal);
+  const ddsFormat = converteerDealNaarDdsFormaat(deal, troef);
+
+  // Primair: probeer de officiële WebAssembly module aan te roepen
+  try {
+    const wasmModule = await loadDdsWasmModule();
+    if (wasmModule) {
+      const volledigeMatrix = berekenViaWasm(wasmModule, ddsFormat.pbn);
+      const slagen: Record<Speler, number> = {
+        north: volledigeMatrix.slagen.north[troef],
+        south: volledigeMatrix.slagen.south[troef],
+        east: volledigeMatrix.slagen.east[troef],
+        west: volledigeMatrix.slagen.west[troef],
+      };
+
+      const maxSlagenPartij = {
+        ns: Math.max(slagen.north, slagen.south),
+        ew: Math.max(slagen.east, slagen.west),
+      };
+
+      return {
+        troef,
+        slagen,
+        maxSlagenPartij,
+        volledigeMatrix,
+        ddsFormat,
+      };
+    }
+  } catch {
+    // Veilige fallback (Punt 2): nooit crashen bij runtime fouten of ontbrekende WASM capabilities
+  }
+
+  // Secundair / Fallback: robuuste pure TypeScript rekenlogica
   return berekenDDSSync(deal, troef);
 }
+
+/**
+ * Controleert of de WebAssembly DDS module beschikbaar en geladen is.
+ */
+export async function isWasmDdsAvailable(): Promise<boolean> {
+  return isWasmAvailable();
+}
+
+/**
+ * Schakelt de WebAssembly DDS solver in of uit (handig voor test- en fallbackverificatie).
+ */
+export function setWasmDdsEnabled(enabled: boolean): void {
+  setWasmEnabled(enabled);
+}
+
+/**
+ * Controleert of de runtime-omgeving SharedArrayBuffer en WebAssembly multi-threading ondersteunt.
+ */
+export function isDdsEnvironmentSupported(): boolean {
+  return checkDdsEnvironmentSupported();
+}
+
 

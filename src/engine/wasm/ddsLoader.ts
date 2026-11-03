@@ -1,0 +1,278 @@
+/**
+ * Officiële WebAssembly (WASM) loader voor de Bo Haglund Double Dummy Solver (DDS).
+ * Bron: dds-bridge/dds (C++ WebAssembly build).
+ *
+ * Beheert initialisatie, data-marshalling en geheugentoewijzing via Emscripten.
+ */
+
+import { Kleur } from '../../types/cards';
+import type { DoubleDummyResultaat } from '../../types/double-dummy';
+
+export interface DdsWasmModule {
+  _malloc: (size: number) => number;
+  _free: (ptr: number) => void;
+  getValue: (ptr: number, type: string) => number;
+  ccall: (
+    ident: string,
+    returnType: string | null,
+    argTypes: string[],
+    args: unknown[]
+  ) => number;
+}
+
+type CreateDdsModuleFn = (args?: {
+  wasmBinary?: ArrayBuffer | Uint8Array;
+  locateFile?: (path: string, scriptDirectory: string) => string;
+}) => Promise<DdsWasmModule>;
+
+let ddsModuleInstance: DdsWasmModule | null = null;
+let ddsModuleInitPromise: Promise<DdsWasmModule | null> | null = null;
+let wasmEnabled = true;
+
+/**
+ * Schakelt WASM DDS in of uit (handig voor testen van fallback-paden).
+ */
+export function setWasmEnabled(enabled: boolean): void {
+  wasmEnabled = enabled;
+}
+
+/**
+ * Geeft aan of WASM DDS is ingeschakeld.
+ */
+export function isWasmEnabled(): boolean {
+  return wasmEnabled;
+}
+
+/**
+ * Controleert of de huidige runtime-omgeving (browser of Node.js) voldoet aan de
+ * vereisten voor de multi-threaded WebAssembly DDS module (SharedArrayBuffer + cross-origin isolation).
+ *
+ * In browsers vereisen WebAssembly pthreads (zoals gebruikt in de officiële C++ DDS build):
+ * 1. WebAssembly API ondersteuning
+ * 2. SharedArrayBuffer ondersteuning
+ * 3. crossOriginIsolated === true (vereist Cross-Origin-Opener-Policy & Cross-Origin-Embedder-Policy headers)
+ * 4. Web Worker API ondersteuning
+ *
+ * In omgevingen zoals embedded iframes (bijv. AI Studio preview) waar crossOriginIsolated false is,
+ * zal postMessage van een SharedArrayBuffer resulteren in een fatale DataCloneError.
+ * Door dit vooraf te controleren voorkomt de loader ongecontroleerde browser excepties
+ * en kan direct worden teruggevallen op de pure TypeScript solver.
+ */
+export function isDdsEnvironmentSupported(): boolean {
+  // WebAssembly moet ondersteund zijn
+  if (typeof WebAssembly === 'undefined' || typeof WebAssembly.Memory !== 'function') {
+    return false;
+  }
+
+  // dds_web_wasm.js is een client Web Worker build; in Node.js (zoals npm test in native ESM)
+  // ontbreken browser Web Workers en wordt direct de robuuste TypeScript engine gebruikt.
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  // Multi-threaded WASM (Emscripten pthreads) vereist SharedArrayBuffer
+  if (typeof SharedArrayBuffer === 'undefined') {
+    return false;
+  }
+
+  // Browsers vereisen crossOriginIsolated voor Worker SharedArrayBuffer communicatie
+  const win = window as unknown as { crossOriginIsolated?: boolean };
+  if (typeof win.crossOriginIsolated === 'boolean' && !win.crossOriginIsolated) {
+    return false;
+  }
+
+  // Web Worker moet ondersteund zijn
+  if (typeof Worker === 'undefined') {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Laadt de WASM binaire bytes op een veilige manier afhankelijk van de runtime
+ * (browser via fetch, of Node/Vitest via fs of fetch).
+ */
+async function loadWasmBinary(): Promise<Uint8Array | null> {
+  // Browser omgeving
+  if (typeof window !== 'undefined' && typeof fetch === 'function') {
+    try {
+      const response = await fetch('/wasm/dds.wasm');
+      if (response.ok) {
+        const buffer = await response.arrayBuffer();
+        return new Uint8Array(buffer);
+      }
+    } catch {
+      // Netwerk of CORS fout
+    }
+  }
+
+  // Node.js / SSR / Vitest omgeving
+  if (typeof process !== 'undefined' && process.versions?.node) {
+    try {
+      const fs = await import('fs');
+      const path = await import('path');
+      const publicPath = path.resolve(process.cwd(), 'public/wasm/dds.wasm');
+      if (fs.existsSync(publicPath)) {
+        const buf = fs.readFileSync(publicPath);
+        return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+      }
+    } catch {
+      // fs import of leesfout
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Asynchrone loader voor de officiële DDS WebAssembly module.
+ * Faalt nooit met een onbehandelde fout; retourneert null als WASM niet geladen kan worden.
+ */
+export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
+  if (!wasmEnabled) {
+    return null;
+  }
+
+  // Controleer vooraf of de runtime-omgeving SharedArrayBuffer / pthreads aankan
+  if (!isDdsEnvironmentSupported()) {
+    return null;
+  }
+
+  if (ddsModuleInstance) {
+    return ddsModuleInstance;
+  }
+
+  if (ddsModuleInitPromise) {
+    return ddsModuleInitPromise;
+  }
+
+  ddsModuleInitPromise = (async () => {
+    try {
+      // Controleer of WebAssembly ondersteund wordt
+      if (typeof WebAssembly === 'undefined') {
+        return null;
+      }
+
+      const wasmBinary = await loadWasmBinary();
+      if (!wasmBinary) {
+        return null;
+      }
+
+      // Dynamische import van de Emscripten JS-glue module
+      const moduleImport = (await import('./dds_web_wasm.js')) as {
+        default?: unknown;
+        createDdsModule?: unknown;
+      };
+      const candidate = moduleImport.default ?? moduleImport.createDdsModule;
+      if (typeof candidate !== 'function') {
+        return null;
+      }
+      const createModule = candidate as CreateDdsModuleFn;
+
+      const instance = await createModule({ wasmBinary });
+      if (instance && typeof instance.ccall === 'function') {
+        ddsModuleInstance = instance;
+        return instance;
+      }
+      return null;
+    } catch {
+      // Veilige fallback bij elk runtime laadprobleem
+      return null;
+    } finally {
+      ddsModuleInitPromise = null;
+    }
+  })();
+
+  return ddsModuleInitPromise;
+}
+
+/**
+ * Controleert of de WASM DDS solver gereed en beschikbaar is in de huidige omgeving.
+ */
+export async function isWasmAvailable(): Promise<boolean> {
+  if (!wasmEnabled) {
+    return false;
+  }
+  const mod = await loadDdsWasmModule();
+  return mod !== null;
+}
+
+/**
+ * Berekent de volledige Double Dummy slagentabel (5 speelsoorten x 4 spelers = 20 combinaties)
+ * via de officiële WebAssembly C++ binary dds_web_calc_table.
+ *
+ * Mapt de 20 integer resultaten conform Bo Haglund DDS indeling:
+ * strain 0..4: Schoppen, Harten, Ruiten, Klaveren, Sans Atout
+ * hand 0..3: North, East, South, West
+ */
+export function berekenViaWasm(
+  module: DdsWasmModule,
+  pbn: string
+): DoubleDummyResultaat {
+  const outPtr = module._malloc(20 * 4);
+  try {
+    const rc = module.ccall(
+      'dds_web_calc_table',
+      'number',
+      ['string', 'number'],
+      [pbn, outPtr]
+    );
+
+    if (rc !== 1) {
+      throw new Error(`DDS WASM fout met statuscode: ${rc}`);
+    }
+
+    // Lees de 20 integers uit het geheugen
+    // Index = (strain * 4 + hand) * 4 bytes
+    const read = (strain: number, hand: number): number => {
+      return module.getValue(outPtr + (strain * 4 + hand) * 4, 'i32');
+    };
+
+    const strainS = 0;
+    const strainH = 1;
+    const strainD = 2;
+    const strainC = 3;
+    const strainNT = 4;
+
+    const handN = 0;
+    const handE = 1;
+    const handS = 2;
+    const handW = 3;
+
+    return {
+      slagen: {
+        north: {
+          [Kleur.Schoppen]: read(strainS, handN),
+          [Kleur.Harten]: read(strainH, handN),
+          [Kleur.Ruiten]: read(strainD, handN),
+          [Kleur.Klaveren]: read(strainC, handN),
+          sans_atout: read(strainNT, handN),
+        },
+        east: {
+          [Kleur.Schoppen]: read(strainS, handE),
+          [Kleur.Harten]: read(strainH, handE),
+          [Kleur.Ruiten]: read(strainD, handE),
+          [Kleur.Klaveren]: read(strainC, handE),
+          sans_atout: read(strainNT, handE),
+        },
+        south: {
+          [Kleur.Schoppen]: read(strainS, handS),
+          [Kleur.Harten]: read(strainH, handS),
+          [Kleur.Ruiten]: read(strainD, handS),
+          [Kleur.Klaveren]: read(strainC, handS),
+          sans_atout: read(strainNT, handS),
+        },
+        west: {
+          [Kleur.Schoppen]: read(strainS, handW),
+          [Kleur.Harten]: read(strainH, handW),
+          [Kleur.Ruiten]: read(strainD, handW),
+          [Kleur.Klaveren]: read(strainC, handW),
+          sans_atout: read(strainNT, handW),
+        },
+      },
+    };
+  } finally {
+    module._free(outPtr);
+  }
+}

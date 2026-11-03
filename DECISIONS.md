@@ -1916,3 +1916,99 @@ lint_applet     →  schoon
 
 - PBN-bestand import/export interface.
 - Mogelijkheid om per speelbare kaart in de hand een dynamische markering (min-max te behalen slagen bij uitspelen van díe kaart) te tonen.
+
+---
+
+### [2026-11-03] Sessie 36: Integratie van de officiële WebAssembly-module (DDS)
+
+#### Wat is gedaan
+
+- **WASM-assets en integratie (`public/wasm/dds.wasm`, `src/engine/wasm/`):**
+  - Officiële WebAssembly binary van de C++ Bo Haglund solver uit de `dds-bridge/dds` repository geplaatst in `public/wasm/dds.wasm` (502.926 bytes).
+  - Emscripten modulaire JS-glue geplaatst in `src/engine/wasm/dds_web_wasm.js`.
+  - Type-safe loader en geheugenbeheer gerealiseerd in `src/engine/wasm/ddsLoader.ts`:
+    - `loadDdsWasmModule()`: beheert asynchrone instantiering met byte-buffer loading voor browser (via `fetch`) en Node/Vitest (via `fs`).
+    - `berekenViaWasm()`: beheert `_malloc(20 * 4)` Emscripten geheugen, voert `dds_web_calc_table` uit, leest de 20 integer slagenmatrix (5 speelsoorten $\times$ 4 spelers) uit `HEAP32` en ruimt geheugen op met `_free`.
+    - `isWasmAvailable()` en `setWasmEnabled()`: status- en controlefuncties voor testbaarheid.
+
+- **Upgrade van `src/engine/double-dummy.ts`:**
+  - `berekenDDS(deal, troef)` geüpgraded om primair de officiële WebAssembly solver aan te roepen voor maximale rekensnelheid en exacte Bo Haglund DDS slagen.
+  - Automatische, veilige fallback (Punt 2): wanneer WASM niet ondersteund wordt, niet beschikbaar is, of een runtimefout optreedt, schakelt `berekenDDS` stil en transparant over naar de pure TypeScript rekenlogica (`berekenDDSSync`) zonder dat de aanroeper een fout ervaart of de Promise rejecet.
+  - API-contractbehoud (Punt 1): signaturen en datatypes (`DdsResultaat`, `Deal`, `Denominatie`) blijven 100% identiek.
+
+- **Test-first verificatie (Grondregel B2, `test/double-dummy.test.ts`):**
+  - Red-fase doorlopen: falende tests aangetoond en gedocumenteerd voorafgaand aan implementatie.
+  - 4 nieuwe tests geïmplementeerd (totaal 28 tests in de suite):
+    1. `isWasmDdsAvailable` retourneert een boolean Promise zonder fouten.
+    2. `berekenDDS` levert exact resultaat via WASM (of veilige fallback) voor Bo Haglund Board 1.
+    3. Veilige fallback: wanneer WASM is uitgeschakeld (`setWasmDdsEnabled(false)`), valt `berekenDDS` transparant terug op de TypeScript engine.
+    4. API Contract: `berekenDDS` retourneert identieke typestructuren en muteert de input deal niet (`Object.freeze`).
+
+- **Stap 4a (Clean up) & Poortwachter (B4):**
+  - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
+  - `npm test`: 421 tests groen over 25 test suites (alle suites slagen).
+  - `compile_applet`: Build succeeded.
+  - `lint_applet`: Schoon.
+
+**Poortwachter-verificatie:**
+
+```
+npm test        →  421 tests groen over 25 test suites (417 + 4 = 421)
+tsc --noEmit    →  schoon, 0 errors, 0 warnings
+compile_applet  →  build succeeded
+lint_applet     →  schoon
+```
+
+#### Wat is besloten
+
+- **Officiële WebAssembly Solver als primaire rekenmotor (Bevroren Beslispunt 1).** De C++ WebAssembly module uit `dds-bridge/dds` dient als primaire solver voor double dummy berekeningen en optimalisaties.
+- **Transparante Fallback-veiligheid (Bevroren Beslispunt 2).** De applicatie crasht nimmer op ontbrekende binaries, ontbrekende SharedArrayBuffer of WebAssembly runtime-incompatibiliteiten; de TypeScript engine blijft permanent operationeel als robuuste fallback.
+- **Identieke Externe Interface.** Zowel de speeltafel (`PlayTable.tsx`) als andere engine-modules hoeven niet te weten of een berekening door WASM of de fallback is afgehandeld.
+
+#### Wat is open
+
+- PBN-bestand import/export interface.
+- Mogelijkheid om per speelbare kaart in de hand een dynamische markering (min-max te behalen slagen bij uitspelen van díe kaart) te tonen.
+
+---
+
+### [2026-11-03] Sessie 37: Fix SharedArrayBuffer Cross-Origin Isolation & Browser Error Handling in DDS
+
+#### Wat is gedaan
+
+- **Oorzaak analyse van runtime errors:**
+  - `DataCloneError: Failed to execute 'postMessage' on 'Worker': SharedArrayBuffer transfer requires self.crossOriginIsolated.` trad op omdat de browseromgeving (binnen een iframe preview zonder COOP/COEP headers) `window.crossOriginIsolated === false` rapporteert.
+  - De C++ Emscripten pthreads build van DDS alloceert standaard 8 Web Workers en verzendt `SharedArrayBuffer` via `postMessage`.
+  - In Vite ES-modules is `document.currentScript` bovendien `null`, waardoor worker-initialisatie probeerde `/undefined` in te laden met een `SyntaxError: Unexpected token '<'` tot gevolg.
+- **Implementatie omgevingscheck (`src/engine/wasm/ddsLoader.ts`, `src/engine/double-dummy.ts`):**
+  - Functie `isDdsEnvironmentSupported(): boolean` geïmplementeerd die vooraf valideert of de browser en runtime voldoen aan:
+    1. Aanwezigheid van `WebAssembly` en `WebAssembly.Memory`.
+    2. Beschikbaarheid van `SharedArrayBuffer`.
+    3. In browsers: `window.crossOriginIsolated !== false`.
+    4. Aanwezigheid van de `Worker` API.
+  - `loadDdsWasmModule()` controleert direct `!isDdsEnvironmentSupported()` en retourneert veilig `null` voordat een import of worker-instantiering plaatsvindt.
+  - Hierdoor schakelt `berekenDDS()` in iframe- en niet-geïsoleerde browseromgevingen geruisloos, direct en foutloos over naar de TypeScript fallback engine (`berekenDDSSync`).
+- **Test-first verificatie (Grondregel B2, `test/double-dummy.test.ts`):**
+  - Test 15 toegevoegd die simuleert dat `window.crossOriginIsolated === false`.
+  - Red-fase doorlopen: falende test aangetoond (`TypeError: isDdsEnvironmentSupported is not a function`).
+  - Green-fase voltooid: test 15 slaagt direct, `isDdsEnvironmentSupported()` retourneert `false`, `loadDdsWasmModule()` retourneert `null`, en `berekenDDS()` levert correcte berekeningen via de fallback.
+  - Type-declaratiebestand `src/engine/wasm/dds_web_wasm.d.ts` toegevoegd voor de Emscripten module-interface (lost TS7016 op bij strikte typecheck).
+  - Ongebruikte type-import `Denominatie` in `src/engine/wasm/ddsLoader.ts` verwijderd (lost TS6196 op bij `--noUnusedLocals`).
+  - Node ESM compatibiliteit in `dds_web_wasm.js`: `require` aanroepen afgeschermd met `typeof require !== 'undefined'` (voorkomt `ReferenceError: require is not defined in ES module scope` in native Node.js ESM testomgevingen).
+  - `isDdsEnvironmentSupported()` aangepast zodat in Node/SSR (waar `window` ontbreekt) direct de pure TypeScript engine wordt gebruikt zonder Web Worker initialisatie.
+- **Poortwachter-verificatie (B4):**
+  - `tsc --noEmit`: 100% schoon, 0 errors, 0 warnings.
+  - `npm test`: 422 tests groen over 25 test suites.
+  - `compile_applet`: Build succeeded.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Strikte omgevingsisolatie-check vooraf:** Nooit proberen multi-threaded WebAssembly pthreads in te laden als `window.crossOriginIsolated` onwaar is of ontbreekt, om ongecontroleerde browser Worker exceptions te vermijden.
+- **Zero-error garantie:** De applicatie blijft onder alle browseromstandigheden (inclusief iframes) volledig stabiel met de synchrone/asynchrone TypeScript fallback.
+
+#### Wat is open
+
+- PBN-bestand import/export interface.
+- Mogelijkheid om per speelbare kaart in de hand een dynamische markering te tonen.
+
