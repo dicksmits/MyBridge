@@ -128,7 +128,11 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 34: Integratie DDS in speeltafel
+Sessie 34: Integratie DDS in speeltafel:
+
+- [ ] Fase 1: Architectuur & Bridge-Data Omzetting (De Engine-kant)
+
+- [ ] Fase 2: De Solver Wrapper & WebAssembly / JS Interfacing
 
 ---------
 
