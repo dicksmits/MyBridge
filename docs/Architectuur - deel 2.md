@@ -55,3 +55,25 @@ Om MyBridge op termijn uit te breiden naar een platform waar spelers niet fysiek
 - **Asynchrone Berichtpassing:** De `Speler`-interface kan worden geïmplementeerd als een netwerk-adapter (`RemoteNetworkSpeler`), die wacht op een binnenkomend netwerkpacket in plaats van een lokale muisklik of robot-algoritme.
 
 - *Nota bene:* De exacte netwerktopologie en protocollen (bijv. JSON-RPC over WebSockets) worden in een latere fase afzonderlijk gespecificeerd, maar de architectuur houdt hier nu al rekening mee door geen directe koppeling te leggen tussen de UI-laag en de besluitvorming van een speler.
+
+## 4. De Trainingsomgeving & Analytische Doelstellingen
+
+Naast het spelen tegen de computer is **MyBridge** primair ontworpen als een hoogwaardig, professioneel trainingsinstrument voor bridgers. De architectuur ondersteunt de volgende geavanceerde trainingsfunctionaliteiten:
+
+### A. Naspelen en Analyseren (Clubavonden & PBN)
+
+* **Replay & Import:** Dankzij de ingebouwde PBN-import kan een speler de spellen van de eigen clubavond (bijv. geëxporteerd uit NBB-systemen of Bridge-It) direct inladen om specifieke spellen na te spelen en te analyseren.
+* **Double Dummy Ondersteuning:** Via de geïntegreerde WebAssembly Double Dummy Solver kan per slag of per kaart direct worden ingezien wat het theoretisch maximale resultaat was (bijv. hoeveel slagen er gehaald konden worden met een bepaalde snit of door slim te introeven).
+
+### B. Terugnemen en Opnieuw Proberen (Time Travel / Undo)
+
+* **Immutabele State Machine:** Omdat de core-engine functioneel en immutabel is opgebouwd, wordt er intern een history-stack bijgehouden van alle biedingen en gespeelde slagen.
+* **Alternatieve Lijnen Testen:** Een speler kan een zet of bod "terugnemen" (undo) en vanaf dat punt een alternatieve lijn uitproberen om te zien hoe het spel zich anders ontwikkelt.
+
+### C. Biedsystemen Maken en Testen
+
+* **Configureerbare Conventies:** De architectuur biedt ruimte om biedregels en conventies modulair in te richten. Hierdoor kunnen paren hun eigen systeem (of specifieke afspraken) testen en simuleren tegen robots die volgens dezelfde systemen bieden.
+
+### D. Bidding Practice met een Menselijke Partner via Netwerk
+
+* **Remote Samenwerking:** Door de abstracte `Speler`-interface kan een lokale menselijke speler gekoppeld worden aan een partner op afstand via een netwerklaag (WebSockets / TCP/IP, vergelijkbaar met BBO of Stepbridge). Hierdoor kunnen partners samen biedingsessies draaien en hun afspraken aanscherpen.
