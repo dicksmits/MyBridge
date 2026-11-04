@@ -59,7 +59,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | De Speler-Interface (`Speler`, `MensSpeler` & `RobotSpeler`)                                                                                                                                               | ✅ Sessie 39 afgerond  - 14 tests                                                                             |
 | Fundament: Gelaagde AI-pipeline voor de Robot (Afspel)                                                                                                                                                     | ✅ Sessie 40 afgerond  - 14 tests                                                                             |
 | Koppeling WASM DDS-solver aan Laag 3 van de AI-pipeline                                                                                                                                                    | ✅ Sessie 41 afgerond  - 7 tests                                                                              |
-|                                                                                                                                                                                                            |                                                                                                              |
+| De Centrale Speeltafel & Game Loop (engine)                                                                                                                                                                | ✅ Sessie 42 afgerond  - 8 tests                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
@@ -144,7 +144,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 42: De Centrale Speeltafel & Game Loop
+Sessie 43: Koppeling van de Bied-fase aan de UI
 
 ---------
 

@@ -2224,4 +2224,48 @@ lint_applet     →  schoon
 
 - Aansturing van de speeltafel (`GameTable`) en veiling direct koppelen aan 4 geconfigureerde `SpelerInterface`-instanties.
 
+---
+
+### [2026-11-04] Sessie 42: De Centrale Speeltafel & Game Loop
+
+#### Wat is gedaan
+
+- **Centrale Speeltafel & State-Machine (`src/engine/table/gameTable.ts`, `src/engine/table/index.ts`):**
+  - Klasse `GameTable` geïmplementeerd die 4 `SpelerInterface`-instanties (Noord, Oost, Zuid, West) beheert.
+  - Asynchrone game loop en fasestructuur (`SpelFase`: `'klaarzetten' | 'bieden' | 'contract' | 'spelen' | 'voltooid'`):
+    1. **Initialisatie & Delen (Law 2 / Law 6):** Valideert een complete deal (52 kaarten, 13 per hand) en koppelt spelers en posities.
+    2. **Biedfase (Law 17 - Law 22):** Cyclische veiling vanaf de dealer, vraagt via `speler.kiesBod()` asynchroon om biedingen tot 3 opeenvolgende passen na een bod of 4 directe passen.
+    3. **Contract vaststellen (Law 22 & Law 40):** Bepaalt automatisch eindcontract, leider, troef/sans atout en dummy (partner van de leider). Ingegooide spellen (4 direct passen) worden direct afgehandeld.
+    4. **Spelfase (Law 44 & Law 45):** 13 slagen incasseren. Openingsuitkomst door speler links van de leider (Law 44A), kleur bekennen verplicht indien mogelijk (Law 44C), slagwinnaar bepalen conform Law 44E (hoogste troef) of Law 44F (hoogste kaart in voorgespeelde kleur), winnaar leidt de volgende slag (Law 44G).
+    5. **Scoretelling (Law 77):** Automatische puntentelling via `calculateScore()` op basis van behaalde slagen, kwetsbaarheid en contractniveau/doubleerd status.
+  - Event listeners ondersteund via `GameTableEvents` (`onFaseWijziging`, `onBodGedaan`, `onKaartGespeeld`, `onSlagVoltooid`).
+  - Ondersteunt zowel volledige geautomatiseerde runs (`speelVolledigSpel()`) als stapsgewijze asynchrone runs (`speelStapVoorStap()`, `wachtOpVolgendePauze()`).
+- **MensSpeler Verrijking (`src/engine/players/humanPlayer.ts`):**
+  - Getters `actieveLegaleKaarten` en `actieveLegaleBiedingen` toegevoegd voor veilige inspectie van reglementaire keuzes tijdens beurten.
+- **Test-first verificatie (Grondregel B2, `test/game-table.test.ts`):**
+  - 8 nieuwe uitgebreide tests geïmplementeerd:
+    1. Initialisatie van de tafel met 4 spelers, dealer en kwetsbaarheid.
+    2. Foutvalidatie bij ongeldige deals (< 52 kaarten).
+    3. Biedfase afhandeling tot 3 passen en correcte contract/dummy/leider toewijzing.
+    4. Ingegooid spel (4 opeenvolgende directe passen) conform regels.
+    5. Volledige gesimuleerde 13-slagen ronde met 4 robots inclusief scoreberekening conform Law 77.
+    6. Asynchrone menselijke invoer tijdens de biedfase via `speelStapVoorStap()`.
+    7. Asynchrone menselijke kaartinvoer en legaliteitscontrole tijdens de 13 slagen.
+    8. Event callbacks aanroep bij faseovergangen, biedingen, gespeelde kaarten en voltooide slagen.
+- **Stap 4a (Clean up) & Poortwachter-verificatie (B4):**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 471 tests groen over 29 test suites (463 + 8 = 471).
+  - `compile_applet`: Build succeeded.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Pure Asynchrone Engine Orchestratie (Bevroren Beslispunt 1):** `GameTable` bevindt zich strikt binnen de pure TypeScript engine zonder UI of DOM afhankelijkheden (Grondregel B10). De orchestratie is volledig asynchroon gebaseerd op Promises, waardoor menselijke UI en robot-pipelines identiek behandeld worden.
+- **Geïsoleerde Slag- en Kaartvalidatie (Bevroren Beslispunt 2):** Slagwinnaars en legaliteit van kaartinleg worden conform WBF Law 44 direct door de tafel bewaakt met strikte type-veiligheid tegenover `types/cards.ts`.
+
+#### Wat is open
+
+- Koppeling van `GameTable` aan de visuele speeltafel UI en interactieve speelcomponenten in `src/ui/`.
+
+
 

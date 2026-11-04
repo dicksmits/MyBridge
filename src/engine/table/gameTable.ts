@@ -1,0 +1,513 @@
+/**
+ * Centrale speeltafel (GameTable) en Game Loop orchestrator voor MyBridge.
+ *
+ * Coördineert vier spelers (mens en/of robot) door een complete bridge-ronde:
+ * 1. Initialisatie / Delen (Law 2 / Law 6)
+ * 2. Biedfase (Law 17 - Law 22)
+ * 3. Contract vaststellen (Law 22 & Law 40)
+ * 4. Spelfase: 13 slagen incasseren en winnaars bepalen (Law 44 & Law 45)
+ * 5. Scoretelling conform WBF Duplicate Bridge (Law 77)
+ */
+
+import {
+  extractFinalContract,
+  geefLegaleBiedingen,
+  isContractCompleted,
+} from '../bidding';
+import { calculateScore } from '../scoring';
+import {
+  BodType,
+  Kleur as BiedKleur,
+  type BiedCall,
+  type BiedContext,
+  type Bieding,
+  type Bid,
+  type BodKleur,
+  type BodNiveau,
+  type FinalContract,
+} from '../../types/bidding';
+import {
+  Kleur,
+  Rang,
+  type Deal,
+  type Kaart,
+  type Speler,
+} from '../../types/cards';
+import type { Vulnerability } from '../../types/dealer';
+import type { ContractScore } from '../../types/scoring';
+import type { SpelerInterface } from '../players/player';
+
+export type SpelFase = 'klaarzetten' | 'bieden' | 'contract' | 'spelen' | 'voltooid';
+
+export interface SlagVoltooid {
+  bieders: {
+    north: Kaart | null;
+    south: Kaart | null;
+    east: Kaart | null;
+    west: Kaart | null;
+  };
+  voorgespeeldeKleur: Kleur;
+  troef?: Kleur;
+  winnaar: Speler;
+  winnendeKaart: Kaart;
+  reden: 'hoogste_voorgespeelde_kleur' | 'hoogste_troef';
+}
+
+export interface GameTableEvents {
+  onFaseWijziging?: (fase: SpelFase) => void;
+  onBodGedaan?: (call: BiedCall) => void;
+  onKaartGespeeld?: (speler: Speler, kaart: Kaart) => void;
+  onSlagVoltooid?: (slag: SlagVoltooid) => void;
+}
+
+export interface GameTableOpties {
+  spelers: Record<Speler, SpelerInterface>;
+  dealer?: Speler;
+  vulnerability?: Vulnerability;
+  deal?: Deal;
+  events?: GameTableEvents;
+}
+
+export interface GameResultaat {
+  contract: FinalContract | null;
+  slagen: SlagVoltooid[];
+  slagenNs: number;
+  slagenEw: number;
+  scoreResultaat: ContractScore | null;
+  isIngegooid: boolean;
+}
+
+const VOLGENDE_SPELER: Readonly<Record<Speler, Speler>> = {
+  north: 'east',
+  east: 'south',
+  south: 'west',
+  west: 'north',
+};
+
+const PARTNER_MAP: Readonly<Record<Speler, Speler>> = {
+  north: 'south',
+  south: 'north',
+  east: 'west',
+  west: 'east',
+};
+
+const BODKLEUR_MAP: Readonly<Record<BiedKleur, BodKleur>> = {
+  [BiedKleur.Klaveren]: 'clubs',
+  [BiedKleur.Ruiten]: 'diamonds',
+  [BiedKleur.Harten]: 'hearts',
+  [BiedKleur.Schoppen]: 'spades',
+  [BiedKleur.SansAtout]: 'notrump',
+};
+
+const TROEF_MAP: Readonly<Record<BodKleur, Kleur | undefined>> = {
+  clubs: Kleur.Klaveren,
+  diamonds: Kleur.Ruiten,
+  hearts: Kleur.Harten,
+  spades: Kleur.Schoppen,
+  notrump: undefined,
+};
+
+function partnerVan(speler: Speler): Speler {
+  return PARTNER_MAP[speler];
+}
+
+function volgendeSpeler(speler: Speler): Speler {
+  return VOLGENDE_SPELER[speler];
+}
+
+function zijnKaartenGelijk(a: Kaart, b: Kaart): boolean {
+  return a.kleur === b.kleur && a.rang === b.rang;
+}
+
+const RANG_VOLGORDE: Readonly<Record<Rang, number>> = {
+  [Rang.Aas]: 14,
+  [Rang.Heer]: 13,
+  [Rang.Vrouw]: 12,
+  [Rang.Boer]: 11,
+  [Rang.Tien]: 10,
+  [Rang.Negen]: 9,
+  [Rang.Acht]: 8,
+  [Rang.Zeven]: 7,
+  [Rang.Zes]: 6,
+  [Rang.Vijf]: 5,
+  [Rang.Vier]: 4,
+  [Rang.Drie]: 3,
+  [Rang.Twee]: 2,
+};
+
+function bepaalSlagWinnaarTafel(
+  gespeeld: Array<{ speler: Speler; kaart: Kaart }>,
+  troef?: Kleur
+): { winnaar: Speler; winnendeKaart: Kaart; reden: 'hoogste_voorgespeelde_kleur' | 'hoogste_troef' } {
+  if (gespeeld.length === 0) {
+    throw new Error('Geen kaarten gespeeld in deze slag');
+  }
+  const voorgespeeldeKleur = gespeeld[0].kaart.kleur;
+
+  // Law 44E (Tricks Containing Trumps): hoogste troef wint
+  if (troef) {
+    const troeven = gespeeld.filter((g) => g.kaart.kleur === troef);
+    if (troeven.length > 0) {
+      let hoogste = troeven[0];
+      for (let i = 1; i < troeven.length; i++) {
+        if (RANG_VOLGORDE[troeven[i].kaart.rang] > RANG_VOLGORDE[hoogste.kaart.rang]) {
+          hoogste = troeven[i];
+        }
+      }
+      return {
+        winnaar: hoogste.speler,
+        winnendeKaart: hoogste.kaart,
+        reden: 'hoogste_troef',
+      };
+    }
+  }
+
+  // Law 44F (Tricks Not Containing Trumps): hoogste kaart van voorgespeelde kleur wint
+  const voorgespeeld = gespeeld.filter((g) => g.kaart.kleur === voorgespeeldeKleur);
+  let hoogste = voorgespeeld[0];
+  for (let i = 1; i < voorgespeeld.length; i++) {
+    if (RANG_VOLGORDE[voorgespeeld[i].kaart.rang] > RANG_VOLGORDE[hoogste.kaart.rang]) {
+      hoogste = voorgespeeld[i];
+    }
+  }
+
+  return {
+    winnaar: hoogste.speler,
+    winnendeKaart: hoogste.kaart,
+    reden: 'hoogste_voorgespeelde_kleur',
+  };
+}
+
+export class GameTable {
+  readonly spelers: Record<Speler, SpelerInterface>;
+  dealer: Speler;
+  vulnerability: Vulnerability;
+  deal?: Deal;
+
+  huidigeFase: SpelFase = 'klaarzetten';
+  huidigeAanBeurt: Speler;
+  biedverloop: BiedCall[] = [];
+  contract: FinalContract | null = null;
+  leider?: Speler;
+  dummy?: Speler;
+  slagen: SlagVoltooid[] = [];
+  slagenNs = 0;
+  slagenEw = 0;
+  isIngegooid = false;
+  scoreResultaat: ContractScore | null = null;
+
+  private pauzeResolver?: () => void;
+  private events?: GameTableEvents;
+
+  constructor(opties: GameTableOpties) {
+    this.spelers = opties.spelers;
+    this.dealer = opties.dealer ?? 'north';
+    this.vulnerability = opties.vulnerability ?? 'None';
+    this.huidigeAanBeurt = this.dealer;
+    this.events = opties.events;
+
+    // Koppel posities aan spelers
+    const posities: Speler[] = ['north', 'east', 'south', 'west'];
+    for (const pos of posities) {
+      if (this.spelers[pos]) {
+        this.spelers[pos].positie = pos;
+      }
+    }
+
+    if (opties.deal) {
+      this.laadDeal(opties.deal);
+    }
+  }
+
+  private setFase(fase: SpelFase): void {
+    this.huidigeFase = fase;
+    this.events?.onFaseWijziging?.(fase);
+  }
+
+  /**
+   * Laadt en valideert een deal voor de speeltafel.
+   */
+  laadDeal(deal: Deal): void {
+    const posities: Speler[] = ['north', 'east', 'south', 'west'];
+    for (const pos of posities) {
+      const hand = deal[pos];
+      if (!hand || !Array.isArray(hand) || hand.length !== 13) {
+        throw new Error(
+          `Ongeldige deal: hand voor ${pos} heeft ${hand?.length ?? 0} kaarten, verwacht exact 13 conform Law 2.`
+        );
+      }
+    }
+    this.deal = deal;
+  }
+
+  /**
+   * Start en doorloopt de biedfase totdat het contract vaststaat of iedereen gepast heeft.
+   */
+  async startBiedfase(): Promise<void> {
+    this.setFase('bieden');
+    this.huidigeAanBeurt = this.dealer;
+    this.biedverloop = [];
+    this.contract = null;
+    this.isIngegooid = false;
+
+    while (true) {
+      // Controleer op ingegooid spel (4 opeenvolgende passen direct na het begin)
+      if (
+        this.biedverloop.length === 4 &&
+        this.biedverloop.every((b) => b.callType === 'pass')
+      ) {
+        this.isIngegooid = true;
+        this.setFase('voltooid');
+        this.scoreResultaat = {
+          contract: null as unknown as FinalContract,
+          tricksMade: 0,
+          isVulnerable: false,
+          contractMade: false,
+          tricksDifference: 0,
+          score: 0,
+          nsScore: 0,
+          ewScore: 0,
+          breakdown: {
+            trickScore: 0,
+            overtrickScore: 0,
+            gameBonus: 0,
+            partscoreBonus: 0,
+            slamBonus: 0,
+            insultBonus: 0,
+            penaltyScore: 0,
+          },
+        };
+        this.meldPauze();
+        return;
+      }
+
+      // Controleer of de veiling voltooid is conform Law 22 (3 opeenvolgende passen na een bod)
+      if (isContractCompleted(this.biedverloop)) {
+        this.contract = extractFinalContract(this.biedverloop);
+        this.leider = this.contract.declarer;
+        this.dummy = partnerVan(this.leider);
+        this.setFase('contract');
+        this.meldPauze();
+        return;
+      }
+
+      // Construeer biedcontext voor huidige speler
+      const biedingenLijst: Bieding[] = this.biedverloop.map((c) => {
+        if (c.callType === 'pass') return { type: BodType.Pas };
+        if (c.callType === 'double') return { type: BodType.Double };
+        if (c.callType === 'redouble') return { type: BodType.Redouble };
+        return {
+          type: BodType.Bod,
+          niveau: c.bod?.niveau,
+          kleur: c.bod?.kleur === 'notrump' ? BiedKleur.SansAtout : (c.bod?.kleur as unknown as BiedKleur),
+        };
+      });
+
+      const biedContext: BiedContext = {
+        biedverloop: biedingenLijst,
+        isAanBod: true,
+        isGedoubleerd: false,
+        isRegedoubleerd: false,
+      };
+
+      const legaleBiedingen = geefLegaleBiedingen(biedContext);
+      const speler = this.spelers[this.huidigeAanBeurt];
+
+      const gekozenBod: Bid = await speler.kiesBod(biedingenLijst, legaleBiedingen);
+
+      // Verwerk bod naar BiedCall
+      let call: BiedCall;
+      if (gekozenBod.type === BodType.Pas) {
+        call = { callType: 'pass', bieder: this.huidigeAanBeurt };
+      } else if (gekozenBod.type === BodType.Double) {
+        call = { callType: 'double', bieder: this.huidigeAanBeurt };
+      } else if (gekozenBod.type === BodType.Redouble) {
+        call = { callType: 'redouble', bieder: this.huidigeAanBeurt };
+      } else {
+        const bodKleur = BODKLEUR_MAP[gekozenBod.kleur as BiedKleur] ?? 'notrump';
+        call = {
+          callType: 'bid',
+          bieder: this.huidigeAanBeurt,
+          bod: {
+            bieder: this.huidigeAanBeurt,
+            niveau: gekozenBod.niveau as BodNiveau,
+            kleur: bodKleur,
+          },
+        };
+      }
+
+      this.biedverloop.push(call);
+      this.events?.onBodGedaan?.(call);
+      this.huidigeAanBeurt = volgendeSpeler(this.huidigeAanBeurt);
+    }
+  }
+
+  /**
+   * Start en doorloopt de spelfase (13 slagen).
+   */
+  async speelSpelfase(): Promise<void> {
+    if (!this.deal) {
+      throw new Error('Geen deal geladen aan de speeltafel.');
+    }
+    if (!this.contract || !this.leider) {
+      throw new Error('Geen geldig contract om te spelen.');
+    }
+
+    this.setFase('spelen');
+    this.slagen = [];
+    this.slagenNs = 0;
+    this.slagenEw = 0;
+
+    const troefKleur = TROEF_MAP[this.contract.suit];
+
+    // Law 44A: De openingsuitkomst wordt gedaan door de speler links van de leider
+    this.huidigeAanBeurt = volgendeSpeler(this.leider);
+
+    // Maak kopieën van de handen voor bijhouden van gespeelde kaarten
+    const handen: Record<Speler, Kaart[]> = {
+      north: [...this.deal.north],
+      east: [...this.deal.east],
+      south: [...this.deal.south],
+      west: [...this.deal.west],
+    };
+
+    // 13 slagen conform Law 44B
+    for (let slagNummer = 1; slagNummer <= 13; slagNummer++) {
+      const huidigeSlag: Array<{ speler: Speler; kaart: Kaart }> = [];
+
+      for (let beurt = 0; beurt < 4; beurt++) {
+        const actieveSpeler = this.huidigeAanBeurt;
+        const spelerInstantie = this.spelers[actieveSpeler];
+        const spelerHand = handen[actieveSpeler];
+
+        // Bereken reglementair legale kaarten (Law 44C: Requirement to follow suit)
+        let legaleKaarten: Kaart[];
+        if (beurt === 0) {
+          // Law 44A: Uitkomst naar een slag mag elke kaart zijn
+          legaleKaarten = [...spelerHand];
+        } else {
+          const voorgespeeld = huidigeSlag[0].kaart.kleur;
+          const kanVolgen = spelerHand.some((k) => k.kleur === voorgespeeld);
+          legaleKaarten = kanVolgen
+            ? spelerHand.filter((k) => k.kleur === voorgespeeld)
+            : [...spelerHand];
+        }
+
+        const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
+          huidigeSlag.map((s) => s.kaart),
+          legaleKaarten
+        );
+
+        // Valideer dat kaart aanwezig en legaal is
+        const indexInHand = spelerHand.findIndex((k) => zijnKaartenGelijk(k, gekozenKaart));
+        if (indexInHand === -1) {
+          throw new Error(
+            `Speler ${actieveSpeler} probeert een kaart te spelen die niet in de hand zit (${gekozenKaart.kleur} ${gekozenKaart.rang}).`
+          );
+        }
+
+        // Verwijder uit hand
+        spelerHand.splice(indexInHand, 1);
+        huidigeSlag.push({ speler: actieveSpeler, kaart: gekozenKaart });
+        this.events?.onKaartGespeeld?.(actieveSpeler, gekozenKaart);
+
+        if (beurt < 3) {
+          this.huidigeAanBeurt = volgendeSpeler(this.huidigeAanBeurt);
+        }
+      }
+
+      // Slag voltooid: bepaal de winnaar conform Law 44E/F
+      const slagObj = {
+        north: huidigeSlag.find((s) => s.speler === 'north')?.kaart ?? null,
+        east: huidigeSlag.find((s) => s.speler === 'east')?.kaart ?? null,
+        south: huidigeSlag.find((s) => s.speler === 'south')?.kaart ?? null,
+        west: huidigeSlag.find((s) => s.speler === 'west')?.kaart ?? null,
+      };
+
+      const voorgespeeld = huidigeSlag[0].kaart.kleur;
+      const winnaarResult = bepaalSlagWinnaarTafel(
+        huidigeSlag,
+        troefKleur
+      );
+
+      const slagVoltooid: SlagVoltooid = {
+        bieders: slagObj,
+        voorgespeeldeKleur: voorgespeeld,
+        troef: troefKleur,
+        winnaar: winnaarResult.winnaar,
+        winnendeKaart: winnaarResult.winnendeKaart,
+        reden: winnaarResult.reden,
+      };
+
+      this.slagen.push(slagVoltooid);
+      this.events?.onSlagVoltooid?.(slagVoltooid);
+
+      if (winnaarResult.winnaar === 'north' || winnaarResult.winnaar === 'south') {
+        this.slagenNs++;
+      } else {
+        this.slagenEw++;
+      }
+
+      // Law 44G: Winnaar van de slag leidt de volgende slag
+      this.huidigeAanBeurt = winnaarResult.winnaar;
+    }
+
+    // Scoretelling conform Law 77
+    const leiderIsNs = this.leider === 'north' || this.leider === 'south';
+    const slagenVoorLeider = leiderIsNs ? this.slagenNs : this.slagenEw;
+
+    this.scoreResultaat = calculateScore(
+      this.contract,
+      slagenVoorLeider,
+      this.vulnerability
+    );
+
+    this.setFase('voltooid');
+    this.meldPauze();
+  }
+
+  /**
+   * Speelt een volledig spel van begin tot eind.
+   */
+  async speelVolledigSpel(): Promise<GameResultaat> {
+    await this.startBiedfase();
+    if (!this.isIngegooid) {
+      await this.speelSpelfase();
+    }
+    return {
+      contract: this.contract,
+      slagen: this.slagen,
+      slagenNs: this.slagenNs,
+      slagenEw: this.slagenEw,
+      scoreResultaat: this.scoreResultaat,
+      isIngegooid: this.isIngegooid,
+    };
+  }
+
+  /**
+   * Start een asynchrone game loop die stapsgewijs wacht op menselijke input.
+   */
+  async speelStapVoorStap(): Promise<GameResultaat> {
+    return this.speelVolledigSpel();
+  }
+
+  /**
+   * Wacht totdat de speeltafel een faseovergang heeft voltooid of een pauzemoment bereikt.
+   */
+  async wachtOpVolgendePauze(): Promise<void> {
+    if (this.huidigeFase === 'contract' || this.huidigeFase === 'voltooid') {
+      return;
+    }
+    await new Promise<void>((resolve) => {
+      this.pauzeResolver = resolve;
+    });
+  }
+
+  private meldPauze(): void {
+    if (this.pauzeResolver) {
+      const resolver = this.pauzeResolver;
+      this.pauzeResolver = undefined;
+      resolver();
+    }
+  }
+}

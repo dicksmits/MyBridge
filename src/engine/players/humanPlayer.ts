@@ -55,6 +55,20 @@ export class MensSpeler implements SpelerInterface {
   }
 
   /**
+   * Geeft de lijst van legale kaarten terug voor de actieve beurt (indien aan de beurt voor een kaart).
+   */
+  get actieveLegaleKaarten(): readonly Kaart[] | undefined {
+    return this.pendingKaart?.legaleKaarten;
+  }
+
+  /**
+   * Geeft de lijst van legale biedingen terug voor de actieve beurt (indien aan de beurt voor een bod).
+   */
+  get actieveLegaleBiedingen(): readonly Bid[] | undefined {
+    return this.pendingBod?.legaleBiedingen;
+  }
+
+  /**
    * Vraagt om een bod (Law 17: Bidding Procedures).
    * Retourneert een Promise die pas resolveert zodra ontvangBod() wordt aangeroepen.
    */
