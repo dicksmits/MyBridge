@@ -12,6 +12,7 @@ export interface BiddingBoxProps {
   aanDeBeurt: 'Noord' | 'Oost' | 'Zuid' | 'West';
   onDoeBod: (bod: Bid) => void;
   gever?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  isVergrendeld?: boolean;
 }
 
 const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
@@ -54,6 +55,7 @@ export function BiddingBox({
   aanDeBeurt,
   onDoeBod,
   gever = 'Noord',
+  isVergrendeld = false,
 }: BiddingBoxProps): ReactElement {
   // Construeer de BiedContext op basis van het verloop (exclusief voor engine-validatie)
   const context = useMemo<BiedContext>(() => {
@@ -111,21 +113,21 @@ export function BiddingBox({
     return rijen;
   }, [huidigeBiedingHistorie, gever]);
 
-  // Speciale acties legaliteit via pure engine
+  // Speciale acties legaliteit via pure engine (volledig uitgeschakeld bij vergrendeling)
   const pasBod: Bid = { type: BodType.Pas };
   const dblBod: Bid = { type: BodType.Double };
   const rdblBod: Bid = { type: BodType.Redouble };
 
-  const isPasLegaal = checkBiedLegaliteit(pasBod, context) === 'legaal';
-  const isDblLegaal = checkBiedLegaliteit(dblBod, context) === 'legaal';
-  const isRdblLegaal = checkBiedLegaliteit(rdblBod, context) === 'legaal';
+  const isPasLegaal = !isVergrendeld && checkBiedLegaliteit(pasBod, context) === 'legaal';
+  const isDblLegaal = !isVergrendeld && checkBiedLegaliteit(dblBod, context) === 'legaal';
+  const isRdblLegaal = !isVergrendeld && checkBiedLegaliteit(rdblBod, context) === 'legaal';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
       {/* Linker kolom: Biedbox Matrix (Niveaus 1 t/m 7 x 5 kleuren + Actieknoppen) */}
       <div className="lg:col-span-8 space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-bold tracking-tight text-slate-900">
               Biedbox (WBF Law 18)
             </span>
@@ -134,6 +136,11 @@ export function BiddingBox({
               Aan de beurt:{' '}
               <strong className="text-emerald-700 font-semibold">{aanDeBeurt}</strong>
             </span>
+            {isVergrendeld && (
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 animate-pulse">
+                Biedbox vergrendeld (robot aan de beurt)
+              </span>
+            )}
           </div>
         </div>
 
@@ -177,7 +184,7 @@ export function BiddingBox({
                 };
 
                 // Legaliteitscheck via pure engine functie
-                const isLegaal = checkBiedLegaliteit(kandidaatBod, context) === 'legaal';
+                const isLegaal = !isVergrendeld && checkBiedLegaliteit(kandidaatBod, context) === 'legaal';
                 const bodLabel = `${niveau}${denom.symbool}`;
 
                 return (

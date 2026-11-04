@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useEffect, useRef, useMemo, type ReactElement } from 'react';
 import {
   BodType,
   Kleur as BiedKleur,
@@ -16,6 +16,10 @@ import {
 } from '../../engine/bidding';
 import { determineSlagWinnaar } from '../../engine/play';
 import { maakStandaardDeck, createDealWithAudit } from '../../engine/shuffle';
+import { GameTable as EngineGameTable } from '../../engine/table/gameTable';
+import { MensSpeler } from '../../engine/players/humanPlayer';
+import { RobotSpeler } from '../../engine/players/robotPlayer';
+import type { SpelerInterface } from '../../engine/players/player';
 import { sorteerKaarten } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
@@ -45,6 +49,9 @@ export interface GameTableProps {
   initialBiedingen?: readonly Bid[];
   gever?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   onStatusChange?: (status: SpelStatus) => void;
+  engineTable?: EngineGameTable;
+  mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  autoStartVeiling?: boolean;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -125,6 +132,30 @@ function converteerNaarBiedCalls(
   });
 }
 
+function biedCallToBid(call: BiedCall): Bid {
+  if (call.callType === 'pass') {
+    return { type: BodType.Pas };
+  }
+  if (call.callType === 'double') {
+    return { type: BodType.Double };
+  }
+  if (call.callType === 'redouble') {
+    return { type: BodType.Redouble };
+  }
+  const kleurMap: Record<BodKleur, BiedKleur> = {
+    clubs: BiedKleur.Klaveren,
+    diamonds: BiedKleur.Ruiten,
+    hearts: BiedKleur.Harten,
+    spades: BiedKleur.Schoppen,
+    notrump: BiedKleur.SansAtout,
+  };
+  return {
+    type: BodType.Bod,
+    niveau: call.bod?.niveau ?? 1,
+    kleur: call.bod ? kleurMap[call.bod.kleur] : BiedKleur.SansAtout,
+  };
+}
+
 function generateNewDeal(): {
   Noord: Card[];
   Oost: Card[];
@@ -141,12 +172,18 @@ function generateNewDeal(): {
   };
 }
 
+const DEFAULT_BIEDINGEN: readonly Bid[] = [];
+
 export function GameTable({
   initialHanden,
-  initialBiedingen = [],
+  initialBiedingen = DEFAULT_BIEDINGEN,
   gever = 'Noord',
   onStatusChange,
+  engineTable,
+  mensPositie = 'Zuid',
+  autoStartVeiling = true,
 }: GameTableProps): ReactElement {
+  const [dealNummer, setDealNummer] = useState<number>(0);
   const [handen, setHanden] = useState(() => initialHanden ?? generateNewDeal());
   const [deal, setDeal] = useState<Deal>(() => {
     const d = initialHanden ?? generateNewDeal();
@@ -157,12 +194,83 @@ export function GameTable({
       west: [...d.West],
     };
   });
-  const [biedingen, setBiedingen] = useState<readonly Bid[]>(initialBiedingen);
+  const [biedingen, setBiedingen] = useState<readonly Bid[]>(() => initialBiedingen);
   const [huidigeSlag, setHuidigeSlag] = useState<{ speler: string; kaart: Card }[]>([]);
   const [slagenStand, setSlagenStand] = useState({ nz: 0, ow: 0 });
   const [overrideAanDeBeurt, setOverrideAanDeBeurt] = useState<
     'Noord' | 'Oost' | 'Zuid' | 'West' | null
   >(null);
+
+  const mensSpelerRef = useRef<MensSpeler | null>(null);
+  const engineTafelRef = useRef<EngineGameTable | null>(engineTable ?? null);
+
+  useEffect(() => {
+    if (engineTable) {
+      engineTafelRef.current = engineTable;
+      const mens = Object.values(engineTable.spelers).find(
+        (p) => p instanceof MensSpeler
+      ) as MensSpeler | undefined;
+      if (mens) {
+        mensSpelerRef.current = mens;
+      }
+      return;
+    }
+
+    if (!autoStartVeiling || initialBiedingen.length > 0) {
+      return;
+    }
+
+    const mensPositieEn = SPELER_NL_TO_EN[mensPositie];
+    const mens = new MensSpeler('mens-' + mensPositieEn, `Jij (${mensPositie})`, mensPositieEn);
+    mensSpelerRef.current = mens;
+
+    const robots: Record<Speler, SpelerInterface> = {
+      north: new RobotSpeler('bot-n', 'Robot Noord', 'north'),
+      east: new RobotSpeler('bot-e', 'Robot Oost', 'east'),
+      south: new RobotSpeler('bot-s', 'Robot Zuid', 'south'),
+      west: new RobotSpeler('bot-w', 'Robot West', 'west'),
+    };
+    robots[mensPositieEn] = mens;
+
+    const dealEn: Deal = {
+      north: [...handen.Noord],
+      east: [...handen.Oost],
+      south: [...handen.Zuid],
+      west: [...handen.West],
+    };
+
+    let isGeannuleerd = false;
+
+    const tafel = new EngineGameTable({
+      spelers: robots,
+      dealer: SPELER_NL_TO_EN[gever],
+      deal: dealEn,
+      events: {
+        onBodGedaan: (call: BiedCall) => {
+          if (!isGeannuleerd) {
+            const nieuwBod = biedCallToBid(call);
+            setBiedingen((prev) => [...prev, nieuwBod]);
+          }
+        },
+        onFaseWijziging: () => {},
+      },
+    });
+
+    engineTafelRef.current = tafel;
+
+    tafel.startBiedfase().catch((err) => {
+      if (!isGeannuleerd) {
+        console.error('Fout in biedloop:', err);
+      }
+    });
+
+    return () => {
+      isGeannuleerd = true;
+      if (mens.isAanDeBeurt) {
+        mens.annuleerBeurt('Spel herstart of component ontkoppeld');
+      }
+    };
+  }, [dealNummer, gever, mensPositie, autoStartVeiling, engineTable, initialBiedingen.length]);
 
   // Evalueer de status van de veiling via de pure engine
   const veilingStatus = useMemo(() => {
@@ -257,17 +365,26 @@ export function GameTable({
   }, [biedingen, gever]);
 
   // Breng optionele ouder-componenten op de hoogte van statuswijzigingen
-  useMemo(() => {
+  useEffect(() => {
     onStatusChange?.(veilingStatus.status);
   }, [veilingStatus.status, onStatusChange]);
 
   const actieveSpeler = overrideAanDeBeurt ?? veilingStatus.aanDeBeurt;
+  const isMensAanDeBeurt = actieveSpeler === mensPositie;
+  const isVergrendeld = !isMensAanDeBeurt;
 
   const handleDoeBod = (bod: Bid) => {
-    setBiedingen((prev) => [...prev, bod]);
+    if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
+      mensSpelerRef.current.ontvangBod(bod);
+    } else {
+      setBiedingen((prev) => [...prev, bod]);
+    }
   };
 
   const handleNieuwSpel = () => {
+    if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
+      mensSpelerRef.current.annuleerBeurt('Nieuw spel gestart');
+    }
     const nieuw = generateNewDeal();
     setHanden(nieuw);
     setDeal({
@@ -280,6 +397,7 @@ export function GameTable({
     setHuidigeSlag([]);
     setSlagenStand({ nz: 0, ow: 0 });
     setOverrideAanDeBeurt(null);
+    setDealNummer((prev) => prev + 1);
   };
 
   const handleSpeelKaart = (kaart: Card) => {
@@ -398,6 +516,7 @@ export function GameTable({
             aanDeBeurt={actieveSpeler}
             gever={gever}
             onDoeBod={handleDoeBod}
+            isVergrendeld={isVergrendeld}
           />
 
           {/* Kaarten van de actieve bieder tijdens de veiling */}

@@ -29,7 +29,7 @@ export function Header({
       </div>
 
       {/* Zone 2: 3–4 clean single-line text navigation links */}
-      <nav className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <nav className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-slate-600 overflow-x-auto py-1">
         <button
           type="button"
           onClick={() => onTabWissel('kaartentafel')}

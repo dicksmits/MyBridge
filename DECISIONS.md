@@ -2267,5 +2267,49 @@ lint_applet     →  schoon
 
 - Koppeling van `GameTable` aan de visuele speeltafel UI en interactieve speelcomponenten in `src/ui/`.
 
+---
+
+### [2026-11-04] Sessie 43: Koppeling van de Bied-fase aan de UI
+
+#### Wat is gedaan
+
+- **Biedbox Vergrendeling & Status-indicatie (`src/ui/components/BiddingBox.tsx`):**
+  - Optionele prop `isVergrendeld?: boolean` toegevoegd aan `BiddingBoxProps`.
+  - Bij `isVergrendeld: true` worden alle knoppen (Pas, X, XX en de matrix 1♣ t/m 7SA) direct gedeactiveerd (`disabled={true}`).
+  - Visuele badge `"Biedbox vergrendeld (robot aan de beurt)"` toegevoegd aan de kopbalk van de BiddingBox.
+- **Koppeling GameTable Events & Speler-interface in UI (`src/ui/components/GameTable.tsx`):**
+  - UI `GameTable` gekoppeld aan de engine `EngineGameTable` en de `SpelerInterface` (`MensSpeler`, `RobotSpeler`).
+  - Ondersteunt optionele `engineTable?: EngineGameTable`, `mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West'` (standaard Zuid) en `autoStartVeiling?: boolean`.
+  - Luistert naar `onBodGedaan` events van de engine om binnenkomende biedingen direct realtime toe te voegen aan de veilinghistorie per windrichting (Noord, Oost, Zuid, West).
+  - Verbindt gebruikerskliks in `BiddingBox` (`handleDoeBod`) direct met de actieve Promise van de `MensSpeler` via `mensSpeler.ontvangBod(bod)`.
+  - Zorgt dat de `BiddingBox` automatisch actief wordt zodra `actieveSpeler === mensPositie`, en vergrendeld blijft tijdens beurten van robots.
+  - Schone lifecycle-afhandeling bij unmount of nieuw spel met `mensSpeler.annuleerBeurt()`.
+- **Test-first verificatie (Grondregel B2, `test/bidding-ui-koppeling.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (initieel falen op ontbrekende `isVergrendeld` logica).
+  - 6 gerichte tests geïmplementeerd en groen gekregen:
+    1. Knoppen zijn vergrendeld en tonen indicator wanneer `isVergrendeld=true`.
+    2. Knoppen zijn actief bij `isVergrendeld=false` voor legale biedingen.
+    3. Resolutie van `MensSpeler.kiesBod()` belofte via gebruikersinvoer in de biedbox.
+    4. Weergave van veilinghistorie per windrichting (Noord, Oost, Zuid, West).
+    5. Volledige asynchrone samenwerking tussen `GameTable` events, robots en menselijke invoer.
+    6. Dynamische in-/uitschakeling van de `BiddingBox` binnen `UiGameTable` op basis van `mensPositie`.
+- **Poortwachter-verificatie (Grondregel B4):**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 477 tests groen over 30 test suites (471 + 6 = 477).
+  - `compile_applet`: Build geslaagd.
+- **UI Stabilisatie & Responsive Header:**
+  - Oneindige re-render loop in `GameTable.tsx` opgelost door `DEFAULT_BIEDINGEN` buiten het component te declareren, `dealNummer` als gecontroleerde dependency te gebruiken en `onStatusChange` van `useMemo` naar `useEffect` te verplaatsen.
+  - Tabnavigatie in `Header.tsx` responsief gemaakt (`overflow-x-auto`) zodat tabbladen op alle schermbreedtes zichtbaar en aanklikbaar blijven.
+
+#### Wat is besloten
+
+- **Zuivere Scheiding Behouden (Bevroren Beslispunt 1):** De UI bevat geen eigen spelregels of biedlegaliteitscontroles; het luistert uitsluitend naar de events van de `GameTable` en geeft gebruikersinvoer door via `MensSpeler.ontvangBod(bod)`.
+- **Asynchrone Flow (Bevroren Beslispunt 2):** De UI blokkeert de hoofddraad niet. Robots bieden asynchroon via de engine loop, en de UI reageert puur event-driven op `onBodGedaan` en `onFaseWijziging`.
+
+#### Wat is open
+
+- Koppeling van de speelfase (slagenspel / kaartkeuzes) tussen de visuele `PlayTable` en de `GameTable` spelfase-loop.
+
+
 
 
