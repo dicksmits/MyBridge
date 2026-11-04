@@ -3,3 +3,4 @@
  */
 
 export * from './playPipeline';
+export * from './ddsStrategy';

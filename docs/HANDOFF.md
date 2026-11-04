@@ -58,7 +58,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Architectuur bepaald om van de huidige engine/UI elementen lanngzaam te geen groeien naar een volwaardig bridgetoernooi systeem                                                                            | Zie: docs/Architectuur deel 2.md                                                                             |
 | De Speler-Interface (`Speler`, `MensSpeler` & `RobotSpeler`)                                                                                                                                               | ✅ Sessie 39 afgerond  - 14 tests                                                                             |
 | Fundament: Gelaagde AI-pipeline voor de Robot (Afspel)                                                                                                                                                     | ✅ Sessie 40 afgerond  - 14 tests                                                                             |
-|                                                                                                                                                                                                            |                                                                                                              |
+| Koppeling WASM DDS-solver aan Laag 3 van de AI-pipeline                                                                                                                                                    | ✅ Sessie 41 afgerond  - 7 tests                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
@@ -144,7 +144,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 41: Koppeling WASM DDS-solver aan Laag 3 van de AI-pipeline
+Sessie 42: De Centrale Speeltafel & Game Loop
 
 ---------
 

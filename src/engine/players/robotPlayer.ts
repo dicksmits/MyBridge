@@ -2,7 +2,7 @@
  * Robot-speler implementatie voor MyBridge.
  *
  * Voert geautomatiseerd beslissingen uit voor bieden en spelen conform de regels (Law 17 & Law 44).
- * Ondersteunt de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook).
+ * Ondersteunt de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook via WASM DDS).
  */
 
 import { BodType } from '../../types/bidding';
@@ -12,6 +12,10 @@ import {
   evalueerSpeelKaartPipeline,
   type AnalytischeKiezer,
 } from '../ai/playPipeline';
+import {
+  ddsAnalytischeKiezer,
+  type DdsStrategieOpties,
+} from '../ai/ddsStrategy';
 import type { SpelerInterface, SpelerType } from './player';
 
 export type RobotBodKiezer = (
@@ -28,6 +32,8 @@ export interface RobotOpties {
   kiesBod?: RobotBodKiezer;
   kiesKaart?: RobotKaartKiezer;
   analytischeKiezer?: AnalytischeKiezer;
+  gebruikDds?: boolean;
+  ddsOpties?: DdsStrategieOpties;
   troef?: Kleur;
 }
 
@@ -95,13 +101,19 @@ export class RobotSpeler implements SpelerInterface {
       return gekozen;
     }
 
+    const analytischeKiezer =
+      this.opties?.analytischeKiezer ??
+      (this.opties?.gebruikDds
+        ? (ctx) => ddsAnalytischeKiezer(ctx, this.opties?.ddsOpties)
+        : undefined);
+
     // Gebruik de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook)
     return await evalueerSpeelKaartPipeline({
       huidigeSlag,
       legaleKaarten,
       troef: this.opties?.troef,
       positie: this.positie,
-      analytischeKiezer: this.opties?.analytischeKiezer,
+      analytischeKiezer,
     });
   }
 }

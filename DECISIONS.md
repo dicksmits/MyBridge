@@ -2180,6 +2180,48 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- Aansluiten van de WASM Double Dummy Solver (`berekenDDS`) op de `analytischeKiezer` hook van de robot.
 - Aansturing van de speeltafel (`GameTable`) en veiling direct koppelen aan 4 geconfigureerde `SpelerInterface`-instanties.
+
+---
+
+### [2026-11-04] Sessie 41: Koppeling WASM DDS-solver aan Laag 3 van de AI-pipeline
+
+#### Wat is gedaan
+
+- **DDS Analytische Strategie (`src/engine/ai/ddsStrategy.ts`, `src/engine/ai/index.ts`):**
+  - Functie `evalueerKaartMetDds(kandidaat, context, opties)` geïmplementeerd:
+    - Berekent via `berekenDDS(deal, troef)` (met automatische WASM aanroep of pure TypeScript fallback) het maximale aantal winbare slagen voor de partij (Noord-Zuid vs Oost-West) na het spelen van een kandidaat-kaart.
+    - Ondersteunt `kandidaatDealMapper` en `kandidaatEvaluator` opties voor nauwkeurige scenario- en zet-simulatie.
+  - Functie `ddsAnalytischeKiezer(context, opties)` geïmplementeerd als Laag 3 analytische hook:
+    - Evalueert alle reglementair legale kandidaatkaarten en selecteert de kaart die mathematisch het hoogste aantal slagen oplevert.
+    - Slimme drempels toegevoegd (performance): slaat DDS over bij 0 of 1 legale kaartopties (Laag 1 handelt dit sneller af) of wanneer geen deal/evaluator aanwezig is.
+- **Koppeling aan SpeelContext en RobotSpeler (`src/engine/ai/playPipeline.ts`, `src/engine/players/robotPlayer.ts`):**
+  - `SpeelContext` uitgebreid met optionele `deal?: Deal`.
+  - `RobotOpties` uitgebreid met `gebruikDds?: boolean` en `ddsOpties?: DdsStrategieOpties`.
+  - `RobotSpeler.kiesSpeelKaart` koppelt `ddsAnalytischeKiezer` automatisch als Laag 3 hook wanneer `gebruikDds: true` actief is.
+- **Test-first verificatie (Grondregel B2, `test/dds-strategy.test.ts`):**
+  - Red-fase doorlopen en gedocumenteerd voorafgaand aan implementatie.
+  - 7 nieuwe gerichte tests geïmplementeerd:
+    1. Drempel: overslaan van DDS bij slechts 1 legale kaart.
+    2. Drempel: geruisloze fallback naar Laag 2 indien geen deal of evaluator beschikbaar is.
+    3. Maximale slagen: selecteert de kaart met de hoogste DDS-opbrengst.
+    4. Evaluatie via `kandidaatDealMapper` en `berekenDDS`.
+    5. Correcte partijbepaling (NS vs EW) in `evalueerKaartMetDds`.
+    6. Transparante fallback (Bevroren Beslispunt 1): geen crash bij solver-fouten, veilige terugval op Laag 2.
+    7. Asynchrone afhandeling (Bevroren Beslispunt 2) en integratie met `RobotSpeler`.
+- **Stap 4a (Clean up) & Poortwachter-verificatie (B4):**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 463 tests groen over 28 test suites (456 + 7 = 463).
+  - `compile_applet`: Build succeeded.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Transparante Fallback (Bevroren Beslispunt 1):** Indien de WebAssembly-module of de rekenlogica faalt, ontbreekt of onvoldoende context heeft, vangt Laag 3 dit geruisloos op en keert terug naar Laag 2 heuristieken zonder exceptions naar de aanroeper.
+- **Asynchrone Verwerking (Bevroren Beslispunt 2):** De DDS-strategie retourneert een getypeerde Promise (`Promise<Kaart | undefined>`), waardoor `RobotSpeler` en de spellus naadloos asynchroon blijven functioneren.
+
+#### Wat is open
+
+- Aansturing van de speeltafel (`GameTable`) en veiling direct koppelen aan 4 geconfigureerde `SpelerInterface`-instanties.
+
 

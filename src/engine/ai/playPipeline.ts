@@ -7,7 +7,7 @@
  * - Laag 3: Analytische hook voor solvers (WASM Double Dummy Solver / Monte Carlo).
  */
 
-import { Kaart, Kleur, Rang, Speler } from '../../types/cards';
+import { Deal, Kaart, Kleur, Rang, Speler } from '../../types/cards';
 
 export type AnalytischeKiezer = (
   context: SpeelContext
@@ -19,6 +19,7 @@ export interface SpeelContext {
   troef?: Kleur;
   hand?: readonly Kaart[];
   positie?: Speler;
+  deal?: Deal;
   analytischeKiezer?: AnalytischeKiezer;
 }
 
