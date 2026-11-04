@@ -2363,7 +2363,91 @@ lint_applet     →  schoon
 
 #### Wat is open
 
+- Visuele herindeling van de actieve slag conform WBF Art. 65 en flexibel rollenbeheer bij Leider = Noord — gerealiseerd in Sessie 45.
 - Scoretelling eindscherm en Law 77/78 eindresultatenoverzicht na het voltooien van alle 13 slagen.
+
+---
+
+### [2026-11-04] Sessie 45: Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel Rollenbeheer
+
+#### Wat is gedaan
+
+- **WBF Art. 65 Slag-weergave in Windroos (`src/ui/components/PlayTable.tsx`):**
+  - Herschikking van de 4 gespeelde kaarten in het centrum van de speeltafel van een inline rij naar een authentieke 3x3 kruisstructuur / windroos (`data-testid="windroos-slag"`):
+    - Noord bovenaan (`data-windrichting="Noord"`).
+    - Oost aan de rechterzijde (`data-windrichting="Oost"`).
+    - Zuid onderaan (`data-windrichting="Zuid"`).
+    - West aan de linkerzijde (`data-windrichting="West"`).
+  - Posities die nog niet zijn gespeeld in de huidige slag tonen een subtiele windrichting-placeholder (N, O, Z, W).
+  - Centraal rozet met troefsymbool en slagenteller (`N/4`).
+- **Robot- en Mens-identificatie:**
+  - Helper `getSpelerTypeBadge` geïmplementeerd en gekoppeld aan alle zitplaatsen op het speelvilt.
+  - Subtiele badges: `"Robot"` voor Noord, Oost en West, en `"Speler (Jij)"` voor Zuid (of dynamisch via `mensPositie` en `spelerTypes`).
+- **Flexibel Hand-Beheer bij Leider = Noord (Bevroren Beslispunt 1):**
+  - Vaste fysieke stoelindeling behouden: Zuid blijft te allen tijde onderaan en Noord bovenaan.
+  - Wanneer Noord de leider (declarer) van het contract is geworden, krijgt de menselijke speler in Zuid de bediening over de hand van Noord (`(Leider — Bediening door jou)`).
+  - Zuid fungeert als openliggende dummy conform WBF Law 41D.
+  - Wanneer Zuid aan beurt is (dummy), bedient de menselijke speler eveneens de dummy-hand conform WBF Law 45A ("Declarer plays dummy's cards").
+  - In `GameTable.tsx` wordt bij contractbepaling `tafel.spelers.north = mens` ingesteld wanneer `leider === 'north'` en de mens Zuid is, zodat de asynchrone speellus (`kiesSpeelKaart`) automatisch wacht op de kaartklik van de gebruiker.
+  - `isMensAanDeBeurt` en de ontgrendelingsstatus weerspiegelen correct wanneer de mens aan zet is voor Noord of Zuid.
+- **Test-first verificatie (Grondregel B2, `test/play-ui-windroos.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (initieel 4 falende tests op windroos-container, windrichtingen, robot-badges en handbeheer).
+  - 4 nieuwe gerichte tests geïmplementeerd en groen gekregen:
+    1. Weergave van WBF Art. 65 windroos-slag met N, O, Z, W plaatsing.
+    2. Weergave van robot-labels voor Noord, Oost en West en "Speler (Jij)" voor Zuid.
+    3. Bediening van Noord door de mens in Zuid bij contract door Noord.
+    4. Integratie in `UiGameTable` met contract door Noord.
+- **Stap 4a (Clean up) & Poortwachter-verificatie (Grondregel B4):**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 490 tests groen over 32 test suites (486 + 4 = 490).
+  - `compile_applet`: Build geslaagd.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Vaste Fysieke Positie, Flexibele Agent-toewijzing (Bevroren Beslispunt 1):** De mens zit fysiek altijd onderaan (Zuid). De UI en speeltafel bepalen op basis van de leider-rol welke hand door de mens bediend wordt. Wordt partner Noord leider, dan speelt de mens zowel de leider-hand (Noord) als de dummy (Zuid conform Law 45A).
+- **WBF Artikel 65 Naleving (Bevroren Beslispunt 2):** Slagkaarten worden niet horizontaal gegroepeerd maar in een duidelijke kompasstructuur (windroos) weergegeven, zodat direct inzichtelijk is wie welke kaart heeft bijgespeeld.
+
+#### Wat is open
+
+- Scoretelling eindscherm en Law 77/78 eindresultatenoverzicht na het voltooien van alle 13 slagen.
+
+---
+
+### [2026-11-04] Sessie 46: Kaart-zichtbaarheid en Dichte Kaarten conform WBF Regels (Law 16, 41D, 45A/B)
+
+#### Wat is gedaan
+
+- **WBF Reglementaire Kaart-zichtbaarheid & Anti-Spion Bepalingen:**
+  - **`isHandOpenOpTafel` helper (`src/ui/components/PlayTable.tsx`):**
+    - Garandeert dat de menselijke speler te allen tijde uitsluitend zijn/haar eigen hand ziet (fysiek in Zuid), behalve wanneer de mens partner Noord als leider bedient (Law 45A).
+    - **WBF Law 41D (Dummy's Hand):** De dummy hand (West, Oost, Noord of Zuid) ligt pas open op tafel nadat de openingsuitkomst door de tegenspeler links van de leider op tafel is gelegd.
+    - **WBF Law 16 (Unauthorized Information) & Law 45B:** Ongeopende tegenstanders en gesloten partnerhanden tonen een stijlvolle dichte achterzijde (`DichteKaart` component, donkerblauw met motief) met identieke afmetingen.
+    - Tegenstanders (Oost & West) en verborgen verdedigers worden **nooit** open getoond in het actieve bedieningspaneel wanneer een robot aan de beurt is.
+- **Vier Specifieke Rollen-scenario's Gerealiseerd & Getest:**
+  1. **Oost speelt (leider):** Zuid (mens) ziet alleen zijn eigen kaarten. West (dummy) opent pas na de openingsuitkomst. Oost en Noord tonen dichte kaarten.
+  2. **West speelt (leider):** Zuid (mens) ziet alleen zijn eigen kaarten. Oost (dummy) opent pas na de openingsuitkomst. West en Noord tonen dichte kaarten.
+  3. **Noord speelt (leider):** Zuid (mens) bedient de leider-hand Noord (open op tafel). Zuid ligt als dummy open op tafel. Oost en West tonen dichte kaarten.
+  4. **Zuid speelt (leider):** Zuid (mens) ziet zijn eigen hand. Noord opent als dummy na de uitkomst. Zuid bedient zowel zijn eigen hand als de dummy (Law 45A). Oost en West tonen dichte kaarten.
+- **Test-First Verificatie (Grondregel B2, `test/play-hand-visibility.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (5 falende tests op zichtbaarheidsregels).
+  - 5 gerichte tests geïmplementeerd in `test/play-hand-visibility.test.tsx` die alle vier spelerscenario's en de anti-spion bepaling valideren.
+  - Oude test in `test/game-flow.test.tsx` aangepast conform Grondregel B6 om gesloten robotkaarten bij uitkomst correct te toetsen op Law 16.
+- **Poortwachter-verificatie (Grondregel B4):**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 495 tests groen over 33 test suites (100% pass).
+  - `compile_applet`: Build geslaagd.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **Strikte Reglementaire Zichtbaarheid (WBF Law 16 & 41D):** Er lekken geen kaarten van verdedigende robots of tegenspelers naar de UI. Dichte kaarten tonen een blauwe rugzijde (`DichteKaart`).
+- **Bedieningssymmetrie (Law 45A):** Zowel bij Zuid-leider als Noord-leider bedient de menselijke speler in Zuid de actieve hand (leider respectievelijk dummy wanneer aan de beurt) via het onderste interactieve vak.
+
+#### Wat is open
+
+- Scoretelling eindscherm en Law 77/78 eindresultatenoverzicht na het voltooien van alle 13 slagen.
+
 
 
 

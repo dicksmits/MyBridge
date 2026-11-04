@@ -62,7 +62,8 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | De Centrale Speeltafel & Game Loop (engine)                                                                                                                                                                | ✅ Sessie 42 afgerond  - 8 tests                                                                              |
 | Koppeling van de Bied-fase aan de UI (Bidding-Box)                                                                                                                                                         | ✅ Sessie 43 afgerond  - 6 tests                                                                              |
 | Koppeling van de Speelfase en Hand-weergave aan de UI                                                                                                                                                      | ✅ Sessie 44 afgerond  - 9 tests                                                                              |
-|                                                                                                                                                                                                            |                                                                                                              |
+| Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel Rollenbeheer                                                                                                                                       | ✅ Sessie 45 afgerond  - met bugs - 4 tests                                                                   |
+| Bugs fixed in sessie 46:<br/>Kaart-zichtbaarheid en Dichte Kaarten conform WBF Regels (Law 16, 41D, 45A/B)                                                                                                 | ✅ Sessie 46 afgerond  - 5 tests                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
@@ -144,7 +145,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 45: Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel Rollenbeheer
+Project documentatie bijwerken, dan sessie 47 (nader te bepalen)
 
 ## 8. Proceslessen
 

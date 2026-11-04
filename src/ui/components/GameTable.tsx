@@ -302,6 +302,13 @@ export function GameTable({
       .startBiedfase()
       .then(async () => {
         if (!isGeannuleerd && !tafel.isIngegooid && tafel.contract) {
+          if (
+            (tafel.leider === 'north' || tafel.leider === 'south') &&
+            mensPositieEn === 'south'
+          ) {
+            tafel.spelers.north = mens;
+            tafel.spelers.south = mens;
+          }
           await tafel.speelSpelfase();
         }
       })
@@ -419,8 +426,14 @@ export function GameTable({
   }, [veilingStatus.status, onStatusChange]);
 
   const actieveSpeler = overrideAanDeBeurt ?? veilingStatus.aanDeBeurt;
-  const isMensAanDeBeurt = actieveSpeler === mensPositie;
-  const isVergrendeld = !isMensAanDeBeurt;
+  const leiderNl = veilingStatus.status.contract?.leider;
+  const isNzContract = leiderNl === 'Noord' || leiderNl === 'Zuid';
+  const isMensAanDeBeurt =
+    mensPositie === 'Zuid' && isNzContract
+      ? actieveSpeler === 'Zuid' || actieveSpeler === 'Noord'
+      : actieveSpeler === mensPositie;
+  const isVergrendeld =
+    veilingStatus.status.fase === 'bidding' ? actieveSpeler !== mensPositie : !isMensAanDeBeurt;
 
   const handleDoeBod = (bod: Bid) => {
     if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
@@ -573,18 +586,21 @@ export function GameTable({
             isVergrendeld={isVergrendeld}
           />
 
-          {/* Kaarten van de actieve bieder tijdens de veiling */}
+          {/* Kaarten van de menselijke speler tijdens de veiling conform Law 16 */}
           <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                Hand van {actieveSpeler} (Aan de beurt voor bod)
+                Hand van {mensPositie}{' '}
+                {actieveSpeler === mensPositie
+                  ? '(Jouw beurt voor bod)'
+                  : `(Wachten op bod van ${actieveSpeler})`}
               </span>
               <span className="text-xs text-slate-400 font-mono">
-                {handen[actieveSpeler]?.length ?? 0} kaarten
+                {handen[mensPositie]?.length ?? 0} kaarten
               </span>
             </div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap p-3 bg-slate-800/80 rounded-xl border border-slate-700">
-              {sorteerKaarten(handen[actieveSpeler] ?? []).map((k) => (
+              {sorteerKaarten(handen[mensPositie] ?? []).map((k) => (
                 <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="md" />
               ))}
             </div>
@@ -607,6 +623,7 @@ export function GameTable({
           leider={veilingStatus.status.contract?.leider}
           dummy={veilingStatus.status.contract?.dummy ?? (veilingStatus.status.contract?.leider ? PARTNER_NL[veilingStatus.status.contract.leider] : undefined)}
           isMensAanDeBeurt={isMensAanDeBeurt}
+          mensPositie={mensPositie}
           legaleKaarten={mensSpelerRef.current?.actieveLegaleKaarten}
           onVolgendeSlag={handleVolgendeSlag}
         />

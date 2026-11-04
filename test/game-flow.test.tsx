@@ -130,7 +130,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     it('Punt 1: Kaarten van de speler aan de beurt zijn zichtbaar tijdens de veiling', () => {
       // In de beginstand is Noord aan de beurt voor de veiling
       const html = renderToStaticMarkup(
-        <GameTable initialHanden={dummyHanden} gever="Noord" />
+        <GameTable initialHanden={dummyHanden} gever="Noord" mensPositie="Noord" />
       );
 
       // De kaarten van Noord (Schoppen A t/m 2) moeten zichtbaar zijn tijdens de veiling
@@ -150,7 +150,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
       expect(html).not.toContain('<img');
     });
 
-    it('Punt 3: Uitkomstbeurt toont de daadwerkelijke uitkomer (bijv. Oost of West) in de speelhand, niet geforceerd Zuid', () => {
+    it('Punt 3: Uitkomstbeurt geeft beurt-indicatie voor de uitkomer (bijv. Oost) zonder de robotkaarten open te leggen (Law 16)', () => {
       // Contract gewonnen door Noord -> Oost leidt uit (Law 44A)
       const biedingen: Bid[] = [
         { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Schoppen },
@@ -167,14 +167,14 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
         />
       );
 
-      // Oost leidt uit: Oost's kaarten (Harten) moeten in de actieve speelbare hand liggen
-      expect(html).toContain('Aas van Harten');
-      // De actieve speelhand moet Oost expliciet aanduiden als de actieve speler aan de beurt
-      expect(html).toContain('Oost (Aan de beurt)');
+      // Oost leidt uit: Oost's kaarten (robot) blijven gesloten conform Law 16
+      expect(html).not.toContain('Aas van Harten');
+      // De beurtindicator toont wel dat Oost aan de beurt is
+      expect(html).toContain('Aan de beurt: <strong>Oost</strong>');
     });
 
-    it('Punt 4: Handen van alle windrichtingen worden correct gesorteerd (Law 18E / bridge-sort)', () => {
-      // Geef Noord (zittend aan de bovenzijde van de tafel) een ongesorteerde hand
+    it('Punt 4: Handen van open spelers (zoals Noord als leider) worden correct gesorteerd (Law 18E / bridge-sort)', () => {
+      // Geef Noord een ongesorteerde hand
       const ongesorteerdeHanden = {
         ...dummyHanden,
         Noord: [
@@ -185,9 +185,9 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
         ],
       };
 
-      // Contract 1♠ door Noord -> Oost leidt uit, dus Oost zit aan de beurt, Noord zit aan de top seat
+      // Contract 1SA door Noord -> Noord is leider en Zuid (mens) bedient Noord -> Noord kaarten liggen open!
       const biedingen: Bid[] = [
-        { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Schoppen },
+        { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout },
         { type: BodType.Pas },
         { type: BodType.Pas },
         { type: BodType.Pas },
