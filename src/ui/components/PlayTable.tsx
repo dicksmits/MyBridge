@@ -33,6 +33,44 @@ export interface PlayTableProps {
   deal?: Deal;
   initialDdsOpen?: boolean;
   initialDdsResultaat?: DdsResultaat | null;
+  dummy?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  leider?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  isDummyOpen?: boolean;
+  isMensAanDeBeurt?: boolean;
+  legaleKaarten?: readonly Card[];
+}
+
+const PARTNER_NL_MAP: Record<
+  'Noord' | 'Oost' | 'Zuid' | 'West',
+  'Noord' | 'Oost' | 'Zuid' | 'West'
+> = {
+  Noord: 'Zuid',
+  Zuid: 'Noord',
+  Oost: 'West',
+  West: 'Oost',
+};
+
+function renderRolBadge(
+  speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
+  effLeider?: 'Noord' | 'Oost' | 'Zuid' | 'West',
+  effDummy?: 'Noord' | 'Oost' | 'Zuid' | 'West',
+  isDummyGeopend: boolean = false
+): ReactElement | null {
+  if (speler === effLeider) {
+    return (
+      <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-amber-400 text-slate-950 font-bold uppercase tracking-wider shadow-xs">
+        Leider
+      </span>
+    );
+  }
+  if (speler === effDummy) {
+    return (
+      <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-sky-400 text-slate-950 font-bold uppercase tracking-wider shadow-xs">
+        {isDummyGeopend ? 'Dummy (Open tafel)' : 'Dummy'}
+      </span>
+    );
+  }
+  return null;
 }
 
 const SPELER_NL_TO_EN: Record<string, 'north' | 'east' | 'south' | 'west'> = {
@@ -73,6 +111,11 @@ export function PlayTable({
   deal,
   initialDdsOpen = true,
   initialDdsResultaat = null,
+  dummy,
+  leider,
+  isDummyOpen,
+  isMensAanDeBeurt,
+  legaleKaarten,
 }: PlayTableProps): ReactElement {
   // Asynchrone DDS state (Fase 3 & 4)
   const [isBezigMetBerekenen, setIsBezigMetBerekenen] = useState<boolean>(false);
@@ -206,10 +249,32 @@ export function PlayTable({
     };
   }, [alleHanden, gespeeldeSlagKeys, gesorteerdeHand]);
 
+  // Deduceer leider en dummy als ze niet expliciet zijn meegegeven
+  const gedetecteerdeLeider = useMemo(() => {
+    if (leider) return leider;
+    const match = contract.match(/door\s+(Noord|Oost|Zuid|West)/i);
+    if (match) {
+      return match[1] as 'Noord' | 'Oost' | 'Zuid' | 'West';
+    }
+    return undefined;
+  }, [leider, contract]);
+
+  const effectieveLeider = gedetecteerdeLeider;
+  const effectieveDummy = dummy ?? (gedetecteerdeLeider ? PARTNER_NL_MAP[gedetecteerdeLeider] : undefined);
+  const dummyIsGeopend =
+    isDummyOpen !== undefined
+      ? isDummyOpen
+      : (huidigeSlag.length > 0 || (slagenStand.nz + slagenStand.ow > 0));
+
   // Controleer per kaart of het spelen legaal is via de pure speel-engine
   const isKaartLegaal = (kaart: Card): boolean => {
     if (huidigeSlag.length >= 4) {
       return false; // Slag is al compleet
+    }
+    if (legaleKaarten && Array.isArray(legaleKaarten)) {
+      return legaleKaarten.some(
+        (lk) => lk.kleur === kaart.kleur && lk.rang === kaart.rang
+      );
     }
     if (!voorgespeeldeKleur) {
       // Law 44A: Elke kaart mag worden voorgespeeld bij opening van de slag
@@ -279,7 +344,7 @@ export function PlayTable({
     <div className="space-y-6">
       {/* HUD & Statusbalk: Contract, Slagenstand & Beurt */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="text-xs text-slate-700">
             <span className="font-semibold text-slate-900">Contract:</span>{' '}
             <span className="font-mono font-bold text-emerald-800">{contract}</span>
@@ -295,6 +360,17 @@ export function PlayTable({
               >
                 {KLEUR_SYMBOLEN[troef]}
               </span>
+            </div>
+          )}
+          {effectieveLeider && (
+            <div className="flex items-center gap-2 text-xs font-mono">
+              <span className="text-slate-300">|</span>
+              <span className="text-amber-700 font-semibold">Leider: {effectieveLeider}</span>
+              {effectieveDummy && (
+                <span className="text-sky-700 font-semibold">
+                  · Dummy: {effectieveDummy} {dummyIsGeopend ? '(Open tafel)' : ''}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -431,14 +507,17 @@ export function PlayTable({
         <div className="relative z-10 max-w-4xl mx-auto flex flex-col justify-between items-center gap-6">
           {/* Noord Seat */}
           <div className="text-center space-y-1">
-            <div
-              className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
-                aanDeBeurt === 'Noord'
-                  ? 'bg-emerald-500 text-slate-950 font-bold'
-                  : 'bg-slate-800 text-slate-300'
-              }`}
-            >
-              Noord
+            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+              <div
+                className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
+                  aanDeBeurt === 'Noord'
+                    ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
+                    : 'bg-slate-800 text-slate-300'
+                }`}
+              >
+                Noord
+              </div>
+              {renderRolBadge('Noord', effectieveLeider, effectieveDummy, dummyIsGeopend)}
             </div>
             {gefilterdeAlleHanden?.Noord && (
               <div className="flex items-center justify-center gap-1 flex-wrap max-w-xs">
@@ -453,14 +532,17 @@ export function PlayTable({
           <div className="w-full grid grid-cols-1 md:grid-cols-3 items-center gap-4">
             {/* West Seat */}
             <div className="text-center md:text-left space-y-1">
-              <div
-                className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
-                  aanDeBeurt === 'West'
-                    ? 'bg-emerald-500 text-slate-950 font-bold'
-                    : 'bg-slate-800 text-slate-300'
-                }`}
-              >
-                West
+              <div className="flex items-center md:justify-start justify-center gap-1.5 flex-wrap">
+                <div
+                  className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
+                    aanDeBeurt === 'West'
+                      ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  West
+                </div>
+                {renderRolBadge('West', effectieveLeider, effectieveDummy, dummyIsGeopend)}
               </div>
               {gefilterdeAlleHanden?.West && (
                 <div className="flex items-center gap-1 flex-wrap max-w-xs">
@@ -518,14 +600,17 @@ export function PlayTable({
 
             {/* Oost Seat */}
             <div className="text-center md:text-right space-y-1">
-              <div
-                className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
-                  aanDeBeurt === 'Oost'
-                    ? 'bg-emerald-500 text-slate-950 font-bold'
-                    : 'bg-slate-800 text-slate-300'
-                }`}
-              >
-                Oost
+              <div className="flex items-center md:justify-end justify-center gap-1.5 flex-wrap">
+                {renderRolBadge('Oost', effectieveLeider, effectieveDummy, dummyIsGeopend)}
+                <div
+                  className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
+                    aanDeBeurt === 'Oost'
+                      ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  Oost
+                </div>
               </div>
               {gefilterdeAlleHanden?.Oost && (
                 <div className="flex items-center justify-end gap-1 flex-wrap max-w-xs">
@@ -539,15 +624,26 @@ export function PlayTable({
 
           {/* Actieve Speler Hand & Zuid Weergave */}
           <div className="text-center space-y-2 w-full">
-            <div className="inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-emerald-500 text-slate-950 font-bold">
-              {aanDeBeurt} (Aan de beurt)
+            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+              <div className="inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md">
+                {aanDeBeurt} (Aan de beurt)
+              </div>
+              {renderRolBadge(aanDeBeurt, effectieveLeider, effectieveDummy, dummyIsGeopend)}
+              {isMensAanDeBeurt !== undefined && (
+                <span className="text-[11px] font-semibold text-emerald-300">
+                  {isMensAanDeBeurt ? '— Jouw beurt' : '— Robot beurt'}
+                </span>
+              )}
             </div>
 
             {gefilterdeAlleHanden?.Zuid && aanDeBeurt !== 'Zuid' && gefilterdeAlleHanden.Zuid.length > 0 && (
               <div className="text-center space-y-1">
-                <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                  Zuid
-                </span>
+                <div className="flex items-center justify-center gap-1.5">
+                  <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                    Zuid
+                  </span>
+                  {renderRolBadge('Zuid', effectieveLeider, effectieveDummy, dummyIsGeopend)}
+                </div>
                 <div className="flex items-center justify-center gap-1 flex-wrap max-w-xs mx-auto">
                   {gefilterdeAlleHanden.Zuid.map((k) => (
                     <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />

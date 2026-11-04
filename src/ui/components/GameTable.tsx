@@ -16,7 +16,7 @@ import {
 } from '../../engine/bidding';
 import { determineSlagWinnaar } from '../../engine/play';
 import { maakStandaardDeck, createDealWithAudit } from '../../engine/shuffle';
-import { GameTable as EngineGameTable } from '../../engine/table/gameTable';
+import { GameTable as EngineGameTable, type SlagVoltooid } from '../../engine/table/gameTable';
 import { MensSpeler } from '../../engine/players/humanPlayer';
 import { RobotSpeler } from '../../engine/players/robotPlayer';
 import type { SpelerInterface } from '../../engine/players/player';
@@ -35,6 +35,7 @@ export interface SpelStatus {
     niveau: number;
     kleur: BiedKleur | 'NT';
     leider: 'Noord' | 'Oost' | 'Zuid' | 'West';
+    dummy?: 'Noord' | 'Oost' | 'Zuid' | 'West';
     dubbel: 'geen' | 'X' | 'XX';
   };
 }
@@ -87,6 +88,16 @@ const VOLGENDE_SPELER_NL: Record<
   Oost: 'Zuid',
   Zuid: 'West',
   West: 'Noord',
+};
+
+const PARTNER_NL: Record<
+  'Noord' | 'Oost' | 'Zuid' | 'West',
+  'Noord' | 'Oost' | 'Zuid' | 'West'
+> = {
+  Noord: 'Zuid',
+  Zuid: 'Noord',
+  Oost: 'West',
+  West: 'Oost',
 };
 
 function bidToBiedCall(bod: Bid, spelerEn: Speler): BiedCall {
@@ -253,16 +264,52 @@ export function GameTable({
           }
         },
         onFaseWijziging: () => {},
+        onKaartGespeeld: (speler: Speler, kaart: Card) => {
+          if (!isGeannuleerd) {
+            const spelerNl = SPELER_EN_TO_NL[speler];
+            setHanden((prev) => ({
+              ...prev,
+              [spelerNl]: prev[spelerNl].filter(
+                (k) => !(k.kleur === kaart.kleur && k.rang === kaart.rang)
+              ),
+            }));
+            setHuidigeSlag((prev) => {
+              if (prev.length >= 4) {
+                return [{ speler: spelerNl, kaart }];
+              }
+              return [...prev, { speler: spelerNl, kaart }];
+            });
+            setOverrideAanDeBeurt(VOLGENDE_SPELER_NL[spelerNl]);
+          }
+        },
+        onSlagVoltooid: (slag: SlagVoltooid) => {
+          if (!isGeannuleerd) {
+            const winnaarNl = SPELER_EN_TO_NL[slag.winnaar];
+            const isNz = winnaarNl === 'Noord' || winnaarNl === 'Zuid';
+            setSlagenStand((prev) => ({
+              nz: prev.nz + (isNz ? 1 : 0),
+              ow: prev.ow + (isNz ? 0 : 1),
+            }));
+            setOverrideAanDeBeurt(winnaarNl);
+          }
+        },
       },
     });
 
     engineTafelRef.current = tafel;
 
-    tafel.startBiedfase().catch((err) => {
-      if (!isGeannuleerd) {
-        console.error('Fout in biedloop:', err);
-      }
-    });
+    tafel
+      .startBiedfase()
+      .then(async () => {
+        if (!isGeannuleerd && !tafel.isIngegooid && tafel.contract) {
+          await tafel.speelSpelfase();
+        }
+      })
+      .catch((err) => {
+        if (!isGeannuleerd) {
+          console.error('Fout in spelverloop:', err);
+        }
+      });
 
     return () => {
       isGeannuleerd = true;
@@ -296,6 +343,7 @@ export function GameTable({
     if (isContractCompleted(calls)) {
       const finalContract = extractFinalContract(calls);
       const leiderNl = SPELER_EN_TO_NL[finalContract.declarer];
+      const dummyNl = PARTNER_NL[leiderNl];
       // Law 44A: De speler links van de leider leidt uit (opening lead)
       const uitkomerNl = VOLGENDE_SPELER_NL[leiderNl];
 
@@ -334,6 +382,7 @@ export function GameTable({
           niveau: finalContract.level,
           kleur: BIED_KLEUR_MAP[finalContract.suit],
           leider: leiderNl,
+          dummy: dummyNl,
           dubbel: finalContract.isRedouble ? 'XX' : finalContract.isDouble ? 'X' : 'geen',
         },
       };
@@ -401,6 +450,11 @@ export function GameTable({
   };
 
   const handleSpeelKaart = (kaart: Card) => {
+    if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
+      mensSpelerRef.current.ontvangKaart(kaart);
+      return;
+    }
+
     if (huidigeSlag.length >= 4) {
       return;
     }
@@ -550,6 +604,10 @@ export function GameTable({
           deal={deal}
           slagenStand={slagenStand}
           contract={veilingStatus.contractString}
+          leider={veilingStatus.status.contract?.leider}
+          dummy={veilingStatus.status.contract?.dummy ?? (veilingStatus.status.contract?.leider ? PARTNER_NL[veilingStatus.status.contract.leider] : undefined)}
+          isMensAanDeBeurt={isMensAanDeBeurt}
+          legaleKaarten={mensSpelerRef.current?.actieveLegaleKaarten}
           onVolgendeSlag={handleVolgendeSlag}
         />
       )}

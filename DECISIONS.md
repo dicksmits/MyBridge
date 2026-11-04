@@ -2308,7 +2308,62 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- Koppeling van de speelfase (slagenspel / kaartkeuzes) tussen de visuele `PlayTable` en de `GameTable` spelfase-loop.
+- Koppeling van de speelfase (slagenspel / kaartkeuzes) tussen de visuele `PlayTable` en de `GameTable` spelfase-loop — gerealiseerd in Sessie 44.
+
+---
+
+### [2026-11-04] Sessie 44: Koppeling van de Speelfase en Hand-weergave aan de UI
+
+#### Wat is gedaan
+
+- **Visuele Hand- en Dummy-weergave (`src/ui/components/PlayTable.tsx`):**
+  - Props uitgebreid met `dummy?: 'Noord' | 'Oost' | 'Zuid' | 'West'`, `leider?: 'Noord' | 'Oost' | 'Zuid' | 'West'`, `isDummyOpen?: boolean`, `isMensAanDeBeurt?: boolean` en `legaleKaarten?: readonly Card[]`.
+  - **WBF Law 41D (Dummy's Hand):** De dummy hand wordt geopend op tafel zodra de openingsuitkomst door de tegenspeler links van de leider (Law 44A) is gedaan (of wanneer `isDummyOpen: true` is meegegeven).
+  - Expliciete rolbadges (`Leider` in amber, `Dummy (Open tafel)` in sky/blauw) toegevoegd aan de HUD-statusbalk en de vier zitplaatsen op het groene vilt (Noord, Oost, Zuid, West).
+  - Visuele markering van de speler aan zet (`ring-2 ring-emerald-300`, contrasterende badge) en actieve beurtstatus.
+- **Kleur bekennen en Kaartvalidatie (Law 44C & 44D):**
+  - Kaartklikken worden gevalideerd tegen de speel-engine of de door de engine aangeleverde `legaleKaarten`.
+  - Niet-toegestane kaarten (verzaken terwijl men kan bekennen in de gevraagde kleur) worden direct uitgeschakeld (`disabled={true}`, `opacity-40 cursor-not-allowed pointer-events-none`).
+  - Toegestane kaarten zijn interactief en lichten op bij hover.
+- **Centrale Slag- en Kaartweergave (Law 44E/F):**
+  - Middenveld toont realtime gespeelde kaarten (tot 4) inclusief spelersnaam.
+  - Zodra de slag van 4 kaarten compleet is, berekent de engine automatisch de slagwinnaar conform Law 44E (hoogste troef) of Law 44F (hoogste kaart in voorgespeelde kleur) en toont de uitslag.
+  - Naadloze overgang naar de volgende slag; de tafel reset automatisch bij het spelen van de eerste kaart van de volgende slag.
+- **Integratie in `GameTable.tsx` met de Centrale Engine:**
+  - `EngineGameTable.events` uitgebreid met listeners voor `onKaartGespeeld` en `onSlagVoltooid`.
+  - Bij voltooiing van het contract in de veiling start `tafel.speelSpelfase()` automatisch de 13 slagen.
+  - Gebruikersklikken op kaarten in de menselijke hand worden via `handleSpeelKaart` direct doorgegeven aan `mensSpelerRef.current.ontvangKaart(kaart)` die de asynchrone belofte in `kiesSpeelKaart()` inlost.
+  - Robots (aangedreven door hun gelaagde DDS-pipeline) spelen hun slagen automatisch en de UI werkt hun kaarten, de actieve slag en de scorestand (`nz` vs `ow`) realtime bij.
+- **Test-first verificatie (Grondregel B2, `test/play-ui-koppeling.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (initieel 4 falende tests op rollen, dummy-opening en contractintegratie).
+  - 9 gerichte tests geïmplementeerd en groen gekregen:
+    1. Weergave van 'Leider' en 'Dummy' markeringen op de speeltafel.
+    2. Openen van dummy conform WBF Law 41D na openingsuitkomst.
+    3. Visuele markering van de actieve speler aan beurt.
+    4. Uitschakelen van illegale kaarten (verzaken conform Law 44C).
+    5. Koppeling van menselijke kaartselectie aan `MensSpeler.ontvangKaart()`.
+    6. Foutafhandeling bij weigering van illegale kaartkeuzes via `ontvangKaart()`.
+    7. Weergave van actieve slag en spelersaanduiding in het centrum van de speeltafel.
+    8. Bepaling en presentatie van de slagwinnaar conform Law 44E/F.
+    9. Volledige integratie tussen `UiGameTable`, contractbepaling en speelfase.
+- **Stap 4a (Clean up):**
+  - `PlayTable.tsx`: `isMensAanDeBeurt` functioneel ingezet in de beurtindicator op het speelvlak.
+  - `test/play-ui-koppeling.test.tsx`: Ongebruikte imports `EngineGameTable` en `RobotSpeler` opgeruimd.
+  - 0 ongebruikte variabelen of imports in het gehele project conform `noUnusedLocals` / `noUnusedParameters`.
+- **Poortwachter-verificatie (Grondregel B4):**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 486 tests groen over 31 test suites (477 + 9 = 486).
+  - `compile_applet`: Build geslaagd.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **WBF Law 41D Naleving (Open Tafel):** De dummy hand wordt conform WBF Duplicate Bridge regels pas open op tafel gelegd nadat de openingsuitkomst door de tegenspeler links van de leider op tafel ligt.
+- **Uniforme Delegatie via MensSpeler:** Kaartinleg door menselijke spelers verloopt via hetzelfde pure asynchrone contract (`kiesSpeelKaart` -> `ontvangKaart`) als de biedfase (`kiesBod` -> `ontvangBod`). De UI bewaakt de visualisatie en delegatie, terwijl de engine garant staat voor strikte legaliteit (Law 44C).
+
+#### Wat is open
+
+- Scoretelling eindscherm en Law 77/78 eindresultatenoverzicht na het voltooien van alle 13 slagen.
 
 
 

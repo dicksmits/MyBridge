@@ -61,7 +61,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Koppeling WASM DDS-solver aan Laag 3 van de AI-pipeline                                                                                                                                                    | ✅ Sessie 41 afgerond  - 7 tests                                                                              |
 | De Centrale Speeltafel & Game Loop (engine)                                                                                                                                                                | ✅ Sessie 42 afgerond  - 8 tests                                                                              |
 | Koppeling van de Bied-fase aan de UI (Bidding-Box)                                                                                                                                                         | ✅ Sessie 43 afgerond  - 6 tests                                                                              |
-|                                                                                                                                                                                                            |                                                                                                              |
+| Koppeling van de Speelfase en Hand-weergave aan de UI                                                                                                                                                      | ✅ Sessie 44 afgerond  - 9 tests                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
 |                                                                                                                                                                                                            |                                                                                                              |
@@ -144,7 +144,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 44: Koppeling van de Speelfase en Hand-weergave aan de UI
+Sessie 45: Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel Rollenbeheer
 
 ## 8. Proceslessen
 
