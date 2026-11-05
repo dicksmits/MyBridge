@@ -27,11 +27,32 @@ export interface Bieding {
 export type Bid = Bieding;
 
 
+export type BiedFase =
+  | 'opening'
+  | 'eerste_antwoord'
+  | 'herbieding'
+  | 'volgbod'
+  | 'competitief';
+
+export interface PartijKwetsbaarheid {
+  wij: boolean;
+  zij: boolean;
+}
+
 export interface BiedContext {
   biedverloop: Bieding[]; // historisch verloop van deze veiling
   isAanBod: boolean; // true als huidige speler mag bieden
   isGedoubleerd: boolean; // is het laatstelijke bod double
   isRegedoubleerd: boolean; // is het laatstelijke bod redouble
+
+  // Sessie 51: Context- en volgorde-eigenschappen
+  ronde?: BiedFase;
+  fase?: BiedFase;
+  biedverloopVolledig?: Bieding[];
+  laatsteBiedingPartner?: Bieding;
+  laatsteBiedingTegenstander?: Bieding;
+  bodLinkerTegenstander?: Bieding;
+  kwetsbaarheid?: PartijKwetsbaarheid;
 }
 
 export type BodLegaliteit = 'legaal' | 'onvoldoende' | 'redundant' | 'illegal_bekent_plicht';

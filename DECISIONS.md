@@ -800,7 +800,65 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- Antwoordbiedingen van de partner (1-over-1, 2-over-1, steunbiedingen met Goren fit-evaluatie, SA-antwoorden) in de verdere uitbouw van Module 3.
+- Geen openstaande punten voor Sessie 50.
+
+---
+
+### [2026-11-05] Sessie 51: De Biedcontext & Volgorde-afhandeling (Reacties op Opening)
+
+#### Wat is gedaan
+
+- **BiedContext & Fasen Structuur (`src/types/bidding.ts`):**
+  - Type `BiedFase` toegevoegd: `'opening' | 'eerste_antwoord' | 'herbieding' | 'volgbod' | 'competitief'`.
+  - Type `PartijKwetsbaarheid` toegevoegd: `{ wij: boolean; zij: boolean }`.
+  - `BiedContext` uitgebreid met: `ronde`, `fase`, `biedverloopVolledig`, `laatsteBiedingPartner`, `laatsteBiedingTegenstander`, `bodLinkerTegenstander`, `kwetsbaarheid`.
+- **Automatische Context- en Fasedetectie (`src/engine/biddingEngine.ts` - `bepaalBiedContext`):**
+  - Bepaalt automatisch of de veiling zich bevindt in de fase `opening` (lege veiling of 1-3 passen), `eerste_antwoord` (partner opende, geen tussenkomst), `volgbod` (tegenstander opende), `competitief` (beide partijen hebben geboden) of `herbieding`.
+  - Ondersteunt zowel plain `Bieding[]` veilingverlopen (volgorde op basis van 4-mans kloksgewijze beurten) als `BiedCall[]` structuren met expliciete bieder posities (`'north' | 'south' | 'east' | 'west'`).
+  - Ondersteunt flexibele kwetsbaarheids-invoer (`PartijKwetsbaarheid` of `Vulnerability`).
+- **Eerste Antwoorden op Partner's Opening (`src/engine/biddingEngine.ts` - `bepaalAntwoordOpOpening`):**
+  - **Zwakke hand (< 6 HCP)**: Direct Pas (conform WBF Law 18A).
+  - **Reactie op 1SA (15-17 HCP)**:
+    - < 8 HCP: Pas (Law 18A).
+    - 8–9 HCP evenwichtig: 2SA (inviterend).
+    - 10–15 HCP evenwichtig: 3SA (manchebod).
+  - **Reactie op hoge kleur (1♠ of 1♥)**:
+    - Met 3+ kaart fit: Goren distributiepunten bijtellen (`gorenPunten` via `evaluerenHand`).
+      - 6–10 punten: steun op niveau 2 (2♠ of 2♥).
+      - 10–12 punten: inviterende sprongsteun naar niveau 3 (3♠ of 3♥).
+      - 13+ punten: direct manchebod op niveau 4 (4♠ of 4♥).
+    - Zonder fit:
+      - 1-over-1 mogelijkheid (1♠ over 1♥ met 4+ ♠).
+      - Anders 1SA met 6–9 HCP (minimum antwoord).
+      - 10–12 HCP: 2SA (inviterend).
+      - 13+ HCP: 3SA (manchebod).
+  - **Reactie op lage kleur (1♣ of 1♦)**:
+    - *Absolute prioriteit voor 4-kaart hoog (1-over-1)*: 1♥ of 1♠ wordt altijd geboden bij 4+ kaart hoog (bij 4-4 up-the-line 1♥, bij 5-5 hoogste eerst 1♠).
+    - *Steun aan de minor bij bewezen fit*: 2♣ (5+ ♣) of 2♦ (4+ ♦) met 6–10 punten; sprongsteun naar niveau 3 met 10–12 punten.
+    - *1-over-1 minor*: 1♦ over 1♣ met 4+ ♦.
+    - *Zonder fit of kleurkeuze*: 1SA (6–9), 2SA (10–12), 3SA (13+).
+- **Geïntegreerde Keuzefunctie (`src/engine/biddingEngine.ts` - `kiesBieding`):**
+  - Kiest autonoom een opening (`ronde === 'opening'`) of een respons (`ronde === 'eerste_antwoord'`) op basis van de actuele context.
+- **Test-first Verificatie (Grondregel B2, `test/bidding-context-response.test.ts`):**
+  - Red-fase doorlopen en gedocumenteerd (17 falende tests aangetoond voorafgaand aan implementatie).
+  - Alle 17 gerichte tests 100% groen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 539 tests groen over 38 test suites (100% pass).
+  - `npm run check`: 100% geslaagd.
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Strikte Volgorde-isolatie in BiedContext:** De engine leidt de fase (`opening`, `eerste_antwoord`, etc.) direct af uit het biedverloop en de relatieve spelersposities, zodat robots deterministisch weten welke rol zij vervullen.
+- **Prioriteit van Hoge Kleuren boven Minor Steun:** Bij een geopende minor biedt de bijbieder altijd eerst een 4-kaart hoog op 1-niveau (zoektocht naar de 4-4 major fit) alvorens minor-steun te overwegen.
+- **Goren Distributiepunten bij Fit-reactie:** Bij steun aan een major worden de Goren korte-kleurpunten meegerekend om het juiste steunniveau (2, 3 of 4) te bepalen.
+
+#### Wat is open
+
+- Herbieding van de opener (Opener's Rebid) na antwoord van de partner.
+- Volgbiedingen en interventies (overcalls, informatiedoublet).
+
 
 
 
