@@ -65,7 +65,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel Rollenbeheer                                                                                                                                                           | ✅ Sessie 45 afgerond  - met bugs - 4 tests                                                                   |
 | Bugs fixed in sessie 46:<br/>Kaart-zichtbaarheid en Dichte Kaarten conform WBF Regels (Law 16, 41D, 45A/B)                                                                                                                     | ✅ Sessie 46 afgerond  - 5 tests                                                                              |
 | 47: Configureerbare Slag-pauze (WBF Art. 65), Eindscherm & Scoretelling (Law 77/78)<br/>48: Bugfixes en UI-stabilisatie (Nasleep Sessie 47)<br/>49:Slag-delay Naleving OW, Vaste Spelende Handen N&Z, en Zuivere Slagentellers | ✅ Sessie 47 afgerond  - 6 tests<br/>✅ Sessie 48 afgerond  - 4 tests<br/>✅ Sessie 49 afgerond  - 5 tests      |
-|                                                                                                                                                                                                                                |                                                                                                              |
+| Hand-Evaluatie & Natuurlijke Basisbiedingen (met Goren & Zar-lessen)                                                                                                                                                           | ✅ Sessie 50 afgerond  - 12 tests                                                                             |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
 
@@ -145,8 +145,8 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 50: het begin van de biedmotor:
-Hand-Evaluatie & Natuurlijke Basisbiedingen (met Goren & Zar-lessen)
+Sessie 51: vervolg van de biedmotor:
+De Biedcontext & Volgorde-afhandeling (Reacties op Opening)
 
 ## 8. Proceslessen
 

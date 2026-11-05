@@ -53,9 +53,13 @@ export interface HandBeoordeling {
   hcp: number;
   lengtepunten: number;
   kortepunten: number;
+  distributiepunten?: number;
+  gorenPunten?: number;
+  controls?: number;
   evenwichtig: boolean;
   vorm: string;
   zarPunten: number;
+  kleurlengtes?: Record<Kleur, number>;
 }
 
 /**

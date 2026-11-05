@@ -753,5 +753,55 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 49.
 
+---
+
+### [2026-11-05] Sessie 50: Hand-Evaluatie & Natuurlijke Basisbiedingen (met Goren & Zar-lessen)
+
+#### Wat is gedaan
+
+- **Uitbreiding HandBeoordeling (`src/types/cards.ts`):**
+  - Type-uitbreiding op `HandBeoordeling`: `distributiepunten`, `gorenPunten`, `controls`, `kleurlengtes` voor geavanceerde handevaluatie en compatibiliteit met biedmodules.
+- **Robuuste Hand-Evaluator (`src/engine/evaluator.ts`):**
+  - *Milton Work HCP (`berekenHcp`)*: A=4, K=3, Q=2, J=1.
+  - *Controles (`berekenControls`)*: Aas = 2 controles, Heer = 1 controle (essentieel voor Zar-berekening en slem-evaluatie).
+  - *Kleurlengtes (`berekenKleurlengtes`)*: Exacte telling van aantal kaarten per kleur (♠, ♥, ♦, ♣).
+  - *Goren-distributiepunten bij fit (`berekenGorenFitPunten`)*:
+    - Renonce (0 kaarten) = +3 punten.
+    - Singleton (1 kaart) = +2 punten.
+    - Doubleton (2 kaarten) = +1 punt.
+    - Wordt berekend bij bekende fitkleur en opgeteld bij `kortepunten` en `totaal`.
+  - *Zar-telling (`berekenZarPunten`)*:
+    - Formule: $\text{HCP} + \text{Controls} + (L_1 + L_2) + (L_1 - L_4)$, waarbij $L_1$ de langste kleur is, $L_2$ de op-één-na langste, en $L_4$ de kortste kleur.
+    - Nauwkeurige indicator voor openingskracht bij extreme verdelingen (drempel $\ge 26$).
+- **Natuurlijke Basisbiedingen (`src/engine/biddingEngine.ts`):**
+  - *WBF Law 18A & Law 18E conformiteit*:
+  - *Openingsdrempel (`kanOpenen`)*: 12+ HCP of Zar $\ge 26$ (met minstens 8 HCP). Onder de drempel volgt Pas (Law 18A).
+  - *Prioriteit 1: 5-kaart hoog*: Een 5-kaart Schoppen of Harten wordt altijd direct geopend (1♠ of 1♥). Bij 5-5 wordt de hoogste kleur eerst geopend (1♠). Optioneel configureerbaar voor 4-kaart hoog systemen.
+  - *Prioriteit 2: 1 Sans Atout (1SA)*: 15-17 HCP met een evenwichtige hand (4333, 4432, 5332) zonder 5-kaart hoog.
+  - *Prioriteit 3: Langste lage kleur*:
+    - 1♦ of 1♣ bij onevenwichtige handen of evenwichtige handen buiten 1SA-bereik.
+    - Bij 4-4 in de lage kleuren: open 1♦.
+    - Bij 3-3 in de lage kleuren: open 1♣.
+- **Test-first Verificatie (Grondregel B2, `test/bidding-engine.test.ts`):**
+  - Red-fase doorlopen en gedocumenteerd (12 unit tests voor Milton Work HCP, Goren fit-distributie, Zar-indicatoren, openingen op drempels, 1SA, 1♠/1♥, en lage kleuren).
+  - Alle 12 tests 100% groen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 522 tests groen over 37 test suites (100% pass).
+  - `npm run check`: 100% geslaagd.
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **5-kaart Hoog Vóór 1SA:** In standaard bridge (Biedermeijer / SAYC) wordt een 5-kaart hoog altijd geopend, zelfs bij een 5-3-3-2 verdeling met 15-17 HCP, zodat de belangrijke hoge fit nooit verborgen blijft.
+- **Fit-afhankelijke Goren Distributie:** Korte-kleurpunten worden alleen meegeteld als distributiepunten wanneer een fit bekend is (of specifiek in context van steun wordt berekend); zonder fit telt men uitsluitend HCP en lengtepunten.
+- **Zar-telling als Distributieve Poortwachter:** Sterk verdeelde handen met minder dan 12 HCP kunnen dankzij de Zar-telling ($\ge 26$) reglementair openen.
+- **Standaard Lage Kleuren Conventie:** Bij gelijke lengte in de lage kleuren zonder 5-kaart hoog of 1SA geldt: 4-4 $\to$ 1♦, 3-3 $\to$ 1♣.
+
+#### Wat is open
+
+- Antwoordbiedingen van de partner (1-over-1, 2-over-1, steunbiedingen met Goren fit-evaluatie, SA-antwoorden) in de verdere uitbouw van Module 3.
+
+
 
 
