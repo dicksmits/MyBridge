@@ -145,7 +145,8 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 50: 
+Sessie 50: het begin van de biedmotor:
+Hand-Evaluatie & Natuurlijke Basisbiedingen (met Goren & Zar-lessen)
 
 ## 8. Proceslessen
 
