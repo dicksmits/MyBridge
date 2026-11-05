@@ -145,7 +145,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Project documentatie bijwerken, dan sessie 47 (nader te bepalen)
+Sessie 47 — Configureerbare Slag-pauze (WBF Art. 65), Eindscherm & Scoretelling
 
 ## 8. Proceslessen
 
