@@ -4,6 +4,7 @@ import { BoardTable } from './ui/BoardTable';
 import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
 import { PbnModal } from './ui/components/PbnModal';
+import { ConventionManagerView } from './ui/components/ConventionManagerView';
 import { BookOpen, Award, CheckCircle } from 'lucide-react';
 import type { SpelState } from './types/pbn';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
@@ -91,6 +92,8 @@ export default function App(): ReactElement {
         )}
 
         {actieveTab === 'toernooien' && <TournamentView />}
+
+        {actieveTab === 'biedsystemen' && <ConventionManagerView />}
 
         {actieveTab === 'over' && (
           <div className="max-w-3xl mx-auto space-y-6">

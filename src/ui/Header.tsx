@@ -1,7 +1,7 @@
 import { FileText } from 'lucide-react';
 import type { ReactElement } from 'react';
 
-export type ActieveTab = 'kaartentafel' | 'speeltafel' | 'toernooien' | 'over';
+export type ActieveTab = 'kaartentafel' | 'speeltafel' | 'toernooien' | 'biedsystemen' | 'over';
 
 interface HeaderProps {
   actieveTab: ActieveTab;
@@ -62,6 +62,17 @@ export function Header({
           }`}
         >
           Toernooien
+        </button>
+        <button
+          type="button"
+          onClick={() => onTabWissel('biedsystemen')}
+          className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            actieveTab === 'biedsystemen'
+              ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
+              : ''
+          }`}
+        >
+          Biedsystemen
         </button>
         <button
           type="button"

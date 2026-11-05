@@ -856,8 +856,62 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- Herbieding van de opener (Opener's Rebid) na antwoord van de partner.
-- Volgbiedingen en interventies (overcalls, informatiedoublet).
+- Geen openstaande punten voor Sessie 51.
+
+---
+
+### [2026-11-05] Sessie 52: De 3-Laags Datastructuur & UI-koppeling
+
+#### Wat is gedaan
+
+- **Implementatie van de formele 3-Laags Datastructuur (`src/types/bidding.ts`):**
+  - **Niveau 1 (Atomair - `EnkeleBiedRegel` & `EnkeleBiedRegelVoorwaarden`)**:
+    - Declaratieve voorwaardenstructuur: `minHcp`, `maxHcp`, `minZar`, `maxZar`, `ronde`, `partnerBod`, `tegenstanderBod`, `minVierkaartenHoog`, `minKleurlengtes`, `maxKleurlengtes`, `evenwichtig`, `kwetsbaarheid`.
+    - Uitvoerbod: `bod: Bieding`, `alert?: boolean`, `uitleg?: string`, `prioriteit: number`.
+  - **Niveau 2 (Conventie Familie - `ConventieFamilie`)**:
+    - Bundeling van samenhangende atomaire regels met `id`, `naam`, `beschrijving`, `categorie`, `ingeschakeld: boolean` en `regels: EnkeleBiedRegel[]`.
+  - **Niveau 3 (Biedsysteem - `BiedSysteemDefinitie` & `BiedSysteemBasisParameters`)**:
+    - Overkoepelend systeemprofiel met `basisParameters` (`vierKaartHoog`, `saMinHcp`, `saMaxHcp`, `minHcpVoorOpening`, `minZarVoorOpening`) en een lijst van actieve `families: ConventieFamilie[]`.
+- **Biedmotor Koppeling & Evaluatielogica (`src/engine/biddingEngine.ts`):**
+  - Voorgedefinieerde standaardsystemen geïmplementeerd:
+    - `STANDAARD_BIEDERMEIJER_ROOD` (5-krt hoog, sterke 1SA 15-17, Stayman, Transfers, Muiderberg 2♠/2♥, RKC Blackwood).
+    - `STANDAARD_SAYC` (5-krt hoog, 15-17 1SA).
+    - `STANDAARD_ACOL` (4-krt hoog, zwakke 1SA 12-14).
+  - Evaluator functies: `evalueerRegel(regel, hand, context)` en `evalueerBiedSysteem(hand, context, systeem)`.
+  - State management functies: `getActiefBiedSysteem()`, `setActiefBiedSysteem(systeem)`, en immutabele factory `maakBiedSysteem(basis, wijzigingen)`.
+  - Geïntegreerde `kiesBieding`: evalueert primair actieve ingeschakelde conventies; valt automatisch terug op de natuurlijke biedregels (met inachtneming van `basisParameters`) wanneer een conventie is uitgeschakeld of niet matcht.
+- **UI-Component & Integratie (`src/ui/components/ConventionManagerView.tsx`, `Header.tsx`, `App.tsx`):**
+  - `ConventionManagerView` gebouwd: interactieve interface voor het inspecteren van het 3-laags model, wisselen tussen systemen, inzien van basisparameters, en toggelen van conventiefamilies (Niveau 2) met doorkijk naar atomaire regels (Niveau 1).
+  - Toegevoegd als tabblad "Biedsystemen" in de hoofdnavigatie van `Header.tsx` en `App.tsx`.
+  - Toggles en systeemwissels synchroniseren direct via `setActiefBiedSysteem`, waardoor robotbiedingen onmiddellijk reageren.
+- **Test-first Verificatie (Grondregel B2, `test/bidding-3layers.test.ts` & `test/convention-manager-view.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (initieel falende tests op ontbrekende typen, functies en profielen).
+  - 8 gerichte nieuwe tests geschreven en 100% groen gekregen:
+    1. Integriteit van Niveau 1, 2 en 3 structuren.
+    2. Specificatie van `STANDAARD_BIEDERMEIJER_ROOD`.
+    3. Stayman conventioneel 2♣ bod bij actieve familie.
+    4. Natuurlijke fallback (2SA) wanneer de 1SA-antwoorden familie wordt uitgeschakeld.
+    5. `evalueerBiedSysteem` retourneert `null` als er geen match is.
+    6. HTML-rendering van `ConventionManagerView`.
+    7. Weergave van het Acol-systeem met aangepaste basisparameters.
+    8. Dynamische synchronisatie tussen UI-instellingen en de motor.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 547 tests groen over 40 test suites (100% pass).
+  - `npm run check`: 100% geslaagd.
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **3-Laags Declaratieve Architectuur:** Niveau 3 (Biedsysteem) beheert globale parameters en bundels; Niveau 2 (Conventie Familie) verzorgt modulaire aan/uit-schakeling; Niveau 1 (Atomaire Biedregels) bevat zuivere condities en prioriteiten.
+- **Directe UI-Motor Synchronisatie:** Wijzigingen in `ConventionManagerView` updaten direct de actieve motorconfiguratie (`setActiefBiedSysteem`), zodat robots te allen tijde het door de gebruiker gekozen profiel volgen.
+- **Natuurlijke Fallback Garantie:** Het uitschakelen van een familie verwijdert uitsluitend de conventionele betekenis; de motor valt automatisch en foutloos terug op het natuurlijke biedverloop.
+
+#### Wat is open
+
+- Uitbreiding van de conventiebibliotheek met verdere families (zoals Jacoby 2SA manche-forcing, Minor Suit Transfers, en Lebensohl).
+- Alert-popups en conventie-uitleg direct zichtbaar in de speeltafel `BiddingBox.tsx` tijdens de veiling.
+
 
 
 

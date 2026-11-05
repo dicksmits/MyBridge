@@ -85,3 +85,78 @@ export interface FinalContract {
   suit: BodKleur;
 }
 
+/**
+ * Sessie 52: Het formele 3-laags declaratieve biedmodel conform Architectuurdocument Module 3.
+ */
+
+// Niveau 1: Enkele BiedRegel (Atomair)
+export interface EnkeleBiedRegelVoorwaarden {
+  minHcp?: number;
+  maxHcp?: number;
+  minZar?: number;
+  maxZar?: number;
+  ronde?: BiedFase;
+  partnerBod?: {
+    niveau?: number;
+    kleur?: Kleur;
+    type?: BodType;
+  };
+  tegenstanderBod?: {
+    niveau?: number;
+    kleur?: Kleur;
+    type?: BodType;
+  };
+  minVierkaartenHoog?: number; // bijv. minstens 1 vierkaart hoog voor Stayman
+  minKleurlengtes?: Partial<Record<string, number>>; // bijv. { schoppen: 4 }
+  maxKleurlengtes?: Partial<Record<string, number>>;
+  evenwichtig?: boolean;
+  kwetsbaarheid?: 'allen' | 'wij_wel' | 'wij_niet' | 'gunstig' | 'ongunstig';
+}
+
+export interface EnkeleBiedRegel {
+  id: string;
+  naam: string;
+  beschrijving?: string;
+  prioriteit: number; // hogere prioriteit wint bij conflict
+  voorwaarden: EnkeleBiedRegelVoorwaarden;
+  bod: Bieding;
+  alert?: boolean;
+  uitleg?: string;
+}
+
+// Niveau 2: Conventie Familie (Bundel van atomaire regels)
+export type ConventieCategorie =
+  | 'openingen'
+  | 'sa_antwoorden'
+  | 'slemconventies'
+  | 'tweekleuren'
+  | 'volgboden'
+  | 'verdediging'
+  | 'overig';
+
+export interface ConventieFamilie {
+  id: string;
+  naam: string;
+  beschrijving: string;
+  categorie: ConventieCategorie;
+  ingeschakeld: boolean;
+  regels: EnkeleBiedRegel[];
+}
+
+// Niveau 3: Biedsysteem (Overkoepelend profiel)
+export interface BiedSysteemBasisParameters {
+  vierKaartHoog: boolean;
+  saMinHcp: number;
+  saMaxHcp: number;
+  minHcpVoorOpening?: number;
+  minZarVoorOpening?: number;
+}
+
+export interface BiedSysteemDefinitie {
+  id: string;
+  naam: string;
+  beschrijving: string;
+  basisParameters: BiedSysteemBasisParameters;
+  families: ConventieFamilie[];
+}
+

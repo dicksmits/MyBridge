@@ -67,6 +67,14 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | 47: Configureerbare Slag-pauze (WBF Art. 65), Eindscherm & Scoretelling (Law 77/78)<br/>48: Bugfixes en UI-stabilisatie (Nasleep Sessie 47)<br/>49:Slag-delay Naleving OW, Vaste Spelende Handen N&Z, en Zuivere Slagentellers | ✅ Sessie 47 afgerond  - 6 tests<br/>✅ Sessie 48 afgerond  - 4 tests<br/>✅ Sessie 49 afgerond  - 5 tests      |
 | Hand-Evaluatie & Natuurlijke Basisbiedingen (met Goren & Zar-lessen)                                                                                                                                                           | ✅ Sessie 50 afgerond  - 12 tests                                                                             |
 | De Biedcontext & Volgorde-afhandeling (Reacties op Opening)                                                                                                                                                                    | ✅ Sessie 51 afgerond  - 17 tests                                                                             |
+| De 3-Laags Datastructuur & UI-koppeling                                                                                                                                                                                        | ✅ Sessie 52 afgerond  - 8 tests                                                                              |
+|                                                                                                                                                                                                                                |                                                                                                              |
+|                                                                                                                                                                                                                                |                                                                                                              |
+|                                                                                                                                                                                                                                |                                                                                                              |
+|                                                                                                                                                                                                                                |                                                                                                              |
+|                                                                                                                                                                                                                                |                                                                                                              |
+|                                                                                                                                                                                                                                |                                                                                                              |
+|                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
@@ -146,9 +154,10 @@ De plekken van bugs en wensen:
 ## 7. Volgende stap:
 
 Sessie 51: vervolg van de biedmotor:
-De 3-Laags Datastructuur & UI-koppeling
 
-## 8. Proceslessen
+Essentiële Conventies: Stayman 2♣ & Jacoby Transfers (2♦ / 2♥)
+
+8. ## Proceslessen
 
 *Deze zijn duur betaald. Ze zijn de reden dat het protocol bestaat.*
 
