@@ -56,8 +56,8 @@ export interface SlagVoltooid {
 export interface GameTableEvents {
   onFaseWijziging?: (fase: SpelFase) => void;
   onBodGedaan?: (call: BiedCall) => void;
-  onKaartGespeeld?: (speler: Speler, kaart: Kaart) => void;
-  onSlagVoltooid?: (slag: SlagVoltooid) => void;
+  onKaartGespeeld?: (speler: Speler, kaart: Kaart) => void | Promise<unknown> | unknown;
+  onSlagVoltooid?: (slag: SlagVoltooid) => void | Promise<unknown> | unknown;
 }
 
 export interface GameTableOpties {
@@ -440,7 +440,9 @@ export class GameTable {
       };
 
       this.slagen.push(slagVoltooid);
-      this.events?.onSlagVoltooid?.(slagVoltooid);
+      if (this.events?.onSlagVoltooid) {
+        await this.events.onSlagVoltooid(slagVoltooid);
+      }
 
       if (winnaarResult.winnaar === 'north' || winnaarResult.winnaar === 'south') {
         this.slagenNs++;

@@ -7,7 +7,9 @@ import {
   type BodNiveau,
   type BiedCall,
   type Speler,
+  type FinalContract,
 } from '../../types/bidding';
+import type { Vulnerability } from '../../types/dealer';
 import { Kleur as CardsKleur, type Card, type Deal } from '../../types/cards';
 import type { Kaart as PlayKaart, Kleur as PlayKleur, Rang as PlayRang } from '../../types/play';
 import {
@@ -24,6 +26,7 @@ import { sorteerKaarten } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
+import { ScoreScreen } from './ScoreScreen';
 import { RotateCcw } from 'lucide-react';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
@@ -53,6 +56,10 @@ export interface GameTableProps {
   engineTable?: EngineGameTable;
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   autoStartVeiling?: boolean;
+  initialSlagenStand?: { nz: number; ow: number };
+  initialFinalContract?: FinalContract;
+  trickDelayMs?: number;
+  vulnerability?: Vulnerability;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -193,6 +200,10 @@ export function GameTable({
   engineTable,
   mensPositie = 'Zuid',
   autoStartVeiling = true,
+  initialSlagenStand,
+  initialFinalContract,
+  trickDelayMs = 1500,
+  vulnerability = 'None',
 }: GameTableProps): ReactElement {
   const [dealNummer, setDealNummer] = useState<number>(0);
   const [handen, setHanden] = useState(() => initialHanden ?? generateNewDeal());
@@ -207,10 +218,14 @@ export function GameTable({
   });
   const [biedingen, setBiedingen] = useState<readonly Bid[]>(() => initialBiedingen);
   const [huidigeSlag, setHuidigeSlag] = useState<{ speler: string; kaart: Card }[]>([]);
-  const [slagenStand, setSlagenStand] = useState({ nz: 0, ow: 0 });
+  const [slagenStand, setSlagenStand] = useState(() => initialSlagenStand ?? { nz: 0, ow: 0 });
   const [overrideAanDeBeurt, setOverrideAanDeBeurt] = useState<
     'Noord' | 'Oost' | 'Zuid' | 'West' | null
   >(null);
+  const [actueleTrickDelay, setActueleTrickDelay] = useState<number>(trickDelayMs);
+  const actueleTrickDelayRef = useRef<number>(trickDelayMs);
+  actueleTrickDelayRef.current = actueleTrickDelay;
+  const volgendeSlagResolverRef = useRef<(() => void) | null>(null);
 
   const mensSpelerRef = useRef<MensSpeler | null>(null);
   const engineTafelRef = useRef<EngineGameTable | null>(engineTable ?? null);
@@ -282,7 +297,7 @@ export function GameTable({
             setOverrideAanDeBeurt(VOLGENDE_SPELER_NL[spelerNl]);
           }
         },
-        onSlagVoltooid: (slag: SlagVoltooid) => {
+        onSlagVoltooid: async (slag: SlagVoltooid) => {
           if (!isGeannuleerd) {
             const winnaarNl = SPELER_EN_TO_NL[slag.winnaar];
             const isNz = winnaarNl === 'Noord' || winnaarNl === 'Zuid';
@@ -291,6 +306,23 @@ export function GameTable({
               ow: prev.ow + (isNz ? 0 : 1),
             }));
             setOverrideAanDeBeurt(winnaarNl);
+
+            // Wacht op de slag-delay zodat OW (en iedereen) de tijd neemt voor de volgende slag
+            const delay = actueleTrickDelayRef.current;
+            if (delay > 0) {
+              await new Promise<void>((resolve) => {
+                volgendeSlagResolverRef.current = resolve;
+                setTimeout(() => {
+                  if (volgendeSlagResolverRef.current === resolve) {
+                    volgendeSlagResolverRef.current = null;
+                    resolve();
+                  }
+                }, delay);
+              });
+            }
+            if (!isGeannuleerd) {
+              setHuidigeSlag([]);
+            }
           }
         },
       },
@@ -320,6 +352,10 @@ export function GameTable({
 
     return () => {
       isGeannuleerd = true;
+      if (volgendeSlagResolverRef.current) {
+        volgendeSlagResolverRef.current();
+        volgendeSlagResolverRef.current = null;
+      }
       if (mens.isAanDeBeurt) {
         mens.annuleerBeurt('Spel herstart of component ontkoppeld');
       }
@@ -343,12 +379,13 @@ export function GameTable({
         troef: null as CardsKleur | null,
         aanDeBeurt: gever,
         isRondgepast: true,
+        finalContract: null,
       };
     }
 
     // Law 22: Veiling gesloten na 3 opeenvolgende passen na een geldig bod
-    if (isContractCompleted(calls)) {
-      const finalContract = extractFinalContract(calls);
+    if (initialFinalContract || isContractCompleted(calls)) {
+      const finalContract = initialFinalContract ?? extractFinalContract(calls);
       const leiderNl = SPELER_EN_TO_NL[finalContract.declarer];
       const dummyNl = PARTNER_NL[leiderNl];
       // Law 44A: De speler links van de leider leidt uit (opening lead)
@@ -400,6 +437,7 @@ export function GameTable({
         troef,
         aanDeBeurt: uitkomerNl,
         isRondgepast: false,
+        finalContract,
       };
     }
 
@@ -417,8 +455,9 @@ export function GameTable({
       troef: null as CardsKleur | null,
       aanDeBeurt,
       isRondgepast: false,
+      finalContract: null,
     };
-  }, [biedingen, gever]);
+  }, [biedingen, gever, initialFinalContract]);
 
   // Breng optionele ouder-componenten op de hoogte van statuswijzigingen
   useEffect(() => {
@@ -444,6 +483,10 @@ export function GameTable({
   };
 
   const handleNieuwSpel = () => {
+    if (volgendeSlagResolverRef.current) {
+      volgendeSlagResolverRef.current();
+      volgendeSlagResolverRef.current = null;
+    }
     if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
       mensSpelerRef.current.annuleerBeurt('Nieuw spel gestart');
     }
@@ -526,42 +569,33 @@ export function GameTable({
   };
 
   const handleVolgendeSlag = () => {
-    if (huidigeSlag.length !== 4) {
-      return;
+    if (volgendeSlagResolverRef.current) {
+      volgendeSlagResolverRef.current();
+      volgendeSlagResolverRef.current = null;
     }
-
-    const slagObject: {
-      north: PlayKaart | null;
-      east: PlayKaart | null;
-      south: PlayKaart | null;
-      west: PlayKaart | null;
-    } = { north: null, east: null, south: null, west: null };
-
-    for (const b of huidigeSlag) {
-      const enSpeler = SPELER_NL_TO_EN[b.speler];
-      if (enSpeler) {
-        slagObject[enSpeler] = {
-          kleur: b.kaart.kleur as PlayKleur,
-          rang: (b.kaart.rang === '10' ? 'T' : b.kaart.rang) as PlayRang,
-        };
-      }
-    }
-
-    const leadKleur = huidigeSlag[0].kaart.kleur as PlayKleur;
-    const troefKleur = veilingStatus.troef as PlayKleur;
-    const uitslag = determineSlagWinnaar(slagObject, leadKleur, troefKleur);
-    const winnaarNl = SPELER_EN_TO_NL[uitslag.winnaar];
-
     setHuidigeSlag([]);
-    setOverrideAanDeBeurt(winnaarNl);
   };
+
+  const isSpelVoltooid =
+    slagenStand.nz + slagenStand.ow === 13 ||
+    veilingStatus.status.fase === 'scored';
+
+  const effectiefFinalContract = veilingStatus.finalContract ?? initialFinalContract;
+
+  const slagenVoorLeider = effectiefFinalContract
+    ? effectiefFinalContract.declarer === 'north' || effectiefFinalContract.declarer === 'south'
+      ? slagenStand.nz
+      : slagenStand.ow
+    : 0;
 
   return (
     <div className="space-y-4">
       {/* Top Bar: Spelbediening en herstart */}
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          {veilingStatus.status.fase === 'bidding'
+          {isSpelVoltooid && !veilingStatus.isRondgepast
+            ? 'Spel Voltooid (WBF Law 77/78)'
+            : veilingStatus.status.fase === 'bidding'
             ? 'Veilingfase (WBF Law 17-22)'
             : 'Slagenspel Simulator (WBF Law 44)'}
         </span>
@@ -576,7 +610,7 @@ export function GameTable({
       </div>
 
       {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
-      {veilingStatus.status.fase === 'bidding' && (
+      {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
         <div className="space-y-4">
           <BiddingBox
             huidigeBiedingHistorie={biedingen}
@@ -608,8 +642,18 @@ export function GameTable({
         </div>
       )}
 
+      {/* Fase 3: Eindscherm & Scoretelling conform Law 77/78 */}
+      {isSpelVoltooid && !veilingStatus.isRondgepast && effectiefFinalContract && (
+        <ScoreScreen
+          contract={effectiefFinalContract}
+          tricksMade={slagenVoorLeider}
+          vulnerability={vulnerability}
+          onNieuwSpel={handleNieuwSpel}
+        />
+      )}
+
       {/* Fase 2: Slagenspel (PlayTable) */}
-      {veilingStatus.status.fase === 'playing' && (
+      {!isSpelVoltooid && veilingStatus.status.fase === 'playing' && (
         <PlayTable
           huidigeSlag={huidigeSlag}
           handSpeler={handen[actieveSpeler]}
@@ -626,6 +670,8 @@ export function GameTable({
           mensPositie={mensPositie}
           legaleKaarten={mensSpelerRef.current?.actieveLegaleKaarten}
           onVolgendeSlag={handleVolgendeSlag}
+          trickDelayMs={actueleTrickDelay}
+          onTrickDelayChange={(ms) => setActueleTrickDelay(ms)}
         />
       )}
 

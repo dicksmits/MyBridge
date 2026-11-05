@@ -40,6 +40,8 @@ export interface PlayTableProps {
   legaleKaarten?: readonly Card[];
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   spelerTypes?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', 'mens' | 'robot'>>;
+  trickDelayMs?: number;
+  onTrickDelayChange?: (ms: number) => void;
 }
 
 const PARTNER_NL_MAP: Record<
@@ -198,7 +200,30 @@ export function PlayTable({
   legaleKaarten,
   mensPositie = 'Zuid',
   spelerTypes,
+  trickDelayMs = 1500,
+  onTrickDelayChange,
 }: PlayTableProps): ReactElement {
+  const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
+
+  const handleKiesTrickDelay = (ms: number) => {
+    setActueleTrickDelayMs(ms);
+    onTrickDelayChange?.(ms);
+  };
+
+  useEffect(() => {
+    setActueleTrickDelayMs(trickDelayMs);
+  }, [trickDelayMs]);
+
+  // WBF Law 65 (Arrangement of Completed Tricks): Configureerbare slag-pauze na 4e kaart
+  useEffect(() => {
+    if (huidigeSlag.length === 4 && onVolgendeSlag && actueleTrickDelayMs > 0) {
+      const timer = setTimeout(() => {
+        onVolgendeSlag();
+      }, actueleTrickDelayMs);
+      return () => clearTimeout(timer);
+    }
+  }, [huidigeSlag.length, onVolgendeSlag, actueleTrickDelayMs]);
+
   // Asynchrone DDS state (Fase 3 & 4)
   const [isBezigMetBerekenen, setIsBezigMetBerekenen] = useState<boolean>(false);
   const [ddsResultaat, setDdsResultaat] = useState<DdsResultaat | null>(initialDdsResultaat);
@@ -287,6 +312,7 @@ export function PlayTable({
   const effectieveMensPositie = mensPositie;
   const isMensLeiderNoord = effectieveLeider === 'Noord' && effectieveMensPositie === 'Zuid';
   const isMensLeiderZuid = effectieveLeider === 'Zuid' && effectieveMensPositie === 'Zuid';
+  const isNzContract = effectieveLeider === 'Noord' || effectieveLeider === 'Zuid';
   const dummyIsGeopend =
     isDummyOpen !== undefined
       ? isDummyOpen
@@ -322,100 +348,36 @@ export function PlayTable({
     };
   }, [alleHanden, gespeeldeSlagKeys]);
 
-  // Bepaal welke hand de mens mag/moet bedienen in het onderste paneel conform WBF regels
-  const { actieveBedienHandSpeler, isMensNuAanZet, bedienHandTitel } = useMemo(() => {
+  // Bepaal of de menselijke speler nu een beurt moet uitvoeren (voor Zuid of Noord conform WBF Law 45A)
+  const isMensNuAanZet = useMemo(() => {
+    if (isMensAanDeBeurt !== undefined) {
+      return isMensAanDeBeurt;
+    }
+    if (!alleHanden) {
+      return true; // In component-test zonder alleHanden is de aangeboden handspeler direct actief
+    }
     if (effectieveMensPositie === 'Zuid') {
-      if (isMensLeiderNoord) {
-        if (aanDeBeurt === 'Noord') {
-          return {
-            actieveBedienHandSpeler: 'Noord' as const,
-            isMensNuAanZet: true,
-            bedienHandTitel: 'Hand van Noord (Leider — Bediening door jou)',
-          };
-        } else if (aanDeBeurt === 'Zuid') {
-          return {
-            actieveBedienHandSpeler: 'Zuid' as const,
-            isMensNuAanZet: true,
-            bedienHandTitel: 'Hand van Zuid (Dummy — Bediening door jou conform WBF Law 45A)',
-          };
-        } else {
-          return {
-            actieveBedienHandSpeler: 'Noord' as const,
-            isMensNuAanZet: false,
-            bedienHandTitel: `Hand van Noord — Wachten op zet van ${aanDeBeurt}... (Robot)`,
-          };
-        }
-      } else if (isMensLeiderZuid) {
-        if (aanDeBeurt === 'Noord') {
-          return {
-            actieveBedienHandSpeler: 'Noord' as const,
-            isMensNuAanZet: true,
-            bedienHandTitel: 'Hand van Noord (Dummy — Bediening door jou conform WBF Law 45A)',
-          };
-        } else if (aanDeBeurt === 'Zuid') {
-          return {
-            actieveBedienHandSpeler: 'Zuid' as const,
-            isMensNuAanZet: true,
-            bedienHandTitel: 'Hand van Zuid (Leider — Bediening door jou)',
-          };
-        } else {
-          return {
-            actieveBedienHandSpeler: 'Zuid' as const,
-            isMensNuAanZet: false,
-            bedienHandTitel: `Hand van Zuid — Wachten op zet van ${aanDeBeurt}... (Robot)`,
-          };
-        }
-      } else if (effectieveLeider) {
-        // Leider is Oost of West: mens is tegenspeler in Zuid
-        if (aanDeBeurt === 'Zuid') {
-          return {
-            actieveBedienHandSpeler: 'Zuid' as const,
-            isMensNuAanZet: true,
-            bedienHandTitel: 'Hand van Zuid (Tegenspeler — Jouw beurt)',
-          };
-        } else {
-          return {
-            actieveBedienHandSpeler: 'Zuid' as const,
-            isMensNuAanZet: false,
-            bedienHandTitel: `Hand van Zuid — Wachten op zet van ${aanDeBeurt}... (Robot)`,
-          };
-        }
-      } else {
-        return {
-          actieveBedienHandSpeler: aanDeBeurt,
-          isMensNuAanZet: isMensAanDeBeurt !== undefined ? isMensAanDeBeurt : true,
-          bedienHandTitel: `Hand van ${aanDeBeurt}`,
-        };
+      if (isMensLeiderNoord || isMensLeiderZuid) {
+        return aanDeBeurt === 'Noord' || aanDeBeurt === 'Zuid';
       }
-    } else {
-      return {
-        actieveBedienHandSpeler: aanDeBeurt,
-        isMensNuAanZet: isMensAanDeBeurt !== undefined ? isMensAanDeBeurt : true,
-        bedienHandTitel: `Hand van ${aanDeBeurt}`,
-      };
+      return aanDeBeurt === 'Zuid';
     }
-  }, [
-    effectieveMensPositie,
-    isMensLeiderNoord,
-    isMensLeiderZuid,
-    effectieveLeider,
-    aanDeBeurt,
-    isMensAanDeBeurt,
-  ]);
+    return aanDeBeurt === effectieveMensPositie;
+  }, [isMensAanDeBeurt, alleHanden, effectieveMensPositie, isMensLeiderNoord, isMensLeiderZuid, aanDeBeurt]);
 
-  // Bronkaarten voor de interactieve hand van de bedienende speler
-  const bronHand = useMemo(() => {
-    if (gefilterdeAlleHanden && gefilterdeAlleHanden[actieveBedienHandSpeler]) {
-      return gefilterdeAlleHanden[actieveBedienHandSpeler];
+  const isMensAanZetVoorNoord =
+    isMensNuAanZet && aanDeBeurt === 'Noord' && (isMensLeiderNoord || isMensLeiderZuid);
+  const isMensAanZetVoorZuid =
+    isMensNuAanZet && (aanDeBeurt === 'Zuid' || !alleHanden);
+
+  // Zuid-hand blijft te allen tijde gefixeerd aan de Zuid-kant onderaan
+  const zuidHand = useMemo(() => {
+    if (gefilterdeAlleHanden?.Zuid) {
+      return gefilterdeAlleHanden.Zuid;
     }
-    return handSpeler;
-  }, [gefilterdeAlleHanden, actieveBedienHandSpeler, handSpeler]);
-
-  // Filter reeds gespeelde kaarten en duplicaten uit de hand van de actieve speler
-  const actieveHandSpeler = useMemo(() => {
     const unieke = new Set<string>();
     const res: Card[] = [];
-    for (const k of bronHand) {
+    for (const k of handSpeler) {
       const key = `${k.kleur}-${k.rang}`;
       if (!gespeeldeSlagKeys.has(key) && !unieke.has(key)) {
         unieke.add(key);
@@ -423,20 +385,15 @@ export function PlayTable({
       }
     }
     return res;
-  }, [bronHand, gespeeldeSlagKeys]);
+  }, [gefilterdeAlleHanden, handSpeler, gespeeldeSlagKeys]);
 
-  // Converteer gefilterde hand van de actieve speler naar play engine types voor Law 44C/D validatie
-  const playHand = useMemo<PlayKaart[]>(() => {
-    return actieveHandSpeler.map((k) => ({
-      kleur: k.kleur as PlayKleur,
-      rang: naarPlayRang(k.rang),
-    }));
-  }, [actieveHandSpeler]);
+  const gesorteerdeZuidHand = useMemo(() => sorteerKaarten(zuidHand), [zuidHand]);
 
-  const gesorteerdeHand = useMemo(() => sorteerKaarten(actieveHandSpeler), [actieveHandSpeler]);
-
-  // Controleer per kaart of het spelen legaal is via de pure speel-engine
-  const isKaartLegaal = (kaart: Card): boolean => {
+  // Controleer per kaart of het spelen legaal is via de pure speel-engine (Law 44C: Requirement to follow suit)
+  const isKaartLegaalVoorSpeler = (kaart: Card, speler: string): boolean => {
+    if (alleHanden && aanDeBeurt !== speler) {
+      return false;
+    }
     if (!isMensNuAanZet) {
       return false; // Wachten op robot of andere speler
     }
@@ -452,11 +409,18 @@ export function PlayTable({
       // Law 44A: Elke kaart mag worden voorgespeeld bij opening van de slag
       return true;
     }
+    const bron = (gefilterdeAlleHanden && (speler === 'Noord' || speler === 'Zuid'))
+      ? gefilterdeAlleHanden[speler]
+      : handSpeler;
+    const pHand: PlayKaart[] = bron.map((k) => ({
+      kleur: k.kleur as PlayKleur,
+      rang: naarPlayRang(k.rang),
+    }));
     const playKaart: PlayKaart = {
       kleur: kaart.kleur as PlayKleur,
       rang: naarPlayRang(kaart.rang),
     };
-    return magKaartSpelen(playHand, voorgespeeldeKleur as PlayKleur, playKaart);
+    return magKaartSpelen(pHand, voorgespeeldeKleur as PlayKleur, playKaart);
   };
 
   // Slagresultaat berekenen indien alle 4 kaarten zijn gespeeld (Law 44E/F)
@@ -505,8 +469,9 @@ export function PlayTable({
     };
   }, [huidigeSlag, troef]);
 
-  const handleKaartKlik = (kaart: Card) => {
-    if (!isKaartLegaal(kaart)) {
+  const handleKaartKlik = (kaart: Card, speler?: 'Noord' | 'Zuid') => {
+    const targetSpeler = speler ?? (aanDeBeurt === 'Noord' ? 'Noord' : 'Zuid');
+    if (!isKaartLegaalVoorSpeler(kaart, targetSpeler)) {
       return;
     }
     onSpeelKaart(kaart);
@@ -547,7 +512,37 @@ export function PlayTable({
           )}
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+          {/* Configureerbare Slag-pauze Besturingselement */}
+          <div
+            data-testid="slag-pauze-control"
+            className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200"
+          >
+            <span className="font-semibold text-slate-700 font-sans">Slag-pauze:</span>
+            <div className="inline-flex rounded bg-slate-200/80 p-0.5">
+              {[
+                { label: '0s', value: 0 },
+                { label: '1s', value: 1000 },
+                { label: '1.5s', value: 1500 },
+                { label: '2s', value: 2000 },
+                { label: '3s', value: 3000 },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => handleKiesTrickDelay(opt.value)}
+                  className={`px-1.5 py-0.5 text-[10px] rounded font-sans cursor-pointer transition-colors ${
+                    actueleTrickDelayMs === opt.value
+                      ? 'bg-emerald-600 text-white font-bold shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
             <span className="font-semibold text-slate-900">Slagenteller:</span>{' '}
             <span className="text-emerald-700 font-bold">NZ: {slagenStand.nz}</span> ·{' '}
@@ -556,6 +551,58 @@ export function PlayTable({
 
           <div className="bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-lg font-sans font-medium">
             Aan de beurt: <strong>{aanDeBeurt}</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* WBF Art. 65 Verwerking & Registratie van Voltooide Slagen */}
+      <div
+        data-testid="wbf-art-65-slagen"
+        className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs shadow-xs text-slate-300"
+      >
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-slate-100 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+            WBF Art. 65 Slagentelling
+          </span>
+          <span className="text-slate-500 text-[11px] font-mono hidden sm:inline">
+            (Totaal: {slagenStand.nz + slagenStand.ow}/13 slagen)
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4 font-mono text-xs">
+          {/* Noord / Zuid partij */}
+          <div className="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700/80">
+            <span className="text-emerald-400 font-bold">NZ: {slagenStand.nz}</span>
+            <div className="flex items-center gap-0.5 ml-1" title="Gewonnen slagen door NZ (verticaal conform WBF Art. 65)">
+              {Array.from({ length: 13 }).map((_, i) => (
+                <div
+                  key={`nz-trick-${i}`}
+                  className={`w-1.5 h-3.5 rounded-xs transition-colors ${
+                    i < slagenStand.nz
+                      ? 'bg-emerald-500 shadow-2xs'
+                      : 'bg-slate-700/40'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Oost / West partij */}
+          <div className="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700/80">
+            <span className="text-amber-400 font-bold">OW: {slagenStand.ow}</span>
+            <div className="flex items-center gap-0.5 ml-1" title="Gewonnen slagen door OW (horizontaal conform WBF Art. 65)">
+              {Array.from({ length: 13 }).map((_, i) => (
+                <div
+                  key={`ow-trick-${i}`}
+                  className={`w-3 h-1.5 rounded-xs transition-colors ${
+                    i < slagenStand.ow
+                      ? 'bg-amber-500 shadow-2xs'
+                      : 'bg-slate-700/40'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -672,13 +719,37 @@ export function PlayTable({
       </div>
 
       {/* Groene Speeltafel (Felt table arena) */}
-
       <div className="relative p-6 sm:p-8 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden min-h-[460px]">
         <div className="absolute inset-0 bg-radial from-emerald-950/60 to-slate-950/90 pointer-events-none" />
 
+        {/* Slagentellers aan de randen (Oost-West links, Noord-Zuid rechts) */}
+        <div
+          data-testid="wbf-art-65-rand-ow"
+          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 shadow-lg text-center min-w-[52px]"
+          title="Slagen Oost-West"
+        >
+          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">OW</span>
+          <span className="text-xl sm:text-2xl font-black text-amber-400 font-mono leading-none my-0.5">
+            {slagenStand.ow}
+          </span>
+          <span className="text-[9px] text-slate-500 uppercase tracking-tighter">slagen</span>
+        </div>
+
+        <div
+          data-testid="wbf-art-65-rand-nz"
+          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 shadow-lg text-center min-w-[52px]"
+          title="Slagen Noord-Zuid"
+        >
+          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">NZ</span>
+          <span className="text-xl sm:text-2xl font-black text-emerald-400 font-mono leading-none my-0.5">
+            {slagenStand.nz}
+          </span>
+          <span className="text-[9px] text-slate-500 uppercase tracking-tighter">slagen</span>
+        </div>
+
         <div className="relative z-10 max-w-4xl mx-auto flex flex-col justify-between items-center gap-6">
           {/* Noord Seat */}
-          <div className="text-center space-y-1">
+          <div className="text-center space-y-1.5">
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
               <div
                 className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
@@ -687,26 +758,60 @@ export function PlayTable({
                     : 'bg-slate-800 text-slate-300'
                 }`}
               >
-                Noord
+                Noord{aanDeBeurt === 'Noord' ? ' (Aan de beurt)' : ''}
               </div>
               {getSpelerTypeBadge('Noord', effectieveMensPositie, spelerTypes)}
               {renderRolBadge('Noord', effectieveLeider, effectieveDummy, dummyIsGeopend)}
+              {isMensLeiderNoord && (
+                <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-amber-400 text-slate-950 font-bold shadow-xs">
+                  Hand van Noord — Bediening door jou
+                </span>
+              )}
+              {isMensLeiderZuid && aanDeBeurt === 'Noord' && (
+                <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-sky-400 text-slate-950 font-bold shadow-xs">
+                  Dummy — Bediening door jou conform WBF Law 45A
+                </span>
+              )}
             </div>
             {gefilterdeAlleHanden?.Noord && (
-              <div className="flex items-center justify-center gap-1 flex-wrap max-w-xs">
+              <div
+                data-testid="noord-seat-hand"
+                className={isNzContract ? "space-y-1.5 max-w-3xl mx-auto w-full" : "max-w-md mx-auto"}
+              >
                 {isHandOpenOpTafel({
                   speler: 'Noord',
                   mensPositie: effectieveMensPositie,
                   leider: effectieveLeider,
                   dummy: effectieveDummy,
                   isDummyOpen: dummyIsGeopend,
-                })
-                  ? gefilterdeAlleHanden.Noord.map((k) => (
-                      <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
-                    ))
-                  : gefilterdeAlleHanden.Noord.map((_, idx) => (
+                }) ? (
+                  <div className="p-3 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center gap-1.5 flex-wrap">
+                    {gefilterdeAlleHanden.Noord.length === 0 ? (
+                      <div className="text-xs text-slate-400 italic py-2">
+                        Geen kaarten meer in hand
+                      </div>
+                    ) : (
+                      gefilterdeAlleHanden.Noord.map((k) => {
+                        const legaal = isMensAanZetVoorNoord && isKaartLegaalVoorSpeler(k, 'Noord');
+                        return (
+                          <CardComponent
+                            key={`${k.kleur}-${k.rang}`}
+                            kaart={k}
+                            size="md"
+                            disabled={!legaal}
+                            onClick={isMensAanZetVoorNoord && legaal ? () => handleKaartKlik(k, 'Noord') : undefined}
+                          />
+                        );
+                      })
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center gap-1 flex-wrap p-2">
+                    {gefilterdeAlleHanden.Noord.map((_, idx) => (
                       <DichteKaart key={`dicht-Noord-${idx}`} size="sm" />
                     ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -723,7 +828,7 @@ export function PlayTable({
                       : 'bg-slate-800 text-slate-300'
                   }`}
                 >
-                  West
+                  West{aanDeBeurt === 'West' ? ' (Aan de beurt)' : ''}
                 </div>
                 {getSpelerTypeBadge('West', effectieveMensPositie, spelerTypes)}
                 {renderRolBadge('West', effectieveLeider, effectieveDummy, dummyIsGeopend)}
@@ -875,7 +980,7 @@ export function PlayTable({
                       : 'bg-slate-800 text-slate-300'
                   }`}
                 >
-                  Oost
+                  Oost{aanDeBeurt === 'Oost' ? ' (Aan de beurt)' : ''}
                 </div>
               </div>
               {gefilterdeAlleHanden?.Oost && (
@@ -898,76 +1003,53 @@ export function PlayTable({
             </div>
           </div>
 
-          {/* Actieve Speler Hand & Zuid Weergave */}
+          {/* Vaste Hand van Zuid onderaan het speelvilt (geen verspringing van Noord) */}
           <div className="text-center space-y-2 w-full">
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
-              <div className="inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md">
-                {aanDeBeurt} (Aan de beurt)
+              <div
+                className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
+                  aanDeBeurt === 'Zuid'
+                    ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
+                    : 'bg-slate-800 text-slate-300'
+                }`}
+              >
+                Zuid{aanDeBeurt === 'Zuid' ? ' (Aan de beurt)' : ''}
               </div>
-              {getSpelerTypeBadge(aanDeBeurt, effectieveMensPositie, spelerTypes)}
-              {renderRolBadge(aanDeBeurt, effectieveLeider, effectieveDummy, dummyIsGeopend)}
-              {isMensLeiderNoord && aanDeBeurt === 'Noord' && (
-                <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-amber-400 text-slate-950 font-bold shadow-xs">
-                  Bediening door jou
-                </span>
-              )}
-              {isMensLeiderZuid && aanDeBeurt === 'Noord' && (
-                <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-sky-400 text-slate-950 font-bold shadow-xs">
-                  Dummy — Bediening door jou conform WBF Law 45A
-                </span>
-              )}
+              {getSpelerTypeBadge('Zuid', effectieveMensPositie, spelerTypes)}
+              {renderRolBadge('Zuid', effectieveLeider, effectieveDummy, dummyIsGeopend)}
               <span className="text-[11px] font-semibold text-emerald-300">
-                {isMensNuAanZet ? '— Jouw beurt' : '— Robot beurt'}
+                {aanDeBeurt === 'Zuid' && isMensNuAanZet
+                  ? '— Jouw beurt'
+                  : isMensAanZetVoorNoord
+                  ? '— Speel vanuit Noord (klik op een kaart van Noord hierboven)'
+                  : '— Wachten op zet...'}
               </span>
             </div>
 
-            {gefilterdeAlleHanden?.Zuid && actieveBedienHandSpeler !== 'Zuid' && gefilterdeAlleHanden.Zuid.length > 0 && (
-              <div className="text-center space-y-1">
-                <div className="flex items-center justify-center gap-1.5">
-                  <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                    Zuid
-                  </span>
-                  {getSpelerTypeBadge('Zuid', effectieveMensPositie, spelerTypes)}
-                  {renderRolBadge('Zuid', effectieveLeider, effectieveDummy, dummyIsGeopend)}
-                </div>
-                <div className="flex items-center justify-center gap-1 flex-wrap max-w-xs mx-auto">
-                  {isHandOpenOpTafel({
-                    speler: 'Zuid',
-                    mensPositie: effectieveMensPositie,
-                    leider: effectieveLeider,
-                    dummy: effectieveDummy,
-                    isDummyOpen: dummyIsGeopend,
-                  })
-                    ? gefilterdeAlleHanden.Zuid.map((k) => (
-                        <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
-                      ))
-                    : gefilterdeAlleHanden.Zuid.map((_, idx) => (
-                        <DichteKaart key={`dicht-Zuid-${idx}`} size="sm" />
-                      ))}
-                </div>
-              </div>
-            )}
-
-            {/* Speelbare hand van de huidige bediende speler */}
-            <div className="space-y-1.5 max-w-3xl mx-auto">
+            {/* Speelbare hand van Zuid */}
+            <div className="space-y-1.5 max-w-3xl mx-auto" data-testid="zuid-seat-hand">
               <div className="text-xs font-semibold text-slate-300">
-                {bedienHandTitel}
+                {aanDeBeurt === 'Zuid' && isMensNuAanZet
+                  ? 'Hand van Zuid (Jouw beurt)'
+                  : isMensLeiderNoord
+                  ? 'Hand van Zuid (Dummy)'
+                  : 'Hand van Zuid (Jouw hand)'}
               </div>
               <div className="p-3 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center gap-1.5 flex-wrap">
-                {gesorteerdeHand.length === 0 ? (
+                {gesorteerdeZuidHand.length === 0 ? (
                   <div className="text-xs text-slate-400 italic py-2">
                     Geen kaarten meer in hand
                   </div>
                 ) : (
-                  gesorteerdeHand.map((k) => {
-                    const legaal = isKaartLegaal(k);
+                  gesorteerdeZuidHand.map((k) => {
+                    const legaal = isMensAanZetVoorZuid && isKaartLegaalVoorSpeler(k, 'Zuid');
                     return (
                       <CardComponent
                         key={`${k.kleur}-${k.rang}`}
                         kaart={k}
                         size="md"
                         disabled={!legaal}
-                        onClick={() => handleKaartKlik(k)}
+                        onClick={isMensAanZetVoorZuid && legaal ? () => handleKaartKlik(k, 'Zuid') : undefined}
                       />
                     );
                   })

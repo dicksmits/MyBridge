@@ -613,4 +613,145 @@ lint_applet     →  schoon
 
 #### Wat is open
 
-- Scoretelling eindscherm en Law 77/78 eindresultatenoverzicht na het voltooien van alle 13 slagen.
+- Geen openstaande punten voor Sessie 46.
+
+---
+
+### [2026-11-05] Sessie 47: Configureerbare Slag-pauze (WBF Art. 65), Eindscherm & Scoretelling (Law 77/78)
+
+#### Wat is gedaan
+
+- **Configureerbare Slag-pauze na 4e Kaart (`PlayTable.tsx` / `GameTable.tsx`):**
+  - Parameter `trickDelayMs` (standaard 1500ms, instelbaar) geïntroduceerd in `PlayTableProps` en `GameTableProps`.
+  - Zodra de 4e kaart van de lopende slag op tafel ligt, pauzeert de speeltafel automatisch gedurende de ingestelde tijdsduur.
+  - Tijdens de pauze ziet de speler duidelijk wie de slag heeft gewonnen en op welke grond (hoogste kaart in voorgespeelde kleur of hoogste troef/introeven).
+  - De handmatige knop "Volgende Slag" blijft beschikbaar voor directe doorgang zonder vertraging.
+- **WBF Art. 65 Verwerking van Voltooide Slagen (`wbf-art-65-slagen`):**
+  - Implementatie van de reglementaire weergave conform WBF Art. 65 (Arrangement of Tricks):
+  - Duidelijke slagentelling voor Noord-Zuid (NZ) en Oost-West (OW) met visuele kaartstapels (13 slots per partij):
+    - Gewonnen slagen worden verticaal georiënteerd getoond (wijzend naar partner).
+    - Verloren slagen / slagen van de tegenpartij worden horizontaal georiënteerd geregistreerd.
+- **Eindscherm & Duplicate Bridge Scoretelling (`ScoreScreen.tsx`):**
+  - Nieuw component `src/ui/components/ScoreScreen.tsx` gebouwd voor het eindresultaat na voltooiing van alle 13 slagen.
+  - Officiële berekening conform WBF Law 77/78 via de pure `calculateScore` engine:
+    - Contractevaluatie (gemaakt vs down, overslagen of downslagen).
+    - Kwetsbaarheid (Niemand, NZ, OW, Allen).
+    - Gedetailleerde specificatie: Slagenscore (trick score), Overslagenscore, Manchebonus (+300/+500), Deelscorebonus (+50), Slembonus (+500/+750/+1000/+1500), Insultbonus (+50/+100) en Strafpunten bij downslagen.
+    - Matchpoints / Duplicate score weergave voor zowel de leider als de paren NZ en OW.
+    - Herstartknop ("Nieuw Spel / Opnieuw Delen") om direct een nieuw spel te initialiseren.
+- **Integratie in `GameTable.tsx`:**
+  - Automatische overgang naar `ScoreScreen` zodra alle 13 slagen gespeeld zijn (`slagenStand.nz + slagenStand.ow === 13`) of `fase === 'scored'`.
+  - Topbar status toont `"Spel Voltooid (WBF Law 77/78)"`.
+- **Test-first Verificatie (Grondregel B2, `test/play-trick-delay-score.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (falende tests op timer/pauze, WBF Art. 65 component en ScoreScreen).
+  - 6 nieuwe unit- en componenttests geïmplementeerd en groen gekregen:
+    1. Slag-pauze met winnaarsnotificatie en configureerbare vertraging.
+    2. Handmatige override via "Volgende Slag".
+    3. WBF Art. 65 slagenregistratie voor NZ en OW.
+    4. Contract gemaakt met Law 77 score en manchebonus.
+    5. Contract down met strafpunten conform Law 77.
+    6. Slembonus en Law 77/78 specificatie.
+    7. Automatische integratie in `GameTable` bij 13 voltooide slagen.
+- **Stap 4a (Clean up) & Poortwachter-verificatie (Grondregels B3, B4 & B10):**
+  - Ongebruikte imports en variabelen opgeruimd: `isRood` in `ScoreScreen.tsx`, en `vi` en `Card` in `test/play-trick-delay-score.test.tsx`.
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 501 tests groen over 34 test suites (100% pass).
+  - `npm run check`: 100% succesvol.
+  - `compile_applet`: Build geslaagd.
+  - `lint_applet`: Schoon.
+
+#### Wat is besloten
+
+- **WBF Art. 65 Compliance:** Voltooide slagen worden niet alleen als getal geregistreerd, maar visueel weergegeven met oriëntatie (verticaal voor de eigen partij conform Art. 65).
+- **Vloeiende Spelervaring met Configureerbare Pauze:** Na de 4e kaart is er een instelbare pauze (`trickDelayMs`, default 1500ms) zodat de speler kan zien wie de slag wint, met behoud van de handmatige "Volgende Slag" knop voor instant voortgang.
+- **Volledige Scoretelling (Law 77/78):** Na de 13e slag toont het eindscherm direct de officiële bridge-scoretelling inclusief alle relevante bonussen en strafpunten.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 47.
+
+---
+
+### [2026-11-05] Sessie 48: Bugfixes en UI-stabilisatie (Nasleep Sessie 47)
+
+#### Wat is gedaan
+
+- **Vaste Positie Noord-hand (Geen verspringing meer):**
+  - De Noord-hand blijft altijd onwrikbaar visueel gefixeerd op de Noord-positie bovenaan de tafel (`data-testid="noord-seat-hand"`).
+  - Wanneer de menselijke speler (in Zuid) de beurt heeft om vanuit de Noord-hand te spelen (bijv. als Noord leider is, of als Noord dummy is onder contract van Zuid conform WBF Law 45A "Declarer plays dummy's cards"), worden de kaarten rechtstreeks aan de Noord-kant interactief en aanklikbaar gemaakt.
+  - Er vindt geen enkele duplicatie of verspringing van de Noord-kaarten naar de Zuid-kant van het speelvilt plaats. De Zuid-hand blijft uitsluitend en gefixeerd op de Zuid-positie (`data-testid="zuid-seat-hand"`).
+- **Configureerbare Slag-pauze in de UI (`data-testid="slag-pauze-control"`):**
+  - Subtiel UI-besturingselement toegevoegd in de statusbalk van `PlayTable.tsx` waarmee de speler de pauzeduur na de 4e kaart (`actueleTrickDelayMs`) direct kan instellen (knoppen voor 0s direct, 1s, 1.5s, 2s en 3s).
+  - Reageert direct tijdens het afspelen en synchroniseert netjes met meegegeven `trickDelayMs` props.
+- **WBF Law 65 Visuele Slag-administratie aan de randen:**
+  - Aan de randen van het speelvilt zijn duidelijke WBF Art. 65 slagentelling-trackers toegevoegd:
+    - Linkerrand (`data-testid="wbf-art-65-rand-ow"`): toont de door Oost-West gewonnen slagen als horizontale kaartsleuven (Law 65B).
+    - Rechterrand (`data-testid="wbf-art-65-rand-nz"`): toont de door Noord-Zuid gewonnen slagen als verticale kaartsleuven (Law 65B).
+- **Stap 4a Clean-up & Verificatie als Poortwachter (Grondregels B3, B4 & B10):**
+  - `tsconfig.json` permanent vergrendeld met `"noUnusedLocals": true` en `"noUnusedParameters": true`.
+  - Ongebruikte functies en variabelen verwijderd (`isKaartLegaal` in `PlayTable.tsx`, `isRood` in `ScoreScreen.tsx`).
+  - Actieve spelerbadges bijgewerkt met `(Aan de beurt)` indicator zodat alle regressietests behouden blijven conform B6.
+- **Test-first Verificatie (Grondregel B2, `test/play-noord-fixed-ui.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (initieel 4 falende tests op Noord-fixatie, interactieve dummy-kaarten bovenaan, UI-pauzebalk en WBF Art. 65 randen).
+  - 4 nieuwe gerichte tests geïmplementeerd en groen gekregen:
+    1. Vaste fixatie van Noord bovenaan en Zuid onderaan (geen duplicatie).
+    2. Directe interactieve kaartselectie op de Noord-hand bovenaan door de mens.
+    3. Aanwezigheid en werking van de UI slag-pauze besturing (`data-testid="slag-pauze-control"`).
+    4. Aanwezigheid en juiste oriëntatie van de WBF Art. 65 rand-slagenadministratie (`data-testid="wbf-art-65-rand-ow"` en `data-testid="wbf-art-65-rand-nz"`).
+- **Poortwachter-verificatie (Grondregel B4):**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 505 tests groen over 35 test suites (100% pass).
+  - `npm run check`: 100% succesvol.
+
+#### Wat is besloten
+
+- **Geen Verspringing van Handen:** De visuele indeling van de tafel is fysiek en stabiel. Spelersbediening past zich aan via cursor- en klikinteractie op de plek waar de hand reglementair thuishoort.
+- **Directe Gebruikerscontrole op Speltempo:** De speler kan op elk moment tijdens het spelen de slagentimer aanpassen tussen 0s (bliksemsnel) en 3s (rustig bestuderen).
+- **Permanente Slag-oriëntatie (WBF Law 65):** Gewonnen slagen blijven tijdens het gehele spel zichtbaar aan de zijkanten van het vilt, conform de officiële WBF-wijze van stapelen.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 48.
+
+---
+
+### [2026-11-05] Sessie 49: Slag-delay Naleving OW, Vaste Spelende Handen N&Z, en Zuivere Slagentellers
+
+#### Wat is gedaan
+
+- **OW houdt zich strikt aan de slag-delay:**
+  - In `EngineGameTable` (`src/engine/table/gameTable.ts`) wordt `this.events?.onSlagVoltooid` nu asynchroon afgewacht met `await`.
+  - In `GameTable.tsx` pauzeert `onSlagVoltooid` de spellus gedurende de ingestelde `actueleTrickDelay` (of lost direct op bij een klik op "Volgende Slag").
+  - Hierdoor kunnen robots van Oost en West (of Noord) de volgende slag nimmer voortijdig beginnen: alle 4 kaarten blijven op tafel liggen tijdens de slag-delay, de winnaar is duidelijk zichtbaar en pas na de pauze wordt de slag opgeruimd en de nieuwe kaart gespeeld.
+  - In `PlayTable.tsx` is de callback `onTrickDelayChange?: (ms: number) => void` toegevoegd, waarmee keuzes in het besturingselement direct worden doorgegeven aan `GameTable.tsx`.
+- **Vaste spelende hand weergave voor Noord en Zuid bij NZ contract:**
+  - Wanneer NZ leider is van het contract (`isNzContract = effectieveLeider === 'Noord' || effectieveLeider === 'Zuid'`), worden zowel de hand van Noord als de hand van Zuid in de volwaardige, brede speelhand-container gerenderd (`max-w-3xl mx-auto w-full`, `p-3 rounded-xl bg-slate-800/90 border border-slate-700/80`).
+  - Alle kaarten in de Noord-hand behouden te allen tijde `size="md"` naast elkaar, identiek aan Zuid. Er vindt geen formaatwisseling (toggling tussen `sm` en `md`) of verspringing meer plaats wanneer Noord moet spelen of wanneer de beurt voorbij is.
+- **Zuivere Slagentellers aan de randen (geen kaart-representatie):**
+  - De eerdere 13 miniatuur-kaartsleuven aan de randen zijn volledig verwijderd.
+  - De randen (`data-testid="wbf-art-65-rand-ow"` links voor OW en `data-testid="wbf-art-65-rand-nz"` rechts voor NZ) tonen nu uitsluitend een strakke, heldere numerieke teller voor het aantal behaalde slagen.
+- **Test-first Verificatie (Grondregel B2, `test/sessie-49-play-stabilisatie.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (initieel 4 falende tests op Noord-container, kaartsleuven en de OW slag-delay).
+  - 5 gerichte tests geïmplementeerd en groen gekregen:
+    1. Noord en Zuid beide met `size="md"` in brede speelhandcontainer bij NZ-leider.
+    2. Vaste maatvoering voor Noord ongeacht of Noord aan zet is of niet.
+    3. Zuivere numerieke slagentellers aan de randen zonder kaartsleuf-representatie.
+    4. Slag-delay vertraging in `EngineGameTable` die voorkomt dat OW voortijdig een nieuwe slag start.
+    5. Propagatie van pauze-instellingen via `onTrickDelayChange`.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 510 tests groen over 36 test suites (100% pass).
+  - `npm run check`: 100% geslaagd.
+
+#### Wat is besloten
+
+- **Asynchrone Slag-verwerking in de Engine:** `EngineGameTable` wacht altijd tot `onSlagVoltooid` is afgehandeld voor de volgende slag van start gaat.
+- **Uniforme Speelrack-weergave voor NZ:** Noord en Zuid delen bij afspel door NZ dezelfde visuele rust en afmetingen.
+- **Minimalistische Slagentellers:** Tellers aan de zijkanten bevatten alleen cijfers en labels, geen verwarrende grafische kaartstapels.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 49.
+
+
+
