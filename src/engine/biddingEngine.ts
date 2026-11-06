@@ -30,6 +30,10 @@ import {
   JACOBY_TRANSFER_VRAAGBOD_REGELS,
   JACOBY_OPENER_ACCEPT_REGELS,
 } from './conventions/jacobyRules';
+import {
+  ALLE_VOLGBOD_REGELS,
+  FAMILIE_VOLGBODEN,
+} from './conventions/overcallRules';
 
 export interface NatuurlijkBiedOpties {
   minHcpVoorOpening?: number;
@@ -159,6 +163,14 @@ const BIED_TO_CARDS_KLEUR: Partial<Record<BiedKleur, CardsKleur>> = {
   [BiedKleur.Harten]: CardsKleur.Harten,
   [BiedKleur.Ruiten]: CardsKleur.Ruiten,
   [BiedKleur.Klaveren]: CardsKleur.Klaveren,
+};
+
+export const KLEUR_RANG: Record<BiedKleur, number> = {
+  [BiedKleur.Klaveren]: 1,
+  [BiedKleur.Ruiten]: 2,
+  [BiedKleur.Harten]: 3,
+  [BiedKleur.Schoppen]: 4,
+  [BiedKleur.SansAtout]: 5,
 };
 
 function normaliseerNaarBieding(item: Bieding | BiedCall): Bieding {
@@ -374,6 +386,29 @@ export function bepaalBiedContext(
     }
   }
 
+  // Bepaal of er sprake is van een competitieve veiling (tegenpartij heeft een geldig bod gedaan)
+  let isCompetitief = false;
+  if (heeftExplicieteBieders && opties?.speler) {
+    const calls = biedingen as BiedCall[];
+    const speler = opties.speler;
+    const partner =
+      speler === 'north' ? 'south' : speler === 'south' ? 'north' : speler === 'east' ? 'west' : 'east';
+    isCompetitief = calls.some(
+      (c) => isEchtBod(c) && c.bieder !== speler && c.bieder !== partner
+    );
+  } else {
+    const n = biedingen.length;
+    for (let i = 0; i < n; i++) {
+      if (isEchtBod(biedingen[i])) {
+        const offset = (n - i) % 4;
+        if (offset === 1 || offset === 3) {
+          isCompetitief = true;
+          break;
+        }
+      }
+    }
+  }
+
   return {
     biedverloop: genormaliseerd,
     isAanBod: true,
@@ -386,6 +421,7 @@ export function bepaalBiedContext(
     laatsteBiedingTegenstander: rhoCall,
     bodLinkerTegenstander: lhoCall,
     eigenVorigBod,
+    isCompetitief,
     kwetsbaarheid: parsedKwetsbaarheid,
   };
 }
@@ -621,6 +657,190 @@ export function bepaalAntwoordOpOpening(
 }
 
 /**
+ * Bepaalt een volgbod conform WBF Law 18A / Law 18E (Rank of denominations).
+ *
+ * Regels voor een volgbod:
+ * - ca. 10-16 HCP
+ * - Minimaal een fatsoenlijke 5-kaart in de te bieden kleur
+ * - Niveau 1 als eigen kleur hoger is in rang dan tegenstander's bod
+ * - Niveau 2 als eigen kleur lager is in rang dan tegenstander's bod (minimaal 10 HCP; kwetsbaar strenger)
+ * - Zonder 5-kaart of bij te lage HCP (< 10): Pas (Law 18A)
+ */
+export function bepaalVolgbod(
+  hand: Hand,
+  context: BiedContext,
+  opties?: NatuurlijkBiedOpties
+): Bieding {
+  const hcp = berekenHcp(hand);
+  const minHcp = opties?.minHcpVoorOpening ? opties.minHcpVoorOpening - 2 : 10;
+  if (hcp < minHcp) {
+    return { type: BodType.Pas };
+  }
+
+  // Bepaal het actieve bod van de tegenstander dat overtroffen moet worden
+  const oppBod =
+    (context.laatsteBiedingTegenstander?.type === BodType.Bod
+      ? context.laatsteBiedingTegenstander
+      : undefined) ??
+    (context.bodLinkerTegenstander?.type === BodType.Bod
+      ? context.bodLinkerTegenstander
+      : undefined) ??
+    context.biedverloop.filter((b) => b.type === BodType.Bod && b.kleur && b.niveau).pop();
+
+  if (!oppBod || !oppBod.kleur || !oppBod.niveau) {
+    return bepaalNatuurlijkeOpening(hand, opties);
+  }
+
+  const oppKleur = oppBod.kleur;
+  const oppNiveau = oppBod.niveau;
+  const oppRang = KLEUR_RANG[oppKleur] ?? 1;
+
+  const lengtes = berekenKleurlengtes(hand);
+
+  // Kandidaat-kleuren met minimaal een 5-kaart
+  const kandidaten: { kleur: BiedKleur; lengte: number; rang: number; minNiveau: number }[] = [];
+
+  const checkSuit = (cardsKleur: CardsKleur, biedKleur: BiedKleur) => {
+    const l = lengtes[cardsKleur] ?? 0;
+    if (l >= 5) {
+      const myRang = KLEUR_RANG[biedKleur];
+      const minNiveau = myRang > oppRang ? oppNiveau : oppNiveau + 1;
+      kandidaten.push({ kleur: biedKleur, lengte: l, rang: myRang, minNiveau });
+    }
+  };
+
+  checkSuit(CardsKleur.Schoppen, BiedKleur.Schoppen);
+  checkSuit(CardsKleur.Harten, BiedKleur.Harten);
+  checkSuit(CardsKleur.Ruiten, BiedKleur.Ruiten);
+  checkSuit(CardsKleur.Klaveren, BiedKleur.Klaveren);
+
+  if (kandidaten.length === 0) {
+    return { type: BodType.Pas };
+  }
+
+  // Sorteer kandidaten:
+  // 1. Laagste minNiveau eerst (niveau 1 heeft voorkeur boven niveau 2)
+  // 2. Langste lengte eerst
+  // 3. Hoogste rang eerst
+  kandidaten.sort((a, b) => {
+    if (a.minNiveau !== b.minNiveau) return a.minNiveau - b.minNiveau;
+    if (b.lengte !== a.lengte) return b.lengte - a.lengte;
+    return b.rang - a.rang;
+  });
+
+  const beste = kandidaten[0];
+
+  // Niveau discipline: standaard niet hoger dan niveau 2 volgbieden
+  if (beste.minNiveau > 2) {
+    return { type: BodType.Pas };
+  }
+
+  // Kwetsbaarheid bij niveau 2 volgbod:
+  if (beste.minNiveau === 2) {
+    const isKwetsbaar = context.kwetsbaarheid?.wij;
+    const isTegenstanderKwetsbaar = context.kwetsbaarheid?.zij;
+    // Ongunstig kwetsbaar (wij wel, zij niet): strengere discipline (min 11 HCP)
+    if (isKwetsbaar && !isTegenstanderKwetsbaar && hcp < 11) {
+      return { type: BodType.Pas };
+    }
+    if (hcp < 10) {
+      return { type: BodType.Pas };
+    }
+  }
+
+  return {
+    type: BodType.Bod,
+    niveau: beste.minNiveau,
+    kleur: beste.kleur,
+  };
+}
+
+/**
+ * Bepaalt een competitieve reactie wanneer de tegenstander intervenieert
+ * of wanneer beide partijen zich in de veiling hebben gemengd (Law 18A / Law 18E).
+ *
+ * Regels:
+ * - Steun aan partner's geopende kleur of volgbodkleur met 3+ kaart fit:
+ *   - 6-10 steunpunten: steun op niveau 2 (bijv. 2♥)
+ *   - 11-12 punten: steun op niveau 3
+ *   - 13+ punten: manche
+ * - Zonder fit: kan speler zelf een volgbod doen (10+ HCP en 5+ kaart)?
+ * - Anders: Pas (Law 18A)
+ */
+export function bepaalCompetitiefBod(
+  hand: Hand,
+  context: BiedContext,
+  opties?: NatuurlijkBiedOpties
+): Bieding {
+  const hcp = berekenHcp(hand);
+  const lengtes = berekenKleurlengtes(hand);
+
+  // 1. Steun aan partner
+  const partnerBod = context.laatsteBiedingPartner;
+  if (partnerBod && partnerBod.type === BodType.Bod && partnerBod.kleur) {
+    const cardsKleur = BIED_TO_CARDS_KLEUR[partnerBod.kleur];
+    if (cardsKleur) {
+      const aantal = lengtes[cardsKleur] ?? 0;
+      if (aantal >= 3) {
+        const evaluatie = evaluerenHand(hand, { fitKleur: cardsKleur });
+        const fitPunten = evaluatie.gorenPunten ?? (hcp + (evaluatie.kortepunten ?? 0));
+
+        if (fitPunten >= 6) {
+          // Bepaal het minimale legale niveau voor partner's kleur
+          const oppBod =
+            (context.laatsteBiedingTegenstander?.type === BodType.Bod
+              ? context.laatsteBiedingTegenstander
+              : undefined) ??
+            (context.bodLinkerTegenstander?.type === BodType.Bod
+              ? context.bodLinkerTegenstander
+              : undefined);
+
+          let minNiveau = 2;
+          if (oppBod && oppBod.kleur && oppBod.niveau) {
+            const oppRang = KLEUR_RANG[oppBod.kleur] ?? 1;
+            const myRang = KLEUR_RANG[partnerBod.kleur] ?? 1;
+            if (oppBod.niveau >= 2) {
+              minNiveau = myRang > oppRang ? oppBod.niveau : oppBod.niveau + 1;
+            }
+          }
+
+          if (fitPunten <= 10) {
+            return {
+              type: BodType.Bod,
+              niveau: Math.max(2, minNiveau),
+              kleur: partnerBod.kleur,
+            };
+          }
+          if (fitPunten <= 12) {
+            return {
+              type: BodType.Bod,
+              niveau: Math.max(3, minNiveau),
+              kleur: partnerBod.kleur,
+            };
+          }
+          return {
+            type: BodType.Bod,
+            niveau: Math.max(4, minNiveau),
+            kleur: partnerBod.kleur,
+          };
+        }
+      }
+    }
+  }
+
+  // 2. Geen fit: kan speler zelf een volgbod doen?
+  if (hcp >= 10) {
+    const volgbod = bepaalVolgbod(hand, context, opties);
+    if (volgbod.type === BodType.Bod) {
+      return volgbod;
+    }
+  }
+
+  // 3. Fallback: Pas (Law 18A)
+  return { type: BodType.Pas };
+}
+
+/**
  * Sessie 52: Pre-gedefinieerde Biedsystemen (Niveau 3) en Conventiefamilies (Niveau 2).
  */
 
@@ -731,6 +951,7 @@ export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
   families: [
     FAMILIE_1SA_ANTWOORDEN,
     FAMILIE_TWEEKLEUREN,
+    FAMILIE_VOLGBODEN,
     FAMILIE_SLEMCONVENTIES,
   ],
 };
@@ -748,6 +969,7 @@ export const STANDAARD_SAYC: BiedSysteemDefinitie = {
   },
   families: [
     FAMILIE_1SA_ANTWOORDEN,
+    FAMILIE_VOLGBODEN,
     FAMILIE_SLEMCONVENTIES,
   ],
 };
@@ -765,6 +987,7 @@ export const STANDAARD_ACOL: BiedSysteemDefinitie = {
   },
   families: [
     FAMILIE_1SA_ANTWOORDEN,
+    FAMILIE_VOLGBODEN,
     FAMILIE_SLEMCONVENTIES,
   ],
 };
@@ -815,6 +1038,21 @@ export function maakBiedSysteem(
 }
 
 /**
+ * Bepaalt of een bod strikt hoger is dan een voorgaand bod (WBF Law 18E: rank of the denominations).
+ */
+export function isHogerBod(nieuw: Bieding, vorig: Bieding): boolean {
+  if (nieuw.type !== BodType.Bod || !nieuw.niveau || !nieuw.kleur) return false;
+  if (vorig.type !== BodType.Bod || !vorig.niveau || !vorig.kleur) return true;
+
+  if (nieuw.niveau > vorig.niveau) return true;
+  if (nieuw.niveau < vorig.niveau) return false;
+
+  const nieuwRang = KLEUR_RANG[nieuw.kleur] ?? 0;
+  const vorigRang = KLEUR_RANG[vorig.kleur] ?? 0;
+  return nieuwRang > vorigRang;
+}
+
+/**
  * Evalueert of een hand en de huidige BiedContext voldoen aan de voorwaarden van een EnkeleBiedRegel.
  */
 export function evalueerRegel(
@@ -823,6 +1061,21 @@ export function evalueerRegel(
   context: BiedContext
 ): boolean {
   const v = regel.voorwaarden;
+
+  // WBF Law 18E: Een bod moet altijd strikt hoger zijn dan het laatst geplaatste bod in de veiling
+  if (regel.bod.type === BodType.Bod) {
+    let laatstBod: Bieding | undefined;
+    for (let i = context.biedverloop.length - 1; i >= 0; i--) {
+      const b = context.biedverloop[i];
+      if (b.type === BodType.Bod && b.niveau && b.kleur) {
+        laatstBod = b;
+        break;
+      }
+    }
+    if (laatstBod && !isHogerBod(regel.bod, laatstBod)) {
+      return false;
+    }
+  }
 
   // Ronde / fase check
   if (v.ronde) {
@@ -883,13 +1136,39 @@ export function evalueerRegel(
     if (v.eigenVorigBod.kleur !== undefined && eigen.kleur !== v.eigenVorigBod.kleur) return false;
   }
 
-  // Tegenstander bod check
+  // Tegenstander bod check (matches either RHO or LHO, or last opponent call)
   if (v.tegenstanderBod) {
+    const opp =
+      (context.laatsteBiedingTegenstander?.type === BodType.Bod
+        ? context.laatsteBiedingTegenstander
+        : undefined) ??
+      (context.bodLinkerTegenstander?.type === BodType.Bod
+        ? context.bodLinkerTegenstander
+        : undefined) ??
+      context.laatsteBiedingTegenstander ??
+      context.bodLinkerTegenstander;
+    if (!opp) return false;
+    if (v.tegenstanderBod.type !== undefined && opp.type !== v.tegenstanderBod.type) return false;
+    if (v.tegenstanderBod.niveau !== undefined && opp.niveau !== v.tegenstanderBod.niveau) return false;
+    if (v.tegenstanderBod.kleur !== undefined && opp.kleur !== v.tegenstanderBod.kleur) return false;
+  }
+
+  // LHO bod check
+  if (v.lhoBod) {
+    const lho = context.bodLinkerTegenstander;
+    if (!lho) return false;
+    if (v.lhoBod.type !== undefined && lho.type !== v.lhoBod.type) return false;
+    if (v.lhoBod.niveau !== undefined && lho.niveau !== v.lhoBod.niveau) return false;
+    if (v.lhoBod.kleur !== undefined && lho.kleur !== v.lhoBod.kleur) return false;
+  }
+
+  // RHO bod check
+  if (v.rhoBod) {
     const rho = context.laatsteBiedingTegenstander;
     if (!rho) return false;
-    if (v.tegenstanderBod.type !== undefined && rho.type !== v.tegenstanderBod.type) return false;
-    if (v.tegenstanderBod.niveau !== undefined && rho.niveau !== v.tegenstanderBod.niveau) return false;
-    if (v.tegenstanderBod.kleur !== undefined && rho.kleur !== v.tegenstanderBod.kleur) return false;
+    if (v.rhoBod.type !== undefined && rho.type !== v.rhoBod.type) return false;
+    if (v.rhoBod.niveau !== undefined && rho.niveau !== v.rhoBod.niveau) return false;
+    if (v.rhoBod.kleur !== undefined && rho.kleur !== v.rhoBod.kleur) return false;
   }
 
   // Evenwichtigheid
@@ -939,10 +1218,16 @@ export function evalueerBiedSysteem(
   matchendeRegels.sort((a, b) => b.prioriteit - a.prioriteit);
 
   const winnaar = matchendeRegels[0];
-  return {
+  const alertVal = winnaar.alert ?? winnaar.bod.alert;
+  const bod: Bieding = {
     ...winnaar.bod,
-    alert: winnaar.alert ?? winnaar.bod.alert,
   };
+  if (alertVal !== undefined) {
+    bod.alert = alertVal;
+  } else {
+    delete bod.alert;
+  }
+  return bod;
 }
 
 /**
@@ -982,6 +1267,14 @@ export function kiesBieding(
     return bepaalNatuurlijkeOpening(hand, actieveParameters);
   }
 
+  if (fase === 'volgbod') {
+    return bepaalVolgbod(hand, context, actieveParameters);
+  }
+
+  if (fase === 'competitief') {
+    return bepaalCompetitiefBod(hand, context, actieveParameters);
+  }
+
   if (kanOpenen(hand, actieveParameters)) {
     return bepaalNatuurlijkeOpening(hand, actieveParameters);
   }
@@ -996,5 +1289,7 @@ export {
   ALLE_JACOBY_REGELS,
   JACOBY_TRANSFER_VRAAGBOD_REGELS,
   JACOBY_OPENER_ACCEPT_REGELS,
+  ALLE_VOLGBOD_REGELS,
+  FAMILIE_VOLGBODEN,
 };
 

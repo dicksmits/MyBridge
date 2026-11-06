@@ -69,7 +69,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | De Biedcontext & Volgorde-afhandeling (Reacties op Opening)                                                                                                                                                                    | ✅ Sessie 51 afgerond  - 17 tests                                                                             |
 | De 3-Laags Datastructuur & UI-koppeling                                                                                                                                                                                        | ✅ Sessie 52 afgerond  - 8 tests                                                                              |
 | Essentiële Conventies: Stayman 2♣ & Jacoby Transfers (2♦ / 2♥)                                                                                                                                                                 | ✅ Sessie 53 afgerond  - 10 tests                                                                             |
-|                                                                                                                                                                                                                                |                                                                                                              |
+| Competitief Bieden & Tussenbiedingen (LHO/RHO Context)                                                                                                                                                                         | ✅ Sessie 53 afgerond  - 13 tests                                                                             |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
@@ -153,9 +153,9 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 54: vervolg van de biedmotor:
+Sessie 55: vervolg van de biedmotor:
 
-Competitief Bieden & Tussenbiedingen (LHO/RHO Context)
+Sessie 55 — Tactische Heuristieken (Kwetsbaarheidstactiek & Preempts)
 
 ## 8. Proceslessen
 

@@ -53,6 +53,7 @@ export interface BiedContext {
   laatsteBiedingTegenstander?: Bieding;
   bodLinkerTegenstander?: Bieding;
   eigenVorigBod?: Bieding;
+  isCompetitief?: boolean;
   kwetsbaarheid?: PartijKwetsbaarheid;
 }
 
@@ -108,6 +109,16 @@ export interface EnkeleBiedRegelVoorwaarden {
     type?: BodType;
   };
   tegenstanderBod?: {
+    niveau?: number;
+    kleur?: Kleur;
+    type?: BodType;
+  };
+  lhoBod?: {
+    niveau?: number;
+    kleur?: Kleur;
+    type?: BodType;
+  };
+  rhoBod?: {
     niveau?: number;
     kleur?: Kleur;
     type?: BodType;

@@ -955,6 +955,57 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 53.
 
+---
+
+### [2026-11-06] Sessie 54: Competitief Bieden & Tussenbiedingen (LHO/RHO Context)
+
+#### Wat is gedaan
+
+- **Uitbreiding LHO/RHO Context & Competitieve Detectie (`src/types/bidding.ts` & `src/engine/biddingEngine.ts`):**
+  - `BiedContext` uitgebreid met `isCompetitief: boolean`. `bepaalBiedContext` detecteert nu feilloos wanneer de tegenpartij (LHO of RHO) zich in de veiling heeft gemengd met een geldig bod of volgbod.
+  - `EnkeleBiedRegelVoorwaarden` uitgebreid met `lhoBod` en `rhoBod` naast `tegenstanderBod`, met volledige evaluatieondersteuning in `evalueerRegel`.
+  - Expliciete context-uitlezing van `bodLinkerTegenstander` (LHO) en `laatsteBiedingTegenstander` (RHO).
+- **Atomaire Volgbodregels (`src/engine/conventions/overcallRules.ts`):**
+  - Niveau 1 volgboden (`VOLGBOD_1_SCHOPPEN`, `VOLGBOD_1_HARTEN`, `VOLGBOD_1_RUITEN`) conform WBF Law 18E: 10-16 HCP en minstens een 5-kaart in een hogere kleur dan het openingsbod.
+  - Niveau 2 volgboden (`VOLGBOD_2_KLAVEREN`, `VOLGBOD_2_RUITEN`, `VOLGBOD_2_HARTEN`): vereist niveau 2 wanneer de eigen kleur lager gerangschikt is dan het bod van de tegenstander.
+  - Gebundeld in `FAMILIE_VOLGBODEN` (Niveau 2) en opgenomen in alle standaardsystemen (`STANDAARD_BIEDERMEIJER_ROOD`, `STANDAARD_SAYC`, `STANDAARD_ACOL`).
+- **Natuurlijke Volgbod- & Competitieve Motor (`src/engine/biddingEngine.ts`):**
+  - `isHogerBod(nieuw, vorig)`: handhaving van WBF Law 18E (Rank of denominations: ♣ < ♦ < ♥ < ♠ < SA) en uitsluiting van onvoldoende biedingen (Law 27).
+  - `bepaalVolgbod`: berekent autonoom de optimale 5+ kaart kleur en het laagste legale niveau (1 of 2), met kwetsbaarheidsdiscipline bij niveau 2 volgboden.
+  - `bepaalCompetitiefBod`: biedt competitieve steun aan partner's opening of volgbod (2-niveau met 6-10 steunpunten bij 3+ fit), of overweegt een zelfstandig volgbod, met strikte pas-discipline bij te zwakke handen (< 6 punten).
+  - Geïntegreerd in `kiesBieding` voor fasen `'volgbod'` en `'competitief'`.
+- **Test-first Verificatie (Grondregel B2, `test/bidding-competitive.test.ts`):**
+  - Red-fase doorlopen en gedocumenteerd (8 falende tests geregistreerd).
+  - 13 gerichte tests geïmplementeerd en 100% groen gekregen:
+    1. Uitlezing van `bodLinkerTegenstander` en volgboddetectie na LHO-opening.
+    2. Uitlezing van `laatsteBiedingTegenstander` na RHO-opening.
+    3. Detectie van `fase: 'competitief'` en `isCompetitief: true` bij tegenstandersinterferentie.
+    4. Uitsluiting van competitieve status bij louter passen door tegenstanders.
+    5. Niveau 1 volgbod 1♠ na 1♦ opening (Law 18E).
+    6. Niveau 1 volgbod 1♥ na 1♣ opening.
+    7. Niveau 2 volgbod 2♥ na 1♠ opening (lagere kleur vereist niveau 2).
+    8. Niveau 2 volgbod 2♣ na 1♦ opening.
+    9. Pas met te zwakke hand (< 10 HCP) conform Law 18A.
+    10. Pas met openingskracht (12 HCP) zonder 5-kaart kleur.
+    11. Competitieve steun 2♥ na tussenbod 1♠ met 3+ fit en 8 HCP.
+    12. Pas in competitie met onvoldoende waarden (< 6 punten).
+    13. Steun aan partner's volgbod 1♠ naar 2♠ met fit en 8 HCP.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 570 tests groen over 42 test suites (100% pass).
+  - `npm run check`: 100% geslaagd.
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **WBF Law 18E & Law 27 Naleving (Strikt Voldoende Biedingen):** De biedmotor en atomaire regels verifiëren actief dat elk bod strikt hoger is in niveau of rangorde dan het voorafgaande bod aan tafel, zodat robots nimmer een onvoldoende bod produceren.
+- **Competitieve Drempels en Kwetsbaarheidsdiscipline:** Volgboden op niveau 1 vereisen minstens 10 HCP en een 5-kaart. Volgboden op niveau 2 vereisen bij kwetsbaarheid minimaal 11 HCP. Bij interferentie steunt de bijbieder partner met 6-10 steunpunten en minstens 3-kaart fit, en past bij < 6 punten.
+- **Expliciete LHO/RHO Context:** Bieders hebben via `BiedContext` direct inzicht in de acties van zowel linker- als rechtertegenstander, waardoor verdedigende reacties deterministisch en context-bewust zijn.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 54.
+
 
 
 
