@@ -5,12 +5,9 @@ import { magKaartSpelen, determineSlagWinnaar } from '../../engine/play';
 import { berekenDDS } from '../../engine/double-dummy';
 import type { DdsResultaat, Denominatie } from '../../types/double-dummy';
 import { Card as CardComponent } from '../Card';
-import {
-  KLEUR_SYMBOLEN,
-  KLEUR_NAMEN,
-  sorteerKaarten,
-  isRodeKleur,
-} from '../bridgeConstants';
+import { KLEUR_SYMBOLEN, KLEUR_NAMEN, sorteerKaarten, isRodeKleur } from '../bridgeConstants';
+import { getCardBackPath } from '../../utils/cardAssets';
+import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
 
 export interface PlayTableProps {
   huidigeSlag: readonly { speler: string; kaart: Card }[];
@@ -160,7 +157,14 @@ export function isHandOpenOpTafel({
   return false;
 }
 
-export function DichteKaart({ size = 'sm' }: { size?: 'sm' | 'md' | 'lg' }): ReactElement {
+export function DichteKaart({
+  size = 'sm',
+  kaartRug,
+}: {
+  size?: 'sm' | 'md' | 'lg';
+  kaartRug?: KaartRugOptie;
+}): ReactElement {
+  const rug = kaartRug ?? getStoredPreferences().kaartRug ?? 'blauw_grijs';
   const sizeClasses = {
     sm: 'w-7 h-10 rounded',
     md: 'w-10 h-14 rounded-md',
@@ -171,11 +175,16 @@ export function DichteKaart({ size = 'sm' }: { size?: 'sm' | 'md' | 'lg' }): Rea
     <div
       data-testid="dichte-kaart"
       aria-label="Gesloten kaart"
-      className={`relative inline-flex items-center justify-center bg-blue-950 border border-blue-700/80 shadow-xs select-none ${sizeClasses}`}
+      className={`relative inline-flex items-center justify-center bg-slate-900 border border-slate-700 shadow-xs select-none overflow-hidden ${sizeClasses}`}
     >
-      <div className="w-[82%] h-[84%] rounded-xs border border-blue-500/40 bg-blue-900/60 flex items-center justify-center">
-        <div className="w-2 h-2 rounded-full bg-blue-400/40 border border-blue-300/50" />
-      </div>
+      <img
+        src={getCardBackPath(rug)}
+        alt="Gesloten kaart"
+        className="w-full h-full object-cover rounded"
+        onError={(e) => {
+          e.currentTarget.style.display = 'none';
+        }}
+      />
     </div>
   );
 }

@@ -3,13 +3,17 @@ import { Kleur, Rang, type Hand, type Kaart } from '../types/cards';
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
 export type KleurVolgordeOptie = 'shrk' | 'shkr' | 'khsr';
 export type KaartRichtingOptie = 'hoog_naar_laag' | 'laag_naar_hoog';
-export type TaalOptie = 'nl' | 'en';
+export type TaalOptie = 'nl' | 'en' | 'de' | 'fr';
+export type KaartSetOptie = 'set1-2color' | 'set2-4color' | 'set3-2color' | 'set4-4color';
+export type KaartRugOptie = 'blauw_grijs' | 'groen_salie' | 'lila_pastel' | 'terracotta_perzik';
 
 export interface PlayerPreferences {
   sorteervolgorde: SorteerOptie;
   kleurVolgorde?: KleurVolgordeOptie;
   kaartRichting?: KaartRichtingOptie;
   taal: TaalOptie;
+  kaartSet?: KaartSetOptie;
+  kaartRug?: KaartRugOptie;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -17,6 +21,8 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   kleurVolgorde: 'shrk',
   kaartRichting: 'hoog_naar_laag',
   taal: 'nl',
+  kaartSet: 'set1-2color',
+  kaartRug: 'blauw_grijs',
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -99,7 +105,24 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.kaartRichting === 'laag_naar_hoog'
           ? 'laag_naar_hoog'
           : DEFAULT_PREFERENCES.kaartRichting,
-      taal: parsed.taal === 'en' ? 'en' : 'nl',
+      taal:
+        parsed.taal === 'en' || parsed.taal === 'de' || parsed.taal === 'fr'
+          ? parsed.taal
+          : 'nl',
+      kaartSet:
+        parsed.kaartSet === 'set2-4color' ||
+        parsed.kaartSet === 'set3-2color' ||
+        parsed.kaartSet === 'set4-4color' ||
+        parsed.kaartSet === 'set1-2color'
+          ? parsed.kaartSet
+          : DEFAULT_PREFERENCES.kaartSet,
+      kaartRug:
+        parsed.kaartRug === 'groen_salie' ||
+        parsed.kaartRug === 'lila_pastel' ||
+        parsed.kaartRug === 'terracotta_perzik' ||
+        parsed.kaartRug === 'blauw_grijs'
+          ? parsed.kaartRug
+          : DEFAULT_PREFERENCES.kaartRug,
     };
   } catch {
     return { ...DEFAULT_PREFERENCES };

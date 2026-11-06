@@ -6,13 +6,17 @@ import {
   RANG_NEDERLANDS,
   isRodeKleur,
 } from './bridgeConstants';
+import { getStoredPreferences, type KaartSetOptie, type TaalOptie } from '../utils/playerPreferences';
+import { getCardAssetPath } from '../utils/cardAssets';
 
-interface CardProps {
+export interface CardProps {
   kaart: Kaart;
   size?: 'sm' | 'md' | 'lg';
   onClick?: () => void;
   selected?: boolean;
   disabled?: boolean;
+  kaartSet?: KaartSetOptie;
+  taal?: TaalOptie;
 }
 
 export function Card({
@@ -21,6 +25,8 @@ export function Card({
   onClick,
   selected = false,
   disabled = false,
+  kaartSet,
+  taal,
 }: CardProps): ReactElement {
   const isRood = isRodeKleur(kaart.kleur);
   const symbool = KLEUR_SYMBOLEN[kaart.kleur] || '♠';
@@ -29,6 +35,12 @@ export function Card({
     letter: String(kaart.rang),
     naam: String(kaart.rang),
   };
+
+  const prefs = getStoredPreferences();
+  const activeSet = kaartSet ?? prefs.kaartSet ?? 'set1-2color';
+  const activeLanguage = taal ?? prefs.taal ?? 'nl';
+
+  const assetPath = getCardAssetPath(kaart, activeSet, activeLanguage);
 
   const sizeClasses = {
     sm: 'w-7 h-10 text-xs rounded',
@@ -44,7 +56,7 @@ export function Card({
       onClick={disabled ? undefined : onClick}
       disabled={disabled || !onClick}
       aria-label={`${rangInfo.naam} van ${KLEUR_NAMEN[kaart.kleur]}`}
-      className={`relative inline-flex flex-col items-center justify-between p-1 bg-white border font-bold transition-all select-none shadow-xs ${sizeClasses} ${colorClass} ${
+      className={`relative inline-flex flex-col items-center justify-between bg-white border font-bold transition-all select-none shadow-xs overflow-hidden ${sizeClasses} ${colorClass} ${
         selected
           ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-1'
           : 'border-slate-300 hover:border-slate-400'
@@ -56,7 +68,18 @@ export function Card({
           : 'cursor-default'
       }`}
     >
-      <div className="w-full flex items-center justify-between leading-none">
+      <img
+        src={assetPath}
+        alt={`${rangInfo.naam} van ${KLEUR_NAMEN[kaart.kleur]}`}
+        className="w-full h-full object-cover pointer-events-none absolute inset-0 z-10 rounded"
+        onError={(e) => {
+          // Soft fallback to CSS text layout if SVG image fails
+          e.currentTarget.style.display = 'none';
+        }}
+      />
+
+      {/* CSS Text Fallback (visible behind SVG or if SVG fails to load) */}
+      <div className="w-full flex items-center justify-between leading-none p-1">
         <span className="font-mono tracking-tighter">{rangInfo.letter}</span>
         <span className="text-[10px] leading-none" aria-hidden="true">
           {symbool}
@@ -65,7 +88,7 @@ export function Card({
       <div className="text-center text-lg leading-none my-auto" aria-hidden="true">
         {symbool}
       </div>
-      <div className="w-full flex items-center justify-between leading-none rotate-180">
+      <div className="w-full flex items-center justify-between leading-none rotate-180 p-1">
         <span className="font-mono tracking-tighter">{rangInfo.letter}</span>
         <span className="text-[10px] leading-none" aria-hidden="true">
           {symbool}

@@ -15,6 +15,10 @@ export {
   type PlayerPreferences,
   type SorteerOptie,
 } from './utils/playerPreferences';
-
-
+export {
+  getCardAssetPath,
+  getCardBackPath,
+  KAART_SET_NAMES,
+  KAART_RUG_NAMES,
+} from './utils/cardAssets';
 

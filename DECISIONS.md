@@ -7,7 +7,7 @@ Dit document registreert alle ontwerpbeslissingen, dependency-wijzigingen en ses
 # MyBridge — Kernbesluiten & Recente Sessies
 
 > *Opmerking: Historische sessies (Sessie 1 t/m 35) zijn gearchiveerd in `docs/archive/DECISIONS_SESSIONS_01_35.md`.*
-> Dit document kan worden opgevraags worden door AI Studio als er oudere besluiten nodig zijn.
+> Dit document kan worden opgevraagd worden door AI Studio als er oudere besluiten nodig zijn.
 
 ---
 
@@ -1296,6 +1296,54 @@ lint_applet     →  schoon
 #### Wat is open
 
 - Geen openstaande punten voor Sessie 60.
+
+---
+
+### [2026-11-06] Sessie 61: Visuele Kaartset & Kaartrug Selector
+
+#### Wat is gedaan
+
+- **Card Asset Utility (`src/utils/cardAssets.ts`):**
+  - Interfaces en helpers geïmplementeerd om dynamische bestandspaden te genereren voor beeldzijden en kaartruggen.
+  - `getCardAssetPath(kaart, set, taal)`: ondersteunt alle 4 kaartsets (`set1-2color`, `set2-4color`, `set3-2color`, `set4-4color`) en alle 4 talen/notaties (`nl`, `en`, `de`, `fr`).
+  - `getCardBackPath(rug)`: converteert `KaartRugOptie` naar het bijbehorende PNG afbeeldingspad in `public/cardbacks/` (`blauw_grijs`, `groen_salie`, `lila_pastel`, `terracotta_perzik`).
+  - Canonieke constanten `KAART_SET_NAMES` en `KAART_RUG_NAMES` geëxporteerd.
+- **Uitbreiding Speler-Voorkeuren (`src/utils/playerPreferences.ts`):**
+  - `KaartSetOptie` en `KaartRugOptie` toegevoegd aan `PlayerPreferences` interface en `DEFAULT_PREFERENCES`.
+  - Veilige ophaal- en persistentielogica in `getStoredPreferences` en `savePreferences` uitgebreid met `kaartSet` en `kaartRug`.
+- **Visuele Selector in Instellingenmenu (`src/ui/components/PlayerPreferencesModal.tsx`):**
+  - **Kaartset Selector**: Visuele 2-koloms rasterweergave met voorbeelden van representatieve kaarten (bijv. Schoppen Aas per set: 2-kleuren vs 4-kleuren, NL/EN/DE/FR notatie).
+  - **Kaartrug Selector**: Visuele 4-koloms rasterweergave met kleurstalen en achtergrondafbeeldingen uit `cardbacks/` (`blauw_grijs`, `groen_salie`, `lila_pastel`, `terracotta_perzik`).
+  - Directe persistentie van keuzes naar `localStorage` via `onSave` en `savePreferences`.
+- **Koppeling met Kaarten en Speeltafel (`src/ui/Card.tsx` & `src/ui/components/PlayTable.tsx`):**
+  - `Card.tsx`: rendert de gekozen SVG beeldzijde via `getCardAssetPath(kaart, set, taal)` met zachte fallback op CSS tekstweergave.
+  - `DichteKaart`: rendert de gekozen kaartrug achterzijde uit `/cardbacks/` via `getCardBackPath(rug)`.
+  - Exports bijgewerkt in `src/index.tsx`.
+- **Test-first Verificatie (Grondregel B2, `test/card-assets.test.tsx`):**
+  - Red-fase doorlopen en geverifieerd (falende tests vastgelegd).
+  - 7 gerichte unit & integratietests geïmplementeerd in `test/card-assets.test.tsx`:
+    1. Padgeneratie Set 1 & Set 2 voor alle talen (`nl`, `en`, `de`, `fr`).
+    2. Padgeneratie Set 3 & Set 4 klassieke sets.
+    3. Padgeneratie voor alle 4 kaartruggen.
+    4. Aanwezigheid van canonieke constanten.
+    5. Standstype en opgeslagen persistentie voor `kaartSet` en `kaartRug`.
+    6. Opslaan en ophalen van gewijzigde visuele voorkeuren.
+    7. Renderen van `PlayerPreferencesModal` met alle visuele selectieopties en previews.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle 49 test suites en 618 tests groen (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Visuele Kaartset & Kaartrug Selectie**: Spelers kunnen in het instellingenmenu met live voorbeelden kiezen uit 4 kaartsets (2-kleuren vs 4-kleuren, standaard vs klassiek) en 4 kaartruggen op het viltgroene speelveld.
+- **Strikte Asset Pad Conversie**: Alle asset-paden worden gecentraliseerd via `cardAssets.ts` afgehandeld voor consistente en type-veilige URL-resolutie.
+- **Gepersisteerde Stijlkeuzes**: Gekozen kaartsets en kaartruggen worden direct in `localStorage` bewaard.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 61.
+
 
 
 

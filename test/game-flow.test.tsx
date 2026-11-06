@@ -146,8 +146,8 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
 
       // Zuivere symbolen moeten aanwezig zijn
       expect(html).toContain('♠');
-      // Geen externe of gebroken img tags
-      expect(html).not.toContain('<img');
+      // Kaart-afbeeldingen SVG aanwezig
+      expect(html).toContain('<img');
     });
 
     it('Punt 3: Uitkomstbeurt geeft beurt-indicatie voor de uitkomer (bijv. Oost) zonder de robotkaarten open te leggen (Law 16)', () => {

@@ -1,13 +1,22 @@
 import { useState, type ReactElement } from 'react';
-import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders } from 'lucide-react';
+import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon } from 'lucide-react';
 import {
   type PlayerPreferences,
   type SorteerOptie,
   type KleurVolgordeOptie,
   type KaartRichtingOptie,
   type TaalOptie,
+  type KaartSetOptie,
+  type KaartRugOptie,
   DEFAULT_PREFERENCES,
 } from '../../utils/playerPreferences';
+import {
+  getCardAssetPath,
+  getCardBackPath,
+  KAART_SET_NAMES,
+  KAART_RUG_NAMES,
+} from '../../utils/cardAssets';
+import { Kleur, Rang } from '../../types/cards';
 
 export interface PlayerPreferencesModalProps {
   preferences?: PlayerPreferences;
@@ -30,6 +39,12 @@ export function PlayerPreferencesModal({
     preferences.kaartRichting ?? 'hoog_naar_laag'
   );
   const [taal, setTaal] = useState<TaalOptie>(preferences.taal);
+  const [kaartSet, setKaartSet] = useState<KaartSetOptie>(
+    preferences.kaartSet ?? 'set1-2color'
+  );
+  const [kaartRug, setKaartRug] = useState<KaartRugOptie>(
+    preferences.kaartRug ?? 'blauw_grijs'
+  );
 
   const handleSave = () => {
     onSave({
@@ -37,9 +52,43 @@ export function PlayerPreferencesModal({
       kleurVolgorde,
       kaartRichting,
       taal,
+      kaartSet,
+      kaartRug,
     });
     onClose();
   };
+
+  const representatieveKaart = { kleur: Kleur.Schoppen, rang: Rang.Aas };
+
+  const kaartSetOpties: { key: KaartSetOptie; label: string; desc: string }[] = [
+    {
+      key: 'set1-2color',
+      label: KAART_SET_NAMES['set1-2color'],
+      desc: 'Klassiek zwart/rood, standaard weergave',
+    },
+    {
+      key: 'set2-4color',
+      label: KAART_SET_NAMES['set2-4color'],
+      desc: '4-kleuren set (Schoppen/Harten/Ruiten/Klaveren)',
+    },
+    {
+      key: 'set3-2color',
+      label: KAART_SET_NAMES['set3-2color'],
+      desc: 'Klassiek stijlvoorbeeld, 2-kleuren',
+    },
+    {
+      key: 'set4-4color',
+      label: KAART_SET_NAMES['set4-4color'],
+      desc: 'Klassiek stijlvoorbeeld, 4-kleuren',
+    },
+  ];
+
+  const kaartRugOpties: KaartRugOptie[] = [
+    'blauw_grijs',
+    'groen_salie',
+    'lila_pastel',
+    'terracotta_perzik',
+  ];
 
   return (
     <div
@@ -51,7 +100,7 @@ export function PlayerPreferencesModal({
         }
       }}
     >
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white shrink-0">
           <div className="flex items-center gap-3">
@@ -60,10 +109,10 @@ export function PlayerPreferencesModal({
             </span>
             <div>
               <h3 className="text-base font-bold tracking-tight">
-                Speler Voorkeuren
+                Speler Voorkeuren &amp; Kaartsets
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Personaliseer hand-sortering en taalweergave voor de speeltafel
+                Personaliseer kaartstijl, kaartrug, hand-sortering en taalweergave
               </p>
             </div>
           </div>
@@ -81,8 +130,111 @@ export function PlayerPreferencesModal({
 
         {/* Content */}
         <div className="p-6 space-y-6 font-sans overflow-y-auto">
-          {/* Sectie 1: Hoofdmodus Hand-sortering */}
+          {/* Sectie A: Kaartset Kiezen */}
           <div className="space-y-3">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Palette className="w-4 h-4 text-emerald-600" />
+              Kaartset (Visuele Stijl &amp; Kleuren)
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {kaartSetOpties.map((opt) => {
+                const isSelected = kaartSet === opt.key;
+                const samplePath = getCardAssetPath(
+                  representatieveKaart,
+                  opt.key,
+                  taal
+                );
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    data-testid={`kaartset-option-${opt.key}`}
+                    onClick={() => setKaartSet(opt.key)}
+                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-emerald-50/80 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100/80'
+                    }`}
+                  >
+                    {/* Visual Card Preview */}
+                    <div className="w-10 h-14 rounded-md shadow-xs overflow-hidden shrink-0 flex items-center justify-center bg-white border border-slate-200">
+                      <img
+                        src={samplePath}
+                        alt={`Preview ${opt.label}`}
+                        className="w-full h-full object-cover pointer-events-none rounded-md"
+                      />
+                    </div>
+
+                    <div className="space-y-0.5 min-w-0 flex-1">
+                      <div className="font-semibold text-xs text-slate-900 flex items-center justify-between gap-1">
+                        <span className="truncate">{opt.label}</span>
+                        {isSelected && (
+                          <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shrink-0">
+                            <Check className="w-3 h-3" />
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-500 leading-tight">
+                        {opt.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sectie B: Kaartrug Kiezen */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <ImageIcon className="w-4 h-4 text-emerald-600" />
+              Kaartrug (Achterzijde van Dichte Kaarten)
+            </label>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {kaartRugOpties.map((rugKey) => {
+                const isSelected = kaartRug === rugKey;
+                const backPath = getCardBackPath(rugKey);
+                return (
+                  <button
+                    key={rugKey}
+                    type="button"
+                    data-testid={`kaartrug-option-${rugKey}`}
+                    onClick={() => setKaartRug(rugKey)}
+                    className={`p-2.5 rounded-xl border text-center flex flex-col items-center gap-2 transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-emerald-50/80 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100/80'
+                    }`}
+                  >
+                    {/* Visual Card Back Swatch */}
+                    <div className="relative w-12 h-16 rounded-md border border-slate-300 shadow-xs overflow-hidden bg-slate-900">
+                      <img
+                        src={backPath}
+                        alt={KAART_RUG_NAMES[rugKey]}
+                        className="w-full h-full object-cover"
+                      />
+                      {isSelected && (
+                        <div className="absolute inset-0 bg-emerald-900/30 flex items-center justify-center">
+                          <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shadow-md">
+                            <Check className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <span className="text-[11px] font-semibold text-slate-800 leading-tight">
+                      {KAART_RUG_NAMES[rugKey]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sectie 1: Hoofdmodus Hand-sortering */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <ArrowUpDown className="w-4 h-4 text-emerald-600" />
               Sorteervolgorde van je Hand
@@ -167,7 +319,7 @@ export function PlayerPreferencesModal({
             </div>
           </div>
 
-          {/* Sectie 2: Kleurvolgorde (van links naar rechts) */}
+          {/* Sectie 2: Kleurvolgorde */}
           <div className="space-y-3 pt-3 border-t border-slate-100">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <Sliders className="w-4 h-4 text-emerald-600" />
@@ -175,7 +327,6 @@ export function PlayerPreferencesModal({
             </label>
 
             <div className="grid grid-cols-1 gap-2">
-              {/* Option A: shrk */}
               <button
                 type="button"
                 onClick={() => setKleurVolgorde('shrk')}
@@ -198,7 +349,6 @@ export function PlayerPreferencesModal({
                 )}
               </button>
 
-              {/* Option B: shkr */}
               <button
                 type="button"
                 onClick={() => setKleurVolgorde('shkr')}
@@ -211,7 +361,7 @@ export function PlayerPreferencesModal({
                 <div className="text-xs text-slate-900 flex items-center gap-2">
                   <span className="font-bold">♠ ♥ ♣ ♦</span>
                   <span className="text-slate-500 text-[11px]">
-                    (Schoppen, Harten, Klaveren, Ruiten - afwisselend zwart/rood)
+                    (Schoppen, Harten, Klaveren, Ruiten - afwisselend)
                   </span>
                 </div>
                 {kleurVolgorde === 'shkr' && (
@@ -221,7 +371,6 @@ export function PlayerPreferencesModal({
                 )}
               </button>
 
-              {/* Option C: khsr */}
               <button
                 type="button"
                 onClick={() => setKleurVolgorde('khsr')}
@@ -234,7 +383,7 @@ export function PlayerPreferencesModal({
                 <div className="text-xs text-slate-900 flex items-center gap-2">
                   <span className="font-bold">♣ ♥ ♠ ♦</span>
                   <span className="text-slate-500 text-[11px]">
-                    (Klaveren, Harten, Schoppen, Ruiten - afwisselend zwart/rood)
+                    (Klaveren, Harten, Schoppen, Ruiten - afwisselend)
                   </span>
                 </div>
                 {kleurVolgorde === 'khsr' && (
@@ -345,4 +494,3 @@ export function PlayerPreferencesModal({
     </div>
   );
 }
-
