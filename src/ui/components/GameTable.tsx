@@ -152,13 +152,13 @@ function converteerNaarBiedCalls(
 
 function biedCallToBid(call: BiedCall): Bid {
   if (call.callType === 'pass') {
-    return { type: BodType.Pas };
+    return { type: BodType.Pas, alert: call.alert, uitleg: call.uitleg };
   }
   if (call.callType === 'double') {
-    return { type: BodType.Double };
+    return { type: BodType.Double, alert: call.alert, uitleg: call.uitleg };
   }
   if (call.callType === 'redouble') {
-    return { type: BodType.Redouble };
+    return { type: BodType.Redouble, alert: call.alert, uitleg: call.uitleg };
   }
   const kleurMap: Record<BodKleur, BiedKleur> = {
     clubs: BiedKleur.Klaveren,
@@ -171,6 +171,8 @@ function biedCallToBid(call: BiedCall): Bid {
     type: BodType.Bod,
     niveau: call.bod?.niveau ?? 1,
     kleur: call.bod ? kleurMap[call.bod.kleur] : BiedKleur.SansAtout,
+    alert: call.alert,
+    uitleg: call.uitleg,
   };
 }
 
@@ -250,20 +252,32 @@ export function GameTable({
     const mens = new MensSpeler('mens-' + mensPositieEn, `Jij (${mensPositie})`, mensPositieEn);
     mensSpelerRef.current = mens;
 
-    const robots: Record<Speler, SpelerInterface> = {
-      north: new RobotSpeler('bot-n', 'Robot Noord', 'north'),
-      east: new RobotSpeler('bot-e', 'Robot Oost', 'east'),
-      south: new RobotSpeler('bot-s', 'Robot Zuid', 'south'),
-      west: new RobotSpeler('bot-w', 'Robot West', 'west'),
-    };
-    robots[mensPositieEn] = mens;
-
     const dealEn: Deal = {
       north: [...handen.Noord],
       east: [...handen.Oost],
       south: [...handen.Zuid],
       west: [...handen.West],
     };
+
+    const robots: Record<Speler, SpelerInterface> = {
+      north: new RobotSpeler('bot-n', 'Robot Noord', 'north', {
+        hand: dealEn.north,
+        thinkingDelayMs: 350,
+      }),
+      east: new RobotSpeler('bot-e', 'Robot Oost', 'east', {
+        hand: dealEn.east,
+        thinkingDelayMs: 350,
+      }),
+      south: new RobotSpeler('bot-s', 'Robot Zuid', 'south', {
+        hand: dealEn.south,
+        thinkingDelayMs: 350,
+      }),
+      west: new RobotSpeler('bot-w', 'Robot West', 'west', {
+        hand: dealEn.west,
+        thinkingDelayMs: 350,
+      }),
+    };
+    robots[mensPositieEn] = mens;
 
     let isGeannuleerd = false;
 

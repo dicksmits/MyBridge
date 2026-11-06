@@ -71,7 +71,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Essentiële Conventies: Stayman 2♣ & Jacoby Transfers (2♦ / 2♥)                                                                                                                                                                 | ✅ Sessie 53 afgerond  - 10 tests                                                                             |
 | Competitief Bieden & Tussenbiedingen (LHO/RHO Context)                                                                                                                                                                         | ✅ Sessie 54 afgerond  - 13 tests                                                                             |
 | Tactische Heuristieken (Kwetsbaarheidstactiek & Preempts)                                                                                                                                                                      | ✅ Sessie 55 afgerond  - 11 tests                                                                             |
-|                                                                                                                                                                                                                                |                                                                                                              |
+| Integratie Bied-AI met de Speeltafel & Biedbox                                                                                                                                                                                 | ✅ Sessie 56 afgerond  - 5 tests                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
@@ -153,7 +153,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 56 — Integratie Bied-AI met de Speeltafel & Biedbox
+Sessie 57: ?
 
 ## 8. Proceslessen
 

@@ -5,7 +5,7 @@
  * biedkaart of speelkaart), valideert de actie en lost de actieve Promise in.
  */
 
-import type { Bid } from '../../types/bidding';
+import type { Bid, BiedContext } from '../../types/bidding';
 import type { Kaart, Speler } from '../../types/cards';
 import type { SpelerInterface, SpelerType } from './player';
 
@@ -74,7 +74,8 @@ export class MensSpeler implements SpelerInterface {
    */
   kiesBod(
     _biedHistorie: readonly Bid[],
-    legaleBiedingen?: readonly Bid[]
+    legaleBiedingen?: readonly Bid[],
+    _context?: BiedContext
   ): Promise<Bid> {
     if (this.pendingBod || this.pendingKaart) {
       this.annuleerBeurt('Nieuwe beurt gestart voor afronding van vorige beurt');

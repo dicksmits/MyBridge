@@ -1062,6 +1062,57 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 55.
 
+---
+
+### [2026-11-06] Sessie 56: Integratie Bied-AI met de Speeltafel & Biedbox
+
+#### Wat is gedaan
+
+- **Koppeling Biedmotor aan RobotSpeler (`src/engine/players/robotPlayer.ts`):**
+  - `RobotOpties` en `RobotSpeler` uitgebreid met `hand?: Hand`, `biedSysteem?: BiedSysteemDefinitie` en `thinkingDelayMs?: number`.
+  - `RobotSpeler.kiesBod` aangepast: indien een `hand` aanwezig is, wordt `kiesBieding(this.hand, context, this.biedSysteem)` aangeroepen.
+  - Verrijking van conventionele biedingen met `uitleg` vanuit de actieve conventiefamilies (bijv. "Stayman 2♣: vraagt 4-kaart hoog") bij `alert: true`.
+  - Instelbare denktijdvertraging (`thinkingDelayMs`) toegepast om een realistisch en natuurlijk veilingtempo aan tafel te bieden.
+  - Volledig behoud van eerdere pass-fallback wanneer geen hand is meegegeven, zodat oudere mock-tests intact en groen blijven (Grondregel B6).
+- **Speeltafel Orchestratie (`src/engine/table/gameTable.ts`):**
+  - In `startBiedfase`: bouwt per beurt een volledige `BiedContext` via `bepaalBiedContext(this.biedverloop, { speler, dealer, kwetsbaarheid })` en geeft deze mee aan `speler.kiesBod(biedingen, legaleBiedingen, biedContext)`.
+  - Behoudt `alert` en `uitleg` in de gecreëerde `BiedCall` en publiceert deze via het `onBodGedaan` event naar de speeltafel en event listeners.
+- **UI Integratie & Alert Tray (`src/ui/components/GameTable.tsx` & `src/ui/components/BiddingBox.tsx`):**
+  - `GameTable.tsx`: initialiseert robotspelers (Noord, Oost, West) met hun kaarten uit de actieve deal (`hand: dealEn[speler]`) en een `thinkingDelayMs` van 350ms.
+  - Geeft `alert` en `uitleg` vanuit engine `BiedCall` transparant door naar UI `Bid`.
+  - `BiddingBox.tsx`:
+    - Geeft in de veilingtabel een amberkleurige `!` badge weer bij gealerteerde biedingen.
+    - Toont onder de veilinghistorie een overzichtelijke toelichtingstray: **"Alerts & Conventies (WBF Law 40)"** met windrichting, bod en toelichting.
+    - Handhaaft strikt de vergrendeling tijdens robotbeurten en biedt volledige handmatige overname via de fysieke biedknoppen wanneer de menselijke speler (Zuid) aan zet is.
+- **Verfijning Biedmotor & Conventieregels (`src/engine/biddingEngine.ts`):**
+  - `rkc_blackwood_4sa`: voorwaarde `partnerBod.nietSansAtout: true` ingesteld om te voorkomen dat 4SA over een Sans Atout bod (zoals 3SA) als RKC Blackwood wordt gezien (Law 18E).
+  - `kiesBieding`: veilige pas-fallback toegevoegd voor de fase `'herbieding'` wanneer alle conventies zijn afgewikkeld, ter voorkoming van herhaalde openingen op 3-hoogte.
+- **Test-first Verificatie (Grondregel B2, `test/bidding-ai-table-integration.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd.
+  - 5 uitgebreide integratietests geïmplementeerd in `test/bidding-ai-table-integration.test.tsx`:
+    1. Robot opent autonoom 1SA met 15-17 HCP en gebalanceerde hand.
+    2. Robot antwoordt Stayman 2♣ met alert en toelichting na 1SA opening van partner.
+    3. Complete 4-robot veiling verloopt autonoom van opening t/m 3 passen tot een geldig contract.
+    4. BiddingBox toont de WBF Law 40 alert tray met gealerteerde biedingen en toelichting.
+    5. Menselijke speler neemt handmatig het bieden over via de BiddingBox knoppen wanneer deze aan de beurt is.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/04_INTEGRATIE_BIED_AI_SPEELTAFEL.md` aangemaakt.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 586 tests groen over 44 test suites (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **WBF Law 40 Naleving (Partnership Understandings & Alerts):** Conventionele biedingen (zoals Stayman 2♣) dragen verplicht `alert: true` en een duidelijke `uitleg`. Zowel in de veilingtabel (met een amberkleurig `!` icoon) als in de Alert-tray onder de veiling is de uitleg direct inzichtelijk voor de spelers.
+- **Context-gedreven Robotbiedingen:** Robotspelers bieden direct via de `biddingEngine` en `kiesBieding` op basis van hun gedeelde kaarten, het actieve biedsysteem en de actuele BiedContext.
+- **Natuurlijk Veilingtempo & Menselijke Controle:** Robots respecteren een instelbare vertraging (`thinkingDelayMs`) om het veilingverloop overzichtelijk te houden. De menselijke speler in Zuid behoudt volledige handmatige controle via de BiddingBox zodra deze aan zet is.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 56.
+
+
 
 
 

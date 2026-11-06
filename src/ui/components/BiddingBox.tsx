@@ -113,6 +113,17 @@ export function BiddingBox({
     return rijen;
   }, [huidigeBiedingHistorie, gever]);
 
+  // Verzamel alle gealerteerde biedingen met hun bieder (berekend via gever offset)
+  const gealerteerdeBiedingen = useMemo(() => {
+    const startIdx = WINDRICHTINGEN.indexOf(gever);
+    return huidigeBiedingHistorie
+      .map((bod, idx) => {
+        const speler = WINDRICHTINGEN[(startIdx + idx) % 4];
+        return { bod, speler };
+      })
+      .filter((item) => item.bod.alert || Boolean(item.bod.uitleg));
+  }, [huidigeBiedingHistorie, gever]);
+
   // Speciale acties legaliteit via pure engine (volledig uitgeschakeld bij vergrendeling)
   const pasBod: Bid = { type: BodType.Pas };
   const dblBod: Bid = { type: BodType.Double };
@@ -270,7 +281,17 @@ export function BiddingBox({
                           key={sIdx}
                           className={`py-2 px-1 font-semibold ${info.kleurCode ?? ''}`}
                         >
-                          {info.tekst}
+                          <span className="inline-flex items-center justify-center gap-1">
+                            {info.tekst}
+                            {slot.alert && (
+                              <span
+                                className="inline-flex items-center justify-center w-3.5 h-3.5 text-[10px] font-bold bg-amber-500 text-white rounded-full shadow-xs"
+                                title={slot.uitleg ?? 'Conventioneel bod (Alert conform WBF Law 40)'}
+                              >
+                                !
+                              </span>
+                            )}
+                          </span>
                         </td>
                       );
                     })}
@@ -280,6 +301,35 @@ export function BiddingBox({
             </tbody>
           </table>
         </div>
+
+        {/* Alerts & Uitleg Tray (WBF Law 40) */}
+        {gealerteerdeBiedingen.length > 0 && (
+          <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-2 text-xs">
+            <div className="flex items-center gap-1.5 font-bold text-amber-900">
+              <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
+                !
+              </span>
+              <span>Alerts &amp; Conventies (WBF Law 40)</span>
+            </div>
+            <ul className="divide-y divide-amber-200/50">
+              {gealerteerdeBiedingen.map((item, idx) => (
+                <li key={idx} className="py-1.5 flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between font-semibold text-slate-800">
+                    <span className="font-mono">
+                      {formatteerBod(item.bod).tekst}
+                    </span>
+                    <span className="text-slate-500 text-[11px]">{item.speler}</span>
+                  </div>
+                  {item.bod.uitleg && (
+                    <div className="text-amber-900 text-[11px] italic">
+                      {item.bod.uitleg}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

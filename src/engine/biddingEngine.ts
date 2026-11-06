@@ -950,6 +950,7 @@ export const FAMILIE_SLEMCONVENTIES: ConventieFamilie = {
         minHcp: 14,
         partnerBod: {
           type: BodType.Bod,
+          nietSansAtout: true,
         },
       },
       bod: {
@@ -1155,6 +1156,7 @@ export function evalueerRegel(
     if (v.partnerBod.type !== undefined && partner.type !== v.partnerBod.type) return false;
     if (v.partnerBod.niveau !== undefined && partner.niveau !== v.partnerBod.niveau) return false;
     if (v.partnerBod.kleur !== undefined && partner.kleur !== v.partnerBod.kleur) return false;
+    if (v.partnerBod.nietSansAtout && partner.kleur === BiedKleur.SansAtout) return false;
   }
 
   // Eigen vorig bod check (voor herbiedingen)
@@ -1303,6 +1305,10 @@ export function kiesBieding(
 
   if (fase === 'competitief') {
     return bepaalCompetitiefBod(hand, context, actieveParameters);
+  }
+
+  if (fase === 'herbieding') {
+    return { type: BodType.Pas };
   }
 
   if (kanOpenen(hand, actieveParameters)) {

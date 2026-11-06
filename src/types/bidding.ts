@@ -22,6 +22,7 @@ export interface Bieding {
   niveau?: number; // 1-7, alleen bij type 'bod'
   kleur?: Kleur; // alleen bij type 'bod'
   alert?: boolean; // conventioneel bod
+  uitleg?: string; // toelichting / alert betekenis
 }
 
 export type Bid = Bieding;
@@ -76,6 +77,8 @@ export interface BiedCall {
   callType: CallType;
   bieder: Speler;
   bod?: Bod; // alleen als callType === 'bid'
+  alert?: boolean;
+  uitleg?: string;
 }
 
 export interface FinalContract {
@@ -102,6 +105,7 @@ export interface EnkeleBiedRegelVoorwaarden {
     niveau?: number;
     kleur?: Kleur;
     type?: BodType;
+    nietSansAtout?: boolean;
   };
   eigenVorigBod?: {
     niveau?: number;

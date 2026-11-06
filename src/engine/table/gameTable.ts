@@ -14,13 +14,12 @@ import {
   geefLegaleBiedingen,
   isContractCompleted,
 } from '../bidding';
+import { bepaalBiedContext } from '../biddingEngine';
 import { calculateScore } from '../scoring';
 import {
   BodType,
   Kleur as BiedKleur,
   type BiedCall,
-  type BiedContext,
-  type Bieding,
   type Bid,
   type BodKleur,
   type BodNiveau,
@@ -291,38 +290,46 @@ export class GameTable {
         return;
       }
 
-      // Construeer biedcontext voor huidige speler
-      const biedingenLijst: Bieding[] = this.biedverloop.map((c) => {
-        if (c.callType === 'pass') return { type: BodType.Pas };
-        if (c.callType === 'double') return { type: BodType.Double };
-        if (c.callType === 'redouble') return { type: BodType.Redouble };
-        return {
-          type: BodType.Bod,
-          niveau: c.bod?.niveau,
-          kleur: c.bod?.kleur === 'notrump' ? BiedKleur.SansAtout : (c.bod?.kleur as unknown as BiedKleur),
-        };
-      });
-
-      const biedContext: BiedContext = {
-        biedverloop: biedingenLijst,
-        isAanBod: true,
-        isGedoubleerd: false,
-        isRegedoubleerd: false,
-      };
-
-      const legaleBiedingen = geefLegaleBiedingen(biedContext);
       const speler = this.spelers[this.huidigeAanBeurt];
 
-      const gekozenBod: Bid = await speler.kiesBod(biedingenLijst, legaleBiedingen);
+      // Construeer volledige biedcontext via de Bied-AI engine (WBF Law 17/18)
+      const biedContext = bepaalBiedContext(this.biedverloop, {
+        speler: this.huidigeAanBeurt,
+        dealer: this.dealer,
+        kwetsbaarheid: this.vulnerability,
+      });
 
-      // Verwerk bod naar BiedCall
+      const legaleBiedingen = geefLegaleBiedingen(biedContext);
+
+      const gekozenBod: Bid = await speler.kiesBod(
+        biedContext.biedverloop,
+        legaleBiedingen,
+        biedContext
+      );
+
+      // Verwerk bod naar BiedCall inclusief alert en uitleg (WBF Law 40)
       let call: BiedCall;
       if (gekozenBod.type === BodType.Pas) {
-        call = { callType: 'pass', bieder: this.huidigeAanBeurt };
+        call = {
+          callType: 'pass',
+          bieder: this.huidigeAanBeurt,
+          alert: gekozenBod.alert,
+          uitleg: gekozenBod.uitleg,
+        };
       } else if (gekozenBod.type === BodType.Double) {
-        call = { callType: 'double', bieder: this.huidigeAanBeurt };
+        call = {
+          callType: 'double',
+          bieder: this.huidigeAanBeurt,
+          alert: gekozenBod.alert,
+          uitleg: gekozenBod.uitleg,
+        };
       } else if (gekozenBod.type === BodType.Redouble) {
-        call = { callType: 'redouble', bieder: this.huidigeAanBeurt };
+        call = {
+          callType: 'redouble',
+          bieder: this.huidigeAanBeurt,
+          alert: gekozenBod.alert,
+          uitleg: gekozenBod.uitleg,
+        };
       } else {
         const bodKleur = BODKLEUR_MAP[gekozenBod.kleur as BiedKleur] ?? 'notrump';
         call = {
@@ -333,6 +340,8 @@ export class GameTable {
             niveau: gekozenBod.niveau as BodNiveau,
             kleur: bodKleur,
           },
+          alert: gekozenBod.alert,
+          uitleg: gekozenBod.uitleg,
         };
       }
 

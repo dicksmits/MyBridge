@@ -5,9 +5,18 @@
  * Ondersteunt de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook via WASM DDS).
  */
 
-import { BodType } from '../../types/bidding';
-import type { Bid } from '../../types/bidding';
-import type { Kaart, Kleur, Speler } from '../../types/cards';
+import {
+  BodType,
+  type Bid,
+  type BiedContext,
+  type BiedSysteemDefinitie,
+} from '../../types/bidding';
+import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
+import {
+  kiesBieding,
+  bepaalBiedContext,
+  getActiefBiedSysteem,
+} from '../biddingEngine';
 import {
   evalueerSpeelKaartPipeline,
   type AnalytischeKiezer,
@@ -29,6 +38,9 @@ export type RobotKaartKiezer = (
 ) => Promise<Kaart> | Kaart;
 
 export interface RobotOpties {
+  hand?: Hand;
+  biedSysteem?: BiedSysteemDefinitie;
+  thinkingDelayMs?: number;
   kiesBod?: RobotBodKiezer;
   kiesKaart?: RobotKaartKiezer;
   analytischeKiezer?: AnalytischeKiezer;
@@ -46,6 +58,7 @@ export class RobotSpeler implements SpelerInterface {
   readonly naam: string;
   readonly type: SpelerType = 'robot';
   positie?: Speler;
+  hand?: Hand;
   private opties?: RobotOpties;
 
   constructor(id: string, naam: string, positie?: Speler, opties?: RobotOpties) {
@@ -53,18 +66,82 @@ export class RobotSpeler implements SpelerInterface {
     this.naam = naam;
     this.positie = positie;
     this.opties = opties;
+    this.hand = opties?.hand;
+  }
+
+  setHand(hand: Hand): void {
+    this.hand = hand;
   }
 
   /**
    * Kiest geautomatiseerd een bod tijdens de veiling (Law 17: Bidding Procedures).
-   * Geeft voorkeur aan een pasbod indien legaal, of kiest het eerste toegestane bod.
+   * Evalueert de hand conform de 3-laags Bied-AI (biddingEngine).
    */
   async kiesBod(
     biedHistorie: readonly Bid[],
-    legaleBiedingen?: readonly Bid[]
+    legaleBiedingen?: readonly Bid[],
+    context?: BiedContext
   ): Promise<Bid> {
     if (this.opties?.kiesBod) {
       return await this.opties.kiesBod(biedHistorie, legaleBiedingen);
+    }
+
+    if (this.opties?.thinkingDelayMs && this.opties.thinkingDelayMs > 0) {
+      await new Promise((r) => setTimeout(r, this.opties!.thinkingDelayMs));
+    }
+
+    // Gebruik de 3-laags biedmotor indien de hand van deze robot bekend is
+    if (this.hand && this.hand.length > 0) {
+      const actueleContext =
+        context ??
+        bepaalBiedContext([...biedHistorie], {
+          speler: this.positie,
+        });
+
+      const aiBod = kiesBieding(
+        this.hand,
+        actueleContext,
+        undefined,
+        this.opties?.biedSysteem ?? getActiefBiedSysteem()
+      );
+
+      const bodMetUitleg: Bid = { ...aiBod };
+      if (bodMetUitleg.alert && !bodMetUitleg.uitleg) {
+        const systeem = this.opties?.biedSysteem ?? getActiefBiedSysteem();
+        for (const fam of systeem.families) {
+          if (fam.ingeschakeld) {
+            for (const r of fam.regels) {
+              if (
+                r.bod.type === bodMetUitleg.type &&
+                r.bod.niveau === bodMetUitleg.niveau &&
+                r.bod.kleur === bodMetUitleg.kleur &&
+                r.uitleg
+              ) {
+                bodMetUitleg.uitleg = r.uitleg;
+                break;
+              }
+            }
+          }
+          if (bodMetUitleg.uitleg) break;
+        }
+      }
+
+      // Verifieer legaliteit indien legaleBiedingen zijn meegeleverd
+      if (legaleBiedingen && legaleBiedingen.length > 0) {
+        const isLegaal = legaleBiedingen.some((lb) => {
+          if (lb.type !== bodMetUitleg.type) return false;
+          if (lb.type === BodType.Bod) {
+            return lb.niveau === bodMetUitleg.niveau && lb.kleur === bodMetUitleg.kleur;
+          }
+          return true;
+        });
+
+        if (isLegaal) {
+          return bodMetUitleg;
+        }
+      } else {
+        return bodMetUitleg;
+      }
     }
 
     if (legaleBiedingen && legaleBiedingen.length > 0) {

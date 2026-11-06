@@ -5,7 +5,7 @@
  * als geautomatiseerde spelers (robots).
  */
 
-import type { Bid } from '../../types/bidding';
+import type { Bid, BiedContext } from '../../types/bidding';
 import type { Kaart, Speler } from '../../types/cards';
 
 export type SpelerType = 'mens' | 'robot';
@@ -24,11 +24,13 @@ export interface SpelerInterface {
    *
    * @param biedHistorie De biedingen die tot dusver zijn gedaan in de veiling.
    * @param legaleBiedingen Optionele lijst van reglementair toegestane biedingen.
+   * @param context Optionele volledige BiedContext met volgorde en kwetsbaarheid.
    * @returns Een Promise of direct Bod.
    */
   kiesBod(
     biedHistorie: readonly Bid[],
-    legaleBiedingen?: readonly Bid[]
+    legaleBiedingen?: readonly Bid[],
+    context?: BiedContext
   ): Promise<Bid> | Bid;
 
   /**
