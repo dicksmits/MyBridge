@@ -912,6 +912,49 @@ lint_applet     →  schoon
 - Uitbreiding van de conventiebibliotheek met verdere families (zoals Jacoby 2SA manche-forcing, Minor Suit Transfers, en Lebensohl).
 - Alert-popups en conventie-uitleg direct zichtbaar in de speeltafel `BiddingBox.tsx` tijdens de veiling.
 
+---
+
+### [2026-11-05] Sessie 53: Essentiële Conventies: Stayman 2♣ & Jacoby Transfers (2♦ / 2♥)
+
+#### Wat is gedaan
+
+- **Atomaire Regels voor Stayman 2♣ (`src/engine/conventions/staymanRules.ts`):**
+  - `STAYMAN_VRAAGBOD_REGEL`: Vraagbod 2♣ na partner's 1SA met minstens 8+ HCP en minimaal één 4-kaart hoog (`alert: true`, uitleg: "Stayman: vraagt naar een 4-kaart harten of schoppen").
+  - Opener antwoorden (herbieding na 2♣, conform WBF Law 40):
+    - `STAYMAN_ANTWOORD_HARTEN`: 2♥ met 4-kaart harten (toont 4♥, mogelijk ook 4♠; prioriteit 130).
+    - `STAYMAN_ANTWOORD_SCHOPPEN`: 2♠ met 4-kaart schoppen en geen 4-kaart harten (prioriteit 129).
+    - `STAYMAN_ANTWOORD_GEEN_HOOG`: 2♦ ontkent een 4-kaart hoog (prioriteit 125).
+  - Geëxporteerd als `STAYMAN_OPENER_ANTWOORD_REGELS` en `ALLE_STAYMAN_REGELS`.
+- **Atomaire Regels voor Jacoby Transfers (`src/engine/conventions/jacobyRules.ts`):**
+  - `JACOBY_TRANSFER_HARTEN_REGEL`: 2♦ na partner's 1SA met 5+ kaart harten (`alert: true`, uitleg: "Transfer naar harten").
+  - `JACOBY_TRANSFER_SCHOPPEN_REGEL`: 2♥ na partner's 1SA met 5+ kaart schoppen (`alert: true`, uitleg: "Transfer naar schoppen").
+  - Opener antwoorden (verplichte acceptatie op niveau 2, conform WBF Law 40):
+    - `JACOBY_ACCEPT_HARTEN_REGEL`: 2♥ na 2♦ (`alert: false`, prioriteit 130, uitleg: "Accepteert transfer naar harten").
+    - `JACOBY_ACCEPT_SCHOPPEN_REGEL`: 2♠ na 2♥ (`alert: false`, prioriteit 130, uitleg: "Accepteert transfer naar schoppen").
+  - Geëxporteerd als `JACOBY_TRANSFER_VRAAGBOD_REGELS`, `JACOBY_OPENER_ACCEPT_REGELS`, en `ALLE_JACOBY_REGELS`.
+- **BiedContext en Motor Evaluatie-uitbreiding (`src/types/bidding.ts` & `src/engine/biddingEngine.ts`):**
+  - `BiedContext` en `EnkeleBiedRegelVoorwaarden` uitgebreid met `eigenVorigBod?: Bieding` om herbiedingscondities van de opener robuust te valideren.
+  - `bepaalBiedContext` verrijkt met automatische deductie van `eigenVorigBod` (zowel voor expliciete bieder-gebaseerde als index-gebaseerde veilingen).
+  - `FAMILIE_1SA_ANTWOORDEN` uitgerust met alle Stayman- en Jacoby-regels (`...ALLE_STAYMAN_REGELS, ...ALLE_JACOBY_REGELS`).
+- **Test-first Verificatie (Grondregel B2, `test/bidding-conventions.test.ts`):**
+  - Red-fase doorlopen en gedocumenteerd (10 gerichte unit tests voor vraagbiedingen en antwoorden).
+  - Alle 10 conventietests 100% groen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 557 tests groen over 41 test suites (100% pass).
+  - `npm run check`: 100% geslaagd.
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **WBF Law 40 Naleving (Partnership Understandings & Conventions):** Stayman 2♣ en Jacoby Transfers 2♦/2♥ zijn alertplichtig (`alert: true`), terwijl de natuurlijke afwikkeling door de opener alertvrij is (`alert: false`).
+- **Verplichte Acceptatie en Prioriteitshiërarchie:** Conventionele herbiedingen van de opener (zoals transferacceptatie en Stayman-antwoorden) hebben prioriteit 125-130 en gaan daarmee te allen tijde voor op generieke herbiedingen of ongecontroleerde RKC Blackwood triggers.
+- **5-Kaart Hoog Biedt Jacoby boven Stayman:** Handen met een 5-kaart hoog voeren een Jacoby transfer uit in plaats van Stayman, conform standaard Nederlands wedstrijdbridge.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 53.
+
 
 
 

@@ -68,7 +68,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Hand-Evaluatie & Natuurlijke Basisbiedingen (met Goren & Zar-lessen)                                                                                                                                                           | ✅ Sessie 50 afgerond  - 12 tests                                                                             |
 | De Biedcontext & Volgorde-afhandeling (Reacties op Opening)                                                                                                                                                                    | ✅ Sessie 51 afgerond  - 17 tests                                                                             |
 | De 3-Laags Datastructuur & UI-koppeling                                                                                                                                                                                        | ✅ Sessie 52 afgerond  - 8 tests                                                                              |
-|                                                                                                                                                                                                                                |                                                                                                              |
+| Essentiële Conventies: Stayman 2♣ & Jacoby Transfers (2♦ / 2♥)                                                                                                                                                                 | ✅ Sessie 53 afgerond  - 10 tests                                                                             |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
@@ -153,11 +153,11 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 51: vervolg van de biedmotor:
+Sessie 54: vervolg van de biedmotor:
 
-Essentiële Conventies: Stayman 2♣ & Jacoby Transfers (2♦ / 2♥)
+Competitief Bieden & Tussenbiedingen (LHO/RHO Context)
 
-8. ## Proceslessen
+## 8. Proceslessen
 
 *Deze zijn duur betaald. Ze zijn de reden dat het protocol bestaat.*
 

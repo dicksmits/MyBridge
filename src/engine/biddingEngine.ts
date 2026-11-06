@@ -20,6 +20,16 @@ import {
   berekenZarPunten,
   berekenKleurlengtes,
 } from './evaluator';
+import {
+  ALLE_STAYMAN_REGELS,
+  STAYMAN_VRAAGBOD_REGEL,
+  STAYMAN_OPENER_ANTWOORD_REGELS,
+} from './conventions/staymanRules';
+import {
+  ALLE_JACOBY_REGELS,
+  JACOBY_TRANSFER_VRAAGBOD_REGELS,
+  JACOBY_OPENER_ACCEPT_REGELS,
+} from './conventions/jacobyRules';
 
 export interface NatuurlijkBiedOpties {
   minHcpVoorOpening?: number;
@@ -234,10 +244,11 @@ export function bepaalBiedContext(
     }
   }
 
-  // Bepaal wie partner, LHO en RHO zijn
+  // Bepaal wie partner, LHO, RHO en eigen vorig bod zijn
   let partnerCall: Bieding | undefined;
   let rhoCall: Bieding | undefined;
   let lhoCall: Bieding | undefined;
+  let eigenVorigBod: Bieding | undefined;
 
   const heeftExplicieteBieders = biedingen.some((b) => 'bieder' in b);
 
@@ -267,10 +278,14 @@ export function bepaalBiedContext(
     const lho = lhoMap[speler];
 
     const calls = biedingen as BiedCall[];
+    const selfCalls = calls.filter((c) => c.bieder === speler);
     const partnerCalls = calls.filter((c) => c.bieder === partner);
     const rhoCalls = calls.filter((c) => c.bieder === rho);
     const lhoCalls = calls.filter((c) => c.bieder === lho);
 
+    if (selfCalls.length > 0) {
+      eigenVorigBod = normaliseerNaarBieding(selfCalls[selfCalls.length - 1]);
+    }
     if (partnerCalls.length > 0) {
       partnerCall = normaliseerNaarBieding(partnerCalls[partnerCalls.length - 1]);
     }
@@ -283,6 +298,9 @@ export function bepaalBiedContext(
   } else {
     // Index-gebaseerd (kloksgewijs)
     const n = biedingen.length;
+    if (n >= 4) {
+      eigenVorigBod = genormaliseerd[n - 4];
+    }
     if (n >= 2) {
       partnerCall = genormaliseerd[n - 2];
     }
@@ -367,6 +385,7 @@ export function bepaalBiedContext(
     laatsteBiedingPartner: partnerCall,
     laatsteBiedingTegenstander: rhoCall,
     bodLinkerTegenstander: lhoCall,
+    eigenVorigBod,
     kwetsbaarheid: parsedKwetsbaarheid,
   };
 }
@@ -612,76 +631,8 @@ export const FAMILIE_1SA_ANTWOORDEN: ConventieFamilie = {
   categorie: 'sa_antwoorden',
   ingeschakeld: true,
   regels: [
-    {
-      id: 'stayman_2c',
-      naam: 'Stayman 2♣',
-      beschrijving: 'Vraagt naar een 4-kaart hoog na partner 1SA opening',
-      prioriteit: 100,
-      voorwaarden: {
-        ronde: 'eerste_antwoord',
-        minHcp: 8,
-        minVierkaartenHoog: 1,
-        partnerBod: {
-          niveau: 1,
-          kleur: BiedKleur.SansAtout,
-          type: BodType.Bod,
-        },
-      },
-      bod: {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: BiedKleur.Klaveren,
-        alert: true,
-      },
-      alert: true,
-      uitleg: 'Stayman, vraagt naar een 4-kaart hoog',
-    },
-    {
-      id: 'jacoby_transfer_harten',
-      naam: 'Jacoby Transfer 2♦ (naar ♥)',
-      beschrijving: 'Toont een 5+ kaart Harten na partner 1SA opening',
-      prioriteit: 95,
-      voorwaarden: {
-        ronde: 'eerste_antwoord',
-        partnerBod: {
-          niveau: 1,
-          kleur: BiedKleur.SansAtout,
-          type: BodType.Bod,
-        },
-        minKleurlengtes: { [CardsKleur.Harten]: 5 },
-      },
-      bod: {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: BiedKleur.Ruiten,
-        alert: true,
-      },
-      alert: true,
-      uitleg: 'Jacoby Transfer naar Harten',
-    },
-    {
-      id: 'jacoby_transfer_schoppen',
-      naam: 'Jacoby Transfer 2♥ (naar ♠)',
-      beschrijving: 'Toont een 5+ kaart Schoppen na partner 1SA opening',
-      prioriteit: 95,
-      voorwaarden: {
-        ronde: 'eerste_antwoord',
-        partnerBod: {
-          niveau: 1,
-          kleur: BiedKleur.SansAtout,
-          type: BodType.Bod,
-        },
-        minKleurlengtes: { [CardsKleur.Schoppen]: 5 },
-      },
-      bod: {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: BiedKleur.Harten,
-        alert: true,
-      },
-      alert: true,
-      uitleg: 'Jacoby Transfer naar Schoppen',
-    },
+    ...ALLE_STAYMAN_REGELS,
+    ...ALLE_JACOBY_REGELS,
   ],
 };
 
@@ -923,6 +874,15 @@ export function evalueerRegel(
     if (v.partnerBod.kleur !== undefined && partner.kleur !== v.partnerBod.kleur) return false;
   }
 
+  // Eigen vorig bod check (voor herbiedingen)
+  if (v.eigenVorigBod) {
+    const eigen = context.eigenVorigBod;
+    if (!eigen) return false;
+    if (v.eigenVorigBod.type !== undefined && eigen.type !== v.eigenVorigBod.type) return false;
+    if (v.eigenVorigBod.niveau !== undefined && eigen.niveau !== v.eigenVorigBod.niveau) return false;
+    if (v.eigenVorigBod.kleur !== undefined && eigen.kleur !== v.eigenVorigBod.kleur) return false;
+  }
+
   // Tegenstander bod check
   if (v.tegenstanderBod) {
     const rho = context.laatsteBiedingTegenstander;
@@ -1028,4 +988,13 @@ export function kiesBieding(
 
   return { type: BodType.Pas };
 }
+
+export {
+  ALLE_STAYMAN_REGELS,
+  STAYMAN_VRAAGBOD_REGEL,
+  STAYMAN_OPENER_ANTWOORD_REGELS,
+  ALLE_JACOBY_REGELS,
+  JACOBY_TRANSFER_VRAAGBOD_REGELS,
+  JACOBY_OPENER_ACCEPT_REGELS,
+};
 

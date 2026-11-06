@@ -52,6 +52,7 @@ export interface BiedContext {
   laatsteBiedingPartner?: Bieding;
   laatsteBiedingTegenstander?: Bieding;
   bodLinkerTegenstander?: Bieding;
+  eigenVorigBod?: Bieding;
   kwetsbaarheid?: PartijKwetsbaarheid;
 }
 
@@ -97,6 +98,11 @@ export interface EnkeleBiedRegelVoorwaarden {
   maxZar?: number;
   ronde?: BiedFase;
   partnerBod?: {
+    niveau?: number;
+    kleur?: Kleur;
+    type?: BodType;
+  };
+  eigenVorigBod?: {
     niveau?: number;
     kleur?: Kleur;
     type?: BodType;
