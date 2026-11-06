@@ -104,7 +104,7 @@ describe('Sessie 56 — Integratie Bied-AI met Speeltafel & Biedbox', () => {
     const context = bepaalBiedContext([], { speler: 'north' });
     const gekozenBod = await robotNoord.kiesBod([], undefined, context);
 
-    expect(gekozenBod).toEqual({
+    expect(gekozenBod).toMatchObject({
       type: BodType.Bod,
       niveau: 1,
       kleur: BiedKleur.SansAtout,

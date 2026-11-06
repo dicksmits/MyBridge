@@ -1194,6 +1194,51 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 58.
 
+---
+
+### [2026-11-06] Sessie 59: Het Bied-Analyse Scherm (Popup bij een Bod)
+
+#### Wat is gedaan
+
+- **Bied-Analyse Data-koppeling (`src/engine/biddingAnalysis.ts`):**
+  - Type-uitbreidingen `BiedHerkomst` en `BiedAnalyse` geïmplementeerd in `src/types/bidding.ts` en geannoteerd op `Bieding` en `BiedCall`.
+  - Functie `bepaalBiedHerkomst` gebouwd: achterhaalt op basis van de 3-laags hiërarchie of een bod afkomstig is van een atomaire conventieregel (`conventie`), een natuurlijke opening/volgbod/steun (`natuurlijk`), een taktische actie (`tactisch` voor Double/Redouble/Preempt) of een pas op grond van WBF Law 18A (`pas`).
+  - Functie `genereerBiedAnalyse` gebouwd: koppelt per bod de 13 kaarten van de speler op dat moment, voert een volledige hand-evaluatie uit (Milton Work HCP, Zar-score, controles, Goren fit-distributie), bepaalt de 3-laags herkomst en koppelt WBF Law 40 alerts en toelichtingen.
+  - Geïntegreerd in `RobotSpeler.kiesBod` en `EngineGameTable` voor automatische analyse-koppeling bij robot- en mensbiedingen.
+- **UI Component Bied-Analyse Modal (`src/ui/components/BiddingAnalysisModal.tsx`):**
+  - Interactieve zwevende modal met `data-testid="bidding-analysis-modal"` en sluitknop `data-testid="close-analysis-modal"`.
+  - **Handoverzicht**: Toont de 13 kaarten van de speler gesorteerd op kleur (♠, ♥, ♦, ♣), de verdeling (vorm bijv. 4432) en evenwichtigheid.
+  - **Scorekaart**: Milton Work HCP, Zar-score, controles en Goren fit-distributiepunten.
+  - **Besluitvorming (3-Laags Architectuur)**: Geeft inzicht in de getriggerde atomaire regel (Niveau 1), conventiefamilie (Niveau 2) en type status (Niveau 3) met toelichtende regellogica.
+  - **WBF Law 40 Alerts**: Toont alert-notificaties en officiële toelichtingen.
+- **UI Koppeling in BiddingHistory (`src/ui/components/BiddingHistory.tsx`):**
+  - Elk bod in de 4-koloms veilingtabel en alert-tray is nu een interactieve knop met `data-testid="bod-analyse-trigger"`.
+  - Klikken op een willekeurig bod opent direct de `BiddingAnalysisModal` van die specifieke bieder.
+  - Geëxporteerd via `src/index.tsx`.
+- **Test-first Verificatie (Grondregel B2, `test/bidding-analysis.test.tsx`):**
+  - Red-fase doorlopen en geverifieerd (5 falende tests vooraf).
+  - 5 gerichte unit & integratietests geïmplementeerd en 100% groen:
+    1. `genereerBiedAnalyse` voor een natuurlijke 1SA opening met correcte HCP, controls, Zar en vorm.
+    2. 3-laags herkomstkoppeling voor Stayman 2♣ (Conventie, `1SA-Behandeling`, Stayman 2♣).
+    3. Pas-besluit analyse op grond van WBF Law 18A bij onvoldoende openingskracht.
+    4. Renderen van `BiddingAnalysisModal` met alle gewenste velden en WBF Law 40 alert.
+    5. Interactieve trigger `data-testid="bod-analyse-trigger"` in `BiddingHistory`.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle 47 test suites en 601 tests groen (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Transparante 3-Laags Biedverklaring**: Elke bieding in de veiling draagt een rijke, transparante herkomst-analyse bij waarmee spelers exact kunnen achterhalen waarom een robot (of mens) voor een specifiek bod koos.
+- **Interactieve Bied-Analyse in BiddingHistory**: In plaats van een passieve tabel is elk bod in de veilingtabel nu een directe ingang naar de hand-evaluatie en regellogica van de betreffende speler.
+- **WBF Law 40 & Law 18 Transparency**: Het Bied-Analyse scherm combineert de exacte kaarten van de bieder met de van toepassing zijnde WBF wetsartikelen en conventie-uitleg.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 59.
+
+
 
 
 

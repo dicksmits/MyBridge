@@ -1,15 +1,23 @@
-import { useMemo, type ReactElement } from 'react';
+import { useState, useMemo, type ReactElement } from 'react';
 import {
   BodType,
   Kleur,
   type Bid,
+  type BiedContext,
+  type BiedAnalyse,
 } from '../../types/bidding';
+import type { Hand, Deal } from '../../types/cards';
+import { genereerBiedAnalyse } from '../../engine/biddingAnalysis';
+import { BiddingAnalysisModal } from './BiddingAnalysisModal';
 
 export interface BiddingHistoryProps {
   biedingen: readonly Bid[];
   gever?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   aanDeBeurt?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   isCompact?: boolean;
+  handen?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', Hand>>;
+  deal?: Deal;
+  onSelectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
 }
 
 const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
@@ -26,6 +34,21 @@ const WINDRICHTINGEN: ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
   'Zuid',
   'West',
 ];
+
+function spelerNaarEngels(
+  speler: 'Noord' | 'Oost' | 'Zuid' | 'West'
+): 'north' | 'east' | 'south' | 'west' {
+  switch (speler) {
+    case 'Noord':
+      return 'north';
+    case 'Oost':
+      return 'east';
+    case 'Zuid':
+      return 'south';
+    case 'West':
+      return 'west';
+  }
+}
 
 export function formatteerBod(bod: Bid): { tekst: string; isRood: boolean; kleurCode?: string } {
   if (bod.type === BodType.Pas) {
@@ -47,29 +70,46 @@ export function formatteerBod(bod: Bid): { tekst: string; isRood: boolean; kleur
   };
 }
 
+interface BodSlotItem {
+  bod: Bid;
+  speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  index: number;
+}
+
 export function BiddingHistory({
   biedingen,
   gever = 'Noord',
   aanDeBeurt,
   isCompact = true,
+  handen,
+  deal,
+  onSelectBod,
 }: BiddingHistoryProps): ReactElement {
+  const [geselecteerdBod, setGeselecteerdBod] = useState<{
+    bod: Bid;
+    speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
+    index: number;
+  } | null>(null);
+
   const cellPadding = isCompact ? 'py-1 px-1.5' : 'py-2 px-2';
+
   // Bouw de veilingtabel per windrichting
   const veilingRijen = useMemo(() => {
     const startIdx = WINDRICHTINGEN.indexOf(gever);
-    const slots: (Bid | null)[] = [];
+    const slots: (BodSlotItem | null)[] = [];
 
     // Vul eventuele lege plekken vóór de gever aan
     for (let i = 0; i < startIdx; i++) {
       slots.push(null);
     }
 
-    for (const bod of biedingen) {
-      slots.push(bod);
-    }
+    biedingen.forEach((bod, idx) => {
+      const speler = WINDRICHTINGEN[(startIdx + idx) % 4];
+      slots.push({ bod, speler, index: idx });
+    });
 
     // Verdeel in rijen van 4 (Noord, Oost, Zuid, West)
-    const rijen: (Bid | null)[][] = [];
+    const rijen: (BodSlotItem | null)[][] = [];
     for (let i = 0; i < slots.length; i += 4) {
       const rij = slots.slice(i, i + 4);
       while (rij.length < 4) {
@@ -86,15 +126,46 @@ export function BiddingHistory({
     return biedingen
       .map((bod, idx) => {
         const speler = WINDRICHTINGEN[(startIdx + idx) % 4];
-        return { bod, speler };
+        return { bod, speler, index: idx };
       })
       .filter((item) => item.bod.alert || Boolean(item.bod.uitleg));
   }, [biedingen, gever]);
 
+  const handleBodClick = (
+    item: BodSlotItem
+  ) => {
+    setGeselecteerdBod(item);
+    onSelectBod?.(item.bod, item.speler, item.index);
+  };
+
+  // Bereken of haal de actieve analyse op voor de geselecteerde bieding
+  const actieveAnalyse = useMemo<BiedAnalyse | null>(() => {
+    if (!geselecteerdBod) return null;
+    const { bod, speler, index } = geselecteerdBod;
+    if (bod.analyse) {
+      return bod.analyse;
+    }
+
+    const hand: Hand =
+      handen?.[speler] ??
+      (deal ? deal[spelerNaarEngels(speler)] : undefined) ??
+      [];
+
+    const context: BiedContext = {
+      biedverloop: biedingen.slice(0, index),
+      isAanBod: true,
+      isGedoubleerd: false,
+      isRegedoubleerd: false,
+      fase: index === 0 ? 'opening' : 'eerste_antwoord',
+    };
+
+    return genereerBiedAnalyse(bod, hand, context, speler);
+  }, [geselecteerdBod, handen, deal, biedingen]);
+
   return (
     <div
       data-testid="bidding-history-table"
-      className="flex flex-col gap-2.5 w-full"
+      className="flex flex-col gap-2.5 w-full relative"
     >
       <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
         <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900">
@@ -148,23 +219,34 @@ export function BiddingHistory({
                         </td>
                       );
                     }
-                    const info = formatteerBod(slot);
+                    const info = formatteerBod(slot.bod);
                     return (
                       <td
                         key={sIdx}
                         className={`${cellPadding} font-semibold text-xs ${info.kleurCode ?? ''}`}
                       >
-                        <span className="inline-flex items-center justify-center gap-1">
-                          {info.tekst}
-                          {slot.alert && (
+                        <button
+                          type="button"
+                          data-testid="bod-analyse-trigger"
+                          onClick={() => handleBodClick(slot)}
+                          className="inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer"
+                          title={`Klik voor bied-analyse van ${slot.speler}`}
+                        >
+                          <span className="underline-offset-2 group-hover/btn:underline">
+                            {info.tekst}
+                          </span>
+                          {slot.bod.alert && (
                             <span
                               className="inline-flex items-center justify-center w-3.5 h-3.5 text-[10px] font-bold bg-amber-500 text-white rounded-full shadow-xs"
-                              title={slot.uitleg ?? 'Conventioneel bod (Alert conform WBF Law 40)'}
+                              title={
+                                slot.bod.uitleg ??
+                                'Conventioneel bod (Alert conform WBF Law 40)'
+                              }
                             >
                               !
                             </span>
                           )}
-                        </span>
+                        </button>
                       </td>
                     );
                   })}
@@ -186,7 +268,12 @@ export function BiddingHistory({
           </div>
           <ul className="divide-y divide-amber-200/50 max-h-28 overflow-y-auto">
             {gealerteerdeBiedingen.map((item, idx) => (
-              <li key={idx} className="py-1 flex flex-col gap-0.5">
+              <li
+                key={idx}
+                className="py-1 flex flex-col gap-0.5 hover:bg-amber-100/50 rounded-md px-1 cursor-pointer transition-colors"
+                onClick={() => handleBodClick(item)}
+                title="Klik voor bied-analyse"
+              >
                 <div className="flex items-center justify-between font-semibold text-slate-800">
                   <span className="font-mono">
                     {formatteerBod(item.bod).tekst}
@@ -202,6 +289,15 @@ export function BiddingHistory({
             ))}
           </ul>
         </div>
+      )}
+
+      {/* Interactieve Bied-Analyse Modal */}
+      {geselecteerdBod && actieveAnalyse && (
+        <BiddingAnalysisModal
+          analyse={actieveAnalyse}
+          bod={geselecteerdBod.bod}
+          onClose={() => setGeselecteerdBod(null)}
+        />
       )}
     </div>
   );

@@ -17,6 +17,7 @@ import {
   bepaalBiedContext,
   getActiefBiedSysteem,
 } from '../biddingEngine';
+import { genereerBiedAnalyse } from '../biddingAnalysis';
 import {
   evalueerSpeelKaartPipeline,
   type AnalytischeKiezer,
@@ -125,6 +126,21 @@ export class RobotSpeler implements SpelerInterface {
           if (bodMetUitleg.uitleg) break;
         }
       }
+
+      const spelerNlMap: Record<Speler, 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
+        north: 'Noord',
+        east: 'Oost',
+        south: 'Zuid',
+        west: 'West',
+      };
+      const spelerNl = this.positie ? spelerNlMap[this.positie] : 'Noord';
+      bodMetUitleg.analyse = genereerBiedAnalyse(
+        bodMetUitleg,
+        this.hand,
+        actueleContext,
+        spelerNl,
+        this.opties?.biedSysteem ?? getActiefBiedSysteem()
+      );
 
       // Verifieer legaliteit indien legaleBiedingen zijn meegeleverd
       if (legaleBiedingen && legaleBiedingen.length > 0) {

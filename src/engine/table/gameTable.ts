@@ -315,6 +315,7 @@ export class GameTable {
           bieder: this.huidigeAanBeurt,
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
+          analyse: gekozenBod.analyse,
         };
       } else if (gekozenBod.type === BodType.Double) {
         call = {
@@ -322,6 +323,7 @@ export class GameTable {
           bieder: this.huidigeAanBeurt,
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
+          analyse: gekozenBod.analyse,
         };
       } else if (gekozenBod.type === BodType.Redouble) {
         call = {
@@ -329,6 +331,7 @@ export class GameTable {
           bieder: this.huidigeAanBeurt,
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
+          analyse: gekozenBod.analyse,
         };
       } else {
         const bodKleur = BODKLEUR_MAP[gekozenBod.kleur as BiedKleur] ?? 'notrump';
@@ -342,6 +345,7 @@ export class GameTable {
           },
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
+          analyse: gekozenBod.analyse,
         };
       }
 

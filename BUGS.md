@@ -1,9 +1,16 @@
 # BUGS
 
-| Datum      | beschrijvng                                                 | wat ik zag/oplossingsrichting                                                          | ernst 1-5 |
-| ---------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------- |
-| 2026-10-26 | Chi-kwadraat test duurt ~1,6 s, 70% van de totale testtijd. | Later inkorten of markeren als slow                                                    | 2         |
-| 2026-10-26 | RRS-simultaanbibliotheek (Ko Vijn)                          | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. | 4         |
-|            |                                                             |                                                                                        |           |
-|            |                                                             |                                                                                        |           |
-|            |                                                             |                                                                                        |           |
+| Datum      | beschrijvng                                                                                                                         | wat ik zag/oplossingsrichting                                                          | ernst 1-5 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------- |
+| 2026-10-26 | Chi-kwadraat test duurt ~1,6 s, 70% van de totale testtijd.                                                                         | Later inkorten of markeren als slow                                                    | 3         |
+| 2026-10-26 | RRS-simultaanbibliotheek (Ko Vijn)                                                                                                  | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. | 4         |
+| 2016-11-06 | Biedmotor: robot opent een hand met  10 HCP en 5 schoppen "5-3-3-2" met 2 schoppen met alert en uitleg: 4 schoopen en geen 4 harten | Moet gedebugged worden                                                                 | 2         |
+| 2016-11-06 | Afspel AI: De robot derde man doet wat ie kan, altijd. Zelfs als de slag zeker aan de partner blijft                                | Logica versterken, onthouden wat er al uit is, kijken naar de dummy                    | 2         |
+|            |                                                                                                                                     |                                                                                        |           |
+|            |                                                                                                                                     |                                                                                        |           |
+|            |                                                                                                                                     |                                                                                        |           |
+|            |                                                                                                                                     |                                                                                        |           |
+|            |                                                                                                                                     |                                                                                        |           |
+|            |                                                                                                                                     |                                                                                        |           |
+|            |                                                                                                                                     |                                                                                        |           |
+|            |                                                                                                                                     |                                                                                        |           |

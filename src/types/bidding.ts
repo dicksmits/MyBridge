@@ -17,12 +17,34 @@ export enum Kleur {
   SansAtout = 'sans_atout',
 }
 
+import type { Hand, HandBeoordeling } from './cards';
+
+export interface BiedHerkomst {
+  type: 'conventie' | 'natuurlijk' | 'tactisch' | 'pas';
+  regelId?: string;
+  regelNaam?: string;
+  familieId?: string;
+  familieNaam?: string;
+  beschrijving?: string;
+  niveau?: 1 | 2 | 3;
+}
+
+export interface BiedAnalyse {
+  speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  hand: Hand;
+  beoordeling: HandBeoordeling;
+  herkomst: BiedHerkomst;
+  alert?: boolean;
+  uitleg?: string;
+}
+
 export interface Bieding {
   type: BodType;
   niveau?: number; // 1-7, alleen bij type 'bod'
   kleur?: Kleur; // alleen bij type 'bod'
   alert?: boolean; // conventioneel bod
   uitleg?: string; // toelichting / alert betekenis
+  analyse?: BiedAnalyse; // Sessie 59: Bied-analyse & 3-laags herkomst
 }
 
 export type Bid = Bieding;
@@ -79,6 +101,7 @@ export interface BiedCall {
   bod?: Bod; // alleen als callType === 'bid'
   alert?: boolean;
   uitleg?: string;
+  analyse?: BiedAnalyse;
 }
 
 export interface FinalContract {

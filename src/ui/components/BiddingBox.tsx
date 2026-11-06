@@ -8,12 +8,16 @@ import {
 import { checkBiedLegaliteit } from '../../engine/bidding';
 import { BiddingHistory } from './BiddingHistory';
 
+import type { Hand, Deal } from '../../types/cards';
+
 export interface BiddingBoxProps {
   huidigeBiedingHistorie: readonly Bid[];
   aanDeBeurt: 'Noord' | 'Oost' | 'Zuid' | 'West';
   onDoeBod: (bod: Bid) => void;
   gever?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   isVergrendeld?: boolean;
+  handen?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', Hand>>;
+  deal?: Deal;
 }
 
 const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
@@ -30,6 +34,8 @@ export function BiddingBox({
   onDoeBod,
   gever = 'Noord',
   isVergrendeld = false,
+  handen,
+  deal,
 }: BiddingBoxProps): ReactElement {
   // Construeer de BiedContext op basis van het verloop (exclusief voor engine-validatie)
   const context = useMemo<BiedContext>(() => {
@@ -169,6 +175,8 @@ export function BiddingBox({
           gever={gever}
           aanDeBeurt={aanDeBeurt}
           isCompact={true}
+          handen={handen}
+          deal={deal}
         />
       </div>
     </div>
