@@ -1006,6 +1006,63 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 54.
 
+---
+
+### [2026-11-06] Sessie 55: Tactische Heuristieken (Kwetsbaarheidstactiek & Preempts)
+
+#### Wat is gedaan
+
+- **Kwetsbaarheidstactiek & Agressiemodifiers (`src/engine/biddingTactics.ts`):**
+  - Functie `bepaalKwetsbaarheidSituatie(kwetsbaarheid)` geïmplementeerd met evaluatie naar `'gunstig'`, `'ongunstig'` of `'neutraal'`.
+  - Functie `berekenAgressieModifier(kwetsbaarheid)` geïmplementeerd:
+    - Gunstig ("Niet kwetsbaar tegen wel" / groen tegen rood): -2 HCP modifier (verlaagt drempel voor preempts en volgboden).
+    - Ongunstig ("Wel kwetsbaar tegen niet" / rood tegen groen): +1 HCP modifier (verhoogt drempels voor conservatievere discipline).
+    - Neutraal: 0 modifier.
+  - Functie `wetVanTotaleSlagenNiveau(totaleTroeven)` geïmplementeerd conform de Wet van de Totale Slagen (Law of Total Tricks): 8 troeven = niveau 2, 9 troeven = niveau 3, 10+ troeven = niveau 4.
+  - Functies `isPreemptGeschikt` en `bepaalPreemptOpening` geïmplementeerd voor automatische detectie van 7-kaart blokboden op 3-hoogte.
+- **Atomaire Preemptregels (`src/engine/conventions/preemptRules.ts`):**
+  - Regels `PREEMPT_3_SCHOPPEN`, `PREEMPT_3_HARTEN`, `PREEMPT_3_RUITEN`, `PREEMPT_3_KLAVEREN` aangemaakt (Niveau 1, prioriteit 85).
+  - Bundeling in `FAMILIE_PREEMPTS` (Niveau 2) en integratie in `STANDAARD_BIEDERMEIJER_ROOD`, `STANDAARD_SAYC` en `STANDAARD_ACOL` (Niveau 3).
+- **Integratie in Biedmotor (`src/engine/biddingEngine.ts`):**
+  - `bepaalNatuurlijkeOpening`: accepteert nu optionele `kwetsbaarheid` parameter en controleert bij handen onder de openingsdrempel (< 12 HCP / < 26 Zar) eerst op een preëmptieve 3-opening (WBF Law 18A / Law 18E) voordat wordt gepast.
+  - `bepaalVolgbod`: berekent de drempel dynamisch met `berekenAgressieModifier(context.kwetsbaarheid)`, zodat bij gunstige kwetsbaarheid reeds met 8 HCP kan worden tussengeboden (1♠ over 1♦).
+  - `bepaalCompetitiefBod`: past de Wet van de Totale Slagen toe; met een 4-kaart fit tegen partner's 5-kaart opening (9 troeven samen) wordt bij 6-10 fitpunten direct niveau 3 (3♠) geboden over een tussenbod van 2♥.
+  - `kiesBieding`: geeft `context.kwetsbaarheid` door aan `bepaalNatuurlijkeOpening`.
+- **Test-first Verificatie (Grondregel B2, `test/bidding-tactics.test.ts`):**
+  - Red-fase doorlopen en geverifieerd (tests faalden conform B2 op ontbrekende module).
+  - 11 gerichte unit tests geïmplementeerd en 100% groen:
+    1. Kwetsbaarheidssituaties correct herkend ('gunstig', 'ongunstig', 'neutraal').
+    2. Agressiemodifiers (-2, +1, 0) berekend.
+    3. Preempt 3♠ opening met 7-kaart schoppen en 7 HCP.
+    4. Preempt 3♥ opening met 7-kaart harten en 8 HCP.
+    5. Preempt 3♦ opening met 7-kaart ruiten en 7 HCP.
+    6. Agressieve 3♠ opening met lichte 5 HCP hand bij gunstige kwetsbaarheid.
+    7. Pas met identieke lichte 5 HCP hand bij ongunstige kwetsbaarheid.
+    8. Licht 1♠ volgbod met 8 HCP bij gunstige kwetsbaarheid na 1♦ opening tegenstander.
+    9. Pas met identieke 8 HCP hand bij ongunstige kwetsbaarheid.
+    10. Competitief bod 3♠ conform Wet van Totale Slagen bij 9-kaart fit over 2♥ tussenbod.
+    11. Competitief bod 2♠ bij 8-kaart fit over 1♥ tussenbod.
+- **Grondregel B6 vermelding (Correctie kaarttelling in testmock):**
+  - Bij het initiële ontwerp van `test/bidding-tactics.test.ts` bevatte de mock-hand voor de 5 HCP preempt test kaarten die samen 3 HCP vormden (Vrouw=2 + Boer=1, rest lage kaarten). Deze is gecorrigeerd naar exact 5 HCP conform de testtitel door toevoeging van een Harten Vrouw.
+  - De mock-hand voor het lichte 8 HCP volgbod bevatte initieel 7 HCP (Aas=4 + Vrouw=2 + Boer=1 = 7). Deze is gecorrigeerd naar exact 8 HCP conform de testtitel door een Ruiten Boer toe te voegen.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md` aangemaakt met volledige beschrijving van de tactische laag, agressiemodifiers en Wet van de Totale Slagen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: 581 tests groen over 43 test suites (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **WBF Law 18A / 18E Preempt Discipline:** Preëmptieve openingen op 3-hoogte zijn obstructief van aard en worden uitsluitend geplaatst met minimaal een 7-kaart in de geboden kleur en zonder een 4-kaart in de andere hoge kleur.
+- **Dynamische Kwetsbaarheidsmodifier:** De biedmotor gebruikt vaste agressiemodifiers (-2 HCP bij gunstig, +1 HCP bij ongunstig) om de drempels voor risicovolle acties (preempts en lichte volgboden) dynamisch aan te passen zonder dat conventieregels verveelvoudigd hoeven te worden.
+- **Wet van de Totale Slagen in Competitieve Steun:** In competitieve veilingen prevaleert de troeflengte (aantal troeven van het partnerschap) boven de absolute puntkracht voor het bepalen van het veilige biedniveau (8 troeven = niveau 2, 9 troeven = niveau 3).
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 55.
+
+
 
 
 

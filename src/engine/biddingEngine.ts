@@ -34,6 +34,16 @@ import {
   ALLE_VOLGBOD_REGELS,
   FAMILIE_VOLGBODEN,
 } from './conventions/overcallRules';
+import {
+  bepaalKwetsbaarheidSituatie,
+  berekenAgressieModifier,
+  bepaalPreemptOpening,
+  wetVanTotaleSlagenNiveau,
+} from './biddingTactics';
+import {
+  ALLE_PREEMPT_REGELS,
+  FAMILIE_PREEMPTS,
+} from './conventions/preemptRules';
 
 export interface NatuurlijkBiedOpties {
   minHcpVoorOpening?: number;
@@ -74,9 +84,15 @@ export function kanOpenen(hand: Hand, opties?: NatuurlijkBiedOpties): boolean {
  */
 export function bepaalNatuurlijkeOpening(
   hand: Hand,
-  opties?: NatuurlijkBiedOpties
+  opties?: NatuurlijkBiedOpties,
+  kwetsbaarheid?: PartijKwetsbaarheid
 ): Bieding {
   if (!kanOpenen(hand, opties)) {
+    // Law 18A: Controleer op een preëmptief blokbod op 3-hoogte (Sessie 55)
+    const preempt = bepaalPreemptOpening(hand, kwetsbaarheid);
+    if (preempt) {
+      return preempt;
+    }
     return { type: BodType.Pas };
   }
 
@@ -672,7 +688,9 @@ export function bepaalVolgbod(
   opties?: NatuurlijkBiedOpties
 ): Bieding {
   const hcp = berekenHcp(hand);
-  const minHcp = opties?.minHcpVoorOpening ? opties.minHcpVoorOpening - 2 : 10;
+  const modifier = berekenAgressieModifier(context.kwetsbaarheid);
+  const basisMinHcp = opties?.minHcpVoorOpening ? opties.minHcpVoorOpening - 2 : 10;
+  const minHcp = basisMinHcp + modifier;
   if (hcp < minHcp) {
     return { type: BodType.Pas };
   }
@@ -804,10 +822,19 @@ export function bepaalCompetitiefBod(
             }
           }
 
+          // Wet van de Totale Slagen (Law of Total Tricks):
+          // Uitgaande van een 5-kaart opening van partner in een major (of 4-kaart),
+          // bepalen we het totaal aantal troeven. Bij een 9-kaart fit (of meer)
+          // rechtvaardigt de wet competitieve steun op niveau 3 (Law 18A / Law 18E).
+          const partnerLengte = 5;
+          const totaleTroeven = partnerLengte + aantal;
+          const lawNiveau = wetVanTotaleSlagenNiveau(totaleTroeven);
+
           if (fitPunten <= 10) {
+            const gewenstNiveau = lawNiveau >= 3 ? 3 : 2;
             return {
               type: BodType.Bod,
-              niveau: Math.max(2, minNiveau),
+              niveau: Math.max(gewenstNiveau, minNiveau),
               kleur: partnerBod.kleur,
             };
           }
@@ -951,6 +978,7 @@ export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
   families: [
     FAMILIE_1SA_ANTWOORDEN,
     FAMILIE_TWEEKLEUREN,
+    FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
     FAMILIE_SLEMCONVENTIES,
   ],
@@ -969,6 +997,7 @@ export const STANDAARD_SAYC: BiedSysteemDefinitie = {
   },
   families: [
     FAMILIE_1SA_ANTWOORDEN,
+    FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
     FAMILIE_SLEMCONVENTIES,
   ],
@@ -987,6 +1016,7 @@ export const STANDAARD_ACOL: BiedSysteemDefinitie = {
   },
   families: [
     FAMILIE_1SA_ANTWOORDEN,
+    FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
     FAMILIE_SLEMCONVENTIES,
   ],
@@ -1257,14 +1287,14 @@ export function kiesBieding(
   const fase = context.ronde ?? context.fase ?? 'opening';
 
   if (fase === 'opening') {
-    return bepaalNatuurlijkeOpening(hand, actieveParameters);
+    return bepaalNatuurlijkeOpening(hand, actieveParameters, context.kwetsbaarheid);
   }
 
   if (fase === 'eerste_antwoord') {
     if (context.laatsteBiedingPartner) {
       return bepaalAntwoordOpOpening(hand, context.laatsteBiedingPartner, actieveParameters);
     }
-    return bepaalNatuurlijkeOpening(hand, actieveParameters);
+    return bepaalNatuurlijkeOpening(hand, actieveParameters, context.kwetsbaarheid);
   }
 
   if (fase === 'volgbod') {
@@ -1276,7 +1306,7 @@ export function kiesBieding(
   }
 
   if (kanOpenen(hand, actieveParameters)) {
-    return bepaalNatuurlijkeOpening(hand, actieveParameters);
+    return bepaalNatuurlijkeOpening(hand, actieveParameters, context.kwetsbaarheid);
   }
 
   return { type: BodType.Pas };
@@ -1291,5 +1321,11 @@ export {
   JACOBY_OPENER_ACCEPT_REGELS,
   ALLE_VOLGBOD_REGELS,
   FAMILIE_VOLGBODEN,
+  ALLE_PREEMPT_REGELS,
+  FAMILIE_PREEMPTS,
+  bepaalKwetsbaarheidSituatie,
+  berekenAgressieModifier,
+  bepaalPreemptOpening,
+  wetVanTotaleSlagenNiveau,
 };
 

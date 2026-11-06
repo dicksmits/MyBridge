@@ -69,8 +69,8 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | De Biedcontext & Volgorde-afhandeling (Reacties op Opening)                                                                                                                                                                    | ✅ Sessie 51 afgerond  - 17 tests                                                                             |
 | De 3-Laags Datastructuur & UI-koppeling                                                                                                                                                                                        | ✅ Sessie 52 afgerond  - 8 tests                                                                              |
 | Essentiële Conventies: Stayman 2♣ & Jacoby Transfers (2♦ / 2♥)                                                                                                                                                                 | ✅ Sessie 53 afgerond  - 10 tests                                                                             |
-| Competitief Bieden & Tussenbiedingen (LHO/RHO Context)                                                                                                                                                                         | ✅ Sessie 53 afgerond  - 13 tests                                                                             |
-|                                                                                                                                                                                                                                |                                                                                                              |
+| Competitief Bieden & Tussenbiedingen (LHO/RHO Context)                                                                                                                                                                         | ✅ Sessie 54 afgerond  - 13 tests                                                                             |
+| Tactische Heuristieken (Kwetsbaarheidstactiek & Preempts)                                                                                                                                                                      | ✅ Sessie 55 afgerond  - 11 tests                                                                             |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
 |                                                                                                                                                                                                                                |                                                                                                              |
@@ -153,9 +153,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap:
 
-Sessie 55: vervolg van de biedmotor:
-
-Sessie 55 — Tactische Heuristieken (Kwetsbaarheidstactiek & Preempts)
+Sessie 56 — Integratie Bied-AI met de Speeltafel & Biedbox
 
 ## 8. Proceslessen
 
