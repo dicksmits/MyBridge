@@ -1381,6 +1381,37 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 62.
 
+---
+
+### [2026-11-06] Sessie 63: Ergonomie — Slagdelay & OW-spel Weergave
+
+#### Wat is gedaan
+
+- **Slagdelay Modus (Automatisch vs Handmatig):**
+  - Voorkeur `slagDelayModus` (`'automatisch'` | `'handmatig'`) toegevoegd aan `PlayerPreferences` (`src/utils/playerPreferences.ts`) en gepersisteerd in `localStorage`.
+  - UI keuzemenu toegevoegd in `PlayerPreferencesModal.tsx` en bediening in de speeltafel HUD (`PlayTable.tsx`).
+  - In handmatige modus blijft een voltooide slag op tafel liggen totdat de speler handmatig op de "Volgende Slag"-knop (`volgende-slag-btn`) klikt.
+- **Weergave Dummy & Leider bij Oost/West-spel:**
+  - Wanneer Oost of West het contract speelt (`isOwContract`):
+  - **Dummy (open)**: kaarten worden getoond in 4 nette rijen van boven naar beneden: Schoppen (♠), Harten (♥), Ruiten (♦), Klaveren (♣).
+  - **Leider (gesloten)**: dichte kaarten worden getoond in 4 rijen (4-3-3-3 indeling) en de fysieke kaartposities worden na het afspelen van elke kaart willekeurig herschikt (`ow-leider-4-rijen-gesloten`), zodat geen informatie kan worden afgeleid uit fysieke kaartvolgorde.
+- **Test-first Verificatie (Grondregel B2, `test/sessie-63-trick-delay-ow.test.tsx`):**
+  - 6 gerichte unit- en integratietests geïmplementeerd en 100% groen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle 51 test suites en 629 tests groen (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Handmatige Slagbevestiging:** Spelers kunnen kiezen of slagen automatisch na een ingestelde pauze verdwijnen of pas na expliciete bevestiging via de "Volgende Slag" knop.
+- **Anti-Spion OW Layout:** Bij OW-contracten worden dummy-kaarten gesorteerd per kleur in 4 rijen getoond en worden de dichte leiderkaarten na elke gespeelde kaart willekeurig herschikt om informatielekkage uit fysieke positie te voorkomen.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 63.
+
+
 
 
 

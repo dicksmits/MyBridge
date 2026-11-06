@@ -239,6 +239,8 @@ export function GameTable({
   const [preferences, setPreferences] = useState<PlayerPreferences>(() =>
     getStoredPreferences()
   );
+  const preferencesRef = useRef<PlayerPreferences>(preferences);
+  preferencesRef.current = preferences;
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
 
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
@@ -338,18 +340,24 @@ export function GameTable({
             }));
             setOverrideAanDeBeurt(winnaarNl);
 
-            // Wacht op de slag-delay zodat OW (en iedereen) de tijd neemt voor de volgende slag
-            const delay = actueleTrickDelayRef.current;
-            if (delay > 0) {
+            // Wacht op de slag-delay
+            if (preferencesRef.current.slagDelayModus === 'handmatig') {
               await new Promise<void>((resolve) => {
                 volgendeSlagResolverRef.current = resolve;
-                setTimeout(() => {
-                  if (volgendeSlagResolverRef.current === resolve) {
-                    volgendeSlagResolverRef.current = null;
-                    resolve();
-                  }
-                }, delay);
               });
+            } else {
+              const delay = actueleTrickDelayRef.current;
+              if (delay > 0) {
+                await new Promise<void>((resolve) => {
+                  volgendeSlagResolverRef.current = resolve;
+                  setTimeout(() => {
+                    if (volgendeSlagResolverRef.current === resolve) {
+                      volgendeSlagResolverRef.current = null;
+                      resolve();
+                    }
+                  }, delay);
+                });
+              }
             }
             if (!isGeannuleerd) {
               setHuidigeSlag([]);
@@ -721,6 +729,8 @@ export function GameTable({
           onVolgendeSlag={handleVolgendeSlag}
           trickDelayMs={actueleTrickDelay}
           onTrickDelayChange={(ms) => setActueleTrickDelay(ms)}
+          slagDelayModus={preferences.slagDelayModus}
+          onSlagDelayModusChange={(modus) => handleSavePreferences({ ...preferences, slagDelayModus: modus })}
         />
       )}
 

@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon } from 'lucide-react';
+import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock } from 'lucide-react';
 import {
   type PlayerPreferences,
   type SorteerOptie,
@@ -8,6 +8,7 @@ import {
   type TaalOptie,
   type KaartSetOptie,
   type KaartRugOptie,
+  type SlagDelayModus,
   DEFAULT_PREFERENCES,
 } from '../../utils/playerPreferences';
 import {
@@ -45,6 +46,9 @@ export function PlayerPreferencesModal({
   const [kaartRug, setKaartRug] = useState<KaartRugOptie>(
     preferences.kaartRug ?? 'blauw_grijs'
   );
+  const [slagDelayModus, setSlagDelayModus] = useState<SlagDelayModus>(
+    preferences.slagDelayModus ?? 'automatisch'
+  );
 
   const handleSave = () => {
     onSave({
@@ -54,6 +58,7 @@ export function PlayerPreferencesModal({
       taal,
       kaartSet,
       kaartRug,
+      slagDelayModus,
     });
     onClose();
   };
@@ -467,6 +472,58 @@ export function PlayerPreferencesModal({
               >
                 <span>🇬🇧 English</span>
                 {taal === 'en' && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Sectie 5: Slag-afhandeling (Slagdelay Modus) */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-emerald-600" />
+              Slag-afhandeling (Slagdelay Modus)
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-testid="slagdelay-option-automatisch"
+                onClick={() => setSlagDelayModus('automatisch')}
+                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 text-xs ${
+                  slagDelayModus === 'automatisch'
+                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-900 shadow-xs ring-1 ring-emerald-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span>Automatisch (Timer)</span>
+                  {slagDelayModus === 'automatisch' && (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal">
+                  Slag verdwijnt na ingestelde pauze
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="slagdelay-option-handmatig"
+                onClick={() => setSlagDelayModus('handmatig')}
+                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 text-xs ${
+                  slagDelayModus === 'handmatig'
+                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-900 shadow-xs ring-1 ring-emerald-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span>Handmatig (Klik op knop)</span>
+                  {slagDelayModus === 'handmatig' && (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal">
+                  Bevestig met &quot;Volgende slag&quot;-knop
+                </span>
               </button>
             </div>
           </div>

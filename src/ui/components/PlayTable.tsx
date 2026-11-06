@@ -39,6 +39,109 @@ export interface PlayTableProps {
   spelerTypes?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', 'mens' | 'robot'>>;
   trickDelayMs?: number;
   onTrickDelayChange?: (ms: number) => void;
+  slagDelayModus?: 'automatisch' | 'handmatig';
+  onSlagDelayModusChange?: (modus: 'automatisch' | 'handmatig') => void;
+}
+
+function OwDummyHand({
+  kaarten,
+  isMensAanZet,
+  isKaartLegaal,
+  onKaartKlik,
+  speler,
+}: {
+  kaarten: readonly Card[];
+  isMensAanZet?: boolean;
+  isKaartLegaal?: (k: Card, speler: string) => boolean;
+  onKaartKlik?: (k: Card, speler: string) => void;
+  speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
+}): ReactElement {
+  const suits = [Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren];
+  const suitNames: Record<Kleur, string> = {
+    [Kleur.Schoppen]: 'Schoppen',
+    [Kleur.Harten]: 'Harten',
+    [Kleur.Ruiten]: 'Ruiten',
+    [Kleur.Klaveren]: 'Klaveren',
+  };
+
+  return (
+    <div data-testid="ow-dummy-4-rijen" className="space-y-1.5 w-full p-2 bg-[#143820]/90 border border-[#2d6a42]/60 rounded-xl">
+      {suits.map((kleur) => {
+        const suitKaarten = kaarten.filter((k) => k.kleur === kleur);
+        return (
+          <div
+            key={kleur}
+            data-testid={`ow-dummy-rij-${suitNames[kleur]}`}
+            className="flex items-center gap-1.5 min-h-[36px]"
+          >
+            <span
+              className={`w-5 text-center font-bold text-xs ${
+                isRodeKleur(kleur) ? 'text-red-400' : 'text-emerald-200'
+              }`}
+            >
+              {KLEUR_SYMBOLEN[kleur]}
+            </span>
+            <div className="flex items-center gap-1 flex-wrap">
+              {suitKaarten.length === 0 ? (
+                <span className="text-[10px] text-emerald-300/40 font-mono">—</span>
+              ) : (
+                suitKaarten.map((k) => {
+                  const legaal = isMensAanZet && isKaartLegaal?.(k, speler);
+                  return (
+                    <CardComponent
+                      key={`${k.kleur}-${k.rang}`}
+                      kaart={k}
+                      size="sm"
+                      disabled={!legaal}
+                      onClick={legaal ? () => onKaartKlik?.(k, speler) : undefined}
+                    />
+                  );
+                })
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function OwLeiderGeslotenHand({
+  aantalKaarten,
+  kaartRug,
+  gespeeldeKaartenAantal = 0,
+}: {
+  aantalKaarten: number;
+  kaartRug?: KaartRugOptie;
+  gespeeldeKaartenAantal?: number;
+}): ReactElement {
+  const indices = useMemo(() => {
+    const list = Array.from({ length: aantalKaarten }, (_, i) => i);
+    let seed = (gespeeldeKaartenAantal * 17 + aantalKaarten * 31) % 10007;
+    for (let i = list.length - 1; i > 0; i--) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const j = seed % (i + 1);
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }, [aantalKaarten, gespeeldeKaartenAantal]);
+
+  const rows: number[][] = [[], [], [], []];
+  indices.forEach((idx, i) => {
+    rows[i % 4].push(idx);
+  });
+
+  return (
+    <div data-testid="ow-leider-4-rijen-gesloten" className="space-y-1 w-full p-2 bg-[#143820]/90 border border-[#2d6a42]/60 rounded-xl">
+      {rows.map((rowIndices, rowIdx) => (
+        <div key={`ow-leider-row-${rowIdx}`} className="flex items-center justify-center gap-1 min-h-[32px]">
+          {rowIndices.map((kaartIdx) => (
+            <DichteKaart key={`ow-leider-dicht-${kaartIdx}`} size="sm" kaartRug={kaartRug} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 const PARTNER_NL_MAP: Record<
@@ -211,27 +314,48 @@ export function PlayTable({
   spelerTypes,
   trickDelayMs = 1500,
   onTrickDelayChange,
+  slagDelayModus,
+  onSlagDelayModusChange,
 }: PlayTableProps): ReactElement {
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
+  const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
+    slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
+  );
 
   const handleKiesTrickDelay = (ms: number) => {
     setActueleTrickDelayMs(ms);
     onTrickDelayChange?.(ms);
   };
 
+  const handleKiesSlagDelayModus = (modus: 'automatisch' | 'handmatig') => {
+    setActueleSlagDelayModus(modus);
+    onSlagDelayModusChange?.(modus);
+  };
+
   useEffect(() => {
     setActueleTrickDelayMs(trickDelayMs);
   }, [trickDelayMs]);
 
+  useEffect(() => {
+    if (slagDelayModus) {
+      setActueleSlagDelayModus(slagDelayModus);
+    }
+  }, [slagDelayModus]);
+
   // WBF Law 65 (Arrangement of Completed Tricks): Configureerbare slag-pauze na 4e kaart
   useEffect(() => {
-    if (huidigeSlag.length === 4 && onVolgendeSlag && actueleTrickDelayMs > 0) {
-      const timer = setTimeout(() => {
-        onVolgendeSlag();
-      }, actueleTrickDelayMs);
-      return () => clearTimeout(timer);
+    if (huidigeSlag.length === 4 && onVolgendeSlag) {
+      if (actueleSlagDelayModus === 'handmatig') {
+        return; // Handmatige modus: wacht tot gebruiker op "Volgende slag" klikt
+      }
+      if (actueleTrickDelayMs > 0) {
+        const timer = setTimeout(() => {
+          onVolgendeSlag();
+        }, actueleTrickDelayMs);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [huidigeSlag.length, onVolgendeSlag, actueleTrickDelayMs]);
+  }, [huidigeSlag.length, onVolgendeSlag, actueleTrickDelayMs, actueleSlagDelayModus]);
 
   // Asynchrone DDS state (Fase 3 & 4)
   const [isBezigMetBerekenen, setIsBezigMetBerekenen] = useState<boolean>(false);
@@ -322,6 +446,7 @@ export function PlayTable({
   const isMensLeiderNoord = effectieveLeider === 'Noord' && effectieveMensPositie === 'Zuid';
   const isMensLeiderZuid = effectieveLeider === 'Zuid' && effectieveMensPositie === 'Zuid';
   const isNzContract = effectieveLeider === 'Noord' || effectieveLeider === 'Zuid';
+  const isOwContract = effectieveLeider === 'Oost' || effectieveLeider === 'West';
   const dummyIsGeopend =
     isDummyOpen !== undefined
       ? isDummyOpen
@@ -418,8 +543,8 @@ export function PlayTable({
       // Law 44A: Elke kaart mag worden voorgespeeld bij opening van de slag
       return true;
     }
-    const bron = (gefilterdeAlleHanden && (speler === 'Noord' || speler === 'Zuid'))
-      ? gefilterdeAlleHanden[speler]
+    const bron = (gefilterdeAlleHanden && speler in gefilterdeAlleHanden)
+      ? gefilterdeAlleHanden[speler as keyof typeof gefilterdeAlleHanden]
       : handSpeler;
     const pHand: PlayKaart[] = bron.map((k) => ({
       kleur: k.kleur as PlayKleur,
@@ -478,7 +603,7 @@ export function PlayTable({
     };
   }, [huidigeSlag, troef]);
 
-  const handleKaartKlik = (kaart: Card, speler?: 'Noord' | 'Zuid') => {
+  const handleKaartKlik = (kaart: Card, speler?: 'Noord' | 'Oost' | 'Zuid' | 'West' | string) => {
     const targetSpeler = speler ?? (aanDeBeurt === 'Noord' ? 'Noord' : 'Zuid');
     if (!isKaartLegaalVoorSpeler(kaart, targetSpeler)) {
       return;
@@ -529,27 +654,56 @@ export function PlayTable({
           >
             <span className="font-semibold text-slate-700 font-sans">Slag-pauze:</span>
             <div className="inline-flex rounded bg-slate-200/80 p-0.5">
-              {[
-                { label: '0s', value: 0 },
-                { label: '1s', value: 1000 },
-                { label: '1.5s', value: 1500 },
-                { label: '2s', value: 2000 },
-                { label: '3s', value: 3000 },
-              ].map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => handleKiesTrickDelay(opt.value)}
-                  className={`px-1.5 py-0.5 text-[10px] rounded font-sans cursor-pointer transition-colors ${
-                    actueleTrickDelayMs === opt.value
-                      ? 'bg-emerald-600 text-white font-bold shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+              <button
+                type="button"
+                data-testid="toggle-slagdelay-automatisch"
+                onClick={() => handleKiesSlagDelayModus('automatisch')}
+                className={`px-1.5 py-0.5 text-[10px] rounded font-sans cursor-pointer transition-colors ${
+                  actueleSlagDelayModus === 'automatisch'
+                    ? 'bg-emerald-600 text-white font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Auto
+              </button>
+              <button
+                type="button"
+                data-testid="toggle-slagdelay-handmatig"
+                onClick={() => handleKiesSlagDelayModus('handmatig')}
+                className={`px-1.5 py-0.5 text-[10px] rounded font-sans cursor-pointer transition-colors ${
+                  actueleSlagDelayModus === 'handmatig'
+                    ? 'bg-emerald-600 text-white font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Handmatig
+              </button>
             </div>
+
+            {actueleSlagDelayModus === 'automatisch' && (
+              <div className="inline-flex rounded bg-slate-200/80 p-0.5 ml-1">
+                {[
+                  { label: '0s', value: 0 },
+                  { label: '1s', value: 1000 },
+                  { label: '1.5s', value: 1500 },
+                  { label: '2s', value: 2000 },
+                  { label: '3s', value: 3000 },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => handleKiesTrickDelay(opt.value)}
+                    className={`px-1.5 py-0.5 text-[10px] rounded font-sans cursor-pointer transition-colors ${
+                      actueleTrickDelayMs === opt.value
+                        ? 'bg-emerald-600 text-white font-bold shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
@@ -839,19 +993,34 @@ export function PlayTable({
               </div>
               {gefilterdeAlleHanden?.West && (
                 <div className="flex items-center gap-1 flex-wrap max-w-xs">
-                  {isHandOpenOpTafel({
+                  {isOwContract && effectieveDummy === 'West' && dummyIsGeopend ? (
+                    <OwDummyHand
+                      kaarten={gefilterdeAlleHanden.West}
+                      isMensAanZet={isMensAanDeBeurt}
+                      isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, 'West')}
+                      onKaartKlik={(k) => handleKaartKlik(k, 'West')}
+                      speler="West"
+                    />
+                  ) : isOwContract && effectieveLeider === 'West' && !isHandOpenOpTafel({ speler: 'West', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend }) ? (
+                    <OwLeiderGeslotenHand
+                      aantalKaarten={gefilterdeAlleHanden.West.length}
+                      gespeeldeKaartenAantal={slagenStand.nz + slagenStand.ow + huidigeSlag.length}
+                    />
+                  ) : isHandOpenOpTafel({
                     speler: 'West',
                     mensPositie: effectieveMensPositie,
                     leider: effectieveLeider,
                     dummy: effectieveDummy,
                     isDummyOpen: dummyIsGeopend,
-                  })
-                    ? gefilterdeAlleHanden.West.map((k) => (
-                        <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
-                      ))
-                    : gefilterdeAlleHanden.West.map((_, idx) => (
-                        <DichteKaart key={`dicht-West-${idx}`} size="sm" />
-                      ))}
+                  }) ? (
+                    gefilterdeAlleHanden.West.map((k) => (
+                      <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
+                    ))
+                  ) : (
+                    gefilterdeAlleHanden.West.map((_, idx) => (
+                      <DichteKaart key={`dicht-West-${idx}`} size="sm" />
+                    ))
+                  )}
                 </div>
               )}
             </div>
@@ -959,6 +1128,7 @@ export function PlayTable({
                     {onVolgendeSlag && (
                       <button
                         type="button"
+                        data-testid="volgende-slag-btn"
                         onClick={onVolgendeSlag}
                         className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
                       >
@@ -993,19 +1163,34 @@ export function PlayTable({
               </div>
               {gefilterdeAlleHanden?.Oost && (
                 <div className="flex items-center justify-end gap-1 flex-wrap max-w-xs">
-                  {isHandOpenOpTafel({
+                  {isOwContract && effectieveDummy === 'Oost' && dummyIsGeopend ? (
+                    <OwDummyHand
+                      kaarten={gefilterdeAlleHanden.Oost}
+                      isMensAanZet={isMensAanDeBeurt}
+                      isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, 'Oost')}
+                      onKaartKlik={(k) => handleKaartKlik(k, 'Oost')}
+                      speler="Oost"
+                    />
+                  ) : isOwContract && effectieveLeider === 'Oost' && !isHandOpenOpTafel({ speler: 'Oost', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend }) ? (
+                    <OwLeiderGeslotenHand
+                      aantalKaarten={gefilterdeAlleHanden.Oost.length}
+                      gespeeldeKaartenAantal={slagenStand.nz + slagenStand.ow + huidigeSlag.length}
+                    />
+                  ) : isHandOpenOpTafel({
                     speler: 'Oost',
                     mensPositie: effectieveMensPositie,
                     leider: effectieveLeider,
                     dummy: effectieveDummy,
                     isDummyOpen: dummyIsGeopend,
-                  })
-                    ? gefilterdeAlleHanden.Oost.map((k) => (
-                        <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
-                      ))
-                    : gefilterdeAlleHanden.Oost.map((_, idx) => (
-                        <DichteKaart key={`dicht-Oost-${idx}`} size="sm" />
-                      ))}
+                  }) ? (
+                    gefilterdeAlleHanden.Oost.map((k) => (
+                      <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
+                    ))
+                  ) : (
+                    gefilterdeAlleHanden.Oost.map((_, idx) => (
+                      <DichteKaart key={`dicht-Oost-${idx}`} size="sm" />
+                    ))
+                  )}
                 </div>
               )}
             </div>

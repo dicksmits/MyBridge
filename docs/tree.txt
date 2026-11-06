@@ -3,6 +3,15 @@
 |-- DECISIONS.md
 |-- docs
 |   |-- 00_PRINCIPLES_AND_PROTOCOL.md
+|   |-- 03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
+|   |-- 04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
+|   |-- Architectuur documenten
+|   |   |-- Architectuur - Afspel en AI.md
+|   |   |-- Architectuur - deel 2.md
+|   |   `-- architectuur_document_module_3_bied_dsl_tactiek.md
+|   |-- archive
+|   |   |-- DECISIONS_SESSIONS_01_35.md
+|   |   `-- SECTIE_B.md
 |   |-- BUGS_ARCHIVE.md
 |   |-- HANDOFF.md
 |   |-- SECTIE_B.md
@@ -453,438 +462,384 @@
 |   |   |       `-- S_V.svg
 |   |   |-- set3-2color
 |   |   |   |-- de
-|   |   |   |   |-- 10_von_herz.svg
-|   |   |   |   |-- 10_von_karo.svg
-|   |   |   |   |-- 10_von_kreuz.svg
-|   |   |   |   |-- 10_von_pik.svg
-|   |   |   |   |-- 2_von_herz.svg
-|   |   |   |   |-- 2_von_karo.svg
-|   |   |   |   |-- 2_von_kreuz.svg
-|   |   |   |   |-- 2_von_pik.svg
-|   |   |   |   |-- 3_von_herz.svg
-|   |   |   |   |-- 3_von_karo.svg
-|   |   |   |   |-- 3_von_kreuz.svg
-|   |   |   |   |-- 3_von_pik.svg
-|   |   |   |   |-- 4_von_herz.svg
-|   |   |   |   |-- 4_von_karo.svg
-|   |   |   |   |-- 4_von_kreuz.svg
-|   |   |   |   |-- 4_von_pik.svg
-|   |   |   |   |-- 5_von_herz.svg
-|   |   |   |   |-- 5_von_karo.svg
-|   |   |   |   |-- 5_von_kreuz.svg
-|   |   |   |   |-- 5_von_pik.svg
-|   |   |   |   |-- 6_von_herz.svg
-|   |   |   |   |-- 6_von_karo.svg
-|   |   |   |   |-- 6_von_kreuz.svg
-|   |   |   |   |-- 6_von_pik.svg
-|   |   |   |   |-- 7_von_herz.svg
-|   |   |   |   |-- 7_von_karo.svg
-|   |   |   |   |-- 7_von_kreuz.svg
-|   |   |   |   |-- 7_von_pik.svg
-|   |   |   |   |-- 8_von_herz.svg
-|   |   |   |   |-- 8_von_karo.svg
-|   |   |   |   |-- 8_von_kreuz.svg
-|   |   |   |   |-- 8_von_pik.svg
-|   |   |   |   |-- 9_von_herz.svg
-|   |   |   |   |-- 9_von_karo.svg
-|   |   |   |   |-- 9_von_kreuz.svg
-|   |   |   |   |-- 9_von_pik.svg
-|   |   |   |   |-- ass_von_herz.svg
-|   |   |   |   |-- ass_von_karo.svg
-|   |   |   |   |-- ass_von_kreuz.svg
-|   |   |   |   |-- ass_von_pik.svg
-|   |   |   |   |-- bube_von_herz.svg
-|   |   |   |   |-- bube_von_karo.svg
-|   |   |   |   |-- bube_von_kreuz.svg
-|   |   |   |   |-- bube_von_pik.svg
-|   |   |   |   |-- dame_von_herz.svg
-|   |   |   |   |-- dame_von_karo.svg
-|   |   |   |   |-- dame_von_kreuz.svg
-|   |   |   |   |-- dame_von_pik.svg
-|   |   |   |   |-- koenig_von_herz.svg
-|   |   |   |   |-- koenig_von_karo.svg
-|   |   |   |   |-- koenig_von_kreuz.svg
-|   |   |   |   `-- koenig_von_pik.svg
+|   |   |   |   |-- clubs_10.svg
+|   |   |   |   |-- clubs_2.svg
+|   |   |   |   |-- clubs_3.svg
+|   |   |   |   |-- clubs_4.svg
+|   |   |   |   |-- clubs_5.svg
+|   |   |   |   |-- clubs_6.svg
+|   |   |   |   |-- clubs_7.svg
+|   |   |   |   |-- clubs_8.svg
+|   |   |   |   |-- clubs_9.svg
+|   |   |   |   |-- clubs_ace.svg
+|   |   |   |   |-- clubs_jack.svg
+|   |   |   |   |-- clubs_king.svg
+|   |   |   |   |-- clubs_queen.svg
+|   |   |   |   |-- diamonds_10.svg
+|   |   |   |   |-- diamonds_2.svg
+|   |   |   |   |-- diamonds_3.svg
+|   |   |   |   |-- diamonds_4.svg
+|   |   |   |   |-- diamonds_5.svg
+|   |   |   |   |-- diamonds_6.svg
+|   |   |   |   |-- diamonds_7.svg
+|   |   |   |   |-- diamonds_8.svg
+|   |   |   |   |-- diamonds_9.svg
+|   |   |   |   |-- diamonds_ace.svg
+|   |   |   |   |-- diamonds_jack.svg
+|   |   |   |   |-- diamonds_king.svg
+|   |   |   |   |-- diamonds_queen.svg
+|   |   |   |   |-- hearts_10.svg
+|   |   |   |   |-- hearts_2.svg
+|   |   |   |   |-- hearts_3.svg
+|   |   |   |   |-- hearts_4.svg
+|   |   |   |   |-- hearts_5.svg
+|   |   |   |   |-- hearts_6.svg
+|   |   |   |   |-- hearts_7.svg
+|   |   |   |   |-- hearts_8.svg
+|   |   |   |   |-- hearts_9.svg
+|   |   |   |   |-- hearts_ace.svg
+|   |   |   |   |-- hearts_jack.svg
+|   |   |   |   |-- hearts_king.svg
+|   |   |   |   |-- hearts_queen.svg
+|   |   |   |   |-- spades_10.svg
+|   |   |   |   |-- spades_2.svg
+|   |   |   |   |-- spades_3.svg
+|   |   |   |   |-- spades_4.svg
+|   |   |   |   |-- spades_5.svg
+|   |   |   |   |-- spades_6.svg
+|   |   |   |   |-- spades_7.svg
+|   |   |   |   |-- spades_8.svg
+|   |   |   |   |-- spades_9.svg
+|   |   |   |   |-- spades_ace.svg
+|   |   |   |   |-- spades_jack.svg
+|   |   |   |   |-- spades_king.svg
+|   |   |   |   `-- spades_queen.svg
 |   |   |   |-- en
-|   |   |   |   |-- 10_of_clubs.svg
-|   |   |   |   |-- 10_of_diamonds.svg
-|   |   |   |   |-- 10_of_hearts.svg
-|   |   |   |   |-- 10_of_spades.svg
-|   |   |   |   |-- 2_of_clubs.svg
-|   |   |   |   |-- 2_of_diamonds.svg
-|   |   |   |   |-- 2_of_hearts.svg
-|   |   |   |   |-- 2_of_spades.svg
-|   |   |   |   |-- 3_of_clubs.svg
-|   |   |   |   |-- 3_of_diamonds.svg
-|   |   |   |   |-- 3_of_hearts.svg
-|   |   |   |   |-- 3_of_spades.svg
-|   |   |   |   |-- 4_of_clubs.svg
-|   |   |   |   |-- 4_of_diamonds.svg
-|   |   |   |   |-- 4_of_hearts.svg
-|   |   |   |   |-- 4_of_spades.svg
-|   |   |   |   |-- 5_of_clubs.svg
-|   |   |   |   |-- 5_of_diamonds.svg
-|   |   |   |   |-- 5_of_hearts.svg
-|   |   |   |   |-- 5_of_spades.svg
-|   |   |   |   |-- 6_of_clubs.svg
-|   |   |   |   |-- 6_of_diamonds.svg
-|   |   |   |   |-- 6_of_hearts.svg
-|   |   |   |   |-- 6_of_spades.svg
-|   |   |   |   |-- 7_of_clubs.svg
-|   |   |   |   |-- 7_of_diamonds.svg
-|   |   |   |   |-- 7_of_hearts.svg
-|   |   |   |   |-- 7_of_spades.svg
-|   |   |   |   |-- 8_of_clubs.svg
-|   |   |   |   |-- 8_of_diamonds.svg
-|   |   |   |   |-- 8_of_hearts.svg
-|   |   |   |   |-- 8_of_spades.svg
-|   |   |   |   |-- 9_of_clubs.svg
-|   |   |   |   |-- 9_of_diamonds.svg
-|   |   |   |   |-- 9_of_hearts.svg
-|   |   |   |   |-- 9_of_spades.svg
-|   |   |   |   |-- ace_of_clubs.svg
-|   |   |   |   |-- ace_of_diamonds.svg
-|   |   |   |   |-- ace_of_hearts.svg
-|   |   |   |   |-- ace_of_spades2.svg
-|   |   |   |   |-- cards_en.zip
-|   |   |   |   |-- jack_of_clubs2.svg
-|   |   |   |   |-- jack_of_diamonds2.svg
-|   |   |   |   |-- jack_of_hearts2.svg
-|   |   |   |   |-- jack_of_spades2.svg
-|   |   |   |   |-- king_of_clubs2.svg
-|   |   |   |   |-- king_of_diamonds2.svg
-|   |   |   |   |-- king_of_hearts2.svg
-|   |   |   |   |-- king_of_spades2.svg
-|   |   |   |   |-- queen_of_clubs2.svg
-|   |   |   |   |-- queen_of_diamonds2.svg
-|   |   |   |   |-- queen_of_hearts2.svg
-|   |   |   |   `-- queen_of_spades2.svg
+|   |   |   |   |-- clubs_10.svg
+|   |   |   |   |-- clubs_2.svg
+|   |   |   |   |-- clubs_3.svg
+|   |   |   |   |-- clubs_4.svg
+|   |   |   |   |-- clubs_5.svg
+|   |   |   |   |-- clubs_6.svg
+|   |   |   |   |-- clubs_7.svg
+|   |   |   |   |-- clubs_8.svg
+|   |   |   |   |-- clubs_9.svg
+|   |   |   |   |-- clubs_ace.svg
+|   |   |   |   |-- diamonds_10.svg
+|   |   |   |   |-- diamonds_2.svg
+|   |   |   |   |-- diamonds_3.svg
+|   |   |   |   |-- diamonds_4.svg
+|   |   |   |   |-- diamonds_5.svg
+|   |   |   |   |-- diamonds_6.svg
+|   |   |   |   |-- diamonds_7.svg
+|   |   |   |   |-- diamonds_8.svg
+|   |   |   |   |-- diamonds_9.svg
+|   |   |   |   |-- diamonds_ace.svg
+|   |   |   |   |-- hearts_10.svg
+|   |   |   |   |-- hearts_2.svg
+|   |   |   |   |-- hearts_3.svg
+|   |   |   |   |-- hearts_4.svg
+|   |   |   |   |-- hearts_5.svg
+|   |   |   |   |-- hearts_6.svg
+|   |   |   |   |-- hearts_7.svg
+|   |   |   |   |-- hearts_8.svg
+|   |   |   |   |-- hearts_9.svg
+|   |   |   |   |-- hearts_ace.svg
+|   |   |   |   |-- spades_10.svg
+|   |   |   |   |-- spades_2.svg
+|   |   |   |   |-- spades_3.svg
+|   |   |   |   |-- spades_4.svg
+|   |   |   |   |-- spades_5.svg
+|   |   |   |   |-- spades_6.svg
+|   |   |   |   |-- spades_7.svg
+|   |   |   |   |-- spades_8.svg
+|   |   |   |   `-- spades_9.svg
 |   |   |   |-- fr
-|   |   |   |   |-- 10_de_carreau.svg
-|   |   |   |   |-- 10_de_coeur.svg
-|   |   |   |   |-- 10_de_pique.svg
-|   |   |   |   |-- 10_de_trefle.svg
-|   |   |   |   |-- 2_de_carreau.svg
-|   |   |   |   |-- 2_de_coeur.svg
-|   |   |   |   |-- 2_de_pique.svg
-|   |   |   |   |-- 2_de_trefle.svg
-|   |   |   |   |-- 3_de_carreau.svg
-|   |   |   |   |-- 3_de_coeur.svg
-|   |   |   |   |-- 3_de_pique.svg
-|   |   |   |   |-- 3_de_trefle.svg
-|   |   |   |   |-- 4_de_carreau.svg
-|   |   |   |   |-- 4_de_coeur.svg
-|   |   |   |   |-- 4_de_pique.svg
-|   |   |   |   |-- 4_de_trefle.svg
-|   |   |   |   |-- 5_de_carreau.svg
-|   |   |   |   |-- 5_de_coeur.svg
-|   |   |   |   |-- 5_de_pique.svg
-|   |   |   |   |-- 5_de_trefle.svg
-|   |   |   |   |-- 6_de_carreau.svg
-|   |   |   |   |-- 6_de_coeur.svg
-|   |   |   |   |-- 6_de_pique.svg
-|   |   |   |   |-- 6_de_trefle.svg
-|   |   |   |   |-- 7_de_carreau.svg
-|   |   |   |   |-- 7_de_coeur.svg
-|   |   |   |   |-- 7_de_pique.svg
-|   |   |   |   |-- 7_de_trefle.svg
-|   |   |   |   |-- 8_de_carreau.svg
-|   |   |   |   |-- 8_de_coeur.svg
-|   |   |   |   |-- 8_de_pique.svg
-|   |   |   |   |-- 8_de_trefle.svg
-|   |   |   |   |-- 9_de_carreau.svg
-|   |   |   |   |-- 9_de_coeur.svg
-|   |   |   |   |-- 9_de_pique.svg
-|   |   |   |   |-- 9_de_trefle.svg
-|   |   |   |   |-- as_de_carreau.svg
-|   |   |   |   |-- as_de_coeur.svg
-|   |   |   |   |-- as_de_pique.svg
-|   |   |   |   |-- as_de_trefle.svg
-|   |   |   |   |-- dame_de_carreau.svg
-|   |   |   |   |-- dame_de_coeur.svg
-|   |   |   |   |-- dame_de_pique.svg
-|   |   |   |   |-- dame_de_trefle.svg
-|   |   |   |   |-- roi_de_carreau.svg
-|   |   |   |   |-- roi_de_coeur.svg
-|   |   |   |   |-- roi_de_pique.svg
-|   |   |   |   |-- roi_de_trefle.svg
-|   |   |   |   |-- valet_de_carreau.svg
-|   |   |   |   |-- valet_de_coeur.svg
-|   |   |   |   |-- valet_de_pique.svg
-|   |   |   |   `-- valet_de_trefle.svg
+|   |   |   |   |-- clubs_10.svg
+|   |   |   |   |-- clubs_2.svg
+|   |   |   |   |-- clubs_3.svg
+|   |   |   |   |-- clubs_4.svg
+|   |   |   |   |-- clubs_5.svg
+|   |   |   |   |-- clubs_6.svg
+|   |   |   |   |-- clubs_7.svg
+|   |   |   |   |-- clubs_8.svg
+|   |   |   |   |-- clubs_9.svg
+|   |   |   |   |-- clubs_ace.svg
+|   |   |   |   |-- clubs_jack.svg
+|   |   |   |   |-- clubs_king.svg
+|   |   |   |   |-- clubs_queen.svg
+|   |   |   |   |-- diamonds_10.svg
+|   |   |   |   |-- diamonds_2.svg
+|   |   |   |   |-- diamonds_3.svg
+|   |   |   |   |-- diamonds_4.svg
+|   |   |   |   |-- diamonds_5.svg
+|   |   |   |   |-- diamonds_6.svg
+|   |   |   |   |-- diamonds_7.svg
+|   |   |   |   |-- diamonds_8.svg
+|   |   |   |   |-- diamonds_9.svg
+|   |   |   |   |-- diamonds_ace.svg
+|   |   |   |   |-- diamonds_jack.svg
+|   |   |   |   |-- diamonds_king.svg
+|   |   |   |   |-- diamonds_queen.svg
+|   |   |   |   |-- hearts_10.svg
+|   |   |   |   |-- hearts_2.svg
+|   |   |   |   |-- hearts_3.svg
+|   |   |   |   |-- hearts_4.svg
+|   |   |   |   |-- hearts_5.svg
+|   |   |   |   |-- hearts_6.svg
+|   |   |   |   |-- hearts_7.svg
+|   |   |   |   |-- hearts_8.svg
+|   |   |   |   |-- hearts_9.svg
+|   |   |   |   |-- hearts_ace.svg
+|   |   |   |   |-- hearts_jack.svg
+|   |   |   |   |-- hearts_king.svg
+|   |   |   |   |-- hearts_queen.svg
+|   |   |   |   |-- spades_10.svg
+|   |   |   |   |-- spades_2.svg
+|   |   |   |   |-- spades_3.svg
+|   |   |   |   |-- spades_4.svg
+|   |   |   |   |-- spades_5.svg
+|   |   |   |   |-- spades_6.svg
+|   |   |   |   |-- spades_7.svg
+|   |   |   |   |-- spades_8.svg
+|   |   |   |   |-- spades_9.svg
+|   |   |   |   |-- spades_ace.svg
+|   |   |   |   |-- spades_jack.svg
+|   |   |   |   |-- spades_king.svg
+|   |   |   |   `-- spades_queen.svg
 |   |   |   `-- nl
-|   |   |       |-- 10_van_harten.svg
-|   |   |       |-- 10_van_klaveren.svg
-|   |   |       |-- 10_van_ruiten.svg
-|   |   |       |-- 10_van_schoppen.svg
-|   |   |       |-- 2_van_harten.svg
-|   |   |       |-- 2_van_klaveren.svg
-|   |   |       |-- 2_van_ruiten.svg
-|   |   |       |-- 2_van_schoppen.svg
-|   |   |       |-- 3_van_harten.svg
-|   |   |       |-- 3_van_klaveren.svg
-|   |   |       |-- 3_van_ruiten.svg
-|   |   |       |-- 3_van_schoppen.svg
-|   |   |       |-- 4_van_harten.svg
-|   |   |       |-- 4_van_klaveren.svg
-|   |   |       |-- 4_van_ruiten.svg
-|   |   |       |-- 4_van_schoppen.svg
-|   |   |       |-- 5_van_harten.svg
-|   |   |       |-- 5_van_klaveren.svg
-|   |   |       |-- 5_van_ruiten.svg
-|   |   |       |-- 5_van_schoppen.svg
-|   |   |       |-- 6_van_harten.svg
-|   |   |       |-- 6_van_klaveren.svg
-|   |   |       |-- 6_van_ruiten.svg
-|   |   |       |-- 6_van_schoppen.svg
-|   |   |       |-- 7_van_harten.svg
-|   |   |       |-- 7_van_klaveren.svg
-|   |   |       |-- 7_van_ruiten.svg
-|   |   |       |-- 7_van_schoppen.svg
-|   |   |       |-- 8_van_harten.svg
-|   |   |       |-- 8_van_klaveren.svg
-|   |   |       |-- 8_van_ruiten.svg
-|   |   |       |-- 8_van_schoppen.svg
-|   |   |       |-- 9_van_harten.svg
-|   |   |       |-- 9_van_klaveren.svg
-|   |   |       |-- 9_van_ruiten.svg
-|   |   |       |-- 9_van_schoppen.svg
-|   |   |       |-- aas_van_harten.svg
-|   |   |       |-- aas_van_klaveren.svg
-|   |   |       |-- aas_van_ruiten.svg
-|   |   |       |-- aas_van_schoppen.svg
-|   |   |       |-- boer_van_harten.svg
-|   |   |       |-- boer_van_klaveren.svg
-|   |   |       |-- boer_van_ruiten.svg
-|   |   |       |-- boer_van_schoppen.svg
-|   |   |       |-- heer_van_harten.svg
-|   |   |       |-- heer_van_klaveren.svg
-|   |   |       |-- heer_van_ruiten.svg
-|   |   |       |-- heer_van_schoppen.svg
-|   |   |       |-- vrouw_van_harten.svg
-|   |   |       |-- vrouw_van_klaveren.svg
-|   |   |       |-- vrouw_van_ruiten.svg
-|   |   |       `-- vrouw_van_schoppen.svg
+|   |   |       |-- clubs_10.svg
+|   |   |       |-- clubs_2.svg
+|   |   |       |-- clubs_3.svg
+|   |   |       |-- clubs_4.svg
+|   |   |       |-- clubs_5.svg
+|   |   |       |-- clubs_6.svg
+|   |   |       |-- clubs_7.svg
+|   |   |       |-- clubs_8.svg
+|   |   |       |-- clubs_9.svg
+|   |   |       |-- clubs_ace.svg
+|   |   |       |-- clubs_jack.svg
+|   |   |       |-- clubs_king.svg
+|   |   |       |-- clubs_queen.svg
+|   |   |       |-- diamonds_10.svg
+|   |   |       |-- diamonds_2.svg
+|   |   |       |-- diamonds_3.svg
+|   |   |       |-- diamonds_4.svg
+|   |   |       |-- diamonds_5.svg
+|   |   |       |-- diamonds_6.svg
+|   |   |       |-- diamonds_7.svg
+|   |   |       |-- diamonds_8.svg
+|   |   |       |-- diamonds_9.svg
+|   |   |       |-- diamonds_ace.svg
+|   |   |       |-- diamonds_jack.svg
+|   |   |       |-- diamonds_king.svg
+|   |   |       |-- diamonds_queen.svg
+|   |   |       |-- hearts_10.svg
+|   |   |       |-- hearts_2.svg
+|   |   |       |-- hearts_3.svg
+|   |   |       |-- hearts_4.svg
+|   |   |       |-- hearts_5.svg
+|   |   |       |-- hearts_6.svg
+|   |   |       |-- hearts_7.svg
+|   |   |       |-- hearts_8.svg
+|   |   |       |-- hearts_9.svg
+|   |   |       |-- hearts_ace.svg
+|   |   |       |-- hearts_jack.svg
+|   |   |       |-- hearts_king.svg
+|   |   |       |-- hearts_queen.svg
+|   |   |       |-- spades_10.svg
+|   |   |       |-- spades_2.svg
+|   |   |       |-- spades_3.svg
+|   |   |       |-- spades_4.svg
+|   |   |       |-- spades_5.svg
+|   |   |       |-- spades_6.svg
+|   |   |       |-- spades_7.svg
+|   |   |       |-- spades_8.svg
+|   |   |       |-- spades_9.svg
+|   |   |       |-- spades_ace.svg
+|   |   |       |-- spades_jack.svg
+|   |   |       |-- spades_king.svg
+|   |   |       `-- spades_queen.svg
 |   |   `-- set4-4color
 |   |       |-- de
-|   |       |   |-- 10_of_clubs.svg
-|   |       |   |-- 10_of_diamonds.svg
-|   |       |   |-- 10_of_hearts.svg
-|   |       |   |-- 10_of_spades.svg
-|   |       |   |-- 2_of_clubs.svg
-|   |       |   |-- 2_of_diamonds.svg
-|   |       |   |-- 2_of_hearts.svg
-|   |       |   |-- 2_of_spades.svg
-|   |       |   |-- 3_of_clubs.svg
-|   |       |   |-- 3_of_diamonds.svg
-|   |       |   |-- 3_of_hearts.svg
-|   |       |   |-- 3_of_spades.svg
-|   |       |   |-- 4_of_clubs.svg
-|   |       |   |-- 4_of_diamonds.svg
-|   |       |   |-- 4_of_hearts.svg
-|   |       |   |-- 4_of_spades.svg
-|   |       |   |-- 5_of_clubs.svg
-|   |       |   |-- 5_of_diamonds.svg
-|   |       |   |-- 5_of_hearts.svg
-|   |       |   |-- 5_of_spades.svg
-|   |       |   |-- 6_of_clubs.svg
-|   |       |   |-- 6_of_diamonds.svg
-|   |       |   |-- 6_of_hearts.svg
-|   |       |   |-- 6_of_spades.svg
-|   |       |   |-- 7_of_clubs.svg
-|   |       |   |-- 7_of_diamonds.svg
-|   |       |   |-- 7_of_hearts.svg
-|   |       |   |-- 7_of_spades.svg
-|   |       |   |-- 8_of_clubs.svg
-|   |       |   |-- 8_of_diamonds.svg
-|   |       |   |-- 8_of_hearts.svg
-|   |       |   |-- 8_of_spades.svg
-|   |       |   |-- 9_of_clubs.svg
-|   |       |   |-- 9_of_diamonds.svg
-|   |       |   |-- 9_of_hearts.svg
-|   |       |   |-- 9_of_spades.svg
-|   |       |   |-- ace_of_clubs.svg
-|   |       |   |-- ace_of_diamonds.svg
-|   |       |   |-- ace_of_hearts.svg
-|   |       |   |-- ace_of_spades2.svg
-|   |       |   |-- jack_of_clubs2.svg
-|   |       |   |-- jack_of_diamonds2.svg
-|   |       |   |-- jack_of_hearts2.svg
-|   |       |   |-- jack_of_spades2.svg
-|   |       |   |-- king_of_clubs2.svg
-|   |       |   |-- king_of_diamonds2.svg
-|   |       |   |-- king_of_hearts2.svg
-|   |       |   |-- king_of_spades2.svg
-|   |       |   |-- queen_of_clubs2.svg
-|   |       |   |-- queen_of_diamonds2.svg
-|   |       |   |-- queen_of_hearts2.svg
-|   |       |   `-- queen_of_spades2.svg
+|   |       |   |-- clubs_10.svg
+|   |       |   |-- clubs_2.svg
+|   |       |   |-- clubs_3.svg
+|   |       |   |-- clubs_4.svg
+|   |       |   |-- clubs_5.svg
+|   |       |   |-- clubs_6.svg
+|   |       |   |-- clubs_7.svg
+|   |       |   |-- clubs_8.svg
+|   |       |   |-- clubs_9.svg
+|   |       |   |-- clubs_ace.svg
+|   |       |   |-- diamonds_10.svg
+|   |       |   |-- diamonds_2.svg
+|   |       |   |-- diamonds_3.svg
+|   |       |   |-- diamonds_4.svg
+|   |       |   |-- diamonds_5.svg
+|   |       |   |-- diamonds_6.svg
+|   |       |   |-- diamonds_7.svg
+|   |       |   |-- diamonds_8.svg
+|   |       |   |-- diamonds_9.svg
+|   |       |   |-- diamonds_ace.svg
+|   |       |   |-- hearts_10.svg
+|   |       |   |-- hearts_2.svg
+|   |       |   |-- hearts_3.svg
+|   |       |   |-- hearts_4.svg
+|   |       |   |-- hearts_5.svg
+|   |       |   |-- hearts_6.svg
+|   |       |   |-- hearts_7.svg
+|   |       |   |-- hearts_8.svg
+|   |       |   |-- hearts_9.svg
+|   |       |   |-- hearts_ace.svg
+|   |       |   |-- spades_10.svg
+|   |       |   |-- spades_2.svg
+|   |       |   |-- spades_3.svg
+|   |       |   |-- spades_4.svg
+|   |       |   |-- spades_5.svg
+|   |       |   |-- spades_6.svg
+|   |       |   |-- spades_7.svg
+|   |       |   |-- spades_8.svg
+|   |       |   `-- spades_9.svg
 |   |       |-- en
-|   |       |   |-- 10_of_clubs.svg
-|   |       |   |-- 10_of_diamonds.svg
-|   |       |   |-- 10_of_hearts.svg
-|   |       |   |-- 10_of_spades.svg
-|   |       |   |-- 2_of_clubs.svg
-|   |       |   |-- 2_of_diamonds.svg
-|   |       |   |-- 2_of_hearts.svg
-|   |       |   |-- 2_of_spades.svg
-|   |       |   |-- 3_of_clubs.svg
-|   |       |   |-- 3_of_diamonds.svg
-|   |       |   |-- 3_of_hearts.svg
-|   |       |   |-- 3_of_spades.svg
-|   |       |   |-- 4_of_clubs.svg
-|   |       |   |-- 4_of_diamonds.svg
-|   |       |   |-- 4_of_hearts.svg
-|   |       |   |-- 4_of_spades.svg
-|   |       |   |-- 5_of_clubs.svg
-|   |       |   |-- 5_of_diamonds.svg
-|   |       |   |-- 5_of_hearts.svg
-|   |       |   |-- 5_of_spades.svg
-|   |       |   |-- 6_of_clubs.svg
-|   |       |   |-- 6_of_diamonds.svg
-|   |       |   |-- 6_of_hearts.svg
-|   |       |   |-- 6_of_spades.svg
-|   |       |   |-- 7_of_clubs.svg
-|   |       |   |-- 7_of_diamonds.svg
-|   |       |   |-- 7_of_hearts.svg
-|   |       |   |-- 7_of_spades.svg
-|   |       |   |-- 8_of_clubs.svg
-|   |       |   |-- 8_of_diamonds.svg
-|   |       |   |-- 8_of_hearts.svg
-|   |       |   |-- 8_of_spades.svg
-|   |       |   |-- 9_of_clubs.svg
-|   |       |   |-- 9_of_diamonds.svg
-|   |       |   |-- 9_of_hearts.svg
-|   |       |   |-- 9_of_spades.svg
-|   |       |   |-- ace_of_clubs.svg
-|   |       |   |-- ace_of_diamonds.svg
-|   |       |   |-- ace_of_hearts.svg
-|   |       |   |-- ace_of_spades2.svg
-|   |       |   |-- jack_of_clubs2.svg
-|   |       |   |-- jack_of_diamonds2.svg
-|   |       |   |-- jack_of_hearts2.svg
-|   |       |   |-- jack_of_spades2.svg
-|   |       |   |-- king_of_clubs2.svg
-|   |       |   |-- king_of_diamonds2.svg
-|   |       |   |-- king_of_hearts2.svg
-|   |       |   |-- king_of_spades2.svg
-|   |       |   |-- queen_of_clubs2.svg
-|   |       |   |-- queen_of_diamonds2.svg
-|   |       |   |-- queen_of_hearts2.svg
-|   |       |   `-- queen_of_spades2.svg
+|   |       |   |-- clubs_10.svg
+|   |       |   |-- clubs_2.svg
+|   |       |   |-- clubs_3.svg
+|   |       |   |-- clubs_4.svg
+|   |       |   |-- clubs_5.svg
+|   |       |   |-- clubs_6.svg
+|   |       |   |-- clubs_7.svg
+|   |       |   |-- clubs_8.svg
+|   |       |   |-- clubs_9.svg
+|   |       |   |-- clubs_ace.svg
+|   |       |   |-- diamonds_10.svg
+|   |       |   |-- diamonds_2.svg
+|   |       |   |-- diamonds_3.svg
+|   |       |   |-- diamonds_4.svg
+|   |       |   |-- diamonds_5.svg
+|   |       |   |-- diamonds_6.svg
+|   |       |   |-- diamonds_7.svg
+|   |       |   |-- diamonds_8.svg
+|   |       |   |-- diamonds_9.svg
+|   |       |   |-- diamonds_ace.svg
+|   |       |   |-- hearts_10.svg
+|   |       |   |-- hearts_2.svg
+|   |       |   |-- hearts_3.svg
+|   |       |   |-- hearts_4.svg
+|   |       |   |-- hearts_5.svg
+|   |       |   |-- hearts_6.svg
+|   |       |   |-- hearts_7.svg
+|   |       |   |-- hearts_8.svg
+|   |       |   |-- hearts_9.svg
+|   |       |   |-- hearts_ace.svg
+|   |       |   |-- spades_10.svg
+|   |       |   |-- spades_2.svg
+|   |       |   |-- spades_3.svg
+|   |       |   |-- spades_4.svg
+|   |       |   |-- spades_5.svg
+|   |       |   |-- spades_6.svg
+|   |       |   |-- spades_7.svg
+|   |       |   |-- spades_8.svg
+|   |       |   `-- spades_9.svg
 |   |       |-- fr
-|   |       |   |-- 10_of_clubs.svg
-|   |       |   |-- 10_of_diamonds.svg
-|   |       |   |-- 10_of_hearts.svg
-|   |       |   |-- 10_of_spades.svg
-|   |       |   |-- 2_of_clubs.svg
-|   |       |   |-- 2_of_diamonds.svg
-|   |       |   |-- 2_of_hearts.svg
-|   |       |   |-- 2_of_spades.svg
-|   |       |   |-- 3_of_clubs.svg
-|   |       |   |-- 3_of_diamonds.svg
-|   |       |   |-- 3_of_hearts.svg
-|   |       |   |-- 3_of_spades.svg
-|   |       |   |-- 4_of_clubs.svg
-|   |       |   |-- 4_of_diamonds.svg
-|   |       |   |-- 4_of_hearts.svg
-|   |       |   |-- 4_of_spades.svg
-|   |       |   |-- 5_of_clubs.svg
-|   |       |   |-- 5_of_diamonds.svg
-|   |       |   |-- 5_of_hearts.svg
-|   |       |   |-- 5_of_spades.svg
-|   |       |   |-- 6_of_clubs.svg
-|   |       |   |-- 6_of_diamonds.svg
-|   |       |   |-- 6_of_hearts.svg
-|   |       |   |-- 6_of_spades.svg
-|   |       |   |-- 7_of_clubs.svg
-|   |       |   |-- 7_of_diamonds.svg
-|   |       |   |-- 7_of_hearts.svg
-|   |       |   |-- 7_of_spades.svg
-|   |       |   |-- 8_of_clubs.svg
-|   |       |   |-- 8_of_diamonds.svg
-|   |       |   |-- 8_of_hearts.svg
-|   |       |   |-- 8_of_spades.svg
-|   |       |   |-- 9_of_clubs.svg
-|   |       |   |-- 9_of_diamonds.svg
-|   |       |   |-- 9_of_hearts.svg
-|   |       |   |-- 9_of_spades.svg
-|   |       |   |-- ace_of_clubs.svg
-|   |       |   |-- ace_of_diamonds.svg
-|   |       |   |-- ace_of_hearts.svg
-|   |       |   |-- ace_of_spades2.svg
-|   |       |   |-- jack_of_clubs2.svg
-|   |       |   |-- jack_of_diamonds2.svg
-|   |       |   |-- jack_of_hearts2.svg
-|   |       |   |-- jack_of_spades2.svg
-|   |       |   |-- king_of_clubs2.svg
-|   |       |   |-- king_of_diamonds2.svg
-|   |       |   |-- king_of_hearts2.svg
-|   |       |   |-- king_of_spades2.svg
-|   |       |   |-- queen_of_clubs2.svg
-|   |       |   |-- queen_of_diamonds2.svg
-|   |       |   |-- queen_of_hearts2.svg
-|   |       |   `-- queen_of_spades2.svg
+|   |       |   |-- clubs_10.svg
+|   |       |   |-- clubs_2.svg
+|   |       |   |-- clubs_3.svg
+|   |       |   |-- clubs_4.svg
+|   |       |   |-- clubs_5.svg
+|   |       |   |-- clubs_6.svg
+|   |       |   |-- clubs_7.svg
+|   |       |   |-- clubs_8.svg
+|   |       |   |-- clubs_9.svg
+|   |       |   |-- clubs_ace.svg
+|   |       |   |-- diamonds_10.svg
+|   |       |   |-- diamonds_2.svg
+|   |       |   |-- diamonds_3.svg
+|   |       |   |-- diamonds_4.svg
+|   |       |   |-- diamonds_5.svg
+|   |       |   |-- diamonds_6.svg
+|   |       |   |-- diamonds_7.svg
+|   |       |   |-- diamonds_8.svg
+|   |       |   |-- diamonds_9.svg
+|   |       |   |-- diamonds_ace.svg
+|   |       |   |-- hearts_10.svg
+|   |       |   |-- hearts_2.svg
+|   |       |   |-- hearts_3.svg
+|   |       |   |-- hearts_4.svg
+|   |       |   |-- hearts_5.svg
+|   |       |   |-- hearts_6.svg
+|   |       |   |-- hearts_7.svg
+|   |       |   |-- hearts_8.svg
+|   |       |   |-- hearts_9.svg
+|   |       |   |-- hearts_ace.svg
+|   |       |   |-- spades_10.svg
+|   |       |   |-- spades_2.svg
+|   |       |   |-- spades_3.svg
+|   |       |   |-- spades_4.svg
+|   |       |   |-- spades_5.svg
+|   |       |   |-- spades_6.svg
+|   |       |   |-- spades_7.svg
+|   |       |   |-- spades_8.svg
+|   |       |   `-- spades_9.svg
 |   |       `-- nl
-|   |           |-- 10_of_clubs.svg
-|   |           |-- 10_of_diamonds.svg
-|   |           |-- 10_of_hearts.svg
-|   |           |-- 10_of_spades.svg
-|   |           |-- 2_of_clubs.svg
-|   |           |-- 2_of_diamonds.svg
-|   |           |-- 2_of_hearts.svg
-|   |           |-- 2_of_spades.svg
-|   |           |-- 3_of_clubs.svg
-|   |           |-- 3_of_diamonds.svg
-|   |           |-- 3_of_hearts.svg
-|   |           |-- 3_of_spades.svg
-|   |           |-- 4_of_clubs.svg
-|   |           |-- 4_of_diamonds.svg
-|   |           |-- 4_of_hearts.svg
-|   |           |-- 4_of_spades.svg
-|   |           |-- 5_of_clubs.svg
-|   |           |-- 5_of_diamonds.svg
-|   |           |-- 5_of_hearts.svg
-|   |           |-- 5_of_spades.svg
-|   |           |-- 6_of_clubs.svg
-|   |           |-- 6_of_diamonds.svg
-|   |           |-- 6_of_hearts.svg
-|   |           |-- 6_of_spades.svg
-|   |           |-- 7_of_clubs.svg
-|   |           |-- 7_of_diamonds.svg
-|   |           |-- 7_of_hearts.svg
-|   |           |-- 7_of_spades.svg
-|   |           |-- 8_of_clubs.svg
-|   |           |-- 8_of_diamonds.svg
-|   |           |-- 8_of_hearts.svg
-|   |           |-- 8_of_spades.svg
-|   |           |-- 9_of_clubs.svg
-|   |           |-- 9_of_diamonds.svg
-|   |           |-- 9_of_hearts.svg
-|   |           |-- 9_of_spades.svg
-|   |           |-- ace_of_clubs.svg
-|   |           |-- ace_of_diamonds.svg
-|   |           |-- ace_of_hearts.svg
-|   |           |-- ace_of_spades2.svg
-|   |           |-- jack_of_clubs2.svg
-|   |           |-- jack_of_diamonds2.svg
-|   |           |-- jack_of_hearts2.svg
-|   |           |-- jack_of_spades2.svg
-|   |           |-- king_of_clubs2.svg
-|   |           |-- king_of_diamonds2.svg
-|   |           |-- king_of_hearts2.svg
-|   |           |-- king_of_spades2.svg
-|   |           |-- queen_of_clubs2.svg
-|   |           |-- queen_of_diamonds2.svg
-|   |           |-- queen_of_hearts2.svg
-|   |           `-- queen_of_spades2.svg
+|   |           |-- clubs_10.svg
+|   |           |-- clubs_2.svg
+|   |           |-- clubs_3.svg
+|   |           |-- clubs_4.svg
+|   |           |-- clubs_5.svg
+|   |           |-- clubs_6.svg
+|   |           |-- clubs_7.svg
+|   |           |-- clubs_8.svg
+|   |           |-- clubs_9.svg
+|   |           |-- clubs_ace.svg
+|   |           |-- diamonds_10.svg
+|   |           |-- diamonds_2.svg
+|   |           |-- diamonds_3.svg
+|   |           |-- diamonds_4.svg
+|   |           |-- diamonds_5.svg
+|   |           |-- diamonds_6.svg
+|   |           |-- diamonds_7.svg
+|   |           |-- diamonds_8.svg
+|   |           |-- diamonds_9.svg
+|   |           |-- diamonds_ace.svg
+|   |           |-- hearts_10.svg
+|   |           |-- hearts_2.svg
+|   |           |-- hearts_3.svg
+|   |           |-- hearts_4.svg
+|   |           |-- hearts_5.svg
+|   |           |-- hearts_6.svg
+|   |           |-- hearts_7.svg
+|   |           |-- hearts_8.svg
+|   |           |-- hearts_9.svg
+|   |           |-- hearts_ace.svg
+|   |           |-- spades_10.svg
+|   |           |-- spades_2.svg
+|   |           |-- spades_3.svg
+|   |           |-- spades_4.svg
+|   |           |-- spades_5.svg
+|   |           |-- spades_6.svg
+|   |           |-- spades_7.svg
+|   |           |-- spades_8.svg
+|   |           `-- spades_9.svg
 |   `-- wasm
 |       `-- dds.wasm
 |-- README.md
 |-- src
 |   |-- App.tsx
 |   |-- engine
+|   |   |-- ai
+|   |   |   |-- ddsStrategy.ts
+|   |   |   |-- index.ts
+|   |   |   `-- playPipeline.ts
+|   |   |-- biddingAnalysis.ts
+|   |   |-- biddingEngine.ts
+|   |   |-- biddingTactics.ts
 |   |   |-- bidding.ts
+|   |   |-- conventions
+|   |   |   |-- jacobyRules.ts
+|   |   |   |-- overcallRules.ts
+|   |   |   |-- preemptRules.ts
+|   |   |   `-- staymanRules.ts
 |   |   |-- dealer.ts
 |   |   |-- double-dummy.ts
 |   |   |-- evaluator.ts
@@ -893,6 +848,11 @@
 |   |   |-- pair-scoring.ts
 |   |   |-- pair-tournament-orchestration.ts
 |   |   |-- pbn.ts
+|   |   |-- players
+|   |   |   |-- humanPlayer.ts
+|   |   |   |-- index.ts
+|   |   |   |-- player.ts
+|   |   |   `-- robotPlayer.ts
 |   |   |-- play-record.ts
 |   |   |-- play.ts
 |   |   |-- random.ts
@@ -902,6 +862,9 @@
 |   |   |-- scoring.ts
 |   |   |-- shuffle.ts
 |   |   |-- swiss.ts
+|   |   |-- table
+|   |   |   |-- gameTable.ts
+|   |   |   `-- index.ts
 |   |   |-- team-scoring.ts
 |   |   |-- tournament-orchestration.ts
 |   |   |-- tournament.ts
@@ -933,20 +896,42 @@
 |   |   |-- tournament-orchestration.ts
 |   |   |-- tournament.ts
 |   |   `-- wedstrijd-scoring.ts
-|   `-- ui
-|       |-- BoardTable.tsx
-|       |-- bridgeConstants.ts
-|       |-- Card.tsx
-|       |-- components
-|       |   |-- BiddingBox.tsx
-|       |   |-- GameTable.tsx
-|       |   `-- PlayTable.tsx
-|       |-- HandView.tsx
-|       |-- Header.tsx
-|       `-- TournamentView.tsx
+|   |-- ui
+|   |   |-- BoardTable.tsx
+|   |   |-- bridgeConstants.ts
+|   |   |-- Card.tsx
+|   |   |-- components
+|   |   |   |-- BiddingAnalysisModal.tsx
+|   |   |   |-- BiddingBox.tsx
+|   |   |   |-- BiddingHistory.tsx
+|   |   |   |-- ConventionManagerView.tsx
+|   |   |   |-- GameTable.tsx
+|   |   |   |-- PbnModal.tsx
+|   |   |   |-- PlayerPreferencesModal.tsx
+|   |   |   |-- PlayTable.tsx
+|   |   |   `-- ScoreScreen.tsx
+|   |   |-- HandView.tsx
+|   |   |-- Header.tsx
+|   |   `-- TournamentView.tsx
+|   `-- utils
+|       |-- cardAssets.ts
+|       `-- playerPreferences.ts
 |-- test
+|   |-- ai-play-pipeline.test.ts
+|   |-- bidding-3layers.test.ts
+|   |-- bidding-ai-table-integration.test.tsx
+|   |-- bidding-analysis.test.tsx
 |   |-- bidding-box.test.tsx
+|   |-- bidding-competitive.test.ts
+|   |-- bidding-context-response.test.ts
+|   |-- bidding-conventions.test.ts
+|   |-- bidding-engine.test.ts
+|   |-- bidding-tactics.test.ts
 |   |-- bidding.test.ts
+|   |-- bidding-ui-koppeling.test.tsx
+|   |-- card-assets.test.tsx
+|   |-- convention-manager-view.test.tsx
+|   |-- dds-strategy.test.ts
 |   |-- dealer.test.ts
 |   |-- double-dummy.test.ts
 |   |-- empty.test.ts
@@ -960,18 +945,30 @@
 |   |   |-- OptimumResultTable.pbn
 |   |   `-- Spring Festival May 1970 - Cleveland, OH.pbn
 |   |-- game-flow.test.tsx
+|   |-- game-table.test.ts
 |   |-- howell-movements.test.ts
 |   |-- integration.test.ts
 |   |-- pair-movements.test.ts
 |   |-- pair-scoring.test.ts
 |   |-- pair-tournament-orchestration.test.ts
 |   |-- pbn.test.ts
+|   |-- players.test.ts
+|   |-- play-hand-visibility.test.tsx
+|   |-- play-noord-fixed-ui.test.tsx
 |   |-- play-record.test.ts
 |   |-- play-table.test.tsx
 |   |-- play.test.ts
+|   |-- play-trick-delay-score.test.tsx
+|   |-- play-ui-koppeling.test.tsx
+|   |-- play-ui-windroos.test.tsx
 |   |-- round-robin-orchestration.test.ts
 |   |-- round-robin.test.ts
 |   |-- scoring.test.ts
+|   |-- sessie-49-play-stabilisatie.test.tsx
+|   |-- sessie-57-speeltafel-stabilisatie.test.tsx
+|   |-- sessie-58-gecomprimeerde-biedbox.test.tsx
+|   |-- sessie-60-player-preferences.test.tsx
+|   |-- sessie-62-bidding-bugfix.test.ts
 |   |-- shuffle.test.ts
 |   |-- swiss.test.ts
 |   |-- team-scoring.test.ts
@@ -981,4 +978,4 @@
 |-- tsconfig.json
 `-- vite.config.ts
 
-35 directories, 947 files
+42 directories, 937 files

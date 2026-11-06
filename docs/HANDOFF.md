@@ -74,8 +74,16 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Integratie Bied-AI met de Speeltafel & Biedbox                                                                                                                                                                                                                                                                                                                                                                                  | ✅ Sessie 56 afgerond  - 5 tests                                                                                                                                                   |
 | Plan de Campagne: Visuele Rust, Bied-Analyse & Personalisatie (Sessies 57 t/m 61):<br/>-  Sessie 57 (Iteratie 1): Speeltafel Stabilisatie & Rust<br/>-  Sessie 58 (Iteratie 2): Gecomprimeerde Biedbox & Overzicht<br/>-  Sessie 59 (Iteratie 3): Het Bied-Analyse Scherm (Popup)<br/>-  Sessie 60 (Iteratie 4): Voorkeuren, Taal & Sorteervolgorde<br/>-  Sessie 61 (Iteratie 5): Kaartbeelden Kiezen & Consistente Naamgeving | ✅ Sessie 57 afgerond  - 5 tests<br/>✅ Sessie 58 afgerond  - 5 tests<br/>✅ Sessie 59 afgerond  - 10 tests<br/>✅ Sessie 60 afgerond  - 10 tests<br/>✅ Sessie 61 afgerond  - 7 tests |
 | Bugfix Biedmotor: Zwakke Twee / Openingslogica                                                                                                                                                                                                                                                                                                                                                                                  | ✅ Sessie 62 afgerond  - 5 tests                                                                                                                                                   |
+| Ergonomie: Slagdelay met Bevestigingsoptie & OW-spel Weergave                                                                                                                                                                                                                                                                                                                                                                   | ✅ Sessie 63 afgerond  - 6 tests                                                                                                                                                   |
 |                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                   |
-|                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                   |
+|||
+|||
+|||
+|||
+|||
+|||
+|||
+|||
 
 **Verifieer de staat altijd zelf** voordat je verdergaat:
 
@@ -153,7 +161,7 @@ De plekken van bugs en wensen:
 
 ## 7. Volgende stap(pen):
 
-Sessie 63 — Ergonomie: Slagdelay met Bevestigingsoptie & OW-spel Weergave
+Sessie 64 — Afspel-AI / Derde Man Logica Versterken
 
 ## 8. Proceslessen
 
