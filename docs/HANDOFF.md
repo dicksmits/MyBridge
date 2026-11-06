@@ -158,7 +158,8 @@ Plan de Campagne: Visuele Rust, Bied-Analyse & Personalisatie (Sessies 57 t/m 61
 - [x] Sessie 57 (Iteratie 1): Speeltafel Stabilisatie & Rust
   5 tests
 
-- [ ] Sessie 58 (Iteratie 2): Gecomprimeerde Biedbox & Overzicht
+- [x] Sessie 58 (Iteratie 2): Gecomprimeerde Biedbox & Overzicht
+  5 tests
 
 - [ ] Sessie 59 (Iteratie 3): Het Bied-Analyse Scherm (Popup)
 

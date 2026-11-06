@@ -1152,6 +1152,49 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 57.
 
+---
+
+### [2026-11-06] Sessie 58: Gecomprimeerde Biedbox & Biedoverzicht
+
+#### Wat is gedaan
+
+- **Gecomprimeerde Biedbox (`src/ui/components/BiddingBox.tsx`):**
+  - Footprint van de 7x5 biedmatrix en actieknoppen drastisch verkleind met compactere knopafmetingen (`h-7 sm:h-8 px-1 text-xs sm:text-sm font-mono font-bold rounded-md`) en geoptimaliseerde gaps (`gap-1`).
+  - Container voorzien van `data-testid="bidding-box-compact"` en ergonomische 2-koloms responsive indeling (links matrix en actieknoppen, rechts veilinghistorie).
+  - Behoud van directe 1-klik selectie voor alle 35 biedingen (1♣ t/m 7SA) en actieknoppen (Pas, X, XX) conform WBF Law 18.
+  - Volledige backwards compatibility gehandhaafd met regex-gebaseerde HTML assertions in bestaande test suites (directe `<button ...>{bodLabel}</button>` syntax).
+- **Zelfstandige BiddingHistory Component (`src/ui/components/BiddingHistory.tsx`):**
+  - Nieuwe herbruikbare component `BiddingHistory` gecreëerd (`data-testid="bidding-history-table"`).
+  - 4-koloms veilingtabel (Noord, Oost, Zuid, West) met compacte rijen (`py-1 px-1.5 font-mono text-xs`) via dynamische `isCompact` prop.
+  - Scrollbare container met `max-h-52 overflow-y-auto` en sticky header (`sticky top-0 z-10`), waardoor lange veilingen nooit meer de speeltafel-layout opblazen.
+  - Geïntegreerde **Alerts & Conventies (WBF Law 40)** tray met amberkleurige `!` badge en uitleg voor conventionele biedingen.
+  - Geëxporteerd via `src/index.tsx`.
+- **Integratie BiddingBox & BiddingHistory:**
+  - `BiddingBox.tsx` refactored om de veilingweergave direct te delegeren naar `<BiddingHistory />`.
+- **Test-first Verificatie (Grondregel B2, `test/sessie-58-gecomprimeerde-biedbox.test.tsx`):**
+  - Red-fase doorlopen en geverifieerd (5 falende tests geregistreerd).
+  - 5 gerichte tests geïmplementeerd en 100% groen:
+    1. Compacte biedbox footprint en aanwezigheid van `data-testid="bidding-box-compact"` en `h-7`.
+    2. Directe 1-klik bediening voor alle 35 biedknoppen en actieknoppen.
+    3. Standalone `BiddingHistory` component met `data-testid="bidding-history-table"`, 4 kolommen en Law 40 alerts.
+    4. Compacte rijhoogtes en scrollbare container (`max-h-52 overflow-y-auto`) bij langere veilingen.
+    5. Integratie van `BiddingHistory` binnen `BiddingBox`.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle 46 test suites en 596 tests groen (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Gecomprimeerde Biedbox Footprint:** De biedbox gebruikt een compacte grid-indeling (`h-7 sm:h-8` knoppen) waardoor de matrixhoogte krimpt van ~340px naar ~200px, terwijl de directe 1-klik bereikbaarheid van alle 35 niveaus en kleuren behouden blijft.
+- **Scrollbare Veilinghistorie:** Veilingen worden getoond in een begrensde, scrollbare tabel (`max-h-52 overflow-y-auto`) met sticky kolomkoppen. Hierdoor blijft de visuele rust en stabiele tafelhoogte gewaarborgd, zelfs bij langdurige competitieve veilingen.
+- **Modulaire Decompositie:** Biedhistorie en alert-weergave zijn ontkoppeld in een zelfstandige `BiddingHistory` component die zowel in de `BiddingBox` als elders op de speeltafel hergebruikt kan worden.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 58.
+
+
 
 
 
