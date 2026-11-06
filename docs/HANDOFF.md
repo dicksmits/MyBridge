@@ -151,9 +151,19 @@ De plekken van bugs en wensen:
 
 ---
 
-## 7. Volgende stap:
+## 7. Volgende stap(pen):
 
-Sessie 57: ?
+Plan de Campagne: Visuele Rust, Bied-Analyse & Personalisatie (Sessies 57 t/m 61):
+
+- [ ] Sessie 57 (Iteratie 1): Speeltafel Stabilisatie & Rust
+
+- [ ] Sessie 58 (Iteratie 2): Gecomprimeerde Biedbox & Overzicht
+
+- [ ] Sessie 59 (Iteratie 3): Het Bied-Analyse Scherm (Popup)
+
+- [ ] Sessie 60 (Iteratie 4): Voorkeuren, Taal & Sorteervolgorde
+
+- [ ] Sessie 61 (Iteratie 5): Kaartbeelden Kiezen & Consistente Naamgeving
 
 ## 8. Proceslessen
 
