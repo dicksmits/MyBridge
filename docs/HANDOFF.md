@@ -162,9 +162,10 @@ Plan de Campagne: Visuele Rust, Bied-Analyse & Personalisatie (Sessies 57 t/m 61
   5 tests
 
 - [x] Sessie 59 (Iteratie 3): Het Bied-Analyse Scherm (Popup)
-  10 test
+  10 tests
 
-- [ ] Sessie 60 (Iteratie 4): Voorkeuren, Taal & Sorteervolgorde
+- [x] Sessie 60 (Iteratie 4): Voorkeuren, Taal & Sorteervolgorde
+  10 tests
 
 - [ ] Sessie 61 (Iteratie 5): Kaartbeelden Kiezen & Consistente Naamgeving
 

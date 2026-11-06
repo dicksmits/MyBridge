@@ -1238,6 +1238,66 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 59.
 
+---
+
+#### [2026-11-06] Sessie 60: Voorkeuren, Taal & Sorteervolgorde (Menselijke Speler)
+
+#### Wat is gedaan
+
+- **Speler-Voorkeuren & Sorteermodule (`src/utils/playerPreferences.ts`):**
+  - Interfaces `PlayerPreferences`, `SorteerOptie` (`'standaard'` | `'kleurlengte'` | `'hcp'`), `KleurVolgordeOptie` (`'shrk'` | `'shkr'` | `'khsr'`), `KaartRichtingOptie` (`'hoog_naar_laag'` | `'laag_naar_hoog'`) en `TaalOptie` (`'nl'` | `'en'`) gedefinieerd.
+  - Functie `getStoredPreferences()`: haalt opgeslagen voorkeuren veilig op uit `localStorage` met terugval op `DEFAULT_PREFERENCES` (`{ sorteervolgorde: 'standaard', kleurVolgorde: 'shrk', kaartRichting: 'hoog_naar_laag', taal: 'nl' }`).
+  - Functie `savePreferences()`: slaat keuzes op in `localStorage`.
+  - Functie `sorteerHand(hand, voorkeur)`:
+    - **Sorteermodus**:
+      - **`'standaard'`**: Per kleur volgens gekozen kleurvolgorde en kaartrichting.
+      - **`'kleurlengte'`**: Langste kleur voorop (bijv. 5x ♠ voor 4x ♦), bij gelijke lengte de gekozen kleurvolgorde en kaartrichting.
+      - **`'hcp'`**: Plaatst de hoogste Milton Work HCP kaarten (Azen, Heren, Vrouwen, Boeren) voorop over de hele hand.
+    - **Kleurvolgorde (van links naar rechts)**:
+      - `1a. shrk`: Schoppen, Harten, Ruiten, Klaveren (♠ ♥ ♦ ♣).
+      - `1b. shkr`: Schoppen, Harten, Klaveren, Ruiten (♠ ♥ ♣ ♦ — afwisselend zwart/rood).
+      - `1c. khsr`: Klaveren, Harten, Schoppen, Ruiten (♣ ♥ ♠ ♦ — afwisselend zwart/rood).
+    - **Kaartvolgorde binnen een kleur (van links naar rechts)**:
+      - `2a. laag naar hoog`: 2, 3, 4, 5, 6, 7, 8, 9, 10, Boer, Vrouw, Heer, Aas.
+      - `2b. hoog naar laag`: Aas, Heer, Vrouw, Boer, 10, 9, 8, 7, 6, 5, 4, 3, 2.
+- **UI Component Voorkeuren Modal (`src/ui/components/PlayerPreferencesModal.tsx`):**
+  - Instellingenmenu met `data-testid="player-preferences-modal"`.
+  - Visuele keuzekaarten voor sorteermodus (Standaard, Op Kleurlengte, Op HCP-waarde), kleurvolgorde (shrk, shkr, khsr), kaartrichting binnen kleur (Hoog naar Laag, Laag naar Hoog) en taalselectie (Nederlands / English).
+  - Actieknoppen `data-testid="save-preferences-btn"` en `data-testid="close-preferences-btn"`.
+- **Koppeling met de Speeltafel (`src/ui/components/GameTable.tsx`):**
+  - Instellingenknop met `Settings` icoon (`data-testid="open-settings-btn"`) toegevoegd aan de topbar van de speeltafel.
+  - Laadt voorkeuren bij opstarten en past `sorteerHand(handen[mensPositie], preferences)` direct toe op de getoonde kaarten in de hand van Zuid.
+  - Bij opslaan in de `PlayerPreferencesModal` worden de nieuwe voorkeuren opgeslagen in `localStorage` en wordt de hand van Zuid direct hergesorteerd.
+  - Exporteert de modal en voorkeuren-helpers via `src/index.tsx`.
+- **Test-first Verificatie (Grondregel B2, `test/sessie-60-player-preferences.test.tsx`):**
+  - Red-fase doorlopen en geverifieerd.
+  - 10 gerichte unit & integratietests geïmplementeerd en 100% groen:
+    1. Sortering op `shrk` (♠ ♥ ♦ ♣).
+    2. Sortering op `shkr` (♠ ♥ ♣ ♦).
+    3. Sortering op `khsr` (♣ ♥ ♠ ♦).
+    4. Sortering binnen kleur van `laag naar hoog` (2 t/m Aas).
+    5. Sortering binnen kleur van `hoog naar laag` (Aas t/m 2).
+    6. Sortering van de hand op `kleurlengte`.
+    7. Sortering van de hand op `hcp`.
+    8. Standswijze ophaalfunctie `getStoredPreferences` uit `localStorage`.
+    9. Opslaan en ophalen van gewijzigde voorkeuren via `savePreferences`.
+    10. Renderen van `PlayerPreferencesModal` met alle instellingsopties en knoppen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle 48 test suites en 611 tests groen (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Gepersonaliseerde Hand-weergave**: Spelers kunnen hun hand-sortering afstemmen op hun eigen speelstijl met specifieke kleurvolgordes (`♠♥♦♣`, `♠♥♣♦` of `♣♥♠♦`) en kaartrichtingen (Hoog naar Laag of Laag naar Hoog).
+- **Gepersisteerde Voorkeuren**: Voorkeuren worden automatisch bewaard in `localStorage` zodat de gekozen sorteervolgorde, kaartrichting en taal behouden blijven bij nieuwe spelsessies.
+- **Toegankelijke Speeltafel Integratie**: Een duidelijke `Voorkeuren` knop in de speeltafel-topbar geeft op elk moment direct toegang tot het instellingenmenu.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 60.
+
+
 
 
 

@@ -27,7 +27,14 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Settings } from 'lucide-react';
+import {
+  type PlayerPreferences,
+  getStoredPreferences,
+  savePreferences,
+  sorteerHand,
+} from '../../utils/playerPreferences';
+import { PlayerPreferencesModal } from './PlayerPreferencesModal';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
 
@@ -228,6 +235,16 @@ export function GameTable({
   const actueleTrickDelayRef = useRef<number>(trickDelayMs);
   actueleTrickDelayRef.current = actueleTrickDelay;
   const volgendeSlagResolverRef = useRef<(() => void) | null>(null);
+
+  const [preferences, setPreferences] = useState<PlayerPreferences>(() =>
+    getStoredPreferences()
+  );
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+
+  const handleSavePreferences = (newPrefs: PlayerPreferences) => {
+    savePreferences(newPrefs);
+    setPreferences(newPrefs);
+  };
 
   const mensSpelerRef = useRef<MensSpeler | null>(null);
   const engineTafelRef = useRef<EngineGameTable | null>(engineTable ?? null);
@@ -613,14 +630,27 @@ export function GameTable({
             ? 'Veilingfase (WBF Law 17-22)'
             : 'Slagenspel Simulator (WBF Law 44)'}
         </span>
-        <button
-          type="button"
-          onClick={handleNieuwSpel}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Nieuw Spel Herstarten</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="open-settings-btn"
+            onClick={() => setIsSettingsOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+            title="Speler Voorkeuren & Sorteervolgorde"
+          >
+            <Settings className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Voorkeuren</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNieuwSpel}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Nieuw Spel Herstarten</span>
+          </button>
+        </div>
       </div>
 
       {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
@@ -632,6 +662,8 @@ export function GameTable({
             gever={gever}
             onDoeBod={handleDoeBod}
             isVergrendeld={isVergrendeld}
+            handen={handen}
+            deal={deal}
           />
 
           {/* Kaarten van de menselijke speler tijdens de veiling conform Law 16 */}
@@ -643,12 +675,15 @@ export function GameTable({
                   ? '(Jouw beurt voor bod)'
                   : `(Wachten op bod van ${actieveSpeler})`}
               </span>
-              <span className="text-xs text-emerald-200/80 font-mono">
-                {handen[mensPositie]?.length ?? 0} kaarten
+              <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
+                <span>{handen[mensPositie]?.length ?? 0} kaarten</span>
+                <span className="text-[10px] text-emerald-300/60 uppercase">
+                  ({preferences.sorteervolgorde})
+                </span>
               </span>
             </div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap p-3 bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60">
-              {sorteerKaarten(handen[mensPositie] ?? []).map((k) => (
+              {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
                 <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="md" />
               ))}
             </div>
@@ -709,6 +744,15 @@ export function GameTable({
             Deel Nieuw Spel
           </button>
         </div>
+      )}
+
+      {/* Speler Voorkeuren Modal */}
+      {isSettingsOpen && (
+        <PlayerPreferencesModal
+          preferences={preferences}
+          onSave={handleSavePreferences}
+          onClose={() => setIsSettingsOpen(false)}
+        />
       )}
     </div>
   );

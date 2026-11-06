@@ -1,0 +1,196 @@
+import { Kleur, Rang, type Hand, type Kaart } from '../types/cards';
+
+export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
+export type KleurVolgordeOptie = 'shrk' | 'shkr' | 'khsr';
+export type KaartRichtingOptie = 'hoog_naar_laag' | 'laag_naar_hoog';
+export type TaalOptie = 'nl' | 'en';
+
+export interface PlayerPreferences {
+  sorteervolgorde: SorteerOptie;
+  kleurVolgorde?: KleurVolgordeOptie;
+  kaartRichting?: KaartRichtingOptie;
+  taal: TaalOptie;
+}
+
+export const DEFAULT_PREFERENCES: PlayerPreferences = {
+  sorteervolgorde: 'standaard',
+  kleurVolgorde: 'shrk',
+  kaartRichting: 'hoog_naar_laag',
+  taal: 'nl',
+};
+
+const STORAGE_KEY = 'mybridge_player_preferences';
+
+const KLEUR_RANG_MAPS: Record<KleurVolgordeOptie, Record<Kleur, number>> = {
+  shrk: {
+    [Kleur.Schoppen]: 4,
+    [Kleur.Harten]: 3,
+    [Kleur.Ruiten]: 2,
+    [Kleur.Klaveren]: 1,
+  },
+  shkr: {
+    [Kleur.Schoppen]: 4,
+    [Kleur.Harten]: 3,
+    [Kleur.Klaveren]: 2,
+    [Kleur.Ruiten]: 1,
+  },
+  khsr: {
+    [Kleur.Klaveren]: 4,
+    [Kleur.Harten]: 3,
+    [Kleur.Schoppen]: 2,
+    [Kleur.Ruiten]: 1,
+  },
+};
+
+const RANG_WAARDEN: Record<Rang, number> = {
+  [Rang.Aas]: 14,
+  [Rang.Heer]: 13,
+  [Rang.Vrouw]: 12,
+  [Rang.Boer]: 11,
+  [Rang.Tien]: 10,
+  [Rang.Negen]: 9,
+  [Rang.Acht]: 8,
+  [Rang.Zeven]: 7,
+  [Rang.Zes]: 6,
+  [Rang.Vijf]: 5,
+  [Rang.Vier]: 4,
+  [Rang.Drie]: 3,
+  [Rang.Twee]: 2,
+};
+
+function getLocalStorage(): Storage | null {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    return window.localStorage;
+  }
+  if (typeof globalThis !== 'undefined' && (globalThis as unknown as { localStorage?: Storage }).localStorage) {
+    return (globalThis as unknown as { localStorage: Storage }).localStorage;
+  }
+  return null;
+}
+
+/**
+ * Haalt opgeslagen voorkeuren op uit localStorage met veilige fallback op standaarden.
+ */
+export function getStoredPreferences(): PlayerPreferences {
+  const storage = getLocalStorage();
+  if (!storage) {
+    return { ...DEFAULT_PREFERENCES };
+  }
+  try {
+    const json = storage.getItem(STORAGE_KEY);
+    if (!json) {
+      return { ...DEFAULT_PREFERENCES };
+    }
+    const parsed = JSON.parse(json) as Partial<PlayerPreferences>;
+    return {
+      sorteervolgorde:
+        parsed.sorteervolgorde === 'kleurlengte' ||
+        parsed.sorteervolgorde === 'hcp' ||
+        parsed.sorteervolgorde === 'standaard'
+          ? parsed.sorteervolgorde
+          : DEFAULT_PREFERENCES.sorteervolgorde,
+      kleurVolgorde:
+        parsed.kleurVolgorde === 'shkr' ||
+        parsed.kleurVolgorde === 'khsr' ||
+        parsed.kleurVolgorde === 'shrk'
+          ? parsed.kleurVolgorde
+          : DEFAULT_PREFERENCES.kleurVolgorde,
+      kaartRichting:
+        parsed.kaartRichting === 'laag_naar_hoog'
+          ? 'laag_naar_hoog'
+          : DEFAULT_PREFERENCES.kaartRichting,
+      taal: parsed.taal === 'en' ? 'en' : 'nl',
+    };
+  } catch {
+    return { ...DEFAULT_PREFERENCES };
+  }
+}
+
+/**
+ * Slaat speler-voorkeuren op in localStorage.
+ */
+export function savePreferences(preferences: PlayerPreferences): void {
+  const storage = getLocalStorage();
+  if (!storage) {
+    return;
+  }
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+  } catch {
+    // Negeer eventuele quota of opslag-fouten
+  }
+}
+
+/**
+ * Sorteert een hand volgens de gekozen spelervoorkeur.
+ */
+export function sorteerHand(
+  hand: Hand,
+  voorkeur: PlayerPreferences = DEFAULT_PREFERENCES
+): Hand {
+  const kopiie: Kaart[] = [...hand];
+  const kleurMap = KLEUR_RANG_MAPS[voorkeur.kleurVolgorde ?? 'shrk'];
+  const isLaagNaarHoog = voorkeur.kaartRichting === 'laag_naar_hoog';
+
+  if (voorkeur.sorteervolgorde === 'hcp') {
+    // Sorteer primair op kaartrang (Aas eerst of Twee eerst afhankelijk van kaartRichting), secundair op kleur
+    kopiie.sort((a, b) => {
+      const wa = RANG_WAARDEN[a.rang] ?? 0;
+      const wb = RANG_WAARDEN[b.rang] ?? 0;
+      if (wa !== wb) {
+        return isLaagNaarHoog ? wa - wb : wb - wa;
+      }
+      const ka = kleurMap[a.kleur] ?? 0;
+      const kb = kleurMap[b.kleur] ?? 0;
+      return kb - ka;
+    });
+    return kopiie;
+  }
+
+  if (voorkeur.sorteervolgorde === 'kleurlengte') {
+    // Bepaal kleurlengte per kleur
+    const kleurlengtes: Record<Kleur, number> = {
+      [Kleur.Schoppen]: 0,
+      [Kleur.Harten]: 0,
+      [Kleur.Ruiten]: 0,
+      [Kleur.Klaveren]: 0,
+    };
+    for (const k of hand) {
+      kleurlengtes[k.kleur] += 1;
+    }
+
+    kopiie.sort((a, b) => {
+      const la = kleurlengtes[a.kleur] ?? 0;
+      const lb = kleurlengtes[b.kleur] ?? 0;
+      if (la !== lb) {
+        return lb - la; // Langste kleur eerst
+      }
+      // Bij gelijke lengte: volgens gekozen kleurvolgorde
+      const ka = kleurMap[a.kleur] ?? 0;
+      const kb = kleurMap[b.kleur] ?? 0;
+      if (ka !== kb) {
+        return kb - ka;
+      }
+      // Binnen de kleur: hoog naar laag of laag naar hoog
+      const wa = RANG_WAARDEN[a.rang] ?? 0;
+      const wb = RANG_WAARDEN[b.rang] ?? 0;
+      return isLaagNaarHoog ? wa - wb : wb - wa;
+    });
+
+    return kopiie;
+  }
+
+  // Standaard sortering volgens gekozen kleurvolgorde en kaartrichting
+  kopiie.sort((a, b) => {
+    const ka = kleurMap[a.kleur] ?? 0;
+    const kb = kleurMap[b.kleur] ?? 0;
+    if (ka !== kb) {
+      return kb - ka;
+    }
+    const wa = RANG_WAARDEN[a.rang] ?? 0;
+    const wb = RANG_WAARDEN[b.rang] ?? 0;
+    return isLaagNaarHoog ? wa - wb : wb - wa;
+  });
+
+  return kopiie;
+}
