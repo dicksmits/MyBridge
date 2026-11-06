@@ -635,19 +635,19 @@ export function GameTable({
           />
 
           {/* Kaarten van de menselijke speler tijdens de veiling conform Law 16 */}
-          <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl space-y-3">
+          <div className="p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
                 Hand van {mensPositie}{' '}
                 {actieveSpeler === mensPositie
                   ? '(Jouw beurt voor bod)'
                   : `(Wachten op bod van ${actieveSpeler})`}
               </span>
-              <span className="text-xs text-slate-400 font-mono">
+              <span className="text-xs text-emerald-200/80 font-mono">
                 {handen[mensPositie]?.length ?? 0} kaarten
               </span>
             </div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+            <div className="flex items-center justify-center gap-1.5 flex-wrap p-3 bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60">
               {sorteerKaarten(handen[mensPositie] ?? []).map((k) => (
                 <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="md" />
               ))}

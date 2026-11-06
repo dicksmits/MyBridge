@@ -62,13 +62,13 @@ function getSpelerTypeBadge(
   const isMens = types?.[speler] === 'mens' || (!types?.[speler] && speler === mensPos);
   if (isMens) {
     return (
-      <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-emerald-600/90 text-white font-medium tracking-wide shadow-xs">
+      <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-emerald-700 text-emerald-100 font-medium tracking-wide shadow-xs">
         Speler (Jij)
       </span>
     );
   }
   return (
-    <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-slate-700/90 text-slate-300 font-medium tracking-wide shadow-xs">
+    <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-[#143820] text-emerald-300 font-medium tracking-wide border border-[#2d6a42]/40 shadow-xs">
       Robot
     </span>
   );
@@ -719,43 +719,43 @@ export function PlayTable({
       </div>
 
       {/* Groene Speeltafel (Felt table arena) */}
-      <div className="relative p-6 sm:p-8 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden min-h-[460px]">
-        <div className="absolute inset-0 bg-radial from-emerald-950/60 to-slate-950/90 pointer-events-none" />
+      <div className="relative p-6 sm:p-8 rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden min-h-[460px]">
+        <div className="absolute inset-0 bg-radial from-[#318549]/70 via-[#246637]/80 to-[#184524]/90 pointer-events-none" />
 
         {/* Slagentellers aan de randen (Oost-West links, Noord-Zuid rechts) */}
         <div
           data-testid="wbf-art-65-rand-ow"
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 shadow-lg text-center min-w-[52px]"
+          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]"
           title="Slagen Oost-West"
         >
-          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">OW</span>
-          <span className="text-xl sm:text-2xl font-black text-amber-400 font-mono leading-none my-0.5">
+          <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">OW</span>
+          <span className="text-xl sm:text-2xl font-black text-amber-300 font-mono leading-none my-0.5">
             {slagenStand.ow}
           </span>
-          <span className="text-[9px] text-slate-500 uppercase tracking-tighter">slagen</span>
+          <span className="text-[9px] text-emerald-300/70 uppercase tracking-tighter">slagen</span>
         </div>
 
         <div
           data-testid="wbf-art-65-rand-nz"
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 shadow-lg text-center min-w-[52px]"
+          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]"
           title="Slagen Noord-Zuid"
         >
-          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">NZ</span>
-          <span className="text-xl sm:text-2xl font-black text-emerald-400 font-mono leading-none my-0.5">
+          <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">NZ</span>
+          <span className="text-xl sm:text-2xl font-black text-emerald-300 font-mono leading-none my-0.5">
             {slagenStand.nz}
           </span>
-          <span className="text-[9px] text-slate-500 uppercase tracking-tighter">slagen</span>
+          <span className="text-[9px] text-emerald-300/70 uppercase tracking-tighter">slagen</span>
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto flex flex-col justify-between items-center gap-6">
           {/* Noord Seat */}
-          <div className="text-center space-y-1.5">
+          <div className="text-center space-y-1.5 w-full">
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
               <div
                 className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
                   aanDeBeurt === 'Noord'
                     ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
-                    : 'bg-slate-800 text-slate-300'
+                    : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                 }`}
               >
                 Noord{aanDeBeurt === 'Noord' ? ' (Aan de beurt)' : ''}
@@ -765,11 +765,6 @@ export function PlayTable({
               {isMensLeiderNoord && (
                 <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-amber-400 text-slate-950 font-bold shadow-xs">
                   Hand van Noord — Bediening door jou
-                </span>
-              )}
-              {isMensLeiderZuid && aanDeBeurt === 'Noord' && (
-                <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-sky-400 text-slate-950 font-bold shadow-xs">
-                  Dummy — Bediening door jou conform WBF Law 45A
                 </span>
               )}
             </div>
@@ -785,9 +780,9 @@ export function PlayTable({
                   dummy: effectieveDummy,
                   isDummyOpen: dummyIsGeopend,
                 }) ? (
-                  <div className="p-3 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center gap-1.5 flex-wrap">
+                  <div className="p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
                     {gefilterdeAlleHanden.Noord.length === 0 ? (
-                      <div className="text-xs text-slate-400 italic py-2">
+                      <div className="text-xs text-emerald-300/60 italic py-2">
                         Geen kaarten meer in hand
                       </div>
                     ) : (
@@ -806,7 +801,7 @@ export function PlayTable({
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center gap-1 flex-wrap p-2">
+                  <div className="flex items-center justify-center gap-1 flex-wrap p-2 min-h-[56px]">
                     {gefilterdeAlleHanden.Noord.map((_, idx) => (
                       <DichteKaart key={`dicht-Noord-${idx}`} size="sm" />
                     ))}
@@ -816,7 +811,7 @@ export function PlayTable({
             )}
           </div>
 
-          {/* Midden: West + Centrale Slag + Oost */}
+          {/* Midden: West + Centrale Slag (Vaste Hoogte) + Oost */}
           <div className="w-full grid grid-cols-1 md:grid-cols-3 items-center gap-4">
             {/* West Seat */}
             <div className="text-center md:text-left space-y-1">
@@ -825,7 +820,7 @@ export function PlayTable({
                   className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
                     aanDeBeurt === 'West'
                       ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
-                      : 'bg-slate-800 text-slate-300'
+                      : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                   }`}
                 >
                   West{aanDeBeurt === 'West' ? ' (Aan de beurt)' : ''}
@@ -852,120 +847,124 @@ export function PlayTable({
               )}
             </div>
 
-            {/* Centrale Slag (Trick Area) - WBF Art. 65 Windroos */}
-            <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 shadow-inner backdrop-blur-xs min-h-[220px]">
-              <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-2">
-                Actieve Slag ({huidigeSlag.length}/4) · WBF Art. 65
+            {/* Centrale Slag (Trick Area) - Vaste Hoogtebox ter stabilisatie van de Zuid-hand */}
+            <div
+              data-testid="centrale-slag-box"
+              className="flex flex-col items-center justify-between p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 shadow-inner backdrop-blur-xs h-[320px] min-h-[320px] max-h-[320px] w-full"
+            >
+              <div className="text-[11px] font-mono text-emerald-200/80 uppercase tracking-wider h-5 flex items-center justify-center">
+                Actieve Slag ({huidigeSlag.length}/4)
               </div>
 
-              {huidigeSlag.length === 0 ? (
-                <div className="text-slate-400 text-xs italic py-10 text-center">
-                  Wachten op uitkomst door {aanDeBeurt}...
-                </div>
-              ) : (
+              {/* Altijd gerenderde Windroos: voorkomt inzakken of verspringen van de Zuid-hand */}
+              <div
+                data-testid="windroos-slag"
+                className="relative grid grid-cols-3 grid-rows-3 gap-1 items-center justify-items-center w-56 h-56 p-2 bg-[#102b18]/70 rounded-2xl border border-[#2d6a42]/40 shadow-inner my-0.5"
+              >
+                {/* Noord (boven: row 1, col 2) */}
                 <div
-                  data-testid="windroos-slag"
-                  className="relative grid grid-cols-3 grid-rows-3 gap-1 items-center justify-items-center w-56 h-56 p-2 bg-slate-900/60 rounded-2xl border border-slate-700/50 shadow-inner my-1"
+                  data-windrichting="Noord"
+                  className="col-start-2 row-start-1 flex flex-col items-center justify-center"
                 >
-                  {/* Noord (boven: row 1, col 2) */}
-                  <div
-                    data-windrichting="Noord"
-                    className="col-start-2 row-start-1 flex flex-col items-center justify-center"
-                  >
-                    <span className="text-[10px] text-slate-400 font-bold mb-0.5">N</span>
-                    {uniekeHuidigeSlag.find((s) => s.speler === 'Noord') ? (
-                      <CardComponent
-                        kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Noord')!.kaart}
-                        size="sm"
-                      />
-                    ) : (
-                      <div className="w-9 h-13 border border-dashed border-slate-700/70 rounded flex items-center justify-center text-[10px] text-slate-600 font-mono">
-                        N
-                      </div>
-                    )}
-                  </div>
-
-                  {/* West (links: row 2, col 1) */}
-                  <div
-                    data-windrichting="West"
-                    className="col-start-1 row-start-2 flex flex-col items-center justify-center"
-                  >
-                    <span className="text-[10px] text-slate-400 font-bold mb-0.5">W</span>
-                    {uniekeHuidigeSlag.find((s) => s.speler === 'West') ? (
-                      <CardComponent
-                        kaart={uniekeHuidigeSlag.find((s) => s.speler === 'West')!.kaart}
-                        size="sm"
-                      />
-                    ) : (
-                      <div className="w-9 h-13 border border-dashed border-slate-700/70 rounded flex items-center justify-center text-[10px] text-slate-600 font-mono">
-                        W
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Center: Compass Rozet */}
-                  <div className="col-start-2 row-start-2 flex flex-col items-center justify-center text-center p-1 bg-slate-800/80 rounded-full w-10 h-10 border border-slate-700 shadow-xs">
-                    <span className="text-emerald-400 text-xs font-bold leading-none">♠</span>
-                    <span className="text-[9px] font-mono text-slate-300 font-bold leading-none mt-0.5">
-                      {huidigeSlag.length}/4
-                    </span>
-                  </div>
-
-                  {/* Oost (rechts: row 2, col 3) */}
-                  <div
-                    data-windrichting="Oost"
-                    className="col-start-3 row-start-2 flex flex-col items-center justify-center"
-                  >
-                    <span className="text-[10px] text-slate-400 font-bold mb-0.5">O</span>
-                    {uniekeHuidigeSlag.find((s) => s.speler === 'Oost') ? (
-                      <CardComponent
-                        kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Oost')!.kaart}
-                        size="sm"
-                      />
-                    ) : (
-                      <div className="w-9 h-13 border border-dashed border-slate-700/70 rounded flex items-center justify-center text-[10px] text-slate-600 font-mono">
-                        O
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Zuid (onder: row 3, col 2) */}
-                  <div
-                    data-windrichting="Zuid"
-                    className="col-start-2 row-start-3 flex flex-col items-center justify-center"
-                  >
-                    {uniekeHuidigeSlag.find((s) => s.speler === 'Zuid') ? (
-                      <CardComponent
-                        kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Zuid')!.kaart}
-                        size="sm"
-                      />
-                    ) : (
-                      <div className="w-9 h-13 border border-dashed border-slate-700/70 rounded flex items-center justify-center text-[10px] text-slate-600 font-mono">
-                        Z
-                      </div>
-                    )}
-                    <span className="text-[10px] text-slate-400 font-bold mt-0.5">Z</span>
-                  </div>
-                </div>
-              )}
-
-              {/* Slagresultaat / Winnaarsnotificatie */}
-              {slagResultaat && (
-                <div className="mt-2 pt-2 border-t border-slate-700 w-full text-center space-y-2">
-                  <div className="text-xs text-amber-300 font-semibold">
-                    {slagResultaat.winnaar} wint de slag ({slagResultaat.reden})
-                  </div>
-                  {onVolgendeSlag && (
-                    <button
-                      type="button"
-                      onClick={onVolgendeSlag}
-                      className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-semibold cursor-pointer shadow-xs transition-colors"
-                    >
-                      Volgende Slag
-                    </button>
+                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">N</span>
+                  {uniekeHuidigeSlag.find((s) => s.speler === 'Noord') ? (
+                    <CardComponent
+                      kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Noord')!.kaart}
+                      size="sm"
+                    />
+                  ) : (
+                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                      N
+                    </div>
                   )}
                 </div>
-              )}
+
+                {/* West (links: row 2, col 1) */}
+                <div
+                  data-windrichting="West"
+                  className="col-start-1 row-start-2 flex flex-col items-center justify-center"
+                >
+                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">W</span>
+                  {uniekeHuidigeSlag.find((s) => s.speler === 'West') ? (
+                    <CardComponent
+                      kaart={uniekeHuidigeSlag.find((s) => s.speler === 'West')!.kaart}
+                      size="sm"
+                    />
+                  ) : (
+                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                      W
+                    </div>
+                  )}
+                </div>
+
+                {/* Center: Compass Rozet */}
+                <div className="col-start-2 row-start-2 flex flex-col items-center justify-center text-center p-1 bg-[#1a4427] rounded-full w-10 h-10 border border-[#2d6a42] shadow-xs">
+                  <span className="text-emerald-300 text-xs font-bold leading-none">♠</span>
+                  <span className="text-[9px] font-mono text-emerald-100 font-bold leading-none mt-0.5">
+                    {huidigeSlag.length}/4
+                  </span>
+                </div>
+
+                {/* Oost (rechts: row 2, col 3) */}
+                <div
+                  data-windrichting="Oost"
+                  className="col-start-3 row-start-2 flex flex-col items-center justify-center"
+                >
+                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">O</span>
+                  {uniekeHuidigeSlag.find((s) => s.speler === 'Oost') ? (
+                    <CardComponent
+                      kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Oost')!.kaart}
+                      size="sm"
+                    />
+                  ) : (
+                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                      O
+                    </div>
+                  )}
+                </div>
+
+                {/* Zuid (onder: row 3, col 2) */}
+                <div
+                  data-windrichting="Zuid"
+                  className="col-start-2 row-start-3 flex flex-col items-center justify-center"
+                >
+                  {uniekeHuidigeSlag.find((s) => s.speler === 'Zuid') ? (
+                    <CardComponent
+                      kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Zuid')!.kaart}
+                      size="sm"
+                    />
+                  ) : (
+                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                      Z
+                    </div>
+                  )}
+                  <span className="text-[10px] text-emerald-300/80 font-bold mt-0.5">Z</span>
+                </div>
+              </div>
+
+              {/* Vaste voetregel: Slagresultaat / Status (exact h-8 om verspringen van Zuid te elimineren) */}
+              <div className="h-8 flex items-center justify-center w-full">
+                {slagResultaat ? (
+                  <div className="text-xs text-amber-300 font-semibold flex items-center gap-2">
+                    <span>{slagResultaat.winnaar} wint de slag ({slagResultaat.reden})</span>
+                    {onVolgendeSlag && (
+                      <button
+                        type="button"
+                        onClick={onVolgendeSlag}
+                        className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
+                      >
+                        Volgende Slag
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-[11px] text-emerald-200/60 font-mono">
+                    {huidigeSlag.length === 0
+                      ? `Uitkomst door ${aanDeBeurt}`
+                      : `${aanDeBeurt} aan beurt`}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Oost Seat */}
@@ -977,7 +976,7 @@ export function PlayTable({
                   className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
                     aanDeBeurt === 'Oost'
                       ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
-                      : 'bg-slate-800 text-slate-300'
+                      : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                   }`}
                 >
                   Oost{aanDeBeurt === 'Oost' ? ' (Aan de beurt)' : ''}
@@ -1003,41 +1002,27 @@ export function PlayTable({
             </div>
           </div>
 
-          {/* Vaste Hand van Zuid onderaan het speelvilt (geen verspringing van Noord) */}
+          {/* Vaste Hand van Zuid onderaan het speelvilt (rotsvast op zijn plaats) */}
           <div className="text-center space-y-2 w-full">
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
               <div
                 className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
                   aanDeBeurt === 'Zuid'
                     ? 'bg-emerald-500 text-slate-950 font-bold ring-2 ring-emerald-300 shadow-md'
-                    : 'bg-slate-800 text-slate-300'
+                    : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                 }`}
               >
                 Zuid{aanDeBeurt === 'Zuid' ? ' (Aan de beurt)' : ''}
               </div>
               {getSpelerTypeBadge('Zuid', effectieveMensPositie, spelerTypes)}
               {renderRolBadge('Zuid', effectieveLeider, effectieveDummy, dummyIsGeopend)}
-              <span className="text-[11px] font-semibold text-emerald-300">
-                {aanDeBeurt === 'Zuid' && isMensNuAanZet
-                  ? '— Jouw beurt'
-                  : isMensAanZetVoorNoord
-                  ? '— Speel vanuit Noord (klik op een kaart van Noord hierboven)'
-                  : '— Wachten op zet...'}
-              </span>
             </div>
 
             {/* Speelbare hand van Zuid */}
-            <div className="space-y-1.5 max-w-3xl mx-auto" data-testid="zuid-seat-hand">
-              <div className="text-xs font-semibold text-slate-300">
-                {aanDeBeurt === 'Zuid' && isMensNuAanZet
-                  ? 'Hand van Zuid (Jouw beurt)'
-                  : isMensLeiderNoord
-                  ? 'Hand van Zuid (Dummy)'
-                  : 'Hand van Zuid (Jouw hand)'}
-              </div>
-              <div className="p-3 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center gap-1.5 flex-wrap">
+            <div className="max-w-3xl mx-auto" data-testid="zuid-seat-hand">
+              <div className="p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
                 {gesorteerdeZuidHand.length === 0 ? (
-                  <div className="text-xs text-slate-400 italic py-2">
+                  <div className="text-xs text-emerald-300/60 italic py-2">
                     Geen kaarten meer in hand
                   </div>
                 ) : (
@@ -1056,13 +1041,6 @@ export function PlayTable({
                 )}
               </div>
             </div>
-
-            {voorgespeeldeKleur && (
-              <div className="text-[11px] text-slate-400">
-                Gevraagde kleur: <strong>{KLEUR_NAMEN[voorgespeeldeKleur]}</strong> (WBF Law 44C:
-                kleur bekennen verplicht)
-              </div>
-            )}
           </div>
         </div>
       </div>

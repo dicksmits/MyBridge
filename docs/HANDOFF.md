@@ -155,7 +155,8 @@ De plekken van bugs en wensen:
 
 Plan de Campagne: Visuele Rust, Bied-Analyse & Personalisatie (Sessies 57 t/m 61):
 
-- [ ] Sessie 57 (Iteratie 1): Speeltafel Stabilisatie & Rust
+- [x] Sessie 57 (Iteratie 1): Speeltafel Stabilisatie & Rust
+  5 tests
 
 - [ ] Sessie 58 (Iteratie 2): Gecomprimeerde Biedbox & Overzicht
 

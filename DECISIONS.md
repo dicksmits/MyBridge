@@ -1112,6 +1112,47 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 56.
 
+---
+
+### [2026-11-06] Sessie 57: Speeltafel Stabilisatie, Groene Kaarttafel & Ruis Verminderen
+
+#### Wat is gedaan
+
+- **De Groene Kaarttafel (`src/ui/components/PlayTable.tsx` & `src/ui/components/GameTable.tsx`):**
+  - Harde zwarte achtergronden (`bg-slate-900`) van de speeltafelarena vervangen door een rustgevende, klassieke iets lichtere viltgroene kaarttafeltint (`bg-[#246637] border-4 border-[#184524] shadow-2xl`).
+  - Rustig viltgroen radiaal verloop geïntroduceerd (`from-[#318549]/70 via-[#246637]/80 to-[#184524]/90`).
+  - Kaartbakken van Noord, Oost, Zuid, West en de centrale slagunit aangepast naar harmonieus viltgroen (`bg-[#1b4d29]/90 border border-[#388e53]/60`).
+  - Randtellers voor OW en NZ verfijnd met diepgroene achtergrond (`bg-[#174223]/95 border border-[#388e53]/70`).
+  - Biedhand van de menselijke speler in `GameTable.tsx` eveneens omgezet naar viltgroen (`bg-[#246637]`) voor visuele rust en consistentie.
+- **Vastzetten van de Zuid-hand & Permanente Windroos (`src/ui/components/PlayTable.tsx`):**
+  - Centrale slagruimte uitgerust met een vaste hoogtebox (`data-testid="centrale-slag-box"`, `h-[320px] min-h-[320px] max-h-[320px]`).
+  - De WBF Art. 65 windroos (`data-testid="windroos-slag"`) wordt nu permanent gerenderd in een vaste 3x3 structuur (`w-56 h-56`) met windrichting-placeholders (N, O, Z, W) wanneer er nog geen kaarten in de slag liggen. Hierdoor klapt de centrale kolom nooit meer in bij slagovergangen.
+  - De slagwinnaar en knop "Volgende Slag" worden in een vaste voetregel (`h-8`) binnen de centrale box gerenderd.
+  - Dynamische tussenregels tussen de centrale speeltafel en de hand van Zuid verwijderd (geen verspringende WBF Law 44C balken meer).
+  - De hand van de menselijke speler in Zuid (`data-testid="zuid-seat-hand"`) blijft hierdoor tijdens het hele spel op exact dezelfde vaste pixel-locatie liggen.
+- **Opschonen van Ruis & WBF Meldingen (`src/ui/components/PlayTable.tsx`):**
+  - Overtollige en storende WBF pop-up labels tijdens het spel uitgeschakeld (o.a. `Dummy — Bediening door jou conform WBF Law 45A` en `WBF Law 44C: kleur bekennen verplicht`).
+  - Redundantie gesnoeid bij de spelersposities: dubbele titels zoals `Hand van Zuid (Dummy)` / `Hand van Zuid (Jouw hand)` en inline instructieteksten (`klik op een kaart van Noord hierboven`, `— Wachten op zet...`) verwijderd om de focus 100% op het kaartspel te leggen.
+  - Zuivere en rustige badges behouden voor positie, rol (`Leider`/`Dummy`) en type (`Robot`/`Speler (Jij)`).
+- **Test-first Verificatie (Grondregel B2, `test/sessie-57-speeltafel-stabilisatie.test.tsx`):**
+  - Red-fase doorlopen en gedocumenteerd (5 falende tests vooraf).
+  - 5 gerichte tests geïmplementeerd die viltgroene achtergrond, permanente windroos, afwezigheid van layout-verspringing, vaste centrale slagbox en ruisvermindering aantonen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit --noUnusedLocals --noUnusedParameters`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle 45 test suites en 591 tests groen (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Klassiek Viltgroen Kleurenpalet:** De speeltafel hanteert een iets lichtere, traditionele bridge-viltgroene tint (`#246637`) met bijpassende houten/groene omlijsting (`#184524`), wat een frisser en contrastrijker kaartbeeld oplevert conform gebruikersverzoek.
+- **Rotsvaste Verticale Layout:** De centrale speeltafel en windroos behouden ten alle tijden een vaste containerhoogte (`320px`), waardoor de hand van Zuid onderaan het scherm op een rotsvaste positie blijft liggen ongeacht slaglengte of pauzes.
+- **Rustige Speelervaring Zonder Regel-Ruis:** Tijdens de speelfase worden geen pop-ups of lange juridische wetsartikelen meer op het speelveld getoond; spelregels worden functioneel afgedwongen (bijv. uitschakelen van niet-toegestane kaarten bij verzaken) zonder storende visuele ruis.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 57.
+
+
 
 
 
