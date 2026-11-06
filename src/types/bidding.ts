@@ -151,6 +151,7 @@ export interface EnkeleBiedRegelVoorwaarden {
     type?: BodType;
   };
   minVierkaartenHoog?: number; // bijv. minstens 1 vierkaart hoog voor Stayman
+  minVierkaartenMinor?: number; // bijv. minstens 1 vierkaart minor voor Muiderberg tweekleuren
   minKleurlengtes?: Partial<Record<string, number>>; // bijv. { schoppen: 4 }
   maxKleurlengtes?: Partial<Record<string, number>>;
   evenwichtig?: boolean;

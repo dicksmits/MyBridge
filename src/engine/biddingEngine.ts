@@ -900,12 +900,14 @@ export const FAMILIE_TWEEKLEUREN: ConventieFamilie = {
         minHcp: 6,
         maxHcp: 10,
         minKleurlengtes: { [CardsKleur.Harten]: 5 },
+        minVierkaartenMinor: 1,
       },
       bod: {
         type: BodType.Bod,
         niveau: 2,
         kleur: BiedKleur.Harten,
         alert: true,
+        uitleg: 'Muiderberg 2♥: 5♥ en een 4+ minor, 6-10 HCP',
       },
       alert: true,
       uitleg: 'Muiderberg 2♥: 5♥ en een 4+ minor, 6-10 HCP',
@@ -920,12 +922,14 @@ export const FAMILIE_TWEEKLEUREN: ConventieFamilie = {
         minHcp: 6,
         maxHcp: 10,
         minKleurlengtes: { [CardsKleur.Schoppen]: 5 },
+        minVierkaartenMinor: 1,
       },
       bod: {
         type: BodType.Bod,
         niveau: 2,
         kleur: BiedKleur.Schoppen,
         alert: true,
+        uitleg: 'Muiderberg 2♠: 5♠ en een 4+ minor, 6-10 HCP',
       },
       alert: true,
       uitleg: 'Muiderberg 2♠: 5♠ en een 4+ minor, 6-10 HCP',
@@ -1133,6 +1137,13 @@ export function evalueerRegel(
     if ((lengtes[CardsKleur.Schoppen] ?? 0) >= 4) aantal4krtHoog++;
     if ((lengtes[CardsKleur.Harten] ?? 0) >= 4) aantal4krtHoog++;
     if (aantal4krtHoog < v.minVierkaartenHoog) return false;
+  }
+
+  if (v.minVierkaartenMinor !== undefined) {
+    let aantal4krtMinor = 0;
+    if ((lengtes[CardsKleur.Ruiten] ?? 0) >= 4) aantal4krtMinor++;
+    if ((lengtes[CardsKleur.Klaveren] ?? 0) >= 4) aantal4krtMinor++;
+    if (aantal4krtMinor < v.minVierkaartenMinor) return false;
   }
 
   if (v.minKleurlengtes) {

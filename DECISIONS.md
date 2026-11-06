@@ -1344,6 +1344,44 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 61.
 
+---
+
+### [2026-11-06] Sessie 62: Bugfix Biedmotor — Zwakke Twee / Openingslogica
+
+#### Wat is gedaan
+
+- **Onderzoek & Diagnose Biedmotor (`src/engine/biddingEngine.ts`):**
+  - Geanalyseerd waarom een robot met een hand van 10 HCP en een 5-kaart schoppen (5-3-3-2 distributie, o.a. 5x ♠, 3x ♥, 3x ♦, 2x ♣) onterecht opende met `2♠` (Muiderberg 2-opening) met de alert/uitleg "4 schoppen en geen 4 harten".
+  - Oorzaak vastgesteld: In `FAMILIE_TWEEKLEUREN` controleerden de regels `muiderberg_2h` en `muiderberg_2s` uitsluitend de aanwezigheid van een 5-kaart in de respectievelijke hoge kleur (`minKleurlengtes: { [CardsKleur.Schoppen]: 5 }`), maar controleerden *niet* of er ook minimaal een 4-kaart minor (Ruiten of Klaveren) in de hand aanwezig was.
+  - Hierdoor werd een 5-3-3-2 hand (3-3 in minors) onterecht gematcht door de Muiderberg 2♠ opening.
+- **Uitbreiding Regelvoorwaarden & Biedlogica (`src/types/bidding.ts` & `src/engine/biddingEngine.ts`):**
+  - Structuur `EnkeleBiedRegelVoorwaarden` in `src/types/bidding.ts` uitgebreid met optioneel veld `minVierkaartenMinor?: number;`.
+  - Regel-evaluatie `evalueerRegel` in `src/engine/biddingEngine.ts` uitgebreid met een controle op `minVierkaartenMinor`. Er wordt geteld hoeveel 4+-kaart minors (Ruiten of Klaveren) de hand bevat.
+  - Regels `muiderberg_2h` en `muiderberg_2s` in `FAMILIE_TWEEKLEUREN` bijgewerkt met `minVierkaartenMinor: 1`.
+  - Biedmotor gedrag geverifieerd: Een hand met 10 HCP en 5-3-3-2 distributie heeft nu geen 4+-kaart minor, triggert geen Muiderberg 2♠ meer, haalt het openingsdrempelcijfer van 12 HCP / 26 Zar niet, en past reglementair conform WBF Law 18A.
+- **Test-first Verificatie (Grondregel B2, `test/sessie-62-bidding-bugfix.test.ts`):**
+  - Red-fase doorlopen: 3 falende tests geregistreerd voorafgaand aan de motor-aanpassing.
+  - 5 gerichte unit & integratietests geïmplementeerd in `test/sessie-62-bidding-bugfix.test.ts`:
+    1. 10 HCP hand met 5-3-3-2 distributie (5x ♠, 3x ♥, 3x ♦, 2x ♣) opent géén 2♠ meer, maar past reglementair.
+    2. Biedherkomst van de pas op de 10 HCP 5-3-3-2 hand heeft type `'pas'` op grond van WBF Law 18A.
+    3. Legitieme Muiderberg hand (8 HCP met 5x ♠ en 4x ♦) opent wel correct met 2♠.
+    4. Sterke openingshand (14 HCP met 5x ♠ en 5-3-3-2 distributie) opent correct met 1♠.
+    5. Muiderberg 2♥ vereist eveneens minimaal een 4-kaart minor naast de 5-kaart Harten.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle 50 test suites en 623 tests groen (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Muiderberg Zwakke Twee Eischen (WBF Law 18A/E):** Een Muiderberg 2-opening (2♥ of 2♠) vereist verplicht een 5-kaart in de geboden hoge kleur **en** minimaal een 4-kaart in een van de minors (Ruiten of Klaveren) met 6-10 HCP.
+- **Bescherming van 5-3-3-2 Handen:** 5-3-3-2 handen met 6-10 HCP worden niet geopend met een zwakke twee; zonder opening van 12+ HCP of 26+ Zar-score wordt er reglementair gepast.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 62.
+
+
 
 
 
