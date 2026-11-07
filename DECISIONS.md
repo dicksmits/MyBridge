@@ -1521,6 +1521,41 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 66.
 
+---
+
+### [2026-11-07] Sessie 67: Afspel/Tegenspel AI: Voorkomen Onnodig (Onder)troeven & Weggooien Vuiltjes
+
+#### Wat is gedaan
+
+- **Analyse en Herstel van de Troef- en Discard-Heuristiek (`src/engine/ai/playPipeline.ts`):**
+  - Oorzaak geïdentificeerd: bij renonce in de voorgespeelde kleur koos de Laag-2 heuristiek voorheen blindelings `gesorteerdOplopend[0]` of `troeven[0]`. Wanneer een speler een lage troef (zoals ♠2) én een waardeloze nevenkleurkaart (zoals ♦3) bezat, werd reflexmatig de troef weggespeeld of onderovertroefd onder de hogere troef van de tegenstander.
+  - Functie `kiesLaagsteVuiltje(legaleKaarten, troef)` geïmplementeerd: filtert niet-troef kaarten en selecteert het laagste waardeloze nevenkleurkaartje ("vuiltje wegduwen") bij renonce, zodat troeven strikt behouden blijven tenzij de speler uitsluitend nog troeven op de hand heeft.
+  - **4e Hand (Slag afsluiten)**:
+    - Als de partner de slag al veilig wint (met een hoge kaart of troef), verspilt de 4e hand geen troef maar gooit een vuiltje weg via `kiesLaagsteVuiltje`.
+    - Als de 4e hand de slag niet kan winnen (bijv. tegenstander heeft al getroefd met een hogere troef zoals ♠A), wordt nooit "onderovertroefd", maar wordt een vuiltje weggedaan.
+  - **3e Hand ("Derde man doet wat hij kan")**:
+    - Als partner al zeker wint, legt de 3e hand bij renonce een vuiltje af (partner nooit introeven).
+    - Als de tegenstander in 2e hand al getroefd heeft: de 3e hand overtroeft uitsluitend als hij een *hogere* troef bezit dan de 2e hand. Kan hij niet overtroeven, dan onderovertroeft hij nooit, maar gooit hij een vuiltje weg.
+  - **2e Hand ("Tweede man laag")**:
+    - Bij renonce gooit de 2e hand het laagste vuiltje in een nevenkleur weg om kostbare troeven te sparen.
+- **Test-first Verificatie (Grondregel B2, `test/play-ai-trumps.test.ts`):**
+  - Red-fase doorlopen en gedocumenteerd (3 tests faalden initieel op het verspillen van ♠2 i.p.v. discarden van ♦3, ♣2 en ♦5).
+  - 5 gerichte unit tests geïmplementeerd en 100% groen gekregen.
+- **Documentatie & Kwaliteitsborging:**
+  - `BUGS.md` bijgewerkt (status: ✅ Fixed).
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle **55 test suites en 658 tests groen** (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Strikte Troefbehoud-prioriteit bij Renonce:** Een troefkaart vertegenwoordigt een potentiële toekomstige slag. Wanneer een slag reeds verloren of door de partner gewonnen is, heeft het weggooien van een loos nevenkleurkaartje ("vuiltje wegduwen") absolute prioriteit boven het spelen van een troef.
+- **Verbod op Zinloos Onderovertroeven:** Onderovertroeven (een lagere troef bijspelen in een slag waarin reeds een hogere troef ligt) is in bridge tactisch waardeloos. De AI filtert op strikt winnende troeven en discardt anders een vuiltje.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 67.
+
 
 
 

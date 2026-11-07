@@ -78,7 +78,7 @@ Domein `mybridge.nl` is vastgelegd t/m oktober 2027.
 | Afspel-AI / Derde Man Logica Versterken                                                                                                                                                                                                                                                                                                                                                                                         | ✅ Sessie 64 afgerond  - 8 tests                                                                                                                                                   |
 | DDS Doorlichting, WASM Verificatie & Leider-Symmetrie                                                                                                                                                                                                                                                                                                                                                                           | ✅ Sessie 65 afgerond  - 10 tests                                                                                                                                                  |
 | AI-Afspel: Handentelling (Veiling-prior) & Plan van Aanpak (DDS Dummy-analyse)                                                                                                                                                                                                                                                                                                                                                  | ✅ Sessie 66 afgerond  - 6 tests                                                                                                                                                   |
-|                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                   |
+| Afspel/Tegenspel AI: Voorkomen Onnodig (Onder)troeven & Weggooien Vuiltjes (BUGS.md)                                                                                                                                                                                                                                                                                                                                            | ✅ Sessie 67 afgerond  - 5 tests                                                                                                                                                   |
 |                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                   |
 |                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                   |
 |                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                   |
@@ -99,7 +99,11 @@ Verwacht: all tests groen, typecheck schoon, working tree clean.
 
 ---
 
-## 3. Technische keuzes
+## 3. Volgende stap(pen):
+
+Sessie 67 — 
+
+## 4. Technische keuzes
 
 | Aspect       | Keuze                                                                                                                                                                                                                                                                                                                                   | Reden                                                                                            |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -114,7 +118,7 @@ Verwacht: all tests groen, typecheck schoon, working tree clean.
 
 ---
 
-## 4. Repo-indeling
+## 5. Repo-indeling
 
 De werkelijke bestandslijst staat in git. Genereer hem wanneer je hem nodig hebt:
 
@@ -133,7 +137,7 @@ Als je de letterlijke boom toch wilt Dan niet met de hand, maar genereren:
 tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 ```
 
-## 5. Besluitenlog (samenvatting)
+## 6. Besluitenlog (samenvatting)
 
 > Volledige versie in `DECISIONS.md`.
 
@@ -147,7 +151,7 @@ tree -I 'node_modules|dist|.git' --charset ascii > docs/tree.txt
 
 ---
 
-## 6. Openstaande punten
+## 7. Openstaande punten
 
 De plekken van bugs en wensen:
 
@@ -158,10 +162,6 @@ De plekken van bugs en wensen:
 - Grotere UI wijzigingen (bijvoorbeeld visuele stijl bidding box) in docs/TODO_UI.md
 
 ---
-
-## 7. Volgende stap(pen):
-
-Sessie 67 — Afspel/Tegenspel AI: Voorkomen Onnodig (Onder)troeven & Weggooien Vuiltjes
 
 ## 8. Proceslessen
 
@@ -244,10 +244,10 @@ Werk dit bij aan het einde van elke sessie, samen met `DECISIONS.md`. Twee minut
 
 Wat er in moet:
 
-- Gewijzigde status in §2
-- Nieuwe beslissingen in §5
-- Nieuwe openstaande punten in §6
-- De volgende stap in §7
-- Nieuwe proceslessen in §8
+- Gewijzigde status
+- Nieuwe beslissingen
+- Nieuwe openstaande punten
+- De volgende stap
+- Nieuwe proceslessen
 
 Zonder dit onderhoud begint elk nieuw gesprek opnieuw bij nul, en dan is de hele exercitie zinloos.

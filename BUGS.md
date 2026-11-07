@@ -1,5 +1,3 @@
-
-
 # BUGS
 
 | Datum      | beschrijvng                                                                                                                                                     | wat ik zag/oplossingsrichting                                                          | ernst 1-5 |
@@ -8,7 +6,7 @@
 | 2026-10-26 | RRS-simultaanbibliotheek (Ko Vijn)                                                                                                                              | Juridisch: bundel géén toernooidata, alleen de importer. Pas relevant bij distributie. | 4         |
 | 2016-11-06 | Biedmotor: robot opent een hand met  10 HCP en 5 schoppen "5-3-3-2" met 2 schoppen met alert en uitleg: 4 schoopen en geen 4 harten                             | Moet gedebugged worden                                                                 | ✅ fixed   |
 | 2016-11-06 | Afspel AI: De robot derde man doet wat ie kan, altijd. Zelfs als de slag zeker aan de partner blijft                                                            | Logica versterken, onthouden wat er al uit is, kijken naar de dummy                    | ✅ fixed   |
-| 2026-11-07 | Afspel AI: ik zag een situatie dat de dummy troefde en dat daarna de 4de kaart door de robot werd ondergetroefd terwijl die robot nog een vuiltje kon weggooien | Logica versterken, geen waardevolle kaarten wegdoen in een verloren slag               | 2         |
+| 2026-11-07 | Afspel AI: ik zag een situatie dat de dummy troefde en dat daarna de 4de kaart door de robot werd ondergetroefd terwijl die robot nog een vuiltje kon weggooien | Logica versterken, geen waardevolle kaarten wegdoen in een verloren slag               | ✅ fixed   |
 |            |                                                                                                                                                                 |                                                                                        |           |
 |            |                                                                                                                                                                 |                                                                                        |           |
 |            |                                                                                                                                                                 |                                                                                        |           |

@@ -120,6 +120,32 @@ export function verslaatKaart(
 }
 
 /**
+ * Kiest een klein, waardeloos nevenkleurkaartje ("vuiltje wegduwen") bij renonce,
+ * om te voorkomen dat waardevolle troeven onnodig worden verspild of onderovertroefd.
+ */
+export function kiesLaagsteVuiltje(
+  legaleKaarten: readonly Kaart[],
+  troef?: Kleur
+): Kaart {
+  // Filter niet-troef kaarten (nevenkleuren)
+  const nevenKaarten = troef
+    ? legaleKaarten.filter((k) => k.kleur !== troef)
+    : [...legaleKaarten];
+
+  if (nevenKaarten.length > 0) {
+    // Sorteer nevenkleuren oplopend op rangwaarde en kies de laagste
+    return nevenKaarten.reduce((laagste, k) =>
+      rangWaarde(k.rang) < rangWaarde(laagste.rang) ? k : laagste
+    );
+  }
+
+  // Als de speler uitsluitend nog troeven bezit, kan niet anders dan de laagste troef gespeeld worden
+  return legaleKaarten.reduce((laagste, k) =>
+    rangWaarde(k.rang) < rangWaarde(laagste.rang) ? k : laagste
+  );
+}
+
+/**
  * Evalueert de kaartkeuze volgens de 3-laags gelaagde pipeline.
  */
 export async function evalueerSpeelKaartPipeline(
@@ -172,6 +198,7 @@ export async function evalueerSpeelKaartPipeline(
   // 4e Hand (Slag afsluiten):
   if (positieInSlag === 3) {
     const voorgespeeld = huidigeSlag[0].kleur;
+    const inKleurOplopend = gesorteerdOplopend.filter((k) => k.kleur === voorgespeeld);
     const huidigeWinnaar = bepaalHuidigeSlagWinnaar(huidigeSlag, troef);
 
     if (huidigeWinnaar) {
@@ -179,10 +206,14 @@ export async function evalueerSpeelKaartPipeline(
       // Als partner reeds wint, hoeft de 4e hand de slag niet meer te overtroeven (zuinig afspelen).
       const isPartnerWinnend = zijnKaartenGelijk(huidigeWinnaar, huidigeSlag[1]);
       if (isPartnerWinnend) {
-        const inKleur = gesorteerdOplopend.filter((k) => k.kleur === voorgespeeld);
-        return inKleur.length > 0 ? inKleur[0] : gesorteerdOplopend[0];
+        if (inKleurOplopend.length > 0) {
+          return inKleurOplopend[0];
+        }
+        // Renonce: partner wint de slag al veilig -> gooi een vuiltje weg (nooit troef verspillen!)
+        return kiesLaagsteVuiltje(legaleKaarten, troef);
       }
 
+      // Partner wint niet: zoek kaarten die de huidige slagwinnaar verslaan
       const winnendeKaarten = gesorteerdOplopend.filter((k) =>
         verslaatKaart(k, huidigeWinnaar, voorgespeeld, troef)
       );
@@ -193,8 +224,13 @@ export async function evalueerSpeelKaartPipeline(
       }
     }
 
-    // Kan niet winnen: duiken met de laagste kaart
-    return gesorteerdOplopend[0];
+    // Kan niet winnen: duiken
+    // Als we de kleur kunnen bekennen, speel laagste in kleur
+    if (inKleurOplopend.length > 0) {
+      return inKleurOplopend[0];
+    }
+    // Renonce en we kunnen niet winnen: gooi een vuiltje weg, nooit onderovertroeven!
+    return kiesLaagsteVuiltje(legaleKaarten, troef);
   }
 
   // 3e Hand ("Derde man doet wat hij kan", tenzij partner al winnend is):
@@ -235,8 +271,10 @@ export async function evalueerSpeelKaartPipeline(
       }
 
       if (partnerZekerWinnend) {
-        // Zuinig afspelen: leg laagste kaart in kleur bij, of gooi laagste kaart af bij renonce (partner niet introeven!)
-        return inKleurOplopend.length > 0 ? inKleurOplopend[0] : gesorteerdOplopend[0];
+        // Zuinig afspelen: leg laagste kaart in kleur bij, of gooi vuiltje weg bij renonce (partner niet introeven!)
+        return inKleurOplopend.length > 0
+          ? inKleurOplopend[0]
+          : kiesLaagsteVuiltje(legaleKaarten, troef);
       }
     } else {
       // Opponent (2e hand) staat voorlopig voor.
@@ -253,21 +291,34 @@ export async function evalueerSpeelKaartPipeline(
       }
     }
 
-    // Reguliere "Derde man hoog" als de slag nog niet veilig is en we hoog moeten gaan:
+    // Reguliere "Derde man hoog" in kleur als we de slag nog moeten bevechten:
     if (inKleurAflopend.length > 0) {
       return inKleurAflopend[0];
     }
 
-    // Renonce: indien troef aanwezig is en partner staat niet voor, introeven met laagste winnende troef
+    // Renonce: we kunnen de gevraagde kleur niet bekennen
     if (troef && !partnerIsWinnend) {
-      const troeven = gesorteerdOplopend.filter((k) => k.kleur === troef);
-      if (troeven.length > 0) {
-        return troeven[0];
+      // Controleer of de tegenstander (2e hand) al heeft getroefd
+      const tegenstanderHeeftGetroefd = opponentKaart.kleur === troef;
+      const winnendeTroeven = gesorteerdOplopend.filter(
+        (k) =>
+          k.kleur === troef &&
+          (!tegenstanderHeeftGetroefd ||
+            rangWaarde(k.rang) > rangWaarde(opponentKaart.rang))
+      );
+
+      if (winnendeTroeven.length > 0) {
+        // Introeven / overtroeven met de laagste winnende troef
+        return winnendeTroeven[0];
       }
+
+      // Kan de troef van tegenstander niet overtreffen: NOOIT onderovertroeven!
+      // Gooi een waardeloos vuiltje weg in een nevenkleur.
+      return kiesLaagsteVuiltje(legaleKaarten, troef);
     }
 
-    // Geen troef of renonce en partner wint: gooi laagste kaart bij (afleggen)
-    return gesorteerdOplopend[0];
+    // Geen troef of renonce en partner wint: gooi laagste vuiltje af (afleggen)
+    return kiesLaagsteVuiltje(legaleKaarten, troef);
   }
 
   // 2e Hand ("Tweede man laag"):
@@ -280,8 +331,8 @@ export async function evalueerSpeelKaartPipeline(
       return inKleur[0];
     }
 
-    // Renonce: laagste kaart
-    return gesorteerdOplopend[0];
+    // Renonce: gooi laagste vuiltje weg in nevenkleur
+    return kiesLaagsteVuiltje(legaleKaarten, troef);
   }
 
   // 1e Hand (Uitkomst / voorspelen):
