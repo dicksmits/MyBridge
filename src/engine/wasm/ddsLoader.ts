@@ -59,34 +59,27 @@ export function isWasmEnabled(): boolean {
  * en kan direct worden teruggevallen op de pure TypeScript solver.
  */
 export function isDdsEnvironmentSupported(): boolean {
-  // WebAssembly moet ondersteund zijn
-  if (typeof WebAssembly === 'undefined' || typeof WebAssembly.Memory !== 'function') {
+  // 1. Check op Node.js / testomgeving (Vitest) - dwing bewuste veilige fallback af om worker crashes te voorkomen
+  if (typeof window === 'undefined' || (typeof process !== 'undefined' && process.versions?.node)) {
     return false;
   }
 
-  // dds_web_wasm.js is een client Web Worker build; in Node.js (zoals npm test in native ESM)
-  // ontbreken browser Web Workers en wordt direct de robuuste TypeScript engine gebruikt.
-  if (typeof window === 'undefined') {
+  // 2. Check op browser-specifieke threading vereisten (SharedArrayBuffer & crossOriginIsolated & Worker)
+  try {
+    // WebAssembly moet ondersteund zijn
+    if (typeof WebAssembly === 'undefined' || typeof WebAssembly.Memory !== 'function') {
+      return false;
+    }
+
+    const hasSharedBuffer = typeof SharedArrayBuffer !== 'undefined';
+    const win = window as unknown as { crossOriginIsolated?: boolean };
+    const isIsolated = typeof win.crossOriginIsolated === 'boolean' ? win.crossOriginIsolated : false;
+    const hasWorker = typeof Worker !== 'undefined';
+
+    return hasSharedBuffer && isIsolated && hasWorker;
+  } catch {
     return false;
   }
-
-  // Multi-threaded WASM (Emscripten pthreads) vereist SharedArrayBuffer
-  if (typeof SharedArrayBuffer === 'undefined') {
-    return false;
-  }
-
-  // Browsers vereisen crossOriginIsolated voor Worker SharedArrayBuffer communicatie
-  const win = window as unknown as { crossOriginIsolated?: boolean };
-  if (typeof win.crossOriginIsolated === 'boolean' && !win.crossOriginIsolated) {
-    return false;
-  }
-
-  // Web Worker moet ondersteund zijn
-  if (typeof Worker === 'undefined') {
-    return false;
-  }
-
-  return true;
 }
 
 /**
@@ -131,11 +124,13 @@ async function loadWasmBinary(): Promise<Uint8Array | null> {
  */
 export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
   if (!wasmEnabled) {
+    console.warn('[DDS Loader] WebAssembly module is uitgeschakeld via instellingen. Schakelt over op TypeScript-fallback.');
     return null;
   }
 
   // Controleer vooraf of de runtime-omgeving SharedArrayBuffer / pthreads aankan
   if (!isDdsEnvironmentSupported()) {
+    console.warn('[DDS Loader] WASM niet ondersteund in deze omgeving (of actieve testomgeving). Schakelt over op TypeScript-fallback.');
     return null;
   }
 
@@ -151,11 +146,13 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
     try {
       // Controleer of WebAssembly ondersteund wordt
       if (typeof WebAssembly === 'undefined') {
+        console.warn('[DDS Loader] WebAssembly runtime API ontbreekt; activering van TypeScript-fallback.');
         return null;
       }
 
       const wasmBinary = await loadWasmBinary();
       if (!wasmBinary) {
+        console.warn('[DDS Loader] WebAssembly binaire bytes (dds.wasm) konden niet worden geladen; activering van TypeScript-fallback.');
         return null;
       }
 
@@ -166,6 +163,7 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
       };
       const candidate = moduleImport.default ?? moduleImport.createDdsModule;
       if (typeof candidate !== 'function') {
+        console.warn('[DDS Loader] createDdsModule factory functie ontbreekt in glue-script; activering van TypeScript-fallback.');
         return null;
       }
       const createModule = candidate as CreateDdsModuleFn;
@@ -175,9 +173,10 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
         ddsModuleInstance = instance;
         return instance;
       }
+      console.warn('[DDS Loader] WebAssembly instantie ontbreekt geldige ccall export; activering van TypeScript-fallback.');
       return null;
-    } catch {
-      // Veilige fallback bij elk runtime laadprobleem
+    } catch (error) {
+      console.warn('[DDS Loader] Fout bij laden WASM module, terugval op TypeScript fallback:', error);
       return null;
     } finally {
       ddsModuleInitPromise = null;

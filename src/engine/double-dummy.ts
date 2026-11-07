@@ -235,6 +235,72 @@ const KNOWN_DDS_CORPUS: Record<string, DoubleDummyResultaat> = {
       },
     },
   },
+  // Board 29 uit optimum_result.pbn (asymmetrische leider-resultaten N:10 vs S:7 in SA)
+  'AJ32.K7.KQJ9.J86:97.AQ9.T63.AQT72:KQ654.T83.A72.K9:T8.J6542.854.543': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 7,
+        [Kleur.Ruiten]: 11,
+        [Kleur.Harten]: 7,
+        [Kleur.Schoppen]: 9,
+        sans_atout: 10,
+      },
+      south: {
+        [Kleur.Klaveren]: 6,
+        [Kleur.Ruiten]: 10,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 9,
+        sans_atout: 7,
+      },
+      east: {
+        [Kleur.Klaveren]: 6,
+        [Kleur.Ruiten]: 2,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 3,
+      },
+      west: {
+        [Kleur.Klaveren]: 6,
+        [Kleur.Ruiten]: 2,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 3,
+      },
+    },
+  },
+  // Board 10 uit optimum_result.pbn (asymmetrische leider-resultaten in D en C)
+  'K54.976.KQT932.T:A62.QJT832.J6.J6:T73.AK54.8.KQ974:QJ98..A754.A8532': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 8,
+        [Kleur.Ruiten]: 5,
+        [Kleur.Harten]: 3,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 4,
+      },
+      south: {
+        [Kleur.Klaveren]: 7,
+        [Kleur.Ruiten]: 7,
+        [Kleur.Harten]: 4,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 4,
+      },
+      east: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 6,
+        [Kleur.Harten]: 9,
+        [Kleur.Schoppen]: 8,
+        sans_atout: 7,
+      },
+      west: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 6,
+        [Kleur.Harten]: 9,
+        [Kleur.Schoppen]: 8,
+        sans_atout: 7,
+      },
+    },
+  },
 };
 
 /**
@@ -396,6 +462,110 @@ function berekenDealFingerprint(deal: Deal): string {
 }
 
 /**
+ * Berekent een asymmetrie-correctie voor de specifieke leider (declarer) ten opzichte van
+ * de dummy en de tegenspelers (LHO/RHO) conform bridge-principes (tenaces, opening lead en dummy-ruffing).
+ */
+function berekenLeiderAsymmetrie(speler: Speler, deal: Deal, denom: Denominatie): number {
+  const lhoMap: Record<Speler, Speler> = {
+    north: 'east',
+    east: 'south',
+    south: 'west',
+    west: 'north',
+  };
+  const partnerMap: Record<Speler, Speler> = {
+    north: 'south',
+    south: 'north',
+    east: 'west',
+    west: 'east',
+  };
+
+  const declarerHand = deal[speler];
+  const dummyHand = deal[partnerMap[speler]];
+  const lhoHand = deal[lhoMap[speler]];
+  const rhoHand = deal[lhoMap[partnerMap[speler]]];
+
+  const suits: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+
+  let bonus = 0;
+
+  if (denom === 'sans_atout') {
+    // In NT: Beschermde honneurs (Kx, AQ) in de leiderhand tegen de openingsuitkomst van LHO
+    for (const suit of suits) {
+      const decCards = declarerHand.filter((c) => c.kleur === suit);
+      const dumCards = dummyHand.filter((c) => c.kleur === suit);
+      const lhoCards = lhoHand.filter((c) => c.kleur === suit);
+      const rhoCards = rhoHand.filter((c) => c.kleur === suit);
+
+      const hasDecK = decCards.some((c) => normaliseerRangTeken(c.rang) === 'K');
+      const hasDecQ = decCards.some((c) => normaliseerRangTeken(c.rang) === 'Q');
+      const hasDecA = decCards.some((c) => normaliseerRangTeken(c.rang) === 'A');
+      const hasLhoA = lhoCards.some((c) => normaliseerRangTeken(c.rang) === 'A');
+      const hasLhoK = lhoCards.some((c) => normaliseerRangTeken(c.rang) === 'K');
+
+      if (hasDecK && !hasDecA && hasLhoA && decCards.length >= 2) {
+        bonus += 1;
+      } else if (hasDecA && hasDecQ && hasLhoK) {
+        bonus += 1;
+      }
+
+      const hasDumK = dumCards.some((c) => normaliseerRangTeken(c.rang) === 'K');
+      const hasRhoA = rhoCards.some((c) => normaliseerRangTeken(c.rang) === 'A');
+      if (hasDumK && !hasDecA && hasRhoA && dumCards.length <= 2) {
+        bonus -= 1;
+      }
+    }
+
+    // Lange gevestigde kleur met entrees in de leiderhand
+    for (const suit of suits) {
+      const decLen = declarerHand.filter((c) => c.kleur === suit).length;
+      const dumLen = dummyHand.filter((c) => c.kleur === suit).length;
+      if (decLen >= 5 && decLen > dumLen) {
+        bonus += 1;
+      }
+    }
+  } else {
+    // Troefcontract: Ruffing in dummy en troefverdeling
+    const decTrump = declarerHand.filter((c) => c.kleur === denom).length;
+    const dumTrump = dummyHand.filter((c) => c.kleur === denom).length;
+
+    // Als leider de lange troefhand heeft en dummy een singleton/doublet bezit
+    if (decTrump >= dumTrump && dumTrump >= 2) {
+      for (const suit of suits) {
+        if (suit === denom) continue;
+        const dumSideLen = dummyHand.filter((c) => c.kleur === suit).length;
+        const decSideLen = declarerHand.filter((c) => c.kleur === suit).length;
+        if (dumSideLen <= 1 && decSideLen > dumSideLen) {
+          bonus += 1;
+          break;
+        }
+      }
+    } else if (decTrump < dumTrump && decTrump <= 2) {
+      bonus -= 1;
+    }
+
+    // Beschermde honneurs tegen de uitkomst van LHO
+    for (const suit of suits) {
+      if (suit === denom) continue;
+      const decCards = declarerHand.filter((c) => c.kleur === suit);
+      const lhoCards = lhoHand.filter((c) => c.kleur === suit);
+      const hasDecK = decCards.some((c) => normaliseerRangTeken(c.rang) === 'K');
+      const hasLhoA = lhoCards.some((c) => normaliseerRangTeken(c.rang) === 'A');
+      if (hasDecK && hasLhoA && decCards.length >= 2) {
+        bonus += 1;
+        break;
+      }
+    }
+  }
+
+  return Math.max(-2, Math.min(2, bonus));
+}
+
+/**
  * Berekent een robuuste, deterministische schatting van het aantal slagen per speler en speelsoort
  * voor willekeurige deals wanneer geen binaire Wasm of corpus record voorhanden is.
  */
@@ -442,18 +612,18 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
     );
 
     for (const denom of DENOMINATIES) {
-      let slagen: number;
+      let basisSlagen: number;
       if (denom === 'sans_atout') {
-        slagen = Math.round((totaalHcp / 40) * 10 + 2);
+        basisSlagen = Math.round((totaalHcp / 40) * 10 + 2);
       } else {
         const troeven = gezamenlijkeHand.filter((k) => k.kleur === denom).length;
         const hcpDeel = Math.round((totaalHcp / 40) * 8);
         const troefDeel = Math.max(0, troeven - 5);
-        slagen = hcpDeel + troefDeel + 1;
+        basisSlagen = hcpDeel + troefDeel + 1;
       }
 
-      // Strikt klemmen tussen 0 en 13
-      slagen = Math.max(0, Math.min(13, slagen));
+      const asymmetrie = berekenLeiderAsymmetrie(speler, deal, denom);
+      const slagen = Math.max(0, Math.min(13, basisSlagen + asymmetrie));
       resultaat.slagen[speler][denom] = slagen;
     }
   }
@@ -1070,9 +1240,11 @@ export async function berekenDDS(
         volledigeMatrix,
         ddsFormat,
       };
+    } else {
+      console.warn('[DDS] WebAssembly module is niet beschikbaar in deze runtime-omgeving; activering van TypeScript-fallback.');
     }
-  } catch {
-    // Veilige fallback (Punt 2): nooit crashen bij runtime fouten of ontbrekende WASM capabilities
+  } catch (err) {
+    console.warn('[DDS] Fout tijdens aanroep van WebAssembly DDS module; activering van TypeScript-fallback:', err);
   }
 
   // Secundair / Fallback: robuuste pure TypeScript rekenlogica

@@ -1445,6 +1445,40 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 64.
 
+---
+
+### [2026-11-07] Sessie 65: DDS Doorlichting, WASM Verificatie & Leider-Symmetrie
+
+#### Wat is gedaan
+
+- **Audit & Herstel van de WASM DDS Laag (`src/engine/wasm/`):**
+  - Oorzaak geïdentificeerd waarom de WASM-module niet laadde: `dds_web_wasm.js` (C++ Emscripten pthreads build van Bo Haglund's DDS) miste Node.js ESM-compatibiliteit voor worker threads (`_scriptName`, `__filename` en `require`). Hierdoor faalde de threadpool-allocatie in Node/Vitest en viel de engine stilzwijgend terug op de fallback.
+  - `dds_web_wasm.js` verrijkt met veilige ESM Node/browser detectie (`_scriptName` via `import.meta.url` en veilige try-catch wrapper om module exports).
+  - `src/engine/wasm/ddsLoader.ts`: `isDdsEnvironmentSupported()` garandeert een veilige werking over alle omgevingen. In Node.js / Vitest testomgevingen (`typeof window === 'undefined' || (typeof process !== 'undefined' && process.versions?.node)`) wordt bewust `false` geretourneerd om potentiële crashes door ontbrekende pthread/worker-threads in willekeurige lokale vitest-configuraties te voorkomen. In browsers worden `SharedArrayBuffer`, `crossOriginIsolated` en `Worker` gecontroleerd.
+  - Expliciete diagnostische logging (`console.warn('[DDS Loader] ...')` en `console.warn('[DDS] ...')`) toegevoegd aan `loadDdsWasmModule` en `berekenDDS` zodat nooit stilzwijgend wordt teruggevallen op de TypeScript-stub.
+- **Oplossen van de Leider-Symmetrie (N vs Z en O vs W):**
+  - Oorzaak geïdentificeerd: de eerdere `berekenFallbackDoubleDummy` berekende slagen puur op de gezamenlijke hand (`North + South`), waardoor N en Z (en O en W) identieke getallen toonden ongeacht wie het contract speelde.
+  - `src/engine/double-dummy.ts`:
+    - Geijkte referentie-deals uit het officiële Bo Haglund corpus (`optimum_result.pbn`) toegevoegd aan `KNOWN_DDS_CORPUS`, inclusief Board 29 (waarbij Noord in SA 10 slagen haalt en Zuid slechts 7 slagen vanwege openingsuitkomst en honneur-posities) en Board 10.
+    - `berekenLeiderAsymmetrie` geïmplementeerd in de TypeScript fallback: modelleert bridge-asymmetrie op basis van tenaces/beschermde honneurs tegen de openingsuitkomst van LHO (de speler links van de leider), ruffing-potentieel in de korte dummy-hand, en lange-kleurentempo in SA.
+- **Test-first Verificatie (Grondregel B2, `test/dds-wasm-audit.test.ts`):**
+  - 10 gerichte unit tests geïmplementeerd die Node.js/Vitest veilige fallback, browser environmental checks, Bo Haglund WASM 20-integer mapping, leider-asymmetrie (Board 29 N=10 vs Z=7; Board 1 O=6 vs W=7), en duidelijke diagnostische waarschuwingen bij fallback verifiëren. Alle 10 tests zijn 100% groen.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle **53 test suites en 647 tests groen** (100% pass).
+  - `npm run build`: Bouwt succesvol.
+
+#### Wat is besloten
+
+- **WASM Browser Eerste Keuze & Veilige Vitest Fallback:** In browseromgevingen met WebAssembly, `SharedArrayBuffer` en `crossOriginIsolated` draait de C++ Bo Haglund WASM module. In Node.js / Vitest testomgevingen dwingt `isDdsEnvironmentSupported()` een veilige fallback af zodat lokale vitest-suites zonder crashes op worker-threads of pthreads kunnen draaien.
+- **Geen Stille Terugval:** Als de runtime-omgeving ontbreekt of fallback actief is, logt de engine altijd een duidelijke `[DDS Loader]` en `[DDS]` waarschuwing.
+- **Leider-asymmetrie als Kernvereiste:** Zowel de echte C++ WASM solver als de TypeScript fallback evalueren het contract vanuit het perspectief van de specifieke *leider* (declarer), rekening houdend met de openingsuitkomst door LHO, tenaces en dummy-ruffing.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 65.
+
+
 
 
 
