@@ -1411,6 +1411,41 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 63.
 
+---
+
+### [2026-11-07] Sessie 64: Afspel-AI / Derde Man Logica Versterken
+
+#### Wat is gedaan
+
+- **Analyse en Versterking Derde-Man Heuristiek (`src/engine/ai/playPipeline.ts`):**
+  - Context verrijkt met `dummy`, `dummyPositie`, `leiderPositie` en `gespeeldeSlagen` (`SpeelContext`).
+  - Positie 3 (derde man in de slag) controleert nu of partner (eerste man) reeds winnend is ten opzichte van de tweede man.
+  - Voorkomt het verspillen van hoge honneurs (Aas, Heer, Vrouw):
+    - Als de partner een Aas heeft gespeeld, legt de derde man de kleinste kaart bij.
+    - Als de partner een Heer heeft gespeeld (en de tweede man geen Aas speelde), legt de derde man de kleinste kaart bij.
+    - Als de partner een honneur (>= 10) heeft gespeeld die de vierde man (dummy) niet kan overtreffen in die kleur/troef, deukt de derde man zuinig af.
+    - Als de tweede man al een onovertrefbare kaart heeft gespeeld (bijv. een Aas), verspilt de derde man geen Heer of Vrouw daaronder, maar bewaart deze als toekomstige stopkaart.
+  - Positie 4 (vierde man in de slag) deukt eveneens zuinig laag af als de partner (tweede man) de slag al veilig wint.
+- **Doorvoer via Speler Interfaces & Orchestratie:**
+  - `src/engine/players/player.ts` & `src/engine/players/robotPlayer.ts`: `kiesSpeelKaart` accepteert optionele speelcontext en geeft deze door aan de AI-pipeline.
+  - `src/engine/table/gameTable.ts`: Geeft bij elke slag dummy-kaarten (conform Law 41D: dummy open na de openingsuitkomst), troefkleur en positiecontext door aan de spelers.
+- **Test-first Verificatie (Grondregel B2, `test/play-ai-third-hand.test.ts`):**
+  - 8 gerichte unit tests geschreven waarin partnership communicatie, dummy-inspectie en slagbesparende keuzes van de derde man worden getest (100% groen).
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `vitest run`: Alle 52 test suites en 637 tests groen (100% pass).
+  - Geen ongebruikte variabelen of imports.
+
+#### Wat is besloten
+
+- **Slimme Derde Man:** Het klassieke "derde hand hoog" is genuanceerd conform verstandig bridge-tegenspel: wanneer de partner de slag al veilig in handen heeft of wanneer dummy in 4e hand geen gevaar vormt voor partner's honneur, speelt de 3e hand zuinig laag om partnerschapshonneurs niet te crashen.
+- **Law 41D Dummy Context:** Dummy-kaarten worden na de openingsuitkomst (slag 1 turn 1+) meegegeven in de speelcontext zodat verdedigende robots rekening kunnen houden met de zichtbare dummy op tafel.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 64.
+
+
 
 
 

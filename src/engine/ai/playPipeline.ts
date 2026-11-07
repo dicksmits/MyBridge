@@ -13,6 +13,13 @@ export type AnalytischeKiezer = (
   context: SpeelContext
 ) => Promise<Kaart | undefined> | Kaart | undefined;
 
+export interface GespeeldeSlagInfo {
+  winnaar: Speler;
+  winnendeKaart: Kaart;
+  voorgespeeldeKleur: Kleur;
+  troef?: Kleur;
+}
+
 export interface SpeelContext {
   huidigeSlag: readonly Kaart[];
   legaleKaarten: readonly Kaart[];
@@ -20,6 +27,10 @@ export interface SpeelContext {
   hand?: readonly Kaart[];
   positie?: Speler;
   deal?: Deal;
+  dummy?: readonly Kaart[];
+  dummyPositie?: Speler;
+  leiderPositie?: Speler;
+  gespeeldeSlagen?: readonly GespeeldeSlagInfo[];
   analytischeKiezer?: AnalytischeKiezer;
 }
 
@@ -160,6 +171,14 @@ export async function evalueerSpeelKaartPipeline(
     const huidigeWinnaar = bepaalHuidigeSlagWinnaar(huidigeSlag, troef);
 
     if (huidigeWinnaar) {
+      // In 4e hand is huidigeSlag[1] (2e man) de partner van de 4e hand.
+      // Als partner reeds wint, hoeft de 4e hand de slag niet meer te overtroeven (zuinig afspelen).
+      const isPartnerWinnend = zijnKaartenGelijk(huidigeWinnaar, huidigeSlag[1]);
+      if (isPartnerWinnend) {
+        const inKleur = gesorteerdOplopend.filter((k) => k.kleur === voorgespeeld);
+        return inKleur.length > 0 ? inKleur[0] : gesorteerdOplopend[0];
+      }
+
       const winnendeKaarten = gesorteerdOplopend.filter((k) =>
         verslaatKaart(k, huidigeWinnaar, voorgespeeld, troef)
       );
@@ -174,25 +193,76 @@ export async function evalueerSpeelKaartPipeline(
     return gesorteerdOplopend[0];
   }
 
-  // 3e Hand ("Derde man doet wat hij kan"):
+  // 3e Hand ("Derde man doet wat hij kan", tenzij partner al winnend is):
   if (positieInSlag === 2) {
     const voorgespeeld = huidigeSlag[0].kleur;
-    const inKleur = gesorteerdAflopend.filter((k) => k.kleur === voorgespeeld);
+    const partnerKaart = huidigeSlag[0];
+    const opponentKaart = huidigeSlag[1];
 
-    if (inKleur.length > 0) {
-      // Speel hoogste kaart om de slag te winnen of een hoge kaart bij de 4e man af te dwingen
-      return inKleur[0];
+    const inKleurAflopend = gesorteerdAflopend.filter((k) => k.kleur === voorgespeeld);
+    const inKleurOplopend = gesorteerdOplopend.filter((k) => k.kleur === voorgespeeld);
+
+    const huidigeWinnaar = bepaalHuidigeSlagWinnaar([partnerKaart, opponentKaart], troef);
+    const partnerIsWinnend = !!huidigeWinnaar && zijnKaartenGelijk(huidigeWinnaar, partnerKaart);
+
+    if (partnerIsWinnend) {
+      // Partner (1e hand) staat voorlopig voor. Controleer of partner's kaart een zekere winnaar is:
+      let partnerZekerWinnend = false;
+
+      // 1. Partner heeft Aas gespeeld (hoogste rang, in kleur niet te verslaan)
+      if (partnerKaart.rang === Rang.Aas) {
+        partnerZekerWinnend = true;
+      }
+      // 2. Partner heeft Heer gespeeld:
+      // - Als 3e hand zelf het Aas bezit, kan 4e hand geen Aas hebben; partner's Heer is gegarandeerd meester.
+      // - Zuinig blijven: crash nooit Aas of Vrouw onder partner's Heer.
+      else if (partnerKaart.rang === Rang.Heer) {
+        partnerZekerWinnend = true;
+      }
+      // 3. Partner leidt een honneur (>= 10) en Dummy (4e hand) bezit geen kaarten die partner kunnen verslaan
+      else if (context.dummy && context.dummy.length > 0) {
+        const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
+        const dummyKanVerslaan = dummyInKleur.some((k) =>
+          verslaatKaart(k, partnerKaart, voorgespeeld, troef)
+        );
+        if (!dummyKanVerslaan && rangWaarde(partnerKaart.rang) >= rangWaarde(Rang.Tien)) {
+          partnerZekerWinnend = true;
+        }
+      }
+
+      if (partnerZekerWinnend) {
+        // Zuinig afspelen: leg laagste kaart in kleur bij, of gooi laagste kaart af bij renonce (partner niet introeven!)
+        return inKleurOplopend.length > 0 ? inKleurOplopend[0] : gesorteerdOplopend[0];
+      }
+    } else {
+      // Opponent (2e hand) staat voorlopig voor.
+      // Kan 3e hand opponentKaart verslaan in de gevraagde kleur?
+      if (inKleurAflopend.length > 0) {
+        const kanVerslaan = inKleurAflopend.some((k) =>
+          verslaatKaart(k, opponentKaart, voorgespeeld, troef)
+        );
+        if (!kanVerslaan) {
+          // Opponent heeft een onverslaanbare kaart gespeeld (bijv. Aas).
+          // Verspil geen hoge kaarten (zoals Heer of Vrouw) onder opponent's Aas, maar duik zuinig met de laagste kaart!
+          return inKleurOplopend[0];
+        }
+      }
     }
 
-    // Renonce: indien troef aanwezig is, introeven met laagste troef
-    if (troef) {
+    // Reguliere "Derde man hoog" als de slag nog niet veilig is en we hoog moeten gaan:
+    if (inKleurAflopend.length > 0) {
+      return inKleurAflopend[0];
+    }
+
+    // Renonce: indien troef aanwezig is en partner staat niet voor, introeven met laagste winnende troef
+    if (troef && !partnerIsWinnend) {
       const troeven = gesorteerdOplopend.filter((k) => k.kleur === troef);
       if (troeven.length > 0) {
         return troeven[0];
       }
     }
 
-    // Geen troef of renonce: gooi laagste kaart bij (afleggen)
+    // Geen troef of renonce en partner wint: gooi laagste kaart bij (afleggen)
     return gesorteerdOplopend[0];
   }
 

@@ -406,9 +406,21 @@ export class GameTable {
             : [...spelerHand];
         }
 
+        // Law 41D: Dummy's hand is exposed after the opening lead (slag > 1 of beurt > 0)
+        const dummyPos = partnerVan(this.leider);
+        const dummyHand = (slagNummer > 1 || beurt > 0) ? handen[dummyPos] : undefined;
+
         const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
           huidigeSlag.map((s) => s.kaart),
-          legaleKaarten
+          legaleKaarten,
+          {
+            troef: troefKleur,
+            positie: actieveSpeler,
+            gespeeldeSlagen: this.slagen,
+            dummy: dummyHand ? [...dummyHand] : undefined,
+            dummyPositie: dummyPos,
+            leiderPositie: this.leider,
+          }
         );
 
         // Valideer dat kaart aanwezig en legaal is

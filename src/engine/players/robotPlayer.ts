@@ -21,6 +21,7 @@ import { genereerBiedAnalyse } from '../biddingAnalysis';
 import {
   evalueerSpeelKaartPipeline,
   type AnalytischeKiezer,
+  type SpeelContext,
 } from '../ai/playPipeline';
 import {
   ddsAnalytischeKiezer,
@@ -176,7 +177,8 @@ export class RobotSpeler implements SpelerInterface {
    */
   async kiesSpeelKaart(
     huidigeSlag: readonly Kaart[],
-    legaleKaarten: readonly Kaart[]
+    legaleKaarten: readonly Kaart[],
+    context?: Partial<SpeelContext>
   ): Promise<Kaart> {
     if (!legaleKaarten || legaleKaarten.length === 0) {
       throw new Error('Geen legale kaarten beschikbaar om te spelen (Law 44 schending).');
@@ -204,8 +206,12 @@ export class RobotSpeler implements SpelerInterface {
     return await evalueerSpeelKaartPipeline({
       huidigeSlag,
       legaleKaarten,
-      troef: this.opties?.troef,
-      positie: this.positie,
+      troef: context?.troef ?? this.opties?.troef,
+      positie: context?.positie ?? this.positie,
+      gespeeldeSlagen: context?.gespeeldeSlagen,
+      dummy: context?.dummy,
+      dummyPositie: context?.dummyPositie,
+      leiderPositie: context?.leiderPositie,
       analytischeKiezer,
     });
   }

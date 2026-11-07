@@ -7,6 +7,7 @@
 
 import type { Bid, BiedContext } from '../../types/bidding';
 import type { Kaart, Speler } from '../../types/cards';
+import type { SpeelContext } from '../ai/playPipeline';
 
 export type SpelerType = 'mens' | 'robot';
 
@@ -38,10 +39,12 @@ export interface SpelerInterface {
    *
    * @param huidigeSlag De kaarten die reeds in de huidige slag zijn gespeeld.
    * @param legaleKaarten De kaarten in de hand van de speler die reglementair gespeeld mogen worden (Law 44).
+   * @param context Optionele SpeelContext voor de afspel-AI.
    * @returns Een Promise of directe Kaart.
    */
   kiesSpeelKaart(
     huidigeSlag: readonly Kaart[],
-    legaleKaarten: readonly Kaart[]
+    legaleKaarten: readonly Kaart[],
+    context?: Partial<SpeelContext>
   ): Promise<Kaart> | Kaart;
 }

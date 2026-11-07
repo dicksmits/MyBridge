@@ -952,6 +952,7 @@
 |   |-- pair-scoring.test.ts
 |   |-- pair-tournament-orchestration.test.ts
 |   |-- pbn.test.ts
+|   |-- play-ai-third-hand.test.ts
 |   |-- players.test.ts
 |   |-- play-hand-visibility.test.tsx
 |   |-- play-noord-fixed-ui.test.tsx
@@ -969,6 +970,7 @@
 |   |-- sessie-58-gecomprimeerde-biedbox.test.tsx
 |   |-- sessie-60-player-preferences.test.tsx
 |   |-- sessie-62-bidding-bugfix.test.ts
+|   |-- sessie-63-trick-delay-ow.test.tsx
 |   |-- shuffle.test.ts
 |   |-- swiss.test.ts
 |   |-- team-scoring.test.ts
@@ -978,4 +980,4 @@
 |-- tsconfig.json
 `-- vite.config.ts
 
-42 directories, 937 files
+42 directories, 939 files
