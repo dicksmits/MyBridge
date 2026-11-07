@@ -1556,6 +1556,46 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 67.
 
+---
+
+### [2026-11-07] Sessie 68: Modulaire Biedconventies & Het Informatiedoublet (Response Tree Architectuur)
+
+#### Wat is gedaan
+
+- **Architectuur voor Modulaire Biedconventies (`src/engine/conventions/conventionTypes.ts`):**
+  - Interfaces `ModulaireConventie` en `ConventieBeslisKnoop` gedefinieerd voor een gestructureerde scheiding van triggers (`appliesTo`), beslisbomen (`responseTree`), en evaluatie (`evaluate`).
+  - Ondersteunt naadloze conversie naar het bestaande 3-laags conventiesysteem via `naarConventieFamilie()`.
+- **Implementatie van het Informatiedoublet (`src/engine/conventions/informationalDouble.ts`):**
+  - **Trigger (Law 18B & Law 40):** Detecteert wanneer een tegenstander opende op 1-niveau in een kleur (1♣, 1♦, 1♥, 1♠), partner doubleerde (X), en RHO paste.
+  - **Stopperdetectie (`heeftStopperInKleur`):** Evalueert zekere en beschermde stoppers (Aas, Heer met 2+ lengte, Vrouw met 3+ lengte of Q10x).
+  - **Response Tree (3-laags antwoordenschema):**
+    - *Tak 1 (Zwak, 0–8 HCP):* Biedt de langste ongeboden kleur op het laagst beschikbare legale niveau (1-niveau indien mogelijk, anders 2-niveau). Verplicht bod (passen verboden).
+    - *Tak 2 (Constructief/Inviterend, 9–11 HCP):* Sprongbod in langste ongeboden kleur (2-niveau als 1-niveau minimum was, anders 3-niveau) of 1SA/2SA met stopper in de geopende kleur.
+    - *Tak 3 (Sterk, 12+ HCP):* Direct manchebod (4♠/4♥ met 4+ kaart hoog, of 3SA met evenwichtige verdeling en stopper).
+- **Integratie in Biedmotor (`src/engine/biddingEngine.ts`):**
+  - `FAMILIE_INFORMATIEDOUBLET` geregistreerd in `STANDAARD_BIEDERMEIJER_ROOD`, `STANDAARD_SAYC` en `STANDAARD_ACOL`.
+  - `kiesBieding` verrijkt met automatische controle op `isInformationalDoubleSituation` en executie van `bepaalInformatiedoubletAntwoord`.
+- **Test-first Verificatie (Grondregel B2, `test/convention-informational-double.test.ts`):**
+  - 9 tests geschreven voor trigger-detectie, zwak (1♠, 2♦), constructief (2♠ sprong, 1SA stopper), sterk (4♠, 3SA) en autonome integratie in `kiesBieding`.
+  - Red-fase doorlopen en gedocumenteerd.
+  - Alle 9 tests 100% groen.
+- **Documentatieplicht (Grondregel B8):**
+  - Nieuw architectuurdocument: `docs/06_MODULAIRE_CONVENTIES_EN_INFORMATIEDOUBLET.md`.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle **56 test suites en 667 tests groen** (100% pass).
+
+#### Wat is besloten
+
+- **Geen Strafpas bij 0–8 HCP na Informatiedoublet:** De partner van de doubler mag niet passen met een zwakke hand; het informatiedoublet is dwingend voor 1 ronde, en responder biedt altijd zijn langste ongeboden kleur.
+- **Modulaire Response Tree als Standaardpatroon:** Nieuwe conventies (Jacoby 2SA, Drury, Lebensohl) bouwen voort op de `ModulaireConventie` interface met afzonderlijke evaluatietakken.
+- **WBF Law 18B & Law 40 Naleving:** Conforme wetreferenties opgenomen in alle commentaren en documentatie.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 68.
+
+
 
 
 

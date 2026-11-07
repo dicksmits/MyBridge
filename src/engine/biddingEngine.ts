@@ -44,6 +44,11 @@ import {
   ALLE_PREEMPT_REGELS,
   FAMILIE_PREEMPTS,
 } from './conventions/preemptRules';
+import {
+  FAMILIE_INFORMATIEDOUBLET,
+  isInformationalDoubleSituation,
+  bepaalInformatiedoubletAntwoord,
+} from './conventions/informationalDouble';
 
 export interface NatuurlijkBiedOpties {
   minHcpVoorOpening?: number;
@@ -985,6 +990,7 @@ export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
     FAMILIE_TWEEKLEUREN,
     FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
+    FAMILIE_INFORMATIEDOUBLET,
     FAMILIE_SLEMCONVENTIES,
   ],
 };
@@ -1004,6 +1010,7 @@ export const STANDAARD_SAYC: BiedSysteemDefinitie = {
     FAMILIE_1SA_ANTWOORDEN,
     FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
+    FAMILIE_INFORMATIEDOUBLET,
     FAMILIE_SLEMCONVENTIES,
   ],
 };
@@ -1023,6 +1030,7 @@ export const STANDAARD_ACOL: BiedSysteemDefinitie = {
     FAMILIE_1SA_ANTWOORDEN,
     FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
+    FAMILIE_INFORMATIEDOUBLET,
     FAMILIE_SLEMCONVENTIES,
   ],
 };
@@ -1296,6 +1304,17 @@ export function kiesBieding(
     return conventieBod;
   }
 
+  // 1b. Modulaire conventies: Informatiedoublet Response Tree
+  const infoDoubleActief = effectiefSysteem.families.some(
+    (f) => f.id === 'informatiedoublet' && f.ingeschakeld !== false
+  );
+  if (infoDoubleActief && isInformationalDoubleSituation(context)) {
+    const infoBod = bepaalInformatiedoubletAntwoord(hand, context);
+    if (infoBod) {
+      return infoBod;
+    }
+  }
+
   // 2. Natuurlijke biedlogica fallback
   const fase = context.ronde ?? context.fase ?? 'opening';
 
@@ -1340,6 +1359,7 @@ export {
   FAMILIE_VOLGBODEN,
   ALLE_PREEMPT_REGELS,
   FAMILIE_PREEMPTS,
+  FAMILIE_INFORMATIEDOUBLET,
   bepaalKwetsbaarheidSituatie,
   berekenAgressieModifier,
   bepaalPreemptOpening,
