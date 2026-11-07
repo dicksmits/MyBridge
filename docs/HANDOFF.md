@@ -101,7 +101,7 @@ Verwacht: all tests groen, typecheck schoon, working tree clean.
 
 ## 3. Volgende stap(pen):
 
-Sessie 67 — 
+Sessie 68 — Modulaire Biedconventies & Het Informatiedoublet (Response Tree Architectuur)
 
 ## 4. Technische keuzes
 
