@@ -1,0 +1,78 @@
+/**
+ * Sessie 69: Centrale inventarisatie en export van alle modulaire biedconventies.
+ *
+ * Bevat het overzicht van alle actieve conventies met response trees.
+ */
+
+import { type Hand } from '../../types/cards';
+import { type BiedContext, type Bieding, type ConventieFamilie } from '../../types/bidding';
+import { type ModulaireConventie } from './conventionTypes';
+import { STAYMAN_CONVENTIE } from './staymanConvention';
+import { JACOBY_CONVENTIE } from './jacobyConvention';
+import { INFORMATIEDOUBLET_CONVENTIE } from './informationalDouble';
+import { MUIDERBERG_CONVENTIE } from './muiderbergConvention';
+import { BLACKWOOD_CONVENTIE } from './blackwoodConvention';
+
+export * from './conventionTypes';
+export * from './staymanConvention';
+export * from './jacobyConvention';
+export * from './informationalDouble';
+export * from './muiderbergConvention';
+export * from './blackwoodConvention';
+
+/**
+ * Lijst van alle actieve modulaire conventies in MyBridge.
+ *
+ * Volgorde van evaluatie:
+ * 1. Stayman 2♣ (vraagbod en opener herbiedingen na 1SA)
+ * 2. Jacoby Transfers (2♦/2♥ vraagbiedingen en acceptaties na 1SA)
+ * 3. Informatiedoublet (Takeout Double response tree voor responder)
+ * 4. Muiderberg 2-openingen (5-kaart hoog + 4+ minor, 6-10 HCP)
+ * 5. RKC Blackwood 4SA (Azen/Keycard vraagbod na bewezen fit)
+ */
+export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
+  STAYMAN_CONVENTIE,
+  JACOBY_CONVENTIE,
+  INFORMATIEDOUBLET_CONVENTIE,
+  MUIDERBERG_CONVENTIE,
+  BLACKWOOD_CONVENTIE,
+];
+
+/**
+ * Evalueert modulaire conventies tegen de huidige biedcontext en hand.
+ *
+ * Controleert of de conventie van toepassing is (`appliesTo`) en retourneert het eerste
+ * geldige conventiebod uit de response tree (`evaluate`).
+ */
+export function evalueerModulaireConventies(
+  hand: Hand,
+  context: BiedContext,
+  actieveFamilies?: readonly ConventieFamilie[]
+): Bieding | null {
+  for (const conventie of ALLE_MODULAIRE_CONVENTIES) {
+    // Indien actieveFamilies is meegegeven, controleer of de familie/categorie is ingeschakeld
+    if (actieveFamilies) {
+      const familieId =
+        conventie.id === 'stayman' || conventie.id === 'jacoby_transfers'
+          ? '1sa_antwoorden'
+          : conventie.id;
+
+      const familie = actieveFamilies.find(
+        (f) => f.id === familieId || f.id === conventie.id
+      );
+
+      if (familie && familie.ingeschakeld === false) {
+        continue;
+      }
+    }
+
+    if (conventie.appliesTo(context)) {
+      const bod = conventie.evaluate(hand, context);
+      if (bod) {
+        return bod;
+      }
+    }
+  }
+
+  return null;
+}

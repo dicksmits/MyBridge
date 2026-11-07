@@ -46,9 +46,14 @@ import {
 } from './conventions/preemptRules';
 import {
   FAMILIE_INFORMATIEDOUBLET,
-  isInformationalDoubleSituation,
-  bepaalInformatiedoubletAntwoord,
 } from './conventions/informationalDouble';
+import {
+  ALLE_MODULAIRE_CONVENTIES,
+  STAYMAN_CONVENTIE,
+  JACOBY_CONVENTIE,
+  INFORMATIEDOUBLET_CONVENTIE,
+  evalueerModulaireConventies,
+} from './conventions';
 
 export interface NatuurlijkBiedOpties {
   minHcpVoorOpening?: number;
@@ -283,7 +288,16 @@ export function bepaalBiedContext(
   let lhoCall: Bieding | undefined;
   let eigenVorigBod: Bieding | undefined;
 
-  const heeftExplicieteBieders = biedingen.some((b) => 'bieder' in b);
+  const getCallBieder = (c: unknown): Speler | undefined => {
+    if (typeof c === 'object' && c !== null) {
+      return (c as { bieder?: Speler; speler?: Speler }).bieder ?? (c as { bieder?: Speler; speler?: Speler }).speler;
+    }
+    return undefined;
+  };
+
+  const heeftExplicieteBieders = biedingen.some(
+    (b) => getCallBieder(b) !== undefined
+  );
 
   if (heeftExplicieteBieders && opties?.speler) {
     const speler = opties.speler;
@@ -310,11 +324,10 @@ export function bepaalBiedContext(
     const rho = rhoMap[speler];
     const lho = lhoMap[speler];
 
-    const calls = biedingen as BiedCall[];
-    const selfCalls = calls.filter((c) => c.bieder === speler);
-    const partnerCalls = calls.filter((c) => c.bieder === partner);
-    const rhoCalls = calls.filter((c) => c.bieder === rho);
-    const lhoCalls = calls.filter((c) => c.bieder === lho);
+    const selfCalls = biedingen.filter((c) => getCallBieder(c) === speler);
+    const partnerCalls = biedingen.filter((c) => getCallBieder(c) === partner);
+    const rhoCalls = biedingen.filter((c) => getCallBieder(c) === rho);
+    const lhoCalls = biedingen.filter((c) => getCallBieder(c) === lho);
 
     if (selfCalls.length > 0) {
       eigenVorigBod = normaliseerNaarBieding(selfCalls[selfCalls.length - 1]);
@@ -353,30 +366,29 @@ export function bepaalBiedContext(
     ronde = 'opening';
   } else {
     if (heeftExplicieteBieders && opties?.speler) {
-      const calls = biedingen as BiedCall[];
-      const opener = calls[openIndex].bieder;
+      const opener = getCallBieder(biedingen[openIndex]);
       const speler = opties.speler;
       const partner =
         speler === 'north' ? 'south' : speler === 'south' ? 'north' : speler === 'east' ? 'west' : 'east';
 
       if (opener === partner) {
         // Partner opende: heeft tegenstander tussengeboden?
-        const tegenstanderBod = calls.slice(openIndex + 1).some((c) => isEchtBod(c) && c.bieder !== speler && c.bieder !== partner);
+        const tegenstanderBod = biedingen.slice(openIndex + 1).some((c) => isEchtBod(c) && getCallBieder(c) !== speler && getCallBieder(c) !== partner);
         if (tegenstanderBod) {
           ronde = 'competitief';
         } else {
-          const selfGeantwoord = calls.slice(openIndex + 1).some((c) => c.bieder === speler);
+          const selfGeantwoord = biedingen.slice(openIndex + 1).some((c) => getCallBieder(c) === speler);
           ronde = selfGeantwoord ? 'herbieding' : 'eerste_antwoord';
         }
       } else if (opener === speler) {
         ronde = 'herbieding';
       } else {
         // Tegenstander opende
-        const partnerBod = calls.slice(openIndex + 1).some((c) => isEchtBod(c) && c.bieder === partner);
+        const partnerBod = biedingen.slice(openIndex + 1).some((c) => isEchtBod(c) && getCallBieder(c) === partner);
         if (partnerBod) {
           ronde = 'competitief';
         } else {
-          const selfGeantwoord = calls.slice(openIndex + 1).some((c) => c.bieder === speler);
+          const selfGeantwoord = biedingen.slice(openIndex + 1).some((c) => getCallBieder(c) === speler);
           ronde = selfGeantwoord ? 'competitief' : 'volgbod';
         }
       }
@@ -410,12 +422,11 @@ export function bepaalBiedContext(
   // Bepaal of er sprake is van een competitieve veiling (tegenpartij heeft een geldig bod gedaan)
   let isCompetitief = false;
   if (heeftExplicieteBieders && opties?.speler) {
-    const calls = biedingen as BiedCall[];
     const speler = opties.speler;
     const partner =
       speler === 'north' ? 'south' : speler === 'south' ? 'north' : speler === 'east' ? 'west' : 'east';
-    isCompetitief = calls.some(
-      (c) => isEchtBod(c) && c.bieder !== speler && c.bieder !== partner
+    isCompetitief = biedingen.some(
+      (c) => isEchtBod(c) && getCallBieder(c) !== speler && getCallBieder(c) !== partner
     );
   } else {
     const n = biedingen.length;
@@ -1298,24 +1309,19 @@ export function kiesBieding(
     ...opties,
   };
 
-  // 1. Evalueer actieve conventiefamilies
+  // 1. Evalueer geregistreerde modulaire conventies (Response Tree architectuur)
+  const modulairBod = evalueerModulaireConventies(hand, context, effectiefSysteem.families);
+  if (modulairBod) {
+    return modulairBod;
+  }
+
+  // 2. Evalueer overige conventiefamilies (Niveau 2 regels)
   const conventieBod = evalueerBiedSysteem(hand, context, effectiefSysteem);
   if (conventieBod) {
     return conventieBod;
   }
 
-  // 1b. Modulaire conventies: Informatiedoublet Response Tree
-  const infoDoubleActief = effectiefSysteem.families.some(
-    (f) => f.id === 'informatiedoublet' && f.ingeschakeld !== false
-  );
-  if (infoDoubleActief && isInformationalDoubleSituation(context)) {
-    const infoBod = bepaalInformatiedoubletAntwoord(hand, context);
-    if (infoBod) {
-      return infoBod;
-    }
-  }
-
-  // 2. Natuurlijke biedlogica fallback
+  // 3. Natuurlijke biedlogica fallback
   const fase = context.ronde ?? context.fase ?? 'opening';
 
   if (fase === 'opening') {
@@ -1360,6 +1366,11 @@ export {
   ALLE_PREEMPT_REGELS,
   FAMILIE_PREEMPTS,
   FAMILIE_INFORMATIEDOUBLET,
+  ALLE_MODULAIRE_CONVENTIES,
+  STAYMAN_CONVENTIE,
+  JACOBY_CONVENTIE,
+  INFORMATIEDOUBLET_CONVENTIE,
+  evalueerModulaireConventies,
   bepaalKwetsbaarheidSituatie,
   berekenAgressieModifier,
   bepaalPreemptOpening,

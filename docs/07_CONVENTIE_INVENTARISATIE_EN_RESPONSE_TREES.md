@@ -1,0 +1,100 @@
+# Conventie-Inventarisatie & Modulaire Response Tree Architectuur
+
+**Sessie:** 69  
+**Datum:** 2026-11-07  
+**Wettelijke kaders:** WBF Laws of Duplicate Bridge 2017: Law 18B (Calls Permitted), Law 40 (Partnership Understandings).
+
+---
+
+## 1. Overzicht Modulaire Biedconventies
+
+In MyBridge zijn alle actieve biedconventies gemigreerd naar het modulaire ontwerppatroon (`ModulaireConventie` met `appliesTo`, `evaluate` en `responseTree`). Dit garandeert uniforme verwerking, contextuele activatie en volledige testbaarheid.
+
+Onderstaande inventarisatielijst geeft een exact overzicht van alle geregistreerde actieve modulaire conventies in het systeem (`ALLE_MODULAIRE_CONVENTIES` uit `src/engine/conventions/index.ts`).
+
+---
+
+## 2. Inventarisatielijst van Actieve Modulaire Conventies
+
+### 2.1 Stayman 2♣ (`stayman`)
+
+* **ID / Naam:** `stayman` | Stayman 2♣
+* **Categorie:** `sa_antwoorden`
+* **Status:** Actief (ingeschakeld in Biedermeijer Rood, SAYC, Acol)
+* **Wettelijke basis:** WBF Law 40 (Partnership Understandings)
+* **Trigger (`appliesTo`):**
+  - *Responder:* Partner opende 1SA en responder heeft nog niet geboden (eerste antwoord), zonder vijandelijk tussenbod.
+  - *Opener:* Opener opende 1SA en partner bood 2♣ (herbieding na Stayman).
+* **Response Tree (`responseTree`):**
+  1. `stayman_vraagbod` (Responder): Biedt **2♣** met $\ge 8$ HCP en minimaal één 4-kaart hoog (♠/♥), max 4-kaart hoog (prioriteit: 100).
+  2. `stayman_antwoord_harten` (Opener): Antwoordt **2♥** met $\ge 4$-kaart harten (mogelijk ook 4-kaart schoppen) (prioriteit: 130).
+  3. `stayman_antwoord_schoppen` (Opener): Antwoordt **2♠** met $\ge 4$-kaart schoppen en $< 4$-kaart harten (prioriteit: 129).
+  4. `stayman_antwoord_geen_hoog` (Opener): Antwoordt **2♦** bij afwezigheid van een 4-kaart hoog (prioriteit: 125).
+
+---
+
+### 2.2 Jacoby Transfers 2♦ / 2♥ (`jacoby_transfers`)
+
+* **ID / Naam:** `jacoby_transfers` | Jacoby Transfers (2♦ / 2♥)
+* **Categorie:** `sa_antwoorden`
+* **Status:** Actief (ingeschakeld in Biedermeijer Rood, SAYC, Acol)
+* **Wettelijke basis:** WBF Law 40 (Partnership Understandings)
+* **Trigger (`appliesTo`):**
+  - *Responder:* Partner opende 1SA en responder heeft nog niet geboden (eerste antwoord), zonder vijandelijk tussenbod.
+  - *Opener:* Opener opende 1SA en partner bood 2♦ of 2♥ (acceptatie na transfer).
+* **Response Tree (`responseTree`):**
+  1. `jacoby_transfer_harten` (Responder): Biedt **2♦** (alert: true) met $\ge 5$-kaart harten (prioriteit: 105).
+  2. `jacoby_transfer_schoppen` (Responder): Biedt **2♥** (alert: true) met $\ge 5$-kaart schoppen (prioriteit: 105).
+  3. `jacoby_accept_harten` (Opener): Accepteert verplicht met **2♥** op partner's 2♦ transfer (prioriteit: 130).
+  4. `jacoby_accept_schoppen` (Opener): Accepteert verplicht met **2♠** op partner's 2♥ transfer (prioriteit: 130).
+
+---
+
+### 2.3 Informatiedoublet / Takeout Double (`informatiedoublet`)
+
+* **ID / Naam:** `informatiedoublet` | Informatiedoublet (Takeout Double)
+* **Categorie:** `verdediging`
+* **Status:** Actief (ingeschakeld in Biedermeijer Rood, SAYC, Acol)
+* **Wettelijke basis:** WBF Law 18B (Doubles) & Law 40
+* **Trigger (`appliesTo`):**
+  - Tegenstander links/opener opende op 1-hoogte in een kleur, partner doubleerde (X), en RHO paste.
+* **Response Tree (`responseTree`):**
+  1. `sterk_12plus` (Responder): Direct manchebod (**4♥/4♠** bij 4+ kaart hoog, of **3SA** met stopper) met 12+ HCP (prioriteit: 122).
+  2. `constructief_9_11` (Responder): Sprongbod in langste ongeboden kleur of 1SA/2SA met stopper met 9–11 HCP (prioriteit: 121).
+  3. `zwak_0_8` (Responder): Langste ongeboden kleur op het laagst beschikbare legale niveau met 0–8 HCP (verplicht bod, passen verboden) (prioriteit: 120).
+
+---
+
+### 2.4 Tweekleurenpakket / Muiderberg (`tweekleuren`)
+
+* **ID / Naam:** `tweekleuren` | Tweekleurenpakket (Muiderberg)
+* **Categorie:** `tweekleuren`
+* **Status:** Actief (ingeschakeld in Biedermeijer Rood)
+* **Wettelijke basis:** WBF Law 40 (Partnership Understandings)
+* **Trigger (`appliesTo`):**
+  - Openingsfase (geen eerdere biedingen behalve eventuele passen).
+* **Response Tree (`responseTree`):**
+  1. `muiderberg_2h` (Opener): Biedt **2♥** (alert: true) met exact 5-kaart harten + 4+ minor (♣/♦) en 6–10 HCP (prioriteit: 80).
+  2. `muiderberg_2s` (Opener): Biedt **2♠** (alert: true) met exact 5-kaart schoppen + 4+ minor (♣/♦) en 6–10 HCP (prioriteit: 80).
+
+---
+
+### 2.5 Slemconventies / RKC Blackwood (`slemconventies`)
+
+* **ID / Naam:** `slemconventies` | Slemconventies (RKC Blackwood)
+* **Categorie:** `slemconventies`
+* **Status:** Actief (ingeschakeld in Biedermeijer Rood, SAYC, Acol)
+* **Wettelijke basis:** WBF Law 40 (Partnership Understandings)
+* **Trigger (`appliesTo`):**
+  - Partner heeft een kleurbod gedaan op niveau 1–3, en speler bezit $\ge 14$ HCP.
+* **Response Tree (`responseTree`):**
+  1. `rkc_blackwood_4sa` (Vraager): Biedt **4SA** (alert: true) als azen/keycard vraagbod na bewezen fit (prioriteit: 120).
+
+---
+
+## 3. Integratie in de Biedmotor (`src/engine/biddingEngine.ts`)
+
+De evaluatievolgorde in `kiesBieding(hand, context, opties, systeem)` is gestroomlijnd:
+1. **Modulaire Conventies:** `evalueerModulaireConventies(hand, context, systeem.families)` evalueert de actieve modulaire conventies op basis van hun `appliesTo` triggers en `evaluate` / `responseTree` functies.
+2. **Conventiefamilies Fallback:** Evalueert eventuele overige conventieregels.
+3. **Natuurlijke Biedmotor Fallback:** Valt terug op de natuurlijke biedlogica (`beoordeelNatuurlijkeOpening`, `bepaalAntwoordOpOpening`, `bepaalVolgbod`, `bepaalCompetitiefBod`).

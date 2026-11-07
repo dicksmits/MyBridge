@@ -1595,6 +1595,45 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 68.
 
+---
+
+### [2026-11-07] Sessie 69: Migratie van Alle Biedconventies naar Response Tree Architectuur & Conventie-Inventarisatie
+
+#### Wat is gedaan
+
+- **Refactoring Stayman naar ModulaireConventie (`src/engine/conventions/staymanConvention.ts`):**
+  - Trigger `isStaymanSituation`: verifieert dat partner 1SA heeft geopend (eerste antwoord) óf dat opener 1SA heeft geopend en partner 2♣ heeft geboden.
+  - Response Tree & Evaluatie `bepaalStaymanBod`:
+    - Vraagbod 2♣ door responder met $\ge 8$ HCP en minimaal één 4-kaart hoog (max 4-kaart hoog).
+    - Opener antwoorden: 2♦ (geen 4-kaart hoog), 2♥ (4-kaart harten), 2♠ (4-kaart schoppen).
+- **Refactoring Jacoby Transfers naar ModulaireConventie (`src/engine/conventions/jacobyConvention.ts`):**
+  - Trigger `isJacobySituation`: verifieert 1SA opening partner óf transfer bod 2♦/2♥ door partner.
+  - Response Tree & Evaluatie `bepaalJacobyBod`:
+    - Vraagbiedingen (transfers): 2♦ (transfer naar harten met $\ge 5$-kaart harten), 2♥ (transfer naar schoppen met $\ge 5$-kaart schoppen).
+    - Opener acceptaties: verplichte aanname op niveau 2 (2♥ na 2♦, 2♠ na 2♥).
+- **Centrale Inventarisatie & Evaluator (`src/engine/conventions/index.ts`):**
+  - `ALLE_MODULAIRE_CONVENTIES` exporteert alle actieve modulaire conventies (Stayman, Jacoby Transfers, Informatiedoublet).
+  - `evalueerModulaireConventies` evalueert alle geregistreerde conventies op basis van hun `appliesTo` triggers en gestructureerde `responseTree` / `evaluate` methoden.
+- **Harmonisatie met Biedmotor (`src/engine/biddingEngine.ts`):**
+  - `kiesBieding` verwerkt op uniforme wijze modulaire conventies via `evalueerModulaireConventies` vóór de fallback op overige regels en natuurlijke biedlogica.
+- **Documentatieplicht & Inventarisatie (Grondregel B8):**
+  - Architectuur- & Inventarisatiedocument `docs/07_CONVENTIE_INVENTARISATIE_EN_RESPONSE_TREES.md` aangemaakt met een compleet overzicht van alle actieve conventies, triggers, response trees en WBF Law 40 verwijzingen.
+- **Test-first Verificatie (Grondregel B2) & Stap 4a Clean-up:**
+  - `test/convention-stayman.test.ts` (10 unit tests) & `test/convention-jacoby.test.ts` (10 unit tests) aangemaakt en 100% groen.
+  - `test/bidding-conventions.test.ts` (10 integratietests) geüpdatet en 100% groen.
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle **58 test suites en 687 tests groen** (100% pass).
+
+#### Wat is besloten
+
+- **Uniforme Response Tree Architectuur voor Alle Conventies:** Geen losse atomaire switch-regels meer voor 1SA-behandeling; alle 1SA-antwoorden en verdedigingsconventies draaien via gestructureerde modulaire bomen.
+- **Volledig Backwards Compatible API:** `staymanRules.ts` en `jacobyRules.ts` re-exporteren van de nieuwe modulaire modules zodat bestaande imports in andere engine onderdelen naadloos blijven functioneren.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 69.
+
+
 
 
 
