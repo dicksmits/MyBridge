@@ -42,6 +42,8 @@ export interface Bieding {
   type: BodType;
   niveau?: number; // 1-7, alleen bij type 'bod'
   kleur?: Kleur; // alleen bij type 'bod'
+  isSansAtout?: boolean;
+  speler?: Speler;
   alert?: boolean; // conventioneel bod
   uitleg?: string; // toelichting / alert betekenis
   analyse?: BiedAnalyse; // Sessie 59: Bied-analyse & 3-laags herkomst

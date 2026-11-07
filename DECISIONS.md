@@ -1478,6 +1478,49 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 65.
 
+---
+
+### [2026-11-07] Sessie 66: AI-Afspel: Handentelling (Veiling-prior) & Plan van Aanpak (DDS Dummy-analyse)
+
+#### Wat is gedaan
+
+- **Handentelling & Veiling-prior (`src/engine/ai/handCounting.ts`):**
+  - Functie `leidProfielenAfUitBiedverloop` geïmplementeerd: leidt statistische grenzen af voor kleurlengtes en honneurkracht (HCP) op basis van de biedacties (Law 17 & 18):
+    - Opening 1♠/1♥ $\ge 5$-kaart, $\ge 12$ HCP; 1♦/1♣ $\ge 3$-kaart; 1SA 15-17 HCP en gebalanceerd; Zwakke twee 6-kaart, 5-10 HCP; Preempt op 3-hoogte 7-kaart, 5-10 HCP.
+    - Volgboden $\ge 5$-kaart, $\ge 10$ HCP; sprongvolgboden $\ge 7$-kaart, 5-10 HCP; passen bij opening $\le 11$ HCP.
+  - Functie `berekenWaarschijnlijkhedenOnbekendeKaarten` geïmplementeerd: verdeelt onbekende kaarten over de tegenspelers via gewogen a-priori kansverdeling, waarbij bieders die een kleur beloofden statistisch een navenant groter aandeel in die kleur toebedeeld krijgen.
+- **Het Plan van Aanpak / Dummy-analyse (`src/engine/ai/planVanAanpak.ts`):**
+  - Functie `genereerPlanVanAanpak` geïmplementeerd (Law 41D: dummy geopend na de openingsuitkomst):
+    - Analyseert per kleur directe tophonleurs (A, AK, AKQ, AKQJ).
+    - Detecteert snitkansen en tenaces (zoals A-Q tenace over de Heer met 50% kans, K-J tenace over de Vrouw).
+    - Evalueert lengteontwikkeling bij gecombineerde fit $\ge 7$ en aftroeven in de dummy bij troefcontracten.
+    - Voert een initiële DDS-evaluatie uit (`berekenDDS`) voor het contract en de denominatie.
+    - Bepaalt of troeven getrokken moeten worden (`troefTrekkenNodig: true` indien tegenstanders troeven bezitten) en wijst een primaire ontwikkelingskleur aan.
+    - Formuleert een heldere Nederlandstalige samenvatting met bridge-symbolen (♠, ♥, ♦, ♣, SA) en chronologische stap-voor-stap doelen.
+- **Integratie in Robot-speler & Speeltafel (`src/engine/players/robotPlayer.ts` & `src/engine/ai/playPipeline.ts` & `src/engine/table/gameTable.ts`):**
+  - `RobotSpeler` genereert en bewaart zijn `planVanAanpak` zodra hij leider is en de dummy beschikbaar komt.
+  - `playPipeline` gebruikt bij het voorspelen (1e hand) het plan om primair troeven te trekken wanneer `troefTrekkenNodig: true`.
+  - `EngineGameTable` geeft het volledige biedverloop door aan `kiesSpeelKaart` voor context-bewustzijn.
+- **Test-first Verificatie (Grondregel B2, `test/play-ai-planning.test.ts`):**
+  - Red-fase doorlopen en gedocumenteerd (initieel falend op ontbrekende modules en methodes).
+  - 6 gerichte unit- en integratietests geschreven en 100% groen gekregen.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/05_AI_HANDENTELLING_EN_PLAN_VAN_AANPAK.md` aangemaakt.
+- **Poortwachter-verificatie (Grondregel B4) & Stap 4a Clean-up:**
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `npm test`: Alle **54 test suites en 653 tests groen** (100% pass).
+  - `compile_applet` & `lint_applet`: beide geslaagd.
+
+#### Wat is besloten
+
+- **Statistische Veiling-prior voor Handentelling:** Biedacties (openingsbiedingen, volgboden, preempts, passen) worden vertaald naar structurele minimumlengtes en HCP-bandbreedtes, waardoor de AI gefundeerde aannames doet over de verdeling van de resterende kaarten.
+- **Law 41D Dummy-analyse als Blauwdruk:** Zodra de dummy opengaat formuleert de robotleider zijn Plan van Aanpak. Bij troefcontracten krijgt het ontwapenen van de tegenstanders (troef trekken) prioriteit, tenzij direct aftroeven in de dummy noodzakelijk is.
+- **Symbolen en Nederlandstalig Bridge-jargon:** Alle analyses, toelichtingen en samenvattingen gebruiken consistent ♠, ♥, ♦, ♣ en SA met gangbare bridge-terminologie.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 66.
+
 
 
 

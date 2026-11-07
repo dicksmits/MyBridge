@@ -410,6 +410,21 @@ export class GameTable {
         const dummyPos = partnerVan(this.leider);
         const dummyHand = (slagNummer > 1 || beurt > 0) ? handen[dummyPos] : undefined;
 
+        const omgezetteBiedingen: Bid[] = this.biedverloop.map((c) => {
+          if (c.callType === 'pass') return { type: BodType.Pas, speler: c.bieder };
+          if (c.callType === 'double') return { type: BodType.Double, speler: c.bieder };
+          if (c.callType === 'redouble') return { type: BodType.Redouble, speler: c.bieder };
+          const isSA = c.bod?.kleur === 'notrump';
+          const kleur = isSA ? undefined : (c.bod?.kleur as Kleur);
+          return {
+            type: BodType.Bod,
+            niveau: c.bod?.niveau,
+            kleur,
+            isSansAtout: isSA,
+            speler: c.bieder,
+          };
+        });
+
         const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
           huidigeSlag.map((s) => s.kaart),
           legaleKaarten,
@@ -420,6 +435,7 @@ export class GameTable {
             dummy: dummyHand ? [...dummyHand] : undefined,
             dummyPositie: dummyPos,
             leiderPositie: this.leider,
+            biedverloop: omgezetteBiedingen,
           }
         );
 

@@ -4,3 +4,5 @@
 
 export * from './playPipeline';
 export * from './ddsStrategy';
+export * from './handCounting';
+export * from './planVanAanpak';

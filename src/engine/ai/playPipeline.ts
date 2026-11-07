@@ -8,6 +8,8 @@
  */
 
 import { Deal, Kaart, Kleur, Rang, Speler } from '../../types/cards';
+import type { Bid } from '../../types/bidding';
+import type { PlanVanAanpak } from './planVanAanpak';
 
 export type AnalytischeKiezer = (
   context: SpeelContext
@@ -32,6 +34,8 @@ export interface SpeelContext {
   leiderPositie?: Speler;
   gespeeldeSlagen?: readonly GespeeldeSlagInfo[];
   analytischeKiezer?: AnalytischeKiezer;
+  biedverloop?: readonly Bid[];
+  planVanAanpak?: PlanVanAanpak;
 }
 
 const RANG_WAARDEN: Readonly<Record<Rang, number>> = {
@@ -282,6 +286,14 @@ export async function evalueerSpeelKaartPipeline(
 
   // 1e Hand (Uitkomst / voorspelen):
   if (positieInSlag === 0) {
+    // Indien het Plan van Aanpak van de leider aangeeft dat troeven getrokken moeten worden:
+    if (context.planVanAanpak?.troefTrekkenNodig && troef) {
+      const troeven = gesorteerdAflopend.filter((k) => k.kleur === troef);
+      if (troeven.length > 0) {
+        return troeven[0];
+      }
+    }
+
     // Indien in het bezit van een Aas (directe winstkaart), incasseer deze
     const azen = legaleKaarten.filter((k) => k.rang === Rang.Aas);
     if (azen.length > 0) {

@@ -27,6 +27,10 @@ import {
   ddsAnalytischeKiezer,
   type DdsStrategieOpties,
 } from '../ai/ddsStrategy';
+import {
+  genereerPlanVanAanpak,
+  type PlanVanAanpak,
+} from '../ai/planVanAanpak';
 import type { SpelerInterface, SpelerType } from './player';
 
 export type RobotBodKiezer = (
@@ -62,6 +66,7 @@ export class RobotSpeler implements SpelerInterface {
   positie?: Speler;
   hand?: Hand;
   private opties?: RobotOpties;
+  private planVanAanpak?: PlanVanAanpak;
 
   constructor(id: string, naam: string, positie?: Speler, opties?: RobotOpties) {
     this.id = id;
@@ -73,6 +78,14 @@ export class RobotSpeler implements SpelerInterface {
 
   setHand(hand: Hand): void {
     this.hand = hand;
+  }
+
+  getPlanVanAanpak(): PlanVanAanpak | undefined {
+    return this.planVanAanpak;
+  }
+
+  setPlanVanAanpak(plan: PlanVanAanpak): void {
+    this.planVanAanpak = plan;
   }
 
   /**
@@ -202,6 +215,27 @@ export class RobotSpeler implements SpelerInterface {
         ? (ctx) => ddsAnalytischeKiezer(ctx, this.opties?.ddsOpties)
         : undefined);
 
+    // Initialiseer Plan van Aanpak indien deze robot de leider is en dummy beschikbaar is
+    const isLeider =
+      this.positie && context?.leiderPositie
+        ? this.positie === context.leiderPositie
+        : true;
+
+    if (isLeider && context?.dummy && context.dummy.length > 0 && !this.planVanAanpak) {
+      const troef = context.troef ?? this.opties?.troef;
+      this.planVanAanpak = await genereerPlanVanAanpak({
+        contract: {
+          niveau: 4,
+          kleur: troef,
+          isSansAtout: !troef,
+          leider: this.positie ?? 'south',
+        },
+        leiderHand: this.hand && this.hand.length > 0 ? this.hand : legaleKaarten,
+        dummyHand: context.dummy,
+        dummyPositie: context.dummyPositie ?? 'north',
+      });
+    }
+
     // Gebruik de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook)
     return await evalueerSpeelKaartPipeline({
       huidigeSlag,
@@ -213,6 +247,8 @@ export class RobotSpeler implements SpelerInterface {
       dummyPositie: context?.dummyPositie,
       leiderPositie: context?.leiderPositie,
       analytischeKiezer,
+      biedverloop: context?.biedverloop,
+      planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
     });
   }
 }
