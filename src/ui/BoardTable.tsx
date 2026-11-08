@@ -21,8 +21,15 @@ import { useGameHistory } from '../store/gameHistoryStore';
 import { KLEUR_SYMBOLEN } from './bridgeConstants';
 import { Kleur } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
+import type { Denominatie } from '../types/double-dummy';
 import { berekenDoubleDummySlagen } from '../engine/double-dummy';
 import { bepaalOptimaalContract } from '../engine/ddsOptimalContract';
+import {
+  evalueerSpeelbareKaartenMetDds,
+  type DdsKaartEvaluatie,
+  type GespeeldeSlagKaart,
+} from '../engine/ddsCardEvaluation';
+import type { Speler } from '../types/cards';
 
 interface DealState {
   north: Hand;
@@ -73,6 +80,7 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
     return deelNieuweKaarten();
   });
   const [geselecteerdeKaart, setGeselecteerdeKaart] = useState<Kaart | null>(null);
+  const [hoveredKaart, setHoveredKaart] = useState<Kaart | null>(null);
   const [biedHistorie, setBiedHistorie] = useState<Bid[]>([]);
   const [actieveSlagIndex, setActieveSlagIndex] = useState<number>(0);
 
@@ -177,6 +185,81 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
       return null;
     }
   }, [ddsMatrix, actieveKwetsbaarheid]);
+
+  // Bereken dynamische kaartmarkering & DDS-evaluaties per speler
+  const kaartEvaluatiesPerSpeler = useMemo<Record<Speler, Record<string, DdsKaartEvaluatie>>>(() => {
+    try {
+      const troefDenom = (activeGame?.contract?.suit
+        ? activeGame.contract.suit === 'notrump'
+          ? 'sans_atout'
+          : (activeGame.contract.suit as Kleur)
+        : 'sans_atout') as Denominatie;
+
+      const leadKleur = actieveSlag ? (actieveSlag.leadKleur as Kleur) : null;
+      const gespeeldeSlagKaarten: GespeeldeSlagKaart[] = actieveSlag
+        ? actieveSlag.kaarten.map((k) => ({
+            speler: k.speler.toLowerCase() as Speler,
+            kaart: k.kaart,
+          }))
+        : [];
+
+      const result: Record<Speler, Record<string, DdsKaartEvaluatie>> = {
+        north: {},
+        east: {},
+        south: {},
+        west: {},
+      };
+
+      const spelers: readonly Speler[] = ['north', 'east', 'south', 'west'];
+      for (const speler of spelers) {
+        const evalResult = evalueerSpeelbareKaartenMetDds({
+          deal: actieveDeal,
+          troef: troefDenom,
+          spelerAanZet: speler,
+          leadKleur,
+          huidigeSlag: gespeeldeSlagKaarten,
+        });
+
+        const map: Record<string, DdsKaartEvaluatie> = {};
+        for (const ev of evalResult.evaluaties) {
+          map[`${ev.kaart.kleur}-${ev.kaart.rang}`] = ev;
+        }
+        result[speler] = map;
+      }
+
+      return result;
+    } catch {
+      return {
+        north: {},
+        east: {},
+        south: {},
+        west: {},
+      };
+    }
+  }, [actieveDeal, activeGame, actieveSlag]);
+
+  // Bepaal de actieve kaart voor detailinspectie (hover of klik)
+  const actieveInspectieKaart = hoveredKaart ?? geselecteerdeKaart;
+  const actieveInspectieEvaluatie = useMemo(() => {
+    if (!actieveInspectieKaart) return null;
+    const key = `${actieveInspectieKaart.kleur}-${actieveInspectieKaart.rang}`;
+    const spelerLabels: Record<Speler, 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
+      north: 'Noord',
+      south: 'Zuid',
+      east: 'Oost',
+      west: 'West',
+    };
+    for (const speler of ['north', 'east', 'south', 'west'] as const) {
+      const ev = kaartEvaluatiesPerSpeler[speler]?.[key];
+      if (ev) {
+        return {
+          evaluatie: ev,
+          speler: spelerLabels[speler],
+        };
+      }
+    }
+    return null;
+  }, [actieveInspectieKaart, kaartEvaluatiesPerSpeler]);
 
   return (
     <div className="space-y-6">
@@ -328,6 +411,10 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
               actief={activeGame ? activeGame.gever === 'Noord' : boardInfo.dealer === 'N'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
+              kaartEvaluaties={kaartEvaluatiesPerSpeler.north}
+              toonDdsMarkering={true}
+              onKaartHover={setHoveredKaart}
+              hoveredKaart={hoveredKaart}
             />
           </div>
 
@@ -339,6 +426,10 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
               actief={activeGame ? activeGame.gever === 'West' : boardInfo.dealer === 'W'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
+              kaartEvaluaties={kaartEvaluatiesPerSpeler.west}
+              toonDdsMarkering={true}
+              onKaartHover={setHoveredKaart}
+              hoveredKaart={hoveredKaart}
             />
           </div>
 
@@ -422,6 +513,10 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
               actief={activeGame ? activeGame.gever === 'Oost' : boardInfo.dealer === 'E'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
+              kaartEvaluaties={kaartEvaluatiesPerSpeler.east}
+              toonDdsMarkering={true}
+              onKaartHover={setHoveredKaart}
+              hoveredKaart={hoveredKaart}
             />
           </div>
 
@@ -433,9 +528,55 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
               actief={activeGame ? activeGame.gever === 'Zuid' : boardInfo.dealer === 'S'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
+              kaartEvaluaties={kaartEvaluatiesPerSpeler.south}
+              toonDdsMarkering={true}
+              onKaartHover={setHoveredKaart}
+              hoveredKaart={hoveredKaart}
             />
           </div>
         </div>
+
+        {/* Dynamische Kaart-inspectie Banner bij hover of selectie van een speelbare kaart */}
+        {actieveInspectieEvaluatie && (
+          <div
+            data-testid="dds-kaart-inspectie"
+            className="mt-5 p-3.5 bg-slate-800/95 border border-slate-700/80 rounded-xl text-white text-xs flex flex-wrap items-center justify-between gap-3 shadow-md backdrop-blur-xs relative z-10"
+          >
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-emerald-400">
+                {actieveInspectieEvaluatie.evaluatie.kaart.rang}
+                {KLEUR_SYMBOLEN[actieveInspectieEvaluatie.evaluatie.kaart.kleur]}
+              </span>
+              <span className="text-slate-300">
+                ({actieveInspectieEvaluatie.speler})
+              </span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span className="font-semibold text-slate-200">
+                Slagenverwachting: {actieveInspectieEvaluatie.evaluatie.slagenverwachting}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
+                  actieveInspectieEvaluatie.evaluatie.isOptimaal
+                    ? 'bg-emerald-600 text-white'
+                    : actieveInspectieEvaluatie.evaluatie.isUitschot
+                    ? 'bg-amber-600 text-white'
+                    : 'bg-slate-700 text-slate-300'
+                }`}
+              >
+                {actieveInspectieEvaluatie.evaluatie.isOptimaal
+                  ? 'Optimaal'
+                  : actieveInspectieEvaluatie.evaluatie.isUitschot
+                  ? `Uitschot (${actieveInspectieEvaluatie.evaluatie.slagenVerschil} slag)`
+                  : 'Speelbaar'}
+              </span>
+              <span className="text-[11px] text-slate-400 font-mono">
+                WBF Law 44 & 45
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Double Dummy Solver (DDS) & Optimaal Contract Analyse Sectie */}

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Kleur, type Hand, type Kaart } from '../types/cards';
 import { evaluerenHand } from '../engine/evaluator';
+import type { DdsKaartEvaluatie } from '../engine/ddsCardEvaluation';
 import {
   KLEUR_SYMBOLEN,
   KLEUR_NAMEN,
@@ -10,12 +11,16 @@ import {
   isRodeKleur,
 } from './bridgeConstants';
 
-interface HandViewProps {
+export interface HandViewProps {
   hand: Hand;
   windrichting: 'Noord' | 'Oost' | 'Zuid' | 'West';
   actief?: boolean;
   onKaartKlik?: (kaart: Kaart) => void;
   geselecteerdeKaart?: Kaart | null;
+  kaartEvaluaties?: Record<string, DdsKaartEvaluatie>;
+  toonDdsMarkering?: boolean;
+  onKaartHover?: (kaart: Kaart | null) => void;
+  hoveredKaart?: Kaart | null;
 }
 
 export function HandView({
@@ -24,6 +29,10 @@ export function HandView({
   actief = false,
   onKaartKlik,
   geselecteerdeKaart = null,
+  kaartEvaluaties,
+  toonDdsMarkering = false,
+  onKaartHover,
+  hoveredKaart = null,
 }: HandViewProps): ReactElement {
   // Pure engine evaluatie aanroepen
   const beoordeling = evaluerenHand(hand);
@@ -104,23 +113,57 @@ export function HandView({
                     const isSelected =
                       geselecteerdeKaart?.kleur === k.kleur &&
                       geselecteerdeKaart?.rang === k.rang;
+                    const isHovered =
+                      hoveredKaart?.kleur === k.kleur &&
+                      hoveredKaart?.rang === k.rang;
+
+                    const evalSleutel = `${k.kleur}-${k.rang}`;
+                    const ddsEval = kaartEvaluaties?.[evalSleutel];
+
+                    const knopTitel = ddsEval
+                      ? `${rangInfo.naam} van ${KLEUR_NAMEN[k.kleur]} — ${ddsEval.tooltip}`
+                      : `${rangInfo.naam} van ${KLEUR_NAMEN[k.kleur]}`;
 
                     return (
                       <button
                         key={`${k.kleur}-${k.rang}`}
                         type="button"
                         onClick={() => onKaartKlik?.(k)}
-                        disabled={!onKaartKlik}
-                        className={`px-1.5 py-0.5 rounded text-xs font-semibold tracking-tight transition-all ${
+                        onMouseEnter={() => onKaartHover?.(k)}
+                        onMouseLeave={() => onKaartHover?.(null)}
+                        disabled={!onKaartKlik && !onKaartHover}
+                        data-testid={`kaart-knop-${k.kleur}-${k.rang}`}
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold tracking-tight transition-all ${
                           isRood ? 'text-red-700 bg-red-50/60' : 'text-slate-800 bg-slate-100'
                         } ${
                           isSelected
                             ? 'ring-2 ring-amber-500 bg-amber-100 -translate-y-0.5'
+                            : isHovered
+                            ? 'ring-1 ring-emerald-500 bg-emerald-50 -translate-y-0.5 shadow-2xs'
                             : ''
-                        } ${onKaartKlik ? 'cursor-pointer hover:bg-amber-50' : 'cursor-default'}`}
-                        title={`${rangInfo.naam} van ${KLEUR_NAMEN[k.kleur]}`}
+                        } ${
+                          onKaartKlik || onKaartHover
+                            ? 'cursor-pointer hover:bg-amber-50'
+                            : 'cursor-default'
+                        }`}
+                        title={knopTitel}
                       >
-                        {rangInfo.letter}
+                        <span>{rangInfo.letter}</span>
+                        {toonDdsMarkering && ddsEval && ddsEval.isLegaal && (
+                          <span
+                            data-testid="dds-kaart-badge"
+                            className={`text-[9px] font-mono font-bold leading-none px-1 py-0.5 rounded transition-all ${
+                              ddsEval.isOptimaal
+                                ? 'bg-emerald-600 text-white shadow-2xs'
+                                : ddsEval.isUitschot
+                                ? 'bg-amber-600 text-white'
+                                : 'bg-slate-300 text-slate-700'
+                            }`}
+                            title={ddsEval.tooltip}
+                          >
+                            {ddsEval.badgeTekst}
+                          </span>
+                        )}
                       </button>
                     );
                   })

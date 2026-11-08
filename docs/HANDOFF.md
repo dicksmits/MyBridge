@@ -20,34 +20,39 @@
 
 Eén feit, één plek. Wat hier niet staat, staat in:
 
-| Onderwerp                                          | Bestand                                | Bijwerken                                            |
-| -------------------------------------------------- | -------------------------------------- | ---------------------------------------------------- |
-| Spelregels voor het werken (protocol, B-regels)    | `docs/00_PRINCIPLES_AND_PROTOCOL.md`   | zelden                                               |
-| Besluiten, per sessie één entry, testaantallen     | `DECISIONS.md`                         | elke sessie                                          |
-| Sessiehistorie (wat is wanneer gebouwd)            | `docs/SESSIONS.md`                     | elke sessie: één regel onderaan                      |
-| Open bugs en UI-onvolkomenheden                    | `BUGS.md`                              | doorlopend; opgelost → `docs/BUGS_ARCHIVE.md`        |
-| Grotere UI-wensen                                  | `docs/TODO_UI.md`                      | doorlopend; klaar = ✅                               |
-| Architectuur richting volwaardig toernooisysteem   | `docs/Architectuur deel 2.md`          | bij architectuurbesluiten                            |
-| Bestandsboom                                       | `docs/tree.txt`                        | genereren (zie §6)                                   |
-| Licenties en attributie (Apache 2.0, Bo Haglund)   | `LICENSES/`                            | zelden                                               |
+| Onderwerp                                        | Bestand                              | Bijwerken                                     |
+| ------------------------------------------------ | ------------------------------------ | --------------------------------------------- |
+| Spelregels voor het werken (protocol, B-regels)  | `docs/00_PRINCIPLES_AND_PROTOCOL.md` | zelden                                        |
+| Besluiten, per sessie één entry, testaantallen   | `DECISIONS.md`                       | elke sessie                                   |
+| Sessiehistorie (wat is wanneer gebouwd)          | `docs/SESSIONS.md`                   | elke sessie: één regel onderaan               |
+| Open bugs en UI-onvolkomenheden                  | `BUGS.md`                            | doorlopend; opgelost → `docs/BUGS_ARCHIVE.md` |
+| Grotere UI-wensen                                | `docs/TODO_UI.md`                    | doorlopend; klaar = ✅                         |
+| Architectuur richting volwaardig toernooisysteem | `docs/Architectuur deel 2.md`        | bij architectuurbesluiten                     |
+| Bestandsboom                                     | `docs/tree.txt`                      | genereren (zie §6)                            |
+| Licenties en attributie (Apache 2.0, Bo Haglund) | `LICENSES/`                          | zelden                                        |
 
 ---
 
 ## 3. Huidige staat
 
-| Gebied                                                                                    | Status                         | Sessies               |
-| ----------------------------------------------------------------------------------------- | ------------------------------ | --------------------- |
-| Basis: scaffolding, kaarten, handevaluatie, shuffle (BigDeal v2.0 / Law 6E4)              | ✅                             | vroege sessies        |
-| Spelverloop: biedmotor, contractextractie, slagenspel, centrale tafel en game loop        | ✅                             | vroeg, 42             |
-| Scoring: MP/IMP (Law 78), Cross-IMP, Butler, multi-bord, VP                               | ✅                             | vroeg, 14–18          |
-| Toernooien: Swiss, Round Robin, Mitchell, Howell, parenwedstrijd end-to-end               | ✅                             | 20–27                 |
-| Import/export: PBN incl. play-record                                                      | ✅                             | 12–13, 38             |
-| Import/export: LIN en RRS                                                                 | ⬜ in behandeling              | n.v.t.                |
-| Double Dummy Solver: TS-implementatie, C++/WASM (Bo Haglund) met TS als fallback          | ✅                             | 19, 34–37, 41, 65     |
-| Spelers en robots: `Speler`-interface (`MensSpeler`, `RobotSpeler`), gelaagde afspel-AI   | ✅                             | 39–41, 64, 66–67      |
-| Bied-AI en conventies: Response Tree-architectuur, Stayman, Jacoby, Vierde Kleur, Muiderberg, competitief bieden, tactiek | ✅ | 50–56, 62, 68–71 |
-| UI: biedbox, speeltafel, spelflow, WBF-weergave, slagdelay, voorkeuren, kaartbeelden      | ✅                             | 28–33, 43–49, 57–63   |
-| Kaartentafel als analyse- en evaluatiehub (spelhistorie, DDS-tabel, optimaal contract)    | 🔄 in uitbouw                  | 72–73                 |
+| Gebied                                                                                                                    | Status             | Sessies             |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------- |
+| Basis: scaffolding, kaarten, handevaluatie, shuffle (BigDeal v2.0 / Law 6E4)                                              | ✅                  | vroege sessies      |
+| Spelverloop: biedmotor, contractextractie, slagenspel, centrale tafel en game loop                                        | ✅                  | vroeg, 42           |
+| Scoring: MP/IMP (Law 78), Cross-IMP, Butler, multi-bord, VP                                                               | ✅                  | vroeg, 14–18        |
+| Toernooien: Swiss, Round Robin, Mitchell, Howell, parenwedstrijd end-to-end                                               | ✅                  | 20–27               |
+| Import/export: PBN incl. play-record                                                                                      | ✅                  | 12–13, 38           |
+| Import/export: LIN en RRS                                                                                                 | ⬜ in behandeling   | n.v.t.              |
+| Double Dummy Solver: TS-implementatie, C++/WASM (Bo Haglund) met TS als fallback                                          | ✅                  | 19, 34–37, 41, 65   |
+| Spelers en robots: `Speler`-interface (`MensSpeler`, `RobotSpeler`), gelaagde afspel-AI                                   | ✅                  | 39–41, 64, 66–67    |
+| Bied-AI en conventies: Response Tree-architectuur, Stayman, Jacoby, Vierde Kleur, Muiderberg, competitief bieden, tactiek | ✅                  | 50–56, 62, 68–71    |
+| UI: biedbox, speeltafel, spelflow, WBF-weergave, slagdelay, voorkeuren, kaartbeelden                                      | ✅                  | 28–33, 43–49, 57–63 |
+| Kaartentafel als analyse- en evaluatiehub (spelhistorie, DDS-tabel, optimaal contract)                                    | ✅                  | 72–74               |
+| Masterplan: Stoorgedrag op 1SA & Zwakke Twee (Landy, DONT & Lebensohl)                                                    | 🔄 in ontwikkeling | 75-79               |
+|                                                                                                                           |                    |                     |
+|                                                                                                                           |                    |                     |
+|                                                                                                                           |                    |                     |
+|                                                                                                                           |                    |                     |
 
 Per-sessie detail en testaantallen: `docs/SESSIONS.md` en `DECISIONS.md`.
 
@@ -66,7 +71,65 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 
 ## 4. Volgende stap
 
-**Sessie 74:** Kaartentafel Analysehub: dynamische kaartmarkering en DDS-link.
+#### Sessie 75: De Basis Verdedigingsconventies tegen 1SA (Landy & DONT)
+
+- **Doel:** De motor leren reageren wanneer *wij* 1SA openen en de tegenstander stoort (een tussenbod doet op 2-hoogte of 2-laag).
+
+- **Inhoud:**
+
+  - Implementatie van **Landy** (2♣ als de twee hogere kleuren tonen na een 1SA-opening van de tegenstander, of als wij 1SA openen en de tegenstander stoort).
+
+  - Implementatie van **DONT** (Defensive to Notrump: 2♣ = klaveren + een hogere kleur, 2♦ = ruiten + een hoge kleur, 2♥ = harten + schoppen, 2♠ = exact schoppen).
+
+- **Deliverables:** Modulaire conventiebestanden (`landyConvention.ts`, `dontConvention.ts`), triggers en unit tests.
+
+#### Sessie 76: Multi Landy & Tussenbiedingen na 1SA
+
+- **Doel:** Het verfijnen van de verdedigingsopties tegen een vijandelijk 1SA-bod met Multi Landy (waarbij 2♦ een willekeurige 5-kaart hoog of een sterk eenkleurenspel aangeeft).
+
+- **Inhoud:**
+
+  - Uitbreiding van het stoorgedrag op de 1SA-opening.
+
+  - Het opzetten van de `responseTree` voor de speler die *zelf* wil ingrijpen op een vijandelijke 1SA-opening.
+
+- **Deliverables:** `multiLandyConvention.ts` en integratie in de biedmotor.
+
+#### Sessie 77: Lebensohl na een 1SA-opening (Fase 1: Het 2NT Wachtbod & Zwakke Bodens)
+
+- **Doel:** De implementatie van het fundament van Lebensohl wanneer *onze* 1SA-opening wordt gestoord door een natuurlijke kleur van de tegenstander (bijv. `1SA - (2♥) - ?`).
+
+- **Inhoud:**
+
+  - Het kunstmatige **2NT-bod** als Lebensohl-wachtbod (dwingt opener tot het verplichte antwoord 3♣, waarna de responder kan passen om te zwemmen/af te zwaaien in een lage kleur).
+
+  - Directe natuurlijke boden op 3-niveau (inviterend of mancheforcing zonder stopper in de vijandelijke kleur).
+
+- **Deliverables:** `lebensohlConvention.ts` (deel 1) en unit tests voor de zwakke en inviterende takken.
+
+#### Sessie 78: Lebensohl na 1SA (Fase 2: Mancheffuncties, Stoppers & Stayman-varianten)
+
+- **Doel:** Het completeren van de Lebensohl-boom met de sterkere handen en de stoppersystemen.
+
+- **Inhoud:**
+
+  - Het bieden van een kleur *zonder* 2NT te passeren (mancheforcing met een lange kleur en eigen kracht, geen stopper nodig in de vijandelijke kleur).
+
+  - Het bieden van 3NT *met* een stopper in de vijandelijke kleur (vraagt niet meer naar een fit, maar zet direct het eindcontract neer).
+
+  - Stayman-varianten na een stoortussenbod (Stolen Bid Stayman / Lebensohl combinaties).
+
+- **Deliverables:** Volledige `responseTree` voor Lebensohl, uitbreiding van unit tests, `npm run check` 100% groen.
+
+#### Sessie 79: Stoorgedrag en Lebensohl na Zwakke Twee-openingen
+
+- **Doel:** Het doorvertalen van de geleerde principes naar verstoringen op een zwakke twee-opening (bijv. Multi 2♦ of Muiderberg / Zwakke 2♥/2♠).
+
+- **Inhoud:**
+
+  - Hoe reageren we als wij of de tegenstander een zwakke twee openen en er een doublet of volgbod volgt (toepassing van Lebensohl-achtige principeknoppen zoals *Lebensohl over weak twos* / *Leaping Lebensohl*).
+
+- **Deliverables:** Uitbreiding van de competitieve biedlogica en documentatie (`DECISIONS.md`).
 
 Daarna: zie prioriteiten in `docs/TODO_UI.md` en open punten in `BUGS.md`. Het grote, losse traject rond biedsystemen en systeemkaarten (TODO_UI, 2026-11-08) vraagt eerst een apart onderzoek.
 
@@ -74,17 +137,17 @@ Daarna: zie prioriteiten in `docs/TODO_UI.md` en open punten in `BUGS.md`. Het g
 
 ## 5. Technische keuzes
 
-| Aspect       | Keuze                         | Reden                                                                                  |
-| ------------ | ----------------------------- | -------------------------------------------------------------------------------------- |
-| Node         | 22 LTS (min. 20.19 / 22.12)   | Vite vereist `node:util.styleText` (Node 20.12+)                                       |
-| Vite         | 5.4, niet 8                   | Vite 8 gebruikt Rolldown met native binaries en strengere Node-eis. Bewust conservatief |
-| Vitest       | 2.x                           | Compatibel met Vite 5                                                                  |
-| TypeScript   | 5.6, `strict: true`           | Geen `any`, geen `@ts-ignore`                                                          |
-| Testomgeving | `node`                        | Engine-tests zijn puur, geen DOM nodig. Bij UI-tests omzetten naar `happy-dom`         |
-| Typecheck    | `npm run typecheck`           | Nooit `tsc` direct: een systeem-tsc schaduwt de lokale versie                          |
-| Check        | `npm run check`               | Typecheck + test in één commando. Verplicht vóór elke commit                           |
-| Licentie     | MIT                           | Maximale vrijheid; Apache 2.0 van DDS is compatibel                                    |
-| Attributie   | `LICENSES/`                   | Apache 2.0-tekst + copyrightvermelding voor Bo Haglund (DDS)                           |
+| Aspect       | Keuze                       | Reden                                                                                   |
+| ------------ | --------------------------- | --------------------------------------------------------------------------------------- |
+| Node         | 22 LTS (min. 20.19 / 22.12) | Vite vereist `node:util.styleText` (Node 20.12+)                                        |
+| Vite         | 5.4, niet 8                 | Vite 8 gebruikt Rolldown met native binaries en strengere Node-eis. Bewust conservatief |
+| Vitest       | 2.x                         | Compatibel met Vite 5                                                                   |
+| TypeScript   | 5.6, `strict: true`         | Geen `any`, geen `@ts-ignore`                                                           |
+| Testomgeving | `node`                      | Engine-tests zijn puur, geen DOM nodig. Bij UI-tests omzetten naar `happy-dom`          |
+| Typecheck    | `npm run typecheck`         | Nooit `tsc` direct: een systeem-tsc schaduwt de lokale versie                           |
+| Check        | `npm run check`             | Typecheck + test in één commando. Verplicht vóór elke commit                            |
+| Licentie     | MIT                         | Maximale vrijheid; Apache 2.0 van DDS is compatibel                                     |
+| Attributie   | `LICENSES/`                 | Apache 2.0-tekst + copyrightvermelding voor Bo Haglund (DDS)                            |
 
 ---
 

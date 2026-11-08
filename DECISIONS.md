@@ -1784,6 +1784,47 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 73.
 
+---
+
+### [2026-11-08] Sessie 74: Kaartentafel Analysehub: Dynamische Kaartmarkering & DDS-link
+
+#### Wat is gedaan
+
+- **DDS Kaart-evaluatie Engine (`src/engine/ddsCardEvaluation.ts`):**
+  - Pure engine-module geïmplementeerd conform **WBF Law 44** (Sequence and Procedure of Play), **Law 44C** (Lead to a Trick), **Law 44D** (Subsequent Play to a Trick / kleur bekennen) en **Law 45** (Card Played / speelbare kaarten):
+    - Handhaaft strikt de regels van kleur bekennen: bij een geopende slag zijn alleen kaarten in de `leadKleur` legaal, tenzij de speler renonce is.
+    - `evalueerSpeelbareKaartenMetDds`: berekent voor alle kaarten in de hand van de speler aan zet het eindoordeel van de Double Dummy Solver (DDS).
+    - Retourneert per speelbare kaart een compleet `DdsKaartEvaluatie` object met:
+      - `minSlagen` en `maxSlagen` (min-max slagenbereik voor de partij onder optimaal tegenspel).
+      - `slagenverwachting` (bijv. `"Min-Max: 8-9 slagen"` of `"9 slagen"`).
+      - `isOptimaal` (bereikt het maximale aantal te behalen slagen).
+      - `slagenVerschil` en `isUitschot` (markering indien een kaart slagen verspilt, bijv. -1 slag).
+      - `badgeTekst` (`=9`, `-1`) en informatieve `tooltip` met bridge-terminologie.
+- **UI Integratie op de Kaartentafel (`src/ui/HandView.tsx` & `src/ui/BoardTable.tsx`):**
+  - `HandViewProps` uitgebreid met `kaartEvaluaties`, `toonDdsMarkering`, `onKaartHover` en `hoveredKaart`.
+  - Kaartknoppen tonen dynamische micro-badges:
+    - Groene badge (`=9`) voor optimale kaarten.
+    - Amber/oranje badge (`-1`) voor uitschot-kaarten.
+    - Browser-tooltips met complete Law 44/45 slagenverwachting.
+  - Dynamische interactieve inspectie-banner (`data-testid="dds-kaart-inspectie"`) op de Kaartentafel:
+    - Toont bij hover of selectie van een speelbare kaart direct de kaart, de speler, de min-max slagenverwachting en het eindoordeel (`Optimaal` of `Uitschot`).
+- **Documentatieplicht & Wensenlijst (Grondregel B8):**
+  - Nieuw architectuurdocument `docs/10_DYNAMISCHE_KAARTMARKERING_EN_DDS.md` aangemaakt.
+  - `TODO_UI.md` bijgewerkt met de afgeronde status voor dynamische kaartmarkering.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red-fase doorlopen en gedocumenteerd (initieel falend op ontbrekende module `src/engine/ddsCardEvaluation.ts`).
+  - Unit tests in `test/dds-card-evaluation.test.ts` (4 tests) en UI integratietests in `test/kaartentafel-dds-markering.test.tsx` (3 tests) geschreven en 100% groen.
+
+#### Wat is besloten
+
+- **Koppeling van WBF Law 44/45 met DDS Min-Max:** Alleen legale kaarten (conform kleur bekennen) worden meegenomen in de bepaling van de optimale slagen; niet-speelbare kaarten worden expliciet gelabeld met `"Niet speelbaar conform WBF Law 44"`.
+- **Visuele Uitschot-markering:** Kaarten die mathematisch slagen verspillen worden direct herkenbaar gemarkeerd met hun slagenverlies (`-1`), zodat bridgespelers direct inzicht krijgen in foutieve speellijnen tijdens analyse.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 74.
+
+
 
 
 
