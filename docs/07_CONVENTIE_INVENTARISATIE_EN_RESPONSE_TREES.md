@@ -92,6 +92,23 @@ Onderstaande inventarisatielijst geeft een exact overzicht van alle geregistreer
 
 ---
 
+### 2.6 De Vierde Kleur / Fourth Suit Forcing (`vierde_kleur`)
+
+* **ID / Naam:** `vierde_kleur` | De Vierde Kleur (Mancheforcing Wachtbod)
+* **Categorie:** `overig`
+* **Status:** Actief (geregistreerd in `ALLE_MODULAIRE_CONVENTIES`)
+* **Wettelijke basis:** WBF Law 40B (Special Partnership Understandings) & Law 18E (Rank of the Denominations), NBB Biedermeijer Blauw Lesbrief 2
+* **Trigger (`appliesTo`):**
+  - Exact drie verschillende kleuren zijn ongestoord natuurlijk geboden door de partnercombinatie (zonder Sans Atout en zonder vijandelijke biedingen).
+  - Zowel actief voor de responder (biedt de 4e kleur) als voor de opener (antwoordt via de response tree na het 4e kleurbod).
+* **Response Tree (`responseTree`):**
+  1. `vierde_kleur_vraagbod` (Responder): Biedt de vierde ongeboden kleur op het laagst beschikbare niveau (alert: true, kunstmatig mancheforcing wachtbod) met $\ge 10$ HCP (prioriteit: 100).
+  2. `vierde_kleur_antw_3krt_steun` (Opener Prioriteit 1): Toont 3-kaart steun in partner's eerste kleur (niveau 2 of 3 conform Law 18E rangorde) (prioriteit: 90).
+  3. `vierde_kleur_antw_sa_stopper` (Opener Prioriteit 2): Biedt 2SA of 3SA met een betrouwbare stopper in de vierde kleur (`heeftStopperInKleur`) (prioriteit: 80).
+  4. `vierde_kleur_antw_extra_lengte` (Opener Prioriteit 3): Herhaalt eigen openingskleur met 6+ kaart of tweede kleur met 5-5 (prioriteit: 70).
+
+---
+
 ## 3. Integratie in de Biedmotor (`src/engine/biddingEngine.ts`)
 
 De evaluatievolgorde in `kiesBieding(hand, context, opties, systeem)` is gestroomlijnd:

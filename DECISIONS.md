@@ -1633,6 +1633,44 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 69.
 
+---
+
+### [2026-11-08] Sessie 70: Modulaire Conventie: De Vierde Kleur (Mancheforcing Wachtbod)
+
+#### Wat is gedaan
+
+- **Implementatie van De Vierde Kleur (`src/engine/conventions/fourthSuitConvention.ts`):**
+  - **Wettelijk kader en bron:** WBF Laws of Duplicate Bridge 2017: Law 40B (Special Partnership Understandings), Law 18E (Rank of the Denominations) & NBB Biedermeijer Blauw Lesbrief 2 (De Vierde Kleur).
+  - **Triggerdetectie (`appliesTo`):**
+    - Detecteert wanneer 3 verschillende kleuren natuurlijk en ongestoord zijn geboden door de partners (zonder tussenkomst van de tegenpartij en zonder dat er tot dan toe Sans Atout is geboden).
+    - Actief voor responder (biedt de 4e ongeboden kleur als mancheforcing wachtbod).
+    - Actief voor opener (antwoordt via de response tree na het 4e-kleurbod van partner).
+  - **Responder Vraagbod / Wachtbod:**
+    - Biedt de ongeboden 4e kleur op het laagste legale niveau met manchekracht ($\ge 10$ HCP).
+    - Bod is per definitie kunstmatig (`alert: true`, `uitleg: 'Vierde kleur: mancheforcing wachtbod'`).
+  - **Gestructureerde Response Tree voor Opener:**
+    - *Prioriteit 1 (Driekaart steun):* Steunt partner's eerste kleur met een 3-kaart (niveau 2 of 3 conform WBF Law 18E rangorde).
+    - *Prioriteit 2 (Sans Atout met stopper):* Biedt 2SA of 3SA bij aanwezigheid van een betrouwbare stopper in de vierde kleur (`heeftStopperInKleur`).
+    - *Prioriteit 3 (Extra lengte / herhaling):* Herhaalt openingskleur bij 6-kaart of 2e kleur bij 5-5 verdeling.
+    - *Prioriteit 4 (Fallback):* Goedkoopste legale herbieding in eigen kleur.
+- **Centrale Inventarisatie & Export (`src/engine/conventions/index.ts`):**
+  - `VIERDE_KLEUR_CONVENTIE` geregistreerd in `ALLE_MODULAIRE_CONVENTIES`.
+  - Her-exporteert alle functies en types via `fourthSuitConvention`.
+- **Documentatieplicht (Grondregel B8):**
+  - `docs/07_CONVENTIE_INVENTARISATIE_EN_RESPONSE_TREES.md` bijgewerkt met Sectie 2.6 (De Vierde Kleur).
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - `test/convention-fourth-suit.test.ts` (11 unit tests) geschreven en 100% groen.
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **61 test suites en 711 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **Strikte Naleving van WBF Law 18E Rangorde bij Steun na 2♠:** Wanneer de 4e kleur 2♠ is, mag opener partner's hartenkleur niet op 2-niveau steunen (onvoldoende bod conform Law 18E); steun wordt conform de regels op 3-hoogte (3♥) geboden.
+- **Ongestoord Verloop Vereiste:** Vierde Kleur is uitsluitend van toepassing in ongestoorde veilingen (tegenstanders hebben alleen gepast). Bij tussenbiedingen of competitieve fases geldt natuurlijke of competitieve biedlogica.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 70.
+
 
 
 

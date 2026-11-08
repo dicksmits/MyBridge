@@ -12,6 +12,7 @@ import { JACOBY_CONVENTIE } from './jacobyConvention';
 import { INFORMATIEDOUBLET_CONVENTIE } from './informationalDouble';
 import { MUIDERBERG_CONVENTIE } from './muiderbergConvention';
 import { BLACKWOOD_CONVENTIE } from './blackwoodConvention';
+import { VIERDE_KLEUR_CONVENTIE } from './fourthSuitConvention';
 
 export * from './conventionTypes';
 export * from './staymanConvention';
@@ -19,6 +20,7 @@ export * from './jacobyConvention';
 export * from './informationalDouble';
 export * from './muiderbergConvention';
 export * from './blackwoodConvention';
+export * from './fourthSuitConvention';
 
 /**
  * Lijst van alle actieve modulaire conventies in MyBridge.
@@ -29,6 +31,7 @@ export * from './blackwoodConvention';
  * 3. Informatiedoublet (Takeout Double response tree voor responder)
  * 4. Muiderberg 2-openingen (5-kaart hoog + 4+ minor, 6-10 HCP)
  * 5. RKC Blackwood 4SA (Azen/Keycard vraagbod na bewezen fit)
+ * 6. De Vierde Kleur (Mancheforcing wachtbod na 3 geboden kleuren)
  */
 export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   STAYMAN_CONVENTIE,
@@ -36,6 +39,7 @@ export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   INFORMATIEDOUBLET_CONVENTIE,
   MUIDERBERG_CONVENTIE,
   BLACKWOOD_CONVENTIE,
+  VIERDE_KLEUR_CONVENTIE,
 ];
 
 /**
