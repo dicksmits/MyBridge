@@ -27,7 +27,10 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings } from 'lucide-react';
+import { RotateCcw, Settings, Eye } from 'lucide-react';
+import { calculateScore } from '../../engine/scoring';
+import { addCompletedGame } from '../../store/gameHistoryStore';
+import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
 import {
   type PlayerPreferences,
   getStoredPreferences,
@@ -67,6 +70,7 @@ export interface GameTableProps {
   initialFinalContract?: FinalContract;
   trickDelayMs?: number;
   vulnerability?: Vulnerability;
+  onBekijkAnalyse?: (gameId: string) => void;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -213,7 +217,12 @@ export function GameTable({
   initialFinalContract,
   trickDelayMs = 1500,
   vulnerability = 'None',
+  onBekijkAnalyse,
 }: GameTableProps): ReactElement {
+  const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+  const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
+  const heeftSpelOpgeslagenRef = useRef<boolean>(false);
+
   const [dealNummer, setDealNummer] = useState<number>(0);
   const [handen, setHanden] = useState(() => initialHanden ?? generateNewDeal());
   const [deal, setDeal] = useState<Deal>(() => {
@@ -339,6 +348,23 @@ export function GameTable({
               ow: prev.ow + (isNz ? 0 : 1),
             }));
             setOverrideAanDeBeurt(winnaarNl);
+
+            // Registreer slag voor analyse in gameHistory
+            const kaartenInSlag: CompletedTrickCard[] = (['north', 'east', 'south', 'west'] as const)
+              .filter((sp) => slag.bieders[sp] !== null)
+              .map((sp) => ({
+                speler: SPELER_EN_TO_NL[sp],
+                kaart: slag.bieders[sp]!,
+              }));
+
+            const completedTrick: CompletedTrick = {
+              slagNummer: voltooideSlagenRef.current.length + 1,
+              leadKleur: slag.voorgespeeldeKleur,
+              troefKleur: slag.troef ?? null,
+              winnaar: winnaarNl,
+              kaarten: kaartenInSlag,
+            };
+            voltooideSlagenRef.current.push(completedTrick);
 
             // Wacht op de slag-delay
             if (preferencesRef.current.slagDelayModus === 'handmatig') {
@@ -542,6 +568,9 @@ export function GameTable({
     setSlagenStand({ nz: 0, ow: 0 });
     setOverrideAanDeBeurt(null);
     setDealNummer((prev) => prev + 1);
+    voltooideSlagenRef.current = [];
+    heeftSpelOpgeslagenRef.current = false;
+    spelIdRef.current = `game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   };
 
   const handleSpeelKaart = (kaart: Card) => {
@@ -590,6 +619,19 @@ export function GameTable({
         ow: slagenStand.ow + (isNz ? 0 : 1),
       };
 
+      // Registreer slag voor analyse in gameHistory
+      const completedTrick: CompletedTrick = {
+        slagNummer: voltooideSlagenRef.current.length + 1,
+        leadKleur: bijgewerkteSlag[0].kaart.kleur,
+        troefKleur: veilingStatus.troef,
+        winnaar: winnaarNl,
+        kaarten: bijgewerkteSlag.map((b) => ({
+          speler: b.speler as 'Noord' | 'Oost' | 'Zuid' | 'West',
+          kaart: b.kaart,
+        })),
+      };
+      voltooideSlagenRef.current.push(completedTrick);
+
       setHanden((prev) => ({
         ...prev,
         [huidigeSpeler]: nieuweHand,
@@ -626,6 +668,56 @@ export function GameTable({
       ? slagenStand.nz
       : slagenStand.ow
     : 0;
+
+  // Sla afgesloten spel automatisch op in de centrale spelhistorie
+  useEffect(() => {
+    if (isSpelVoltooid && !heeftSpelOpgeslagenRef.current) {
+      heeftSpelOpgeslagenRef.current = true;
+      const effectiefContract = veilingStatus.finalContract ?? initialFinalContract ?? null;
+      let scoreWaarde = 0;
+      if (effectiefContract) {
+        try {
+          const scoreObj = calculateScore(effectiefContract, slagenVoorLeider, vulnerability);
+          scoreWaarde = scoreObj.score;
+        } catch {
+          scoreWaarde = 0;
+        }
+      }
+      const completedGame: CompletedGame = {
+        id: spelIdRef.current,
+        timestamp: Date.now(),
+        contract: effectiefContract,
+        contractString: veilingStatus.contractString,
+        leider: veilingStatus.status.contract?.leider ?? null,
+        tricksMade: slagenVoorLeider,
+        score: scoreWaarde,
+        vulnerability,
+        isRondgepast: veilingStatus.isRondgepast ?? false,
+        deal: {
+          north: deal.north,
+          east: deal.east,
+          south: deal.south,
+          west: deal.west,
+        },
+        biedverloop: [...biedingen],
+        slagen: [...voltooideSlagenRef.current],
+        gever,
+      };
+      addCompletedGame(completedGame);
+    }
+  }, [
+    isSpelVoltooid,
+    veilingStatus.finalContract,
+    initialFinalContract,
+    veilingStatus.contractString,
+    veilingStatus.status.contract?.leider,
+    veilingStatus.isRondgepast,
+    slagenVoorLeider,
+    vulnerability,
+    deal,
+    biedingen,
+    gever,
+  ]);
 
   return (
     <div className="space-y-4">
@@ -706,6 +798,7 @@ export function GameTable({
           tricksMade={slagenVoorLeider}
           vulnerability={vulnerability}
           onNieuwSpel={handleNieuwSpel}
+          onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
         />
       )}
 
@@ -746,13 +839,26 @@ export function GameTable({
           <p className="text-sm text-slate-600 max-w-md mx-auto">
             Er is in deze veiling geen contract tot stand gekomen. Het spel is zonder score beëindigd.
           </p>
-          <button
-            type="button"
-            onClick={handleNieuwSpel}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
-          >
-            Deel Nieuw Spel
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={handleNieuwSpel}
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
+            >
+              Deel Nieuw Spel
+            </button>
+            {onBekijkAnalyse && (
+              <button
+                type="button"
+                data-testid="bekijk-analyse-rondgepast-btn"
+                onClick={() => onBekijkAnalyse(spelIdRef.current)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
+              >
+                <Eye className="w-4 h-4 text-emerald-400" />
+                <span>Bekijk analyse op de Kaartentafel</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 

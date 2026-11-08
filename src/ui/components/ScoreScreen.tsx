@@ -3,7 +3,7 @@ import type { FinalContract, BodKleur } from '../../types/bidding';
 import type { Vulnerability } from '../../types/dealer';
 import type { ContractScore } from '../../types/scoring';
 import { calculateScore } from '../../engine/scoring';
-import { Trophy, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Trophy, RotateCcw, AlertTriangle, CheckCircle2, Eye } from 'lucide-react';
 
 export interface ScoreScreenProps {
   contract: FinalContract;
@@ -11,6 +11,7 @@ export interface ScoreScreenProps {
   vulnerability?: Vulnerability;
   scoreResultaat?: ContractScore;
   onNieuwSpel: () => void;
+  onBekijkAnalyse?: () => void;
 }
 
 const SUIT_SYMBOLEN: Record<BodKleur, string> = {
@@ -46,6 +47,7 @@ export function ScoreScreen({
   vulnerability = 'None',
   scoreResultaat,
   onNieuwSpel,
+  onBekijkAnalyse,
 }: ScoreScreenProps): ReactElement {
   // Pure berekening van score via de bridge-engine indien niet vooraf meegegeven
   const berekend = scoreResultaat ?? calculateScore(contract, tricksMade, vulnerability);
@@ -236,15 +238,27 @@ export function ScoreScreen({
       </div>
 
       {/* Actieknoppen */}
-      <div className="flex items-center justify-center pt-2">
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button
           type="button"
           onClick={onNieuwSpel}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-emerald-900/40 cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
           <span>Nieuw Spel / Opnieuw Delen</span>
         </button>
+
+        {onBekijkAnalyse && (
+          <button
+            type="button"
+            data-testid="bekijk-analyse-btn"
+            onClick={onBekijkAnalyse}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-emerald-900/40 cursor-pointer"
+          >
+            <Eye className="w-4 h-4" />
+            <span>Bekijk analyse op de Kaartentafel</span>
+          </button>
+        )}
       </div>
     </div>
   );

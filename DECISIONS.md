@@ -1709,6 +1709,50 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 71.
 
+---
+
+### [2026-11-08] Sessie 72: Kaartentafel als Analyse- en Evaluatiehub: Spelhistorie & Routing
+
+#### Wat is gedaan
+
+- **Centrale State Management voor Spelhistorie (`src/store/gameHistoryStore.ts` & `src/types/gameHistory.ts`):**
+  - Definitie van types `CompletedGame`, `CompletedTrick`, `CompletedTrickCard` en `SpelerWindrichting`.
+  - In-memory store met reactieve events (`subscribe`, `getSnapshot`, `getServerSnapshot`) via `useSyncExternalStore`.
+  - Helpers: `addCompletedGame()`, `getCompletedGames()`, `getGameById()`, `getActiveGameId()`, `setActiveGameId()`, `clearGameHistory()`, en de React-hook `useGameHistory()`.
+- **Speeltafel Integratie (`src/ui/components/GameTable.tsx` & `src/ui/components/ScoreScreen.tsx`):**
+  - Voltooide slagen worden slag-voor-slag geregistreerd in `voltooideSlagenRef` (zowel tijdens menselijke interactie als engine/robot-uitvoering) inclusief lead-kleur, troefkleur, de vier gespeelde kaarten en de slagwinnaar.
+  - Zodra het spel is voltooid (`isSpelVoltooid`), wordt de deal, het biedverloop, de score (berekend via `calculateScore` conform Law 77/78 of Law 22) en de 13 slagen automatisch opgeslagen in `gameHistoryStore`.
+  - Knop `"Bekijk analyse op de Kaartentafel"` toegevoegd aan `ScoreScreen` en het rondgepast-scherm.
+  - Routing in `src/App.tsx`: `handleBekijkAnalyse(gameId)` activeert het spel en wisselt direct van tabblad naar `'kaartentafel'`.
+- **Kaartentafel als Evaluatietool (`src/ui/BoardTable.tsx`):**
+  - Spelselector dropdown (`data-testid="spelhistorie-selector"`) toegevoegd: stelt de gebruiker in staat te schakelen tussen de actieve vrije kaartentafel (bord 1 t/m 32) en elk afgerond spel uit de sessie.
+  - Analyse Banner bij geactiveerd spel: toont contract, score (`+620`), behaalde slagen, kwetsbaarheid en gever.
+  - Vier-handen visualisatie in de klassieke arena met de originele kaarten van Noord, Oost, Zuid en West.
+  - Interactieve slagenverloop component (`data-testid="slagenverloop-sectie"`):
+    - Slag-voor-slag navigatieknoppen (Slag 1 t/m 13).
+    - Detailkaart van de actieve slag met openingsuitkomst, bijgelegde kaarten per speler en duidelijke winnaarsmarkering.
+    - Volledige slagentabel met nummer, uitkomst, kaarten en winnaar.
+  - Biedverloop / veilingoverzicht van de gespeelde biedrondes.
+  - Knop `"Terug naar Vrije Kaartentafel"` om eenvoudig terug te keren.
+- **Documentatieplicht (Grondregel B8):**
+  - `docs/08_KAARTENTAFEL_ANALYSEHUB_EN_SPELHISTORIE.md` aangemaakt met specificaties en architectuurdetails.
+- **Test-First Verificatie (Grondregel B2 & B4):**
+  - `test/game-history-store.test.ts` (5 tests) en `test/kaartentafel-history.test.tsx` (3 tests) geschreven en 100% groen.
+  - Red-fase doorlopen en gedocumenteerd.
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **63 test suites en 731 tests groen** (100% pass, 0 errors, 0 warnings).
+  - `compile_applet`: Build geslaagd.
+  - `lint_applet`: Schoon (0 errors).
+
+#### Wat is besloten
+
+- **Strikte Scheiding Speeltafel en Kaartentafel:** De Speeltafel blijft de pure speelarena (geen overdaad aan analysetools tijdens de actieve concentratie); de Kaartentafel is de centrale hub voor review, slagenverloop en training.
+- **Isomorfe `useSyncExternalStore`:** Zowel client- als server snapshot geïmplementeerd om volledige compatibiliteit te borgen met zowel browserinteractie als server-side test runners (`renderToStaticMarkup`).
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 72.
+
+
 
 
 

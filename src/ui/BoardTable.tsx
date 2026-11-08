@@ -4,8 +4,20 @@ import { getBoardInfo } from '../engine/dealer';
 import { maakStandaardDeck, createDealWithAudit, type DealAudit } from '../engine/shuffle';
 import { HandView } from './HandView';
 import { BiddingBox } from './components/BiddingBox';
+import { Card as CardComponent } from './Card';
 import type { Bid } from '../types/bidding';
-import { RefreshCw, ChevronLeft, ChevronRight, ShieldCheck, RotateCcw } from 'lucide-react';
+import {
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  RotateCcw,
+  Layers,
+  History,
+  Eye,
+} from 'lucide-react';
+import { useGameHistory } from '../store/gameHistoryStore';
+import { KLEUR_SYMBOLEN } from './bridgeConstants';
 
 interface DealState {
   north: Hand;
@@ -34,6 +46,8 @@ function deelNieuweKaarten(): DealState {
 }
 
 export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}): ReactElement {
+  const { games, activeGameId, activeGame, setActiveGameId } = useGameHistory();
+
   const [boardNumber, setBoardNumber] = useState<number>(initialBoard ?? 1);
   const [dealState, setDealState] = useState<DealState>(() => {
     if (initialDeal) {
@@ -55,8 +69,9 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
   });
   const [geselecteerdeKaart, setGeselecteerdeKaart] = useState<Kaart | null>(null);
   const [biedHistorie, setBiedHistorie] = useState<Bid[]>([]);
+  const [actieveSlagIndex, setActieveSlagIndex] = useState<number>(0);
 
-  // WBF Law 2 bord-informatie (gever en kwetsbaarheid)
+  // WBF Law 2 bord-informatie (gever en kwetsbaarheid) voor vrije kaartentafel
   const boardInfo = useMemo(() => getBoardInfo(boardNumber), [boardNumber]);
 
   const dealerVolledig = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
@@ -110,53 +125,145 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
     setBiedHistorie([]);
   };
 
+  // Actieve slag voor detailweergave in analysemodus
+  const actueleSlagen = activeGame?.slagen ?? [];
+  const actieveSlag = actueleSlagen[Math.min(actieveSlagIndex, Math.max(0, actueleSlagen.length - 1))];
+
   return (
     <div className="space-y-6">
-      {/* Bedieningsbalk bovenaan */}
+      {/* Bedieningsbalk & Spelhistorie Selector */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
-            <button
-              type="button"
-              onClick={handleVorigBoard}
-              aria-label="Vorig board"
-              className="p-2 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="px-4 py-1.5 text-sm font-semibold font-mono text-slate-900 bg-white border-x border-slate-300">
-              Spel {boardNumber}
-            </span>
-            <button
-              type="button"
-              onClick={handleVolgendBoard}
-              aria-label="Volgend board"
-              className="p-2 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Spelselector als er gespeelde spellen zijn */}
+          {games.length > 0 && (
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 text-emerald-700 shrink-0" />
+              <label
+                htmlFor="spelhistorie-select"
+                className="text-xs font-semibold text-slate-500 uppercase tracking-wider hidden sm:inline"
+              >
+                Spelhistorie:
+              </label>
+              <select
+                id="spelhistorie-select"
+                data-testid="spelhistorie-selector"
+                value={activeGameId ?? 'vrij'}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setActiveGameId(val === 'vrij' ? null : val);
+                  setActieveSlagIndex(0);
+                }}
+                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg shadow-2xs text-slate-800 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              >
+                <option value="vrij">Vrije Kaartentafel (Bord {boardNumber})</option>
+                {games.map((g, idx) => (
+                  <option key={g.id} value={g.id}>
+                    Spel {games.length - idx}: {g.contractString} ({g.score >= 0 ? `+${g.score}` : g.score})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-          <div className="text-xs text-slate-600 hidden sm:flex items-center gap-2">
-            <span>
-              Gever: <strong className="text-slate-900">{dealerVolledig}</strong>
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              Kwetsbaarheid: <strong className="text-slate-900">{kwetsbaarheidTekst}</strong>
-            </span>
-          </div>
+          {/* Vrije tafel navigatie (indien niet in gearchiveerd spel) */}
+          {!activeGame && (
+            <>
+              <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                <button
+                  type="button"
+                  onClick={handleVorigBoard}
+                  aria-label="Vorig board"
+                  className="p-2 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="px-4 py-1.5 text-sm font-semibold font-mono text-slate-900 bg-white border-x border-slate-300">
+                  Spel {boardNumber}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleVolgendBoard}
+                  aria-label="Volgend board"
+                  className="p-2 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="text-xs text-slate-600 hidden sm:flex items-center gap-2">
+                <span>
+                  Gever: <strong className="text-slate-900">{dealerVolledig}</strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Kwetsbaarheid: <strong className="text-slate-900">{kwetsbaarheidTekst}</strong>
+                </span>
+              </div>
+            </>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleNieuweDeal}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer shadow-xs"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          <span>Deel Nieuwe Kaarten</span>
-        </button>
+        {activeGame ? (
+          <button
+            type="button"
+            onClick={() => setActiveGameId(null)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-xs"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Terug naar Vrije Kaartentafel</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleNieuweDeal}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer shadow-xs"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Deel Nieuwe Kaarten</span>
+          </button>
+        )}
       </div>
+
+      {/* Analyse Banner wanneer een spel uit de historie actief is */}
+      {activeGame && (
+        <div className="p-4 sm:p-5 bg-slate-900 border border-slate-800 rounded-2xl text-white flex flex-wrap items-center justify-between gap-4 shadow-xl">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Eye className="w-3.5 h-3.5" />
+              <span>Analyse Spel: {activeGame.contractString}</span>
+            </div>
+            <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                Leider: <strong className="text-white">{activeGame.leider ?? 'Geen'}</strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Behaalde slagen: <strong className="text-white">{activeGame.tricksMade} / 13</strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Kwetsbaarheid: <strong className="text-white">{activeGame.vulnerability}</strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Gever: <strong className="text-white">{activeGame.gever}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div
+              className={`px-3.5 py-2 rounded-xl font-mono font-bold text-sm border shadow-xs ${
+                activeGame.score >= 0
+                  ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300'
+                  : 'bg-rose-950/80 border-rose-500/50 text-rose-300'
+              }`}
+            >
+              Score: {activeGame.score >= 0 ? `+${activeGame.score}` : activeGame.score}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Kaartentafel (Classic green felt bridge arena) */}
       <div className="relative p-6 sm:p-8 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden">
@@ -167,9 +274,9 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           {/* Rij 1: Noord gecentreerd */}
           <div className="md:col-start-2">
             <HandView
-              hand={dealState.north}
+              hand={activeGame ? activeGame.deal.north : dealState.north}
               windrichting="Noord"
-              actief={boardInfo.dealer === 'N'}
+              actief={activeGame ? activeGame.gever === 'Noord' : boardInfo.dealer === 'N'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
             />
@@ -178,9 +285,9 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           {/* Rij 2: West, Centraal Duplicate Board, Oost */}
           <div className="md:col-start-1 md:row-start-2">
             <HandView
-              hand={dealState.west}
+              hand={activeGame ? activeGame.deal.west : dealState.west}
               windrichting="West"
-              actief={boardInfo.dealer === 'W'}
+              actief={activeGame ? activeGame.gever === 'West' : boardInfo.dealer === 'W'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
             />
@@ -190,10 +297,10 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
             <div className="w-48 p-4 rounded-xl bg-slate-800/90 border border-slate-700/80 shadow-lg text-center backdrop-blur-xs">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
-                WBF Law 2 Board
+                {activeGame ? 'Spel Uitslag' : 'WBF Law 2 Board'}
               </div>
-              <div className="text-2xl font-bold font-mono text-white mb-2">
-                #{boardNumber}
+              <div className="text-xl font-bold font-mono text-white mb-2 truncate">
+                {activeGame ? activeGame.contractString : `#${boardNumber}`}
               </div>
 
               {/* Kwetsbaarheids-kompas (Noord-Zuid vs Oost-West) */}
@@ -201,7 +308,11 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
                 <div />
                 <div
                   className={`py-1 rounded ${
-                    isNsKwetsbaar ? 'bg-red-600 text-white font-bold' : 'bg-slate-700 text-slate-200'
+                    (activeGame
+                      ? activeGame.vulnerability === 'NS' || activeGame.vulnerability === 'All'
+                      : isNsKwetsbaar)
+                      ? 'bg-red-600 text-white font-bold'
+                      : 'bg-slate-700 text-slate-200'
                   }`}
                 >
                   N
@@ -210,17 +321,25 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
 
                 <div
                   className={`py-1 rounded ${
-                    isOwKwetsbaar ? 'bg-red-600 text-white font-bold' : 'bg-slate-700 text-slate-200'
+                    (activeGame
+                      ? activeGame.vulnerability === 'EW' || activeGame.vulnerability === 'All'
+                      : isOwKwetsbaar)
+                      ? 'bg-red-600 text-white font-bold'
+                      : 'bg-slate-700 text-slate-200'
                   }`}
                 >
                   W
                 </div>
                 <div className="py-1 text-slate-400 font-mono text-xs flex items-center justify-center">
-                  G: {boardInfo.dealer}
+                  G: {activeGame ? activeGame.gever[0] : boardInfo.dealer}
                 </div>
                 <div
                   className={`py-1 rounded ${
-                    isOwKwetsbaar ? 'bg-red-600 text-white font-bold' : 'bg-slate-700 text-slate-200'
+                    (activeGame
+                      ? activeGame.vulnerability === 'EW' || activeGame.vulnerability === 'All'
+                      : isOwKwetsbaar)
+                      ? 'bg-red-600 text-white font-bold'
+                      : 'bg-slate-700 text-slate-200'
                   }`}
                 >
                   O
@@ -229,7 +348,11 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
                 <div />
                 <div
                   className={`py-1 rounded ${
-                    isNsKwetsbaar ? 'bg-red-600 text-white font-bold' : 'bg-slate-700 text-slate-200'
+                    (activeGame
+                      ? activeGame.vulnerability === 'NS' || activeGame.vulnerability === 'All'
+                      : isNsKwetsbaar)
+                      ? 'bg-red-600 text-white font-bold'
+                      : 'bg-slate-700 text-slate-200'
                   }`}
                 >
                   Z
@@ -238,16 +361,16 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
               </div>
 
               <div className="text-[10px] text-slate-400 mt-2 truncate">
-                {kwetsbaarheidTekst}
+                {activeGame ? `Gever: ${activeGame.gever}` : kwetsbaarheidTekst}
               </div>
             </div>
           </div>
 
           <div className="md:col-start-3 md:row-start-2">
             <HandView
-              hand={dealState.east}
+              hand={activeGame ? activeGame.deal.east : dealState.east}
               windrichting="Oost"
-              actief={boardInfo.dealer === 'E'}
+              actief={activeGame ? activeGame.gever === 'Oost' : boardInfo.dealer === 'E'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
             />
@@ -256,9 +379,9 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           {/* Rij 3: Zuid gecentreerd */}
           <div className="md:col-start-2 md:row-start-3">
             <HandView
-              hand={dealState.south}
+              hand={activeGame ? activeGame.deal.south : dealState.south}
               windrichting="Zuid"
-              actief={boardInfo.dealer === 'S'}
+              actief={activeGame ? activeGame.gever === 'Zuid' : boardInfo.dealer === 'S'}
               onKaartKlik={setGeselecteerdeKaart}
               geselecteerdeKaart={geselecteerdeKaart}
             />
@@ -266,31 +389,182 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
         </div>
       </div>
 
-      {/* Interactieve Biedbox & Veilingverloop (WBF Law 17-22) */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            Veiling & Biedbox
-          </span>
-          {biedHistorie.length > 0 && (
-            <button
-              type="button"
-              onClick={handleResetVeiling}
-              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-xs"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Veiling</span>
-            </button>
-          )}
-        </div>
+      {/* In Analysemodus: Slagenverloop & Biedverloop */}
+      {activeGame ? (
+        <div className="space-y-6">
+          {/* Slagenverloop Evaluatie (WBF Law 44) */}
+          <div
+            data-testid="slagenverloop-sectie"
+            className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Layers className="w-5 h-5 text-emerald-700" />
+                <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+                  Slagenverloop (WBF Law 44 Evaluatie)
+                </h3>
+              </div>
+              {actueleSlagen.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {actueleSlagen.map((s, idx) => (
+                    <button
+                      key={s.slagNummer}
+                      type="button"
+                      onClick={() => setActieveSlagIndex(idx)}
+                      className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer ${
+                        actieveSlagIndex === idx
+                          ? 'bg-emerald-700 text-white shadow-2xs'
+                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      Slag {s.slagNummer}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-        <BiddingBox
-          huidigeBiedingHistorie={biedHistorie}
-          aanDeBeurt={aanDeBeurt}
-          onDoeBod={handleDoeBod}
-          gever={dealerVolledig}
-        />
-      </div>
+            {actueleSlagen.length > 0 && actieveSlag ? (
+              <div className="space-y-4">
+                {/* Actieve slag detailkaart */}
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-slate-800">
+                      Slag {actieveSlag.slagNummer} van {actueleSlagen.length}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-slate-600">
+                        Uitkomst:{' '}
+                        <strong className="text-slate-900 capitalize">
+                          {actieveSlag.leadKleur}
+                        </strong>
+                      </span>
+                      <span aria-hidden="true" className="text-slate-300">
+                        ·
+                      </span>
+                      <span className="text-emerald-700 font-bold">
+                        Winnaar: {actieveSlag.winnaar}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 4 gespeelde kaarten in slag */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                    {actieveSlag.kaarten.map((k) => (
+                      <div
+                        key={k.speler}
+                        className={`p-2.5 rounded-lg border text-center space-y-1.5 ${
+                          k.speler === actieveSlag.winnaar
+                            ? 'bg-emerald-50/80 border-emerald-300 ring-1 ring-emerald-300'
+                            : 'bg-white border-slate-200'
+                        }`}
+                      >
+                        <div className="text-[11px] font-bold text-slate-600 flex items-center justify-center gap-1">
+                          <span>{k.speler}</span>
+                          {k.speler === actieveSlag.winnaar && (
+                            <span className="text-[10px] bg-emerald-600 text-white px-1.5 py-0.2 rounded font-sans">
+                              Wint
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex justify-center">
+                          <CardComponent kaart={k.kaart} size="sm" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tabel met overzicht van alle slagen */}
+                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                      <tr>
+                        <th className="py-2 px-3 font-mono">#</th>
+                        <th className="py-2 px-3">Uitkomst</th>
+                        <th className="py-2 px-3">Gespeelde Kaarten</th>
+                        <th className="py-2 px-3">Winnaar</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-mono">
+                      {actueleSlagen.map((s, idx) => (
+                        <tr
+                          key={s.slagNummer}
+                          onClick={() => setActieveSlagIndex(idx)}
+                          className={`hover:bg-slate-50 cursor-pointer transition-colors ${
+                            actieveSlagIndex === idx ? 'bg-emerald-50/60 font-semibold' : ''
+                          }`}
+                        >
+                          <td className="py-2 px-3 text-slate-500">Slag {s.slagNummer}</td>
+                          <td className="py-2 px-3 text-slate-700 capitalize">{s.leadKleur}</td>
+                          <td className="py-2 px-3 text-slate-800">
+                            {s.kaarten
+                              .map(
+                                (c) =>
+                                  `${c.speler}: ${c.kaart.rang}${KLEUR_SYMBOLEN[c.kaart.kleur] ?? ''}`
+                              )
+                              .join(' · ')}
+                          </td>
+                          <td className="py-2 px-3 text-emerald-700 font-bold">{s.winnaar}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center text-xs text-slate-500">
+                {activeGame.isRondgepast
+                  ? 'Dit spel is rondgepast (4x Pas conform WBF Law 22). Er is geen slagenspel gespeeld.'
+                  : 'Nog geen slagen geregistreerd voor dit spel.'}
+              </div>
+            )}
+          </div>
+
+          {/* Biedverloop / Veilingoverzicht */}
+          <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+                Veilingoverzicht (WBF Law 17-22)
+              </h3>
+              <span className="text-xs text-slate-500 font-mono">Gever: {activeGame.gever}</span>
+            </div>
+            <BiddingBox
+              huidigeBiedingHistorie={activeGame.biedverloop}
+              aanDeBeurt={activeGame.gever}
+              onDoeBod={() => {}}
+              gever={activeGame.gever}
+              isVergrendeld={true}
+            />
+          </div>
+        </div>
+      ) : (
+        /* Vrije Kaartentafel: Biedbox & Veilingverloop */
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Veiling & Biedbox
+            </span>
+            {biedHistorie.length > 0 && (
+              <button
+                type="button"
+                onClick={handleResetVeiling}
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-xs"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Veiling</span>
+              </button>
+            )}
+          </div>
+
+          <BiddingBox
+            huidigeBiedingHistorie={biedHistorie}
+            aanDeBeurt={aanDeBeurt}
+            onDoeBod={handleDoeBod}
+            gever={dealerVolledig}
+          />
+        </div>
+      )}
 
       {/* Audit & Compliance Footer */}
       <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">

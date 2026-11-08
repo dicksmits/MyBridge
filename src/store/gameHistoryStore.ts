@@ -1,0 +1,98 @@
+import { useSyncExternalStore } from 'react';
+import type { CompletedGame } from '../types/gameHistory';
+
+type Listener = () => void;
+
+interface HistoryState {
+  games: CompletedGame[];
+  activeGameId: string | null;
+}
+
+let state: HistoryState = {
+  games: [],
+  activeGameId: null,
+};
+
+const listeners = new Set<Listener>();
+
+function emitChange(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+export const gameHistoryStore = {
+  subscribe(listener: Listener): () => void {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
+  getSnapshot(): HistoryState {
+    return state;
+  },
+};
+
+export function addCompletedGame(game: CompletedGame): void {
+  // Voeg toe aan het begin zodat het meest recente spel eerst staat
+  state = {
+    ...state,
+    games: [game, ...state.games.filter((g) => g.id !== game.id)],
+    activeGameId: game.id,
+  };
+  emitChange();
+}
+
+export function getCompletedGames(): CompletedGame[] {
+  return state.games;
+}
+
+export function getGameById(id: string): CompletedGame | undefined {
+  return state.games.find((g) => g.id === id);
+}
+
+export function getActiveGameId(): string | null {
+  return state.activeGameId;
+}
+
+export function setActiveGameId(id: string | null): void {
+  if (state.activeGameId !== id) {
+    state = {
+      ...state,
+      activeGameId: id,
+    };
+    emitChange();
+  }
+}
+
+export function clearGameHistory(): void {
+  state = {
+    games: [],
+    activeGameId: null,
+  };
+  emitChange();
+}
+
+export function useGameHistory(): {
+  games: CompletedGame[];
+  activeGameId: string | null;
+  activeGame: CompletedGame | undefined;
+  setActiveGameId: (id: string | null) => void;
+  clearHistory: () => void;
+} {
+  const currentSnapshot = useSyncExternalStore(
+    gameHistoryStore.subscribe,
+    gameHistoryStore.getSnapshot,
+    gameHistoryStore.getSnapshot
+  );
+
+  const activeGame = currentSnapshot.games.find((g) => g.id === currentSnapshot.activeGameId);
+
+  return {
+    games: currentSnapshot.games,
+    activeGameId: currentSnapshot.activeGameId,
+    activeGame,
+    setActiveGameId,
+    clearHistory: clearGameHistory,
+  };
+}

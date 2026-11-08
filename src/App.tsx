@@ -8,6 +8,7 @@ import { ConventionManagerView } from './ui/components/ConventionManagerView';
 import { BookOpen, Award, CheckCircle } from 'lucide-react';
 import type { SpelState } from './types/pbn';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
+import { setActiveGameId } from './store/gameHistoryStore';
 
 function maakDefaultSpelState(): SpelState {
   const deck = maakStandaardDeck();
@@ -42,6 +43,11 @@ export default function App(): ReactElement {
     setActueleSpelState(state);
     setActieveTab('speeltafel');
     setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleBekijkAnalyse = (gameId: string) => {
+    setActiveGameId(gameId);
+    setActieveTab('kaartentafel');
   };
 
   const geverNl = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
@@ -88,6 +94,7 @@ export default function App(): ReactElement {
               West: actueleSpelState.deal.west,
             }}
             gever={geverNl}
+            onBekijkAnalyse={handleBekijkAnalyse}
           />
         )}
 
