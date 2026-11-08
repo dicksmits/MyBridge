@@ -70,12 +70,21 @@ Onderstaande inventarisatielijst geeft een exact overzicht van alle geregistreer
 * **ID / Naam:** `tweekleuren` | Tweekleurenpakket (Muiderberg)
 * **Categorie:** `tweekleuren`
 * **Status:** Actief (ingeschakeld in Biedermeijer Rood)
-* **Wettelijke basis:** WBF Law 40 (Partnership Understandings)
+* **Wettelijke basis:** WBF Law 40B (Special Partnership Understandings) & NBB Biedermeijer Rood Lesbrief 1
 * **Trigger (`appliesTo`):**
-  - Openingsfase (geen eerdere biedingen behalve eventuele passen).
+  - *Openingsfase:* Geen eerdere biedingen (behalve eventuele passen).
+  - *Antwoordfase responder:* Partner opende 2♥ of 2♠ Muiderberg, tegenstander paste.
+  - *Opener herbieding:* Opener opende 2♥/2♠ en partner antwoordde 2SA of 3♣.
 * **Response Tree (`responseTree`):**
   1. `muiderberg_2h` (Opener): Biedt **2♥** (alert: true) met exact 5-kaart harten + 4+ minor (♣/♦) en 6–10 HCP (prioriteit: 80).
   2. `muiderberg_2s` (Opener): Biedt **2♠** (alert: true) met exact 5-kaart schoppen + 4+ minor (♣/♦) en 6–10 HCP (prioriteit: 80).
+  3. `muiderberg_resp_2sa` (Responder): Biedt **2SA** (alert: true, mancheforcing vraagbod) naar de lage kleur van opener met $\ge 15$ HCP (prioriteit: 110).
+  4. `muiderberg_resp_4hoog` (Responder): Biedt direct **4♥/4♠** (eindbod) met 3+ troeven en 11–14+ HCP (prioriteit: 105).
+  5. `muiderberg_resp_3hoog` (Responder): Biedt **3♥/3♠** (barrage / preëmptief) met 3+ troeven en $< 10$ HCP om tegenstanders te blokkeren (prioriteit: 100).
+  6. `muiderberg_resp_3c` (Responder): Biedt **3♣** (alert: true, converterend bod / pass-of-corrigeer) met $\ge 3$-3 in de lage kleuren en $\le 2$ in de geopende hoge kleur (prioriteit: 95).
+  7. `muiderberg_opener_rebid_minor` (Opener):
+     - Na 2SA: toont verplicht zijn 4+-kaart minor met **3♣** of **3♦** (prioriteit: 115).
+     - Na 3♣: past met klaveren of corrigeert naar **3♦** met ruiten (prioriteit: 115).
 
 ---
 

@@ -1671,6 +1671,44 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 70.
 
+---
+
+### [2026-11-08] Sessie 71: De Muiderbergse 2♥- en 2♠-Opening & Response Trees
+
+#### Wat is gedaan
+
+- **Volwaardige Response Tree voor Muiderberg (`src/engine/conventions/muiderbergConvention.ts`):**
+  - **Wettelijk kader en bron:** WBF Laws of Duplicate Bridge 2017: Law 40B (Special Partnership Understandings), Law 18A (Passes and Bids), Law 18E (Rank of the Denominations) & NBB Biedermeijer Rood Lesbrief 1 (*De Muiderbergse 2-opening*).
+  - **Muiderberg Opening:**
+    - Exact 5-kaart in de geopende hoge kleur (2♥ of 2♠), minimaal een 4-kaart in een lage kleur (minor: ♣ of ♦), en een sterkte van 6 tot 10 HCP.
+  - **Vertakte Response Tree voor Responder:**
+    - *2SA (Mancheforcing vraagbod, $\ge 15$ HCP):* Vraagt opener om zijn onbekende lage kleur te openbaren.
+    - *4♥ / 4♠ (Direct manchebod / Eindbod):* Directe verhoging met 3+ of 4+ troeven en 11–14+ HCP.
+    - *3♥ / 3♠ (Barrage / Preëmptieve verhoging):* Blokkerend bod met troeffit en zwakke hand ($< 10$ HCP) om het tegenstanders lastig te maken.
+    - *3♣ (Converterend bod / Pass of corrigeer):* Met $\ge 3$-3 in de lage kleuren en $\le 2$ in de geopende hoge kleur; opener past met klaveren of corrigeert naar 3♦ met ruiten.
+    - *Pas:* Met zwakke hand zonder fit of tevreden met het 2-niveau contract.
+  - **Opener Herbieding:**
+    - Na 2SA: toont verplicht zijn 4+-kaart minor met 3♣ of 3♦.
+    - Na 3♣: past met klaveren of corrigeert naar 3♦ met ruiten.
+- **Centrale Inventarisatie & Export (`src/engine/conventions/index.ts`):**
+  - `MUIDERBERG_CONVENTIE` met volledige response tree actief in `ALLE_MODULAIRE_CONVENTIES`.
+  - Her-exporteert `isMuiderbergSituation`, `isMuiderbergResponseSituation`, `isMuiderbergOpenerRebidSituation`, `bepaalMuiderbergBod`, `bepaalMuiderbergAntwoord`, en `bepaalMuiderbergOpenerHerbieding`.
+- **Documentatieplicht (Grondregel B8):**
+  - `docs/07_CONVENTIE_INVENTARISATIE_EN_RESPONSE_TREES.md` (Sectie 2.4) bijgewerkt met het complete antwoordenschema en opener herbiedingen.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - `test/convention-muiderberg.test.ts` uitgebreid naar 20 uitgebreide unit tests (openingen, responder response tree, opener herbiedingen na 2SA/3♣, en autonome integratie in `kiesBieding`).
+  - Red-fase doorlopen en gedocumenteerd.
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **61 test suites en 723 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **Strikte Muiderberg Criteria:** Exact een 5-kaart in de hoge kleur (bij een 6-kaart is het een zwakke 2 conform standaard Biedermeijer Rood) en minimaal een 4-kaart in een minor met 6–10 HCP.
+- **Converterend 3♣ Karakter:** 3♣ door responder is een 'pass-of-corrigeer' bod dat steun toont voor de lage kleuren; opener past als zijn nevenkleur klaveren is, maar moet corrigeren naar 3♦ als zijn nevenkleur ruiten is.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 71.
+
 
 
 
