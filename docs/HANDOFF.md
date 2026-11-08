@@ -101,7 +101,7 @@ Verwacht: all tests groen, typecheck schoon, working tree clean.
 
 ## 3. Volgende stap(pen):
 
-Sessie 70 -
+Sessie 70 - Modulaire Conventie: De Vierde Kleur (Mancheforcing Wachtbod)
 
 ## 4. Technische keuzes
 
