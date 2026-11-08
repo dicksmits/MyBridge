@@ -1863,6 +1863,44 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 75.
 
+---
+
+### [2026-11-08] Sessie 76: Multi Landy Conventie tegen 1SA
+
+#### Wat is gedaan
+
+- **Multi Landy Conventie (`src/engine/conventions/multiLandyConvention.ts`):**
+  - Implementatie van de Multi Landy verdedigingsconventie conform **WBF Law 40B**:
+    - Trigger `isMultiLandySituation`: activeert na een vijandelijke 1SA-opening in 2e positie of 4e positie (na twee passen).
+    - Tussenbiedingen op 2-niveau (`bepaalMultiLandyBod`):
+      - **2♣ (Landy):** Minstens 4-4 in beide hoge kleuren (♠ en ♥, 8–16 HCP).
+      - **2♦ (Multi 2♦):** Zwakke 6-kaart in Harten of Schoppen (6–10 HCP).
+      - **2♥ / 2♠ (Muiderberg):** 5-kaart in de geboden hoge kleur (♥ of ♠) + 4+-kaart in een lage kleur (♣ of ♦) (6–10 HCP).
+      - **2SA (Unusual 2SA):** Minstens 5-5 in de lage kleuren (♣ en ♦) (6–15 HCP).
+    - Response Trees (`bepaalMultiLandyAntwoord` & `bepaalMultiLandyHerbieding`):
+      - Na 2♣: Landy response rules (2♥/2♠ preference, 2♦ relais, 3♥/3♠ invitatie, 4♥/4♠ manche).
+      - Na 2♦: 2♥ pas-of-corrigeer naar 2♠ (0-11 HCP), 2SA mancheforcing ask (12+ HCP).
+      - Na 2♥/2♠: Pas, 2SA minor ask (overcaller antwoordt 3♣ of 3♦).
+      - Na 2SA: 3♣ / 3♦ voorkeur.
+- **Systeemintegratie (`src/engine/conventions/index.ts`):**
+  - `MULTI_LANDY_CONVENTIE` geregistreerd in `ALLE_MODULAIRE_CONVENTIES`.
+  - Geïntegreerd in `evalueerModulaireConventies` en `kiesBieding`.
+- **Documentatieplicht (Grondregel B8):**
+  - Architectuurdocument `docs/12_MULTI_LANDY_CONVENTIE_TEGEN_1SA.md` aangemaakt.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red-fase doorlopen en gedocumenteerd.
+  - Unit tests geschreven in `test/convention-multi-landy.test.ts` (10 tests, 100% pass).
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **69 test suites en 768 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **Multi Landy als Universeel Verdedigingsschema tegen 1SA:** Multi Landy combineert Landy 2♣, Multi 2♦, Muiderberg 2♥/2♠ en Unusual 2SA tot één coherent systeem op 2-niveau met alerts en duidelijke antwoordtakken.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 76.
+
+
 
 
 

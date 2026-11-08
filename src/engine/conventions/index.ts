@@ -15,6 +15,7 @@ import { BLACKWOOD_CONVENTIE } from './blackwoodConvention';
 import { VIERDE_KLEUR_CONVENTIE } from './fourthSuitConvention';
 import { LANDY_CONVENTIE } from './landyConvention';
 import { DONT_CONVENTIE } from './dontConvention';
+import { MULTI_LANDY_CONVENTIE } from './multiLandyConvention';
 
 export * from './conventionTypes';
 export * from './staymanConvention';
@@ -25,6 +26,7 @@ export * from './blackwoodConvention';
 export * from './fourthSuitConvention';
 export * from './landyConvention';
 export * from './dontConvention';
+export * from './multiLandyConvention';
 
 /**
  * Lijst van alle actieve modulaire conventies in MyBridge.
@@ -38,6 +40,7 @@ export * from './dontConvention';
  * 6. De Vierde Kleur (Mancheforcing wachtbod na 3 geboden kleuren)
  * 7. Landy 2♣ (Verdediging tegen 1SA met beide hoge kleuren)
  * 8. DONT (Disturb Opponents Notrump: 1- en 2-kleurenspellen tegen 1SA)
+ * 9. Multi Landy (Compleet verdedigingsschema tegen 1SA met 2♣, 2♦, 2♥, 2♠ en 2SA)
  */
 export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   STAYMAN_CONVENTIE,
@@ -48,6 +51,7 @@ export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   VIERDE_KLEUR_CONVENTIE,
   LANDY_CONVENTIE,
   DONT_CONVENTIE,
+  MULTI_LANDY_CONVENTIE,
 ];
 
 /**
