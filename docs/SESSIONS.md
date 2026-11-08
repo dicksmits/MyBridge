@@ -87,7 +87,7 @@
 | 75     | Verdedigende Conventies tegen 1SA: Landy & DONT                                                                      | 11         |                                                                     |
 | 76     | Multi Landy & Tussenbiedingen na 1SA                                                                                 | 10         |                                                                     |
 | 77     | Lebensohl na een 1SA-opening (Fase 1: Het 2NT Wachtbod & Zwakke Biedingen)                                           | 10         |                                                                     |
-|        |                                                                                                                      |            |                                                                     |
+| 78     | Lebensohl na een 1SA-Opening (Fase 2: Mancheffuncties, Stoppers & 3SA)                                               | 12 (10+2)  |                                                                     |
 |        |                                                                                                                      |            |                                                                     |
 |        |                                                                                                                      |            |                                                                     |
 |        |                                                                                                                      |            |                                                                     |

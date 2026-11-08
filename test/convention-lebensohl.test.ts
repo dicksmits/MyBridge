@@ -252,6 +252,83 @@ describe('Sessie 77 — Lebensohl Conventie na 1SA-opening (Fase 1)', () => {
       expect(bod?.kleur).toBe(BiedKleur.Schoppen);
       expect(bod?.uitleg).toContain('inviterend');
     });
+
+    it('responder biedt direct 3SA met manchekracht (11+ HCP) en stopper in vijandelijke kleur', () => {
+      const context = maakContext({
+        biedverloop: [
+          { type: BodType.Bod, niveau: 1, isSansAtout: true, speler: 'south' },
+          { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, speler: 'west' },
+        ],
+        ronde: 'eerste_antwoord',
+        laatsteBiedingPartner: { type: BodType.Bod, niveau: 1, isSansAtout: true },
+        laatsteBiedingTegenstander: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten },
+      });
+
+      // Hand met 11 HCP, 3-3-3-4 verdeling, Aas in Harten (stopper)
+      const mancheMetHartenStopper: Kaart[] = [
+        maakKaart(Kleur.Schoppen, Rang.Heer),
+        maakKaart(Kleur.Schoppen, Rang.Boer),
+        maakKaart(Kleur.Schoppen, Rang.Vier),
+        maakKaart(Kleur.Harten, Rang.Aas),
+        maakKaart(Kleur.Harten, Rang.Zeven),
+        maakKaart(Kleur.Harten, Rang.Twee),
+        maakKaart(Kleur.Ruiten, Rang.Heer),
+        maakKaart(Kleur.Ruiten, Rang.Acht),
+        maakKaart(Kleur.Ruiten, Rang.Drie),
+        maakKaart(Kleur.Klaveren, Rang.Vrouw),
+        maakKaart(Kleur.Klaveren, Rang.Tien),
+        maakKaart(Kleur.Klaveren, Rang.Vijf),
+        maakKaart(Kleur.Klaveren, Rang.Twee),
+      ];
+
+      const bod = bepaalLebensohlBod(mancheMetHartenStopper, context);
+      expect(bod).not.toBeNull();
+      expect(bod?.type).toBe(BodType.Bod);
+      expect(bod?.niveau).toBe(3);
+      expect(bod?.kleur).toBe(BiedKleur.SansAtout);
+      expect(bod?.uitleg).toContain('3SA');
+      expect(bod?.uitleg).toContain('stopper');
+    });
+
+    it('responder biedt 3♠ mancheforcing na 2NT -> 3♣ met 12+ HCP, 5-kaart ♠ en stopper', () => {
+      const context = maakContext({
+        biedverloop: [
+          { type: BodType.Bod, niveau: 1, isSansAtout: true, speler: 'south' },
+          { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, speler: 'west' },
+          { type: BodType.Bod, niveau: 2, kleur: BiedKleur.SansAtout, speler: 'north', alert: true },
+          { type: BodType.Pas, speler: 'east' },
+          { type: BodType.Bod, niveau: 3, kleur: BiedKleur.Klaveren, speler: 'south', alert: true },
+          { type: BodType.Pas, speler: 'west' },
+        ],
+        ronde: 'herbieding',
+        laatsteBiedingPartner: { type: BodType.Bod, niveau: 3, kleur: BiedKleur.Klaveren },
+      });
+
+      // Hand met 13 HCP, 5 Schoppen, Harten Aas (stopper)
+      const sterkeSchoppenMetStopper: Kaart[] = [
+        maakKaart(Kleur.Schoppen, Rang.Aas),
+        maakKaart(Kleur.Schoppen, Rang.Heer),
+        maakKaart(Kleur.Schoppen, Rang.Vrouw),
+        maakKaart(Kleur.Schoppen, Rang.Tien),
+        maakKaart(Kleur.Schoppen, Rang.Twee),
+        maakKaart(Kleur.Harten, Rang.Aas),
+        maakKaart(Kleur.Harten, Rang.Zeven),
+        maakKaart(Kleur.Harten, Rang.Twee),
+        maakKaart(Kleur.Ruiten, Rang.Boer),
+        maakKaart(Kleur.Ruiten, Rang.Drie),
+        maakKaart(Kleur.Klaveren, Rang.Boer),
+        maakKaart(Kleur.Klaveren, Rang.Zes),
+        maakKaart(Kleur.Klaveren, Rang.Twee),
+      ];
+
+      const bod = bepaalLebensohlBod(sterkeSchoppenMetStopper, context);
+      expect(bod).not.toBeNull();
+      expect(bod?.type).toBe(BodType.Bod);
+      expect(bod?.niveau).toBe(3);
+      expect(bod?.kleur).toBe(BiedKleur.Schoppen);
+      expect(bod?.uitleg).toContain('mancheforcing');
+      expect(bod?.uitleg).toContain('stopper');
+    });
   });
 
   describe('3. Integratie in Modulaire Conventielijst & Biedmotor', () => {

@@ -1,12 +1,14 @@
 /**
- * Sessie 77 — Modulaire Conventie: Lebensohl na 1SA-opening (Fase 1: 2NT Wachtbod & Zwakke Biedingen).
+ * Sessie 77 & 78 — Modulaire Conventie: Lebensohl na 1SA-opening (Fase 1 & Fase 2).
  *
- * Bevat:
- * - Triggerdetectie wanneer onze 1SA-opening wordt gestoord door een natuurlijk tussenbod op 2-niveau.
- * - 2NT Kunstmatig Wachtbod / Relais: dwingt opener tot 3♣ voor zwakke afzwaai (0–7 HCP) in een 5+-kaart.
- * - Opener verplichte 3♣ herbieding na 2NT.
- * - Responder afzwaaien: passen op 3♣ met ♣, of 3-niveau kleur bieden met ♦/♥/♠.
- * - Directe 3-niveau inviterende bieden (8–11 HCP) met een 5+-kaart (snel = geen stopper).
+ * Bevat het complete Lebensohl verdedigingsschema tegen een natuurlijk tussenbod op 2-niveau:
+ * - 2NT Kunstmatig Wachtbod / Relais: dwingt opener tot 3♣.
+ * - Zwak afzwaaien (0–7 HCP): via 2NT -> 3♣ pas of 3-niveau kleur.
+ * - Direct 3-niveau bod (8–11 HCP): inviterend met 5+-kaart (snel = geen stopper).
+ * - Direct 3SA (10+ HCP): manchekracht met een directe stopper in de vijandelijke kleur.
+ * - Traag mancheforcing via 2NT (12+ HCP):
+ *   - 2NT -> 3♣ -> 3SA: manchekracht met stopper.
+ *   - 2NT -> 3♣ -> 3x (kleur): mancheforcing met 5+-kaart en stopper in de vijandelijke kleur.
  */
 
 import {
@@ -18,6 +20,7 @@ import {
 } from '../../types/bidding';
 import {
   Kleur as CardsKleur,
+  Rang,
   type Hand,
 } from '../../types/cards';
 import {
@@ -46,12 +49,81 @@ function isNatuurlijk2NiveauTussenbod(bod?: Bieding | null): boolean {
 }
 
 /**
+ * Bepaalt de kleur van het tussenbod van de tegenstander op 2-niveau.
+ */
+export function bepaalTussenbodKleur(context: BiedContext): BiedKleur | null {
+  const { biedverloop } = context;
+  if (biedverloop && biedverloop.length > 0) {
+    for (let i = biedverloop.length - 1; i >= 0; i--) {
+      const b = biedverloop[i];
+      if (b.type === BodType.Bod && b.niveau === 2 && b.kleur && b.kleur !== BiedKleur.SansAtout) {
+        return b.kleur;
+      }
+    }
+  }
+
+  if (context.laatsteBiedingTegenstander && context.laatsteBiedingTegenstander.type === BodType.Bod && context.laatsteBiedingTegenstander.kleur) {
+    return context.laatsteBiedingTegenstander.kleur;
+  }
+
+  return null;
+}
+
+/**
+ * Converteert een BiedKleur of CardsKleur naar CardsKleur.
+ */
+function naarCardsKleur(kleur: BiedKleur | CardsKleur | null): CardsKleur | null {
+  if (!kleur) return null;
+  const str = String(kleur);
+  if (str === BiedKleur.Schoppen || str === CardsKleur.Schoppen) return CardsKleur.Schoppen;
+  if (str === BiedKleur.Harten || str === CardsKleur.Harten) return CardsKleur.Harten;
+  if (str === BiedKleur.Ruiten || str === CardsKleur.Ruiten) return CardsKleur.Ruiten;
+  if (str === BiedKleur.Klaveren || str === CardsKleur.Klaveren) return CardsKleur.Klaveren;
+  return null;
+}
+
+/**
+ * Bepaling of de hand een stopper heeft in de vijandelijke kleur:
+ * - Aas (Rang.Aas)
+ * - Heer (Rang.Heer) met minstens 2 kaarten in de kleur
+ * - Vrouw (Rang.Vrouw) met minstens 3 kaarten in de kleur
+ * - Boer (Rang.Boer) + Tien (Rang.Tien) met minstens 3 kaarten in de kleur
+ */
+export function heeftLebensohlStopperInKleur(hand: Hand, kleur: BiedKleur | CardsKleur | null): boolean {
+  const cardsKleur = naarCardsKleur(kleur);
+  if (!cardsKleur) return false;
+
+  const kaarten = hand.filter((k) => k.kleur === cardsKleur);
+  if (kaarten.length === 0) return false;
+
+  const heeftAas = kaarten.some((k) => k.rang === Rang.Aas);
+  if (heeftAas) return true;
+
+  const heeftHeer = kaarten.some((k) => k.rang === Rang.Heer);
+  if (heeftHeer && kaarten.length >= 2) return true;
+
+  const heeftVrouw = kaarten.some((k) => k.rang === Rang.Vrouw);
+  if (heeftVrouw && kaarten.length >= 3) return true;
+
+  const heeftBoer = kaarten.some((k) => k.rang === Rang.Boer);
+  const heeftTien = kaarten.some((k) => k.rang === Rang.Tien);
+  if (heeftBoer && heeftTien && kaarten.length >= 3) return true;
+
+  return false;
+}
+
+/**
  * Controleert of de context een Lebensohl responder situatie is:
  * 1SA (partner) - 2x (tegenspeler) - ? (responder)
  */
 export function isLebensohlResponderSituation(context: BiedContext): boolean {
   const { biedverloop, isAanBod } = context;
-  if (!isAanBod || !biedverloop || biedverloop.length < 2) return false;
+  if (!isAanBod || !biedverloop || biedverloop.length < 2) {
+    if (is1SaBod(context.laatsteBiedingPartner) && isNatuurlijk2NiveauTussenbod(context.laatsteBiedingTegenstander)) {
+      return true;
+    }
+    return false;
+  }
 
   const n = biedverloop.length;
 
@@ -60,7 +132,7 @@ export function isLebensohlResponderSituation(context: BiedContext): boolean {
     return true;
   }
 
-  // Na 1SA - Pas - Pas - 2x: [1SA, Pas, Pas, 2x] (4e positie tussenbod, responder aan zet)
+  // Na 1SA - Pas - Pas - 2x: [1SA, Pas, Pas, 2x]
   if (
     n === 4 &&
     is1SaBod(biedverloop[0]) &&
@@ -71,7 +143,6 @@ export function isLebensohlResponderSituation(context: BiedContext): boolean {
     return true;
   }
 
-  // Ook via helper context velden:
   if (is1SaBod(context.laatsteBiedingPartner) && isNatuurlijk2NiveauTussenbod(context.laatsteBiedingTegenstander)) {
     return true;
   }
@@ -86,7 +157,6 @@ export function isLebensohlResponderSituation(context: BiedContext): boolean {
 export function isLebensohlOpenerSituation(context: BiedContext): boolean {
   const { biedverloop, isAanBod } = context;
   if (!isAanBod || !biedverloop || biedverloop.length < 4) {
-    // Check fallback context fields
     if (
       is1SaBod(context.eigenVorigBod) &&
       context.laatsteBiedingPartner &&
@@ -101,7 +171,6 @@ export function isLebensohlOpenerSituation(context: BiedContext): boolean {
 
   const n = biedverloop.length;
 
-  // Pattern: [1SA, 2x, 2NT, Pas/X]
   if (
     is1SaBod(biedverloop[n - 4]) &&
     isNatuurlijk2NiveauTussenbod(biedverloop[n - 3]) &&
@@ -123,7 +192,6 @@ export function isLebensohlOpenerSituation(context: BiedContext): boolean {
 export function isLebensohlResponderRebidSituation(context: BiedContext): boolean {
   const { biedverloop, isAanBod } = context;
   if (!isAanBod || !biedverloop || biedverloop.length < 6) {
-    // Check fallback context fields
     if (
       context.laatsteBiedingPartner &&
       context.laatsteBiedingPartner.type === BodType.Bod &&
@@ -137,7 +205,6 @@ export function isLebensohlResponderRebidSituation(context: BiedContext): boolea
 
   const n = biedverloop.length;
 
-  // Pattern: [1SA, 2x, 2NT, Pas, 3♣, Pas]
   if (
     is1SaBod(biedverloop[n - 6]) &&
     isNatuurlijk2NiveauTussenbod(biedverloop[n - 5]) &&
@@ -202,6 +269,30 @@ export function bepaalLebensohlBod(hand: Hand, context: BiedContext): Bieding | 
   // 1. Responder eerste reactie na 1SA - (2x)
   if (isLebensohlResponderSituation(context)) {
     const langste = vindLangsteKleur(hand);
+    const tussenbodKleur = bepaalTussenbodKleur(context);
+    const heeftStopper = heeftLebensohlStopperInKleur(hand, tussenbodKleur);
+
+    // Directe 3SA: manchekracht (10+ HCP) met een stopper in de tussenbodkleur (geen 5-kaart nodig)
+    if (hcp >= 10 && heeftStopper && langste.lengte < 5) {
+      return {
+        type: BodType.Bod,
+        niveau: 3,
+        kleur: BiedKleur.SansAtout,
+        alert: false,
+        uitleg: 'Direct 3SA: manchekracht met stopper in de vijandelijke kleur',
+      };
+    }
+
+    // Traag mancheforcing via 2NT (12+ HCP met 5+-kaart en stopper): 2NT Wachtbod
+    if (hcp >= 12 && heeftStopper) {
+      return {
+        type: BodType.Bod,
+        niveau: 2,
+        kleur: BiedKleur.SansAtout,
+        alert: true,
+        uitleg: 'Lebensohl 2SA: wachtbod/relais (traag mancheforcing met stopper)',
+      };
+    }
 
     // Zwakke hand (0-7 HCP) met 5+-kaart: 2NT Wachtbod / Relais
     if (hcp <= 7 && langste.lengte >= 5) {
@@ -239,11 +330,36 @@ export function bepaalLebensohlBod(hand: Hand, context: BiedContext): Bieding | 
     };
   }
 
-  // 3. Responder afzwaai na 1SA - (2x) - 2NT - (Pas) - 3♣ - (Pas)
+  // 3. Responder her-bieding na 1SA - (2x) - 2NT - (Pas) - 3♣ - (Pas)
   if (isLebensohlResponderRebidSituation(context)) {
     const langste = vindLangsteKleur(hand);
+    const tussenbodKleur = bepaalTussenbodKleur(context);
+    const heeftStopper = heeftLebensohlStopperInKleur(hand, tussenbodKleur);
 
-    // Indien de zwakke kleur Klaveren is: Pas op 3♣
+    // Sterke mancheforcing her-bieding (12+ HCP):
+    if (hcp >= 12) {
+      if (langste.lengte >= 5) {
+        return {
+          type: BodType.Bod,
+          niveau: 3,
+          kleur: langste.kleur,
+          alert: false,
+          uitleg: `Lebensohl 3-niveau bod (${langste.kleur}) via 2SA wachtbod: mancheforcing (12+ HCP) met 5+-kaart en stopper`,
+        };
+      }
+
+      if (heeftStopper) {
+        return {
+          type: BodType.Bod,
+          niveau: 3,
+          kleur: BiedKleur.SansAtout,
+          alert: false,
+          uitleg: 'Lebensohl 3SA via 2SA wachtbod: manchekracht met stopper in vijandelijke kleur',
+        };
+      }
+    }
+
+    // Zwakke afzwaai (0-7 HCP):
     if (langste.kleur === BiedKleur.Klaveren) {
       return {
         type: BodType.Pas,
@@ -251,7 +367,6 @@ export function bepaalLebensohlBod(hand: Hand, context: BiedContext): Bieding | 
       };
     }
 
-    // Indien een andere lange kleur (♦, ♥, ♠): Bied die kleur op 3-niveau
     if (langste.lengte >= 5) {
       return {
         type: BodType.Bod,
@@ -269,14 +384,34 @@ export function bepaalLebensohlBod(hand: Hand, context: BiedContext): Bieding | 
 }
 
 /**
- * Response tree knopen voor Lebensohl (Fase 1).
+ * Response tree knopen voor Lebensohl (Fase 1 & Fase 2).
  */
 export const LEBENSOHL_RESPONSE_TREE: readonly ConventieBeslisKnoop[] = [
   {
+    id: 'lebensohl_direct_3sa',
+    naam: 'Lebensohl direct 3SA',
+    beschrijving: 'Direct 3SA met manchekracht (10+ HCP) en stopper in tussenbodkleur',
+    conditie: (h, ctx) =>
+      isLebensohlResponderSituation(ctx) &&
+      berekenHcp(h) >= 10 &&
+      heeftLebensohlStopperInKleur(h, bepaalTussenbodKleur(ctx)) &&
+      vindLangsteKleur(h).lengte < 5,
+    bod: {
+      type: BodType.Bod,
+      niveau: 3,
+      kleur: BiedKleur.SansAtout,
+      alert: false,
+      uitleg: 'Direct 3SA: manchekracht met stopper in de vijandelijke kleur',
+    },
+    prioriteit: 115,
+  },
+  {
     id: 'lebensohl_2sa_wachtbod',
     naam: 'Lebensohl 2SA Wachtbod',
-    beschrijving: 'Relais naar 3♣ met zwakke hand (0-7 HCP) en 5+-kaart',
-    conditie: (h, ctx) => isLebensohlResponderSituation(ctx) && berekenHcp(h) <= 7,
+    beschrijving: 'Relais naar 3♣ (zwak 0-7 HCP of traag mancheforcing met stopper)',
+    conditie: (h, ctx) =>
+      isLebensohlResponderSituation(ctx) &&
+      (berekenHcp(h) <= 7 || (berekenHcp(h) >= 12 && heeftLebensohlStopperInKleur(h, bepaalTussenbodKleur(ctx)))),
     bod: {
       type: BodType.Bod,
       niveau: 2,
@@ -317,11 +452,29 @@ export const LEBENSOHL_RESPONSE_TREE: readonly ConventieBeslisKnoop[] = [
     prioriteit: 120,
   },
   {
+    id: 'lebensohl_responder_mancheforcing_kleur',
+    naam: 'Lebensohl 3-niveau GF via 2SA',
+    beschrijving: 'Mancheforcing (12+ HCP) met 5+-kaart en stopper',
+    conditie: (h, ctx) =>
+      isLebensohlResponderRebidSituation(ctx) &&
+      berekenHcp(h) >= 12 &&
+      vindLangsteKleur(h).lengte >= 5,
+    bod: {
+      type: BodType.Bod,
+      niveau: 3,
+      kleur: BiedKleur.Schoppen,
+      alert: false,
+      uitleg: 'Lebensohl 3-niveau bod via 2SA wachtbod: mancheforcing (12+ HCP) met 5+-kaart en stopper',
+    },
+    prioriteit: 118,
+  },
+  {
     id: 'lebensohl_responder_afzwaai_pas',
     naam: 'Lebensohl afzwaai pas op 3♣',
     beschrijving: 'Pas op 3♣ met zwakke klaveren hand',
     conditie: (h, ctx) =>
       isLebensohlResponderRebidSituation(ctx) &&
+      berekenHcp(h) <= 7 &&
       vindLangsteKleur(h).kleur === BiedKleur.Klaveren,
     bod: {
       type: BodType.Pas,
@@ -335,6 +488,7 @@ export const LEBENSOHL_RESPONSE_TREE: readonly ConventieBeslisKnoop[] = [
     beschrijving: 'Correctie naar 3♦, 3♥ of 3♠ met zwakke 5+-kaart',
     conditie: (h, ctx) =>
       isLebensohlResponderRebidSituation(ctx) &&
+      berekenHcp(h) <= 7 &&
       vindLangsteKleur(h).kleur !== BiedKleur.Klaveren,
     bod: {
       type: BodType.Bod,
@@ -352,8 +506,8 @@ export const LEBENSOHL_RESPONSE_TREE: readonly ConventieBeslisKnoop[] = [
  */
 export const LEBENSOHL_CONVENTIE: ModulaireConventie = {
   id: 'lebensohl',
-  naam: 'Lebensohl (Fase 1)',
-  beschrijving: 'Lebensohl 2SA wachtbod en afzwaaischema na vijandelijk tussenbod op 1SA',
+  naam: 'Lebensohl',
+  beschrijving: 'Complete Lebensohl conventie na 1SA opening en vijandelijk tussenbod op 2-niveau',
   categorie: 'sa_antwoorden',
   appliesTo: isLebensohlSituation,
   evaluate: bepaalLebensohlBod,

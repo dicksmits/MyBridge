@@ -1936,6 +1936,39 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 77 (Lebensohl Fase 1).
 
+---
+
+### [2026-11-08] Sessie 78: Lebensohl na 1SA-Opening (Fase 2: Mancheffuncties, Stoppers & 3SA)
+
+#### Wat is gedaan
+
+- **Lebensohl Module Uitbreiding (`src/engine/conventions/lebensohlConvention.ts`):**
+  - Implementatie van de resterende Lebensohl-takken (Fase 2) conform **WBF Law 40B**:
+    - **Directe 3SA (Direct 3NT)**:
+      - Direct bieden van 3SA na een vijandelijk 2-niveau tussenbod toont manchekracht (10+ HCP) én een solide stopper in de tussenbodkleur (`heeftLebensohlStopperInKleur`).
+      - Direct = Snel = met Stopper (`uitleg: 'Direct 3SA: manchekracht met stopper in de vijandelijke kleur'`).
+    - **Traag Mancheforcing via 2NT (`2NT -> 3♣ -> 3SA / 3-niveau kleurbod`)**:
+      - `2NT -> 3♣ -> 3SA`: toont manchekracht (12+ HCP) met stopper in de tussenbodkleur.
+      - `2NT -> 3♣ -> 3x (kleur)`: toont mancheforcing (12+ HCP) met een 5+-kaart in die kleur én een stopper in de tussenbodkleur (`uitleg: 'Lebensohl 3-niveau bod via 2SA wachtbod: mancheforcing (12+ HCP) met 5+-kaart en stopper'`).
+    - **Stopperdetectie (`heeftLebensohlStopperInKleur`)**:
+      - Bepaalt betrouwbaar of de hand Aas, Heer (2+ kaart), Vrouw (3+ kaart) of Boer+Tien (3+ kaart) bezit in de tussenbodkleur.
+- **Documentatieplicht (Grondregel B8):**
+  - Architectuurdocument `docs/13_LEBENSOHL_CONVENTIE_NA_1SA.md` bijgewerkt met Fase 2 specificaties.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red-fase doorlopen en gedocumenteerd (2 falende tests op direct 3SA en traag mancheforcing).
+  - Unit tests geschreven in `test/convention-lebensohl.test.ts` (12 tests, 100% pass).
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **70 test suites en 780 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **Volledige Lebensohl Beslisboom**: Lebensohl is nu volledig operationeel in MyBridge voor alle overcall-storingen op 1SA. Alle takken (zwak afzwaaien, inviterend, direct 3SA met stopper, traag mancheforcing via 2NT) sluiten naadloos op elkaar aan.
+- **Stopper-logica (Slow Shows Stopper / Fast Denies)**: Directe 3SA belooft een stopper; het trage pad via 2SA wachtbod visualiseert de overige mancheforcing varianten.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 78.
+
+
 
 
 
