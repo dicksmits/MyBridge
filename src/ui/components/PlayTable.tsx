@@ -30,6 +30,7 @@ export interface PlayTableProps {
   deal?: Deal;
   initialDdsOpen?: boolean;
   initialDdsResultaat?: DdsResultaat | null;
+  toonDds?: boolean;
   dummy?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   leider?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   isDummyOpen?: boolean;
@@ -303,8 +304,9 @@ export function PlayTable({
   contract = 'Geen contract ingesteld',
   onVolgendeSlag,
   deal,
-  initialDdsOpen = true,
+  initialDdsOpen,
   initialDdsResultaat = null,
+  toonDds,
   dummy,
   leider,
   isDummyOpen,
@@ -357,13 +359,17 @@ export function PlayTable({
     }
   }, [huidigeSlag.length, onVolgendeSlag, actueleTrickDelayMs, actueleSlagDelayModus]);
 
-  // Asynchrone DDS state (Fase 3 & 4)
+  // Bepaal of het ruwe DDS-paneel getoond mag worden (standaard ingeschakeld tenzij expliciet uitgeschakeld zoals op de Speeltafel)
+  const magDdsTonen = toonDds !== false;
   const [isBezigMetBerekenen, setIsBezigMetBerekenen] = useState<boolean>(false);
   const [ddsResultaat, setDdsResultaat] = useState<DdsResultaat | null>(initialDdsResultaat);
-  const [isDdsOpen, setIsDdsOpen] = useState<boolean>(initialDdsOpen);
+  const [isDdsOpen, setIsDdsOpen] = useState<boolean>(initialDdsOpen ?? true);
 
   // Synchroniseer met effectieve deal en voer asynchrone berekening uit via pure engine wrapper
   useEffect(() => {
+    if (!magDdsTonen) {
+      return;
+    }
     let targetDeal: Deal | null = deal ?? null;
     if (!targetDeal && alleHanden) {
       if (
@@ -770,116 +776,118 @@ export function PlayTable({
         </div>
       </div>
 
-      {/* Double Dummy Solver (DDS) Analyse Paneel (Fase 3 & 4) */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all">
-        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border-b border-slate-200/80">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-              <span className="text-emerald-700 font-serif">♦</span> Double Dummy Analyse (DDS)
-            </span>
-            {isBezigMetBerekenen && (
-              <span
-                data-testid="dds-loading"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 animate-pulse"
-              >
-                Analyseren...
+      {/* Double Dummy Solver (DDS) Analyse Paneel (uitsluitend indien expliciet ingeschakeld) */}
+      {magDdsTonen && (
+        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border-b border-slate-200/80">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <span className="text-emerald-700 font-serif">♦</span> Double Dummy Analyse (DDS)
               </span>
-            )}
-            {!isBezigMetBerekenen && ddsResultaat && (
-              <span className="text-[11px] text-slate-500 font-mono hidden sm:inline">
-                (NZ max: <strong className="text-emerald-700">{ddsResultaat.maxSlagenPartij.ns}</strong> · OW max: <strong className="text-amber-700">{ddsResultaat.maxSlagenPartij.ew}</strong>)
-              </span>
-            )}
+              {isBezigMetBerekenen && (
+                <span
+                  data-testid="dds-loading"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 animate-pulse"
+                >
+                  Analyseren...
+                </span>
+              )}
+              {!isBezigMetBerekenen && ddsResultaat && (
+                <span className="text-[11px] text-slate-500 font-mono hidden sm:inline">
+                  (NZ max: <strong className="text-emerald-700">{ddsResultaat.maxSlagenPartij.ns}</strong> · OW max: <strong className="text-amber-700">{ddsResultaat.maxSlagenPartij.ew}</strong>)
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsDdsOpen((prev) => !prev)}
+              className="px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-200 rounded-md hover:bg-slate-100 cursor-pointer shadow-2xs transition-colors"
+              aria-expanded={isDdsOpen}
+            >
+              {isDdsOpen ? 'Inklappen' : 'Uitklappen'}
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsDdsOpen((prev) => !prev)}
-            className="px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-200 rounded-md hover:bg-slate-100 cursor-pointer shadow-2xs transition-colors"
-            aria-expanded={isDdsOpen}
-          >
-            {isDdsOpen ? 'Inklappen' : 'Uitklappen'}
-          </button>
+          {isDdsOpen && (
+            <div data-testid="dds-panel" className="p-3.5 space-y-3 text-xs">
+              {isBezigMetBerekenen && !ddsResultaat && (
+                <div className="text-center py-3 text-slate-500 italic">
+                  Analyseren van de kaartverdelingen en speelopties...
+                </div>
+              )}
+
+              {ddsResultaat && (
+                <div className="space-y-3">
+                  {/* Samenvatting actieve troef */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2 bg-slate-50 rounded-lg border border-slate-200">
+                    <div className="text-slate-700">
+                      <span className="text-slate-500">Troefanalyse:</span>{' '}
+                      <strong className="text-slate-900">
+                        {ddsResultaat.troef === 'sans_atout'
+                          ? 'Sans Atout (SA)'
+                          : `${KLEUR_SYMBOLEN[ddsResultaat.troef as Kleur]} ${KLEUR_NAMEN[ddsResultaat.troef as Kleur]}`}
+                      </strong>
+                    </div>
+                    <div className="flex items-center gap-3 font-mono">
+                      <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
+                        NZ max: <strong>{ddsResultaat.maxSlagenPartij.ns}</strong> slagen
+                      </span>
+                      <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
+                        OW max: <strong>{ddsResultaat.maxSlagenPartij.ew}</strong> slagen
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* DDS Matrix tabel over alle 5 denominaties en alle 4 spelers */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-center border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-600 text-[11px]">
+                          <th className="py-1 px-2 text-left font-semibold">Speler</th>
+                          <th className="py-1 px-2 font-bold text-slate-900" title="Schoppen">♠</th>
+                          <th className="py-1 px-2 font-bold text-red-600" title="Harten">♥</th>
+                          <th className="py-1 px-2 font-bold text-red-600" title="Ruiten">♦</th>
+                          <th className="py-1 px-2 font-bold text-slate-900" title="Klaveren">♣</th>
+                          <th className="py-1 px-2 font-bold text-slate-700" title="Sans Atout">SA</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-mono text-xs">
+                        {(['north', 'south', 'east', 'west'] as const).map((sp) => {
+                          const spelerNl = SPELER_EN_TO_NL[sp];
+                          const matrix = ddsResultaat.volledigeMatrix.slagen[sp];
+                          const isActief = spelerNl === aanDeBeurt;
+                          return (
+                            <tr
+                              key={sp}
+                              className={isActief ? 'bg-emerald-50/70 font-bold text-emerald-950' : 'hover:bg-slate-50'}
+                            >
+                              <td className="py-1 px-2 text-left font-sans text-slate-700">
+                                {spelerNl} {isActief && <span className="text-[10px] text-emerald-600 font-semibold">(beurt)</span>}
+                              </td>
+                              <td className="py-1 px-2">{matrix[Kleur.Schoppen]}</td>
+                              <td className="py-1 px-2">{matrix[Kleur.Harten]}</td>
+                              <td className="py-1 px-2">{matrix[Kleur.Ruiten]}</td>
+                              <td className="py-1 px-2">{matrix[Kleur.Klaveren]}</td>
+                              <td className="py-1 px-2 font-semibold">{matrix['sans_atout']}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {!isBezigMetBerekenen && !ddsResultaat && (
+                <div className="text-slate-400 italic py-2 text-center">
+                  Geen DDS analyse beschikbaar (dealgegevens nog niet geladen).
+                </div>
+              )}
+            </div>
+          )}
         </div>
-
-        {isDdsOpen && (
-          <div data-testid="dds-panel" className="p-3.5 space-y-3 text-xs">
-            {isBezigMetBerekenen && !ddsResultaat && (
-              <div className="text-center py-3 text-slate-500 italic">
-                Analyseren van de kaartverdelingen en speelopties...
-              </div>
-            )}
-
-            {ddsResultaat && (
-              <div className="space-y-3">
-                {/* Samenvatting actieve troef */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-2 bg-slate-50 rounded-lg border border-slate-200">
-                  <div className="text-slate-700">
-                    <span className="text-slate-500">Troefanalyse:</span>{' '}
-                    <strong className="text-slate-900">
-                      {ddsResultaat.troef === 'sans_atout'
-                        ? 'Sans Atout (SA)'
-                        : `${KLEUR_SYMBOLEN[ddsResultaat.troef as Kleur]} ${KLEUR_NAMEN[ddsResultaat.troef as Kleur]}`}
-                    </strong>
-                  </div>
-                  <div className="flex items-center gap-3 font-mono">
-                    <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
-                      NZ max: <strong>{ddsResultaat.maxSlagenPartij.ns}</strong> slagen
-                    </span>
-                    <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
-                      OW max: <strong>{ddsResultaat.maxSlagenPartij.ew}</strong> slagen
-                    </span>
-                  </div>
-                </div>
-
-                {/* DDS Matrix tabel over alle 5 denominaties en alle 4 spelers */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-center border-collapse">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-slate-600 text-[11px]">
-                        <th className="py-1 px-2 text-left font-semibold">Speler</th>
-                        <th className="py-1 px-2 font-bold text-slate-900" title="Schoppen">♠</th>
-                        <th className="py-1 px-2 font-bold text-red-600" title="Harten">♥</th>
-                        <th className="py-1 px-2 font-bold text-red-600" title="Ruiten">♦</th>
-                        <th className="py-1 px-2 font-bold text-slate-900" title="Klaveren">♣</th>
-                        <th className="py-1 px-2 font-bold text-slate-700" title="Sans Atout">SA</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 font-mono text-xs">
-                      {(['north', 'south', 'east', 'west'] as const).map((sp) => {
-                        const spelerNl = SPELER_EN_TO_NL[sp];
-                        const matrix = ddsResultaat.volledigeMatrix.slagen[sp];
-                        const isActief = spelerNl === aanDeBeurt;
-                        return (
-                          <tr
-                            key={sp}
-                            className={isActief ? 'bg-emerald-50/70 font-bold text-emerald-950' : 'hover:bg-slate-50'}
-                          >
-                            <td className="py-1 px-2 text-left font-sans text-slate-700">
-                              {spelerNl} {isActief && <span className="text-[10px] text-emerald-600 font-semibold">(beurt)</span>}
-                            </td>
-                            <td className="py-1 px-2">{matrix[Kleur.Schoppen]}</td>
-                            <td className="py-1 px-2">{matrix[Kleur.Harten]}</td>
-                            <td className="py-1 px-2">{matrix[Kleur.Ruiten]}</td>
-                            <td className="py-1 px-2">{matrix[Kleur.Klaveren]}</td>
-                            <td className="py-1 px-2 font-semibold">{matrix['sans_atout']}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {!isBezigMetBerekenen && !ddsResultaat && (
-              <div className="text-slate-400 italic py-2 text-center">
-                Geen DDS analyse beschikbaar (dealgegevens nog niet geladen).
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Groene Speeltafel (Felt table arena) */}
       <div className="relative p-6 sm:p-8 rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden min-h-[460px]">

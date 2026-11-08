@@ -15,9 +15,14 @@ import {
   Layers,
   History,
   Eye,
+  BarChart2,
 } from 'lucide-react';
 import { useGameHistory } from '../store/gameHistoryStore';
 import { KLEUR_SYMBOLEN } from './bridgeConstants';
+import { Kleur } from '../types/cards';
+import type { Vulnerability } from '../types/dealer';
+import { berekenDoubleDummySlagen } from '../engine/double-dummy';
+import { bepaalOptimaalContract } from '../engine/ddsOptimalContract';
 
 interface DealState {
   north: Hand;
@@ -128,6 +133,50 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
   // Actieve slag voor detailweergave in analysemodus
   const actueleSlagen = activeGame?.slagen ?? [];
   const actieveSlag = actueleSlagen[Math.min(actieveSlagIndex, Math.max(0, actueleSlagen.length - 1))];
+
+  // Bepaal de deal voor DDS en optimale contract-berekening
+  const actieveDeal: Deal = useMemo(() => {
+    if (activeGame) {
+      return {
+        north: activeGame.deal.north,
+        east: activeGame.deal.east,
+        south: activeGame.deal.south,
+        west: activeGame.deal.west,
+      };
+    }
+    return {
+      north: dealState.north,
+      east: dealState.east,
+      south: dealState.south,
+      west: dealState.west,
+    };
+  }, [activeGame, dealState]);
+
+  const actieveKwetsbaarheid: Vulnerability = useMemo(() => {
+    if (activeGame) {
+      return activeGame.vulnerability;
+    }
+    return boardInfo.vulnerability;
+  }, [activeGame, boardInfo.vulnerability]);
+
+  // Bereken de Double Dummy Solver matrix over alle 5 denominaties en 4 windrichtingen
+  const ddsMatrix = useMemo(() => {
+    try {
+      return berekenDoubleDummySlagen(actieveDeal);
+    } catch {
+      return null;
+    }
+  }, [actieveDeal]);
+
+  // Vertaal de DDS-uitkomsten naar de optimale contracten en par-scores
+  const optimaalResultaat = useMemo(() => {
+    if (!ddsMatrix) return null;
+    try {
+      return bepaalOptimaalContract(ddsMatrix, actieveKwetsbaarheid);
+    } catch {
+      return null;
+    }
+  }, [ddsMatrix, actieveKwetsbaarheid]);
 
   return (
     <div className="space-y-6">
@@ -388,6 +437,212 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           </div>
         </div>
       </div>
+
+      {/* Double Dummy Solver (DDS) & Optimaal Contract Analyse Sectie */}
+      {ddsMatrix && optimaalResultaat && (
+        <div
+          data-testid="dds-optimaal-contract-sectie"
+          className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-4"
+        >
+          {/* Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <BarChart2 className="w-5 h-5 text-emerald-700" />
+              <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+                Double Dummy Solver (DDS) & Optimaal Contract
+              </h3>
+            </div>
+            <span className="text-[11px] font-mono text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+              WBF Law 44 & Law 77/78
+            </span>
+          </div>
+
+          {/* Optimaal Contract Samenvatting */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* Algemeen Optimum */}
+            <div className="p-3.5 rounded-xl bg-slate-900 text-white space-y-1 md:col-span-1 shadow-xs">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                Optimaal contract (Deal Par)
+              </span>
+              <div className="text-sm font-bold truncate">
+                {optimaalResultaat.algemeenOptimum.samenvatting}
+              </div>
+              <div className="text-[11px] text-slate-300">
+                Beste contract over beide zijden onder dubbel-dummy spel.
+              </div>
+            </div>
+
+            {/* Noord-Zuid Optimum */}
+            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900">
+                  Noord-Zuid optimum:
+                </span>
+                {optimaalResultaat.noordZuid.besteContract && (
+                  <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100/70 px-1.5 py-0.5 rounded">
+                    +{optimaalResultaat.noordZuid.besteContract.score} pt
+                  </span>
+                )}
+              </div>
+              <div className="text-xs font-bold text-emerald-950">
+                {optimaalResultaat.noordZuid.samenvatting}
+              </div>
+              <div className="text-[11px] text-emerald-700/80">
+                {optimaalResultaat.noordZuid.besteContract
+                  ? 'Hoogst scorende contract voor NZ'
+                  : 'Geen winnend contract haalbaar'}
+              </div>
+            </div>
+
+            {/* Oost-West Optimum */}
+            <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                  Oost-West optimum:
+                </span>
+                {optimaalResultaat.oostWest.besteContract && (
+                  <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-100/70 px-1.5 py-0.5 rounded">
+                    +{optimaalResultaat.oostWest.besteContract.score} pt
+                  </span>
+                )}
+              </div>
+              <div className="text-xs font-bold text-amber-950">
+                {optimaalResultaat.oostWest.samenvatting}
+              </div>
+              <div className="text-[11px] text-amber-700/80">
+                {optimaalResultaat.oostWest.besteContract
+                  ? 'Hoogst scorende contract voor OW'
+                  : 'Geen winnend contract haalbaar'}
+              </div>
+            </div>
+          </div>
+
+          {/* DDS Matrix Tabel (Te behalen slagen per kleur en windrichting) */}
+          <div className="space-y-2 pt-1">
+            <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <span>Maximaal te behalen slagen (DDS Matrix):</span>
+            </span>
+
+            <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+              <table className="w-full text-center border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs">
+                    <th className="py-2 px-3 text-left font-semibold">Speler</th>
+                    <th className="py-2 px-3 font-bold text-slate-900 text-sm" title="Schoppen">♠</th>
+                    <th className="py-2 px-3 font-bold text-red-600 text-sm" title="Harten">♥</th>
+                    <th className="py-2 px-3 font-bold text-red-600 text-sm" title="Ruiten">♦</th>
+                    <th className="py-2 px-3 font-bold text-slate-900 text-sm" title="Klaveren">♣</th>
+                    <th className="py-2 px-3 font-bold text-slate-700 text-sm" title="Sans Atout">SA</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-mono text-xs">
+                  {[
+                    { key: 'north' as const, label: 'Noord', partij: 'NZ' },
+                    { key: 'south' as const, label: 'Zuid', partij: 'NZ' },
+                    { key: 'east' as const, label: 'Oost', partij: 'OW' },
+                    { key: 'west' as const, label: 'West', partij: 'OW' },
+                  ].map(({ key, label, partij }) => {
+                    const row = ddsMatrix.slagen[key];
+                    return (
+                      <tr key={key} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-2 px-3 text-left font-sans font-medium text-slate-700 flex items-center gap-1.5">
+                          <span>{label}</span>
+                          <span
+                            className={`text-[10px] px-1 py-0.2 rounded font-mono ${
+                              partij === 'NZ'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-amber-50 text-amber-700'
+                            }`}
+                          >
+                            {partij}
+                          </span>
+                        </td>
+                        <td
+                          className={`py-2 px-3 ${
+                            row[Kleur.Schoppen] >= 7
+                              ? 'font-bold text-emerald-700 bg-emerald-50/30'
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {row[Kleur.Schoppen]}
+                        </td>
+                        <td
+                          className={`py-2 px-3 ${
+                            row[Kleur.Harten] >= 7
+                              ? 'font-bold text-emerald-700 bg-emerald-50/30'
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {row[Kleur.Harten]}
+                        </td>
+                        <td
+                          className={`py-2 px-3 ${
+                            row[Kleur.Ruiten] >= 7
+                              ? 'font-bold text-emerald-700 bg-emerald-50/30'
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {row[Kleur.Ruiten]}
+                        </td>
+                        <td
+                          className={`py-2 px-3 ${
+                            row[Kleur.Klaveren] >= 7
+                              ? 'font-bold text-emerald-700 bg-emerald-50/30'
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {row[Kleur.Klaveren]}
+                        </td>
+                        <td
+                          className={`py-2 px-3 ${
+                            row['sans_atout'] >= 7
+                              ? 'font-bold text-emerald-700 bg-emerald-50/40'
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {row['sans_atout']}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot className="bg-slate-50/80 border-t border-slate-200 text-[11px] text-slate-600 font-sans">
+                  <tr>
+                    <td className="py-2 px-3 text-left font-semibold text-emerald-900">
+                      NZ beste contract
+                    </td>
+                    {[Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren, 'sans_atout' as const].map(
+                      (d) => {
+                        const c = optimaalResultaat.noordZuid.contractenPerKleur[d];
+                        return (
+                          <td key={d} className="py-2 px-3 font-mono font-semibold text-emerald-800">
+                            {c.isMaakbaar ? `${c.niveau}${c.symbool}` : '—'}
+                          </td>
+                        );
+                      }
+                    )}
+                  </tr>
+                  <tr>
+                    <td className="py-2 px-3 text-left font-semibold text-amber-900">
+                      OW beste contract
+                    </td>
+                    {[Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren, 'sans_atout' as const].map(
+                      (d) => {
+                        const c = optimaalResultaat.oostWest.contractenPerKleur[d];
+                        return (
+                          <td key={d} className="py-2 px-3 font-mono font-semibold text-amber-800">
+                            {c.isMaakbaar ? `${c.niveau}${c.symbool}` : '—'}
+                          </td>
+                        );
+                      }
+                    )}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* In Analysemodus: Slagenverloop & Biedverloop */}
       {activeGame ? (

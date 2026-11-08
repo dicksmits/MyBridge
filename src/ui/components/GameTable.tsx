@@ -824,6 +824,7 @@ export function GameTable({
           onTrickDelayChange={(ms) => setActueleTrickDelay(ms)}
           slagDelayModus={preferences.slagDelayModus}
           onSlagDelayModusChange={(modus) => handleSavePreferences({ ...preferences, slagDelayModus: modus })}
+          toonDds={false}
         />
       )}
 

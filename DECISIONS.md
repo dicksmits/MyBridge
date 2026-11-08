@@ -1748,9 +1748,42 @@ lint_applet     →  schoon
 - **Strikte Scheiding Speeltafel en Kaartentafel:** De Speeltafel blijft de pure speelarena (geen overdaad aan analysetools tijdens de actieve concentratie); de Kaartentafel is de centrale hub voor review, slagenverloop en training.
 - **Isomorfe `useSyncExternalStore`:** Zowel client- als server snapshot geïmplementeerd om volledige compatibiliteit te borgen met zowel browserinteractie als server-side test runners (`renderToStaticMarkup`).
 
+### [2026-11-08] Sessie 73: Kaartentafel Analysehub: DDS-tabel & Optimaal Contract
+
+#### Wat is gedaan
+
+- **Opschoning Speeltafel (`src/ui/components/GameTable.tsx` & `src/ui/components/PlayTable.tsx`):**
+  - De actieve speelomgeving is ontdaan van de afleidende ruwe DDS-tabel (`toonDds={false}` op de speeltafel) zodat spelers zich ongestoord kunnen concentreren op het afspelen en tegenspelen.
+  - De `PlayTableProps` interface uitgebreid met `toonDds?: boolean` (waarbij `magDdsTonen = toonDds !== false`), waarmee volledige backwards-compatibiliteit met bestaande tests behouden blijft zonder tests te verzwakken (Grondregel B6).
+- **Optimaal Contract Berekening (`src/engine/ddsOptimalContract.ts`):**
+  - Pure engine module geïmplementeerd conform WBF Law 77 (Duplicate Bridge Scoring Table) en Law 78 (Methods of Scoring and Vulnerability):
+    - `bepaalOptimaalContract(ddsResultaat, kwetsbaarheid)`: analyseert voor alle 5 denominaties (♠, ♥, ♦, ♣, SA) en 4 windrichtingen (N, O, Z, W) de maximaal haalbare slagen en berekent het hoogste contractniveau ($\text{slagen} - 6$) en de officiële Law 77/78 duplicate bridge score via `calculateScore`.
+    - Bepaalt per partij (Noord-Zuid en Oost-West) het hoogst scorende contract en genereert een duidelijke samenvatting (bijv. `"4♥ door Noord (10 slagen, +620)"`).
+    - Bepaalt het algemene Optimum (Deal Par): het dominante contract over beide partijen onder dubbel-dummy analyse.
+    - `bepaalOptimaalContractVanDeal(deal, kwetsbaarheid)`: directe helper die deal validatie en DDS-evaluatie combineert.
+- **UI Integratie op de Kaartentafel (`src/ui/BoardTable.tsx`):**
+  - Prominente plaatsing van de DDS-sectie (`data-testid="dds-optimaal-contract-sectie"`) direct onder de 4-handen arena.
+  - Drie overzichtelijke samenvattingskaarten:
+    1. *Optimaal contract (Deal Par)*: De absolute par-score over beide partijen.
+    2. *Noord-Zuid optimum*: Hoogst scorende contract voor N/Z.
+    3. *Oost-West optimum*: Hoogst scorende contract voor O/W.
+  - Complete 5x4 DDS matrix (maximaal te behalen slagen voor N, Z, O, W in ♠, ♥, ♦, ♣, SA) met visuele accentuering van contracten met $\ge 7$ slagen en samenvattende tfoot met beste contracten per denominatie voor NZ en OW.
+  - Functioneert naadloos voor zowel geselecteerde voltooide spellen uit de spelhistorie als in de vrije kaartentafel-modus (bord 1 t/m 32).
+- **Documentatieplicht (Grondregel B8):**
+  - Nieuw document `docs/09_KAARTENTAFEL_DDS_EN_OPTIMAAL_CONTRACT.md` aangemaakt.
+- **Test-First Verificatie (Grondregel B2 & B4):**
+  - `test/dds-optimal-contract.test.ts` (6 unit tests) en `test/kaartentafel-dds-optimaal.test.tsx` (3 integratietests) geschreven en 100% groen.
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **65 test suites en 740 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **DDS Analyse Exclusief op de Kaartentafel:** De ruwe en berekeningsintensieve DDS-tabel hoort thuis in de analyse- en trainingsomgeving (de Kaartentafel), niet tijdens het actieve speelproces op de Speeltafel.
+- **WBF Law 77/78 Scoring voor Optimaal Contract:** Alle scores voor gemaakte contracten worden strikt berekend volgens de officiële wedstrijdregels (deelmache premie +50, manchepremie +300/+500, en overslagen), zodat de par-berekening een betrouwbare bridge-technische standaard levert.
+
 #### Wat is open
 
-- Geen openstaande punten voor Sessie 72.
+- Geen openstaande punten voor Sessie 73.
+
 
 
 
