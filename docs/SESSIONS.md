@@ -86,7 +86,7 @@
 | 74     | Kaartentafel Analysehub: Dynamische Kaartmarkering & DDS-link                                                        | 7          |                                                                     |
 | 75     | Verdedigende Conventies tegen 1SA: Landy & DONT                                                                      | 11         |                                                                     |
 | 76     | Multi Landy & Tussenbiedingen na 1SA                                                                                 | 10         |                                                                     |
-|        |                                                                                                                      |            |                                                                     |
+| 77     | Lebensohl na een 1SA-opening (Fase 1: Het 2NT Wachtbod & Zwakke Biedingen)                                           | 10         |                                                                     |
 |        |                                                                                                                      |            |                                                                     |
 |        |                                                                                                                      |            |                                                                     |
 |        |                                                                                                                      |            |                                                                     |

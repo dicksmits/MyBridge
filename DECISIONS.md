@@ -1900,6 +1900,43 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 76.
 
+---
+
+### [2026-11-08] Sessie 77: Lebensohl na 1SA-Opening (Fase 1)
+
+#### Wat is gedaan
+
+- **Lebensohl Basismodule (`src/engine/conventions/lebensohlConvention.ts`):**
+  - Implementatie van Lebensohl Fase 1 conform **WBF Law 40B**:
+    - Trigger `isLebensohlSituation`: activeert wanneer onze 1SA-opening verstoord is door een natuurlijk tussenbod van de tegenstander op 2-niveau (2♣, 2♦, 2♥, 2♠).
+    - **2NT Kunstmatig Wachtbod / Relais (`2SA`)**:
+      - Bieding door responder met een zwakke hand (0–7 HCP) en een 5+-kaart (`alert: true`).
+      - Dwingt opener verplicht tot **3♣** (`alert: true`, `uitleg: 'Lebensohl: verplicht 3♣ antwoord na 2SA wachtbod'`).
+    - **Responder Afzwaaischema na Opener's 3♣**:
+      - Pas op 3♣: zwakke hand met 5+ Klaveren (afzwaaien in 3♣).
+      - Correctie naar 3♦, 3♥ of 3♠: zwak afzwaaien in de eigen 5+-kaart.
+    - **Directe Natuurlijke 3-Niveau Boden**:
+      - Direct 3-niveau bod (bijv. 3♠ over 2♥): inviterend tot manche (8–11 HCP) met 5+-kaart in die kleur (snel = geen stopper).
+- **Systeemintegratie (`src/engine/conventions/index.ts`):**
+  - `LEBENSOHL_CONVENTIE` geregistreerd in `ALLE_MODULAIRE_CONVENTIES`.
+  - Geïntegreerd in `evalueerModulaireConventies` en `kiesBieding`.
+- **Documentatieplicht (Grondregel B8):**
+  - Architectuurdocument `docs/13_LEBENSOHL_CONVENTIE_NA_1SA.md` aangemaakt.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red-fase doorlopen en gedocumenteerd.
+  - Unit tests geschreven in `test/convention-lebensohl.test.ts` (10 tests, 100% pass).
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **70 test suites en 778 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **2NT Als Kunstmatig Wachtbod bij Verstoorde 1SA**: 2SA is geen natuurlijk Sans-Atout bod na een vijandelijk tussenbod, maar een verplicht relais naar 3♣ dat zwakke afzwaaiers op 3-niveau organiseert.
+- **Snel = Geen Stopper**: Directe 3-niveau boden tonen inviterende kracht (8–11 HCP) met een 5+-kaart, en ontkennen een directe stopper in de tussenbodkleur.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 77 (Lebensohl Fase 1).
+
+
 
 
 
