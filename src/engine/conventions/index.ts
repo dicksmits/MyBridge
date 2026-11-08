@@ -13,6 +13,8 @@ import { INFORMATIEDOUBLET_CONVENTIE } from './informationalDouble';
 import { MUIDERBERG_CONVENTIE } from './muiderbergConvention';
 import { BLACKWOOD_CONVENTIE } from './blackwoodConvention';
 import { VIERDE_KLEUR_CONVENTIE } from './fourthSuitConvention';
+import { LANDY_CONVENTIE } from './landyConvention';
+import { DONT_CONVENTIE } from './dontConvention';
 
 export * from './conventionTypes';
 export * from './staymanConvention';
@@ -21,6 +23,8 @@ export * from './informationalDouble';
 export * from './muiderbergConvention';
 export * from './blackwoodConvention';
 export * from './fourthSuitConvention';
+export * from './landyConvention';
+export * from './dontConvention';
 
 /**
  * Lijst van alle actieve modulaire conventies in MyBridge.
@@ -32,6 +36,8 @@ export * from './fourthSuitConvention';
  * 4. Muiderberg 2-openingen (5-kaart hoog + 4+ minor, 6-10 HCP)
  * 5. RKC Blackwood 4SA (Azen/Keycard vraagbod na bewezen fit)
  * 6. De Vierde Kleur (Mancheforcing wachtbod na 3 geboden kleuren)
+ * 7. Landy 2♣ (Verdediging tegen 1SA met beide hoge kleuren)
+ * 8. DONT (Disturb Opponents Notrump: 1- en 2-kleurenspellen tegen 1SA)
  */
 export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   STAYMAN_CONVENTIE,
@@ -40,6 +46,8 @@ export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   MUIDERBERG_CONVENTIE,
   BLACKWOOD_CONVENTIE,
   VIERDE_KLEUR_CONVENTIE,
+  LANDY_CONVENTIE,
+  DONT_CONVENTIE,
 ];
 
 /**

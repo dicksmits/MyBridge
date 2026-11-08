@@ -84,7 +84,7 @@
 | 72     | Kaartentafel als analyse- en evaluatiehub: spelhistorie en routing                                                   | 8          |                                                                     |
 | 73     | Kaartentafel analysehub: DDS-tabel en optimaal contract                                                              | 9          |                                                                     |
 | 74     | Kaartentafel Analysehub: Dynamische Kaartmarkering & DDS-link                                                        | 7          |                                                                     |
-|        |                                                                                                                      |            |                                                                     |
+| 75     | Verdedigende Conventies tegen 1SA: Landy & DONT                                                                      | 11         |                                                                     |
 |        |                                                                                                                      |            |                                                                     |
 |        |                                                                                                                      |            |                                                                     |
 |        |                                                                                                                      |            |                                                                     |

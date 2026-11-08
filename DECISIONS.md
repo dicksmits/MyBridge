@@ -1824,6 +1824,46 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 74.
 
+---
+
+### [2026-11-08] Sessie 75: Verdedigende Conventies tegen 1SA: Landy & DONT
+
+#### Wat is gedaan
+
+- **Landy Conventie (`src/engine/conventions/landyConvention.ts`):**
+  - Implementatie van de Landy verdedigingsconventie conform **WBF Law 40B**:
+    - Trigger `isLandySituation`: activeert na een vijandelijke 1SA opening in 2e positie of 4e positie (na twee passen).
+    - Tussenbod `bepaalLandyBod`: 2♣ kunstmatig (`alert: true`) toont minstens 4-4 in de hoge kleuren (♠ en ♥) met 8–16 HCP.
+    - Response Tree `bepaalLandyAntwoord`: responder biedt 2♥ of 2♠ op basis van kleurlengte, 2♦ relais vraagbod bij korte hoge kleuren, 3♥/3♠ inviterend, of 4♥/4♠ direct manchebod.
+- **DONT Conventie (`src/engine/conventions/dontConvention.ts`):**
+  - Implementatie van *Disturb Opponents Notrump* (DONT):
+    - Trigger `isDontSituation`: activeert na vijandelijke 1SA opening.
+    - Tussenbod `bepaalDontBod`:
+      - 2♣: Klaveren + een hogere kleur (minstens 5-4, 8–15 HCP).
+      - 2♦: Ruiten + een hogere kleur (minstens 5-4, 8–15 HCP).
+      - 2♥: Beide hoge kleuren (minstens 5-4 in ♥ en ♠).
+      - 2♠: 1-kleurenspel in Schoppen (6+ ♠).
+      - Doublet (X): 1-kleurenspel in een onbekende kleur (6+ kaart).
+    - Response Tree `bepaalDontAntwoord`: responder past met fit in de bekende kleur, of biedt 2♦/2♥ relais om de onbekende 2e kleur op te vragen.
+- **Systeemintegratie (`src/engine/conventions/index.ts`):**
+  - `LANDY_CONVENTIE` en `DONT_CONVENTIE` geregistreerd in `ALLE_MODULAIRE_CONVENTIES`.
+  - Integratie in de centrale `evalueerModulaireConventies` en `kiesBieding` pijplijn.
+- **Documentatieplicht (Grondregel B8):**
+  - Architectuurdocument `docs/11_VERDEDIGENDE_CONVENTIES_TEGEN_1SA_LANDY_EN_DONT.md` aangemaakt.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red-fase doorlopen en gedocumenteerd.
+  - Unit tests geschreven in `test/convention-landy-dont.test.ts` (11 tests, 100% pass).
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **68 test suites en 758 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **Landy & DONT als Modulaire Verdedigingsconventies:** Beide conventies bieden gestructureerde ingangen tegen vijandelijke 1SA openingen via de universele `responseTree`-architectuur met duidelijke alert-vermeldingen.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 75.
+
+
 
 
 
