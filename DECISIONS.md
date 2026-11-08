@@ -1968,6 +1968,41 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 78.
 
+---
+
+### [2026-11-08] Sessie 79: Stoorgedrag en Lebensohl na Zwakke Twee-Openingen
+
+#### Wat is gedaan
+
+- **Zwakke Twee Stoorgedrag & Leaping Lebensohl (`src/engine/conventions/weakTwoInterference.ts`):**
+  - Implementatie van Leaping Lebensohl en stoor-reacties conform **WBF Law 40B**:
+    - Trigger `isWeakTwoInterferenceSituation`: activeert na een vijandelijke zwakke 2-opening (2♦, 2♥, 2♠).
+    - **Leaping Lebensohl Sprongbieden op 4-niveau (14+ HCP)**:
+      - Over 2♥: `4♣` toont 5+ ♣ & 5+ ♠; `4♦` toont 5+ ♦ & 5+ ♠.
+      - Over 2♠: `4♣` toont 5+ ♣ & 5+ ♥; `4♦` toont 5+ ♦ & 5+ ♥.
+      - Over 2♦: `4♣` toont 5+ ♣ & 5+ Hoge kleur.
+    - **Lebensohl 2SA overzwakbod**:
+      - 2SA over zwakke 2-opening met 13–18 HCP gebalanceerd en een stopper (`heeftWeakTwoStopperInKleur`).
+- **Systeemintegratie (`src/engine/conventions/index.ts`):**
+  - `WEAK_TWO_INTERFERENCE_CONVENTIE` geregistreerd in `ALLE_MODULAIRE_CONVENTIES`.
+  - Geïntegreerd in `evalueerModulaireConventies` en `kiesBieding`.
+- **Documentatieplicht (Grondregel B8):**
+  - Architectuurdocument `docs/14_ZWAKKE_TWEE_STOORGEDRAG_EN_LEAPING_LEBENSOHL.md` aangemaakt.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red-fase doorlopen en gedocumenteerd.
+  - Unit tests geschreven in `test/convention-weak-two-interference.test.ts` (6 tests, 100% pass).
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **71 test suites en 786 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **Leaping Lebensohl als Krachtig Tweekleuren-sprongbod**: Sprongbieden naar 4♣ of 4♦ over een vijandelijke zwakke twee tonen met 14+ HCP direct een 5-5+ tweekleurenspel met de geboden minor en de ongeboden hoge kleur.
+- **2SA Als Gebalanceerd Vraagbod over Zwakke Twee**: 2SA over een zwakke twee functioneert als vraagbod/overzwakbod met stopper.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 79.
+
+
 
 
 

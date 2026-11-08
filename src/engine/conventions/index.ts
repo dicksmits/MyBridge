@@ -17,6 +17,7 @@ import { LANDY_CONVENTIE } from './landyConvention';
 import { DONT_CONVENTIE } from './dontConvention';
 import { MULTI_LANDY_CONVENTIE } from './multiLandyConvention';
 import { LEBENSOHL_CONVENTIE } from './lebensohlConvention';
+import { WEAK_TWO_INTERFERENCE_CONVENTIE } from './weakTwoInterference';
 
 export * from './conventionTypes';
 export * from './staymanConvention';
@@ -29,6 +30,7 @@ export * from './landyConvention';
 export * from './dontConvention';
 export * from './multiLandyConvention';
 export * from './lebensohlConvention';
+export * from './weakTwoInterference';
 
 /**
  * Lijst van alle actieve modulaire conventies in MyBridge.
@@ -43,7 +45,8 @@ export * from './lebensohlConvention';
  * 7. Landy 2♣ (Verdediging tegen 1SA met beide hoge kleuren)
  * 8. DONT (Disturb Opponents Notrump: 1- en 2-kleurenspellen tegen 1SA)
  * 9. Multi Landy (Compleet verdedigingsschema tegen 1SA met 2♣, 2♦, 2♥, 2♠ en 2SA)
- * 10. Lebensohl (2NT Wachtbod & zwakke/inviterende takken na 1SA en vijandelijk tussenbod)
+ * 10. Lebensohl (2NT Wachtbod & zwakke/inviterende/mancheforcing takken na verstoorde 1SA)
+ * 11. Zwakke Twee Stoorgedrag & Leaping Lebensohl (4♣/4♦ sprongbieden over vijandelijke zwakke 2-opening)
  */
 export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   STAYMAN_CONVENTIE,
@@ -56,6 +59,7 @@ export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   DONT_CONVENTIE,
   MULTI_LANDY_CONVENTIE,
   LEBENSOHL_CONVENTIE,
+  WEAK_TWO_INTERFERENCE_CONVENTIE,
 ];
 
 /**
