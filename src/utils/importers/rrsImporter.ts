@@ -72,12 +72,16 @@ function parseFrequencyRow(line: string): RrsFrequencyRow | null {
   if (parts.length < 5) return null;
 
   const freq = parseInt(parts[0], 10);
-  const scoreNs = parseInt(parts[1], 10);
-  const scoreEw = parseInt(parts[2], 10);
+  const rawNs = parseInt(parts[1], 10);
+  const rawEw = parseInt(parts[2], 10);
   const pctNs = parseFloat(parts[3].replace(',', '.'));
   const pctEw = parseFloat(parts[4].replace(',', '.'));
 
   if (Number.isNaN(freq) || Number.isNaN(pctNs)) return null;
+
+  // Netto score voor Noord-Zuid (bijv. scoreEw=430 -> netto scoreNs=-430)
+  const scoreNs = !Number.isNaN(rawNs) && rawNs !== 0 ? rawNs : (!Number.isNaN(rawEw) && rawEw !== 0 ? -rawEw : 0);
+  const scoreEw = -scoreNs;
 
   const row: RrsFrequencyRow = {
     freq,

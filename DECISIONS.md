@@ -2093,6 +2093,43 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 82.
 
+---
+
+### [2026-11-08] Sessie 83: Educatief Meespelen met Historische Toernooien & Frequentiestaten
+
+#### Wat is gedaan
+
+- **Datamodel & Koppeling Frequentiestaten (`src/engine/tournament/historicalTournament.ts`):**
+  - Datastructuren `HistoricalTournament` & `HistoricalBoard`.
+  - Score-evaluatie logica (`evaluateScoreAgainstFrequency`) voor exacte en geïnterpoleerde matchpuntpercentages (`pctNs`, `pctEw`) en ranginformatie (`rankSummary`).
+  - Vertaling van Franse RRS-kaartsymbolen (`$`, `#`, `@`, `!`) en alinea-breaks (`^`) naar bridge-symbolen (`♠`, `♥`, `♦`, `♣`) in `opmakenEducatiefCommentaar`.
+  - Converter-functie `createHistoricalTournamentFromRrs` om ingelezen RRS-tekst om te zetten naar `HistoricalTournament`.
+- **Ingebouwde Dataset (`src/engine/tournament/defaultTournamentData.ts`):**
+  - Biedt de officiële *Roy René Simultané 08* dataset (`DEFAULT_RRS_TOURNAMENT_TEXT`) met 40 spellen, frequentiestaten en educatieve commentaren.
+- **Trainingsmodus UI & Hints (`src/ui/components/TournamentTraining.tsx`):**
+  - Toernooikoptekst met metadata (Event, Datum, borden, paren, gemiddeld MP %).
+  - Bordselectie grid met MP % badges per geëvalueerd bord.
+  - Vierhanden-kaartweergave (`HandView`) van het actieve bord.
+  - Invoerveld voor behaalde NZ-score met realtime matchpuntevaluatie.
+  - Officiële frequentiestaattabel (`data-testid="frequentiestaat-sectie"`) met markering van de gekozen score.
+  - Educatieve hint/toelichting (`data-testid="educatief-commentaar-sectie"`) met geformatteerde bridgesymbolen en strategisch advies.
+- **Integratie in Toernooischerm (`src/ui/TournamentView.tsx`):**
+  - Sub-tabs toegevoegd voor *Historische Toernooien & Frequentiestaten* (trainingsmodus) en *Parencompetitie Simulator (Howell/Mitchell)*.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Unit- & component-tests geschreven in `test/historical-tournament.test.ts` en `test/historical-tournament-ui.test.tsx`.
+  - `npm run check` (`tsc --noEmit && vitest run`): **77 test suites, 807 tests 100% groen, 0 typecheck errors**.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/18_HISTORISCHE_TOERNOOIEN_EN_FREQUENTIESTAAT.md` aangemaakt.
+
+#### Wat is besloten
+
+- **Educatieve Trainingsmodus voor Historische Toernooien**: Gebruikers kunnen via RRS frequentiestaten en toernooitoelichting interactief hun bied- en speelkeuzes spiegelen aan historische toernooipraktijk.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 83.
+
+
 
 
 

@@ -49,7 +49,7 @@ describe('Sessie 81 — Externe Importers (.rrs, .lin, .dlm)', () => {
       expect(board1.frequencies[0]).toEqual({
         freq: 7,
         scoreNs: 100,
-        scoreEw: 0,
+        scoreEw: -100,
         pctNs: 98.6,
         pctEw: 1.4,
         nsDimp: 11,
