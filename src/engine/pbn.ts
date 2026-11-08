@@ -1,5 +1,7 @@
 import type { PbnDeal, PbnTag, SpelState } from '../types/pbn';
 import { Kleur, Rang, type Deal, type Kaart } from '../types/cards';
+import type { CompletedGame } from '../types/gameHistory';
+import { BodType, type Bid } from '../types/bidding';
 
 /**
  * Normaliseert rang-aanduidingen (zoals "10" naar "T").
@@ -547,3 +549,135 @@ export function importeerVanPbn(pbnString: string): SpelState {
     play,
   };
 }
+
+export function spelerNaarPbnRichting(speler?: string | null): 'N' | 'E' | 'S' | 'W' {
+  if (!speler) return 'N';
+  const s = speler.toLowerCase();
+  if (s.startsWith('n')) return 'N';
+  if (s.startsWith('e') || s.startsWith('o')) return 'E';
+  if (s.startsWith('s') || s.startsWith('z')) return 'S';
+  if (s.startsWith('w')) return 'W';
+  return 'N';
+}
+
+export function formatBodNaarPbn(bid: Bid): string {
+  if (bid.type === BodType.Pas || (bid.type as string) === 'pas') return 'Pass';
+  if (bid.type === BodType.Double || (bid.type as string) === 'double') return 'X';
+  if (bid.type === BodType.Redouble || (bid.type as string) === 'redouble') return 'XX';
+
+  if (bid.type === BodType.Bod || (bid.type as string) === 'bod') {
+    const niveau = bid.niveau ?? 1;
+    let kleur = 'NT';
+    if (bid.isSansAtout || (bid.kleur as string) === 'sans_atout') {
+      kleur = 'NT';
+    } else if (bid.kleur === Kleur.Schoppen || (bid.kleur as string) === 'schoppen') {
+      kleur = 'S';
+    } else if (bid.kleur === Kleur.Harten || (bid.kleur as string) === 'harten') {
+      kleur = 'H';
+    } else if (bid.kleur === Kleur.Ruiten || (bid.kleur as string) === 'ruiten') {
+      kleur = 'D';
+    } else if (bid.kleur === Kleur.Klaveren || (bid.kleur as string) === 'klaveren') {
+      kleur = 'C';
+    }
+    return `${niveau}${kleur}`;
+  }
+  return 'Pass';
+}
+
+export function formatKaartNaarPbn(kaart: Kaart): string {
+  let kLetter = 'S';
+  if (kaart.kleur === Kleur.Schoppen || (kaart.kleur as string) === 'schoppen') kLetter = 'S';
+  else if (kaart.kleur === Kleur.Harten || (kaart.kleur as string) === 'harten') kLetter = 'H';
+  else if (kaart.kleur === Kleur.Ruiten || (kaart.kleur as string) === 'ruiten') kLetter = 'D';
+  else if (kaart.kleur === Kleur.Klaveren || (kaart.kleur as string) === 'klaveren') kLetter = 'C';
+
+  const rChar = rangNaarPbnChar(kaart.rang);
+  return `${kLetter}${rChar}`;
+}
+
+/**
+ * Exporteert een volwaardig gespeelde game (CompletedGame) naar PBN 2.1 string.
+ * Bevat verplichte metadata header tags, de [Deal] verdeling, de [Auction] veiling
+ * en het [Play] speelverloop van alle slagen.
+ */
+export function exportCompletedGameNaarPbn(game: CompletedGame): string {
+  const dealer = spelerNaarPbnRichting(game.gever);
+  let vulnerable: 'None' | 'NS' | 'EW' | 'All' = 'None';
+  if (game.vulnerability === 'NS') vulnerable = 'NS';
+  else if (game.vulnerability === 'EW') vulnerable = 'EW';
+  else if (game.vulnerability === 'All') vulnerable = 'All';
+
+  let contractStr = '-';
+  if (game.isRondgepast) {
+    contractStr = 'Pass';
+  } else if (game.contract) {
+    const level = game.contract.level;
+    let suitStr = 'NT';
+    if (game.contract.suit === 'spades') suitStr = 'S';
+    else if (game.contract.suit === 'hearts') suitStr = 'H';
+    else if (game.contract.suit === 'diamonds') suitStr = 'D';
+    else if (game.contract.suit === 'clubs') suitStr = 'C';
+    else if (game.contract.suit === 'notrump') suitStr = 'NT';
+
+    contractStr = `${level}${suitStr}`;
+    if (game.contract.isRedouble) contractStr += 'XX';
+    else if (game.contract.isDouble) contractStr += 'X';
+  } else if (game.contractString) {
+    contractStr = game.contractString
+      .replace(/♠/g, 'S')
+      .replace(/♥/g, 'H')
+      .replace(/♦/g, 'D')
+      .replace(/♣/g, 'C')
+      .replace(/SA/g, 'NT')
+      .trim();
+  }
+
+  const declarer = game.isRondgepast ? undefined : spelerNaarPbnRichting(game.leider);
+
+  const dateStr = game.timestamp
+    ? new Date(game.timestamp).toISOString().slice(0, 10).replace(/-/g, '.')
+    : new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+
+  const spelState: SpelState = {
+    event: 'MyBridge Game',
+    site: 'MyBridge App',
+    date: dateStr,
+    board: game.boardNumber ?? 1,
+    dealer,
+    vulnerable,
+    deal: {
+      north: game.deal.north ?? [],
+      east: game.deal.east ?? [],
+      south: game.deal.south ?? [],
+      west: game.deal.west ?? [],
+    },
+    declarer,
+    contract: contractStr,
+    result: String(game.tricksMade ?? 0),
+  };
+
+  if (game.biedverloop && game.biedverloop.length > 0) {
+    spelState.bids = game.biedverloop.map(formatBodNaarPbn);
+  }
+
+  if (game.slagen && game.slagen.length > 0) {
+    const firstTrickLeader = game.slagen[0].kaarten[0]?.speler;
+    const leaderPbn = spelerNaarPbnRichting(firstTrickLeader);
+
+    const lines: string[] = [];
+    for (const trick of game.slagen) {
+      if (trick.kaarten && trick.kaarten.length > 0) {
+        const trickCardsFormatted = trick.kaarten.map((c) => formatKaartNaarPbn(c.kaart)).join(' ');
+        lines.push(trickCardsFormatted);
+      }
+    }
+
+    spelState.play = {
+      leader: leaderPbn,
+      lines,
+    };
+  }
+
+  return exportNaarPbn(spelState);
+}
+

@@ -2002,6 +2002,37 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 79.
 
+---
+
+### [2026-11-08] Sessie 80: Volwaardige PBN Export vanaf het Kaartenscherm
+
+#### Wat is gedaan
+
+- **Volwaardige PBN Exporter (`src/engine/pbn.ts`):**
+  - Functie `exportCompletedGameNaarPbn(game: CompletedGame): string` geïmplementeerd.
+  - Vertaalt een gespeeld of gearchiveerd spel (`CompletedGame`) naar PBN 2.1 specificaties inclusief:
+    - Alle standaard header tags (`[Event]`, `[Site]`, `[Date]`, `[Board]`, `[West]`, `[North]`, `[East]`, `[South]`, `[Dealer]`, `[Vulnerable]`, `[Deal]`, `[Declarer]`, `[Contract]`, `[Result]`).
+    - Volledige veiling (`[Auction "N/E/S/W"]`): alle biedingen (biedingen, pas, double, redouble) per 4 geformatteerd.
+    - Volledig speelverloop (`[Play "Leader"]`): alle 13 gespeelde slagen in juiste volgorde per 4 kaarten geformatteerd.
+- **UI Integratie Kaartentafel (`src/ui/BoardTable.tsx`):**
+  - "Exporteer naar PBN" knoppen (`data-testid="export-pbn-btn"`) toegevoegd op het Kaartenscherm (beide op de vrije kaartentafel toolbar en op de actieve analysebanner).
+  - Triggert een directe `.pbn` bestandsdownload via browser Blob URL.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/15_VOLWAARDIGE_PBN_EXPORT_VANAF_KAARTENTAFEL.md` aangemaakt.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red-fase doorlopen in `test/pbn-export-full.test.ts`.
+  - Unit- en integratietests geïmplementeerd (100% pass, inclusief PBN round-trip check).
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle **72 test suites en 787 tests groen** (100% pass, 0 errors, 0 warnings).
+
+#### Wat is besloten
+
+- **Strikte PBN 2.1 Compatibiliteit voor Volledige Spellen**: Volledig gespeelde en gearchiveerde spellen op MyBridge worden met complete veiling en speelhistorie geëxporteerd zodat deze in externe analyseprogramma's (BBO, Dealmaster Pro, DDS viewer) kunnen worden gelezen.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 80.
+
+
 
 
 

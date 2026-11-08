@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react';
+import { FolderInput } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 export type ActieveTab = 'kaartentafel' | 'speeltafel' | 'toernooien' | 'biedsystemen' | 'over';
@@ -92,11 +92,13 @@ export function Header({
         {onOpenPbn && (
           <button
             type="button"
+            data-testid="global-import-btn"
             onClick={onOpenPbn}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+            title="Open de BestandsHub om spellen (PBN, LIN, DLM) te importeren"
           >
-            <FileText className="w-3.5 h-3.5 text-slate-500" />
-            PBN
+            <FolderInput className="w-3.5 h-3.5 text-emerald-700" />
+            <span>Importeer Spel</span>
           </button>
         )}
         <button

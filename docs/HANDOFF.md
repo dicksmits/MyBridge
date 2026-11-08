@@ -73,7 +73,7 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 
 ### Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning
 
-#### Sessie 80 — Volwaardige PBN Export vanaf het Kaartenscherm
+#### Sessie 80 — Volwaardige PBN Export vanaf het Kaartenscherm<br/>Uitbreiding — Import- & BestandsHub
 
 - **Doel:** Zorgen dat de PBN-export niet meer alleen de handen en het contract bevat, maar het **complete spel** inclusief het volledige biedverloop en het volledige speelverloop (alle gespeelde slagen in volgorde).
 

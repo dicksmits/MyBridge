@@ -16,6 +16,7 @@ import {
   History,
   Eye,
   BarChart2,
+  Download,
 } from 'lucide-react';
 import { useGameHistory } from '../store/gameHistoryStore';
 import { KLEUR_SYMBOLEN } from './bridgeConstants';
@@ -24,6 +25,8 @@ import type { Vulnerability } from '../types/dealer';
 import type { Denominatie } from '../types/double-dummy';
 import { berekenDoubleDummySlagen } from '../engine/double-dummy';
 import { bepaalOptimaalContract } from '../engine/ddsOptimalContract';
+import { exportCompletedGameNaarPbn } from '../engine/pbn';
+import type { CompletedGame } from '../types/gameHistory';
 import {
   evalueerSpeelbareKaartenMetDds,
   type DdsKaartEvaluatie,
@@ -136,6 +139,47 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
 
   const handleResetVeiling = () => {
     setBiedHistorie([]);
+  };
+
+  const handleExporteerPbn = () => {
+    let targetGame: CompletedGame;
+    if (activeGame) {
+      targetGame = activeGame;
+    } else {
+      targetGame = {
+        id: `vrij-board-${boardNumber}`,
+        timestamp: Date.now(),
+        boardNumber,
+        gever: dealerVolledig,
+        vulnerability: boardInfo.vulnerability,
+        contract: null,
+        contractString: '-',
+        leider: null,
+        tricksMade: 0,
+        score: 0,
+        isRondgepast: false,
+        deal: {
+          north: dealState.north,
+          east: dealState.east,
+          south: dealState.south,
+          west: dealState.west,
+        },
+        biedverloop: biedHistorie,
+        slagen: [],
+      };
+    }
+
+    const pbnTekst = exportCompletedGameNaarPbn(targetGame);
+    const bestandsnaam = `mybridge-board-${targetGame.boardNumber ?? boardNumber}.pbn`;
+    const blob = new Blob([pbnTekst], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = bestandsnaam;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // Actieve slag voor detailweergave in analysemodus
@@ -335,25 +379,40 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           )}
         </div>
 
-        {activeGame ? (
-          <button
-            type="button"
-            onClick={() => setActiveGameId(null)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-xs"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Terug naar Vrije Kaartentafel</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleNieuweDeal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer shadow-xs"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Deel Nieuwe Kaarten</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {!activeGame && (
+            <button
+              type="button"
+              data-testid="export-pbn-btn-free"
+              onClick={handleExporteerPbn}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors cursor-pointer shadow-2xs"
+              title="Exporteer huidig bord naar PBN 2.1"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-700" />
+              <span>Exporteer PBN</span>
+            </button>
+          )}
+
+          {activeGame ? (
+            <button
+              type="button"
+              onClick={() => setActiveGameId(null)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-xs"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Terug naar Vrije Kaartentafel</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleNieuweDeal}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer shadow-xs"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Deel Nieuwe Kaarten</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Analyse Banner wanneer een spel uit de historie actief is */}
@@ -384,6 +443,16 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              data-testid="export-pbn-btn"
+              onClick={handleExporteerPbn}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors cursor-pointer shadow-xs"
+              title="Exporteer dit spel met verdeling, biedverloop en speelverloop naar PBN 2.1"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Exporteer naar PBN</span>
+            </button>
             <div
               className={`px-3.5 py-2 rounded-xl font-mono font-bold text-sm border shadow-xs ${
                 activeGame.score >= 0
