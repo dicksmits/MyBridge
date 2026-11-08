@@ -2063,6 +2063,36 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 81.
 
+---
+
+### [2026-11-08] Sessie 82: Stroomlijnen Kaartenscherm als Analysehub (DDS & Naspeel-ergonomie)
+
+#### Wat is gedaan
+
+- **Naspeel-navigatiebalk (`src/ui/BoardTable.tsx`, `data-testid="naspeel-navigatiebalk"`):**
+  - Geïmplementeerd met knoppen voor *Begin* (`|<`), *Vorige Slag* (`< Slag`), *Vorige Kaart* (`<`), *Speel/Pauze* (automatisch naspelen met 1.2s interval), *Volgende Kaart* (`>`), *Volgende Slag* (`Slag >`), en *Einde* (`>|`).
+  - Inclusief teller (`data-testid="replay-counter"`: `Slag X/13 · Kaart N/52`) en interactieve stappen-slider (`data-testid="replay-step-slider"`).
+- **Alternatieve Speellijnen & Tak-Verkenning:**
+  - Klikken op speelbare kaarten in de hand van de speler aan zet stelt spelers in staat om alternatieve speellijnen (takken) uit te proberen.
+  - Alternatieve speellijn-banner (`data-testid="replay-alternative-branch-banner"`) met actieknop *Herstel Origineel* (`data-testid="replay-reset-branch-btn"`).
+- **Actieve Slag Arena (`data-testid="actieve-slag-arena"`):**
+  - Toont de gespeelde kaarten van de actieve slag direct in het centrum van het groene viltoppervlak, met indicatie van de slag-voorspeler en kaartsymbolen.
+- **Dynamische DDS Integratie:**
+  - `evalueerSpeelbareKaartenMetDds` herberekent op elk naspeelmoment de slagenverwachting en badges (`=N`, `-1`, `Optimaal`, `Uitschot`) op de resterende kaarten van de speler aan zet.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Unit- & component-tests geschreven in `test/kaartentafel-analyse.test.tsx`.
+  - `npm run check` (`tsc --noEmit && vitest run`): **75 test suites, 800 tests 100% groen, 0 typecheck errors**.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/17_KAARTENTAFEL_NASPEEL_DDS_ANALYSEHUB.md` aangemaakt.
+
+#### Wat is besloten
+
+- **Stroomlijning Analysehub**: De Kaartentafel is de centrale hub voor sowieso zowel statische DDS-matrixen als dynamisch stapsgewijs naspelen en tak-analyse van speellijnen.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 82.
+
 
 
 

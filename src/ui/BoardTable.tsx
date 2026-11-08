@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, type ReactElement } from 'react';
 import type { Deal, Hand, Kaart } from '../types/cards';
 import { getBoardInfo } from '../engine/dealer';
 import { maakStandaardDeck, createDealWithAudit, type DealAudit } from '../engine/shuffle';
@@ -17,9 +17,15 @@ import {
   Eye,
   BarChart2,
   Download,
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Undo2,
+  Sparkles,
 } from 'lucide-react';
 import { useGameHistory } from '../store/gameHistoryStore';
-import { KLEUR_SYMBOLEN } from './bridgeConstants';
+import { KLEUR_SYMBOLEN, RANG_VOLGORDE } from './bridgeConstants';
 import { Kleur } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
 import type { Denominatie } from '../types/double-dummy';
@@ -60,6 +66,67 @@ function deelNieuweKaarten(): DealState {
   };
 }
 
+/**
+ * Bepaalt de winnaar van een 4-kaarten slag conform WBF Law 44.
+ */
+function determineTrickWinner(
+  cardsInTrick: GespeeldeSlagKaart[],
+  troef: Denominatie
+): Speler {
+  if (cardsInTrick.length === 0) return 'north';
+  const leadKleur = cardsInTrick[0].kaart.kleur;
+  let winningIndex = 0;
+
+  for (let i = 1; i < cardsInTrick.length; i++) {
+    const kWin = cardsInTrick[winningIndex].kaart;
+    const kCurr = cardsInTrick[i].kaart;
+
+    const isWinTroef = troef !== 'sans_atout' && kWin.kleur === troef;
+    const isCurrTroef = troef !== 'sans_atout' && kCurr.kleur === troef;
+
+    if (isCurrTroef && !isWinTroef) {
+      winningIndex = i;
+    } else if (isCurrTroef && isWinTroef) {
+      if (RANG_VOLGORDE[kCurr.rang] > RANG_VOLGORDE[kWin.rang]) {
+        winningIndex = i;
+      }
+    } else if (!isCurrTroef && !isWinTroef) {
+      if (kCurr.kleur === leadKleur && kWin.kleur === leadKleur) {
+        if (RANG_VOLGORDE[kCurr.rang] > RANG_VOLGORDE[kWin.rang]) {
+          winningIndex = i;
+        }
+      } else if (kCurr.kleur === leadKleur && kWin.kleur !== leadKleur) {
+        winningIndex = i;
+      }
+    }
+  }
+
+  return cardsInTrick[winningIndex].speler;
+}
+
+/**
+ * Bepaalt de openings-uitkomende speler (links van de leider, Law 44C).
+ */
+function getOpeningLeader(declarerStr?: string | null, geverStr?: string): Speler {
+  const norm = (declarerStr ?? '').toLowerCase();
+  let declarer: Speler = 'south';
+  if (norm.includes('noord') || norm === 'north' || norm === 'n') declarer = 'north';
+  else if (norm.includes('oost') || norm === 'east' || norm === 'e') declarer = 'east';
+  else if (norm.includes('west') || norm === 'west' || norm === 'w') declarer = 'west';
+  else if (norm.includes('zuid') || norm === 'south' || norm === 's') declarer = 'south';
+  else {
+    const gNorm = (geverStr ?? '').toLowerCase();
+    if (gNorm.includes('noord') || gNorm === 'n') declarer = 'north';
+    else if (gNorm.includes('oost') || gNorm === 'e') declarer = 'east';
+    else if (gNorm.includes('west') || gNorm === 'w') declarer = 'west';
+    else declarer = 'south';
+  }
+
+  const order: Speler[] = ['north', 'east', 'south', 'west'];
+  const declIdx = order.indexOf(declarer);
+  return order[(declIdx + 1) % 4];
+}
+
 export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}): ReactElement {
   const { games, activeGameId, activeGame, setActiveGameId } = useGameHistory();
 
@@ -82,10 +149,16 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
     }
     return deelNieuweKaarten();
   });
+
   const [geselecteerdeKaart, setGeselecteerdeKaart] = useState<Kaart | null>(null);
   const [hoveredKaart, setHoveredKaart] = useState<Kaart | null>(null);
   const [biedHistorie, setBiedHistorie] = useState<Bid[]>([]);
   const [actieveSlagIndex, setActieveSlagIndex] = useState<number>(0);
+
+  // Naspeel & Analyse Hub State
+  const [currentReplayStep, setCurrentReplayStep] = useState<number>(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
+  const [customPlayedCards, setCustomPlayedCards] = useState<GespeeldeSlagKaart[] | null>(null);
 
   // WBF Law 2 bord-informatie (gever en kwetsbaarheid) voor vrije kaartentafel
   const boardInfo = useMemo(() => getBoardInfo(boardNumber), [boardNumber]);
@@ -117,20 +190,128 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
     return volgorde[huidigeIdx];
   }, [dealerVolledig, biedHistorie.length]);
 
+  // Vlakke lijst van gespeelde kaarten in het geselecteerde spel
+  const origFlatCards = useMemo<GespeeldeSlagKaart[]>(() => {
+    if (!activeGame?.slagen) return [];
+    const list: GespeeldeSlagKaart[] = [];
+    for (const s of activeGame.slagen) {
+      for (const k of s.kaarten) {
+        const spelerKey: Speler =
+          k.speler === 'Noord' ? 'north' :
+          k.speler === 'Oost' ? 'east' :
+          k.speler === 'Zuid' ? 'south' : 'west';
+        list.push({ speler: spelerKey, kaart: k.kaart });
+      }
+    }
+    return list;
+  }, [activeGame]);
+
+  const maxReplaySteps = customPlayedCards !== null ? customPlayedCards.length : origFlatCards.length;
+
+  const activePlayedSequence = useMemo<GespeeldeSlagKaart[]>(() => {
+    const full = customPlayedCards !== null ? customPlayedCards : origFlatCards;
+    return full.slice(0, currentReplayStep);
+  }, [customPlayedCards, origFlatCards, currentReplayStep]);
+
+  // Automatisch naspelen timer
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    const interval = setInterval(() => {
+      setCurrentReplayStep((prev) => {
+        if (prev >= maxReplaySteps) {
+          setIsAutoPlaying(false);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 1200);
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, maxReplaySteps]);
+
+  // Bepaal de deal voor DDS en optimale contract-berekening
+  const actieveDeal: Deal = useMemo(() => {
+    if (activeGame) {
+      return {
+        north: activeGame.deal.north,
+        east: activeGame.deal.east,
+        south: activeGame.deal.south,
+        west: activeGame.deal.west,
+      };
+    }
+    return {
+      north: dealState.north,
+      east: dealState.east,
+      south: dealState.south,
+      west: dealState.west,
+    };
+  }, [activeGame, dealState]);
+
+  // Resterende kaarten in handen op het huidige naspeelmoment
+  const displayDeal = useMemo<Deal>(() => {
+    if (activePlayedSequence.length === 0) return actieveDeal;
+
+    const playedMap = new Set(activePlayedSequence.map((p) => `${p.kaart.kleur}-${p.kaart.rang}`));
+
+    return {
+      north: actieveDeal.north.filter((k) => !playedMap.has(`${k.kleur}-${k.rang}`)),
+      east: actieveDeal.east.filter((k) => !playedMap.has(`${k.kleur}-${k.rang}`)),
+      south: actieveDeal.south.filter((k) => !playedMap.has(`${k.kleur}-${k.rang}`)),
+      west: actieveDeal.west.filter((k) => !playedMap.has(`${k.kleur}-${k.rang}`)),
+    };
+  }, [actieveDeal, activePlayedSequence]);
+
+  // Kaarten in de actieve (lopende) slag
+  const currentTrickCards = useMemo<GespeeldeSlagKaart[]>(() => {
+    const rem = activePlayedSequence.length % 4;
+    if (rem === 0) return [];
+    return activePlayedSequence.slice(-rem);
+  }, [activePlayedSequence]);
+
+  const leadKleur = useMemo<Kleur | null>(() => {
+    if (currentTrickCards.length === 0) return null;
+    return currentTrickCards[0].kaart.kleur;
+  }, [currentTrickCards]);
+
+  const spelerAanZet = useMemo<Speler>(() => {
+    if (currentTrickCards.length > 0) {
+      const lastSpeler = currentTrickCards[currentTrickCards.length - 1].speler;
+      const order: Speler[] = ['north', 'east', 'south', 'west'];
+      const idx = order.indexOf(lastSpeler);
+      return order[(idx + 1) % 4];
+    }
+    const completedTricksCount = Math.floor(activePlayedSequence.length / 4);
+    if (completedTricksCount > 0) {
+      const lastCompletedTrick = activePlayedSequence.slice((completedTricksCount - 1) * 4, completedTricksCount * 4);
+      const troefDenom = (activeGame?.contract?.suit
+        ? activeGame.contract.suit === 'notrump'
+          ? 'sans_atout'
+          : (activeGame.contract.suit as Kleur)
+        : 'sans_atout') as Denominatie;
+      return determineTrickWinner(lastCompletedTrick, troefDenom);
+    }
+    return getOpeningLeader(activeGame?.contract?.declarer ?? activeGame?.leider, activeGame?.gever ?? boardInfo.dealer);
+  }, [currentTrickCards, activePlayedSequence, activeGame, boardInfo.dealer]);
+
   const handleNieuweDeal = () => {
     setDealState(deelNieuweKaarten());
     setGeselecteerdeKaart(null);
     setBiedHistorie([]);
+    setCurrentReplayStep(0);
+    setCustomPlayedCards(null);
   };
 
   const handleVorigBoard = () => {
     setBoardNumber((prev) => (prev > 1 ? prev - 1 : 32));
     setBiedHistorie([]);
+    setCurrentReplayStep(0);
+    setCustomPlayedCards(null);
   };
 
   const handleVolgendBoard = () => {
     setBoardNumber((prev) => (prev < 32 ? prev + 1 : 1));
     setBiedHistorie([]);
+    setCurrentReplayStep(0);
+    setCustomPlayedCards(null);
   };
 
   const handleDoeBod = (bod: Bid) => {
@@ -182,27 +363,41 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
     URL.revokeObjectURL(url);
   };
 
+  // Interactiviteit voor naspelen & alternatieve speellijnen verkennen
+  const handleKaartKlikNaspeel = (kaart: Kaart) => {
+    const hand = displayDeal[spelerAanZet] ?? [];
+    const heeftLeadKleur = leadKleur !== null && hand.some((k) => k.kleur === leadKleur);
+    const isLegaal = heeftLeadKleur ? kaart.kleur === leadKleur : true;
+
+    if (!isLegaal) return;
+
+    const origCardAtStep = origFlatCards[currentReplayStep];
+    const isMatchOriginal =
+      customPlayedCards === null &&
+      origCardAtStep &&
+      origCardAtStep.speler === spelerAanZet &&
+      origCardAtStep.kaart.kleur === kaart.kleur &&
+      origCardAtStep.kaart.rang === kaart.rang;
+
+    if (isMatchOriginal) {
+      setCurrentReplayStep((prev) => prev + 1);
+    } else {
+      const baseSequence = activePlayedSequence;
+      const newCustom = [...baseSequence, { speler: spelerAanZet, kaart }];
+      setCustomPlayedCards(newCustom);
+      setCurrentReplayStep(newCustom.length);
+    }
+    setGeselecteerdeKaart(kaart);
+  };
+
+  const handleResetAlternativeBranch = () => {
+    setCustomPlayedCards(null);
+    setCurrentReplayStep(origFlatCards.length);
+  };
+
   // Actieve slag voor detailweergave in analysemodus
   const actueleSlagen = activeGame?.slagen ?? [];
   const actieveSlag = actueleSlagen[Math.min(actieveSlagIndex, Math.max(0, actueleSlagen.length - 1))];
-
-  // Bepaal de deal voor DDS en optimale contract-berekening
-  const actieveDeal: Deal = useMemo(() => {
-    if (activeGame) {
-      return {
-        north: activeGame.deal.north,
-        east: activeGame.deal.east,
-        south: activeGame.deal.south,
-        west: activeGame.deal.west,
-      };
-    }
-    return {
-      north: dealState.north,
-      east: dealState.east,
-      south: dealState.south,
-      west: dealState.west,
-    };
-  }, [activeGame, dealState]);
 
   const actieveKwetsbaarheid: Vulnerability = useMemo(() => {
     if (activeGame) {
@@ -211,14 +406,14 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
     return boardInfo.vulnerability;
   }, [activeGame, boardInfo.vulnerability]);
 
-  // Bereken de Double Dummy Solver matrix over alle 5 denominaties en 4 windrichtingen
+  // Bereken de Double Dummy Solver matrix op de actuele of resterende kaarten
   const ddsMatrix = useMemo(() => {
     try {
-      return berekenDoubleDummySlagen(actieveDeal);
+      return berekenDoubleDummySlagen(displayDeal);
     } catch {
       return null;
     }
-  }, [actieveDeal]);
+  }, [displayDeal]);
 
   // Vertaal de DDS-uitkomsten naar de optimale contracten en par-scores
   const optimaalResultaat = useMemo(() => {
@@ -233,19 +428,14 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
   // Bereken dynamische kaartmarkering & DDS-evaluaties per speler
   const kaartEvaluatiesPerSpeler = useMemo<Record<Speler, Record<string, DdsKaartEvaluatie>>>(() => {
     try {
-      const troefDenom = (activeGame?.contract?.suit
-        ? activeGame.contract.suit === 'notrump'
-          ? 'sans_atout'
-          : (activeGame.contract.suit as Kleur)
-        : 'sans_atout') as Denominatie;
+      const suitRaw = activeGame?.contract?.suit?.toLowerCase();
+      let troefDenom: Denominatie = 'sans_atout';
+      if (suitRaw === 'spades' || suitRaw === 'schoppen' || suitRaw === 's') troefDenom = Kleur.Schoppen;
+      else if (suitRaw === 'hearts' || suitRaw === 'harten' || suitRaw === 'h') troefDenom = Kleur.Harten;
+      else if (suitRaw === 'diamonds' || suitRaw === 'ruiten' || suitRaw === 'd') troefDenom = Kleur.Ruiten;
+      else if (suitRaw === 'clubs' || suitRaw === 'klaveren' || suitRaw === 'c') troefDenom = Kleur.Klaveren;
 
-      const leadKleur = actieveSlag ? (actieveSlag.leadKleur as Kleur) : null;
-      const gespeeldeSlagKaarten: GespeeldeSlagKaart[] = actieveSlag
-        ? actieveSlag.kaarten.map((k) => ({
-            speler: k.speler.toLowerCase() as Speler,
-            kaart: k.kaart,
-          }))
-        : [];
+      const gespeeldeSlagKaarten: GespeeldeSlagKaart[] = currentTrickCards;
 
       const result: Record<Speler, Record<string, DdsKaartEvaluatie>> = {
         north: {},
@@ -257,7 +447,7 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
       const spelers: readonly Speler[] = ['north', 'east', 'south', 'west'];
       for (const speler of spelers) {
         const evalResult = evalueerSpeelbareKaartenMetDds({
-          deal: actieveDeal,
+          deal: displayDeal,
           troef: troefDenom,
           spelerAanZet: speler,
           leadKleur,
@@ -280,7 +470,7 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
         west: {},
       };
     }
-  }, [actieveDeal, activeGame, actieveSlag]);
+  }, [displayDeal, activeGame, currentTrickCards, leadKleur]);
 
   // Bepaal de actieve kaart voor detailinspectie (hover of klik)
   const actieveInspectieKaart = hoveredKaart ?? geselecteerdeKaart;
@@ -328,6 +518,8 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
                   const val = e.target.value;
                   setActiveGameId(val === 'vrij' ? null : val);
                   setActieveSlagIndex(0);
+                  setCurrentReplayStep(0);
+                  setCustomPlayedCards(null);
                 }}
                 className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg shadow-2xs text-slate-800 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
               >
@@ -396,7 +588,11 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           {activeGame ? (
             <button
               type="button"
-              onClick={() => setActiveGameId(null)}
+              onClick={() => {
+                setActiveGameId(null);
+                setCurrentReplayStep(0);
+                setCustomPlayedCards(null);
+              }}
               className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -466,6 +662,162 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
         </div>
       )}
 
+      {/* Naspeel Navigatiebalk (Analysehub Replay Controls) */}
+      <div
+        data-testid="naspeel-navigatiebalk"
+        className="p-4 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl space-y-3"
+      >
+        {/* Banner voor alternatieve speellijnen */}
+        {customPlayedCards !== null && (
+          <div
+            data-testid="replay-alternative-branch-banner"
+            className="p-3 bg-amber-950/80 border border-amber-500/50 rounded-xl flex flex-wrap items-center justify-between gap-2 text-amber-200 text-xs animate-in fade-in"
+          >
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                <strong>Alternatieve Speellijn Actief:</strong> Je verkent een alternatieve speelkaart of tak.
+              </span>
+            </div>
+            <button
+              type="button"
+              data-testid="replay-reset-branch-btn"
+              onClick={handleResetAlternativeBranch}
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-700 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors shadow-xs"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              <span>Herstel Origineel</span>
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <Layers className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span data-testid="replay-counter" className="text-xs font-mono font-bold text-slate-200">
+              Slag {Math.min(13, Math.floor(currentReplayStep / 4) + 1)}/13 · Kaart {currentReplayStep}/{maxReplaySteps}
+            </span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span className="text-xs text-slate-400 capitalize">
+              Aan zet: <strong className="text-white">{spelerAanZet}</strong>
+            </span>
+          </div>
+
+          {/* Navigatieknoppen */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            <button
+              type="button"
+              data-testid="replay-start-btn"
+              onClick={() => {
+                setCurrentReplayStep(0);
+                setIsAutoPlaying(false);
+              }}
+              className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer"
+              title="Eerste kaart (Begin van het spel)"
+            >
+              <SkipBack className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="replay-prev-trick-btn"
+              onClick={() => {
+                setCurrentReplayStep((prev) => Math.max(0, prev - 4));
+                setIsAutoPlaying(false);
+              }}
+              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer text-xs font-semibold flex items-center gap-1"
+              title="Vorige slag (-4 kaarten)"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">Slag</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="replay-prev-card-btn"
+              onClick={() => {
+                setCurrentReplayStep((prev) => Math.max(0, prev - 1));
+                setIsAutoPlaying(false);
+              }}
+              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer text-xs font-semibold"
+              title="Vorige kaart (-1)"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="replay-play-pause-btn"
+              onClick={() => setIsAutoPlaying((prev) => !prev)}
+              className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                isAutoPlaying
+                  ? 'bg-amber-600 hover:bg-amber-500 text-white'
+                  : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+              }`}
+              title={isAutoPlaying ? 'Pauzeer naspelen' : 'Automatisch naspelen'}
+            >
+              {isAutoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              data-testid="replay-next-card-btn"
+              onClick={() => {
+                setCurrentReplayStep((prev) => Math.min(maxReplaySteps, prev + 1));
+                setIsAutoPlaying(false);
+              }}
+              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer text-xs font-semibold"
+              title="Volgende kaart (+1)"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="replay-next-trick-btn"
+              onClick={() => {
+                setCurrentReplayStep((prev) => Math.min(maxReplaySteps, prev + 4));
+                setIsAutoPlaying(false);
+              }}
+              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer text-xs font-semibold flex items-center gap-1"
+              title="Volgende slag (+4 kaarten)"
+            >
+              <span className="hidden sm:inline">Slag</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="replay-end-btn"
+              onClick={() => {
+                setCurrentReplayStep(maxReplaySteps);
+                setIsAutoPlaying(false);
+              }}
+              className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer"
+              title="Laatste kaart (Einde van het spel)"
+            >
+              <SkipForward className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Step Slider */}
+        <div className="flex items-center gap-3 pt-1">
+          <input
+            type="range"
+            data-testid="replay-step-slider"
+            min={0}
+            max={maxReplaySteps}
+            value={currentReplayStep}
+            onChange={(e) => {
+              setCurrentReplayStep(Number(e.target.value));
+              setIsAutoPlaying(false);
+            }}
+            className="w-full accent-emerald-500 bg-slate-800 h-2 rounded-lg cursor-pointer"
+          />
+        </div>
+      </div>
+
       {/* Kaartentafel (Classic green felt bridge arena) */}
       <div className="relative p-6 sm:p-8 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden">
         {/* Subtiel groen vilt accentoppervlak */}
@@ -475,10 +827,13 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           {/* Rij 1: Noord gecentreerd */}
           <div className="md:col-start-2">
             <HandView
-              hand={activeGame ? activeGame.deal.north : dealState.north}
+              hand={displayDeal.north}
               windrichting="Noord"
-              actief={activeGame ? activeGame.gever === 'Noord' : boardInfo.dealer === 'N'}
-              onKaartKlik={setGeselecteerdeKaart}
+              actief={spelerAanZet === 'north'}
+              onKaartKlik={(kaart) => {
+                handleKaartKlikNaspeel(kaart);
+                setGeselecteerdeKaart(kaart);
+              }}
               geselecteerdeKaart={geselecteerdeKaart}
               kaartEvaluaties={kaartEvaluatiesPerSpeler.north}
               toonDdsMarkering={true}
@@ -487,13 +842,16 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
             />
           </div>
 
-          {/* Rij 2: West, Centraal Duplicate Board, Oost */}
+          {/* Rij 2: West, Centraal Duplicate Board & Actieve Slag Arena, Oost */}
           <div className="md:col-start-1 md:row-start-2">
             <HandView
-              hand={activeGame ? activeGame.deal.west : dealState.west}
+              hand={displayDeal.west}
               windrichting="West"
-              actief={activeGame ? activeGame.gever === 'West' : boardInfo.dealer === 'W'}
-              onKaartKlik={setGeselecteerdeKaart}
+              actief={spelerAanZet === 'west'}
+              onKaartKlik={(kaart) => {
+                handleKaartKlikNaspeel(kaart);
+                setGeselecteerdeKaart(kaart);
+              }}
               geselecteerdeKaart={geselecteerdeKaart}
               kaartEvaluaties={kaartEvaluatiesPerSpeler.west}
               toonDdsMarkering={true}
@@ -502,8 +860,8 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
             />
           </div>
 
-          {/* Centraal Duplicate Board Widget */}
-          <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
+          {/* Centraal Duplicate Board Widget & Actieve Slag Arena */}
+          <div data-testid="actieve-slag-arena" className="md:col-start-2 md:row-start-2 flex flex-col items-center justify-center py-2 gap-3">
             <div className="w-48 p-4 rounded-xl bg-slate-800/90 border border-slate-700/80 shadow-lg text-center backdrop-blur-xs">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
                 {activeGame ? 'Spel Uitslag' : 'WBF Law 2 Board'}
@@ -573,14 +931,37 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
                 {activeGame ? `Gever: ${activeGame.gever}` : kwetsbaarheidTekst}
               </div>
             </div>
+
+            {/* Lopende slag op de tafel */}
+            {currentTrickCards.length > 0 && (
+              <div className="p-3 bg-slate-800/90 border border-slate-700 rounded-xl text-center shadow-md space-y-2 w-full max-w-[220px]">
+                <div className="text-[11px] font-bold text-slate-300 flex items-center justify-between">
+                  <span>Lopende Slag:</span>
+                  <span className="font-mono text-emerald-400 font-semibold">
+                    {currentTrickCards.length}/4 kaarten
+                  </span>
+                </div>
+                <div className="flex justify-center items-center gap-1.5 flex-wrap">
+                  {currentTrickCards.map((item) => (
+                    <div key={`${item.speler}-${item.kaart.kleur}-${item.kaart.rang}`} className="flex flex-col items-center">
+                      <span className="text-[10px] text-slate-400 uppercase font-mono">{item.speler[0]}</span>
+                      <CardComponent kaart={item.kaart} size="sm" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="md:col-start-3 md:row-start-2">
             <HandView
-              hand={activeGame ? activeGame.deal.east : dealState.east}
+              hand={displayDeal.east}
               windrichting="Oost"
-              actief={activeGame ? activeGame.gever === 'Oost' : boardInfo.dealer === 'E'}
-              onKaartKlik={setGeselecteerdeKaart}
+              actief={spelerAanZet === 'east'}
+              onKaartKlik={(kaart) => {
+                handleKaartKlikNaspeel(kaart);
+                setGeselecteerdeKaart(kaart);
+              }}
               geselecteerdeKaart={geselecteerdeKaart}
               kaartEvaluaties={kaartEvaluatiesPerSpeler.east}
               toonDdsMarkering={true}
@@ -592,10 +973,13 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
           {/* Rij 3: Zuid gecentreerd */}
           <div className="md:col-start-2 md:row-start-3">
             <HandView
-              hand={activeGame ? activeGame.deal.south : dealState.south}
+              hand={displayDeal.south}
               windrichting="Zuid"
-              actief={activeGame ? activeGame.gever === 'Zuid' : boardInfo.dealer === 'S'}
-              onKaartKlik={setGeselecteerdeKaart}
+              actief={spelerAanZet === 'south'}
+              onKaartKlik={(kaart) => {
+                handleKaartKlikNaspeel(kaart);
+                setGeselecteerdeKaart(kaart);
+              }}
               geselecteerdeKaart={geselecteerdeKaart}
               kaartEvaluaties={kaartEvaluatiesPerSpeler.south}
               toonDdsMarkering={true}
@@ -641,7 +1025,7 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
                   : 'Speelbaar'}
               </span>
               <span className="text-[11px] text-slate-400 font-mono">
-                WBF Law 44 & 45
+                WBF Law 44 &amp; 45
               </span>
             </div>
           </div>
@@ -659,11 +1043,11 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
             <div className="flex items-center gap-2">
               <BarChart2 className="w-5 h-5 text-emerald-700" />
               <h3 className="text-sm font-bold text-slate-900 tracking-tight">
-                Double Dummy Solver (DDS) & Optimaal Contract
+                Double Dummy Solver (DDS) &amp; Optimaal Contract
               </h3>
             </div>
             <span className="text-[11px] font-mono text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
-              WBF Law 44 & Law 77/78
+              WBF Law 44 &amp; Law 77/78
             </span>
           </div>
 
@@ -875,7 +1259,10 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
                     <button
                       key={s.slagNummer}
                       type="button"
-                      onClick={() => setActieveSlagIndex(idx)}
+                      onClick={() => {
+                        setActieveSlagIndex(idx);
+                        setCurrentReplayStep(idx * 4);
+                      }}
                       className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer ${
                         actieveSlagIndex === idx
                           ? 'bg-emerald-700 text-white shadow-2xs'
@@ -955,7 +1342,10 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
                       {actueleSlagen.map((s, idx) => (
                         <tr
                           key={s.slagNummer}
-                          onClick={() => setActieveSlagIndex(idx)}
+                          onClick={() => {
+                            setActieveSlagIndex(idx);
+                            setCurrentReplayStep(idx * 4);
+                          }}
                           className={`hover:bg-slate-50 cursor-pointer transition-colors ${
                             actieveSlagIndex === idx ? 'bg-emerald-50/60 font-semibold' : ''
                           }`}
@@ -1008,7 +1398,7 @@ export function BoardTable({ initialDeal, initialBoard }: BoardTableProps = {}):
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Veiling & Biedbox
+              Veiling &amp; Biedbox
             </span>
             {biedHistorie.length > 0 && (
               <button
