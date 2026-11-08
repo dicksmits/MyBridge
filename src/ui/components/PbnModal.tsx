@@ -2,6 +2,12 @@ import { useState, type ReactElement } from 'react';
 import { importeerVanPbn } from '../../engine/pbn';
 import type { SpelState } from '../../types/pbn';
 import {
+  importeerVanRrs,
+  importeerVanLin,
+  importeerVanDlm,
+  detecteerBestandsFormaat,
+} from '../../utils/importers';
+import {
   Upload,
   X,
   FileText,
@@ -17,14 +23,14 @@ export interface PbnModalProps {
   onImporteerSpelState: (state: SpelState) => void;
 }
 
-export type BestandsFormaat = 'pbn' | 'lin' | 'dlm';
+export type BestandsFormaat = 'auto' | 'pbn' | 'lin' | 'dlm' | 'rrs';
 
 export function PbnModal({
   isOpen,
   onClose,
   onImporteerSpelState,
 }: PbnModalProps): ReactElement | null {
-  const [actiefFormaat, setActiefFormaat] = useState<BestandsFormaat>('pbn');
+  const [actiefFormaat, setActiefFormaat] = useState<BestandsFormaat>('auto');
   const [importTekst, setImportTekst] = useState<string>('');
   const [foutmelding, setFoutmelding] = useState<string | null>(null);
 
@@ -40,19 +46,24 @@ export function PbnModal({
     }
 
     try {
-      if (actiefFormaat === 'pbn') {
-        const state = importeerVanPbn(tekst);
-        onImporteerSpelState(state);
-        onClose();
-      } else if (actiefFormaat === 'lin') {
-        setFoutmelding(
-          'LIN (BBO) importeur staat gepland voor verwerking in Sessie 81. Kies momenteel PBN.'
-        );
-      } else if (actiefFormaat === 'dlm') {
-        setFoutmelding(
-          'DLM (Dealmaster Pro) importeur staat gepland voor verwerking in Sessie 81. Kies momenteel PBN.'
-        );
+      let formaatToUse = actiefFormaat;
+      if (formaatToUse === 'auto') {
+        formaatToUse = detecteerBestandsFormaat(tekst);
       }
+
+      let state: SpelState;
+      if (formaatToUse === 'rrs') {
+        state = importeerVanRrs(tekst, 0);
+      } else if (formaatToUse === 'lin') {
+        state = importeerVanLin(tekst, 0);
+      } else if (formaatToUse === 'dlm') {
+        state = importeerVanDlm(tekst);
+      } else {
+        state = importeerVanPbn(tekst);
+      }
+
+      onImporteerSpelState(state);
+      onClose();
     } catch (err) {
       if (err instanceof Error) {
         setFoutmelding(err.message);
@@ -67,9 +78,11 @@ export function PbnModal({
     if (!bestand) return;
 
     const extensie = bestand.name.split('.').pop()?.toLowerCase();
-    if (extensie === 'lin') setActiefFormaat('lin');
+    if (extensie === 'rrs') setActiefFormaat('rrs');
+    else if (extensie === 'lin') setActiefFormaat('lin');
     else if (extensie === 'dlm') setActiefFormaat('dlm');
-    else setActiefFormaat('pbn');
+    else if (extensie === 'pbn') setActiefFormaat('pbn');
+    else setActiefFormaat('auto');
 
     const lezer = new FileReader();
     lezer.onload = (event) => {
@@ -101,7 +114,7 @@ export function PbnModal({
                 Bestandsuitlezer &amp; ImportHub
               </h2>
               <p className="text-xs text-slate-500">
-                Universele import van bridge-bestanden (PBN, LIN, DLM)
+                Universele import van bridge-bestanden (PBN, LIN, DLM, RRS)
               </p>
             </div>
           </div>
@@ -115,22 +128,38 @@ export function PbnModal({
           </button>
         </div>
 
-        {/* Formaten Selector Tabs (PBN, LIN, DLM) */}
-        <div className="flex border-b border-slate-200 px-6 bg-slate-50/30 gap-2 pt-2">
+        {/* Formaten Selector Tabs (Auto, PBN, LIN, DLM, RRS) */}
+        <div className="flex border-b border-slate-200 px-6 bg-slate-50/30 gap-2 pt-2 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setActiefFormaat('auto');
+              setFoutmelding(null);
+            }}
+            className={`py-2.5 px-3 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+              actiefFormaat === 'auto'
+                ? 'border-emerald-700 text-slate-900 font-bold'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Auto Detectie</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
               setActiefFormaat('pbn');
               setFoutmelding(null);
             }}
-            className={`py-2.5 px-4 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
+            className={`py-2.5 px-3 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               actiefFormaat === 'pbn'
                 ? 'border-emerald-700 text-slate-900 font-bold'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             <FileText className="w-3.5 h-3.5 text-emerald-600" />
-            <span>PBN (Standaard)</span>
+            <span>PBN</span>
           </button>
 
           <button
@@ -139,16 +168,13 @@ export function PbnModal({
               setActiefFormaat('lin');
               setFoutmelding(null);
             }}
-            className={`py-2.5 px-4 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
+            className={`py-2.5 px-3 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               actiefFormaat === 'lin'
                 ? 'border-emerald-700 text-slate-900 font-bold'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             <span>LIN (BBO)</span>
-            <span className="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.2 rounded font-mono">
-              Binnenkort
-            </span>
           </button>
 
           <button
@@ -157,16 +183,28 @@ export function PbnModal({
               setActiefFormaat('dlm');
               setFoutmelding(null);
             }}
-            className={`py-2.5 px-4 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
+            className={`py-2.5 px-3 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               actiefFormaat === 'dlm'
                 ? 'border-emerald-700 text-slate-900 font-bold'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             <span>DLM (Dealmaster)</span>
-            <span className="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.2 rounded font-mono">
-              Binnenkort
-            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiefFormaat('rrs');
+              setFoutmelding(null);
+            }}
+            className={`py-2.5 px-3 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+              actiefFormaat === 'rrs'
+                ? 'border-emerald-700 text-slate-900 font-bold'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <span>RRS (Simultaan)</span>
           </button>
         </div>
 
@@ -181,7 +219,7 @@ export function PbnModal({
 
           <div className="space-y-4">
             <p className="text-xs text-slate-600">
-              Selecteer een bridge-bestand (<code>.pbn</code>, <code>.lin</code>, <code>.dlm</code>) of plak de brontekst direct in het invoerveld. Het spel wordt direct ingeladen in MyBridge.
+              Selecteer een bridge-bestand (<code>.pbn</code>, <code>.lin</code>, <code>.dlm</code>, <code>.rrs</code>) of plak de brontekst direct in het invoerveld. Het spel wordt direct ingeladen in MyBridge.
             </p>
 
             {/* Drag & Drop Upload Zone */}
@@ -189,17 +227,17 @@ export function PbnModal({
               <Upload className="w-6 h-6 text-emerald-600" />
               <label className="cursor-pointer">
                 <span className="text-xs font-semibold text-emerald-700 hover:text-emerald-800">
-                  Selecteer een .pbn, .lin of .dlm bestand
+                  Selecteer een .pbn, .lin, .dlm of .rrs bestand
                 </span>
                 <input
                   type="file"
-                  accept=".pbn,.lin,.dlm,.txt"
+                  accept=".pbn,.lin,.dlm,.rrs,.txt"
                   onChange={handleBestandUpload}
                   className="sr-only"
                 />
               </label>
               <span className="text-[11px] text-slate-400">
-                Ondersteunt PBN 2.1, BBO LIN en Dealmaster Pro bestanden
+                Ondersteunt PBN 2.1, BBO LIN, Dealmaster Pro en RRS Simultaan bestanden
               </span>
             </div>
 
@@ -208,16 +246,16 @@ export function PbnModal({
                 htmlFor="pbn-paste-area"
                 className="text-xs font-semibold text-slate-700 flex items-center justify-between"
               >
-                <span>Plak hier PBN, LIN of DLM tekst:</span>
+                <span>Plak hier PBN, LIN, DLM of RRS tekst:</span>
                 <span className="text-[11px] font-normal text-slate-400 font-mono">
-                  Formaat: {actiefFormaat.toUpperCase()}
+                  Formaat: {actiefFormaat === 'auto' ? 'AUTO DETECT' : actiefFormaat.toUpperCase()}
                 </span>
               </label>
               <textarea
                 id="pbn-paste-area"
                 value={importTekst}
                 onChange={(e) => setImportTekst(e.target.value)}
-                placeholder="Plak hier PBN, LIN of DLM tekst..."
+                placeholder="Plak hier PBN, LIN, DLM of RRS tekst..."
                 className="w-full h-44 p-3.5 bg-slate-50 text-slate-900 font-mono text-xs rounded-xl border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-hidden resize-none"
               />
             </div>

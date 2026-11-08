@@ -2032,6 +2032,37 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 80.
 
+---
+
+### [2026-11-08] Sessie 81: Uitbreiden Importers voor .lin, .dlm & .rrs (inclusief test fixture)
+
+#### Wat is gedaan
+
+- **Test Fixture Geïntegreerd (`test/fixtures/100813R_1108.rrs`):**
+  - Officieel voorbeeldbestand van de Franse simultaan geplaatst in `test/fixtures/` voor parser-verificatie.
+- **Externe Importer Parsers Ontwikkeld (`src/utils/importers/`):**
+  - `rrsImporter.ts`: Parser voor Franse simultaan `.rrs` bestanden. Parset header metadata (`[Tour]`), borden (`[Board N]`), deeldeals (`md`), verplichte en optionele biedingen, contract, leiders, Franse toelichtingen (`comment_FR`) en frequentiestaten (`fr0`..`frN`).
+  - `linImporter.ts`: Parser voor Bridge Base Online `.lin` bestanden (`qx`, `md`, `sv`, `mb`, `pc`), converteert LIN handnotatie naar PBN met ondersteuning voor zowel `.`, spaties als direct aaneengesloten kleuraanduidingen.
+  - `dlmImporter.ts`: Parser voor Dealmaster Pro `.dlm` sleutel/waarde bestanden.
+  - `detectImporter.ts`: Automatische bestandsformaat-detectie (`rrs`, `lin`, `dlm`, `pbn`).
+  - `index.ts`: Barrel export van alle importers.
+- **UI Integratie ImportHub (`src/ui/components/PbnModal.tsx`):**
+  - Tabbladen uitbreiding: *Auto Detectie*, *PBN*, *LIN (BBO)*, *DLM (Dealmaster)*, en *RRS (Simultaan)*.
+  - Bestands-upload en tekst-plak functionaliteit gekoppeld aan `detecteerBestandsFormaat` en de specifieke importer-functies.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Red/Green-fase doorlopen in `test/importers-external.test.ts` voor RRS, LIN, DLM en auto-detectie.
+  - `npm run check` (`tsc --noEmit && vitest run`): **74 test suites, 796 tests 100% groen, 0 typecheck errors**.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/16_EXTERNE_IMPORTERS_LIN_DLM_RRS.md` aangemaakt met gedetailleerde formaatbeschrijvingen en architectuur.
+
+#### Wat is besloten
+
+- **Modulaire Externe Importer Architectuur**: Alle externe parsers bevinden zich geïsoleerd in `src/utils/importers/` en transformeren externe formaten direct naar de interne `SpelState` datastructuur van MyBridge.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 81.
+
 
 
 

@@ -90,7 +90,7 @@
 | 78     | Lebensohl na een 1SA-Opening (Fase 2: Mancheffuncties, Stoppers & 3SA)                                               | 12 (10+2)  |                                                                             |
 | 79     | Stoorgedrag en Lebensohl na Zwakke Twee-Openingen                                                                    | 6          |                                                                             |
 | 80     | Volwaardige PBN Export vanaf het Kaartenscherm<br/>Uitbreiding — Import- & BestandsHub                               | 5          | PBN knop in headeromgevormd tot Spel import knop als extra activiteit in 80 |
-|        |                                                                                                                      |            |                                                                             |
+| 81     | Uitbreiden Importers voor .lin, .dlm & .rrs (inclusief test fixture)                                                 | 5          |                                                                             |
 |        |                                                                                                                      |            |                                                                             |
 |        |                                                                                                                      |            |                                                                             |
 |        |                                                                                                                      |            |                                                                             |
