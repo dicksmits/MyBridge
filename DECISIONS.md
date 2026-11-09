@@ -2306,6 +2306,37 @@ Wanneer een gebruiker een PBN-, RRS-, LIN- of DLM-bestand met meerdere spellen i
 #### Wat is open
 - Geen openstaande punten voor Sessie 87 Extensie.
 
+---
+
+### Sessie 88 — Claim-Logica & DDS-Adjudicatie aan de Kaartentafel (WBF Law 68-71)
+
+#### Context & Doel
+Tijdens het afspelen aan de Kaartentafel en Speeltafel ontbrak de mogelijkheid om resterende slagen te claimen of af te staan (concessie). Sessie 88 voegt een robuuste claim-engine en UI-interactie toe op basis van WBF Laws 68–71, waarbij de Double Dummy Solver (DDS) fungeert als een objectieve wedstrijdleider (adjudicator) voor zowel menselijke spelers als robots.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+
+- **Pure Claim Engine & Alpha-Beta DDS Adjudicator (`src/engine/bridge/claimEngine.ts`)**:
+  - `evalueerClaim(verzoek)`: Adjudiceert ingediende claims en concessies met wet-referenties (`// Law 68A: Claim of Tricks`, `// Law 69: Concession of Tricks`, `// Law 70: Contested Claim`, `// Law 71: Concession Cancelled`).
+  - `berekenExacteDoubleDummySlagen`: Geïmplementeerde pure Alpha-Beta minimax solver voor $R$ resterende slagen op de actuele handverdeling. Berekent de exacte, onontkoombare slagenopbrengst onder optimale verdediging.
+  - `detecteerRobotClaim`: Berekent of de resterende slagen voor de robot-partij 100% vaststaan (wint alle $R$ slagen óf staat 0 slagen af). Triggert automatische claims/concessies om traag uitspelen te voorkomen.
+- **UI Claim Dialoog & Action Bar (`src/ui/components/ClaimModal.tsx` & `src/ui/components/PlayTable.tsx`)**:
+  - `ClaimModal.tsx`: Compacte modale dialoog met wet-referentie (WBF Law 68-71), slider voor het aantal geclaimde slagen (0 t/m $R$) en toelichtingen bij claims en concessies.
+  - `PlayTable.tsx`: **"Claim"** knop (`data-testid="claim-btn"`) toegevoegd in de bovenste HUD-actiebalk.
+- **Speeltafel Integratie (`src/ui/components/GameTable.tsx`)**:
+  - `handleUserSubmitClaim` & robot claim detectie gekoppeld.
+  - Bij goedgekeurde claims worden de slagen direct toegekend, wordt het bord afgesloten en verschijnt de `ScoreScreen`.
+  - Bij afgewezen claims toont de speeltafel een duidelijke `claim-adjudication-banner` toast en gaat het spel regulier verder.
+- **Test-first Verificatie (`test/claim-engine.test.tsx`)**:
+  - 7 gerichte unit/component tests geïmplementeerd ter verificatie van waterdichte claims (Law 68A/70), concessies (Law 69), afgewezen claims (Law 70), robot claims en UI-componenten.
+
+#### Wat is besloten
+- **DDS als Eerlijke Wedstrijdleider**: Claims worden uitsluitend goedgekeurd indien de DDS-adjudicator vaststelt dat de geclaimde slagen onder optimale tegenweer 100% gegarandeerd zijn.
+- **Robot Versnelling**: Robots claimen/concederen automatisch wanneer het restant 100% vaststaat, voor een vlotte en realistisch professionele speelervaring.
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 88.
+
+
 
 
 

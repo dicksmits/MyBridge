@@ -9,6 +9,8 @@ import { KLEUR_SYMBOLEN, KLEUR_NAMEN, sorteerKaarten, isRodeKleur } from '../bri
 import { getCardBackPath } from '../../utils/cardAssets';
 import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
 
+import { Flag } from 'lucide-react';
+
 export interface PlayTableProps {
   huidigeSlag: readonly { speler: string; kaart: Card }[];
   handSpeler: readonly Card[];
@@ -42,6 +44,7 @@ export interface PlayTableProps {
   onTrickDelayChange?: (ms: number) => void;
   slagDelayModus?: 'automatisch' | 'handmatig';
   onSlagDelayModusChange?: (modus: 'automatisch' | 'handmatig') => void;
+  onClaimClick?: () => void;
 }
 
 function OwDummyHand({
@@ -318,6 +321,7 @@ export function PlayTable({
   onTrickDelayChange,
   slagDelayModus,
   onSlagDelayModusChange,
+  onClaimClick,
 }: PlayTableProps): ReactElement {
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
@@ -717,6 +721,19 @@ export function PlayTable({
             <span className="text-emerald-700 font-bold">NZ: {slagenStand.nz}</span> ·{' '}
             <span className="text-amber-700 font-bold">OW: {slagenStand.ow}</span>
           </div>
+
+          {onClaimClick && slagenStand.nz + slagenStand.ow < 13 && (
+            <button
+              type="button"
+              data-testid="claim-btn"
+              onClick={onClaimClick}
+              className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              title="Claim of concedeer resterende slagen (WBF Law 68-71)"
+            >
+              <Flag className="w-3.5 h-3.5" />
+              <span>Claim</span>
+            </button>
+          )}
 
           <div className="bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-lg font-sans font-medium">
             Aan de beurt: <strong>{aanDeBeurt}</strong>

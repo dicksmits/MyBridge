@@ -50,7 +50,7 @@ Eén feit, één plek. Wat hier niet staat, staat in:
 | Kaartentafel als analyse- en evaluatiehub (spelhistorie, DDS-tabel, optimaal contract)                                    | ✅                | 72–74               |
 | Masterplan: Stoorgedrag op 1SA & Zwakke Twee (Landy, DONT & Lebensohl)                                                    | ✅                | 75-79               |
 | Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | ✅                | 80-87               |
-|                                                                                                                           |                  |                     |
+| Claim-Logica & DDS-Adjudicatie aan de Kaartentafel                                                                        | ✅                | 88                  |
 |                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
 
@@ -71,7 +71,7 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 
 ## 4. Volgende stap
 
-Sessie 88 — Claim-Logica & DDS-Adjudicatie aan de Kaartentafel 
+Bridgelessen aan de AI's
 
 ## 5. Technische keuzes
 

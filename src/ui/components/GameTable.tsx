@@ -27,7 +27,7 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings, Eye } from 'lucide-react';
+import { RotateCcw, Settings, Eye, Flag } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -38,6 +38,13 @@ import {
   sorteerHand,
 } from '../../utils/playerPreferences';
 import { PlayerPreferencesModal } from './PlayerPreferencesModal';
+import { ClaimModal } from './ClaimModal';
+import {
+  evalueerClaim,
+  detecteerRobotClaim,
+  type ClaimEvaluatieResultaat,
+} from '../../engine/bridge/claimEngine';
+import type { Denominatie } from '../../types/double-dummy';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
 
@@ -260,6 +267,10 @@ export function GameTable({
   const preferencesRef = useRef<PlayerPreferences>(preferences);
   preferencesRef.current = preferences;
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+
+  const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
+  const [claimMelding, setClaimMelding] = useState<ClaimEvaluatieResultaat | null>(null);
+  const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(false);
 
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
     savePreferences(newPrefs);
@@ -576,6 +587,9 @@ export function GameTable({
     setHuidigeSlag([]);
     setSlagenStand({ nz: 0, ow: 0 });
     setOverrideAanDeBeurt(null);
+    setIsClaimVoltooid(false);
+    setClaimMelding(null);
+    setIsClaimModalOpen(false);
     setDealNummer((prev) => prev + 1);
     voltooideSlagenRef.current = [];
     heeftSpelOpgeslagenRef.current = false;
@@ -666,9 +680,84 @@ export function GameTable({
     setHuidigeSlag([]);
   };
 
+  const getActueleDenominatie = (): Denominatie => {
+    return veilingStatus.troef ?? 'sans_atout';
+  };
+
+  const getActueleHandenAsDeal = (): Deal => ({
+    north: [...handen.Noord],
+    east: [...handen.Oost],
+    south: [...handen.Zuid],
+    west: [...handen.West],
+  });
+
+  const handleUserSubmitClaim = (geclaimdeSlagen: number) => {
+    const claimSpelerEn = SPELER_NL_TO_EN[mensPositie];
+    const res = evalueerClaim({
+      claimendeSpeler: claimSpelerEn,
+      geclaimdeSlagen,
+      reedsBehaaldeSlagen: { ns: slagenStand.nz, ew: slagenStand.ow },
+      troef: getActueleDenominatie(),
+      aanZet: SPELER_NL_TO_EN[actieveSpeler],
+      resterendeHanden: getActueleHandenAsDeal(),
+    });
+
+    setClaimMelding(res);
+
+    if (res.isGoedgekeurd) {
+      setSlagenStand({ nz: res.eindSlagenNs, ow: res.eindSlagenEw });
+      setIsClaimVoltooid(true);
+      if (onSpelVoltooid && effectiefFinalContract) {
+        onSpelVoltooid({
+          scoreNs: calculateScore(effectiefFinalContract, res.eindSlagenNs, vulnerability).score,
+          contract: veilingStatus.contractString,
+          declarer: SPELER_NL_TO_EN[veilingStatus.status.contract?.leider ?? 'Zuid'] as 'N' | 'S' | 'E' | 'W',
+          tricks: res.eindSlagenNs,
+        });
+      }
+    }
+  };
+
+  // Robot claim detectie
+  useEffect(() => {
+    if (veilingStatus.status.fase === 'playing' && !isClaimVoltooid && slagenStand.nz + slagenStand.ow < 13) {
+      const actueelEn = SPELER_NL_TO_EN[actieveSpeler];
+      const isRobot = actieveSpeler !== mensPositie;
+      const R = handen[actieveSpeler]?.length ?? 0;
+
+      if (isRobot && R > 0 && R <= 10 && huidigeSlag.length === 0) {
+        const robotClaim = detecteerRobotClaim({
+          robotSpeler: actueelEn,
+          reedsBehaaldeSlagen: { ns: slagenStand.nz, ew: slagenStand.ow },
+          troef: getActueleDenominatie(),
+          aanZet: actueelEn,
+          resterendeHanden: getActueleHandenAsDeal(),
+        });
+
+        if (robotClaim) {
+          const res = evalueerClaim(robotClaim);
+          setClaimMelding(res);
+          if (res.isGoedgekeurd) {
+            setSlagenStand({ nz: res.eindSlagenNs, ow: res.eindSlagenEw });
+            setIsClaimVoltooid(true);
+            if (onSpelVoltooid && effectiefFinalContract) {
+              onSpelVoltooid({
+                scoreNs: calculateScore(effectiefFinalContract, res.eindSlagenNs, vulnerability).score,
+                contract: veilingStatus.contractString,
+                declarer: SPELER_NL_TO_EN[veilingStatus.status.contract?.leider ?? 'Zuid'] as 'N' | 'S' | 'E' | 'W',
+                tricks: res.eindSlagenNs,
+              });
+            }
+          }
+        }
+      }
+    }
+  }, [actieveSpeler, veilingStatus.status.fase, isClaimVoltooid, slagenStand, handen]);
+
   const isSpelVoltooid =
     slagenStand.nz + slagenStand.ow === 13 ||
-    veilingStatus.status.fase === 'scored';
+    veilingStatus.status.fase === 'scored' ||
+    isClaimVoltooid;
 
   const effectiefFinalContract = veilingStatus.finalContract ?? initialFinalContract;
 
@@ -850,8 +939,48 @@ export function GameTable({
           slagDelayModus={preferences.slagDelayModus}
           onSlagDelayModusChange={(modus) => handleSavePreferences({ ...preferences, slagDelayModus: modus })}
           toonDds={false}
+          onClaimClick={() => setIsClaimModalOpen(true)}
         />
       )}
+
+      {/* Claim Adjudication Toast Banner */}
+      {claimMelding && (
+        <div
+          data-testid="claim-adjudication-banner"
+          className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-xs shadow-md animate-in fade-in transition-colors ${
+            claimMelding.isGoedgekeurd
+              ? 'bg-emerald-50 text-emerald-950 border-emerald-300'
+              : 'bg-amber-50 text-amber-950 border-amber-300'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            <Flag className={`w-5 h-5 shrink-0 ${claimMelding.isGoedgekeurd ? 'text-emerald-700' : 'text-amber-700'}`} />
+            <div>
+              <strong className="block text-sm font-bold">
+                {claimMelding.isGoedgekeurd ? 'Claim Goedgekeurd' : 'Claim Afgewezen'}
+              </strong>
+              <span>{claimMelding.toelichting}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setClaimMelding(null)}
+            className="px-3 py-1 bg-white border border-slate-300 rounded text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer shadow-2xs"
+          >
+            Sluit
+          </button>
+        </div>
+      )}
+
+      {/* Claim Modal Dialog */}
+      <ClaimModal
+        isOpen={isClaimModalOpen}
+        onClose={() => setIsClaimModalOpen(false)}
+        resterendeSlagenAantal={Math.max(0, 13 - (slagenStand.nz + slagenStand.ow))}
+        onSubmitClaim={handleUserSubmitClaim}
+        claimendeSpelerNaam={`${mensPositie} (Jij)`}
+      />
 
       {/* Rondgepast Status (Pass Out conform Law 22) */}
       {veilingStatus.isRondgepast && (
