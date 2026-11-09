@@ -49,7 +49,7 @@ Eén feit, één plek. Wat hier niet staat, staat in:
 | UI: biedbox, speeltafel, spelflow, WBF-weergave, slagdelay, voorkeuren, kaartbeelden                                      | ✅                | 28–33, 43–49, 57–63 |
 | Kaartentafel als analyse- en evaluatiehub (spelhistorie, DDS-tabel, optimaal contract)                                    | ✅                | 72–74               |
 | Masterplan: Stoorgedrag op 1SA & Zwakke Twee (Landy, DONT & Lebensohl)                                                    | ✅                | 75-79               |
-| Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | in ontwikkeling  | 80-87               |
+| Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | ✅                | 80-87               |
 |                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
@@ -71,35 +71,7 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 
 ## 4. Volgende stap
 
-### Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning
-
-#### Sessie 80 — Volwaardige PBN Export vanaf het Kaartenscherm<br/>Uitbreiding — Import- & BestandsHub
-
-- **Doel:** Zorgen dat de PBN-export niet meer alleen de handen en het contract bevat, maar het **complete spel** inclusief het volledige biedverloop en het volledige speelverloop (alle gespeelde slagen in volgorde).
-
-- **Deliverables:** Uitbreiding van de PBN-exportmodule, inclusief unit tests om te verifiëren dat een geëxporteerd spel in elke externe bridge-viewer (of in onze eigen import) foutloos wordt ingeladen.
-
-#### Sessie 81 — Uitbreiden Importers (.lin, .dlm, .rrs)
-
-- **Doel:** Het robuust maken en uitbreiden van de importmogelijkheden voor andere populaire bridge-formaten naast PBN, specifiek `.lin` (Bridge Base Online formaat) en `.dlm` / `.rrs` bestanden.
-
-- **Deliverables:** Import-parsers voor LIN- en DLM-bestanden in de engine, gekoppeld aan de reeds bestaande importstructuur en voorzien van robuuste unit tests.
-
-#### Sessie 82 — Stroomlijnen Kaartenscherm als Analysehub
-
-- **Doel:** De Kaartentafel zo inrichten dat je spellen uitermate soepel kunt naspelen, met directe, visuele DDS-feedback per kaart (voortbordurend op onze eerdere kaartmarkering) en snelle navigatieknoppen om alternatieve lijnen te testen.
-
-- **Deliverables:** UI-optimalisaties op de Kaartentafel voor naspeel- en analyse-ergonomie.
-
-#### Sessie 83 — Educatief Meespelen met Historische Toernooien
-
-- **Doel:** Het leggen van de technische basis om een historisch toernooi (voorzien van spellen en officiële frequentiestaten) in te laden en stap voor stap te doorlopen in een trainingsmodus.
-
-- **Deliverables:** Data-structuur en koppelingslogica voor toernooifrequentiestaten en score-vergelijkingen binnen de analyse-omgeving.
-
-  Toegevoegd om af te ronden en compleet te maken:
-
-  #### Sessie 84 — Interactief Meespelen, Rolling Percentage & Downloadbare Imports<br/>**correctie:**<br/>Sessie 85 — Spoiler-Vrije Toernooimodus & Afgeschermde Frequentiestaten<br/>Sessie 86 — Integratiebrug tussen Kaartentafel en Toernooischerm<br/>Sessie 87 — Integratiebrug, Voortgang & DDS-Fallback voor Toernooien (Afronding Pijler)
+Sessie 88 — Claim-Logica & DDS-Adjudicatie aan de Kaartentafel 
 
 ## 5. Technische keuzes
 

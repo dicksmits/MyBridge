@@ -81,6 +81,11 @@ export function TournamentTraining({
     return Math.min(Math.max(1, defaultCount), tournament.boards.length);
   });
 
+  useEffect(() => {
+    const defaultCount = initialBoardCount ?? 24;
+    setBoardCount(Math.min(Math.max(1, defaultCount), tournament.boards.length));
+  }, [tournament, initialBoardCount]);
+
   const visibleBoards = useMemo(() => {
     return tournament.boards.slice(0, boardCount);
   }, [tournament.boards, boardCount]);
@@ -814,7 +819,7 @@ export function TournamentTraining({
             </div>
           ) : (
             <>
-              {/* Frequentiestaat Tabel Sectie */}
+              {/* Frequentiestaat Tabel Sectie / DDS Benchmark Fallback */}
               <div
                 data-testid="frequentiestaat-sectie"
                 className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
@@ -822,59 +827,101 @@ export function TournamentTraining({
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
                     <BarChart3 className="w-4 h-4 text-emerald-700" />
-                    <span>Officiële Frequentiestaat</span>
+                    <span>
+                      {currentBoard.frequencies.length > 0
+                        ? 'Officiële Frequentiestaat'
+                        : 'DDS-Par Benchmark (Geen Frequentiestaat)'}
+                    </span>
                   </h3>
                   <span className="text-xs text-slate-500 font-mono">
-                    {currentBoard.frequencies.length} Rijen
+                    {currentBoard.frequencies.length > 0
+                      ? `${currentBoard.frequencies.length} Rijen`
+                      : 'Mathematisch Optimum'}
                   </span>
                 </div>
 
-                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white max-h-72 overflow-y-auto">
-                  <table className="w-full text-center text-xs border-collapse">
-                    <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
-                      <tr>
-                        <th className="py-2 px-2">Freq.</th>
-                        <th className="py-2 px-2">Score NS</th>
-                        <th className="py-2 px-2">Score EW</th>
-                        <th className="py-2 px-2">% NS</th>
-                        <th className="py-2 px-2">% EW</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 font-mono">
-                      {currentBoard.frequencies.map((row, idx) => {
-                        const isMatched =
-                          freqResult.matchedRow === row || row.scoreNs === scoreInput;
+                {currentBoard.frequencies.length > 0 ? (
+                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-white max-h-72 overflow-y-auto">
+                    <table className="w-full text-center text-xs border-collapse">
+                      <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
+                        <tr>
+                          <th className="py-2 px-2">Freq.</th>
+                          <th className="py-2 px-2">Score NS</th>
+                          <th className="py-2 px-2">Score EW</th>
+                          <th className="py-2 px-2">% NS</th>
+                          <th className="py-2 px-2">% EW</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-mono">
+                        {currentBoard.frequencies.map((row, idx) => {
+                          const isMatched =
+                            freqResult.matchedRow === row || row.scoreNs === scoreInput;
 
-                        return (
-                          <tr
-                            key={idx}
-                            onClick={() => setScoreInput(row.scoreNs)}
-                            className={`hover:bg-slate-50 cursor-pointer transition-colors ${
-                              isMatched
-                                ? 'bg-emerald-100/80 font-bold text-emerald-950'
-                                : 'text-slate-800'
-                            }`}
-                            title="Klik om deze score direct over te nemen"
-                          >
-                            <td className="py-1.5 px-2 font-semibold">{row.freq}</td>
-                            <td className="py-1.5 px-2 font-bold">
-                              {row.scoreNs >= 0 ? `+${row.scoreNs}` : row.scoreNs}
-                            </td>
-                            <td className="py-1.5 px-2 text-slate-600">
-                              {row.scoreEw >= 0 ? `+${row.scoreEw}` : row.scoreEw}
-                            </td>
-                            <td className="py-1.5 px-2 text-emerald-700 font-bold">
-                              {row.pctNs.toFixed(1).replace('.', ',')}%
-                            </td>
-                            <td className="py-1.5 px-2 text-slate-600">
-                              {row.pctEw.toFixed(1).replace('.', ',')}%
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                          return (
+                            <tr
+                              key={idx}
+                              onClick={() => setScoreInput(row.scoreNs)}
+                              className={`hover:bg-slate-50 cursor-pointer transition-colors ${
+                                isMatched
+                                  ? 'bg-emerald-100/80 font-bold text-emerald-950'
+                                  : 'text-slate-800'
+                              }`}
+                              title="Klik om deze score direct over te nemen"
+                            >
+                              <td className="py-1.5 px-2 font-semibold">{row.freq}</td>
+                              <td className="py-1.5 px-2 font-bold">
+                                {row.scoreNs >= 0 ? `+${row.scoreNs}` : row.scoreNs}
+                              </td>
+                              <td className="py-1.5 px-2 text-slate-600">
+                                {row.scoreEw >= 0 ? `+${row.scoreEw}` : row.scoreEw}
+                              </td>
+                              <td className="py-1.5 px-2 text-emerald-700 font-bold">
+                                {row.pctNs.toFixed(1).replace('.', ',')}%
+                              </td>
+                              <td className="py-1.5 px-2 text-slate-600">
+                                {row.pctEw.toFixed(1).replace('.', ',')}%
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div
+                    data-testid="dds-benchmark-card"
+                    className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5"
+                  >
+                    <div className="text-xs font-bold text-slate-800">
+                      Evaluatie via Double Dummy Solver (DDS)
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Dit toernooibestand bevat geen officiële frequentiestaten. Je behaalde score wordt vergeleken met de mathematische par-score uit de DDS-analyse.
+                    </p>
+                    <div className="p-3 bg-white border border-slate-200 rounded-lg text-xs space-y-1.5 font-mono">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Optimum Contract:</span>
+                        <span className="font-bold text-slate-900">
+                          {freqResult.ddsOptimumText ?? 'Zie analyse'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">DDS Par-score (NS):</span>
+                        <span className="font-bold text-emerald-700">
+                          {freqResult.ddsParScoreNs !== undefined
+                            ? `${freqResult.ddsParScoreNs >= 0 ? '+' : ''}${freqResult.ddsParScoreNs} pt`
+                            : '0 pt'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Jouw Behaalde Score (NS):</span>
+                        <span className="font-bold text-slate-900">
+                          {scoreInput >= 0 ? `+${scoreInput}` : scoreInput} pt
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Educatief Commentaar Sectie */}

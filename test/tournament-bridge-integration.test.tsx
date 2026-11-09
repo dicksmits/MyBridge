@@ -2,7 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as path from 'path';
 import * as fs from 'fs';
-import { createHistoricalTournamentFromRrs } from '../src/engine/tournament/historicalTournament';
+import {
+  createHistoricalTournamentFromRrs,
+  createHistoricalTournamentFromPbn,
+} from '../src/engine/tournament/historicalTournament';
 import {
   createInitialTournamentStanding,
   recordBoardResult,
@@ -154,4 +157,127 @@ describe('Sessie 86 — Integratiebrug tussen Kaartentafel en Toernooischerm', (
       expect(html).toContain('48,1%'); // MP% bord 1
     });
   });
+
+  describe('4) DDS-Fallback Motor voor PBN-bestanden zonder frequentiestaten', () => {
+    const samplePbn = `
+[Event "Test PBN Match"]
+[Site "MyBridge App"]
+[Date "2026.11.09"]
+[Board "1"]
+[West "-"]
+[North "-"]
+[East "-"]
+[South "-"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AKQJ.T98.765.432 T98.AKQJ.432.765 765.765.AKQJ.T98 432.432.T98.AKQJ"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+`;
+
+    it('a) createHistoricalTournamentFromPbn bouwt een HistoricalTournament model met lege frequentiestaten', async () => {
+      const { createHistoricalTournamentFromPbn } = await import(
+        '../src/engine/tournament/historicalTournament'
+      );
+      const tour = createHistoricalTournamentFromPbn(samplePbn, 'test-pbn-id', 'Test PBN Title');
+
+      expect(tour.id).toBe('test-pbn-id');
+      expect(tour.title).toBe('Test PBN Title');
+      expect(tour.boards).toHaveLength(1);
+      expect(tour.boards[0].boardNumber).toBe(1);
+      expect(tour.boards[0].frequencies).toHaveLength(0);
+      expect(tour.boards[0].deal.north).toHaveLength(13);
+    });
+
+    it('b) evaluateScoreAgainstFrequency berekent automatisch de DDS par-score bij afwezigheid van frequentiestaten', async () => {
+      const { createHistoricalTournamentFromPbn, evaluateScoreAgainstFrequency } = await import(
+        '../src/engine/tournament/historicalTournament'
+      );
+      const tour = createHistoricalTournamentFromPbn(samplePbn);
+      const board = tour.boards[0];
+
+      // Bereken resultaat bij het behalen van score +420
+      const res = evaluateScoreAgainstFrequency(board, 420);
+
+      expect(res.isDdsFallback).toBe(true);
+      expect(res.ddsParScoreNs).toBeDefined();
+      expect(res.ddsOptimumText).toBeDefined();
+      expect(res.rankSummary).toContain('DDS-Benchmark');
+      expect(res.educationalHint).toContain('DDS-Analyse');
+    });
+
+    it('c) TournamentTraining toont het dds-benchmark-card wanneer het bord geen frequentiestaten bevat', async () => {
+      const { createHistoricalTournamentFromPbn } = await import(
+        '../src/engine/tournament/historicalTournament'
+      );
+      const tour = createHistoricalTournamentFromPbn(samplePbn);
+
+      let standing = createInitialTournamentStanding(1);
+      standing = recordBoardResult(standing, tour.boards[0], 420, {
+        contract: '4S',
+        declarer: 'N',
+        tricks: 10,
+      });
+
+      const html = renderToStaticMarkup(
+        <TournamentTraining tournament={tour} standing={standing} activeBoardIndex={0} />
+      );
+
+    expect(html).toContain('data-testid="dds-benchmark-card"');
+      expect(html).toContain('Evaluatie via Double Dummy Solver (DDS)');
+      expect(html).toContain('DDS Par-score (NS)');
+    });
+  });
+
+  describe('5) Multi-board PBN Import naar Toernooimodus & Board Count Selector', () => {
+    const multiBoardPbn = `
+[Event "Multi-Board PBN Test Toernooi"]
+[Site "MyBridge App"]
+[Date "2026.11.09"]
+[Board "1"]
+[West "-"]
+[North "-"]
+[East "-"]
+[South "-"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AKQJ.T98.765.432 T98.AKQJ.432.765 765.765.AKQJ.T98 432.432.T98.AKQJ"]
+
+[Board "2"]
+[West "-"]
+[North "-"]
+[East "-"]
+[South "-"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AKQJ.T98.765.432 T98.AKQJ.432.765 765.765.AKQJ.T98 432.432.T98.AKQJ"]
+`;
+
+    it('a) createHistoricalTournamentFromPbn bouwt een toernooi met 2 borden', async () => {
+      const { createHistoricalTournamentFromPbn } = await import(
+        '../src/engine/tournament/historicalTournament'
+      );
+      const tour = createHistoricalTournamentFromPbn(multiBoardPbn);
+      expect(tour.title).toBe('Multi-Board PBN Test Toernooi');
+      expect(tour.numBoards).toBe(2);
+      expect(tour.boards).toHaveLength(2);
+      expect(tour.boards[0].boardNumber).toBe(1);
+      expect(tour.boards[1].boardNumber).toBe(2);
+    });
+
+    it('b) TournamentView laadt een geïmporteerd PBN toernooi en toont het juiste aantal borden', () => {
+      const importedTour = createHistoricalTournamentFromPbn(multiBoardPbn);
+
+      const html = renderToStaticMarkup(
+        <TournamentView tournament={importedTour} />
+      );
+
+      expect(html).toContain('Multi-Board PBN Test Toernooi');
+      expect(html).toContain('Bord 1');
+      expect(html).toContain('Bord 2');
+    });
+  });
 });
+

@@ -3,6 +3,8 @@ import {
   parseRRS,
   type RrsFrequencyRow,
 } from '../../utils/importers/rrsImporter';
+import { parsePBN, parseHandNaarKaarten } from '../pbn';
+import { bepaalOptimaalContractVanDeal } from '../ddsOptimalContract';
 
 export interface ScoreFrequencyResult {
   scoreNs: number;
@@ -16,6 +18,9 @@ export interface ScoreFrequencyResult {
   nsPimp?: number;
   ewPimp?: number;
   educationalHint: string;
+  isDdsFallback?: boolean;
+  ddsParScoreNs?: number;
+  ddsOptimumText?: string;
 }
 
 export interface HistoricalBoard {
@@ -95,8 +100,76 @@ export function createHistoricalTournamentFromRrs(
 }
 
 /**
- * Vergelijkt een behaalde score (score NS) met de frequentiestaat van een bord
- * en berekent het exacte of geïnterpoleerde Matchpoint-percentage (% NS / % EW).
+ * Converteert een PBN tekst-bestand naar een HistoricalTournament model.
+ * Voor puur PBN-handenbestanden zonder RRS-frequentiestaten.
+ */
+export function createHistoricalTournamentFromPbn(
+  pbnText: string,
+  id = 'pbn-toernooi',
+  title?: string
+): HistoricalTournament {
+  const deals = parsePBN(pbnText);
+  if (deals.length === 0) {
+    throw new Error('Geen geldige PBN-tekst ontvangen of geen deals gevonden.');
+  }
+
+  const boards: HistoricalBoard[] = deals.map((d, index) => {
+    const getTag = (name: string): string | undefined =>
+      d.tags.find((t) => t.name.toUpperCase() === name.toUpperCase())?.value;
+
+    const boardNumber = d.board ?? (getTag('BOARD') ? parseInt(getTag('BOARD')!, 10) : index + 1);
+    const dealer = (d.dealer ?? getTag('DEALER')?.[0]?.toUpperCase() ?? 'N') as 'N' | 'S' | 'E' | 'W';
+    const vulnerability = (d.vulnerable ?? getTag('VULNERABLE') ?? 'None') as 'None' | 'NS' | 'EW' | 'All';
+
+    const deal: Deal = {
+      north: parseHandNaarKaarten(d.hands.north ?? ''),
+      east: parseHandNaarKaarten(d.hands.east ?? ''),
+      south: parseHandNaarKaarten(d.hands.south ?? ''),
+      west: parseHandNaarKaarten(d.hands.west ?? ''),
+    };
+
+    const contract = getTag('CONTRACT') ?? d.result;
+    const declarer = (getTag('DECLARER')?.[0]?.toUpperCase() as 'N' | 'S' | 'E' | 'W') ?? undefined;
+    const scoreNsTag = getTag('SCORE');
+    let scoreNs: number | undefined;
+    if (scoreNsTag) {
+      const match = scoreNsTag.match(/NS\s*([+-]?\d+)/i) || scoreNsTag.match(/([+-]?\d+)/);
+      if (match) {
+        scoreNs = parseInt(match[1], 10);
+      }
+    }
+
+    const commentTag = getTag('COMMENT') ?? d.tags.find((t) => t.name.toLowerCase().includes('comment'))?.value;
+
+    return {
+      boardNumber,
+      deal,
+      dealer,
+      vulnerability,
+      bids: d.bids ?? [],
+      contract,
+      declarer,
+      scoreNs,
+      commentFr: commentTag,
+      commentNl: opmakenEducatiefCommentaar(commentTag),
+      frequencies: [], // Pure PBN imports hebben geen RRS-frequentiestaten
+    };
+  });
+
+  const firstEvent = deals[0]?.tags.find((t) => t.name.toUpperCase() === 'EVENT')?.value;
+
+  return {
+    id,
+    title: title ?? firstEvent ?? 'PBN Toernooi',
+    event: firstEvent ?? 'PBN Handenbestand',
+    numBoards: boards.length,
+    boards,
+  };
+}
+
+/**
+ * Vergelijkt een behaalde score (score NS) met de frequentiestaat van een bord.
+ * Bij afwezigheid van RRS-frequentiestaten schakelt de motor automatisch over naar de DDS-benchmark.
  */
 export function evaluateScoreAgainstFrequency(
   board: HistoricalBoard,
@@ -105,15 +178,52 @@ export function evaluateScoreAgainstFrequency(
   const scoreEw = -scoreNs;
   const freqs = board.frequencies;
 
+  // ALS er GEEN frequentiestaten zijn (bijv. PBN import), activeer automatisch de DDS-benchmark
   if (!freqs || freqs.length === 0) {
+    const ddsOptimum = bepaalOptimaalContractVanDeal(board.deal, board.vulnerability);
+    const optimum = ddsOptimum.algemeenOptimum;
+
+    // Bereken par-score vanuit Noord-Zuid perspectief
+    let parScoreNs = 0;
+    if (optimum.partij === 'Noord-Zuid') {
+      parScoreNs = optimum.score;
+    } else if (optimum.partij === 'Oost-West') {
+      parScoreNs = -optimum.score;
+    }
+
+    const diff = scoreNs - parScoreNs;
+    let matchpointPctNs = 50.0;
+
+    let rankSummary = '';
+    if (diff === 0) {
+      matchpointPctNs = 60.0;
+      rankSummary = `DDS-Benchmark: Par-score behaald (${parScoreNs >= 0 ? '+' : ''}${parScoreNs} pt | Optimum: ${optimum.contractTekst})`;
+    } else if (diff > 0) {
+      matchpointPctNs = Math.min(100.0, Math.round((60.0 + Math.min(40.0, diff / 10)) * 10) / 10);
+      rankSummary = `DDS-Benchmark: Par-score overtroffen (+${diff} pt vs Par ${parScoreNs >= 0 ? '+' : ''}${parScoreNs} pt | Optimum: ${optimum.contractTekst})`;
+    } else {
+      matchpointPctNs = Math.max(0.0, Math.round(Math.max(0.0, 60.0 + diff / 10) * 10) / 10);
+      rankSummary = `DDS-Benchmark: Onder Par-score (${diff} pt vs Par ${parScoreNs >= 0 ? '+' : ''}${parScoreNs} pt | Optimum: ${optimum.contractTekst})`;
+    }
+
+    const matchpointPctEw = Math.round((100.0 - matchpointPctNs) * 10) / 10;
+
+    const educationalHint =
+      board.commentNl && board.commentNl !== 'Geen educatief commentaar beschikbaar voor dit bord.'
+        ? board.commentNl
+        : `DDS-Analyse: Het mathematisch optimale contract op dit spel is ${optimum.contractTekst} (${optimum.samenvatting}).`;
+
     return {
       scoreNs,
       scoreEw,
-      matchpointPctNs: 50.0,
-      matchpointPctEw: 50.0,
+      matchpointPctNs,
+      matchpointPctEw,
       matchedRow: null,
-      rankSummary: 'Geen frequentiestaat beschikbaar voor dit bord (standaard 50.0%)',
-      educationalHint: board.commentNl ?? 'Geen toelichting beschikbaar.',
+      rankSummary,
+      educationalHint,
+      isDdsFallback: true,
+      ddsParScoreNs: parScoreNs,
+      ddsOptimumText: optimum.contractTekst,
     };
   }
 

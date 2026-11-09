@@ -2244,6 +2244,69 @@ Sessies 84 & 85 leverden de spoiler-vrije toernooimodus, RRS-frequentiestaten en
 #### Wat is open
 - Geen openstaande punten voor Sessie 86.
 
+---
+
+### Sessie 87 — Integratiebrug, Voortgang & DDS-Fallback voor Toernooien (Afronding Pijler)
+
+#### Context & Doel
+Het toernooilandschap in MyBridge ondersteunde reeds RRS-frequentiestaten en de state-bridge tussen de Speeltafel en het toernooischerm. Sessie 87 sluit de toernooimodus-pijler definitief en robuust af door automatische DDS-par-score evaluatie in te bouwen voor pure PBN-toernooien (die geen RRS-frequentiestaten bevatten) en de volledige keten te testen.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+
+- **DDS-Fallback Motor (`src/engine/tournament/historicalTournament.ts`)**:
+  - `evaluateScoreAgainstFrequency` geëvalueerd: wanneer een bord geen frequentiestaten heeft (`frequencies.length === 0`), schakelt de motor automatisch en naadloos over op de Double Dummy Solver engine (`bepaalOptimaalContractVanDeal`).
+  - De motor berekent de mathematische par-score vanuit NZ-perspectief (`ddsParScoreNs`), vergelijkt de behaalde score hiermee, kent een gegradueerde matchpoint-score toe en levert een duidelijke `rankSummary` (bijv. *"DDS-Benchmark: Par-score overtroffen (+120 pt vs Par +420 pt | Optimum: 4♥ door Noord)"*).
+  - Geïmplementeerd `createHistoricalTournamentFromPbn` voor het converteren van pure PBN-handenbestanden naar een valide `HistoricalTournament`.
+- **UI Integratie DDS Benchmark (`src/ui/components/TournamentTraining.tsx`)**:
+  - `TournamentTraining` gefaciliteerd voor PBN-bestanden zonder frequentiestaten: rendered automatisch het `dds-benchmark-card` met duiding van het optimale contract, de DDS par-score en de behaalde score.
+- **Test-first Verificatie (`test/tournament-bridge-integration.test.tsx`)**:
+  - Uitgebreid met 3 nieuwe unit/component tests (totaal 9 tests in dit integratiebestand) die valideren dat:
+    1. `createHistoricalTournamentFromPbn` correcte modellen bouwt met lege frequentiestaten.
+    2. `evaluateScoreAgainstFrequency` automatisch de DDS par-score berekent (`isDdsFallback: true`).
+    3. `TournamentTraining` het `dds-benchmark-card` rendert in plaats van een lege tabel.
+
+#### Wat is besloten
+- **Universele Evaluatie**: Elk toernooibord — met of zonder frequentiestaten — levert een objectieve, bruikbare trainings-evaluatie (officiële RRS matchpunten óf DDS par-benchmark).
+- **Afronding Pijler Toernooimodus**: De toernooimodus is hiermee voorlopig compleet, stabiel en volledig afgesloten.
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 87.
+
+---
+
+### Sessie 87 (Extensie) — Multi-board PBN/RRS Import naar Toernooimodus & Bordenaantal-keuze
+
+#### Context & Doel
+Wanneer een gebruiker een PBN-, RRS-, LIN- of DLM-bestand met meerdere spellen importeerde via de Importeer-knop ("Importeer Spel / Bestand"), werd dit bestand voorheen enkel als enkelvoudig spel geladen op de Speeltafel. Er was geen mogelijkheid om het geïmporteerde multi-board toernooi in de Toernooimodus (`TournamentView`) te spelen en het gewenste aantal borden te kiezen.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+
+- **Multi-board PBN/RRS Detectie & Keuze-acties (`src/ui/components/PbnModal.tsx`)**:
+  - `PbnModalProps` uitgebreid met optionele `onImporteerToernooi?: (tournament: HistoricalTournament) => void`.
+  - Via `parsedTournamentInfo` (met `useMemo`) wordt automatisch gedetecteerd of de ingevoerde PBN/RRS tekst of het geüploade bestand meerdere spellen bevat.
+  - De modal toont bij multi-board bestanden twee duidelijke actieknoppen:
+    1. **"Open in Toernooimodus (N spellen)"** (opent het toernooi direct in `TournamentView`).
+    2. **"Speel Bord 1 aan Speeltafel"** (enkelvoudig spel).
+  - Geüploade bestanden met meerdere spellen schakelen direct door naar `onImporteerToernooi` wanneer `onImporteerToernooi` aanwezig is.
+- **Toernooi State Routing (`src/App.tsx`)**:
+  - `App` beheert nu `importedTournament` (`HistoricalTournament | null`) en de handler `handleImporteerToernooi`.
+  - Bij import van een toernooi wordt `importedTournament` ingesteld, de toernooistand gereset, de bordindex naar 0 gezet en automatisch overgeschakeld naar de Toernooien tab (`actieveTab = 'toernooien'`).
+  - `TournamentView` ontvangt `importedTournament` en maakt het toernooi direct speelbaar inclusief de bordenaantal-keuze (12, 16, 20, 24, 28, 32, 40 spellen) en DDS-par benchmark.
+- **Sync Bordenaantal in `TournamentTraining.tsx`**:
+  - `useEffect` toegevoegd om `boardCount` automatisch te synchroniseren met het aantal borden van het nieuw geladen toernooi (`tournament.boards.length`).
+- **Test-first Verificatie (`test/tournament-bridge-integration.test.tsx`)**:
+  - Nieuwe test-suite toegevoegd (*5) Multi-board PBN Import naar Toernooimodus & Board Count Selector*) om te valideren dat:
+    1. `createHistoricalTournamentFromPbn` meerdere borden correct parset.
+    2. `TournamentView` een geïmporteerd PBN toernooi laadt en alle borden met de bordenaantal-selector toont.
+
+#### Wat is besloten
+- **Directe Toernooimodus voor Geïmporteerde Bestanden**: Geïmporteerde bridge-bestanden met meerdere borden (PBN/RRS) zijn direct speelbaar in Toernooimodus met configureerbaar aantal borden en DDS-par evaluatie.
+- **Gebruikerskeuze**: De speler behoudt altijd de keuze om een multi-board bestand in Toernooimodus óf als enkel bord te spelen.
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 87 Extensie.
+
+
 
 
 

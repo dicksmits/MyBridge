@@ -7,7 +7,7 @@ import { PbnModal } from './ui/components/PbnModal';
 import { ConventionManagerView } from './ui/components/ConventionManagerView';
 import { BookOpen, Award, CheckCircle } from 'lucide-react';
 import type { SpelState } from './types/pbn';
-import type { HistoricalBoard } from './engine/tournament/historicalTournament';
+import type { HistoricalBoard, HistoricalTournament } from './engine/tournament/historicalTournament';
 import {
   createInitialTournamentStanding,
   recordBoardResult,
@@ -40,6 +40,7 @@ export default function App(): ReactElement {
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
 
+  const [importedTournament, setImportedTournament] = useState<HistoricalTournament | null>(null);
   const [tournamentStanding, setTournamentStanding] = useState<
     RollingTournamentStanding | undefined
   >(undefined);
@@ -57,6 +58,14 @@ export default function App(): ReactElement {
     setActueleSpelState(state);
     setActieveTab('speeltafel');
     setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleImporteerToernooi = (tournament: HistoricalTournament) => {
+    setImportedTournament(tournament);
+    setTournamentStanding(undefined);
+    setActiveTournamentBoardIndex(0);
+    setActiveTournamentBoard(null);
+    setActieveTab('toernooien');
   };
 
   const handleBekijkAnalyse = (gameId: string) => {
@@ -129,6 +138,7 @@ export default function App(): ReactElement {
         onClose={() => setIsPbnModalOpen(false)}
         huidigeSpelState={actueleSpelState}
         onImporteerSpelState={handleImporteerSpelState}
+        onImporteerToernooi={handleImporteerToernooi}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
@@ -159,6 +169,7 @@ export default function App(): ReactElement {
 
         {actieveTab === 'toernooien' && (
           <TournamentView
+            tournament={importedTournament ?? undefined}
             standing={tournamentStanding}
             onStandingChange={setTournamentStanding}
             activeBoardIndex={activeTournamentBoardIndex}
