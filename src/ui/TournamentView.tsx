@@ -9,13 +9,18 @@ import { createHistoricalTournamentFromRrs } from '../engine/tournament/historic
 import { DEFAULT_RRS_TOURNAMENT_TEXT } from '../engine/tournament/defaultTournamentData';
 
 import type { HistoricalBoard, HistoricalTournament } from '../engine/tournament/historicalTournament';
+import type { RollingTournamentStanding } from '../engine/tournament/rollingScore';
 
 export interface TournamentViewProps {
   tournament?: HistoricalTournament;
   initialBoardCount?: number;
   initialSubTab?: 'training' | 'simulator';
-  onOpenAtGameTable?: (board: HistoricalBoard) => void;
-  onOpenAtBoardTable?: (board: HistoricalBoard) => void;
+  onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
+  onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
+  standing?: RollingTournamentStanding;
+  onStandingChange?: (standing: RollingTournamentStanding) => void;
+  activeBoardIndex?: number;
+  onActiveBoardChange?: (index: number) => void;
 }
 
 export function TournamentView({
@@ -24,6 +29,10 @@ export function TournamentView({
   initialSubTab = 'training',
   onOpenAtGameTable,
   onOpenAtBoardTable,
+  standing,
+  onStandingChange,
+  activeBoardIndex,
+  onActiveBoardChange,
 }: TournamentViewProps = {}): ReactElement {
   const [activeSubTab, setActiveSubTab] = useState<'training' | 'simulator'>(initialSubTab);
   const [bewegingType, setBewegingType] = useState<'mitchell' | 'howell'>('howell');
@@ -107,6 +116,10 @@ export function TournamentView({
           initialBoardCount={initialBoardCount}
           onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
           onOpenAtBoardTable={onOpenAtBoardTable}
+          standing={standing}
+          onStandingChange={onStandingChange}
+          activeBoardIndex={activeBoardIndex}
+          onActiveBoardChange={onActiveBoardChange}
         />
       ) : (
         <div className="space-y-6">

@@ -8,6 +8,11 @@ import { ConventionManagerView } from './ui/components/ConventionManagerView';
 import { BookOpen, Award, CheckCircle } from 'lucide-react';
 import type { SpelState } from './types/pbn';
 import type { HistoricalBoard } from './engine/tournament/historicalTournament';
+import {
+  createInitialTournamentStanding,
+  recordBoardResult,
+  type RollingTournamentStanding,
+} from './engine/tournament/rollingScore';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { setActiveGameId } from './store/gameHistoryStore';
 
@@ -35,12 +40,20 @@ export default function App(): ReactElement {
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
 
+  const [tournamentStanding, setTournamentStanding] = useState<
+    RollingTournamentStanding | undefined
+  >(undefined);
+  const [activeTournamentBoardIndex, setActiveTournamentBoardIndex] = useState<number>(0);
+  const [activeTournamentBoard, setActiveTournamentBoard] = useState<HistoricalBoard | null>(null);
+
   const handleNieuwSpel = () => {
+    setActiveTournamentBoard(null);
     setActueleSpelState(maakDefaultSpelState());
     setRefreshKey((prev) => prev + 1);
   };
 
   const handleImporteerSpelState = (state: SpelState) => {
+    setActiveTournamentBoard(null);
     setActueleSpelState(state);
     setActieveTab('speeltafel');
     setRefreshKey((prev) => prev + 1);
@@ -51,7 +64,11 @@ export default function App(): ReactElement {
     setActieveTab('kaartentafel');
   };
 
-  const handleSpeelHistorischBord = (board: HistoricalBoard) => {
+  const handleSpeelHistorischBord = (board: HistoricalBoard, boardIndex?: number) => {
+    setActiveTournamentBoard(board);
+    if (boardIndex !== undefined) {
+      setActiveTournamentBoardIndex(boardIndex);
+    }
     setActueleSpelState({
       event: 'Historisch Toernooi',
       site: 'MyBridge App',
@@ -63,8 +80,30 @@ export default function App(): ReactElement {
       declarer: board.declarer,
       bids: board.bids,
     });
-    setActieveTab('kaartentafel');
+    setActieveTab('speeltafel');
     setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleSpelVoltooid = (result: {
+    scoreNs: number;
+    contract?: string;
+    declarer?: 'N' | 'S' | 'E' | 'W';
+    tricks?: number;
+  }) => {
+    if (activeTournamentBoard) {
+      setTournamentStanding((prev) => {
+        const baseStanding = prev ?? createInitialTournamentStanding(24);
+        return recordBoardResult(baseStanding, activeTournamentBoard, result.scoreNs, {
+          contract: result.contract,
+          declarer: result.declarer,
+          tricks: result.tricks,
+        });
+      });
+    }
+  };
+
+  const handleTerugNaarToernooi = () => {
+    setActieveTab('toernooien');
   };
 
   const geverNl = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
@@ -111,12 +150,22 @@ export default function App(): ReactElement {
               West: actueleSpelState.deal.west,
             }}
             gever={geverNl}
+            vulnerability={actueleSpelState.vulnerable}
             onBekijkAnalyse={handleBekijkAnalyse}
+            onSpelVoltooid={handleSpelVoltooid}
+            onTerugNaarToernooi={handleTerugNaarToernooi}
           />
         )}
 
         {actieveTab === 'toernooien' && (
-          <TournamentView onOpenAtBoardTable={handleSpeelHistorischBord} />
+          <TournamentView
+            standing={tournamentStanding}
+            onStandingChange={setTournamentStanding}
+            activeBoardIndex={activeTournamentBoardIndex}
+            onActiveBoardChange={setActiveTournamentBoardIndex}
+            onOpenAtGameTable={handleSpeelHistorischBord}
+            onOpenAtBoardTable={handleSpeelHistorischBord}
+          />
         )}
 
         {actieveTab === 'biedsystemen' && <ConventionManagerView />}

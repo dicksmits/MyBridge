@@ -12,6 +12,7 @@ export interface ScoreScreenProps {
   scoreResultaat?: ContractScore;
   onNieuwSpel: () => void;
   onBekijkAnalyse?: () => void;
+  onTerugNaarToernooi?: () => void;
 }
 
 const SUIT_SYMBOLEN: Record<BodKleur, string> = {
@@ -48,6 +49,7 @@ export function ScoreScreen({
   scoreResultaat,
   onNieuwSpel,
   onBekijkAnalyse,
+  onTerugNaarToernooi,
 }: ScoreScreenProps): ReactElement {
   // Pure berekening van score via de bridge-engine indien niet vooraf meegegeven
   const berekend = scoreResultaat ?? calculateScore(contract, tricksMade, vulnerability);
@@ -247,6 +249,18 @@ export function ScoreScreen({
           <RotateCcw className="w-4 h-4" />
           <span>Nieuw Spel / Opnieuw Delen</span>
         </button>
+
+        {onTerugNaarToernooi && (
+          <button
+            type="button"
+            data-testid="terug-naar-toernooi-btn"
+            onClick={onTerugNaarToernooi}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-amber-900/40 cursor-pointer"
+          >
+            <Trophy className="w-4 h-4" />
+            <span>Terug naar Toernooioverzicht</span>
+          </button>
+        )}
 
         {onBekijkAnalyse && (
           <button

@@ -71,6 +71,13 @@ export interface GameTableProps {
   trickDelayMs?: number;
   vulnerability?: Vulnerability;
   onBekijkAnalyse?: (gameId: string) => void;
+  onSpelVoltooid?: (result: {
+    scoreNs: number;
+    contract?: string;
+    declarer?: 'N' | 'S' | 'E' | 'W';
+    tricks?: number;
+  }) => void;
+  onTerugNaarToernooi?: () => void;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -218,6 +225,8 @@ export function GameTable({
   trickDelayMs = 1500,
   vulnerability = 'None',
   onBekijkAnalyse,
+  onSpelVoltooid,
+  onTerugNaarToernooi,
 }: GameTableProps): ReactElement {
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
@@ -675,14 +684,29 @@ export function GameTable({
       heeftSpelOpgeslagenRef.current = true;
       const effectiefContract = veilingStatus.finalContract ?? initialFinalContract ?? null;
       let scoreWaarde = 0;
+      let scoreNsWaarde = 0;
       if (effectiefContract) {
         try {
           const scoreObj = calculateScore(effectiefContract, slagenVoorLeider, vulnerability);
           scoreWaarde = scoreObj.score;
+          scoreNsWaarde = scoreObj.nsScore;
         } catch {
           scoreWaarde = 0;
+          scoreNsWaarde = 0;
         }
       }
+
+      const declarerLetter = effectiefContract?.declarer
+        ? (effectiefContract.declarer[0].toUpperCase() as 'N' | 'S' | 'E' | 'W')
+        : undefined;
+
+      onSpelVoltooid?.({
+        scoreNs: scoreNsWaarde,
+        contract: veilingStatus.contractString,
+        declarer: declarerLetter,
+        tricks: slagenVoorLeider,
+      });
+
       const completedGame: CompletedGame = {
         id: spelIdRef.current,
         timestamp: Date.now(),
@@ -799,6 +823,7 @@ export function GameTable({
           vulnerability={vulnerability}
           onNieuwSpel={handleNieuwSpel}
           onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
+          onTerugNaarToernooi={onTerugNaarToernooi}
         />
       )}
 

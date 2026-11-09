@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, type ReactElement } from 'react';
 import type {
   HistoricalTournament,
   HistoricalBoard,
@@ -40,8 +40,12 @@ export interface TournamentTrainingProps {
   initialBoardCount?: number;
   initialStanding?: RollingTournamentStanding;
   onSelectBoard?: (boardNumber: number) => void;
-  onOpenAtGameTable?: (board: HistoricalBoard) => void;
-  onOpenAtBoardTable?: (board: HistoricalBoard) => void;
+  onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
+  onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
+  standing?: RollingTournamentStanding;
+  onStandingChange?: (standing: RollingTournamentStanding) => void;
+  activeBoardIndex?: number;
+  onActiveBoardChange?: (index: number) => void;
 }
 
 function triggerDownload(content: string, filename: string, mimeType = 'text/plain'): void {
@@ -63,8 +67,13 @@ export function TournamentTraining({
   initialBoardIndex = 0,
   initialBoardCount,
   initialStanding,
+  onSelectBoard,
   onOpenAtGameTable,
   onOpenAtBoardTable,
+  standing: standingProp,
+  onStandingChange,
+  activeBoardIndex: activeBoardIndexProp,
+  onActiveBoardChange,
 }: TournamentTrainingProps): ReactElement {
   // Standaard 24 borden laden, tenzij anders geconfigureerd
   const [boardCount, setBoardCount] = useState<number>(() => {
@@ -76,12 +85,26 @@ export function TournamentTraining({
     return tournament.boards.slice(0, boardCount);
   }, [tournament.boards, boardCount]);
 
-  const [activeBoardIdx, setActiveBoardIdx] = useState<number>(() =>
-    Math.max(0, Math.min(initialBoardIndex, visibleBoards.length - 1))
+  const [internalActiveBoardIdx, setInternalActiveBoardIdx] = useState<number>(() =>
+    Math.max(0, Math.min(activeBoardIndexProp ?? initialBoardIndex, visibleBoards.length - 1))
   );
 
+  const activeBoardIdx =
+    activeBoardIndexProp !== undefined
+      ? Math.max(0, Math.min(activeBoardIndexProp, visibleBoards.length - 1))
+      : internalActiveBoardIdx;
+
+  const setActiveBoardIdx = (newIdx: number) => {
+    setInternalActiveBoardIdx(newIdx);
+    onActiveBoardChange?.(newIdx);
+    if (visibleBoards[newIdx]) {
+      onSelectBoard?.(visibleBoards[newIdx].boardNumber);
+    }
+  };
+
   // Live toernooistand (rolling score accumulatie)
-  const [standing, setStanding] = useState<RollingTournamentStanding>(() => {
+  const [internalStanding, setInternalStanding] = useState<RollingTournamentStanding>(() => {
+    if (standingProp) return standingProp;
     if (initialStanding) {
       return {
         ...initialStanding,
@@ -92,10 +115,22 @@ export function TournamentTraining({
     return createInitialTournamentStanding(boardCount);
   });
 
+  const standing = standingProp ?? internalStanding;
+
+  const setStanding = (
+    updater:
+      | RollingTournamentStanding
+      | ((prev: RollingTournamentStanding) => RollingTournamentStanding)
+  ) => {
+    const nextStanding = typeof updater === 'function' ? updater(standing) : updater;
+    setInternalStanding(nextStanding);
+    onStandingChange?.(nextStanding);
+  };
+
   const handleBoardCountChange = (newCount: number) => {
     const validCount = Math.min(Math.max(1, newCount), tournament.boards.length);
     setBoardCount(validCount);
-    setActiveBoardIdx((prev) => Math.min(prev, validCount - 1));
+    setActiveBoardIdx(Math.min(activeBoardIdx, validCount - 1));
     setStanding((prev) => ({
       ...prev,
       totalBoards: validCount,
@@ -134,6 +169,23 @@ export function TournamentTraining({
     if (manuallyRevealedBoards[currentBoard.boardNumber]) return currentBoard.declarer ?? 'S';
     return 'S';
   });
+
+  // Synchroniseer formuliervelden wanneer het actieve bord of de toernooistand van buitenaf wijzigt
+  useEffect(() => {
+    if (currentBoardResult) {
+      setScoreInput(currentBoardResult.scoreNs);
+      setContractInput(currentBoardResult.contract ?? '');
+      setDeclarerInput(currentBoardResult.declarer ?? 'S');
+    } else if (manuallyRevealedBoards[currentBoard.boardNumber]) {
+      setScoreInput(currentBoard.scoreNs ?? 0);
+      setContractInput(currentBoard.contract ?? '');
+      setDeclarerInput(currentBoard.declarer ?? 'S');
+    } else {
+      setScoreInput(0);
+      setContractInput('');
+      setDeclarerInput('S');
+    }
+  }, [currentBoard.boardNumber, currentBoardResult, manuallyRevealedBoards]);
 
   // Wanneer bord wisselt, synchroniseer formuliervelden zonder spoilers te lekken
   const handleSelectBoard = (newIdx: number) => {
@@ -524,7 +576,7 @@ export function TournamentTraining({
                 <button
                   type="button"
                   data-testid="speel-aan-speeltafel-btn"
-                  onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard)}
+                  onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard, activeBoardIdx)}
                   className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                   title="Open dit bord direct aan de Speeltafel om hand voor hand interactief mee te spelen vanuit Zuid"
                 >
@@ -556,7 +608,7 @@ export function TournamentTraining({
                   <button
                     type="button"
                     data-testid="speel-aan-speeltafel-banner-btn"
-                    onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard)}
+                    onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard, activeBoardIdx)}
                     className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
                   >
                     <PlayCircle className="w-4 h-4" />

@@ -2216,6 +2216,34 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 85.
 
+---
+
+### Sessie 86 — Integratiebrug tussen Kaartentafel/Speeltafel en Toernooischerm
+
+#### Context & Doel
+Sessies 84 & 85 leverden de spoiler-vrije toernooimodus, RRS-frequentiestaten en rolling percentage op. Sessie 86 bouwt de state-bridge tussen de Speeltafel (`GameTable`) en het toernooischerm (`TournamentTraining`), zodat uitgespeelde borden automatisch worden geregistreerd in de `RollingTournamentStanding` en het actieve bord onthouden wordt bij navigatie.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+
+- **State-Bridge & Score-overdracht (`src/App.tsx`)**:
+  - `App` beheert nu de toernooistand (`tournamentStanding`), het actieve bordnummer/index (`activeTournamentBoardIndex`) en het actieve historische bord (`activeTournamentBoard`).
+  - Wanneer een spel aan de Speeltafel wordt voltooid (`GameTable` roept `onSpelVoltooid` aan), berekent de engine automatisch de NZ-score en registreert `recordBoardResult` de score en contractdetails live in de `RollingTournamentStanding`.
+- **ScoreScreen Integratie (`src/ui/components/ScoreScreen.tsx`)**:
+  - `ScoreScreenProps` uitgebreid met optionele `onTerugNaarToernooi`. Op het eindscherm is de actieknop *"Terug naar Toernooioverzicht"* toegevoegd, waarmee de speler direct terugschakelt naar het toernooischerm met bijgewerkt rolling percentage.
+- **Voortgangsbeheer & Bord State (`src/ui/components/TournamentTraining.tsx` & `src/ui/TournamentView.tsx`)**:
+  - `TournamentTrainingProps` en `TournamentViewProps` uitgebreid met `standing`, `onStandingChange`, `activeBoardIndex` en `onActiveBoardChange`.
+  - Bij het wisselen of spelen van borden onthoudt het toernooischerm de actieve bord-index en de voortgang. Terugkeren uit de Speeltafel springt dus niet meer terug naar bord 1.
+- **Test-first Verificatie (`test/tournament-bridge-integration.test.tsx`)**:
+  - 6 nieuwe integratietests geschreven en 100% groen, ter verificatie van bordcontextoverdracht, score-registratie in rolling standing, ScoreScreen knop en voortgangsbehoud zonder reset.
+
+#### Wat is besloten
+- **Score-overdracht**: Afgesloten spellen aan de Speeltafel vloeien direct door naar de toernooistand.
+- **Geheugen in Navigatie**: `App` is de single source of truth voor de actieve toernooistand en bord-index.
+- **Schone Dev Server**: `package.json` voorzien van zowel `dev` als `start` scripts ter ondersteuning van AI Studio dev-server herstarts.
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 86.
+
 
 
 

@@ -95,6 +95,6 @@
 | 83     | Educatief Meespelen met Historische Toernooien & Frequentiestaten                                                    | 7          | Onaf                                                                        |
 | 84     | Interactief Meespelen (Zuid), Rolling Percentage & Downloadfunctie                                                   | 8          | Sessie 83 afgemaakt                                                         |
 | 85     | Volledige Spoiler-Vrije Toernooimodus & Bordlimiet Selectie                                                          | 17         | Missende functionaliteit spelen van tournooien                              |
-|        |                                                                                                                      |            |                                                                             |
+| 86     | Integratiebrug tussen Kaartentafel en Toernooischerm                                                                 | 6          | fixed voor .rrs                                                             |
 |        |                                                                                                                      |            |                                                                             |
 |        |                                                                                                                      |            |                                                                             |

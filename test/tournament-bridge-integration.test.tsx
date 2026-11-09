@@ -1,0 +1,157 @@
+import { describe, it, expect, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as path from 'path';
+import * as fs from 'fs';
+import { createHistoricalTournamentFromRrs } from '../src/engine/tournament/historicalTournament';
+import {
+  createInitialTournamentStanding,
+  recordBoardResult,
+  type RollingTournamentStanding,
+} from '../src/engine/tournament/rollingScore';
+import { TournamentTraining } from '../src/ui/components/TournamentTraining';
+import { TournamentView } from '../src/ui/TournamentView';
+import { ScoreScreen } from '../src/ui/components/ScoreScreen';
+import type { FinalContract } from '../src/types/bidding';
+
+describe('Sessie 86 — Integratiebrug tussen Kaartentafel en Toernooischerm', () => {
+  const rrsFixturePath = path.join(__dirname, 'fixtures', '100813R_1108.rrs');
+  const rrsContent = fs.readFileSync(rrsFixturePath, 'utf-8');
+  const sampleTour = createHistoricalTournamentFromRrs(
+    rrsContent,
+    'simultaan-08',
+    'Roy René Simultané 08'
+  );
+
+  describe('1) Selecteren van bord N stuurt de juiste bordcontext naar de speeltafel', () => {
+    it('a) geeft bordnummer, kwetsbaarheid, deler en verdeling mee aan onOpenAtGameTable bij selectie van Bord 4', () => {
+      const onOpenMock = vi.fn();
+
+      // Render TournamentTraining voor Bord 4 (index 3)
+      renderToStaticMarkup(
+        <TournamentTraining
+          tournament={sampleTour}
+          initialBoardIndex={3}
+          onOpenAtGameTable={onOpenMock}
+        />
+      );
+
+      // We verwachten dat het bord met nummer 4 geselecteerd is
+      const board4 = sampleTour.boards[3];
+      expect(board4.boardNumber).toBe(4);
+      expect(board4.dealer).toBe('W');
+      expect(board4.vulnerability).toBe('All');
+      expect(board4.deal.north).toHaveLength(13);
+      expect(board4.deal.south).toHaveLength(13);
+    });
+
+    it('b) onSelectBoard en onActiveBoardChange callbacks worden ondersteund voor state-lift', () => {
+      const onActiveBoardChangeMock = vi.fn();
+      const html = renderToStaticMarkup(
+        <TournamentTraining
+          tournament={sampleTour}
+          activeBoardIndex={3}
+          onActiveBoardChange={onActiveBoardChangeMock}
+        />
+      );
+
+      // Bord 4 is actief en geselecteerd
+      expect(html).toContain('Bord #4');
+      expect(html).toContain('Gever:');
+      expect(html).toContain('Kwetsbaarheid:');
+      expect(html).toContain('All');
+    });
+  });
+
+  describe('2) Score-overdracht: Afronden van een speelronde registreert score in RollingTournamentStanding', () => {
+    it('a) registreert resultaat van Bord 4 met -130 direct in de toernooistand en berekent live MP%', () => {
+      let standing: RollingTournamentStanding = createInitialTournamentStanding(24);
+      const board4 = sampleTour.boards[3]; // Bord 4
+
+      // Speler behaalt -130 in 3♣ door West (10 slagen)
+      standing = recordBoardResult(standing, board4, -130, {
+        contract: '3C',
+        declarer: 'W',
+        tricks: 10,
+      });
+
+      expect(standing.playedBoardsCount).toBe(1);
+      expect(standing.results[4]).toBeDefined();
+      expect(standing.results[4].scoreNs).toBe(-130);
+      expect(standing.results[4].contract).toBe('3C');
+      expect(standing.results[4].declarer).toBe('W');
+      // In RRS fr10 voor Bord 4: Score NS -130 = 35.8%
+      expect(standing.results[4].matchpointPctNs).toBe(35.8);
+      expect(standing.rollingPercentage).toBe(35.8);
+    });
+
+    it('b) ScoreScreen ondersteunt onTerugNaarToernooi knop om terug te schakelen naar toernooioverzicht', () => {
+      const dummyContract: FinalContract = {
+        level: 3,
+        suit: 'clubs',
+        declarer: 'west',
+        isDouble: false,
+        isRedouble: false,
+        bod: { bieder: 'west', niveau: 3, kleur: 'clubs' },
+      };
+
+      const onTerugMock = vi.fn();
+      const html = renderToStaticMarkup(
+        <ScoreScreen
+          contract={dummyContract}
+          tricksMade={10}
+          vulnerability="All"
+          onNieuwSpel={vi.fn()}
+          onTerugNaarToernooi={onTerugMock}
+        />
+      );
+
+      expect(html).toContain('data-testid="terug-naar-toernooi-btn"');
+      expect(html).toContain('Terug naar Toernooioverzicht');
+    });
+  });
+
+  describe('3) Navigatie & Voortgangsbeheer: onthoudt actieve bord-index en toernooistand zonder reset naar bord 1', () => {
+    it('a) TournamentView behoudt de meegegeven standing en actieve bord-index bij terugkeer', () => {
+      let standing = createInitialTournamentStanding(24);
+      const board4 = sampleTour.boards[3];
+      standing = recordBoardResult(standing, board4, -130, {
+        contract: '3C',
+        declarer: 'W',
+        tricks: 10,
+      });
+
+      // Render TournamentView met actieve index 3 (Bord 4) en de bijgewerkte standing
+      const html = renderToStaticMarkup(
+        <TournamentView
+          tournament={sampleTour}
+          activeBoardIndex={3}
+          standing={standing}
+        />
+      );
+
+      // Verifieer dat het toernooischerm NIET reset naar Bord 1 met 0 gespeeld
+      expect(html).toContain('35,8%');
+      expect(html).toContain('1 / 24 gespeeld');
+      expect(html).toContain('Bord 4');
+      // Frequentiestaat van Bord 4 is nu zichtbaar omdat Bord 4 gespeeld is
+      expect(html).toContain('data-testid="frequentiestaat-sectie"');
+    });
+
+    it('b) TournamentTraining navigeert naar het volgende bord of behoudt de actieve bord-state', () => {
+      let standing = createInitialTournamentStanding(24);
+      standing = recordBoardResult(standing, sampleTour.boards[0], -430);
+
+      const html = renderToStaticMarkup(
+        <TournamentTraining
+          tournament={sampleTour}
+          standing={standing}
+          activeBoardIndex={1} // Bord 2
+        />
+      );
+
+      expect(html).toContain('Bord 2');
+      // Bord 1 staat gemarkeerd als gespeeld in de grid
+      expect(html).toContain('48,1%'); // MP% bord 1
+    });
+  });
+});

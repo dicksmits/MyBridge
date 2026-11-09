@@ -49,7 +49,7 @@ Eén feit, één plek. Wat hier niet staat, staat in:
 | UI: biedbox, speeltafel, spelflow, WBF-weergave, slagdelay, voorkeuren, kaartbeelden                                      | ✅                | 28–33, 43–49, 57–63 |
 | Kaartentafel als analyse- en evaluatiehub (spelhistorie, DDS-tabel, optimaal contract)                                    | ✅                | 72–74               |
 | Masterplan: Stoorgedrag op 1SA & Zwakke Twee (Landy, DONT & Lebensohl)                                                    | ✅                | 75-79               |
-| Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | in ontwikkeling  | 80-86               |
+| Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | in ontwikkeling  | 80-87               |
 |                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
@@ -99,9 +99,7 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 
   Toegevoegd om af te ronden en compleet te maken:
 
-  #### Sessie 84 — Interactief Meespelen, Rolling Percentage & Downloadbare Imports<br/>**correctie:**<br/>Sessie 85 — Spoiler-Vrije Toernooimodus & Afgeschermde Frequentiestaten<br/>Sessie 86 — Integratiebrug tussen Kaartentafel en Toernooischerm
-
-
+  #### Sessie 84 — Interactief Meespelen, Rolling Percentage & Downloadbare Imports<br/>**correctie:**<br/>Sessie 85 — Spoiler-Vrije Toernooimodus & Afgeschermde Frequentiestaten<br/>Sessie 86 — Integratiebrug tussen Kaartentafel en Toernooischerm<br/>Sessie 87 — Integratiebrug, Voortgang & DDS-Fallback voor Toernooien (Afronding Pijler)
 
 ## 5. Technische keuzes
 
