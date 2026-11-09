@@ -8,14 +8,24 @@ import { TournamentTraining } from './components/TournamentTraining';
 import { createHistoricalTournamentFromRrs } from '../engine/tournament/historicalTournament';
 import { DEFAULT_RRS_TOURNAMENT_TEXT } from '../engine/tournament/defaultTournamentData';
 
-import type { HistoricalBoard } from '../engine/tournament/historicalTournament';
+import type { HistoricalBoard, HistoricalTournament } from '../engine/tournament/historicalTournament';
 
 export interface TournamentViewProps {
+  tournament?: HistoricalTournament;
+  initialBoardCount?: number;
+  initialSubTab?: 'training' | 'simulator';
+  onOpenAtGameTable?: (board: HistoricalBoard) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard) => void;
 }
 
-export function TournamentView({ onOpenAtBoardTable }: TournamentViewProps = {}): ReactElement {
-  const [activeSubTab, setActiveSubTab] = useState<'training' | 'simulator'>('training');
+export function TournamentView({
+  tournament,
+  initialBoardCount,
+  initialSubTab = 'training',
+  onOpenAtGameTable,
+  onOpenAtBoardTable,
+}: TournamentViewProps = {}): ReactElement {
+  const [activeSubTab, setActiveSubTab] = useState<'training' | 'simulator'>(initialSubTab);
   const [bewegingType, setBewegingType] = useState<'mitchell' | 'howell'>('howell');
   const [aantalTafels, setAantalTafels] = useState<number>(3);
 
@@ -92,8 +102,10 @@ export function TournamentView({ onOpenAtBoardTable }: TournamentViewProps = {})
 
       {activeSubTab === 'training' ? (
         <TournamentTraining
-          tournament={defaultTournament}
+          tournament={tournament ?? defaultTournament}
           rawRrsText={DEFAULT_RRS_TOURNAMENT_TEXT}
+          initialBoardCount={initialBoardCount}
+          onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
           onOpenAtBoardTable={onOpenAtBoardTable}
         />
       ) : (

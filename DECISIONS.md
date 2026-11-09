@@ -2165,6 +2165,59 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 84.
 
+---
+
+### [2026-11-09] Sessie 85 — Spoiler-Vrije Toernooimodus, Volledige Blindheid & Configureerbare Bordomvang
+
+#### Wat is gedaan
+
+- **Volledige Blindheid voor te Spelen Borden (`src/ui/components/TournamentTraining.tsx`):**
+  - **Status: Niet Gespeeld (Open Bord)**:
+    - **Geen verdeling**: Handverdeling van alle 4 spelers blijft afgeschermd achter een slotpaneel (`data-testid="hand-verdeling-afgeschermd"`). De speler speelt blind vanuit Zuid aan de Kaartentafel.
+    - **Geen resultaat**: Toernooiuitslag en contract zijn verborgen.
+    - **Geen frequentiestaat**: Volledig verborgen (`data-testid="frequentiestaat-sectie"` niet gerenderd).
+    - **Geen commentaar**: Educatieve toernooitoelichting is verborgen (`data-testid="educatief-commentaar-sectie"` niet gerenderd).
+    - Matchpoint-percentage en rangafscherming (`data-testid="mp-badge-shielded"`).
+    - Knop *"Toon toernooi-uitslag toch"* (`data-testid="onthul-spoilers-btn"`) voor wie een bord naslagmatig wil bekijken.
+  - **Status: Gespeeld / Voltooid**:
+    - Zodra de speler een uitslag opslaat via *"Sla Resultaat Op"*, ontgrendelt de UI zich automatisch:
+    - Volledige 4-handen arena (`data-testid="open-vierhanden-arena"`), toernooiuitslag, MP%, frequentiestaat en educatief commentaar worden onthuld.
+- **Configureerbare Toernooigrootte (`data-testid="borden-aantal-selector"`):**
+  - Bestand bevat tot 40 borden.
+  - Standaard ingesteld op **24 borden** (gebruikelijke clubzittingsomvang in Nederland).
+  - Vrij configureerbaar door de gebruiker via dropdown (12, 16, 20, 24, 28, 32, 40 spellen).
+  - Borden-grid, rolling percentage accumulatie (`totalBoards`) en navigatie synchroniseren mee.
+- **Grondregel B6 Conformiteit (`test/historical-tournament-ui.test.tsx`):**
+  - Oude test in `test/historical-tournament-ui.test.tsx` aangepast conform Grondregel B6: voorheen verwachtte deze dat de frequentiestaat en toelichting standaard altijd zichtbaar waren. Conform de spoiler-vrije specificatie van Sessie 85 worden deze bij open borden nu afgeschermd en bij gespeelde borden getoond.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - `test/historical-tournament-spoiler.test.tsx` geschreven met 4 tests (volledige blindheid, onthulling na spelen, 24-borden default, configureerbare grootte).
+  - `test/historical-tournament-ui.test.tsx` en `test/historical-tournament-interactive.test.tsx` 100% groen.
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle test suites groen, 0 typecheck errors.
+- **Volledige 40-Borden Dataset & Invoer-Afscherming (Sessie 85 Vervolg)**:
+  - `src/engine/tournament/defaultTournamentData.ts`: Bevat nu het volledige Franse simultaanbestand van 40 borden (i.p.v. een afgeknotte dataset van 3 borden), waardoor de selector correct 12, 16, 20, 24 (standaard), 28, 32 en 40 spellen toont en de grid standaard 24 bordknoppen rendert (2 rijen van 12).
+  - `src/ui/components/TournamentTraining.tsx`: Op onbespeelde borden worden invoervelden voor contract en NZ-score niet langer vooraf ingevuld met het geheime toernooiresultaat (-430 / 3NT). De velden blijven leeg / 0 totdat de speler het bord speelt of bewust onthult.
+  - `test/historical-tournament-spoiler.test.tsx`: Test 1a uitgebreid en test 3c toegevoegd om te verifiëren dat geen enkele geheime toernooiwaarde in de DOM verschijnt bij onbespeelde borden en dat `TournamentView` standaard 24 borden toont.
+- **Omvorming naar "Speel aan Speeltafel" (Anti-DDS Spoiler)**:
+  - De knoppen *"Speel aan Kaartentafel"* en *"Speel aan Kaartentafel (Zuid)"* in `src/ui/components/TournamentTraining.tsx` zijn hernoemd naar **"Speel aan Speeltafel"** en **"Speel aan Speeltafel (Zuid)"** (`data-testid="speel-aan-speeltafel-btn"`).
+  - De routeeractie in `App.tsx` (`handleSpeelHistorischBord`) stuurt de speler nu direct naar de **Speeltafel** (`setActieveTab('speeltafel')` met `GameTable`), in plaats van de Kaartentafel (`BoardTable`). Hierdoor speelt de gebruiker hand voor hand tegen/met robots in Zuid met gesloten tegenstandershanden (WBF Law 16/41D), zonder dat de Double Dummy Solver (DDS) op de Kaartentafel vooraf de optimale slagen en handverdelingen verraadt.
+- **TournamentView Robuustheid & Bord 24 Testdekking**:
+  - `src/ui/TournamentView.tsx`: `TournamentViewProps` uitgebreid met optionele `tournament?: HistoricalTournament`, `initialBoardCount?: number` en `initialSubTab?: 'training' | 'simulator'`. Zowel bij expliciete toernooiprovider als bij de standaard dataset wordt gegarandeerd 24 borden geladen en getoond in het grid.
+  - `test/historical-tournament-spoiler.test.tsx`: Test 3c verifieert nu zowel de werking van `TournamentView` met een geëxpliciteerd 40-borden model als de werking bij de default configuratie (beide leveren 24 bordknoppen en 0 premature uitslagen).
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/20_SPOILER_VRIJE_TOERNOOIMODUS.md` bijgewerkt.
+
+#### Wat is besloten
+
+- **"Spoiler-Free" Trainingsprincipe**: Frequentiestaten, handverdelingen, toernooicontracten, commentaren én invoerveldwaarden worden nooit vooraf getoond aan spelers voordat zij een bord hebben gespeeld of een score hebben geregistreerd, om een authentieke trainingservaring te garanderen.
+- **Standaard 24 Borden**: Grote toernooibestanden worden standaard geopend op 24 spellen, met vrije configureerbaarheid tot 40 borden.
+- **Speeltafel als Primaire Speellocatie**: Borden vanuit de toernooitraining worden geopend aan de Speeltafel (`GameTable`) in plaats van de Kaartentafel (`BoardTable`), om DDS-analyses en verdelingsspoilers tijdens het spelen volledig uit te sluiten.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 85.
+
+
+
 
 
 

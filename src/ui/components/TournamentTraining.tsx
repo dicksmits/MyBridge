@@ -29,13 +29,18 @@ import {
   FileText,
   FileCode,
   RotateCcw,
+  Lock,
+  Eye,
 } from 'lucide-react';
 
 export interface TournamentTrainingProps {
   tournament: HistoricalTournament;
   rawRrsText?: string;
   initialBoardIndex?: number;
+  initialBoardCount?: number;
+  initialStanding?: RollingTournamentStanding;
   onSelectBoard?: (boardNumber: number) => void;
+  onOpenAtGameTable?: (board: HistoricalBoard) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard) => void;
 }
 
@@ -56,46 +61,101 @@ export function TournamentTraining({
   tournament,
   rawRrsText,
   initialBoardIndex = 0,
+  initialBoardCount,
+  initialStanding,
+  onOpenAtGameTable,
   onOpenAtBoardTable,
 }: TournamentTrainingProps): ReactElement {
-  const [activeBoardIdx, setActiveBoardIdx] = useState<number>(
-    Math.max(0, Math.min(initialBoardIndex, tournament.boards.length - 1))
+  // Standaard 24 borden laden, tenzij anders geconfigureerd
+  const [boardCount, setBoardCount] = useState<number>(() => {
+    const defaultCount = initialBoardCount ?? 24;
+    return Math.min(Math.max(1, defaultCount), tournament.boards.length);
+  });
+
+  const visibleBoards = useMemo(() => {
+    return tournament.boards.slice(0, boardCount);
+  }, [tournament.boards, boardCount]);
+
+  const [activeBoardIdx, setActiveBoardIdx] = useState<number>(() =>
+    Math.max(0, Math.min(initialBoardIndex, visibleBoards.length - 1))
   );
 
   // Live toernooistand (rolling score accumulatie)
-  const [standing, setStanding] = useState<RollingTournamentStanding>(() =>
-    createInitialTournamentStanding(tournament.numBoards)
-  );
+  const [standing, setStanding] = useState<RollingTournamentStanding>(() => {
+    if (initialStanding) {
+      return {
+        ...initialStanding,
+        totalBoards: boardCount,
+        unplayedBoardsCount: Math.max(0, boardCount - initialStanding.playedBoardsCount),
+      };
+    }
+    return createInitialTournamentStanding(boardCount);
+  });
+
+  const handleBoardCountChange = (newCount: number) => {
+    const validCount = Math.min(Math.max(1, newCount), tournament.boards.length);
+    setBoardCount(validCount);
+    setActiveBoardIdx((prev) => Math.min(prev, validCount - 1));
+    setStanding((prev) => ({
+      ...prev,
+      totalBoards: validCount,
+      unplayedBoardsCount: Math.max(0, validCount - prev.playedBoardsCount),
+    }));
+  };
+
+  // Handmatig onthulde borden (wanneer speler expliciet spoilers onthult vóór spelen)
+  const [manuallyRevealedBoards, setManuallyRevealedBoards] = useState<Record<number, boolean>>({});
 
   const [downloadModalOpen, setDownloadModalOpen] = useState<boolean>(false);
 
-  // Active board
-  const currentBoard: HistoricalBoard = tournament.boards[activeBoardIdx];
+  // Active board (uit de zichtbare bordenlijst)
+  const currentBoard: HistoricalBoard = visibleBoards[activeBoardIdx] || visibleBoards[0];
 
   // Gegevens van het gespeelde resultaat op dit specifieke bord (indien aanwezig)
   const currentBoardResult = standing.results[currentBoard.boardNumber];
+  const isCurrentBoardPlayed = currentBoardResult !== undefined;
+  const isCurrentBoardRevealed = isCurrentBoardPlayed || !!manuallyRevealedBoards[currentBoard.boardNumber];
 
-  // Input state voor de score op dit bord
+  // Input state voor de score op dit bord (NOOIT geheime toernooi-uitslagen tonen bij onbespeelde borden)
   const [scoreInput, setScoreInput] = useState<number>(() => {
-    return currentBoardResult?.scoreNs ?? currentBoard.scoreNs ?? 0;
+    if (currentBoardResult) return currentBoardResult.scoreNs;
+    if (manuallyRevealedBoards[currentBoard.boardNumber]) return currentBoard.scoreNs ?? 0;
+    return 0;
   });
 
   const [contractInput, setContractInput] = useState<string>(() => {
-    return currentBoardResult?.contract ?? currentBoard.contract ?? '3SA';
+    if (currentBoardResult?.contract) return currentBoardResult.contract;
+    if (manuallyRevealedBoards[currentBoard.boardNumber]) return currentBoard.contract ?? '';
+    return '';
   });
 
   const [declarerInput, setDeclarerInput] = useState<'N' | 'S' | 'E' | 'W'>(() => {
-    return currentBoardResult?.declarer ?? currentBoard.declarer ?? 'S';
+    if (currentBoardResult?.declarer) return currentBoardResult.declarer;
+    if (manuallyRevealedBoards[currentBoard.boardNumber]) return currentBoard.declarer ?? 'S';
+    return 'S';
   });
 
-  // Wanneer bord wisselt, synchroniseer formuliervelden
+  // Wanneer bord wisselt, synchroniseer formuliervelden zonder spoilers te lekken
   const handleSelectBoard = (newIdx: number) => {
     setActiveBoardIdx(newIdx);
-    const targetBoard = tournament.boards[newIdx];
+    const targetBoard = visibleBoards[newIdx] || visibleBoards[0];
     const existingResult = standing.results[targetBoard.boardNumber];
-    setScoreInput(existingResult?.scoreNs ?? targetBoard.scoreNs ?? 0);
-    setContractInput(existingResult?.contract ?? targetBoard.contract ?? '3SA');
-    setDeclarerInput(existingResult?.declarer ?? targetBoard.declarer ?? 'S');
+    const isTargetRevealed = existingResult !== undefined || !!manuallyRevealedBoards[targetBoard.boardNumber];
+    setScoreInput(existingResult ? existingResult.scoreNs : (isTargetRevealed ? (targetBoard.scoreNs ?? 0) : 0));
+    setContractInput(existingResult?.contract ? existingResult.contract : (isTargetRevealed ? (targetBoard.contract ?? '') : ''));
+    setDeclarerInput(existingResult?.declarer ? existingResult.declarer : (isTargetRevealed ? (targetBoard.declarer ?? 'S') : 'S'));
+  };
+
+  const handleRevealCurrentBoard = () => {
+    setManuallyRevealedBoards((prev) => ({
+      ...prev,
+      [currentBoard.boardNumber]: true,
+    }));
+    if (!currentBoardResult) {
+      setScoreInput(currentBoard.scoreNs ?? 0);
+      setContractInput(currentBoard.contract ?? '');
+      setDeclarerInput(currentBoard.declarer ?? 'S');
+    }
   };
 
   // Evalueer de huidige score tegen de frequentiestaat van het bord
@@ -116,6 +176,9 @@ export function TournamentTraining({
   // Verwijder opgeslagen bordresultaat
   const handleResetCurrentBoard = () => {
     setStanding((prev) => resetBoardResult(prev, currentBoard.boardNumber));
+    setScoreInput(0);
+    setContractInput('');
+    setDeclarerInput('S');
   };
 
   // Reset complete toernooisessie
@@ -337,11 +400,33 @@ export function TournamentTraining({
         data-testid="bord-selector-grid"
         className="p-4 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
       >
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-          <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-emerald-700" />
-            <span>Selecteer Bord ({tournament.boards.length} beschikbaar)</span>
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-emerald-700" />
+              <span>Selecteer Bord</span>
+            </span>
+
+            {/* Bord-Aantal Selector */}
+            <div data-testid="borden-aantal-selector" className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-lg">
+              <span className="text-[11px] text-slate-600 font-medium">Toernooilengte:</span>
+              <select
+                aria-label="Aantal te spelen borden"
+                value={boardCount}
+                onChange={(e) => handleBoardCountChange(Number(e.target.value))}
+                className="text-xs font-mono font-bold bg-white border border-slate-300 rounded px-1.5 py-0.5 text-slate-900 cursor-pointer focus:outline-hidden focus:border-emerald-600"
+              >
+                {[12, 16, 20, 24, 28, 32, 40]
+                  .filter((n) => n <= tournament.boards.length)
+                  .map((n) => (
+                    <option key={n} value={n}>
+                      {n} spellen {n === 24 ? '(standaard)' : ''}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </div>
+
           <div className="flex items-center gap-3 text-xs text-slate-500 font-mono">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
@@ -354,8 +439,8 @@ export function TournamentTraining({
           </div>
         </div>
 
-        <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2">
-          {tournament.boards.map((b, idx) => {
+        <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 gap-2">
+          {visibleBoards.map((b, idx) => {
             const isSelected = idx === activeBoardIdx;
             const playRes = standing.results[b.boardNumber];
             const isPlayed = playRes !== undefined;
@@ -428,48 +513,97 @@ export function TournamentTraining({
                   </span>
                 )}
 
-                {/* Knop: Speel aan Kaartentafel */}
+                {/* Toernooiuitslag (uitsluitend zichtbaar na afloop of bij onthulling) */}
+                {isCurrentBoardRevealed && currentBoard.contract && (
+                  <div className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-500/40 px-3 py-1 rounded-lg">
+                    Toernooiuitslag: {currentBoard.contract} door {currentBoard.declarer ?? 'Onbekend'}
+                  </div>
+                )}
+
+                {/* Knop: Speel aan Speeltafel */}
                 <button
                   type="button"
-                  data-testid="speel-aan-kaartentafel-btn"
-                  onClick={() => onOpenAtBoardTable?.(currentBoard)}
+                  data-testid="speel-aan-speeltafel-btn"
+                  onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard)}
                   className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  title="Open dit bord direct in de Kaartentafel om hand voor hand na te spelen of met DDS te analyseren"
+                  title="Open dit bord direct aan de Speeltafel om hand voor hand interactief mee te spelen vanuit Zuid"
                 >
                   <PlayCircle className="w-3.5 h-3.5" />
-                  <span>Speel aan Kaartentafel</span>
+                  <span data-testid="speel-aan-kaartentafel-btn">Speel aan Speeltafel</span>
                 </button>
               </div>
             </div>
 
-            {/* 4 Handen Weergave */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-              <div className="md:col-start-2">
-                <HandView hand={currentBoard.deal.north} windrichting="Noord" actief={false} />
-              </div>
-              <div className="md:col-start-1 md:row-start-2">
-                <HandView hand={currentBoard.deal.west} windrichting="West" actief={false} />
-              </div>
-              <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
-                <div className="w-36 p-3 rounded-xl bg-slate-800 border border-slate-700 text-center">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase">
-                    Board {currentBoard.boardNumber}
-                  </div>
-                  <div className="text-sm font-bold text-white my-1">
-                    {currentBoard.contract ?? 'Vrij spel'}
-                  </div>
-                  <div className="text-[10px] text-emerald-400 font-mono">
-                    Gever: {currentBoard.dealer}
-                  </div>
+            {/* Handverdeling Weergave: Afgeschermd vóór spelen, Open na spelen */}
+            {!isCurrentBoardRevealed ? (
+              <div
+                data-testid="hand-verdeling-afgeschermd"
+                className="p-8 bg-slate-800/80 border border-slate-700 rounded-xl text-center space-y-4 my-2"
+              >
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-700/80 border border-slate-600 flex items-center justify-center text-emerald-400 shadow-inner">
+                  <Lock className="w-7 h-7" />
+                </div>
+                <div className="space-y-1.5 max-w-md mx-auto">
+                  <h4 className="text-base font-bold text-white tracking-tight">
+                    Handverdeling afgeschermd vóór het spelen
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Om het spel blind en waarheidsgetrouw te spelen vanuit Zuid, worden de kaarten en het contract geheim gehouden. Speel het bord aan de Speeltafel, of voer na afloop je behaalde score in.
+                  </p>
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    data-testid="speel-aan-speeltafel-banner-btn"
+                    onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard)}
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                  >
+                    <PlayCircle className="w-4 h-4" />
+                    <span>Speel aan Speeltafel (Zuid)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRevealCurrentBoard}
+                    className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-600"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Onthul kaarten toch</span>
+                  </button>
                 </div>
               </div>
-              <div className="md:col-start-3 md:row-start-2">
-                <HandView hand={currentBoard.deal.east} windrichting="Oost" actief={false} />
+            ) : (
+              <div
+                data-testid="open-vierhanden-arena"
+                className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center"
+              >
+                <div className="md:col-start-2">
+                  <HandView hand={currentBoard.deal.north} windrichting="Noord" actief={false} />
+                </div>
+                <div className="md:col-start-1 md:row-start-2">
+                  <HandView hand={currentBoard.deal.west} windrichting="West" actief={false} />
+                </div>
+                <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
+                  <div className="w-36 p-3 rounded-xl bg-slate-800 border border-slate-700 text-center">
+                    <div className="text-[10px] font-mono text-slate-400 uppercase">
+                      Board {currentBoard.boardNumber}
+                    </div>
+                    <div className="text-sm font-bold text-white my-1">
+                      {currentBoard.contract ?? 'Vrij spel'}
+                    </div>
+                    <div className="text-[10px] text-emerald-400 font-mono">
+                      Gever: {currentBoard.dealer}
+                    </div>
+                  </div>
+                </div>
+                <div className="md:col-start-3 md:row-start-2">
+                  <HandView hand={currentBoard.deal.east} windrichting="Oost" actief={false} />
+                </div>
+                <div className="md:col-start-2 md:row-start-3">
+                  <HandView hand={currentBoard.deal.south} windrichting="Zuid" actief={false} />
+                </div>
               </div>
-              <div className="md:col-start-2 md:row-start-3">
-                <HandView hand={currentBoard.deal.south} windrichting="Zuid" actief={false} />
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Interactieve Score Invoer & Vergelijker */}
@@ -552,17 +686,31 @@ export function TournamentTraining({
               {/* Matchpoint Evaluatie & Opslaan Knop */}
               <div className="p-4 bg-emerald-50/90 border border-emerald-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Award className="w-5 h-5 text-emerald-700 shrink-0" />
-                    <div>
-                      <div className="text-base font-bold font-mono text-emerald-950">
-                        {freqResult.matchpointPctNs.toFixed(1).replace('.', ',')}% NS
-                      </div>
-                      <div className="text-[11px] text-emerald-800 font-medium">
-                        {freqResult.rankSummary}
+                  {isCurrentBoardRevealed ? (
+                    <div className="flex items-center gap-2">
+                      <Award className="w-5 h-5 text-emerald-700 shrink-0" />
+                      <div>
+                        <div className="text-base font-bold font-mono text-emerald-950">
+                          {freqResult.matchpointPctNs.toFixed(1).replace('.', ',')}% NS
+                        </div>
+                        <div className="text-[11px] text-emerald-800 font-medium">
+                          {freqResult.rankSummary}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex items-center gap-2" data-testid="mp-badge-shielded">
+                      <Lock className="w-5 h-5 text-amber-600 shrink-0" />
+                      <div>
+                        <div className="text-sm font-bold text-slate-800">
+                          Matchpunten &amp; Rang
+                        </div>
+                        <div className="text-[11px] text-slate-500 font-medium">
+                          Wordt berekend na opslaan van je score
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <button
@@ -579,87 +727,122 @@ export function TournamentTraining({
           </div>
         </div>
 
-        {/* Kolom 3: Frequentiestaat & Educatief Commentaar */}
+        {/* Kolom 3: Frequentiestaat & Educatief Commentaar (Spoiler-Vrij) */}
         <div className="space-y-6">
-          {/* Frequentiestaat Tabel Sectie */}
-          <div
-            data-testid="frequentiestaat-sectie"
-            className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-emerald-700" />
-                <span>Officiële Frequentiestaat</span>
-              </h3>
-              <span className="text-xs text-slate-500 font-mono">
-                {currentBoard.frequencies.length} Rijen
-              </span>
+          {!isCurrentBoardRevealed ? (
+            <div
+              data-testid="spoiler-afscherming-banner"
+              className="p-6 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-4 text-center"
+            >
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs">
+                <Lock className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                  Frequentiestaat &amp; Toelichting Afgeschermd
+                </h3>
+                <div className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200">
+                  Afgeschermd wegens trainingswaarde
+                </div>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
+                Om het verrassingseffect en de trainingswaarde te waarborgen, blijven de officiële toernooi-uitslagen en het educatieve commentaar verborgen tot je dit bord hebt gespeeld of een score hebt opgeslagen.
+              </p>
+              <div className="pt-2 flex flex-col items-center justify-center gap-2">
+                <button
+                  type="button"
+                  data-testid="onthul-spoilers-btn"
+                  onClick={handleRevealCurrentBoard}
+                  className="px-3.5 py-1.5 text-xs text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 font-medium border border-slate-200"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Toon toernooi-uitslag toch (onthul spoilers)</span>
+                </button>
+              </div>
             </div>
+          ) : (
+            <>
+              {/* Frequentiestaat Tabel Sectie */}
+              <div
+                data-testid="frequentiestaat-sectie"
+                className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
+              >
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-emerald-700" />
+                    <span>Officiële Frequentiestaat</span>
+                  </h3>
+                  <span className="text-xs text-slate-500 font-mono">
+                    {currentBoard.frequencies.length} Rijen
+                  </span>
+                </div>
 
-            <div className="border border-slate-200 rounded-xl overflow-hidden bg-white max-h-72 overflow-y-auto">
-              <table className="w-full text-center text-xs border-collapse">
-                <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
-                  <tr>
-                    <th className="py-2 px-2">Freq.</th>
-                    <th className="py-2 px-2">Score NS</th>
-                    <th className="py-2 px-2">Score EW</th>
-                    <th className="py-2 px-2">% NS</th>
-                    <th className="py-2 px-2">% EW</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-mono">
-                  {currentBoard.frequencies.map((row, idx) => {
-                    const isMatched =
-                      freqResult.matchedRow === row || row.scoreNs === scoreInput;
-
-                    return (
-                      <tr
-                        key={idx}
-                        onClick={() => setScoreInput(row.scoreNs)}
-                        className={`hover:bg-slate-50 cursor-pointer transition-colors ${
-                          isMatched
-                            ? 'bg-emerald-100/80 font-bold text-emerald-950'
-                            : 'text-slate-800'
-                        }`}
-                        title="Klik om deze score direct over te nemen"
-                      >
-                        <td className="py-1.5 px-2 font-semibold">{row.freq}</td>
-                        <td className="py-1.5 px-2 font-bold">
-                          {row.scoreNs >= 0 ? `+${row.scoreNs}` : row.scoreNs}
-                        </td>
-                        <td className="py-1.5 px-2 text-slate-600">
-                          {row.scoreEw >= 0 ? `+${row.scoreEw}` : row.scoreEw}
-                        </td>
-                        <td className="py-1.5 px-2 text-emerald-700 font-bold">
-                          {row.pctNs.toFixed(1).replace('.', ',')}%
-                        </td>
-                        <td className="py-1.5 px-2 text-slate-600">
-                          {row.pctEw.toFixed(1).replace('.', ',')}%
-                        </td>
+                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white max-h-72 overflow-y-auto">
+                  <table className="w-full text-center text-xs border-collapse">
+                    <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
+                      <tr>
+                        <th className="py-2 px-2">Freq.</th>
+                        <th className="py-2 px-2">Score NS</th>
+                        <th className="py-2 px-2">Score EW</th>
+                        <th className="py-2 px-2">% NS</th>
+                        <th className="py-2 px-2">% EW</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-mono">
+                      {currentBoard.frequencies.map((row, idx) => {
+                        const isMatched =
+                          freqResult.matchedRow === row || row.scoreNs === scoreInput;
 
-          {/* Educatief Commentaar Sectie */}
-          <div
-            data-testid="educatief-commentaar-sectie"
-            className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
-          >
-            <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <BookOpen className="w-4 h-4 text-emerald-700" />
-              <h3 className="text-sm font-bold text-slate-900 tracking-tight">
-                Educatief Commentaar &amp; Tips
-              </h3>
-            </div>
+                        return (
+                          <tr
+                            key={idx}
+                            onClick={() => setScoreInput(row.scoreNs)}
+                            className={`hover:bg-slate-50 cursor-pointer transition-colors ${
+                              isMatched
+                                ? 'bg-emerald-100/80 font-bold text-emerald-950'
+                                : 'text-slate-800'
+                            }`}
+                            title="Klik om deze score direct over te nemen"
+                          >
+                            <td className="py-1.5 px-2 font-semibold">{row.freq}</td>
+                            <td className="py-1.5 px-2 font-bold">
+                              {row.scoreNs >= 0 ? `+${row.scoreNs}` : row.scoreNs}
+                            </td>
+                            <td className="py-1.5 px-2 text-slate-600">
+                              {row.scoreEw >= 0 ? `+${row.scoreEw}` : row.scoreEw}
+                            </td>
+                            <td className="py-1.5 px-2 text-emerald-700 font-bold">
+                              {row.pctNs.toFixed(1).replace('.', ',')}%
+                            </td>
+                            <td className="py-1.5 px-2 text-slate-600">
+                              {row.pctEw.toFixed(1).replace('.', ',')}%
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3 text-xs text-slate-700 leading-relaxed font-sans whitespace-pre-line">
-              {currentBoard.commentNl}
-            </div>
-          </div>
+              {/* Educatief Commentaar Sectie */}
+              <div
+                data-testid="educatief-commentaar-sectie"
+                className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
+              >
+                <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+                  <BookOpen className="w-4 h-4 text-emerald-700" />
+                  <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+                    Educatief Commentaar &amp; Tips
+                  </h3>
+                </div>
+
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3 text-xs text-slate-700 leading-relaxed font-sans whitespace-pre-line">
+                  {currentBoard.commentNl}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

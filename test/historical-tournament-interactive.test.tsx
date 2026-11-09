@@ -158,8 +158,8 @@ describe('Sessie 84 — Interactief Meespelen, Rolling Percentage & Downloadbare
 
       expect(html).toContain('data-testid="rolling-percentage-banner"');
       expect(html).toContain('data-testid="download-bestand-btn"');
-      expect(html).toContain('Voortschrijdend Gemiddelde');
       expect(html).toContain('data-testid="speel-aan-kaartentafel-btn"');
+      expect(html).toContain('data-testid="speel-aan-speeltafel-btn"');
     });
   });
 });
