@@ -5,6 +5,15 @@ import type {
   ScoreFrequencyResult,
 } from '../../engine/tournament/historicalTournament';
 import { evaluateScoreAgainstFrequency } from '../../engine/tournament/historicalTournament';
+import {
+  type RollingTournamentStanding,
+  createInitialTournamentStanding,
+  recordBoardResult,
+  resetBoardResult,
+  resetAllResults,
+  exportTournamentResultsAsJson,
+  exportTournamentResultsAsPbn,
+} from '../../engine/tournament/rollingScore';
 import { HandView } from '../HandView';
 import {
   Trophy,
@@ -13,92 +22,143 @@ import {
   Award,
   RefreshCw,
   Layers,
+  Download,
+  PlayCircle,
+  CheckCircle2,
+  AlertCircle,
+  FileText,
+  FileCode,
+  RotateCcw,
 } from 'lucide-react';
 
 export interface TournamentTrainingProps {
   tournament: HistoricalTournament;
+  rawRrsText?: string;
   initialBoardIndex?: number;
   onSelectBoard?: (boardNumber: number) => void;
+  onOpenAtBoardTable?: (board: HistoricalBoard) => void;
+}
+
+function triggerDownload(content: string, filename: string, mimeType = 'text/plain'): void {
+  if (typeof window === 'undefined') return;
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 export function TournamentTraining({
   tournament,
+  rawRrsText,
   initialBoardIndex = 0,
+  onOpenAtBoardTable,
 }: TournamentTrainingProps): ReactElement {
   const [activeBoardIdx, setActiveBoardIdx] = useState<number>(
     Math.max(0, Math.min(initialBoardIndex, tournament.boards.length - 1))
   );
 
-  // Bewaar aangepaste of gespeelde scores per bordnummer
-  const [userScores, setUserScores] = useState<Record<number, number>>({});
+  // Live toernooistand (rolling score accumulatie)
+  const [standing, setStanding] = useState<RollingTournamentStanding>(() =>
+    createInitialTournamentStanding(tournament.numBoards)
+  );
+
+  const [downloadModalOpen, setDownloadModalOpen] = useState<boolean>(false);
 
   // Active board
   const currentBoard: HistoricalBoard = tournament.boards[activeBoardIdx];
 
-  // Huidige score voor het actieve bord (gebruikersinvoer of historische target score)
-  const activeScoreNs = userScores[currentBoard.boardNumber] ?? currentBoard.scoreNs ?? 0;
+  // Gegevens van het gespeelde resultaat op dit specifieke bord (indien aanwezig)
+  const currentBoardResult = standing.results[currentBoard.boardNumber];
 
-  // Evalueer huidige score tegen de frequentiestaat van het bord
-  const freqResult: ScoreFrequencyResult = useMemo(() => {
-    return evaluateScoreAgainstFrequency(currentBoard, activeScoreNs);
-  }, [currentBoard, activeScoreNs]);
+  // Input state voor de score op dit bord
+  const [scoreInput, setScoreInput] = useState<number>(() => {
+    return currentBoardResult?.scoreNs ?? currentBoard.scoreNs ?? 0;
+  });
 
-  // Gemiddelde matchpoint score over alle reeds gespeelde/ingevoerde borden
-  const totalStats = useMemo(() => {
-    const scores = Object.keys(userScores).map(Number);
-    if (scores.length === 0) {
-      const defaultEvaluations = tournament.boards.map((b) =>
-        evaluateScoreAgainstFrequency(b, b.scoreNs ?? 0)
-      );
-      const avg =
-        defaultEvaluations.reduce((acc, r) => acc + r.matchpointPctNs, 0) /
-        (defaultEvaluations.length || 1);
-      return {
-        completedCount: 0,
-        averagePct: Math.round(avg * 10) / 10,
-      };
-    }
+  const [contractInput, setContractInput] = useState<string>(() => {
+    return currentBoardResult?.contract ?? currentBoard.contract ?? '3SA';
+  });
 
-    let sumPct = 0;
-    for (const b of tournament.boards) {
-      const score = userScores[b.boardNumber] ?? b.scoreNs ?? 0;
-      const res = evaluateScoreAgainstFrequency(b, score);
-      sumPct += res.matchpointPctNs;
-    }
-    const avg = sumPct / (tournament.boards.length || 1);
+  const [declarerInput, setDeclarerInput] = useState<'N' | 'S' | 'E' | 'W'>(() => {
+    return currentBoardResult?.declarer ?? currentBoard.declarer ?? 'S';
+  });
 
-    return {
-      completedCount: scores.length,
-      averagePct: Math.round(avg * 10) / 10,
-    };
-  }, [userScores, tournament]);
-
-  const handleScoreChange = (newScore: number) => {
-    setUserScores((prev) => ({
-      ...prev,
-      [currentBoard.boardNumber]: newScore,
-    }));
+  // Wanneer bord wisselt, synchroniseer formuliervelden
+  const handleSelectBoard = (newIdx: number) => {
+    setActiveBoardIdx(newIdx);
+    const targetBoard = tournament.boards[newIdx];
+    const existingResult = standing.results[targetBoard.boardNumber];
+    setScoreInput(existingResult?.scoreNs ?? targetBoard.scoreNs ?? 0);
+    setContractInput(existingResult?.contract ?? targetBoard.contract ?? '3SA');
+    setDeclarerInput(existingResult?.declarer ?? targetBoard.declarer ?? 'S');
   };
 
-  const handleResetScore = () => {
-    setUserScores((prev) => {
-      const copy = { ...prev };
-      delete copy[currentBoard.boardNumber];
-      return copy;
-    });
+  // Evalueer de huidige score tegen de frequentiestaat van het bord
+  const freqResult: ScoreFrequencyResult = useMemo(() => {
+    return evaluateScoreAgainstFrequency(currentBoard, scoreInput);
+  }, [currentBoard, scoreInput]);
+
+  // Sla behaalde score op in de rolling standing
+  const handleSaveResult = () => {
+    setStanding((prev) =>
+      recordBoardResult(prev, currentBoard, scoreInput, {
+        contract: contractInput,
+        declarer: declarerInput,
+      })
+    );
+  };
+
+  // Verwijder opgeslagen bordresultaat
+  const handleResetCurrentBoard = () => {
+    setStanding((prev) => resetBoardResult(prev, currentBoard.boardNumber));
+  };
+
+  // Reset complete toernooisessie
+  const handleResetAll = () => {
+    setStanding(resetAllResults(tournament.numBoards));
+  };
+
+  // Download handlers
+  const handleDownloadPbn = () => {
+    const pbn = exportTournamentResultsAsPbn(tournament, standing);
+    triggerDownload(pbn, `${tournament.id || 'toernooi'}.pbn`, 'application/x-bridge-pbn');
+    setDownloadModalOpen(false);
+  };
+
+  const handleDownloadJson = () => {
+    const json = exportTournamentResultsAsJson(tournament, standing);
+    triggerDownload(json, `${tournament.id || 'toernooi'}-uitslag.json`, 'application/json');
+    setDownloadModalOpen(false);
+  };
+
+  const handleDownloadRrs = () => {
+    if (rawRrsText) {
+      triggerDownload(rawRrsText, `${tournament.id || 'toernooi'}.rrs`, 'text/plain');
+    } else {
+      handleDownloadPbn();
+    }
+    setDownloadModalOpen(false);
   };
 
   return (
     <div data-testid="toernooi-trainingsmodus" className="space-y-6">
-      {/* Header & Toernooi Metadata Banner */}
-      <div className="p-6 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
+      {/* Vaste Live Rolling Percentage Header Banner */}
+      <div
+        data-testid="rolling-percentage-banner"
+        className="p-6 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl flex flex-wrap items-center justify-between gap-6"
+      >
+        <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <Trophy className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Historische Toernooimodus</span>
+            <span>Toernooimodus · Zuid Meespelen</span>
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-white">
-            {tournament.title}
+          <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            <span>{tournament.title}</span>
           </h2>
           <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>
@@ -114,75 +174,223 @@ export function TournamentTraining({
             )}
             <span aria-hidden="true">·</span>
             <span>
-              Aantal spellen: <strong className="text-white">{tournament.numBoards}</strong>
+              Totaal spellen: <strong className="text-white">{tournament.numBoards}</strong>
             </span>
             {tournament.pairsCount && (
               <>
                 <span aria-hidden="true">·</span>
                 <span>
-                  Parenveld: <strong className="text-white">{tournament.pairsCount} paren</strong>
+                  Deelnemers: <strong className="text-white">{tournament.pairsCount} paren</strong>
                 </span>
               </>
             )}
           </div>
         </div>
 
-        {/* Totaalscore Widget */}
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-slate-800 border border-slate-700 rounded-xl text-center space-y-0.5">
-            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-              Gemiddelde MP Score
+        {/* Live Rolling Score Stat Widget */}
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="p-3.5 bg-slate-800/90 border border-slate-700/80 rounded-xl text-center min-w-36 space-y-0.5">
+            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+              Voortschrijdend Gemiddelde
             </span>
-            <div className="text-lg font-bold font-mono text-emerald-400">
-              {totalStats.averagePct.toFixed(1).replace('.', ',')}%
+            <div className="text-2xl font-black font-mono text-emerald-400">
+              {standing.rollingPercentage.toFixed(1).replace('.', ',')}%
             </div>
+            <div className="text-[11px] font-medium text-slate-300">
+              {standing.performanceRating}
+            </div>
+          </div>
+
+          <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl text-xs space-y-1 min-w-32">
+            <div className="text-slate-400 text-[10px] font-mono uppercase">Voortgang</div>
+            <div className="font-bold text-white">
+              {standing.playedBoardsCount} / {standing.totalBoards} gespeeld
+            </div>
+            <div className="text-slate-400 text-[11px]">
+              Totaal MP%: {standing.totalMatchpointsPctSum.toFixed(1).replace('.', ',')}%
+            </div>
+          </div>
+
+          {/* Actieknoppen: Download & Reset */}
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              data-testid="download-bestand-btn"
+              onClick={() => setDownloadModalOpen(true)}
+              className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download Bestand</span>
+            </button>
+
+            {standing.playedBoardsCount > 0 && (
+              <button
+                type="button"
+                data-testid="reset-toernooistand-btn"
+                onClick={handleResetAll}
+                className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs transition-colors border border-slate-700 flex items-center justify-center gap-1 cursor-pointer"
+                title="Wist alle gespeelde scores van deze sessie"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset Stand</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Bord Selector Grid */}
-      <div data-testid="bord-selector-grid" className="p-4 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3">
+      {/* Download Modal / Dropdown Dialog */}
+      {downloadModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Download className="w-5 h-5 text-emerald-700" />
+                <h3 className="text-base font-bold text-slate-900">
+                  Toernooibestanden Downloaden
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDownloadModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600">
+              Download de actuele toernooigegevens inclusief al je gespeelde borden en het berekende
+              rolling percentage in je gewenste bestandsformaat:
+            </p>
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={handleDownloadPbn}
+                className="w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/50 transition-colors flex items-center justify-between text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <FileText className="w-5 h-5 text-emerald-700" />
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">PBN Formaat (.pbn)</div>
+                    <div className="text-[11px] text-slate-500">
+                      Multi-board bridge bestand inclusief gespeelde contracten en scores
+                    </div>
+                  </div>
+                </div>
+                <span className="text-xs font-mono font-bold text-emerald-700">.pbn</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadJson}
+                className="w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/50 transition-colors flex items-center justify-between text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <FileCode className="w-5 h-5 text-blue-700" />
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">Toernooistand JSON (.json)</div>
+                    <div className="text-[11px] text-slate-500">
+                      Volledige live stand, MP% analyse en uitslagen per bord
+                    </div>
+                  </div>
+                </div>
+                <span className="text-xs font-mono font-bold text-blue-700">.json</span>
+              </button>
+
+              {rawRrsText && (
+                <button
+                  type="button"
+                  onClick={handleDownloadRrs}
+                  className="w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/50 transition-colors flex items-center justify-between text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FileText className="w-5 h-5 text-purple-700" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">Origineel RRS (.rrs)</div>
+                      <div className="text-[11px] text-slate-500">
+                        Oorspronkelijk Franse simultaan bronbestand inclusief frequentiestaten
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-xs font-mono font-bold text-purple-700">.rrs</span>
+                </button>
+              )}
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setDownloadModalOpen(false)}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              >
+                Sluiten
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bord Selector Grid met Speelstatussen */}
+      <div
+        data-testid="bord-selector-grid"
+        className="p-4 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
+      >
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
             <Layers className="w-4 h-4 text-emerald-700" />
             <span>Selecteer Bord ({tournament.boards.length} beschikbaar)</span>
           </span>
-          <span className="text-xs text-slate-500 font-mono">
-            Bord {activeBoardIdx + 1} van {tournament.boards.length}
-          </span>
+          <div className="flex items-center gap-3 text-xs text-slate-500 font-mono">
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+              <span>Gespeeld ({standing.playedBoardsCount})</span>
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-slate-300 inline-block" />
+              <span>Open ({standing.unplayedBoardsCount})</span>
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2">
           {tournament.boards.map((b, idx) => {
             const isSelected = idx === activeBoardIdx;
-            const hasUserScore = userScores[b.boardNumber] !== undefined;
-            const score = userScores[b.boardNumber] ?? b.scoreNs ?? 0;
-            const evalRes = evaluateScoreAgainstFrequency(b, score);
+            const playRes = standing.results[b.boardNumber];
+            const isPlayed = playRes !== undefined;
 
             return (
               <button
                 key={b.boardNumber}
                 type="button"
-                onClick={() => setActiveBoardIdx(idx)}
+                onClick={() => handleSelectBoard(idx)}
                 className={`p-2 rounded-xl text-center border transition-all cursor-pointer flex flex-col items-center justify-center space-y-0.5 ${
                   isSelected
                     ? 'bg-emerald-700 text-white border-emerald-800 shadow-md ring-2 ring-emerald-500/30 font-bold'
-                    : hasUserScore
+                    : isPlayed
                     ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                <span className="text-xs font-mono font-bold">Bord {b.boardNumber}</span>
+                <div className="flex items-center gap-1 text-xs font-mono font-bold">
+                  {isPlayed && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                  <span>Bord {b.boardNumber}</span>
+                </div>
                 <span
                   className={`text-[10px] font-mono ${
                     isSelected
                       ? 'text-emerald-100'
-                      : evalRes.matchpointPctNs >= 50
-                      ? 'text-emerald-700 font-semibold'
-                      : 'text-amber-700 font-semibold'
+                      : isPlayed
+                      ? playRes.matchpointPctNs >= 50
+                        ? 'text-emerald-700 font-bold'
+                        : 'text-amber-700 font-bold'
+                      : 'text-slate-400'
                   }`}
                 >
-                  {evalRes.matchpointPctNs.toFixed(1).replace('.', ',')}%
+                  {isPlayed
+                    ? `${playRes.matchpointPctNs.toFixed(1).replace('.', ',')}%`
+                    : 'Open'}
                 </span>
               </button>
             );
@@ -190,9 +398,9 @@ export function TournamentTraining({
         </div>
       </div>
 
-      {/* Actief Bord Trainings-Arena */}
+      {/* Actief Bord Arena */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Kolom 1 & 2: Handverdeling & Score Simulator */}
+        {/* Kolom 1 & 2: Handverdeling & Interactief Meespelen */}
         <div className="lg:col-span-2 space-y-6">
           {/* Bord Detail Card */}
           <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl space-y-4">
@@ -207,11 +415,31 @@ export function TournamentTraining({
                 </span>
               </div>
 
-              {currentBoard.contract && (
-                <div className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-500/40 px-3 py-1 rounded-lg">
-                  Toernooiuitslag: {currentBoard.contract} door {currentBoard.declarer ?? 'Onbekend'}
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                {currentBoardResult ? (
+                  <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-lg flex items-center gap-1 font-mono">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Gespeeld ({currentBoardResult.matchpointPctNs.toFixed(1)}%)</span>
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold rounded-lg flex items-center gap-1 font-mono">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    <span>Nog niet gespeeld</span>
+                  </span>
+                )}
+
+                {/* Knop: Speel aan Kaartentafel */}
+                <button
+                  type="button"
+                  data-testid="speel-aan-kaartentafel-btn"
+                  onClick={() => onOpenAtBoardTable?.(currentBoard)}
+                  className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  title="Open dit bord direct in de Kaartentafel om hand voor hand na te spelen of met DDS te analyseren"
+                >
+                  <PlayCircle className="w-3.5 h-3.5" />
+                  <span>Speel aan Kaartentafel</span>
+                </button>
+              </div>
             </div>
 
             {/* 4 Handen Weergave */}
@@ -224,9 +452,15 @@ export function TournamentTraining({
               </div>
               <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
                 <div className="w-36 p-3 rounded-xl bg-slate-800 border border-slate-700 text-center">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase">Board {currentBoard.boardNumber}</div>
-                  <div className="text-sm font-bold text-white my-1">{currentBoard.contract ?? 'Vrij spel'}</div>
-                  <div className="text-[10px] text-emerald-400 font-mono">Gever: {currentBoard.dealer}</div>
+                  <div className="text-[10px] font-mono text-slate-400 uppercase">
+                    Board {currentBoard.boardNumber}
+                  </div>
+                  <div className="text-sm font-bold text-white my-1">
+                    {currentBoard.contract ?? 'Vrij spel'}
+                  </div>
+                  <div className="text-[10px] text-emerald-400 font-mono">
+                    Gever: {currentBoard.dealer}
+                  </div>
                 </div>
               </div>
               <div className="md:col-start-3 md:row-start-2">
@@ -238,55 +472,108 @@ export function TournamentTraining({
             </div>
           </div>
 
-          {/* Score Simulator & Vergelijker */}
+          {/* Interactieve Score Invoer & Vergelijker */}
           <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-emerald-700" />
                 <h3 className="text-sm font-bold text-slate-900 tracking-tight">
-                  Score Vergelijker &amp; Resultaat Input
+                  Hand voor Hand Resultaat Registratie (Zuid)
                 </h3>
               </div>
-              <button
-                type="button"
-                onClick={handleResetScore}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Herstel Toernooiscore</span>
-              </button>
+              {currentBoardResult && (
+                <button
+                  type="button"
+                  data-testid="wis-bordresultaat-btn"
+                  onClick={handleResetCurrentBoard}
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-1 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Wis Opgeslagen Score</span>
+                </button>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+              {/* Score Input */}
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider block">
-                  Actuele Score voor dit Bord:
-                </span>
-                <div className="flex items-center gap-3">
+                <label
+                  htmlFor="score-ns-input"
+                  className="text-xs font-semibold text-slate-700 uppercase tracking-wider block"
+                >
+                  Behaalde NZ-Score:
+                </label>
+                <div className="flex items-center gap-2">
                   <input
+                    id="score-ns-input"
                     type="number"
-                    value={activeScoreNs}
-                    onChange={(e) => handleScoreChange(Number(e.target.value))}
-                    className="w-32 px-3 py-2 text-sm font-mono font-bold bg-white border border-slate-300 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900"
+                    value={scoreInput}
+                    onChange={(e) => setScoreInput(Number(e.target.value))}
+                    className="w-28 px-3 py-1.5 text-sm font-mono font-bold bg-white border border-slate-300 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900"
                     placeholder="Score NS"
                   />
                   <span className="text-xs text-slate-500 font-mono">
-                    pt NS ({activeScoreNs >= 0 ? `+${activeScoreNs}` : activeScoreNs})
+                    pt ({scoreInput >= 0 ? `+${scoreInput}` : scoreInput})
                   </span>
                 </div>
               </div>
 
-              {/* Matchpoint Resultaat Badge */}
-              <div className="p-4 bg-emerald-50/80 border border-emerald-200 rounded-xl flex items-center gap-3">
-                <Award className="w-8 h-8 text-emerald-700 shrink-0" />
-                <div>
-                  <div className="text-base font-bold font-mono text-emerald-950">
-                    {freqResult.matchpointPctNs.toFixed(1).replace('.', ',')}% NS
-                  </div>
-                  <div className="text-xs text-emerald-800 font-medium">
-                    {freqResult.rankSummary}
+              {/* Contract & Leider Invoer */}
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                <label
+                  htmlFor="contract-input"
+                  className="text-xs font-semibold text-slate-700 uppercase tracking-wider block"
+                >
+                  Contract &amp; Leider:
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="contract-input"
+                    type="text"
+                    value={contractInput}
+                    onChange={(e) => setContractInput(e.target.value)}
+                    className="w-24 px-2 py-1.5 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900"
+                    placeholder="bijv. 3SA"
+                  />
+                  <select
+                    value={declarerInput}
+                    onChange={(e) => setDeclarerInput(e.target.value as 'N' | 'S' | 'E' | 'W')}
+                    aria-label="Leider"
+                    className="px-2 py-1.5 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900"
+                  >
+                    <option value="S">Zuid (Jij)</option>
+                    <option value="N">Noord</option>
+                    <option value="E">Oost</option>
+                    <option value="W">West</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Matchpoint Evaluatie & Opslaan Knop */}
+              <div className="p-4 bg-emerald-50/90 border border-emerald-200 rounded-xl space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Award className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <div>
+                      <div className="text-base font-bold font-mono text-emerald-950">
+                        {freqResult.matchpointPctNs.toFixed(1).replace('.', ',')}% NS
+                      </div>
+                      <div className="text-[11px] text-emerald-800 font-medium">
+                        {freqResult.rankSummary}
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  data-testid="sla-resultaat-op-btn"
+                  onClick={handleSaveResult}
+                  className="w-full py-1.5 px-3 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-xs"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Sla Resultaat Op</span>
+                </button>
               </div>
             </div>
           </div>
@@ -295,7 +582,10 @@ export function TournamentTraining({
         {/* Kolom 3: Frequentiestaat & Educatief Commentaar */}
         <div className="space-y-6">
           {/* Frequentiestaat Tabel Sectie */}
-          <div data-testid="frequentiestaat-sectie" className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3">
+          <div
+            data-testid="frequentiestaat-sectie"
+            className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-emerald-700" />
@@ -319,21 +609,33 @@ export function TournamentTraining({
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono">
                   {currentBoard.frequencies.map((row, idx) => {
-                    const isMatched = freqResult.matchedRow === row || row.scoreNs === activeScoreNs;
+                    const isMatched =
+                      freqResult.matchedRow === row || row.scoreNs === scoreInput;
 
                     return (
                       <tr
                         key={idx}
-                        onClick={() => handleScoreChange(row.scoreNs)}
+                        onClick={() => setScoreInput(row.scoreNs)}
                         className={`hover:bg-slate-50 cursor-pointer transition-colors ${
-                          isMatched ? 'bg-emerald-100/80 font-bold text-emerald-950' : 'text-slate-800'
+                          isMatched
+                            ? 'bg-emerald-100/80 font-bold text-emerald-950'
+                            : 'text-slate-800'
                         }`}
+                        title="Klik om deze score direct over te nemen"
                       >
                         <td className="py-1.5 px-2 font-semibold">{row.freq}</td>
-                        <td className="py-1.5 px-2 font-bold">{row.scoreNs >= 0 ? `+${row.scoreNs}` : row.scoreNs}</td>
-                        <td className="py-1.5 px-2 text-slate-600">{row.scoreEw >= 0 ? `+${row.scoreEw}` : row.scoreEw}</td>
-                        <td className="py-1.5 px-2 text-emerald-700 font-bold">{row.pctNs.toFixed(1).replace('.', ',')}%</td>
-                        <td className="py-1.5 px-2 text-slate-600">{row.pctEw.toFixed(1).replace('.', ',')}%</td>
+                        <td className="py-1.5 px-2 font-bold">
+                          {row.scoreNs >= 0 ? `+${row.scoreNs}` : row.scoreNs}
+                        </td>
+                        <td className="py-1.5 px-2 text-slate-600">
+                          {row.scoreEw >= 0 ? `+${row.scoreEw}` : row.scoreEw}
+                        </td>
+                        <td className="py-1.5 px-2 text-emerald-700 font-bold">
+                          {row.pctNs.toFixed(1).replace('.', ',')}%
+                        </td>
+                        <td className="py-1.5 px-2 text-slate-600">
+                          {row.pctEw.toFixed(1).replace('.', ',')}%
+                        </td>
                       </tr>
                     );
                   })}
@@ -343,7 +645,10 @@ export function TournamentTraining({
           </div>
 
           {/* Educatief Commentaar Sectie */}
-          <div data-testid="educatief-commentaar-sectie" className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3">
+          <div
+            data-testid="educatief-commentaar-sectie"
+            className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
+          >
             <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
               <BookOpen className="w-4 h-4 text-emerald-700" />
               <h3 className="text-sm font-bold text-slate-900 tracking-tight">

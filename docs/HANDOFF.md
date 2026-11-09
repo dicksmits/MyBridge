@@ -49,7 +49,7 @@ Eén feit, één plek. Wat hier niet staat, staat in:
 | UI: biedbox, speeltafel, spelflow, WBF-weergave, slagdelay, voorkeuren, kaartbeelden                                      | ✅                | 28–33, 43–49, 57–63 |
 | Kaartentafel als analyse- en evaluatiehub (spelhistorie, DDS-tabel, optimaal contract)                                    | ✅                | 72–74               |
 | Masterplan: Stoorgedrag op 1SA & Zwakke Twee (Landy, DONT & Lebensohl)                                                    | ✅                | 75-79               |
-| Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | in ontwikkeling  | 80-83               |
+| Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | in ontwikkeling  | 80-84               |
 |                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
@@ -96,6 +96,13 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 - **Doel:** Het leggen van de technische basis om een historisch toernooi (voorzien van spellen en officiële frequentiestaten) in te laden en stap voor stap te doorlopen in een trainingsmodus.
 
 - **Deliverables:** Data-structuur en koppelingslogica voor toernooifrequentiestaten en score-vergelijkingen binnen de analyse-omgeving.
+
+  
+  
+
+  Toegevoegd om af te ronden en compleet te maken:
+
+  #### Sessie 84 — Interactief Meespelen, Rolling Percentage & Downloadbare Imports
 
 ---
 

@@ -7,6 +7,7 @@ import { PbnModal } from './ui/components/PbnModal';
 import { ConventionManagerView } from './ui/components/ConventionManagerView';
 import { BookOpen, Award, CheckCircle } from 'lucide-react';
 import type { SpelState } from './types/pbn';
+import type { HistoricalBoard } from './engine/tournament/historicalTournament';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { setActiveGameId } from './store/gameHistoryStore';
 
@@ -48,6 +49,22 @@ export default function App(): ReactElement {
   const handleBekijkAnalyse = (gameId: string) => {
     setActiveGameId(gameId);
     setActieveTab('kaartentafel');
+  };
+
+  const handleSpeelHistorischBord = (board: HistoricalBoard) => {
+    setActueleSpelState({
+      event: 'Historisch Toernooi',
+      site: 'MyBridge App',
+      board: board.boardNumber,
+      dealer: board.dealer,
+      vulnerable: board.vulnerability,
+      deal: board.deal,
+      contract: board.contract,
+      declarer: board.declarer,
+      bids: board.bids,
+    });
+    setActieveTab('kaartentafel');
+    setRefreshKey((prev) => prev + 1);
   };
 
   const geverNl = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
@@ -98,7 +115,9 @@ export default function App(): ReactElement {
           />
         )}
 
-        {actieveTab === 'toernooien' && <TournamentView />}
+        {actieveTab === 'toernooien' && (
+          <TournamentView onOpenAtBoardTable={handleSpeelHistorischBord} />
+        )}
 
         {actieveTab === 'biedsystemen' && <ConventionManagerView />}
 

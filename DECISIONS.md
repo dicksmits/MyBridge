@@ -2129,6 +2129,43 @@ lint_applet     →  schoon
 
 - Geen openstaande punten voor Sessie 83.
 
+---
+
+### [2026-11-09] Sessie 84 — Interactief Meespelen (Zuid), Rolling Percentage & Downloadfunctie
+
+#### Wat is gedaan
+
+- **Rolling Score Engine (`src/engine/tournament/rollingScore.ts`):**
+  - Datastructuren `BoardPlayResult` en `RollingTournamentStanding`.
+  - Pure functies voor toernooistandbeheer: `createInitialTournamentStanding`, `recordBoardResult`, `resetBoardResult`, `resetAllResults`.
+  - Berekening van live `rollingPercentage` (voortschrijdend gemiddelde over alle tot dusver gespeelde spellen) en kwalitatieve `performanceRating` ten opzichte van het toernooiveld.
+  - Multi-board PBN 2.1 export (`exportTournamentResultsAsPbn`) inclusief gespeelde contracten, leiders en scores.
+  - JSON toernooistand export (`exportTournamentResultsAsJson`) met live statistieken en bordresultaten.
+- **UI Integratie Trainingsmodus (`src/ui/components/TournamentTraining.tsx`):**
+  - Vaste Live Rolling Percentage Header Banner (`data-testid="rolling-percentage-banner"`) met percentage, voortgang (`X/N gespeeld`), prestatielabel en sessieresetknop.
+  - Downloadknop (`data-testid="download-bestand-btn"`) en dialoog met opties voor `.pbn`, `.json` en `.rrs` downloads via de browser File/Blob API.
+  - Interactief borden-grid met kleurgecodeerde statusbadges: "Gespeeld" (groen met vinkje, score & MP%) vs "Open / Niet gespeeld" (neutraal).
+  - "Speel aan Kaartentafel"-knop (`data-testid="speel-aan-kaartentafel-btn"`): laadt het bord direct in de Kaartentafel met gever, kwetsbaarheid, contract en handverdeling.
+  - Hand voor hand resultaatregistratie: invoerveld voor behaalde score, contract & leider, en actieknop "Sla Resultaat Op" (`data-testid="sla-resultaat-op-btn"`).
+- **Koppeling in Applicatielaag (`src/ui/TournamentView.tsx`, `src/App.tsx`):**
+  - `TournamentView` accepteert `onOpenAtBoardTable` en geeft `DEFAULT_RRS_TOURNAMENT_TEXT` mee als `rawRrsText`.
+  - `App.tsx` koppelt `handleSpeelHistorischBord` aan de actieve spelstatus en schakelt direct over naar de Kaartentafel.
+- **Test-first Verificatie (Grondregel B2 & B4):**
+  - Unit- en component-tests geschreven in `test/historical-tournament-interactive.test.tsx` (100% pass).
+  - `npm run check` (`tsc --noEmit && vitest run`): Alle tests groen over alle suites, 0 typecheck errors.
+- **Documentatieplicht (Grondregel B8):**
+  - Document `docs/19_INTERACTIEF_MEESPELEN_ROLLING_PERCENTAGE.md` aangemaakt.
+
+#### Wat is besloten
+
+- **Live Rolling Percentage voor Toernooitraining**: Spelers krijgen direct na het invoeren of spelen van elk bord inzicht in hun geaccumuleerde gemiddelde en positie ten opzichte van het toernooiveld.
+- **Robuuste Downloadmogelijkheden**: Toernooien en behaalde resultaten kunnen altijd lokaal bewaard worden als PBN of JSON.
+
+#### Wat is open
+
+- Geen openstaande punten voor Sessie 84.
+
+
 
 
 

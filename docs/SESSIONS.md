@@ -93,7 +93,7 @@
 | 81     | Uitbreiden Importers voor .lin, .dlm & .rrs (inclusief test fixture)                                                 | 5          |                                                                             |
 | 82     | Stroomlijnen Kaartenscherm als Analysehub (DDS & Naspeel-ergonomie)                                                  | 4          |                                                                             |
 | 83     | Educatief Meespelen met Historische Toernooien & Frequentiestaten                                                    | 7          | Onaf                                                                        |
-|        |                                                                                                                      |            |                                                                             |
+| 84     | Interactief Meespelen (Zuid), Rolling Percentage & Downloadfunctie                                                   | 8          | Sessie 83 afgemaakt                                                         |
 |        |                                                                                                                      |            |                                                                             |
 |        |                                                                                                                      |            |                                                                             |
 |        |                                                                                                                      |            |                                                                             |

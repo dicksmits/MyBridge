@@ -9,6 +9,7 @@
 MyBridge is uitgegroeid van een fundamentele engine naar een geavanceerd bridgeplatform met spelverloop, scoring, toernooimodules, DDS-analyse en een modulaire `responseTree`-biedmotor. Nu de basis en de eerste serie verdedigende conventies staan, is het tijd om de horizon te verbreden. 
 
 Om de ontwikkeling behapbaar, afwisselend en doelgericht te houden, hanteren we vanaf heden een aantal vaste principes:
+
 - **Afwisseling in type werk:** Om de eentonigheid van conventie-programmering te breken, plannen we educatieve conventie-blokken in reeksen van maximaal 5 opeenvolgende sessies, afgewisseld met UI-, import/export- of netwerktaken.
 - **Architecturale consistentie:** Elke uitbreiding (zoals eigen biedsystemen of netwerkspel) bouwt voort op de bestaande TypeScript- en module-architectuur.
 - **Gebruiker centraal:** Zowel de serieuze wedstrijdspeler als de lerende bridger moet in haar/zijn behoeften worden bediend (strikte wedstrijdmodus versus educatieve training).
@@ -20,25 +21,33 @@ Om de ontwikkeling behapbaar, afwisselend en doelgericht te houden, hanteren we 
 De 15 wensen zijn gegroepeerd in vier hoofddomeinen die elkaar opvolgen en aanvullen:
 
 ### Domein A: Educatie, Conventies & Biedsysteembeheer (Wensen 1, 4, 5, 6)
+
 Het leren van conventies en lesbrieven is cruciaal voor de educatieve waarde van MyBridge, maar het programmeren hiervan is monotoon. 
+
 - **Conventie-cadans:** We beperken opeenvolgende conventie-sessies tot maximaal 5 per blok. Daarna schakelen we bewust over naar UI- of toernooitaken.
 - **Biedsysteembeheer & Configuratie:** We stappen af van hardcoded systeemopties. Via het **Biedsystemen-scherm** moet de speler per systeem (bijv. *Biedermeier Rood* of *Acol*) specifiek kunnen finetunen welke conventies aan- of uitstaan (bijv. DONT inschakelen en Multi-Landy uitschakelen).
 - **Eigen Systeemdefinitie & Sterke Klaveren:** Naast standaardnatuurlijke systemen (inclusief een robuust *Sterke Klaveren*-systeem) komt er een mechanisme en onderhoudsscherm om volledig eigen biedsystemen te definiëren en op te slaan.
 
 ### Domein B: Data-interoperabiliteit & Analyse (Wensen 2, 3, 8, 12, 15)
+
 Bridge leeft bij de gratie van uitwisselbare data en historische analyse.
+
 - **PBN-export & -import:** De PBN-export vanuit het Kaartenscherm wordt verrijkt zodat het volledige biedverloop en spelverloop correct en volgens standaard worden weggeschreven. Daarnaast wordt breder onderzoek gedaan naar importers/exporters voor bestandsformaten zoals `.lin` (Bridge Base Online), `.dlm` en `.rrs`.
 - **Stroomlijnen Kaartenscherm:** De Kaartentafel wordt verder geoptimaliseerd voor post-mortemanalyse, naspelen en het direct raadplegen van DDS-optimaalresultaten.
 - **Historische Toernooien naspelen ("Meespelen"):** De mogelijkheid om complete, reeds gespeelde toernooien (inclusief echte frequentiestaten en spellen) in te laden en als het ware 'na te spelen' tegen de feitelijke resultaten, verrijkt met educatief commentaar, afspeelhints en aanbevolen biedverloop. Dit sluit aan op de distributie en bundeling van toernooipakketten.
 
 ### Domein C: Multiplayer, Systeemkaarten & UI-Ergonomie (Wensen 7, 9, 14)
+
 Niet elke partij is een solo-oefening; bridge is een sociaal en interactief spel.
+
 - **Systeemkaarten aan de tafel:** In een omgeving met een mix van mensen en robots moeten spelers laagdrempelig de systeemkaart van hun tegenstanders of partner kunnen inzien — bijvoorbeeld door op een badge te klikken of via contextuele uitleg (alert-uitleg) door op een bod te klikken.
 - **Netwerkveiligheid & Multiplayer:** Spelen in een netwerk met meerdere mensen, robots en tafels vraagt een robuuste client-server architectuur. De nadruk ligt op *netwerksafe* opereren: geen bufferoverflows of kwetsbaarheden, en strikte anti-cheatmechanismen bij online vergelijking.
 - **Multiplatform & Responsiveness:** Om het bereik te vergroten wordt onderzocht hoe de UI kan worden gestroomlijnd voor tablets en smartphones, zodat het spel ook onderweg comfortabel speelbaar is.
 
 ### Domein D: Competitie- en Spelvormen (Wensen 10, 11, 13)
+
 Flexibiliteit in hoe je wilt spelen: van trainingssessie tot harde competitie.
+
 - **Toernooifuncties & Viertallen:** Verdere uitbreiding van de toernooiorchestratie (Swiss, Round Robin, paren- en viertallenschema's, rondes, live-tussenstanden en verfijnde parenschema's). Viertallenwedstrijden krijgen een volwaardige Open/Closed-kamer vergelijking (Cross-IMP / Butler aggregatie).
 - **Dubbele Modus (Wedstrijd vs. Training):** Een heldere scheiding (of instelbare modus) tussen *strikte wedstrijdmodus* (geen hulpmiddelen, geen undo, officiële scoring) en *training/learning* (met opties om slagen terug te nemen, hints te krijgen en biedverlopen te analyseren).
 
@@ -49,12 +58,48 @@ Flexibiliteit in hoe je wilt spelen: van trainingssessie tot harde competitie.
 Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische route van afwisselende fasen:
 
 1. **Fase 1: Fundament & Educatieve Blokken (Huidige fase)**
+
    - Afronden van de lopende serie verdedigende conventies (Lebensohl, zwakke twee storingen) — *maximaal 5 sessies achter elkaar*.
+   - Verdere "educatie" van biedmotor en afspel AI:
+     - Het doorontwikkelen van de biedmotor voor geavanceerde biedsystemen en correcties.
+     - Het trainen en verrijken van de afspel-AI en beslisbomen zodat robots en analyses nog realistischer en menselijker opereren in de Kaartentafel.
+
 2. **Fase 2: Data-integriteit & Kaartenscherm Verrijking**
+
    - Volledige PBN-export (bied- en spelverloop), importer-onderzoek (`.lin`, `.dlm`, `.rrs`) en het stroomlijnen van het Kaartenscherm voor analyse.
+
 3. **Fase 3: Biedsysteembeheer & Systeemkaarten UI**
+
    - Het Biedsystemen-scherm koppelen aan de `responseTree`-conventies, instelbaarheid per systeem (zoals DONT vs Multi-Landy), en het inzien van systeemkaarten aan de speeltafel.
+
 4. **Fase 4: Geavanceerde Competitievormen & Historische Toernooien**
+
    - Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.
+
 5. **Fase 5: Netwerkarchitectuur & Multiplatform**
+
    - Netwerksafe multiplayer en tablet/smartphone UI-optimalisatie.
+
+6. **Fase 6: Platform, Distributie, Branding & Juridische Integratie**
+
+   1. **Distributie & Content Ecosystem:**
+
+      - Realiseren van een robuust ecosysteem voor het dynamisch downloaden, beheren en importeren van externe toernooipakketten en spelinformatie.
+
+      - Naadloze ondersteuning voor het inladen van externe bronnen en simultaanbestanden (zoals `.rrs` archieven uit simulatiedossiers en BBO-wedstrijdlogs).
+
+   2. **Juridische & Compliance Kader:**
+
+      - Vaststellen van richtlijnen rondom fair use, databronnen en auteursrecht (waarbij de applicatie fungeert als een veilige import- en analysetool voor door de gebruiker zelf aangeleverde of openbaar toegankelijke bridge-data).
+
+      - Waarborgen dat externe toernooigegevens en commentaren (zoals Franstalige toelichtingen) correct en compliant binnen de trainingsomgeving worden verwerkt.
+
+   3. **Visuele Identiteit & Branding:**
+
+      - Ontwikkelen van een professionele huisstijl inclusief logo's, herkenbare scherm-achtergonden (zoals traditionele viltkleuren en moderne thema's) en een consistente look-and-feel voor zowel desktop als mobiele varianten.
+
+   4. **Internationalisering (i18n):**
+
+      - Inrichten van een flexibele vertaalstructuur voor de gebruikersinterface en het bridge-jargon.
+
+      - Ondersteuning voor meertalige bridge-commentaren en toernooiteksten (waaronder Nederlands, Frans en Engels), passend bij internationale simultaanwedstrijden.

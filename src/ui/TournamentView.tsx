@@ -8,7 +8,13 @@ import { TournamentTraining } from './components/TournamentTraining';
 import { createHistoricalTournamentFromRrs } from '../engine/tournament/historicalTournament';
 import { DEFAULT_RRS_TOURNAMENT_TEXT } from '../engine/tournament/defaultTournamentData';
 
-export function TournamentView(): ReactElement {
+import type { HistoricalBoard } from '../engine/tournament/historicalTournament';
+
+export interface TournamentViewProps {
+  onOpenAtBoardTable?: (board: HistoricalBoard) => void;
+}
+
+export function TournamentView({ onOpenAtBoardTable }: TournamentViewProps = {}): ReactElement {
   const [activeSubTab, setActiveSubTab] = useState<'training' | 'simulator'>('training');
   const [bewegingType, setBewegingType] = useState<'mitchell' | 'howell'>('howell');
   const [aantalTafels, setAantalTafels] = useState<number>(3);
@@ -85,7 +91,11 @@ export function TournamentView(): ReactElement {
       </div>
 
       {activeSubTab === 'training' ? (
-        <TournamentTraining tournament={defaultTournament} />
+        <TournamentTraining
+          tournament={defaultTournament}
+          rawRrsText={DEFAULT_RRS_TOURNAMENT_TEXT}
+          onOpenAtBoardTable={onOpenAtBoardTable}
+        />
       ) : (
         <div className="space-y-6">
           {/* Keuzepaneel voor toernooivorm */}
