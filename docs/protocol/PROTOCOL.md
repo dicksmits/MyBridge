@@ -11,19 +11,23 @@ Deel C — Sessietemplate	Kopieer en vul in bij de start van elke sessie.
 Deel D — Definition of Done	De poortwachter. Niets is af zonder dit.
 Deel E — Invarianten	Mag nooit breken. Bij twijfel: hier eerst kijken.
 
-*Deel A — Uitgangspunten*
-A1. Doel van het project
+# *Deel A — Uitgangspunten*
+
+### A1. Doel van het project
 
 MyBridge is een oefening in AI-ondersteunde softwareontwikkeling, met bridge als domein. Het is geen product, wordt niet uitgebaat, en wordt niet ondersteund. Het kan publiek beschikbaar worden gesteld of weggegeven.
 
 Dat verandert de prioriteiten wezenlijk:
 
-    Niet: marktaandeel, gebruikerswerving, concurrentie met bestaande bridgeprogramma's.
-    Wel: vakmanschap. Correctheid, transparantie, testbaarheid, documentatie, licentiehygiëne.
-    Meetlat: zou een professionele reviewer dit zonder wenkbrauwfronsen kunnen overnemen?
+- Niet: marktaandeel, gebruikerswerving, concurrentie met bestaande bridgeprogramma's.
+
+- Wel: vakmanschap. Correctheid, transparantie, testbaarheid, documentatie, licentiehygiëne.
+
+- Meetlat: zou een professionele reviewer dit zonder wenkbrauwfronsen kunnen overnemen?
 
 De naam "MyBridge" is een werknaam. Er is geen merkenrechtelijk onderzoek gedaan en dat is bewust: het project is niet commercieel. Wordt het ooit publiek, dan is een korte check alsnog verstandig.
-A2. Ontwerpfilosofie
+
+## A2. Ontwerpfilosofie
 
 Vijf principes, in volgorde van gewicht:
 
@@ -36,18 +40,22 @@ Vijf principes, in volgorde van gewicht:
 4. Klein en begrijpelijk boven slim en compact. Liever tien leesbare functies dan één elegante. Liever expliciet dan impliciet. De lezer is een toekomstige versie van jezelf.
 
 5. Regelgetrouw. De engine volgt de officiële spelregels en toernooistandaarden. Waar het programma afwijkt, wordt dat expliciet gedocumenteerd als keuze — niet stilzwijgend.
-   A3. Technische kaders
-   Aspect	Keuze	Reden
-   Taal	TypeScript, strict: true	Typeveiligheid is de eerste verdedigingslinie tegen AI-drift
-   Frontend	React + Vite	Snel, gangbaar, minimale configuratie
-   Backend	Géén	Alles client-side; geen server om te onderhouden
-   Desktop	Later: Tauri	Lichtgewicht alternatief voor Electron
-   Distributie	Statische hosting (GitHub Pages) + PWA	Offline-first, geen infrastructuur
-   Opslag	localStorage / IndexedDB	Lokaal, geen accounts
-   Verboden	any, @ts-ignore, eval, verborgen globale state	Elke uitzondering ondermijnt de typeveiligheid
 
-Afhankelijkheden: elke nieuwe dependency moet gerechtvaardigd worden in DECISIONS.md — wat het oplost, waarom zelf schrijven niet beter is, en onder welke licentie het valt. Standaard is: niet toevoegen.
-A4. Regelgeving en correctheid
+   ## A3. Technische kaders
+
+   | Aspect      | Keuze                                          | Reden                                                        |
+   | ----------- | ---------------------------------------------- | ------------------------------------------------------------ |
+   | Taal        | Typescript, strict: true                       | Typeveiligheid is de eerste verdedigingslinie tegen AI-drift |
+   | Frontend    | React + Vite                                   | Snel, gangbaar, minimale configuratie                        |
+   | Backend     | Géén                                           | Alles client-side; geen server om te onderhouden             |
+   | Desktop     | Later: Tauri                                   | Lichtgewicht alternatief voor Electron                       |
+   | Distributie | Statische hosting (GitHub Pages) + PWA         | Offline-first, geen infrastructuur                           |
+   | Opslag      | localStorage / IndexedDB                       | Lokaal, geen accounts                                        |
+   | Verboden    | any, @ts-ignore, eval, verborgen globale state | Elke uitzondering ondermijnt de typeveiligheid               |
+
+Afhankelijkheden: elke nieuwe dependency moet gerechtvaardigd worden in het sessierecord — wat het oplost, waarom zelf schrijven niet beter is, en onder welke licentie het valt. Standaard is: niet toevoegen.
+
+## A4. Regelgeving en correctheid
 
 Het programma volgt de officiële spelregels en toernooistandaarden. Inhoudelijk relevant zijn in elk geval:
 
@@ -119,30 +127,36 @@ Repo-indeling	Monorepo / enkele app	Bij een pure engine naast een UI is een src/
 CI	GitHub Actions	npm test + tsc --noEmit bij elke push. Goedkoop, en het maakt regressies zichtbaar zonder dat jij iets hoeft te doen.
 
 <!-- BEGIN SECTIE_B -->
+
 # Deel B — Grondregels
 
 Bindend. Bij conflict met een andere instructie wint dit document. 
 
 ### B1. Sessie-isolatie
 
-    Één taak per gesprek. Nooit doorwerken op een lang gesprek.
-    Context = alleen wat nodig is. Nooit het hele project aanleveren.
-    Sluit elke sessie af met een samenvatting die in DECISIONS.md gaat: wat is gedaan, wat is besloten, wat is open.
+- Één taak per gesprek. Nooit doorwerken op een lang gesprek.
+
+- Context = alleen wat nodig is. Nooit het hele project aanleveren.
+
+- Sluit elke sessie af met een sessierecord in docs/sessions/S###.md, in het formaat van het vorige record: wat is gedaan, wat is besloten, wat is open. Draai daarna npm run docs.
 
 ### B2. Test-first, verplicht
 
 De volgorde is niet onderhandelbaar:
 
-    Een test die faalt. Toon hem en toon waarom hij faalt.
-    Implementatie die hem laat slagen.
-    Niets anders. Geen extra features, geen opruimwerk, geen "meteen ook even".
+Een test die faalt. Toon hem en toon waarom hij faalt.
+Implementatie die hem laat slagen.
+Niets anders. Geen extra features, geen opruimwerk, geen "meteen ook even".
 
 ### B3. Scope
 
-    Maximaal één module per sessie.
-    Maximaal één bestand aanpassen, tenzij expliciet anders afgesproken.
-    Geen refactoring zonder testdekking op de code die je aanraakt.
-    Geen nieuwe dependency zonder rechtvaardiging in DECISIONS.md.
+- Maximaal één module per sessie.
+
+- Maximaal één bestand aanpassen, tenzij expliciet anders afgesproken.
+
+- Geen refactoring zonder testdekking op de code die je aanraakt.
+
+- Geen nieuwe dependency zonder rechtvaardiging in het sessierecord (sectie Besluiten).
 
 ### B4. Verificatie als poortwachter
 
@@ -151,8 +165,8 @@ De volgorde is niet onderhandelbaar:
 
 ### B5. Diff-only
 
-    Vraag alleen gewijzigde code, nooit hele bestanden. Hele bestanden terugkrijgen is hoe je ongemerkt regressies importeert.
-    Grote wijzigingen opsplitsen in meerdere kleine patches.
+ Vraag alleen gewijzigde code, nooit hele bestanden. Hele bestanden terugkrijgen is hoe je ongemerkt regressies importeert.
+Grote wijzigingen opsplitsen in meerdere kleine patches.
 
 ### B6. Nooit een test verzwakken
 
@@ -162,25 +176,33 @@ Een falende test betekent één van twee dingen: de implementatie is fout, of de
 
 Is de test werkelijk fout, dan:
 
-    Stop.
-    Leg uit waarom de test fout is.
-    Pas de test aan als bewuste, aparte wijziging, met vermelding in DECISIONS.md.
+1. Stop.
+
+2. Leg uit waarom de test fout is.
+
+3. Pas de test aan als bewuste, aparte wijziging, met vermelding in het sessierecord (sectie Besluiten).
 
 Een test die stilletjes meebeweegt met de code is geen test. Dit is precies het mechanisme waarmee eerdere trajecten zijn ontspoord.
 
 ### B7. Geen verzonnen API's
 
-    Gebruik uitsluitend functies, types en exports die daadwerkelijk bestaan in de aangeleverde bestanden.
-    Weet je een signatuur niet? Vraag erom in plaats van te gokken.
-    Verzin nooit bestandsnamen, functienamen, veldnamen of configuratie-opties.
-    Bij twijfel: zeg dat je het niet weet. Dat is altijd beter dan een plausible gok.
+- Gebruik uitsluitend functies, types en exports die daadwerkelijk bestaan in de aangeleverde bestanden.
+
+- Weet je een signatuur niet? Vraag erom in plaats van te gokken.
+
+- Verzin nooit bestandsnamen, functienamen, veldnamen of configuratie-opties.
+
+- Bij twijfel: zeg dat je het niet weet. Dat is altijd beter dan een plausible gok.
 
 ### B8. Documentatieplicht
 
-    Nieuwe module → nieuw document in /docs.
-    Gewijzigde functionaliteit → bestaand document bijwerken.
-    Elke ontwerpbeslissing → DECISIONS.md, met datum en reden.
-    Elke spelregelkeuze → expliciet benoemd, met bronverwijzing.
+- Nieuwe module → nieuw document in /docs.
+
+- Gewijzigde functionaliteit → bestaand document bijwerken.
+
+- Elke ontwerpbeslissing → sessierecord, sectie Besluiten, met reden. Elke besluitregel begint met het domein tussen blokhaken, bijvoorbeeld [ui].
+
+- Elke spelregelkeuze → expliciet benoemd, met bronverwijzing.
 
 Documentatie is geen nabewerking. Het is deel van de oplevering.
 
@@ -242,20 +264,18 @@ Bij vragen over bridgelogica: niet zelf zoeken of uitwerken. Eerst aan de archit
 - ❌ "Law 44D zegt dat een renonce elke kaart mag spelen, maar wat als er een double is?" → zelf zoeken
 - ✅ "Mag je na een double vrij kiezen bij een renonce?" → aan de architect vragen
 
-
-
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
+
 <!-- END SECTIE_B -->
 
-
-Deel C — Sessietemplate
+# Deel C — Sessietemplate
 
 Kopieer dit aan het begin van elke sessie.
 
 CONTEXT
 
 - Project: MyBridge
-- Bindend protocol: docs/00_UITGANGSPUNTEN_EN_PROTOCOL.md (Deel B)
+- Bindend protocol: docs/protocol/PROTOCOL.md (Deel B)
 - Relevante spec: [ALLEEN het betreffende fragment]
 - Bestaande interfaces: [ALLEEN de betreffende type-definities]
 
@@ -286,24 +306,32 @@ DEFINITIE VAN KLAAR
 - npm test is groen.
 - tsc --noEmit is schoon.
 - Geen bestanden buiten de opdracht gewijzigd.
-- DECISIONS.md bijgewerkt indien er iets besloten is.
+- Sessierecord docs/sessions/S###.md geschreven en npm run docs gedraaid.
 
-Deel D — Definition of Done
+# Deel D — Definition of Done
 
 Een taak is af als alle punten waar zijn:
 
-    Er was eerst een falende test.
-    De test slaagt nu, en is niet aangepast om dat te bereiken.
-    npm test is volledig groen — niet alleen de nieuwe test.
-    tsc --noEmit is schoon.
-    Geen bestanden buiten de opdracht gewijzigd.
-    Geen nieuwe dependency zonder vermelding in DECISIONS.md.
-    Betreffende documentatie bijgewerkt.
-    Invarianten uit Deel E zijn niet geschonden.
-    De wijziging is in één commit vastgelegd met een beschrijvende boodschap.
-    Elke geïmplementeerde spelregel draagt een geverifieerd wetartikel in het commentaar.
+- Er was eerst een falende test.
 
-Deel E — Invarianten
+- De test slaagt nu, en is niet aangepast om dat te bereiken.
+
+- npm test is volledig groen — niet alleen de nieuwe test.
+
+- tsc --noEmit is schoon.
+
+- Geen bestanden buiten de opdracht gewijzigd.
+
+- Geen nieuwe dependency zonder vermelding in het sessierecord.
+
+- Betreffende documentatie bijgewerkt.
+
+- Invarianten uit Deel E zijn niet geschonden.
+
+- De wijziging is in één commit vastgelegd met een beschrijvende boodschap.
+  Elke geïmplementeerde spelregel draagt een geverifieerd wetartikel in het commentaar.
+
+# Deel E — Invarianten
 
 Deze mogen nooit breken. Bij elke wijziging aan de engine: controleer ze.
 
@@ -354,7 +382,7 @@ Slot
 De winst van dit protocol zit niet in betere prompts. De winst zit hierin:
 
     De spec staat extern in documenten, niet in een gespreksgeschiedenis.
-    De spec is bevroren; wijzigingen gaan via DECISIONS.md.
+    De spec is bevroren; wijzigingen gaan via het sessierecord.
     De spec wordt gehandhaafd door tests die rood worden. Dat is een hard signaal, geen kwestie van oplettendheid.
     De scope is klein: één module, één bestand, één sessie.
 

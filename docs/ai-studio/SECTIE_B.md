@@ -4,24 +4,29 @@ Bindend. Bij conflict met een andere instructie wint dit document.
 
 ### B1. Sessie-isolatie
 
-    Één taak per gesprek. Nooit doorwerken op een lang gesprek.
-    Context = alleen wat nodig is. Nooit het hele project aanleveren.
-    Sluit elke sessie af met een samenvatting die in DECISIONS.md gaat: wat is gedaan, wat is besloten, wat is open.
+- Één taak per gesprek. Nooit doorwerken op een lang gesprek.
+
+- Context = alleen wat nodig is. Nooit het hele project aanleveren.
+
+- Sluit elke sessie af met een sessierecord in docs/sessions/S###.md, in het formaat van het vorige record: wat is gedaan, wat is besloten, wat is open. Draai daarna npm run docs.
 
 ### B2. Test-first, verplicht
 
 De volgorde is niet onderhandelbaar:
 
-    Een test die faalt. Toon hem en toon waarom hij faalt.
-    Implementatie die hem laat slagen.
-    Niets anders. Geen extra features, geen opruimwerk, geen "meteen ook even".
+Een test die faalt. Toon hem en toon waarom hij faalt.
+Implementatie die hem laat slagen.
+Niets anders. Geen extra features, geen opruimwerk, geen "meteen ook even".
 
 ### B3. Scope
 
-    Maximaal één module per sessie.
-    Maximaal één bestand aanpassen, tenzij expliciet anders afgesproken.
-    Geen refactoring zonder testdekking op de code die je aanraakt.
-    Geen nieuwe dependency zonder rechtvaardiging in DECISIONS.md.
+- Maximaal één module per sessie.
+
+- Maximaal één bestand aanpassen, tenzij expliciet anders afgesproken.
+
+- Geen refactoring zonder testdekking op de code die je aanraakt.
+
+- Geen nieuwe dependency zonder rechtvaardiging in het sessierecord (sectie Besluiten).
 
 ### B4. Verificatie als poortwachter
 
@@ -30,8 +35,8 @@ De volgorde is niet onderhandelbaar:
 
 ### B5. Diff-only
 
-    Vraag alleen gewijzigde code, nooit hele bestanden. Hele bestanden terugkrijgen is hoe je ongemerkt regressies importeert.
-    Grote wijzigingen opsplitsen in meerdere kleine patches.
+ Vraag alleen gewijzigde code, nooit hele bestanden. Hele bestanden terugkrijgen is hoe je ongemerkt regressies importeert.
+Grote wijzigingen opsplitsen in meerdere kleine patches.
 
 ### B6. Nooit een test verzwakken
 
@@ -41,25 +46,33 @@ Een falende test betekent één van twee dingen: de implementatie is fout, of de
 
 Is de test werkelijk fout, dan:
 
-    Stop.
-    Leg uit waarom de test fout is.
-    Pas de test aan als bewuste, aparte wijziging, met vermelding in DECISIONS.md.
+1. Stop.
+
+2. Leg uit waarom de test fout is.
+
+3. Pas de test aan als bewuste, aparte wijziging, met vermelding in het sessierecord (sectie Besluiten).
 
 Een test die stilletjes meebeweegt met de code is geen test. Dit is precies het mechanisme waarmee eerdere trajecten zijn ontspoord.
 
 ### B7. Geen verzonnen API's
 
-    Gebruik uitsluitend functies, types en exports die daadwerkelijk bestaan in de aangeleverde bestanden.
-    Weet je een signatuur niet? Vraag erom in plaats van te gokken.
-    Verzin nooit bestandsnamen, functienamen, veldnamen of configuratie-opties.
-    Bij twijfel: zeg dat je het niet weet. Dat is altijd beter dan een plausible gok.
+- Gebruik uitsluitend functies, types en exports die daadwerkelijk bestaan in de aangeleverde bestanden.
+
+- Weet je een signatuur niet? Vraag erom in plaats van te gokken.
+
+- Verzin nooit bestandsnamen, functienamen, veldnamen of configuratie-opties.
+
+- Bij twijfel: zeg dat je het niet weet. Dat is altijd beter dan een plausible gok.
 
 ### B8. Documentatieplicht
 
-    Nieuwe module → nieuw document in /docs.
-    Gewijzigde functionaliteit → bestaand document bijwerken.
-    Elke ontwerpbeslissing → DECISIONS.md, met datum en reden.
-    Elke spelregelkeuze → expliciet benoemd, met bronverwijzing.
+- Nieuwe module → nieuw document in /docs.
+
+- Gewijzigde functionaliteit → bestaand document bijwerken.
+
+- Elke ontwerpbeslissing → sessierecord, sectie Besluiten, met reden. Elke besluitregel begint met het domein tussen blokhaken, bijvoorbeeld [ui].
+
+- Elke spelregelkeuze → expliciet benoemd, met bronverwijzing.
 
 Documentatie is geen nabewerking. Het is deel van de oplevering.
 
@@ -120,7 +133,5 @@ Bij vragen over bridgelogica: niet zelf zoeken of uitwerken. Eerst aan de archit
 
 - ❌ "Law 44D zegt dat een renonce elke kaart mag spelen, maar wat als er een double is?" → zelf zoeken
 - ✅ "Mag je na een double vrij kiezen bij een renonce?" → aan de architect vragen
-
-
 
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
