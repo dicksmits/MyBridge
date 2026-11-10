@@ -2366,6 +2366,38 @@ In aansluiting op de toernooimodus en claimlogica verzoekt de gebruiker de integ
 #### Wat is open
 - Geen openstaande punten voor Sessie 89.
 
+---
+
+### Sessie 90 — De Engine & Constraint Solver voor de Hand & Scenario Composer (WBF Law 6E4 & Law 2)
+
+#### Context & Doel
+Om gerichte trainingshanden en lesbriefscenario's (zoals de NBB-lesbrieven) te genereren, is de fundamentele engine voor de Hand & Scenario Composer gebouwd (`src/engine/composer/handComposerEngine.ts`). De engine genereert snel en betrouwbaar valide bridgehanden en spellen op basis van ingestelde punten marges (HCP), minimale/maximale kleurlengtes en gefixeerde sleutelkaarten.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+- **Composer Engine & Constraint Solver (`src/engine/composer/handComposerEngine.ts`)**:
+  - `generateDeal(constraints)` / `generateHand(constraints)`: Genereert een volledig spel (Deal) met exact 52 unieke kaarten verdeeld over Noord, Oost, Zuid en West.
+  - Ondersteuning voor `hcpRange` per windrichting (`min` / `max` HCP).
+  - Ondersteuning voor `suitLength` per kleur en speler (`min` / `max` kleurlengte).
+  - Ondersteuning voor `fixedCards` per speler met `Kaart` objecten óf korte stringcode (bijv. `'AS'`, `'KH'`, `'10D'`, `'2C'`).
+  - **Twee-traps constraint solver**:
+    1. Snelle willekeurige verdeling van ongebruikte kaarten met behoud van gefixeerde sleutelkaarten en verificatie van kleurlengtes.
+    2. Gecontroleerde intra-suit HCP-swapping: corrigeert HCP-afwijkingen door kaarten uit *dezelfde* kleur tussen spelers te wisselen, waardoor reeds gevalideerde kleurlengtes 100% behouden blijven.
+  - Helper-functies: `normalizePlayer`, `parseCardInput`, `sortHand`, `matchesPlayerConstraints` en `dealMatchesConstraints`.
+- **Test-first Verificatie (`test/hand-composer-engine.test.ts`)**:
+  - Red-fase doorlopen: falende test geïmplementeerd en gecontroleerd.
+  - Green-fase voltooid: 4 uitgebreide unit tests geïmplementeerd ter validatie van gefixeerde sleutelkaarten, HCP marges en kleurlengtes, unieke 52-kaarten deckvalidatie (geen duplicaten) en string-notatie.
+- **Poortwachter & Kwaliteit (`npm run check`)**:
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `vitest run`: 83 test files passed, 851 tests passed.
+
+#### Wat is besloten
+- **Gefaseerde Constraint Solving**: Hand-generatie combineert shuffling met slimme intra-suit card-swaps. Dit garandeert dat zelfs zeldzame/strikte handcombinaties binnen milliseconden worden opgelost zonder time-outs.
+- **Universele Kaart- & Spelernotatie**: De engine accepteert zowel TypeScript `Kaart`/`Speler` types als mensvriendelijke string-codes ('AS', 'KH', 'Noord', 'South').
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 90.
+
+
 
 
 
