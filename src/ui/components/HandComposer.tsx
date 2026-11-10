@@ -6,6 +6,16 @@ import {
   type Deal,
 } from '../../types/cards';
 import type { SpelState } from '../../types/pbn';
+import type { Vulnerability } from '../../types/dealer';
+import type { DoubleDummyResultaat, ParScoreResultaat } from '../../types/double-dummy';
+import {
+  berekenDoubleDummySlagen,
+  berekenParScore,
+} from '../../engine/double-dummy';
+import {
+  bepaalOptimaalContract,
+  type DealOptimaalResultaat,
+} from '../../engine/ddsOptimalContract';
 import {
   generateDeal,
   type ComposerConstraints,
@@ -18,9 +28,20 @@ import {
   RANG_NEDERLANDS,
   isRodeKleur,
 } from '../bridgeConstants';
-import { Sliders, Sparkles, RotateCcw, Play, BarChart2, ShieldAlert } from 'lucide-react';
+import { Sliders, Sparkles, RotateCcw, BarChart2, ShieldAlert, Zap } from 'lucide-react';
+
+export interface ComposerSessionPayload {
+  deal: Deal;
+  boardNumber?: number;
+  dealer?: 'N' | 'E' | 'S' | 'W';
+  vulnerable?: Vulnerability;
+  ddsMatrix?: DoubleDummyResultaat;
+  parResultaat?: ParScoreResultaat;
+  optimaalContract?: DealOptimaalResultaat;
+}
 
 export interface HandComposerProps {
+  onStartSessieWithDeal?: (payload: ComposerSessionPayload) => void;
   onSpeelSpelState?: (spelState: SpelState) => void;
   onOpenOpKaartentafel?: (deal: Deal) => void;
 }
@@ -65,6 +86,7 @@ function maakStandaardConstraints(): Record<Speler, PlayerConstraints> {
 }
 
 export function HandComposer({
+  onStartSessieWithDeal,
   onSpeelSpelState,
   onOpenOpKaartentafel,
 }: HandComposerProps): ReactElement {
@@ -191,28 +213,51 @@ export function HandComposer({
     setFixedCardsMap(new Map());
     setFoutmelding(null);
     try {
-      const deal = generateDeal({ players: maakStandaardDeckConstraints() });
+      const deal = generateDeal({ players: maakStandaardConstraints() });
       setGeneratedDeal(deal);
     } catch {
       setGeneratedDeal(null);
     }
   };
 
-  function maakStandaardDeckConstraints() {
-    return maakStandaardConstraints();
-  }
-
-  const handleStartSpeeltafel = () => {
+  const handleStartSessie = () => {
     if (!actieveDeal) return;
-    const spelState: SpelState = {
-      event: 'Composer Gegenereerd Spel',
-      site: 'MyBridge Composer',
-      board: 1,
+
+    let ddsMatrix: DoubleDummyResultaat | undefined;
+    let parResultaat: ParScoreResultaat | undefined;
+    let optimaalContract: DealOptimaalResultaat | undefined;
+
+    try {
+      ddsMatrix = berekenDoubleDummySlagen(actieveDeal);
+      parResultaat = berekenParScore(actieveDeal, 'None');
+      optimaalContract = bepaalOptimaalContract(ddsMatrix, 'None');
+    } catch {
+      // Achtergrond DDS opvang
+    }
+
+    const payload: ComposerSessionPayload = {
+      deal: actieveDeal,
+      boardNumber: 1,
       dealer: 'N',
       vulnerable: 'None',
-      deal: actieveDeal,
+      ddsMatrix,
+      parResultaat,
+      optimaalContract,
     };
-    onSpeelSpelState?.(spelState);
+
+    if (onStartSessieWithDeal) {
+      onStartSessieWithDeal(payload);
+    } else if (onSpeelSpelState) {
+      const spelState: SpelState = {
+        event: 'Composer Gegenereerd Spel',
+        site: 'MyBridge Composer',
+        board: 1,
+        dealer: 'N',
+        vulnerable: 'None',
+        deal: actieveDeal,
+      };
+      onSpeelSpelState(spelState);
+    }
   };
 
   const handleOpenKaartentafel = () => {
@@ -232,10 +277,10 @@ export function HandComposer({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm">
             <Sliders className="w-4 h-4" />
-            <span>Hand & Scenario Composer</span>
+            <span>Hand &amp; Scenario Composer</span>
           </div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Ontwerp Gerichte Bridgehanden & Train Scenario&apos;s
+            Ontwerp Gerichte Bridgehanden &amp; Train Scenario&apos;s
           </h1>
           <p className="text-xs text-slate-500 max-w-2xl">
             Stel punten (HCP), minimale/maximale kleurlengtes en gefixeerde sleutelkaarten in per windrichting. De constraint-solver genereert direct een mathematisch valide spel.
@@ -504,7 +549,7 @@ export function HandComposer({
             data-testid="composer-preview-container"
             className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Gegenereerde Vierhanden Preview
@@ -514,26 +559,25 @@ export function HandComposer({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                {onSpeelSpelState && (
-                  <button
-                    type="button"
-                    data-testid="composer-play-btn"
-                    onClick={handleStartSpeeltafel}
-                    disabled={!actieveDeal}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer shadow-xs"
-                  >
-                    <Play className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400" />
-                    <span>Speel aan Speeltafel</span>
-                  </button>
-                )}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="composer-start-session-btn"
+                  onClick={handleStartSessie}
+                  disabled={!actieveDeal}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 transition-colors cursor-pointer shadow-xs rounded-lg"
+                >
+                  <Zap className="w-3.5 h-3.5 text-emerald-200 fill-emerald-200" />
+                  <span>Start Speel-/Biedsessie met dit bord</span>
+                </button>
+
                 {onOpenOpKaartentafel && (
                   <button
                     type="button"
                     data-testid="composer-analyse-btn"
                     onClick={handleOpenKaartentafel}
                     disabled={!actieveDeal}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs rounded-lg"
                   >
                     <BarChart2 className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Bekijk op Kaartentafel</span>

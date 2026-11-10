@@ -62,6 +62,11 @@ Statusoverzicht van UI-verbeteringen en wensen voor MyBridge.
   - Klikbare kaartfixatie-matrix voor sleutelkaarten met visuele speler-badges (`Z`, `N`, `O`, `W`).
   - Vierhanden preview layout met directe actieknoppen "Speel aan Speeltafel" en "Bekijk op Kaartentafel".
   - Geïntegreerd via de "Scenario Composer" navigatietab in de applicatie-header.
+- [x] **Directe Kaartentafel-Bridge & Evaluatie (Sessie 92)**:
+  - Prominente startknop "Start Speel-/Biedsessie met dit bord" in de HandComposer preview.
+  - Automatische achtergrond-initialisatie van Double Dummy Solver (DDS), par-score en optimaal contract voor de gecomponeerde deal.
+  - Naadloze overdracht van de deal naar de actieve speeltafel en kaartentafel voor bieden, spelen en claimen.
+
 
 
 

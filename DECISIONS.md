@@ -2426,6 +2426,36 @@ In aansluiting op de constraint solver motor uit Sessie 90 voegt Sessie 91 een i
 #### Wat is open
 - Geen openstaande punten voor Sessie 91.
 
+---
+
+### Sessie 92 — Directe Kaartentafel-Bridge & Evaluatie vanuit de Composer
+
+#### Context & Doel
+Het sluiten van de functionele brug tussen het componeerscherm (`HandComposer.tsx`) en de actieve speeltafel/kaartentafel (`GameTable.tsx` / `BoardTable.tsx`), inclusief automatische achtergrond-initialisatie van de Double Dummy Solver (DDS), par-score en optimale speellijnen.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+- **Composer Bridge & Prominente Actieknop (`src/ui/components/HandComposer.tsx`)**:
+  - `composer-start-session-btn`: `"Start Speel-/Biedsessie met dit bord"` prominent toegevoegd in de header van de preview-layout.
+  - **Achtergrond DDS & Par-score**: Bij het starten van de sessie roept de component direct `berekenDoubleDummySlagen`, `berekenParScore` en `bepaalOptimaalContract` aan en verpakt dit in een `ComposerSessionPayload`.
+  - Callback `onStartSessieWithDeal` geëxporteerd en gekoppeld.
+- **Applicatie-Routering & State-overdracht (`src/App.tsx`)**:
+  - `onStartSessieWithDeal` laadt de gecomponeerde deal (`north`, `east`, `south`, `west`), zet bordnummer, gever en kwetsbaarheid klaar en wisselt direct naar `'speeltafel'`, waar het spel klaarstaat om te bieden en spelen (inclusief claim-logica).
+- **Test-first Verificatie (`test/composer-to-table.test.tsx`)**:
+  - Red/Green TDD-cyclus doorlopen met 3 gerichte integratietests:
+    1. Aanwezigheid en rendering van `data-testid="composer-start-session-btn"`.
+    2. Correcte overdracht van handdata en pre-gecalculeerde DDS-data naar de sessie.
+    3. Automatische DDS- en Par-score initialisatie op willekeurig samengestelde spellen.
+- **Poortwachter-verificatie (`npm run check`)**:
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - Vitest: 85 test suites passed, 858 tests passed.
+
+#### Wat is besloten
+- **Directe Speelovergang met Achtergrond-DDS**: Een samengesteld bord kan zonder tussenstappen direct geopend worden in de actieve speelcyclus (`speeltafel`), terwijl de DDS-parscore op de achtergrond al klaarstaat voor evaluatie.
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 92.
+
+
 
 
 

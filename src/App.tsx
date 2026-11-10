@@ -184,8 +184,22 @@ export default function App(): ReactElement {
 
         {actieveTab === 'composer' && (
           <HandComposer
+            onStartSessieWithDeal={(payload) => {
+              setActiveTournamentBoard(null);
+              setActueleSpelState({
+                event: 'Composer Spel',
+                site: 'MyBridge App',
+                board: payload.boardNumber ?? 1,
+                dealer: payload.dealer ?? 'N',
+                vulnerable: payload.vulnerable ?? 'None',
+                deal: payload.deal,
+              });
+              setActieveTab('speeltafel');
+              setRefreshKey((prev) => prev + 1);
+            }}
             onSpeelSpelState={handleImporteerSpelState}
             onOpenOpKaartentafel={(deal) => {
+              setActiveTournamentBoard(null);
               setActueleSpelState({
                 event: 'Composer Spel',
                 site: 'MyBridge App',

@@ -47,7 +47,7 @@ describe('Sessie 91 — Hand & Scenario Composer UI & Preview', () => {
 
     // Preview-container en actieknoppen
     expect(html).toContain('data-testid="composer-preview-container"');
-    expect(html).toContain('data-testid="composer-play-btn"');
+    expect(html).toContain('data-testid="composer-start-session-btn"');
     expect(html).toContain('data-testid="composer-analyse-btn"');
   });
 });
