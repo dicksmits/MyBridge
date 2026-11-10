@@ -2221,6 +2221,7 @@ lint_applet     →  schoon
 ### Sessie 86 — Integratiebrug tussen Kaartentafel/Speeltafel en Toernooischerm
 
 #### Context & Doel
+
 Sessies 84 & 85 leverden de spoiler-vrije toernooimodus, RRS-frequentiestaten en rolling percentage op. Sessie 86 bouwt de state-bridge tussen de Speeltafel (`GameTable`) en het toernooischerm (`TournamentTraining`), zodat uitgespeelde borden automatisch worden geregistreerd in de `RollingTournamentStanding` en het actieve bord onthouden wordt bij navigatie.
 
 #### Uitgevoerde Wijzigingen & Architectuur
@@ -2237,11 +2238,13 @@ Sessies 84 & 85 leverden de spoiler-vrije toernooimodus, RRS-frequentiestaten en
   - 6 nieuwe integratietests geschreven en 100% groen, ter verificatie van bordcontextoverdracht, score-registratie in rolling standing, ScoreScreen knop en voortgangsbehoud zonder reset.
 
 #### Wat is besloten
+
 - **Score-overdracht**: Afgesloten spellen aan de Speeltafel vloeien direct door naar de toernooistand.
 - **Geheugen in Navigatie**: `App` is de single source of truth voor de actieve toernooistand en bord-index.
 - **Schone Dev Server**: `package.json` voorzien van zowel `dev` als `start` scripts ter ondersteuning van AI Studio dev-server herstarts.
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 86.
 
 ---
@@ -2249,6 +2252,7 @@ Sessies 84 & 85 leverden de spoiler-vrije toernooimodus, RRS-frequentiestaten en
 ### Sessie 87 — Integratiebrug, Voortgang & DDS-Fallback voor Toernooien (Afronding Pijler)
 
 #### Context & Doel
+
 Het toernooilandschap in MyBridge ondersteunde reeds RRS-frequentiestaten en de state-bridge tussen de Speeltafel en het toernooischerm. Sessie 87 sluit de toernooimodus-pijler definitief en robuust af door automatische DDS-par-score evaluatie in te bouwen voor pure PBN-toernooien (die geen RRS-frequentiestaten bevatten) en de volledige keten te testen.
 
 #### Uitgevoerde Wijzigingen & Architectuur
@@ -2266,10 +2270,12 @@ Het toernooilandschap in MyBridge ondersteunde reeds RRS-frequentiestaten en de 
     3. `TournamentTraining` het `dds-benchmark-card` rendert in plaats van een lege tabel.
 
 #### Wat is besloten
+
 - **Universele Evaluatie**: Elk toernooibord — met of zonder frequentiestaten — levert een objectieve, bruikbare trainings-evaluatie (officiële RRS matchpunten óf DDS par-benchmark).
 - **Afronding Pijler Toernooimodus**: De toernooimodus is hiermee voorlopig compleet, stabiel en volledig afgesloten.
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 87.
 
 ---
@@ -2277,6 +2283,7 @@ Het toernooilandschap in MyBridge ondersteunde reeds RRS-frequentiestaten en de 
 ### Sessie 87 (Extensie) — Multi-board PBN/RRS Import naar Toernooimodus & Bordenaantal-keuze
 
 #### Context & Doel
+
 Wanneer een gebruiker een PBN-, RRS-, LIN- of DLM-bestand met meerdere spellen importeerde via de Importeer-knop ("Importeer Spel / Bestand"), werd dit bestand voorheen enkel als enkelvoudig spel geladen op de Speeltafel. Er was geen mogelijkheid om het geïmporteerde multi-board toernooi in de Toernooimodus (`TournamentView`) te spelen en het gewenste aantal borden te kiezen.
 
 #### Uitgevoerde Wijzigingen & Architectuur
@@ -2300,10 +2307,12 @@ Wanneer een gebruiker een PBN-, RRS-, LIN- of DLM-bestand met meerdere spellen i
     2. `TournamentView` een geïmporteerd PBN toernooi laadt en alle borden met de bordenaantal-selector toont.
 
 #### Wat is besloten
+
 - **Directe Toernooimodus voor Geïmporteerde Bestanden**: Geïmporteerde bridge-bestanden met meerdere borden (PBN/RRS) zijn direct speelbaar in Toernooimodus met configureerbaar aantal borden en DDS-par evaluatie.
 - **Gebruikerskeuze**: De speler behoudt altijd de keuze om een multi-board bestand in Toernooimodus óf als enkel bord te spelen.
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 87 Extensie.
 
 ---
@@ -2311,6 +2320,7 @@ Wanneer een gebruiker een PBN-, RRS-, LIN- of DLM-bestand met meerdere spellen i
 ### Sessie 88 — Claim-Logica & DDS-Adjudicatie aan de Kaartentafel (WBF Law 68-71)
 
 #### Context & Doel
+
 Tijdens het afspelen aan de Kaartentafel en Speeltafel ontbrak de mogelijkheid om resterende slagen te claimen of af te staan (concessie). Sessie 88 voegt een robuuste claim-engine en UI-interactie toe op basis van WBF Laws 68–71, waarbij de Double Dummy Solver (DDS) fungeert als een objectieve wedstrijdleider (adjudicator) voor zowel menselijke spelers als robots.
 
 #### Uitgevoerde Wijzigingen & Architectuur
@@ -2330,10 +2340,12 @@ Tijdens het afspelen aan de Kaartentafel en Speeltafel ontbrak de mogelijkheid o
   - 7 gerichte unit/component tests geïmplementeerd ter verificatie van waterdichte claims (Law 68A/70), concessies (Law 69), afgewezen claims (Law 70), robot claims en UI-componenten.
 
 #### Wat is besloten
+
 - **DDS als Eerlijke Wedstrijdleider**: Claims worden uitsluitend goedgekeurd indien de DDS-adjudicator vaststelt dat de geclaimde slagen onder optimale tegenweer 100% gegarandeerd zijn.
 - **Robot Versnelling**: Robots claimen/concederen automatisch wanneer het restant 100% vaststaat, voor een vlotte en realistisch professionele speelervaring.
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 88.
 
 ---
@@ -2341,9 +2353,11 @@ Tijdens het afspelen aan de Kaartentafel en Speeltafel ontbrak de mogelijkheid o
 ### Sessie 89 — Integratie van NBB Biedregels (Herbieding van de Openaar) in de Biedmotor (WBF Law 18E & Law 40B)
 
 #### Context & Doel
+
 In aansluiting op de toernooimodus en claimlogica verzoekt de gebruiker de integratie van de NBB lesbrief richtlijnen (*Biedermeijer Groen 1: De herbieding van de openaar*) in de robot-biedmotor en de educatieve evaluatiemodule.
 
 #### Uitgevoerde Wijzigingen & Architectuur
+
 - **NBB Opener Herbieding Module (`src/engine/conventions/nbbOpenerRebid.ts`)**:
   - `analyseerOpenerHerbiedingSituatie`: Identificeert opener's herbiedingsituaties na 1-over-1, 2-over-1, 1SA en fitsteun op 2-niveau in een major.
   - `bepaalNbbOpenerHerbieding`: Implementeert NBB Biedermeijer Groen 1 richtlijnen voor opener's rebid in de 3 krachtzones:
@@ -2360,10 +2374,12 @@ In aansluiting op de toernooimodus en claimlogica verzoekt de gebruiker de integ
   - Red-fase en Green-fase doorlopen. 8 gerichte unit tests geïmplementeerd ter toetsing van 12-14 HCP minimum, 15-17 HCP medium sprongsteun, 18-19 HCP 2SA, Reversebieden (16+ HCP), Trialbods en NBB educatieve analysetoelichting.
 
 #### Wat is besloten
+
 - **NBB Biedermeijer Groen 1 Conformiteit**: De computer-tegenspelers en -partners bieden bij hun tweede beurt als opener strikt volgens de drie NBB krachtzones (12-14, 15-17, 18-19 HCP) en tonen NBB educatieve toelichting in het Bied-Analyse scherm.
 - **Reverse & Trialbod regels**: Reversebiedingen (16+ HCP) en Trialbods (manche-invitatie na fit op 2-niveau) worden herkend en geduid.
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 89.
 
 ---
@@ -2371,9 +2387,11 @@ In aansluiting op de toernooimodus en claimlogica verzoekt de gebruiker de integ
 ### Sessie 90 — De Engine & Constraint Solver voor de Hand & Scenario Composer (WBF Law 6E4 & Law 2)
 
 #### Context & Doel
+
 Om gerichte trainingshanden en lesbriefscenario's (zoals de NBB-lesbrieven) te genereren, is de fundamentele engine voor de Hand & Scenario Composer gebouwd (`src/engine/composer/handComposerEngine.ts`). De engine genereert snel en betrouwbaar valide bridgehanden en spellen op basis van ingestelde punten marges (HCP), minimale/maximale kleurlengtes en gefixeerde sleutelkaarten.
 
 #### Uitgevoerde Wijzigingen & Architectuur
+
 - **Composer Engine & Constraint Solver (`src/engine/composer/handComposerEngine.ts`)**:
   - `generateDeal(constraints)` / `generateHand(constraints)`: Genereert een volledig spel (Deal) met exact 52 unieke kaarten verdeeld over Noord, Oost, Zuid en West.
   - Ondersteuning voor `hcpRange` per windrichting (`min` / `max` HCP).
@@ -2391,10 +2409,12 @@ Om gerichte trainingshanden en lesbriefscenario's (zoals de NBB-lesbrieven) te g
   - `vitest run`: 83 test files passed, 851 tests passed.
 
 #### Wat is besloten
+
 - **Gefaseerde Constraint Solving**: Hand-generatie combineert shuffling met slimme intra-suit card-swaps. Dit garandeert dat zelfs zeldzame/strikte handcombinaties binnen milliseconden worden opgelost zonder time-outs.
 - **Universele Kaart- & Spelernotatie**: De engine accepteert zowel TypeScript `Kaart`/`Speler` types als mensvriendelijke string-codes ('AS', 'KH', 'Noord', 'South').
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 90.
 
 ---
@@ -2402,9 +2422,11 @@ Om gerichte trainingshanden en lesbriefscenario's (zoals de NBB-lesbrieven) te g
 ### Sessie 91 — De Composer UI & Preview Scherm voor Hand & Scenario's
 
 #### Context & Doel
+
 In aansluiting op de constraint solver motor uit Sessie 90 voegt Sessie 91 een intuïtieve visuele interface toe (`src/ui/components/HandComposer.tsx`). Hiermee kunnen gebruikers, spelers en cursusleiders via een overzichtelijk dashboard randvoorwaarden instellen per windrichting, sleutelkaarten visueel fixeren en het gegenereerde spel direct previewen en doorschakelen naar de Speeltafel of Kaartentafel.
 
 #### Uitgevoerde Wijzigingen & Architectuur
+
 - **HandComposer UI Component (`src/ui/components/HandComposer.tsx`)**:
   - **Windrichting Criteria**: Tabs/buttons per speler (Noord, Oost, Zuid, West) met min/max HCP invoervelden en min/max kleurlengte instellingen voor ♠, ♥, ♦, ♣.
   - **Kaartfixatie-matrix**: Visuele, klikbare matrix van alle kaarten (Aas, Heer, Vrouw, Boer, 10, 9..2) per kleur (♠, ♥, ♦, ♣) om sleutelkaarten aan spelers toe te wijzen met duidelijke speler-initialen badges (`Z`, `N`, `O`, `W`).
@@ -2421,9 +2443,11 @@ In aansluiting op de constraint solver motor uit Sessie 90 voegt Sessie 91 een i
   - `vitest run`: 84 test files passed, 855 tests passed.
 
 #### Wat is besloten
+
 - **Naadloze Cursus- & Scenario-integratie**: Scenario-compilaties kunnen met één klik direct doorgestuurd worden naar de Speeltafel (`GameTable`) voor spel/bieden of naar het AnalyseScherm (`BoardTable`) voor DDS-evaluatie.
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 91.
 
 ---
@@ -2431,9 +2455,11 @@ In aansluiting op de constraint solver motor uit Sessie 90 voegt Sessie 91 een i
 ### Sessie 92 — Directe Kaartentafel-Bridge & Evaluatie vanuit de Composer
 
 #### Context & Doel
+
 Het sluiten van de functionele brug tussen het componeerscherm (`HandComposer.tsx`) en de actieve speeltafel/kaartentafel (`GameTable.tsx` / `BoardTable.tsx`), inclusief automatische achtergrond-initialisatie van de Double Dummy Solver (DDS), par-score en optimale speellijnen.
 
 #### Uitgevoerde Wijzigingen & Architectuur
+
 - **Composer Bridge & Prominente Actieknop (`src/ui/components/HandComposer.tsx`)**:
   - `composer-start-session-btn`: `"Start Speel-/Biedsessie met dit bord"` prominent toegevoegd in de header van de preview-layout.
   - **Achtergrond DDS & Par-score**: Bij het starten van de sessie roept de component direct `berekenDoubleDummySlagen`, `berekenParScore` en `bepaalOptimaalContract` aan en verpakt dit in een `ComposerSessionPayload`.
@@ -2450,44 +2476,47 @@ Het sluiten van de functionele brug tussen het componeerscherm (`HandComposer.ts
   - Vitest: 85 test suites passed, 858 tests passed.
 
 #### Wat is besloten
+
 - **Directe Speelovergang met Achtergrond-DDS**: Een samengesteld bord kan zonder tussenstappen direct geopend worden in de actieve speelcyclus (`speeltafel`), terwijl de DDS-parscore op de achtergrond al klaarstaat voor evaluatie.
 
 #### Wat is open
+
 - Geen openstaande punten voor Sessie 92.
 
+---
 
+### [2026-11-10] Sessie 93: Single Source of Truth voor Sectie B (docs/protocol/PROTOCOL.md -> docs/ai-studio/SECTIE_B.md)
 
+#### Wat is gedaan
 
+- **Documentatiescript (`scripts/docs/sectieB.ts`)**:
+  - Pure functies `extractSectieB(protocolMd: string): string` en `isInSync(protocolMd: string, sectieBMd: string): boolean` gebouwd.
+  - Extraheert exact de inhoud tussen `<!-- BEGIN SECTIE_B -->` en `<!-- END SECTIE_B -->` uit `docs/protocol/PROTOCOL.md`.
+  - Normaliseert alle regeleinden naar LF (`\n`), verwijdert witruimte aan begin/einde en garandeert exact één afsluitende newline.
+  - Gooit een duidelijke `Error` bij ontbrekende markeringen, omgekeerde volgorde (END vóór BEGIN) of meervoudige markeringen.
+- **CLI Tool (`scripts/docs/build.ts`)**:
+  - Ondersteunt regeneratiemodus (`tsx scripts/docs/build.ts`) om `docs/ai-studio/SECTIE_B.md` direct te genereren.
+  - Ondersteunt check-modus (`tsx scripts/docs/build.ts --check`) met exit code 1 bij afwijkingen en exit code 0 bij synchroniciteit.
+- **Package.json Scripts**:
+  - Scripts `"docs:sectie-b": "tsx scripts/docs/build.ts"` en `"docs:check": "tsx scripts/docs/build.ts --check"` toegevoegd..
+- **Test-first Verificatie (`test/docs-sectieB.test.ts`)**:
+  - 9 tests geïmplementeerd die alle extractiegevallen, CRLF-normalisaties, error-condities, isInSync-vergelijkingen en een live bewakertest over de actuele repo-bestanden dekken.
+- **Poortwachter-verificatie**:
+  - `npm run check`: 100% groen (86 testbestanden, 867 tests geslaagd; `tsc --noEmit` schoon).
+  - `npm run docs:check`: Exit code 0 (`OK: "docs/ai-studio/SECTIE_B.md" is exact in sync met "docs/protocol/PROTOCOL.md"`).
+  - Regeneratie via `npm run docs:sectie-b` levert geen inhoudelijke wijzigingen op in `SECTIE_B.md`.
 
+#### Wat is besloten
 
+- **SECTIE_B wordt gegenereerd uit PROTOCOL, niet handmatig bewerkt**:
+  - *Reden*: Eerder raakten verschillende varianten van de instructies uit de pas doordat handmatige aanpassingen in aparte kopieën werden gedaan. Voortaan is `docs/protocol/PROTOCOL.md` (tussen de markeringen) de enige canonieke bron (Single Source of Truth).
+  - Handmatig bewerken van `docs/ai-studio/SECTIE_B.md` is niet meer toegestaan; wijzigingen worden uitsluitend in `docs/protocol/PROTOCOL.md` aangebracht en via `npm run docs:sectie-b` gesynchroniseerd.
+- **Nieuwe devDependency: `tsx` ^4.23.15 (lokale repo)**:
+  - *Wat het oplost*: draait de TypeScript-documentatiescripts in `scripts/docs/` zonder aparte build-stap.
+  - *Waarom niet zelf schrijven*: een TypeScript-runner zelf bouwen heeft geen toegevoegde waarde. `vite-node` is alleen een ongedeclareerde sub-dependency van Vitest en dus geen betrouwbare basis.
+  - *Licentie*: MIT (geverifieerd met `npm view tsx license`).
+  - *Opmerking*: de AI Studio-omgeving had `tsx` al (andere `package.json`, zie HANDOFF §5: lokaal bewust Vite 5.4, TypeScript 5.6 en Vitest 2).
 
+#### Wat is open
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+- Integratie van `npm run docs:check` in het overkoepelende `npm run check` script (gepland voor een latere sessie).
