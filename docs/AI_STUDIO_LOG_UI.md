@@ -57,6 +57,12 @@ Statusoverzicht van UI-verbeteringen en wensen voor MyBridge.
   - Constraint solver motor (`handComposerEngine.ts`) voor generatie van valide 52-kaarten deals op basis van HCP marges, kleurlengten per speler en gefixeerde sleutelkaarten.
   - Twee-traps constraint solving (random sampling + intra-suit HCP-swaps) voor bliksemsnelle verwerking (< 50 ms).
   - Volledige testdekking en voorbereiding voor de UI Scenario Composer interface.
+- [x] **Composer UI & Preview Scherm (Sessie 91)**:
+  - Visueel componeerscherm (`HandComposer.tsx`) met windrichting-tabs (Noord, Oost, Zuid, West), HCP-marges en min/max kleurlengte-invoer.
+  - Klikbare kaartfixatie-matrix voor sleutelkaarten met visuele speler-badges (`Z`, `N`, `O`, `W`).
+  - Vierhanden preview layout met directe actieknoppen "Speel aan Speeltafel" en "Bekijk op Kaartentafel".
+  - Geïntegreerd via de "Scenario Composer" navigatietab in de applicatie-header.
+
 
 
 

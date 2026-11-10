@@ -2397,6 +2397,36 @@ Om gerichte trainingshanden en lesbriefscenario's (zoals de NBB-lesbrieven) te g
 #### Wat is open
 - Geen openstaande punten voor Sessie 90.
 
+---
+
+### Sessie 91 — De Composer UI & Preview Scherm voor Hand & Scenario's
+
+#### Context & Doel
+In aansluiting op de constraint solver motor uit Sessie 90 voegt Sessie 91 een intuïtieve visuele interface toe (`src/ui/components/HandComposer.tsx`). Hiermee kunnen gebruikers, spelers en cursusleiders via een overzichtelijk dashboard randvoorwaarden instellen per windrichting, sleutelkaarten visueel fixeren en het gegenereerde spel direct previewen en doorschakelen naar de Speeltafel of Kaartentafel.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+- **HandComposer UI Component (`src/ui/components/HandComposer.tsx`)**:
+  - **Windrichting Criteria**: Tabs/buttons per speler (Noord, Oost, Zuid, West) met min/max HCP invoervelden en min/max kleurlengte instellingen voor ♠, ♥, ♦, ♣.
+  - **Kaartfixatie-matrix**: Visuele, klikbare matrix van alle kaarten (Aas, Heer, Vrouw, Boer, 10, 9..2) per kleur (♠, ♥, ♦, ♣) om sleutelkaarten aan spelers toe te wijzen met duidelijke speler-initialen badges (`Z`, `N`, `O`, `W`).
+  - **Genereer & Preview**: Knop "Genereer Spel" die de `handComposerEngine` aanroept. Duidelijke foutmelding-banner (`composer-error-banner`) bij mathematisch onmogelijke criteria.
+  - **Vierhanden Preview Layout**: Toont het gegenereerde 52-kaarten spel in de klassieke kompas-layout via 4 `HandView` componenten, inclusief actieknoppen "Speel aan Speeltafel" en "Bekijk op Kaartentafel".
+- **Koppeling in Applicatie (`src/ui/Header.tsx` & `src/App.tsx`)**:
+  - Nieuwe navigatietab `"Scenario Composer"` toegevoegd in `Header.tsx` (`ActieveTab = 'composer'`).
+  - In `App.tsx` gekoppeld zodat gegenereerde spellen direct aan de Speeltafel gespeeld of op de Kaartentafel geanalyseerd kunnen worden.
+- **Test-first Verificatie (`test/hand-composer-ui.test.tsx`)**:
+  - Red-fase doorlopen: falende test gecontroleerd.
+  - Green-fase voltooid: 4 component-tests geïmplementeerd ter toetsing van de container, speler-tabs, HCP/kleurlengte invoer, kaartfixatie-matrix en vierhanden preview.
+- **Poortwachter & Kwaliteit (`npm run check`)**:
+  - `tsc --noEmit`: 100% schoon (0 errors, 0 warnings).
+  - `vitest run`: 84 test files passed, 855 tests passed.
+
+#### Wat is besloten
+- **Naadloze Cursus- & Scenario-integratie**: Scenario-compilaties kunnen met één klik direct doorgestuurd worden naar de Speeltafel (`GameTable`) voor spel/bieden of naar het AnalyseScherm (`BoardTable`) voor DDS-evaluatie.
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 91.
+
+
 
 
 

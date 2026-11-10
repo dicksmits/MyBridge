@@ -5,6 +5,7 @@ import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
 import { PbnModal } from './ui/components/PbnModal';
 import { ConventionManagerView } from './ui/components/ConventionManagerView';
+import { HandComposer } from './ui/components/HandComposer';
 import { BookOpen, Award, CheckCircle } from 'lucide-react';
 import type { SpelState } from './types/pbn';
 import type { HistoricalBoard, HistoricalTournament } from './engine/tournament/historicalTournament';
@@ -180,6 +181,23 @@ export default function App(): ReactElement {
         )}
 
         {actieveTab === 'biedsystemen' && <ConventionManagerView />}
+
+        {actieveTab === 'composer' && (
+          <HandComposer
+            onSpeelSpelState={handleImporteerSpelState}
+            onOpenOpKaartentafel={(deal) => {
+              setActueleSpelState({
+                event: 'Composer Spel',
+                site: 'MyBridge App',
+                board: 1,
+                dealer: 'N',
+                vulnerable: 'None',
+                deal,
+              });
+              setActieveTab('kaartentafel');
+            }}
+          />
+        )}
 
         {actieveTab === 'over' && (
           <div className="max-w-3xl mx-auto space-y-6">
