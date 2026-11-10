@@ -52,6 +52,13 @@ Eén feit, één plek. Wat hier niet staat, staat in:
 | Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | ✅                | 80-87               |
 | Claim-Logica & DDS-Adjudicatie aan de Kaartentafel                                                                        | ✅                | 88                  |
 | NBB Lesnbrief Groen 1 - herbieding openaar                                                                                | ✅                | 89                  |
+| De Spelsituatie & Hand Composer (MyBridge)                                                                                | in progress      | 90-92               |
+|                                                                                                                           |                  |                     |
+|                                                                                                                           |                  |                     |
+|                                                                                                                           |                  |                     |
+|                                                                                                                           |                  |                     |
+|                                                                                                                           |                  |                     |
+|                                                                                                                           |                  |                     |
 |                                                                                                                           |                  |                     |
 
 Per-sessie detail en testaantallen: `docs/SESSIONS.md` en `DECISIONS.md`.
