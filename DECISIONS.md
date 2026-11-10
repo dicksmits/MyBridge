@@ -2336,6 +2336,36 @@ Tijdens het afspelen aan de Kaartentafel en Speeltafel ontbrak de mogelijkheid o
 #### Wat is open
 - Geen openstaande punten voor Sessie 88.
 
+---
+
+### Sessie 89 — Integratie van NBB Biedregels (Herbieding van de Openaar) in de Biedmotor (WBF Law 18E & Law 40B)
+
+#### Context & Doel
+In aansluiting op de toernooimodus en claimlogica verzoekt de gebruiker de integratie van de NBB lesbrief richtlijnen (*Biedermeijer Groen 1: De herbieding van de openaar*) in de robot-biedmotor en de educatieve evaluatiemodule.
+
+#### Uitgevoerde Wijzigingen & Architectuur
+- **NBB Opener Herbieding Module (`src/engine/conventions/nbbOpenerRebid.ts`)**:
+  - `analyseerOpenerHerbiedingSituatie`: Identificeert opener's herbiedingsituaties na 1-over-1, 2-over-1, 1SA en fitsteun op 2-niveau in een major.
+  - `bepaalNbbOpenerHerbieding`: Implementeert NBB Biedermeijer Groen 1 richtlijnen voor opener's rebid in de 3 krachtzones:
+    - *Minimum (12-14 HCP)*: 2-niveau fitsteun, 1SA evenwichtig, herhaling van 6-kaart op 2-niveau, of tweede kleur op 2-niveau (non-reverse).
+    - *Medium (15-17 HCP)*: 3-niveau sprongsteun met 4-kaart fit, sprongherbieding eigen 6-kaart op 3-niveau, of Trialbod (manche-invitatie na fit).
+    - *Maximum (18-19 HCP)*: 2SA sprongherbieding evenwichtig, 4-niveau directe manchesteun met fit, of Reversebod (16+ HCP, 5+ lower suit / 4+ higher suit op 2-niveau, 1-ronde forcing).
+  - Exporteert `NBB_OPENER_HERBIEDING_CONVENTIE` als `ModulaireConventie` met `responseTree` en `naarConventieFamilie()`.
+- **Integratie in Biedmotor & Educatieve Analyse (`src/engine/biddingEngine.ts` & `src/engine/biddingAnalysis.ts`)**:
+  - `NBB_OPENER_HERBIEDING_CONVENTIE` geregistreerd in `ALLE_MODULAIRE_CONVENTIES` en `STANDAARD_BIEDERMEIJER_ROOD.families`.
+  - `genereerBiedAnalyse` & `bepaalBiedHerkomst` gekoppeld aan NBB Biedermeijer Groen 1 educatieve toelichtingen voor de speler.
+- **Verfijning Blackwood Situation Trigger (`src/engine/conventions/blackwoodConvention.ts`)**:
+  - `isBlackwoodSituation` aangescherpt: RKC Blackwood 4SA vereist dat er een fit is afgesproken of dat het bod op niveau 2-3 plaatsvindt, waardoor valse positieve 4SA biedingen bij 1-over-1 antwoorden worden voorkomen.
+- **Test-first Verificatie (`test/nbb-bidding-rules.test.ts`)**:
+  - Red-fase en Green-fase doorlopen. 8 gerichte unit tests geïmplementeerd ter toetsing van 12-14 HCP minimum, 15-17 HCP medium sprongsteun, 18-19 HCP 2SA, Reversebieden (16+ HCP), Trialbods en NBB educatieve analysetoelichting.
+
+#### Wat is besloten
+- **NBB Biedermeijer Groen 1 Conformiteit**: De computer-tegenspelers en -partners bieden bij hun tweede beurt als opener strikt volgens de drie NBB krachtzones (12-14, 15-17, 18-19 HCP) en tonen NBB educatieve toelichting in het Bied-Analyse scherm.
+- **Reverse & Trialbod regels**: Reversebiedingen (16+ HCP) en Trialbods (manche-invitatie na fit op 2-niveau) worden herkend en geduid.
+
+#### Wat is open
+- Geen openstaande punten voor Sessie 89.
+
 
 
 

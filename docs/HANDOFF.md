@@ -51,7 +51,7 @@ Eén feit, één plek. Wat hier niet staat, staat in:
 | Masterplan: Stoorgedrag op 1SA & Zwakke Twee (Landy, DONT & Lebensohl)                                                    | ✅                | 75-79               |
 | Blok-specificatie: PBN Export, Importers & Kaartentafel Verfijning                                                        | ✅                | 80-87               |
 | Claim-Logica & DDS-Adjudicatie aan de Kaartentafel                                                                        | ✅                | 88                  |
-|                                                                                                                           |                  |                     |
+| NBB Lesnbrief Groen 1 - herbieding openaar                                                                                | ✅                | 89                  |
 |                                                                                                                           |                  |                     |
 
 Per-sessie detail en testaantallen: `docs/SESSIONS.md` en `DECISIONS.md`.
@@ -71,7 +71,7 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 
 ## 4. Volgende stap
 
-Bridgelessen aan de AI's
+Tools: Spellen samenstellen
 
 ## 5. Technische keuzes
 

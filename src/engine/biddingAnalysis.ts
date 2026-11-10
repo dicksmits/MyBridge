@@ -48,6 +48,11 @@ function biedKleurNaarCardsKleur(kleur?: BiedKleur): CardsKleur | undefined {
   }
 }
 
+import {
+  analyseerOpenerHerbiedingSituatie,
+  bepaalNbbOpenerHerbieding,
+} from './conventions/nbbOpenerRebid';
+
 /**
  * Bepaalt de 3-laags herkomst en besluitvorming van een uitgebracht bod
  * conform de architectuur van Module 3 (Biedsysteem, Conventiefamilie, Atomaire Regel).
@@ -76,6 +81,41 @@ export function bepaalBiedHerkomst(
     laatsteBiedingPartner: partnerBod,
     fase: context.fase ?? context.ronde ?? (context.biedverloop?.length === 1 ? 'eerste_antwoord' : 'opening'),
   };
+
+  // 0. Controleer NBB Herbieding van de Openaar situaties
+  const nbbSituatie = analyseerOpenerHerbiedingSituatie(effectieveContext);
+  if (nbbSituatie) {
+    const nbbBod = bepaalNbbOpenerHerbieding(hand, effectieveContext);
+    if (
+      nbbBod &&
+      nbbBod.type === bod.type &&
+      nbbBod.niveau === bod.niveau &&
+      nbbBod.kleur === bod.kleur
+    ) {
+      return {
+        type: nbbBod.alert ? 'conventie' : 'natuurlijk',
+        regelId: 'nbb_opener_herbieding',
+        regelNaam: 'Herbieding van de openaar',
+        familieId: 'nbb_opener_herbieding',
+        familieNaam: 'NBB Biedermeijer Groen 1',
+        beschrijving: bod.uitleg ?? nbbBod.uitleg ?? 'NBB Biedermeijer Groen 1: Herbieding van de openaar',
+        niveau: 1,
+      };
+    }
+    if (bod.type === BodType.Bod) {
+      return {
+        type: bod.alert ? 'conventie' : 'natuurlijk',
+        regelId: 'nbb_opener_herbieding',
+        regelNaam: bod.alert ? 'Reversebod (NBB)' : 'Herbieding van de openaar',
+        familieId: 'nbb_opener_herbieding',
+        familieNaam: 'NBB Biedermeijer Groen 1',
+        beschrijving:
+          bod.uitleg ??
+          `NBB Biedermeijer Groen 1: Herbieding van de openaar (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
+        niveau: 1,
+      };
+    }
+  }
 
   // 1. Zoek eerst of een ingeschakelde conventieregel uit het actieve systeem dit bod verklaart
   for (const familie of systeem.families) {

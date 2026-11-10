@@ -3,18 +3,39 @@
 |-- DECISIONS.md
 |-- docs
 |   |-- 00_PRINCIPLES_AND_PROTOCOL.md
-|   |-- 03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
-|   |-- 04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
+|   |-- AI beschrijvingen catalog
+|   |   |-- 03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
+|   |   |-- 04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
+|   |   |-- 05_AI_HANDENTELLING_EN_PLAN_VAN_AANPAK.md
+|   |   |-- 06_MODULAIRE_CONVENTIES_EN_INFORMATIEDOUBLET.md
+|   |   |-- 07_CONVENTIE_INVENTARISATIE_EN_RESPONSE_TREES.md
+|   |   |-- 08_KAARTENTAFEL_ANALYSEHUB_EN_SPELHISTORIE.md
+|   |   |-- 09_KAARTENTAFEL_DDS_EN_OPTIMAAL_CONTRACT.md
+|   |   |-- 10_DYNAMISCHE_KAARTMARKERING_EN_DDS.md
+|   |   |-- 11_VERDEDIGENDE_CONVENTIES_TEGEN_1SA_LANDY_EN_DONT.md
+|   |   |-- 12_MULTI_LANDY_CONVENTIE_TEGEN_1SA.md
+|   |   |-- 13_LEBENSOHL_CONVENTIE_NA_1SA.md
+|   |   |-- 14_ZWAKKE_TWEE_STOORGEDRAG_EN_LEAPING_LEBENSOHL.md
+|   |   |-- 15_VOLWAARDIGE_PBN_EXPORT_VANAF_KAARTENTAFEL.md
+|   |   |-- 16_EXTERNE_IMPORTERS_LIN_DLM_RRS.md
+|   |   |-- 17_KAARTENTAFEL_NASPEEL_DDS_ANALYSEHUB.md
+|   |   |-- 18_HISTORISCHE_TOERNOOIEN_EN_FREQUENTIESTAAT.md
+|   |   |-- 19_INTERACTIEF_MEESPELEN_ROLLING_PERCENTAGE.md
+|   |   `-- 20_SPOILER_VRIJE_TOERNOOIMODUS.md
 |   |-- Architectuur documenten
 |   |   |-- Architectuur - Afspel en AI.md
-|   |   |-- Architectuur - deel 2.md
-|   |   `-- architectuur_document_module_3_bied_dsl_tactiek.md
+|   |   |-- architectuur_deel_2_md.md
+|   |   |-- architectuur_document_module_3_bied_dsl_tactiek.md
+|   |   `-- WBF-2017LawsofDuplicateBridge.pdf
 |   |-- archive
+|   |   |-- Architectuur - deel 2.md
 |   |   |-- DECISIONS_SESSIONS_01_35.md
 |   |   `-- SECTIE_B.md
 |   |-- BUGS_ARCHIVE.md
 |   |-- HANDOFF.md
+|   |-- project_roadmap_future_vision-2026-11-08.md
 |   |-- SECTIE_B.md
+|   |-- SESSIONS.md
 |   |-- TODO_UI.md
 |   `-- tree.txt
 |-- index.html
@@ -829,17 +850,37 @@
 |   |-- engine
 |   |   |-- ai
 |   |   |   |-- ddsStrategy.ts
+|   |   |   |-- handCounting.ts
 |   |   |   |-- index.ts
+|   |   |   |-- planVanAanpak.ts
 |   |   |   `-- playPipeline.ts
 |   |   |-- biddingAnalysis.ts
 |   |   |-- biddingEngine.ts
 |   |   |-- biddingTactics.ts
 |   |   |-- bidding.ts
+|   |   |-- bridge
+|   |   |   `-- claimEngine.ts
 |   |   |-- conventions
+|   |   |   |-- blackwoodConvention.ts
+|   |   |   |-- conventionTypes.ts
+|   |   |   |-- dontConvention.ts
+|   |   |   |-- fourthSuitConvention.ts
+|   |   |   |-- index.ts
+|   |   |   |-- informationalDouble.ts
+|   |   |   |-- jacobyConvention.ts
 |   |   |   |-- jacobyRules.ts
+|   |   |   |-- landyConvention.ts
+|   |   |   |-- lebensohlConvention.ts
+|   |   |   |-- muiderbergConvention.ts
+|   |   |   |-- multiLandyConvention.ts
+|   |   |   |-- nbbOpenerRebid.ts
 |   |   |   |-- overcallRules.ts
 |   |   |   |-- preemptRules.ts
-|   |   |   `-- staymanRules.ts
+|   |   |   |-- staymanConvention.ts
+|   |   |   |-- staymanRules.ts
+|   |   |   `-- weakTwoInterference.ts
+|   |   |-- ddsCardEvaluation.ts
+|   |   |-- ddsOptimalContract.ts
 |   |   |-- dealer.ts
 |   |   |-- double-dummy.ts
 |   |   |-- evaluator.ts
@@ -866,6 +907,10 @@
 |   |   |   |-- gameTable.ts
 |   |   |   `-- index.ts
 |   |   |-- team-scoring.ts
+|   |   |-- tournament
+|   |   |   |-- defaultTournamentData.ts
+|   |   |   |-- historicalTournament.ts
+|   |   |   `-- rollingScore.ts
 |   |   |-- tournament-orchestration.ts
 |   |   |-- tournament.ts
 |   |   |-- wasm
@@ -876,11 +921,14 @@
 |   |-- index.css
 |   |-- index.tsx
 |   |-- main.tsx
+|   |-- store
+|   |   `-- gameHistoryStore.ts
 |   |-- types
 |   |   |-- bidding.ts
 |   |   |-- cards.ts
 |   |   |-- dealer.ts
 |   |   |-- double-dummy.ts
+|   |   |-- gameHistory.ts
 |   |   |-- howell-movements.ts
 |   |   |-- pair-movements.ts
 |   |   |-- pair-scoring.ts
@@ -904,17 +952,25 @@
 |   |   |   |-- BiddingAnalysisModal.tsx
 |   |   |   |-- BiddingBox.tsx
 |   |   |   |-- BiddingHistory.tsx
+|   |   |   |-- ClaimModal.tsx
 |   |   |   |-- ConventionManagerView.tsx
 |   |   |   |-- GameTable.tsx
 |   |   |   |-- PbnModal.tsx
 |   |   |   |-- PlayerPreferencesModal.tsx
 |   |   |   |-- PlayTable.tsx
-|   |   |   `-- ScoreScreen.tsx
+|   |   |   |-- ScoreScreen.tsx
+|   |   |   `-- TournamentTraining.tsx
 |   |   |-- HandView.tsx
 |   |   |-- Header.tsx
 |   |   `-- TournamentView.tsx
 |   `-- utils
 |       |-- cardAssets.ts
+|       |-- importers
+|       |   |-- detectImporter.ts
+|       |   |-- dlmImporter.ts
+|       |   |-- index.ts
+|       |   |-- linImporter.ts
+|       |   `-- rrsImporter.ts
 |       `-- playerPreferences.ts
 |-- test
 |   |-- ai-play-pipeline.test.ts
@@ -930,13 +986,28 @@
 |   |-- bidding.test.ts
 |   |-- bidding-ui-koppeling.test.tsx
 |   |-- card-assets.test.tsx
+|   |-- claim-engine.test.tsx
+|   |-- convention-blackwood.test.ts
+|   |-- convention-fourth-suit.test.ts
+|   |-- convention-informational-double.test.ts
+|   |-- convention-jacoby.test.ts
+|   |-- convention-landy-dont.test.ts
+|   |-- convention-lebensohl.test.ts
 |   |-- convention-manager-view.test.tsx
+|   |-- convention-muiderberg.test.ts
+|   |-- convention-multi-landy.test.ts
+|   |-- convention-stayman.test.ts
+|   |-- convention-weak-two-interference.test.ts
+|   |-- dds-card-evaluation.test.ts
+|   |-- dds-optimal-contract.test.ts
 |   |-- dds-strategy.test.ts
+|   |-- dds-wasm-audit.test.ts
 |   |-- dealer.test.ts
 |   |-- double-dummy.test.ts
 |   |-- empty.test.ts
 |   |-- evaluator.test.ts
 |   |-- fixtures
+|   |   |-- 100813R_1108.rrs
 |   |   |-- 17th European Youth Team Championships.pbn
 |   |   |-- Internet World Bridge Championships (Boston).pbn
 |   |   |-- optimum_play.pbn -> OptimumPlayTable.pbn
@@ -945,14 +1016,29 @@
 |   |   |-- OptimumResultTable.pbn
 |   |   `-- Spring Festival May 1970 - Cleveland, OH.pbn
 |   |-- game-flow.test.tsx
+|   |-- game-history-store.test.ts
 |   |-- game-table.test.ts
+|   |-- historical-tournament-interactive.test.tsx
+|   |-- historical-tournament-spoiler.test.tsx
+|   |-- historical-tournament.test.ts
+|   |-- historical-tournament-ui.test.tsx
 |   |-- howell-movements.test.ts
+|   |-- importers-external.test.ts
 |   |-- integration.test.ts
+|   |-- kaartentafel-analyse.test.tsx
+|   |-- kaartentafel-dds-markering.test.tsx
+|   |-- kaartentafel-dds-optimaal.test.tsx
+|   |-- kaartentafel-history.test.tsx
+|   |-- nbb-bidding-rules.test.ts
 |   |-- pair-movements.test.ts
 |   |-- pair-scoring.test.ts
 |   |-- pair-tournament-orchestration.test.ts
+|   |-- pbn-export-full.test.ts
+|   |-- pbn-import-hub.test.tsx
 |   |-- pbn.test.ts
+|   |-- play-ai-planning.test.ts
 |   |-- play-ai-third-hand.test.ts
+|   |-- play-ai-trumps.test.ts
 |   |-- players.test.ts
 |   |-- play-hand-visibility.test.tsx
 |   |-- play-noord-fixed-ui.test.tsx
@@ -974,10 +1060,11 @@
 |   |-- shuffle.test.ts
 |   |-- swiss.test.ts
 |   |-- team-scoring.test.ts
+|   |-- tournament-bridge-integration.test.tsx
 |   |-- tournament-orchestration.test.ts
 |   |-- tournament.test.ts
 |   `-- wedstrijd-scoring.test.ts
 |-- tsconfig.json
 `-- vite.config.ts
 
-42 directories, 939 files
+47 directories, 1021 files

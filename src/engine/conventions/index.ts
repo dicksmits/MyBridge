@@ -18,6 +18,7 @@ import { DONT_CONVENTIE } from './dontConvention';
 import { MULTI_LANDY_CONVENTIE } from './multiLandyConvention';
 import { LEBENSOHL_CONVENTIE } from './lebensohlConvention';
 import { WEAK_TWO_INTERFERENCE_CONVENTIE } from './weakTwoInterference';
+import { NBB_OPENER_HERBIEDING_CONVENTIE } from './nbbOpenerRebid';
 
 export * from './conventionTypes';
 export * from './staymanConvention';
@@ -31,6 +32,7 @@ export * from './dontConvention';
 export * from './multiLandyConvention';
 export * from './lebensohlConvention';
 export * from './weakTwoInterference';
+export * from './nbbOpenerRebid';
 
 /**
  * Lijst van alle actieve modulaire conventies in MyBridge.
@@ -47,12 +49,14 @@ export * from './weakTwoInterference';
  * 9. Multi Landy (Compleet verdedigingsschema tegen 1SA met 2♣, 2♦, 2♥, 2♠ en 2SA)
  * 10. Lebensohl (2NT Wachtbod & zwakke/inviterende/mancheforcing takken na verstoorde 1SA)
  * 11. Zwakke Twee Stoorgedrag & Leaping Lebensohl (4♣/4♦ sprongbieden over vijandelijke zwakke 2-opening)
+ * 12. NBB Herbieding van de Openaar (Officiële NBB Biedermeijer Groen 1 richtlijnen)
  */
 export const ALLE_MODULAIRE_CONVENTIES: readonly ModulaireConventie[] = [
   STAYMAN_CONVENTIE,
   JACOBY_CONVENTIE,
   INFORMATIEDOUBLET_CONVENTIE,
   MUIDERBERG_CONVENTIE,
+  NBB_OPENER_HERBIEDING_CONVENTIE,
   BLACKWOOD_CONVENTIE,
   VIERDE_KLEUR_CONVENTIE,
   LANDY_CONVENTIE,

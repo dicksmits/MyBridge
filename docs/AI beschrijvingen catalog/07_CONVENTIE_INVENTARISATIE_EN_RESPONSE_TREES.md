@@ -1,8 +1,8 @@
 # Conventie-Inventarisatie & Modulaire Response Tree Architectuur
 
-**Sessie:** 69  
-**Datum:** 2026-11-07  
-**Wettelijke kaders:** WBF Laws of Duplicate Bridge 2017: Law 18B (Calls Permitted), Law 40 (Partnership Understandings).
+**Sessie:** 89  
+**Datum:** 2026-11-09  
+**Wettelijke kaders:** WBF Laws of Duplicate Bridge 2017: Law 18B (Calls Permitted), Law 18E (Rank of the Denominations), Law 40 (Partnership Understandings), Law 40B.
 
 ---
 
@@ -94,8 +94,9 @@ Onderstaande inventarisatielijst geeft een exact overzicht van alle geregistreer
 * **Categorie:** `slemconventies`
 * **Status:** Actief (ingeschakeld in Biedermeijer Rood, SAYC, Acol)
 * **Wettelijke basis:** WBF Law 40 (Partnership Understandings)
-* **Trigger (`appliesTo`):**
+* **Trigger (`appliesTo` / `isBlackwoodSituation`):**
   - Partner heeft een kleurbod gedaan op niveau 1–3, en speler bezit $\ge 14$ HCP.
+  - *Aangescherpt (Sessie 89):* Op 1-niveau is 4SA uitsluitend toegestaan na een bewezen fit (`context.eigenVorigBod?.kleur === partnerBod.kleur`). Hiermee wordt voorkomen dat een standaard 1-over-1 antwoord (bijv. 1♦ na 1♣) onterecht 4SA Blackwood uitlokt.
 * **Response Tree (`responseTree`):**
   1. `rkc_blackwood_4sa` (Vraager): Biedt **4SA** (alert: true) als azen/keycard vraagbod na bewezen fit (prioriteit: 120).
 
@@ -118,9 +119,30 @@ Onderstaande inventarisatielijst geeft een exact overzicht van alle geregistreer
 
 ---
 
+### 2.7 NBB Herbieding van de Openaar (`nbb_opener_herbieding`)
+
+* **ID / Naam:** `nbb_opener_herbieding` | NBB Herbieding van de Openaar
+* **Categorie:** `overig`
+* **Status:** Actief (ingeschakeld in Biedermeijer Rood, NBB Biedermeijer Groen 1)
+* **Wettelijke basis:** WBF Law 18E (Rank of the Denominations) & Law 40B (Special Partnership Understandings), NBB Biedermeijer Groen Lesbrief 1
+* **Trigger (`appliesTo` / `analyseerOpenerHerbiedingSituatie`):**
+  - Opener heeft geopend op 1-niveau in een kleur (`openingsBod.niveau === 1`), partner antwoordde (1-over-1, 2-over-1, 1SA of major fitsteun), en de tegenstanders hebben niet tussengeboden (`!context.isCompetitief`).
+* **Response Tree (`responseTree`):**
+  1. `nbb_opener_trialbod` (Opener): Biedt 3-niveau zijkleur als **trialbod** (manche-invitatie na 2-major fitsteun) met 15–17 HCP en 4+ zijkleur (prioriteit: 110).
+  2. `nbb_opener_reverse` (Opener): Biedt 2-niveau hogere rang zijkleur als **reversebod** (alert: true, 16+ HCP, 5+ kaart openingskleur, 4+ kaart hogere zijkleur, 1-ronde forcing) (prioriteit: 105).
+  3. `nbb_opener_fit_steun` (Opener): Biedt fitsteun met 4-kaart fit in responder's kleur:
+     - 12–14 HCP (Minimum): Steun op 2-niveau (prioriteit: 100).
+     - 15–17 HCP (Medium): Sprongsteun op 3-niveau (prioriteit: 100).
+     - 18–19 HCP (Maximum): Directe manchesteun op 4-niveau (prioriteit: 100).
+  4. `nbb_opener_sa_herbieding` (Opener): Herbiedingen in Sans Atout:
+     - 12–14 HCP (Minimum): Herbiedt 1SA (of past na 1SA bijbod) bij evenwichtige hand.
+     - 18–19 HCP (Maximum): Sprongherbieding 2SA bij evenwichtige hand.
+
+---
+
 ## 3. Integratie in de Biedmotor (`src/engine/biddingEngine.ts`)
 
 De evaluatievolgorde in `kiesBieding(hand, context, opties, systeem)` is gestroomlijnd:
-1. **Modulaire Conventies:** `evalueerModulaireConventies(hand, context, systeem.families)` evalueert de actieve modulaire conventies op basis van hun `appliesTo` triggers en `evaluate` / `responseTree` functies.
+1. **Modulaire Conventies:** `evalueerModulaireConventies(hand, context, systeem.families)` evalueert de actieve modulaire conventies op basis van hun `appliesTo` triggers en `evaluate` / `responseTree` functies in `ALLE_MODULAIRE_CONVENTIES` (waar `NBB_OPENER_HERBIEDING_CONVENTIE` prioriteit heeft vóór `BLACKWOOD_CONVENTIE`).
 2. **Conventiefamilies Fallback:** Evalueert eventuele overige conventieregels.
 3. **Natuurlijke Biedmotor Fallback:** Valt terug op de natuurlijke biedlogica (`beoordeelNatuurlijkeOpening`, `bepaalAntwoordOpOpening`, `bepaalVolgbod`, `bepaalCompetitiefBod`).

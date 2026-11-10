@@ -52,6 +52,7 @@ import {
   STAYMAN_CONVENTIE,
   JACOBY_CONVENTIE,
   INFORMATIEDOUBLET_CONVENTIE,
+  NBB_OPENER_HERBIEDING_CONVENTIE,
   evalueerModulaireConventies,
 } from './conventions';
 
@@ -1003,6 +1004,7 @@ export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
     FAMILIE_VOLGBODEN,
     FAMILIE_INFORMATIEDOUBLET,
     FAMILIE_SLEMCONVENTIES,
+    NBB_OPENER_HERBIEDING_CONVENTIE.naarConventieFamilie!(),
   ],
 };
 

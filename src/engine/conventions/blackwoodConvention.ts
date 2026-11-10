@@ -39,12 +39,17 @@ export function isBlackwoodSituation(context: BiedContext): boolean {
     return false;
   }
 
-  // Moet een kleurbod betreffen op niveau 1-3
+  // Moet een kleurbod betreffen op niveau 2-3 (of niveau 1 alleen bij bewezen fit)
   if (partnerBod.isSansAtout || partnerBod.kleur === BiedKleur.SansAtout) {
     return false;
   }
 
   const niveau = partnerBod.niveau ?? 1;
+  // Een 1-niveau antwoord van partner zonder bewezen fit is een 1-over-1 bod, geen slem-uitnodiging
+  if (niveau === 1 && context.eigenVorigBod?.kleur !== partnerBod.kleur) {
+    return false;
+  }
+
   return niveau >= 1 && niveau <= 3;
 }
 
