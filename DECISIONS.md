@@ -2553,6 +2553,38 @@ Het sluiten van de functionele brug tussen het componeerscherm (`HandComposer.ts
 #### Wat is open
 - Geen.
 
+---
+
+### [2026-11-10] Sessie 95: Migratie en categorisatie van besluiten 36–94 naar domeinbestanden in docs/decisions/
+
+#### Wat is gedaan
+- **Documentatiescript (`scripts/docs/decisions.ts`)**:
+  - Pure functies `parseDecisionFile`, `validateDecisions` en `citedSessions` gebouwd (geen I/O).
+  - Parser valideert frontmatter (`domein`, `omschrijving`), verplichte besluitsleutels (`Status`, `Bron`, `Besluit`), optionele sleutels (`Reden`, `Spec`), domeinspecifieke ID-prefixes (ENG, BID, PLAY, UI, TRN, IMP, PRC) en bestandsomvang <= 15.000 bytes.
+  - Validator controleert op unieke ID's over alle bestanden heen en geldige verwijzingen bij `Status: vervangen door <ID>`.
+- **Domeinbestanden en README (`docs/decisions/`)**:
+  - Zeven domeinbestanden aangemaakt en gevuld vanuit `docs/archive/BESLUITEN_RAW_36_94.md`:
+    - `engine.md` (11 besluiten, ENG-001 t/m ENG-011)
+    - `bidding-ai.md` (30 besluiten, BID-001 t/m BID-030)
+    - `play-ai-dds.md` (10 besluiten, PLAY-001 t/m PLAY-010)
+    - `ui.md` (20 besluiten, UI-001 t/m UI-020)
+    - `tournaments.md` (7 besluiten, TRN-001 t/m TRN-007)
+    - `import-export.md` (3 besluiten, IMP-001 t/m IMP-003)
+    - `process.md` (5 besluiten, PRC-001 t/m PRC-005)
+  - `docs/decisions/README.md` bevat de kernbesluiten (sectie A), links naar alle domeinen en de tabel "Niet overgenomen".
+- **Sessielog (`docs/sessions/S095.md` & `docs/log/SESSIONS.md`)**:
+  - Sessierecord `S095.md` aangemaakt en `docs/log/SESSIONS.md` gesynchroniseerd via `npm run docs`.
+- **Test-first Verificatie (`test/docs-decisions.test.ts`)**:
+  - 18 tests geïmplementeerd en groen gekregen, inclusief 3 live bewakertests voor geldigheid, 100% sessiedekking (36..94 excl 60) en geldigheid van alle Spec-verwijzingen.
+
+#### Wat is besloten
+- **Decentrale Domeinbesluiten**: Besluiten uit sessie 36 t/m 94 zijn gemigreerd naar `docs/decisions/<domein>.md` met gestandaardiseerde ID's en bronverwijzingen per sessie.
+- **Sessie 60 Integratie & Testaanpassing (Grondregel B6)**: Sessie 60 bestond wel degelijk (DECISIONS.md r.1243, SESSIONS.md r.60, test/sessie-60-player-preferences.test.tsx). De drie besluiten zijn opgenomen in `docs/decisions/ui.md` onder UI-015 (uitbreiding Bron met sessie 60), UI-021 en UI-022. De volledigheidstest in `test/docs-decisions.test.ts` is bewust aangepast naar een aaneengesloten reeks 36..94 zonder gaten omdat de eerdere spec-aanname onjuist bleek.
+- **Afwijking Package.json (PRC-001)**: Vastgelegd dat PRC-001 uitsluitend van toepassing is op de AI Studio dev-omgeving en dat de lokale package.json van de architect bewust afwijkt.
+
+#### Wat is open
+- Geen.
+
 
 
 

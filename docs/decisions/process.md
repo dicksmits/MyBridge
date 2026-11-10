@@ -1,0 +1,33 @@
+---
+domein: process
+omschrijving: Besluiten over ontwikkelproces, documentatie, CI en kwaliteitsborging
+---
+
+### PRC-001 · Dev Server Scripts in Package.json
+Status: actief
+Bron: sessie 86
+Besluit: package.json is voorzien van zowel dev als start scripts ter ondersteuning van AI Studio dev-server herstarts. Dit geldt uitsluitend voor de AI Studio-omgeving; de lokale package.json van de architect wijkt bewust af.
+
+### PRC-002 · Single Source of Truth voor Sectie B
+Status: actief
+Bron: sessie 93
+Besluit: SECTIE_B.md wordt gegenereerd uit het gemarkeerde blok in docs/protocol/PROTOCOL.md via npm run docs en niet meer handmatig bewerkt.
+Reden: Voorkomt dat instructievarianten uit de pas lopen door handmatige wijzigingen in aparte kopieën.
+
+### PRC-003 · Adoptie van tsx als Runner voor Documentatiescripts
+Status: actief
+Bron: sessie 93
+Besluit: tsx wordt gebruikt als devDependency voor het direct uitvoeren van TypeScript-documentatiescripts in scripts/docs/ zonder aparte build-stap.
+Reden: Een TypeScript-runner zelf bouwen heeft geen toegevoegde waarde; vite-node is als ongedeclareerde sub-dependency ongeschikt.
+
+### PRC-004 · Sessierecords en Automatische Generatie van SESSIONS.md
+Status: actief
+Bron: sessie 94
+Besluit: Sessies vanaf 94 worden vastgelegd in individuele records onder docs/sessions/S###.md en docs/log/SESSIONS.md wordt daaruit automatisch gegenereerd via npm run docs.
+Reden: Handmatige tabelbijwerkingen in één groot bestand zijn foutgevoelig bij merge-conflicten en sessie-isolatie.
+
+### PRC-005 · Vervallen Open Punt docs:check in npm run check
+Status: actief
+Bron: sessie 94
+Besluit: Het eerdere voornemen om docs:check op te nemen in npm run check vervalt omdat live bewakertests in de testsuite de synchronisatie reeds afdwingen.
+Reden: Extra scriptaanpassingen in package.json zijn overbodig wanneer vitest run dit al valideert.

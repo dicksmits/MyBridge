@@ -1,0 +1,60 @@
+---
+domein: engine
+omschrijving: Besluiten over core engine, tafel-orchestratie, spelregels en scoretelling
+---
+
+### ENG-001 · Pure Engine Scheiding Speler-Interfaces
+Status: actief
+Bron: sessie 39
+Besluit: Speler-interfaces en logica bevinden zich uitsluitend in src/engine/players/. Geen UI- of DOM-afhankelijkheden. De UI communiceert met MensSpeler uitsluitend via ontvangBod en ontvangKaart.
+
+### ENG-002 · Asynchrone Uniformiteit Spelers
+Status: actief
+Bron: sessie 39
+Besluit: Beide spelertypen leveren hun beslissingen via Promise<T> | T (in de praktijk Promises), waardoor de centrale spellus (GameTable/game loop) menselijke spelers en robots identiek kan aansturen met await speler.kiesBod(...) en await speler.kiesSpeelKaart(...).
+
+### ENG-003 · Integriteitsbewaking op Robotstrategieën
+Status: actief
+Bron: sessie 39
+Besluit: Ook wanneer een externe bot-evaluator (zoals Double Dummy Solver) wordt ingezet, verifieert RobotSpeler altijd dat de kaart legaal is voordat deze wordt geretourneerd (conform Law 44).
+
+### ENG-004 · Pure Asynchrone Engine Orchestratie
+Status: actief
+Bron: sessie 42
+Besluit: GameTable bevindt zich strikt binnen de pure TypeScript engine zonder UI of DOM afhankelijkheden (Grondregel B10). De orchestratie is volledig asynchroon gebaseerd op Promises, waardoor menselijke UI en robot-pipelines identiek behandeld worden.
+
+### ENG-005 · Geïsoleerde Slag- en Kaartvalidatie
+Status: actief
+Bron: sessie 42
+Besluit: Slagwinnaars en legaliteit van kaartinleg worden conform WBF Law 44 direct door de tafel bewaakt met strikte type-veiligheid tegenover types/cards.ts.
+
+### ENG-006 · Asynchrone Slag-verwerking in de Engine
+Status: actief
+Bron: sessie 49
+Besluit: EngineGameTable wacht altijd tot onSlagVoltooid is afgehandeld voor de volgende slag van start gaat.
+
+### ENG-007 · WBF Law 77/78 Scoring voor Optimaal Contract
+Status: actief
+Bron: sessie 73
+Besluit: Alle scores voor gemaakte contracten worden strikt berekend volgens de officiële wedstrijdregels (deelmache premie +50, manchepremie +300/+500, en overslagen), zodat de par-berekening een betrouwbare bridge-technische standaard levert.
+Spec: docs/specs/09_KAARTENTAFEL_DDS_EN_OPTIMAAL_CONTRACT.md
+
+### ENG-008 · DDS als Eerlijke Wedstrijdleider bij Claims
+Status: actief
+Bron: sessie 88
+Besluit: Claims worden uitsluitend goedgekeurd indien de DDS-adjudicator vaststelt dat de geclaimde slagen onder optimale tegenweer 100% gegarandeerd zijn.
+
+### ENG-009 · Automatische Claims en Concessies door Robots
+Status: actief
+Bron: sessie 88
+Besluit: Robots claimen/concederen automatisch wanneer het restant 100% vaststaat, voor een vlotte en realistisch professionele speelervaring.
+
+### ENG-010 · Gefaseerde Constraint Solving bij Hand-generatie
+Status: actief
+Bron: sessie 90
+Besluit: Hand-generatie combineert shuffling met slimme intra-suit card-swaps. Dit garandeert dat zelfs zeldzame/strikte handcombinaties binnen milliseconden worden opgelost zonder time-outs.
+
+### ENG-011 · Universele Kaart- en Spelernotatie in Composer Engine
+Status: actief
+Bron: sessie 90
+Besluit: De engine accepteert zowel TypeScript Kaart/Speler types als mensvriendelijke string-codes ('AS', 'KH', 'Noord', 'South').

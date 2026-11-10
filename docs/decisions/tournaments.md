@@ -1,0 +1,43 @@
+---
+domein: tournaments
+omschrijving: Besluiten over toernooimodus, trainingsfrequentiestaten en wedstrijdevaluatie
+---
+
+### TRN-001 · Educatieve Trainingsmodus voor Historische Toernooien
+Status: actief
+Bron: sessie 83
+Besluit: Gebruikers kunnen via RRS frequentiestaten en toernooitoelichting interactief hun bied- en speelkeuzes spiegelen aan de historische toernooipraktijk.
+Spec: docs/specs/18_HISTORISCHE_TOERNOOIEN_EN_FREQUENTIESTAAT.md
+
+### TRN-002 · Live Rolling Percentage en Resultaat-export
+Status: actief
+Bron: sessie 84
+Besluit: Spelers krijgen direct na elk bord inzicht in hun geaccumuleerde gemiddelde en toernooipositie. Resultaten kunnen lokaal worden bewaard als PBN of JSON.
+Spec: docs/specs/19_INTERACTIEF_MEESPELEN_ROLLING_PERCENTAGE.md
+
+### TRN-003 · Spoiler-Vrije Toernooimodus
+Status: actief
+Bron: sessie 85
+Besluit: Frequentiestaten, handverdelingen, toernooicontracten en commentaren worden nooit vooraf getoond voordat een bord is gespeeld of gescoord. Borden openen standaard aan de Speeltafel om DDS-spoilers uit te sluiten.
+Spec: docs/specs/20_SPOILER_VRIJE_TOERNOOIMODUS.md
+
+### TRN-004 · Standaard Omvang Toernooibestanden
+Status: actief
+Bron: sessie 85
+Besluit: Grote toernooibestanden worden standaard geopend op 24 spellen, met vrije configureerbaarheid tot 40 borden.
+Spec: docs/specs/20_SPOILER_VRIJE_TOERNOOIMODUS.md
+
+### TRN-005 · Score-overdracht en State-geheugen in Toernooitraining
+Status: actief
+Bron: sessie 86
+Besluit: Afgesloten spellen aan de Speeltafel vloeien direct door naar de toernooistand. De App-component fungeert als single source of truth voor de actieve stand en bord-index.
+
+### TRN-006 · Universele Evaluatie en Afronding Toernooimodus
+Status: actief
+Bron: sessie 87
+Besluit: Elk toernooibord levert een objectieve trainings-evaluatie via officiële RRS matchpunten óf DDS par-benchmark bij pure PBN-bestanden. De toernooimodus-pijler is hiermee compleet afgesloten.
+
+### TRN-007 · Directe Toernooimodus voor Geïmporteerde Multi-board Bestanden
+Status: actief
+Bron: sessie 87
+Besluit: Geïmporteerde bridge-bestanden met meerdere borden (PBN/RRS) zijn direct speelbaar in Toernooimodus met configureerbaar aantal borden en DDS-par evaluatie, waarbij de speler de keuze behoudt om als enkel bord te spelen.

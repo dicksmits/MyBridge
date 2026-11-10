@@ -1,0 +1,165 @@
+---
+domein: bidding-ai
+omschrijving: Besluiten over biedmotor, handevaluatie, biedconventies en response trees
+---
+
+### BID-001 · 5-kaart Hoog Vóór 1SA
+Status: actief
+Bron: sessie 50
+Besluit: In standaard bridge (Biedermeijer / SAYC) wordt een 5-kaart hoog altijd geopend, zelfs bij een 5-3-3-2 verdeling met 15-17 HCP, zodat de belangrijke hoge fit nooit verborgen blijft.
+
+### BID-002 · Fit-afhankelijke Goren Distributie
+Status: actief
+Bron: sessie 50, 51
+Besluit: Korte-kleurpunten worden alleen meegeteld als distributiepunten wanneer een fit bekend is (of specifiek in context van steun wordt berekend); zonder fit telt men uitsluitend HCP en lengtepunten. Bij steun aan een major worden de Goren korte-kleurpunten meegerekend om het juiste steunniveau (2, 3 of 4) te bepalen.
+
+### BID-003 · Zar-telling als Distributieve Poortwachter
+Status: actief
+Bron: sessie 50
+Besluit: Sterk verdeelde handen met minder dan 12 HCP kunnen dankzij de Zar-telling (>= 26) reglementair openen.
+
+### BID-004 · Standaard Lage Kleuren Conventie
+Status: actief
+Bron: sessie 50
+Besluit: Bij gelijke lengte in de lage kleuren zonder 5-kaart hoog of 1SA geldt: 4-4 -> 1♦, 3-3 -> 1♣.
+
+### BID-005 · Strikte Volgorde-isolatie in BiedContext
+Status: actief
+Bron: sessie 51
+Besluit: De engine leidt de fase (opening, eerste_antwoord, etc.) direct af uit het biedverloop en de relatieve spelersposities, zodat robots deterministisch weten welke rol zij vervullen.
+
+### BID-006 · Prioriteit van Hoge Kleuren boven Minor Steun
+Status: actief
+Bron: sessie 51
+Besluit: Bij een geopende minor biedt de bijbieder altijd eerst een 4-kaart hoog op 1-niveau (zoektocht naar de 4-4 major fit) alvorens minor-steun te overwegen.
+
+### BID-007 · 3-Laags Declaratieve Biedsysteem-architectuur
+Status: actief
+Bron: sessie 52
+Besluit: Niveau 3 (Biedsysteem) beheert globale parameters en bundels; Niveau 2 (Conventie Familie) verzorgt modulaire aan/uit-schakeling; Niveau 1 (Atomaire Biedregels) bevat zuivere condities en prioriteiten.
+
+### BID-008 · Directe UI-Motor Synchronisatie
+Status: actief
+Bron: sessie 52
+Besluit: Wijzigingen in ConventionManagerView updaten direct de actieve motorconfiguratie (setActiefBiedSysteem), zodat robots te allen tijde het door de gebruiker gekozen profiel volgen.
+
+### BID-009 · Natuurlijke Fallback Garantie bij Uitschakelen Conventie
+Status: actief
+Bron: sessie 52
+Besluit: Het uitschakelen van een familie verwijdert uitsluitend de conventionele betekenis; de motor valt automatisch en foutloos terug op het natuurlijke biedverloop.
+
+### BID-010 · Alertplicht Stayman en Jacoby Transfers
+Status: actief
+Bron: sessie 53
+Besluit: Stayman 2♣ en Jacoby Transfers 2♦/2♥ zijn alertplichtig (alert: true), terwijl de natuurlijke afwikkeling door de opener alertvrij is (alert: false) conform WBF Law 40.
+
+### BID-011 · Prioriteitshiërarchie Conventionele Herbiedingen
+Status: actief
+Bron: sessie 53
+Besluit: Conventionele herbiedingen van de opener (zoals transferacceptatie en Stayman-antwoorden) hebben prioriteit 125-130 en gaan daarmee te allen tijde voor op generieke herbiedingen of ongecontroleerde RKC Blackwood triggers.
+
+### BID-012 · 5-Kaart Hoog Biedt Jacoby boven Stayman
+Status: actief
+Bron: sessie 53
+Besluit: Handen met een 5-kaart hoog voeren een Jacoby transfer uit in plaats van Stayman, conform standaard Nederlands wedstrijdbridge.
+
+### BID-013 · Strikt Voldoende Biedingen en Competitieve Drempels
+Status: actief
+Bron: sessie 54
+Besluit: De biedmotor en atomaire regels verifiëren actief dat elk bod strikt hoger is in niveau of rangorde dan het voorafgaande bod aan tafel (WBF Law 18E & Law 27). Volgboden op niveau 1 vereisen minstens 10 HCP en een 5-kaart; op niveau 2 bij kwetsbaarheid minimaal 11 HCP.
+
+### BID-014 · Expliciete LHO/RHO Context
+Status: actief
+Bron: sessie 54
+Besluit: Bieders hebben via BiedContext direct inzicht in de acties van zowel linker- als rechtertegenstander, waardoor verdedigende reacties deterministisch en context-bewust zijn.
+
+### BID-015 · Preempt Discipline op 3-Hoogte
+Status: actief
+Bron: sessie 55
+Besluit: Preëmptieve openingen op 3-hoogte zijn obstructief van aard en worden uitsluitend geplaatst met minimaal een 7-kaart in de geboden kleur en zonder een 4-kaart in de andere hoge kleur (WBF Law 18A/18E).
+Spec: docs/specs/03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
+
+### BID-016 · Dynamische Kwetsbaarheidsmodifier
+Status: actief
+Bron: sessie 55
+Besluit: De biedmotor gebruikt vaste agressiemodifiers (-2 HCP bij gunstig, +1 HCP bij ongunstig) om de drempels voor risicovolle acties dynamisch aan te passen zonder dat conventieregels verveelvoudigd hoeven te worden.
+Spec: docs/specs/03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
+
+### BID-017 · Wet van de Totale Slagen in Competitieve Steun
+Status: actief
+Bron: sessie 55
+Besluit: In competitieve veilingen prevaleert de troeflengte (aantal troeven van het partnerschap) boven de absolute puntkracht voor het bepalen van het veilige biedniveau (8 troeven = niveau 2, 9 troeven = niveau 3).
+Spec: docs/specs/03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
+
+### BID-018 · WBF Law 40 Alertverplichting en Robotbiedingen
+Status: actief
+Bron: sessie 56
+Besluit: Conventionele biedingen dragen verplicht alert: true en een duidelijke uitleg. Robotspelers bieden direct via de biddingEngine en kiesBieding op basis van hun gedeelde kaarten, het actieve biedsysteem en de actuele BiedContext.
+Spec: docs/specs/04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
+
+### BID-019 · Veilingtempo en Menselijke Controle
+Status: actief
+Bron: sessie 56
+Besluit: Robots respecteren een instelbare vertraging (thinkingDelayMs) om het veilingverloop overzichtelijk te houden. De menselijke speler in Zuid behoudt volledige handmatige controle via de BiddingBox zodra deze aan zet is.
+Spec: docs/specs/04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
+
+### BID-020 · Muiderberg Zwakke Twee Vereisten
+Status: actief
+Bron: sessie 62, 71
+Besluit: Een Muiderberg 2-opening (2♥ of 2♠) vereist verplicht exact een 5-kaart in de geboden hoge kleur en minimaal een 4-kaart in een van de minors (Ruiten of Klaveren) met 6-10 HCP (WBF Law 18A/E). Bij een 6-kaart is het een zwakke 2 conform standaard Biedermeijer Rood.
+
+### BID-021 · Bescherming van 5-3-3-2 Handen
+Status: actief
+Bron: sessie 62
+Besluit: 5-3-3-2 handen met 6-10 HCP worden niet geopend met een zwakke twee; zonder opening van 12+ HCP of 26+ Zar-score wordt er reglementair gepast.
+
+### BID-022 · Dwingend Informatiedoublet zonder Strafpas
+Status: actief
+Bron: sessie 68
+Besluit: De partner van de doubler mag niet passen met 0-8 HCP; het informatiedoublet is dwingend voor 1 ronde en responder biedt altijd zijn langste ongeboden kleur.
+Spec: docs/specs/06_MODULAIRE_CONVENTIES_EN_INFORMATIEDOUBLET.md
+
+### BID-023 · Modulaire Response Tree Architectuur
+Status: actief
+Bron: sessie 68, 69
+Besluit: Alle conventies draaien via gestructureerde modulaire bomen gebaseerd op de ModulaireConventie interface, met behoud van backwards compatibiliteit via her-exports.
+Spec: docs/specs/06_MODULAIRE_CONVENTIES_EN_INFORMATIEDOUBLET.md
+
+### BID-024 · Vierde Kleur Forcerend Wachtbod
+Status: actief
+Bron: sessie 70
+Besluit: Wanneer de 4e kleur 2♠ is, mag opener partner's hartenkleur niet op 2-niveau steunen (onvoldoende bod conform WBF Law 18E); steun wordt op 3-hoogte (3♥) geboden. Vierde Kleur geldt uitsluitend in ongestoorde veilingen.
+
+### BID-025 · Converterend Karakter van 3♣ na Muiderberg
+Status: actief
+Bron: sessie 71
+Besluit: 3♣ door responder is een 'pass-of-corrigeer' bod dat steun toont voor de lage kleuren; opener past als zijn nevenkleur klaveren is, maar moet corrigeren naar 3♦ als zijn nevenkleur ruiten is.
+
+### BID-026 · Landy en DONT tegen 1SA
+Status: actief
+Bron: sessie 75
+Besluit: Landy en DONT bieden gestructureerde verdedigingsingangen tegen vijandelijke 1SA openingen via de responseTree-architectuur met duidelijke alerts.
+Spec: docs/specs/11_VERDEDIGENDE_CONVENTIES_TEGEN_1SA_LANDY_EN_DONT.md
+
+### BID-027 · Multi Landy tegen 1SA
+Status: actief
+Bron: sessie 76
+Besluit: Multi Landy combineert Landy 2♣, Multi 2♦, Muiderberg 2♥/2♠ en Unusual 2SA tot één coherent verdedigingssysteem op 2-niveau tegen 1SA met alerts en antwoordtakken.
+Spec: docs/specs/12_MULTI_LANDY_CONVENTIE_TEGEN_1SA.md
+
+### BID-028 · Lebensohl Relais en Stopper-logica na 1SA
+Status: actief
+Bron: sessie 77, 78
+Besluit: 2SA fungeert als kunstmatig wachtbod/relais naar 3♣ voor zwakke afzwaaiers. Directe 3-niveau boden ontkennen een stopper (Fast Denies), terwijl traag bieden via 2SA een stopper toont (Slow Shows Stopper).
+Spec: docs/specs/13_LEBENSOHL_CONVENTIE_NA_1SA.md
+
+### BID-029 · Leaping Lebensohl en 2SA Vraagbod na Zwakke Twee
+Status: actief
+Bron: sessie 79
+Besluit: Sprongbieden naar 4♣ of 4♦ over een vijandelijke zwakke twee toont met 14+ HCP een 5-5+ tweekleurenspel met de geboden minor en de ongeboden hoge kleur. 2SA functioneert als vraagbod met stopper.
+Spec: docs/specs/14_ZWAKKE_TWEE_STOORGEDRAG_EN_LEAPING_LEBENSOHL.md
+
+### BID-030 · NBB Biedermeijer Groen 1 Opener Herbieding
+Status: actief
+Bron: sessie 89
+Besluit: Computer-tegenspelers en -partners bieden bij hun tweede beurt als opener strikt volgens de drie NBB krachtzones (12-14, 15-17, 18-19 HCP) en herkennen Reversebiedingen (16+ HCP) en Trialbods.

@@ -1,0 +1,118 @@
+---
+domein: ui
+omschrijving: Besluiten over gebruikersinterface, speeltafel, kaartweergave en analysehub
+---
+
+### UI-001 · Zuivere Scheiding UI en Spelregels
+Status: actief
+Bron: sessie 43
+Besluit: De UI bevat geen eigen spelregels of biedlegaliteitscontroles; het luistert uitsluitend naar de events van de GameTable en geeft gebruikersinvoer door via MensSpeler.ontvangBod(bod).
+
+### UI-002 · Asynchrone Event-driven UI Flow
+Status: actief
+Bron: sessie 43
+Besluit: De UI blokkeert de hoofddraad niet. Robots bieden asynchroon via de engine loop, en de UI reageert puur event-driven op onBodGedaan en onFaseWijziging.
+
+### UI-003 · WBF Law 41D Dummy Opening na Uitkomst
+Status: actief
+Bron: sessie 44
+Besluit: De dummy hand wordt conform WBF Duplicate Bridge regels pas open op tafel gelegd nadat de openingsuitkomst door de tegenspeler links van de leider op tafel ligt.
+
+### UI-004 · Uniforme Delegatie Kaartinleg via MensSpeler
+Status: actief
+Bron: sessie 44
+Besluit: Kaartinleg door menselijke spelers verloopt via hetzelfde pure asynchrone contract (kiesSpeelKaart -> ontvangKaart) als de biedfase.
+
+### UI-005 · Vaste Fysieke Positie en Flexibele Handbediening
+Status: actief
+Bron: sessie 45
+Besluit: De mens zit fysiek altijd onderaan (Zuid). Wordt partner Noord leider, dan speelt de mens zowel de leider-hand (Noord) als de dummy (Zuid conform Law 45A).
+
+### UI-006 · WBF Artikel 65 Slagweergave in Windroos
+Status: actief
+Bron: sessie 45
+Besluit: Slagkaarten worden niet horizontaal gegroepeerd maar in een duidelijke kompasstructuur (windroos) weergegeven, zodat direct inzichtelijk is wie welke kaart heeft bijgespeeld.
+
+### UI-007 · Strikte Kaartzichtbaarheid en Anti-Spion
+Status: actief
+Bron: sessie 46, 63
+Besluit: Er lekken geen kaarten van verdedigende robots of tegenspelers naar de UI; dichte kaarten tonen een blauwe rugzijde (DichteKaart). Bij OW-contracten worden dichte leiderkaarten na elke gespeelde kaart herschikt om positielekkage te voorkomen.
+
+### UI-008 · Configureerbare Slagpauze en Volledige Scoretelling
+Status: actief
+Bron: sessie 47
+Besluit: Na de 4e kaart is er een instelbare pauze (trickDelayMs, default 1500ms) met behoud van de handmatige "Volgende Slag" knop. Na slag 13 toont het eindscherm de officiële bridge-scoretelling (Law 77/78).
+
+### UI-009 · Stabiele Tafelhoogte en Permanente Slag-oriëntatie
+Status: actief
+Bron: sessie 48, 57
+Besluit: De centrale speeltafel en windroos behouden te allen tijde een vaste containerhoogte (320px). Spelersbediening verspringt niet en gewonnen slagen blijven conform WBF Law 65 zichtbaar aan de zijkanten.
+
+### UI-010 · Directe Gebruikerscontrole op Speltempo
+Status: actief
+Bron: sessie 48, 63
+Besluit: De speler kan op elk moment tijdens het spelen de slagentimer aanpassen tussen 0s en 3s, of kiezen voor handmatige slagbevestiging via de "Volgende Slag" knop.
+
+### UI-011 · Uniform Speelrack en Minimalistische Tellers
+Status: actief
+Bron: sessie 49
+Besluit: Noord en Zuid delen bij afspel door NZ dezelfde visuele rust en afmetingen. Tellers aan de zijkanten bevatten alleen cijfers en labels zonder storende grafische stapels.
+
+### UI-012 · Klassiek Viltgroen Kleurenpalet Zonder Regel-Ruis
+Status: actief
+Bron: sessie 57
+Besluit: De speeltafel hanteert een traditionele bridge-viltgroene tint (#246637) met houten/groene omlijsting. Tijdens de speelfase worden geen storende juridische pop-ups getoond; spelregels worden functioneel afgedwongen.
+
+### UI-013 · Gecomprimeerde Biedbox en Scrollbare Veilinghistorie
+Status: actief
+Bron: sessie 58
+Besluit: De biedbox gebruikt een compacte grid-indeling (h-7 sm:h-8 knoppen) waardoor de matrixhoogte krimpt naar ~200px. Veilingen worden getoond in een begrensde, scrollbare tabel met sticky kolomkoppen.
+
+### UI-014 · Interactief Bied-Analyse Scherm
+Status: actief
+Bron: sessie 59
+Besluit: Elk bod in de veilingtabel biedt toegang tot een transparante 3-laags biedverklaring met hand-evaluatie, regellogica en toepasselijke WBF wetsartikelen en conventie-uitleg.
+
+### UI-015 · Visuele Kaartset, Kaartrug Selectie en Gepersisteerde Voorkeuren
+Status: actief
+Bron: sessie 60, 61
+Besluit: Spelers kunnen in het instellingenmenu kiezen uit 4 kaartsets en 4 kaartruggen via cardAssets.ts; voorkeuren (sorteervolgorde, kaartrichting, taal en stijlkeuzes) worden bewaard in localStorage.
+
+### UI-016 · Strikte Scheiding Speeltafel en Kaartentafel
+Status: actief
+Bron: sessie 72
+Besluit: De Speeltafel blijft de pure speelarena zonder overdaad aan analysetools; de Kaartentafel is de centrale hub voor review, slagenverloop en training. Toepassing van isomorfe useSyncExternalStore voor SSR/test-compatibiliteit.
+Spec: docs/specs/08_KAARTENTAFEL_ANALYSEHUB_EN_SPELHISTORIE.md
+
+### UI-017 · DDS Analyse Exclusief op de Kaartentafel
+Status: actief
+Bron: sessie 73, 82
+Besluit: De ruwe en berekeningsintensieve DDS-tabel hoort exclusief thuis in de analysehub (de Kaartentafel), inclusief dynamisch stapsgewijs naspelen en tak-analyse van speellijnen.
+Spec: docs/specs/09_KAARTENTAFEL_DDS_EN_OPTIMAAL_CONTRACT.md
+
+### UI-018 · Dynamische Kaartmarkering met WBF Law 44/45 Validatie
+Status: actief
+Bron: sessie 74
+Besluit: Alleen wettelijk legale kaarten worden meegenomen in de optimale slagenbepaling. Kaarten die slagen verspillen worden gemarkeerd met hun slagenverlies (-1).
+Spec: docs/specs/10_DYNAMISCHE_KAARTMARKERING_EN_DDS.md
+
+### UI-019 · HandComposer Scenario Integratie
+Status: actief
+Bron: sessie 91
+Besluit: Scenario-compilaties vanuit de HandComposer kunnen met één klik direct doorgestuurd worden naar de Speeltafel voor spel/bieden of naar de Kaartentafel voor DDS-evaluatie.
+
+### UI-020 · Directe Speelovergang vanuit de Composer met Achtergrond-DDS
+Status: actief
+Bron: sessie 92
+Besluit: Een samengesteld bord kan zonder tussenstappen direct geopend worden in de actieve speelcyclus (speeltafel), terwijl de DDS-parscore op de achtergrond al klaarstaat voor evaluatie.
+
+### UI-021 · Gepersonaliseerde Hand-weergave
+Status: actief
+Bron: sessie 60
+Besluit: Spelers kunnen hun hand-sortering afstemmen op hun eigen speelstijl met specifieke kleurvolgordes (♠♥♦♣, ♠♥♣♦ of ♣♥♠♦) en kaartrichtingen (Hoog naar Laag of Laag naar Hoog).
+
+### UI-022 · Toegankelijke Speeltafel Integratie
+Status: actief
+Bron: sessie 60
+Besluit: Een duidelijke Voorkeuren knop in de speeltafel-topbar geeft op elk moment direct toegang tot het instellingenmenu.
+

@@ -112,5 +112,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | Sessie | Onderwerp | Domein | Tests | Opmerking |
 | ------:| --------- | ------ | -----:| --------- |
 | 94 | Sessie-records in docs/sessions/ en automatische generatie van SESSIONS.md | process | 28 | – |
+| 95 | Migratie en categorisatie van besluiten 36–94 naar domeinbestanden in docs/decisions/ | process | 18 | – |
 <!-- END GENERATED SESSIONS -->
 
