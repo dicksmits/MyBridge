@@ -117,16 +117,19 @@ Eigen licentie	MIT / Apache-2.0 / GPL-3.0	MIT = maximaal vrij, simpel. GPL-3.0 =
 Testframework	Vitest / dependency-vrij script	Vitest is de professionele standaard (watch mode, coverage, TS-native). Een eigen harness heeft nul dependencies maar minder gereedschap.
 Repo-indeling	Monorepo / enkele app	Bij een pure engine naast een UI is een src/engine + src/ui splitsing meestal voldoende.
 CI	GitHub Actions	npm test + tsc --noEmit bij elke push. Goedkoop, en het maakt regressies zichtbaar zonder dat jij iets hoeft te doen.
-Deel B — Grondregels
 
-Bindend. Bij conflict met een andere instructie wint dit document.
-B1. Sessie-isolatie
+<!-- BEGIN SECTIE_B -->
+# Deel B — Grondregels
+
+Bindend. Bij conflict met een andere instructie wint dit document. 
+
+### B1. Sessie-isolatie
 
     Één taak per gesprek. Nooit doorwerken op een lang gesprek.
     Context = alleen wat nodig is. Nooit het hele project aanleveren.
     Sluit elke sessie af met een samenvatting die in DECISIONS.md gaat: wat is gedaan, wat is besloten, wat is open.
 
-B2. Test-first, verplicht
+### B2. Test-first, verplicht
 
 De volgorde is niet onderhandelbaar:
 
@@ -134,25 +137,24 @@ De volgorde is niet onderhandelbaar:
     Implementatie die hem laat slagen.
     Niets anders. Geen extra features, geen opruimwerk, geen "meteen ook even".
 
-B3. Scope
+### B3. Scope
 
     Maximaal één module per sessie.
     Maximaal één bestand aanpassen, tenzij expliciet anders afgesproken.
     Geen refactoring zonder testdekking op de code die je aanraakt.
     Geen nieuwe dependency zonder rechtvaardiging in DECISIONS.md.
 
-B4. Verificatie als poortwachter
+### B4. Verificatie als poortwachter
 
-    npm test moet groen zijn voordat de sessie als afgerond geldt.
-    tsc --noEmit moet schoon zijn.
-    Bij falende tests: alleen fixen, niet doorbouwen.
+- `tsc --noEmit` moet schoon zijn, inclusief **Stap 4a (Clean up)**: nul ongebruikte variabelen of parameters (`noUnusedLocals` en `noUnusedParameters` zijn strikt ingeschakeld).
+- Bij falende tests of typefouten: alleen fixen, niet doorbouwen.
 
-B5. Diff-only
+### B5. Diff-only
 
     Vraag alleen gewijzigde code, nooit hele bestanden. Hele bestanden terugkrijgen is hoe je ongemerkt regressies importeert.
     Grote wijzigingen opsplitsen in meerdere kleine patches.
 
-B6. Nooit een test verzwakken
+### B6. Nooit een test verzwakken
 
 Dit is de belangrijkste regel van het hele document.
 
@@ -165,14 +167,15 @@ Is de test werkelijk fout, dan:
     Pas de test aan als bewuste, aparte wijziging, met vermelding in DECISIONS.md.
 
 Een test die stilletjes meebeweegt met de code is geen test. Dit is precies het mechanisme waarmee eerdere trajecten zijn ontspoord.
-B7. Geen verzonnen API's
+
+### B7. Geen verzonnen API's
 
     Gebruik uitsluitend functies, types en exports die daadwerkelijk bestaan in de aangeleverde bestanden.
     Weet je een signatuur niet? Vraag erom in plaats van te gokken.
     Verzin nooit bestandsnamen, functienamen, veldnamen of configuratie-opties.
     Bij twijfel: zeg dat je het niet weet. Dat is altijd beter dan een plausible gok.
 
-B8. Documentatieplicht
+### B8. Documentatieplicht
 
     Nieuwe module → nieuw document in /docs.
     Gewijzigde functionaliteit → bestaand document bijwerken.
@@ -180,19 +183,13 @@ B8. Documentatieplicht
     Elke spelregelkeuze → expliciet benoemd, met bronverwijzing.
 
 Documentatie is geen nabewerking. Het is deel van de oplevering.
-B9. UI-bevriezing
 
-    Geen UI-werk zolang de engine-tests niet groen zijn.
-    UI-irritaties gaan naar BUGS.md, niet naar de editor.
-    Formaat: [datum] | [scherm] | [wat ik zag] | [ernst 1-5]
-    Herbeoordeel de lijst pas als de engine staat.
+### B9. UI-bevriezing
 
-Reden: UI-werk is zichtbaar en bevredigend, engine-werk is onzichtbaar en taai. Zonder deze regel wint de UI altijd, en dat is precies hoe een project verzandt.
+       UI-irritaties gaan naar docs/backlog/BUGS.md, niet naar de editor.
+        De UI-bevriezing is formeel opgeheven met Sessie 28.
 
-UI bevriezing wordt formeel opgeheven m.i.v. Sessie 28. Daarin is deze opdracht ook formeel gegeven.
-
-
-B10. Codekwaliteit
+### B10. Codekwaliteit
 
     strict: true, geen any, geen @ts-ignore, geen eval.
     Engine-functies zijn puur: geen mutatie van input, geen I/O, geen DOM.
@@ -200,35 +197,33 @@ B10. Codekwaliteit
     Foutafhandeling expliciet: liever een duidelijke throw dan een stille undefined.
     Namen in het Nederlands waar het domein Nederlands is (bridge-terminologie), Engels waar het technisch is. Consistent, niet wisselend.
 
-B11. Git en CI
+### B11. Git en CI
 
     Kleine, beschrijvende commits — één logische wijziging per commit.
     Commitboodschap zegt wat en waarom, niet hoe.
     CI draait npm test en tsc --noEmit bij elke push.
     Nooit committen met falende tests.
 
-B12. Rollen
-Rol	Wie	Verantwoordelijkheid
-Architect	Mens	Bepaalt wat er gebouwd wordt, keurt ontwerp goed, bewaakt dit document
-Bouwer	AI	Implementeert binnen de scope, schrijft tests, rapporteert eerlijk
-Poortwachter	Tests + CI	Objectief oordeel of iets werkt
+### B12. Rollen
 
-## B13. Wetreferenties
+| Rol          | Wie      | Verantwoordelijkheid                                                   |
+| ------------ | -------- | ---------------------------------------------------------------------- |
+| Architect    | Mens     | Bepaalt wat er gebouwd wordt, keurt ontwerp goed, bewaakt dit document |
+| Bouwer       | AI       | Implementeert binnen de scope, schrijft tests, rapporteert eerlijk     |
+| Poortwachter | Tests+CI | Objectief oordeel of iets werkt                                        |
+
+### B13. Wetreferenties
 
 - Elke implementatie van een spelregel draagt een commentaar met het
   wetartikel, in de vorm `// Law 18E: rank of the denominations`.
 - Artikelnummers worden **altijd** geverifieerd tegen de officiële brontekst
   (Laws of Duplicate Bridge 2017) voordat ze in code, commentaar of
   documentatie komen. Nooit uit het hoofd.
-- Verwijst de AI naar een artikel dat niet in de brontekst terug te vinden is,
-  dan is dat een **drift-signaal**: stop de sessie en corrigeer de referentie
-  voordat je verder bouwt.
-- Geldt alleen waar de code daadwerkelijk een wettelijke regel implementeert.
-  Datastructuren, naamgeving en prestatie-optimalisaties hebben geen
-  wetartikel nodig.
+- Verwijst de AI naar een artikel dat niet in de brontekst terug te vinden is,  dan is dat een **drift-signaal**: stop de sessie en corrigeer de referentie voordat je verder bouwt.
+- Geldt alleen waar de code daadwerkelijk een wettelijke regel implementeert. Datastructuren, naamgeving en prestatie-optimalisaties hebben geen wetartikel nodig.
 - **Canonieke editie.** Alle wetverwijzingen gebruiken de Engelstalige
-  WBF Laws of Duplicate Bridge 2017. Vertalingen worden gebruikt om te
-  begrijpen, nooit om te citeren.
+    WBF Laws of Duplicate Bridge 2017. Vertalingen worden gebruikt om te
+    begrijpen, nooit om te citeren.
 - **Vorm van de verwijzing.** Nummer plus sectiekop, bijvoorbeeld
   `// Law 6E4 (Dealing Procedures)`. De kop identificeert de passage ook
   wanneer een editie de letterindeling wijzigt.
@@ -236,24 +231,23 @@ Poortwachter	Tests + CI	Objectief oordeel of iets werkt
   Law 6E2 en 6E3 samen en nummert 6E4 als 6E3. Wie de Nederlandse regels
   naast de code legt, ziet daardoor een verschil dat geen fout is.
 
-**B14:** Detecteert de bouwer een discrepantie tussen spec en repo, dan is de **spec verdacht tot het tegendeel is aangetoond** — niet de repo. De spec-auteur heeft de last van het bewijs.
+### B14.
 
-**B15 — Domeinexpert eerst vragen.**
-Bij vragen over bridgelogica: niet zelf zoeken of uitwerken. Eerst aan de architect vragen.
+Detecteert de bouwer een discrepantie tussen spec en repo, dan is de **spec verdacht tot het tegendeel is aangetoond** — niet de repo. De spec-auteur heeft de last van het bewijs.
 
-Reden:
+### B15. Domeinexpert eerst vragen
 
-- De architect kent het spel, speelt het veel en in wedstrijdverband.- Antwoord van de expert is sneller en betrouwbaarder dan AI-zoekopdrachten.- Vermijdt onnodig tijdverlies en foutieve inferenties.
+Bij vragen over bridgelogica: niet zelf zoeken of uitwerken. Eerst aan de architect vragen. Reden: de architect kent het spel en speelt het veel in wedstrijdverband. Zijn antwoord is sneller en betrouwbaarder dan een AI-zoekopdracht en voorkomt foutieve inferenties.
 
-- Voorbeeld
+- ❌ "Law 44D zegt dat een renonce elke kaart mag spelen, maar wat als er een double is?" → zelf zoeken
+- ✅ "Mag je na een double vrij kiezen bij een renonce?" → aan de architect vragen
 
-- ❌ "Law 44D zegt dat een renonce elke kaart mag spelen, maar wat als er een double is?" → zelf zoeken- 
 
-- ✅ "Mag je na een double vrij kiezen bij een renonce?" → aan architect vragen
-
---------------
 
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
+<!-- END SECTIE_B -->
+
+
 Deel C — Sessietemplate
 
 Kopieer dit aan het begin van elke sessie.
