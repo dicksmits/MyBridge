@@ -71,7 +71,45 @@ Verwacht: alles groen, typecheck schoon, working tree clean.
 
 ## 4. Volgende stap
 
-Tools: Spellen samenstellen
+### Sessieplanning: De Spelsituatie & Hand Composer (MyBridge)
+
+#### Sessie 90 — De Engine & Constraint Solver (`src/engine/composer/`)
+
+- **Doel:** Het bouwen van de logische motor die handen en spellen genereert op basis van strenge eisen (constraints).
+
+- **Functionaliteit:**
+
+  - **Puntentotalen & Verdelingen:** Instellen van HCP (High Card Points) bereik per hand (bijv. 12-14 of 18-19 punten) en minimale/maximale kaartlengtes per kleur (bijv. 5+ harten, 4+ ruiten).
+
+  - **Sleutelkaarten Fixeren:** Mogelijkheid om specifieke kaarten (zoals $\spadesup A$ of $\heartsuit H$) vast te zetten in een hand, waarna de rest van de hand willekeurig en valide wordt aangevuld.
+
+  - **Valideringscontrole:** Zorgen dat een gegenereerde hand altijd een legitieme bridgehand is (geen dubbele kaarten over de 4 handen heen, exact 52 unieke kaarten in het spel).
+
+#### Sessie 91 — De Composer UI & Preview Scherm (`src/ui/components/HandComposer.tsx`)
+
+- **Doel:** Het bouwen van het interactieve componeerscherm waar de gebruiker (of cursusleider) visueel zijn criteria instelt.
+
+- **Functionaliteit:**
+
+  - **Invoerscherm:** Sliders of invoervelden voor punten, kleurverdelingen per windrichting (Noord, Oost, Zuid, West), kwetsbaarheid en deler.
+
+  - **Kaartfixatie-matrix:** Een visuele interface om specifieke sleutelkaarten direct aan te klikken en vast te zetten.
+
+  - **Genereer & Preview:** Een knop *"Genereer Spel"* die de engine aanroept en het resultaat direct toont in de bekende vierhandenkaartweergave (`HandView`).
+
+  - **Validatie-feedback:** Melding als een combinatie onmogelijk is (bijv. te veel punten gevraagd voor de totale deck-limiet).
+
+#### Sessie 92 — De Directe Kaartentafel-Bridge (`src/ui/components/KaartentafelBridge.tsx`)
+
+- **Doel:** Het koppelen van de samengestelde situatie aan de speel- en biedomgeving.
+
+- **Functionaliteit:**
+
+  - **Knop *"Start Speel-/Biedsessie"*:** Met één klik wordt het net samengestelde bord overgedragen aan de centrale Kaartentafel.
+
+  - **DDS-Initialisatie:** De Double Dummy Solver berekent direct op de achtergrond de par-score en optimale lijnen voor het net gegenereerde bord.
+
+  - **Direct Spelen / Bieden:** De gebruiker kan direct losgaan met bieden of het afspelen van de hand, inclusief de eerder gemaakte claim-logica en DDS-adjudicatie.
 
 ## 5. Technische keuzes
 
