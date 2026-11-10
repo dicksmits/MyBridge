@@ -1,6 +1,6 @@
 # MyBridge — Sessielog
 
-> Chronologisch en append-only: nieuwe sessie = één regel onderaan. Alle sessies zijn afgerond, tenzij de opmerking anders zegt.
+> Chronologisch en append-only voor sessie 1–93 (één regel onderaan; vanaf 94 zie docs/sessions/). Alle sessies zijn afgerond, tenzij de opmerking anders zegt.
 > Besluiten en uitgebreide verslagen staan in `DECISIONS.md`. Een samenvatting van de huidige staat staat in `docs/HANDOFF.md`.
 
 ## Vroege sessies (nummering niet vastgelegd)
@@ -101,9 +101,16 @@
 | 89     | Integratie van NBB Biedregels (Herbieding van de Openaar, lesbrief Groen 1)                                          | 8          |                                                                                            |
 | 90     | De Engine & Constraint Solver voor de Hand & Scenario Composer                                                       | 4          |                                                                                            |
 | 91     | De Composer UI & Preview Scherm voor Hand & Scenario's                                                               | 4          |                                                                                            |
-|        |                                                                                                                      |            |                                                                                            |
-|        |                                                                                                                      |            |                                                                                            |
-|        |                                                                                                                      |            |                                                                                            |
-|        |                                                                                                                      |            |                                                                                            |
-|        |                                                                                                                      |            |                                                                                            |
-|        |                                                                                                                      |            |                                                                                            |
+| 92     | Directe Kaartentafel-Bridge & Evaluatie vanuit de Composer                                                           | 3          |                                                                                            |
+| 93     | Single Source of Truth voor Sectie B (PROTOCOL.md -> SECTIE_B.md)                                                    | 9          |                                                                                            |
+
+## Sessies vanaf 94 (gegenereerd)
+
+Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
+
+<!-- BEGIN GENERATED SESSIONS -->
+| Sessie | Onderwerp | Domein | Tests | Opmerking |
+| ------:| --------- | ------ | -----:| --------- |
+| 94 | Sessie-records in docs/sessions/ en automatische generatie van SESSIONS.md | process | 28 | – |
+<!-- END GENERATED SESSIONS -->
+

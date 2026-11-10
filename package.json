@@ -13,7 +13,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
-    "docs:sectie-b": "tsx scripts/docs/build.ts",
+    "docs": "tsx scripts/docs/build.ts",
     "docs:check": "tsx scripts/docs/build.ts --check"
   },
   "devDependencies": {

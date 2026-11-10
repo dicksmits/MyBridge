@@ -2498,7 +2498,7 @@ Het sluiten van de functionele brug tussen het componeerscherm (`HandComposer.ts
   - Ondersteunt regeneratiemodus (`tsx scripts/docs/build.ts`) om `docs/ai-studio/SECTIE_B.md` direct te genereren.
   - Ondersteunt check-modus (`tsx scripts/docs/build.ts --check`) met exit code 1 bij afwijkingen en exit code 0 bij synchroniciteit.
 - **Package.json Scripts**:
-  - Scripts `"docs:sectie-b": "tsx scripts/docs/build.ts"` en `"docs:check": "tsx scripts/docs/build.ts --check"` toegevoegd..
+  - Scripts `"docs:sectie-b": "tsx scripts/docs/build.ts"` en `"docs:check": "tsx scripts/docs/build.ts --check"` toegevoegd.
 - **Test-first Verificatie (`test/docs-sectieB.test.ts`)**:
   - 9 tests geïmplementeerd die alle extractiegevallen, CRLF-normalisaties, error-condities, isInSync-vergelijkingen en een live bewakertest over de actuele repo-bestanden dekken.
 - **Poortwachter-verificatie**:
@@ -2510,7 +2510,7 @@ Het sluiten van de functionele brug tussen het componeerscherm (`HandComposer.ts
 
 - **SECTIE_B wordt gegenereerd uit PROTOCOL, niet handmatig bewerkt**:
   - *Reden*: Eerder raakten verschillende varianten van de instructies uit de pas doordat handmatige aanpassingen in aparte kopieën werden gedaan. Voortaan is `docs/protocol/PROTOCOL.md` (tussen de markeringen) de enige canonieke bron (Single Source of Truth).
-  - Handmatig bewerken van `docs/ai-studio/SECTIE_B.md` is niet meer toegestaan; wijzigingen worden uitsluitend in `docs/protocol/PROTOCOL.md` aangebracht en via `npm run docs:sectie-b` gesynchroniseerd.
+  - Handmatig bewerken van `docs/ai-studio/SECTIE_B.md` is niet meer toegestaan; wijzigingen worden uitsluitend in `docs/protocol/PROTOCOL.md` aangebracht en via `npm run docs` gesynchroniseerd.
 - **Nieuwe devDependency: `tsx` ^4.23.15 (lokale repo)**:
   - *Wat het oplost*: draait de TypeScript-documentatiescripts in `scripts/docs/` zonder aparte build-stap.
   - *Waarom niet zelf schrijven*: een TypeScript-runner zelf bouwen heeft geen toegevoegde waarde. `vite-node` is alleen een ongedeclareerde sub-dependency van Vitest en dus geen betrouwbare basis.
@@ -2519,4 +2519,75 @@ Het sluiten van de functionele brug tussen het componeerscherm (`HandComposer.ts
 
 #### Wat is open
 
-- Integratie van `npm run docs:check` in het overkoepelende `npm run check` script (gepland voor een latere sessie).
+- Het open punt "docs:check in npm run check" vervalt per Sessie 94 omdat de live bewakertests in de testsuite dit al borgen.
+
+---
+
+### [2026-11-10] Sessie 94: Sessie-records in docs/sessions/ en automatische generatie van SESSIONS.md
+
+#### Wat is gedaan
+- **Sessielog-engine (`scripts/docs/sessions.ts`)**:
+  - Pure functies `parseRecord`, `validateRecords`, `renderSessionsTable` en `replaceGenerated` gebouwd (geen I/O).
+  - Frontmatter parser ondersteunt `sessie`, `datum`, `titel`, `domein`, en optioneel `nieuwe_tests` en `opmerking`.
+  - Strikte validatie: gooit duidelijke Error bij ontbrekende/onbekende sleutels, ongeldige data, ontbrekende koppen (`## Gedaan`, `## Besluiten`, `## Open`), afwijkende bestandsnaam of bestanden groter dan 4000 bytes.
+  - Reeksvalidatie: controleert aaneengesloten nummering vanaf 94 en signaleert dubbele sessienummers of gaten.
+  - Markdowntabel generatie met kolomvolgorde `Sessie | Onderwerp | Domein | Tests | Opmerking` en escaping van pipes.
+  - Blokvervanging tussen `<!-- BEGIN GENERATED SESSIONS -->` en `<!-- END GENERATED SESSIONS -->`.
+- **CLI Tool Uitbreiding (`scripts/docs/build.ts`)**:
+  - `npm run docs` genereert nu zowel `SECTIE_B.md` als het gegenereerde deel van `docs/log/SESSIONS.md`.
+  - `npm run docs:check` valideert beide bestanden en stopt met exit code 1 bij afwijkingen of ongeldige records.
+- **Sessielog Bestanden (`docs/log/SESSIONS.md` & `docs/sessions/S094.md`)**:
+  - In `docs/log/SESSIONS.md` toelichting bijgewerkt (append-only 1–93, vanaf 94 zie `docs/sessions/`), sessies 92 en 93 handmatig toegevoegd, en het blok voor sessies 94+ ingericht.
+  - Eerste sessierecord `docs/sessions/S094.md` aangemaakt.
+- **Package.json Scripts**:
+  - Script `"docs:sectie-b"` hernoemd/vervangen door `"docs": "tsx scripts/docs/build.ts"`.
+- **Test-first Verificatie (`test/docs-sessions.test.ts`)**:
+  - 28 tests geïmplementeerd die alle parser-eisen, foutcondities, validatieregels, tabelweergave, blokvervanging en 2 live bewakertests over de werkelijke repository-bestanden dekken.
+
+#### Wat is besloten
+- **Sessies vanaf 94 worden vastgelegd als docs/sessions/S###.md; SESSIONS.md wordt daaruit gegenereerd**:
+  - *Reden*: Handmatige tabelbijwerkingen in één groot bestand zijn foutgevoelig bij merge-conflicten en sessie-isolatie. Een individueel recordbestand per sessie met strikte schema-validatie en automatische aggregatie voorkomt drift en fouten.
+- **Vervallen open punt "docs:check in npm run check"**:
+  - *Reden*: De live bewakertests in `test/docs-sectieB.test.ts` en `test/docs-sessions.test.ts` draaien reeds mee in `npm run check` (vitest run). Een extra aanpassing van het script in `package.json` is hierdoor overbodig.
+
+#### Wat is open
+- Geen.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
