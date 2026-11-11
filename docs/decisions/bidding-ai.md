@@ -171,5 +171,11 @@ Status: actief
 Bron: sessie 98
 Besluit: De antwoordende hand volgt bij het tweede bijbod de NBB Biedermeijer Groen 2 richtlijnen voor voorkeur, valse voorkeur met doubleton, invitaties (10-11 HCP), 1SA/reverse-reacties en trialbod-evaluatie.
 Reden: Garandeert didactisch verantwoorde en reglementaire NBB-standaardisering voor robots conform WBF Law 18E en Law 40B.
+
+### BID-S099-1
+Status: actief
+Bron: sessie 99
+Besluit: Volgbiedingen worden geëvalueerd op basis van speelslagenkracht en de regel van twee en drie volgens NBB Biedermeijer Groen 3 in plaats van louter blinde HCP's, met advancer-steun vanaf 3-kaart fit en cuebid als sterke vraag.
+Reden: Garandeert realistische en didactisch correcte NBB-competitieve besluitvorming voor robots conform WBF Law 18A en Law 18E.
 <!-- END GENERATED DECISIONS -->
 

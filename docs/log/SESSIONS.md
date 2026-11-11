@@ -116,5 +116,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 96 | Decentrale besluitvorming via sessierecords en opheffing van DECISIONS.md | process | 26 | – |
 | 97 | Dynamische claim-slider en restrictie aan de Kaartentafel | ui | 9 | – |
 | 98 | Integratie van NBB Biedregels (Herbieding van de Antwoordende Hand) | bidding-ai | 15 | – |
+| 99 | Integratie van NBB Biedregels (Volgbiedingen en Antwoorden) | bidding-ai | 13 | – |
 <!-- END GENERATED SESSIONS -->
 

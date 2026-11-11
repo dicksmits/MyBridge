@@ -56,6 +56,11 @@ import {
   analyseerResponderHerbiedingSituatie,
   bepaalNbbResponderHerbieding,
 } from './conventions/nbbResponderRebid';
+import {
+  analyseerVolgbodSituatie,
+  bepaalNbbVolgbod,
+  bepaalNbbAdvancerBod,
+} from './conventions/nbbOvercallRules';
 
 /**
  * Bepaalt de 3-laags herkomst en besluitvorming van een uitgebracht bod
@@ -162,6 +167,64 @@ export function bepaalBiedHerkomst(
         familieId: 'nbb_responder_herbieding',
         familieNaam: 'NBB Biedermeijer Groen 2',
         beschrijving: bod.uitleg ?? 'NBB Biedermeijer Groen 2: Pas als tweede bijbod van de antwoordende hand',
+        niveau: 1,
+      };
+    }
+  }
+
+  // 0c. Controleer NBB Volgbiedingen en Antwoorden (NBB Biedermeijer Groen 3) situaties
+  const nbbVolgSituatie = analyseerVolgbodSituatie(effectieveContext);
+  if (nbbVolgSituatie) {
+    const nbbBod = nbbVolgSituatie.isAdvancer
+      ? bepaalNbbAdvancerBod(hand, effectieveContext)
+      : bepaalNbbVolgbod(hand, effectieveContext);
+
+    if (
+      nbbBod &&
+      nbbBod.type === bod.type &&
+      (bod.type === BodType.Pas ||
+        (nbbBod.niveau === bod.niveau && nbbBod.kleur === bod.kleur))
+    ) {
+      return {
+        type: nbbBod.alert ? 'conventie' : 'natuurlijk',
+        regelId: 'nbb_volgbod',
+        regelNaam: nbbVolgSituatie.isAdvancer ? 'Antwoord op volgbod (NBB)' : 'Volgbod (NBB)',
+        familieId: 'nbb_volgboden',
+        familieNaam: 'NBB Biedermeijer Groen 3',
+        beschrijving:
+          bod.uitleg ??
+          nbbBod.uitleg ??
+          (nbbVolgSituatie.isAdvancer
+            ? 'NBB Biedermeijer Groen 3: Antwoord op volgbod'
+            : 'NBB Biedermeijer Groen 3: Volgbod conform de regel van twee en drie'),
+        niveau: 1,
+      };
+    }
+    if (bod.type === BodType.Bod) {
+      return {
+        type: bod.alert ? 'conventie' : 'natuurlijk',
+        regelId: 'nbb_volgbod',
+        regelNaam: bod.alert ? 'Cuebid / Conventie (NBB)' : 'Volgbod (NBB)',
+        familieId: 'nbb_volgboden',
+        familieNaam: 'NBB Biedermeijer Groen 3',
+        beschrijving:
+          bod.uitleg ??
+          `NBB Biedermeijer Groen 3: ${
+            nbbVolgSituatie.isAdvancer ? 'Antwoord op volgbod' : 'Volgbod'
+          } (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
+        niveau: 1,
+      };
+    }
+    if (bod.type === BodType.Pas) {
+      return {
+        type: 'natuurlijk',
+        regelId: 'nbb_volgbod_pas',
+        regelNaam: 'Pas (Regel van twee en drie NBB)',
+        familieId: 'nbb_volgboden',
+        familieNaam: 'NBB Biedermeijer Groen 3',
+        beschrijving:
+          bod.uitleg ??
+          'NBB Biedermeijer Groen 3: Pas (onvoldoende speelslagenkracht volgens de regel van twee en drie)',
         niveau: 1,
       };
     }
