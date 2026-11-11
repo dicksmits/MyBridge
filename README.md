@@ -30,6 +30,6 @@ Een client-side bridgeplatform dat de kloof overbrugt tussen een technische engi
 
 Alle ontwerpbeslissingen en richtlijnen zijn gedocumenteerd in de projectdocumentatie:
 
-- `docs/00_PRINCIPLES_AND_PROTOCOLS.md` — Bindende grondregels en test-first protocollen.
+- `docs/protocol/PROTOCOL.md` — Bindende grondregels en test-first protocollen.
 
-- `docs/Architctuur documenten/` — Systeemarchitectuur, netwerkvisie en de gelaagde opzet voor afspel en AI.
+- `docs/architecture/` — Systeemarchitectuur, netwerkvisie en de gelaagde opzet voor afspel en AI.
