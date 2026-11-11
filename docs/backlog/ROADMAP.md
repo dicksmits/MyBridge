@@ -64,7 +64,7 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
      - Het doorontwikkelen van de biedmotor voor geavanceerde biedsystemen en correcties.
      - Het trainen en verrijken van de afspel-AI en beslisbomen zodat robots en analyses nog realistischer en menselijker opereren in de Kaartentafel.
 
-2. **Fase 2: Data-integriteit & Kaartenscherm Verrijking** — ✅ afgerond (sessie 80–82: PBN-export, importers `.lin`/`.dlm`/`.rrs`, Kaartenscherm als analysehub); aanvullend ✅ claim-logica en DDS-adjudicatie (sessie 88)
+2. **Fase 2: Data-integriteit & Kaartenscherm Verrijking** — ◐ basis klaar (sessie 80–82: PBN-export, importers `.lin`/`.dlm`/`.rrs`, Kaartenscherm als analysehub); aanvullend ✅ claim-logica en DDS-adjudicatie (sessie 88). Open: PBN-export verder verrijken, slagenverloop en DDS-labels op de Kaartentafel (zie `TODO_UI.md`)
 
    - Volledige PBN-export (bied- en spelverloop), importer-onderzoek (`.lin`, `.dlm`, `.rrs`) en het stroomlijnen van het Kaartenscherm voor analyse.
 
@@ -80,7 +80,7 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
      - Hoe werkt het bij een mix van mensen en robots, en bij een toernooi met bijvoorbeeld 6 tafels?
      - Hoe en wanneer mag een speler de systeemkaart van een andere speler (mens of robot) opvragen (WBF Law)?
 
-4. **Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; ◐ viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
+4. **Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
 
    - Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.
 
