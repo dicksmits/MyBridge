@@ -269,7 +269,7 @@ import type {
   FinalContract,
 } from '../types/bidding';
 
-const BIEDER_MAP: Readonly<Record<string, Speler>> = {
+const SPELER_MAP: Readonly<Record<string, Speler>> = {
   n: 'north',
   north: 'north',
   noord: 'north',
@@ -305,14 +305,14 @@ const KLEUR_CODE_MAP: Readonly<Record<string, BodKleur>> = {
 /**
  * Parset een afzonderlijke biedcall-string (bijv. "1C", "Pass", "Double", "Redouble" of "North: 1C").
  */
-export function parseCall(call: string, defaultSpeler: Speler = 'north'): BiedCall {
-  let bieder = defaultSpeler;
+export function parseCall(call: string, defaultBieder: Speler = 'north'): BiedCall {
+  let bieder = defaultBieder;
   let rawCall = call.trim();
 
   // Ondersteun "North: 1C" of "N: 1C"
   if (rawCall.includes(':')) {
     const [spelerPart, restPart] = rawCall.split(':', 2);
-    const lookup = BIEDER_MAP[spelerPart.trim().toLowerCase()];
+    const lookup = SPELER_MAP[spelerPart.trim().toLowerCase()];
     if (lookup) {
       bieder = lookup;
     }

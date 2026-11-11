@@ -1,3 +1,7 @@
+import { createRequire as _cr } from 'node:module';
+var require = (typeof globalThis.process !== 'undefined' && globalThis.process?.versions?.node) ? _cr(import.meta.url) : globalThis.require;
+var __filename = (typeof globalThis.process !== 'undefined' && globalThis.process?.versions?.node) ? new URL(import.meta.url).pathname : undefined;
+
 // This code implements the `-sMODULARIZE` settings by taking the generated
 // JS program code (INNER_JS_CODE) and wrapping it in a factory function.
 
@@ -7,7 +11,7 @@ var createDdsModule = (() => {
   // When MODULARIZE this JS may be executed later,
   // after document.currentScript is gone, so we save it.
   // In EXPORT_ES6 mode we can just use 'import.meta.url'.
-  var _scriptName = globalThis.document?.currentScript?.src;
+  var _scriptName = globalThis.document?.currentScript?.src || (typeof import.meta !== 'undefined' && import.meta.url ? new URL(import.meta.url).pathname : undefined);
   return async function(moduleArg = {}) {
     var Module = moduleArg;
 // include: shell.js
@@ -5434,10 +5438,10 @@ for (const prop of Object.keys(Module)) {
 
 // Export using a UMD style export, or ES6 exports if selected
 if (typeof exports === 'object' && typeof module === 'object') {
-  module.exports = createDdsModule;
-  // This default export looks redundant, but it allows TS to import this
-  // commonjs style module.
-  module.exports.default = createDdsModule;
+  try {
+    module.exports = createDdsModule;
+    module.exports.default = createDdsModule;
+  } catch {}
 } else if (typeof define === 'function' && define['amd'])
   define([], () => createDdsModule);
 
