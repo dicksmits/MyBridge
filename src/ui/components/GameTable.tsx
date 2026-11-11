@@ -38,7 +38,7 @@ import {
   sorteerHand,
 } from '../../utils/playerPreferences';
 import { PlayerPreferencesModal } from './PlayerPreferencesModal';
-import { ClaimModal } from './ClaimModal';
+import { ClaimModal, berekenResterendeSlagen } from './ClaimModal';
 import {
   evalueerClaim,
   detecteerRobotClaim,
@@ -977,9 +977,10 @@ export function GameTable({
       <ClaimModal
         isOpen={isClaimModalOpen}
         onClose={() => setIsClaimModalOpen(false)}
-        resterendeSlagenAantal={Math.max(0, 13 - (slagenStand.nz + slagenStand.ow))}
+        resterendeSlagenAantal={berekenResterendeSlagen(slagenStand)}
         onSubmitClaim={handleUserSubmitClaim}
         claimendeSpelerNaam={`${mensPositie} (Jij)`}
+        contract={veilingStatus.contractString}
       />
 
       {/* Rondgepast Status (Pass Out conform Law 22) */}

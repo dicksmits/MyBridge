@@ -1,5 +1,21 @@
-import { useState, type ReactElement } from 'react';
+import { useState, useEffect, type ReactElement } from 'react';
 import { Flag, ShieldCheck, X, Award } from 'lucide-react';
+
+/**
+ * // Law 68A (Claim of Tricks): A claim is a statement that a player will win a set number of remaining tricks.
+ * Berekent het aantal resterende slagen op basis van de huidige spelstate (reeds voltooide slagen).
+ * @param reedsGespeeldeSlagen Aantal reeds voltooide slagen (0 t/m 13) of object met slagenstand { nz, ow }.
+ * @returns Aantal resterende slagen in het spel (0 t/m 13).
+ */
+export function berekenResterendeSlagen(
+  reedsGespeeldeSlagen: number | { nz: number; ow: number }
+): number {
+  const gespeeld =
+    typeof reedsGespeeldeSlagen === 'number'
+      ? reedsGespeeldeSlagen
+      : reedsGespeeldeSlagen.nz + reedsGespeeldeSlagen.ow;
+  return Math.max(0, Math.min(13, 13 - gespeeld));
+}
 
 export interface ClaimModalProps {
   isOpen: boolean;
@@ -7,6 +23,7 @@ export interface ClaimModalProps {
   resterendeSlagenAantal: number;
   onSubmitClaim: (geclaimdeSlagen: number) => void;
   claimendeSpelerNaam?: string;
+  contract?: string;
 }
 
 export function ClaimModal({
@@ -15,15 +32,26 @@ export function ClaimModal({
   resterendeSlagenAantal,
   onSubmitClaim,
   claimendeSpelerNaam = 'Zuid (Jij)',
+  contract,
 }: ClaimModalProps): ReactElement | null {
-  const [geclaimdeSlagen, setGeclaimdeSlagen] = useState<number>(resterendeSlagenAantal);
+  const veiligeResterendeSlagen = Math.max(0, Math.min(13, resterendeSlagenAantal));
+  const [geclaimdeSlagen, setGeclaimdeSlagen] = useState<number>(veiligeResterendeSlagen);
+
+  // Synchroniseer geclaimde slagen dynamisch bij openen of wijzigen van het aantal resterende slagen
+  useEffect(() => {
+    if (isOpen) {
+      setGeclaimdeSlagen(veiligeResterendeSlagen);
+    }
+  }, [isOpen, veiligeResterendeSlagen]);
 
   if (!isOpen) {
     return null;
   }
 
+  const actueleGeclaimdeSlagen = Math.min(geclaimdeSlagen, veiligeResterendeSlagen);
+
   const handleDienIn = () => {
-    onSubmitClaim(geclaimdeSlagen);
+    onSubmitClaim(actueleGeclaimdeSlagen);
     onClose();
   };
 
@@ -42,9 +70,14 @@ export function ClaimModal({
               <Flag className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="claim-modal-title" className="text-base font-bold text-slate-900">
-                Claim of Concedeer Slagen
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 id="claim-modal-title" className="text-base font-bold text-slate-900">
+                  Claim of Concedeer Slagen
+                </h2>
+                <span className="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+                  Kaartentafel · claimscherm
+                </span>
+              </div>
               <p className="text-xs text-slate-500">
                 WBF Law 68–71 · DDS Wedstrijdleider Adjudicatie
               </p>
@@ -62,38 +95,61 @@ export function ClaimModal({
 
         {/* Content */}
         <div className="p-6 space-y-5">
+          {/* Bridge Jargon & Symbolen Indicatie */}
+          <div className="flex items-center justify-between px-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs">
+            <span className="font-semibold text-slate-600">Bridge-symbolen:</span>
+            <div className="flex items-center gap-2 font-mono text-sm">
+              <span className="text-slate-900 font-bold" title="Schoppen">♠</span>
+              <span className="text-rose-600 font-bold" title="Harten">♥</span>
+              <span className="text-amber-600 font-bold" title="Ruiten">♦</span>
+              <span className="text-emerald-700 font-bold" title="Klaveren">♣</span>
+              <span className="text-slate-800 font-bold text-xs" title="Sans Atout">SA</span>
+            </div>
+            {contract ? (
+              <span className="text-xs text-slate-500 font-medium">Contract: {contract}</span>
+            ) : null}
+          </div>
+
           <div className="p-3 bg-amber-50/60 border border-amber-200/80 rounded-xl flex items-start gap-2.5 text-xs text-amber-900">
             <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold block mb-0.5">DDS-Adjudicator actief</span>
+              <span className="font-semibold block mb-0.5">DDS-adjudicatie actief</span>
               <span>
-                De Double Dummy Solver beoordeelt de claim op waterdichtheid. Bij twijfel of
-                onzekerheid wordt de claim afgewezen en speel je regulier verder.
+                De Double Dummy Solver beoordeelt de claim op waterdichtheid. Bij betwisting of onzekerheid
+                wordt de claim door de adjudicatie afgewezen en speel je regulier verder aan de Kaartentafel.
               </span>
             </div>
           </div>
 
+          {/* Slider sectie */}
           <div className="space-y-2">
             <label htmlFor="claim-range" className="text-xs font-bold text-slate-700 flex justify-between">
-              <span>Hoeveel van de resterende slagen claim je?</span>
+              <span>Hoeveel van de resterende {veiligeResterendeSlagen} slagen claimt u?</span>
               <span className="text-amber-700 font-mono text-sm">
-                {geclaimdeSlagen} van de {resterendeSlagenAantal}
+                {actueleGeclaimdeSlagen} van de {veiligeResterendeSlagen}
               </span>
             </label>
 
             <input
               id="claim-range"
+              data-testid="claim-slider"
               type="range"
               min={0}
-              max={resterendeSlagenAantal}
-              value={geclaimdeSlagen}
-              onChange={(e) => setGeclaimdeSlagen(parseInt(e.target.value, 10))}
+              max={veiligeResterendeSlagen}
+              value={actueleGeclaimdeSlagen}
+              onChange={(e) =>
+                setGeclaimdeSlagen(
+                  Math.min(veiligeResterendeSlagen, Math.max(0, parseInt(e.target.value, 10) || 0))
+                )
+              }
               className="w-full accent-amber-600 cursor-pointer"
+              aria-label={`Interactieve slider voor ${veiligeResterendeSlagen} resterende slagen`}
             />
 
             <div className="flex justify-between text-[11px] text-slate-400 font-mono">
               <span>0 (Concessie - Law 69)</span>
-              <span>{resterendeSlagenAantal} (Alles - Law 68A)</span>
+              <span className="text-[10px] text-slate-400 italic">slider: 0 t/m {veiligeResterendeSlagen}</span>
+              <span>{veiligeResterendeSlagen} (Alles - Law 68A)</span>
             </div>
           </div>
 
@@ -102,14 +158,14 @@ export function ClaimModal({
               <Award className="w-4 h-4 text-amber-600" />
               <span>Samenvatting voor {claimendeSpelerNaam}:</span>
             </div>
-            {geclaimdeSlagen === 0 ? (
+            {actueleGeclaimdeSlagen === 0 ? (
               <p className="text-slate-600 italic">
-                Concessie: Je staat alle {resterendeSlagenAantal} resterende slagen af aan de tegenpartij.
+                Concessie: Je staat alle {veiligeResterendeSlagen} resterende slagen af aan de tegenpartij.
               </p>
             ) : (
               <p className="text-slate-600">
-                Je claimt <strong>{geclaimdeSlagen}</strong> slagen. De tegenpartij krijgt{' '}
-                <strong>{resterendeSlagenAantal - geclaimdeSlagen}</strong> slagen.
+                Je claimt <strong>{actueleGeclaimdeSlagen}</strong> van de {veiligeResterendeSlagen} resterende slagen. De tegenpartij krijgt{' '}
+                <strong>{veiligeResterendeSlagen - actueleGeclaimdeSlagen}</strong> slagen.
               </p>
             )}
           </div>

@@ -118,7 +118,11 @@ Besluit: Een duidelijke Voorkeuren knop in de speeltafel-topbar geeft op elk mom
 
 Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
 <!-- BEGIN GENERATED DECISIONS -->
-(nog geen besluiten vanaf sessie 96)
+### UI-S097-1
+Status: actief
+Bron: sessie 97
+Besluit: De claim-slider in ClaimModal begrenst de invoer dynamisch op het aantal resterende slagen (0 t/m R) in plaats van altijd 13.
+Reden: Voorkomt ongeldige claims voorbij het aantal kaarten in de hand conform WBF Law 68A.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -307,3 +307,19 @@ export function detecteerRobotClaim(opties: {
 
   return null;
 }
+
+/**
+ * // Law 68A (Claim of Tricks): A claim is a statement that a player will win a set number of remaining tricks.
+ * Berekent het aantal resterende slagen in het spel op basis van reeds voltooide slagen.
+ * @param reedsGespeeldeSlagen Aantal reeds voltooide slagen (0 t/m 13) of slagenstand { nz, ow }.
+ * @returns Aantal resterende slagen (0 t/m 13).
+ */
+export function berekenResterendeSlagen(
+  reedsGespeeldeSlagen: number | { nz: number; ow: number }
+): number {
+  const gespeeld =
+    typeof reedsGespeeldeSlagen === 'number'
+      ? reedsGespeeldeSlagen
+      : reedsGespeeldeSlagen.nz + reedsGespeeldeSlagen.ow;
+  return Math.max(0, Math.min(13, 13 - gespeeld));
+}
