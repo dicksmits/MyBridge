@@ -52,6 +52,10 @@ import {
   analyseerOpenerHerbiedingSituatie,
   bepaalNbbOpenerHerbieding,
 } from './conventions/nbbOpenerRebid';
+import {
+  analyseerResponderHerbiedingSituatie,
+  bepaalNbbResponderHerbieding,
+} from './conventions/nbbResponderRebid';
 
 /**
  * Bepaalt de 3-laags herkomst en besluitvorming van een uitgebracht bod
@@ -112,6 +116,52 @@ export function bepaalBiedHerkomst(
         beschrijving:
           bod.uitleg ??
           `NBB Biedermeijer Groen 1: Herbieding van de openaar (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
+        niveau: 1,
+      };
+    }
+  }
+
+  // 0b. Controleer NBB Herbieding van de Antwoordende Hand (Tweede bijbod) situaties
+  const nbbRespSituatie = analyseerResponderHerbiedingSituatie(effectieveContext);
+  if (nbbRespSituatie) {
+    const nbbBod = bepaalNbbResponderHerbieding(hand, effectieveContext);
+    if (
+      nbbBod &&
+      nbbBod.type === bod.type &&
+      (bod.type === BodType.Pas ||
+        (nbbBod.niveau === bod.niveau && nbbBod.kleur === bod.kleur))
+    ) {
+      return {
+        type: nbbBod.alert ? 'conventie' : 'natuurlijk',
+        regelId: 'nbb_responder_herbieding',
+        regelNaam: 'Herbieding van de antwoordende hand (tweede bijbod)',
+        familieId: 'nbb_responder_herbieding',
+        familieNaam: 'NBB Biedermeijer Groen 2',
+        beschrijving: bod.uitleg ?? nbbBod.uitleg ?? 'NBB Biedermeijer Groen 2: Tweede bijbod van de antwoordende hand',
+        niveau: 1,
+      };
+    }
+    if (bod.type === BodType.Bod) {
+      return {
+        type: bod.alert ? 'conventie' : 'natuurlijk',
+        regelId: 'nbb_responder_herbieding',
+        regelNaam: bod.alert ? 'Vierde Kleur / Conventie (NBB)' : 'Tweede bijbod (NBB)',
+        familieId: 'nbb_responder_herbieding',
+        familieNaam: 'NBB Biedermeijer Groen 2',
+        beschrijving:
+          bod.uitleg ??
+          `NBB Biedermeijer Groen 2: Tweede bijbod van de antwoordende hand (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
+        niveau: 1,
+      };
+    }
+    if (bod.type === BodType.Pas) {
+      return {
+        type: 'natuurlijk',
+        regelId: 'nbb_responder_herbieding_pas',
+        regelNaam: 'Pas (Tweede bijbod NBB)',
+        familieId: 'nbb_responder_herbieding',
+        familieNaam: 'NBB Biedermeijer Groen 2',
+        beschrijving: bod.uitleg ?? 'NBB Biedermeijer Groen 2: Pas als tweede bijbod van de antwoordende hand',
         niveau: 1,
       };
     }

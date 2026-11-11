@@ -115,5 +115,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 95 | Migratie en categorisatie van besluiten 36–94 naar domeinbestanden in docs/decisions/ | process | 18 | – |
 | 96 | Decentrale besluitvorming via sessierecords en opheffing van DECISIONS.md | process | 26 | – |
 | 97 | Dynamische claim-slider en restrictie aan de Kaartentafel | ui | 9 | – |
+| 98 | Integratie van NBB Biedregels (Herbieding van de Antwoordende Hand) | bidding-ai | 15 | – |
 <!-- END GENERATED SESSIONS -->
 

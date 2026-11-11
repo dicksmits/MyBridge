@@ -166,6 +166,10 @@ Besluit: Computer-tegenspelers en -partners bieden bij hun tweede beurt als open
 
 Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
 <!-- BEGIN GENERATED DECISIONS -->
-(nog geen besluiten vanaf sessie 96)
+### BID-S098-1
+Status: actief
+Bron: sessie 98
+Besluit: De antwoordende hand volgt bij het tweede bijbod de NBB Biedermeijer Groen 2 richtlijnen voor voorkeur, valse voorkeur met doubleton, invitaties (10-11 HCP), 1SA/reverse-reacties en trialbod-evaluatie.
+Reden: Garandeert didactisch verantwoorde en reglementaire NBB-standaardisering voor robots conform WBF Law 18E en Law 40B.
 <!-- END GENERATED DECISIONS -->
 
