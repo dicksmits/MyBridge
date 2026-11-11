@@ -61,6 +61,7 @@ import {
   bepaalNbbVolgbod,
   bepaalNbbAdvancerBod,
 } from './conventions/nbbOvercallRules';
+import { isInformationalDoubleSituation } from './conventions/informationalDouble';
 
 /**
  * Bepaalt de 3-laags herkomst en besluitvorming van een uitgebracht bod
@@ -172,9 +173,79 @@ export function bepaalBiedHerkomst(
     }
   }
 
+  // 0d. Controleer NBB Informatiedoublet & 1SA-volgbod (NBB Biedermeijer Groen 4)
+  if (bod.type === BodType.Double) {
+    return {
+      type: 'conventie',
+      regelId: 'nbb_informatiedoublet',
+      regelNaam: 'Informatiedoublet (NBB)',
+      familieId: 'nbb_informatiedoublet',
+      familieNaam: 'NBB Biedermeijer Groen 4',
+      beschrijving:
+        bod.uitleg ??
+        'NBB Biedermeijer Groen 4: Informatiedoublet (13+ punten, openingskracht, kort in openingskleur, tolerantie)',
+      niveau: 1,
+    };
+  }
+
+  const isVolgbod1SA =
+    bod.niveau === 1 &&
+    bod.kleur === BiedKleur.SansAtout &&
+    (bod.uitleg?.toLowerCase().includes('1sa-volgbod') ||
+      (effectieveContext.ronde === 'volgbod' &&
+        effectieveContext.biedverloop?.some(
+          (b) => b.type === BodType.Bod && b.kleur !== BiedKleur.SansAtout
+        )));
+
+  if (isVolgbod1SA) {
+    return {
+      type: 'conventie',
+      regelId: 'nbb_1sa_volgbod',
+      regelNaam: '1SA-volgbod (NBB)',
+      familieId: 'nbb_informatiedoublet',
+      familieNaam: 'NBB Biedermeijer Groen 4',
+      beschrijving:
+        bod.uitleg ??
+        'NBB Biedermeijer Groen 4: 1SA-volgbod (15-17 HCP, evenwichtig, met stop in de geopende kleur)',
+      niveau: 1,
+    };
+  }
+
+  if (isInformationalDoubleSituation(effectieveContext)) {
+    const isCuebod = bod.alert || bod.uitleg?.toLowerCase().includes('cuebod');
+    return {
+      type: isCuebod ? 'conventie' : 'natuurlijk',
+      regelId: 'nbb_antwoord_informatiedoublet',
+      regelNaam: isCuebod ? 'Cuebod (NBB)' : 'Antwoord op informatiedoublet (NBB)',
+      familieId: 'nbb_informatiedoublet',
+      familieNaam: 'NBB Biedermeijer Groen 4',
+      beschrijving:
+        bod.uitleg ??
+        `NBB Biedermeijer Groen 4: Antwoord op informatiedoublet (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
+      niveau: 1,
+    };
+  }
+
   // 0c. Controleer NBB Volgbiedingen en Antwoorden (NBB Biedermeijer Groen 3) situaties
   const nbbVolgSituatie = analyseerVolgbodSituatie(effectieveContext);
   if (nbbVolgSituatie) {
+    if (
+      nbbVolgSituatie.isAdvancer &&
+      nbbVolgSituatie.partnerKleur === BiedKleur.SansAtout
+    ) {
+      const isStaymanCuebod = bod.alert || bod.uitleg?.toLowerCase().includes('stayman');
+      return {
+        type: isStaymanCuebod ? 'conventie' : 'natuurlijk',
+        regelId: 'nbb_reactie_1sa_volgbod',
+        regelNaam: isStaymanCuebod ? 'Cuebod Stayman na 1SA-volgbod (NBB)' : 'Reactie op 1SA-volgbod (NBB)',
+        familieId: 'nbb_informatiedoublet',
+        familieNaam: 'NBB Biedermeijer Groen 4',
+        beschrijving:
+          bod.uitleg ??
+          `NBB Biedermeijer Groen 4: Reactie op 1SA-volgbod (${bod.niveau ?? ''}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
+        niveau: 1,
+      };
+    }
     const nbbBod = nbbVolgSituatie.isAdvancer
       ? bepaalNbbAdvancerBod(hand, effectieveContext)
       : bepaalNbbVolgbod(hand, effectieveContext);
@@ -281,17 +352,7 @@ export function bepaalBiedHerkomst(
     };
   }
 
-  // 3. Double en Redouble
-  if (bod.type === BodType.Double) {
-    return {
-      type: 'tactisch',
-      regelNaam: 'Double (X)',
-      familieNaam: 'Competitief Bieden',
-      beschrijving: 'Informatiedoublet of strafdoublet conform WBF Law 18 & Law 19',
-      niveau: 1,
-    };
-  }
-
+  // 3. Redouble
   if (bod.type === BodType.Redouble) {
     return {
       type: 'tactisch',

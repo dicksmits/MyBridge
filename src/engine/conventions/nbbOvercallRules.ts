@@ -90,6 +90,14 @@ const RANG_VOLGORDE: Record<Rang, number> = {
   [Rang.Twee]: 2,
 };
 
+const KLEUR_NAMEN: Record<BiedKleur, string> = {
+  [BiedKleur.Schoppen]: 'schoppen',
+  [BiedKleur.Harten]: 'harten',
+  [BiedKleur.Ruiten]: 'ruiten',
+  [BiedKleur.Klaveren]: 'klaveren',
+  [BiedKleur.SansAtout]: 'sans atout',
+};
+
 /**
  * Maakt een Bieding object met verborgen (non-enumerable) `uitleg` eigenschap.
  * Hierdoor is `bod.uitleg` beschikbaar voor inspectie en educatieve tests,
@@ -299,10 +307,60 @@ export function analyseerVolgbodSituatie(
 }
 
 /**
- * Bepaalt het volgbod voor de volgbieder conform NBB Biedermeijer Groen 3:
- * 1. Sprongvolgbod (Intermediate: 12-15 HCP, goede 6-kaart op niveau 2).
- * 2. Volgbod in een kleur op niveau 1 of 2 (evaluatie volgens Regel van Twee en Drie).
- * 3. Pas indien onvoldoende speelslagen of geen geschikte 5+ kaart.
+ * Controleert of de hand geschikt is voor een Informatiedoublet (NBB Biedermeijer Groen 4).
+ * Eisen:
+ * - Openingskracht: 13+ HCP.
+ * - Kort in de geopende kleur van tegenpartij (singleton of doubleton, <= 2 kaarten).
+ * - Geen lange eigen kleur (geen 5+-kaart, want daarmee wordt natuurlijk gevolgd).
+ * - Tolerantie voor alle ongeboden kleuren (minimaal een 3-kaart in elke ongeboden kleur).
+ */
+export function kanInformatiedoubletPlaatsen(
+  hand: Hand,
+  oppKleur: BiedKleur
+): boolean {
+  const oppCardsKleur = BIED_NAAR_CARDS_KLEUR[oppKleur];
+  if (!oppCardsKleur) return false;
+
+  const hcp = berekenHcp(hand);
+  if (hcp < 13) return false;
+
+  const lengtes = berekenKleurlengtes(hand);
+
+  // 1. Kortheid in de geopende kleur (singleton of doubleton)
+  if ((lengtes[oppCardsKleur] ?? 0) > 2) return false;
+
+  const alleKleuren: CardsKleur[] = [
+    CardsKleur.Schoppen,
+    CardsKleur.Harten,
+    CardsKleur.Ruiten,
+    CardsKleur.Klaveren,
+  ];
+
+  // 2. Geen lange eigen kleur (>= 5 kaarten -> natuurlijk volgbod)
+  for (const k of alleKleuren) {
+    if ((lengtes[k] ?? 0) >= 5) {
+      return false;
+    }
+  }
+
+  // 3. Tolerantie voor alle ongeboden kleuren (minstens 3 kaarten in elke ongeboden kleur)
+  const ongeboden = alleKleuren.filter((k) => k !== oppCardsKleur);
+  for (const k of ongeboden) {
+    if ((lengtes[k] ?? 0) < 3) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Bepaalt het volgbod voor de volgbieder conform NBB Biedermeijer Groen 3 & 4:
+ * 1. 1SA-volgbod (15-17 HCP, evenwichtig, met dekking / stop in de openingskleur).
+ * 2. Informatiedoublet (13+ punten, kort in openingskleur, tolerantie voor ongeboden kleuren).
+ * 3. Sprongvolgbod (Intermediate: 12-15 HCP, goede 6-kaart op niveau 2).
+ * 4. Volgbod in een kleur op niveau 1 of 2 (evaluatie volgens Regel van Twee en Drie).
+ * 5. Pas indien onvoldoende speelslagen of geen geschikte 5+ kaart.
  */
 export function bepaalNbbVolgbod(
   hand: Hand,
@@ -317,10 +375,42 @@ export function bepaalNbbVolgbod(
 
   const oppBod = situatie.oppBod;
   const oppKleur = situatie.oppKleur;
+  const oppCardsKleur = situatie.oppCardsKleur;
   const oppNiveau = oppBod.niveau ?? 1;
   const oppRang = KLEUR_RANG[oppKleur] ?? 1;
 
-  // 1. Sprongvolgbod (Intermediate): 12-15 HCP en een goede 6-kaart op niveau 2
+  // 1. 1SA-volgbod (NBB Groen 4): 15-17 HCP, evenwichtige verdeling, mét stop in de geopende kleur
+  if (oppNiveau === 1 && oppCardsKleur) {
+    const beoordeling = evaluerenHand(hand);
+    if (
+      beoordeling.evenwichtig &&
+      hcp >= 15 &&
+      hcp <= 17 &&
+      heeftDekkingInKleur(hand, oppCardsKleur)
+    ) {
+      return maakBod(
+        {
+          type: BodType.Bod,
+          niveau: 1,
+          kleur: BiedKleur.SansAtout,
+        },
+        '1SA-volgbod (15-17 HCP, evenwichtig, met stop in de geopende kleur)'
+      );
+    }
+  }
+
+  // 2. Het Informatiedoublet (NBB Groen 4): 13+ punten, kort in openingskleur, tolerantie
+  if (oppNiveau === 1 && kanInformatiedoubletPlaatsen(hand, oppKleur)) {
+    const kleurNaam = KLEUR_NAMEN[oppKleur] ?? 'openingskleur';
+    return maakBod(
+      {
+        type: BodType.Double,
+      },
+      `Informatiedoublet (13+ punten, openingskracht, kort in ${kleurNaam}, tolerantie)`
+    );
+  }
+
+  // 3. Sprongvolgbod (Intermediate): 12-15 HCP en een goede 6-kaart op niveau 2
   // (bijv. 1♣-2♦/2♥/2♠, 1♦-2♥/2♠, 1♥-2♠)
   if (hcp >= 12 && hcp <= 15) {
     for (const cardsKleur of [CardsKleur.Schoppen, CardsKleur.Harten, CardsKleur.Ruiten, CardsKleur.Klaveren]) {
@@ -443,16 +533,67 @@ export function bepaalNbbAdvancerBod(
   const hcp = berekenHcp(hand);
   const lengtes = berekenKleurlengtes(hand);
   const partnerKleur = situatie.partnerKleur!;
-  const partnerCardsKleur = situatie.partnerCardsKleur!;
+  const partnerCardsKleur = situatie.partnerCardsKleur;
   const partnerNiveau = situatie.partnerVolgbod?.niveau ?? 1;
   const oppKleur = situatie.oppKleur;
   const oppCardsKleur = situatie.oppCardsKleur;
 
-  const partnerFitLengte = lengtes[partnerCardsKleur] ?? 0;
+  // 0. Reacties op 1SA-volgbod van partner (NBB Biedermeijer Groen 4)
+  if (partnerKleur === BiedKleur.SansAtout && partnerNiveau === 1) {
+    // 0a. Cuebod als Stayman bij 8+ HCP en een 4-kaart major (♠ of ♥)
+    const heeftVierKaartHoog =
+      (lengtes[CardsKleur.Schoppen] ?? 0) >= 4 ||
+      (lengtes[CardsKleur.Harten] ?? 0) >= 4;
+
+    if (hcp >= 8 && heeftVierKaartHoog) {
+      const cueNiveau = situatie.oppBod.niveau ? situatie.oppBod.niveau + 1 : 2;
+      return maakBod(
+        {
+          type: BodType.Bod,
+          niveau: cueNiveau,
+          kleur: oppKleur,
+          alert: true,
+        },
+        `Cuebod als Stayman na 1SA-volgbod (8+ HCP, 4-kaart hoog)`
+      );
+    }
+
+    // 0b. 2SA invitatie bij 8-9 HCP (evenwichtig zonder 4-kaart hoog)
+    if (hcp >= 8 && hcp <= 9) {
+      return maakBod(
+        {
+          type: BodType.Bod,
+          niveau: 2,
+          kleur: BiedKleur.SansAtout,
+        },
+        `2SA invitatie na 1SA-volgbod (8-9 HCP, evenwichtig)`
+      );
+    }
+
+    // 0c. 3SA manche bij 10+ HCP
+    if (hcp >= 10) {
+      return maakBod(
+        {
+          type: BodType.Bod,
+          niveau: 3,
+          kleur: BiedKleur.SansAtout,
+        },
+        `3SA manche na 1SA-volgbod (10+ HCP, evenwichtig)`
+      );
+    }
+
+    // 0d. Pas bij < 8 HCP
+    return maakBod(
+      { type: BodType.Pas },
+      `Pas na 1SA-volgbod (< 8 HCP)`
+    );
+  }
+
+  const partnerFitLengte = partnerCardsKleur ? (lengtes[partnerCardsKleur] ?? 0) : 0;
   const heeftFit = partnerFitLengte >= 3;
 
   // Bepaal fitpunten (HCP + Goren kortepunten in zijkleuren bij fit)
-  const evaluatie = evaluerenHand(hand, heeftFit ? { fitKleur: partnerCardsKleur } : undefined);
+  const evaluatie = evaluerenHand(hand, (heeftFit && partnerCardsKleur) ? { fitKleur: partnerCardsKleur } : undefined);
   const fitPunten = (heeftFit ? evaluatie.gorenPunten : hcp) ?? hcp;
 
   // 1. Cuebid in de geopende kleur van tegenpartij (15+ HCP mancheforcing of 11+ met sterke tweekleuren)

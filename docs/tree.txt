@@ -37,7 +37,8 @@
 |   |   |-- S096.md
 |   |   |-- S097.md
 |   |   |-- S098.md
-|   |   `-- S099.md
+|   |   |-- S099.md
+|   |   `-- S100.md
 |   |-- specs
 |   |   |-- 03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
 |   |   |-- 04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
@@ -267,6 +268,7 @@
 |   |-- kaartentafel-history.test.tsx
 |   |-- nbb-bidding-rules-responder.test.ts
 |   |-- nbb-bidding-rules.test.ts
+|   |-- nbb-informatiedoublet.test.ts
 |   |-- nbb-volgbiedingen.test.ts
 |   |-- pair-movements.test.ts
 |   |-- pair-scoring.test.ts

@@ -177,5 +177,11 @@ Status: actief
 Bron: sessie 99
 Besluit: Volgbiedingen worden geëvalueerd op basis van speelslagenkracht en de regel van twee en drie volgens NBB Biedermeijer Groen 3 in plaats van louter blinde HCP's, met advancer-steun vanaf 3-kaart fit en cuebid als sterke vraag.
 Reden: Garandeert realistische en didactisch correcte NBB-competitieve besluitvorming voor robots conform WBF Law 18A en Law 18E.
+
+### BID-S100-1
+Status: actief
+Bron: sessie 100
+Besluit: Het informatiedoublet (13+ punten, kort in openingskleur, tolerantie voor ongeboden kleuren) en het 1SA-volgbod (15-17 HCP, evenwichtig, met stop in de geopende kleur) worden conform NBB Biedermeijer Groen 4 geïntegreerd in de robot-biedmotor, met het cuebod als Stayman na 1SA-volgbod en als mancheforcing vraagbod na het informatiedoublet.
+Reden: Garandeert didactisch zuivere en reglementaire NBB-competitieve besluitvorming conform WBF Law 18B en Law 40B.
 <!-- END GENERATED DECISIONS -->
 

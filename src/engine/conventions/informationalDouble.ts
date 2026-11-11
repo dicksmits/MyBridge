@@ -209,10 +209,22 @@ export function bepaalInformatiedoubletAntwoord(
   const besteMajor = kandidaatKleuren.find((k) => k.isMajor && k.lengte >= 4);
 
   // =========================================================================
-  // RESPONSE TREE
+  // RESPONSE TREE (NBB Biedermeijer Groen 4 & WBF Law 18B)
   // =========================================================================
 
-  // TAK 1: Sterk (12+ HCP)
+  // TAK 0: Cuebod in openingskleur van tegenpartij (16+ HCP mancheforcing / sterk vraagbod)
+  if (hcp >= 16) {
+    const cueNiveau = oppNiveau + 1;
+    return {
+      type: BodType.Bod,
+      niveau: cueNiveau,
+      kleur: oppKleur,
+      alert: true,
+      uitleg: 'Cuebod in openingskleur van tegenpartij (mancheforcing / sterk vraagbod, 16+ punten)',
+    };
+  }
+
+  // TAK 1: Sterk / Direct Manchebod (12-15 HCP)
   if (hcp >= 12) {
     // 1A. Met stopper in tegenstanders kleur en evenwichtige hand zonder 4-kaart major -> 3SA
     if (beoordeling.evenwichtig && heeftStopper && !besteMajor) {
@@ -247,34 +259,42 @@ export function bepaalInformatiedoubletAntwoord(
     };
   }
 
-  // TAK 2: Constructief / Inviterend (9–11 HCP)
-  if (hcp >= 9) {
-    // 2A. Met stopper in tegenstanders kleur en evenwichtige hand zonder 4-kaart major -> 1SA of 2SA
-    if (beoordeling.evenwichtig && heeftStopper && !besteMajor) {
-      const saNiveau = hcp >= 10 ? 2 : 1;
+  // TAK 2: Evenwichtig met stopper in tegenstanders kleur (zonder 4-kaart major)
+  if (beoordeling.evenwichtig && heeftStopper && !besteMajor) {
+    if (hcp >= 10) {
       return {
         type: BodType.Bod,
-        niveau: saNiveau,
+        niveau: 2,
         kleur: BiedKleur.SansAtout,
         alert: false,
-        uitleg: `Informatiedoublet antwoord (constructief, 9-11 HCP): ${saNiveau}SA met stopper in tegenstanders kleur`,
+        uitleg: 'Informatiedoublet antwoord (inviterend, 10-12 punten): 2SA met stopper in tegenstanders kleur',
       };
     }
+    if (hcp >= 6) {
+      return {
+        type: BodType.Bod,
+        niveau: 1,
+        kleur: BiedKleur.SansAtout,
+        alert: false,
+        uitleg: 'Informatiedoublet antwoord (constructief, 6-9 punten): 1SA met stopper in tegenstanders kleur',
+      };
+    }
+  }
 
-    // 2B. Sprongbod in langste ongeboden kleur
-    // Als laagste legale niveau 1 is -> spring naar 2 (bijv. 1♥ - X - P - 2♠)
-    // Als laagste legale niveau 2 is -> spring naar 3 (bijv. 1♠ - X - P - 3♦)
+  // TAK 3: Inviterend in een kleur (8-11 HCP) -> sprongbod
+  if (hcp >= 8) {
+    // Sprongbod in langste ongeboden kleur (bijv. 1♥ - X - P - 2♠)
     const sprongNiveau = besteKleur.laagsteNiveau + 1;
     return {
       type: BodType.Bod,
       niveau: sprongNiveau,
       kleur: besteKleur.biedKleur,
       alert: false,
-      uitleg: `Informatiedoublet antwoord (constructief/inviterend, 9-11 HCP): sprongbod in langste ongeboden kleur`,
+      uitleg: `Informatiedoublet antwoord (inviterend, 8-11 punten / 9-11 HCP): sprongbod in langste ongeboden kleur`,
     };
   }
 
-  // TAK 3: Zwak (0–8 HCP)
+  // TAK 4: Zwak (0–7 HCP / 0-8 HCP)
   // Bied de langste ongeboden kleur op het laagste legale niveau
   return {
     type: BodType.Bod,

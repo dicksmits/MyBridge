@@ -117,5 +117,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 97 | Dynamische claim-slider en restrictie aan de Kaartentafel | ui | 9 | – |
 | 98 | Integratie van NBB Biedregels (Herbieding van de Antwoordende Hand) | bidding-ai | 15 | – |
 | 99 | Integratie van NBB Biedregels (Volgbiedingen en Antwoorden) | bidding-ai | 13 | – |
+| 100 | Integratie van NBB Biedregels (Informatiedoublet en 1SA-volgbod) | bidding-ai | 14 | – |
 <!-- END GENERATED SESSIONS -->
 
