@@ -48,6 +48,8 @@ Na het eerste groene `npm run check`:
 - [import-export](import-export.md): Besluiten over PBN, LIN, DLM, RRS importers en export interfaces.
 - [process](process.md): Besluiten over ontwikkelproces, documentatie, CI en kwaliteitsborging.
 
+Vanaf sessie 96 worden nieuwe besluiten vastgelegd in de afzonderlijke sessierecords onder `docs/sessions/` en automatisch gegenereerd onderaan het betreffende domeinbestand via `npm run docs`.
+
 ---
 
 ## Niet overgenomen

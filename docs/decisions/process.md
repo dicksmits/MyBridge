@@ -31,3 +31,19 @@ Status: actief
 Bron: sessie 94
 Besluit: Het eerdere voornemen om docs:check op te nemen in npm run check vervalt omdat live bewakertests in de testsuite de synchronisatie reeds afdwingen.
 Reden: Extra scriptaanpassingen in package.json zijn overbodig wanneer vitest run dit al valideert.
+
+Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
+<!-- BEGIN GENERATED DECISIONS -->
+### PRC-S096-1
+Status: actief
+Bron: sessie 96
+Besluit: Besluiten worden vanaf sessie 96 vastgelegd in het sessierecord en gegenereerd in docs/decisions/<domein>.md; DECISIONS.md is opgeheven.
+Reden: DECISIONS.md groeide steeds weer terug (191 KB).
+
+### PRC-S096-2
+Status: actief
+Bron: sessie 96
+Besluit: package.json verschilt bewust tussen de lokale tree en AI Studio; scriptwijzigingen worden handmatig overgenomen.
+Reden: lokaal bewust conservatieve toolchain (Vite 5.4, TypeScript 5.6, Vitest 2), zie HANDOFF §5.
+<!-- END GENERATED DECISIONS -->
+

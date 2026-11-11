@@ -30,6 +30,12 @@ export interface SessionRecord {
   bestandsnaam: string;
 }
 
+export interface SessionDecision {
+  domein: Domein;
+  besluit: string;
+  reden: string;
+}
+
 const BEGIN_MARKER = '<!-- BEGIN GENERATED SESSIONS -->';
 const END_MARKER = '<!-- END GENERATED SESSIONS -->';
 
@@ -166,7 +172,7 @@ export function parseRecord(md: string, bestandsnaam: string): SessionRecord {
     sections[current.name] = body.slice(start, end).trim();
   }
 
-  return {
+  const record: SessionRecord = {
     sessie: sessieNummer,
     datum: raw.datum,
     titel: raw.titel,
@@ -178,6 +184,77 @@ export function parseRecord(md: string, bestandsnaam: string): SessionRecord {
     open: sections.open,
     bestandsnaam: baseName,
   };
+
+  return record;
+}
+
+export function parseSessionDecisions(record: SessionRecord): SessionDecision[] {
+  if (record.sessie < 96) {
+    return [];
+  }
+
+  const besluitenRaw = record.besluiten.replace(/\r\n/g, '\n').trim();
+  if (!besluitenRaw) {
+    throw new Error(`Lege sectie Besluiten in sessie ${record.sessie} (${record.bestandsnaam}).`);
+  }
+
+  if (besluitenRaw === 'Geen.') {
+    return [];
+  }
+
+  const rawLines = besluitenRaw.split('\n');
+  const lines = rawLines.map((l) => l.trim()).filter((l) => l.length > 0);
+
+  if (lines.includes('Geen.')) {
+    throw new Error(
+      `"Geen." mag niet gecombineerd worden met andere regels in sessie ${record.sessie} (${record.bestandsnaam}).`
+    );
+  }
+
+  const decisions: SessionDecision[] = [];
+
+  for (const line of lines) {
+    if (!line.startsWith('- [')) {
+      throw new Error(
+        `Besluitregel in "${record.bestandsnaam}" moet beginnen met "- [", maar is: "${line}".`
+      );
+    }
+
+    const closingBracket = line.indexOf(']');
+    if (closingBracket === -1) {
+      throw new Error(`Ongeldig formaat van besluitregel in "${record.bestandsnaam}": "${line}".`);
+    }
+
+    const domeinStr = line.slice(3, closingBracket).trim();
+    if (!TOEGELATEN_DOMEINEN.includes(domeinStr as Domein)) {
+      throw new Error(
+        `Ongeldig domein "[${domeinStr}]" in besluitregel in "${record.bestandsnaam}". Toegelaten: ${TOEGELATEN_DOMEINEN.join(', ')}.`
+      );
+    }
+    const domein = domeinStr as Domein;
+
+    const afterBracket = line.slice(closingBracket + 1);
+    const redenSplit = afterBracket.indexOf(' Reden: ');
+    if (redenSplit === -1) {
+      throw new Error(
+        `Ontbrekende reden in besluitregel in "${record.bestandsnaam}": "${line}". Verwacht " Reden: <tekst>".`
+      );
+    }
+
+    const besluit = afterBracket.slice(0, redenSplit).trim();
+    const reden = afterBracket.slice(redenSplit + ' Reden: '.length).trim();
+
+    if (!besluit) {
+      throw new Error(`Ontbrekend besluit in besluitregel in "${record.bestandsnaam}": "${line}".`);
+    }
+    if (!reden) {
+      throw new Error(`Ontbrekende reden in besluitregel in "${record.bestandsnaam}": "${line}".`);
+    }
+
+    decisions.push({ domein, besluit, reden });
+  }
+
+  return decisions;
 }
 
 export function validateRecords(records: SessionRecord[]): string[] {

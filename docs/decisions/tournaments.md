@@ -41,3 +41,9 @@ Besluit: Elk toernooibord levert een objectieve trainings-evaluatie via officië
 Status: actief
 Bron: sessie 87
 Besluit: Geïmporteerde bridge-bestanden met meerdere borden (PBN/RRS) zijn direct speelbaar in Toernooimodus met configureerbaar aantal borden en DDS-par evaluatie, waarbij de speler de keuze behoudt om als enkel bord te spelen.
+
+Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
+<!-- BEGIN GENERATED DECISIONS -->
+(nog geen besluiten vanaf sessie 96)
+<!-- END GENERATED DECISIONS -->
+

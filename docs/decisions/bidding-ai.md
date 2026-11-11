@@ -163,3 +163,9 @@ Spec: docs/specs/14_ZWAKKE_TWEE_STOORGEDRAG_EN_LEAPING_LEBENSOHL.md
 Status: actief
 Bron: sessie 89
 Besluit: Computer-tegenspelers en -partners bieden bij hun tweede beurt als opener strikt volgens de drie NBB krachtzones (12-14, 15-17, 18-19 HCP) en herkennen Reversebiedingen (16+ HCP) en Trialbods.
+
+Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
+<!-- BEGIN GENERATED DECISIONS -->
+(nog geen besluiten vanaf sessie 96)
+<!-- END GENERATED DECISIONS -->
+

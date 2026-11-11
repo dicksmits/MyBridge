@@ -58,3 +58,9 @@ Besluit: Hand-generatie combineert shuffling met slimme intra-suit card-swaps. D
 Status: actief
 Bron: sessie 90
 Besluit: De engine accepteert zowel TypeScript Kaart/Speler types als mensvriendelijke string-codes ('AS', 'KH', 'Noord', 'South').
+
+Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
+<!-- BEGIN GENERATED DECISIONS -->
+(nog geen besluiten vanaf sessie 96)
+<!-- END GENERATED DECISIONS -->
+

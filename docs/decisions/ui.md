@@ -116,3 +116,9 @@ Status: actief
 Bron: sessie 60
 Besluit: Een duidelijke Voorkeuren knop in de speeltafel-topbar geeft op elk moment direct toegang tot het instellingenmenu.
 
+Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
+<!-- BEGIN GENERATED DECISIONS -->
+(nog geen besluiten vanaf sessie 96)
+<!-- END GENERATED DECISIONS -->
+
+

@@ -19,3 +19,9 @@ Status: actief
 Bron: sessie 81
 Besluit: Alle externe parsers bevinden zich geïsoleerd in src/utils/importers/ en transformeren externe formaten (.lin, .dlm, .rrs) direct naar de interne SpelState datastructuur van MyBridge.
 Spec: docs/specs/16_EXTERNE_IMPORTERS_LIN_DLM_RRS.md
+
+Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
+<!-- BEGIN GENERATED DECISIONS -->
+(nog geen besluiten vanaf sessie 96)
+<!-- END GENERATED DECISIONS -->
+

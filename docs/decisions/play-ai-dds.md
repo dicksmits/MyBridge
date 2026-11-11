@@ -53,3 +53,9 @@ Spec: docs/specs/05_AI_HANDENTELLING_EN_PLAN_VAN_AANPAK.md
 Status: actief
 Bron: sessie 67
 Besluit: Bij renonce heeft het weggooien van een loos nevenkleurkaartje (vuiltje) prioriteit boven het spelen van een troef indien de slag reeds verloren of door partner gewonnen is. Onderovertroeven is uitgesloten.
+
+Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
+<!-- BEGIN GENERATED DECISIONS -->
+(nog geen besluiten vanaf sessie 96)
+<!-- END GENERATED DECISIONS -->
+

@@ -7,12 +7,19 @@ import {
   renderSessionsTable,
   replaceGenerated,
   SessionRecord,
+  TOEGELATEN_DOMEINEN,
+  parseSessionDecisions,
 } from './sessions';
+import {
+  renderDecisionsBlock,
+  replaceDecisionsBlock,
+} from './decisions';
 
 const PROTOCOL_REL_PATH = 'docs/protocol/PROTOCOL.md';
 const SECTIE_B_REL_PATH = 'docs/ai-studio/SECTIE_B.md';
 const SESSIONS_DIR_REL_PATH = 'docs/sessions';
 const SESSIONS_LOG_REL_PATH = 'docs/log/SESSIONS.md';
+const DECISIONS_DIR_REL_PATH = 'docs/decisions';
 
 function resolveRepoPath(relPath: string): string {
   return path.resolve(process.cwd(), relPath);
@@ -26,6 +33,7 @@ function run(): void {
   const sectieBPath = resolveRepoPath(SECTIE_B_REL_PATH);
   const sessionsDirPath = resolveRepoPath(SESSIONS_DIR_REL_PATH);
   const sessionsLogPath = resolveRepoPath(SESSIONS_LOG_REL_PATH);
+  const decisionsDirPath = resolveRepoPath(DECISIONS_DIR_REL_PATH);
 
   // 1. Verificatie / Extractie Sectie B
   if (!fs.existsSync(protocolPath)) {
@@ -80,6 +88,21 @@ function run(): void {
     process.exit(1);
   }
 
+  // Valideer besluitregels in sessies >= 96
+  for (const rec of records) {
+    if (rec.sessie >= 96) {
+      try {
+        parseSessionDecisions(rec);
+      } catch (err) {
+        console.error(
+          `[docs] Fout bij valideren van besluiten in "${rec.bestandsnaam}":`,
+          err instanceof Error ? err.message : err
+        );
+        process.exit(1);
+      }
+    }
+  }
+
   if (!fs.existsSync(sessionsLogPath)) {
     console.error(`[docs] Fout: Sessielogbestand "${SESSIONS_LOG_REL_PATH}" niet gevonden.`);
     process.exit(1);
@@ -95,7 +118,34 @@ function run(): void {
     process.exit(1);
   }
 
-  // 3. Modus: Check of Generatie
+  // 3. Verificatie / Extractie Domeinbesluiten
+  if (!fs.existsSync(decisionsDirPath)) {
+    console.error(`[docs] Fout: Map "${DECISIONS_DIR_REL_PATH}" niet gevonden.`);
+    process.exit(1);
+  }
+
+  const domainUpdates: { domein: string; filePath: string; currentContent: string; updatedContent: string }[] = [];
+  for (const domein of TOEGELATEN_DOMEINEN) {
+    const filePath = path.join(decisionsDirPath, `${domein}.md`);
+    if (!fs.existsSync(filePath)) {
+      console.error(`[docs] Fout: Domeinbestand "${filePath}" niet gevonden.`);
+      process.exit(1);
+    }
+    const currentContent = fs.readFileSync(filePath, 'utf8');
+    try {
+      const generated = renderDecisionsBlock(domein, records);
+      const updatedContent = replaceDecisionsBlock(currentContent, generated);
+      domainUpdates.push({ domein, filePath, currentContent, updatedContent });
+    } catch (err) {
+      console.error(
+        `[docs] Fout bij verwerken van besluitenblok in "${domein}.md":`,
+        err instanceof Error ? err.message : err
+      );
+      process.exit(1);
+    }
+  }
+
+  // 4. Modus: Check of Generatie
   if (isCheckMode) {
     // Check SECTIE_B
     if (!fs.existsSync(sectieBPath)) {
@@ -120,7 +170,21 @@ function run(): void {
       process.exit(1);
     }
 
-    console.log(`[docs:check] OK: "${SECTIE_B_REL_PATH}" en "${SESSIONS_LOG_REL_PATH}" zijn exact in sync.`);
+    // Check docs/decisions/*.md
+    for (const item of domainUpdates) {
+      const normCur = item.currentContent.replace(/\r\n/g, '\n').trim();
+      const normUpd = item.updatedContent.replace(/\r\n/g, '\n').trim();
+      if (normCur !== normUpd) {
+        console.error(
+          `[docs:check] Fout: "docs/decisions/${item.domein}.md" is niet in sync met de besluiten in "${SESSIONS_DIR_REL_PATH}".\nVoer "npm run docs" uit om het bestand opnieuw te genereren.`
+        );
+        process.exit(1);
+      }
+    }
+
+    console.log(
+      `[docs:check] OK: "${SECTIE_B_REL_PATH}", "${SESSIONS_LOG_REL_PATH}" en alle domeinbesluiten zijn exact in sync.`
+    );
     process.exit(0);
   }
 
@@ -133,6 +197,12 @@ function run(): void {
   // Schrijf SESSIONS.md
   fs.writeFileSync(sessionsLogPath, updatedSessionsLog, 'utf8');
   console.log(`[docs] Succesvol gegenereerd: "${SESSIONS_LOG_REL_PATH}".`);
+
+  // Schrijf domeinbesluiten
+  for (const item of domainUpdates) {
+    fs.writeFileSync(item.filePath, item.updatedContent, 'utf8');
+    console.log(`[docs] Succesvol bijgewerkt: "docs/decisions/${item.domein}.md".`);
+  }
 }
 
 run();

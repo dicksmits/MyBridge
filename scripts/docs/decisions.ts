@@ -1,3 +1,5 @@
+import { SessionRecord, parseSessionDecisions } from './sessions';
+
 export type Domein =
   | 'engine'
   | 'bidding-ai'
@@ -6,6 +8,15 @@ export type Domein =
   | 'tournaments'
   | 'import-export'
   | 'process';
+
+export const BEGIN_DECISIONS_MARKER = '<!-- BEGIN GENERATED DECISIONS -->';
+export const END_DECISIONS_MARKER = '<!-- END GENERATED DECISIONS -->';
+export const TOELICHTING_LINE =
+  'Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.';
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export const DOMEIN_PREFIX_MAP: Record<string, string> = {
   engine: 'ENG',
@@ -48,14 +59,19 @@ export interface DecisionFile {
 const ALLOWED_DECISION_KEYS = new Set(['Status', 'Bron', 'Besluit', 'Reden', 'Spec']);
 
 export function parseDecisionFile(md: string, bestandsnaam: string): DecisionFile {
-  const byteLength = new TextEncoder().encode(md).length;
+  let contentToParse = md;
+  if (md.includes(BEGIN_DECISIONS_MARKER) || md.includes(END_DECISIONS_MARKER)) {
+    contentToParse = stripGenerated(md);
+  }
+
+  const byteLength = new TextEncoder().encode(contentToParse).length;
   if (byteLength > 15000) {
     throw new Error(
       `Bestand "${bestandsnaam}" overschrijdt maximale grootte van 15.000 bytes (${byteLength} bytes).`
     );
   }
 
-  const normalized = md.replace(/\r\n/g, '\n');
+  const normalized = contentToParse.replace(/\r\n/g, '\n');
   const lines = normalized.split('\n');
 
   if (lines.length === 0 || lines[0].trim() !== '---') {
@@ -257,4 +273,116 @@ export function citedSessions(files: DecisionFile[]): Set<number> {
     }
   }
   return sessions;
+}
+
+export function stripGenerated(md: string): string {
+  const normalized = md.replace(/\r\n/g, '\n');
+
+  const beginCount = (normalized.match(new RegExp(escapeRegex(BEGIN_DECISIONS_MARKER), 'g')) || []).length;
+  const endCount = (normalized.match(new RegExp(escapeRegex(END_DECISIONS_MARKER), 'g')) || []).length;
+
+  if (beginCount === 0) {
+    throw new Error(`Ontbrekende marker: "${BEGIN_DECISIONS_MARKER}" niet gevonden.`);
+  }
+  if (beginCount > 1) {
+    throw new Error(`Dubbele marker: "${BEGIN_DECISIONS_MARKER}" komt ${beginCount} keer voor.`);
+  }
+  if (endCount === 0) {
+    throw new Error(`Ontbrekende marker: "${END_DECISIONS_MARKER}" niet gevonden.`);
+  }
+  if (endCount > 1) {
+    throw new Error(`Dubbele marker: "${END_DECISIONS_MARKER}" komt ${endCount} keer voor.`);
+  }
+
+  const beginIndex = normalized.indexOf(BEGIN_DECISIONS_MARKER);
+  const endIndex = normalized.indexOf(END_DECISIONS_MARKER);
+
+  if (endIndex < beginIndex) {
+    throw new Error(`Volgordefout: "${END_DECISIONS_MARKER}" staat vóór "${BEGIN_DECISIONS_MARKER}".`);
+  }
+
+  let before = normalized.slice(0, beginIndex);
+  const after = normalized.slice(endIndex + END_DECISIONS_MARKER.length);
+
+  // Verwijder eventuele voorafgaande toelichtingsregel van het gegenereerde blok
+  const trimmedBefore = before.trimEnd();
+  if (trimmedBefore.endsWith(TOELICHTING_LINE)) {
+    before = trimmedBefore.slice(0, trimmedBefore.length - TOELICHTING_LINE.length);
+  }
+
+  return (before + after).trimEnd() + '\n';
+}
+
+export function replaceDecisionsBlock(md: string, generated: string): string {
+  const normalized = md.replace(/\r\n/g, '\n');
+
+  const beginCount = (normalized.match(new RegExp(escapeRegex(BEGIN_DECISIONS_MARKER), 'g')) || []).length;
+  const endCount = (normalized.match(new RegExp(escapeRegex(END_DECISIONS_MARKER), 'g')) || []).length;
+
+  if (beginCount === 0) {
+    throw new Error(`Ontbrekende marker: "${BEGIN_DECISIONS_MARKER}" niet gevonden.`);
+  }
+  if (beginCount > 1) {
+    throw new Error(`Dubbele marker: "${BEGIN_DECISIONS_MARKER}" komt ${beginCount} keer voor.`);
+  }
+  if (endCount === 0) {
+    throw new Error(`Ontbrekende marker: "${END_DECISIONS_MARKER}" niet gevonden.`);
+  }
+  if (endCount > 1) {
+    throw new Error(`Dubbele marker: "${END_DECISIONS_MARKER}" komt ${endCount} keer voor.`);
+  }
+
+  const beginIndex = normalized.indexOf(BEGIN_DECISIONS_MARKER);
+  const endIndex = normalized.indexOf(END_DECISIONS_MARKER);
+
+  if (endIndex < beginIndex) {
+    throw new Error(`Volgordefout: "${END_DECISIONS_MARKER}" staat vóór "${BEGIN_DECISIONS_MARKER}".`);
+  }
+
+  const before = normalized.slice(0, beginIndex + BEGIN_DECISIONS_MARKER.length);
+  const after = normalized.slice(endIndex);
+
+  const trimmedGenerated = generated.trim();
+  return `${before}\n${trimmedGenerated}\n${after}`;
+}
+
+export function renderDecisionsBlock(domein: string, records: SessionRecord[]): string {
+  const eligibleRecords = records
+    .filter((r) => r.sessie >= 96)
+    .sort((a, b) => a.sessie - b.sessie);
+
+  const prefix = DOMEIN_PREFIX_MAP[domein];
+  if (!prefix) {
+    throw new Error(`Onbekend domein voor renderDecisionsBlock: "${domein}".`);
+  }
+
+  const blocks: string[] = [];
+
+  for (const rec of eligibleRecords) {
+    const decisions = parseSessionDecisions(rec);
+    const domainDecisions = decisions.filter((d) => d.domein === domein);
+
+    let volgnummer = 1;
+    for (const d of domainDecisions) {
+      const sessieStr = `S${String(rec.sessie).padStart(3, '0')}`;
+      const id = `${prefix}-${sessieStr}-${volgnummer}`;
+      volgnummer++;
+
+      const decisionMd = [
+        `### ${id}`,
+        `Status: actief`,
+        `Bron: sessie ${rec.sessie}`,
+        `Besluit: ${d.besluit}`,
+        `Reden: ${d.reden}`,
+      ].join('\n');
+
+      blocks.push(decisionMd);
+    }
+  }
+
+  if (blocks.length === 0) {
+    return '(nog geen besluiten vanaf sessie 96)\n';
+  }
+
+  return blocks.join('\n\n') + '\n';
 }
