@@ -106,7 +106,7 @@ export function HandView({
               </span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {kaarten.length === 0 ? (
-                  <span className="text-slate-400 italic text-xs">— (renonce)</span>
+                  <span className="text-slate-400 font-mono text-xs">-</span>
                 ) : (
                   kaarten.map((k) => {
                     const rangInfo = RANG_NEDERLANDS[k.rang];

@@ -15,6 +15,7 @@ export interface CardProps {
   onClick?: () => void;
   selected?: boolean;
   disabled?: boolean;
+  dimmed?: boolean;
   kaartSet?: KaartSetOptie;
   taal?: TaalOptie;
 }
@@ -25,6 +26,7 @@ export function Card({
   onClick,
   selected = false,
   disabled = false,
+  dimmed = false,
   kaartSet,
   taal,
 }: CardProps): ReactElement {
@@ -61,8 +63,10 @@ export function Card({
           ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-1'
           : 'border-slate-300 hover:border-slate-400'
       } ${
+        dimmed ? 'opacity-40' : 'opacity-100'
+      } ${
         disabled
-          ? 'opacity-35 cursor-not-allowed'
+          ? 'cursor-not-allowed'
           : onClick
           ? 'cursor-pointer hover:-translate-y-0.5'
           : 'cursor-default'

@@ -38,7 +38,8 @@
 |   |   |-- S097.md
 |   |   |-- S098.md
 |   |   |-- S099.md
-|   |   `-- S100.md
+|   |   |-- S100.md
+|   |   `-- S101.md
 |   |-- specs
 |   |   |-- 03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
 |   |   |-- 04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
@@ -297,6 +298,7 @@
 |   |-- sessie-60-player-preferences.test.tsx
 |   |-- sessie-62-bidding-bugfix.test.ts
 |   |-- sessie-63-trick-delay-ow.test.tsx
+|   |-- sessie-101-ui-bugfixes.test.tsx
 |   |-- shuffle.test.ts
 |   |-- swiss.test.ts
 |   |-- team-scoring.test.ts

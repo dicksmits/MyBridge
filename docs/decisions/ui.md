@@ -123,6 +123,18 @@ Status: actief
 Bron: sessie 97
 Besluit: De claim-slider in ClaimModal begrenst de invoer dynamisch op het aantal resterende slagen (0 t/m R) in plaats van altijd 13.
 Reden: Voorkomt ongeldige claims voorbij het aantal kaarten in de hand conform WBF Law 68A.
+
+### UI-S101-1
+Status: actief
+Bron: sessie 101
+Besluit: Een renonce wordt in de interface en overzichten compact getoond als een enkel streepje `"-"` in plaats van `"- (renonce)"`.
+Reden: Minimaliseert visuele ruis op het speelvilt en bewaart een strakke uitlijning.
+
+### UI-S101-2
+Status: actief
+Bron: sessie 101
+Besluit: Op de Kaartentafel blijft de dummy en niet-actieve hand te allen tijde 100% helder (`opacity-100`). De opacity-40 dim-klasse wordt uitsluitend toegepast op illegale kaarten binnen de actieve hand die op dat moment aan de beurt is (`speler === aanDeBeurt`).
+Reden: Voorkomt dat de gehele speeltafel of dummy onterecht wordt gedimd tijdens een menselijke of robot beurt conform WBF Law 41D en Law 45A.
 <!-- END GENERATED DECISIONS -->
 
 

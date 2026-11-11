@@ -53,12 +53,14 @@ function OwDummyHand({
   isKaartLegaal,
   onKaartKlik,
   speler,
+  aanDeBeurt,
 }: {
   kaarten: readonly Card[];
   isMensAanZet?: boolean;
   isKaartLegaal?: (k: Card, speler: string) => boolean;
   onKaartKlik?: (k: Card, speler: string) => void;
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  aanDeBeurt?: 'Noord' | 'Oost' | 'Zuid' | 'West';
 }): ReactElement {
   const suits = [Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren];
   const suitNames: Record<Kleur, string> = {
@@ -87,16 +89,19 @@ function OwDummyHand({
             </span>
             <div className="flex items-center gap-1 flex-wrap">
               {suitKaarten.length === 0 ? (
-                <span className="text-[10px] text-emerald-300/40 font-mono">—</span>
+                <span className="text-[10px] text-emerald-300/40 font-mono">-</span>
               ) : (
                 suitKaarten.map((k) => {
+                  const isActieveHand = speler === aanDeBeurt;
                   const legaal = isMensAanZet && isKaartLegaal?.(k, speler);
+                  const isDimmed = isActieveHand && !legaal;
                   return (
                     <CardComponent
                       key={`${k.kleur}-${k.rang}`}
                       kaart={k}
                       size="sm"
                       disabled={!legaal}
+                      dimmed={isDimmed}
                       onClick={legaal ? () => onKaartKlik?.(k, speler) : undefined}
                     />
                   );
@@ -975,13 +980,16 @@ export function PlayTable({
                       </div>
                     ) : (
                       gefilterdeAlleHanden.Noord.map((k) => {
+                        const isActieveHand = aanDeBeurt === 'Noord';
                         const legaal = isMensAanZetVoorNoord && isKaartLegaalVoorSpeler(k, 'Noord');
+                        const isDimmed = isActieveHand && !legaal;
                         return (
                           <CardComponent
                             key={`${k.kleur}-${k.rang}`}
                             kaart={k}
                             size="md"
                             disabled={!legaal}
+                            dimmed={isDimmed}
                             onClick={isMensAanZetVoorNoord && legaal ? () => handleKaartKlik(k, 'Noord') : undefined}
                           />
                         );
@@ -1025,6 +1033,7 @@ export function PlayTable({
                       isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, 'West')}
                       onKaartKlik={(k) => handleKaartKlik(k, 'West')}
                       speler="West"
+                      aanDeBeurt={aanDeBeurt}
                     />
                   ) : isOwContract && effectieveLeider === 'West' && !isHandOpenOpTafel({ speler: 'West', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend }) ? (
                     <OwLeiderGeslotenHand
@@ -1038,9 +1047,20 @@ export function PlayTable({
                     dummy: effectieveDummy,
                     isDummyOpen: dummyIsGeopend,
                   }) ? (
-                    gefilterdeAlleHanden.West.map((k) => (
-                      <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
-                    ))
+                    gefilterdeAlleHanden.West.map((k) => {
+                      const isActieveHand = aanDeBeurt === 'West';
+                      const legaal = isKaartLegaalVoorSpeler(k, 'West');
+                      const isDimmed = isActieveHand && !legaal;
+                      return (
+                        <CardComponent
+                          key={`${k.kleur}-${k.rang}`}
+                          kaart={k}
+                          size="sm"
+                          disabled={!legaal}
+                          dimmed={isDimmed}
+                        />
+                      );
+                    })
                   ) : (
                     gefilterdeAlleHanden.West.map((_, idx) => (
                       <DichteKaart key={`dicht-West-${idx}`} size="sm" />
@@ -1195,6 +1215,7 @@ export function PlayTable({
                       isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, 'Oost')}
                       onKaartKlik={(k) => handleKaartKlik(k, 'Oost')}
                       speler="Oost"
+                      aanDeBeurt={aanDeBeurt}
                     />
                   ) : isOwContract && effectieveLeider === 'Oost' && !isHandOpenOpTafel({ speler: 'Oost', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend }) ? (
                     <OwLeiderGeslotenHand
@@ -1208,9 +1229,20 @@ export function PlayTable({
                     dummy: effectieveDummy,
                     isDummyOpen: dummyIsGeopend,
                   }) ? (
-                    gefilterdeAlleHanden.Oost.map((k) => (
-                      <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="sm" />
-                    ))
+                    gefilterdeAlleHanden.Oost.map((k) => {
+                      const isActieveHand = aanDeBeurt === 'Oost';
+                      const legaal = isKaartLegaalVoorSpeler(k, 'Oost');
+                      const isDimmed = isActieveHand && !legaal;
+                      return (
+                        <CardComponent
+                          key={`${k.kleur}-${k.rang}`}
+                          kaart={k}
+                          size="sm"
+                          disabled={!legaal}
+                          dimmed={isDimmed}
+                        />
+                      );
+                    })
                   ) : (
                     gefilterdeAlleHanden.Oost.map((_, idx) => (
                       <DichteKaart key={`dicht-Oost-${idx}`} size="sm" />
@@ -1246,13 +1278,16 @@ export function PlayTable({
                   </div>
                 ) : (
                   gesorteerdeZuidHand.map((k) => {
+                    const isActieveHand = aanDeBeurt === 'Zuid';
                     const legaal = isMensAanZetVoorZuid && isKaartLegaalVoorSpeler(k, 'Zuid');
+                    const isDimmed = isActieveHand && !legaal;
                     return (
                       <CardComponent
                         key={`${k.kleur}-${k.rang}`}
                         kaart={k}
                         size="md"
                         disabled={!legaal}
+                        dimmed={isDimmed}
                         onClick={isMensAanZetVoorZuid && legaal ? () => handleKaartKlik(k, 'Zuid') : undefined}
                       />
                     );
