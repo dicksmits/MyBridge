@@ -61,8 +61,10 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
 
    - Afronden van de lopende serie verdedigende conventies (Lebensohl, zwakke twee storingen) — *maximaal 5 sessies achter elkaar*. **Afgerond in sessie 75–79.**
    - Verdere "educatie" van biedmotor en afspel AI:
-     - Het doorontwikkelen van de biedmotor voor geavanceerde biedsystemen en correcties.
-     - Het trainen en verrijken van de afspel-AI en beslisbomen zodat robots en analyses nog realistischer en menselijker opereren in de Kaartentafel.
+     - Het doorontwikkelen van de biedmotor voor geavanceerde biedsystemen en correcties. 
+       Hiervoor is een manier om te traceren waarom biedbeslissingen gedaan zijn cruciaal.
+     - Het trainen en verrijken van de afspel-AI en beslisbomenen het maken van speelplannen, zodat robots en analyses nog realistischer en menselijker opereren in de Kaartentafel.
+       Hiervoor is een manier om te traceren waarom afspeelbeslissingen gedaan zijn cruciaal
 
 2. **Fase 2: Data-integriteit & Kaartenscherm Verrijking** — ◐ basis klaar (sessie 80–82: PBN-export, importers `.lin`/`.dlm`/`.rrs`, Kaartenscherm als analysehub); aanvullend ✅ claim-logica en DDS-adjudicatie (sessie 88). Open: PBN-export verder verrijken, slagenverloop en DDS-labels op de Kaartentafel (zie `TODO_UI.md`)
 
