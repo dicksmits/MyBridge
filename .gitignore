@@ -22,6 +22,7 @@ out/
 .env.*.local
 *.local
 sync-check.sh
+MyBridge werkwijze per sessie.pdf
 
 # ─── Logs ───────────────────────────────────────────────────
 logs/
