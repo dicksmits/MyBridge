@@ -274,6 +274,7 @@ export function GameTable({
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
   const [claimMelding, setClaimMelding] = useState<ClaimEvaluatieResultaat | null>(null);
   const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(false);
+  const [isBiddingPauseConfirmed, setIsBiddingPauseConfirmed] = useState<boolean>(false);
 
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
     savePreferences(newPrefs);
@@ -617,6 +618,7 @@ export function GameTable({
     setSlagenStand({ nz: 0, ow: 0 });
     setOverrideAanDeBeurt(null);
     setIsClaimVoltooid(false);
+    setIsBiddingPauseConfirmed(false);
     setClaimMelding(null);
     setIsClaimModalOpen(false);
     setDealNummer((prev) => prev + 1);
@@ -923,6 +925,48 @@ export function GameTable({
         </div>
       </div>
 
+      {/* Biedpauze na gesloten veiling (Law 22) wanneer inspectiemodus actief is */}
+      {!isSpelVoltooid &&
+        veilingStatus.status.fase === 'playing' &&
+        !isBiddingPauseConfirmed &&
+        preferences.inspectieModus !== 'off' && (
+          <div className="space-y-4">
+            <div
+              data-testid="bidding-pause-banner"
+              className="p-4 rounded-xl bg-emerald-900/90 text-white border border-emerald-600 shadow-xl flex items-center justify-between gap-4"
+            >
+              <div>
+                <h4 className="font-bold text-sm tracking-tight flex items-center gap-2">
+                  <span>Veiling Gesloten: {veilingStatus.contractString}</span>
+                </h4>
+                <p className="text-xs text-emerald-200 mt-0.5">
+                  Klik op de biedingen hieronder of de Biedinspector om alle traces te inspecteren alvorens het afspel te starten.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                data-testid="start-afspel-btn"
+                onClick={() => setIsBiddingPauseConfirmed(true)}
+                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs tracking-wider uppercase cursor-pointer shadow-md transition-colors shrink-0"
+              >
+                Naar afspel / Start spel ➔
+              </button>
+            </div>
+
+            <BiddingBox
+              huidigeBiedingHistorie={biedingen}
+              aanDeBeurt={veilingStatus.aanDeBeurt}
+              gever={gever}
+              onDoeBod={() => {}}
+              isVergrendeld={true}
+              handen={handen}
+              deal={deal}
+              onInspectBod={handleInspectBod}
+            />
+          </div>
+        )}
+
       {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
       {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
         <div className="space-y-4">
@@ -975,7 +1019,9 @@ export function GameTable({
       )}
 
       {/* Fase 2: Slagenspel (PlayTable) */}
-      {!isSpelVoltooid && veilingStatus.status.fase === 'playing' && (
+      {!isSpelVoltooid &&
+        veilingStatus.status.fase === 'playing' &&
+        (isBiddingPauseConfirmed || preferences.inspectieModus === 'off') && (
         <PlayTable
           huidigeSlag={huidigeSlag}
           handSpeler={handen[actieveSpeler]}
@@ -998,6 +1044,11 @@ export function GameTable({
           onSlagDelayModusChange={(modus) => handleSavePreferences({ ...preferences, slagDelayModus: modus })}
           toonDds={false}
           onClaimClick={() => setIsClaimModalOpen(true)}
+          onOpenBiedverloop={() => {
+            const targetIdx = biedingen.length > 0 ? biedingen.length - 1 : 0;
+            setInspectorIndex(targetIdx);
+            setIsInspectorOpen(true);
+          }}
         />
       )}
 

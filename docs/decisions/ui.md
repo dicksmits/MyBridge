@@ -153,6 +153,18 @@ Status: actief
 Bron: sessie 104
 Besluit: ZAR-punten worden zowel in de beknopte Trainer Modus als in de gedetailleerde Developer Mode visueel gepresenteerd.
 Reden: Maakt de afweging van de biedmotor inzichtelijk voor zowel cursisten/trainers als ontwikkelaars.
+
+### UI-S105-1
+Status: actief
+Bron: sessie 105
+Besluit: Na afloop van de veiling wordt bij actieve inspectiemodus een biedpauze ingelast met de knop `"Naar afspel / Start spel ➔"`.
+Reden: Voorkomt dat de Kaartentafel direct naar de speelfase verspringt en stelt de gebruiker/trainer in staat het eindresultaat van de veiling grondig te analyseren.
+
+### UI-S105-2
+Status: actief
+Bron: sessie 105
+Besluit: De HUD op de Kaartentafel (`PlayTable`) bevat de knop `"Biedverloop & Traces"` om tijdens het slagenspel de `BiddingInspector` en veilinghistorie te openen.
+Reden: Garandeert dat biedbeslissingen, afwijzingen en hand-evaluaties ook tijdens het spelen te raadplegen blijven.
 <!-- END GENERATED DECISIONS -->
 
 

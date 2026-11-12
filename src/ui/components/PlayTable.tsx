@@ -9,7 +9,7 @@ import { KLEUR_SYMBOLEN, KLEUR_NAMEN, sorteerKaarten, isRodeKleur } from '../bri
 import { getCardBackPath } from '../../utils/cardAssets';
 import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
 
-import { Flag } from 'lucide-react';
+import { Flag, Search } from 'lucide-react';
 
 export interface PlayTableProps {
   huidigeSlag: readonly { speler: string; kaart: Card }[];
@@ -45,6 +45,7 @@ export interface PlayTableProps {
   slagDelayModus?: 'automatisch' | 'handmatig';
   onSlagDelayModusChange?: (modus: 'automatisch' | 'handmatig') => void;
   onClaimClick?: () => void;
+  onOpenBiedverloop?: () => void;
 }
 
 function OwDummyHand({
@@ -327,6 +328,7 @@ export function PlayTable({
   slagDelayModus,
   onSlagDelayModusChange,
   onClaimClick,
+  onOpenBiedverloop,
 }: PlayTableProps): ReactElement {
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
@@ -658,6 +660,18 @@ export function PlayTable({
                 </span>
               )}
             </div>
+          )}
+          {onOpenBiedverloop && (
+            <button
+              type="button"
+              data-testid="open-biedverloop-hud-btn"
+              onClick={onOpenBiedverloop}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs ml-auto sm:ml-2"
+              title="Bekijk de volledige veilinghistorie en biedtraces"
+            >
+              <Search className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Biedverloop &amp; Traces</span>
+            </button>
           )}
         </div>
 

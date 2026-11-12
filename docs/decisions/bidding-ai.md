@@ -207,5 +207,11 @@ Status: actief
 Bron: sessie 104
 Besluit: ZAR-punten (`zarPoints`) worden standaard berekend en opgenomen in `HandEvaluationTrace` conform het bijgewerkte TRACING_ARCHITECTURE ontwerp.
 Reden: ZAR-punten vormen een cruciale waardebepaling voor de robot bij distributieve en borderline openings- en volgbiedingen.
+
+### BID-S105-1
+Status: actief
+Bron: sessie 105
+Besluit: Biedregels, evaluatiemethodes en conventies worden centraal geregistreerd in `BiddingRuleCatalog` met expliciete status-indicaties (`implemented` vs `planned`).
+Reden: Biedt de architect en cursist een transparant overzicht van aanwezige én toekomstige biedmotor-functionaliteiten.
 <!-- END GENERATED DECISIONS -->
 
