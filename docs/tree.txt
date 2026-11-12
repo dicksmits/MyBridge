@@ -9,6 +9,9 @@
 |   |   `-- SECTIE_B.md
 |   |-- architecture
 |   |   |-- Architectuur - Afspel en AI.md
+|   |   |-- TRACING_ARCHITECTURE
+|   |   |   |-- Inspection & tracability suite.md
+|   |   |   `-- Tracing architecture 1.md
 |   |   |-- WBF-2017LawsofDuplicateBridge.pdf
 |   |   |-- architectuur_deel_2_md.md
 |   |   `-- architectuur_document_module_3_bied_dsl_tactiek.md
@@ -39,7 +42,8 @@
 |   |   |-- S098.md
 |   |   |-- S099.md
 |   |   |-- S100.md
-|   |   `-- S101.md
+|   |   |-- S101.md
+|   |   `-- S102.md
 |   |-- specs
 |   |   |-- 03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md
 |   |   |-- 04_INTEGRATIE_BIED_AI_SPEELTAFEL.md
@@ -87,7 +91,8 @@
 |   |   |-- biddingEngine.ts
 |   |   |-- biddingTactics.ts
 |   |   |-- bridge
-|   |   |   `-- claimEngine.ts
+|   |   |   |-- claimEngine.ts
+|   |   |   `-- tracing.ts
 |   |   |-- composer
 |   |   |   `-- handComposerEngine.ts
 |   |   |-- conventions
@@ -215,6 +220,7 @@
 |   |-- bidding-conventions.test.ts
 |   |-- bidding-engine.test.ts
 |   |-- bidding-tactics.test.ts
+|   |-- bidding-trace.test.ts
 |   |-- bidding-ui-koppeling.test.tsx
 |   |-- bidding.test.ts
 |   |-- card-assets.test.tsx

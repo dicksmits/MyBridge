@@ -47,6 +47,7 @@ export interface Bieding {
   alert?: boolean; // conventioneel bod
   uitleg?: string; // toelichting / alert betekenis
   analyse?: BiedAnalyse; // Sessie 59: Bied-analyse & 3-laags herkomst
+  trace?: unknown; // Sessie 102: Optionele BiddingTrace voor Developer / Trainer inspectie
 }
 
 export type Bid = Bieding;
@@ -80,6 +81,7 @@ export interface BiedContext {
   eigenVorigBod?: Bieding;
   isCompetitief?: boolean;
   kwetsbaarheid?: PartijKwetsbaarheid;
+  speler?: Speler;
 }
 
 export type BodLegaliteit = 'legaal' | 'onvoldoende' | 'redundant' | 'illegal_bekent_plicht';

@@ -119,5 +119,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 99 | Integratie van NBB Biedregels (Volgbiedingen en Antwoorden) | bidding-ai | 13 | – |
 | 100 | Integratie van NBB Biedregels (Informatiedoublet en 1SA-volgbod) | bidding-ai | 14 | – |
 | 101 | UI Bugfixes: Renonce-weergave en Kaartentafel Dim-Logica | ui | 3 | – |
+| 102 | Inspection & Traceability Suite (Biedarchitectuur Fase 1) | bidding-ai | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

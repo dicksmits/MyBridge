@@ -183,5 +183,17 @@ Status: actief
 Bron: sessie 100
 Besluit: Het informatiedoublet (13+ punten, kort in openingskleur, tolerantie voor ongeboden kleuren) en het 1SA-volgbod (15-17 HCP, evenwichtig, met stop in de geopende kleur) worden conform NBB Biedermeijer Groen 4 geïntegreerd in de robot-biedmotor, met het cuebod als Stayman na 1SA-volgbod en als mancheforcing vraagbod na het informatiedoublet.
 Reden: Garandeert didactisch zuivere en reglementaire NBB-competitieve besluitvorming conform WBF Law 18B en Law 40B.
+
+### BID-S102-1
+Status: actief
+Bron: sessie 102
+Besluit: De `BiddingTrace` datastructuur legt per robotbieding de geëvalueerde handkenmerken (HCP, distributie, speelslagenkracht, stops), de overwogen regels (inclusief redenen van afwijzing) en het geselecteerde bod vast conform de driedeling NBB-lesbrieven, verdedigende conventies en standaardregels.
+Reden: Maakt de robot-biedmotor volledig transparant en traceerbaar voor de ontwikkelaar (Developer Mode) en de eindgebruiker (Trainer Mode) conform het Tracing Architecture document.
+
+### BID-S102-2
+Status: actief
+Bron: sessie 102
+Besluit: Tracing wordt uitsluitend berekend en gekoppeld wanneer `kiesBiedingMetTrace` of de `developerMode`/`trainerMode` vlag actief is.
+Reden: Voorkomt overhead tijdens standaard spelsessies en toernooien en bewaart de zuivere scheiding van verantwoordelijkheden.
 <!-- END GENERATED DECISIONS -->
 

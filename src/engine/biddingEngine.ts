@@ -456,6 +456,7 @@ export function bepaalBiedContext(
     eigenVorigBod,
     isCompetitief,
     kwetsbaarheid: parsedKwetsbaarheid,
+    speler: opties?.speler,
   };
 }
 
