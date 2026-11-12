@@ -243,5 +243,23 @@ Status: actief
 Bron: sessie 108
 Besluit: 1SA-verdedigingsconventies (Landy, Multi-Landy, DONT) vereisen expliciet dat de veiling geopend is met 1SA (`is1NTOpeningAuction`).
 Reden: Voorkomt dat verdedigende 1SA-conventies verkeerd triggeren op 1SA-herbiedingen of 1SA-antwoorden in de verdere veiling.
+
+### BID-S109-1
+Status: actief
+Bron: sessie 109
+Besluit: Gerber 4♣ is uitsluitend van toepassing op 1SA of 2SA openingen wanneer `useGerber` is ingeschakeld.
+Reden: Voorkomt dat 4♣ op natuurlijke kleurenopeningen als Gerber wordt opgevat.
+
+### BID-S109-2
+Status: actief
+Bron: sessie 109
+Besluit: Kwantitatieve 4SA na 1SA opening vereist 16-18 HCP van de antwoorder. Opener accepteert 6SA met 17 HCP, of met 16 HCP én een 5-kaart.
+Reden: Sluit aan bij de NBB Biedermeijer Groen Lesbrief 5 richtlijnen.
+
+### BID-S109-3
+Status: actief
+Bron: sessie 109
+Besluit: Cuebids worden uitsluitend geëvalueerd bij een expliciet bevestigde troeffit op 3- of 4-niveau.
+Reden: Voorkomt interferentie met normale herbiedingen en inviterende bods.
 <!-- END GENERATED DECISIONS -->
 

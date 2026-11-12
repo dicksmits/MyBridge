@@ -254,6 +254,37 @@ export function bepaalVierdeKleurBod(hand: Hand, context: BiedContext): Bieding 
     return null;
   }
 
+  const lengtes = berekenKleurlengtes(hand);
+
+  // 1. Als responder 3+ kaart fit in openers 1e kleur heeft, of 4+ kaart fit in openers 2e kleur ALS dit een Hoge kleur (major) is,
+  // gaat een natuurlijke verhoging/fitbod VOOR op het kunstmatige 4e kleur wachtbod.
+  if (details.openingsKleur) {
+    const openingsCardsKleur = BIED_NAAR_CARDS_KLEUR[details.openingsKleur];
+    if (openingsCardsKleur && (lengtes[openingsCardsKleur] ?? 0) >= 3) {
+      return null;
+    }
+  }
+  if (details.tweedeKleurOpener) {
+    const isTweedeKleurMajor =
+      details.tweedeKleurOpener === BiedKleur.Harten ||
+      details.tweedeKleurOpener === BiedKleur.Schoppen;
+    const tweedeCardsKleur = BIED_NAAR_CARDS_KLEUR[details.tweedeKleurOpener];
+    if (isTweedeKleurMajor && tweedeCardsKleur && (lengtes[tweedeCardsKleur] ?? 0) >= 4) {
+      return null;
+    }
+  }
+
+  // 2. Als responder de 4e kleur gestopt heeft (dekking), biedt responder natuurlijk SA.
+  const kaarten = Array.isArray(hand) ? hand : ((hand as unknown as { kaarten: Kaart[] }).kaarten ?? []);
+  if (heeftStopperInKleur(kaarten, details.cardsKleur)) {
+    return null;
+  }
+
+  // 3. Als responder een eigen 6-kaart heeft, herhaalt responder de eigen kleur.
+  if (details.eersteKleurCards && (lengtes[details.eersteKleurCards] ?? 0) >= 6) {
+    return null;
+  }
+
   // // Law 40B: Kunstmatig mancheforcing wachtbod
   return {
     type: BodType.Bod,

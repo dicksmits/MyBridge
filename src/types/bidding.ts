@@ -199,6 +199,7 @@ export interface BiedSysteemBasisParameters {
   saMaxHcp: number;
   minHcpVoorOpening?: number;
   minZarVoorOpening?: number;
+  useGerber?: boolean;
 }
 
 export interface BiedSysteemDefinitie {

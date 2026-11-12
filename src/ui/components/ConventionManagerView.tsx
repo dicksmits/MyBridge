@@ -61,6 +61,19 @@ export function ConventionManagerView({
     }));
   };
 
+  const handleToggleGerber = () => {
+    const geüpdatet: BiedSysteemDefinitie = {
+      ...systeem,
+      basisParameters: {
+        ...systeem.basisParameters,
+        useGerber: !(systeem.basisParameters.useGerber ?? false),
+      },
+    };
+    setSysteem(geüpdatet);
+    setActiefBiedSysteem(geüpdatet);
+    onSysteemWissel?.(geüpdatet);
+  };
+
   return (
     <div
       data-testid="convention-manager-view"
@@ -147,6 +160,29 @@ export function ConventionManagerView({
             <span className="font-semibold text-emerald-400 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" /> Gekoppeld
             </span>
+          </div>
+
+          {/* Gerber 4♣ Optionele Schakelaar */}
+          <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40 flex items-center justify-between col-span-2 sm:col-span-4 mt-1">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-slate-200">Gerber 4♣ Conventie</span>
+              <span className="text-slate-400 text-2xs">(4♣ Azen vragen direct op 1SA/2SA opening)</span>
+            </div>
+            <button
+              type="button"
+              data-testid="toggle-use-gerber"
+              onClick={handleToggleGerber}
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                systeem.basisParameters.useGerber ? 'bg-emerald-600' : 'bg-slate-700'
+              }`}
+              aria-label="Toggle Gerber 4♣"
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                  systeem.basisParameters.useGerber ? 'translate-x-4.5' : 'translate-x-1'
+                }`}
+              />
+            </button>
           </div>
         </div>
       </div>

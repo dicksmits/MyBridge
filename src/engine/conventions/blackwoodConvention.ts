@@ -14,6 +14,7 @@ import {
 } from '../../types/bidding';
 import {
   type Hand,
+  Rang,
 } from '../../types/cards';
 import {
   berekenHcp,
@@ -60,11 +61,30 @@ export function bepaalBlackwoodBod(
   hand: Hand,
   context: BiedContext
 ): Bieding | null {
+  if (isBlackwoodResponseSituation(context)) {
+    return bepaalBlackwoodAntwoord(hand, context);
+  }
+
+  if (isHerenVraagResponseSituation(context)) {
+    return bepaalHerenVraagAntwoord(hand, context);
+  }
+
   if (!isBlackwoodSituation(context)) {
     return null;
   }
 
   const hcp = berekenHcp(hand);
+  const partnerBod = context.laatsteBiedingPartner;
+  const partnerNiveau = partnerBod?.niveau ?? 1;
+
+  // Na een eenvoudig steunbod op 2-niveau (6-9 HCP) is 20+ HCP vereist voor Blackwood
+  if (partnerNiveau === 2 && hcp < 20) {
+    return null;
+  }
+  // Na steun op 3-niveau (10-11 HCP) is 15+ HCP vereist
+  if (partnerNiveau === 3 && hcp < 15) {
+    return null;
+  }
   if (hcp < 14) {
     return null;
   }
@@ -75,6 +95,122 @@ export function bepaalBlackwoodBod(
     kleur: BiedKleur.SansAtout,
     alert: true,
     uitleg: '4SA RKC Blackwood (5 keycards: 4 azen + troefheer)',
+  };
+}
+
+export function isBlackwoodResponseSituation(context: BiedContext): boolean {
+  const { biedverloop, isAanBod } = context;
+  if (!isAanBod || !biedverloop || biedverloop.length < 2) return false;
+
+  const n = biedverloop.length;
+  const partnerBod = biedverloop[n - 1].type === BodType.Pas ? biedverloop[n - 2] : biedverloop[n - 1];
+
+  return (
+    partnerBod.type === BodType.Bod &&
+    partnerBod.niveau === 4 &&
+    (partnerBod.isSansAtout === true || partnerBod.kleur === BiedKleur.SansAtout) &&
+    partnerBod.alert === true &&
+    partnerBod.uitleg?.toLowerCase().includes('blackwood') === true
+  );
+}
+
+export function bepaalBlackwoodAntwoord(hand: Hand, _context: BiedContext): Bieding | null {
+  const azen = hand.filter(k => k.rang === Rang.Aas).length;
+
+  if (azen === 0 || azen === 4) {
+    return {
+      type: BodType.Bod,
+      niveau: 5,
+      kleur: BiedKleur.Klaveren,
+      alert: true,
+      uitleg: `Blackwood antwoord: 5♣ = ${azen === 4 ? '4 Azen' : '0 Azen'}`,
+    };
+  }
+
+  if (azen === 1) {
+    return {
+      type: BodType.Bod,
+      niveau: 5,
+      kleur: BiedKleur.Ruiten,
+      alert: true,
+      uitleg: 'Blackwood antwoord: 5♦ = 1 Aas',
+    };
+  }
+
+  if (azen === 2) {
+    return {
+      type: BodType.Bod,
+      niveau: 5,
+      kleur: BiedKleur.Harten,
+      alert: true,
+      uitleg: 'Blackwood antwoord: 5♥ = 2 Azen',
+    };
+  }
+
+  return {
+    type: BodType.Bod,
+    niveau: 5,
+    kleur: BiedKleur.Schoppen,
+    alert: true,
+    uitleg: 'Blackwood antwoord: 5♠ = 3 Azen',
+  };
+}
+
+export function isHerenVraagResponseSituation(context: BiedContext): boolean {
+  const { biedverloop, isAanBod } = context;
+  if (!isAanBod || !biedverloop || biedverloop.length < 2) return false;
+
+  const n = biedverloop.length;
+  const partnerBod = biedverloop[n - 1].type === BodType.Pas ? biedverloop[n - 2] : biedverloop[n - 1];
+
+  return (
+    partnerBod.type === BodType.Bod &&
+    partnerBod.niveau === 5 &&
+    (partnerBod.isSansAtout === true || partnerBod.kleur === BiedKleur.SansAtout) &&
+    partnerBod.alert === true &&
+    (partnerBod.uitleg?.toLowerCase().includes('heren') === true || partnerBod.uitleg?.toLowerCase().includes('5sa') === true)
+  );
+}
+
+export function bepaalHerenVraagAntwoord(hand: Hand, _context: BiedContext): Bieding | null {
+  const heren = hand.filter(k => k.rang === Rang.Heer).length;
+
+  if (heren === 0 || heren === 4) {
+    return {
+      type: BodType.Bod,
+      niveau: 6,
+      kleur: BiedKleur.Klaveren,
+      alert: true,
+      uitleg: `Heren antwoord: 6♣ = ${heren === 4 ? '4 Heren' : '0 Heren'}`,
+    };
+  }
+
+  if (heren === 1) {
+    return {
+      type: BodType.Bod,
+      niveau: 6,
+      kleur: BiedKleur.Ruiten,
+      alert: true,
+      uitleg: 'Heren antwoord: 6♦ = 1 Heer',
+    };
+  }
+
+  if (heren === 2) {
+    return {
+      type: BodType.Bod,
+      niveau: 6,
+      kleur: BiedKleur.Harten,
+      alert: true,
+      uitleg: 'Heren antwoord: 6♥ = 2 Heren',
+    };
+  }
+
+  return {
+    type: BodType.Bod,
+    niveau: 6,
+    kleur: BiedKleur.Schoppen,
+    alert: true,
+    uitleg: 'Heren antwoord: 6♠ = 3 Heren',
   };
 }
 
@@ -135,8 +271,9 @@ export const BLACKWOOD_CONVENTIE: ModulaireConventie = {
   naam: 'Slemconventies (RKC Blackwood)',
   beschrijving: 'Modulaire RKC Blackwood 4SA met response tree',
   categorie: 'slemconventies',
-  appliesTo: isBlackwoodSituation,
+  appliesTo: (ctx) => isBlackwoodSituation(ctx) || isBlackwoodResponseSituation(ctx) || isHerenVraagResponseSituation(ctx),
   evaluate: bepaalBlackwoodBod,
   responseTree: BLACKWOOD_RESPONSE_TREE,
   naarConventieFamilie: () => FAMILIE_SLEMCONVENTIES,
 };
+

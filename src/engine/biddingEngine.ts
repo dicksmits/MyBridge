@@ -62,6 +62,7 @@ export interface NatuurlijkBiedOpties {
   saMinHcp?: number;
   saMaxHcp?: number;
   vierKaartHoog?: boolean;
+  useGerber?: boolean;
 }
 
 /**

@@ -40,42 +40,42 @@ function isZwakkeTweeBod(bod?: Bieding | null): boolean {
 }
 
 /**
- * Bepaalt de kleur van de zwakke 2-opening van de tegenstander.
+ * Bepaalt de kleur van de zwakke 2-opening van de tegenstander (2♦, 2♥, 2♠).
  */
 export function bepaalZwakkeTweeKleur(context: BiedContext): BiedKleur | null {
   const { biedverloop } = context;
-  if (biedverloop && biedverloop.length > 0) {
-    for (let i = biedverloop.length - 1; i >= 0; i--) {
-      const b = biedverloop[i];
-      if (isZwakkeTweeBod(b)) {
-        return b.kleur ?? null;
-      }
-    }
-  }
+  if (!biedverloop || biedverloop.length === 0) return null;
 
+  // Zoek naar het eerste reële bod in het biedverloop
+  const echteBiedingen = biedverloop.filter((b) => b.type === BodType.Bod);
+  if (echteBiedingen.length === 0) return null;
+
+  const eersteBod = echteBiedingen[0];
+  if (!isZwakkeTweeBod(eersteBod)) return null;
+
+  // De zwakke twee moet zijn uitgebracht door de TEGENSTANDER (niet partner of wezelf)
   if (context.laatsteBiedingTegenstander && isZwakkeTweeBod(context.laatsteBiedingTegenstander)) {
     return context.laatsteBiedingTegenstander.kleur ?? null;
   }
 
-  return null;
+  // Controleer of de tegenstander het openingsbod deed (bijv. 2♥ - Pas - 2NT)
+  if (context.laatsteBiedingPartner && isZwakkeTweeBod(context.laatsteBiedingPartner)) {
+    // Partner deed het bod -> dit is onze eigen opening, geen vijandige tussenkomst!
+    return null;
+  }
+
+  return eersteBod.kleur ?? null;
 }
 
 /**
  * Controleert of er een zwakke twee stoorsituatie actief is.
  */
 export function isWeakTwoInterferenceSituation(context: BiedContext): boolean {
-  const { biedverloop, isAanBod } = context;
+  const { isAanBod } = context;
   if (!isAanBod) return false;
 
   const zwakkeKleur = bepaalZwakkeTweeKleur(context);
-  if (zwakkeKleur !== null) return true;
-
-  if (biedverloop && biedverloop.length >= 1) {
-    const vorig = biedverloop[biedverloop.length - 1];
-    if (isZwakkeTweeBod(vorig)) return true;
-  }
-
-  return false;
+  return zwakkeKleur !== null;
 }
 
 /**

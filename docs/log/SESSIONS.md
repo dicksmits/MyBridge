@@ -126,5 +126,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 106 | Root-Cause Analyse Biedengine & Single Source of Truth voor Tracing (Alleen Analyse) | bidding-ai | 0 | – |
 | 107 | Inspection & Traceability Suite (Single Source of Truth & Fix Non-Opening Pas) | bidding-ai | 3 | – |
 | 108 | Biedmotor: 1SA-Verdedigingsconventies (Landy, Multi-Landy, DONT) Strikt op 1SA-Opening | bidding-ai | 4 | – |
+| 109 | Biedmotor & Traceability: NBB Groen Lesbrief 5 (Slem bieden) | bidding-ai | 12 | – |
 <!-- END GENERATED SESSIONS -->
 
