@@ -195,5 +195,11 @@ Status: actief
 Bron: sessie 102
 Besluit: Tracing wordt uitsluitend berekend en gekoppeld wanneer `kiesBiedingMetTrace` of de `developerMode`/`trainerMode` vlag actief is.
 Reden: Voorkomt overhead tijdens standaard spelsessies en toernooien en bewaart de zuivere scheiding van verantwoordelijkheden.
+
+### BID-S103-1
+Status: actief
+Bron: sessie 103
+Besluit: Robotbiedingen koppelen hun `BiddingTrace` direct aan het bod (`bod.trace`) via `kiesBiedingMetTrace`.
+Reden: Zorgt voor end-to-end reproduceerbaarheid tussen de biedmotor en de visuele veilinghistorie.
 <!-- END GENERATED DECISIONS -->
 

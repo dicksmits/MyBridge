@@ -18,6 +18,7 @@ export interface BiddingHistoryProps {
   handen?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', Hand>>;
   deal?: Deal;
   onSelectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
+  onInspectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
 }
 
 const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
@@ -84,6 +85,7 @@ export function BiddingHistory({
   handen,
   deal,
   onSelectBod,
+  onInspectBod,
 }: BiddingHistoryProps): ReactElement {
   const [geselecteerdBod, setGeselecteerdBod] = useState<{
     bod: Bid;
@@ -225,28 +227,44 @@ export function BiddingHistory({
                         key={sIdx}
                         className={`${cellPadding} font-semibold text-xs ${info.kleurCode ?? ''}`}
                       >
-                        <button
-                          type="button"
-                          data-testid="bod-analyse-trigger"
-                          onClick={() => handleBodClick(slot)}
-                          className="inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer"
-                          title={`Klik voor bied-analyse van ${slot.speler}`}
-                        >
-                          <span className="underline-offset-2 group-hover/btn:underline">
-                            {info.tekst}
-                          </span>
-                          {slot.bod.alert && (
-                            <span
-                              className="inline-flex items-center justify-center w-3.5 h-3.5 text-[10px] font-bold bg-amber-500 text-white rounded-full shadow-xs"
-                              title={
-                                slot.bod.uitleg ??
-                                'Conventioneel bod (Alert conform WBF Law 40)'
-                              }
-                            >
-                              !
+                        <div className="inline-flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            data-testid="bod-analyse-trigger"
+                            onClick={() => handleBodClick(slot)}
+                            className="inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer"
+                            title={`Klik voor bied-analyse van ${slot.speler}`}
+                          >
+                            <span className="underline-offset-2 group-hover/btn:underline">
+                              {info.tekst}
                             </span>
+                            {slot.bod.alert && (
+                              <span
+                                className="inline-flex items-center justify-center w-3.5 h-3.5 text-[10px] font-bold bg-amber-500 text-white rounded-full shadow-xs"
+                                title={
+                                  slot.bod.uitleg ??
+                                  'Conventioneel bod (Alert conform WBF Law 40)'
+                                }
+                              >
+                                !
+                              </span>
+                            )}
+                          </button>
+                          {onInspectBod && (
+                            <button
+                              type="button"
+                              data-testid={`inspect-trace-btn-${slot.index}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onInspectBod(slot.bod, slot.speler, slot.index);
+                              }}
+                              className="w-3.5 h-3.5 rounded bg-slate-100 hover:bg-emerald-100 text-slate-500 hover:text-emerald-700 flex items-center justify-center text-[9px] font-bold cursor-pointer transition-colors"
+                              title="Biedinspector"
+                            >
+                              🔍
+                            </button>
                           )}
-                        </button>
+                        </div>
                       </td>
                     );
                   })}

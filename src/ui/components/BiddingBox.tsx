@@ -18,6 +18,8 @@ export interface BiddingBoxProps {
   isVergrendeld?: boolean;
   handen?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', Hand>>;
   deal?: Deal;
+  onSelectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
+  onInspectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
 }
 
 const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
@@ -36,6 +38,8 @@ export function BiddingBox({
   isVergrendeld = false,
   handen,
   deal,
+  onSelectBod,
+  onInspectBod,
 }: BiddingBoxProps): ReactElement {
   // Construeer de BiedContext op basis van het verloop (exclusief voor engine-validatie)
   const context = useMemo<BiedContext>(() => {
@@ -177,6 +181,8 @@ export function BiddingBox({
           isCompact={true}
           handen={handen}
           deal={deal}
+          onSelectBod={onSelectBod}
+          onInspectBod={onInspectBod}
         />
       </div>
     </div>

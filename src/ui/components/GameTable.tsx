@@ -27,7 +27,7 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings, Eye, Flag } from 'lucide-react';
+import { RotateCcw, Settings, Eye, Flag, Search } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -38,6 +38,9 @@ import {
   sorteerHand,
 } from '../../utils/playerPreferences';
 import { PlayerPreferencesModal } from './PlayerPreferencesModal';
+import { BiddingInspector } from './BiddingInspector';
+import { kiesBiedingMetTrace, type BiddingTrace } from '../../engine/bridge/tracing';
+import { bepaalBiedContext } from '../../engine/biddingEngine';
 import { ClaimModal, berekenResterendeSlagen } from './ClaimModal';
 import {
   evalueerClaim,
@@ -275,6 +278,32 @@ export function GameTable({
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
     savePreferences(newPrefs);
     setPreferences(newPrefs);
+  };
+
+  const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
+  const [inspectorIndex, setInspectorIndex] = useState<number>(0);
+
+  const activeInspectorBod = biedingen[inspectorIndex] ?? null;
+  const activeInspectorSpeler = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
+    const geverIdx = SPELERS_NL.indexOf(gever);
+    return SPELERS_NL[(geverIdx + inspectorIndex) % 4];
+  }, [gever, inspectorIndex]);
+
+  const activeInspectorTrace = useMemo<BiddingTrace | null>(() => {
+    if (!activeInspectorBod) return null;
+    if (activeInspectorBod.trace) return activeInspectorBod.trace as BiddingTrace;
+    const spelerEn = SPELER_NL_TO_EN[activeInspectorSpeler];
+    const hand = deal[spelerEn];
+    if (hand && hand.length > 0) {
+      const context = bepaalBiedContext(biedingen.slice(0, inspectorIndex), { speler: spelerEn });
+      return kiesBiedingMetTrace(hand, context).trace;
+    }
+    return null;
+  }, [activeInspectorBod, activeInspectorSpeler, deal, biedingen, inspectorIndex]);
+
+  const handleInspectBod = (_bod: Bid, _speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => {
+    setInspectorIndex(index);
+    setIsInspectorOpen(true);
   };
 
   const mensSpelerRef = useRef<MensSpeler | null>(null);
@@ -844,6 +873,34 @@ export function GameTable({
             : 'Slagenspel Simulator (WBF Law 44)'}
         </span>
         <div className="flex items-center gap-2">
+          {preferences.inspectieModus !== 'off' && (
+            <button
+              type="button"
+              data-testid="open-inspector-btn"
+              onClick={() => {
+                const targetIdx =
+                  biedingen.length > 0 ? biedingen.length - 1 : 0;
+                setInspectorIndex(targetIdx);
+                setIsInspectorOpen(true);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border ${
+                preferences.inspectieModus === 'developer'
+                  ? 'bg-amber-500/10 text-amber-800 border-amber-300 hover:bg-amber-500/20'
+                  : 'bg-sky-500/10 text-sky-800 border-sky-300 hover:bg-sky-500/20'
+              }`}
+              title="Biedinspector openen"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>
+                Inspector (
+                {preferences.inspectieModus === 'developer'
+                  ? 'Dev'
+                  : 'Trainer'}
+                )
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
             data-testid="open-settings-btn"
@@ -877,6 +934,7 @@ export function GameTable({
             isVergrendeld={isVergrendeld}
             handen={handen}
             deal={deal}
+            onInspectBod={handleInspectBod}
           />
 
           {/* Kaarten van de menselijke speler tijdens de veiling conform Law 16 */}
@@ -1024,6 +1082,24 @@ export function GameTable({
           preferences={preferences}
           onSave={handleSavePreferences}
           onClose={() => setIsSettingsOpen(false)}
+        />
+      )}
+
+      {/* Biedinspector Modal (Sessie 103) */}
+      {isInspectorOpen && activeInspectorTrace && (
+        <BiddingInspector
+          trace={activeInspectorTrace}
+          bod={activeInspectorBod}
+          speler={activeInspectorSpeler}
+          biedingen={biedingen}
+          actieveIndex={inspectorIndex}
+          onSelectIndex={(idx) => setInspectorIndex(idx)}
+          isOpen={isInspectorOpen}
+          onClose={() => setIsInspectorOpen(false)}
+          mode={preferences.inspectieModus ?? 'off'}
+          onToggleMode={(newMode) =>
+            handleSavePreferences({ ...preferences, inspectieModus: newMode })
+          }
         />
       )}
     </div>

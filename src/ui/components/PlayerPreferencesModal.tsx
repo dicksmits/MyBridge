@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock } from 'lucide-react';
+import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search } from 'lucide-react';
 import {
   type PlayerPreferences,
   type SorteerOptie,
@@ -9,6 +9,7 @@ import {
   type KaartSetOptie,
   type KaartRugOptie,
   type SlagDelayModus,
+  type InspectieModus,
   DEFAULT_PREFERENCES,
 } from '../../utils/playerPreferences';
 import {
@@ -49,6 +50,9 @@ export function PlayerPreferencesModal({
   const [slagDelayModus, setSlagDelayModus] = useState<SlagDelayModus>(
     preferences.slagDelayModus ?? 'automatisch'
   );
+  const [inspectieModus, setInspectieModus] = useState<InspectieModus>(
+    preferences.inspectieModus ?? 'off'
+  );
 
   const handleSave = () => {
     onSave({
@@ -59,6 +63,7 @@ export function PlayerPreferencesModal({
       kaartSet,
       kaartRug,
       slagDelayModus,
+      inspectieModus,
     });
     onClose();
   };
@@ -523,6 +528,79 @@ export function PlayerPreferencesModal({
                 </div>
                 <span className="text-[10px] text-slate-500 font-normal">
                   Bevestig met &quot;Volgende slag&quot;-knop
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Sectie 6: Biedinspector & Developer/Trainer Modus */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Search className="w-4 h-4 text-emerald-600" />
+              Biedinspector &amp; Traceer Modus
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                data-testid="inspectiemodus-option-off"
+                onClick={() => setInspectieModus('off')}
+                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  inspectieModus === 'off'
+                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-900 shadow-xs ring-1 ring-emerald-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold">Uitgeschakeld</span>
+                  {inspectieModus === 'off' && (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
+                  Standaard veiling zonder inspectiepaneel
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="inspectiemodus-option-trainer"
+                onClick={() => setInspectieModus('trainer')}
+                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  inspectieModus === 'trainer'
+                    ? 'bg-sky-50 border-sky-500 font-bold text-sky-950 shadow-xs ring-1 ring-sky-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-sky-900">Trainer Modus</span>
+                  {inspectieModus === 'trainer' && (
+                    <Check className="w-3.5 h-3.5 text-sky-600" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
+                  Educatieve toelichting en hand-evaluatie
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="inspectiemodus-option-developer"
+                onClick={() => setInspectieModus('developer')}
+                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  inspectieModus === 'developer'
+                    ? 'bg-amber-50 border-amber-500 font-bold text-amber-950 shadow-xs ring-1 ring-amber-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-amber-900">Developer Mode</span>
+                  {inspectieModus === 'developer' && (
+                    <Check className="w-3.5 h-3.5 text-amber-600" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
+                  Volledige rule hierarchy, triggers &amp; afwijzingen
                 </span>
               </button>
             </div>

@@ -8,6 +8,8 @@ export type KaartSetOptie = 'set1-2color' | 'set2-4color' | 'set3-2color' | 'set
 export type KaartRugOptie = 'blauw_grijs' | 'groen_salie' | 'lila_pastel' | 'terracotta_perzik';
 export type SlagDelayModus = 'automatisch' | 'handmatig';
 
+export type InspectieModus = 'off' | 'trainer' | 'developer';
+
 export interface PlayerPreferences {
   sorteervolgorde: SorteerOptie;
   kleurVolgorde?: KleurVolgordeOptie;
@@ -16,6 +18,7 @@ export interface PlayerPreferences {
   kaartSet?: KaartSetOptie;
   kaartRug?: KaartRugOptie;
   slagDelayModus?: SlagDelayModus;
+  inspectieModus?: InspectieModus;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -26,6 +29,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   kaartSet: 'set1-2color',
   kaartRug: 'blauw_grijs',
   slagDelayModus: 'automatisch',
+  inspectieModus: 'off',
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -128,6 +132,10 @@ export function getStoredPreferences(): PlayerPreferences {
           : DEFAULT_PREFERENCES.kaartRug,
       slagDelayModus:
         parsed.slagDelayModus === 'handmatig' ? 'handmatig' : 'automatisch',
+      inspectieModus:
+        parsed.inspectieModus === 'trainer' || parsed.inspectieModus === 'developer'
+          ? parsed.inspectieModus
+          : 'off',
     };
   } catch {
     return { ...DEFAULT_PREFERENCES };

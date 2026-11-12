@@ -135,6 +135,18 @@ Status: actief
 Bron: sessie 101
 Besluit: Op de Kaartentafel blijft de dummy en niet-actieve hand te allen tijde 100% helder (`opacity-100`). De opacity-40 dim-klasse wordt uitsluitend toegepast op illegale kaarten binnen de actieve hand die op dat moment aan de beurt is (`speler === aanDeBeurt`).
 Reden: Voorkomt dat de gehele speeltafel of dummy onterecht wordt gedimd tijdens een menselijke of robot beurt conform WBF Law 41D en Law 45A.
+
+### UI-S103-1
+Status: actief
+Bron: sessie 103
+Besluit: De Biedinspector kent twee actieve weergaven: Trainer Modus (gefocust op menselijke toelichting en kernkenmerken) en Developer Mode (volledige hierarchy van overwogen regels, triggeringRuleId, rejection reasons en geëxtraheerde handparameters).
+Reden: Biedt bridgers een didactisch leermiddel en ontwikkelaars een diepgaand inspectie-instrument conform TRACING ARCHITECTURE.
+
+### UI-S103-2
+Status: actief
+Bron: sessie 103
+Besluit: De inspectiemodus wordt beheerd via `PlayerPreferences` met veilige fallback naar `'off'` bij standaardgebruik.
+Reden: Garandeert dat de standaard Kaartentafel rustig en clean blijft en alleen gebruikers die didactische of technische inzichten wensen het paneel activeren.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -13,10 +13,10 @@ import {
 } from '../../types/bidding';
 import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
 import {
-  kiesBieding,
   bepaalBiedContext,
   getActiefBiedSysteem,
 } from '../biddingEngine';
+import { kiesBiedingMetTrace } from '../bridge/tracing';
 import { genereerBiedAnalyse } from '../biddingAnalysis';
 import {
   evalueerSpeelKaartPipeline,
@@ -113,14 +113,14 @@ export class RobotSpeler implements SpelerInterface {
           speler: this.positie,
         });
 
-      const aiBod = kiesBieding(
+      const { bid: aiBod, trace } = kiesBiedingMetTrace(
         this.hand,
         actueleContext,
         undefined,
         this.opties?.biedSysteem ?? getActiefBiedSysteem()
       );
 
-      const bodMetUitleg: Bid = { ...aiBod };
+      const bodMetUitleg: Bid = { ...aiBod, trace };
       if (bodMetUitleg.alert && !bodMetUitleg.uitleg) {
         const systeem = this.opties?.biedSysteem ?? getActiefBiedSysteem();
         for (const fam of systeem.families) {
