@@ -213,5 +213,17 @@ Status: actief
 Bron: sessie 105
 Besluit: Biedregels, evaluatiemethodes en conventies worden centraal geregistreerd in `BiddingRuleCatalog` met expliciete status-indicaties (`implemented` vs `planned`).
 Reden: Biedt de architect en cursist een transparant overzicht van aanwezige én toekomstige biedmotor-functionaliteiten.
+
+### BID-S106-1
+Status: actief
+Bron: sessie 106
+Besluit: Een `Pas` van de tegenstander telt nimmer als een openingsbod (`heeftTegenstanderGeopend` vereist dat de tegenstander een echt bod uitbracht).
+Reden: Voorkomt dat openingsbiedingen in 2e/3e/4e hand na een of meer passen als volgbiedingen geëvalueerd worden.
+
+### BID-S106-2
+Status: actief
+Bron: sessie 106
+Besluit: De biedinspector trace (`tracing.ts`) moet `context.ronde` / `context.fase` uit de core biedmotor hanteren als Single Source of Truth.
+Reden: Voorkomt drift en ontkoppeling tussen wat de biedmotor kiest en wat meegewogen regels toont.
 <!-- END GENERATED DECISIONS -->
 
