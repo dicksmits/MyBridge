@@ -237,5 +237,11 @@ Status: actief
 Bron: sessie 107
 Besluit: Een tegenstander-opening (`heeftTegenstanderGeopend`) vereist dat een tegenstander een echt bod (`BodType.Bod`) heeft gedaan én de veilingronde `volgbod` of `competitief` is.
 Reden: Sluit valse volgbied- en doublettraces bij openingsbiedingen in 2e, 3e en 4e hand na passen definitief uit.
+
+### BID-S108-1
+Status: actief
+Bron: sessie 108
+Besluit: 1SA-verdedigingsconventies (Landy, Multi-Landy, DONT) vereisen expliciet dat de veiling geopend is met 1SA (`is1NTOpeningAuction`).
+Reden: Voorkomt dat verdedigende 1SA-conventies verkeerd triggeren op 1SA-herbiedingen of 1SA-antwoorden in de verdere veiling.
 <!-- END GENERATED DECISIONS -->
 

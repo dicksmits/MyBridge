@@ -327,4 +327,93 @@ describe('Sessie 75 — Verdedigende Conventies tegen 1SA: Landy & DONT', () => 
       expect(bod.alert).toBe(true);
     });
   });
+
+  describe('Sessie 108 — 1SA-Verdedigingsconventies Strikt op 1SA-Opening', () => {
+    it('1SA (opening) - 2♣ → Landy / DONT actief in directe positie', () => {
+      const context = maakContext({
+        biedverloop: [
+          { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+        ],
+        ronde: 'volgbod',
+      });
+
+      expect(isLandySituation(context)).toBe(true);
+      expect(isDontSituation(context)).toBe(true);
+
+      const landyBod = bepaalLandyBod(landyHand, context);
+      expect(landyBod).not.toBeNull();
+      expect(landyBod?.kleur).toBe(BiedKleur.Klaveren);
+      expect(landyBod?.uitleg).toContain('Landy');
+    });
+
+    it('1SA (opening) - Pas - Pas - 2♣ → Uitpaspositie / balancing actief', () => {
+      const context = maakContext({
+        biedverloop: [
+          { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+          { type: BodType.Pas, speler: 'east' },
+          { type: BodType.Pas, speler: 'south' },
+        ],
+        ronde: 'volgbod',
+      });
+
+      expect(isLandySituation(context)).toBe(true);
+      expect(isDontSituation(context)).toBe(true);
+
+      const landyBod = bepaalLandyBod(landyHand, context);
+      expect(landyBod).not.toBeNull();
+      expect(landyBod?.kleur).toBe(BiedKleur.Klaveren);
+    });
+
+    it('1♣ - Pas - 1♥ - Pas - 1SA - 2♣ → GEEN Landy / DONT op 1SA-herbieding van openaar', () => {
+      const context = maakContext({
+        biedverloop: [
+          { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Klaveren, speler: 'north' },
+          { type: BodType.Pas, speler: 'east' },
+          { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten, speler: 'south' },
+          { type: BodType.Pas, speler: 'west' },
+          { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+        ],
+        ronde: 'volgbod',
+      });
+
+      expect(isLandySituation(context)).toBe(false);
+      expect(isDontSituation(context)).toBe(false);
+
+      const landyBod = bepaalLandyBod(landyHand, context);
+      expect(landyBod).toBeNull();
+
+      const dontBod = bepaalDontBod(landyHand, context);
+      expect(dontBod).toBeNull();
+
+      // kiesBieding mag GEEN Landy 2♣ met alert 'Landy' opleveren
+      const gekozenBod = kiesBieding(landyHand, context);
+      expect(gekozenBod.uitleg?.includes('Landy')).not.toBe(true);
+      expect(gekozenBod.uitleg?.includes('DONT')).not.toBe(true);
+    });
+
+    it('1♥ - Pas - 1SA - 2♣ → GEEN Landy / DONT op 1SA-antwoord van bijbieder', () => {
+      const context = maakContext({
+        biedverloop: [
+          { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten, speler: 'north' },
+          { type: BodType.Pas, speler: 'east' },
+          { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'south' },
+        ],
+        ronde: 'volgbod',
+      });
+
+      expect(isLandySituation(context)).toBe(false);
+      expect(isDontSituation(context)).toBe(false);
+
+      const landyBod = bepaalLandyBod(landyHand, context);
+      expect(landyBod).toBeNull();
+
+      const dontBod = bepaalDontBod(landyHand, context);
+      expect(dontBod).toBeNull();
+
+      const gekozenBod = kiesBieding(landyHand, context);
+      expect(gekozenBod.uitleg?.includes('Landy')).not.toBe(true);
+      expect(gekozenBod.uitleg?.includes('DONT')).not.toBe(true);
+    });
+  });
 });
+

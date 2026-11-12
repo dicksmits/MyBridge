@@ -34,9 +34,59 @@ import {
 /**
  * Controleert of een biedactie een 1SA bod is.
  */
-function is1SaBod(bod: Bieding): boolean {
-  if (bod.type !== BodType.Bod) return false;
+export function is1SaBod(bod?: Bieding | null): boolean {
+  if (!bod || bod.type !== BodType.Bod) return false;
   return bod.niveau === 1 && (bod.isSansAtout === true || bod.kleur === BiedKleur.SansAtout);
+}
+
+/**
+ * Controleert of de veiling gestart is met een daadwerkelijke 1SA-opening.
+ * De opening (het eerste niet-pas bod in het spel) MOET een 1SA-bod zijn.
+ */
+export function is1NTOpeningAuction(biedverloop?: readonly Bieding[]): boolean {
+  if (!biedverloop || biedverloop.length === 0) return false;
+
+  const openIndex = biedverloop.findIndex((b) => b.type === BodType.Bod);
+  if (openIndex === -1) return false;
+
+  return is1SaBod(biedverloop[openIndex]);
+}
+
+/**
+ * Controleert of de huidige situatie een geldige verdedigingspositie tegen een 1SA-opening is.
+ *
+ * Dit geldt uitsluitend:
+ * 1. Direct na een 1SA-opening (RHO opende 1SA)
+ * 2. In uitpas/balancing positie na 1SA - Pas - Pas (LHO opende 1SA)
+ *
+ * Er mogen GEEN eerdere kleur- of SA-biedingen in de veiling zijn voor of na de 1SA-opening.
+ */
+export function is1NTDefenseOvercallSituation(context: BiedContext): boolean {
+  const { biedverloop, isAanBod } = context;
+  if (!isAanBod || !biedverloop || biedverloop.length === 0) return false;
+
+  if (!is1NTOpeningAuction(biedverloop)) return false;
+
+  // Er mag EXACT één echt bod in het biedverloop zijn (de 1SA-opening)
+  const echteBiedingen = biedverloop.filter((b) => b.type === BodType.Bod);
+  if (echteBiedingen.length !== 1) return false;
+
+  const openIndex = biedverloop.findIndex((b) => b.type === BodType.Bod);
+  const n = biedverloop.length;
+
+  // Directe positie: 1SA opening staat direct aan het einde van het verloop
+  if (openIndex === n - 1) return true;
+
+  // Uitpaspositie (balancing): 1SA - Pas - Pas
+  if (
+    openIndex === n - 3 &&
+    biedverloop[n - 2].type === BodType.Pas &&
+    biedverloop[n - 1].type === BodType.Pas
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 /**
@@ -52,27 +102,7 @@ export function isLandySituation(context: BiedContext): boolean {
  * Controleert of de speler een Landy 2♣ volgbod kan doen na een vijandelijke 1SA opening.
  */
 export function isLandyOvercallSituation(context: BiedContext): boolean {
-  const { biedverloop, isAanBod } = context;
-  if (!isAanBod || !biedverloop || biedverloop.length === 0) return false;
-
-  const n = biedverloop.length;
-
-  // Direct na 1SA opening van RHO: [1SA]
-  if (n === 1 && is1SaBod(biedverloop[0])) {
-    return true;
-  }
-
-  // In 4e positie na 1SA - Pas - Pas: [1SA, Pas, Pas]
-  if (
-    n === 3 &&
-    is1SaBod(biedverloop[0]) &&
-    biedverloop[1].type === BodType.Pas &&
-    biedverloop[2].type === BodType.Pas
-  ) {
-    return true;
-  }
-
-  return false;
+  return is1NTDefenseOvercallSituation(context);
 }
 
 /**
@@ -80,14 +110,14 @@ export function isLandyOvercallSituation(context: BiedContext): boolean {
  */
 export function isLandyResponseSituation(context: BiedContext): boolean {
   const { biedverloop, isAanBod } = context;
-  if (!isAanBod || !biedverloop || biedverloop.length < 2) return false;
+  if (!isAanBod || !biedverloop || biedverloop.length < 3) return false;
+
+  if (!is1NTOpeningAuction(biedverloop)) return false;
 
   const n = biedverloop.length;
 
-  // Directe reactie: [1SA, 2♣ (Landy), Pas]
+  // Directe reactie: [..., 1SA, 2♣ (Landy), Pas]
   if (
-    n >= 3 &&
-    is1SaBod(biedverloop[n - 3]) &&
     biedverloop[n - 2].type === BodType.Bod &&
     biedverloop[n - 2].niveau === 2 &&
     biedverloop[n - 2].kleur === BiedKleur.Klaveren &&
@@ -96,7 +126,6 @@ export function isLandyResponseSituation(context: BiedContext): boolean {
     return true;
   }
 
-  // Reactie in 4e hand na doublet of bod tegenstander is hier ook mogelijk, maar basis is na Pas
   return false;
 }
 

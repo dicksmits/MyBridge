@@ -31,13 +31,10 @@ import {
   bepaalLandyAntwoord,
 } from './landyConvention';
 
-/**
- * Controleert of een biedactie een 1SA bod is.
- */
-function is1SaBod(bod: Bieding): boolean {
-  if (bod.type !== BodType.Bod) return false;
-  return bod.niveau === 1 && (bod.isSansAtout === true || bod.kleur === BiedKleur.SansAtout);
-}
+import {
+  is1NTOpeningAuction,
+  is1NTDefenseOvercallSituation,
+} from './landyConvention';
 
 /**
  * Controleert of het biedverloop een situatie is waarin Multi Landy kan worden toegepast.
@@ -50,27 +47,7 @@ export function isMultiLandySituation(context: BiedContext): boolean {
  * Controleert of de speler een Multi Landy volgbod kan doen na een vijandelijke 1SA opening.
  */
 export function isMultiLandyOvercallSituation(context: BiedContext): boolean {
-  const { biedverloop, isAanBod } = context;
-  if (!isAanBod || !biedverloop || biedverloop.length === 0) return false;
-
-  const n = biedverloop.length;
-
-  // Direct na 1SA opening van RHO: [1SA]
-  if (n === 1 && is1SaBod(biedverloop[0])) {
-    return true;
-  }
-
-  // In 4e positie na 1SA - Pas - Pas: [1SA, Pas, Pas]
-  if (
-    n === 3 &&
-    is1SaBod(biedverloop[0]) &&
-    biedverloop[1].type === BodType.Pas &&
-    biedverloop[2].type === BodType.Pas
-  ) {
-    return true;
-  }
-
-  return false;
+  return is1NTDefenseOvercallSituation(context);
 }
 
 /**
@@ -80,11 +57,12 @@ export function isMultiLandyResponseSituation(context: BiedContext): boolean {
   const { biedverloop, isAanBod } = context;
   if (!isAanBod || !biedverloop || biedverloop.length < 3) return false;
 
+  if (!is1NTOpeningAuction(biedverloop)) return false;
+
   const n = biedverloop.length;
 
-  // Situatie: [1SA, ConventieBod, Pas]
+  // Situatie: [..., 1SA, ConventieBod, Pas]
   if (
-    is1SaBod(biedverloop[n - 3]) &&
     biedverloop[n - 2].type === BodType.Bod &&
     biedverloop[n - 2].niveau === 2 &&
     biedverloop[n - 1].type === BodType.Pas
@@ -109,11 +87,12 @@ export function isMultiLandyRebidSituation(context: BiedContext): boolean {
   const { biedverloop, isAanBod } = context;
   if (!isAanBod || !biedverloop || biedverloop.length < 5) return false;
 
+  if (!is1NTOpeningAuction(biedverloop)) return false;
+
   const n = biedverloop.length;
 
-  // Situatie: [1SA, 2♦/2♥/2♠, Pas, AntwoordBod, Pas]
+  // Situatie: [..., 1SA, 2♦/2♥/2♠, Pas, AntwoordBod, Pas]
   if (
-    is1SaBod(biedverloop[n - 5]) &&
     biedverloop[n - 4].type === BodType.Bod &&
     biedverloop[n - 4].niveau === 2 &&
     biedverloop[n - 3].type === BodType.Pas &&
