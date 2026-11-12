@@ -201,5 +201,11 @@ Status: actief
 Bron: sessie 103
 Besluit: Robotbiedingen koppelen hun `BiddingTrace` direct aan het bod (`bod.trace`) via `kiesBiedingMetTrace`.
 Reden: Zorgt voor end-to-end reproduceerbaarheid tussen de biedmotor en de visuele veilinghistorie.
+
+### BID-S104-1
+Status: actief
+Bron: sessie 104
+Besluit: ZAR-punten (`zarPoints`) worden standaard berekend en opgenomen in `HandEvaluationTrace` conform het bijgewerkte TRACING_ARCHITECTURE ontwerp.
+Reden: ZAR-punten vormen een cruciale waardebepaling voor de robot bij distributieve en borderline openings- en volgbiedingen.
 <!-- END GENERATED DECISIONS -->
 

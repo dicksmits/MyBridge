@@ -247,11 +247,17 @@ export function BiddingInspector({
               </div>
 
               {/* Samenvatting handkenmerken */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-center">
                   <span className="block text-[10px] text-slate-500 uppercase font-bold">HCP</span>
                   <span className="text-base font-black text-slate-900 font-mono">
                     {trace.handEvaluation.hcp}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-center">
+                  <span className="block text-[10px] text-slate-500 uppercase font-bold">ZAR</span>
+                  <span className="text-base font-black text-slate-900 font-mono">
+                    {trace.handEvaluation.zarPoints}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-center">
@@ -404,6 +410,12 @@ export function BiddingInspector({
                           </td>
                         </tr>
                         <tr>
+                          <td className="py-1 text-slate-600">zarPoints</td>
+                          <td className="py-1 font-bold text-slate-900 text-right">
+                            {trace.handEvaluation.zarPoints}
+                          </td>
+                        </tr>
+                        <tr>
                           <td className="py-1 text-slate-600">distribution</td>
                           <td className="py-1 font-bold text-slate-900 text-right">
                             [{trace.handEvaluation.distribution.join(', ')}]
@@ -448,6 +460,12 @@ export function BiddingInspector({
                       <td className="py-1 text-slate-600">hcp (High Card Points)</td>
                       <td className="py-1 font-bold text-slate-900 text-right">
                         {trace.handEvaluation.hcp}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-1 text-slate-600">zarPoints (ZAR-punten)</td>
+                      <td className="py-1 font-bold text-slate-900 text-right">
+                        {trace.handEvaluation.zarPoints}
                       </td>
                     </tr>
                     <tr>

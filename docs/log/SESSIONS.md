@@ -121,5 +121,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 101 | UI Bugfixes: Renonce-weergave en Kaartentafel Dim-Logica | ui | 3 | – |
 | 102 | Inspection & Traceability Suite (Biedarchitectuur Fase 1) | bidding-ai | 8 | – |
 | 103 | Inspection & Traceability Suite (Fase 2: Bidding Inspector & UI-integratie) | ui | 5 | – |
+| 104 | Inspection & Traceability Suite (Fase 2: ZAR-integratie & Bidding Inspector) | bidding-ai | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

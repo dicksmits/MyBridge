@@ -53,6 +53,7 @@ describe('Sessie 102 — Inspection & Traceability Suite (Biedarchitectuur Fase 
       const evalResult = evaluateHandForTrace(hand, context);
 
       expect(evalResult.hcp).toBe(16);
+      expect(evalResult.zarPoints).toBe(32); // 16 HCP + 6 controls + (8 + 2 distributie) = 32 ZAR
       expect(evalResult.distribution).toEqual([4, 4, 3, 2]); // Schoppen, Harten, Ruiten, Klaveren
       expect(evalResult.longestSuitLength).toBe(4);
       expect(evalResult.playTricks).toBeGreaterThanOrEqual(4);

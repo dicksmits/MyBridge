@@ -11,6 +11,7 @@ describe('Sessie 103 — Inspection & Traceability Suite (Fase 2: Bidding Inspec
     auctionHistory: ['1♥'],
     handEvaluation: {
       hcp: 14,
+      zarPoints: 29,
       distribution: [4, 1, 4, 4],
       longestSuitLength: 4,
       playTricks: 5,
@@ -92,8 +93,10 @@ describe('Sessie 103 — Inspection & Traceability Suite (Fase 2: Bidding Inspec
     expect(html).toContain('Informatiedoublet: 14 HCP');
     expect(html).toContain('NBB Biedermeijer Groen 4');
 
-    // Bevat hand-evaluatie samenvatting (HCP en verdeling)
+    // Bevat hand-evaluatie samenvatting (HCP, ZAR en verdeling)
     expect(html).toContain('14');
+    expect(html).toContain('ZAR');
+    expect(html).toContain('29');
     expect(html).toContain('4-1-4-4');
   });
 
@@ -125,6 +128,8 @@ describe('Sessie 103 — Inspection & Traceability Suite (Fase 2: Bidding Inspec
     // Toont technische hand-evaluatie details
     expect(html).toContain('playTricks');
     expect(html).toContain('5');
+    expect(html).toContain('zarPoints');
+    expect(html).toContain('29');
     expect(html).toContain('hasStopperInOpponentSuit');
   });
 

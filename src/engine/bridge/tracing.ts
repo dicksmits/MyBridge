@@ -22,6 +22,7 @@ import {
 import {
   berekenHcp,
   berekenKleurlengtes,
+  berekenZarPunten,
   evaluerenHand,
 } from '../evaluator';
 import {
@@ -59,6 +60,7 @@ export interface ConsideredRule {
 
 export interface HandEvaluationTrace {
   hcp: number;
+  zarPoints: number;
   distribution: number[]; // [Schoppen, Harten, Ruiten, Klaveren]
   longestSuitLength: number;
   playTricks: number;
@@ -165,6 +167,7 @@ export function findOpponentSuit(context: BiedContext): CardsKleur | null {
  */
 export function evaluateHandForTrace(hand: Hand, context: BiedContext): HandEvaluationTrace {
   const hcp = berekenHcp(hand);
+  const zarPoints = berekenZarPunten(hand);
   const lengtes = berekenKleurlengtes(hand);
   const distribution = [
     lengtes[CardsKleur.Schoppen],
@@ -191,6 +194,7 @@ export function evaluateHandForTrace(hand: Hand, context: BiedContext): HandEval
 
   return {
     hcp,
+    zarPoints,
     distribution,
     longestSuitLength,
     playTricks,

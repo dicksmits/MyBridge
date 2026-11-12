@@ -147,6 +147,12 @@ Status: actief
 Bron: sessie 103
 Besluit: De inspectiemodus wordt beheerd via `PlayerPreferences` met veilige fallback naar `'off'` bij standaardgebruik.
 Reden: Garandeert dat de standaard Kaartentafel rustig en clean blijft en alleen gebruikers die didactische of technische inzichten wensen het paneel activeren.
+
+### UI-S104-1
+Status: actief
+Bron: sessie 104
+Besluit: ZAR-punten worden zowel in de beknopte Trainer Modus als in de gedetailleerde Developer Mode visueel gepresenteerd.
+Reden: Maakt de afweging van de biedmotor inzichtelijk voor zowel cursisten/trainers als ontwikkelaars.
 <!-- END GENERATED DECISIONS -->
 
 
