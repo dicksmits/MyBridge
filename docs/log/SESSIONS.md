@@ -124,5 +124,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 104 | Inspection & Traceability Suite (Fase 2: ZAR-integratie & Bidding Inspector) | bidding-ai | 2 | – |
 | 105 | Inspection & Traceability Suite (Afronding Bied-transparantie & Rule Catalogus) | ui | 5 | – |
 | 106 | Root-Cause Analyse Biedengine & Single Source of Truth voor Tracing (Alleen Analyse) | bidding-ai | 0 | – |
+| 107 | Inspection & Traceability Suite (Single Source of Truth & Fix Non-Opening Pas) | bidding-ai | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

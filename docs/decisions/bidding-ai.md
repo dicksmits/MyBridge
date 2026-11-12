@@ -225,5 +225,17 @@ Status: actief
 Bron: sessie 106
 Besluit: De biedinspector trace (`tracing.ts`) moet `context.ronde` / `context.fase` uit de core biedmotor hanteren als Single Source of Truth.
 Reden: Voorkomt drift en ontkoppeling tussen wat de biedmotor kiest en wat meegewogen regels toont.
+
+### BID-S107-1
+Status: actief
+Bron: sessie 107
+Besluit: `context.ronde` / `context.fase` uit de core `biddingEngine.ts` is de verplichte Single Source of Truth voor `tracing.ts`.
+Reden: Garandeert dat de `BiddingInspector` exact dezelfde fase-interpretatie en regelselectie toont als de core biedmotor zelf.
+
+### BID-S107-2
+Status: actief
+Bron: sessie 107
+Besluit: Een tegenstander-opening (`heeftTegenstanderGeopend`) vereist dat een tegenstander een echt bod (`BodType.Bod`) heeft gedaan én de veilingronde `volgbod` of `competitief` is.
+Reden: Sluit valse volgbied- en doublettraces bij openingsbiedingen in 2e, 3e en 4e hand na passen definitief uit.
 <!-- END GENERATED DECISIONS -->
 

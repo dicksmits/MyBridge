@@ -324,4 +324,141 @@ describe('Sessie 102 — Inspection & Traceability Suite (Biedarchitectuur Fase 
       expect(trainerBid.trace).toBe(trainerTrace);
     });
   });
+
+  describe('Sessie 107 — Single Source of Truth & Fix Non-Opening Pas', () => {
+    it('evalueert uitsluitend openingsregels bij een opening in 2e hand na Pas (Noord: Pas -> Oost: 1♥)', () => {
+      // Oost hand: 13 HCP met 5-kaart Harten
+      const hand: Hand = [
+        { kleur: CardsKleur.Schoppen, rang: Rang.Aas },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Heer },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Acht },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Twee },
+        { kleur: CardsKleur.Harten, rang: Rang.Heer },
+        { kleur: CardsKleur.Harten, rang: Rang.Vrouw },
+        { kleur: CardsKleur.Harten, rang: Rang.Boer },
+        { kleur: CardsKleur.Harten, rang: Rang.Negen },
+        { kleur: CardsKleur.Harten, rang: Rang.Vier },
+        { kleur: CardsKleur.Ruiten, rang: Rang.Boer },
+        { kleur: CardsKleur.Ruiten, rang: Rang.Zes },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Acht },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Twee },
+      ];
+
+      // Noord past in 1e hand
+      const context = bepaalBiedContext(
+        [{ type: BodType.Pas, speler: 'north' }],
+        { speler: 'east' }
+      );
+
+      const { bid, trace } = kiesBiedingMetTrace(hand, context);
+
+      expect(bid.type).toBe(BodType.Bod);
+      expect(bid.niveau).toBe(1);
+      expect(bid.kleur).toBe(BiedKleur.Harten);
+
+      expect(trace.selectedBid.triggeringRuleId).toBe('NBB_GROEN_1_OPENING');
+
+      // NBB_GROEN_1_OPENING moet matched: true zijn
+      const openingRule = trace.consideredRules.find(r => r.ruleId === 'NBB_GROEN_1_OPENING');
+      expect(openingRule).toBeDefined();
+      expect(openingRule?.matched).toBe(true);
+
+      // Volgbied- en informatiedoublet-regels mogen NIET als matched: true voorkomen
+      const volgbodRule = trace.consideredRules.find(r => r.ruleId === 'NBB_GROEN_3_VOLGBOD');
+      expect(volgbodRule?.matched).not.toBe(true);
+
+      const infoDoubleRule = trace.consideredRules.find(r => r.ruleId === 'NBB_GROEN_4_INFODOUBLET');
+      expect(infoDoubleRule?.matched).not.toBe(true);
+
+      const volgNtRule = trace.consideredRules.find(r => r.ruleId === 'NBB_GROEN_4_VOLG_NT');
+      expect(volgNtRule?.matched).not.toBe(true);
+    });
+
+    it('evalueert openingsregels in 3e en 4e hand na meerdere passen', () => {
+      const hand: Hand = [
+        { kleur: CardsKleur.Schoppen, rang: Rang.Aas },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Heer },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Vrouw },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Boer },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Drie },
+        { kleur: CardsKleur.Harten, rang: Rang.Acht },
+        { kleur: CardsKleur.Harten, rang: Rang.Vier },
+        { kleur: CardsKleur.Ruiten, rang: Rang.Aas },
+        { kleur: CardsKleur.Ruiten, rang: Rang.Zes },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Vrouw },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Acht },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Drie },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Twee },
+      ];
+
+      // 3e hand (Pas -> Pas)
+      const context3rd = bepaalBiedContext(
+        [
+          { type: BodType.Pas, speler: 'north' },
+          { type: BodType.Pas, speler: 'east' },
+        ],
+        { speler: 'south' }
+      );
+      const { bid: bid3rd, trace: trace3rd } = kiesBiedingMetTrace(hand, context3rd);
+
+      expect(bid3rd.type).toBe(BodType.Bod);
+      expect(bid3rd.kleur).toBe(BiedKleur.Schoppen);
+      expect(trace3rd.selectedBid.triggeringRuleId).toBe('NBB_GROEN_1_OPENING');
+      const volgbodRule3rd = trace3rd.consideredRules.find(r => r.ruleId === 'NBB_GROEN_3_VOLGBOD');
+      expect(volgbodRule3rd?.matched).not.toBe(true);
+
+      // 4e hand (Pas -> Pas -> Pas)
+      const context4th = bepaalBiedContext(
+        [
+          { type: BodType.Pas, speler: 'north' },
+          { type: BodType.Pas, speler: 'east' },
+          { type: BodType.Pas, speler: 'south' },
+        ],
+        { speler: 'west' }
+      );
+      const { bid: bid4th, trace: trace4th } = kiesBiedingMetTrace(hand, context4th);
+
+      expect(bid4th.type).toBe(BodType.Bod);
+      expect(trace4th.selectedBid.triggeringRuleId).toBe('NBB_GROEN_1_OPENING');
+      const volgbodRule4th = trace4th.consideredRules.find(r => r.ruleId === 'NBB_GROEN_3_VOLGBOD');
+      expect(volgbodRule4th?.matched).not.toBe(true);
+    });
+
+    it('activeert volgbiedregels pas ná een echt openingsbod van de tegenpartij', () => {
+      const hand: Hand = [
+        { kleur: CardsKleur.Schoppen, rang: Rang.Aas },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Heer },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Boer },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Negen },
+        { kleur: CardsKleur.Schoppen, rang: Rang.Twee },
+        { kleur: CardsKleur.Harten, rang: Rang.Vrouw },
+        { kleur: CardsKleur.Harten, rang: Rang.Zes },
+        { kleur: CardsKleur.Ruiten, rang: Rang.Aas },
+        { kleur: CardsKleur.Ruiten, rang: Rang.Drie },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Vrouw },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Acht },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Vier },
+        { kleur: CardsKleur.Klaveren, rang: Rang.Twee },
+      ];
+
+      // Noord opent 1♥
+      const contextOvercall = bepaalBiedContext(
+        [{ type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten, speler: 'north' }],
+        { speler: 'east' }
+      );
+
+      const { bid, trace } = kiesBiedingMetTrace(hand, contextOvercall);
+
+      expect(bid.type).toBe(BodType.Bod);
+      expect(bid.kleur).toBe(BiedKleur.Schoppen);
+      expect(trace.selectedBid.triggeringRuleId).toBe('NBB_GROEN_3_VOLGBOD');
+
+      const volgbodRule = trace.consideredRules.find(r => r.ruleId === 'NBB_GROEN_3_VOLGBOD');
+      expect(volgbodRule?.matched).toBe(true);
+
+      const openingRule = trace.consideredRules.find(r => r.ruleId === 'NBB_GROEN_1_OPENING');
+      expect(openingRule?.matched).not.toBe(true);
+    });
+  });
 });
+

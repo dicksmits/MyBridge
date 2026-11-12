@@ -222,18 +222,28 @@ export function createBiddingTrace(
 
   const beoordeling = evaluerenHand(hand);
   const oppSuit = findOpponentSuit(context);
-  const heeftTegenstanderGeopend = Boolean(oppSuit || context.laatsteBiedingTegenstander);
+
+  // Single Source of Truth: Gebruik context.ronde / context.fase uit biddingEngine.ts als poortwachter
+  const ronde = context.ronde ?? context.fase ?? (
+    (!context.biedverloop || context.biedverloop.length === 0 || context.biedverloop.every(b => b.type === BodType.Pas))
+      ? 'opening'
+      : 'volgbod'
+  );
+  const isOpeningFase = ronde === 'opening';
+
+  // Herstel Non-Opening Pas: Tegenstander heeft geopend ALLEEN als er een echt bod (BodType.Bod) is en we in volgbod/competitieve ronde zitten
+  const isTegenstanderBod = context.laatsteBiedingTegenstander?.type === BodType.Bod || (context.biedverloop?.some(b => b.type === BodType.Bod) ?? false);
+  const heeftTegenstanderGeopend = (ronde === 'volgbod' || ronde === 'competitief') && Boolean(oppSuit || isTegenstanderBod);
 
   // --- Rule 1: NBB_GROEN_1_OPENING (Opening 1-kleur of 1SA) ---
   const kanOpen = kanOpenen(hand, opties);
-  const isOpeningFase = !context.biedverloop || context.biedverloop.length === 0 || context.biedverloop.every(b => b.type === BodType.Pas);
   if (isOpeningFase) {
     if (kanOpen) {
       consideredRules.push({
         ruleId: 'NBB_GROEN_1_OPENING',
         ruleName: 'NBB Biedermeijer Groen 1 — Opening (15-17 NT of 12+ kleur)',
         category: 'NBB_LESSON',
-        matched: selectedBid.type === BodType.Bod && (selectedBid.niveau === 1),
+        matched: selectedBid.type === BodType.Bod && (selectedBid.niveau === 1 || selectedBid.niveau === 2 || selectedBid.niveau === 3),
       });
     } else {
       consideredRules.push({
@@ -307,7 +317,7 @@ export function createBiddingTrace(
   }
 
   // --- Rule 5: CONV_LEBENSOHL ---
-  const tussenbod2Niveau = bepaalTussenbodKleur(context);
+  const tussenbod2Niveau = heeftTegenstanderGeopend ? bepaalTussenbodKleur(context) : null;
   if (tussenbod2Niveau) {
     consideredRules.push({
       ruleId: 'CONV_LEBENSOHL',
@@ -319,7 +329,7 @@ export function createBiddingTrace(
   }
 
   // --- Rule 6: CONV_WEAK_TWO_INTERFERENCE ---
-  const zwakkeTweeKleur = bepaalZwakkeTweeKleur(context);
+  const zwakkeTweeKleur = heeftTegenstanderGeopend ? bepaalZwakkeTweeKleur(context) : null;
   if (zwakkeTweeKleur) {
     consideredRules.push({
       ruleId: 'CONV_WEAK_TWO_INTERFERENCE',
