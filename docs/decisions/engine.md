@@ -96,5 +96,11 @@ Status: actief
 Bron: sessie 117
 Besluit: Rotatiefuncties in `src/engine/rotation.ts` ontworpen als pure functies die input ongemuteerd laten (Grondregel B10).
 Reden: Volledige reproduceerbaarheid en testbaarheid.
+
+### ENG-S118-1
+Status: actief
+Bron: sessie 118
+Besluit: NBB '93 Multiplex schema's geïmplementeerd als pure generatoren volgens officiële NBB clubavondstandaarden.
+Reden: Nauwkeurige simulatie van reguliere Nederlandse parencompetities.
 <!-- END GENERATED DECISIONS -->
 

@@ -11,7 +11,7 @@ export interface RondeInvoerUitslag {
  * Invoerparameters voor de end-to-end verwerking van een parenwedstrijd.
  */
 export interface ParenToernooiInput {
-  readonly bewegingType: 'mitchell' | 'howell';
+  readonly bewegingType: 'mitchell' | 'howell' | 'multiplex-nbb-93';
   readonly aantalTafels: number;
   readonly uitslagenPerRonde: readonly RondeInvoerUitslag[];
 }

@@ -225,6 +225,12 @@ Status: actief
 Bron: sessie 117
 Besluit: Bordnummer-invoer past automatisch gever en kwetsbaarheid aan via `bepaalGeverEnKwetsbaarheidVoorBord`.
 Reden: Voldoet aan WBF Law 2 / 16-bords cyclusstandaarden.
+
+### UI-S118-1
+Status: actief
+Bron: sessie 118
+Besluit: Bewegingskeuze en tafelselectie in TournamentView dynamisch gekoppeld aan groepscapaciteit (8-16 paren).
+Reden: Gebruikersgemak en foutloze orkestratie.
 <!-- END GENERATED DECISIONS -->
 
 

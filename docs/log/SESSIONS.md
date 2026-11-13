@@ -135,5 +135,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 115 | Analyse-scherm UX Overhaul — Stabiele Speeltafel, Speler-modus & DDS-badges op Kaartafbeeldingen | ui | 4 | – |
 | 116 | Hotfix Analyse-scherm — Startpositie, Sluitende Synchronisatie & DDS-Consistentie | ui | 10 | – |
 | 117 | Hand- en Spelrotaties & Zitplaatswissel in de Hand & Scenario Composer | ui | 12 | – |
+| 118 | NBB '93 Multiplex Loopschema's voor Parenwedstrijden (8, 10, 12, 14 & 16 paren) | engine | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

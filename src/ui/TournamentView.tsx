@@ -1,6 +1,7 @@
 import { useState, useMemo, type ReactElement } from 'react';
 import { genereerMitchellSchema } from '../engine/pair-movements';
 import { genereerHowellSchema } from '../engine/howell-movements';
+import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movements';
 import { verwerkParenToernooi } from '../engine/pair-tournament-orchestration';
 import type { RondeInvoerUitslag } from '../types/pair-tournament-orchestration';
 import { Trophy, Users, Layers, BookOpen, Sliders } from 'lucide-react';
@@ -35,7 +36,7 @@ export function TournamentView({
   onActiveBoardChange,
 }: TournamentViewProps = {}): ReactElement {
   const [activeSubTab, setActiveSubTab] = useState<'training' | 'simulator'>(initialSubTab);
-  const [bewegingType, setBewegingType] = useState<'mitchell' | 'howell'>('howell');
+  const [bewegingType, setBewegingType] = useState<'mitchell' | 'howell' | 'multiplex-nbb-93'>('howell');
   const [aantalTafels, setAantalTafels] = useState<number>(3);
 
   // Standaard historisch toernooi laden
@@ -45,9 +46,9 @@ export function TournamentView({
 
   // Gegenereerd bewegingsschema ophalen
   const schema = useMemo(() => {
-    return bewegingType === 'mitchell'
-      ? genereerMitchellSchema(aantalTafels)
-      : genereerHowellSchema(aantalTafels);
+    if (bewegingType === 'mitchell') return genereerMitchellSchema(aantalTafels);
+    if (bewegingType === 'howell') return genereerHowellSchema(aantalTafels);
+    return genereerMultiplexNbb93Schema(aantalTafels * 2);
   }, [bewegingType, aantalTafels]);
 
   // Voorbeeldscores genereren over alle rondes en tafels om de eindstand live te demonstreren
@@ -158,6 +159,20 @@ export function TournamentView({
                 >
                   Mitchell (2 lijnen)
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBewegingType('multiplex-nbb-93');
+                    setAantalTafels(4);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                    bewegingType === 'multiplex-nbb-93'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Multiplex NBB '93
+                </button>
               </div>
             </div>
 
@@ -166,7 +181,7 @@ export function TournamentView({
                 Aantal tafels:
               </span>
               <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
-                {[3, 4].map((n) => (
+                {(bewegingType === 'multiplex-nbb-93' ? [4, 5, 6, 7, 8] : [3, 4]).map((n) => (
                   <button
                     key={n}
                     type="button"

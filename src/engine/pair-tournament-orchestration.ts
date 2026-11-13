@@ -1,5 +1,6 @@
 import { genereerMitchellSchema } from './pair-movements';
 import { genereerHowellSchema } from './howell-movements';
+import { genereerMultiplexNbb93Schema } from './multiplex-nbb93-movements';
 import { berekenParenEindstand } from './pair-scoring';
 import type { SpelResultaat, PaarEindStand } from '../types/pair-scoring';
 import type { ParenToernooiInput } from '../types/pair-tournament-orchestration';
@@ -26,9 +27,13 @@ export function verwerkParenToernooi(
     throw new RangeError('Uitslagenlijst mag niet leeg zijn voor toernooiverwerking');
   }
 
-  if (input.bewegingType !== 'mitchell' && input.bewegingType !== 'howell') {
+  if (
+    input.bewegingType !== 'mitchell' &&
+    input.bewegingType !== 'howell' &&
+    input.bewegingType !== 'multiplex-nbb-93'
+  ) {
     throw new RangeError(
-      `Onbekend bewegingstype '${String(input.bewegingType)}'. Verwacht 'mitchell' of 'howell'.`
+      `Onbekend bewegingstype '${String(input.bewegingType)}'. Verwacht 'mitchell', 'howell' of 'multiplex-nbb-93'.`
     );
   }
 
@@ -36,7 +41,9 @@ export function verwerkParenToernooi(
   const schema =
     input.bewegingType === 'mitchell'
       ? genereerMitchellSchema(input.aantalTafels)
-      : genereerHowellSchema(input.aantalTafels);
+      : input.bewegingType === 'howell'
+      ? genereerHowellSchema(input.aantalTafels)
+      : genereerMultiplexNbb93Schema(input.aantalTafels * 2);
 
   const gezien = new Set<string>();
   const spelResultaten: SpelResultaat[] = [];
