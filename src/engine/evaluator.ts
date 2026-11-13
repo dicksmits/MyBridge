@@ -34,6 +34,10 @@ const CONTROLS_WAARDEN: Readonly<Record<Rang, number>> = {
 
 const EVENWICHTIGE_VORMEN: ReadonlySet<string> = new Set(['4333', '4432', '5332', '0000']);
 
+function normalizeRang(rang: Rang | string): Rang {
+  return rang === 'T' ? Rang.Tien : (rang as Rang);
+}
+
 /**
  * Berekent de Milton Work High Card Points (HCP) van een hand.
  * A = 4, K = 3, Q = 2, J = 1.
@@ -41,7 +45,7 @@ const EVENWICHTIGE_VORMEN: ReadonlySet<string> = new Set(['4333', '4432', '5332'
 export function berekenHcp(hand: Hand): number {
   let hcp = 0;
   for (const kaart of hand) {
-    hcp += HCP_WAARDEN[kaart.rang];
+    hcp += HCP_WAARDEN[normalizeRang(kaart.rang)] ?? 0;
   }
   return hcp;
 }
@@ -53,7 +57,7 @@ export function berekenHcp(hand: Hand): number {
 export function berekenControls(hand: Hand): number {
   let controls = 0;
   for (const kaart of hand) {
-    controls += CONTROLS_WAARDEN[kaart.rang];
+    controls += CONTROLS_WAARDEN[normalizeRang(kaart.rang)] ?? 0;
   }
   return controls;
 }
@@ -159,8 +163,9 @@ export function evaluerenHand(
   };
 
   for (const kaart of hand) {
-    hcp += HCP_WAARDEN[kaart.rang];
-    controls += CONTROLS_WAARDEN[kaart.rang];
+    const norm = normalizeRang(kaart.rang);
+    hcp += HCP_WAARDEN[norm] ?? 0;
+    controls += CONTROLS_WAARDEN[norm] ?? 0;
     kleurlengtes[kaart.kleur] += 1;
   }
 

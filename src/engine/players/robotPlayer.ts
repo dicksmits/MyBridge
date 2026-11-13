@@ -184,6 +184,12 @@ export class RobotSpeler implements SpelerInterface {
         if (isLegaal) {
           return bodMetUitleg;
         }
+
+        // Bod bleek niet legaal; val terug op Pas mét behoud van trace
+        const pasBod = legaleBiedingen.find((b) => b.type === BodType.Pas);
+        if (pasBod) {
+          return { ...pasBod, trace: bodMetUitleg.trace };
+        }
       } else {
         return bodMetUitleg;
       }

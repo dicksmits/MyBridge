@@ -70,13 +70,19 @@ Reden: Testbaarheid zonder DOM en directe voorbereiding op het nieuwe Analyse-sc
 ### ENG-S116-1
 Status: actief
 Bron: sessie 116
-Besluit: Variant-reconstructie (`reconstructReplayState`, `applyReplayVariantMove`) gecentraliseerd in zuivere functies met strikte `clickedSeat === spelerAanZet`- en WBF Law 44-bekencontrole en per-zitplaats kaartverwijdering.
-Reden: Voorkomt dat een klik op Zuid tijdens Wests beurt een Zuid-kaart in het West-vak plaatst en ongelijke handlengtes veroorzaakt.
+Besluit: Variant-reconstructie (`reconstructReplayState`, `applyReplayVariantMove`) gecentraliseerd in zuivere functies met strikte `clickedSeat === spelerAanZet`- en Law 44-bekencontrole en per-zitplaats kaartverwijdering.
+Reden: Voorkomt verkeerde zitplaats-plaatsing en handlengte-asymmetrie.
 
 ### ENG-S116-2
 Status: actief
 Bron: sessie 116
-Besluit: `evalueerSpeelbareKaartenMetDds` voert `berekenDDSSync(deal)` alleen uit wanneer `nogTeGaanBaseline === undefined`.
-Reden: Hierdoor kan DDS-kandidaatbeoordeling in `applyReplayVariantMove` rechtstreeks op de resterende handen (< 13 kaarten) draaien via `berekenAnalyseDdsSlagenStatus`.
+Besluit: `evalueerSpeelbareKaartenMetDds` normaliseert ruwe kaartimpacts en rekent consistent vanuit `declarer`.
+Reden: Garandeert dat op `zetIndex = 0` DDS-tabel en beste uitkomstkaarten exact overeenkomen op `=`.
+
+### ENG-S116-3
+Status: actief
+Bron: sessie 116
+Besluit: `bepaalNbbAdvancerBod` toetst advancer-biedingen aan het hoogste bod in de veiling (Law 18E / Law 27).
+Reden: Voorkomt ontoelaatbare onvoldoende biedingen.
 <!-- END GENERATED DECISIONS -->
 

@@ -596,6 +596,20 @@ export function bepaalNbbAdvancerBod(
   const evaluatie = evaluerenHand(hand, (heeftFit && partnerCardsKleur) ? { fitKleur: partnerCardsKleur } : undefined);
   const fitPunten = (heeftFit ? evaluatie.gorenPunten : hcp) ?? hcp;
 
+  // Law 18E: rank of the denominations — bepaal het minimale niveau om het huidige hoogste bod in de veiling te overbieden
+  const laatsteBodInVeiling = context.biedverloop
+    ?.filter((b) => b.type === BodType.Bod && b.kleur && b.niveau)
+    .pop();
+
+  const minNiveauOmTeOverbieden = (gewensteKleur: BiedKleur): number => {
+    if (!laatsteBodInVeiling || !laatsteBodInVeiling.niveau || !laatsteBodInVeiling.kleur) {
+      return 1;
+    }
+    const refRang = KLEUR_RANG[laatsteBodInVeiling.kleur] ?? 1;
+    const myRang = KLEUR_RANG[gewensteKleur] ?? 1;
+    return myRang > refRang ? laatsteBodInVeiling.niveau : laatsteBodInVeiling.niveau + 1;
+  };
+
   // 1. Cuebid in de geopende kleur van tegenpartij (15+ HCP mancheforcing of 11+ met sterke tweekleuren)
   if (oppCardsKleur && (hcp >= 15 || (hcp >= 11 && !heeftFit && lengtes[oppCardsKleur] <= 2))) {
     const oppRang = KLEUR_RANG[oppKleur] ?? 1;
@@ -605,67 +619,79 @@ export function bepaalNbbAdvancerBod(
     if (oppRang <= partnerRang && partnerNiveau >= 1) {
       cueNiveau = 2;
     }
-    // Zorg dat het bod hoger is dan het partnerbod
+    // Zorg dat het bod hoger is dan het partnerbod en het laatste bod in de veiling (Law 18E)
     if (partnerNiveau === 1) {
       cueNiveau = oppRang > partnerRang ? 1 : 2;
     } else {
       cueNiveau = oppRang > partnerRang ? partnerNiveau : partnerNiveau + 1;
     }
+    cueNiveau = Math.max(cueNiveau, minNiveauOmTeOverbieden(oppKleur));
 
-    return maakBod(
-      {
-        type: BodType.Bod,
-        niveau: cueNiveau,
-        kleur: oppKleur,
-        alert: true,
-      },
-      `Cuebid in de openingskleur van tegenpartij (mancheforcing / sterk vraagbod, 11+ punten)`
-    );
+    if (cueNiveau <= 4) {
+      return maakBod(
+        {
+          type: BodType.Bod,
+          niveau: cueNiveau,
+          kleur: oppKleur,
+          alert: true,
+        },
+        `Cuebid in de openingskleur van tegenpartij (mancheforcing / sterk vraagbod, 11+ punten)`
+      );
+    }
   }
 
   // 2. Directe steun aan partner's volgbodkleur (met 3+ fit)
   if (heeftFit) {
+    const minSteunNiveau = minNiveauOmTeOverbieden(partnerKleur);
+
     if (fitPunten <= 9) {
       // 6-9 steunpunten: 2-niveau
       const gewenstNiveau = partnerNiveau === 1 ? 2 : 3;
-      return maakBod(
-        {
-          type: BodType.Bod,
-          niveau: gewenstNiveau,
-          kleur: partnerKleur,
-        },
-        `Steun aan volgbod op 2-niveau (6-9 punten, 3+ fit)`
-      );
-    }
-
-    if (fitPunten <= 11) {
+      if (gewenstNiveau >= minSteunNiveau) {
+        return maakBod(
+          {
+            type: BodType.Bod,
+            niveau: gewenstNiveau,
+            kleur: partnerKleur,
+          },
+          `Steun aan volgbod op 2-niveau (6-9 punten, 3+ fit)`
+        );
+      }
+      // Als de veiling al boven het 2-niveau is, past advancer met slechts 6-9 punten
+    } else if (fitPunten <= 11) {
       // 10-11 steunpunten: inviterende steun op 3-niveau
-      return maakBod(
-        {
-          type: BodType.Bod,
-          niveau: 3,
-          kleur: partnerKleur,
-        },
-        `Inviterende steun aan volgbod op 3-niveau (10-11 punten, 3+ fit)`
-      );
+      if (minSteunNiveau <= 3) {
+        return maakBod(
+          {
+            type: BodType.Bod,
+            niveau: 3,
+            kleur: partnerKleur,
+          },
+          `Inviterende steun aan volgbod op 3-niveau (10-11 punten, 3+ fit)`
+        );
+      }
+    } else {
+      // 12+ steunpunten: manchebod
+      const mancheNiveau =
+        partnerKleur === BiedKleur.Schoppen || partnerKleur === BiedKleur.Harten ? 4 : 5;
+      if (minSteunNiveau <= mancheNiveau) {
+        return maakBod(
+          {
+            type: BodType.Bod,
+            niveau: mancheNiveau,
+            kleur: partnerKleur,
+          },
+          `Manchebod ter ondersteuning van volgbod (12+ punten, 3+ fit)`
+        );
+      }
     }
-
-    // 12+ steunpunten: manchebod
-    const mancheNiveau =
-      partnerKleur === BiedKleur.Schoppen || partnerKleur === BiedKleur.Harten ? 4 : 5;
-    return maakBod(
-      {
-        type: BodType.Bod,
-        niveau: mancheNiveau,
-        kleur: partnerKleur,
-      },
-      `Manchebod ter ondersteuning van volgbod (12+ punten, 3+ fit)`
-    );
   }
 
   // 3. SA-biedingen met stop in de geopende kleur van tegenpartij (zonder 3-kaart major fit)
   if (oppCardsKleur && heeftDekkingInKleur(hand, oppCardsKleur)) {
-    if (hcp >= 8 && hcp <= 11) {
+    const minSaNiveau = minNiveauOmTeOverbieden(BiedKleur.SansAtout);
+
+    if (hcp >= 8 && hcp <= 11 && minSaNiveau <= 1) {
       return maakBod(
         {
           type: BodType.Bod,
@@ -675,7 +701,7 @@ export function bepaalNbbAdvancerBod(
         `1SA antwoord op volgbod (8-11 HCP, stop in de geopende kleur)`
       );
     }
-    if (hcp >= 12 && hcp <= 14) {
+    if (hcp >= 12 && hcp <= 14 && minSaNiveau <= 2) {
       return maakBod(
         {
           type: BodType.Bod,
@@ -685,7 +711,7 @@ export function bepaalNbbAdvancerBod(
         `2SA antwoord op volgbod (12-14 HCP, stop in de geopende kleur, inviterend)`
       );
     }
-    if (hcp >= 15) {
+    if (hcp >= 15 && minSaNiveau <= 3) {
       return maakBod(
         {
           type: BodType.Bod,
@@ -706,7 +732,8 @@ export function bepaalNbbAdvancerBod(
         const biedKleur = CARDS_NAAR_BIED_KLEUR[cardsKleur];
         const myRang = KLEUR_RANG[biedKleur];
         const partnerRang = KLEUR_RANG[partnerKleur];
-        const minNiveau = myRang > partnerRang ? partnerNiveau : partnerNiveau + 1;
+        const basisMin = myRang > partnerRang ? partnerNiveau : partnerNiveau + 1;
+        const minNiveau = Math.max(basisMin, minNiveauOmTeOverbieden(biedKleur));
         if (minNiveau <= 3) {
           return maakBod(
             {

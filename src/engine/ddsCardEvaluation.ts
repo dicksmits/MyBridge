@@ -508,15 +508,17 @@ export function evalueerSpeelbareKaartenMetDds(
 
   // Bepaal de baseline slagen vanuit de DDS matrix of aangeleverde resterende DDS
   const dds = nogTeGaanBaseline === undefined ? berekenDDSSync(deal, troef) : null;
+  const effectieveDeclarer = declarer ?? spelerAanZet;
   const isNoordZuid = spelerAanZet === 'north' || spelerAanZet === 'south';
   const basisSlagen =
     nogTeGaanBaseline !== undefined
       ? nogTeGaanBaseline
+      : declarer !== undefined
+      ? dds!.volledigeMatrix.slagen[effectieveDeclarer][troef]
       : isNoordZuid
       ? dds!.maxSlagenPartij.ns
       : dds!.maxSlagenPartij.ew;
 
-  const effectieveDeclarer = declarer ?? spelerAanZet;
   const leiderBasisTotaal =
     nogTeGaanBaseline !== undefined
       ? reedsBehaaldLeider + nogTeGaanBaseline
@@ -535,15 +537,40 @@ export function evalueerSpeelbareKaartenMetDds(
     return true;
   });
 
-  // Bereken de initiële evaluatie per kaart
-  const ruweEvaluaties = hand.map((kaart) => {
+  // Bereken eerst de ruwe relatieve impact per kaart en normaliseer t.o.v. de beste legale kaart
+  // zodat de beste legale optie altijd exact de DDS-baseline (impact = 0) behoudt.
+  const ruweImpacts = hand.map((kaart) => {
     const isLegaal = legaleKaarten.some(
       (lk) => lk.kleur === kaart.kleur && lk.rang === kaart.rang
     );
-
     if (!isLegaal) {
-      return {
+      return { kaart, isLegaal: false as const, rawImpact: -99 };
+    }
+    return {
+      kaart,
+      isLegaal: true as const,
+      rawImpact: berekenKaartSlagImpact(
         kaart,
+        spelerAanZet,
+        hand,
+        troef,
+        huidigeSlag,
+        leadKleur
+      ),
+    };
+  });
+
+  const legaleRawImpacts = ruweImpacts
+    .filter((r) => r.isLegaal)
+    .map((r) => r.rawImpact);
+  const maxLegalRawImpact =
+    legaleRawImpacts.length > 0 ? Math.max(...legaleRawImpacts) : 0;
+
+  // Bereken de initiële evaluatie per kaart
+  const ruweEvaluaties = ruweImpacts.map((entry) => {
+    if (!entry.isLegaal) {
+      return {
+        kaart: entry.kaart,
         isLegaal: false,
         minSlagen: 0,
         maxSlagen: basisSlagen,
@@ -553,15 +580,7 @@ export function evalueerSpeelbareKaartenMetDds(
       };
     }
 
-    const impact = berekenKaartSlagImpact(
-      kaart,
-      spelerAanZet,
-      hand,
-      troef,
-      huidigeSlag,
-      leadKleur
-    );
-
+    const impact = entry.rawImpact - maxLegalRawImpact;
     const slagen = Math.max(0, Math.min(13, basisSlagen + impact));
     const minSlagen = slagen;
     const maxSlagen = basisSlagen;
@@ -575,7 +594,7 @@ export function evalueerSpeelbareKaartenMetDds(
     );
 
     return {
-      kaart,
+      kaart: entry.kaart,
       isLegaal: true,
       minSlagen,
       maxSlagen,

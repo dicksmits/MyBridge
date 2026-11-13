@@ -9,7 +9,14 @@ import type {
   CompletedTrick,
   SpelerWindrichting,
 } from '../src/types/gameHistory';
-import { parseDealFromPbn } from '../src/engine/double-dummy';
+import {
+  berekenDoubleDummySlagen,
+  parseDealFromPbn,
+} from '../src/engine/double-dummy';
+import {
+  berekenAnalyseDdsSlagenStatus,
+  evalueerSpeelbareKaartenMetDds,
+} from '../src/engine/ddsCardEvaluation';
 import { BoardTable } from '../src/ui/BoardTable';
 import {
   addCompletedGame,
@@ -470,6 +477,130 @@ describe('Sessie 116 — Analyse Startpositie (zetIndex = 0) & Sluitende Replay/
       expect(state12.resterendeHanden.east).toHaveLength(10);
       expect(state12.resterendeHanden.south).toHaveLength(10);
       expect(state12.resterendeHanden.west).toHaveLength(10);
+    });
+  });
+
+  describe('Scenario 3: DDS-consistentie vóór de uitkomst (zetIndex = 0)', () => {
+    // 27 HCP EW zonder scheve asymmetrie: Oost maakt exact 9 slagen (=) in 3SA
+    const DEAL_3SA_OOST_9: Deal = parseDealFromPbn(
+      'N:J74.KT52.A62.J73 AK82.QJ6.KJ5.QT4 T63.973.T984.A95 Q95.A84.Q73.K862'
+    );
+
+    function maakSpel3SaDoorOost(id = 'game-116-3sa-oost'): CompletedGame {
+      return {
+        id,
+        timestamp: 1700000200000,
+        boardNumber: 2,
+        contract: {
+          bod: { bieder: 'east', niveau: 3, kleur: 'notrump' },
+          level: 3,
+          suit: 'notrump',
+          declarer: 'east',
+          isDouble: false,
+          isRedouble: false,
+        },
+        contractString: '3SA door Oost',
+        leider: 'Oost',
+        tricksMade: 9,
+        score: 400,
+        vulnerability: 'None',
+        isRondgepast: false,
+        deal: DEAL_3SA_OOST_9,
+        biedverloop: [
+          { type: BodType.Bod, niveau: 3, kleur: BiedKleur.SansAtout, isSansAtout: true, speler: 'east' },
+          { type: BodType.Pas, speler: 'south' },
+          { type: BodType.Pas, speler: 'west' },
+          { type: BodType.Pas, speler: 'north' },
+        ],
+        slagen: [],
+        gever: 'Oost',
+        cardPlayTraces: [],
+      };
+    }
+
+    it('DDS-tabel en beste uitkomstkaart van Zuid op zetIndex = 0 komen overeen op "=" (nooit -1), ongeacht nogTeGaanBaseline', () => {
+      const matrix = berekenDoubleDummySlagen(DEAL_3SA_OOST_9);
+      expect(matrix.slagen.east.sans_atout).toBe(9);
+
+      const status0 = berekenAnalyseDdsSlagenStatus({
+        actieveDeal: DEAL_3SA_OOST_9,
+        displayDeal: DEAL_3SA_OOST_9,
+        troef: 'sans_atout',
+        declarer: 'east',
+        contractLevel: 3,
+        reedsBehaaldLeider: 0,
+        reedsBehaaldVerdediging: 0,
+        currentTrickCards: [],
+        leadKleur: null,
+      });
+      expect(status0.nogTeGaanDds).toBe(9);
+      expect(status0.totaalVerwachtLeider).toBe(9);
+      expect(status0.contractResultaatLabel).toBe('=');
+
+      // Ook zonder expliciete nogTeGaanBaseline moet evalueerSpeelbareKaartenMetDds vanuit declarer ('east') rekenen
+      const evalZonderBaseline = evalueerSpeelbareKaartenMetDds({
+        deal: DEAL_3SA_OOST_9,
+        troef: 'sans_atout',
+        spelerAanZet: 'south',
+        leadKleur: null,
+        huidigeSlag: [],
+        contractDoelSlagen: 9,
+        reedsBehaaldLeider: 0,
+        declarer: 'east',
+      });
+      expect(evalZonderBaseline.basisSlagen).toBe(9);
+      expect(evalZonderBaseline.optimaleSlagen).toBe(9);
+      const besteZonder = evalZonderBaseline.evaluaties.filter((e) => e.isLegaal && e.isOptimaal);
+      expect(besteZonder.length).toBeGreaterThan(0);
+      expect(besteZonder.every((e) => e.totaalSlagenLeider === 9 && e.badgeTekst === '=')).toBe(true);
+
+      // UI-check: <BoardTable /> op zetIndex = 0 toont Aan zet: Zuid én "=" badges op Zuidas (nooit "-1" of "NaN")
+      const game = maakSpel3SaDoorOost();
+      addCompletedGame(game);
+      setActiveGameId(game.id);
+
+      const html = renderToStaticMarkup(<BoardTable />);
+      expect(html).toContain('Aan zet: Zuid');
+      expect(html).toContain('data-testid="dds-slagentelling-balk"');
+      expect(html).toContain('Contract 3SA door Oost:');
+      expect(html).toContain('>=<');
+      expect(html).not.toContain('>-1<');
+      expect(html).not.toContain('NaN');
+    });
+
+    it('houdt leidersperspectief vast en normaliseert geforceerde straf-impacts zodat optimale verdedigingszet altijd baseline oplevert', () => {
+      // Zuid is aan zet in harten-troef (4♥ door Oost = 10 slagen), renonce in klaveren,
+      // terwijl partner Noord al met ♥5 wint en Zuid uitsluitend hogere troeven (♥A, ♥K) over heeft.
+      const dealMetGeforceerdOvertroeven: Deal = {
+        north: [{ kleur: Kleur.Harten, rang: Rang.Vijf }],
+        east: [{ kleur: Kleur.Harten, rang: Rang.Twee }],
+        south: [
+          { kleur: Kleur.Harten, rang: Rang.Aas },
+          { kleur: Kleur.Harten, rang: Rang.Heer },
+        ],
+        west: [{ kleur: Kleur.Harten, rang: Rang.Drie }],
+      };
+
+      const evalGeforceerd = evalueerSpeelbareKaartenMetDds({
+        deal: dealMetGeforceerdOvertroeven,
+        troef: Kleur.Harten,
+        spelerAanZet: 'south',
+        leadKleur: Kleur.Klaveren,
+        huidigeSlag: [
+          { speler: 'west', kaart: { kleur: Kleur.Klaveren, rang: Rang.Vier } },
+          { speler: 'north', kaart: { kleur: Kleur.Harten, rang: Rang.Vijf } },
+          { speler: 'east', kaart: { kleur: Kleur.Klaveren, rang: Rang.Zes } },
+        ],
+        contractDoelSlagen: 10,
+        reedsBehaaldLeider: 8,
+        declarer: 'east',
+        nogTeGaanBaseline: 2, // 8 + 2 = 10 (=)
+      });
+
+      const optimale = evalGeforceerd.evaluaties.filter((e) => e.isLegaal && e.isOptimaal);
+      expect(optimale.length).toBeGreaterThan(0);
+      expect(optimale[0].totaalSlagenLeider).toBe(10);
+      expect(optimale[0].badgeTekst).toBe('=');
     });
   });
 });

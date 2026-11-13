@@ -363,10 +363,12 @@ export function BoardTable({
   const openingLeader = useMemo<Speler>(
     () =>
       getOpeningLeaderPure(
-        activeGame?.contract?.declarer ?? activeGame?.leider,
+        activeGame?.contract?.declarer ??
+          activeGame?.leider ??
+          contractMeta.declarerKey,
         activeGame?.gever ?? boardInfo.dealer
       ),
-    [activeGame, boardInfo.dealer]
+    [activeGame, boardInfo.dealer, contractMeta.declarerKey]
   );
 
   const fullReplaySequence = useMemo<GespeeldeSlagKaart[]>(
@@ -655,7 +657,11 @@ export function BoardTable({
         displayDeal.east.length === 13 &&
         displayDeal.south.length === 13 &&
         displayDeal.west.length === 13;
-      const ddsBasisDeal = isVolledigeDeal ? displayDeal : actieveDeal;
+      const ddsBasisDeal = ddsSlagenStatus
+        ? displayDeal
+        : isVolledigeDeal
+          ? displayDeal
+          : actieveDeal;
 
       const result: Record<Speler, Record<string, DdsKaartEvaluatie>> = {
         north: {},
@@ -683,10 +689,9 @@ export function BoardTable({
           contractDoelSlagen: contractMeta.contractDoelSlagen ?? undefined,
           reedsBehaaldLeider: tricksBehaald.leider,
           declarer: contractMeta.declarerKey,
-          nogTeGaanBaseline:
-            ddsSlagenStatus && speler === spelerAanZet
-              ? ddsSlagenStatus.nogTeGaanDds
-              : undefined,
+          nogTeGaanBaseline: ddsSlagenStatus
+            ? ddsSlagenStatus.nogTeGaanDds
+            : undefined,
         });
 
         const map: Record<string, DdsKaartEvaluatie> = {};
@@ -714,7 +719,6 @@ export function BoardTable({
     contractMeta,
     tricksBehaald.leider,
     ddsSlagenStatus,
-    spelerAanZet,
     currentTrickCards,
     leadKleur,
   ]);

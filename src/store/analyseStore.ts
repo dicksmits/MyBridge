@@ -652,7 +652,11 @@ function resolveBiddingTraces(game: CompletedGame): BiddingTrace[] {
 
     const spelerNl = SPELERS_NL_VOLGORDE[(geverIdx + i) % 4];
     const spelerEn: Speler = bid.speler ?? SPELER_NL_TO_EN[spelerNl];
-    const hand = game.deal?.[spelerEn] ?? [];
+    const rawHand = game.deal?.[spelerEn] ?? [];
+    const hand = rawHand.map((k) => ({
+      ...k,
+      rang: normalizeRangPure(k.rang),
+    }));
 
     if (hand.length > 0) {
       try {
