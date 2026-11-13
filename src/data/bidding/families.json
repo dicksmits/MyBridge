@@ -1,0 +1,65 @@
+[
+  {
+    "id": "opening-1-kleur",
+    "naam": "Opening 1 in een kleur",
+    "beschrijving": "Natuurlijke en conventionele openingen op 1-niveau (1♣, 1♦, 1♥, 1♠)",
+    "categorie": "openings",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-1sa",
+    "naam": "Opening 1 Sans Atout",
+    "beschrijving": "Evenwichtige openingen op 1SA (15-17 HCP of 12-14 HCP)",
+    "categorie": "openings",
+    "standaardActief": true
+  },
+  {
+    "id": "stayman",
+    "naam": "Stayman Conventie",
+    "beschrijving": "2♣ Vraag om een 4-kaart hoog na partner's 1SA opening",
+    "categorie": "conventions",
+    "standaardActief": true
+  },
+  {
+    "id": "jacoby-transfers",
+    "naam": "Jacoby Transfers",
+    "beschrijving": "2♦ en 2♥ transfers naar resp. harten en schoppen na 1SA opening",
+    "categorie": "conventions",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee",
+    "naam": "Zwakke Twee Openingen",
+    "beschrijving": "Zwakke openingen op 2-niveau in Ruiten, Harten of Schoppen (6-kaart, 6-10 HCP)",
+    "categorie": "openings",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg",
+    "naam": "Muiderberg Conventie",
+    "beschrijving": "Tweekleurenopening op 2-hoog (5-kaart hoog + 4+ ruiten/klaveren, zwak)",
+    "categorie": "openings",
+    "standaardActief": false
+  },
+  {
+    "id": "sterke-2klaver",
+    "naam": "Sterke 2 Klaveren Opening",
+    "beschrijving": "Kunstmatige sterke opening (22+ HCP of speelsterkte)",
+    "categorie": "openings",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber",
+    "naam": "Gerber Azenvraag",
+    "beschrijving": "4♣ azenvraag na een Sans Atout opening of herbieding",
+    "categorie": "slam",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-rkc",
+    "naam": "Blackwood / RKC 1430",
+    "beschrijving": "4SA azenvraag voor slemcontracten",
+    "categorie": "slam",
+    "standaardActief": true
+  }
+]

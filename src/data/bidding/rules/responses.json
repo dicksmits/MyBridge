@@ -1,0 +1,68 @@
+[
+  {
+    "id": "jacoby-transfer-2d-harten",
+    "naam": "Jacoby Transfer 2♦ naar Harten",
+    "beschrijving": "Transfer naar harten met 5+ harten na 1SA opening",
+    "familieId": "jacoby-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^1SA$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "jacoby-transfer-2h-schoppen",
+    "naam": "Jacoby Transfer 2♥ naar Schoppen",
+    "beschrijving": "Transfer naar schoppen met 5+ schoppen na 1SA opening",
+    "familieId": "jacoby-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^1SA$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "stayman-2c",
+    "naam": "Stayman 2♣ na 1SA",
+    "beschrijving": "Vraag om 4-kaart hoog na partner's 1SA opening (8+ HCP)",
+    "familieId": "stayman",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "biedverloopPatroon": "^1SA$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-3sa-manche",
+    "naam": "3SA na 1SA (Manche)",
+    "beschrijving": "Direct naar 3SA met evenwichtige hand (10-14 HCP)",
+    "familieId": "opening-1sa",
+    "biedFase": "antwoord",
+    "prioriteit": 70,
+    "condities": {
+      "hcp": { "min": 10, "max": 14 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^1SA$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

@@ -1,0 +1,27 @@
+/**
+ * Centrale JSON Loader & Index voor Biedsystemen (Fase 3a).
+ * Laadt en exporteert alle basis families, regels en ingebouwde systeemprofielen.
+ */
+
+import type { BiedFamilie, BiedRegel, BiedSysteem } from '../../engine/biddingSchema';
+
+import familiesData from './families.json';
+import openingsData from './rules/openings.json';
+import responsesData from './rules/responses.json';
+
+import groenSysData from './systems/nbb-biedermeijer-groen.json';
+import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
+import acolSysData from './systems/acol-standaard.json';
+
+export const ALLE_BASIS_FAMILIES: BiedFamilie[] = familiesData as BiedFamilie[];
+
+export const ALLE_BASIS_REGELS: BiedRegel[] = [
+  ...(openingsData as BiedRegel[]),
+  ...(responsesData as BiedRegel[]),
+];
+
+export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteem[] = [
+  groenSysData as BiedSysteem,
+  blauwSysData as BiedSysteem,
+  acolSysData as BiedSysteem,
+];

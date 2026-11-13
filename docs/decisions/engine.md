@@ -126,5 +126,11 @@ Status: actief
 Bron: sessie 123
 Besluit: Fase 2 zuiver gescheiden van de legacy `biddingEngine.ts` opgebouwd als puur datamodel en functionele engine.
 Reden: Veilige migratiepad zonder regressie in bestaande conventies.
+
+### ENG-S124-1
+Status: actief
+Bron: sessie 124
+Besluit: Kern van openingen en antwoorden succesvol naar pure JSON gemigreerd in Fase 3a.
+Reden: Datagedreven flexibiliteit zonder verlies van bestaande functionaliteit.
 <!-- END GENERATED DECISIONS -->
 

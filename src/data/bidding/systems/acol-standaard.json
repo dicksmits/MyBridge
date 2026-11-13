@@ -1,0 +1,20 @@
+{
+  "id": "acol-standaard",
+  "naam": "ACOL Standaard",
+  "beschrijving": "Britse Acol standaard met zwakke 1SA (12-14 HCP) en 4-kaart hoog",
+  "versie": "1.0",
+  "auteur": "ACOL / MyBridge",
+  "ingebouwd": true,
+  "actieveFamilies": {
+    "opening-1-kleur": true,
+    "opening-1sa": true,
+    "stayman": true,
+    "jacoby-transfers": true,
+    "zwakke-twee": true,
+    "muiderberg": false,
+    "sterke-2klaver": true,
+    "gerber": true,
+    "blackwood-rkc": true
+  },
+  "disabledRuleIds": ["opening-1sa-15-17"]
+}

@@ -1,0 +1,113 @@
+[
+  {
+    "id": "opening-1sa-15-17",
+    "naam": "1SA Opening (15-17 HCP)",
+    "beschrijving": "Evenwichtige hand (4333, 4432, 5332) met 15 tot 17 HCP",
+    "familieId": "opening-1sa",
+    "biedFase": "opening",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-1sa-12-14",
+    "naam": "1SA Opening (12-14 HCP - Acol)",
+    "beschrijving": "Evenwichtige hand met 12 tot 14 HCP (voor ACOL)",
+    "familieId": "opening-1sa",
+    "biedFase": "opening",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-1s-schoppen",
+    "naam": "1 Schoppen Opening",
+    "beschrijving": "Opening in schoppen (5+ kaart bij Biedermeijer Groen/Blauw of 4+ bij Acol)",
+    "familieId": "opening-1-kleur",
+    "biedFase": "opening",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 12, "max": 21 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^$"
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-1h-harten",
+    "naam": "1 Harten Opening",
+    "beschrijving": "Opening in harten",
+    "familieId": "opening-1-kleur",
+    "biedFase": "opening",
+    "prioriteit": 75,
+    "condities": {
+      "hcp": { "min": 12, "max": 21 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^$"
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-1d-ruiten",
+    "naam": "1 Ruiten Opening",
+    "beschrijving": "Opening in ruiten (minstens 3- of 4-kaart)",
+    "familieId": "opening-1-kleur",
+    "biedFase": "opening",
+    "prioriteit": 70,
+    "condities": {
+      "hcp": { "min": 12, "max": 21 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^$"
+    },
+    "bod": "1D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-1c-klaveren",
+    "naam": "1 Klaveren Opening",
+    "beschrijving": "Opening in klaveren",
+    "familieId": "opening-1-kleur",
+    "biedFase": "opening",
+    "prioriteit": 65,
+    "condities": {
+      "hcp": { "min": 12, "max": 21 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^$"
+    },
+    "bod": "1C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-2c-sterk",
+    "naam": "2 Klaveren Sterk",
+    "beschrijving": "Sterke opening 22+ HCP of forceerde hand",
+    "familieId": "sterke-2klaver",
+    "biedFase": "opening",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 22, "max": 37 },
+      "biedverloopPatroon": "^$"
+    },
+    "bod": "2C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  }
+]
