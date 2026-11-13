@@ -138,5 +138,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 118 | NBB '93 Multiplex Loopschema's voor Parenwedstrijden (8, 10, 12, 14 & 16 paren) | engine | 6 | – |
 | 119 | Robot Afspel-Heuristieken — SA-Speelplan (Vaste Slagen, Werkkleur, Ophouden & Snijden) | engine | 1 | – |
 | 120 | Afspeelregels UI Uitbreiden (SA-Speelplan NBB Groen 9) & Transparante Robot-Toelichting | ui | 2 | – |
+| 121 | Subproject Biedsystemen (Fase 1a) — Audit & Inventarisatie van Biedregels, Families en Beheerscherm | engine | 0 | – |
 <!-- END GENERATED SESSIONS -->
 
