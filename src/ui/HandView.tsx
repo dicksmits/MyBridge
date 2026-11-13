@@ -8,8 +8,9 @@ import {
   KLEUR_VOLGORDE,
   RANG_NEDERLANDS,
   RANG_VOLGORDE,
-  isRodeKleur,
 } from './bridgeConstants';
+import type { KaartSetOptie } from '../utils/playerPreferences';
+import { getSuitColorClass, isFourColorDeck } from '../utils/suitColors';
 
 export interface HandViewProps {
   hand: Hand;
@@ -21,6 +22,8 @@ export interface HandViewProps {
   toonDdsMarkering?: boolean;
   onKaartHover?: (kaart: Kaart | null) => void;
   hoveredKaart?: Kaart | null;
+  kaartSet?: KaartSetOptie;
+  rolLabel?: 'Leider' | 'Dummy' | null;
 }
 
 export function HandView({
@@ -33,6 +36,8 @@ export function HandView({
   toonDdsMarkering = false,
   onKaartHover,
   hoveredKaart = null,
+  kaartSet,
+  rolLabel = null,
 }: HandViewProps): ReactElement {
   // Pure engine evaluatie aanroepen
   const beoordeling = evaluerenHand(hand);
@@ -64,15 +69,26 @@ export function HandView({
           : 'border-slate-200 shadow-xs'
       }`}
     >
-      {/* Header met windrichting en HCP */}
+      {/* Header met windrichting, rol en HCP */}
       <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <span className="font-semibold text-slate-900 text-sm tracking-tight">
             {windrichting}
           </span>
+          {rolLabel && (
+            <span
+              className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${
+                rolLabel === 'Leider'
+                  ? 'bg-emerald-700 text-white'
+                  : 'bg-sky-100 text-sky-900 border border-sky-200'
+              }`}
+            >
+              {rolLabel}
+            </span>
+          )}
           <span className="text-xs text-slate-400">({hand.length} kaarten)</span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-600 font-mono">
+        <div className="flex items-center gap-2 text-xs text-slate-600 font-mono tabular-nums">
           <span>
             <strong className="text-slate-900">{beoordeling.hcp}</strong> HCP
           </span>
@@ -87,7 +103,18 @@ export function HandView({
       <div className="space-y-1.5 font-mono text-sm">
         {KLEUR_VOLGORDE.map((kleur) => {
           const kaarten = kaartenPerKleur[kleur];
-          const isRood = isRodeKleur(kleur);
+          const suitColorClass = getSuitColorClass(kleur, kaartSet);
+          const fourColor = isFourColorDeck(kaartSet);
+          const chipBgClass =
+            kleur === Kleur.Harten
+              ? 'text-red-700 bg-red-50/60'
+              : kleur === Kleur.Ruiten
+              ? fourColor
+                ? 'text-amber-700 bg-amber-50/70'
+                : 'text-red-700 bg-red-50/60'
+              : kleur === Kleur.Klaveren && fourColor
+              ? 'text-emerald-800 bg-emerald-50/70'
+              : 'text-slate-800 bg-slate-100';
           const symbool = KLEUR_SYMBOLEN[kleur];
 
           return (
@@ -96,9 +123,7 @@ export function HandView({
               className="flex items-center gap-2 py-0.5 px-1.5 rounded hover:bg-slate-50 transition-colors"
             >
               <span
-                className={`w-4 text-center font-bold text-base leading-none select-none ${
-                  isRood ? 'text-red-600' : 'text-slate-900'
-                }`}
+                className={`w-4 text-center font-bold text-base leading-none select-none ${suitColorClass}`}
                 title={KLEUR_NAMEN[kleur]}
                 aria-label={KLEUR_NAMEN[kleur]}
               >
@@ -133,9 +158,7 @@ export function HandView({
                         onMouseLeave={() => onKaartHover?.(null)}
                         disabled={!onKaartKlik && !onKaartHover}
                         data-testid={`kaart-knop-${k.kleur}-${k.rang}`}
-                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold tracking-tight transition-all ${
-                          isRood ? 'text-red-700 bg-red-50/60' : 'text-slate-800 bg-slate-100'
-                        } ${
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold tracking-tight transition-all ${chipBgClass} ${
                           isSelected
                             ? 'ring-2 ring-amber-500 bg-amber-100 -translate-y-0.5'
                             : isHovered

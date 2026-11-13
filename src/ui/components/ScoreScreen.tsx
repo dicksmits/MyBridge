@@ -270,7 +270,7 @@ export function ScoreScreen({
             className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-emerald-900/40 cursor-pointer"
           >
             <Eye className="w-4 h-4" />
-            <span>Bekijk analyse op de Kaartentafel</span>
+            <span>Bekijk Analyse</span>
           </button>
         )}
       </div>

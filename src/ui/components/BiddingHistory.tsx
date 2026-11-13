@@ -9,6 +9,8 @@ import {
 import type { Hand, Deal } from '../../types/cards';
 import { genereerBiedAnalyse } from '../../engine/biddingAnalysis';
 import { BiddingAnalysisModal } from './BiddingAnalysisModal';
+import type { KaartSetOptie } from '../../utils/playerPreferences';
+import { getSuitColorClass } from '../../utils/suitColors';
 
 export interface BiddingHistoryProps {
   biedingen: readonly Bid[];
@@ -17,6 +19,9 @@ export interface BiddingHistoryProps {
   isCompact?: boolean;
   handen?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', Hand>>;
   deal?: Deal;
+  kaartSet?: KaartSetOptie;
+  inlineSelectionMode?: boolean;
+  selectedBidIndex?: number | null;
   onSelectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
   onInspectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
 }
@@ -51,7 +56,10 @@ function spelerNaarEngels(
   }
 }
 
-export function formatteerBod(bod: Bid): { tekst: string; isRood: boolean; kleurCode?: string } {
+export function formatteerBod(
+  bod: Bid,
+  kaartSet?: KaartSetOptie
+): { tekst: string; isRood: boolean; kleurCode?: string } {
   if (bod.type === BodType.Pas) {
     return { tekst: 'Pas', isRood: false, kleurCode: 'text-emerald-700' };
   }
@@ -67,7 +75,7 @@ export function formatteerBod(bod: Bid): { tekst: string; isRood: boolean; kleur
   return {
     tekst: `${bod.niveau}${symbool}`,
     isRood,
-    kleurCode: isRood ? 'text-red-600' : 'text-slate-900',
+    kleurCode: getSuitColorClass(bod.kleur, kaartSet),
   };
 }
 
@@ -84,6 +92,9 @@ export function BiddingHistory({
   isCompact = true,
   handen,
   deal,
+  kaartSet,
+  inlineSelectionMode = false,
+  selectedBidIndex = null,
   onSelectBod,
   onInspectBod,
 }: BiddingHistoryProps): ReactElement {
@@ -136,7 +147,9 @@ export function BiddingHistory({
   const handleBodClick = (
     item: BodSlotItem
   ) => {
-    setGeselecteerdBod(item);
+    if (!inlineSelectionMode) {
+      setGeselecteerdBod(item);
+    }
     onSelectBod?.(item.bod, item.speler, item.index);
   };
 
@@ -221,11 +234,15 @@ export function BiddingHistory({
                         </td>
                       );
                     }
-                    const info = formatteerBod(slot.bod);
+                    const info = formatteerBod(slot.bod, kaartSet);
+                    const isActiveSlot =
+                      inlineSelectionMode && selectedBidIndex === slot.index;
                     return (
                       <td
                         key={sIdx}
-                        className={`${cellPadding} font-semibold text-xs ${info.kleurCode ?? ''}`}
+                        className={`${cellPadding} font-semibold text-xs ${info.kleurCode ?? ''} ${
+                          isActiveSlot ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-400' : ''
+                        }`}
                       >
                         <div className="inline-flex items-center justify-center gap-1">
                           <button
@@ -310,7 +327,7 @@ export function BiddingHistory({
       )}
 
       {/* Interactieve Bied-Analyse Modal */}
-      {geselecteerdBod && actieveAnalyse && (
+      {!inlineSelectionMode && geselecteerdBod && actieveAnalyse && (
         <BiddingAnalysisModal
           analyse={actieveAnalyse}
           bod={geselecteerdBod.bod}

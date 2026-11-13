@@ -580,7 +580,7 @@ export function HandComposer({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs rounded-lg"
                   >
                     <BarChart2 className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Bekijk op Kaartentafel</span>
+                    <span>Bekijk in Analyse</span>
                   </button>
                 )}
               </div>

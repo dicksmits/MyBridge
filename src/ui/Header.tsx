@@ -1,7 +1,7 @@
 import { FolderInput } from 'lucide-react';
 import type { ReactElement } from 'react';
 
-export type ActieveTab = 'kaartentafel' | 'speeltafel' | 'toernooien' | 'biedsystemen' | 'composer' | 'over';
+export type ActieveTab = 'analyse' | 'kaartentafel' | 'speeltafel' | 'toernooien' | 'biedsystemen' | 'composer' | 'over';
 
 interface HeaderProps {
   actieveTab: ActieveTab;
@@ -32,14 +32,15 @@ export function Header({
       <nav className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-slate-600 overflow-x-auto py-1">
         <button
           type="button"
-          onClick={() => onTabWissel('kaartentafel')}
+          data-testid="nav-analyse-btn"
+          onClick={() => onTabWissel('analyse')}
           className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            actieveTab === 'kaartentafel'
+            actieveTab === 'analyse' || actieveTab === 'kaartentafel'
               ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
               : ''
           }`}
         >
-          Kaartentafel
+          Analyse
         </button>
         <button
           type="button"

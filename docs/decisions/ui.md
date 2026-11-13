@@ -171,6 +171,24 @@ Status: actief
 Bron: sessie 112
 Besluit: `BiddingInspector` voorzien van een domein-switch (`Biedregels` / `Afspelregels`) naast de zelfstandige `CardPlayInspector`.
 Reden: Centrale toegang tot alle spel- en biedregels vanuit beide inspectors.
+
+### UI-S114-1
+Status: actief
+Bron: sessie 114
+Besluit: Vervangen van zwevende inspector-popups en HUD-overlays door een vaste 2-koloms indeling met geïntegreerde `AnalyseSidebar` in zowel `BoardTable` als `GameTable` na slag 13.
+Reden: Biedt direct rust en overzicht tijdens nakaarten zonder overlappende vensters.
+
+### UI-S114-2
+Status: actief
+Bron: sessie 114
+Besluit: Berekenen van de DDS-matrix en kaart-evaluaties op de volledige 52-kaarten `actieveDeal` wanneer `displayDeal` door replay minder dan 52 kaarten bevat, met kleur-bekennen validatie op de resterende hand.
+Reden: `berekenDoubleDummySlagen` vereist exact 52 kaarten en viel anders stil terug op `null` bij `replayCursor > 0`.
+
+### UI-S114-3
+Status: actief
+Bron: sessie 114
+Besluit: Aanpassen van de twee verouderde label-asserties in `test/kaartentafel-history.test.tsx` (`"Bekijk analyse op de Kaartentafel"` naar `"Bekijk Analyse"` en `"Vrije Kaartentafel"` naar `"Vrij Bord (Analyse)"`) conform Grondregel B6.
+Reden: De functionele hernoeming van Kaartentafel naar Analyse in Sessie 114 verving deze UI-teksten bewust.
 <!-- END GENERATED DECISIONS -->
 
 

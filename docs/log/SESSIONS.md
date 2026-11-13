@@ -131,5 +131,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 111 | Fase 3: Card Play Tracing & Inspector (Stap 3A: Kern-datamodel, CardPlayRuleCatalog en Engine-tracing) | play-ai-dds | 13 | – |
 | 112 | Fase 3: Card Play Tracing & Inspector (Stap 3B: Store-koppeling, Signaleer-instelling & Card Play Inspector UI) | play-ai-dds | 9 | – |
 | 113 | Datakoppeling & Nakaarten-state: Volledige Bied- & Afspel-traces achteraf, Slag-replay & DDS-zichtbaarheid | play-ai-dds | 7 | – |
+| 114 | Visuele Overhaul van scherm "Analyse" & Gekleurde N–O–Z–W Slagentabel | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

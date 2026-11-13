@@ -36,7 +36,7 @@ function maakDefaultSpelState(): SpelState {
 }
 
 export default function App(): ReactElement {
-  const [actieveTab, setActieveTab] = useState<ActieveTab>('kaartentafel');
+  const [actieveTab, setActieveTab] = useState<ActieveTab>('analyse');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
@@ -71,7 +71,7 @@ export default function App(): ReactElement {
 
   const handleBekijkAnalyse = (gameId: string) => {
     setActiveGameId(gameId);
-    setActieveTab('kaartentafel');
+    setActieveTab('analyse');
   };
 
   const handleSpeelHistorischBord = (board: HistoricalBoard, boardIndex?: number) => {
@@ -143,7 +143,7 @@ export default function App(): ReactElement {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-        {actieveTab === 'kaartentafel' && (
+        {(actieveTab === 'analyse' || actieveTab === 'kaartentafel') && (
           <BoardTable
             key={refreshKey}
             initialDeal={actueleSpelState.deal}
@@ -208,7 +208,7 @@ export default function App(): ReactElement {
                 vulnerable: 'None',
                 deal,
               });
-              setActieveTab('kaartentafel');
+              setActieveTab('analyse');
             }}
           />
         )}

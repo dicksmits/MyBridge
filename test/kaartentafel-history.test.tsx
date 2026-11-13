@@ -67,7 +67,7 @@ describe('Sessie 72 — Kaartentafel als Analyse- en Evaluatiehub: Spelhistorie 
     gever: 'West',
   };
 
-  it('ScoreScreen toont knop "Bekijk analyse op de Kaartentafel" wanneer onBekijkAnalyse is meegegeven', () => {
+  it('ScoreScreen toont knop "Bekijk Analyse" wanneer onBekijkAnalyse is meegegeven', () => {
     const html = renderToStaticMarkup(
       <ScoreScreen
         contract={{
@@ -85,7 +85,7 @@ describe('Sessie 72 — Kaartentafel als Analyse- en Evaluatiehub: Spelhistorie 
       />
     );
 
-    expect(html).toContain('Bekijk analyse op de Kaartentafel');
+    expect(html).toContain('Bekijk Analyse');
     expect(html).toContain('data-testid="bekijk-analyse-btn"');
   });
 
@@ -95,7 +95,7 @@ describe('Sessie 72 — Kaartentafel als Analyse- en Evaluatiehub: Spelhistorie 
     const html = renderToStaticMarkup(<BoardTable />);
     expect(html).toContain('data-testid="spelhistorie-selector"');
     expect(html).toContain('4♥ door Zuid');
-    expect(html).toContain('Vrije Kaartentafel');
+    expect(html).toContain('Vrij Bord (Analyse)');
   });
 
   it('BoardTable toont details van het geselecteerde spel inclusief slagenverloop en biedhistorie', () => {

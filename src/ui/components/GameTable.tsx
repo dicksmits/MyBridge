@@ -52,6 +52,7 @@ import {
   useCardPlayTracing,
 } from '../../store/cardPlayTraceStore';
 import { resetAnalyse } from '../../store/analyseStore';
+import { AnalyseSidebar } from './AnalyseSidebar';
 import { ClaimModal, berekenResterendeSlagen } from './ClaimModal';
 import {
   evalueerClaim,
@@ -936,6 +937,79 @@ export function GameTable({
       : slagenStand.ow
     : 0;
 
+  const postGameAnalyseModel = useMemo<CompletedGame | null>(() => {
+    if (!isSpelVoltooid) return null;
+    const effectiefContract = effectiefFinalContract ?? null;
+    let scoreWaarde = 0;
+    if (effectiefContract) {
+      try {
+        scoreWaarde = calculateScore(effectiefContract, slagenVoorLeider, vulnerability).score;
+      } catch {
+        scoreWaarde = 0;
+      }
+    }
+    const geverIdx = SPELERS_NL.indexOf(gever);
+    const bTraces: BiddingTrace[] = [];
+    const verrijktBiedverloop: Bid[] = biedingen.map((bod, idx) => {
+      const spelerNl = SPELERS_NL[(geverIdx + idx) % 4];
+      const spelerEn = bod.speler ?? SPELER_NL_TO_EN[spelerNl];
+      if (bod.trace) {
+        bTraces.push(bod.trace as BiddingTrace);
+        return bod;
+      }
+      const spelerHand = deal[spelerEn];
+      if (spelerHand && spelerHand.length > 0) {
+        try {
+          const ctx = bepaalBiedContext(biedingen.slice(0, idx), {
+            speler: spelerEn,
+            dealer: SPELER_NL_TO_EN[gever],
+          });
+          const generatedTrace = kiesBiedingMetTrace(spelerHand, ctx).trace;
+          bTraces.push(generatedTrace);
+          return { ...bod, speler: spelerEn, trace: generatedTrace };
+        } catch {
+          // Negeer bij incomplete hand
+        }
+      }
+      return bod;
+    });
+
+    return {
+      id: spelIdRef.current,
+      timestamp: Date.now(),
+      contract: effectiefContract,
+      contractString: veilingStatus.contractString,
+      leider: veilingStatus.status.contract?.leider ?? null,
+      tricksMade: slagenVoorLeider,
+      score: scoreWaarde,
+      vulnerability,
+      isRondgepast: veilingStatus.isRondgepast ?? false,
+      deal: {
+        north: deal.north,
+        east: deal.east,
+        south: deal.south,
+        west: deal.west,
+      },
+      biedverloop: verrijktBiedverloop,
+      biddingTraces: bTraces,
+      slagen: [...voltooideSlagenRef.current],
+      gever,
+      cardPlayTraces: [...cardPlayTracing.traces],
+    };
+  }, [
+    isSpelVoltooid,
+    effectiefFinalContract,
+    slagenVoorLeider,
+    vulnerability,
+    gever,
+    biedingen,
+    deal,
+    veilingStatus.contractString,
+    veilingStatus.status.contract?.leider,
+    veilingStatus.isRondgepast,
+    cardPlayTracing.traces,
+  ]);
+
   // Sla afgesloten spel automatisch op in de centrale spelhistorie
   useEffect(() => {
     if (isSpelVoltooid && !heeftSpelOpgeslagenRef.current) {
@@ -1190,16 +1264,33 @@ export function GameTable({
         </div>
       )}
 
-      {/* Fase 3: Eindscherm & Scoretelling conform Law 77/78 */}
+      {/* Fase 3: Eindscherm & Scoretelling conform Law 77/78 + Geïntegreerde Analyse-Sidebar */}
       {isSpelVoltooid && !veilingStatus.isRondgepast && effectiefFinalContract && (
-        <ScoreScreen
-          contract={effectiefFinalContract}
-          tricksMade={slagenVoorLeider}
-          vulnerability={vulnerability}
-          onNieuwSpel={handleNieuwSpel}
-          onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
-          onTerugNaarToernooi={onTerugNaarToernooi}
-        />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-7 xl:col-span-8">
+            <ScoreScreen
+              contract={effectiefFinalContract}
+              tricksMade={slagenVoorLeider}
+              vulnerability={vulnerability}
+              onNieuwSpel={handleNieuwSpel}
+              onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
+              onTerugNaarToernooi={onTerugNaarToernooi}
+            />
+          </div>
+          <div className="lg:col-span-5 xl:col-span-4">
+            <AnalyseSidebar
+              game={postGameAnalyseModel}
+              biddingTraces={postGameAnalyseModel?.biddingTraces}
+              cardPlayTraces={cardPlayTracing.traces}
+              mode={preferences.inspectieModus === 'developer' ? 'developer' : 'trainer'}
+              onToggleMode={(newMode) =>
+                handleSavePreferences({ ...preferences, inspectieModus: newMode })
+              }
+              kaartSet={preferences.kaartSet}
+              signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
+            />
+          </div>
+        </div>
       )}
 
       {/* Fase 2: Slagenspel (PlayTable) */}
@@ -1310,7 +1401,7 @@ export function GameTable({
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
               >
                 <Eye className="w-4 h-4 text-emerald-400" />
-                <span>Bekijk analyse op de Kaartentafel</span>
+                <span>Bekijk Analyse</span>
               </button>
             )}
           </div>
