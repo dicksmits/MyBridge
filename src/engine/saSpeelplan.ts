@@ -16,6 +16,8 @@ export interface SASpeelplanResultaat {
   aanbevolenActie: string;
   moetOphouden: boolean;
   aanbevolenKaartVoorHoldUp?: Kaart;
+  regelNaam: string;
+  toelichting: string;
 }
 
 const ALLE_KLEUREN: readonly Kleur[] = [
@@ -109,6 +111,17 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     ? `Incasseer direct beschikbare vaste slagen (${vasteSlagen}).`
     : `Ontwikkel werkkleur ${werkkleur} om tekort van ${tekort} slag(en) te overbruggen.`;
 
+  let regelNaam = 'SA-speelplan (NBB Groen 9)';
+  let toelichting = `${vasteSlagen} vaste slagen, ${tekort} tekort — werkkleur ${werkkleur} ontwikkelen`;
+
+  if (moetOphouden && uitkomstKleur) {
+    regelNaam = 'Ophouden (Hold-up)';
+    toelichting = `Aas in ${uitkomstKleur} ophouden in slag 1 of 2 om verbinding met tegenstanders te verbreken`;
+  } else if (tekort === 0) {
+    regelNaam = 'Oogsten (Vaste slagen incasseren)';
+    toelichting = `Voldoende vaste slagen (${vasteSlagen}) beschikbaar; incasseer direct`;
+  }
+
   return {
     benodigdeSlagen,
     vasteSlagen,
@@ -116,5 +129,7 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     werkkleur,
     aanbevolenActie,
     moetOphouden,
+    regelNaam,
+    toelichting,
   };
 }

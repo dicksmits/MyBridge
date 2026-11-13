@@ -231,6 +231,12 @@ Status: actief
 Bron: sessie 118
 Besluit: Bewegingskeuze en tafelselectie in TournamentView dynamisch gekoppeld aan groepscapaciteit (8-16 paren).
 Reden: Gebruikersgemak en foutloze orkestratie.
+
+### UI-S120-1
+Status: actief
+Bron: sessie 120
+Besluit: NBB Groen 9 SA-speelplan en regels geïntegreerd in CardPlayInspector en saSpeelplan.
+Reden: Transparante educatie en robot-toelichting tijdens afspel van SA-contracten.
 <!-- END GENERATED DECISIONS -->
 
 

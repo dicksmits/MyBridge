@@ -375,10 +375,22 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     name: 'Leider: Duiken / communicatie verbreken (Hold-up)',
     category: 'DECLARER_PLAY',
     categoryLabel: 'Leider & Dummy',
-    status: 'planned',
+    status: 'implemented',
     description:
-      'Houd het Aas in een aangevallen kleur op in SA om de verbinding tussen de verdedigers te verbreken.',
-    source: 'CARDPLAY_TRACING_ARCHITECTURE §3',
+      'Houd het Aas in een aangevallen kleur op in SA (NBB Groen 9) om de verbinding tussen de tegenspelers te verbreken of de gevaarlijke hand buiten slag te houden.',
+    source: 'NBB Biedermeijer Groen Lesbrief 9 / Sessie 120',
+    implementedSession: 120,
+  },
+  {
+    id: 'DEC_SA_PLAN',
+    name: 'Leider: 7-Stappen SA-Speelplan (NBB Groen 9)',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Tel vaste slagen, bereken tekort, spoor werkkleur(en) op, ontwikkel de werkkleur voor het incasseren van vaste slagen en beheer entrees.',
+    source: 'NBB Biedermeijer Groen Lesbrief 9 / Sessie 120',
+    implementedSession: 120,
   },
 
   // =========================================================================

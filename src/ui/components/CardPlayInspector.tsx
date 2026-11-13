@@ -645,6 +645,17 @@ export function CardPlayInspector({
           {/* Tab 3: Afspel-Regelcatalogus (gegroepeerd op categorie) */}
           {activeTab === 'catalog' && (
             <div className="space-y-4">
+              {/* NBB Groen 9 — Afspel van SA-contracten */}
+              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 text-emerald-950 space-y-2">
+                <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-emerald-900">
+                  <BookOpen className="w-4 h-4 text-emerald-700" />
+                  <span>Afspel van SA-contracten (NBB Groen 9)</span>
+                </div>
+                <p className="text-[11px] text-emerald-900 leading-relaxed">
+                  Het 7-stappen SA-speelplan: (1) Vaste slagen tellen, (2) Slagentekort berekenen, (3) Werkkleur opsporen, (4) Werkkleur ontwikkelen, (5) Gevaren herkennen &amp; ophouden (hold-up), (6) Entrees beheren en vaste slagen laten wachten, (7) Oogsten. Belangrijke technieken: snijden, dubbele snit, honneurs van de korte kant eerst, en duiken bij beperkte entrees.
+                </p>
+              </div>
+
               {/* Stats Banner */}
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
