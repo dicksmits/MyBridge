@@ -114,5 +114,11 @@ Status: actief
 Bron: sessie 121
 Besluit: Sessie 121 uitsluitend ingericht als inventariserende audit-sessie zonder code-wijzigingen.
 Reden: Zorgvuldige voorbereiding van de migratie naar puur JSON-gedreven biedsystemen.
+
+### ENG-S122-1
+Status: actief
+Bron: sessie 122
+Besluit: Opschoning en consolidatie doorgevoerd in `biddingEngine.ts` zonder wijziging van extern gedrag.
+Reden: Stabiel fundament voor Fase 2 (JSON-migratie).
 <!-- END GENERATED DECISIONS -->
 

@@ -1,7 +1,7 @@
-# Auditrapport: Huidige Biedregels, Families en Beheerscherm (Sessie 121)
+# Auditrapport & Opschoning: Biedregels, Families en Beheerscherm (Sessie 121 & 122)
 
 **Datum:** 2026-11-13  
-**Doel:** Volledige inventarisatie en analyse van de huidige biedarchitectuur in MyBridge als blauwdruk voor de migratie naar puur JSON-gedreven biedsystemen (Sessie 122 en verder).
+**Doel:** Inventarisatie, opschoning en consolidatie van de biedarchitectuur als voorbereiding op Fase 2 (JSON-migratie). **Status: Opgeschoond in Sessie 122.**
 
 ---
 
