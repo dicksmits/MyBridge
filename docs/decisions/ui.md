@@ -189,6 +189,24 @@ Status: actief
 Bron: sessie 114
 Besluit: Aanpassen van de twee verouderde label-asserties in `test/kaartentafel-history.test.tsx` (`"Bekijk analyse op de Kaartentafel"` naar `"Bekijk Analyse"` en `"Vrije Kaartentafel"` naar `"Vrij Bord (Analyse)"`) conform Grondregel B6.
 Reden: De functionele hernoeming van Kaartentafel naar Analyse in Sessie 114 verving deze UI-teksten bewust.
+
+### UI-S115-1
+Status: actief
+Bron: sessie 115
+Besluit: Introduceren van apart voorkeursveld `analyseModus: 'speler' | 'trainer' | 'developer'` naast `inspectieModus` in `playerPreferences.ts` (standaard `'speler'`).
+Reden: `inspectieModus` stuurt de live-biedpauze in `GameTable.tsx`; scheiding voorkomt regressie in het live spel en maakt `Speler` standaard op het Analyse-scherm.
+
+### UI-S115-2
+Status: actief
+Bron: sessie 115
+Besluit: Normaliseren van PBN-rang `'T'` naar `Rang.Tien` in zowel `ddsCardEvaluation.ts` als `HandView.tsx` (ook vóór `evaluerenHand`).
+Reden: Voorkomt `TypeError`/`NaN` op HCP en kaartpaden bij spellen uit PBN-import.
+
+### UI-S115-3
+Status: actief
+Bron: sessie 115
+Besluit: Bewust bijwerken van Tests 3 en 4 in `test/analyse-screen-ui.test.tsx` (toevoegen van `initialAnalyseModus` op `BoardTableProps` en splitsen tussen `Speler`/`Trainer` vs `Developer` asserties) conform Grondregel B6.
+Reden: De Sessie 115-specificatie verbergt technische regel-IDs en enums bewust in de nieuwe standaardmodus `Speler` en `Trainer`, en reserveert die uitsluitend voor `Developer`.
 <!-- END GENERATED DECISIONS -->
 
 

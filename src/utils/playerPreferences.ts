@@ -10,6 +10,7 @@ export type KaartRugOptie = 'blauw_grijs' | 'groen_salie' | 'lila_pastel' | 'ter
 export type SlagDelayModus = 'automatisch' | 'handmatig';
 
 export type InspectieModus = 'off' | 'trainer' | 'developer';
+export type AnalyseSidebarModus = 'speler' | 'trainer' | 'developer';
 
 export interface PlayerPreferences {
   sorteervolgorde: SorteerOptie;
@@ -20,6 +21,7 @@ export interface PlayerPreferences {
   kaartRug?: KaartRugOptie;
   slagDelayModus?: SlagDelayModus;
   inspectieModus?: InspectieModus;
+  analyseModus?: AnalyseSidebarModus;
   signalSystem?: SignalSystem;
 }
 
@@ -32,6 +34,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   kaartRug: 'blauw_grijs',
   slagDelayModus: 'automatisch',
   inspectieModus: 'off',
+  analyseModus: 'speler',
   signalSystem: 'STANDARD_HIGH_LOW',
 };
 
@@ -139,6 +142,10 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.inspectieModus === 'trainer' || parsed.inspectieModus === 'developer'
           ? parsed.inspectieModus
           : 'off',
+      analyseModus:
+        parsed.analyseModus === 'trainer' || parsed.analyseModus === 'developer'
+          ? parsed.analyseModus
+          : 'speler',
       signalSystem:
         parsed.signalSystem === 'SCHIEDAMS_DISCARD'
           ? 'SCHIEDAMS_DISCARD'

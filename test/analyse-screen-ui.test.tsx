@@ -361,25 +361,32 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
     expect(html4Color).toContain('text-emerald-700');
   });
 
-  it('3) Selecteren van een slag/kaart in de slagentabel toont de bijbehorende CardPlayTrace in de AnalyseSidebar', () => {
+  it('3) Selecteren van een slag/kaart in de slagentabel toont de bijbehorende CardPlayTrace in de AnalyseSidebar (Speler zonder technische IDs, Developer met volledige trace)', () => {
     const game = maakCompletedGame();
     addCompletedGame(game);
     setActiveGameId(game.id);
 
     // Navigeer naar slag 1, 1e kaart (uitkomst van West -> trace-s1-w)
     gaNaarSlag(1, 1);
-    let html = renderToStaticMarkup(<BoardTable />);
-    expect(html).toContain('data-testid="inline-cardplay-trace"');
-    expect(html).toContain('LEAD_FOURTH_HIGHEST_NT');
-    expect(html).toContain('Schiedams seinen');
-    expect(html).toContain('ATTITUDE_ENCOURAGE');
-    expect(html).toContain('DDS bevestigt ♦B');
+    const spelerHtml = renderToStaticMarkup(<BoardTable />);
+    expect(spelerHtml).toContain('data-testid="inline-cardplay-trace"');
+    expect(spelerHtml).toContain('Uitkomst vierde van boven uit langste kleur tegen Sans Atout.');
+    expect(spelerHtml).toContain('DDS bevestigt ♦B');
+    expect(spelerHtml).not.toContain('LEAD_FOURTH_HIGHEST_NT');
+
+    // In Developer-modus zijn technische regel-IDs, signaleersysteem en signaal-enums zichtbaar
+    let devHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="developer" />);
+    expect(devHtml).toContain('data-testid="inline-cardplay-trace"');
+    expect(devHtml).toContain('LEAD_FOURTH_HIGHEST_NT');
+    expect(devHtml).toContain('Schiedams seinen');
+    expect(devHtml).toContain('ATTITUDE_ENCOURAGE');
+    expect(devHtml).toContain('DDS bevestigt ♦B');
 
     // Klik/selecteer andere trace-ID -> Zuid's ♦A
     selecteerTraceOpId('trace-s1-z');
-    html = renderToStaticMarkup(<BoardTable />);
-    expect(html).toContain('FOURTH_HAND_WIN_CHEAPEST');
-    expect(html).toContain('9 sl.');
+    devHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="developer" />);
+    expect(devHtml).toContain('FOURTH_HAND_WIN_CHEAPEST');
+    expect(devHtml).toContain('9 sl.');
   });
 
   it('4) Selecteren van een bod toont de gekoppelde BiddingTrace inline in het tabblad Bieden & Trace', () => {
@@ -388,7 +395,8 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
     setActiveGameId(game.id);
     selecteerBodIndex(0);
 
-    const html = renderToStaticMarkup(
+    // Trainer toont leesbare biedafspraak + uitleg + alternatieven, zonder technische ruleId
+    const trainerHtml = renderToStaticMarkup(
       <AnalyseSidebar
         game={game}
         initialTab="bidding"
@@ -396,12 +404,26 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
         kaartSet="set2-4color"
       />
     );
+    expect(trainerHtml).toContain('data-testid="inline-bidding-trace"');
+    expect(trainerHtml).toContain('1SA Opening (15-17 HCP)');
+    expect(trainerHtml).toContain('Evenwichtige hand met 16 HCP');
+    expect(trainerHtml).not.toContain('OPENING_1SA_BALANCED');
 
-    expect(html).toContain('data-testid="inline-bidding-trace"');
-    expect(html).toContain('OPENING_1SA_BALANCED');
-    expect(html).toContain('Evenwichtige hand met 16 HCP');
-    expect(html).toContain('16');
-    expect(html).toContain('29');
+    // Developer toont volledige technische ruleIds en hand-evaluatie
+    const devHtml = renderToStaticMarkup(
+      <AnalyseSidebar
+        game={game}
+        initialTab="bidding"
+        mode="developer"
+        kaartSet="set2-4color"
+      />
+    );
+
+    expect(devHtml).toContain('data-testid="inline-bidding-trace"');
+    expect(devHtml).toContain('OPENING_1SA_BALANCED');
+    expect(devHtml).toContain('Evenwichtige hand met 16 HCP');
+    expect(devHtml).toContain('16');
+    expect(devHtml).toContain('29');
   });
 
   it('5) GameTable toont na slag 13 naast ScoreScreen ook direct de geïntegreerde AnalyseSidebar met traces', () => {

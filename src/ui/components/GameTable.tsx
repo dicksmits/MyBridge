@@ -1266,8 +1266,8 @@ export function GameTable({
 
       {/* Fase 3: Eindscherm & Scoretelling conform Law 77/78 + Geïntegreerde Analyse-Sidebar */}
       {isSpelVoltooid && !veilingStatus.isRondgepast && effectiefFinalContract && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-7 xl:col-span-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
+          <div className="min-w-0">
             <ScoreScreen
               contract={effectiefFinalContract}
               tricksMade={slagenVoorLeider}
@@ -1277,14 +1277,14 @@ export function GameTable({
               onTerugNaarToernooi={onTerugNaarToernooi}
             />
           </div>
-          <div className="lg:col-span-5 xl:col-span-4">
+          <div className="w-full">
             <AnalyseSidebar
               game={postGameAnalyseModel}
               biddingTraces={postGameAnalyseModel?.biddingTraces}
               cardPlayTraces={cardPlayTracing.traces}
-              mode={preferences.inspectieModus === 'developer' ? 'developer' : 'trainer'}
+              mode={preferences.analyseModus ?? 'speler'}
               onToggleMode={(newMode) =>
-                handleSavePreferences({ ...preferences, inspectieModus: newMode })
+                handleSavePreferences({ ...preferences, analyseModus: newMode })
               }
               kaartSet={preferences.kaartSet}
               signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}

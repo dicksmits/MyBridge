@@ -3,6 +3,7 @@ import {
   Radio,
   Code2,
   GraduationCap,
+  User,
   Download,
   History,
   Layers,
@@ -17,7 +18,11 @@ import type {
   SignalMeaning,
   SignalSystem,
 } from '../../types/cardPlayTracing';
-import type { InspectieModus, KaartSetOptie } from '../../utils/playerPreferences';
+import type {
+  AnalyseSidebarModus,
+  InspectieModus,
+  KaartSetOptie,
+} from '../../utils/playerPreferences';
 import type { AnalyseMoment } from '../../store/analyseStore';
 import { getCardPlayRuleById } from '../../engine/play/cardPlayRuleCatalog';
 import { AnalyseTrickTable, type TrickPlaySelection } from './AnalyseTrickTable';
@@ -34,8 +39,8 @@ export interface AnalyseSidebarProps {
   activeBidIndex?: number | null;
   onSelectBidIndex?: (index: number) => void;
   onSelectPlay?: (selection: TrickPlaySelection) => void;
-  mode?: InspectieModus;
-  onToggleMode?: (mode: 'trainer' | 'developer') => void;
+  mode?: AnalyseSidebarModus | InspectieModus;
+  onToggleMode?: (mode: AnalyseSidebarModus) => void;
   kaartSet?: KaartSetOptie;
   signalSystem?: SignalSystem;
   initialTab?: AnalyseSidebarTab;
@@ -61,16 +66,16 @@ const SIGNAL_SYSTEM_LABELS: Readonly<Record<SignalSystem, string>> = {
   SCHIEDAMS_DISCARD: 'Schiedams seinen',
 };
 
-const SIGNAL_MEANING_LABELS: Readonly<Record<SignalMeaning, string>> = {
-  ATTITUDE_ENCOURAGE: 'Aan-signaal (aanmoedigend in deze kleur)',
-  ATTITUDE_DISCOURAGE: 'Af-signaal (ontmoedigend in deze kleur)',
-  COUNT_EVEN: 'Even aantal (hoog-laag)',
-  COUNT_ODD: 'Oneven aantal (laag-hoog)',
-  SUIT_PREFERENCE_SPADES: 'Kleurvoorkeur: vraagt ♠ Schoppen',
-  SUIT_PREFERENCE_HEARTS: 'Kleurvoorkeur: vraagt ♥ Harten',
-  SUIT_PREFERENCE_DIAMONDS: 'Kleurvoorkeur: vraagt ♦ Ruiten',
-  SUIT_PREFERENCE_CLUBS: 'Kleurvoorkeur: vraagt ♣ Klaveren',
-  NEUTRAL_6: 'Neutraal signaal (6 zonder kleurvoorkeur)',
+const SIGNAL_MEANING_SPELER_LABELS: Readonly<Record<SignalMeaning, string>> = {
+  ATTITUDE_ENCOURAGE: 'Partner aanmoedigen in deze kleur',
+  ATTITUDE_DISCOURAGE: 'Partner ontmoedigen in deze kleur',
+  COUNT_EVEN: 'Even aantal kaarten tonen (hoog-laag)',
+  COUNT_ODD: 'Oneven aantal kaarten tonen (laag-hoog)',
+  SUIT_PREFERENCE_SPADES: 'Voorkeur aangeven voor ♠ Schoppen',
+  SUIT_PREFERENCE_HEARTS: 'Voorkeur aangeven voor ♥ Harten',
+  SUIT_PREFERENCE_DIAMONDS: 'Voorkeur aangeven voor ♦ Ruiten',
+  SUIT_PREFERENCE_CLUBS: 'Voorkeur aangeven voor ♣ Klaveren',
+  NEUTRAL_6: 'Neutraal signaal (geen duidelijke voorkeur)',
   NONE: 'Geen speciaal signaal',
 };
 
@@ -82,7 +87,7 @@ export function AnalyseSidebar({
   activeBidIndex: propActiveBidIndex,
   onSelectBidIndex,
   onSelectPlay,
-  mode = 'trainer',
+  mode = 'speler',
   onToggleMode,
   kaartSet,
   signalSystem = 'STANDARD_HIGH_LOW',
@@ -103,9 +108,22 @@ export function AnalyseSidebar({
     propActiveBidIndex ?? null
   );
   const [localTraceId, setLocalTraceId] = useState<string | null>(null);
+  const [localMode, setLocalMode] = useState<AnalyseSidebarModus | null>(null);
 
-  const effectiveMode: 'trainer' | 'developer' =
-    mode === 'developer' ? 'developer' : 'trainer';
+  const effectiveMode: AnalyseSidebarModus =
+    localMode ??
+    (mode === 'developer'
+      ? 'developer'
+      : mode === 'trainer'
+        ? 'trainer'
+        : 'speler');
+
+  const handleSelectMode = (nextMode: AnalyseSidebarModus) => {
+    if (!onToggleMode) {
+      setLocalMode(nextMode);
+    }
+    onToggleMode?.(nextMode);
+  };
 
   const biddingTraces = useMemo(
     () => propBiddingTraces ?? game?.biddingTraces ?? [],
@@ -148,6 +166,14 @@ export function AnalyseSidebar({
   const activeSignalConvention: SignalSystem =
     activeCardPlayTrace?.context.activeSignalSystem ?? signalSystem;
 
+  const matchedBiddingRuleName = useMemo(() => {
+    if (!activeBiddingTrace) return null;
+    const matched = activeBiddingTrace.consideredRules.find(
+      (r) => r.ruleId === activeBiddingTrace.selectedBid.triggeringRuleId
+    );
+    return matched?.ruleName ?? null;
+  }, [activeBiddingTrace]);
+
   const handleSelectBid = (
     _bod: Bid,
     _speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
@@ -178,55 +204,73 @@ export function AnalyseSidebar({
   return (
     <aside
       data-testid="analyse-sidebar"
-      className="bg-white border border-slate-200 rounded-2xl shadow-xs flex flex-col overflow-hidden"
+      className="bg-white border border-slate-200 rounded-2xl shadow-xs flex flex-col overflow-hidden lg:max-h-[calc(100vh-5.5rem)]"
     >
       {/* Sidebar Header */}
-      <div className="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
-        <div className="min-w-0">
+      <div className="px-4 py-3 bg-slate-900 text-white space-y-2 shrink-0">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold tracking-tight truncate">
             Analyse-sidebar
           </h2>
-          <p className="text-[11px] text-slate-300 truncate">
+          <p className="text-[11px] text-slate-300 truncate font-medium">
             {game
               ? `${game.contractString}${game.isRondgepast ? ' (Rondgepast)' : ''}`
-              : 'Vrij bord (geen opgeslagen spel)'}
+              : 'Vrij bord'}
           </p>
         </div>
 
-        {onToggleMode && (
-          <div className="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700 shrink-0">
-            <button
-              type="button"
-              data-testid="sidebar-mode-trainer"
-              onClick={() => onToggleMode('trainer')}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                effectiveMode === 'trainer'
-                  ? 'bg-emerald-700 text-white'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <GraduationCap className="w-3 h-3" />
-              <span>Trainer</span>
-            </button>
-            <button
-              type="button"
-              data-testid="sidebar-mode-developer"
-              onClick={() => onToggleMode('developer')}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                effectiveMode === 'developer'
-                  ? 'bg-amber-600 text-white'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Code2 className="w-3 h-3" />
-              <span>Dev</span>
-            </button>
-          </div>
-        )}
+        {/* Drie modi: Speler (standaard) | Trainer | Developer */}
+        <div
+          role="group"
+          aria-label="Analyseweergave modus"
+          className="grid grid-cols-3 rounded-lg bg-slate-800 p-0.5 border border-slate-700 gap-0.5"
+        >
+          <button
+            type="button"
+            data-testid="sidebar-mode-speler"
+            onClick={() => handleSelectMode('speler')}
+            className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+              effectiveMode === 'speler'
+                ? 'bg-emerald-700 text-white shadow-2xs'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <User className="w-3 h-3 shrink-0" />
+            <span>Speler</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-mode-trainer"
+            onClick={() => handleSelectMode('trainer')}
+            className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+              effectiveMode === 'trainer'
+                ? 'bg-sky-700 text-white shadow-2xs'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <GraduationCap className="w-3 h-3 shrink-0" />
+            <span>Trainer</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-mode-developer"
+            onClick={() => handleSelectMode('developer')}
+            className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+              effectiveMode === 'developer'
+                ? 'bg-amber-600 text-white shadow-2xs'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Code2 className="w-3 h-3 shrink-0" />
+            <span>Developer</span>
+          </button>
+        </div>
       </div>
 
       {/* Tab strip */}
-      <div className="flex border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-3 text-xs font-semibold overflow-x-auto">
+      <div className="flex border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-3 text-xs font-semibold overflow-x-auto shrink-0">
         <button
           type="button"
           data-testid="analyse-tab-play"
@@ -238,7 +282,7 @@ export function AnalyseSidebar({
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Slagen &amp; Afspel-trace</span>
+          <span>Slagen &amp; Uitleg</span>
         </button>
 
         <button
@@ -252,7 +296,7 @@ export function AnalyseSidebar({
           }`}
         >
           <MessageSquareText className="w-3.5 h-3.5" />
-          <span>Bieden &amp; Trace</span>
+          <span>Bieden</span>
         </button>
 
         <button
@@ -270,8 +314,8 @@ export function AnalyseSidebar({
         </button>
       </div>
 
-      {/* Tab Body */}
-      <div className="p-4 space-y-4 text-xs">
+      {/* Scrollbare Tab Body */}
+      <div className="p-4 space-y-4 text-xs flex-1 min-h-0 overflow-y-auto">
         {/* TAB 1: Slagen & Afspel-trace */}
         {activeTab === 'play' && (
           <div data-testid="slagenverloop-sectie" className="space-y-4">
@@ -280,8 +324,9 @@ export function AnalyseSidebar({
                 Slagenverloop ({slagen.length} slagen)
               </span>
               {actieveSlagSamenvatting && (
-                <span className="text-[11px] text-emerald-800 font-semibold tabular-nums">
-                  Slag {actieveSlagSamenvatting.slagNummer} · Winnaar: {actieveSlagSamenvatting.winnaar}
+                <span className="text-[11px] text-emerald-800 font-semibold tabular-nums whitespace-nowrap">
+                  Slag {actieveSlagSamenvatting.slagNummer} · Winnaar:{' '}
+                  {actieveSlagSamenvatting.winnaar}
                 </span>
               )}
             </div>
@@ -308,57 +353,89 @@ export function AnalyseSidebar({
                 className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="font-bold text-slate-900 text-xs flex items-center gap-2">
-                      <span>
-                        Slag {activeCardPlayTrace.context.trickNumber} ·{' '}
-                        {activeCardPlayTrace.context.seat}:{' '}
-                        <span className="font-mono text-emerald-800">
-                          {activeCardPlayTrace.chosenCard}
-                        </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 text-xs">
+                      Slag {activeCardPlayTrace.context.trickNumber} ·{' '}
+                      {activeCardPlayTrace.context.seat}:{' '}
+                      <span className="font-mono text-emerald-800">
+                        {activeCardPlayTrace.chosenCard}
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-600 mt-0.5">
-                      {DUTCH_ROLE_LABELS[activeCardPlayTrace.context.dutchRole]} ·{' '}
-                      <span className="font-mono text-slate-700">
-                        {activeCardPlayTrace.matchedRuleId}
-                      </span>
+                      {DUTCH_ROLE_LABELS[activeCardPlayTrace.context.dutchRole]}
+                      {effectiveMode === 'developer' && (
+                        <>
+                          {' · '}
+                          <span className="font-mono text-slate-700">
+                            {activeCardPlayTrace.matchedRuleId}
+                          </span>
+                          {' · '}
+                          <span className="font-mono text-slate-500">
+                            {activeCardPlayTrace.decisionSource}
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-700 shrink-0">
-                    <Radio className="w-3 h-3 text-emerald-700" />
-                    {SIGNAL_SYSTEM_LABELS[activeSignalConvention]}
-                  </span>
+
+                  {effectiveMode !== 'speler' && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-700 shrink-0 whitespace-nowrap">
+                      <Radio className="w-3 h-3 text-emerald-700" />
+                      {SIGNAL_SYSTEM_LABELS[activeSignalConvention]}
+                    </span>
+                  )}
                 </div>
 
-                {matchedPlayRule && (
-                  <div className="text-[11px] text-slate-700">
-                    <strong className="text-slate-900">{matchedPlayRule.name}:</strong>{' '}
-                    {matchedPlayRule.description}
+                {/* Spelervriendelijke uitleg in alle modi */}
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold text-slate-900">
+                    Waarom deze kaart?
+                  </div>
+                  <p className="text-xs text-slate-800 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
+                    {activeCardPlayTrace.trainerExplanation}
+                  </p>
+                </div>
+
+                {/* Trainer & Dev: leesbare regelnaam & toelichting */}
+                {effectiveMode !== 'speler' && matchedPlayRule && (
+                  <div className="text-[11px] text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong className="text-slate-900">
+                      Conventie: {matchedPlayRule.name}
+                    </strong>
+                    <div className="text-slate-600 mt-0.5">
+                      {matchedPlayRule.description}
+                    </div>
                   </div>
                 )}
 
-                <p className="text-xs text-slate-800 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
-                  {activeCardPlayTrace.trainerExplanation}
-                </p>
-
                 {/* Signaal & DDS-notities */}
                 <div className="grid grid-cols-1 gap-2">
-                  <div className="p-2.5 rounded-lg bg-sky-50/70 border border-sky-200">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-sky-900">
-                      Signaalbetekenis ({activeCardPlayTrace.signalMeaning})
+                  {(activeCardPlayTrace.signalMeaning !== 'NONE' ||
+                    effectiveMode === 'developer') && (
+                    <div className="p-2.5 rounded-lg bg-sky-50/70 border border-sky-200">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-sky-900">
+                        {effectiveMode === 'developer'
+                          ? `Signaalbetekenis (${activeCardPlayTrace.signalMeaning})`
+                          : 'Signaal aan partner'}
+                      </div>
+                      <div className="text-[11px] text-sky-950 font-medium mt-0.5">
+                        {
+                          SIGNAL_MEANING_SPELER_LABELS[
+                            activeCardPlayTrace.signalMeaning
+                          ]
+                        }
+                      </div>
                     </div>
-                    <div className="text-[11px] text-sky-950 font-medium mt-0.5">
-                      {SIGNAL_MEANING_LABELS[activeCardPlayTrace.signalMeaning]}
-                    </div>
-                  </div>
+                  )}
 
-                  {((activeCardPlayTrace.notes && activeCardPlayTrace.notes.length > 0) ||
-                    (activeCardPlayTrace.ddsOptimalCards &&
+                  {((activeCardPlayTrace.notes &&
+                    activeCardPlayTrace.notes.length > 0) ||
+                    (effectiveMode === 'developer' &&
+                      activeCardPlayTrace.ddsOptimalCards &&
                       activeCardPlayTrace.ddsOptimalCards.length > 0)) && (
                     <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-1">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-900">
-                        DDS-evaluatie
+                        Effect op het resultaat
                       </div>
                       {activeCardPlayTrace.notes &&
                         activeCardPlayTrace.notes.map((note, idx) => (
@@ -366,7 +443,8 @@ export function AnalyseSidebar({
                             {note}
                           </div>
                         ))}
-                      {activeCardPlayTrace.ddsOptimalCards &&
+                      {effectiveMode === 'developer' &&
+                        activeCardPlayTrace.ddsOptimalCards &&
                         activeCardPlayTrace.ddsOptimalCards.length > 0 && (
                           <div className="text-[11px] font-mono text-emerald-900">
                             DDS optimaal:{' '}
@@ -379,49 +457,59 @@ export function AnalyseSidebar({
                   )}
                 </div>
 
-                {/* Kandidaten */}
-                {activeCardPlayTrace.candidates.length > 0 && (
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-semibold text-slate-700">
-                      Overwogen kaarten ({activeCardPlayTrace.candidates.length})
-                    </div>
-                    <div className="space-y-1">
-                      {activeCardPlayTrace.candidates.map((cand, idx) => (
-                        <div
-                          key={`${cand.card}-${idx}`}
-                          className={`px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-2 ${
-                            cand.card === activeCardPlayTrace.chosenCard
-                              ? 'bg-emerald-50 border-emerald-300'
-                              : 'bg-white border-slate-200'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-mono font-bold text-slate-900 shrink-0">
-                              {cand.card}
-                            </span>
-                            <span className="text-[11px] text-slate-700 truncate">
-                              {cand.reason}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-600 shrink-0 tabular-nums">
-                            {cand.expectedTricks !== undefined && (
-                              <span className="font-semibold text-emerald-800">
-                                {cand.expectedTricks} sl.
+                {/* Trainer & Dev: Alternatieve speelwijzen */}
+                {effectiveMode !== 'speler' &&
+                  activeCardPlayTrace.candidates.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[11px] font-semibold text-slate-700">
+                        Alternatieve speelwijzen (
+                        {activeCardPlayTrace.candidates.length})
+                      </div>
+                      <div className="space-y-1">
+                        {activeCardPlayTrace.candidates.map((cand, idx) => (
+                          <div
+                            key={`${cand.card}-${idx}`}
+                            className={`px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-2 ${
+                              cand.card === activeCardPlayTrace.chosenCard
+                                ? 'bg-emerald-50 border-emerald-300'
+                                : 'bg-white border-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-mono font-bold text-slate-900 shrink-0">
+                                {cand.card}
                               </span>
-                            )}
-                            {effectiveMode === 'developer' && (
-                              <span>score {cand.score}</span>
-                            )}
+                              <span className="text-[11px] text-slate-700 truncate">
+                                {cand.reason}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 font-mono text-[10px] text-slate-600 shrink-0 tabular-nums">
+                              {cand.expectedTricks !== undefined && (
+                                <span className="font-semibold text-emerald-800">
+                                  {cand.expectedTricks} sl.
+                                </span>
+                              )}
+                              {effectiveMode === 'developer' && (
+                                <span>score {cand.score}</span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+
+                {effectiveMode === 'developer' &&
+                  activeCardPlayTrace.developerSummary && (
+                    <div className="px-2.5 py-1.5 rounded bg-slate-900 text-slate-200 font-mono text-[10px]">
+                      {activeCardPlayTrace.developerSummary}
+                    </div>
+                  )}
               </div>
             ) : (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 text-xs">
-                Klik een kaart in de slagentabel of stap door de replay om de afspel-trace te bekijken.
+                Klik een kaart in de slagentabel of stap door de replay om de
+                uitleg te bekijken.
               </div>
             )}
           </div>
@@ -446,75 +534,100 @@ export function AnalyseSidebar({
                 className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-bold text-slate-900 text-xs">
-                      Bod: {activeBiddingTrace.selectedBid.bid} ({activeBiddingTrace.seat})
+                      Bod: {activeBiddingTrace.selectedBid.bid} (
+                      {activeBiddingTrace.seat})
                     </div>
-                    <div className="text-[11px] font-mono text-slate-600">
-                      {activeBiddingTrace.selectedBid.triggeringRuleId}
-                    </div>
+                    {effectiveMode === 'trainer' && matchedBiddingRuleName && (
+                      <div className="text-[11px] text-slate-600">
+                        Biedafspraak: {matchedBiddingRuleName}
+                      </div>
+                    )}
+                    {effectiveMode === 'developer' && (
+                      <div className="text-[11px] font-mono text-slate-600">
+                        {activeBiddingTrace.selectedBid.triggeringRuleId}
+                      </div>
+                    )}
                   </div>
-                  <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+                  <span className="font-mono text-[11px] text-slate-600 tabular-nums shrink-0">
                     Bod {(resolvedBidIndex ?? 0) + 1}/{biddingTraces.length}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-800 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
-                  {activeBiddingTrace.selectedBid.humanExplanation}
-                </p>
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold text-slate-900">
+                    Waarom dit bod?
+                  </div>
+                  <p className="text-xs text-slate-800 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
+                    {activeBiddingTrace.selectedBid.humanExplanation}
+                  </p>
+                </div>
 
                 {/* Hand-evaluatie */}
                 <div className="grid grid-cols-4 gap-1.5 text-center">
                   <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">HCP</div>
+                    <div className="text-[10px] text-slate-500 font-semibold">
+                      HCP
+                    </div>
                     <div className="font-mono font-bold text-slate-900 tabular-nums">
                       {activeBiddingTrace.handEvaluation.hcp}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">ZAR</div>
+                    <div className="text-[10px] text-slate-500 font-semibold">
+                      ZAR
+                    </div>
                     <div className="font-mono font-bold text-slate-900 tabular-nums">
                       {activeBiddingTrace.handEvaluation.zarPoints}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">Vorm</div>
+                    <div className="text-[10px] text-slate-500 font-semibold">
+                      Vorm
+                    </div>
                     <div className="font-mono font-bold text-slate-900 tabular-nums">
                       {activeBiddingTrace.handEvaluation.distribution.join('-')}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">Slagen</div>
+                    <div className="text-[10px] text-slate-500 font-semibold">
+                      Slagen
+                    </div>
                     <div className="font-mono font-bold text-slate-900 tabular-nums">
                       {activeBiddingTrace.handEvaluation.playTricks}
                     </div>
                   </div>
                 </div>
 
-                {activeBiddingTrace.rejectedAlternativeBids.length > 0 && (
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-semibold text-slate-700">
-                      Afgewezen alternatieven
-                    </div>
-                    {activeBiddingTrace.rejectedAlternativeBids.map((alt, i) => (
-                      <div
-                        key={i}
-                        className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 flex items-start gap-2 text-[11px]"
-                      >
-                        <span className="font-mono font-bold text-slate-900 shrink-0">
-                          {alt.bid}
-                        </span>
-                        <span className="text-slate-600">{alt.reason}</span>
+                {effectiveMode !== 'speler' &&
+                  activeBiddingTrace.rejectedAlternativeBids.length > 0 && (
+                    <div className="space-y-1">
+                      <div className="text-[11px] font-semibold text-slate-700">
+                        Afgewezen alternatieven
                       </div>
-                    ))}
-                  </div>
-                )}
+                      {activeBiddingTrace.rejectedAlternativeBids.map(
+                        (alt, i) => (
+                          <div
+                            key={i}
+                            className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 flex items-start gap-2 text-[11px]"
+                          >
+                            <span className="font-mono font-bold text-slate-900 shrink-0">
+                              {alt.bid}
+                            </span>
+                            <span className="text-slate-600">{alt.reason}</span>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
 
                 {effectiveMode === 'developer' &&
                   activeBiddingTrace.consideredRules.length > 0 && (
                     <div className="space-y-1 pt-1 border-t border-slate-200">
                       <div className="text-[11px] font-semibold text-slate-700">
-                        Geëvalueerde regels ({activeBiddingTrace.consideredRules.length})
+                        Geëvalueerde regels (
+                        {activeBiddingTrace.consideredRules.length})
                       </div>
                       <div className="max-h-36 overflow-y-auto space-y-1">
                         {activeBiddingTrace.consideredRules.map((rule, idx) => (
@@ -536,7 +649,8 @@ export function AnalyseSidebar({
               </div>
             ) : (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 text-xs">
-                Klik op een bod in de veilingtabel hierboven om de bied-trace te bekijken.
+                Klik op een bod in de veilingtabel hierboven om de uitleg te
+                bekijken.
               </div>
             )}
           </div>
@@ -561,16 +675,26 @@ export function AnalyseSidebar({
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
                   <div>
-                    Leider: <strong className="text-slate-900">{game.leider ?? '—'}</strong>
+                    Leider:{' '}
+                    <strong className="text-slate-900">
+                      {game.leider ?? '—'}
+                    </strong>
                   </div>
                   <div>
-                    Slagen: <strong className="text-slate-900 tabular-nums">{game.tricksMade} / 13</strong>
+                    Slagen:{' '}
+                    <strong className="text-slate-900 tabular-nums">
+                      {game.tricksMade} / 13
+                    </strong>
                   </div>
                   <div>
-                    Gever: <strong className="text-slate-900">{game.gever}</strong>
+                    Gever:{' '}
+                    <strong className="text-slate-900">{game.gever}</strong>
                   </div>
                   <div>
-                    Kwetsbaar: <strong className="text-slate-900">{game.vulnerability}</strong>
+                    Kwetsbaar:{' '}
+                    <strong className="text-slate-900">
+                      {game.vulnerability}
+                    </strong>
                   </div>
                 </div>
               </div>
