@@ -213,6 +213,12 @@ Status: actief
 Bron: sessie 116
 Besluit: Default opening-cursor voor `activeerAnalyseNaSpel` en `setActiveGameId` op `cursor: 0`.
 Reden: Direct beginhanden zien en vanaf slag 1 stappen met behoud van alle traces.
+
+### UI-S117-1
+Status: actief
+Bron: sessie 117
+Besluit: Rotatieknoppen in HandComposer roteren zowel de 4 handen als gefixeerde sleutelkaarten en spelersposities.
+Reden: Voorkomt desynchronisatie na het draaien van lesboekspellen (bijv. uit de NBB Groen-serie).
 <!-- END GENERATED DECISIONS -->
 
 

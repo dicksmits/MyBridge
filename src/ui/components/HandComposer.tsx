@@ -28,7 +28,15 @@ import {
   RANG_NEDERLANDS,
   isRodeKleur,
 } from '../bridgeConstants';
-import { Sliders, Sparkles, RotateCcw, BarChart2, ShieldAlert, Zap } from 'lucide-react';
+import { Sliders, Sparkles, RotateCcw, RotateCw, ArrowUpDown, BarChart2, ShieldAlert, Zap } from 'lucide-react';
+import {
+  roteerHandenKlokgewijs,
+  roteerHandenTegenKlok,
+  draaiHanden180,
+  roteerFixedCardsMapKlokgewijs,
+  roteerFixedCardsMapTegenKlok,
+  draaiFixedCardsMap180,
+} from '../../engine/rotation';
 
 export interface ComposerSessionPayload {
   deal: Deal;
@@ -41,6 +49,7 @@ export interface ComposerSessionPayload {
 }
 
 export interface HandComposerProps {
+  initialDeal?: Deal;
   onStartSessieWithDeal?: (payload: ComposerSessionPayload) => void;
   onSpeelSpelState?: (spelState: SpelState) => void;
   onOpenOpKaartentafel?: (deal: Deal) => void;
@@ -86,6 +95,7 @@ function maakStandaardConstraints(): Record<Speler, PlayerConstraints> {
 }
 
 export function HandComposer({
+  initialDeal,
   onStartSessieWithDeal,
   onSpeelSpelState,
   onOpenOpKaartentafel,
@@ -95,11 +105,12 @@ export function HandComposer({
     () => maakStandaardConstraints()
   );
   const [fixedCardsMap, setFixedCardsMap] = useState<Map<string, Speler>>(new Map());
-  const [generatedDeal, setGeneratedDeal] = useState<Deal | null>(null);
+  const [generatedDeal, setGeneratedDeal] = useState<Deal | null>(initialDeal ?? null);
   const [foutmelding, setFoutmelding] = useState<string | null>(null);
 
-  // Initialiseer een eerste deal bij eerste render
+  // Initialiseer een eerste deal bij eerste render indien geen initialDeal
   const initieleDeal = useMemo<Deal | null>(() => {
+    if (initialDeal) return initialDeal;
     try {
       return generateDeal({
         players: playerConstraints,
@@ -107,9 +118,27 @@ export function HandComposer({
     } catch {
       return null;
     }
-  }, []);
+  }, [initialDeal]);
 
   const actieveDeal = generatedDeal ?? initieleDeal;
+
+  const handleRotateCw = () => {
+    if (!actieveDeal) return;
+    setGeneratedDeal(roteerHandenKlokgewijs(actieveDeal));
+    setFixedCardsMap((prev) => roteerFixedCardsMapKlokgewijs(prev));
+  };
+
+  const handleRotateCcw = () => {
+    if (!actieveDeal) return;
+    setGeneratedDeal(roteerHandenTegenKlok(actieveDeal));
+    setFixedCardsMap((prev) => roteerFixedCardsMapTegenKlok(prev));
+  };
+
+  const handleRotate180 = () => {
+    if (!actieveDeal) return;
+    setGeneratedDeal(draaiHanden180(actieveDeal));
+    setFixedCardsMap((prev) => draaiFixedCardsMap180(prev));
+  };
 
   const handleUpdateHcpMin = (val: number) => {
     setPlayerConstraints((prev) => ({
@@ -584,6 +613,44 @@ export function HandComposer({
                   </button>
                 )}
               </div>
+            </div>
+
+            {/* Rotatie Toolbar */}
+            <div
+              data-testid="composer-rotation-toolbar"
+              className="flex flex-wrap items-center gap-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200"
+            >
+              <span className="text-xs font-bold text-slate-700">Handen Draaien:</span>
+              <button
+                type="button"
+                data-testid="composer-rotate-cw-btn"
+                onClick={handleRotateCw}
+                disabled={!actieveDeal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
+              >
+                <RotateCw className="w-3.5 h-3.5 text-emerald-700" />
+                <span>Draai 90° rechtsom</span>
+              </button>
+              <button
+                type="button"
+                data-testid="composer-rotate-ccw-btn"
+                onClick={handleRotateCcw}
+                disabled={!actieveDeal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-emerald-700" />
+                <span>Draai 90° linksom</span>
+              </button>
+              <button
+                type="button"
+                data-testid="composer-rotate-180-btn"
+                onClick={handleRotate180}
+                disabled={!actieveDeal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
+              >
+                <ArrowUpDown className="w-3.5 h-3.5 text-emerald-700" />
+                <span>Draai 180° (NZ ↔ OW)</span>
+              </button>
             </div>
 
             {/* Vierhanden Grid Layout (Noord top, West/Oost mid, Zuid bottom) */}

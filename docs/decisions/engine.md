@@ -90,5 +90,11 @@ Status: actief
 Bron: sessie 116
 Besluit: `bepaalNbbAdvancerBod` toetst aan hoogste bod (Law 18E / Law 27).
 Reden: Voorkomt ontoelaatbare onvoldoende biedingen.
+
+### ENG-S117-1
+Status: actief
+Bron: sessie 117
+Besluit: Rotatiefuncties in `src/engine/rotation.ts` ontworpen als pure functies die input ongemuteerd laten (Grondregel B10).
+Reden: Volledige reproduceerbaarheid en testbaarheid.
 <!-- END GENERATED DECISIONS -->
 
