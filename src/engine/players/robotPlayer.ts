@@ -255,14 +255,17 @@ export class RobotSpeler implements SpelerInterface {
     // Gebruik de gelaagde AI-pipeline met inline CardPlayTrace (Wettelijk filter -> Heuristieken -> Analytische hook)
     const { kaart, trace } = await evalueerSpeelKaartMetTrace({
       huidigeSlag,
+      huidigeSlagSpelers: context?.huidigeSlagSpelers,
       legaleKaarten,
       troef: context?.troef ?? this.opties?.troef,
       positie: context?.positie ?? this.positie,
+      deal: context?.deal,
       gespeeldeSlagen: context?.gespeeldeSlagen,
       dummy: context?.dummy,
       dummyPositie: context?.dummyPositie,
       leiderPositie: context?.leiderPositie,
       analytischeKiezer,
+      ddsOpties: context?.ddsOpties ?? this.opties?.ddsOpties,
       biedverloop: context?.biedverloop,
       planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
       signalSystem: context?.signalSystem ?? this.opties?.signalSystem,

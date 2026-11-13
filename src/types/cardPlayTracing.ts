@@ -77,4 +77,6 @@ export interface CardPlayTrace {
   trainerExplanation: string;   // Menselijke bridge-uitleg (zonder spieken)
   developerSummary: string;     // Technische samenvatting incl. DDS/heuristiek
   simulationSummary?: string;   // Compacte samenvatting van simulatie indien gebruikt
+  ddsOptimalCards?: string[];   // DDS-optimale kaarten (bijv. ['♥A', '♥H'])
+  notes?: string[];             // Aanvullende opmerkingen & DDS-evaluatie-inzichten
 }

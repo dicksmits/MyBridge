@@ -114,6 +114,33 @@ export function getSignalSystem(): SignalSystem {
   return state.signalSystem;
 }
 
+export function setCardPlayTraces(
+  traces: readonly CardPlayTrace[],
+  options?: { activeTrickNumber?: number; activeTraceId?: string | null }
+): void {
+  const sorted = [...traces].sort((a, b) => {
+    if (a.context.trickNumber !== b.context.trickNumber) {
+      return a.context.trickNumber - b.context.trickNumber;
+    }
+    return a.context.playIndexInTrick - b.context.playIndexInTrick;
+  });
+
+  const activeTrickNumber =
+    options?.activeTrickNumber ?? sorted[0]?.context.trickNumber ?? 1;
+  const activeTraceId =
+    options?.activeTraceId !== undefined
+      ? options.activeTraceId
+      : (sorted[0]?.id ?? null);
+
+  state = {
+    ...state,
+    traces: sorted,
+    activeTrickNumber,
+    activeTraceId,
+  };
+  emitChange();
+}
+
 export function clearCardPlayTraces(): void {
   state = {
     ...state,

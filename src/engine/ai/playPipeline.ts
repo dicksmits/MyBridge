@@ -28,6 +28,10 @@ import {
   inferPlayRole,
 } from '../bridge/playTracing';
 import type { PlanVanAanpak } from './planVanAanpak';
+import {
+  evalueerKandidatenMetDds,
+  type DdsStrategieOpties,
+} from './ddsStrategy';
 
 export type AnalytischeKiezer = (
   context: SpeelContext
@@ -42,6 +46,7 @@ export interface GespeeldeSlagInfo {
 
 export interface SpeelContext {
   huidigeSlag: readonly Kaart[];
+  huidigeSlagSpelers?: readonly { speler: Speler; kaart: Kaart }[];
   legaleKaarten: readonly Kaart[];
   troef?: Kleur;
   hand?: readonly Kaart[];
@@ -52,6 +57,7 @@ export interface SpeelContext {
   leiderPositie?: Speler;
   gespeeldeSlagen?: readonly GespeeldeSlagInfo[];
   analytischeKiezer?: AnalytischeKiezer;
+  ddsOpties?: DdsStrategieOpties;
   biedverloop?: readonly Bid[];
   planVanAanpak?: PlanVanAanpak;
   signalSystem?: SignalSystem;
@@ -1223,6 +1229,64 @@ function bouwContextSnapshot(context: SpeelContext): PlayContextSnapshot {
   };
 }
 
+async function verrijkTraceMetDds(
+  trace: CardPlayTrace,
+  context: SpeelContext
+): Promise<CardPlayTrace> {
+  const hasDdsInput = Boolean(context.ddsOpties || context.deal);
+  if (!hasDdsInput) {
+    return trace;
+  }
+
+  const ddsEvaluatie = await evalueerKandidatenMetDds(context, context.ddsOpties);
+  if (!ddsEvaluatie) {
+    return trace;
+  }
+
+  const tricksByCard = new Map<string, number>();
+  for (const ev of ddsEvaluatie.evaluaties) {
+    tricksByCard.set(ev.cardString, ev.expectedTricks);
+  }
+
+  const verrijkteKandidaten = trace.candidates.map((cand) => {
+    const expectedTricks = tricksByCard.get(cand.card);
+    return typeof expectedTricks === 'number'
+      ? { ...cand, expectedTricks }
+      : cand;
+  });
+
+  const optimalListStr = ddsEvaluatie.optimaleCardStrings.join(', ');
+  const chosenTricks = tricksByCard.get(trace.chosenCard);
+  const notes: string[] = [...(trace.notes ?? [])];
+
+  notes.push(
+    `DDS-evaluatie (${ddsEvaluatie.maxSlagen} slagen haalbaar): optimaal is ${optimalListStr}.`
+  );
+
+  if (typeof chosenTricks === 'number') {
+    const diff = chosenTricks - ddsEvaluatie.maxSlagen;
+    if (diff === 0) {
+      notes.push(`Gekozen kaart ${trace.chosenCard} is DDS-optimaal (${chosenTricks} slagen).`);
+    } else {
+      notes.push(
+        `Gekozen kaart ${trace.chosenCard} levert ${chosenTricks} slagen op (${diff} t.o.v. DDS-optimaal ${optimalListStr}).`
+      );
+    }
+  }
+
+  const simulationSummary =
+    trace.simulationSummary ??
+    `DDS-evaluatie: optimaal ${optimalListStr} (${ddsEvaluatie.maxSlagen} slagen)`;
+
+  return {
+    ...trace,
+    candidates: verrijkteKandidaten,
+    ddsOptimalCards: [...ddsEvaluatie.optimaleCardStrings],
+    notes,
+    simulationSummary,
+  };
+}
+
 /**
  * Evalueert de kaartkeuze volgens de 3-laags pipeline én genereert inline
  * de bijbehorende CardPlayTrace (Single Source of Truth).
@@ -1276,7 +1340,7 @@ export async function evalueerSpeelKaartMetTrace(
         legaleKaarten.some((k) => zijnKaartenGelijk(k, aanbeveling))
       ) {
         const cardStr = formatCardToTraceString(aanbeveling);
-        const trace: CardPlayTrace = {
+        const basisTrace: CardPlayTrace = {
           id: traceId,
           chosenCard: cardStr,
           decisionSource: 'DDS_SIMULATION',
@@ -1293,7 +1357,8 @@ export async function evalueerSpeelKaartMetTrace(
           developerSummary: `Layer 3 DDS/Monte Carlo choice ${cardStr} (SOLVER_DDS_OPTIMAL).`,
           simulationSummary: `DDS/MC aanbeveling: ${cardStr}`,
         };
-        return { kaart: aanbeveling, trace };
+        const verrijkteTrace = await verrijkTraceMetDds(basisTrace, context);
+        return { kaart: aanbeveling, trace: verrijkteTrace };
       }
     } catch {
       // Bij solver exceptions terugvallen naar Laag 2
@@ -1308,7 +1373,7 @@ export async function evalueerSpeelKaartMetTrace(
   );
   const cardStr = formatCardToTraceString(beslissing.kaart);
 
-  const trace: CardPlayTrace = {
+  const basisTrace: CardPlayTrace = {
     id: traceId,
     chosenCard: cardStr,
     decisionSource: beslissing.decisionSource,
@@ -1323,6 +1388,7 @@ export async function evalueerSpeelKaartMetTrace(
       : {}),
   };
 
+  const trace = await verrijkTraceMetDds(basisTrace, context);
   return { kaart: beslissing.kaart, trace };
 }
 

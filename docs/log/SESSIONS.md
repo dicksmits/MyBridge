@@ -130,5 +130,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 110 | Biedmotor & Traceability: NBB Blauw Lesbrief 1 (Reverse bieden) | bidding-ai | 10 | – |
 | 111 | Fase 3: Card Play Tracing & Inspector (Stap 3A: Kern-datamodel, CardPlayRuleCatalog en Engine-tracing) | play-ai-dds | 13 | – |
 | 112 | Fase 3: Card Play Tracing & Inspector (Stap 3B: Store-koppeling, Signaleer-instelling & Card Play Inspector UI) | play-ai-dds | 9 | – |
+| 113 | Datakoppeling & Nakaarten-state: Volledige Bied- & Afspel-traces achteraf, Slag-replay & DDS-zichtbaarheid | play-ai-dds | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

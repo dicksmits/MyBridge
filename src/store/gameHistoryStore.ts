@@ -1,5 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { CompletedGame } from '../types/gameHistory';
+import {
+  activeerAnalyseNaSpel,
+  laadSpelVoorAnalyse,
+  resetAnalyse,
+  sluitAnalyse,
+} from './analyseStore';
 
 type Listener = () => void;
 
@@ -40,6 +46,7 @@ export function addCompletedGame(game: CompletedGame): void {
     games: [game, ...state.games.filter((g) => g.id !== game.id)],
     activeGameId: game.id,
   };
+  activeerAnalyseNaSpel(game);
   emitChange();
 }
 
@@ -61,6 +68,14 @@ export function setActiveGameId(id: string | null): void {
       ...state,
       activeGameId: id,
     };
+    if (id === null) {
+      sluitAnalyse();
+    } else {
+      const matched = state.games.find((g) => g.id === id);
+      if (matched) {
+        laadSpelVoorAnalyse(matched);
+      }
+    }
     emitChange();
   }
 }
@@ -70,6 +85,7 @@ export function clearGameHistory(): void {
     games: [],
     activeGameId: null,
   };
+  resetAnalyse();
   emitChange();
 }
 

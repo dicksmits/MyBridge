@@ -97,5 +97,17 @@ Status: actief
 Bron: sessie 112
 Besluit: `GameTable.tsx` leegt `cardPlayTraceStore` bij nieuw bord en bewaart een kopie in `CompletedGame.cardPlayTraces`.
 Reden: Voorkomt trace-lekkage tussen spellen.
+
+### PLAY-S113-1
+Status: actief
+Bron: sessie 113
+Besluit: `verrijkTraceMetDds` voegt DDS-evaluaties en `notes` toe op Laag 2-beslissingen zonder de gekozen kaart of `matchedRuleId` te overschrijven.
+Reden: Spelers zien altijd wat DDS-optimaal was én waarom een bridgeconventie of heuristiek koos.
+
+### PLAY-S113-2
+Status: actief
+Bron: sessie 113
+Besluit: `SlagVoltooid` legt expliciet de uitgespeelde kaartvolgorde (`kaarten`) vast voor `CompletedTrick.uitkomst`.
+Reden: Vaste `N/O/Z/W`-iteratie verloor wie de slag uitkwam bij replay.
 <!-- END GENERATED DECISIONS -->
 

@@ -51,6 +51,7 @@ import {
   setSignalSystem as setStoreSignalSystem,
   useCardPlayTracing,
 } from '../../store/cardPlayTraceStore';
+import { resetAnalyse } from '../../store/analyseStore';
 import { ClaimModal, berekenResterendeSlagen } from './ClaimModal';
 import {
   evalueerClaim,
@@ -190,13 +191,13 @@ function converteerNaarBiedCalls(
 
 function biedCallToBid(call: BiedCall): Bid {
   if (call.callType === 'pass') {
-    return { type: BodType.Pas, alert: call.alert, uitleg: call.uitleg };
+    return { type: BodType.Pas, speler: call.bieder, alert: call.alert, uitleg: call.uitleg, trace: call.trace };
   }
   if (call.callType === 'double') {
-    return { type: BodType.Double, alert: call.alert, uitleg: call.uitleg };
+    return { type: BodType.Double, speler: call.bieder, alert: call.alert, uitleg: call.uitleg, trace: call.trace };
   }
   if (call.callType === 'redouble') {
-    return { type: BodType.Redouble, alert: call.alert, uitleg: call.uitleg };
+    return { type: BodType.Redouble, speler: call.bieder, alert: call.alert, uitleg: call.uitleg, trace: call.trace };
   }
   const kleurMap: Record<BodKleur, BiedKleur> = {
     clubs: BiedKleur.Klaveren,
@@ -209,8 +210,10 @@ function biedCallToBid(call: BiedCall): Bid {
     type: BodType.Bod,
     niveau: call.bod?.niveau ?? 1,
     kleur: call.bod ? kleurMap[call.bod.kleur] : BiedKleur.SansAtout,
+    speler: call.bieder,
     alert: call.alert,
     uitleg: call.uitleg,
+    trace: call.trace,
   };
 }
 
@@ -367,6 +370,7 @@ export function GameTable({
 
     const activeSignal = preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW';
     clearCardPlayTraces();
+    resetAnalyse();
     actieveSlagKaartenRef.current = [];
 
     const botNorth = new RobotSpeler('bot-n', 'Robot Noord', 'north', {
@@ -481,6 +485,10 @@ export function GameTable({
         },
         onSlagVoltooid: async (slag: SlagVoltooid) => {
           if (!isGeannuleerd) {
+            const vastgelegdeVolgorde =
+              slag.kaarten && slag.kaarten.length > 0
+                ? slag.kaarten
+                : [...actieveSlagKaartenRef.current];
             actieveSlagKaartenRef.current = [];
             const winnaarNl = SPELER_EN_TO_NL[slag.winnaar];
             const isNz = winnaarNl === 'Noord' || winnaarNl === 'Zuid';
@@ -490,19 +498,26 @@ export function GameTable({
             }));
             setOverrideAanDeBeurt(winnaarNl);
 
-            // Registreer slag voor analyse in gameHistory
-            const kaartenInSlag: CompletedTrickCard[] = (['north', 'east', 'south', 'west'] as const)
-              .filter((sp) => slag.bieders[sp] !== null)
-              .map((sp) => ({
-                speler: SPELER_EN_TO_NL[sp],
-                kaart: slag.bieders[sp]!,
-              }));
+            // Registreer slag in exacte uitgespeelde volgorde voor analyse in gameHistory
+            const kaartenInSlag: CompletedTrickCard[] =
+              vastgelegdeVolgorde.length > 0
+                ? vastgelegdeVolgorde.map((item) => ({
+                    speler: SPELER_EN_TO_NL[item.speler],
+                    kaart: item.kaart,
+                  }))
+                : (['north', 'east', 'south', 'west'] as const)
+                    .filter((sp) => slag.bieders[sp] !== null)
+                    .map((sp) => ({
+                      speler: SPELER_EN_TO_NL[sp],
+                      kaart: slag.bieders[sp]!,
+                    }));
 
             const completedTrick: CompletedTrick = {
               slagNummer: voltooideSlagenRef.current.length + 1,
               leadKleur: slag.voorgespeeldeKleur,
               troefKleur: slag.troef ?? null,
               winnaar: winnaarNl,
+              uitkomst: kaartenInSlag[0]?.speler,
               kaarten: kaartenInSlag,
             };
             voltooideSlagenRef.current.push(completedTrick);
@@ -716,6 +731,7 @@ export function GameTable({
     voltooideSlagenRef.current = [];
     actieveSlagKaartenRef.current = [];
     clearCardPlayTraces();
+    resetAnalyse();
     setIsCardPlayInspectorOpen(false);
     heeftSpelOpgeslagenRef.current = false;
     spelIdRef.current = `game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -800,6 +816,7 @@ export function GameTable({
         leadKleur: bijgewerkteSlag[0].kaart.kleur,
         troefKleur: veilingStatus.troef,
         winnaar: winnaarNl,
+        uitkomst: bijgewerkteSlag[0]?.speler as 'Noord' | 'Oost' | 'Zuid' | 'West',
         kaarten: bijgewerkteSlag.map((b) => ({
           speler: b.speler as 'Noord' | 'Oost' | 'Zuid' | 'West',
           kaart: b.kaart,
@@ -948,6 +965,32 @@ export function GameTable({
         tricks: slagenVoorLeider,
       });
 
+      const geverIdx = SPELERS_NL.indexOf(gever);
+      const biddingTraces: BiddingTrace[] = [];
+      const verrijktBiedverloop: Bid[] = biedingen.map((bod, idx) => {
+        const spelerNl = SPELERS_NL[(geverIdx + idx) % 4];
+        const spelerEn = bod.speler ?? SPELER_NL_TO_EN[spelerNl];
+        if (bod.trace) {
+          biddingTraces.push(bod.trace as BiddingTrace);
+          return bod;
+        }
+        const spelerHand = deal[spelerEn];
+        if (spelerHand && spelerHand.length > 0) {
+          try {
+            const ctx = bepaalBiedContext(biedingen.slice(0, idx), {
+              speler: spelerEn,
+              dealer: SPELER_NL_TO_EN[gever],
+            });
+            const generatedTrace = kiesBiedingMetTrace(spelerHand, ctx).trace;
+            biddingTraces.push(generatedTrace);
+            return { ...bod, speler: spelerEn, trace: generatedTrace };
+          } catch {
+            // Fallback als mock-hand incompleet is
+          }
+        }
+        return bod;
+      });
+
       const completedGame: CompletedGame = {
         id: spelIdRef.current,
         timestamp: Date.now(),
@@ -964,7 +1007,8 @@ export function GameTable({
           south: deal.south,
           west: deal.west,
         },
-        biedverloop: [...biedingen],
+        biedverloop: verrijktBiedverloop,
+        biddingTraces,
         slagen: [...voltooideSlagenRef.current],
         gever,
         cardPlayTraces: [...getCardPlayTraces()],

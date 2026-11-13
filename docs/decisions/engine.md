@@ -61,6 +61,10 @@ Besluit: De engine accepteert zowel TypeScript Kaart/Speler types als mensvriend
 
 Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
 <!-- BEGIN GENERATED DECISIONS -->
-(nog geen besluiten vanaf sessie 96)
+### ENG-S113-1
+Status: actief
+Bron: sessie 113
+Besluit: `analyseStore` gescheiden gehouden als reactieve facade rond pure `reconstructAnalyseMoment`.
+Reden: Testbaarheid zonder DOM en directe voorbereiding op het nieuwe Analyse-scherm in Sessie 114.
 <!-- END GENERATED DECISIONS -->
 

@@ -3,6 +3,7 @@ import type { Bid, FinalContract } from './bidding';
 import type { Kleur } from './cards';
 import type { Vulnerability } from './dealer';
 import type { CardPlayTrace } from './cardPlayTracing';
+import type { BiddingTrace } from '../engine/bridge/tracing';
 
 export type SpelerWindrichting = 'Noord' | 'Oost' | 'Zuid' | 'West';
 
@@ -16,6 +17,7 @@ export interface CompletedTrick {
   leadKleur: Kleur;
   troefKleur: Kleur | null;
   winnaar: SpelerWindrichting;
+  uitkomst?: SpelerWindrichting;
   kaarten: CompletedTrickCard[];
 }
 
@@ -38,6 +40,7 @@ export interface CompletedGame {
     [speler: string]: Card[];
   };
   biedverloop: Bid[];
+  biddingTraces?: BiddingTrace[];
   slagen: CompletedTrick[];
   gever: SpelerWindrichting;
   cardPlayTraces?: CardPlayTrace[];

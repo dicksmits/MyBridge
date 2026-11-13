@@ -46,6 +46,8 @@ export interface SlagVoltooid {
     east: Kaart | null;
     west: Kaart | null;
   };
+  kaarten?: Array<{ speler: Speler; kaart: Kaart }>;
+  uitkomer?: Speler;
   voorgespeeldeKleur: Kleur;
   troef?: Kleur;
   winnaar: Speler;
@@ -308,7 +310,7 @@ export class GameTable {
         biedContext
       );
 
-      // Verwerk bod naar BiedCall inclusief alert en uitleg (WBF Law 40)
+      // Verwerk bod naar BiedCall inclusief alert, uitleg (WBF Law 40) en trace
       let call: BiedCall;
       if (gekozenBod.type === BodType.Pas) {
         call = {
@@ -317,6 +319,7 @@ export class GameTable {
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
           analyse: gekozenBod.analyse,
+          trace: gekozenBod.trace,
         };
       } else if (gekozenBod.type === BodType.Double) {
         call = {
@@ -325,6 +328,7 @@ export class GameTable {
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
           analyse: gekozenBod.analyse,
+          trace: gekozenBod.trace,
         };
       } else if (gekozenBod.type === BodType.Redouble) {
         call = {
@@ -333,6 +337,7 @@ export class GameTable {
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
           analyse: gekozenBod.analyse,
+          trace: gekozenBod.trace,
         };
       } else {
         const bodKleur = BODKLEUR_MAP[gekozenBod.kleur as BiedKleur] ?? 'notrump';
@@ -347,6 +352,7 @@ export class GameTable {
           alert: gekozenBod.alert,
           uitleg: gekozenBod.uitleg,
           analyse: gekozenBod.analyse,
+          trace: gekozenBod.trace,
         };
       }
 
@@ -443,6 +449,8 @@ export class GameTable {
           {
             troef: troefKleur,
             positie: actieveSpeler,
+            deal: this.deal,
+            huidigeSlagSpelers: [...huidigeSlag],
             gespeeldeSlagen: this.slagen,
             dummy: dummyHand ? [...dummyHand] : undefined,
             dummyPositie: dummyPos,
@@ -493,6 +501,8 @@ export class GameTable {
 
       const slagVoltooid: SlagVoltooid = {
         bieders: slagObj,
+        kaarten: [...huidigeSlag],
+        uitkomer: huidigeSlag[0].speler,
         voorgespeeldeKleur: voorgespeeld,
         troef: troefKleur,
         winnaar: winnaarResult.winnaar,

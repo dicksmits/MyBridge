@@ -106,6 +106,7 @@ export interface BiedCall {
   alert?: boolean;
   uitleg?: string;
   analyse?: BiedAnalyse;
+  trace?: unknown;
 }
 
 export interface FinalContract {
