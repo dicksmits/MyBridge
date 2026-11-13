@@ -102,5 +102,11 @@ Status: actief
 Bron: sessie 118
 Besluit: NBB '93 Multiplex schema's geïmplementeerd als pure generatoren volgens officiële NBB clubavondstandaarden.
 Reden: Nauwkeurige simulatie van reguliere Nederlandse parencompetities.
+
+### ENG-S119-1
+Status: actief
+Bron: sessie 119
+Besluit: SA-speelplananalyse toegevoegd als pure engine module.
+Reden: Ondersteuning van menselijke speelplanheuristieken voor robots in SA-contracten.
 <!-- END GENERATED DECISIONS -->
 

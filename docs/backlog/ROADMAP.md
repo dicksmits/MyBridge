@@ -57,83 +57,90 @@ Flexibiliteit in hoe je wilt spelen: van trainingssessie tot harde competitie.
 
 Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische route van afwisselende fasen. Statusregels: ✅ klaar, ◐ deels, ⬜ open; het sessiebereik verwijst naar `docs/log/SESSIONS.md`.
 
-1. **Fase 1: Fundament & Educatieve Blokken** — ✅ verdedigende conventies (sessie 75–79), ✅ NBB-lesbrief Groen 1 (sessie 89), ✅ Hand Composer (sessie 90–92); ▶ doorlopend: bied-AI en afspel-AI verder ontwikkelen
+**Fase 1: Fundament & Educatieve Blokken** — ✅ verdedigende conventies (sessie 75–79), ✅ NBB-lesbrief Groen 1 (sessie 89), ✅ Hand Composer (sessie 90–92); ▶ doorlopend: bied-AI en afspel-AI verder ontwikkelen
 
-   - Afronden van de lopende serie verdedigende conventies (Lebensohl, zwakke twee storingen) — *maximaal 5 sessies achter elkaar*. **Afgerond in sessie 75–79.**
-   - Verdere "educatie" van biedmotor en afspel AI:
-     - Het doorontwikkelen van de biedmotor voor geavanceerde biedsystemen en correcties. 
-       Hiervoor is een manier om te traceren waarom biedbeslissingen gedaan zijn cruciaal.
-     - Het trainen en verrijken van de afspel-AI en beslisbomenen het maken van speelplannen, zodat robots en analyses nog realistischer en menselijker opereren in de Kaartentafel.
-       Hiervoor is een manier om te traceren waarom afspeelbeslissingen gedaan zijn cruciaal
-       Ontwerp en uitvoering gestart: zie docs/architecture/TRACING ARCHITECTURE
-   - Mens en 3 robots vergelijken met 4 robots
+- Afronden van de lopende serie verdedigende conventies (Lebensohl, zwakke twee storingen) — *maximaal 5 sessies achter elkaar*. **Afgerond in sessie 75–79.**
+- Verdere "educatie" van biedmotor en afspel AI:
+  - Het doorontwikkelen van de biedmotor voor geavanceerde biedsystemen en correcties. 
+    Hiervoor is een manier om te traceren waarom biedbeslissingen gedaan zijn cruciaal.
+  - Het trainen en verrijken van de afspel-AI en beslisbomenen het maken van speelplannen, zodat robots en analyses nog realistischer en menselijker opereren in de Kaartentafel.
+    Hiervoor is een manier om te traceren waarom afspeelbeslissingen gedaan zijn cruciaal
+    Ontwerp en uitvoering gestart: zie docs/architecture/TRACING ARCHITECTURE
+- Mens en 3 robots vergelijken met 4 robots
 
-2. **Fase 2: Data-integriteit & Kaartenscherm Verrijking** — ◐ basis klaar (sessie 80–82: PBN-export, importers `.lin`/`.dlm`/`.rrs`, Kaartenscherm als analysehub); aanvullend ✅ claim-logica en DDS-adjudicatie (sessie 88). Open: PBN-export verder verrijken, slagenverloop en DDS-labels op de Kaartentafel (zie `TODO_UI.md`)
+**Fase 2: Data-integriteit & Kaartenscherm Verrijking** — ◐ basis klaar (sessie 80–82: PBN-export, importers `.lin`/`.dlm`/`.rrs`, Kaartenscherm als analysehub); aanvullend ✅ claim-logica en DDS-adjudicatie (sessie 88). Open: PBN-export verder verrijken, slagenverloop en DDS-labels op de Kaartentafel (zie `TODO_UI.md`)
 
-   - Volledige PBN-export (bied- en spelverloop), importer-onderzoek (`.lin`, `.dlm`, `.rrs`) en het stroomlijnen van het Kaartenscherm voor analyse.
+- Volledige PBN-export (bied- en spelverloop), importer-onderzoek (`.lin`, `.dlm`, `.rrs`) en het stroomlijnen van het Kaartenscherm voor analyse.
 
-3. **Fase 3: Biedsysteembeheer & Systeemkaarten UI** — ⬜ nog niet gestart (de nieuwe conventiestructuur is nog niet gekoppeld aan het Biedsystemen-scherm)
+**Fase 3: Biedsysteembeheer & Systeemkaarten UI** — ⬜ nog niet gestart (de nieuwe conventiestructuur is nog niet gekoppeld aan het Biedsystemen-scherm)
 
-   - Het Biedsystemen-scherm koppelen aan de `responseTree`-conventies, instelbaarheid per systeem (zoals DONT vs Multi-Landy), en het inzien van systeemkaarten aan de speeltafel.
+- Het Biedsystemen-scherm koppelen aan de `responseTree`-conventies, instelbaarheid per systeem (zoals DONT vs Multi-Landy), en het inzien van systeemkaarten aan de speeltafel.
 
-   - **Open vragen** (eerst uitzoeken, daarna in een aantal series uitvoeren; oorspronkelijke wens van 2026-11-08):
+- **Open vragen** (eerst uitzoeken, daarna in een aantal series uitvoeren; oorspronkelijke wens van 2026-11-08):
 
-     - Welke biedsystemen worden gebundeld, en hoe past de speler ze aan (met conventies)?
-     - Welk systeem spelen de OW-robots?
-     - Hoe brengt een menselijke speler zijn systeemkaart naar MyBridge, en waar wordt die opgeslagen?
-     - Hoe werkt het bij een mix van mensen en robots, en bij een toernooi met bijvoorbeeld 6 tafels?
-     - Hoe en wanneer mag een speler de systeemkaart van een andere speler (mens of robot) opvragen (WBF Law)?
+  - Welke biedsystemen worden gebundeld, en hoe past de speler ze aan (met conventies)?
+  - Welk systeem spelen de OW-robots?
+  - Hoe brengt een menselijke speler zijn systeemkaart naar MyBridge, en waar wordt die opgeslagen?
+  - Hoe werkt het bij een mix van mensen en robots, en bij een toernooi met bijvoorbeeld 6 tafels?
+  - Hoe en wanneer mag een speler de systeemkaart van een andere speler (mens of robot) opvragen (WBF Law)?
 
-4. **Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
+**Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
 
-   - Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.
-   - Toernooi-import uitbreiden naar `.rrs`, `.pbn` en `.lin`
-     * Type: Functionele uitbreiding (Parser & Import)
-     * Huidige situatie: Alleen `.rrs`-bestanden worden bij import als compleet toernooi (inclusief spelresultaten en eindstanden) geïnterpreteerd.
-     * Gewenste situatie: ook `.pbn` en `.lin`-bestanden die zowel spellen als resultaat-/scoredata (zoals `[ScoreTable]`, tafeluitslagen of `rs|`-records) bevatten, worden automatisch als volledig toernooi herkend en geïmporteerd. Bestanden zonder resultaatdata blijven als losse oefenspellen/spelset beschikbaar.
-     * Acceptatiecriteria:
-       - Automatische detectie of een `.rrs`-, `.pbn`- of `.lin`-bestand resultaatgegevens bevat.
-       - Volledige koppeling van spelverdelingen, biedverlopen, contracten, afspelresultaten en parenuitslagen/MP/IMP-scores in het toernooi-overzicht.
-       - Regressietests met voorbeeld-toernooibestanden voor `.rrs`, `.pbn` en `.lin`.
+- **Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.**
 
-5. **Fase 5: Netwerkarchitectuur & Multiplatform** — ⬜
+- **Toernooi-import uitbreiden naar `.rrs`, `.pbn` en `.lin`**
+  * Type: Functionele uitbreiding (Parser & Import)
+  * Huidige situatie: Alleen `.rrs`-bestanden worden bij import als compleet toernooi (inclusief spelresultaten en eindstanden) geïnterpreteerd.
+  * Gewenste situatie: ook `.pbn` en `.lin`-bestanden die zowel spellen als resultaat-/scoredata (zoals `[ScoreTable]`, tafeluitslagen of `rs|`-records) bevatten, worden automatisch als volledig toernooi herkend en geïmporteerd. Bestanden zonder resultaatdata blijven als losse oefenspellen/spelset beschikbaar. 
+    Acceptatiecriteria:
+    - Automatische detectie of een `.rrs`-, `.pbn`- of `.lin`-bestand resultaatgegevens bevat.
+    - Volledige koppeling van spelverdelingen, biedverlopen, contracten, afspelresultaten en parenuitslagen/MP/IMP-scores in het toernooi-overzicht.
+    - Regressietests met voorbeeld-toernooibestanden voor `.rrs`, `.pbn` en `.lin`.
+- **Loopschema-Importer (NBB-rekenprogramma formaat + JSON):**
+  - Standaardschema’s (Howell, Mitchell, Multiplex NBB ’93) worden als gestructureerde data meegeleverd met de applicatie.
 
-   - Netwerksafe multiplayer en tablet/smartphone UI-optimalisatie.
+  - Gebruikers kunnen eigen clubschema’s inladen via het standaard NBB-tekstformaat (`paren tafels ronden spelgroepen type`, gevolgd door `NZ-OW Groep` per ronde en optioneel `Qf`/`Qo` metadata) of via `.json`-export/import.
 
-6. **Fase 6: Platform, Distributie, Branding & Juridische Integratie** — ⬜
+  - Geïmporteerde schema’s worden lokaal gecachet en zijn als `.json` of NBB-tekstbestand eenvoudig deelbaar met andere gebruikers/apparaten.
 
-   1. **Distributie & Content Ecosystem:**
+**Fase 5: Netwerkarchitectuur & Multiplatform** — ⬜
 
-      - Realiseren van een robuust ecosysteem voor het dynamisch downloaden, beheren en importeren van externe toernooipakketten en spelinformatie.
+- Netwerksafe multiplayer en tablet/smartphone UI-optimalisatie.
 
-      - Naadloze ondersteuning voor het inladen van externe bronnen en simultaanbestanden (zoals `.rrs` archieven uit simulatiedossiers en BBO-wedstrijdlogs).
+**Fase 6: Platform, Distributie, Branding & Juridische Integratie** — ⬜
 
-   2. **Juridische & Compliance Kader:**
+1. **Distributie & Content Ecosystem:**
 
-      - Vaststellen van richtlijnen rondom fair use, databronnen en auteursrecht (waarbij de applicatie fungeert als een veilige import- en analysetool voor door de gebruiker zelf aangeleverde of openbaar toegankelijke bridge-data).
+   - Realiseren van een robuust ecosysteem voor het dynamisch downloaden, beheren en importeren van externe toernooipakketten en spelinformatie.
 
-      - Waarborgen dat externe toernooigegevens en commentaren (zoals Franstalige toelichtingen) correct en compliant binnen de trainingsomgeving worden verwerkt.
+   - Naadloze ondersteuning voor het inladen van externe bronnen en simultaanbestanden (zoals `.rrs` archieven uit simulatiedossiers en BBO-wedstrijdlogs).
 
-      - Besluit (eerder genoteerd als bug op 2026-10-26): bundel géén toernooidata uit de RRS-simultaanbibliotheek (Ko Vijn), alleen de importer. Pas relevant bij distributie.
+2. **Juridische & Compliance Kader:**
 
-   3. **Visuele Identiteit & Branding:**
+   - Vaststellen van richtlijnen rondom fair use, databronnen en auteursrecht (waarbij de applicatie fungeert als een veilige import- en analysetool voor door de gebruiker zelf aangeleverde of openbaar toegankelijke bridge-data).
 
-      - Ontwikkelen van een professionele huisstijl inclusief logo's, herkenbare scherm-achtergonden (zoals traditionele viltkleuren en moderne thema's) en een consistente look-and-feel voor zowel desktop als mobiele varianten.
+   - Waarborgen dat externe toernooigegevens en commentaren (zoals Franstalige toelichtingen) correct en compliant binnen de trainingsomgeving worden verwerkt.
 
-   4. **Internationalisering (i18n):**
+   - Besluit (eerder genoteerd als bug op 2026-10-26): bundel géén toernooidata uit de RRS-simultaanbibliotheek (Ko Vijn), alleen de importer. Pas relevant bij distributie.
 
-      - Inrichten van een flexibele vertaalstructuur voor de gebruikersinterface en het bridge-jargon.
+3. **Visuele Identiteit & Branding:**
 
-      - Ondersteuning voor meertalige bridge-commentaren en toernooiteksten (waaronder Nederlands, Frans en Engels), passend bij internationale simultaanwedstrijden.
+   - Ontwikkelen van een professionele huisstijl inclusief logo's, herkenbare scherm-achtergonden (zoals traditionele viltkleuren en moderne thema's) en een consistente look-and-feel voor zowel desktop als mobiele varianten.
 
-   5. ###### Plugin-architectuur voor Externe Toernooibronnen (`TournamentSourcePlugin`)
+4. **Internationalisering (i18n):**
 
-      - **Type:** Architectuur & Uitbreidbaarheid (Lange termijn / Internationaal)
-      - **Doel:** Een gestandaardiseerde Plugin/API-interface waarmee externe clubsites en bondsuitslagen (zoals de NBB Uitslagenservice in NL, maar later ook EBU in de UK of ACBL) kunnen worden ontsloten zonder de kern van MyBridge aan te passen.
-      - **Werking (Use Case NBB NL):**
-        - Een NBB-plugin haalt zowel het **PBN-bestand** (de kaartverdelingen van de clubavond) als de **frequentietabellen** (gespeelde contracten, slagen en scores) op van een clubavond.
-        - De plugin vertaalt deze brongegevens naar het interne `ImportedTournamentBundle`-formaat van MyBridge.
-      - **Architectuureisen:**
-        - Strikte scheiding tussen de MyBridge-kern en land-/bondspecifieke scrapers/parsers via een `TournamentSourcePlugin`-interface (`id`, `name`, `countryCode`, `fetchTournament()`).
-        - Oplossing voor browser-CORS bij het ophalen van externe uitslagenpagina's (bijv. via een lichtgewicht edge-proxy of companion-import).
-        - Volledige koppeling met de Kaartentafel en de Inspection & Traceability Suite om eigen clubavonden achteraf te analyseren.
+   - Inrichten van een flexibele vertaalstructuur voor de gebruikersinterface en het bridge-jargon.
+
+   - Ondersteuning voor meertalige bridge-commentaren en toernooiteksten (waaronder Nederlands, Frans en Engels), passend bij internationale simultaanwedstrijden.
+
+5. ###### Plugin-architectuur voor Externe Toernooibronnen (`TournamentSourcePlugin`)
+
+   - **Type:** Architectuur & Uitbreidbaarheid (Lange termijn / Internationaal)
+   - **Doel:** Een gestandaardiseerde Plugin/API-interface waarmee externe clubsites en bondsuitslagen (zoals de NBB Uitslagenservice in NL, maar later ook EBU in de UK of ACBL) kunnen worden ontsloten zonder de kern van MyBridge aan te passen.
+   - **Werking (Use Case NBB NL):**
+     - Een NBB-plugin haalt zowel het **PBN-bestand** (de kaartverdelingen van de clubavond) als de **frequentietabellen** (gespeelde contracten, slagen en scores) op van een clubavond.
+     - De plugin vertaalt deze brongegevens naar het interne `ImportedTournamentBundle`-formaat van MyBridge.
+   - **Architectuureisen:**
+     - Strikte scheiding tussen de MyBridge-kern en land-/bondspecifieke scrapers/parsers via een `TournamentSourcePlugin`-interface (`id`, `name`, `countryCode`, `fetchTournament()`).
+     - Oplossing voor browser-CORS bij het ophalen van externe uitslagenpagina's (bijv. via een lichtgewicht edge-proxy of companion-import).
+     - Volledige koppeling met de Kaartentafel en de Inspection & Traceability Suite om eigen clubavonden achteraf te analyseren.
