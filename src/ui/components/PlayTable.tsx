@@ -46,6 +46,8 @@ export interface PlayTableProps {
   onSlagDelayModusChange?: (modus: 'automatisch' | 'handmatig') => void;
   onClaimClick?: () => void;
   onOpenBiedverloop?: () => void;
+  onOpenAfspelInspector?: () => void;
+  afspelTraceCount?: number;
 }
 
 function OwDummyHand({
@@ -329,6 +331,8 @@ export function PlayTable({
   onSlagDelayModusChange,
   onClaimClick,
   onOpenBiedverloop,
+  onOpenAfspelInspector,
+  afspelTraceCount = 0,
 }: PlayTableProps): ReactElement {
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
@@ -666,11 +670,23 @@ export function PlayTable({
               type="button"
               data-testid="open-biedverloop-hud-btn"
               onClick={onOpenBiedverloop}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs ml-auto sm:ml-2"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs ml-auto sm:ml-2 whitespace-nowrap shrink-0"
               title="Bekijk de volledige veilinghistorie en biedtraces"
             >
               <Search className="w-3.5 h-3.5 text-emerald-600" />
               <span>Biedverloop &amp; Traces</span>
+            </button>
+          )}
+          {onOpenAfspelInspector && (
+            <button
+              type="button"
+              data-testid="open-afspel-inspector-hud-btn"
+              onClick={onOpenAfspelInspector}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
+              title="Open de Afspel Inspector (slagen, signalen en regelcatalogus)"
+            >
+              <Search className="w-3.5 h-3.5 text-sky-600" />
+              <span>Afspel Inspector{afspelTraceCount > 0 ? ` (${afspelTraceCount})` : ''}</span>
             </button>
           )}
         </div>

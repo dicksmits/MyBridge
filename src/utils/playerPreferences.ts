@@ -1,4 +1,5 @@
 import { Kleur, Rang, type Hand, type Kaart } from '../types/cards';
+import type { SignalSystem } from '../types/cardPlayTracing';
 
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
 export type KleurVolgordeOptie = 'shrk' | 'shkr' | 'khsr';
@@ -19,6 +20,7 @@ export interface PlayerPreferences {
   kaartRug?: KaartRugOptie;
   slagDelayModus?: SlagDelayModus;
   inspectieModus?: InspectieModus;
+  signalSystem?: SignalSystem;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -30,6 +32,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   kaartRug: 'blauw_grijs',
   slagDelayModus: 'automatisch',
   inspectieModus: 'off',
+  signalSystem: 'STANDARD_HIGH_LOW',
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -136,6 +139,10 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.inspectieModus === 'trainer' || parsed.inspectieModus === 'developer'
           ? parsed.inspectieModus
           : 'off',
+      signalSystem:
+        parsed.signalSystem === 'SCHIEDAMS_DISCARD'
+          ? 'SCHIEDAMS_DISCARD'
+          : 'STANDARD_HIGH_LOW',
     };
   } catch {
     return { ...DEFAULT_PREFERENCES };

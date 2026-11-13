@@ -2,6 +2,7 @@ import type { Card } from './cards';
 import type { Bid, FinalContract } from './bidding';
 import type { Kleur } from './cards';
 import type { Vulnerability } from './dealer';
+import type { CardPlayTrace } from './cardPlayTracing';
 
 export type SpelerWindrichting = 'Noord' | 'Oost' | 'Zuid' | 'West';
 
@@ -39,4 +40,5 @@ export interface CompletedGame {
   biedverloop: Bid[];
   slagen: CompletedTrick[];
   gever: SpelerWindrichting;
+  cardPlayTraces?: CardPlayTrace[];
 }

@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search } from 'lucide-react';
+import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search, Radio } from 'lucide-react';
 import {
   type PlayerPreferences,
   type SorteerOptie,
@@ -12,6 +12,7 @@ import {
   type InspectieModus,
   DEFAULT_PREFERENCES,
 } from '../../utils/playerPreferences';
+import type { SignalSystem } from '../../types/cardPlayTracing';
 import {
   getCardAssetPath,
   getCardBackPath,
@@ -53,6 +54,9 @@ export function PlayerPreferencesModal({
   const [inspectieModus, setInspectieModus] = useState<InspectieModus>(
     preferences.inspectieModus ?? 'off'
   );
+  const [signalSystem, setSignalSystem] = useState<SignalSystem>(
+    preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
+  );
 
   const handleSave = () => {
     onSave({
@@ -64,6 +68,7 @@ export function PlayerPreferencesModal({
       kaartRug,
       slagDelayModus,
       inspectieModus,
+      signalSystem,
     });
     onClose();
   };
@@ -601,6 +606,58 @@ export function PlayerPreferencesModal({
                 </div>
                 <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
                   Volledige rule hierarchy, triggers &amp; afwijzingen
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Sectie 7: Signaleersysteem (Tegenspel & Afwerpen) */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Radio className="w-4 h-4 text-emerald-600" />
+              Signaleersysteem (Tegenspel &amp; Afwerpen)
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-testid="signalsystem-option-STANDARD_HIGH_LOW"
+                onClick={() => setSignalSystem('STANDARD_HIGH_LOW')}
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  signalSystem === 'STANDARD_HIGH_LOW'
+                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-950 shadow-xs ring-1 ring-emerald-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold">Standaard Hoog-Laag</span>
+                  {signalSystem === 'STANDARD_HIGH_LOW' && (
+                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
+                  Hoog = aan / even aantal · Laag = af / oneven aantal.
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="signalsystem-option-SCHIEDAMS_DISCARD"
+                onClick={() => setSignalSystem('SCHIEDAMS_DISCARD')}
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  signalSystem === 'SCHIEDAMS_DISCARD'
+                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-950 shadow-xs ring-1 ring-emerald-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold">Schiedams seinen</span>
+                  {signalSystem === 'SCHIEDAMS_DISCARD' && (
+                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
+                  Laag = aan; afwerpen: zwart vraagt rood, rood vraagt zwart (6 neutraal).
                 </span>
               </button>
             </div>

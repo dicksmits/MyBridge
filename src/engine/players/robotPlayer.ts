@@ -12,7 +12,7 @@ import {
   type BiedSysteemDefinitie,
 } from '../../types/bidding';
 import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
-import type { SignalSystem } from '../../types/cardPlayTracing';
+import type { CardPlayTrace, SignalSystem } from '../../types/cardPlayTracing';
 import {
   bepaalBiedContext,
   getActiefBiedSysteem,
@@ -20,7 +20,7 @@ import {
 import { kiesBiedingMetTrace } from '../bridge/tracing';
 import { genereerBiedAnalyse } from '../biddingAnalysis';
 import {
-  evalueerSpeelKaartPipeline,
+  evalueerSpeelKaartMetTrace,
   type AnalytischeKiezer,
   type SpeelContext,
 } from '../ai/playPipeline';
@@ -55,6 +55,7 @@ export interface RobotOpties {
   ddsOpties?: DdsStrategieOpties;
   troef?: Kleur;
   signalSystem?: SignalSystem;
+  onTraceGenerated?: (trace: CardPlayTrace) => void;
 }
 
 function zijnKaartenGelijk(a: Kaart, b: Kaart): boolean {
@@ -69,6 +70,7 @@ export class RobotSpeler implements SpelerInterface {
   hand?: Hand;
   private opties?: RobotOpties;
   private planVanAanpak?: PlanVanAanpak;
+  private laatsteSpeelTrace?: CardPlayTrace;
 
   constructor(id: string, naam: string, positie?: Speler, opties?: RobotOpties) {
     this.id = id;
@@ -80,6 +82,17 @@ export class RobotSpeler implements SpelerInterface {
 
   setHand(hand: Hand): void {
     this.hand = hand;
+  }
+
+  setSignalSystem(signalSystem: SignalSystem): void {
+    this.opties = {
+      ...this.opties,
+      signalSystem,
+    };
+  }
+
+  getLaatsteSpeelTrace(): CardPlayTrace | undefined {
+    return this.laatsteSpeelTrace;
   }
 
   getPlanVanAanpak(): PlanVanAanpak | undefined {
@@ -201,6 +214,7 @@ export class RobotSpeler implements SpelerInterface {
 
     // Directe override indien expliciet meegegeven via opties
     if (this.opties?.kiesKaart) {
+      this.laatsteSpeelTrace = undefined;
       const gekozen = await this.opties.kiesKaart(huidigeSlag, legaleKaarten);
       const isLegaal = legaleKaarten.some((k) => zijnKaartenGelijk(k, gekozen));
       if (!isLegaal) {
@@ -238,8 +252,8 @@ export class RobotSpeler implements SpelerInterface {
       });
     }
 
-    // Gebruik de gelaagde AI-pipeline (Wettelijk filter -> Heuristieken -> Analytische hook)
-    return await evalueerSpeelKaartPipeline({
+    // Gebruik de gelaagde AI-pipeline met inline CardPlayTrace (Wettelijk filter -> Heuristieken -> Analytische hook)
+    const { kaart, trace } = await evalueerSpeelKaartMetTrace({
       huidigeSlag,
       legaleKaarten,
       troef: context?.troef ?? this.opties?.troef,
@@ -253,7 +267,14 @@ export class RobotSpeler implements SpelerInterface {
       planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
       signalSystem: context?.signalSystem ?? this.opties?.signalSystem,
       contract: context?.contract,
-      trickNumber: context?.trickNumber,
+      trickNumber:
+        context?.trickNumber ??
+        (context?.gespeeldeSlagen ? context.gespeeldeSlagen.length + 1 : 1),
     });
+
+    this.laatsteSpeelTrace = trace;
+    this.opties?.onTraceGenerated?.(trace);
+
+    return kaart;
   }
 }

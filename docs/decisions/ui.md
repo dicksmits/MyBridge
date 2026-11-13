@@ -165,6 +165,12 @@ Status: actief
 Bron: sessie 105
 Besluit: De HUD op de Kaartentafel (`PlayTable`) bevat de knop `"Biedverloop & Traces"` om tijdens het slagenspel de `BiddingInspector` en veilinghistorie te openen.
 Reden: Garandeert dat biedbeslissingen, afwijzingen en hand-evaluaties ook tijdens het spelen te raadplegen blijven.
+
+### UI-S112-1
+Status: actief
+Bron: sessie 112
+Besluit: `BiddingInspector` voorzien van een domein-switch (`Biedregels` / `Afspelregels`) naast de zelfstandige `CardPlayInspector`.
+Reden: Centrale toegang tot alle spel- en biedregels vanuit beide inspectors.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -79,5 +79,23 @@ Status: actief
 Bron: sessie 111
 Besluit: Bekennende aan-/afsignalen in 3e hand onder een veilige kaart van partner worden uitsluitend geactiveerd wanneer `signalSystem` expliciet is ingesteld en er minstens twee spotkaarten beschikbaar zijn.
 Reden: Behoudt volledige compatibiliteit met bestaande Sessie 64-tests rond zuinig bijspelen onder partner's Heer.
+
+### PLAY-S112-1
+Status: actief
+Bron: sessie 112
+Besluit: `cardPlayTraceStore` opgezet als losse `useSyncExternalStore`-module analoog aan `gameHistoryStore`.
+Reden: Lichtgewicht React-koppeling en directe trace-toegang voor zowel live spel als historie.
+
+### PLAY-S112-2
+Status: actief
+Bron: sessie 112
+Besluit: Menselijke zetten registreren eveneens een `CardPlayTrace` via `createManualPlayTrace` met geldige catalogus-`matchedRuleId`.
+Reden: Volledige slag-inspectie zonder wees-traces (`verifyCardPlayTraceCatalogIntegrity`).
+
+### PLAY-S112-3
+Status: actief
+Bron: sessie 112
+Besluit: `GameTable.tsx` leegt `cardPlayTraceStore` bij nieuw bord en bewaart een kopie in `CompletedGame.cardPlayTraces`.
+Reden: Voorkomt trace-lekkage tussen spellen.
 <!-- END GENERATED DECISIONS -->
 

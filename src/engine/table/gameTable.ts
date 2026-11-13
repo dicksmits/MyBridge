@@ -34,6 +34,7 @@ import {
 } from '../../types/cards';
 import type { Vulnerability } from '../../types/dealer';
 import type { ContractScore } from '../../types/scoring';
+import type { CardPlayTrace } from '../../types/cardPlayTracing';
 import type { SpelerInterface } from '../players/player';
 
 export type SpelFase = 'klaarzetten' | 'bieden' | 'contract' | 'spelen' | 'voltooid';
@@ -55,7 +56,7 @@ export interface SlagVoltooid {
 export interface GameTableEvents {
   onFaseWijziging?: (fase: SpelFase) => void;
   onBodGedaan?: (call: BiedCall) => void;
-  onKaartGespeeld?: (speler: Speler, kaart: Kaart) => void | Promise<unknown> | unknown;
+  onKaartGespeeld?: (speler: Speler, kaart: Kaart, trace?: CardPlayTrace) => void | Promise<unknown> | unknown;
   onSlagVoltooid?: (slag: SlagVoltooid) => void | Promise<unknown> | unknown;
 }
 
@@ -425,6 +426,17 @@ export class GameTable {
           };
         });
 
+        const suitSymboolMap: Readonly<Record<BodKleur, string>> = {
+          spades: '♠',
+          hearts: '♥',
+          diamonds: '♦',
+          clubs: '♣',
+          notrump: 'SA',
+        };
+        const contractLabel = `${this.contract.level}${suitSymboolMap[this.contract.suit]}${
+          this.contract.isRedouble ? ' XX' : this.contract.isDouble ? ' X' : ''
+        }`;
+
         const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
           huidigeSlag.map((s) => s.kaart),
           legaleKaarten,
@@ -436,8 +448,16 @@ export class GameTable {
             dummyPositie: dummyPos,
             leiderPositie: this.leider,
             biedverloop: omgezetteBiedingen,
+            contract: contractLabel,
+            trickNumber: slagNummer,
           }
         );
+
+        const traceVanSpeler = (
+          spelerInstantie as SpelerInterface & {
+            getLaatsteSpeelTrace?: () => CardPlayTrace | undefined;
+          }
+        ).getLaatsteSpeelTrace?.();
 
         // Valideer dat kaart aanwezig en legaal is
         const indexInHand = spelerHand.findIndex((k) => zijnKaartenGelijk(k, gekozenKaart));
@@ -450,7 +470,7 @@ export class GameTable {
         // Verwijder uit hand
         spelerHand.splice(indexInHand, 1);
         huidigeSlag.push({ speler: actieveSpeler, kaart: gekozenKaart });
-        this.events?.onKaartGespeeld?.(actieveSpeler, gekozenKaart);
+        this.events?.onKaartGespeeld?.(actieveSpeler, gekozenKaart, traceVanSpeler);
 
         if (beurt < 3) {
           this.huidigeAanBeurt = volgendeSpeler(this.huidigeAanBeurt);

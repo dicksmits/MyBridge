@@ -39,8 +39,18 @@ import {
 } from '../../utils/playerPreferences';
 import { PlayerPreferencesModal } from './PlayerPreferencesModal';
 import { BiddingInspector } from './BiddingInspector';
+import { CardPlayInspector } from './CardPlayInspector';
 import { kiesBiedingMetTrace, type BiddingTrace } from '../../engine/bridge/tracing';
 import { bepaalBiedContext } from '../../engine/biddingEngine';
+import type { CardPlayTrace } from '../../types/cardPlayTracing';
+import {
+  clearCardPlayTraces,
+  createManualPlayTrace,
+  getCardPlayTraces,
+  recordCardPlayTrace,
+  setSignalSystem as setStoreSignalSystem,
+  useCardPlayTracing,
+} from '../../store/cardPlayTraceStore';
 import { ClaimModal, berekenResterendeSlagen } from './ClaimModal';
 import {
   evalueerClaim,
@@ -276,12 +286,30 @@ export function GameTable({
   const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(false);
   const [isBiddingPauseConfirmed, setIsBiddingPauseConfirmed] = useState<boolean>(false);
 
+  const cardPlayTracing = useCardPlayTracing();
+  const robotsRef = useRef<Partial<Record<Speler, RobotSpeler>>>({});
+  const actieveSlagKaartenRef = useRef<{ speler: Speler; kaart: Card }[]>([]);
+
+  useEffect(() => {
+    const activeSignal = preferences.signalSystem ?? 'STANDARD_HIGH_LOW';
+    setStoreSignalSystem(activeSignal);
+    for (const bot of Object.values(robotsRef.current)) {
+      bot?.setSignalSystem(activeSignal);
+    }
+  }, [preferences.signalSystem]);
+
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
     savePreferences(newPrefs);
     setPreferences(newPrefs);
+    const activeSignal = newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW';
+    setStoreSignalSystem(activeSignal);
+    for (const bot of Object.values(robotsRef.current)) {
+      bot?.setSignalSystem(activeSignal);
+    }
   };
 
   const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
+  const [isCardPlayInspectorOpen, setIsCardPlayInspectorOpen] = useState<boolean>(false);
   const [inspectorIndex, setInspectorIndex] = useState<number>(0);
 
   const activeInspectorBod = biedingen[inspectorIndex] ?? null;
@@ -337,23 +365,42 @@ export function GameTable({
       west: [...handen.West],
     };
 
+    const activeSignal = preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW';
+    clearCardPlayTraces();
+    actieveSlagKaartenRef.current = [];
+
+    const botNorth = new RobotSpeler('bot-n', 'Robot Noord', 'north', {
+      hand: dealEn.north,
+      thinkingDelayMs: 350,
+      signalSystem: activeSignal,
+    });
+    const botEast = new RobotSpeler('bot-e', 'Robot Oost', 'east', {
+      hand: dealEn.east,
+      thinkingDelayMs: 350,
+      signalSystem: activeSignal,
+    });
+    const botSouth = new RobotSpeler('bot-s', 'Robot Zuid', 'south', {
+      hand: dealEn.south,
+      thinkingDelayMs: 350,
+      signalSystem: activeSignal,
+    });
+    const botWest = new RobotSpeler('bot-w', 'Robot West', 'west', {
+      hand: dealEn.west,
+      thinkingDelayMs: 350,
+      signalSystem: activeSignal,
+    });
+    robotsRef.current = {
+      north: botNorth,
+      east: botEast,
+      south: botSouth,
+      west: botWest,
+    };
+
     const robots: Record<Speler, SpelerInterface> = {
-      north: new RobotSpeler('bot-n', 'Robot Noord', 'north', {
-        hand: dealEn.north,
-        thinkingDelayMs: 350,
-      }),
-      east: new RobotSpeler('bot-e', 'Robot Oost', 'east', {
-        hand: dealEn.east,
-        thinkingDelayMs: 350,
-      }),
-      south: new RobotSpeler('bot-s', 'Robot Zuid', 'south', {
-        hand: dealEn.south,
-        thinkingDelayMs: 350,
-      }),
-      west: new RobotSpeler('bot-w', 'Robot West', 'west', {
-        hand: dealEn.west,
-        thinkingDelayMs: 350,
-      }),
+      north: botNorth,
+      east: botEast,
+      south: botSouth,
+      west: botWest,
     };
     robots[mensPositieEn] = mens;
 
@@ -371,8 +418,51 @@ export function GameTable({
           }
         },
         onFaseWijziging: () => {},
-        onKaartGespeeld: (speler: Speler, kaart: Card) => {
+        onKaartGespeeld: (speler: Speler, kaart: Card, trace?: CardPlayTrace) => {
           if (!isGeannuleerd) {
+            if (actieveSlagKaartenRef.current.length >= 4) {
+              actieveSlagKaartenRef.current = [];
+            }
+            const playIndexInTrick = actieveSlagKaartenRef.current.length + 1;
+            const ledSuit = actieveSlagKaartenRef.current[0]?.kaart.kleur ?? null;
+            actieveSlagKaartenRef.current.push({ speler, kaart });
+
+            if (trace) {
+              recordCardPlayTrace(trace);
+            } else {
+              const trickNumber = voltooideSlagenRef.current.length + 1;
+              const troefMap: Readonly<Record<BodKleur, CardsKleur | null>> = {
+                spades: CardsKleur.Schoppen,
+                hearts: CardsKleur.Harten,
+                diamonds: CardsKleur.Ruiten,
+                clubs: CardsKleur.Klaveren,
+                notrump: null,
+              };
+              const suitMap: Readonly<Record<BodKleur, string>> = {
+                spades: '♠',
+                hearts: '♥',
+                diamonds: '♦',
+                clubs: '♣',
+                notrump: 'SA',
+              };
+              const contractStr = tafel.contract
+                ? `${tafel.contract.level}${suitMap[tafel.contract.suit]}`
+                : undefined;
+              const manualTrace = createManualPlayTrace({
+                kaart,
+                speler,
+                trickNumber,
+                playIndexInTrick,
+                contract: contractStr,
+                troef: tafel.contract ? troefMap[tafel.contract.suit] : null,
+                ledSuit,
+                leiderPositie: tafel.leider,
+                dummyPositie: tafel.dummy,
+                activeSignalSystem: preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW',
+              });
+              recordCardPlayTrace(manualTrace);
+            }
+
             const spelerNl = SPELER_EN_TO_NL[speler];
             setHanden((prev) => ({
               ...prev,
@@ -391,6 +481,7 @@ export function GameTable({
         },
         onSlagVoltooid: async (slag: SlagVoltooid) => {
           if (!isGeannuleerd) {
+            actieveSlagKaartenRef.current = [];
             const winnaarNl = SPELER_EN_TO_NL[slag.winnaar];
             const isNz = winnaarNl === 'Noord' || winnaarNl === 'Zuid';
             setSlagenStand((prev) => ({
@@ -623,6 +714,9 @@ export function GameTable({
     setIsClaimModalOpen(false);
     setDealNummer((prev) => prev + 1);
     voltooideSlagenRef.current = [];
+    actieveSlagKaartenRef.current = [];
+    clearCardPlayTraces();
+    setIsCardPlayInspectorOpen(false);
     heeftSpelOpgeslagenRef.current = false;
     spelIdRef.current = `game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   };
@@ -638,6 +732,33 @@ export function GameTable({
     }
 
     const huidigeSpeler = actieveSpeler;
+    const spelerEn = SPELER_NL_TO_EN[huidigeSpeler];
+    const trickNumber = voltooideSlagenRef.current.length + 1;
+    const playIndexInTrick = huidigeSlag.length + 1;
+    const ledSuit = huidigeSlag[0]?.kaart.kleur ?? null;
+    if (spelerEn) {
+      const leiderEn = veilingStatus.status.contract?.leider
+        ? SPELER_NL_TO_EN[veilingStatus.status.contract.leider]
+        : undefined;
+      const dummyEn = veilingStatus.status.contract?.dummy
+        ? SPELER_NL_TO_EN[veilingStatus.status.contract.dummy]
+        : undefined;
+      recordCardPlayTrace(
+        createManualPlayTrace({
+          kaart,
+          speler: spelerEn,
+          trickNumber,
+          playIndexInTrick,
+          contract: veilingStatus.contractString,
+          troef: veilingStatus.troef,
+          ledSuit,
+          leiderPositie: leiderEn,
+          dummyPositie: dummyEn,
+          activeSignalSystem: preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW',
+        })
+      );
+    }
+
     const nieuweHand = handen[huidigeSpeler].filter(
       (k) => !(k.kleur === kaart.kleur && k.rang === kaart.rang)
     );
@@ -846,6 +967,7 @@ export function GameTable({
         biedverloop: [...biedingen],
         slagen: [...voltooideSlagenRef.current],
         gever,
+        cardPlayTraces: [...getCardPlayTraces()],
       };
       addCompletedGame(completedGame);
     }
@@ -876,31 +998,49 @@ export function GameTable({
         </span>
         <div className="flex items-center gap-2">
           {preferences.inspectieModus !== 'off' && (
-            <button
-              type="button"
-              data-testid="open-inspector-btn"
-              onClick={() => {
-                const targetIdx =
-                  biedingen.length > 0 ? biedingen.length - 1 : 0;
-                setInspectorIndex(targetIdx);
-                setIsInspectorOpen(true);
-              }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border ${
-                preferences.inspectieModus === 'developer'
-                  ? 'bg-amber-500/10 text-amber-800 border-amber-300 hover:bg-amber-500/20'
-                  : 'bg-sky-500/10 text-sky-800 border-sky-300 hover:bg-sky-500/20'
-              }`}
-              title="Biedinspector openen"
-            >
-              <Search className="w-3.5 h-3.5" />
-              <span>
-                Inspector (
-                {preferences.inspectieModus === 'developer'
-                  ? 'Dev'
-                  : 'Trainer'}
-                )
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                data-testid="open-inspector-btn"
+                onClick={() => {
+                  const targetIdx =
+                    biedingen.length > 0 ? biedingen.length - 1 : 0;
+                  setInspectorIndex(targetIdx);
+                  setIsInspectorOpen(true);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border ${
+                  preferences.inspectieModus === 'developer'
+                    ? 'bg-amber-500/10 text-amber-800 border-amber-300 hover:bg-amber-500/20'
+                    : 'bg-sky-500/10 text-sky-800 border-sky-300 hover:bg-sky-500/20'
+                }`}
+                title="Biedinspector openen"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span>
+                  Biedinspector (
+                  {preferences.inspectieModus === 'developer'
+                    ? 'Dev'
+                    : 'Trainer'}
+                  )
+                </span>
+              </button>
+
+              {veilingStatus.status.fase !== 'bidding' && (
+                <button
+                  type="button"
+                  data-testid="open-cardplay-inspector-btn"
+                  onClick={() => setIsCardPlayInspectorOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border bg-emerald-500/10 text-emerald-900 border-emerald-300 hover:bg-emerald-500/20"
+                  title="Afspel Inspector openen"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>
+                    Afspel Inspector
+                    {cardPlayTracing.traces.length > 0 ? ` (${cardPlayTracing.traces.length})` : ''}
+                  </span>
+                </button>
+              )}
+            </>
           )}
 
           <button
@@ -1049,6 +1189,12 @@ export function GameTable({
             setInspectorIndex(targetIdx);
             setIsInspectorOpen(true);
           }}
+          onOpenAfspelInspector={
+            preferences.inspectieModus !== 'off'
+              ? () => setIsCardPlayInspectorOpen(true)
+              : undefined
+          }
+          afspelTraceCount={cardPlayTracing.traces.length}
         />
       )}
 
@@ -1151,6 +1297,24 @@ export function GameTable({
           onToggleMode={(newMode) =>
             handleSavePreferences({ ...preferences, inspectieModus: newMode })
           }
+        />
+      )}
+
+      {/* Afspel Inspector Modal (Sessie 112) */}
+      {isCardPlayInspectorOpen && (
+        <CardPlayInspector
+          traces={cardPlayTracing.traces}
+          activeTrickNumber={cardPlayTracing.activeTrickNumber}
+          onSelectTrick={cardPlayTracing.setActiveTrickNumber}
+          activeTraceId={cardPlayTracing.activeTraceId}
+          onSelectTraceId={cardPlayTracing.setActiveTraceId}
+          isOpen={isCardPlayInspectorOpen}
+          onClose={() => setIsCardPlayInspectorOpen(false)}
+          mode={preferences.inspectieModus ?? 'off'}
+          onToggleMode={(newMode) =>
+            handleSavePreferences({ ...preferences, inspectieModus: newMode })
+          }
+          signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
         />
       )}
     </div>
