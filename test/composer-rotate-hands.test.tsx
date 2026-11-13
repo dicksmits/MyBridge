@@ -19,6 +19,7 @@ import {
   draaiSpelState180,
 } from '../src/engine/rotation';
 import { HandComposer } from '../src/ui/components/HandComposer';
+import { bepaalGeverEnKwetsbaarheidVoorBord } from '../src/engine/dealer';
 
 // Voorbeeld deal voor tests
 function maakTestDeal(): Deal {
@@ -274,6 +275,26 @@ describe('Sessie 117 — Composer Handen Rotatie & Zitplaats-wissel', () => {
 
       expect(html).toContain('data-testid="composer-rotation-toolbar"');
       expect(html).toContain('data-testid="composer-preview-container"');
+    });
+  });
+
+  describe('4. Bordnummer met automatische Gever & Kwetsbaarheid (16-bords cyclus)', () => {
+    it('berekent correct de gever en kwetsbaarheid voor bord 1, 2, 3, 4, 5, 16 en 17', () => {
+      expect(bepaalGeverEnKwetsbaarheidVoorBord(1)).toEqual({ dealer: 'N', vulnerability: 'None' });
+      expect(bepaalGeverEnKwetsbaarheidVoorBord(2)).toEqual({ dealer: 'E', vulnerability: 'NS' });
+      expect(bepaalGeverEnKwetsbaarheidVoorBord(3)).toEqual({ dealer: 'S', vulnerability: 'EW' });
+      expect(bepaalGeverEnKwetsbaarheidVoorBord(4)).toEqual({ dealer: 'W', vulnerability: 'All' });
+      expect(bepaalGeverEnKwetsbaarheidVoorBord(5)).toEqual({ dealer: 'N', vulnerability: 'NS' });
+      expect(bepaalGeverEnKwetsbaarheidVoorBord(16)).toEqual({ dealer: 'W', vulnerability: 'EW' });
+      expect(bepaalGeverEnKwetsbaarheidVoorBord(17)).toEqual({ dealer: 'N', vulnerability: 'None' });
+    });
+
+    it('rendert de bordnummer-, gever- en kwetsbaarheid-besturingselementen in de Composer', () => {
+      const html = renderToStaticMarkup(<HandComposer />);
+      expect(html).toContain('data-testid="composer-board-input"');
+      expect(html).toContain('data-testid="composer-dealer-select"');
+      expect(html).toContain('data-testid="composer-vulnerability-select"');
+      expect(html).toContain('value="1"');
     });
   });
 });

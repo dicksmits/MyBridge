@@ -219,6 +219,12 @@ Status: actief
 Bron: sessie 117
 Besluit: Rotatieknoppen in HandComposer roteren zowel de 4 handen als gefixeerde sleutelkaarten en spelersposities.
 Reden: Voorkomt desynchronisatie na het draaien van lesboekspellen (bijv. uit de NBB Groen-serie).
+
+### UI-S117-2
+Status: actief
+Bron: sessie 117
+Besluit: Bordnummer-invoer past automatisch gever en kwetsbaarheid aan via `bepaalGeverEnKwetsbaarheidVoorBord`.
+Reden: Voldoet aan WBF Law 2 / 16-bords cyclusstandaarden.
 <!-- END GENERATED DECISIONS -->
 
 

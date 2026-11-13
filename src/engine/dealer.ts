@@ -87,3 +87,17 @@ export function getBoardInfo(boardNumber: number): BoardInfo {
     standardSet: boardNumber >= 1 && boardNumber <= 32,
   };
 }
+
+/**
+ * Berekent de gever en kwetsbaarheid voor een gegeven bordnummer op basis van de 16-bords cyclus.
+ */
+export function bepaalGeverEnKwetsbaarheidVoorBord(bordNummer: number): {
+  dealer: Dealer;
+  vulnerability: Vulnerability;
+} {
+  return {
+    dealer: dealerForBoard(bordNummer),
+    vulnerability: vulnerabilityForBoard(bordNummer),
+  };
+}
+

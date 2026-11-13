@@ -21,6 +21,7 @@ import {
   type ComposerConstraints,
   type PlayerConstraints,
 } from '../../engine/composer/handComposerEngine';
+import { bepaalGeverEnKwetsbaarheidVoorBord } from '../../engine/dealer';
 import { HandView } from '../HandView';
 import {
   KLEUR_SYMBOLEN,
@@ -52,7 +53,7 @@ export interface HandComposerProps {
   initialDeal?: Deal;
   onStartSessieWithDeal?: (payload: ComposerSessionPayload) => void;
   onSpeelSpelState?: (spelState: SpelState) => void;
-  onOpenOpKaartentafel?: (deal: Deal) => void;
+  onOpenOpKaartentafel?: (payload: ComposerSessionPayload) => void;
 }
 
 const SPELERS: { key: Speler; label: string; initial: string }[] = [
@@ -107,6 +108,10 @@ export function HandComposer({
   const [fixedCardsMap, setFixedCardsMap] = useState<Map<string, Speler>>(new Map());
   const [generatedDeal, setGeneratedDeal] = useState<Deal | null>(initialDeal ?? null);
   const [foutmelding, setFoutmelding] = useState<string | null>(null);
+  const [boardNumber, setBoardNumber] = useState<number>(1);
+  const [dealer, setDealer] = useState<'N' | 'E' | 'S' | 'W'>('N');
+  const [vulnerable, setVulnerable] = useState<Vulnerability>('None');
+  const [autoBoardSettings, setAutoBoardSettings] = useState<boolean>(true);
 
   // Initialiseer een eerste deal bij eerste render indien geen initialDeal
   const initieleDeal = useMemo<Deal | null>(() => {
@@ -258,17 +263,17 @@ export function HandComposer({
 
     try {
       ddsMatrix = berekenDoubleDummySlagen(actieveDeal);
-      parResultaat = berekenParScore(actieveDeal, 'None');
-      optimaalContract = bepaalOptimaalContract(ddsMatrix, 'None');
+      parResultaat = berekenParScore(actieveDeal, vulnerable);
+      optimaalContract = bepaalOptimaalContract(ddsMatrix, vulnerable);
     } catch {
       // Achtergrond DDS opvang
     }
 
     const payload: ComposerSessionPayload = {
       deal: actieveDeal,
-      boardNumber: 1,
-      dealer: 'N',
-      vulnerable: 'None',
+      boardNumber,
+      dealer,
+      vulnerable,
       ddsMatrix,
       parResultaat,
       optimaalContract,
@@ -280,9 +285,9 @@ export function HandComposer({
       const spelState: SpelState = {
         event: 'Composer Gegenereerd Spel',
         site: 'MyBridge Composer',
-        board: 1,
-        dealer: 'N',
-        vulnerable: 'None',
+        board: boardNumber,
+        dealer,
+        vulnerable,
         deal: actieveDeal,
       };
       onSpeelSpelState(spelState);
@@ -291,7 +296,13 @@ export function HandComposer({
 
   const handleOpenKaartentafel = () => {
     if (!actieveDeal) return;
-    onOpenOpKaartentafel?.(actieveDeal);
+    const payload: ComposerSessionPayload = {
+      deal: actieveDeal,
+      boardNumber,
+      dealer,
+      vulnerable,
+    };
+    onOpenOpKaartentafel?.(payload);
   };
 
   const huidigeConstraints = playerConstraints[actieveSpeler];
@@ -335,6 +346,69 @@ export function HandComposer({
             <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
             <span>Genereer Spel</span>
           </button>
+        </div>
+      </div>
+
+      {/* Bordnummer, Gever & Kwetsbaarheid instellingen */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center gap-4 justify-between">
+        <div className="flex items-center gap-3">
+          <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
+            <span>Bordnummer:</span>
+            <input
+              type="number"
+              min={1}
+              data-testid="composer-board-input"
+              value={boardNumber}
+              onChange={(e) => {
+                const bNum = Math.max(1, parseInt(e.target.value) || 1);
+                setBoardNumber(bNum);
+                const info = bepaalGeverEnKwetsbaarheidVoorBord(bNum);
+                if (autoBoardSettings) {
+                  setDealer(info.dealer);
+                  setVulnerable(info.vulnerability);
+                }
+              }}
+              className="w-20 px-2.5 py-1 text-xs font-bold font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </label>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <span>Gever:</span>
+            <select
+              data-testid="composer-dealer-select"
+              value={dealer}
+              onChange={(e) => {
+                setAutoBoardSettings(false);
+                setDealer(e.target.value as 'N' | 'E' | 'S' | 'W');
+              }}
+              className="px-2.5 py-1 text-xs font-bold border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              <option value="N">Noord (N)</option>
+              <option value="E">Oost (E)</option>
+              <option value="S">Zuid (S)</option>
+              <option value="W">West (W)</option>
+            </select>
+          </label>
+
+          <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <span>Kwetsbaarheid:</span>
+            <select
+              data-testid="composer-vulnerability-select"
+              value={vulnerable}
+              onChange={(e) => {
+                setAutoBoardSettings(false);
+                setVulnerable(e.target.value as Vulnerability);
+              }}
+              className="px-2.5 py-1 text-xs font-bold border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              <option value="None">Niemand (None)</option>
+              <option value="NS">Noord-Zuid (NS)</option>
+              <option value="EW">Oost-West (EW)</option>
+              <option value="All">Allen (All)</option>
+            </select>
+          </label>
         </div>
       </div>
 
