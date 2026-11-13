@@ -207,6 +207,12 @@ Status: actief
 Bron: sessie 115
 Besluit: Bewust bijwerken van Tests 3 en 4 in `test/analyse-screen-ui.test.tsx` (toevoegen van `initialAnalyseModus` op `BoardTableProps` en splitsen tussen `Speler`/`Trainer` vs `Developer` asserties) conform Grondregel B6.
 Reden: De Sessie 115-specificatie verbergt technische regel-IDs en enums bewust in de nieuwe standaardmodus `Speler` en `Trainer`, en reserveert die uitsluitend voor `Developer`.
+
+### UI-S116-1
+Status: actief
+Bron: sessie 116
+Besluit: Default opening-cursor voor `activeerAnalyseNaSpel` en `setActiveGameId` vastgelegd op `cursor: 0` (i.p.v. `startBijEinde: true`).
+Reden: Een speler die na afloop "Bekijk Analyse" opent wil de beginhanden zien en vanaf uitkomst 1 door de slagen of naar `Einde` stappen, met behoud van alle 52 opgeslagen traces.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -507,20 +507,20 @@ export function evalueerSpeelbareKaartenMetDds(
   const spelerWindrichting = SPELER_TO_NL[spelerAanZet];
 
   // Bepaal de baseline slagen vanuit de DDS matrix of aangeleverde resterende DDS
-  const dds = berekenDDSSync(deal, troef);
+  const dds = nogTeGaanBaseline === undefined ? berekenDDSSync(deal, troef) : null;
   const isNoordZuid = spelerAanZet === 'north' || spelerAanZet === 'south';
   const basisSlagen =
     nogTeGaanBaseline !== undefined
       ? nogTeGaanBaseline
       : isNoordZuid
-      ? dds.maxSlagenPartij.ns
-      : dds.maxSlagenPartij.ew;
+      ? dds!.maxSlagenPartij.ns
+      : dds!.maxSlagenPartij.ew;
 
   const effectieveDeclarer = declarer ?? spelerAanZet;
   const leiderBasisTotaal =
     nogTeGaanBaseline !== undefined
       ? reedsBehaaldLeider + nogTeGaanBaseline
-      : reedsBehaaldLeider + dds.volledigeMatrix.slagen[effectieveDeclarer][troef];
+      : reedsBehaaldLeider + dds!.volledigeMatrix.slagen[effectieveDeclarer][troef];
 
   const isSpelerOpLeiderPartij = isZelfdePartij(spelerAanZet, effectieveDeclarer);
 

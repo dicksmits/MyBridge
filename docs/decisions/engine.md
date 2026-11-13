@@ -66,5 +66,17 @@ Status: actief
 Bron: sessie 113
 Besluit: `analyseStore` gescheiden gehouden als reactieve facade rond pure `reconstructAnalyseMoment`.
 Reden: Testbaarheid zonder DOM en directe voorbereiding op het nieuwe Analyse-scherm in Sessie 114.
+
+### ENG-S116-1
+Status: actief
+Bron: sessie 116
+Besluit: Variant-reconstructie (`reconstructReplayState`, `applyReplayVariantMove`) gecentraliseerd in zuivere functies met strikte `clickedSeat === spelerAanZet`- en WBF Law 44-bekencontrole en per-zitplaats kaartverwijdering.
+Reden: Voorkomt dat een klik op Zuid tijdens Wests beurt een Zuid-kaart in het West-vak plaatst en ongelijke handlengtes veroorzaakt.
+
+### ENG-S116-2
+Status: actief
+Bron: sessie 116
+Besluit: `evalueerSpeelbareKaartenMetDds` voert `berekenDDSSync(deal)` alleen uit wanneer `nogTeGaanBaseline === undefined`.
+Reden: Hierdoor kan DDS-kandidaatbeoordeling in `applyReplayVariantMove` rechtstreeks op de resterende handen (< 13 kaarten) draaien via `berekenAnalyseDdsSlagenStatus`.
 <!-- END GENERATED DECISIONS -->
 

@@ -133,5 +133,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 113 | Datakoppeling & Nakaarten-state: Volledige Bied- & Afspel-traces achteraf, Slag-replay & DDS-zichtbaarheid | play-ai-dds | 7 | – |
 | 114 | Visuele Overhaul van scherm "Analyse" & Gekleurde N–O–Z–W Slagentabel | ui | 5 | – |
 | 115 | Analyse-scherm UX Overhaul — Stabiele Speeltafel, Speler-modus & DDS-badges op Kaartafbeeldingen | ui | 4 | – |
+| 116 | Hotfix Analyse-scherm — Startpositie (zetIndex = 0) & Sluitende Replay/Variant-synchronisatie | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -73,10 +73,18 @@ export function setActiveGameId(id: string | null): void {
     } else {
       const matched = state.games.find((g) => g.id === id);
       if (matched) {
-        laadSpelVoorAnalyse(matched);
+        laadSpelVoorAnalyse(matched, { cursor: 0 });
       }
     }
     emitChange();
+    return;
+  }
+
+  if (id !== null) {
+    const matched = state.games.find((g) => g.id === id);
+    if (matched) {
+      laadSpelVoorAnalyse(matched, { cursor: 0 });
+    }
   }
 }
 
