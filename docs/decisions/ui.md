@@ -211,8 +211,8 @@ Reden: De Sessie 115-specificatie verbergt technische regel-IDs en enums bewust 
 ### UI-S116-1
 Status: actief
 Bron: sessie 116
-Besluit: Default opening-cursor voor `activeerAnalyseNaSpel` en `setActiveGameId` vastgelegd op `cursor: 0`.
-Reden: Speler ziet direct de beginhanden en kan vanaf uitkomst 1 door de slagen of direct naar Einde stappen met behoud van alle traces.
+Besluit: Default opening-cursor voor `activeerAnalyseNaSpel` en `setActiveGameId` op `cursor: 0`.
+Reden: Direct beginhanden zien en vanaf slag 1 stappen met behoud van alle traces.
 <!-- END GENERATED DECISIONS -->
 
 

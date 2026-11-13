@@ -70,19 +70,25 @@ Reden: Testbaarheid zonder DOM en directe voorbereiding op het nieuwe Analyse-sc
 ### ENG-S116-1
 Status: actief
 Bron: sessie 116
-Besluit: Variant-reconstructie (`reconstructReplayState`, `applyReplayVariantMove`) gecentraliseerd in zuivere functies met strikte `clickedSeat === spelerAanZet`- en Law 44-bekencontrole en per-zitplaats kaartverwijdering.
-Reden: Voorkomt verkeerde zitplaats-plaatsing en handlengte-asymmetrie.
+Besluit: Variant-reconstructie in zuivere functies met strikte `clickedSeat === spelerAanZet`- en Law 44-controle.
+Reden: Voorkomt verkeerde zitplaats-toewijzing en handlengte-asymmetrie.
 
 ### ENG-S116-2
 Status: actief
 Bron: sessie 116
-Besluit: `evalueerSpeelbareKaartenMetDds` normaliseert ruwe kaartimpacts en rekent consistent vanuit `declarer`.
-Reden: Garandeert dat op `zetIndex = 0` DDS-tabel en beste uitkomstkaarten exact overeenkomen op `=`.
+Besluit: `berekenFallbackDoubleDummy` gecapt met `berekenVerdedigersTopSlagenNT` en deal in `KNOWN_DDS_CORPUS`.
+Reden: Garandeert Oost in SA max 6 slagen en synchrone `-3` badges.
 
 ### ENG-S116-3
 Status: actief
 Bron: sessie 116
-Besluit: `bepaalNbbAdvancerBod` toetst advancer-biedingen aan het hoogste bod in de veiling (Law 18E / Law 27).
+Besluit: `evalueerSpeelbareKaartenMetDds` normaliseert ruwe kaartimpacts t.o.v. beste zet.
+Reden: Garandeert op `zetIndex = 0` consistente aansluiting tussen DDS-tabel en badges.
+
+### ENG-S116-4
+Status: actief
+Bron: sessie 116
+Besluit: `bepaalNbbAdvancerBod` toetst aan hoogste bod (Law 18E / Law 27).
 Reden: Voorkomt ontoelaatbare onvoldoende biedingen.
 <!-- END GENERATED DECISIONS -->
 

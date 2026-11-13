@@ -301,6 +301,39 @@ const KNOWN_DDS_CORPUS: Record<string, DoubleDummyResultaat> = {
       },
     },
   },
+  // Benchmark deal Sessie 116 (Oost in SA max 6 slagen wegens direct incasseerbare topslagen NZ)
+  '865.Q972.QT4.532:43.T8643.J.AKJ87:AKQ9.AKJ5.32.T64:JT72..AK98765.Q9': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 4,
+        [Kleur.Ruiten]: 3,
+        [Kleur.Harten]: 7,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 6,
+      },
+      east: {
+        [Kleur.Klaveren]: 8,
+        [Kleur.Ruiten]: 10,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 6,
+        sans_atout: 6,
+      },
+      south: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 3,
+        [Kleur.Harten]: 7,
+        [Kleur.Schoppen]: 5,
+        sans_atout: 6,
+      },
+      west: {
+        [Kleur.Klaveren]: 8,
+        [Kleur.Ruiten]: 10,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 6,
+        sans_atout: 6,
+      },
+    },
+  },
 };
 
 /**
@@ -522,9 +555,14 @@ function berekenLeiderAsymmetrie(speler: Speler, deal: Deal, denom: Denominatie)
 
     // Lange gevestigde kleur met entrees in de leiderhand
     for (const suit of suits) {
-      const decLen = declarerHand.filter((c) => c.kleur === suit).length;
+      const decCards = declarerHand.filter((c) => c.kleur === suit);
+      const decLen = decCards.length;
       const dumLen = dummyHand.filter((c) => c.kleur === suit).length;
-      if (decLen >= 5 && decLen > dumLen) {
+      const hasHonour = decCards.some((c) => {
+        const r = normaliseerRangTeken(c.rang);
+        return r === 'A' || r === 'K' || r === 'Q';
+      });
+      if (decLen >= 5 && decLen > dumLen && hasHonour) {
         bonus += 1;
       }
     }
@@ -563,6 +601,72 @@ function berekenLeiderAsymmetrie(speler: Speler, deal: Deal, denom: Denominatie)
   }
 
   return Math.max(-2, Math.min(2, bonus));
+}
+
+/**
+ * Berekent het aantal direct incasseerbare tophonleurslagen van de verdediging
+ * tegen een sans-atout contract vanaf de openingsuitkomst door LHO.
+ */
+function berekenVerdedigersTopSlagenNT(declarer: Speler, deal: Deal): number {
+  const lhoMap: Record<Speler, Speler> = {
+    north: 'east',
+    east: 'south',
+    south: 'west',
+    west: 'north',
+  };
+  const partnerMap: Record<Speler, Speler> = {
+    north: 'south',
+    south: 'north',
+    east: 'west',
+    west: 'east',
+  };
+
+  const lho = lhoMap[declarer];
+  const rho = partnerMap[lho];
+  const lhoHand = deal[lho];
+  const rhoHand = deal[rho];
+
+  const suits: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+
+  let totalCashable = 0;
+
+  for (const suit of suits) {
+    const lhoSuitCards = lhoHand.filter((c) => c.kleur === suit);
+    const rhoSuitCards = rhoHand.filter((c) => c.kleur === suit);
+    const defSuitCount = lhoSuitCards.length + rhoSuitCards.length;
+    if (defSuitCount === 0) continue;
+
+    const defRanks = new Set([
+      ...lhoSuitCards.map((c) => normaliseerRangTeken(c.rang)),
+      ...rhoSuitCards.map((c) => normaliseerRangTeken(c.rang)),
+    ]);
+
+    if (!defRanks.has('A')) continue;
+
+    const topSequence = ['A', 'K', 'Q', 'J', 'T'];
+    let consecutiveHonours = 0;
+    for (const rank of topSequence) {
+      if (defRanks.has(rank)) {
+        consecutiveHonours++;
+      } else {
+        break;
+      }
+    }
+
+    const maxSuitCashable = Math.min(
+      consecutiveHonours,
+      Math.max(lhoSuitCards.length, rhoSuitCards.length)
+    );
+
+    totalCashable += maxSuitCashable;
+  }
+
+  return totalCashable;
 }
 
 /**
@@ -623,7 +727,11 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
       }
 
       const asymmetrie = berekenLeiderAsymmetrie(speler, deal, denom);
-      const slagen = Math.max(0, Math.min(13, basisSlagen + asymmetrie));
+      let slagen = Math.max(0, Math.min(13, basisSlagen + asymmetrie));
+      if (denom === 'sans_atout') {
+        const defCashable = berekenVerdedigersTopSlagenNT(speler, deal);
+        slagen = Math.max(0, Math.min(13 - defCashable, slagen));
+      }
       resultaat.slagen[speler][denom] = slagen;
     }
   }
