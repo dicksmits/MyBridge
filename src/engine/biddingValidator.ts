@@ -1,0 +1,119 @@
+/**
+ * Fase 2: JSON-Validator voor biedsystemen, regels en families.
+ * Controleert op consistentie, dubbele IDs, ongeldige min > max bereiken,
+ * ontbrekende familie-referenties en ongeldige regex patronen.
+ */
+
+import type { BiedSysteem, BiedRegel, BiedFamilie, ValidatieResultaat, BiedConditie } from './biddingSchema';
+
+export function valideerBiedSysteemData(data: {
+  systeem?: BiedSysteem;
+  regels?: BiedRegel[];
+  families?: BiedFamilie[];
+}): ValidatieResultaat {
+  const fouten: string[] = [];
+  const waarschuwingen: string[] = [];
+
+  const families = data.families ?? [];
+  const regels = [...(data.regels ?? []), ...(data.systeem?.customRegels ?? [])];
+
+  const familieIds = new Set(families.map((f) => f.id));
+  const regelIds = new Set<string>();
+
+  // 1. Controleer regels
+  for (const regel of regels) {
+    if (!regel.id) {
+      fouten.push('Regel mist een verplicht "id".');
+    } else {
+      if (regelIds.has(regel.id)) {
+        fouten.push(`dubbel regel-ID gevonden: "${regel.id}".`);
+      }
+      regelIds.add(regel.id);
+    }
+
+    if (!regel.familieId) {
+      fouten.push(`Regel "${regel.id || 'onbekend'}" mist een "familieId".`);
+    } else if (!familieIds.has(regel.familieId)) {
+      fouten.push(`Regel "${regel.id}" verwijst naar een onbekende familie: "${regel.familieId}".`);
+    }
+
+    if (!regel.bod) {
+      fouten.push(`Regel "${regel.id}" mist een op te geven "bod".`);
+    }
+
+    // Valideer condities
+    valideerConditie(regel.condities, regel.id, fouten, waarschuwingen);
+  }
+
+  // 2. Controleer families
+  const familieIdSet = new Set<string>();
+  for (const familie of families) {
+    if (!familie.id) {
+      fouten.push('Familie mist een verplicht "id".');
+    } else {
+      if (familieIdSet.has(familie.id)) {
+        fouten.push(`dubbel familie-ID gevonden: "${familie.id}".`);
+      }
+      familieIdSet.add(familie.id);
+    }
+  }
+
+  return {
+    isGeldig: fouten.length === 0,
+    fouten,
+    waarschuwingen,
+  };
+}
+
+function valideerConditie(conditie: BiedConditie | undefined, regelId: string, fouten: string[], waarschuwingen: string[]) {
+  if (!conditie) return;
+
+  // Valideer hcp bereik
+  if (conditie.hcp) {
+    if (conditie.hcp.min !== undefined && conditie.hcp.max !== undefined) {
+      if (conditie.hcp.min > conditie.hcp.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig hcp-bereik (min > max: min ${conditie.hcp.min} > max ${conditie.hcp.max}).`);
+      }
+    }
+  }
+
+  // Valideer totaalPunten bereik
+  if (conditie.totaalPunten) {
+    if (conditie.totaalPunten.min !== undefined && conditie.totaalPunten.max !== undefined) {
+      if (conditie.totaalPunten.min > conditie.totaalPunten.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig totaalPunten-bereik (min > max: min ${conditie.totaalPunten.min} > max ${conditie.totaalPunten.max}).`);
+      }
+    }
+  }
+
+  // Valideer kleurLengte bereik
+  if (conditie.kleurLengte) {
+    for (const [kleur, bereik] of Object.entries(conditie.kleurLengte)) {
+      if (bereik && bereik.min !== undefined && bereik.max !== undefined) {
+        if (bereik.min > bereik.max) {
+          fouten.push(`Regel "${regelId}": Ongeldig kleurLengte-bereik voor ${kleur} (min > max: min ${bereik.min} > max ${bereik.max}).`);
+        }
+      }
+    }
+  }
+
+  // Valideer regex patroon
+  if (conditie.biedverloopPatroon) {
+    try {
+      new RegExp(conditie.biedverloopPatroon);
+    } catch {
+      fouten.push(`Regel "${regelId}": Ongeldig regulier expressie patroon in biedverloopPatroon: "${conditie.biedverloopPatroon}".`);
+    }
+  }
+
+  // Recurse sub-condities
+  if (conditie.allOf) {
+    for (const sub of conditie.allOf) valideerConditie(sub, regelId, fouten, waarschuwingen);
+  }
+  if (conditie.anyOf) {
+    for (const sub of conditie.anyOf) valideerConditie(sub, regelId, fouten, waarschuwingen);
+  }
+  if (conditie.not) {
+    valideerConditie(conditie.not, regelId, fouten, waarschuwingen);
+  }
+}

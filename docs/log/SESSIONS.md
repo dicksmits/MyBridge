@@ -140,5 +140,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 120 | Afspeelregels UI Uitbreiden (SA-Speelplan NBB Groen 9) & Transparante Robot-Toelichting | ui | 2 | – |
 | 121 | Subproject Biedsystemen (Fase 1a) — Audit & Inventarisatie van Biedregels, Families en Beheerscherm | engine | 0 | – |
 | 122 | Subproject Biedsystemen (Fase 1b) — Opschoning & Consolideren Bied-engine en Beheerscherm | engine | 3 | – |
+| 123 | Subproject Biedsystemen (Fase 2) — JSON-Schema, Generieke ConditionEvaluator & Validator | engine | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

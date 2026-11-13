@@ -120,5 +120,11 @@ Status: actief
 Bron: sessie 122
 Besluit: Opschoning en consolidatie doorgevoerd in `biddingEngine.ts` zonder wijziging van extern gedrag.
 Reden: Stabiel fundament voor Fase 2 (JSON-migratie).
+
+### ENG-S123-1
+Status: actief
+Bron: sessie 123
+Besluit: Fase 2 zuiver gescheiden van de legacy `biddingEngine.ts` opgebouwd als puur datamodel en functionele engine.
+Reden: Veilige migratiepad zonder regressie in bestaande conventies.
 <!-- END GENERATED DECISIONS -->
 
