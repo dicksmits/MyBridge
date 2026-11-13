@@ -15,14 +15,20 @@ describe('Sessie 118 — NBB \'93 Multiplex Loopschema\'s (8, 10, 12, 14, 16 par
         expect(ronde.rondeNummer).toBeGreaterThanOrEqual(1);
         expect(ronde.tafels.length).toBeGreaterThan(0);
         for (const tafel of ronde.tafels) {
-          expect(tafel.nsPaar).toBeGreaterThanOrEqual(1);
-          expect(tafel.nsPaar).toBeLessThanOrEqual(aantalParen);
-          expect(tafel.ewPaar).toBeGreaterThanOrEqual(1);
-          expect(tafel.ewPaar).toBeLessThanOrEqual(aantalParen);
-          expect(tafel.nsPaar).not.toBe(tafel.ewPaar);
-          expect(['A', 'B', 'C', 'D', 'E', 'F']).toContain(tafel.serieLetter);
-          expect(tafel.spelSetNummer).toBeGreaterThanOrEqual(1);
-          expect(tafel.spelSetNummer).toBeLessThanOrEqual(6);
+          if (tafel.isDoorgeeftafel || tafel.isDoorgeefTafel) {
+            expect(tafel.tafelNummer).toBeGreaterThanOrEqual(1);
+          } else {
+            expect(tafel.nsPaar).toBeDefined();
+            expect(tafel.nsPaar!).toBeGreaterThanOrEqual(1);
+            expect(tafel.nsPaar!).toBeLessThanOrEqual(aantalParen);
+            expect(tafel.ewPaar).toBeDefined();
+            expect(tafel.ewPaar!).toBeGreaterThanOrEqual(1);
+            expect(tafel.ewPaar!).toBeLessThanOrEqual(aantalParen);
+            expect(tafel.nsPaar).not.toBe(tafel.ewPaar);
+            expect(['A', 'B', 'C', 'D', 'E', 'F']).toContain(tafel.serieLetter);
+            expect(tafel.spelSetNummer).toBeGreaterThanOrEqual(1);
+            expect(tafel.spelSetNummer).toBeLessThanOrEqual(6);
+          }
         }
       }
     });

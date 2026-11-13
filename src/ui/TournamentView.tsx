@@ -38,6 +38,17 @@ export function TournamentView({
   const [activeSubTab, setActiveSubTab] = useState<'training' | 'simulator'>(initialSubTab);
   const [bewegingType, setBewegingType] = useState<'mitchell' | 'howell' | 'multiplex-nbb-93'>('howell');
   const [aantalTafels, setAantalTafels] = useState<number>(3);
+  const [spellenPerGroep, setSpellenPerGroep] = useState<number>(4);
+
+  const formatSpelGroepLabel = (
+    spelSetNummer: number,
+    serieLetter?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F'
+  ) => {
+    const groepCode = serieLetter || String.fromCharCode(64 + spelSetNummer);
+    const startSpel = (spelSetNummer - 1) * spellenPerGroep + 1;
+    const eindSpel = spelSetNummer * spellenPerGroep;
+    return `Groep ${groepCode} (spellen ${startSpel}–${eindSpel})`;
+  };
 
   // Standaard historisch toernooi laden
   const defaultTournament = useMemo(() => {
@@ -59,6 +70,7 @@ export function TournamentView({
 
     for (const ronde of schema) {
       for (const tafel of ronde.tafels) {
+        if (tafel.isDoorgeeftafel) continue;
         list.push({
           rondeNummer: ronde.rondeNummer,
           tafelNummer: tafel.tafelNummer,
@@ -124,6 +136,40 @@ export function TournamentView({
         />
       ) : (
         <div className="space-y-6">
+          {/* Header & Schermtitel */}
+          <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Sliders className="w-5 h-5 text-emerald-600" />
+                <span>Parencompetitie Simulator (Howell, Mitchell &amp; Multiplex NBB '93)</span>
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Simuleer clubavonden en toernooien met officiële loopschema&apos;s en configureerbare spelgroepen.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Spellen / groep:
+              </span>
+              <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+                {[2, 3, 4, 5].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSpellenPerGroep(s)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                      spellenPerGroep === s
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Keuzepaneel voor toernooivorm */}
           <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
@@ -231,7 +277,13 @@ export function TournamentView({
                             Tafel {t.tafelNummer}:
                           </span>
                           <span className="font-mono text-slate-600">
-                            NZ {t.nsPaar} vs OW {t.ewPaar} (Spel {t.spelSetNummer})
+                            {t.isDoorgeeftafel ? (
+                              <span className="text-amber-600 font-semibold">Doorgeeftafel (geen spel)</span>
+                            ) : (
+                              <>
+                                NZ {t.nsPaar} vs OW {t.ewPaar} ({formatSpelGroepLabel(t.spelSetNummer ?? 1, t.serieLetter)})
+                              </>
+                            )}
                           </span>
                         </div>
                       ))}

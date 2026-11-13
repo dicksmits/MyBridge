@@ -125,6 +125,19 @@ export function genereerMultiplexNbb93Schema(aantalParen: number): MultiplexNbb9
             ewPaar: t.ew,
             spelSetNummer: SERIE_MAP[t.serie],
             serieLetter: t.serie,
+            isDoorgeeftafel: false,
+          })
+        );
+      } else {
+        tafels.push(
+          Object.freeze({
+            tafelNummer,
+            isDoorgeeftafel: true,
+            isDoorgeefTafel: true,
+            nsPaar: undefined,
+            ewPaar: undefined,
+            spelSetNummer: undefined,
+            serieLetter: undefined,
           })
         );
       }

@@ -11,6 +11,8 @@ export interface MitchellTafelKoppeling {
   readonly nsPaar: number;
   readonly ewPaar: number;
   readonly spelSetNummer: number;
+  readonly isDoorgeeftafel?: boolean;
+  readonly serieLetter?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 }
 
 export interface MitchellRondeSchema {

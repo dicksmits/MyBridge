@@ -70,6 +70,17 @@ export function verwerkParenToernooi(
       );
     }
 
+    if (
+      koppeling.isDoorgeeftafel ||
+      koppeling.nsPaar === undefined ||
+      koppeling.ewPaar === undefined ||
+      koppeling.spelSetNummer === undefined
+    ) {
+      throw new RangeError(
+        `Kan geen uitslag invoeren voor een doorgeeftafel of ongeldige koppeling (tafel ${uitslag.tafelNummer} in ronde ${uitslag.rondeNummer}).`
+      );
+    }
+
     const sleutel = `${uitslag.rondeNummer}-${uitslag.tafelNummer}`;
     if (gezien.has(sleutel)) {
       throw new RangeError(

@@ -4,10 +4,12 @@
 
 export interface MultiplexNbb93TafelKoppeling {
   readonly tafelNummer: number;
-  readonly nsPaar: number;
-  readonly ewPaar: number;
-  readonly spelSetNummer: number; // 1..6 (A..F)
-  readonly serieLetter: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+  readonly nsPaar?: number;
+  readonly ewPaar?: number;
+  readonly spelSetNummer?: number;
+  readonly serieLetter?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+  readonly isDoorgeeftafel?: boolean;
+  readonly isDoorgeefTafel?: boolean;
 }
 
 export interface MultiplexNbb93RondeSchema {
