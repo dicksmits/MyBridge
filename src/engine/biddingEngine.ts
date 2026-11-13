@@ -48,11 +48,16 @@ import {
   FAMILIE_INFORMATIEDOUBLET,
 } from './conventions/informationalDouble';
 import {
+  BLACKWOOD_CONVENTIE,
+} from './conventions/blackwoodConvention';
+import {
   ALLE_MODULAIRE_CONVENTIES,
   STAYMAN_CONVENTIE,
   JACOBY_CONVENTIE,
   INFORMATIEDOUBLET_CONVENTIE,
   NBB_OPENER_HERBIEDING_CONVENTIE,
+  NBB_RESPONDER_HERBIEDING_CONVENTIE,
+  NBB_VOLGBOD_CONVENTIE,
   evalueerModulaireConventies,
 } from './conventions';
 
@@ -956,38 +961,6 @@ export const FAMILIE_TWEEKLEUREN: ConventieFamilie = {
   ],
 };
 
-export const FAMILIE_SLEMCONVENTIES: ConventieFamilie = {
-  id: 'slemconventies',
-  naam: 'Slemconventies (RKC Blackwood)',
-  beschrijving: '4SA RKC Blackwood voor azen- en troefheer-controle',
-  categorie: 'slemconventies',
-  ingeschakeld: true,
-  regels: [
-    {
-      id: 'rkc_blackwood_4sa',
-      naam: 'RKC Blackwood 4SA',
-      beschrijving: 'Azen-vraagbod na bewezen fit',
-      prioriteit: 120,
-      voorwaarden: {
-        ronde: 'herbieding',
-        minHcp: 14,
-        partnerBod: {
-          type: BodType.Bod,
-          nietSansAtout: true,
-        },
-      },
-      bod: {
-        type: BodType.Bod,
-        niveau: 4,
-        kleur: BiedKleur.SansAtout,
-        alert: true,
-      },
-      alert: true,
-      uitleg: '4SA RKC Blackwood (5 keycards: 4 azen + troefheer)',
-    },
-  ],
-};
-
 export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
   id: 'biedermeijer_rood',
   naam: 'Biedermeijer Rood',
@@ -1005,8 +978,10 @@ export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
     FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
     FAMILIE_INFORMATIEDOUBLET,
-    FAMILIE_SLEMCONVENTIES,
+    BLACKWOOD_CONVENTIE.naarConventieFamilie!(),
     NBB_OPENER_HERBIEDING_CONVENTIE.naarConventieFamilie!(),
+    NBB_RESPONDER_HERBIEDING_CONVENTIE.naarConventieFamilie!(),
+    NBB_VOLGBOD_CONVENTIE.naarConventieFamilie!(),
   ],
 };
 
@@ -1026,7 +1001,7 @@ export const STANDAARD_SAYC: BiedSysteemDefinitie = {
     FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
     FAMILIE_INFORMATIEDOUBLET,
-    FAMILIE_SLEMCONVENTIES,
+    BLACKWOOD_CONVENTIE.naarConventieFamilie!(),
   ],
 };
 
@@ -1046,7 +1021,7 @@ export const STANDAARD_ACOL: BiedSysteemDefinitie = {
     FAMILIE_PREEMPTS,
     FAMILIE_VOLGBODEN,
     FAMILIE_INFORMATIEDOUBLET,
-    FAMILIE_SLEMCONVENTIES,
+    BLACKWOOD_CONVENTIE.naarConventieFamilie!(),
   ],
 };
 

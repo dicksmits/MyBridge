@@ -62,10 +62,14 @@ export interface OpenerHerbiedingDetails {
   isTweeOverEen: boolean;
   isSaAntwoord: boolean;
   isMajorFitRaise: boolean;
+  openerRebid?: Bieding;
+  openerRebidKleur?: BiedKleur;
+  responderTweedeBod?: Bieding;
+  isNaReverseResponse?: boolean;
 }
 
 /**
- * Analyseert het veilingverloop om vast te stellen of opener nu aan beurt is voor zijn 2e bod (herbieding).
+ * Analyseert het veilingverloop om vast te stellen of opener nu aan beurt is voor zijn 2e of 3e bod.
  * // Law 18E (Rank of the Denominations)
  */
 export function analyseerOpenerHerbiedingSituatie(context: BiedContext): OpenerHerbiedingDetails | null {
@@ -74,13 +78,13 @@ export function analyseerOpenerHerbiedingSituatie(context: BiedContext): OpenerH
 
   // Filter reële biedingen (type === 'bod')
   const echteBiedingen = verloop.filter((b) => b.type === BodType.Bod);
-  if (echteBiedingen.length !== 2) return null;
+  if (echteBiedingen.length !== 2 && echteBiedingen.length !== 4) return null;
 
   const openingsBod = echteBiedingen[0];
   const responderBod = echteBiedingen[1];
 
   if (!openingsBod.kleur || !openingsBod.niveau || openingsBod.niveau !== 1) {
-    return null; // NBB Groen 1 herbiedingen gelden na 1-niveau kleuroopening
+    return null; // NBB Groen 1 / Blauw 1 herbiedingen gelden na 1-niveau kleuroopening
   }
 
   const openingsKleur = openingsBod.kleur;
@@ -98,6 +102,41 @@ export function analyseerOpenerHerbiedingSituatie(context: BiedContext): OpenerH
     Boolean(responderKleur && responderBod.niveau === 2 && responderKleur !== openingsKleur && responderKleur !== BiedKleur.SansAtout);
   const isMajorFitRaise =
     Boolean(responderKleur && responderKleur === openingsKleur && responderBod.niveau === 2);
+
+  if (echteBiedingen.length === 4) {
+    const openerRebid = echteBiedingen[2];
+    const responderTweedeBod = echteBiedingen[3];
+    const openerRebidKleur = openerRebid.kleur;
+
+    const isReverse = Boolean(
+      openerRebid.alert ||
+        (openerRebidKleur &&
+          openingsKleur &&
+          openerRebidKleur !== openingsKleur &&
+          openerRebid.niveau === 2 &&
+          KLEUR_RANG[openerRebidKleur] > KLEUR_RANG[openingsKleur])
+    );
+
+    if (isReverse) {
+      return {
+        openingsBod,
+        openingsKleur,
+        openingsCardsKleur,
+        responderBod,
+        responderKleur,
+        responderCardsKleur,
+        isEenOverEen,
+        isTweeOverEen,
+        isSaAntwoord,
+        isMajorFitRaise,
+        openerRebid,
+        openerRebidKleur,
+        responderTweedeBod,
+        isNaReverseResponse: true,
+      };
+    }
+    return null;
+  }
 
   return {
     openingsBod,
@@ -125,6 +164,43 @@ export function bepaalNbbOpenerHerbieding(hand: Hand, context: BiedContext): Bie
   const beoordeling = evaluerenHand(hand);
 
   const { openingsKleur, openingsCardsKleur, responderKleur, responderCardsKleur } = details;
+
+  // Reactie van opener op het vervolg van responder na opener reverse (bijv. 1♦ - 1♠ - 2♥ - 3♦/3♥)
+  if (details.isNaReverseResponse && details.openerRebidKleur && details.responderTweedeBod) {
+    const resp2 = details.responderTweedeBod;
+
+    // A. Antwoorder bood limietbod 3♥ (8-9 HCP met 4-kaart fit in opener's 2e kleur)
+    if (resp2.niveau === 3 && resp2.kleur === details.openerRebidKleur) {
+      if (hcp <= 16) {
+        return {
+          type: BodType.Pas,
+          uitleg: 'Pas op limietbod 3♥ na reversebod (NBB Biedermeijer Blauw 1): minimum reverse (16 HCP)',
+        };
+      }
+      return {
+        type: BodType.Bod,
+        niveau: 4,
+        kleur: details.openerRebidKleur,
+        uitleg: 'Manche 4♥ na limietbod 3♥ na reversebod (NBB Biedermeijer Blauw 1): maximum reverse (17-19 HCP)',
+      };
+    }
+
+    // B. Antwoorder bood voorkeur 3♦ of 2SA (6-7 HCP niet-forcing)
+    if ((resp2.niveau === 3 && resp2.kleur === details.openingsKleur) || (resp2.niveau === 2 && resp2.kleur === BiedKleur.SansAtout)) {
+      if (hcp <= 16) {
+        return {
+          type: BodType.Pas,
+          uitleg: 'Pas op voorkeur na reversebod (NBB Biedermeijer Blauw 1): minimum reverse (16 HCP)',
+        };
+      }
+      return {
+        type: BodType.Bod,
+        niveau: 3,
+        kleur: BiedKleur.SansAtout,
+        uitleg: '3SA na voorkeur reversebod (NBB Biedermeijer Blauw 1): maximum reverse (17-19 HCP)',
+      };
+    }
+  }
 
   // 1. Trialbod na steun in major (1♥ - 2♥ of 1♠ - 2♠)
   // NBB Biedermeijer Groen 1: 15-17 HCP (medium/invitatie) met 4+ zijkleur vraagt om hulp/waarden in zijkleur
@@ -170,12 +246,36 @@ export function bepaalNbbOpenerHerbieding(hand: Hand, context: BiedContext): Bie
     }
   }
 
-  // 2. Herbieding na 1-over-1 bijbod (bijv. 1♣ - 1♥, 1♦ - 1♠, 1♣ - 1♦)
-  if (details.isEenOverEen && responderKleur && responderCardsKleur) {
-    const fitLengte = lengtes[responderCardsKleur] ?? 0;
+  // 2. Herbieding na 1-over-1 of 2-over-1 bijbod
+  if (details.isEenOverEen || details.isTweeOverEen || details.isSaAntwoord) {
+    // A. Reversebod (NBB Blauw 1: 16-19 HCP na 1-over-1, 15+ HCP na 2-over-1, 5+ kaart opening, 4+ kaart hogere kleur op 2-niveau)
+    // // Law 18E (Rank of the Denominations)
+    const drempelHcp = details.isTweeOverEen ? 15 : 16;
+    if (hcp >= drempelHcp && openingsCardsKleur && (lengtes[openingsCardsKleur] ?? 0) >= 5) {
+      const openingsRang = KLEUR_RANG[openingsKleur];
+      const mogelijkeReverseKleuren: BiedKleur[] = [
+        BiedKleur.Schoppen,
+        BiedKleur.Harten,
+        BiedKleur.Ruiten,
+        BiedKleur.Klaveren,
+      ].filter((k) => KLEUR_RANG[k] > openingsRang && k !== responderKleur);
 
-    // A. Steun met 4-kaart fit in responder's kleur (prioriteit!)
-    if (fitLengte >= 4) {
+      for (const k of mogelijkeReverseKleuren) {
+        const ck = BIED_NAAR_CARDS_KLEUR[k];
+        if (ck && (lengtes[ck] ?? 0) >= 4) {
+          return {
+            type: BodType.Bod,
+            niveau: 2,
+            kleur: k,
+            alert: true,
+            uitleg: `Reversebod (NBB Biedermeijer Blauw 1): ${details.isTweeOverEen ? '15+' : '16-19'} HCP, 5+ ${openingsKleur} en 4+ ${k} (${details.isTweeOverEen ? 'mancheforcing' : 'rondeforcing'})`,
+          };
+        }
+      }
+    }
+
+    // B. Steun met 4-kaart fit in responder's kleur
+    if (responderCardsKleur && (lengtes[responderCardsKleur] ?? 0) >= 4) {
       if (hcp <= 14) {
         // Minimum (12-14 HCP): Steun op 2-niveau
         return {
@@ -203,31 +303,6 @@ export function bepaalNbbOpenerHerbieding(hand: Hand, context: BiedContext): Bie
       };
     }
 
-    // B. Reversebod (16+ HCP, 5+ kaart opening, 4+ kaart hogere kleur op 2-niveau)
-    // // Law 18E (Rank of the Denominations)
-    if (hcp >= 16 && openingsCardsKleur && (lengtes[openingsCardsKleur] ?? 0) >= 5) {
-      const openingsRang = KLEUR_RANG[openingsKleur];
-      const mogelijkeReverseKleuren: BiedKleur[] = [
-        BiedKleur.Schoppen,
-        BiedKleur.Harten,
-        BiedKleur.Ruiten,
-        BiedKleur.Klaveren,
-      ].filter((k) => KLEUR_RANG[k] > openingsRang && k !== responderKleur);
-
-      for (const k of mogelijkeReverseKleuren) {
-        const ck = BIED_NAAR_CARDS_KLEUR[k];
-        if (ck && (lengtes[ck] ?? 0) >= 4) {
-          return {
-            type: BodType.Bod,
-            niveau: 2,
-            kleur: k,
-            alert: true,
-            uitleg: `NBB Biedermeijer Groen 1: Reversebod (16+ HCP, 5+ ${openingsKleur} en 4+ ${k}, rondeforcing)`,
-          };
-        }
-      }
-    }
-
     // C. Maximum (18-19 HCP) evenwichtig zonder fit -> 2SA sprongherbieding
     if (hcp >= 18 && hcp <= 19 && beoordeling.evenwichtig) {
       return {
@@ -238,14 +313,14 @@ export function bepaalNbbOpenerHerbieding(hand: Hand, context: BiedContext): Bie
       };
     }
 
-    // D. Herhalen eigen 6-kaart opening
-    if (openingsCardsKleur && (lengtes[openingsCardsKleur] ?? 0) >= 6) {
+    // D. Herhalen eigen 5- of 6-kaart opening
+    if (openingsCardsKleur && (lengtes[openingsCardsKleur] ?? 0) >= 5) {
       if (hcp <= 14) {
         return {
           type: BodType.Bod,
           niveau: 2,
           kleur: openingsKleur,
-          uitleg: `NBB Biedermeijer Groen 1: Minimum (12-14 HCP) met eigen 6-kaart ${openingsKleur}`,
+          uitleg: `NBB Biedermeijer Groen 1: Minimum (12-14 HCP) met eigen 5/6-kaart ${openingsKleur}`,
         };
       }
       return {

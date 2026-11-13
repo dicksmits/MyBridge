@@ -261,5 +261,35 @@ Status: actief
 Bron: sessie 109
 Besluit: Cuebids worden uitsluitend geëvalueerd bij een expliciet bevestigde troeffit op 3- of 4-niveau.
 Reden: Voorkomt interferentie met normale herbiedingen en inviterende bods.
+
+### BID-S110-1
+Status: actief
+Bron: sessie 110
+Besluit: Een opener reverse vereist minstens 16 HCP na een 1-over-1 antwoord en 15+ HCP na een 2-over-1 antwoord, met een 5-kaart in de openingskleur en een 4-kaart in een hogere kleur.
+Reden: Conform NBB Biedermeijer Blauw Lesbrief 1 richtlijnen.
+
+### BID-S110-2
+Status: actief
+Bron: sessie 110
+Besluit: Antwoorder reverse vereist 12+ HCP met een 5-kaart in de eerste kleur en een 4-kaart in een hogere kleur op het 2-niveau, en is mancheforcing.
+Reden: Standaard NBB Blauw conventie voor sterke tweekleurenspelen van de antwoorder.
+
+### BID-S110-3
+Status: actief
+Bron: sessie 110
+Besluit: RKC Blackwood (4SA) wordt uitgesloten na een invitational limit raise (3-niveau steun) op een opener reverse.
+Reden: Een limit raise duidt op een manche-invitatie (24–28 HCP) en niet op slam-interesse (32+ HCP).
+
+### BID-S110-4
+Status: actief
+Bron: sessie 110
+Besluit: De verouderde `FAMILIE_SLEMCONVENTIES`-definitie in `biddingEngine.ts` is vervangen door `BLACKWOOD_CONVENTIE.naarConventieFamilie!()`.
+Reden: Single Source of Truth met de modulaire Blackwood-conventie voorkomt dat de verouderde fallback-regel onterecht `4SA` afvuurt.
+
+### BID-S110-5
+Status: actief
+Bron: sessie 110
+Besluit: Gemengde controlebiedingen (cuebids) worden uitgesloten in `isCuebodSituation` na een opener reverse + limietbod op 3-niveau (`1♦ - 1♠ - 2♥ - 3♥`).
+Reden: Antwoorder is gelimiteerd op 8–9 HCP; met 18–19 HCP ontbreekt slemkracht en moet openaar direct `4♥` bieden.
 <!-- END GENERATED DECISIONS -->
 

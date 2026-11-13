@@ -24,6 +24,14 @@ import {
   type ConventieBeslisKnoop,
 } from './conventionTypes';
 
+const KLEUR_RANG: Record<BiedKleur, number> = {
+  [BiedKleur.Klaveren]: 1,
+  [BiedKleur.Ruiten]: 2,
+  [BiedKleur.Harten]: 3,
+  [BiedKleur.Schoppen]: 4,
+  [BiedKleur.SansAtout]: 5,
+};
+
 /**
  * Controleert of de situatie een geschikte context voor RKC Blackwood 4SA is:
  * - Partner heeft een bod in een kleur gedaan op niveau 1, 2 of 3 (niet SansAtout).
@@ -40,18 +48,40 @@ export function isBlackwoodSituation(context: BiedContext): boolean {
     return false;
   }
 
-  // Moet een kleurbod betreffen op niveau 2-3 (of niveau 1 alleen bij bewezen fit)
+  // Moet een kleurbod betreffen
   if (partnerBod.isSansAtout || partnerBod.kleur === BiedKleur.SansAtout) {
     return false;
   }
 
-  const niveau = partnerBod.niveau ?? 1;
-  // Een 1-niveau antwoord van partner zonder bewezen fit is een 1-over-1 bod, geen slem-uitnodiging
-  if (niveau === 1 && context.eigenVorigBod?.kleur !== partnerBod.kleur) {
+  // Blackwood vereist een bewezen troeffit (eigen vorig bod en partner bod in dezelfde kleur)
+  const eigenKleur = context.eigenVorigBod?.kleur;
+  const partnerKleur = partnerBod.kleur;
+  const isGefit = Boolean(eigenKleur && partnerKleur && eigenKleur === partnerKleur);
+  if (!isGefit) {
     return false;
   }
 
-  return niveau >= 1 && niveau <= 3;
+  // Als partner een invitational limit raise heeft gedaan na een reverse (bijv. 1-niveau antwoord - 2-niveau reverse - 3-niveau steun), geen Blackwood.
+  const verloop = context.biedverloop;
+  if (verloop && verloop.length >= 6) {
+    const echteBiedingen = verloop.filter(b => b.type === BodType.Bod);
+    if (echteBiedingen.length === 4) {
+      const op1 = echteBiedingen[0];
+      const op2 = echteBiedingen[2];
+      const resp2 = echteBiedingen[3];
+      const isOp2Reverse = Boolean(
+        op2.kleur && op1.kleur && op2.kleur !== op1.kleur && op2.niveau === 2 &&
+        (KLEUR_RANG[op2.kleur] ?? 0) > (KLEUR_RANG[op1.kleur] ?? 0)
+      );
+      const isResp2LimitRaise = resp2.niveau === 3 && resp2.kleur === op2.kleur;
+      if (isOp2Reverse && isResp2LimitRaise) {
+        return false;
+      }
+    }
+  }
+
+  const niveau = partnerBod.niveau ?? 1;
+  return niveau >= 2 && niveau <= 4;
 }
 
 /**

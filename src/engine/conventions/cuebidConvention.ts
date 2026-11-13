@@ -34,6 +34,14 @@ const BIED_NAAR_CARDS_KLEUR: Record<BiedKleur, CardsKleur | undefined> = {
   [BiedKleur.SansAtout]: undefined,
 };
 
+const KLEUR_RANG: Record<BiedKleur, number> = {
+  [BiedKleur.Klaveren]: 1,
+  [BiedKleur.Ruiten]: 2,
+  [BiedKleur.Harten]: 3,
+  [BiedKleur.Schoppen]: 4,
+  [BiedKleur.SansAtout]: 5,
+};
+
 export function isCuebodSituation(context: BiedContext): boolean {
   const { biedverloop, isAanBod } = context;
   if (!isAanBod || !biedverloop || biedverloop.length < 2) return false;
@@ -49,6 +57,22 @@ export function isCuebodSituation(context: BiedContext): boolean {
   const eigenKleur = context.eigenVorigBod?.kleur;
   const isGefit = Boolean(eigenKleur && eigenKleur === troefKleur);
   if (!isGefit) return false;
+
+  // Als partner een invitational limit raise heeft gedaan na een reverse (bijv. 1-niveau antwoord - 2-niveau reverse - 3-niveau steun), geen cuebid.
+  const echteBiedingen = biedverloop.filter(b => b.type === BodType.Bod);
+  if (echteBiedingen.length === 4) {
+    const op1 = echteBiedingen[0];
+    const op2 = echteBiedingen[2];
+    const resp2 = echteBiedingen[3];
+    const isOp2Reverse = Boolean(
+      op2.kleur && op1.kleur && op2.kleur !== op1.kleur && op2.niveau === 2 &&
+      (KLEUR_RANG[op2.kleur] ?? 0) > (KLEUR_RANG[op1.kleur] ?? 0)
+    );
+    const isResp2LimitRaise = resp2.niveau === 3 && resp2.kleur === op2.kleur;
+    if (isOp2Reverse && isResp2LimitRaise) {
+      return false;
+    }
+  }
 
   // Niveau moet 3 of 4 zijn (bijv. 1♠ - 3♠)
   const niveau = partnerBod.niveau ?? 1;

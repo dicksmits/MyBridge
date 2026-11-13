@@ -388,6 +388,24 @@ export function createBiddingTrace(
       triggeringRuleId = 'NBB_GROEN_1_OPENING';
       humanExplanation = `1SA opening: ${handEval.hcp} HCP met evenwichtige handverdeling (4333, 4432 of 5332).`;
     }
+  } else if (selectedBid.uitleg?.toLowerCase().includes('antwoorder reverse')) {
+    triggeringRuleId = 'NBB_BLAUW_1_ANTWOORDER_REVERSE';
+    humanExplanation = selectedBid.uitleg;
+    consideredRules.push({
+      ruleId: 'NBB_BLAUW_1_REVERSE',
+      ruleName: 'NBB Biedermeijer Blauw 1 — Reverse Bieden (5-4 tweekleurenspel, 12+ HCP)',
+      category: 'NBB_LESSON',
+      matched: true,
+    });
+  } else if (selectedBid.uitleg?.toLowerCase().includes('reversebod') || selectedBid.uitleg?.toLowerCase().includes('reverse')) {
+    triggeringRuleId = 'NBB_BLAUW_1_OPENAAR_REVERSE';
+    humanExplanation = selectedBid.uitleg;
+    consideredRules.push({
+      ruleId: 'NBB_BLAUW_1_REVERSE',
+      ruleName: 'NBB Biedermeijer Blauw 1 — Reverse Bieden Verdelings- en Krachtvereiste',
+      category: 'NBB_LESSON',
+      matched: true,
+    });
   } else if (selectedBid.uitleg?.includes('NBB Biedermeijer Groen 2')) {
     triggeringRuleId = 'NBB_GROEN_2_RESPONDER_HERBIEDING';
     humanExplanation = selectedBid.uitleg;

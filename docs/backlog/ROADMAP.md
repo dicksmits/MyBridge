@@ -86,6 +86,14 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
 4. **Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
 
    - Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.
+   - Toernooi-import uitbreiden naar `.rrs`, `.pbn` en `.lin`
+     * Type: Functionele uitbreiding (Parser & Import)
+     * Huidige situatie: Alleen `.rrs`-bestanden worden bij import als compleet toernooi (inclusief spelresultaten en eindstanden) geïnterpreteerd.
+     * Gewenste situatie: ook `.pbn` en `.lin`-bestanden die zowel spellen als resultaat-/scoredata (zoals `[ScoreTable]`, tafeluitslagen of `rs|`-records) bevatten, worden automatisch als volledig toernooi herkend en geïmporteerd. Bestanden zonder resultaatdata blijven als losse oefenspellen/spelset beschikbaar.
+     * Acceptatiecriteria:
+       - Automatische detectie of een `.rrs`-, `.pbn`- of `.lin`-bestand resultaatgegevens bevat.
+       - Volledige koppeling van spelverdelingen, biedverlopen, contracten, afspelresultaten en parenuitslagen/MP/IMP-scores in het toernooi-overzicht.
+       - Regressietests met voorbeeld-toernooibestanden voor `.rrs`, `.pbn` en `.lin`.
 
 5. **Fase 5: Netwerkarchitectuur & Multiplatform** — ⬜
 
@@ -116,3 +124,15 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
       - Inrichten van een flexibele vertaalstructuur voor de gebruikersinterface en het bridge-jargon.
 
       - Ondersteuning voor meertalige bridge-commentaren en toernooiteksten (waaronder Nederlands, Frans en Engels), passend bij internationale simultaanwedstrijden.
+
+   5. ###### Plugin-architectuur voor Externe Toernooibronnen (`TournamentSourcePlugin`)
+
+      - **Type:** Architectuur & Uitbreidbaarheid (Lange termijn / Internationaal)
+      - **Doel:** Een gestandaardiseerde Plugin/API-interface waarmee externe clubsites en bondsuitslagen (zoals de NBB Uitslagenservice in NL, maar later ook EBU in de UK of ACBL) kunnen worden ontsloten zonder de kern van MyBridge aan te passen.
+      - **Werking (Use Case NBB NL):**
+        - Een NBB-plugin haalt zowel het **PBN-bestand** (de kaartverdelingen van de clubavond) als de **frequentietabellen** (gespeelde contracten, slagen en scores) op van een clubavond.
+        - De plugin vertaalt deze brongegevens naar het interne `ImportedTournamentBundle`-formaat van MyBridge.
+      - **Architectuureisen:**
+        - Strikte scheiding tussen de MyBridge-kern en land-/bondspecifieke scrapers/parsers via een `TournamentSourcePlugin`-interface (`id`, `name`, `countryCode`, `fetchTournament()`).
+        - Oplossing voor browser-CORS bij het ophalen van externe uitslagenpagina's (bijv. via een lichtgewicht edge-proxy of companion-import).
+        - Volledige koppeling met de Kaartentafel en de Inspection & Traceability Suite om eigen clubavonden achteraf te analyseren.

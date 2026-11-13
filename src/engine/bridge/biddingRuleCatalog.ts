@@ -148,6 +148,41 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
     implementedSession: 109,
   },
 
+  // NBB Biedermeijer Blauw Lesbrieven
+  {
+    id: 'NBB_BLAUW_1_REVERSE',
+    name: 'NBB Biedermeijer Blauw 1 — Reverse Bieden Verdelings- en Krachtvereiste',
+    category: 'NBB_LESSONS',
+    categoryLabel: 'NBB Lesbrieven',
+    status: 'implemented',
+    description: 'Reverse vereist 5+ kaart in de 1e kleur en 4+ in de 2e hogere kleur, plus 16-19 HCP voor openaar (1-over-1), 15+ HCP (2-over-1) of 12+ HCP voor antwoorder.',
+    source: 'NBB Biedermeijer Blauw lesbrief 1',
+    ruleCode: 'NBB_BLAUW_1_REVERSE',
+    implementedSession: 110,
+  },
+  {
+    id: 'NBB_BLAUW_1_OPENAAR_REVERSE',
+    name: 'NBB Biedermeijer Blauw 1 — Openaar Reverse & Vervolg Antwoorder',
+    category: 'NBB_LESSONS',
+    categoryLabel: 'NBB Lesbrieven',
+    status: 'implemented',
+    description: 'Openaar reverse is 1-ronde forcing (1-over-1) of mancheforcing (2-over-1). Antwoorder kiest tussen 3♦/2SA (6-7 HCP), limietbod 3♥ (8-9 HCP) en manche/4e kleur (10+ HCP).',
+    source: 'NBB Biedermeijer Blauw lesbrief 1',
+    ruleCode: 'NBB_BLAUW_1_OPENAAR_REVERSE',
+    implementedSession: 110,
+  },
+  {
+    id: 'NBB_BLAUW_1_ANTWOORDER_REVERSE',
+    name: 'NBB Biedermeijer Blauw 1 — Antwoorder Reverse & Preventieregel',
+    category: 'NBB_LESSONS',
+    categoryLabel: 'NBB Lesbrieven',
+    status: 'implemented',
+    description: 'Antwoorder reverse toont 12+ HCP en 5-4 tweekleurenspel (mancheforcing). Met < 12 HCP geldt de preventieregel: 4-kaart hoog direct op 1-niveau bieden.',
+    source: 'NBB Biedermeijer Blauw lesbrief 1',
+    ruleCode: 'NBB_BLAUW_1_ANTWOORDER_REVERSE',
+    implementedSession: 110,
+  },
+
   // 2. Waardering & Handevaluatie
   {
     id: 'EVAL_HCP',

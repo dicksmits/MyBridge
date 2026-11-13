@@ -219,6 +219,29 @@ export function bepaalNbbResponderHerbieding(
   const respCards = d.responderCardsKleur;
   const op2Cards = d.openerRebidCardsKleur;
 
+  // Antwoorder Reverse check (12+ HCP, 5+ 1e kleur, 4+ 2e hogere kleur op 2-niveau)
+  if (hcp >= 12 && d.responderKleur && respCards && (lengtes[respCards] ?? 0) >= 5) {
+    const respRang = KLEUR_RANG[d.responderKleur];
+    const hogereKleuren = [
+      BiedKleur.Schoppen,
+      BiedKleur.Harten,
+      BiedKleur.Ruiten,
+    ].filter((k) => KLEUR_RANG[k] > respRang && k !== d.openingsKleur);
+
+    for (const k of hogereKleuren) {
+      const ck = BIED_NAAR_CARDS_KLEUR[k];
+      if (ck && (lengtes[ck] ?? 0) >= 4) {
+        return {
+          type: BodType.Bod,
+          niveau: 2,
+          kleur: k,
+          alert: true,
+          uitleg: `Antwoorder reverse (NBB Biedermeijer Blauw 1): 12+ HCP, 5+ ${d.responderKleur} en 4+ ${k} (mancheforcing)`,
+        };
+      }
+    }
+  }
+
   // =========================================================================
   // Situatie 1: Opener deed een Trialbod (15-17 HCP manche-invitatie na fit)
   // =========================================================================
@@ -288,48 +311,86 @@ export function bepaalNbbResponderHerbieding(
   }
 
   // =========================================================================
-  // Situatie 4: Opener deed een Reversebod (16+ HCP, 1 ronde forcing)
+  // Situatie 4: Opener deed een Reversebod (16+ HCP 1-over-1, 15+ HCP 2-over-1)
   // =========================================================================
   if (d.isReverse && d.openerRebidKleur) {
-    // Antwoorder mag NOOIT passen!
-    if (op2Cards && (lengtes[op2Cards] ?? 0) >= 4 && hcp >= 8) {
+    const fitInOp2 = op2Cards ? (lengtes[op2Cards] ?? 0) : 0;
+    const fitInOp1 = op1Cards ? (lengtes[op1Cards] ?? 0) : 0;
+
+    // 1. 10+ HCP met 4-kaart fit in opener's 2e kleur -> Directe manche (4♥/4♠)
+    if (fitInOp2 >= 4 && hcp >= 10) {
       return {
         type: BodType.Bod,
         niveau: 4,
         kleur: d.openerRebidKleur,
-        uitleg: `Manchesteun na reversebod (NBB Biedermeijer Groen 2): 4-kaart fit in ${d.openerRebidKleur}`,
+        uitleg: `Manchesteun na reversebod (NBB Biedermeijer Blauw 1): 10+ HCP met 4-kaart fit in ${d.openerRebidKleur}`,
       };
     }
 
-    if (hcp >= 8) {
-      // 3SA met dekking in 4e kleur
+    // 2. 8-9 HCP met 4-kaart fit in opener's 2e kleur -> Limietbod 3♥ (inviterend, niet-forcing)
+    if (fitInOp2 >= 4 && hcp >= 8 && hcp <= 9) {
+      return {
+        type: BodType.Bod,
+        niveau: 3,
+        kleur: d.openerRebidKleur,
+        uitleg: `Limietbod 3♥ na reversebod (NBB Biedermeijer Blauw 1): 8-9 HCP met 4-kaart fit in ${d.openerRebidKleur}, inviterend`,
+      };
+    }
+
+    // 3. 10+ HCP met sleminteresse / twijfel -> De Vierde Kleur (mancheforcing)
+    if (hcp >= 10) {
       const vierde = vindVierdeKleur(d.openingsKleur, d.responderKleur, d.openerRebidKleur);
-      const vierdeCards = vierde ? BIED_NAAR_CARDS_KLEUR[vierde] : undefined;
-      if (heeftDekking(hand, vierdeCards)) {
+      if (vierde) {
         return {
           type: BodType.Bod,
           niveau: 3,
-          kleur: BiedKleur.SansAtout,
-          uitleg: `3SA na reversebod (NBB Biedermeijer Groen 2): manchekracht met dekking`,
-        };
-      }
-      if (op1Cards && (lengtes[op1Cards] ?? 0) >= 3) {
-        return {
-          type: BodType.Bod,
-          niveau: 3,
-          kleur: d.openingsKleur,
-          uitleg: `Mancheforcing steun na reversebod (NBB Biedermeijer Groen 2)`,
+          kleur: vierde,
+          alert: true,
+          uitleg: `De Vierde Kleur na reversebod (NBB Biedermeijer Blauw 1): mancheforcing wachtbod (10+ HCP)`,
         };
       }
     }
 
-    // Minimum (6-7 HCP): goedkoopste voorkeur naar 1e kleur
+    // 4. 6-7 HCP (zwak/minimum) -> Voorkeursbod in 1e kleur van opener (3♦ op 3-niveau)
+    if (fitInOp1 >= 2) {
+      const voorkeurNiveau = (d.openingsBod.niveau ?? 1) === 1 ? 3 : (d.openingsBod.niveau ?? 1) + 1;
+      return {
+        type: BodType.Bod,
+        niveau: voorkeurNiveau,
+        kleur: d.openingsKleur,
+        uitleg: `Voorkeur na reversebod (NBB Biedermeijer Blauw 1): minimum (6-7 HCP) in 1e kleur van opener`,
+      };
+    }
+
     return {
       type: BodType.Bod,
-      niveau: 3,
-      kleur: d.openingsKleur,
-      uitleg: `Voorkeur na reversebod (NBB Biedermeijer Groen 2): minimum (6-7 HCP) in 1e kleur`,
+      niveau: 2,
+      kleur: BiedKleur.SansAtout,
+      uitleg: `2SA na reversebod (NBB Biedermeijer Blauw 1): minimum (6-7 HCP) evenwichtig`,
     };
+  }
+
+  // Antwoorder Reverse check (12+ HCP, 5+ 1e kleur, 4+ 2e hogere kleur op 2-niveau)
+  if (hcp >= 12 && d.responderKleur && respCards && (lengtes[respCards] ?? 0) >= 5) {
+    const respRang = KLEUR_RANG[d.responderKleur];
+    const hogereKleuren = [
+      BiedKleur.Schoppen,
+      BiedKleur.Harten,
+      BiedKleur.Ruiten,
+    ].filter((k) => KLEUR_RANG[k] > respRang && k !== d.openingsKleur);
+
+    for (const k of hogereKleuren) {
+      const ck = BIED_NAAR_CARDS_KLEUR[k];
+      if (ck && (lengtes[ck] ?? 0) >= 4) {
+        return {
+          type: BodType.Bod,
+          niveau: 2,
+          kleur: k,
+          alert: true,
+          uitleg: `Antwoorder reverse (NBB Biedermeijer Blauw 1): 12+ HCP, 5+ ${d.responderKleur} en 4+ ${k} (mancheforcing)`,
+        };
+      }
+    }
   }
 
   // =========================================================================
