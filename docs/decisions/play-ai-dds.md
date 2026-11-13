@@ -56,6 +56,28 @@ Besluit: Bij renonce heeft het weggooien van een loos nevenkleurkaartje (vuiltje
 
 Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
 <!-- BEGIN GENERATED DECISIONS -->
-(nog geen besluiten vanaf sessie 96)
+### PLAY-S111-1
+Status: actief
+Bron: sessie 111
+Besluit: `matchedRuleId` is verplicht gemaakt op `CardPlayTrace` en wordt gevalideerd met `verifyCardPlayTraceCatalogIntegrity`.
+Reden: Garandeert dat elke geproduceerde trace te herleiden is naar `CARD_PLAY_RULE_CATALOG` zonder wees-traces.
+
+### PLAY-S111-2
+Status: actief
+Bron: sessie 111
+Besluit: `evalueerSpeelKaartPipeline` is behouden als backwards-compatible wrapper rond `evalueerSpeelKaartMetTrace`.
+Reden: Single Source of Truth zonder bestaande aanroepen of tests in het spelers- of tafelcontract te breken.
+
+### PLAY-S111-3
+Status: actief
+Bron: sessie 111
+Besluit: Bij `SCHIEDAMS_DISCARD` worden zowel het kleurvoorkeur-afwerpsignaal bij renonceren (`CARDPLAY_TRACING_ARCHITECTURE §4.2`: zwart vraagt rood, rood vraagt zwart, 6 = neutraal) als het omgekeerd aan-/afsignaal bij bekennen (`laag = aan`, `hoog = af`) ondersteund.
+Reden: Dekking van beide Schiedamse spelsituaties met eenduidige traceerbaarheid.
+
+### PLAY-S111-4
+Status: actief
+Bron: sessie 111
+Besluit: Bekennende aan-/afsignalen in 3e hand onder een veilige kaart van partner worden uitsluitend geactiveerd wanneer `signalSystem` expliciet is ingesteld en er minstens twee spotkaarten beschikbaar zijn.
+Reden: Behoudt volledige compatibiliteit met bestaande Sessie 64-tests rond zuinig bijspelen onder partner's Heer.
 <!-- END GENERATED DECISIONS -->
 

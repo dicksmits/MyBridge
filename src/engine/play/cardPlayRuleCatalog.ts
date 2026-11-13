@@ -1,0 +1,446 @@
+/**
+ * CardPlayRuleCatalog — Centrale registratie van afspel-, tegenspel-, uitkomst-
+ * en signaleerregels binnen de MyBridge afspelmotor conform CARDPLAY_TRACING_ARCHITECTURE.
+ */
+
+import type { PlayRuleCategory } from '../../types/cardPlayTracing';
+
+export type CardPlayRuleStatus = 'implemented' | 'planned';
+
+export interface CardPlayRuleCatalogItem {
+  id: string;
+  name: string;
+  category: PlayRuleCategory;
+  categoryLabel: string;
+  status: CardPlayRuleStatus;
+  description: string;
+  source: string;
+  implementedSession?: number;
+}
+
+export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
+  // =========================================================================
+  // 1. OPENING_LEAD — Uitkomsten
+  // =========================================================================
+  {
+    id: 'LEAD_TOP_OF_SEQUENCE',
+    name: 'Uitkomst: Hoogste van een serie (HHx / HVB / VB10)',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Start met de hoogste kaart uit een aaneengesloten serie van drie of meer honneurs (bijv. H-V-B, V-B-10, B-10-9) of een gebroken serie (bijv. H-V-10).',
+    source: 'NBB Afspel & Uitkomstregels',
+    implementedSession: 111,
+  },
+  {
+    id: 'LEAD_FOURTH_FROM_LONGEST',
+    name: 'Uitkomst: 4e van boven van de langste (en sterkste) kleur',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Start tegen een SA-contract (of kleurcontract zonder serie) met de 4e kaart van boven uit de langste en sterkste kleur om lengte vrij te spelen en partner het aantal aan te geven.',
+    source: 'NBB Afspel & Uitkomstregels',
+    implementedSession: 111,
+  },
+  {
+    id: 'LEAD_ACE_FROM_AK',
+    name: 'Uitkomst: Aas van Aas-Heer (of directe winstkaart)',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Kom uit met het Aas uit Aas-Heer tegen een troefcontract of incasseer een zekere directe winstkaart om controle over de slag te houden.',
+    source: 'NBB Afspel & Uitkomstregels',
+    implementedSession: 111,
+  },
+  {
+    id: 'LEAD_PARTNERS_SUIT',
+    name: 'Uitkomst: Partners geboden kleur starten',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Kom uit in de kleur die partner tijdens het bieden heeft aangegeven (hoog van twee kleintjes of kleinste van drie met plaatje).',
+    source: 'NBB Afspel & Uitkomstregels',
+    implementedSession: 111,
+  },
+  {
+    id: 'LEAD_SINGLETON',
+    name: 'Uitkomst: Singleton tegen troefcontract',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Start met een singleton in een nevenkleur tegen een troefcontract om later in de hand een slag te kunnen introeven.',
+    source: 'NBB Afspel & Uitkomstregels',
+    implementedSession: 111,
+  },
+  {
+    id: 'LEAD_TOP_OF_DOUBLETON',
+    name: 'Uitkomst: Hoogste van een doubleton',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Speel de hoogste kaart van een doubleton (hoog-laag) tegen een troefcontract om kortheid aan te geven.',
+    source: 'NBB Afspel & Uitkomstregels',
+    implementedSession: 111,
+  },
+  {
+    id: 'LEAD_TRUMP',
+    name: 'Uitkomst: Troefuitkomst',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Kom troef uit wanneer het biedverloop of de handstructuur vraagt om het beperken van introevers van de leider.',
+    source: 'NBB Afspel & Uitkomstregels',
+    implementedSession: 111,
+  },
+
+  // =========================================================================
+  // 2. DEFENSIVE_PLAY — Bijspelen & Signaleerconventies
+  // =========================================================================
+  {
+    id: 'DEF_SECOND_HAND_LOW',
+    name: 'Tegenspel: Tweede man laag',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel in 2e hand zo laag mogelijk op een kleine voorgespeelde kaart om hoge honneurs voor latere slagen te sparen.',
+    source: 'NBB Tegenspel / Sessie 40',
+    implementedSession: 40,
+  },
+  {
+    id: 'DEF_COVER_HONOR_WITH_HONOR',
+    name: 'Tegenspel: Honneur dekken met honneur',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Dek een voorgespeelde honneur (H, V, B) in 2e hand met de goedkoopste hogere honneur om kaarten bij partner te promoveren.',
+    source: 'NBB Tegenspel',
+    implementedSession: 111,
+  },
+  {
+    id: 'DEF_THIRD_HAND_HIGH',
+    name: 'Tegenspel: Derde man hoog ("Derde man doet wat hij kan")',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel in 3e hand de hoogste kaart wanneer partner een lage kaart voorspeelt en de slag nog betwist wordt.',
+    source: 'NBB Tegenspel / Sessie 40',
+    implementedSession: 40,
+  },
+  {
+    id: 'DEF_THIRD_HAND_LOWEST_OF_EQUALS',
+    name: 'Tegenspel: Derde man laagste van gelijke plaatjes',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel in 3e hand de laagste van aaneengesloten gelijke honneurs (bijv. Vrouw uit H-V of Boer uit V-B) zodat partner het bezit van de hogere honneur kan afleiden.',
+    source: 'NBB Tegenspel',
+    implementedSession: 111,
+  },
+  {
+    id: 'DEF_THIRD_HAND_ECONOMICAL',
+    name: 'Tegenspel: Derde man zuinig onder veilige winnaar of Aas',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Verspil geen hoge honneurs wanneer partner al zeker wint (bijv. Aas, of Heer terwijl 3e hand Aas bezit) of als 2e hand een onverslaanbare kaart speelde.',
+    source: 'Sessie 64 Afspel-AI',
+    implementedSession: 64,
+  },
+  {
+    id: 'DEF_FOURTH_HAND_CHEAPEST_WIN',
+    name: 'Tegenspel: Vierde man wint slag zo goedkoop mogelijk',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Win de slag in 4e hand met de laagste kaart die de huidige slagwinnaar nog net verslaat.',
+    source: 'Sessie 40 Afspel-AI',
+    implementedSession: 40,
+  },
+  {
+    id: 'DEF_FOURTH_HAND_DUCK',
+    name: 'Tegenspel: Vierde man duikt met laagste kaart',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel de laagste kaart in de voorgespeelde kleur wanneer de slag in 4e hand niet meer gewonnen kan worden.',
+    source: 'Sessie 40 Afspel-AI',
+    implementedSession: 40,
+  },
+  {
+    id: 'DEF_PARTNER_PROTECTION',
+    name: 'Tegenspel: Partner beschermen (winnende slag niet overnemen)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel zuinig bij en neem een reeds door partner gewonnen slag nooit onnodig over.',
+    source: 'Sessie 64 Afspel-AI',
+    implementedSession: 64,
+  },
+  {
+    id: 'DEF_RUFF_OR_OVERRUFF',
+    name: 'Tegenspel: Introeven / overtroeven bij renonce',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Gebruik bij renonce de laagste troef die een ongewonnen slag winnend overneemt of overtroeft.',
+    source: 'Sessie 67 Afspel-AI',
+    implementedSession: 67,
+  },
+  {
+    id: 'DEF_AVOID_UNDERRUFF_DISCARD',
+    name: 'Tegenspel: Vuiltje wegduwen (nooit onderovertroeven)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Gooi bij renonce een waardeloos nevenkleurkaartje weg wanneer troeven niets oplevert of de tegenstander al hoger getroefd heeft.',
+    source: 'Sessie 67 Afspel-AI',
+    implementedSession: 67,
+  },
+  {
+    id: 'SIG_STD_ATTITUDE_ENCOURAGE',
+    name: 'Signaal (Standaard Hoog-Laag): Aan-signaal (hoog = aan)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Standaard Nederlands seinen: leg een hoge kleine kaart bij om partner aan te moedigen in deze kleur door te spelen.',
+    source: 'Standaard Nederlands Tegenspel',
+    implementedSession: 111,
+  },
+  {
+    id: 'SIG_STD_ATTITUDE_DISCOURAGE',
+    name: 'Signaal (Standaard Hoog-Laag): Af-signaal (laag = af)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Standaard Nederlands seinen: leg een zo laag mogelijke kaart bij om voortzetting in deze kleur af te wijzen.',
+    source: 'Standaard Nederlands Tegenspel',
+    implementedSession: 111,
+  },
+  {
+    id: 'SIG_STD_COUNT_EVEN',
+    name: 'Signaal (Standaard Hoog-Laag): Even aantal (hoog-laag)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Distributiesignaal in Standaard Hoog-Laag: begin met een hogere kaart bij een even kleurlengte (2 of 4).',
+    source: 'Standaard Nederlands Tegenspel',
+    implementedSession: 111,
+  },
+  {
+    id: 'SIG_STD_COUNT_ODD',
+    name: 'Signaal (Standaard Hoog-Laag): Oneven aantal (laag-hoog)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Distributiesignaal in Standaard Hoog-Laag: begin met de laagste kaart bij een oneven kleurlengte (1, 3 of 5).',
+    source: 'Standaard Nederlands Tegenspel',
+    implementedSession: 111,
+  },
+  {
+    id: 'SIG_SCHIEDAMS_ENCOURAGE_LOW',
+    name: 'Signaal (Schiedams): Omgekeerd aan-signaal (laag = aan)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Omgekeerd signaleren in Schiedamse stijl bij bekennen: speel een lage kaart bij om voortzetting aan te moedigen.',
+    source: 'Schiedams Seinen',
+    implementedSession: 111,
+  },
+  {
+    id: 'SIG_SCHIEDAMS_DISCOURAGE_HIGH',
+    name: 'Signaal (Schiedams): Omgekeerd af-signaal (hoog = af)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Omgekeerd signaleren in Schiedamse stijl bij bekennen: speel een hoge kleine kaart bij om de kleur af te seinen.',
+    source: 'Schiedams Seinen',
+    implementedSession: 111,
+  },
+  {
+    id: 'SIG_SCHIEDAMS_SUIT_PREFERENCE',
+    name: 'Signaal (Schiedams): Kleurvoorkeur bij renonceren',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Schiedams afwerpsignaal ("zwart vraagt rood, rood vraagt zwart"): 2–5 zwart vraagt ♦, 7–10 zwart vraagt ♥, 2–5 rood vraagt ♣, 7–10 rood vraagt ♠.',
+    source: 'CARDPLAY_TRACING_ARCHITECTURE §4.2',
+    implementedSession: 111,
+  },
+  {
+    id: 'SIG_SCHIEDAMS_NEUTRAL_6',
+    name: 'Signaal (Schiedams): Neutrale 6 bij renonceren',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Schiedams afwerpsignaal zonder specifieke kleurvoorkeur: de kaart 6 is neutraal.',
+    source: 'CARDPLAY_TRACING_ARCHITECTURE §4.2',
+    implementedSession: 111,
+  },
+
+  // =========================================================================
+  // 3. DECLARER_PLAY — Leider & Dummy Technieken
+  // =========================================================================
+  {
+    id: 'DEC_DRAW_TRUMPS',
+    name: 'Leider: Troef trekken conform Plan van Aanpak',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Speel troef uit volgens het Plan van Aanpak om de troeven van de tegenpartij te neutraliseren voordat zij nevenkleuren kunnen introeven.',
+    source: 'Sessie 66 Plan van Aanpak',
+    implementedSession: 66,
+  },
+  {
+    id: 'DEC_CASH_WINNING_HONORS',
+    name: 'Leider: Hoge kaarten / directe winstslagen incasseren',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Incasseer directe tophonneurs (Aas of meesterkaarten) om zekere slagen veilig te stellen.',
+    source: 'Sessie 40 & 66 Afspel-AI',
+    implementedSession: 40,
+  },
+  {
+    id: 'DEC_FINESSE',
+    name: 'Leider: Snijden (snit op ontbrekende honneur)',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Speel richting een A-V of H-B tenace (of leid een ondersteunende kaart in snitpositie) om een ontbrekende honneur bij de tegenstander te verschalken.',
+    source: 'NBB Afspel & Plan van Aanpak',
+    implementedSession: 111,
+  },
+  {
+    id: 'DEC_RUFF_IN_SHORT_HAND',
+    name: 'Leider: Introeven in de korte hand',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Speel een nevenkleur waarin de korte troefhand (meestal dummy) renonce is, om extra troefslagen te maken vóór het troeftrekken.',
+    source: 'NBB Afspel & Plan van Aanpak',
+    implementedSession: 111,
+  },
+  {
+    id: 'DEC_DEVELOP_LONG_SUIT',
+    name: 'Leider: Lengte vrijspelen in lange nevenkleur',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Speel een lange kleur in hand of dummy aan om lage kaarten tot winnende slagen vrij te spelen.',
+    source: 'NBB Afspel & Plan van Aanpak',
+    implementedSession: 111,
+  },
+  {
+    id: 'DEC_UNBLOCK_ENTRIES',
+    name: 'Leider: Deblokkeren en entreebeheer',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'planned',
+    description:
+      'Speel blokkerende hoge kaarten in de korte hand eerst weg om entrees naar een lange vrijgespeelde kleur te bewaren.',
+    source: 'CARDPLAY_TRACING_ARCHITECTURE §3',
+  },
+  {
+    id: 'DEC_HOLD_UP',
+    name: 'Leider: Duiken / communicatie verbreken (Hold-up)',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'planned',
+    description:
+      'Houd het Aas in een aangevallen kleur op in SA om de verbinding tussen de verdedigers te verbreken.',
+    source: 'CARDPLAY_TRACING_ARCHITECTURE §3',
+  },
+
+  // =========================================================================
+  // 4. SOLVER_HEURISTIC — Gedwongen zetten & DDS/Monte Carlo
+  // =========================================================================
+  {
+    id: 'SYS_FORCED_SINGLE_CARD',
+    name: 'Systeem: Gedwongen enkele kaart (WBF Law 44)',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Er is slechts één legale kaart beschikbaar (bijv. laatste kaart of verplicht bekennen van een singleton); keuze staat vast zonder verdere heuristiek.',
+    source: 'WBF Laws of Duplicate Bridge 2017 — Law 44',
+    implementedSession: 40,
+  },
+  {
+    id: 'SOLVER_DDS_OPTIMAL',
+    name: 'Solver: Double Dummy Solver / Monte Carlo slagoptimalisatie',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Analytische kaartkeuze bepaald door een Double Dummy Solver (WASM/DDS) of Monte Carlo slag-evaluatie.',
+    source: 'Sessie 40 & 66 DDS Integratie',
+    implementedSession: 40,
+  },
+];
+
+export function getCardPlayRuleCatalog(): readonly CardPlayRuleCatalogItem[] {
+  return CARD_PLAY_RULE_CATALOG;
+}
+
+export function getCardPlayRuleById(id: string): CardPlayRuleCatalogItem | undefined {
+  return CARD_PLAY_RULE_CATALOG.find((item) => item.id === id);
+}
+
+export function getImplementedCardPlayRules(): CardPlayRuleCatalogItem[] {
+  return CARD_PLAY_RULE_CATALOG.filter((item) => item.status === 'implemented');
+}
+
+export function getPlannedCardPlayRules(): CardPlayRuleCatalogItem[] {
+  return CARD_PLAY_RULE_CATALOG.filter((item) => item.status === 'planned');
+}
+
+export interface CardPlayRuleCatalogStats {
+  total: number;
+  implemented: number;
+  planned: number;
+  implementedPercentage: number;
+}
+
+export function getCardPlayRuleCatalogStats(): CardPlayRuleCatalogStats {
+  const total = CARD_PLAY_RULE_CATALOG.length;
+  const implemented = getImplementedCardPlayRules().length;
+  const planned = getPlannedCardPlayRules().length;
+  const implementedPercentage = total > 0 ? Math.round((implemented / total) * 100) : 0;
+
+  return {
+    total,
+    implemented,
+    planned,
+    implementedPercentage,
+  };
+}

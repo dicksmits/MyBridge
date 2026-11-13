@@ -12,6 +12,7 @@ import {
   type BiedSysteemDefinitie,
 } from '../../types/bidding';
 import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
+import type { SignalSystem } from '../../types/cardPlayTracing';
 import {
   bepaalBiedContext,
   getActiefBiedSysteem,
@@ -53,6 +54,7 @@ export interface RobotOpties {
   gebruikDds?: boolean;
   ddsOpties?: DdsStrategieOpties;
   troef?: Kleur;
+  signalSystem?: SignalSystem;
 }
 
 function zijnKaartenGelijk(a: Kaart, b: Kaart): boolean {
@@ -249,6 +251,9 @@ export class RobotSpeler implements SpelerInterface {
       analytischeKiezer,
       biedverloop: context?.biedverloop,
       planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
+      signalSystem: context?.signalSystem ?? this.opties?.signalSystem,
+      contract: context?.contract,
+      trickNumber: context?.trickNumber,
     });
   }
 }
