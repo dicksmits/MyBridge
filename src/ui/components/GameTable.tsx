@@ -100,6 +100,8 @@ export interface GameTableProps {
     tricks?: number;
   }) => void;
   onTerugNaarToernooi?: () => void;
+  systeemIdNZ?: string;
+  systeemIdOW?: string;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -262,6 +264,8 @@ export function GameTable({
   onBekijkAnalyse,
   onSpelVoltooid,
   onTerugNaarToernooi,
+  systeemIdNZ,
+  systeemIdOW,
 }: GameTableProps): ReactElement {
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
@@ -435,6 +439,8 @@ export function GameTable({
       spelers: robots,
       dealer: SPELER_NL_TO_EN[gever],
       deal: dealEn,
+      systeemIdNZ,
+      systeemIdOW,
       events: {
         onBodGedaan: (call: BiedCall) => {
           if (!isGeannuleerd) {

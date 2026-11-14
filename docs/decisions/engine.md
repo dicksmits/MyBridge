@@ -186,5 +186,17 @@ Status: actief
 Bron: sessie 128
 Besluit: `bepaalBieding` gebruikt uitsluitend de declaratieve JSON-engine zonder fallback naar `kiesBieding` of `src/engine/conventions/*`.
 Reden: Rondt de 6-fasenmigratie af zodat alle conventies en biedregels op één bron van waarheid draaien.
+
+### ENG-S129-1
+Status: actief
+Bron: sessie 129
+Besluit: Gebruikerssystemen worden opgeslagen als delta (`disabledRuleIds`, `ruleOverrides`, `customRules`) bovenop `ALLE_BASIS_REGELS` in `localStorage` buiten de broncode.
+Reden: Houdt gebruikersaanpassingen lichtgewicht, voorkomt vervuiling van `src/data/bidding/` en zorgt dat updates aan basisregels direct doorwerken.
+
+### ENG-S129-2
+Status: actief
+Bron: sessie 129
+Besluit: `biddingEngine.ts` behoudt `STANDAARD_BIEDERMEIJER_ROOD` als initiële inline-configuratie totdat een expliciete NZ/OW-systeemkeuze of context-ID wordt gezet, terwijl `laadEnValideerSysteemOpId` bij ongeldige/ontbrekende IDs terugvalt op `nbb-biedermeijer-groen`.
+Reden: Garandeert volledige achterwaartse compatibiliteit met bestaande tests (zoals Muiderberg-openingen) én veerkrachtige afhandeling van corrupte `localStorage`-data.
 <!-- END GENERATED DECISIONS -->
 

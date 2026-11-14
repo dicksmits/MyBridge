@@ -303,7 +303,74 @@ function formatBiedverloop(biedverloop: Bieding[]): string {
 }
 
 /**
- * Bepaalt de biedbeslissing op basis van het JSON-systeem, actieve families, disabled rules en custom regels.
+ * Past een delta-override uit `ruleOverrides` toe op een basisbiedregel zonder mutatie.
+ */
+export function pasRegelOverrideToe(
+  regel: BiedRegel,
+  override?: Partial<BiedRegel>
+): BiedRegel {
+  if (!override) return regel;
+  return {
+    ...regel,
+    ...override,
+    condities: override.condities
+      ? {
+          ...regel.condities,
+          ...override.condities,
+          ...(regel.condities.kleurLengte || override.condities.kleurLengte
+            ? {
+                kleurLengte: {
+                  ...regel.condities.kleurLengte,
+                  ...override.condities.kleurLengte,
+                },
+              }
+            : {}),
+          ...(regel.condities.honourKwaliteit || override.condities.honourKwaliteit
+            ? {
+                honourKwaliteit: {
+                  ...regel.condities.honourKwaliteit,
+                  ...override.condities.honourKwaliteit,
+                },
+              }
+            : {}),
+          ...(regel.condities.stopperInKleur || override.condities.stopperInKleur
+            ? {
+                stopperInKleur: {
+                  ...regel.condities.stopperInKleur,
+                  ...override.condities.stopperInKleur,
+                },
+              }
+            : {}),
+        }
+      : regel.condities,
+  };
+}
+
+/**
+ * Voegt basisregels (inclusief delta-overrides) samen met `customRegels` / `customRules` zonder inputmutatie.
+ */
+export function voegSysteemRegelsSamen(
+  systeem: BiedSysteem,
+  basisRegels: BiedRegel[]
+): { samengevoegdeBasis: BiedRegel[]; alleRegels: BiedRegel[]; customIds: Set<string> } {
+  const overrides = systeem.ruleOverrides ?? {};
+  const samengevoegdeBasis = basisRegels.map((r) =>
+    pasRegelOverrideToe(r, overrides[r.id])
+  );
+  const customLijst = [...(systeem.customRegels ?? []), ...(systeem.customRules ?? [])];
+  const customIds = new Set(customLijst.map((r) => r.id));
+
+  // Als een custom regel een bestaande basisregel-ID vervangt, voorkom dubbels in actieve evaluatie
+  const gefilterdeBasis = samengevoegdeBasis.filter((r) => !customIds.has(r.id));
+  return {
+    samengevoegdeBasis,
+    alleRegels: [...gefilterdeBasis, ...customLijst],
+    customIds,
+  };
+}
+
+/**
+ * Bepaalt de biedbeslissing op basis van het JSON-systeem, actieve families, disabled rules, ruleOverrides en custom regels.
  */
 export function bepaalBiedingMetJSON(
   systeem: BiedSysteem,
@@ -314,7 +381,7 @@ export function bepaalBiedingMetJSON(
 ): BiedBeslissingResultaat {
   const beoordeling = evaluerenHand(hand);
 
-  const alleRegels = [...basisRegels, ...(systeem.customRegels ?? [])];
+  const { alleRegels, customIds } = voegSysteemRegelsSamen(systeem, basisRegels);
   const disabledRuleIdsSet = new Set(systeem.disabledRuleIds ?? []);
 
   const kandidaatRegels: Array<{ regel: BiedRegel; score: number }> = [];
@@ -322,7 +389,7 @@ export function bepaalBiedingMetJSON(
   for (const regel of alleRegels) {
     if (disabledRuleIdsSet.has(regel.id)) continue;
 
-    if (!regel.standaardActief && !systeem.disabledRuleIds?.includes(regel.id)) {
+    if (!regel.standaardActief && !customIds.has(regel.id)) {
       continue;
     }
 

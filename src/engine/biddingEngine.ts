@@ -21,7 +21,9 @@ import {
   ALLE_BASIS_FAMILIES,
   ALLE_BASIS_REGELS,
   INGEBOUWDE_JSON_SYSTEMEN,
+  resolveBiedSysteemRegels,
 } from '../data/bidding';
+import { userBiddingSystemStore } from '../storage/userBiddingSystemStore';
 import {
   evaluerenHand,
   berekenHcp,
@@ -144,6 +146,8 @@ export interface BiedContextOpties {
   speler?: Speler;
   dealer?: Speler;
   kwetsbaarheid?: PartijKwetsbaarheid | Vulnerability;
+  systeemIdNZ?: string;
+  systeemIdOW?: string;
 }
 
 export type { BiedFase };
@@ -402,6 +406,8 @@ export function bepaalBiedContext(
     isCompetitief,
     kwetsbaarheid: parsedKwetsbaarheid,
     speler: opties?.speler,
+    ...(opties?.systeemIdNZ ? { systeemIdNZ: opties.systeemIdNZ } : {}),
+    ...(opties?.systeemIdOW ? { systeemIdOW: opties.systeemIdOW } : {}),
   };
 }
 
@@ -1144,37 +1150,118 @@ function bridgeBiedSysteemDefinitieNaarJson(
   );
 }
 
+const STANDAARD_GROEN_JSON_ID = 'nbb-biedermeijer-groen';
+const STANDAARD_GROEN_JSON: BiedSysteem =
+  INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === STANDAARD_GROEN_JSON_ID) ??
+  INGEBOUWDE_JSON_SYSTEMEN[0];
+
 let actiefBiedSysteem: BiedSysteemDefinitie = STANDAARD_BIEDERMEIJER_ROOD;
 
-let actiefJsonSysteem: BiedSysteem =
-  bridgeBiedSysteemDefinitieNaarJson(STANDAARD_BIEDERMEIJER_ROOD) ??
-  INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-biedermeijer-groen') ??
-  INGEBOUWDE_JSON_SYSTEMEN[0];
+let actiefSysteemIdNZ = STANDAARD_GROEN_JSON_ID;
+let actiefSysteemIdOW = STANDAARD_GROEN_JSON_ID;
+let actiefInlineJsonSysteem: BiedSysteem | null =
+  bridgeBiedSysteemDefinitieNaarJson(STANDAARD_BIEDERMEIJER_ROOD) ?? null;
+
+function laadEnValideerSysteemOpId(systeemId: string): BiedSysteem {
+  const id = LEGACY_NAAR_JSON_SYSTEEM_ID[systeemId] ?? systeemId;
+  const gevonden = userBiddingSystemStore.haalSysteemOp(id);
+  if (!gevonden) {
+    return STANDAARD_GROEN_JSON;
+  }
+  const { validatie } = resolveBiedSysteemRegels(gevonden);
+  if (!validatie.isGeldig) {
+    return STANDAARD_GROEN_JSON;
+  }
+  return gevonden;
+}
 
 export function getActiefBiedSysteem(): BiedSysteemDefinitie {
   return actiefBiedSysteem;
 }
 
-export function getActiefJsonSysteem(): BiedSysteem {
-  return actiefJsonSysteem;
+export function getActiefSysteemIdNZ(): string {
+  return actiefSysteemIdNZ;
+}
+
+export function getActiefSysteemIdOW(): string {
+  return actiefSysteemIdOW;
+}
+
+export function setActiefSysteemIdNZ(id: string): void {
+  actiefSysteemIdNZ = LEGACY_NAAR_JSON_SYSTEEM_ID[id] ?? id;
+  actiefInlineJsonSysteem = null;
+}
+
+export function setActiefSysteemIdOW(id: string): void {
+  actiefSysteemIdOW = LEGACY_NAAR_JSON_SYSTEEM_ID[id] ?? id;
+  actiefInlineJsonSysteem = null;
+}
+
+export function setPaarBiedSystemen(config: {
+  systeemIdNZ?: string;
+  systeemIdOW?: string;
+}): void {
+  if (config.systeemIdNZ !== undefined) {
+    actiefSysteemIdNZ =
+      LEGACY_NAAR_JSON_SYSTEEM_ID[config.systeemIdNZ] ?? config.systeemIdNZ;
+  }
+  if (config.systeemIdOW !== undefined) {
+    actiefSysteemIdOW =
+      LEGACY_NAAR_JSON_SYSTEEM_ID[config.systeemIdOW] ?? config.systeemIdOW;
+  }
+  actiefInlineJsonSysteem = null;
+}
+
+export function getSysteemIdVoorSpeler(
+  speler?: Speler,
+  context?: Pick<BiedContext, 'systeemIdNZ' | 'systeemIdOW'>
+): string {
+  if (speler === 'east' || speler === 'west') {
+    return context?.systeemIdOW ?? actiefSysteemIdOW;
+  }
+  return context?.systeemIdNZ ?? actiefSysteemIdNZ;
+}
+
+export function getActiefJsonSysteem(
+  speler?: Speler,
+  context?: Pick<BiedContext, 'systeemIdNZ' | 'systeemIdOW'>
+): BiedSysteem {
+  const explicietContextId =
+    speler === 'east' || speler === 'west'
+      ? context?.systeemIdOW
+      : context?.systeemIdNZ;
+  if (explicietContextId) {
+    return laadEnValideerSysteemOpId(explicietContextId);
+  }
+  if (actiefInlineJsonSysteem) {
+    return actiefInlineJsonSysteem;
+  }
+  return laadEnValideerSysteemOpId(getSysteemIdVoorSpeler(speler, context));
 }
 
 export function setActiefJsonSysteem(systeemOfId: BiedSysteem | string): void {
   if (typeof systeemOfId === 'string') {
-    const gevonden = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === systeemOfId);
+    const id = LEGACY_NAAR_JSON_SYSTEEM_ID[systeemOfId] ?? systeemOfId;
+    const gevonden = userBiddingSystemStore.haalSysteemOp(id);
     if (gevonden) {
-      actiefJsonSysteem = gevonden;
+      actiefSysteemIdNZ = gevonden.id;
+      actiefSysteemIdOW = gevonden.id;
+      actiefInlineJsonSysteem = null;
     }
     return;
   }
-  actiefJsonSysteem = systeemOfId;
+  actiefInlineJsonSysteem = systeemOfId;
+  actiefSysteemIdNZ = systeemOfId.id;
+  actiefSysteemIdOW = systeemOfId.id;
 }
 
 export function setActiefBiedSysteem(systeem: BiedSysteemDefinitie): void {
   actiefBiedSysteem = systeem;
   const bridged = bridgeBiedSysteemDefinitieNaarJson(systeem);
   if (bridged) {
-    actiefJsonSysteem = bridged;
+    actiefInlineJsonSysteem = bridged;
+    actiefSysteemIdNZ = bridged.id;
+    actiefSysteemIdOW = bridged.id;
   }
 }
 
@@ -1292,10 +1379,20 @@ export function parseJsonBodNaarBieding(
 
 function resolveJsonSysteem(
   systeem?: string | BiedSysteemDefinitie | BiedSysteem,
-  opties?: NatuurlijkBiedOpties
+  opties?: NatuurlijkBiedOpties,
+  speler?: Speler,
+  context?: Pick<BiedContext, 'systeemIdNZ' | 'systeemIdOW'>
 ): BiedSysteem | undefined {
+  const explicietContextId =
+    speler === 'east' || speler === 'west'
+      ? context?.systeemIdOW
+      : context?.systeemIdNZ;
+  if (explicietContextId && (!systeem || systeem === actiefBiedSysteem)) {
+    return pasOptiesToeOpJsonSysteem(laadEnValideerSysteemOpId(explicietContextId), opties);
+  }
+
   if (!systeem) {
-    return pasOptiesToeOpJsonSysteem(getActiefJsonSysteem(), opties);
+    return pasOptiesToeOpJsonSysteem(getActiefJsonSysteem(speler, context), opties);
   }
 
   if (typeof systeem === 'object' && 'actieveFamilies' in systeem) {
@@ -1306,9 +1403,7 @@ function resolveJsonSysteem(
     return bridgeBiedSysteemDefinitieNaarJson(systeem, opties);
   }
 
-  const gezochteId = LEGACY_NAAR_JSON_SYSTEEM_ID[systeem] ?? systeem;
-  const gevonden = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === gezochteId);
-  return gevonden ? pasOptiesToeOpJsonSysteem(gevonden, opties) : undefined;
+  return pasOptiesToeOpJsonSysteem(laadEnValideerSysteemOpId(systeem), opties);
 }
 
 function zijnBiedingenGelijk(a: Bieding, b: Bieding): boolean {
@@ -1329,7 +1424,7 @@ export function vindMatchendeJsonRegel(
   context: BiedContext,
   systeem?: string | BiedSysteemDefinitie | BiedSysteem
 ): { regelId: string; regelNaam: string; familieId: string; familieNaam: string; systeemId: string; systeemNaam: string; beschrijving: string } | null {
-  const jsonSysteem = resolveJsonSysteem(systeem);
+  const jsonSysteem = resolveJsonSysteem(systeem, undefined, context.speler, context);
   if (!jsonSysteem || hand.length === 0) return null;
 
   const jsonRes = bepaalBiedingMetJSON(
@@ -1359,10 +1454,9 @@ export function vindMatchendeJsonRegel(
 }
 
 /**
- * Fase 6 geïntegreerde bied-API: raadpleegt uitsluitend de declaratieve JSON-engine
- * voor het opgegeven biedsysteem (met WBF Law 17A/18/19-legaliteitscontrole en
- * volledige BiedAnalyse/herkomst-metadata). Valt indien geen legale JSON-regel matcht
- * schoon terug op Pas (Law 18A).
+ * Fase 6/7 geïntegreerde bied-API: raadpleegt uitsluitend de declaratieve JSON-engine
+ * voor het opgegeven biedsysteem (met automatische NZ/OW-profielkeuze op basis van speler,
+ * WBF Law 17A/18/19-legaliteitscontrole en volledige BiedAnalyse/herkomst-metadata).
  */
 export function bepaalBieding(
   hand: Hand,
@@ -1371,7 +1465,9 @@ export function bepaalBieding(
   opties?: NatuurlijkBiedOpties
 ): BiedBeslissingMetAnalyse {
   const spelerNaam = context.speler ? SPELER_NAAM_MAP[context.speler] : 'Noord';
-  const jsonSysteem = resolveJsonSysteem(systeem, opties) ?? getActiefJsonSysteem();
+  const jsonSysteem =
+    resolveJsonSysteem(systeem, opties, context.speler, context) ??
+    getActiefJsonSysteem(context.speler, context);
   const beoordeling = evaluerenHand(hand);
 
   const jsonRes = bepaalBiedingMetJSON(

@@ -51,5 +51,11 @@ Status: actief
 Bron: sessie 128
 Besluit: Deel B6 — Verwijdering van 21 verouderde legacy-testbestanden (o.a. `convention-landy-dont.test.ts` en directe tests op verwijderde `kiesBieding`/`./conventions/*`-exports) en omzetting van 3 behouden tests (`convention-manager-view`, `bidding-cleanup-families`, `sessie-62-bidding-bugfix`) naar `bepaalBieding(...).bod`.
 Reden: De geteste legacy-API's bestaan niet meer en alle bridge-semantiek (DONT, Multi-Landy, Lebensohl, Reverse, 4e kleur, Blackwood/Gerber, volgbiedingen, Stayman/Jacoby, Zar) wordt nu rechtstreeks gedekt door `json-bidding-phase3a/3b/4/5/6.test.ts` en de behouden integratietests.
+
+### PRC-S129-1
+Status: actief
+Bron: sessie 129
+Besluit: Deel B6 — In `test/user-bidding-system-store.test.ts` de fallback-expectatie op `hand13Evenwichtig` (4♠-3♥-3♦-3♣, 13 HCP) gecorrigeerd van `1♣` naar `1♠`.
+Reden: NBB Biedermeijer Groen speelt 4-kaart hoog en opent deze hand legitiem met `1♠` (Blauw opent `1♣` met 5-kaart hoog).
 <!-- END GENERATED DECISIONS -->
 

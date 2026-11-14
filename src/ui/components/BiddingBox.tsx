@@ -77,10 +77,18 @@ export function BiddingBox({
   const dblBod: Bid = { type: BodType.Double };
   const rdblBod: Bid = { type: BodType.Redouble };
 
+  const spelerEn =
+    aanDeBeurt === 'Oost'
+      ? 'east'
+      : aanDeBeurt === 'West'
+      ? 'west'
+      : aanDeBeurt === 'Zuid'
+      ? 'south'
+      : 'north';
   const isPasLegaal = !isVergrendeld && checkBiedLegaliteit(pasBod, context) === 'legaal';
   const isDblLegaal = !isVergrendeld && checkBiedLegaliteit(dblBod, context) === 'legaal';
   const isRdblLegaal = !isVergrendeld && checkBiedLegaliteit(rdblBod, context) === 'legaal';
-  const actiefJsonSysteem = getActiefJsonSysteem();
+  const actiefJsonSysteem = getActiefJsonSysteem(spelerEn);
 
   const laatsteBodMetRegel = useMemo(() => {
     for (let i = huidigeBiedingHistorie.length - 1; i >= 0; i--) {

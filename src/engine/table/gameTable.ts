@@ -14,7 +14,7 @@ import {
   geefLegaleBiedingen,
   isContractCompleted,
 } from '../bidding';
-import { bepaalBiedContext } from '../biddingEngine';
+import { bepaalBiedContext, setPaarBiedSystemen } from '../biddingEngine';
 import { calculateScore } from '../scoring';
 import {
   BodType,
@@ -68,6 +68,8 @@ export interface GameTableOpties {
   vulnerability?: Vulnerability;
   deal?: Deal;
   events?: GameTableEvents;
+  systeemIdNZ?: string;
+  systeemIdOW?: string;
 }
 
 export interface GameResultaat {
@@ -200,6 +202,8 @@ export class GameTable {
 
   private pauzeResolver?: () => void;
   private events?: GameTableEvents;
+  private systeemIdNZ?: string;
+  private systeemIdOW?: string;
 
   constructor(opties: GameTableOpties) {
     this.spelers = opties.spelers;
@@ -207,6 +211,14 @@ export class GameTable {
     this.vulnerability = opties.vulnerability ?? 'None';
     this.huidigeAanBeurt = this.dealer;
     this.events = opties.events;
+    this.systeemIdNZ = opties.systeemIdNZ;
+    this.systeemIdOW = opties.systeemIdOW;
+    if (opties.systeemIdNZ !== undefined || opties.systeemIdOW !== undefined) {
+      setPaarBiedSystemen({
+        systeemIdNZ: opties.systeemIdNZ,
+        systeemIdOW: opties.systeemIdOW,
+      });
+    }
 
     // Koppel posities aan spelers
     const posities: Speler[] = ['north', 'east', 'south', 'west'];
@@ -300,6 +312,8 @@ export class GameTable {
         speler: this.huidigeAanBeurt,
         dealer: this.dealer,
         kwetsbaarheid: this.vulnerability,
+        systeemIdNZ: this.systeemIdNZ,
+        systeemIdOW: this.systeemIdOW,
       });
 
       const legaleBiedingen = geefLegaleBiedingen(biedContext);

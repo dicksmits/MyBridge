@@ -15,7 +15,26 @@ export function valideerBiedSysteemData(data: {
   const waarschuwingen: string[] = [];
 
   const families = data.families ?? [];
-  const regels = [...(data.regels ?? []), ...(data.systeem?.customRegels ?? [])];
+  const overrides = data.systeem?.ruleOverrides ?? {};
+  const basisMetOverrides = (data.regels ?? []).map((regel) => {
+    const delta = overrides[regel.id];
+    if (!delta) return regel;
+    return {
+      ...regel,
+      ...delta,
+      condities: delta.condities
+        ? {
+            ...regel.condities,
+            ...delta.condities,
+          }
+        : regel.condities,
+    };
+  });
+  const customGecombineerd = [
+    ...(data.systeem?.customRegels ?? []),
+    ...(data.systeem?.customRules ?? []),
+  ];
+  const regels = [...basisMetOverrides, ...customGecombineerd];
 
   const familieIds = new Set(families.map((f) => f.id));
   const regelIds = new Set<string>();

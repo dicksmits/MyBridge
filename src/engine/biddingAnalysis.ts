@@ -122,7 +122,7 @@ export function bepaalBiedHerkomst(
   }
 
   // 3. Zoek de matchende JSON-biedregel uit de declaratieve bibliotheek
-  const jsonSysteem = getActiefJsonSysteem();
+  const jsonSysteem = getActiefJsonSysteem(effectieveContext.speler, effectieveContext);
   const isActief = systeem?.id && jsonSysteem?.id !== systeem.id ? systeem : jsonSysteem;
   const jsonMatch =
     vindMatchendeJsonRegel(bod, hand, effectieveContext, jsonSysteem) ??
@@ -223,6 +223,10 @@ export function genereerBiedAnalyse(
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
   systeem?: BiedSysteemDefinitie
 ): BiedAnalyse {
+  if (bod.analyse) {
+    return bod.analyse;
+  }
+
   const effectiefSysteem = systeem ?? getActiefBiedSysteem();
 
   const fitKleur =
@@ -238,8 +242,8 @@ export function genereerBiedAnalyse(
     beoordeling
   );
 
-  const jsonSysteem = getActiefJsonSysteem();
-  const jsonMatch = vindMatchendeJsonRegel(bod, hand, context, jsonSysteem);
+  const jsonSysteem = getActiefJsonSysteem(context.speler, context);
+  const jsonMatch = vindMatchendeJsonRegel(bod, hand, context, systeem ?? jsonSysteem);
   const verrijkteHerkomst: BiedHerkomst = {
     ...herkomst,
     regelId: jsonMatch?.regelId ?? herkomst.regelId,

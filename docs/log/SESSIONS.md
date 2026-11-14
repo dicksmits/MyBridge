@@ -146,5 +146,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 126 | Subproject Biedsystemen (Fase 4) — Competitief bieden, herbiedingen, zwakke openingen & UI-koppeling | engine | 13 | – |
 | 127 | Subproject Biedsystemen (Fase 5) — Migratie van reverse, vierde kleur, Lebensohl en Multi-Landy naar pure JSON | engine | 11 | – |
 | 128 | Subproject Biedsystemen (Fase 6) — Volledige JSON-migratie, DONT & Opruiming Legacy | engine | 7 | – |
+| 129 | Subproject Biedsystemen (Fase 7) — Externe opslag gebruikerssystemen, JSON import/export & NZ/OW-profielen | engine | 9 | – |
 <!-- END GENERATED SESSIONS -->
 

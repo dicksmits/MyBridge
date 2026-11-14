@@ -84,6 +84,8 @@ export interface BiedContext {
   isCompetitief?: boolean;
   kwetsbaarheid?: PartijKwetsbaarheid;
   speler?: Speler;
+  systeemIdNZ?: string;
+  systeemIdOW?: string;
 }
 
 export type BodLegaliteit = 'legaal' | 'onvoldoende' | 'redundant' | 'illegal_bekent_plicht';

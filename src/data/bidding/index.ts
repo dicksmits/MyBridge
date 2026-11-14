@@ -3,7 +3,15 @@
  * Laadt en exporteert alle basis families, regels en ingebouwde systeemprofielen.
  */
 
-import type { BiedFamilie, BiedRegel, BiedSysteem } from '../../engine/biddingSchema';
+import type {
+  BiedFamilie,
+  BiedRegel,
+  BiedSysteem,
+  BiedSysteemProfiel,
+  ValidatieResultaat,
+} from '../../engine/biddingSchema';
+import { valideerBiedSysteemData } from '../../engine/biddingValidator';
+import { voegSysteemRegelsSamen } from '../../engine/jsonBiddingEngine';
 
 import familiesData from './families.json';
 import openingsData from './rules/openings.json';
@@ -21,6 +29,19 @@ import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
 import acolSysData from './systems/acol-standaard.json';
 
+const STANDAARD_LAATST_GEWIJZIGD = '2026-11-14T00:00:00.000Z';
+
+function normaliseerStandaardSysteem(raw: BiedSysteem): BiedSysteemProfiel {
+  return {
+    ...raw,
+    ingebouwd: true,
+    isStandaard: true,
+    isReadOnly: true,
+    schemaVersie: raw.schemaVersie ?? 1,
+    laatstGewijzigd: raw.laatstGewijzigd ?? STANDAARD_LAATST_GEWIJZIGD,
+  };
+}
+
 export const ALLE_BASIS_FAMILIES: BiedFamilie[] = familiesData as BiedFamilie[];
 
 export const ALLE_BASIS_REGELS: BiedRegel[] = [
@@ -36,8 +57,47 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(muiderbergData as BiedRegel[]),
 ];
 
-export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteem[] = [
-  groenSysData as BiedSysteem,
-  blauwSysData as BiedSysteem,
-  acolSysData as BiedSysteem,
+export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
+  normaliseerStandaardSysteem(groenSysData as BiedSysteem),
+  normaliseerStandaardSysteem(blauwSysData as BiedSysteem),
+  normaliseerStandaardSysteem(acolSysData as BiedSysteem),
 ];
+
+export interface OpgelosteSysteemRegels {
+  regels: BiedRegel[];
+  validatie: ValidatieResultaat;
+}
+
+/**
+ * Voegt basisregels, `disabledRuleIds`, `ruleOverrides` en `customRules` samen tot
+ * de effectieve regelset voor `jsonBiddingEngine` en valideert deze via `valideerBiedSysteemData`.
+ */
+export function resolveBiedSysteemRegels(
+  profiel: BiedSysteemProfiel,
+  basisRegels: BiedRegel[] = ALLE_BASIS_REGELS,
+  basisFamilies: BiedFamilie[] = ALLE_BASIS_FAMILIES
+): OpgelosteSysteemRegels {
+  const { samengevoegdeBasis, alleRegels, customIds } = voegSysteemRegelsSamen(
+    profiel,
+    basisRegels
+  );
+
+  const validatie = valideerBiedSysteemData({
+    systeem: profiel,
+    regels: samengevoegdeBasis,
+    families: basisFamilies,
+  });
+
+  const disabledSet = new Set(profiel.disabledRuleIds ?? []);
+  const effectieveRegels = alleRegels.filter((regel) => {
+    if (disabledSet.has(regel.id)) return false;
+    if (!regel.standaardActief && !customIds.has(regel.id)) return false;
+    const familieActief = profiel.actieveFamilies[regel.familieId] ?? true;
+    return familieActief;
+  });
+
+  return {
+    regels: effectieveRegels,
+    validatie,
+  };
+}

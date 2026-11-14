@@ -77,11 +77,20 @@ export interface BiedSysteem {
   versie?: string;
   auteur?: string;
   ingebouwd: boolean;
+  bronSysteemId?: string;
+  isStandaard?: boolean;
+  isReadOnly?: boolean;
+  schemaVersie?: number;
+  laatstGewijzigd?: string;
   actieveFamilies: Record<string, boolean>;
   familieKeuzes?: Record<string, Record<string, string>>;
   disabledRuleIds?: string[];
+  ruleOverrides?: Record<string, Partial<BiedRegel>>;
   customRegels?: BiedRegel[];
+  customRules?: BiedRegel[];
 }
+
+export type BiedSysteemProfiel = BiedSysteem;
 
 export interface BiedBeslissingResultaat {
   bod: string;
