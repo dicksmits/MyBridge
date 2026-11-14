@@ -267,6 +267,12 @@ Status: actief
 Bron: sessie 130
 Besluit: Inhoudelijke bridge-conflicten (zoals gelijktijdig actieve `multi-landy` + `dont` of `zwakke-twee` + `muiderberg`) worden via `detecteerSysteemConflicten` direct als waarschuwingsbanner getoond zonder de gebruiker hard te blokkeren tijdens het bewerken.
 Reden: geeft direct inzicht in overlappende biedbetekenissen terwijl het vrij samenstellen van een eigen systeem soepel blijft.
+
+### UI-S131-1
+Status: actief
+Bron: sessie 131
+Besluit: `RollingTournamentStanding` is gekoppeld aan `tournamentId` en `TournamentView`/`TournamentTraining` resetten alle gespeelde en onthulde borden zodra een nieuw toernooi wordt geladen.
+Reden: voorkomt dat gespeelde spelnummers uit een vorig toernooi onbedoeld de kaarten en uitslagen van dezelfde spelnummers in een nieuw ingeladen toernooi onthullen.
 <!-- END GENERATED DECISIONS -->
 
 

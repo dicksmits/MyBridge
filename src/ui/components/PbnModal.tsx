@@ -1,15 +1,8 @@
 import { useState, useMemo, type ReactElement } from 'react';
-import { importeerVanPbn } from '../../engine/pbn';
 import type { SpelState } from '../../types/pbn';
 import {
-  importeerVanRrs,
-  importeerVanLin,
-  importeerVanDlm,
-  detecteerBestandsFormaat,
-} from '../../utils/importers';
-import {
-  createHistoricalTournamentFromPbn,
-  createHistoricalTournamentFromRrs,
+  analyseerEnParseImportBestand,
+  type GeimporteerdBestandResultaat,
   type HistoricalTournament,
 } from '../../engine/tournament/historicalTournament';
 import {
@@ -20,57 +13,137 @@ import {
   FolderInput,
   Sparkles,
   Trophy,
+  PlayCircle,
+  CheckCircle2,
 } from 'lucide-react';
 
 export interface PbnModalProps {
   isOpen: boolean;
   onClose: () => void;
   huidigeSpelState?: SpelState;
-  onImporteerSpelState: (state: SpelState) => void;
+  initieleImportTekst?: string;
+  initieleBestandsnaam?: string;
+  onImporteerSpelState: (state: SpelState, alleStates?: SpelState[]) => void;
   onImporteerToernooi?: (tournament: HistoricalTournament) => void;
 }
 
 export type BestandsFormaat = 'auto' | 'pbn' | 'lin' | 'dlm' | 'rrs';
 
+export interface ImportRoutingResultaat {
+  actie: 'direct-speeltafel' | 'toon-keuzescherm';
+  analyse: GeimporteerdBestandResultaat;
+  kiesToernooischerm: () => void;
+  kiesSpeeltafel: () => void;
+}
+
+/**
+ * Pure routeringsfunctie voor het inlezen van een bridgebestand:
+ * - Scenario 1 (heeftResultaten === false): laadt direct naar de speeltafel.
+ * - Scenario 2 (heeftResultaten === true): biedt de keuze tussen Toernooischerm en Speeltafel.
+ */
+export function routeerImportBestand(
+  tekst: string,
+  opties: {
+    formaat?: BestandsFormaat;
+    bestandsnaam?: string;
+    onImporteerSpelState: (state: SpelState, alleStates?: SpelState[]) => void;
+    onImporteerToernooi?: (tournament: HistoricalTournament) => void;
+  }
+): ImportRoutingResultaat {
+  const analyse = analyseerEnParseImportBestand(tekst, {
+    formaat: opties.formaat ?? 'auto',
+    bestandsnaam: opties.bestandsnaam,
+  });
+
+  const kiesToernooischerm = () => {
+    if (opties.onImporteerToernooi) {
+      opties.onImporteerToernooi(analyse.tournament);
+    } else {
+      opties.onImporteerSpelState(analyse.eersteSpelState, analyse.alleSpelStates);
+    }
+  };
+
+  const kiesSpeeltafel = () => {
+    opties.onImporteerSpelState(analyse.eersteSpelState, analyse.alleSpelStates);
+  };
+
+  if (!analyse.heeftResultaten) {
+    kiesSpeeltafel();
+    return {
+      actie: 'direct-speeltafel',
+      analyse,
+      kiesToernooischerm,
+      kiesSpeeltafel,
+    };
+  }
+
+  return {
+    actie: 'toon-keuzescherm',
+    analyse,
+    kiesToernooischerm,
+    kiesSpeeltafel,
+  };
+}
+
 export function PbnModal({
   isOpen,
   onClose,
+  initieleImportTekst = '',
+  initieleBestandsnaam,
   onImporteerSpelState,
   onImporteerToernooi,
 }: PbnModalProps): ReactElement | null {
   const [actiefFormaat, setActiefFormaat] = useState<BestandsFormaat>('auto');
-  const [importTekst, setImportTekst] = useState<string>('');
+  const [importTekst, setImportTekst] = useState<string>(initieleImportTekst);
+  const [bestandsnaam, setBestandsnaam] = useState<string | undefined>(initieleBestandsnaam);
   const [foutmelding, setFoutmelding] = useState<string | null>(null);
 
-  const parsedTournamentInfo = useMemo<{
-    tournament: HistoricalTournament | null;
-    numBoards: number;
-  }>(() => {
+  const geanalyseerd = useMemo<GeimporteerdBestandResultaat | null>(() => {
     if (!importTekst || importTekst.trim().length === 0) {
-      return { tournament: null, numBoards: 0 };
+      return null;
     }
     try {
-      let formaatToUse = actiefFormaat;
-      if (formaatToUse === 'auto') {
-        formaatToUse = detecteerBestandsFormaat(importTekst);
-      }
-      if (formaatToUse === 'rrs') {
-        const tour = createHistoricalTournamentFromRrs(importTekst);
-        return { tournament: tour, numBoards: tour.boards.length };
-      } else {
-        const tour = createHistoricalTournamentFromPbn(importTekst);
-        return { tournament: tour, numBoards: tour.boards.length };
-      }
+      return analyseerEnParseImportBestand(importTekst, {
+        formaat: actiefFormaat,
+        bestandsnaam,
+      });
     } catch {
-      return { tournament: null, numBoards: 0 };
+      return null;
     }
-  }, [importTekst, actiefFormaat]);
+  }, [importTekst, actiefFormaat, bestandsnaam]);
 
   if (!isOpen) {
     return null;
   }
 
-  const handleImporteerAlsToernooi = (overrideTekst?: string) => {
+  const handleOpenInToernooischerm = () => {
+    setFoutmelding(null);
+    if (!importTekst || importTekst.trim().length === 0) {
+      setFoutmelding('Voer a.u.b. een bestand in of plak tekst in het invoerveld.');
+      return;
+    }
+
+    try {
+      const analyse =
+        geanalyseerd ??
+        analyseerEnParseImportBestand(importTekst, {
+          formaat: actiefFormaat,
+          bestandsnaam,
+        });
+      if (onImporteerToernooi) {
+        onImporteerToernooi(analyse.tournament);
+      } else {
+        onImporteerSpelState(analyse.eersteSpelState, analyse.alleSpelStates);
+      }
+      onClose();
+    } catch (err) {
+      setFoutmelding(
+        err instanceof Error ? err.message : 'Fout bij het importeren van het toernooi.'
+      );
+    }
+  };
+
+  const handleSpeelAanSpeeltafel = (overrideTekst?: string, overrideNaam?: string) => {
     setFoutmelding(null);
     const tekst = overrideTekst ?? importTekst;
     if (!tekst || tekst.trim().length === 0) {
@@ -79,66 +152,19 @@ export function PbnModal({
     }
 
     try {
-      let tour = overrideTekst ? null : parsedTournamentInfo.tournament;
-      if (!tour) {
-        let formaatToUse = actiefFormaat;
-        if (formaatToUse === 'auto') {
-          formaatToUse = detecteerBestandsFormaat(tekst);
-        }
-        if (formaatToUse === 'rrs') {
-          tour = createHistoricalTournamentFromRrs(tekst);
-        } else {
-          tour = createHistoricalTournamentFromPbn(tekst);
-        }
-      }
-
-      if (onImporteerToernooi && tour) {
-        onImporteerToernooi(tour);
-        onClose();
-      } else {
-        handleVerwerkImport(tekst);
-      }
-    } catch (err) {
-      if (err instanceof Error) {
-        setFoutmelding(err.message);
-      } else {
-        setFoutmelding('Fout bij het importeren van het toernooi.');
-      }
-    }
-  };
-
-  const handleVerwerkImport = (tekst: string) => {
-    setFoutmelding(null);
-    if (!tekst || tekst.trim().length === 0) {
-      setFoutmelding('Voer a.u.b. een bestand in of plak tekst in het invoerveld.');
-      return;
-    }
-
-    try {
-      let formaatToUse = actiefFormaat;
-      if (formaatToUse === 'auto') {
-        formaatToUse = detecteerBestandsFormaat(tekst);
-      }
-
-      let state: SpelState;
-      if (formaatToUse === 'rrs') {
-        state = importeerVanRrs(tekst, 0);
-      } else if (formaatToUse === 'lin') {
-        state = importeerVanLin(tekst, 0);
-      } else if (formaatToUse === 'dlm') {
-        state = importeerVanDlm(tekst);
-      } else {
-        state = importeerVanPbn(tekst);
-      }
-
-      onImporteerSpelState(state);
+      const analyse =
+        overrideTekst === undefined && geanalyseerd
+          ? geanalyseerd
+          : analyseerEnParseImportBestand(tekst, {
+              formaat: actiefFormaat,
+              bestandsnaam: overrideNaam ?? bestandsnaam,
+            });
+      onImporteerSpelState(analyse.eersteSpelState, analyse.alleSpelStates);
       onClose();
     } catch (err) {
-      if (err instanceof Error) {
-        setFoutmelding(err.message);
-      } else {
-        setFoutmelding('Fout bij het importeren van het bestand.');
-      }
+      setFoutmelding(
+        err instanceof Error ? err.message : 'Fout bij het importeren van het bestand.'
+      );
     }
   };
 
@@ -147,18 +173,35 @@ export function PbnModal({
     if (!bestand) return;
 
     const extensie = bestand.name.split('.').pop()?.toLowerCase();
-    if (extensie === 'rrs') setActiefFormaat('rrs');
-    else if (extensie === 'lin') setActiefFormaat('lin');
-    else if (extensie === 'dlm') setActiefFormaat('dlm');
-    else if (extensie === 'pbn') setActiefFormaat('pbn');
-    else setActiefFormaat('auto');
+    let gedetecteerdFormaat: BestandsFormaat = 'auto';
+    if (extensie === 'rrs') gedetecteerdFormaat = 'rrs';
+    else if (extensie === 'lin') gedetecteerdFormaat = 'lin';
+    else if (extensie === 'dlm') gedetecteerdFormaat = 'dlm';
+    else if (extensie === 'pbn') gedetecteerdFormaat = 'pbn';
+
+    setActiefFormaat(gedetecteerdFormaat);
+    setBestandsnaam(bestand.name);
+    setFoutmelding(null);
 
     const lezer = new FileReader();
     lezer.onload = (event) => {
       const inhoud = event.target?.result as string;
-      if (inhoud) {
-        setImportTekst(inhoud);
-        handleVerwerkImport(inhoud);
+      if (!inhoud) return;
+      setImportTekst(inhoud);
+      try {
+        const resultaat = routeerImportBestand(inhoud, {
+          formaat: gedetecteerdFormaat,
+          bestandsnaam: bestand.name,
+          onImporteerSpelState,
+          onImporteerToernooi,
+        });
+        if (resultaat.actie === 'direct-speeltafel') {
+          onClose();
+        }
+      } catch (err) {
+        setFoutmelding(
+          err instanceof Error ? err.message : 'Fout bij het inlezen van het bestand.'
+        );
       }
     };
     lezer.readAsText(bestand);
@@ -286,6 +329,84 @@ export function PbnModal({
             </div>
           )}
 
+          {/* Scenario 2: Keuzescherm wanneer het bestand handen én resultaten bevat */}
+          {geanalyseerd && geanalyseerd.heeftResultaten && (
+            <div
+              data-testid="import-keuzescherm"
+              className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg space-y-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                    Toernooi- &amp; Uitslagendata Gedetecteerd
+                  </div>
+                  <h3 className="text-sm font-bold text-white">
+                    {geanalyseerd.bestandsnaam ?? geanalyseerd.tournament.title}
+                  </h3>
+                  <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono">
+                    <span>Formaat: {geanalyseerd.formaat.toUpperCase()}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {geanalyseerd.aantalSpellen}{' '}
+                      {geanalyseerd.aantalSpellen === 1 ? 'spel' : 'spellen'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {geanalyseerd.aantalUitslagen}{' '}
+                      {geanalyseerd.aantalUitslagen === 1 ? 'uitslag' : 'uitslagen'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Dit bestand bevat naast de kaartverdelingen ook gespeelde resultaten. Kies hoe je dit bestand wilt openen:
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  data-testid="keuze-open-toernooischerm-btn"
+                  onClick={handleOpenInToernooischerm}
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                >
+                  <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>Open in Toernooischerm</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="keuze-speel-speeltafel-btn"
+                  onClick={() => handleSpeelAanSpeeltafel()}
+                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <PlayCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Speel aan Speeltafel</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Scenario 1 bevestiging: Alleen handen gedetecteerd */}
+          {geanalyseerd && !geanalyseerd.heeftResultaten && (
+            <div
+              data-testid="import-alleen-handen-info"
+              className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs text-emerald-950"
+            >
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  Handenbestand herkend (<strong>{geanalyseerd.formaat.toUpperCase()}</strong> ·{' '}
+                  <strong>
+                    {geanalyseerd.aantalSpellen}{' '}
+                    {geanalyseerd.aantalSpellen === 1 ? 'spel' : 'spellen'}
+                  </strong>{' '}
+                  zonder uitslagen) — wordt direct als speelserie aan de Speeltafel geladen.
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-4">
             <p className="text-xs text-slate-600">
               Selecteer een bridge-bestand (<code>.pbn</code>, <code>.lin</code>, <code>.dlm</code>, <code>.rrs</code>) of plak de brontekst direct in het invoerveld. Het spel wordt direct ingeladen in MyBridge.
@@ -339,32 +460,17 @@ export function PbnModal({
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-              {parsedTournamentInfo.numBoards > 1 && onImporteerToernooi && (
-                <button
-                  type="button"
-                  onClick={() => handleImporteerAlsToernooi()}
-                  disabled={importTekst.trim().length === 0}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
-                >
-                  <Trophy className="w-4 h-4 text-amber-300" />
-                  <span>Open in Toernooimodus ({parsedTournamentInfo.numBoards} spellen)</span>
-                </button>
-              )}
-
               <button
                 type="button"
-                onClick={() => handleVerwerkImport(importTekst)}
+                data-testid="importeer-direct-speeltafel-btn"
+                onClick={() => handleSpeelAanSpeeltafel(importTekst)}
                 disabled={importTekst.trim().length === 0}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors ${
-                  parsedTournamentInfo.numBoards > 1 && onImporteerToernooi
-                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300'
-                    : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                }`}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors bg-emerald-700 hover:bg-emerald-800 text-white"
               >
                 <Upload className="w-4 h-4" />
                 <span>
-                  {parsedTournamentInfo.numBoards > 1
-                    ? 'Speel Bord 1 aan Speeltafel'
+                  {geanalyseerd && geanalyseerd.aantalSpellen > 1
+                    ? `Speel aan Speeltafel (${geanalyseerd.aantalSpellen} spellen)`
                     : 'Importeer en Start Spel'}
                 </span>
               </button>

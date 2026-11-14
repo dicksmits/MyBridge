@@ -1,7 +1,9 @@
-import type { PbnDeal, PbnTag, SpelState } from '../types/pbn';
+import type { PbnDeal, PbnPlayers, PbnScoreTableRow, PbnTag, SpelState } from '../types/pbn';
 import { Kleur, Rang, type Deal, type Kaart } from '../types/cards';
 import type { CompletedGame } from '../types/gameHistory';
 import { BodType, type Bid } from '../types/bidding';
+import { calculateScore } from './scoring';
+import type { FinalContract, Speler as ScoringSpeler } from '../types/scoring';
 
 /**
  * Normaliseert rang-aanduidingen (zoals "10" naar "T").
@@ -193,6 +195,214 @@ function vulHandenUitDealTag(
   }
 }
 
+const DEFAULT_SCORETABLE_COLUMNS = [
+  'PairId_NS',
+  'PairId_EW',
+  'Contract',
+  'Declarer',
+  'Result',
+  'Score_NS',
+  'Score_EW',
+  'MP_NS',
+  'MP_EW',
+  'Percentage_NS',
+  'Percentage_EW',
+];
+
+function parseScoreTableColumns(tagValue: string): string[] {
+  const trimmed = tagValue.trim();
+  if (!trimmed) return [...DEFAULT_SCORETABLE_COLUMNS];
+
+  const cols = trimmed
+    .split(';')
+    .map((part) => part.split('\\')[0].trim())
+    .filter((name) => name.length > 0);
+
+  return cols.length > 0 ? cols : [...DEFAULT_SCORETABLE_COLUMNS];
+}
+
+function tokenizeScoreTableLine(line: string): string[] {
+  const tokens: string[] = [];
+  const regex = /"([^"]*)"|([^\s;]+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(line)) !== null) {
+    tokens.push((match[1] ?? match[2] ?? '').trim());
+  }
+  return tokens;
+}
+
+export function berekenScoreUitContractEnSlagen(
+  contractRaw?: string,
+  declarerRaw?: 'N' | 'S' | 'E' | 'W',
+  tricksMade?: number,
+  vulnerability: 'None' | 'NS' | 'EW' | 'All' = 'None'
+): number | undefined {
+  if (!contractRaw) return undefined;
+  const cleaned = contractRaw.trim().toUpperCase();
+  if (cleaned === 'PASS' || cleaned === 'P' || cleaned === 'ALL PASS' || cleaned === 'AP') {
+    return 0;
+  }
+  if (!declarerRaw || tricksMade === undefined || Number.isNaN(tricksMade)) {
+    return undefined;
+  }
+
+  const m = /^([1-7])(NT|SA|N|S|H|D|C|♠|♥|♦|♣)(XX|X|R|D)?$/i.exec(cleaned);
+  if (!m) return undefined;
+
+  const level = parseInt(m[1], 10);
+  const strainRaw = m[2].toUpperCase();
+  const dblRaw = (m[3] ?? '').toUpperCase();
+
+  const suit: FinalContract['suit'] =
+    strainRaw === 'NT' || strainRaw === 'SA' || strainRaw === 'N'
+      ? 'notrump'
+      : strainRaw === 'S' || strainRaw === '♠'
+      ? 'spades'
+      : strainRaw === 'H' || strainRaw === '♥'
+      ? 'hearts'
+      : strainRaw === 'D' || strainRaw === '♦'
+      ? 'diamonds'
+      : 'clubs';
+
+  const declarerMap: Record<'N' | 'S' | 'E' | 'W', ScoringSpeler> = {
+    N: 'north',
+    E: 'east',
+    S: 'south',
+    W: 'west',
+  };
+
+  const declarer = declarerMap[declarerRaw];
+  const contractObj: FinalContract = {
+    bod: {
+      bieder: declarer,
+      niveau: level as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+      kleur: suit,
+    },
+    level,
+    suit,
+    declarer,
+    isDouble: dblRaw === 'X' || dblRaw === 'D',
+    isRedouble: dblRaw === 'XX' || dblRaw === 'R',
+  };
+
+  try {
+    // Law 77 (Duplicate Bridge Scoring Table)
+    const res = calculateScore(contractObj, tricksMade, vulnerability);
+    return res.nsScore;
+  } catch {
+    return undefined;
+  }
+}
+
+function parseScoreTableRow(
+  line: string,
+  columns: string[],
+  vulnerability: 'None' | 'NS' | 'EW' | 'All' = 'None'
+): PbnScoreTableRow | null {
+  const tokens = tokenizeScoreTableLine(line);
+  if (tokens.length === 0) return null;
+
+  const rawColumns: Record<string, string> = {};
+  const row: PbnScoreTableRow = { rawColumns };
+
+  for (let i = 0; i < columns.length && i < tokens.length; i++) {
+    const colKey = columns[i];
+    const colUpper = colKey.toUpperCase();
+    const val = tokens[i];
+    rawColumns[colKey] = val;
+
+    if (val === '-' || val === '') continue;
+
+    const numVal = parseFloat(val.replace(',', '.'));
+
+    if (colUpper === 'TABLE' || colUpper === 'TAFEL') {
+      if (!Number.isNaN(numVal)) row.table = Math.round(numVal);
+    } else if (colUpper === 'PAIRID_NS' || colUpper === 'PAIR_NS' || colUpper === 'NS') {
+      row.pairNs = val;
+    } else if (colUpper === 'PAIRID_EW' || colUpper === 'PAIR_EW' || colUpper === 'EW') {
+      row.pairEw = val;
+    } else if (colUpper === 'NAMES_NS' || colUpper === 'NAME_NS') {
+      row.namesNs = val;
+    } else if (colUpper === 'NAMES_EW' || colUpper === 'NAME_EW') {
+      row.namesEw = val;
+    } else if (colUpper === 'CONTRACT') {
+      row.contract = val.toUpperCase().replace(/SA$/i, 'NT').replace(/^P$/i, 'Pass');
+    } else if (colUpper === 'DECLARER' || colUpper === 'BY') {
+      const d = val.toUpperCase()[0];
+      if (d === 'N' || d === 'S' || d === 'E' || d === 'W') {
+        row.declarer = d;
+      }
+    } else if (colUpper === 'RESULT' || colUpper === 'TRICKS') {
+      if (val === '=') {
+        const level = row.contract ? parseInt(row.contract[0], 10) : NaN;
+        if (!Number.isNaN(level)) row.result = level + 6;
+      } else if ((val.startsWith('+') || val.startsWith('-')) && row.contract) {
+        const level = parseInt(row.contract[0], 10);
+        const delta = parseInt(val, 10);
+        if (!Number.isNaN(level) && !Number.isNaN(delta)) {
+          row.result = level + 6 + delta;
+        }
+      } else if (!Number.isNaN(numVal)) {
+        row.result = Math.round(numVal);
+      }
+    } else if (colUpper === 'SCORE_NS' || colUpper === 'SCORENS') {
+      if (!Number.isNaN(numVal)) row.scoreNs = Math.round(numVal);
+    } else if (colUpper === 'SCORE_EW' || colUpper === 'SCOREEW') {
+      if (!Number.isNaN(numVal)) row.scoreEw = Math.round(numVal);
+    } else if (colUpper === 'MP_NS' || colUpper === 'MPNS') {
+      if (!Number.isNaN(numVal)) row.mpNs = numVal;
+    } else if (colUpper === 'MP_EW' || colUpper === 'MPEW') {
+      if (!Number.isNaN(numVal)) row.mpEw = numVal;
+    } else if (colUpper === 'IMP_NS' || colUpper === 'IMPNS') {
+      if (!Number.isNaN(numVal)) row.impNs = numVal;
+    } else if (colUpper === 'IMP_EW' || colUpper === 'IMPEW') {
+      if (!Number.isNaN(numVal)) row.impEw = numVal;
+    } else if (
+      colUpper === 'PERCENTAGE_NS' ||
+      colUpper === 'PCT_NS' ||
+      colUpper === 'PERC_NS'
+    ) {
+      if (!Number.isNaN(numVal)) row.percentageNs = numVal;
+    } else if (
+      colUpper === 'PERCENTAGE_EW' ||
+      colUpper === 'PCT_EW' ||
+      colUpper === 'PERC_EW'
+    ) {
+      if (!Number.isNaN(numVal)) row.percentageEw = numVal;
+    } else if (colUpper === 'LEAD') {
+      row.lead = val;
+    }
+  }
+
+  // Normaliseer ontbrekende scoreNs / scoreEw
+  if (row.scoreNs === undefined && row.scoreEw !== undefined) {
+    row.scoreNs = -row.scoreEw;
+  } else if (row.scoreEw === undefined && row.scoreNs !== undefined) {
+    row.scoreEw = -row.scoreNs;
+  }
+
+  if (row.scoreNs === undefined && row.contract) {
+    const berekend = berekenScoreUitContractEnSlagen(
+      row.contract,
+      row.declarer,
+      row.result,
+      vulnerability
+    );
+    if (berekend !== undefined) {
+      row.scoreNs = berekend;
+      row.scoreEw = -berekend;
+    }
+  }
+
+  if (row.percentageNs !== undefined && row.percentageEw === undefined) {
+    row.percentageEw = Math.round((100 - row.percentageNs) * 10) / 10;
+  } else if (row.percentageEw !== undefined && row.percentageNs === undefined) {
+    row.percentageNs = Math.round((100 - row.percentageEw) * 10) / 10;
+  }
+
+  return row;
+}
+
 /**
  * Parset PBN 2.1 tekst met één of meerdere deals.
  *
@@ -205,21 +415,60 @@ export function parsePBN(pbnText: string): PbnDeal[] {
 
   let currentTags: PbnTag[] = [];
   let currentHands = { north: '', south: '', east: '', west: '' };
+  let currentPlayers: PbnPlayers = {};
   let currentBids: string[] = [];
   let inAuction = false;
   let currentPlayTag: string | undefined;
   let currentPlayLines: string[] = [];
   let inPlay = false;
+  let inScoreTable = false;
+  let currentScoreTableColumns: string[] = [];
+  let currentScoreTableRows: PbnScoreTableRow[] = [];
+
+  let inheritedMeta: Record<string, string> = {};
+
+  function heeftDealInhoud(): boolean {
+    const dealSleutelTags = new Set(['BOARD', 'DEALER', 'DEAL', 'NORTH', 'SOUTH', 'EAST', 'WEST']);
+    return currentTags.some((t) => dealSleutelTags.has(t.name.toUpperCase()));
+  }
 
   function sluitHuidigeDealAf(): void {
     if (currentTags.length === 0) {
       return;
     }
 
+    // Pas PBN "#" overerving toe en bewaar metadata voor volgende deals
+    const resolvedTags = currentTags.map((t) => {
+      const upper = t.name.toUpperCase();
+      if (t.value.trim().startsWith('#') && inheritedMeta[upper]) {
+        return { name: upper, value: inheritedMeta[upper] };
+      }
+      if (t.value.trim() !== '' && !t.value.trim().startsWith('#')) {
+        inheritedMeta[upper] = t.value;
+      }
+      return { name: upper, value: t.value };
+    });
+
+    // Voeg ontbrekende geërfde EVENT/SITE/DATE tags toe indien eerdere deal ze had
+    for (const metaKey of ['EVENT', 'SITE', 'DATE']) {
+      if (inheritedMeta[metaKey] && !resolvedTags.some((t) => t.name === metaKey)) {
+        resolvedTags.unshift({ name: metaKey, value: inheritedMeta[metaKey] });
+      }
+    }
+
     const deal: PbnDeal = {
-      tags: [...currentTags],
+      tags: resolvedTags,
       hands: { ...currentHands },
     };
+
+    if (
+      currentPlayers.north ||
+      currentPlayers.south ||
+      currentPlayers.east ||
+      currentPlayers.west
+    ) {
+      deal.players = { ...currentPlayers };
+    }
 
     if (currentBids.length > 0) {
       deal.bids = [...currentBids];
@@ -237,16 +486,41 @@ export function parsePBN(pbnText: string): PbnDeal[] {
     if (extracted.board !== undefined) deal.board = extracted.board;
     if (extracted.result) deal.result = extracted.result;
 
+    if (currentScoreTableRows.length > 0) {
+      // Herbereken eventuele ontbrekende scoreNs nu deal.vulnerable bekend is
+      const vul = deal.vulnerable ?? 'None';
+      for (const r of currentScoreTableRows) {
+        if (r.scoreNs === undefined && r.contract) {
+          const berekend = berekenScoreUitContractEnSlagen(
+            r.contract,
+            r.declarer,
+            r.result,
+            vul
+          );
+          if (berekend !== undefined) {
+            r.scoreNs = berekend;
+            r.scoreEw = -berekend;
+          }
+        }
+      }
+      deal.scoreTableColumns = [...currentScoreTableColumns];
+      deal.scoreTable = [...currentScoreTableRows];
+    }
+
     deals.push(deal);
 
     // Reset voor volgende deal
     currentTags = [];
     currentHands = { north: '', south: '', east: '', west: '' };
+    currentPlayers = {};
     currentBids = [];
     inAuction = false;
     currentPlayTag = undefined;
     currentPlayLines = [];
     inPlay = false;
+    inScoreTable = false;
+    currentScoreTableColumns = [];
+    currentScoreTableRows = [];
   }
 
   // Regex voor PBN-tag: [TagName "TagValue"]
@@ -255,14 +529,14 @@ export function parsePBN(pbnText: string): PbnDeal[] {
   for (const rawLine of lines) {
     const trimmed = rawLine.trim();
 
-    // Semicolon comments negeren conform PBN specificatie
-    if (trimmed.startsWith(';')) {
+    // Semicolon comments en % PBN directives negeren conform PBN 2.1 specificatie
+    if (trimmed.startsWith(';') || trimmed.startsWith('%')) {
       continue;
     }
 
-    // Witregel scheidt deals af
+    // Witregel scheidt deals af (alleen wanneer al daadwerkelijke deal-tags verzameld zijn)
     if (trimmed === '') {
-      if (currentTags.length > 0) {
+      if (currentTags.length > 0 && heeftDealInhoud()) {
         sluitHuidigeDealAf();
       }
       continue;
@@ -284,7 +558,7 @@ export function parsePBN(pbnText: string): PbnDeal[] {
       const isStartTag = tagName === 'EVENT' || tagName === 'BOARD' || tagName === 'DEALER';
       const alAanwezig = currentTags.some((t) => t.name === tagName);
 
-      if (isStartTag && alAanwezig) {
+      if (isStartTag && alAanwezig && heeftDealInhoud()) {
         sluitHuidigeDealAf();
       }
 
@@ -293,22 +567,33 @@ export function parsePBN(pbnText: string): PbnDeal[] {
       if (tagName === 'NORTH' || tagName === 'SOUTH' || tagName === 'EAST' || tagName === 'WEST') {
         const dir = tagName.toLowerCase() as 'north' | 'south' | 'east' | 'west';
         const trimmedVal = tagValue.trim();
-        const isDotPbnHand = /^[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*$/i.test(trimmedVal);
+        const isDotPbnHand =
+          /^[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*$/i.test(trimmedVal);
         if (!currentHands[dir] && isDotPbnHand && trimmedVal.replace(/\./g, '').length === 13) {
           currentHands[dir] = trimmedVal;
+        } else if (trimmedVal !== '' && trimmedVal !== '-' && !trimmedVal.startsWith('#')) {
+          currentPlayers[dir] = trimmedVal;
         }
       } else if (tagName === 'DEAL') {
         vulHandenUitDealTag(tagValue, currentHands);
       } else if (tagName === 'AUCTION') {
         inAuction = true;
         inPlay = false;
+        inScoreTable = false;
       } else if (tagName === 'PLAY') {
         inPlay = true;
         inAuction = false;
+        inScoreTable = false;
         currentPlayTag = tagValue;
+      } else if (tagName === 'SCORETABLE') {
+        inScoreTable = true;
+        inAuction = false;
+        inPlay = false;
+        currentScoreTableColumns = parseScoreTableColumns(tagValue);
       } else {
         inAuction = false;
         inPlay = false;
+        inScoreTable = false;
       }
     }
 
@@ -329,6 +614,18 @@ export function parsePBN(pbnText: string): PbnDeal[] {
       currentPlayLines.push(trimmed);
       if (trimmed.includes('*')) {
         inPlay = false;
+      }
+    }
+
+    // Als de regel geen tags bevatte maar we zijn in ScoreTable-modus: parsen als zaalresultaat
+    if (!foundTagOnLine && inScoreTable) {
+      if (trimmed === '*') {
+        inScoreTable = false;
+      } else {
+        const parsedRow = parseScoreTableRow(trimmed, currentScoreTableColumns);
+        if (parsedRow) {
+          currentScoreTableRows.push(parsedRow);
+        }
       }
     }
   }
@@ -489,22 +786,8 @@ export function exportNaarPbn(state: SpelState): string {
   return lines.join('\n') + '\n';
 }
 
-/**
- * Parset een PBN-string en converteert deze naar een gestructureerde SpelState.
- * Gooit duidelijke Error indien de tekst leeg of ongeldig is.
- */
-export function importeerVanPbn(pbnString: string): SpelState {
-  if (!pbnString || pbnString.trim() === '') {
-    throw new Error('Geen geldige PBN-invoer: tekst is leeg.');
-  }
-
-  const deals = parsePBN(pbnString);
-  if (deals.length === 0) {
-    throw new Error('Geen geldige PBN: geen deals gevonden in de tekst.');
-  }
-
-  const firstDeal = deals[0];
-  const { north: nRaw, east: eRaw, south: sRaw, west: wRaw } = firstDeal.hands;
+export function converteerPbnDealNaarSpelState(pbnDeal: PbnDeal): SpelState {
+  const { north: nRaw, east: eRaw, south: sRaw, west: wRaw } = pbnDeal.hands;
 
   if (!nRaw && !eRaw && !sRaw && !wRaw) {
     throw new Error('Geen geldige PBN: ontbreekt Deal-tag of kaarten voor de handen.');
@@ -518,18 +801,18 @@ export function importeerVanPbn(pbnString: string): SpelState {
   };
 
   const getTag = (name: string): string | undefined => {
-    return firstDeal.tags.find((t) => t.name.toUpperCase() === name.toUpperCase())?.value;
+    return pbnDeal.tags.find((t) => t.name.toUpperCase() === name.toUpperCase())?.value;
   };
 
   const boardTag = getTag('BOARD');
-  const boardNum = boardTag ? parseInt(boardTag, 10) : undefined;
+  const boardNum = boardTag ? parseInt(boardTag, 10) : pbnDeal.board;
 
   let play: SpelState['play'];
-  if (firstDeal.playLines && firstDeal.playLines.length > 0) {
-    const cleanedLines = firstDeal.playLines
+  if (pbnDeal.playLines && pbnDeal.playLines.length > 0) {
+    const cleanedLines = pbnDeal.playLines
       .map((l) => l.replace(/\*/g, '').trim())
       .filter((l) => l.length > 0);
-    const rawTag = firstDeal.playTag ?? getTag('PLAY');
+    const rawTag = pbnDeal.playTag ?? getTag('PLAY');
     const leader = (rawTag?.[0]?.toUpperCase() as 'N' | 'S' | 'E' | 'W') || undefined;
     play = {
       leader,
@@ -541,16 +824,51 @@ export function importeerVanPbn(pbnString: string): SpelState {
     event: getTag('EVENT'),
     site: getTag('SITE'),
     date: getTag('DATE'),
-    board: Number.isNaN(boardNum) ? undefined : boardNum,
-    dealer: firstDeal.dealer,
-    vulnerable: firstDeal.vulnerable,
+    board: boardNum !== undefined && !Number.isNaN(boardNum) ? boardNum : undefined,
+    dealer: pbnDeal.dealer,
+    vulnerable: pbnDeal.vulnerable,
     deal,
+    players: pbnDeal.players,
     declarer: (getTag('DECLARER') as 'N' | 'S' | 'E' | 'W') || undefined,
     contract: getTag('CONTRACT'),
-    result: getTag('RESULT') ?? firstDeal.result,
-    bids: firstDeal.bids,
+    result: getTag('RESULT') ?? pbnDeal.result,
+    bids: pbnDeal.bids,
     play,
+    scoreTable: pbnDeal.scoreTable,
   };
+}
+
+/**
+ * Parset een PBN-string en converteert alle geldige deals naar een array van SpelState.
+ */
+export function importeerAlleVanPbn(pbnString: string): SpelState[] {
+  if (!pbnString || pbnString.trim() === '') {
+    throw new Error('Geen geldige PBN-invoer: tekst is leeg.');
+  }
+
+  const deals = parsePBN(pbnString);
+  if (deals.length === 0) {
+    throw new Error('Geen geldige PBN: geen deals gevonden in de tekst.');
+  }
+
+  const dealsMetHanden = deals.filter(
+    (d) => d.hands.north || d.hands.east || d.hands.south || d.hands.west
+  );
+  if (dealsMetHanden.length === 0) {
+    throw new Error('Geen geldige PBN: ontbreekt Deal-tag of kaarten voor de handen.');
+  }
+
+  return dealsMetHanden.map(converteerPbnDealNaarSpelState);
+}
+
+/**
+ * Parset een PBN-string en converteert deze naar een gestructureerde SpelState.
+ * Gooit duidelijke Error indien de tekst leeg of ongeldig is.
+ */
+export function importeerVanPbn(pbnString: string, boardIndex = 0): SpelState {
+  const states = importeerAlleVanPbn(pbnString);
+  const idx = Math.max(0, Math.min(boardIndex, states.length - 1));
+  return states[idx];
 }
 
 export function spelerNaarPbnRichting(speler?: string | null): 'N' | 'E' | 'S' | 'W' {

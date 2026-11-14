@@ -124,8 +124,9 @@ export function TournamentView({
 
       {activeSubTab === 'training' ? (
         <TournamentTraining
+          key={(tournament ?? defaultTournament).id}
           tournament={tournament ?? defaultTournament}
-          rawRrsText={DEFAULT_RRS_TOURNAMENT_TEXT}
+          rawRrsText={!tournament || tournament.sourceFormat === 'rrs' ? DEFAULT_RRS_TOURNAMENT_TEXT : undefined}
           initialBoardCount={initialBoardCount}
           onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
           onOpenAtBoardTable={onOpenAtBoardTable}

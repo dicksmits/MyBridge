@@ -1,9 +1,10 @@
 import { type Deal } from '../../types/cards';
-import type { SpelState } from '../../types/pbn';
-import { parseHandNaarKaarten } from '../../engine/pbn';
+import type { PbnPlayers, SpelState } from '../../types/pbn';
+import { berekenScoreUitContractEnSlagen, parseHandNaarKaarten } from '../../engine/pbn';
 import { maakStandaardDeck } from '../../engine/shuffle';
 
 export interface LinDealData {
+  event?: string;
   board?: number;
   dealer?: 'N' | 'S' | 'E' | 'W';
   vulnerable?: 'None' | 'NS' | 'EW' | 'All';
@@ -12,6 +13,12 @@ export interface LinDealData {
   bids: string[];
   contract?: string;
   declarer?: 'N' | 'S' | 'E' | 'W';
+  tricksMade?: number;
+  scoreNs?: number;
+  resultCode?: string;
+  room?: 'open' | 'closed';
+  players?: PbnPlayers;
+  playCards?: string[];
 }
 
 function parseLinDealer(char: string): 'N' | 'S' | 'E' | 'W' {
@@ -58,11 +65,105 @@ function parseLinHand(handStr: string): string {
 }
 
 function parseLinBid(rawBid: string): string {
-  const b = rawBid.trim().toUpperCase();
+  const b = rawBid.replace(/!/g, '').trim().toUpperCase();
   if (b === 'P' || b === 'PASS') return 'Pass';
-  if (b === 'D' || b === 'DBL') return 'X';
-  if (b === 'R' || b === 'REDBL') return 'XX';
+  if (b === 'D' || b === 'DBL' || b === 'X') return 'X';
+  if (b === 'R' || b === 'REDBL' || b === 'XX') return 'XX';
   return b.replace(/N$/i, 'NT').replace(/SA$/i, 'NT');
+}
+
+/**
+ * Parset een BBO rs|-resultaatcode zoals "3NN=", "4SE+1", "2HX-2", "PASS".
+ */
+export function parseLinResultCode(rawCode: string): {
+  contract?: string;
+  declarer?: 'N' | 'S' | 'E' | 'W';
+  tricksMade?: number;
+} {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return {};
+  if (code === 'PASS' || code === 'P' || code === 'AP') {
+    return { contract: 'Pass', tricksMade: 0 };
+  }
+
+  const m = /^([1-7])(NT|N|S|H|D|C)([NSEW])?(XX|X|R|D)?(=|[+-]\d+)?$/i.exec(code);
+  if (!m) return {};
+
+  const level = parseInt(m[1], 10);
+  const strainRaw = m[2].toUpperCase();
+  const strain = strainRaw === 'N' ? 'NT' : strainRaw;
+  const declarer = m[3]?.toUpperCase() as 'N' | 'S' | 'E' | 'W' | undefined;
+  const dblRaw = (m[4] ?? '').toUpperCase();
+  const dblSuffix = dblRaw === 'D' || dblRaw === 'X' ? 'X' : dblRaw === 'R' || dblRaw === 'XX' ? 'XX' : '';
+  const outcomeRaw = m[5];
+
+  let tricksMade: number | undefined;
+  if (outcomeRaw === '=') {
+    tricksMade = level + 6;
+  } else if (outcomeRaw && (outcomeRaw.startsWith('+') || outcomeRaw.startsWith('-'))) {
+    const delta = parseInt(outcomeRaw, 10);
+    if (!Number.isNaN(delta)) {
+      tricksMade = Math.max(0, Math.min(13, level + 6 + delta));
+    }
+  }
+
+  return {
+    contract: `${level}${strain}${dblSuffix}`,
+    declarer,
+    tricksMade,
+  };
+}
+
+function bepaalContractEnLeiderUitBiedverloop(
+  bids: string[],
+  dealer: 'N' | 'S' | 'E' | 'W'
+): { contract?: string; declarer?: 'N' | 'S' | 'E' | 'W' } {
+  if (bids.length === 0) return {};
+  const richtingen: Array<'N' | 'E' | 'S' | 'W'> = ['N', 'E', 'S', 'W'];
+  const startIdx = richtingen.indexOf(dealer);
+
+  let laatsteBodIdx = -1;
+  let laatsteBod = '';
+  let dblSuffix = '';
+
+  for (let i = 0; i < bids.length; i++) {
+    const b = bids[i];
+    if (b !== 'Pass' && b !== 'X' && b !== 'XX') {
+      laatsteBodIdx = i;
+      laatsteBod = b;
+      dblSuffix = '';
+    } else if (b === 'X' && laatsteBod) {
+      dblSuffix = 'X';
+    } else if (b === 'XX' && laatsteBod) {
+      dblSuffix = 'XX';
+    }
+  }
+
+  if (laatsteBodIdx === -1) {
+    if (bids.length >= 4 && bids.every((b) => b === 'Pass')) {
+      return { contract: 'Pass' };
+    }
+    return {};
+  }
+
+  const strain = laatsteBod.slice(1);
+  const winnendeLijn = laatsteBodIdx % 2; // 0 = gever/partner, 1 = tegenpartij
+  let declarer: 'N' | 'S' | 'E' | 'W' = richtingen[(startIdx + laatsteBodIdx) % 4];
+
+  for (let i = 0; i <= laatsteBodIdx; i++) {
+    if (i % 2 === winnendeLijn) {
+      const b = bids[i];
+      if (b !== 'Pass' && b !== 'X' && b !== 'XX' && b.slice(1) === strain) {
+        declarer = richtingen[(startIdx + i) % 4];
+        break;
+      }
+    }
+  }
+
+  return {
+    contract: `${laatsteBod}${dblSuffix}`,
+    declarer,
+  };
 }
 
 /**
@@ -72,36 +173,116 @@ export function parseLIN(linText: string): LinDealData[] {
   const deals: LinDealData[] = [];
   const tagRegex = /([a-zA-Z0-9_]+)\|([^|]*)\|/g;
 
+  let eventName: string | undefined;
+  let rsCodes: string[] = [];
+  let globalPlayers: PbnPlayers | undefined;
+
   let currentBoard = 1;
+  let currentRoom: 'open' | 'closed' | undefined;
   let currentDealer: 'N' | 'S' | 'E' | 'W' = 'N';
   let currentVul: 'None' | 'NS' | 'EW' | 'All' = 'None';
   let currentHands: Deal = { north: [], east: [], south: [], west: [] };
   let currentBids: string[] = [];
+  let currentPlayCards: string[] = [];
+  let currentClaimTricks: number | undefined;
+  let currentExplicitScoreNs: number | undefined;
   let inDeal = false;
+
+  function sluitHuidigeLinDealAf(): void {
+    if (!inDeal) return;
+
+    const dealIndex = deals.length;
+    const rsCode = rsCodes[dealIndex];
+    const parsedRs = rsCode ? parseLinResultCode(rsCode) : {};
+    const vanVeiling = bepaalContractEnLeiderUitBiedverloop(currentBids, currentDealer);
+
+    const contract = parsedRs.contract ?? vanVeiling.contract;
+    const declarer = parsedRs.declarer ?? vanVeiling.declarer;
+    const tricksMade =
+      currentClaimTricks ??
+      parsedRs.tricksMade;
+
+    let scoreNs = currentExplicitScoreNs;
+    if (scoreNs === undefined && contract) {
+      scoreNs = berekenScoreUitContractEnSlagen(
+        contract,
+        declarer,
+        tricksMade,
+        currentVul
+      );
+    }
+
+    deals.push({
+      event: eventName,
+      board: currentBoard,
+      dealer: currentDealer,
+      vulnerable: currentVul,
+      vulnerability: currentVul,
+      deal: { ...currentHands },
+      bids: [...currentBids],
+      contract,
+      declarer,
+      tricksMade,
+      scoreNs,
+      resultCode: rsCode,
+      room: currentRoom,
+      players: globalPlayers ? { ...globalPlayers } : undefined,
+      playCards: currentPlayCards.length > 0 ? [...currentPlayCards] : undefined,
+    });
+
+    currentBids = [];
+    currentPlayCards = [];
+    currentClaimTricks = undefined;
+    currentExplicitScoreNs = undefined;
+  }
 
   let match: RegExpExecArray | null;
   while ((match = tagRegex.exec(linText)) !== null) {
     const key = match[1].toLowerCase();
     const val = match[2].trim();
 
-    if (key === 'qx') {
-      const boardNum = parseInt(val.replace(/^[ob]/i, ''), 10);
+    if (key === 'vg') {
+      const parts = val.split(',').map((p) => p.trim());
+      if (parts[0]) {
+        eventName = parts[0];
+      }
+    } else if (key === 'rs') {
+      rsCodes = val.split(',').map((s) => s.trim());
+    } else if (key === 'pn') {
+      const names = val.split(',').map((n) => n.trim());
+      if (names.length >= 4) {
+        // BBO pn| volgorde: South, West, North, East
+        globalPlayers = {
+          south: names[0] || undefined,
+          west: names[1] || undefined,
+          north: names[2] || undefined,
+          east: names[3] || undefined,
+        };
+      }
+    } else if (key === 'qx') {
+      if (inDeal) {
+        sluitHuidigeLinDealAf();
+        inDeal = false;
+      }
+      const roomChar = val[0]?.toLowerCase();
+      if (roomChar === 'o') currentRoom = 'open';
+      else if (roomChar === 'c') currentRoom = 'closed';
+      else currentRoom = undefined;
+
+      const boardNum = parseInt(val.replace(/^[obc]/i, ''), 10);
       if (!Number.isNaN(boardNum)) {
         currentBoard = boardNum;
+      }
+    } else if (key === 'ah') {
+      const mBoard = /board\s+(\d+)/i.exec(val);
+      if (mBoard) {
+        currentBoard = parseInt(mBoard[1], 10);
       }
     } else if (key === 'sv') {
       currentVul = parseLinVul(val);
     } else if (key === 'md') {
       if (inDeal) {
-        deals.push({
-          board: currentBoard,
-          dealer: currentDealer,
-          vulnerable: currentVul,
-          vulnerability: currentVul,
-          deal: { ...currentHands },
-          bids: [...currentBids],
-        });
-        currentBids = [];
+        sluitHuidigeLinDealAf();
       }
 
       inDeal = true;
@@ -147,50 +328,56 @@ export function parseLIN(linText: string): LinDealData[] {
       }
     } else if (key === 'mb') {
       currentBids.push(parseLinBid(val));
+    } else if (key === 'pc') {
+      if (val) currentPlayCards.push(val.toUpperCase());
+    } else if (key === 'mc') {
+      const claimed = parseInt(val, 10);
+      if (!Number.isNaN(claimed)) {
+        currentClaimTricks = claimed;
+      }
+    } else if (key === 'sc' || key === 'score') {
+      const numScore = parseInt(val.replace(/^NS\s*/i, ''), 10);
+      if (!Number.isNaN(numScore)) {
+        currentExplicitScoreNs = numScore;
+      }
     }
   }
 
   if (inDeal) {
-    deals.push({
-      board: currentBoard,
-      dealer: currentDealer,
-      vulnerable: currentVul,
-      vulnerability: currentVul,
-      deal: { ...currentHands },
-      bids: [...currentBids],
-    });
+    sluitHuidigeLinDealAf();
   }
 
   return deals;
 }
 
 /**
- * Converteert BBO .lin tekst naar een MyBridge SpelState.
+ * Converteert alle spellen uit een BBO .lin tekst naar een array van SpelState.
  */
-export function importeerVanLin(linText: string, boardIndex = 0): SpelState {
+export function importeerAlleVanLin(linText: string): SpelState[] {
   const deals = parseLIN(linText);
   if (deals.length === 0) {
     throw new Error('Geen geldige LIN: geen spellen gevonden in BBO-bestand.');
   }
 
-  const idx = Math.max(0, Math.min(boardIndex, deals.length - 1));
-  const deal = deals[idx];
-
-  let contract: string | undefined;
-  if (deal.bids.length > 0) {
-    const nonPasses = deal.bids.filter((b) => b !== 'Pass' && b !== 'X' && b !== 'XX');
-    if (nonPasses.length > 0) {
-      contract = nonPasses[nonPasses.length - 1];
-    }
-  }
-
-  return {
-    event: 'BBO LIN Import',
+  return deals.map((deal) => ({
+    event: deal.event ?? 'BBO LIN Import',
     board: deal.board ?? 1,
     dealer: deal.dealer ?? 'N',
     vulnerable: deal.vulnerability ?? 'None',
     deal: deal.deal,
+    players: deal.players,
     bids: deal.bids,
-    contract,
-  };
+    contract: deal.contract,
+    declarer: deal.declarer,
+    result: deal.tricksMade !== undefined ? String(deal.tricksMade) : undefined,
+  }));
+}
+
+/**
+ * Converteert BBO .lin tekst naar een MyBridge SpelState.
+ */
+export function importeerVanLin(linText: string, boardIndex = 0): SpelState {
+  const states = importeerAlleVanLin(linText);
+  const idx = Math.max(0, Math.min(boardIndex, states.length - 1));
+  return states[idx];
 }

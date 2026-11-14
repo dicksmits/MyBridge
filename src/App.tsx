@@ -42,6 +42,7 @@ export default function App(): ReactElement {
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
 
   const [importedTournament, setImportedTournament] = useState<HistoricalTournament | null>(null);
+  const [tournamentSessionKey, setTournamentSessionKey] = useState<number>(0);
   const [tournamentStanding, setTournamentStanding] = useState<
     RollingTournamentStanding | undefined
   >(undefined);
@@ -62,10 +63,12 @@ export default function App(): ReactElement {
   };
 
   const handleImporteerToernooi = (tournament: HistoricalTournament) => {
+    const initialCount = Math.min(24, Math.max(1, tournament.boards.length));
     setImportedTournament(tournament);
-    setTournamentStanding(undefined);
+    setTournamentStanding(createInitialTournamentStanding(initialCount, tournament.id));
     setActiveTournamentBoardIndex(0);
     setActiveTournamentBoard(null);
+    setTournamentSessionKey((prev) => prev + 1);
     setActieveTab('toernooien');
   };
 
@@ -101,8 +104,15 @@ export default function App(): ReactElement {
     tricks?: number;
   }) => {
     if (activeTournamentBoard) {
+      const activeTourId = importedTournament?.id ?? 'simultaan-08';
+      const defaultCount = importedTournament
+        ? Math.min(24, Math.max(1, importedTournament.boards.length))
+        : 24;
       setTournamentStanding((prev) => {
-        const baseStanding = prev ?? createInitialTournamentStanding(24);
+        const baseStanding =
+          prev && (!prev.tournamentId || prev.tournamentId === activeTourId)
+            ? prev
+            : createInitialTournamentStanding(defaultCount, activeTourId);
         return recordBoardResult(baseStanding, activeTournamentBoard, result.scoreNs, {
           contract: result.contract,
           declarer: result.declarer,
@@ -170,6 +180,7 @@ export default function App(): ReactElement {
 
         {actieveTab === 'toernooien' && (
           <TournamentView
+            key={`tour-${importedTournament?.id ?? 'default'}-${tournamentSessionKey}`}
             tournament={importedTournament ?? undefined}
             standing={tournamentStanding}
             onStandingChange={setTournamentStanding}

@@ -16,6 +16,7 @@ export interface BoardPlayResult {
 }
 
 export interface RollingTournamentStanding {
+  tournamentId?: string;
   totalBoards: number;
   playedBoardsCount: number;
   unplayedBoardsCount: number;
@@ -47,8 +48,12 @@ function calculatePerformanceRating(playedCount: number, percentage: number): st
 /**
  * Creëert een schone, lege toernooistand.
  */
-export function createInitialTournamentStanding(totalBoards: number): RollingTournamentStanding {
+export function createInitialTournamentStanding(
+  totalBoards: number,
+  tournamentId?: string
+): RollingTournamentStanding {
   return {
+    ...(tournamentId ? { tournamentId } : {}),
     totalBoards,
     playedBoardsCount: 0,
     unplayedBoardsCount: totalBoards,
@@ -102,6 +107,7 @@ export function recordBoardResult(
       : 50.0;
 
   return {
+    ...(standing.tournamentId ? { tournamentId: standing.tournamentId } : {}),
     totalBoards: standing.totalBoards,
     playedBoardsCount: playedCount,
     unplayedBoardsCount: Math.max(0, standing.totalBoards - playedCount),
@@ -136,6 +142,7 @@ export function resetBoardResult(
       : 50.0;
 
   return {
+    ...(standing.tournamentId ? { tournamentId: standing.tournamentId } : {}),
     totalBoards: standing.totalBoards,
     playedBoardsCount: playedCount,
     unplayedBoardsCount: Math.max(0, standing.totalBoards - playedCount),
@@ -149,8 +156,11 @@ export function resetBoardResult(
 /**
  * Wist alle gespeelde scores en reset de toernooistand naar de beginstaat.
  */
-export function resetAllResults(totalBoards: number): RollingTournamentStanding {
-  return createInitialTournamentStanding(totalBoards);
+export function resetAllResults(
+  totalBoards: number,
+  tournamentId?: string
+): RollingTournamentStanding {
+  return createInitialTournamentStanding(totalBoards, tournamentId);
 }
 
 /**

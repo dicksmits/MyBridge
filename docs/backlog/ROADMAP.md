@@ -84,18 +84,13 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
   - Hoe werkt het bij een mix van mensen en robots, en bij een toernooi met bijvoorbeeld 6 tafels?
   - Hoe en wanneer mag een speler de systeemkaart van een andere speler (mens of robot) opvragen (WBF Law)?
 
-**Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
+**Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); Toernooi-import `.rrs`, `.pbn` (`[ScoreTable]`) en `.lin` ✅ (sessie 131); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
 
 - **Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.**
 
-- **Toernooi-import uitbreiden naar `.rrs`, `.pbn` en `.lin`**
+- **Toernooi-import uitbreiden naar `.rrs`, `.pbn` en `.lin`** — ✅ **Afgerond in sessie 131.**
   * Type: Functionele uitbreiding (Parser & Import)
-  * Huidige situatie: Alleen `.rrs`-bestanden worden bij import als compleet toernooi (inclusief spelresultaten en eindstanden) geïnterpreteerd.
-  * Gewenste situatie: ook `.pbn` en `.lin`-bestanden die zowel spellen als resultaat-/scoredata (zoals `[ScoreTable]`, tafeluitslagen of `rs|`-records) bevatten, worden automatisch als volledig toernooi herkend en geïmporteerd. Bestanden zonder resultaatdata blijven als losse oefenspellen/spelset beschikbaar. 
-    Acceptatiecriteria:
-    - Automatische detectie of een `.rrs`-, `.pbn`- of `.lin`-bestand resultaatgegevens bevat.
-    - Volledige koppeling van spelverdelingen, biedverlopen, contracten, afspelresultaten en parenuitslagen/MP/IMP-scores in het toernooi-overzicht.
-    - Regressietests met voorbeeld-toernooibestanden voor `.rrs`, `.pbn` en `.lin`.
+  * Gerealiseerd: Uniforme resultatendetectie (`heeftResultaten`) voor `.rrs`, `.pbn` (inclusief `[ScoreTable]`, `%`-directives, `#`-tag-overerving en `[North]`/`[South]`/`[East]`/`[West]`-spelersnamen) en `.lin` (`rs|`, `mc|`, `sc|`, contract/leider/scoreberekening conform WBF Law 77), automatische conversie van zaalresultaten naar frequentiestaten (WBF Law 78A), een logisch import-keuzescherm (Scenario 1 direct naar Speeltafel, Scenario 2 keuze tussen Toernooischerm en Speeltafel) en weergave van zaalresultaten per tafel in het Toernooischerm.
 - **Loopschema-Importer (NBB-rekenprogramma formaat + JSON):**
   - Standaardschema’s (Howell, Mitchell, Multiplex NBB ’93) worden als gestructureerde data meegeleverd met de applicatie.
 

@@ -76,6 +76,7 @@ export function TournamentTraining({
   onActiveBoardChange,
 }: TournamentTrainingProps): ReactElement {
   // Standaard 24 borden laden, tenzij anders geconfigureerd
+  const [trackedTournamentId, setTrackedTournamentId] = useState<string>(tournament.id);
   const [boardCount, setBoardCount] = useState<number>(() => {
     const defaultCount = initialBoardCount ?? 24;
     return Math.min(Math.max(1, defaultCount), tournament.boards.length);
@@ -94,6 +95,51 @@ export function TournamentTraining({
     Math.max(0, Math.min(activeBoardIndexProp ?? initialBoardIndex, visibleBoards.length - 1))
   );
 
+  // Controleer of een meegegeven standing daadwerkelijk bij dit toernooi hoort
+  const validStandingProp =
+    standingProp && (!standingProp.tournamentId || standingProp.tournamentId === tournament.id)
+      ? standingProp
+      : undefined;
+
+  const validInitialStanding =
+    initialStanding &&
+    (!initialStanding.tournamentId || initialStanding.tournamentId === tournament.id)
+      ? initialStanding
+      : undefined;
+
+  // Live toernooistand (rolling score accumulatie)
+  const [internalStanding, setInternalStanding] = useState<RollingTournamentStanding>(() => {
+    if (validStandingProp) {
+      return { ...validStandingProp, tournamentId: tournament.id };
+    }
+    if (validInitialStanding) {
+      return {
+        ...validInitialStanding,
+        tournamentId: tournament.id,
+        totalBoards: boardCount,
+        unplayedBoardsCount: Math.max(0, boardCount - validInitialStanding.playedBoardsCount),
+      };
+    }
+    return createInitialTournamentStanding(boardCount, tournament.id);
+  });
+
+  // Handmatig onthulde borden (wanneer speler expliciet spoilers onthult vóór spelen)
+  const [manuallyRevealedBoards, setManuallyRevealedBoards] = useState<Record<number, boolean>>({});
+
+  // Als het toernooi wisselt op een gemounte component, reset alle toernooivoortgang en onthulde borden direct
+  if (trackedTournamentId !== tournament.id) {
+    const freshCount = Math.min(Math.max(1, initialBoardCount ?? 24), tournament.boards.length);
+    setTrackedTournamentId(tournament.id);
+    setBoardCount(freshCount);
+    setInternalActiveBoardIdx(0);
+    setInternalStanding(
+      validStandingProp
+        ? { ...validStandingProp, tournamentId: tournament.id }
+        : createInitialTournamentStanding(freshCount, tournament.id)
+    );
+    setManuallyRevealedBoards({});
+  }
+
   const activeBoardIdx =
     activeBoardIndexProp !== undefined
       ? Math.max(0, Math.min(activeBoardIndexProp, visibleBoards.length - 1))
@@ -107,27 +153,23 @@ export function TournamentTraining({
     }
   };
 
-  // Live toernooistand (rolling score accumulatie)
-  const [internalStanding, setInternalStanding] = useState<RollingTournamentStanding>(() => {
-    if (standingProp) return standingProp;
-    if (initialStanding) {
-      return {
-        ...initialStanding,
-        totalBoards: boardCount,
-        unplayedBoardsCount: Math.max(0, boardCount - initialStanding.playedBoardsCount),
-      };
-    }
-    return createInitialTournamentStanding(boardCount);
-  });
+  const activeInternalStanding =
+    internalStanding.tournamentId && internalStanding.tournamentId !== tournament.id
+      ? createInitialTournamentStanding(boardCount, tournament.id)
+      : internalStanding;
 
-  const standing = standingProp ?? internalStanding;
+  const standing = validStandingProp ?? activeInternalStanding;
 
   const setStanding = (
     updater:
       | RollingTournamentStanding
       | ((prev: RollingTournamentStanding) => RollingTournamentStanding)
   ) => {
-    const nextStanding = typeof updater === 'function' ? updater(standing) : updater;
+    const computed = typeof updater === 'function' ? updater(standing) : updater;
+    const nextStanding: RollingTournamentStanding = {
+      ...computed,
+      tournamentId: tournament.id,
+    };
     setInternalStanding(nextStanding);
     onStandingChange?.(nextStanding);
   };
@@ -142,9 +184,6 @@ export function TournamentTraining({
       unplayedBoardsCount: Math.max(0, validCount - prev.playedBoardsCount),
     }));
   };
-
-  // Handmatig onthulde borden (wanneer speler expliciet spoilers onthult vóór spelen)
-  const [manuallyRevealedBoards, setManuallyRevealedBoards] = useState<Record<number, boolean>>({});
 
   const [downloadModalOpen, setDownloadModalOpen] = useState<boolean>(false);
 
@@ -190,7 +229,7 @@ export function TournamentTraining({
       setContractInput('');
       setDeclarerInput('S');
     }
-  }, [currentBoard.boardNumber, currentBoardResult, manuallyRevealedBoards]);
+  }, [tournament.id, currentBoard.boardNumber, currentBoardResult, manuallyRevealedBoards]);
 
   // Wanneer bord wisselt, synchroniseer formuliervelden zonder spoilers te lekken
   const handleSelectBoard = (newIdx: number) => {
@@ -240,7 +279,8 @@ export function TournamentTraining({
 
   // Reset complete toernooisessie
   const handleResetAll = () => {
-    setStanding(resetAllResults(tournament.numBoards));
+    setManuallyRevealedBoards({});
+    setStanding(resetAllResults(tournament.numBoards, tournament.id));
   };
 
   // Download handlers
@@ -923,6 +963,68 @@ export function TournamentTraining({
                   </div>
                 )}
               </div>
+
+              {/* Zaalresultaten / ScoreTable Sectie (PBN [ScoreTable] of LIN zaalresultaten) */}
+              {currentBoard.tableResults && currentBoard.tableResults.length > 0 && (
+                <div
+                  data-testid="zaalresultaten-tabel"
+                  className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
+                >
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-emerald-700" />
+                      <span>Zaalresultaten per Tafel</span>
+                    </h3>
+                    <span className="text-xs text-slate-500 font-mono">
+                      {currentBoard.tableResults.length} Tafels
+                    </span>
+                  </div>
+                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-white max-h-60 overflow-y-auto">
+                    <table className="w-full text-center text-xs border-collapse">
+                      <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
+                        <tr>
+                          <th className="py-1.5 px-2">NZ / OW</th>
+                          <th className="py-1.5 px-2">Contract</th>
+                          <th className="py-1.5 px-2">Leider</th>
+                          <th className="py-1.5 px-2">Slagen</th>
+                          <th className="py-1.5 px-2">Score NS</th>
+                          <th className="py-1.5 px-2">% NS</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-mono">
+                        {currentBoard.tableResults.map((tr, idx) => (
+                          <tr
+                            key={idx}
+                            onClick={() => {
+                              if (tr.scoreNs !== undefined) setScoreInput(tr.scoreNs);
+                            }}
+                            className="hover:bg-slate-50 cursor-pointer transition-colors text-slate-800"
+                          >
+                            <td className="py-1.5 px-2 font-sans text-[11px] text-slate-600">
+                              {tr.pairNs ?? '-'} / {tr.pairEw ?? '-'}
+                            </td>
+                            <td className="py-1.5 px-2 font-semibold">{tr.contract ?? '-'}</td>
+                            <td className="py-1.5 px-2">{tr.declarer ?? '-'}</td>
+                            <td className="py-1.5 px-2">{tr.result ?? '-'}</td>
+                            <td className="py-1.5 px-2 font-bold">
+                              {tr.scoreNs !== undefined
+                                ? tr.scoreNs >= 0
+                                  ? `+${tr.scoreNs}`
+                                  : tr.scoreNs
+                                : '-'}
+                            </td>
+                            <td className="py-1.5 px-2 text-emerald-700 font-semibold">
+                              {tr.percentageNs !== undefined
+                                ? `${tr.percentageNs.toFixed(1).replace('.', ',')}%`
+                                : '-'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
 
               {/* Educatief Commentaar Sectie */}
               <div

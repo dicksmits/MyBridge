@@ -21,6 +21,34 @@ export interface PbnOptimumResult {
   tricks?: number;
 }
 
+export interface PbnScoreTableRow {
+  table?: number;
+  pairNs?: string;
+  pairEw?: string;
+  namesNs?: string;
+  namesEw?: string;
+  contract?: string;
+  declarer?: 'N' | 'S' | 'E' | 'W';
+  result?: number;
+  scoreNs?: number;
+  scoreEw?: number;
+  mpNs?: number;
+  mpEw?: number;
+  impNs?: number;
+  impEw?: number;
+  percentageNs?: number;
+  percentageEw?: number;
+  lead?: string;
+  rawColumns?: Record<string, string>;
+}
+
+export interface PbnPlayers {
+  north?: string;
+  south?: string;
+  east?: string;
+  west?: string;
+}
+
 export interface PbnDeal {
   tags: PbnTag[];
   dealer?: 'N' | 'S' | 'E' | 'W';
@@ -32,11 +60,14 @@ export interface PbnDeal {
     east: string;
     west: string;
   };
+  players?: PbnPlayers;
   bids?: string[];
   result?: string;
   optimumResults?: PbnOptimumResult[];
   playTag?: string;
   playLines?: string[];
+  scoreTableColumns?: string[];
+  scoreTable?: PbnScoreTableRow[];
 }
 
 export type PbnParserResult = PbnDeal[];
@@ -56,11 +87,13 @@ export interface SpelState {
   dealer?: 'N' | 'S' | 'E' | 'W';
   vulnerable?: 'None' | 'NS' | 'EW' | 'All';
   deal: Deal;
+  players?: PbnPlayers;
   declarer?: 'N' | 'S' | 'E' | 'W';
   contract?: string;
   result?: string;
   bids?: string[];
   play?: PbnPlayState;
+  scoreTable?: PbnScoreTableRow[];
 }
 
 export type PbnSpelState = SpelState;

@@ -27,5 +27,11 @@ Status: actief
 Bron: sessie 125
 Besluit: PBN-parser negeert losse spelerstags voor dealconstructie en `.lin`-importer vult een weggelaten 4e hand deterministisch aan tot 4x13 kaarten.
 Reden: Voorkomt de runtimefout waarbij `east` slechts 2 kaarten kreeg in plaats van 13 conform Law 2.
+
+### IMP-S131-1
+Status: actief
+Bron: sessie 131
+Besluit: Zaalresultaten uit PBN `[ScoreTable]` en LIN (`rs|`/`mc|`/`sc|`) worden via `bouwFrequentiestaatUitZaalResultaten` geaggregeerd tot een standaard `FrequencyRow[]` (conform WBF Law 78A matchpoints of expliciete `Percentage_NS`-waarden) én behouden als `tableResults` op `HistoricalBoard`.
+Reden: hierdoor werken `evaluateScoreAgainstFrequency` en `RollingTournamentStanding` uniform voor `.rrs`, `.pbn` en `.lin`, terwijl ook individuele tafelresultaten inzichtelijk blijven.
 <!-- END GENERATED DECISIONS -->
 
