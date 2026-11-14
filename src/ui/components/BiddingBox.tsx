@@ -6,6 +6,7 @@ import {
   type BiedContext,
 } from '../../types/bidding';
 import { checkBiedLegaliteit } from '../../engine/bidding';
+import { getActiefJsonSysteem } from '../../engine/biddingEngine';
 import { BiddingHistory } from './BiddingHistory';
 
 import type { Hand, Deal } from '../../types/cards';
@@ -79,6 +80,17 @@ export function BiddingBox({
   const isPasLegaal = !isVergrendeld && checkBiedLegaliteit(pasBod, context) === 'legaal';
   const isDblLegaal = !isVergrendeld && checkBiedLegaliteit(dblBod, context) === 'legaal';
   const isRdblLegaal = !isVergrendeld && checkBiedLegaliteit(rdblBod, context) === 'legaal';
+  const actiefJsonSysteem = getActiefJsonSysteem();
+
+  const laatsteBodMetRegel = useMemo(() => {
+    for (let i = huidigeBiedingHistorie.length - 1; i >= 0; i--) {
+      const b = huidigeBiedingHistorie[i];
+      if (b.analyse?.herkomst?.regelId || b.analyse?.herkomst?.regelNaam) {
+        return b;
+      }
+    }
+    return undefined;
+  }, [huidigeBiedingHistorie]);
 
   return (
     <div
@@ -87,7 +99,7 @@ export function BiddingBox({
     >
       {/* Linker kolom: Biedbox Matrix (Niveaus 1 t/m 7 x 5 kleuren + Actieknoppen) */}
       <div className="lg:col-span-7 space-y-3">
-        <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900">
               Biedbox (WBF Law 18)
@@ -103,7 +115,30 @@ export function BiddingBox({
               </span>
             )}
           </div>
+          <span
+            data-testid="actief-biedsysteem-badge"
+            className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+            title={`Actief biedsysteem (${actiefJsonSysteem.id})`}
+          >
+            Systeem: {actiefJsonSysteem.naam}
+          </span>
         </div>
+
+        {laatsteBodMetRegel?.analyse && (
+          <div
+            data-testid="laatste-bod-regel-badge"
+            className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-emerald-950"
+          >
+            <span className="truncate">
+              Laatste regel: <strong>{laatsteBodMetRegel.analyse.herkomst.regelNaam ?? 'Biedregel'}</strong>
+            </span>
+            {laatsteBodMetRegel.analyse.herkomst.regelId && (
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white text-emerald-800 border border-emerald-200 shrink-0">
+                {laatsteBodMetRegel.analyse.herkomst.regelId}
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Actieknoppen: Pas, X (Double), XX (Redouble) */}
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">

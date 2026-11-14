@@ -250,7 +250,11 @@ export function BiddingHistory({
                             data-testid="bod-analyse-trigger"
                             onClick={() => handleBodClick(slot)}
                             className="inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer"
-                            title={`Klik voor bied-analyse van ${slot.speler}`}
+                            title={
+                              slot.bod.analyse?.herkomst.regelId
+                                ? `Klik voor bied-analyse van ${slot.speler} (${slot.bod.analyse.herkomst.regelNaam ?? ''} · ${slot.bod.analyse.herkomst.regelId})`
+                                : `Klik voor bied-analyse van ${slot.speler}`
+                            }
                           >
                             <span className="underline-offset-2 group-hover/btn:underline">
                               {info.tekst}

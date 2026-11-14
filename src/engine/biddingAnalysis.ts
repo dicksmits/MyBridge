@@ -11,7 +11,12 @@ import {
 export type { BiedAnalyse, BiedHerkomst };
 import { Kleur as CardsKleur, type Hand, type HandBeoordeling } from '../types/cards';
 import { evaluerenHand } from './evaluator';
-import { evalueerRegel, getActiefBiedSysteem } from './biddingEngine';
+import {
+  evalueerRegel,
+  getActiefBiedSysteem,
+  getActiefJsonSysteem,
+  vindMatchendeJsonRegel,
+} from './biddingEngine';
 
 const KLEUR_SYMBOLEN: Record<BiedKleur, string> = {
   [BiedKleur.Schoppen]: '♠',
@@ -454,14 +459,25 @@ export function genereerBiedAnalyse(
     beoordeling
   );
 
-  const isAlert = bod.alert ?? (herkomst.type === 'conventie');
-  const uitleg = bod.uitleg ?? (herkomst.type === 'conventie' ? herkomst.beschrijving : undefined);
+  const jsonSysteem = getActiefJsonSysteem();
+  const jsonMatch = vindMatchendeJsonRegel(bod, hand, context, jsonSysteem);
+  const verrijkteHerkomst: BiedHerkomst = {
+    ...herkomst,
+    regelId: jsonMatch?.regelId ?? herkomst.regelId,
+    systeemId: jsonMatch?.systeemId ?? jsonSysteem?.id ?? effectiefSysteem.id,
+    systeemNaam: jsonMatch?.systeemNaam ?? jsonSysteem?.naam ?? effectiefSysteem.naam,
+  };
+
+  const isAlert = bod.alert ?? (verrijkteHerkomst.type === 'conventie');
+  const uitleg =
+    bod.uitleg ??
+    (verrijkteHerkomst.type === 'conventie' ? verrijkteHerkomst.beschrijving : undefined);
 
   return {
     speler,
     hand: [...hand],
     beoordeling,
-    herkomst,
+    herkomst: verrijkteHerkomst,
     alert: isAlert,
     uitleg,
   };

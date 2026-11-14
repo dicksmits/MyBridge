@@ -7,9 +7,18 @@ import {
   BESCHIKBARE_BIEDSYSTEMEN,
   getActiefBiedSysteem,
   setActiefBiedSysteem,
+  getActiefJsonSysteem,
+  setActiefJsonSysteem,
   maakBiedSysteem,
 } from '../../engine/biddingEngine';
-import { Settings2, ShieldCheck, ChevronDown, ChevronUp, X } from 'lucide-react';
+import type { BiedSysteem } from '../../engine/biddingSchema';
+import { valideerBiedSysteemData } from '../../engine/biddingValidator';
+import {
+  ALLE_BASIS_FAMILIES,
+  ALLE_BASIS_REGELS,
+  INGEBOUWDE_JSON_SYSTEMEN,
+} from '../../data/bidding';
+import { Settings2, ShieldCheck, ChevronDown, ChevronUp, X, Database, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 export interface ConventionManagerViewProps {
   actiefSysteem?: BiedSysteemDefinitie;
@@ -27,8 +36,24 @@ export function ConventionManagerView({
   const [systeem, setSysteem] = useState<BiedSysteemDefinitie>(
     () => propsSysteem ?? getActiefBiedSysteem()
   );
+  const [jsonSysteem, setJsonSysteem] = useState<BiedSysteem>(() => {
+    if (propsSysteem?.id === 'acol') {
+      return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'acol-standaard') ?? getActiefJsonSysteem();
+    }
+    if (propsSysteem?.id === 'biedermeijer_rood') {
+      return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-biedermeijer-groen') ?? getActiefJsonSysteem();
+    }
+    return getActiefJsonSysteem();
+  });
   const [uitgeklapteFamilies, setUitgeklapteFamilies] = useState<Record<string, boolean>>({
     '1sa_antwoorden': true,
+  });
+  const [uitgeklapteJsonFamilies, setUitgeklapteJsonFamilies] = useState<Record<string, boolean>>({});
+
+  const validatie = valideerBiedSysteemData({
+    systeem: jsonSysteem,
+    regels: ALLE_BASIS_REGELS,
+    families: ALLE_BASIS_FAMILIES,
   });
 
   const handleSysteemKiezen = (systeemId: string) => {
@@ -36,7 +61,28 @@ export function ConventionManagerView({
     if (!gekozen) return;
     setSysteem(gekozen);
     setActiefBiedSysteem(gekozen);
+    setJsonSysteem(getActiefJsonSysteem());
     onSysteemWissel?.(gekozen);
+  };
+
+  const handleJsonSysteemKiezen = (jsonId: string) => {
+    const gekozen = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === jsonId);
+    if (!gekozen) return;
+    setJsonSysteem(gekozen);
+    setActiefJsonSysteem(gekozen);
+  };
+
+  const handleToggleJsonFamilie = (familieId: string) => {
+    const huidigeStatus = jsonSysteem.actieveFamilies[familieId] ?? true;
+    const geüpdatet: BiedSysteem = {
+      ...jsonSysteem,
+      actieveFamilies: {
+        ...jsonSysteem.actieveFamilies,
+        [familieId]: !huidigeStatus,
+      },
+    };
+    setJsonSysteem(geüpdatet);
+    setActiefJsonSysteem(geüpdatet);
   };
 
   const handleToggleFamilie = (familieId: string) => {
@@ -296,6 +342,121 @@ export function ConventionManagerView({
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* JSON-Regelbibliotheek & Actief Profiel (Fase 4) */}
+      <div
+        data-testid="json-bibliotheek-sectie"
+        className="mt-6 bg-slate-800/50 rounded-xl p-4 border border-slate-700/60 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/50 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30">
+              <Database className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                JSON-Biedbibliotheek (Fase 4)
+                <span
+                  data-testid="json-validatie-badge"
+                  className={`inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded-full border ${
+                    validatie.isGeldig
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-red-500/15 text-red-300 border-red-500/30'
+                  }`}
+                >
+                  {validatie.isGeldig ? (
+                    <CheckCircle2 className="w-3 h-3" />
+                  ) : (
+                    <AlertTriangle className="w-3 h-3" />
+                  )}
+                  {validatie.isGeldig
+                    ? `Valide · ${ALLE_BASIS_FAMILIES.length} families · ${ALLE_BASIS_REGELS.length} regels`
+                    : `${validatie.fouten.length} validatiefouten`}
+                </span>
+              </h3>
+              <p className="text-xs text-slate-400">
+                Actief JSON-profiel: <strong className="text-slate-200">{jsonSysteem.naam}</strong> ({jsonSysteem.id})
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="json-systeem-select" className="text-xs text-slate-400">
+              JSON-Profiel:
+            </label>
+            <select
+              id="json-systeem-select"
+              data-testid="json-systeem-select"
+              value={jsonSysteem.id}
+              onChange={(e) => handleJsonSysteemKiezen(e.target.value)}
+              className="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none cursor-pointer"
+            >
+              {INGEBOUWDE_JSON_SYSTEMEN.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.naam}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {ALLE_BASIS_FAMILIES.map((jf) => {
+            const actief = jsonSysteem.actieveFamilies[jf.id] ?? jf.standaardActief;
+            const familieRegels = ALLE_BASIS_REGELS.filter((r) => r.familieId === jf.id);
+            const open = !!uitgeklapteJsonFamilies[jf.id];
+            return (
+              <div
+                key={jf.id}
+                data-testid={`json-familie-${jf.id}`}
+                className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-white truncate">{jf.naam}</div>
+                    <div className="text-[11px] text-slate-400 font-mono">{jf.id} · {familieRegels.length} regels</div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleJsonFamilie(jf.id)}
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer transition-colors ${
+                        actief
+                          ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                          : 'bg-slate-800 text-slate-400 border border-slate-700'
+                      }`}
+                    >
+                      {actief ? 'Aan' : 'Uit'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setUitgeklapteJsonFamilies((prev) => ({ ...prev, [jf.id]: !prev[jf.id] }))
+                      }
+                      className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
+                      aria-label={`Toon JSON-regels voor ${jf.naam}`}
+                    >
+                      {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                </div>
+                {open && familieRegels.length > 0 && (
+                  <div className="pt-2 border-t border-slate-800 space-y-1">
+                    {familieRegels.map((r) => (
+                      <div key={r.id} className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+                        <span className="truncate font-mono text-slate-400">{r.id}</span>
+                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-slate-800 font-mono text-emerald-300">
+                          {r.bod} (p{r.prioriteit})
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>

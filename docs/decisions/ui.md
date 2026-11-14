@@ -243,6 +243,12 @@ Status: actief
 Bron: sessie 125
 Besluit: `GameTable.tsx` gebruikt de originele gedeelde `deal` in plaats van gemuteerde hand-arrays voor de deal-lifecycle en toont een foutmelding bij ongeldige deals.
 Reden: Voorkomt corrupte deal-herladingen na het afspelen van slagen.
+
+### UI-S126-1
+Status: actief
+Bron: sessie 126
+Besluit: Actief biedsysteem en matchende JSON `regelId` worden getoond in `ConventionManagerView`, `BiddingBox` en `BiddingAnalysisModal` zonder wijziging aan bestaande `herkomst.type`-semantiek.
+Reden: Directe transparantie aan tafel met behoud van achterwaartse compatibiliteit.
 <!-- END GENERATED DECISIONS -->
 
 

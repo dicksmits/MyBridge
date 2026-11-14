@@ -144,5 +144,23 @@ Status: actief
 Bron: sessie 125
 Besluit: Het niet in `BiedRegel` gedefinieerde veld `opcode` is uit `src/data/bidding/rules/rebids.json` verwijderd.
 Reden: `BiedRegel.biedFase` dekt herbiedingen al af en strikte TypeScript/schema-validatie vereist zuivere overeenkomst met `biddingSchema.ts`.
+
+### ENG-S126-1
+Status: actief
+Bron: sessie 126
+Besluit: `bepaalBieding` itereert in dalende prioriteit over alle matchende JSON-kandidaten en toetst elke kandidaat aan `checkBiedLegaliteit` (WBF Law 18/19).
+Reden: Voorkomt dat een onwettige hogere kandidaat een geldige lagere JSON-regel blokkeert.
+
+### ENG-S126-2
+Status: actief
+Bron: sessie 126
+Besluit: Kleurvolgbiedingen op 1- en 2-niveau (8–16 / 10–16 HCP) kregen in `overcalls.json` hogere prioriteit (81–88) dan het informatiedoublet (78).
+Reden: Een gebalanceerde of 5-3-3-2 hand met een goede 5-kaart kiest eerst het directe kleurvolgbod terwijl 3-suiters en 17+ HCP via het doublet verlopen.
+
+### ENG-S126-3
+Status: actief
+Bron: sessie 126
+Besluit: Systeemgebonden 1SA-herbiedingen (`rebid-opener-1sa-12-14` vs `rebid-opener-1sa-15-17`) worden per systeemprofiel via `disabledRuleIds` gescheiden.
+Reden: Houdt sterke-1SA systemen (Groen/Blauw) en zwakke-1SA systemen (ACOL) zuiver zonder gedupliceerde regelsets.
 <!-- END GENERATED DECISIONS -->
 

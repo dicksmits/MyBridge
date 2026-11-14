@@ -61,5 +61,33 @@
     "beschrijving": "4SA azenvraag voor slemcontracten",
     "categorie": "slam",
     "standaardActief": true
+  },
+  {
+    "id": "volgbieden",
+    "naam": "Kleurvolgbiedingen",
+    "beschrijving": "Eenvoudige kleurvolgbiedingen op 1- en 2-niveau na een opening van de tegenstander",
+    "categorie": "overcalls",
+    "standaardActief": true
+  },
+  {
+    "id": "informatiedoublet",
+    "naam": "Informatiedoublet (Take-out)",
+    "beschrijving": "Take-out doublet na 1-kleuropening van de tegenstander (12+ HCP, kort in geboden kleur)",
+    "categorie": "competitive",
+    "standaardActief": true
+  },
+  {
+    "id": "preempts",
+    "naam": "3-Niveau Speropeningen (Preëmpts)",
+    "beschrijving": "Preëmptieve openingen op 3-niveau met 7-kaart en 6-10 HCP",
+    "categorie": "openings",
+    "standaardActief": true
+  },
+  {
+    "id": "herbiedingen",
+    "naam": "Herbiedingen Openaar & Antwoorder",
+    "beschrijving": "Vervolgbiedingen na 1-kleuropening en 1-over-1 / 2-over-1 antwoord",
+    "categorie": "rebids",
+    "standaardActief": true
   }
 ]

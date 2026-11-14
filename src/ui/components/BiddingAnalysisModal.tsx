@@ -272,9 +272,17 @@ export function BiddingAnalysisModal({
                   <span className="text-[10px] uppercase font-bold text-slate-400 block">
                     Niveau 1: Atomaire Regel
                   </span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-slate-800 block">
                     {herkomst.regelNaam ?? 'Basisregel'}
                   </span>
+                  {herkomst.regelId && (
+                    <span
+                      data-testid="analyse-regel-id"
+                      className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-mono text-[10px]"
+                    >
+                      {herkomst.regelId}
+                    </span>
+                  )}
                 </div>
 
                 <div>
@@ -288,8 +296,16 @@ export function BiddingAnalysisModal({
 
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                    Niveau 3: Type &amp; Status
+                    Niveau 3: Systeem &amp; Status
                   </span>
+                  {herkomst.systeemNaam && (
+                    <span
+                      data-testid="analyse-systeem-naam"
+                      className="font-semibold text-slate-800 block"
+                    >
+                      {herkomst.systeemNaam}
+                    </span>
+                  )}
                   <span className="font-semibold text-emerald-700 capitalize">
                     {herkomst.type}
                   </span>

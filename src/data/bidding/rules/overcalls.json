@@ -2,16 +2,202 @@
   {
     "id": "overcall-1sa",
     "naam": "1SA Volgbod (15-18 HCP)",
-    "beschrijving": "1SA volgbod na een opening van tegenstander met 15-18 HCP en stopper in opening",
+    "beschrijving": "1SA volgbod na een opening van tegenstander met 15-18 HCP en evenwichtige verdeling",
     "familieId": "opening-1sa",
     "biedFase": "volgbod",
-    "prioriteit": 80,
+    "prioriteit": 90,
     "condities": {
       "hcp": { "min": 15, "max": 18 },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(1C|1D|1H|1S)-$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)$"
     },
     "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-1s",
+    "naam": "1♠ Volgbod (8-16 HCP, 5+ ♠)",
+    "beschrijving": "Eenvoudig kleurvolgbod 1♠ na 1♣/1♦/1♥ opening van tegenstander met 5+ kaart en minstens één honneur",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)$"
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-1h",
+    "naam": "1♥ Volgbod (8-16 HCP, 5+ ♥)",
+    "beschrijving": "Eenvoudig kleurvolgbod 1♥ na 1♣/1♦ opening van tegenstander met 5+ kaart en minstens één honneur",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 8, "max": 16 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)$"
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-1d",
+    "naam": "1♦ Volgbod (8-16 HCP, 5+ ♦)",
+    "beschrijving": "Eenvoudig kleurvolgbod 1♦ na 1♣ opening van tegenstander met 5+ kaart en minstens één honneur",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 8, "max": 16 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1C$"
+    },
+    "bod": "1D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "takeout-double-na-1c",
+    "naam": "Informatiedoublet na 1♣",
+    "beschrijving": "Take-out doublet na 1♣ opening van tegenstander: 12+ HCP, kort in klaveren en 3+ steun in overige kleuren",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 12, "max": 22 },
+      "kleurLengte": {
+        "klaveren": { "max": 2 },
+        "schoppen": { "min": 3 },
+        "harten": { "min": 3 },
+        "ruiten": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "takeout-double-na-1d",
+    "naam": "Informatiedoublet na 1♦",
+    "beschrijving": "Take-out doublet na 1♦ opening van tegenstander: 12+ HCP, kort in ruiten en 3+ steun in overige kleuren",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 12, "max": 22 },
+      "kleurLengte": {
+        "ruiten": { "max": 2 },
+        "schoppen": { "min": 3 },
+        "harten": { "min": 3 },
+        "klaveren": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "takeout-double-na-1h",
+    "naam": "Informatiedoublet na 1♥",
+    "beschrijving": "Take-out doublet na 1♥ opening van tegenstander: 12+ HCP, kort in harten en 4+ schoppen met steun in lage kleuren",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 12, "max": 22 },
+      "kleurLengte": {
+        "harten": { "max": 2 },
+        "schoppen": { "min": 4 },
+        "ruiten": { "min": 3 },
+        "klaveren": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*1H(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "takeout-double-na-1s",
+    "naam": "Informatiedoublet na 1♠",
+    "beschrijving": "Take-out doublet na 1♠ opening van tegenstander: 12+ HCP, kort in schoppen en 4+ harten met steun in lage kleuren",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 12, "max": 22 },
+      "kleurLengte": {
+        "schoppen": { "max": 2 },
+        "harten": { "min": 4 },
+        "ruiten": { "min": 3 },
+        "klaveren": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-2h",
+    "naam": "2♥ Volgbod (10-16 HCP, 5+ ♥)",
+    "beschrijving": "Kleurvolgbod op 2-niveau na 1♠ opening met 10-16 HCP en solide 5+ kaart harten (min. 2 honneurs)",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 10, "max": 16 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-2d",
+    "naam": "2♦ Volgbod (10-16 HCP, 5+ ♦)",
+    "beschrijving": "Kleurvolgbod op 2-niveau na 1♥/1♠ opening met 10-16 HCP en solide 5+ kaart ruiten (min. 2 honneurs)",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 10, "max": 16 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-2c",
+    "naam": "2♣ Volgbod (10-16 HCP, 5+ ♣)",
+    "beschrijving": "Kleurvolgbod op 2-niveau na 1♦/1♥/1♠ opening met 10-16 HCP en solide 5+ kaart klaveren (min. 2 honneurs)",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 81,
+    "condities": {
+      "hcp": { "min": 10, "max": 16 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)$"
+    },
+    "bod": "2C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

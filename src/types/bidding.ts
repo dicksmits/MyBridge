@@ -25,6 +25,8 @@ export interface BiedHerkomst {
   regelNaam?: string;
   familieId?: string;
   familieNaam?: string;
+  systeemId?: string;
+  systeemNaam?: string;
   beschrijving?: string;
   niveau?: 1 | 2 | 3;
 }

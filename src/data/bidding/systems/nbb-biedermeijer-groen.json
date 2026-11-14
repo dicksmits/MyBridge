@@ -14,7 +14,11 @@
     "muiderberg": false,
     "sterke-2klaver": true,
     "gerber": true,
-    "blackwood-rkc": true
+    "blackwood-rkc": true,
+    "volgbieden": true,
+    "informatiedoublet": true,
+    "preempts": true,
+    "herbiedingen": true
   },
-  "disabledRuleIds": ["opening-1sa-12-14"]
+  "disabledRuleIds": ["opening-1sa-12-14", "rebid-opener-1sa-15-17"]
 }

@@ -24,11 +24,130 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 16, "max": 37 },
-      "biedverloopPatroon": "^(1SA|2SA)-$"
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?$"
     },
     "bod": "4C",
     "alert": true,
     "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3s-schoppen",
+    "naam": "3♠ Speropening (7+ ♠, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in schoppen met een 7+ kaart en 6-10 HCP",
+    "familieId": "preempts",
+    "biedFase": "opening",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3h-harten",
+    "naam": "3♥ Speropening (7+ ♥, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in harten met een 7+ kaart en 6-10 HCP",
+    "familieId": "preempts",
+    "biedFase": "opening",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 7 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3d-ruiten",
+    "naam": "3♦ Speropening (7+ ♦, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in ruiten met een 7+ kaart en 6-10 HCP",
+    "familieId": "preempts",
+    "biedFase": "opening",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 7 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3c-klaveren",
+    "naam": "3♣ Speropening (7+ ♣, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in klaveren met een 7+ kaart en 6-10 HCP",
+    "familieId": "preempts",
+    "biedFase": "opening",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 7 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-zwakke-2s",
+    "naam": "Zwakke 2♠ Opening (6-kaart, 6-10 HCP)",
+    "beschrijving": "Zwakke twee opening in schoppen met een goede 6-kaart en 6-10 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "opening",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-zwakke-2h",
+    "naam": "Zwakke 2♥ Opening (6-kaart, 6-10 HCP)",
+    "beschrijving": "Zwakke twee opening in harten met een goede 6-kaart en 6-10 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "opening",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-zwakke-2d",
+    "naam": "Zwakke 2♦ Opening (6-kaart, 6-10 HCP)",
+    "beschrijving": "Zwakke twee opening in ruiten met een goede 6-kaart en 6-10 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "opening",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
     "standaardActief": true
   }
 ]
