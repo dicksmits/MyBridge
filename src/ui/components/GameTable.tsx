@@ -234,6 +234,17 @@ function generateNewDeal(): {
   };
 }
 
+function valideerDealVoorTafel(deal: Deal): string | null {
+  const posities: readonly Speler[] = ['north', 'east', 'south', 'west'];
+  for (const pos of posities) {
+    const hand = deal[pos];
+    if (!hand || !Array.isArray(hand) || hand.length !== 13) {
+      return `Ongeldige deal: hand voor ${pos} heeft ${hand?.length ?? 0} kaarten, verwacht exact 13 conform Law 2.`;
+    }
+  }
+  return null;
+}
+
 const DEFAULT_BIEDINGEN: readonly Bid[] = [];
 
 export function GameTable({
@@ -257,16 +268,21 @@ export function GameTable({
   const heeftSpelOpgeslagenRef = useRef<boolean>(false);
 
   const [dealNummer, setDealNummer] = useState<number>(0);
-  const [handen, setHanden] = useState(() => initialHanden ?? generateNewDeal());
-  const [deal, setDeal] = useState<Deal>(() => {
-    const d = initialHanden ?? generateNewDeal();
-    return {
-      north: [...d.Noord],
-      east: [...d.Oost],
-      south: [...d.Zuid],
-      west: [...d.West],
-    };
-  });
+  const [initieleHandenSnapshot] = useState(() => initialHanden ?? generateNewDeal());
+  const [handen, setHanden] = useState(() => initieleHandenSnapshot);
+  const [deal, setDeal] = useState<Deal>(() => ({
+    north: [...initieleHandenSnapshot.Noord],
+    east: [...initieleHandenSnapshot.Oost],
+    south: [...initieleHandenSnapshot.Zuid],
+    west: [...initieleHandenSnapshot.West],
+  }));
+  const dealFout = useMemo(
+    () =>
+      !engineTable && autoStartVeiling && initialBiedingen.length === 0
+        ? valideerDealVoorTafel(deal)
+        : null,
+    [deal, engineTable, autoStartVeiling, initialBiedingen.length]
+  );
   const [biedingen, setBiedingen] = useState<readonly Bid[]>(() => initialBiedingen);
   const [huidigeSlag, setHuidigeSlag] = useState<{ speler: string; kaart: Card }[]>([]);
   const [slagenStand, setSlagenStand] = useState(() => initialSlagenStand ?? { nz: 0, ow: 0 });
@@ -358,16 +374,20 @@ export function GameTable({
       return;
     }
 
+    const dealEn: Deal = {
+      north: [...deal.north],
+      east: [...deal.east],
+      south: [...deal.south],
+      west: [...deal.west],
+    };
+
+    if (valideerDealVoorTafel(dealEn) !== null) {
+      return;
+    }
+
     const mensPositieEn = SPELER_NL_TO_EN[mensPositie];
     const mens = new MensSpeler('mens-' + mensPositieEn, `Jij (${mensPositie})`, mensPositieEn);
     mensSpelerRef.current = mens;
-
-    const dealEn: Deal = {
-      north: [...handen.Noord],
-      east: [...handen.Oost],
-      south: [...handen.Zuid],
-      west: [...handen.West],
-    };
 
     const activeSignal = preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW';
     clearCardPlayTraces();
@@ -582,7 +602,7 @@ export function GameTable({
         mens.annuleerBeurt('Spel herstart of component ontkoppeld');
       }
     };
-  }, [dealNummer, gever, mensPositie, autoStartVeiling, engineTable, initialBiedingen.length]);
+  }, [dealNummer, deal, gever, mensPositie, autoStartVeiling, engineTable, initialBiedingen.length]);
 
   // Evalueer de status van de veiling via de pure engine
   const veilingStatus = useMemo(() => {
@@ -1102,6 +1122,23 @@ export function GameTable({
     biedingen,
     gever,
   ]);
+
+  if (dealFout) {
+    return (
+      <div className="p-6 bg-red-50 border border-red-200 rounded-xl space-y-3" role="alert">
+        <h3 className="text-sm font-bold text-red-900">Ongeldige kaartverdeling</h3>
+        <p className="text-xs text-red-700">{dealFout}</p>
+        <button
+          type="button"
+          onClick={handleNieuwSpel}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Nieuw spel starten</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

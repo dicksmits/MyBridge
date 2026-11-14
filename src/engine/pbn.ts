@@ -290,11 +290,14 @@ export function parsePBN(pbnText: string): PbnDeal[] {
 
       currentTags.push({ name: tagName, value: tagValue });
 
-      if (tagName === 'NORTH') currentHands.north = tagValue;
-      else if (tagName === 'SOUTH') currentHands.south = tagValue;
-      else if (tagName === 'EAST') currentHands.east = tagValue;
-      else if (tagName === 'WEST') currentHands.west = tagValue;
-      else if (tagName === 'DEAL') {
+      if (tagName === 'NORTH' || tagName === 'SOUTH' || tagName === 'EAST' || tagName === 'WEST') {
+        const dir = tagName.toLowerCase() as 'north' | 'south' | 'east' | 'west';
+        const trimmedVal = tagValue.trim();
+        const isDotPbnHand = /^[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*$/i.test(trimmedVal);
+        if (!currentHands[dir] && isDotPbnHand && trimmedVal.replace(/\./g, '').length === 13) {
+          currentHands[dir] = trimmedVal;
+        }
+      } else if (tagName === 'DEAL') {
         vulHandenUitDealTag(tagValue, currentHands);
       } else if (tagName === 'AUCTION') {
         inAuction = true;

@@ -1,6 +1,7 @@
 import { type Deal } from '../../types/cards';
 import type { SpelState } from '../../types/pbn';
 import { parseHandNaarKaarten } from '../../engine/pbn';
+import { maakStandaardDeck } from '../../engine/shuffle';
 
 export interface LinDealData {
   board?: number;
@@ -128,6 +129,21 @@ export function parseLIN(linText: string): LinDealData[] {
         const target = players[(startIdx + h) % 4];
         const pbnHand = parseLinHand(handStrings[h]);
         currentHands[target] = parseHandNaarKaarten(pbnHand);
+      }
+
+      // BBO .lin laat de 4e hand vaak leeg; leid die af uit de resterende 13 kaarten
+      const emptyDirs = players.filter((p) => currentHands[p].length === 0);
+      const nonEmptyDirs = players.filter((p) => currentHands[p].length === 13);
+      if (emptyDirs.length === 1 && nonEmptyDirs.length === 3) {
+        const usedKeys = new Set(
+          nonEmptyDirs.flatMap((p) => currentHands[p].map((c) => `${c.kleur}:${c.rang}`))
+        );
+        const remaining = maakStandaardDeck()
+          .filter((c) => !usedKeys.has(`${c.kleur}:${c.rang}`))
+          .map(({ kleur, rang }) => ({ kleur, rang }));
+        if (remaining.length === 13) {
+          currentHands[emptyDirs[0]] = remaining;
+        }
       }
     } else if (key === 'mb') {
       currentBids.push(parseLinBid(val));
