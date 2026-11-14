@@ -1,15 +1,32 @@
 [
   {
+    "id": "opening-2c-sterk",
+    "naam": "2 Klaveren Sterk",
+    "beschrijving": "Sterke opening 22+ HCP of mancheforcing hand",
+    "familieId": "sterke-2klaver",
+    "biedFase": "opening",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 22, "max": 37 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "opening-1sa-15-17",
     "naam": "1SA Opening (15-17 HCP)",
-    "beschrijving": "Evenwichtige hand (4333, 4432, 5332) met 15 tot 17 HCP",
+    "beschrijving": "Evenwichtige hand (4333, 4432, 5332 zonder 5-kaart hoog) met 15 tot 17 HCP",
     "familieId": "opening-1sa",
     "biedFase": "opening",
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 15, "max": 17 },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^$"
+      "kleurLengte": { "schoppen": { "max": 4 }, "harten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
     },
     "bod": "1SA",
     "forcingStatus": "non-forcing",
@@ -25,23 +42,46 @@
     "condities": {
       "hcp": { "min": 12, "max": 14 },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^$"
+      "kleurLengte": { "schoppen": { "max": 4 }, "harten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
     },
     "bod": "1SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
+    "id": "opening-1h-6plus-over-5s",
+    "naam": "1 Harten Opening (langste 6+ ♥ boven 5♠)",
+    "beschrijving": "Opening 1♥ wanneer harten langer is dan schoppen (6+ ♥ en <= 5 ♠)",
+    "familieId": "opening-1-kleur",
+    "biedFase": "opening",
+    "prioriteit": 81,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "opening-1s-schoppen",
-    "naam": "1 Schoppen Opening",
-    "beschrijving": "Opening in schoppen (5+ kaart bij Biedermeijer Groen/Blauw of 4+ bij Acol)",
+    "naam": "1 Schoppen Opening (5+ ♠)",
+    "beschrijving": "Opening in schoppen met minstens 5-kaart schoppen (of 12+ HCP / Zar >= 26)",
     "familieId": "opening-1-kleur",
     "biedFase": "opening",
     "prioriteit": 80,
     "condities": {
-      "hcp": { "min": 12, "max": 21 },
-      "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^$"
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
     },
     "bod": "1S",
     "forcingStatus": "non-forcing",
@@ -49,31 +89,86 @@
   },
   {
     "id": "opening-1h-harten",
-    "naam": "1 Harten Opening",
-    "beschrijving": "Opening in harten",
+    "naam": "1 Harten Opening (5+ ♥)",
+    "beschrijving": "Opening in harten met minstens 5-kaart harten (12+ HCP / Zar >= 26)",
     "familieId": "opening-1-kleur",
     "biedFase": "opening",
     "prioriteit": 75,
     "condities": {
-      "hcp": { "min": 12, "max": 21 },
-      "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^$"
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
     },
     "bod": "1H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
+    "id": "opening-1h-4krt",
+    "naam": "1 Harten Opening (4-kaart hoog)",
+    "beschrijving": "Opening 1♥ met 4-kaart harten (bij 4-4 hoog laagste eerst)",
+    "familieId": "opening-1-kleur",
+    "biedFase": "opening",
+    "prioriteit": 72,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-1s-4krt",
+    "naam": "1 Schoppen Opening (4-kaart hoog)",
+    "beschrijving": "Opening 1♠ met 4-kaart schoppen (wanneer geen 4-kaart harten)",
+    "familieId": "opening-1-kleur",
+    "biedFase": "opening",
+    "prioriteit": 71,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "opening-1d-ruiten",
     "naam": "1 Ruiten Opening",
-    "beschrijving": "Opening in ruiten (minstens 3- of 4-kaart)",
+    "beschrijving": "Opening in ruiten (langste lage kleur of 4-4 in lage kleuren)",
     "familieId": "opening-1-kleur",
     "biedFase": "opening",
     "prioriteit": 70,
     "condities": {
-      "hcp": { "min": 12, "max": 21 },
-      "kleurLengte": { "ruiten": { "min": 3 } },
-      "biedverloopPatroon": "^$"
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "hcp": { "min": 12, "max": 21 } },
+            { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+          ]
+        },
+        {
+          "anyOf": [
+            { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 4 } } },
+            { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 5 } } },
+            { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } },
+            { "kleurLengte": { "ruiten": { "min": 7 } } }
+          ]
+        }
+      ]
     },
     "bod": "1D",
     "forcingStatus": "non-forcing",
@@ -82,32 +177,20 @@
   {
     "id": "opening-1c-klaveren",
     "naam": "1 Klaveren Opening",
-    "beschrijving": "Opening in klaveren",
+    "beschrijving": "Opening in klaveren (langste lage kleur of 3-3 in lage kleuren)",
     "familieId": "opening-1-kleur",
     "biedFase": "opening",
     "prioriteit": 65,
     "condities": {
-      "hcp": { "min": 12, "max": 21 },
-      "kleurLengte": { "klaveren": { "min": 3 } },
-      "biedverloopPatroon": "^$"
+      "kleurLengte": { "klaveren": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
     },
     "bod": "1C",
     "forcingStatus": "non-forcing",
-    "standaardActief": true
-  },
-  {
-    "id": "opening-2c-sterk",
-    "naam": "2 Klaveren Sterk",
-    "beschrijving": "Sterke opening 22+ HCP of forceerde hand",
-    "familieId": "sterke-2klaver",
-    "biedFase": "opening",
-    "prioriteit": 95,
-    "condities": {
-      "hcp": { "min": 22, "max": 37 },
-      "biedverloopPatroon": "^$"
-    },
-    "bod": "2C",
-    "forcingStatus": "manche-forcing",
     "standaardActief": true
   }
 ]

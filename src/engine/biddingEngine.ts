@@ -7,7 +7,6 @@ import {
   type BiedFase,
   type PartijKwetsbaarheid,
   type Speler,
-  type EnkeleBiedRegel,
   type ConventieFamilie,
   type BiedSysteemDefinitie,
   type BiedSysteemBasisParameters,
@@ -30,45 +29,11 @@ import {
   berekenKleurlengtes,
 } from './evaluator';
 import {
-  ALLE_STAYMAN_REGELS,
-  STAYMAN_VRAAGBOD_REGEL,
-  STAYMAN_OPENER_ANTWOORD_REGELS,
-} from './conventions/staymanRules';
-import {
-  ALLE_JACOBY_REGELS,
-  JACOBY_TRANSFER_VRAAGBOD_REGELS,
-  JACOBY_OPENER_ACCEPT_REGELS,
-} from './conventions/jacobyRules';
-import {
-  ALLE_VOLGBOD_REGELS,
-  FAMILIE_VOLGBODEN,
-} from './conventions/overcallRules';
-import {
   bepaalKwetsbaarheidSituatie,
   berekenAgressieModifier,
   bepaalPreemptOpening,
   wetVanTotaleSlagenNiveau,
 } from './biddingTactics';
-import {
-  ALLE_PREEMPT_REGELS,
-  FAMILIE_PREEMPTS,
-} from './conventions/preemptRules';
-import {
-  FAMILIE_INFORMATIEDOUBLET,
-} from './conventions/informationalDouble';
-import {
-  BLACKWOOD_CONVENTIE,
-} from './conventions/blackwoodConvention';
-import {
-  ALLE_MODULAIRE_CONVENTIES,
-  STAYMAN_CONVENTIE,
-  JACOBY_CONVENTIE,
-  INFORMATIEDOUBLET_CONVENTIE,
-  NBB_OPENER_HERBIEDING_CONVENTIE,
-  NBB_RESPONDER_HERBIEDING_CONVENTIE,
-  NBB_VOLGBOD_CONVENTIE,
-  evalueerModulaireConventies,
-} from './conventions';
 
 export interface NatuurlijkBiedOpties {
   minHcpVoorOpening?: number;
@@ -99,14 +64,6 @@ export function kanOpenen(hand: Hand, opties?: NatuurlijkBiedOpties): boolean {
 /**
  * Bepaalt de natuurlijke opening van een hand conform standard bridge-principes
  * (WBF Laws of Duplicate Bridge 2017: Law 18A / Law 18E).
- *
- * Prioriteit:
- * 1. Onder de openingsdrempel -> Pas (Law 18A)
- * 2. 15-17 HCP en evenwichtig (4333, 4432, 5332) -> 1SA
- * 3. 5-kaart hoog (1♠ of 1♥; bij 5-5 hoogste eerst 1♠) of 4-kaart hoog indien optie actief
- * 4. Geen hoge kleur -> langste lage kleur (1♦ of 1♣)
- *    - Bij 4-4 in de lage kleuren: 1♦
- *    - Bij 3-3 in de lage kleuren: 1♣
  */
 export function bepaalNatuurlijkeOpening(
   hand: Hand,
@@ -114,7 +71,7 @@ export function bepaalNatuurlijkeOpening(
   kwetsbaarheid?: PartijKwetsbaarheid
 ): Bieding {
   if (!kanOpenen(hand, opties)) {
-    // Law 18A: Controleer op een preëmptief blokbod op 3-hoogte (Sessie 55)
+    // Law 18A: Controleer op een preëmptief blokbod op 3-hoogte
     const preempt = bepaalPreemptOpening(hand, kwetsbaarheid);
     if (preempt) {
       return preempt;
@@ -130,8 +87,6 @@ export function bepaalNatuurlijkeOpening(
 
   const minHoogLengte = opties?.vierKaartHoog ? 4 : 5;
 
-  // 1. Hoge kleuren (Majors): een 5-kaart hoog (of 4-kaart hoog indien optie actief)
-  // wordt altijd direct geopend om de fit niet te verbergen
   const heeftSchoppen = schoppenLengte >= minHoogLengte;
   const heeftHarten = hartenLengte >= minHoogLengte;
 
@@ -143,7 +98,6 @@ export function bepaalNatuurlijkeOpening(
       if (hartenLengte > schoppenLengte) {
         return { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten };
       }
-      // Gelijk in lengte: bij 5-5 hoogste eerst (1♠), bij 4-4 laagste eerst (1♥ conform 4-krt hoog regels)
       if (schoppenLengte >= 5) {
         return { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Schoppen };
       }
@@ -156,7 +110,6 @@ export function bepaalNatuurlijkeOpening(
     return { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten };
   }
 
-  // 2. 1SA Opening bij evenwichtige verdeling (zonder 5-kaart hoog) en 15-17 HCP
   const beoordeling = evaluerenHand(hand);
   const saMin = opties?.saMinHcp ?? 15;
   const saMax = opties?.saMaxHcp ?? 17;
@@ -169,8 +122,6 @@ export function bepaalNatuurlijkeOpening(
     };
   }
 
-  // 3. Lage kleuren (Minors)
-  // Langste minor eerst
   if (ruitenLengte > klaverenLengte) {
     return { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Ruiten };
   }
@@ -178,9 +129,6 @@ export function bepaalNatuurlijkeOpening(
     return { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Klaveren };
   }
 
-  // Gelijke lengte in de lage kleuren:
-  // - 4-4: open 1♦
-  // - 3-3 (of korter): open 1♣
   if (ruitenLengte >= 4) {
     return { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Ruiten };
   }
@@ -246,13 +194,6 @@ function isEchtBod(item: Bieding | BiedCall): boolean {
 
 /**
  * Bepaalt automatisch de actuele BiedContext en de biedfase op basis van het veilingverloop.
- *
- * Ondersteunt:
- * - 'opening': wanneer er nog geen openingsbod is geplaatst (0 calls of alleen passen)
- * - 'eerste_antwoord': partner heeft geopend en tegenpartij heeft niet tussengeboden
- * - 'volgbod': tegenpartij heeft geopend en partner heeft nog niet geboden
- * - 'competitief': beide partijen hebben zich in de veiling gemengd
- * - 'herbieding': tweede of latere biedbeurt na opening of antwoord
  */
 export function bepaalBiedContext(
   biedingen: (Bieding | BiedCall)[],
@@ -260,7 +201,6 @@ export function bepaalBiedContext(
 ): BiedContext {
   const genormaliseerd: Bieding[] = biedingen.map(normaliseerNaarBieding);
 
-  // Zoek naar double / redouble status
   let isGedoubleerd = false;
   let isRegedoubleerd = false;
   for (let i = genormaliseerd.length - 1; i >= 0; i--) {
@@ -278,7 +218,6 @@ export function bepaalBiedContext(
     }
   }
 
-  // Kwetsbaarheid parsen
   let parsedKwetsbaarheid: PartijKwetsbaarheid = { wij: false, zij: false };
   if (opties?.kwetsbaarheid) {
     if (typeof opties.kwetsbaarheid === 'object' && 'wij' in opties.kwetsbaarheid) {
@@ -298,7 +237,6 @@ export function bepaalBiedContext(
     }
   }
 
-  // Bepaal wie partner, LHO, RHO en eigen vorig bod zijn
   let partnerCall: Bieding | undefined;
   let rhoCall: Bieding | undefined;
   let lhoCall: Bieding | undefined;
@@ -358,7 +296,6 @@ export function bepaalBiedContext(
       lhoCall = normaliseerNaarBieding(lhoCalls[lhoCalls.length - 1]);
     }
   } else {
-    // Index-gebaseerd (kloksgewijs)
     const n = biedingen.length;
     if (n >= 4) {
       eigenVorigBod = genormaliseerd[n - 4];
@@ -374,7 +311,6 @@ export function bepaalBiedContext(
     }
   }
 
-  // Bepaal de biedfase
   let ronde: BiedFase = 'opening';
   const openIndex = biedingen.findIndex(isEchtBod);
 
@@ -388,8 +324,9 @@ export function bepaalBiedContext(
         speler === 'north' ? 'south' : speler === 'south' ? 'north' : speler === 'east' ? 'west' : 'east';
 
       if (opener === partner) {
-        // Partner opende: heeft tegenstander tussengeboden?
-        const tegenstanderBod = biedingen.slice(openIndex + 1).some((c) => isEchtBod(c) && getCallBieder(c) !== speler && getCallBieder(c) !== partner);
+        const tegenstanderBod = biedingen
+          .slice(openIndex + 1)
+          .some((c) => isEchtBod(c) && getCallBieder(c) !== speler && getCallBieder(c) !== partner);
         if (tegenstanderBod) {
           ronde = 'competitief';
         } else {
@@ -399,7 +336,6 @@ export function bepaalBiedContext(
       } else if (opener === speler) {
         ronde = 'herbieding';
       } else {
-        // Tegenstander opende
         const partnerBod = biedingen.slice(openIndex + 1).some((c) => isEchtBod(c) && getCallBieder(c) === partner);
         if (partnerBod) {
           ronde = 'competitief';
@@ -409,12 +345,10 @@ export function bepaalBiedContext(
         }
       }
     } else {
-      // Index-gebaseerd
       const n = biedingen.length;
       const verschil = (n - openIndex) % 4;
 
       if (verschil === 2) {
-        // Opener was partner
         if (n - openIndex === 2) {
           const rhoIsBod = isEchtBod(biedingen[n - 1]);
           ronde = rhoIsBod ? 'competitief' : 'eerste_antwoord';
@@ -422,20 +356,16 @@ export function bepaalBiedContext(
           ronde = 'herbieding';
         }
       } else if (verschil === 1) {
-        // Opener was RHO
         ronde = 'volgbod';
       } else if (verschil === 3) {
-        // Opener was LHO
         const partnerHeeftGeboden = isEchtBod(biedingen[n - 2]);
         ronde = partnerHeeftGeboden ? 'competitief' : 'volgbod';
       } else {
-        // Opener was speler zelf
         ronde = 'herbieding';
       }
     }
   }
 
-  // Bepaal of er sprake is van een competitieve veiling (tegenpartij heeft een geldig bod gedaan)
   let isCompetitief = false;
   if (heeftExplicieteBieders && opties?.speler) {
     const speler = opties.speler;
@@ -484,7 +414,6 @@ export function bepaalAntwoordOpOpening(
   openingsBod: Bieding,
   _opties?: NatuurlijkBiedOpties
 ): Bieding {
-  // Law 18A: Pas als er geen geldig openingsbod is
   if (openingsBod.type !== BodType.Bod) {
     return { type: BodType.Pas };
   }
@@ -497,13 +426,10 @@ export function bepaalAntwoordOpOpening(
   const hcp = berekenHcp(hand);
   const lengtes = berekenKleurlengtes(hand);
 
-  // 1. Reactie op 1SA opening van partner (15-17 HCP)
   if (openingKleur === BiedKleur.SansAtout) {
-    // Law 18A: Pas met < 8 HCP
     if (hcp < 8) {
       return { type: BodType.Pas };
     }
-    // Inviterend met 8-9 HCP naar 2SA
     if (hcp <= 9) {
       return {
         type: BodType.Bod,
@@ -511,7 +437,6 @@ export function bepaalAntwoordOpOpening(
         kleur: BiedKleur.SansAtout,
       };
     }
-    // Manchekracht met 10-15 HCP naar 3SA
     return {
       type: BodType.Bod,
       niveau: 3,
@@ -519,8 +444,6 @@ export function bepaalAntwoordOpOpening(
     };
   }
 
-  // 2. Reactie op kleuropening (1♠, 1♥, 1♦, 1♣)
-  // Law 18A: Pas met < 6 HCP
   if (hcp < 6) {
     return { type: BodType.Pas };
   }
@@ -529,7 +452,6 @@ export function bepaalAntwoordOpOpening(
   const isMajor =
     openingKleur === BiedKleur.Schoppen || openingKleur === BiedKleur.Harten;
 
-  // A. Partner opende een hoge kleur (1♠ of 1♥)
   if (isMajor && cardsKleur) {
     const aantalInPartnerKleur = lengtes[cardsKleur] ?? 0;
     const heeftFit = aantalInPartnerKleur >= 3;
@@ -538,7 +460,6 @@ export function bepaalAntwoordOpOpening(
       const evaluatie = evaluerenHand(hand, { fitKleur: cardsKleur });
       const fitPunten = evaluatie.gorenPunten ?? (hcp + (evaluatie.kortepunten ?? 0));
 
-      // 6-9/10 punten: minimum steun op niveau 2
       if (fitPunten <= 9 || (fitPunten === 10 && hcp < 10)) {
         return {
           type: BodType.Bod,
@@ -546,7 +467,6 @@ export function bepaalAntwoordOpOpening(
           kleur: openingKleur,
         };
       }
-      // 10-12 punten: inviterende sprongsteun naar niveau 3
       if (fitPunten <= 12) {
         return {
           type: BodType.Bod,
@@ -554,7 +474,6 @@ export function bepaalAntwoordOpOpening(
           kleur: openingKleur,
         };
       }
-      // 13+ punten: direct manchebod op niveau 4
       return {
         type: BodType.Bod,
         niveau: 4,
@@ -562,8 +481,6 @@ export function bepaalAntwoordOpOpening(
       };
     }
 
-    // Geen fit in partner's major:
-    // 1-over-1: 1♠ over 1♥ met 4+ Schoppen
     if (openingKleur === BiedKleur.Harten && (lengtes[CardsKleur.Schoppen] ?? 0) >= 4) {
       return {
         type: BodType.Bod,
@@ -572,8 +489,6 @@ export function bepaalAntwoordOpOpening(
       };
     }
 
-    // Geen 1-over-1 mogelijk:
-    // 6-9 HCP: 1SA minimum antwoord
     if (hcp <= 9) {
       return {
         type: BodType.Bod,
@@ -581,7 +496,6 @@ export function bepaalAntwoordOpOpening(
         kleur: BiedKleur.SansAtout,
       };
     }
-    // 10-12 HCP: 2SA inviterend
     if (hcp <= 12) {
       return {
         type: BodType.Bod,
@@ -589,7 +503,6 @@ export function bepaalAntwoordOpOpening(
         kleur: BiedKleur.SansAtout,
       };
     }
-    // 13+ HCP: 3SA manchebod
     return {
       type: BodType.Bod,
       niveau: 3,
@@ -597,8 +510,6 @@ export function bepaalAntwoordOpOpening(
     };
   }
 
-  // B. Partner opende een lage kleur (1♦ of 1♣)
-  // Absolute prioriteit: zoek altijd eerst naar een 4-kaart hoog (1-over-1)
   const schoppenLengte = lengtes[CardsKleur.Schoppen] ?? 0;
   const hartenLengte = lengtes[CardsKleur.Harten] ?? 0;
   const heeftVierKaartHoog = schoppenLengte >= 4 || hartenLengte >= 4;
@@ -606,7 +517,6 @@ export function bepaalAntwoordOpOpening(
   if (heeftVierKaartHoog) {
     if (schoppenLengte >= 4 && hartenLengte >= 4) {
       if (schoppenLengte === 4 && hartenLengte === 4) {
-        // 4-4 hoog: laagste eerst (1♥) "up the line"
         return {
           type: BodType.Bod,
           niveau: 1,
@@ -614,7 +524,6 @@ export function bepaalAntwoordOpOpening(
         };
       }
       if (schoppenLengte >= 5 && hartenLengte >= 5) {
-        // 5-5 hoog: hoogste eerst (1♠)
         return {
           type: BodType.Bod,
           niveau: 1,
@@ -650,8 +559,6 @@ export function bepaalAntwoordOpOpening(
     };
   }
 
-  // Geen 4-kaart hoog:
-  // Steun aan partner's minor (minstens 5-kaart bij 1♣ of 4-kaart bij 1♦)
   const minorSteunDrempel = openingKleur === BiedKleur.Klaveren ? 5 : 4;
   if (cardsKleur && (lengtes[cardsKleur] ?? 0) >= minorSteunDrempel) {
     const evaluatie = evaluerenHand(hand, { fitKleur: cardsKleur });
@@ -673,8 +580,6 @@ export function bepaalAntwoordOpOpening(
     }
   }
 
-  // Geen bewezen steun aan de geopende minor:
-  // Na 1♣ kan 1♦ (1-over-1) geboden worden met 4+ Ruiten
   if (openingKleur === BiedKleur.Klaveren && (lengtes[CardsKleur.Ruiten] ?? 0) >= 4) {
     return {
       type: BodType.Bod,
@@ -683,7 +588,6 @@ export function bepaalAntwoordOpOpening(
     };
   }
 
-  // Zonder fit of kleurkeuze: Sans Atout antwoord
   if (hcp <= 9) {
     return {
       type: BodType.Bod,
@@ -707,13 +611,6 @@ export function bepaalAntwoordOpOpening(
 
 /**
  * Bepaalt een volgbod conform WBF Law 18A / Law 18E (Rank of denominations).
- *
- * Regels voor een volgbod:
- * - ca. 10-16 HCP
- * - Minimaal een fatsoenlijke 5-kaart in de te bieden kleur
- * - Niveau 1 als eigen kleur hoger is in rang dan tegenstander's bod
- * - Niveau 2 als eigen kleur lager is in rang dan tegenstander's bod (minimaal 10 HCP; kwetsbaar strenger)
- * - Zonder 5-kaart of bij te lage HCP (< 10): Pas (Law 18A)
  */
 export function bepaalVolgbod(
   hand: Hand,
@@ -728,7 +625,6 @@ export function bepaalVolgbod(
     return { type: BodType.Pas };
   }
 
-  // Bepaal het actieve bod van de tegenstander dat overtroffen moet worden
   const oppBod =
     (context.laatsteBiedingTegenstander?.type === BodType.Bod
       ? context.laatsteBiedingTegenstander
@@ -747,8 +643,6 @@ export function bepaalVolgbod(
   const oppRang = KLEUR_RANG[oppKleur] ?? 1;
 
   const lengtes = berekenKleurlengtes(hand);
-
-  // Kandidaat-kleuren met minimaal een 5-kaart
   const kandidaten: { kleur: BiedKleur; lengte: number; rang: number; minNiveau: number }[] = [];
 
   const checkSuit = (cardsKleur: CardsKleur, biedKleur: BiedKleur) => {
@@ -769,10 +663,6 @@ export function bepaalVolgbod(
     return { type: BodType.Pas };
   }
 
-  // Sorteer kandidaten:
-  // 1. Laagste minNiveau eerst (niveau 1 heeft voorkeur boven niveau 2)
-  // 2. Langste lengte eerst
-  // 3. Hoogste rang eerst
   kandidaten.sort((a, b) => {
     if (a.minNiveau !== b.minNiveau) return a.minNiveau - b.minNiveau;
     if (b.lengte !== a.lengte) return b.lengte - a.lengte;
@@ -781,16 +671,13 @@ export function bepaalVolgbod(
 
   const beste = kandidaten[0];
 
-  // Niveau discipline: standaard niet hoger dan niveau 2 volgbieden
   if (beste.minNiveau > 2) {
     return { type: BodType.Pas };
   }
 
-  // Kwetsbaarheid bij niveau 2 volgbod:
   if (beste.minNiveau === 2) {
     const isKwetsbaar = context.kwetsbaarheid?.wij;
     const isTegenstanderKwetsbaar = context.kwetsbaarheid?.zij;
-    // Ongunstig kwetsbaar (wij wel, zij niet): strengere discipline (min 11 HCP)
     if (isKwetsbaar && !isTegenstanderKwetsbaar && hcp < 11) {
       return { type: BodType.Pas };
     }
@@ -809,14 +696,6 @@ export function bepaalVolgbod(
 /**
  * Bepaalt een competitieve reactie wanneer de tegenstander intervenieert
  * of wanneer beide partijen zich in de veiling hebben gemengd (Law 18A / Law 18E).
- *
- * Regels:
- * - Steun aan partner's geopende kleur of volgbodkleur met 3+ kaart fit:
- *   - 6-10 steunpunten: steun op niveau 2 (bijv. 2♥)
- *   - 11-12 punten: steun op niveau 3
- *   - 13+ punten: manche
- * - Zonder fit: kan speler zelf een volgbod doen (10+ HCP en 5+ kaart)?
- * - Anders: Pas (Law 18A)
  */
 export function bepaalCompetitiefBod(
   hand: Hand,
@@ -826,7 +705,6 @@ export function bepaalCompetitiefBod(
   const hcp = berekenHcp(hand);
   const lengtes = berekenKleurlengtes(hand);
 
-  // 1. Steun aan partner
   const partnerBod = context.laatsteBiedingPartner;
   if (partnerBod && partnerBod.type === BodType.Bod && partnerBod.kleur) {
     const cardsKleur = BIED_TO_CARDS_KLEUR[partnerBod.kleur];
@@ -837,7 +715,6 @@ export function bepaalCompetitiefBod(
         const fitPunten = evaluatie.gorenPunten ?? (hcp + (evaluatie.kortepunten ?? 0));
 
         if (fitPunten >= 6) {
-          // Bepaal het minimale legale niveau voor partner's kleur
           const oppBod =
             (context.laatsteBiedingTegenstander?.type === BodType.Bod
               ? context.laatsteBiedingTegenstander
@@ -855,10 +732,6 @@ export function bepaalCompetitiefBod(
             }
           }
 
-          // Wet van de Totale Slagen (Law of Total Tricks):
-          // Uitgaande van een 5-kaart opening van partner in een major (of 4-kaart),
-          // bepalen we het totaal aantal troeven. Bij een 9-kaart fit (of meer)
-          // rechtvaardigt de wet competitieve steun op niveau 3 (Law 18A / Law 18E).
           const partnerLengte = 5;
           const totaleTroeven = partnerLengte + aantal;
           const lawNiveau = wetVanTotaleSlagenNiveau(totaleTroeven);
@@ -888,7 +761,6 @@ export function bepaalCompetitiefBod(
     }
   }
 
-  // 2. Geen fit: kan speler zelf een volgbod doen?
   if (hcp >= 10) {
     const volgbod = bepaalVolgbod(hand, context, opties);
     if (volgbod.type === BodType.Bod) {
@@ -896,12 +768,11 @@ export function bepaalCompetitiefBod(
     }
   }
 
-  // 3. Fallback: Pas (Law 18A)
   return { type: BodType.Pas };
 }
 
 /**
- * Sessie 52: Pre-gedefinieerde Biedsystemen (Niveau 3) en Conventiefamilies (Niveau 2).
+ * Metadata-definities voor ConventieFamilies (Niveau 2) in het 3-laags biedsysteem (volledig JSON-backed).
  */
 
 export const FAMILIE_1SA_ANTWOORDEN: ConventieFamilie = {
@@ -911,8 +782,36 @@ export const FAMILIE_1SA_ANTWOORDEN: ConventieFamilie = {
   categorie: 'sa_antwoorden',
   ingeschakeld: true,
   regels: [
-    ...ALLE_STAYMAN_REGELS,
-    ...ALLE_JACOBY_REGELS,
+    {
+      id: 'stayman-2c',
+      naam: 'Stayman 2♣',
+      beschrijving: 'Vraagt naar een 4-kaart hoog na partner 1SA opening (8+ HCP)',
+      prioriteit: 90,
+      voorwaarden: { minHcp: 8, minVierkaartenHoog: 1 },
+      bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Klaveren, alert: true },
+      alert: true,
+      uitleg: 'Stayman 2♣: vraagt naar een 4-kaart hoog',
+    },
+    {
+      id: 'jacoby-2d-harten',
+      naam: 'Jacoby Transfer 2♦ (→ ♥)',
+      beschrijving: 'Transfer naar 2♥ met 5+ Harten na partner 1SA opening',
+      prioriteit: 88,
+      voorwaarden: { minKleurlengtes: { harten: 5 } },
+      bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Ruiten, alert: true },
+      alert: true,
+      uitleg: 'Jacoby Transfer naar Harten',
+    },
+    {
+      id: 'jacoby-2h-schoppen',
+      naam: 'Jacoby Transfer 2♥ (→ ♠)',
+      beschrijving: 'Transfer naar 2♠ met 5+ Schoppen na partner 1SA opening',
+      prioriteit: 88,
+      voorwaarden: { minKleurlengtes: { schoppen: 5 } },
+      bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, alert: true },
+      alert: true,
+      uitleg: 'Jacoby Transfer naar Schoppen',
+    },
   ],
 };
 
@@ -970,6 +869,102 @@ export const FAMILIE_TWEEKLEUREN: ConventieFamilie = {
   ],
 };
 
+export const FAMILIE_DONT: ConventieFamilie = {
+  id: 'dont',
+  naam: 'DONT (Verdediging tegen 1SA)',
+  beschrijving: 'Disturb Opponents Notrump: Doublet (6+ één kleur), 2♣/2♦/2♥ (tweekleuren), 2♠ (6+ ♠)',
+  categorie: 'verdediging',
+  ingeschakeld: false,
+  regels: [
+    {
+      id: 'dont-doublet',
+      naam: 'DONT Doublet (éénkleurspakket)',
+      beschrijving: '6+ kaart in één kleur na 1SA opening van tegenpartij',
+      prioriteit: 90,
+      voorwaarden: { minHcp: 8 },
+      bod: { type: BodType.Double, alert: true },
+      alert: true,
+      uitleg: 'DONT Doublet: 6+ kaart éénkleurspakket, verplicht 2♣ relais van partner',
+    },
+    {
+      id: 'dont-2c',
+      naam: 'DONT 2♣ (♣ + hogere kleur)',
+      beschrijving: 'Minimaal 5♣ en 4+ in een hogere kleur tegen 1SA',
+      prioriteit: 94,
+      voorwaarden: { minHcp: 8, minKleurlengtes: { klaveren: 5 } },
+      bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Klaveren, alert: true },
+      alert: true,
+      uitleg: 'DONT 2♣: Klaveren + hogere kleur (minstens 5-4)',
+    },
+    {
+      id: 'dont-2d',
+      naam: 'DONT 2♦ (♦ + hoge kleur)',
+      beschrijving: 'Minimaal 5♦ en 4+ ♥/♠ tegen 1SA',
+      prioriteit: 95,
+      voorwaarden: { minHcp: 8, minKleurlengtes: { ruiten: 5 } },
+      bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Ruiten, alert: true },
+      alert: true,
+      uitleg: 'DONT 2♦: Ruiten + hoge kleur (minstens 5-4)',
+    },
+    {
+      id: 'dont-2h',
+      naam: 'DONT 2♥ (♥ + ♠)',
+      beschrijving: 'Minimaal 5♥ en 4+ ♠ tegen 1SA',
+      prioriteit: 96,
+      voorwaarden: { minHcp: 8, minKleurlengtes: { harten: 5, schoppen: 4 } },
+      bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, alert: true },
+      alert: true,
+      uitleg: 'DONT 2♥: Beide hoge kleuren (5♥ + 4+ ♠)',
+    },
+    {
+      id: 'dont-2s',
+      naam: 'DONT 2♠ (6+ ♠)',
+      beschrijving: 'Natuurlijke 6+ kaart schoppen tegen 1SA',
+      prioriteit: 93,
+      voorwaarden: { minHcp: 8, minKleurlengtes: { schoppen: 6 } },
+      bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Schoppen, alert: true },
+      alert: true,
+      uitleg: 'DONT 2♠: 6+ kaart schoppen',
+    },
+  ],
+};
+
+const FAMILIE_PREEMPTS_META: ConventieFamilie = {
+  id: 'preempts',
+  naam: 'Zwakke Twee & 3-Niveau Speropeningen',
+  beschrijving: 'Zwakke 2-openingen (6-kaart) en 3-niveau speropeningen (7-kaart)',
+  categorie: 'openingen',
+  ingeschakeld: true,
+  regels: [],
+};
+
+const FAMILIE_VOLGBODEN_META: ConventieFamilie = {
+  id: 'volgboden',
+  naam: 'Kleurvolgbiedingen',
+  beschrijving: 'Eenvoudige en sprong-kleurvolgbiedingen conform Regel van 2 en 3',
+  categorie: 'volgboden',
+  ingeschakeld: true,
+  regels: [],
+};
+
+const FAMILIE_INFODOUBLET_META: ConventieFamilie = {
+  id: 'informatiedoublet',
+  naam: 'Informatiedoublet (Take-out)',
+  beschrijving: 'Take-out doublet na 1-kleuropening en reacties van partner',
+  categorie: 'volgboden',
+  ingeschakeld: true,
+  regels: [],
+};
+
+const FAMILIE_SLEM_META: ConventieFamilie = {
+  id: 'slemconventies',
+  naam: 'Blackwood / RKC 1430 & Slembieden',
+  beschrijving: '4SA azenvraag, 5SA Herenvraag en Gemengde Cuebids',
+  categorie: 'slemconventies',
+  ingeschakeld: true,
+  regels: [],
+};
+
 export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
   id: 'biedermeijer_rood',
   naam: 'Biedermeijer Rood',
@@ -984,13 +979,11 @@ export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
   families: [
     FAMILIE_1SA_ANTWOORDEN,
     FAMILIE_TWEEKLEUREN,
-    FAMILIE_PREEMPTS,
-    FAMILIE_VOLGBODEN,
-    FAMILIE_INFORMATIEDOUBLET,
-    BLACKWOOD_CONVENTIE.naarConventieFamilie!(),
-    NBB_OPENER_HERBIEDING_CONVENTIE.naarConventieFamilie!(),
-    NBB_RESPONDER_HERBIEDING_CONVENTIE.naarConventieFamilie!(),
-    NBB_VOLGBOD_CONVENTIE.naarConventieFamilie!(),
+    FAMILIE_PREEMPTS_META,
+    FAMILIE_VOLGBODEN_META,
+    FAMILIE_INFODOUBLET_META,
+    FAMILIE_SLEM_META,
+    FAMILIE_DONT,
   ],
 };
 
@@ -1007,10 +1000,11 @@ export const STANDAARD_SAYC: BiedSysteemDefinitie = {
   },
   families: [
     FAMILIE_1SA_ANTWOORDEN,
-    FAMILIE_PREEMPTS,
-    FAMILIE_VOLGBODEN,
-    FAMILIE_INFORMATIEDOUBLET,
-    BLACKWOOD_CONVENTIE.naarConventieFamilie!(),
+    FAMILIE_PREEMPTS_META,
+    FAMILIE_VOLGBODEN_META,
+    FAMILIE_INFODOUBLET_META,
+    FAMILIE_SLEM_META,
+    FAMILIE_DONT,
   ],
 };
 
@@ -1027,10 +1021,11 @@ export const STANDAARD_ACOL: BiedSysteemDefinitie = {
   },
   families: [
     FAMILIE_1SA_ANTWOORDEN,
-    FAMILIE_PREEMPTS,
-    FAMILIE_VOLGBODEN,
-    FAMILIE_INFORMATIEDOUBLET,
-    BLACKWOOD_CONVENTIE.naarConventieFamilie!(),
+    FAMILIE_PREEMPTS_META,
+    FAMILIE_VOLGBODEN_META,
+    FAMILIE_INFODOUBLET_META,
+    FAMILIE_SLEM_META,
+    FAMILIE_DONT,
   ],
 };
 
@@ -1040,14 +1035,119 @@ export const BESCHIKBARE_BIEDSYSTEMEN: BiedSysteemDefinitie[] = [
   STANDAARD_ACOL,
 ];
 
-let actiefBiedSysteem: BiedSysteemDefinitie = STANDAARD_BIEDERMEIJER_ROOD;
-
 const LEGACY_NAAR_JSON_SYSTEEM_ID: Record<string, string> = {
   biedermeijer_rood: 'nbb-biedermeijer-groen',
+  sayc: 'nbb-biedermeijer-blauw',
   acol: 'acol-standaard',
 };
 
+function pasOptiesToeOpJsonSysteem(
+  basis: BiedSysteem,
+  opties?: NatuurlijkBiedOpties
+): BiedSysteem {
+  if (!opties) return basis;
+
+  const actieveFamilies = { ...basis.actieveFamilies };
+  const disabledSet = new Set(basis.disabledRuleIds ?? []);
+
+  if (opties.useGerber !== undefined) {
+    actieveFamilies['gerber'] = opties.useGerber;
+  }
+
+  if (opties.vierKaartHoog === false) {
+    disabledSet.add('opening-1h-4krt');
+    disabledSet.add('opening-1s-4krt');
+  } else if (opties.vierKaartHoog === true) {
+    disabledSet.delete('opening-1h-4krt');
+    disabledSet.delete('opening-1s-4krt');
+  }
+
+  if (opties.saMinHcp !== undefined) {
+    if (opties.saMinHcp <= 12) {
+      disabledSet.add('opening-1sa-15-17');
+      disabledSet.delete('opening-1sa-12-14');
+      disabledSet.add('rebid-opener-1sa-12-14');
+      disabledSet.delete('rebid-opener-1sa-15-17');
+    } else if (opties.saMinHcp >= 15) {
+      disabledSet.add('opening-1sa-12-14');
+      disabledSet.delete('opening-1sa-15-17');
+      disabledSet.add('rebid-opener-1sa-15-17');
+      disabledSet.delete('rebid-opener-1sa-12-14');
+    }
+  }
+
+  return {
+    ...basis,
+    actieveFamilies,
+    disabledRuleIds: Array.from(disabledSet),
+  };
+}
+
+function bridgeBiedSysteemDefinitieNaarJson(
+  systeem: BiedSysteemDefinitie,
+  opties?: NatuurlijkBiedOpties
+): BiedSysteem | undefined {
+  const jsonId = LEGACY_NAAR_JSON_SYSTEEM_ID[systeem.id] ?? systeem.id;
+  const basis =
+    INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === jsonId) ??
+    INGEBOUWDE_JSON_SYSTEMEN[0];
+  if (!basis) return undefined;
+
+  const actieveFamilies = { ...basis.actieveFamilies };
+  const disabledSet = new Set(basis.disabledRuleIds ?? []);
+
+  for (const fam of systeem.families) {
+    if (fam.id === '1sa_antwoorden') {
+      actieveFamilies['stayman'] = fam.ingeschakeld;
+      actieveFamilies['jacoby-transfers'] = fam.ingeschakeld;
+    } else if (fam.id === 'stayman' || fam.id === 'jacoby-transfers') {
+      actieveFamilies[fam.id] = fam.ingeschakeld;
+    } else if (fam.id === 'tweekleuren' || fam.id === 'muiderberg') {
+      actieveFamilies['muiderberg'] = fam.ingeschakeld;
+    } else if (fam.id === 'dont') {
+      actieveFamilies['dont'] = fam.ingeschakeld;
+    } else if (fam.id === 'preempts') {
+      actieveFamilies['preempts'] = fam.ingeschakeld;
+      actieveFamilies['zwakke-twee'] = fam.ingeschakeld;
+    } else if (fam.id === 'volgboden' || fam.id === 'nbb_volgboden') {
+      actieveFamilies['volgbieden'] = fam.ingeschakeld;
+    } else if (fam.id === 'informatiedoublet' || fam.id === 'nbb_informatiedoublet') {
+      actieveFamilies['informatiedoublet'] = fam.ingeschakeld;
+    } else if (fam.id === 'slemconventies' || fam.id === 'blackwood-rkc') {
+      actieveFamilies['blackwood-rkc'] = fam.ingeschakeld;
+    } else if (fam.id === 'gerber') {
+      actieveFamilies['gerber'] = fam.ingeschakeld;
+    } else if (fam.id in actieveFamilies) {
+      actieveFamilies[fam.id] = fam.ingeschakeld;
+    }
+  }
+
+  if (systeem.basisParameters.useGerber !== undefined) {
+    actieveFamilies['gerber'] = systeem.basisParameters.useGerber;
+  }
+
+  const mergedOpties: NatuurlijkBiedOpties = {
+    vierKaartHoog: systeem.basisParameters.vierKaartHoog,
+    saMinHcp: systeem.basisParameters.saMinHcp,
+    saMaxHcp: systeem.basisParameters.saMaxHcp,
+    useGerber: systeem.basisParameters.useGerber,
+    ...opties,
+  };
+
+  return pasOptiesToeOpJsonSysteem(
+    {
+      ...basis,
+      actieveFamilies,
+      disabledRuleIds: Array.from(disabledSet),
+    },
+    mergedOpties
+  );
+}
+
+let actiefBiedSysteem: BiedSysteemDefinitie = STANDAARD_BIEDERMEIJER_ROOD;
+
 let actiefJsonSysteem: BiedSysteem =
+  bridgeBiedSysteemDefinitieNaarJson(STANDAARD_BIEDERMEIJER_ROOD) ??
   INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-biedermeijer-groen') ??
   INGEBOUWDE_JSON_SYSTEMEN[0];
 
@@ -1072,12 +1172,9 @@ export function setActiefJsonSysteem(systeemOfId: BiedSysteem | string): void {
 
 export function setActiefBiedSysteem(systeem: BiedSysteemDefinitie): void {
   actiefBiedSysteem = systeem;
-  const gekoppeldJsonId = LEGACY_NAAR_JSON_SYSTEEM_ID[systeem.id];
-  if (gekoppeldJsonId) {
-    const gevonden = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === gekoppeldJsonId);
-    if (gevonden) {
-      actiefJsonSysteem = gevonden;
-    }
+  const bridged = bridgeBiedSysteemDefinitieNaarJson(systeem);
+  if (bridged) {
+    actiefJsonSysteem = bridged;
   }
 }
 
@@ -1123,254 +1220,6 @@ export function isHogerBod(nieuw: Bieding, vorig: Bieding): boolean {
   const nieuwRang = KLEUR_RANG[nieuw.kleur] ?? 0;
   const vorigRang = KLEUR_RANG[vorig.kleur] ?? 0;
   return nieuwRang > vorigRang;
-}
-
-/**
- * Evalueert of een hand en de huidige BiedContext voldoen aan de voorwaarden van een EnkeleBiedRegel.
- */
-export function evalueerRegel(
-  regel: EnkeleBiedRegel,
-  hand: Hand,
-  context: BiedContext
-): boolean {
-  const v = regel.voorwaarden;
-
-  // WBF Law 18E: Een bod moet altijd strikt hoger zijn dan het laatst geplaatste bod in de veiling
-  if (regel.bod.type === BodType.Bod) {
-    let laatstBod: Bieding | undefined;
-    for (let i = context.biedverloop.length - 1; i >= 0; i--) {
-      const b = context.biedverloop[i];
-      if (b.type === BodType.Bod && b.niveau && b.kleur) {
-        laatstBod = b;
-        break;
-      }
-    }
-    if (laatstBod && !isHogerBod(regel.bod, laatstBod)) {
-      return false;
-    }
-  }
-
-  // Ronde / fase check
-  if (v.ronde) {
-    const actueleRonde = context.ronde ?? context.fase ?? 'opening';
-    if (actueleRonde !== v.ronde) {
-      return false;
-    }
-  }
-
-  // Puntenkracht
-  const hcp = berekenHcp(hand);
-  if (v.minHcp !== undefined && hcp < v.minHcp) return false;
-  if (v.maxHcp !== undefined && hcp > v.maxHcp) return false;
-
-  const zar = berekenZarPunten(hand);
-  if (v.minZar !== undefined && zar < v.minZar) return false;
-  if (v.maxZar !== undefined && zar > v.maxZar) return false;
-
-  // Kleurlengtes en hoge kleuren
-  const lengtes = berekenKleurlengtes(hand);
-
-  if (v.minVierkaartenHoog !== undefined) {
-    let aantal4krtHoog = 0;
-    if ((lengtes[CardsKleur.Schoppen] ?? 0) >= 4) aantal4krtHoog++;
-    if ((lengtes[CardsKleur.Harten] ?? 0) >= 4) aantal4krtHoog++;
-    if (aantal4krtHoog < v.minVierkaartenHoog) return false;
-  }
-
-  if (v.minVierkaartenMinor !== undefined) {
-    let aantal4krtMinor = 0;
-    if ((lengtes[CardsKleur.Ruiten] ?? 0) >= 4) aantal4krtMinor++;
-    if ((lengtes[CardsKleur.Klaveren] ?? 0) >= 4) aantal4krtMinor++;
-    if (aantal4krtMinor < v.minVierkaartenMinor) return false;
-  }
-
-  if (v.minKleurlengtes) {
-    for (const [kleur, minAantal] of Object.entries(v.minKleurlengtes)) {
-      const actueel = lengtes[kleur as CardsKleur] ?? 0;
-      if (actueel < (minAantal ?? 0)) return false;
-    }
-  }
-
-  if (v.maxKleurlengtes) {
-    for (const [kleur, maxAantal] of Object.entries(v.maxKleurlengtes)) {
-      const actueel = lengtes[kleur as CardsKleur] ?? 0;
-      if (actueel > (maxAantal ?? 13)) return false;
-    }
-  }
-
-  // Partner bod check
-  if (v.partnerBod) {
-    const partner = context.laatsteBiedingPartner;
-    if (!partner) return false;
-    if (v.partnerBod.type !== undefined && partner.type !== v.partnerBod.type) return false;
-    if (v.partnerBod.niveau !== undefined && partner.niveau !== v.partnerBod.niveau) return false;
-    if (v.partnerBod.kleur !== undefined && partner.kleur !== v.partnerBod.kleur) return false;
-    if (v.partnerBod.nietSansAtout && partner.kleur === BiedKleur.SansAtout) return false;
-  }
-
-  // Eigen vorig bod check (voor herbiedingen)
-  if (v.eigenVorigBod) {
-    const eigen = context.eigenVorigBod;
-    if (!eigen) return false;
-    if (v.eigenVorigBod.type !== undefined && eigen.type !== v.eigenVorigBod.type) return false;
-    if (v.eigenVorigBod.niveau !== undefined && eigen.niveau !== v.eigenVorigBod.niveau) return false;
-    if (v.eigenVorigBod.kleur !== undefined && eigen.kleur !== v.eigenVorigBod.kleur) return false;
-  }
-
-  // Tegenstander bod check (matches either RHO or LHO, or last opponent call)
-  if (v.tegenstanderBod) {
-    const opp =
-      (context.laatsteBiedingTegenstander?.type === BodType.Bod
-        ? context.laatsteBiedingTegenstander
-        : undefined) ??
-      (context.bodLinkerTegenstander?.type === BodType.Bod
-        ? context.bodLinkerTegenstander
-        : undefined) ??
-      context.laatsteBiedingTegenstander ??
-      context.bodLinkerTegenstander;
-    if (!opp) return false;
-    if (v.tegenstanderBod.type !== undefined && opp.type !== v.tegenstanderBod.type) return false;
-    if (v.tegenstanderBod.niveau !== undefined && opp.niveau !== v.tegenstanderBod.niveau) return false;
-    if (v.tegenstanderBod.kleur !== undefined && opp.kleur !== v.tegenstanderBod.kleur) return false;
-  }
-
-  // LHO bod check
-  if (v.lhoBod) {
-    const lho = context.bodLinkerTegenstander;
-    if (!lho) return false;
-    if (v.lhoBod.type !== undefined && lho.type !== v.lhoBod.type) return false;
-    if (v.lhoBod.niveau !== undefined && lho.niveau !== v.lhoBod.niveau) return false;
-    if (v.lhoBod.kleur !== undefined && lho.kleur !== v.lhoBod.kleur) return false;
-  }
-
-  // RHO bod check
-  if (v.rhoBod) {
-    const rho = context.laatsteBiedingTegenstander;
-    if (!rho) return false;
-    if (v.rhoBod.type !== undefined && rho.type !== v.rhoBod.type) return false;
-    if (v.rhoBod.niveau !== undefined && rho.niveau !== v.rhoBod.niveau) return false;
-    if (v.rhoBod.kleur !== undefined && rho.kleur !== v.rhoBod.kleur) return false;
-  }
-
-  // Evenwichtigheid
-  if (v.evenwichtig !== undefined) {
-    const beoordeling = evaluerenHand(hand);
-    if (beoordeling.evenwichtig !== v.evenwichtig) return false;
-  }
-
-  // Kwetsbaarheid
-  if (v.kwetsbaarheid) {
-    const kw = context.kwetsbaarheid ?? { wij: false, zij: false };
-    if (v.kwetsbaarheid === 'wij_wel' && !kw.wij) return false;
-    if (v.kwetsbaarheid === 'wij_niet' && kw.wij) return false;
-    if (v.kwetsbaarheid === 'gunstig' && (kw.wij || !kw.zij)) return false;
-    if (v.kwetsbaarheid === 'ongunstig' && (!kw.wij || kw.zij)) return false;
-  }
-
-  return true;
-}
-
-/**
- * Evalueert alle ingeschakelde regels van het actieve biedsysteem.
- * Retourneert het conventiebod van de matchende regel met de hoogste prioriteit, of null.
- */
-export function evalueerBiedSysteem(
-  hand: Hand,
-  context: BiedContext,
-  systeem: BiedSysteemDefinitie
-): Bieding | null {
-  const actieveRegels: EnkeleBiedRegel[] = [];
-
-  for (const familie of systeem.families) {
-    if (familie.ingeschakeld) {
-      actieveRegels.push(...familie.regels);
-    }
-  }
-
-  const matchendeRegels = actieveRegels.filter((regel) =>
-    evalueerRegel(regel, hand, context)
-  );
-
-  if (matchendeRegels.length === 0) {
-    return null;
-  }
-
-  // Sorteer op prioriteit (hoogste eerst)
-  matchendeRegels.sort((a, b) => b.prioriteit - a.prioriteit);
-
-  const winnaar = matchendeRegels[0];
-  const alertVal = winnaar.alert ?? winnaar.bod.alert;
-  const bod: Bieding = {
-    ...winnaar.bod,
-  };
-  if (alertVal !== undefined) {
-    bod.alert = alertVal;
-  } else {
-    delete bod.alert;
-  }
-  return bod;
-}
-
-/**
- * Bepaalt automatisch het volgende bod voor een hand op basis van de actuele BiedContext
- * en het actieve biedsysteem (met automatische fallback op natuurlijke regels).
- */
-export function kiesBieding(
-  hand: Hand,
-  context: BiedContext,
-  opties?: NatuurlijkBiedOpties,
-  systeem?: BiedSysteemDefinitie
-): Bieding {
-  const effectiefSysteem = systeem ?? getActiefBiedSysteem();
-
-  const actieveParameters: NatuurlijkBiedOpties = {
-    ...effectiefSysteem.basisParameters,
-    ...opties,
-  };
-
-  // 1. Evalueer geregistreerde modulaire conventies (Response Tree architectuur)
-  const modulairBod = evalueerModulaireConventies(hand, context, effectiefSysteem.families);
-  if (modulairBod) {
-    return modulairBod;
-  }
-
-  // 2. Evalueer overige conventiefamilies (Niveau 2 regels)
-  const conventieBod = evalueerBiedSysteem(hand, context, effectiefSysteem);
-  if (conventieBod) {
-    return conventieBod;
-  }
-
-  // 3. Natuurlijke biedlogica fallback
-  const fase = context.ronde ?? context.fase ?? 'opening';
-
-  if (fase === 'opening') {
-    return bepaalNatuurlijkeOpening(hand, actieveParameters, context.kwetsbaarheid);
-  }
-
-  if (fase === 'eerste_antwoord') {
-    if (context.laatsteBiedingPartner) {
-      return bepaalAntwoordOpOpening(hand, context.laatsteBiedingPartner, actieveParameters);
-    }
-    return bepaalNatuurlijkeOpening(hand, actieveParameters, context.kwetsbaarheid);
-  }
-
-  if (fase === 'volgbod') {
-    return bepaalVolgbod(hand, context, actieveParameters);
-  }
-
-  if (fase === 'competitief') {
-    return bepaalCompetitiefBod(hand, context, actieveParameters);
-  }
-
-  if (fase === 'herbieding') {
-    return { type: BodType.Pas };
-  }
-
-  if (kanOpenen(hand, actieveParameters)) {
-    return bepaalNatuurlijkeOpening(hand, actieveParameters, context.kwetsbaarheid);
-  }
-
-  return { type: BodType.Pas };
 }
 
 export interface BiedBeslissingMetAnalyse {
@@ -1442,22 +1291,24 @@ export function parseJsonBodNaarBieding(
 }
 
 function resolveJsonSysteem(
-  systeem?: string | BiedSysteemDefinitie | BiedSysteem
+  systeem?: string | BiedSysteemDefinitie | BiedSysteem,
+  opties?: NatuurlijkBiedOpties
 ): BiedSysteem | undefined {
   if (!systeem) {
-    return getActiefJsonSysteem();
+    return pasOptiesToeOpJsonSysteem(getActiefJsonSysteem(), opties);
   }
 
   if (typeof systeem === 'object' && 'actieveFamilies' in systeem) {
-    return systeem;
+    return pasOptiesToeOpJsonSysteem(systeem, opties);
   }
 
-  const gezochteId =
-    typeof systeem === 'string'
-      ? (LEGACY_NAAR_JSON_SYSTEEM_ID[systeem] ?? systeem)
-      : (LEGACY_NAAR_JSON_SYSTEEM_ID[systeem.id] ?? systeem.id);
+  if (typeof systeem === 'object' && 'families' in systeem) {
+    return bridgeBiedSysteemDefinitieNaarJson(systeem, opties);
+  }
 
-  return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === gezochteId);
+  const gezochteId = LEGACY_NAAR_JSON_SYSTEEM_ID[systeem] ?? systeem;
+  const gevonden = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === gezochteId);
+  return gevonden ? pasOptiesToeOpJsonSysteem(gevonden, opties) : undefined;
 }
 
 function zijnBiedingenGelijk(a: Bieding, b: Bieding): boolean {
@@ -1477,7 +1328,7 @@ export function vindMatchendeJsonRegel(
   hand: Hand,
   context: BiedContext,
   systeem?: string | BiedSysteemDefinitie | BiedSysteem
-): { regelId: string; regelNaam: string; familieId: string; familieNaam: string; systeemId: string; systeemNaam: string } | null {
+): { regelId: string; regelNaam: string; familieId: string; familieNaam: string; systeemId: string; systeemNaam: string; beschrijving: string } | null {
   const jsonSysteem = resolveJsonSysteem(systeem);
   if (!jsonSysteem || hand.length === 0) return null;
 
@@ -1500,6 +1351,7 @@ export function vindMatchendeJsonRegel(
         familieNaam: familie?.naam ?? kandidaat.regel.familieId,
         systeemId: jsonSysteem.id,
         systeemNaam: jsonSysteem.naam,
+        beschrijving: kandidaat.regel.beschrijving ?? kandidaat.regel.naam,
       };
     }
   }
@@ -1507,10 +1359,10 @@ export function vindMatchendeJsonRegel(
 }
 
 /**
- * Fase 3b/4 geïntegreerde bied-API: raadpleegt eerst de declaratieve JSON-engine
- * voor het opgegeven biedsysteem (met WBF Law 18/19-legaliteitscontrole en
- * volledige BiedAnalyse/herkomst-metadata) en valt deterministisch terug op
- * kiesBieding indien geen legale JSON-regel matcht.
+ * Fase 6 geïntegreerde bied-API: raadpleegt uitsluitend de declaratieve JSON-engine
+ * voor het opgegeven biedsysteem (met WBF Law 17A/18/19-legaliteitscontrole en
+ * volledige BiedAnalyse/herkomst-metadata). Valt indien geen legale JSON-regel matcht
+ * schoon terug op Pas (Law 18A).
  */
 export function bepaalBieding(
   hand: Hand,
@@ -1519,166 +1371,97 @@ export function bepaalBieding(
   opties?: NatuurlijkBiedOpties
 ): BiedBeslissingMetAnalyse {
   const spelerNaam = context.speler ? SPELER_NAAM_MAP[context.speler] : 'Noord';
-  const jsonSysteem = resolveJsonSysteem(systeem);
-
-  if (jsonSysteem) {
-    const jsonRes = bepaalBiedingMetJSON(
-      jsonSysteem,
-      ALLE_BASIS_REGELS,
-      ALLE_BASIS_FAMILIES,
-      context,
-      hand
-    );
-
-    const legalContext: BiedContext = {
-      ...context,
-      isAanBod: context.isAanBod ?? true,
-    };
-
-    for (const kandidaat of jsonRes.kandidaatRegels) {
-      const regel = kandidaat.regel;
-      const uitlegTekst = regel.beschrijving ?? regel.naam;
-      const kandidaatBod = parseJsonBodNaarBieding(
-        regel.bod,
-        regel.alert,
-        uitlegTekst
-      );
-
-      // WBF Law 18/19: Controleer legaliteit van het kandidaatbod (incl. Law 18E & Law 19A)
-      if (checkBiedLegaliteit(kandidaatBod, legalContext) !== 'legaal') {
-        continue;
-      }
-
-      const familie = ALLE_BASIS_FAMILIES.find((f) => f.id === regel.familieId);
-      const beoordeling = evaluerenHand(hand);
-      const analyse: BiedAnalyse = {
-        speler: spelerNaam,
-        hand: [...hand],
-        beoordeling,
-        herkomst: {
-          type: kandidaatBod.type === BodType.Pas ? 'pas' : 'conventie',
-          regelId: regel.id,
-          regelNaam: regel.naam,
-          familieId: regel.familieId,
-          familieNaam: familie?.naam ?? regel.familieId,
-          systeemId: jsonSysteem.id,
-          systeemNaam: jsonSysteem.naam,
-          beschrijving: `Regel "${regel.naam}" (${regel.id}) gematcht met prioriteit ${kandidaat.score} in ${jsonSysteem.naam}.`,
-          niveau: 1,
-        },
-        alert: regel.alert,
-        uitleg: uitlegTekst,
-      };
-
-      const bodMetAnalyse: Bieding = {
-        ...kandidaatBod,
-        analyse,
-      };
-
-      return {
-        bod: bodMetAnalyse,
-        analyse,
-      };
-    }
-  }
-
-  const basisLegacySysteem =
-    typeof systeem === 'object' && !('actieveFamilies' in systeem)
-      ? systeem
-      : jsonSysteem?.id === 'acol-standaard'
-        ? STANDAARD_ACOL
-        : undefined;
-
-  let legacySysteem: BiedSysteemDefinitie | undefined = basisLegacySysteem;
-  if (jsonSysteem && (!systeem || typeof systeem === 'string' || 'actieveFamilies' in systeem)) {
-    const bron = basisLegacySysteem ?? STANDAARD_BIEDERMEIJER_ROOD;
-    const uitgeschakeldeLegacyIds = new Set<string>();
-    if (jsonSysteem.actieveFamilies['reverse'] === false) {
-      uitgeschakeldeLegacyIds.add('nbb_opener_herbieding');
-    }
-    if (jsonSysteem.actieveFamilies['vierde-kleur'] === false) {
-      uitgeschakeldeLegacyIds.add('vierde_kleur');
-      uitgeschakeldeLegacyIds.add('nbb_responder_herbieding');
-    }
-    if (jsonSysteem.actieveFamilies['lebensohl'] === false) {
-      uitgeschakeldeLegacyIds.add('lebensohl');
-    }
-    if (jsonSysteem.actieveFamilies['multi-landy'] === false) {
-      uitgeschakeldeLegacyIds.add('multi_landy');
-      uitgeschakeldeLegacyIds.add('landy');
-      uitgeschakeldeLegacyIds.add('dont');
-    }
-
-    const gefilterdeFamilies = bron.families.map((fam) =>
-      uitgeschakeldeLegacyIds.has(fam.id) ? { ...fam, ingeschakeld: false } : fam
-    );
-    for (const id of uitgeschakeldeLegacyIds) {
-      if (!gefilterdeFamilies.some((f) => f.id === id)) {
-        gefilterdeFamilies.push({
-          id,
-          naam: id,
-          beschrijving: '',
-          categorie: 'overig',
-          ingeschakeld: false,
-          regels: [],
-        });
-      }
-    }
-    legacySysteem = {
-      ...bron,
-      families: gefilterdeFamilies,
-    };
-  }
-
-  const fallbackBod = kiesBieding(hand, context, opties, legacySysteem);
+  const jsonSysteem = resolveJsonSysteem(systeem, opties) ?? getActiefJsonSysteem();
   const beoordeling = evaluerenHand(hand);
-  const fallbackAnalyse: BiedAnalyse = fallbackBod.analyse ?? {
+
+  const jsonRes = bepaalBiedingMetJSON(
+    jsonSysteem,
+    ALLE_BASIS_REGELS,
+    ALLE_BASIS_FAMILIES,
+    context,
+    hand
+  );
+
+  const legalContext: BiedContext = {
+    ...context,
+    isAanBod: context.isAanBod ?? true,
+  };
+
+  for (const kandidaat of jsonRes.kandidaatRegels) {
+    const regel = kandidaat.regel;
+    const uitlegTekst = regel.beschrijving ?? regel.naam;
+    const kandidaatBod = parseJsonBodNaarBieding(
+      regel.bod,
+      regel.alert,
+      uitlegTekst
+    );
+
+    // WBF Law 17A/18/19: Controleer legaliteit van het kandidaatbod (incl. Law 18E & Law 19A/B)
+    if (checkBiedLegaliteit(kandidaatBod, legalContext) !== 'legaal') {
+      continue;
+    }
+
+    const familie = ALLE_BASIS_FAMILIES.find((f) => f.id === regel.familieId);
+    const analyse: BiedAnalyse = {
+      speler: spelerNaam,
+      hand: [...hand],
+      beoordeling,
+      herkomst: {
+        type: kandidaatBod.type === BodType.Pas ? 'pas' : 'conventie',
+        regelId: regel.id,
+        regelNaam: regel.naam,
+        familieId: regel.familieId,
+        familieNaam: familie?.naam ?? regel.familieId,
+        systeemId: jsonSysteem.id,
+        systeemNaam: jsonSysteem.naam,
+        beschrijving: `Regel "${regel.naam}" (${regel.id}) gematcht met prioriteit ${kandidaat.score} in ${jsonSysteem.naam}.`,
+        niveau: 1,
+      },
+      alert: regel.alert,
+      uitleg: uitlegTekst,
+    };
+
+    const bodMetAnalyse: Bieding = {
+      ...kandidaatBod,
+      analyse,
+    };
+
+    return {
+      bod: bodMetAnalyse,
+      analyse,
+    };
+  }
+
+  // Law 18A: Schone JSON-fallback naar Pas wanneer geen legale JSON-biedregel van toepassing is
+  const pasAnalyse: BiedAnalyse = {
     speler: spelerNaam,
     hand: [...hand],
     beoordeling,
     herkomst: {
-      type:
-        fallbackBod.type === BodType.Pas
-          ? 'pas'
-          : fallbackBod.alert
-            ? 'conventie'
-            : 'natuurlijk',
-      regelNaam: fallbackBod.type === BodType.Pas ? 'Pas' : 'Natuurlijk / Fallback bod',
-      systeemId: jsonSysteem?.id ?? legacySysteem?.id,
-      systeemNaam: jsonSysteem?.naam ?? legacySysteem?.naam,
-      beschrijving: fallbackBod.uitleg ?? 'Bepaald via kiesBieding fallback',
+      type: 'pas',
+      regelId: 'law-18a-pas-fallback',
+      regelNaam: 'Pas (Law 18A)',
+      familieId: 'pas-fallback',
+      familieNaam: 'WBF Law 18A',
+      systeemId: jsonSysteem.id,
+      systeemNaam: jsonSysteem.naam,
+      beschrijving: `Geen matchende legale regel in ${jsonSysteem.naam}; speler past conform WBF Law 18A.`,
       niveau: 1,
     },
-    alert: fallbackBod.alert,
-    uitleg: fallbackBod.uitleg,
   };
 
   return {
-    bod: fallbackBod,
-    analyse: fallbackAnalyse,
+    bod: {
+      type: BodType.Pas,
+      analyse: pasAnalyse,
+    },
+    analyse: pasAnalyse,
   };
 }
 
 export {
-  ALLE_STAYMAN_REGELS,
-  STAYMAN_VRAAGBOD_REGEL,
-  STAYMAN_OPENER_ANTWOORD_REGELS,
-  ALLE_JACOBY_REGELS,
-  JACOBY_TRANSFER_VRAAGBOD_REGELS,
-  JACOBY_OPENER_ACCEPT_REGELS,
-  ALLE_VOLGBOD_REGELS,
-  FAMILIE_VOLGBODEN,
-  ALLE_PREEMPT_REGELS,
-  FAMILIE_PREEMPTS,
-  FAMILIE_INFORMATIEDOUBLET,
-  ALLE_MODULAIRE_CONVENTIES,
-  STAYMAN_CONVENTIE,
-  JACOBY_CONVENTIE,
-  INFORMATIEDOUBLET_CONVENTIE,
-  evalueerModulaireConventies,
   bepaalKwetsbaarheidSituatie,
   berekenAgressieModifier,
   bepaalPreemptOpening,
   wetVanTotaleSlagenNiveau,
 };
-

@@ -14,6 +14,8 @@ import rebidsData from './rules/rebids.json';
 import reverseAndFourthSuitData from './rules/reverse-and-fourth-suit.json';
 import lebensohlData from './rules/lebensohl.json';
 import multiLandyData from './rules/multi-landy.json';
+import dontData from './rules/dont.json';
+import muiderbergData from './rules/muiderberg.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -30,6 +32,8 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(reverseAndFourthSuitData as BiedRegel[]),
   ...(lebensohlData as BiedRegel[]),
   ...(multiLandyData as BiedRegel[]),
+  ...(dontData as BiedRegel[]),
+  ...(muiderbergData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteem[] = [

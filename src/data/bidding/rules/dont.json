@@ -1,0 +1,285 @@
+[
+  {
+    "id": "dont-2h",
+    "naam": "DONT 2♥ (5-4+ Harten en Schoppen)",
+    "beschrijving": "DONT: tweekleurenspel in Harten en Schoppen (minstens 5-4) tegen 1SA",
+    "familieId": "dont",
+    "biedFase": "volgbod",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 8, "max": 15 },
+      "nietInFase": ["eerste_antwoord", "herbieding"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } }
+      ]
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-2d",
+    "naam": "DONT 2♦ (Ruiten + hogere kleur)",
+    "beschrijving": "DONT: tweekleurenspel in Ruiten en een hogere kleur (minstens 5-4) tegen 1SA",
+    "familieId": "dont",
+    "biedFase": "volgbod",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 8, "max": 15 },
+      "nietInFase": ["eerste_antwoord", "herbieding"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ]
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-2c",
+    "naam": "DONT 2♣ (Klaveren + hogere kleur)",
+    "beschrijving": "DONT: tweekleurenspel in Klaveren en een hogere kleur (minstens 5-4) tegen 1SA",
+    "familieId": "dont",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 15 },
+      "nietInFase": ["eerste_antwoord", "herbieding"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "min": 4 } } },
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ]
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-2s",
+    "naam": "DONT 2♠ (1-kleurenspel Schoppen)",
+    "beschrijving": "DONT: 1-kleurenspel in Schoppen (6+ ♠ zonder nevenkleur) tegen 1SA",
+    "familieId": "dont",
+    "biedFase": "volgbod",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 8, "max": 15 },
+      "nietInFase": ["eerste_antwoord", "herbieding"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "kleurLengte": {
+        "schoppen": { "min": 6 },
+        "harten": { "max": 3 },
+        "ruiten": { "max": 3 },
+        "klaveren": { "max": 3 }
+      }
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-doublet",
+    "naam": "DONT Doublet (onbekend 1-kleurenspel)",
+    "beschrijving": "DONT: 1-kleurenspel (minstens 6-kaart in een onbekende kleur) tegen 1SA",
+    "familieId": "dont",
+    "biedFase": "volgbod",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 8, "max": 15 },
+      "nietInFase": ["eerste_antwoord", "herbieding"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 6 } } },
+        { "kleurLengte": { "ruiten": { "min": 6 } } },
+        { "kleurLengte": { "harten": { "min": 6 } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-2c-pas",
+    "naam": "DONT Antwoord: Pas op 2♣",
+    "beschrijving": "DONT antwoord: fit in klaveren (3+ ♣), pas",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 97,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-2c-relais-2d",
+    "naam": "DONT Antwoord: 2♦ relais na 2♣",
+    "beschrijving": "DONT relais: vraag naar partner’s hogere kleur na 2♣",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "kleurLengte": { "klaveren": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-2d-pas",
+    "naam": "DONT Antwoord: Pas op 2♦",
+    "beschrijving": "DONT antwoord: fit in ruiten (3+ ♦), pas",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 97,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-2d-relais-2h",
+    "naam": "DONT Antwoord: 2♥ relais na 2♦",
+    "beschrijving": "DONT relais: pass met ♥ of corrigeer naar ♠",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "kleurLengte": { "ruiten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-2h-pref-2s",
+    "naam": "DONT Antwoord: 2♠ voorkeur na 2♥",
+    "beschrijving": "DONT antwoord: voorkeur voor ♠ (meer schoppen dan harten)",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2H(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 1 }, "harten": { "max": 0 } } },
+        { "kleurLengte": { "schoppen": { "min": 2 }, "harten": { "max": 1 } } },
+        { "kleurLengte": { "schoppen": { "min": 3 }, "harten": { "max": 2 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } } },
+        { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } } }
+      ]
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-2h-pas",
+    "naam": "DONT Antwoord: Pas op 2♥",
+    "beschrijving": "DONT antwoord: voorkeur voor ♥, pas",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-2s-pas",
+    "naam": "DONT Antwoord: Pas op 2♠",
+    "beschrijving": "DONT antwoord: pas op 2♠ 1-kleurenspel",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-resp-x-relais-2c",
+    "naam": "DONT Antwoord: 2♣ verplicht relais na Doublet",
+    "beschrijving": "DONT relais: 2♣ vraagt partner zijn 1-kleurenspel te noemen",
+    "familieId": "dont",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-rebid-2c-2s",
+    "naam": "DONT Herbieding: 2♠ na 2♣ - 2♦",
+    "beschrijving": "DONT herbieding: 2e kleur is Schoppen (♠)",
+    "familieId": "dont",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS-(2R|2D)-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-rebid-2c-2h",
+    "naam": "DONT Herbieding: 2♥ na 2♣ - 2♦",
+    "beschrijving": "DONT herbieding: 2e kleur is Harten (♥)",
+    "familieId": "dont",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS-(2R|2D)-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "dont-rebid-2c-3d",
+    "naam": "DONT Herbieding: 3♦ na 2♣ - 2♦",
+    "beschrijving": "DONT herbieding: 2e kleur is Ruiten (♦)",
+    "familieId": "dont",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS-(2R|2D)-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

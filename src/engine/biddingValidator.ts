@@ -86,6 +86,33 @@ function valideerConditie(conditie: BiedConditie | undefined, regelId: string, f
     }
   }
 
+  // Valideer zarPunten bereik
+  if (conditie.zarPunten) {
+    if (conditie.zarPunten.min !== undefined && conditie.zarPunten.max !== undefined) {
+      if (conditie.zarPunten.min > conditie.zarPunten.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig zarPunten-bereik (min > max: min ${conditie.zarPunten.min} > max ${conditie.zarPunten.max}).`);
+      }
+    }
+  }
+
+  // Valideer aantalAzen bereik
+  if (conditie.aantalAzen) {
+    if (conditie.aantalAzen.min !== undefined && conditie.aantalAzen.max !== undefined) {
+      if (conditie.aantalAzen.min > conditie.aantalAzen.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig aantalAzen-bereik (min > max: min ${conditie.aantalAzen.min} > max ${conditie.aantalAzen.max}).`);
+      }
+    }
+  }
+
+  // Valideer aantalHeren bereik
+  if (conditie.aantalHeren) {
+    if (conditie.aantalHeren.min !== undefined && conditie.aantalHeren.max !== undefined) {
+      if (conditie.aantalHeren.min > conditie.aantalHeren.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig aantalHeren-bereik (min > max: min ${conditie.aantalHeren.min} > max ${conditie.aantalHeren.max}).`);
+      }
+    }
+  }
+
   // Valideer kleurLengte bereik
   if (conditie.kleurLengte) {
     for (const [kleur, bereik] of Object.entries(conditie.kleurLengte)) {

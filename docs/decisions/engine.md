@@ -180,5 +180,11 @@ Status: actief
 Bron: sessie 127
 Besluit: `bepaalBieding` laat expliciete JSON `PAS`-regels door de legaliteitscontrole lopen en injecteert bij terugval op `kiesBieding` uitgeschakelde legacy-familie-stubs voor uitgeschakelde JSON-families.
 Reden: Zorgt dat zowel Lebensohl-`PAS` als profielfiltering (`Groen`/`ACOL`) sluitend via `BiedAnalyse` en systeemprofielen werken zonder legacy-tests te breken.
+
+### ENG-S128-1
+Status: actief
+Bron: sessie 128
+Besluit: `bepaalBieding` gebruikt uitsluitend de declaratieve JSON-engine zonder fallback naar `kiesBieding` of `src/engine/conventions/*`.
+Reden: Rondt de 6-fasenmigratie af zodat alle conventies en biedregels op één bron van waarheid draaien.
 <!-- END GENERATED DECISIONS -->
 

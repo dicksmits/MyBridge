@@ -24,6 +24,9 @@ export type BiedFase =
 export interface BiedConditie {
   hcp?: BereikConditie;
   totaalPunten?: BereikConditie;
+  zarPunten?: BereikConditie;
+  aantalAzen?: BereikConditie;
+  aantalHeren?: BereikConditie;
   verdeling?: string[]; // Bijv. ["4333", "4432", "5332"] of "gebalanceerd" / "ongebalanceerd"
   kleurLengte?: Partial<Record<Kleur | string, BereikConditie>>;
   honourKwaliteit?: Partial<Record<Kleur | string, { minHonneurs?: number; vereistePlaatjes?: string[] }>>;

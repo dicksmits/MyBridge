@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Kleur, Rang, type Hand } from '../src/types/cards';
 import { BodType, Kleur as BiedKleur, type BiedContext } from '../src/types/bidding';
-import { kiesBieding, getActiefBiedSysteem } from '../src/engine/biddingEngine';
+import { bepaalBieding, getActiefBiedSysteem } from '../src/engine/biddingEngine';
 import { berekenHcp, evaluerenHand } from '../src/engine/evaluator';
 import { bepaalBiedHerkomst, genereerBiedAnalyse } from '../src/engine/biddingAnalysis';
 
@@ -47,7 +47,7 @@ describe('Sessie 62 — Bugfix Biedmotor: Zwakke Twee / Openingslogica', () => {
   });
 
   it('2. Biedmotor opent NIET met 2♠ op 10 HCP met 5-3-3-2 verdeling (geen 4+ minor)', () => {
-    const bod = kiesBieding(hand10Hcp5332, legeContext);
+    const bod = bepaalBieding(hand10Hcp5332, legeContext).bod;
 
     // Het bod moet een PAS zijn (onvoldoende openingskracht < 12 HCP / < 26 Zar, en geen 4+ minor voor Muiderberg)
     expect(bod.type).toBe(BodType.Pas);
@@ -59,7 +59,7 @@ describe('Sessie 62 — Bugfix Biedmotor: Zwakke Twee / Openingslogica', () => {
   });
 
   it('3. BepaalBiedHerkomst geeft een Pas (Law 18A) herkomst voor de 10 HCP 5-3-3-2 hand', () => {
-    const bod = kiesBieding(hand10Hcp5332, legeContext);
+    const bod = bepaalBieding(hand10Hcp5332, legeContext).bod;
     const beoordeling = evaluerenHand(hand10Hcp5332);
     const herkomst = bepaalBiedHerkomst(
       bod,
@@ -91,7 +91,7 @@ describe('Sessie 62 — Bugfix Biedmotor: Zwakke Twee / Openingslogica', () => {
       { kleur: Kleur.Klaveren, rang: Rang.Twee },
     ];
 
-    const bod = kiesBieding(handMuiderberg, legeContext);
+    const bod = bepaalBieding(handMuiderberg, legeContext).bod;
 
     expect(bod.type).toBe(BodType.Bod);
     expect(bod.niveau).toBe(2);
@@ -121,7 +121,7 @@ describe('Sessie 62 — Bugfix Biedmotor: Zwakke Twee / Openingslogica', () => {
       { kleur: Kleur.Klaveren, rang: Rang.Twee },
     ];
 
-    const bod = kiesBieding(hand14Hcp, legeContext);
+    const bod = bepaalBieding(hand14Hcp, legeContext).bod;
 
     expect(bod.type).toBe(BodType.Bod);
     expect(bod.niveau).toBe(1);

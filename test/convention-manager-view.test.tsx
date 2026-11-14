@@ -7,7 +7,7 @@ import {
   getActiefBiedSysteem,
   setActiefBiedSysteem,
   maakBiedSysteem,
-  kiesBieding,
+  bepaalBieding,
   bepaalBiedContext,
 } from '../src/engine/biddingEngine';
 import { BodType, Kleur as BiedKleur, type Bieding } from '../src/types/bidding';
@@ -71,8 +71,8 @@ describe('Sessie 52: ConventionManagerView & UI-koppeling met Biedmotor', () => 
     const context = bepaalBiedContext(verloop);
 
     // Vooraf: Stayman is actief
-    const bodVooraf = kiesBieding(staymanHand, context);
-    expect(bodVooraf).toEqual({
+    const bodVooraf = bepaalBieding(staymanHand, context).bod;
+    expect(bodVooraf).toMatchObject({
       type: BodType.Bod,
       niveau: 2,
       kleur: BiedKleur.Klaveren,
@@ -86,8 +86,8 @@ describe('Sessie 52: ConventionManagerView & UI-koppeling met Biedmotor', () => 
     setActiefBiedSysteem(aangepast);
 
     // Nu moet de motor direct de uitgeschakelde familie respecteren en 2SA bieden
-    const bodAchteraf = kiesBieding(staymanHand, context);
-    expect(bodAchteraf).toEqual({
+    const bodAchteraf = bepaalBieding(staymanHand, context).bod;
+    expect(bodAchteraf).toMatchObject({
       type: BodType.Bod,
       niveau: 2,
       kleur: BiedKleur.SansAtout,

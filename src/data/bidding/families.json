@@ -117,5 +117,26 @@
     "beschrijving": "2♣ (5-4+ hoog), 2♦ (6-krt hoog), 2♥/2♠ (5 hoog + 4+ laag) en 2SA (beide lage kleuren) tegen 1SA",
     "categorie": "overcalls",
     "standaardActief": true
+  },
+  {
+    "id": "dont",
+    "naam": "DONT (Verdediging tegen 1SA)",
+    "beschrijving": "Disturb Opponents Notrump: Doublet (6+ één kleur), 2♣/2♦ (klaveren/ruiten + hogere kleur), 2♥ (5-4+ hoog) en 2♠ (6+ ♠)",
+    "categorie": "overcalls",
+    "standaardActief": false
+  },
+  {
+    "id": "kwantitatief-4sa",
+    "naam": "Kwantitatieve 4SA",
+    "beschrijving": "4SA uitnodiging tot 6SA direct na een 1SA of 2SA opening",
+    "categorie": "slam",
+    "standaardActief": true
+  },
+  {
+    "id": "gemengde-cuebids",
+    "naam": "Gemengde Controlebiedingen (Cuebids)",
+    "beschrijving": "4-niveau controlebiedingen (Aas, Heer, singleton of renonce) na vastgestelde troefkleur bij sleminteresse",
+    "categorie": "slam",
+    "standaardActief": true
   }
 ]

@@ -1,14 +1,243 @@
 [
   {
-    "id": "blackwood-4sa-rkc",
-    "naam": "4SA Blackwood / RKC 1430",
-    "beschrijving": "Azenvraag op 4-niveau na vastgestelde troefkleur of sterke veiling",
+    "id": "kwantitatief-6sa-accept",
+    "naam": "Accepteer Kwantitatieve 4SA naar 6SA",
+    "beschrijving": "Opener accepteert kwantitatieve 4SA met 17 HCP of 16 HCP + 5-kaart",
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 17, "max": 37 } },
+        {
+          "hcp": { "min": 16, "max": 16 },
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 5 } } },
+            { "kleurLengte": { "harten": { "min": 5 } } },
+            { "kleurLengte": { "ruiten": { "min": 5 } } },
+            { "kleurLengte": { "klaveren": { "min": 5 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "kwantitatief-4sa-pas",
+    "naam": "Pas op Kwantitatieve 4SA",
+    "beschrijving": "Opener past op kwantitatieve 4SA met minimum (< 17 HCP zonder 5-kaart)",
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-6c-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♣ (0 of 4 Heren)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♣ toont 0 of 4 Heren",
     "familieId": "blackwood-rkc",
     "biedFase": "slem",
-    "prioriteit": 95,
+    "prioriteit": 99,
     "condities": {
-      "hcp": { "min": 17, "max": 37 },
-      "biedverloopPatroon": "^(1H|1S|2H|2S|3H|3S|4H|4S)-.*-(4H|4S)-.*$"
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 0, "max": 0 } },
+        { "aantalHeren": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-6d-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♦ (1 Heer)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♦ toont 1 Heer",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "aantalHeren": { "min": 1, "max": 1 }
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-6h-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♥ (2 Heren)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♥ toont 2 Heren",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "aantalHeren": { "min": 2, "max": 2 }
+    },
+    "bod": "6H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-6s-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♠ (3 Heren)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♠ toont 3 Heren",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "aantalHeren": { "min": 3, "max": 3 }
+    },
+    "bod": "6S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-5c-azen",
+    "naam": "Blackwood Antwoord: 5♣ (0 of 4 Azen)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♣ toont 0 of 4 Azen",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "aantalAzen": { "min": 0, "max": 0 } },
+        { "aantalAzen": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-5d-azen",
+    "naam": "Blackwood Antwoord: 5♦ (1 Aas)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♦ toont 1 Aas",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 1, "max": 1 }
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-5h-azen",
+    "naam": "Blackwood Antwoord: 5♥ (2 Azen)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♥ toont 2 Azen",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 2, "max": 2 }
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "blackwood-5s-azen",
+    "naam": "Blackwood Antwoord: 5♠ (3 Azen)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♠ toont 3 Azen",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 3, "max": 3 }
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4d-azen",
+    "naam": "Gerber Antwoord: 4♦ (0 of 4 Azen)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4♦ toont 0 of 4 Azen",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "anyOf": [
+        { "aantalAzen": { "min": 0, "max": 0 } },
+        { "aantalAzen": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4h-azen",
+    "naam": "Gerber Antwoord: 4♥ (1 Aas)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4♥ toont 1 Aas",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "aantalAzen": { "min": 1, "max": 1 }
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4s-azen",
+    "naam": "Gerber Antwoord: 4♠ (2 Azen)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4♠ toont 2 Azen",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "aantalAzen": { "min": 2, "max": 2 }
+    },
+    "bod": "4S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4sa-azen",
+    "naam": "Gerber Antwoord: 4SA (3 Azen)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4SA toont 3 Azen",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "aantalAzen": { "min": 3, "max": 3 }
     },
     "bod": "4SA",
     "alert": true,
@@ -16,19 +245,138 @@
     "standaardActief": true
   },
   {
+    "id": "blackwood-4sa-rkc",
+    "naam": "4SA Blackwood / RKC 1430",
+    "beschrijving": "4SA RKC Blackwood (azen- en keycardvraag) na bewezen fit in troefkleur",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "anyOf": [
+        {
+          "hcp": { "min": 17, "max": 37 },
+          "biedverloopPatroon": "^(PAS-)*(1H|1S|2H|2S|3H|3S|4H|4S)(-PAS)?-(4H|4S)(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 15, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?-(3R|3D)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" }
+          ]
+        },
+        {
+          "hcp": { "min": 20, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-2S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-2S(-PAS)?$" }
+          ]
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-4c-na-major-fit",
+    "naam": "Gemengd Controlebod 4♣",
+    "beschrijving": "Gemengd controlebod (cuebid) in ♣: toont 1e/2e controle bij sleminteresse (15+ HCP)",
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+        { "kleurLengte": { "klaveren": { "max": 1 } } }
+      ]
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-4d-na-major-fit",
+    "naam": "Gemengd Controlebod 4♦",
+    "beschrijving": "Gemengd controlebod (cuebid) in ♦: toont 1e/2e controle bij sleminteresse (15+ HCP)",
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+        { "kleurLengte": { "ruiten": { "max": 1 } } }
+      ]
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-4h-na-schoppen-fit",
+    "naam": "Gemengd Controlebod 4♥",
+    "beschrijving": "Gemengd controlebod (cuebid) in ♥ na 1♠ - 3♠: toont 1e/2e controle bij sleminteresse (15+ HCP)",
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+        { "kleurLengte": { "harten": { "max": 1 } } }
+      ]
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "gerber-4c-sa",
     "naam": "4♣ Gerber Azenvraag na SA",
-    "beschrijving": "Gerber azenvraag na een 1SA of 2SA opening of herbieding",
+    "beschrijving": "Gerber 4♣: Azen-vraagbod na 1SA/2SA opening",
     "familieId": "gerber",
     "biedFase": "slem",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 16, "max": 37 },
+      "hcp": { "min": 15, "max": 37 },
       "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?$"
     },
     "bod": "4C",
     "alert": true,
     "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "kwantitatief-4sa",
+    "naam": "Kwantitatieve 4SA na 1SA/2SA",
+    "beschrijving": "Kwantitatieve 4SA: uitnodiging tot 6SA (16-18 HCP)",
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 16, "max": 20 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
     "standaardActief": true
   },
   {
@@ -40,6 +388,7 @@
     "prioriteit": 89,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": { "schoppen": { "min": 7 } },
       "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -57,6 +406,7 @@
     "prioriteit": 88,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": { "harten": { "min": 7 } },
       "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -74,6 +424,7 @@
     "prioriteit": 87,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": { "ruiten": { "min": 7 } },
       "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -91,6 +442,7 @@
     "prioriteit": 86,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": { "klaveren": { "min": 7 } },
       "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -108,6 +460,7 @@
     "prioriteit": 85,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
       "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -125,6 +478,7 @@
     "prioriteit": 84,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": { "harten": { "min": 6, "max": 6 } },
       "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -142,9 +496,10 @@
     "prioriteit": 83,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": { "ruiten": { "min": 6, "max": 6 } },
       "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
-      "biedverloopPatroon": "^(PAS-)*$"
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
     },
     "bod": "2D",
     "forcingStatus": "non-forcing",

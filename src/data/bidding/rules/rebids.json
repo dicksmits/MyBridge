@@ -1,17 +1,186 @@
 [
   {
+    "id": "rebid-opener-1sa-na-stayman-2h",
+    "naam": "Opener antwoordt 2♥ op Stayman",
+    "beschrijving": "Opener toont 4+ kaart harten na Stayman 2♣",
+    "familieId": "stayman",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-1sa-na-stayman-2s",
+    "naam": "Opener antwoordt 2♠ op Stayman",
+    "beschrijving": "Opener toont 4+ kaart schoppen (zonder 4-kaart harten) na Stayman 2♣",
+    "familieId": "stayman",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rebid-opener-1sa-na-stayman",
-    "naam": "Opener herbieding na Stayman",
-    "beschrijving": "Opener herbiedt 2♦ zonder 4-kaart hoog, of 2♥/2♠ met 4-kaart in die kleur",
+    "naam": "Opener herbieding 2♦ na Stayman",
+    "beschrijving": "Opener herbiedt 2♦ zonder 4-kaart hoog na Stayman 2♣",
     "familieId": "stayman",
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 15, "max": 17 },
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C(-PAS)?$"
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
     },
     "bod": "2D",
     "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2h",
+    "naam": "Opener accepteert Jacoby Transfer naar 2♥",
+    "beschrijving": "Opener voert verplichte transfer uit naar 2♥ na partner's 2♦",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2s",
+    "naam": "Opener accepteert Jacoby Transfer naar 2♠",
+    "beschrijving": "Opener voert verplichte transfer uit naar 2♠ na partner's 2♥",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-2h",
+    "naam": "Antwoorder 2♥ na Stayman 2♦ (missing fit / 5-kaart)",
+    "beschrijving": "Antwoorder toont 5+ harten (of zwakke majorkeuse) nadat opener 2♦ ontkende",
+    "familieId": "stayman",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-2s",
+    "naam": "Antwoorder 2♠ na Stayman 2♦",
+    "beschrijving": "Antwoorder toont 5+ schoppen nadat opener 2♦ ontkende",
+    "familieId": "stayman",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-3sa",
+    "naam": "Antwoorder 3SA na Stayman 2♦ (manchekracht)",
+    "beschrijving": "Antwoorder biedt 3SA (10+ HCP) zonder 4-kaart fit na Stayman 2♦",
+    "familieId": "stayman",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-2sa",
+    "naam": "Antwoorder 2SA na Stayman 2♦ (inviterend)",
+    "beschrijving": "Antwoorder inviteert met 2SA (8-9 HCP) zonder fit na Stayman 2♦",
+    "familieId": "stayman",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-reverse-manche-4h",
+    "naam": "Opener 4♥ na reverse limit raise",
+    "beschrijving": "Opener neemt inviterende 3-steun op reverse aan naar 4♥ met 17+ HCP",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 17, "max": 22 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-(1R|1D|1S)-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-reverse-pas-3h",
+    "naam": "Opener past op 3♥ na reverse",
+    "beschrijving": "Opener past op inviterende 3♥ met minimum reverse (< 17 HCP)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-(1R|1D|1S)-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2sa-18-19",
+    "naam": "Opener sprongherbieding 2SA (18-19 HCP)",
+    "beschrijving": "Evenwichtige hand (18-19 HCP) herbiedt 2SA na 1-kleuropening en 1-over-1 antwoord",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
     "standaardActief": true
   },
   {
@@ -20,7 +189,7 @@
     "beschrijving": "Opener verhoogt antwoorders 1♠ naar 3♠ met 16-18 HCP en 4+ kaart schoppensteun (inviterend)",
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
-    "prioriteit": 88,
+    "prioriteit": 90,
     "condities": {
       "hcp": { "min": 16, "max": 18 },
       "kleurLengte": { "schoppen": { "min": 4 } },
@@ -36,7 +205,7 @@
     "beschrijving": "Opener verhoogt antwoorders 1♥ naar 3♥ met 16-18 HCP en 4+ kaart hartensteun (inviterend)",
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
-    "prioriteit": 88,
+    "prioriteit": 90,
     "condities": {
       "hcp": { "min": 16, "max": 18 },
       "kleurLengte": { "harten": { "min": 4 } },
@@ -191,6 +360,54 @@
     "standaardActief": true
   },
   {
+    "id": "rebid-opener-tweede-kleur-2c-na-1d",
+    "naam": "Opener biedt 2♣ tweede kleur na 1♦",
+    "beschrijving": "Onevenwichtige hand biedt lagere 4+ kaart klaveren (5♦-4♣) na 1♦ - 1♥/1♠",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 81,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)(-PAS)?$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-tweede-kleur-2d-na-1hs",
+    "naam": "Opener biedt 2♦ tweede kleur na 1♥/1♠",
+    "beschrijving": "Openaar biedt lagere 4+ kaart ruiten als tweede kleur na 1♥/1♠ - 1SA/1♠",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 81,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?(1S|1SA)(-PAS)?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-tweede-kleur-2c-na-1hs",
+    "naam": "Opener biedt 2♣ tweede kleur na 1♥/1♠",
+    "beschrijving": "Openaar biedt lagere 4+ kaart klaveren als tweede kleur na 1♥/1♠ - 1SA/1♠",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?(1S|1SA)(-PAS)?$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rebid-opener-1sa-12-14",
     "naam": "Opener 1SA herbieding (12-14 HCP)",
     "beschrijving": "Evenwichtige hand (12-14 HCP) herbiedt 1SA na 1-kleuropening en 1-over-1 antwoord",
@@ -219,6 +436,82 @@
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)(-PAS)?$"
     },
     "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-trial-manche-4h",
+    "naam": "Opener 4♥ na 1♥ - 2♥ (18+ HCP)",
+    "beschrijving": "Opener biedt direct manche 4♥ na enkelvoudige 2♥ steun met 18+ HCP",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 18, "max": 22 },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-trial-manche-4s",
+    "naam": "Opener 4♠ na 1♠ - 2♠ (18+ HCP)",
+    "beschrijving": "Opener biedt direct manche 4♠ na enkelvoudige 2♠ steun met 18+ HCP",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 18, "max": 22 },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-invite-3h-na-2h",
+    "naam": "Opener inviterend 3♥ na 1♥ - 2♥ (16-17 HCP)",
+    "beschrijving": "Opener nodigt uit tot 4♥ met 16-17 HCP na 1♥ - 2♥",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 16, "max": 17 },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-invite-3s-na-2s",
+    "naam": "Opener inviterend 3♠ na 1♠ - 2♠ (16-17 HCP)",
+    "beschrijving": "Opener nodigt uit tot 4♠ met 16-17 HCP na 1♠ - 2♠",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 16, "max": 17 },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-manche-3sa",
+    "naam": "Antwoorder 3SA manchebod (12+ HCP)",
+    "beschrijving": "Antwoorder biedt 3SA manche (12+ HCP, evenwichtig) na openaars herbieding",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 12, "max": 17 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?(1SA|2C|2R|2D)(-PAS)?$"
+    },
+    "bod": "3SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
@@ -252,6 +545,23 @@
     },
     "bod": "3S",
     "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-reverse-2h-na-1s",
+    "naam": "Antwoorder Reverse 2♥ na 1♣/1♦ - 1♠ - 1SA/2♣/2♦",
+    "beschrijving": "Antwoorder reverse (5+ ♠ en 4+ ♥, 12+ HCP, mancheforcing)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1S-(PAS-)?(1SA|2C|2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
     "standaardActief": true
   },
   {
@@ -331,6 +641,22 @@
       "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?1SA-(PAS-)?(2C|2R|2D|2H)(-PAS)?$"
     },
     "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-voorkeur-2d",
+    "naam": "Antwoorder voorkeur naar openaars 1♦ (2♦)",
+    "beschrijving": "Antwoorder keert terug naar openaars eerste kleur (2♦) met 2+ kaart ruiten en 6-9 HCP",
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "ruiten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)-(PAS-)?2C(-PAS)?$"
+    },
+    "bod": "2D",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

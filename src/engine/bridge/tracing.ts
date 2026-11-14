@@ -1,11 +1,11 @@
 /**
- * Sessie 102 — Inspection & Traceability Suite (Biedarchitectuur Fase 1)
+ * Sessie 102 — Inspection & Traceability Suite (Biedarchitectuur Fase 1 -> Fase 6)
  *
  * Bevat:
  * - Datamodel voor BiddingTrace & TraceContext conform docs/architecture/TRACING_ARCHITECTURE
  * - Feature extraction: evaluateHandForTrace (HCP, verdeling, longestSuit, speelslagenkracht, stopper in vijandige kleur)
- * - Trace rule matching: koppeling aan NBB Biedermeijer Groen 1–4, verdedigende conventies (Lebensohl, Zwakke Twee) en standaardregels
- * - kiesBiedingMetTrace: transparante wrapper rond kiesBieding die optioneel/expliciet een volledige trace genereert
+ * - Trace rule matching: koppeling aan JSON-regels & NBB/defensieve classificaties
+ * - kiesBiedingMetTrace: transparante wrapper rond bepaalBieding die optioneel/expliciet een volledige trace genereert
  */
 
 import {
@@ -17,6 +17,7 @@ import {
 } from '../../types/bidding';
 import {
   Kleur as CardsKleur,
+  Rang,
   type Hand,
 } from '../../types/cards';
 import {
@@ -25,25 +26,9 @@ import {
   berekenZarPunten,
   evaluerenHand,
 } from '../evaluator';
+import { heeftStopperInKleur } from '../jsonBiddingEngine';
 import {
-  berekenSpeelslagen,
-  kanInformatiedoubletPlaatsen,
-} from '../conventions/nbbOvercallRules';
-import {
-  heeftStopperInKleur,
-  isInformationalDoubleSituation,
-} from '../conventions/informationalDouble';
-import {
-  bepaalTussenbodKleur,
-} from '../conventions/lebensohlConvention';
-import {
-  bepaalZwakkeTweeKleur,
-} from '../conventions/weakTwoInterference';
-import {
-  analyseerOpenerHerbiedingSituatie,
-} from '../conventions/nbbOpenerRebid';
-import {
-  kiesBieding,
+  bepaalBieding,
   kanOpenen,
   type NatuurlijkBiedOpties,
 } from '../biddingEngine';
@@ -111,6 +96,30 @@ const KLEUR_SYMBOLEN: Record<BiedKleur, string> = {
   [BiedKleur.SansAtout]: 'SA',
 };
 
+const KLEUR_RANG_TRACE: Record<BiedKleur, number> = {
+  [BiedKleur.Klaveren]: 1,
+  [BiedKleur.Ruiten]: 2,
+  [BiedKleur.Harten]: 3,
+  [BiedKleur.Schoppen]: 4,
+  [BiedKleur.SansAtout]: 5,
+};
+
+const RANG_VOLGORDE: Record<Rang, number> = {
+  [Rang.Aas]: 14,
+  [Rang.Heer]: 13,
+  [Rang.Vrouw]: 12,
+  [Rang.Boer]: 11,
+  [Rang.Tien]: 10,
+  [Rang.Negen]: 9,
+  [Rang.Acht]: 8,
+  [Rang.Zeven]: 7,
+  [Rang.Zes]: 6,
+  [Rang.Vijf]: 5,
+  [Rang.Vier]: 4,
+  [Rang.Drie]: 3,
+  [Rang.Twee]: 2,
+};
+
 const SEAT_MAP: Record<string, 'North' | 'East' | 'South' | 'West'> = {
   noord: 'North',
   oost: 'East',
@@ -120,6 +129,153 @@ const SEAT_MAP: Record<string, 'North' | 'East' | 'South' | 'West'> = {
   east: 'East',
   south: 'South',
 };
+
+function berekenSpeelslagenVoorTrace(hand: Hand, troefkleur: CardsKleur): number {
+  let slagen = 0;
+  const kaartenPerKleur: Record<CardsKleur, Rang[]> = {
+    [CardsKleur.Schoppen]: [],
+    [CardsKleur.Harten]: [],
+    [CardsKleur.Ruiten]: [],
+    [CardsKleur.Klaveren]: [],
+  };
+
+  for (const k of hand) {
+    kaartenPerKleur[k.kleur].push(k.rang);
+  }
+
+  for (const kleurStr of [CardsKleur.Schoppen, CardsKleur.Harten, CardsKleur.Ruiten, CardsKleur.Klaveren]) {
+    const rangen = kaartenPerKleur[kleurStr].sort((a, b) => RANG_VOLGORDE[b] - RANG_VOLGORDE[a]);
+    const isTroef = kleurStr === troefkleur;
+    const len = rangen.length;
+    if (len === 0) continue;
+
+    const hasA = rangen.includes(Rang.Aas);
+    const hasK = rangen.includes(Rang.Heer);
+    const hasQ = rangen.includes(Rang.Vrouw);
+    const hasJ = rangen.includes(Rang.Boer);
+    const has10 = rangen.includes(Rang.Tien);
+
+    let kleurSlagen = 0;
+
+    if (hasA && hasK && hasQ) kleurSlagen = 3;
+    else if (hasA && hasK && hasJ) kleurSlagen = 2.5;
+    else if (hasA && hasK) kleurSlagen = 2;
+    else if (hasA && hasQ && hasJ) kleurSlagen = 2.5;
+    else if (hasA && hasQ) kleurSlagen = 2;
+    else if (hasK && hasQ && (hasJ || has10)) kleurSlagen = 2;
+    else if (hasK && hasQ) kleurSlagen = 1;
+    else if (hasA) kleurSlagen = 1;
+    else if (hasK && len >= 2) kleurSlagen = 0.5;
+    else if (hasQ && hasJ && len >= 3) kleurSlagen = 0.5;
+
+    if (isTroef && len > 3 && (hasA || hasK || hasQ || (hasJ && has10))) {
+      kleurSlagen += len - 3;
+    }
+
+    slagen += kleurSlagen;
+  }
+
+  return slagen;
+}
+
+function kanInformatiedoubletPlaatsenVoorTrace(hand: Hand, oppKleur: BiedKleur): boolean {
+  const oppCardsKleur = BIED_NAAR_CARDS_KLEUR[oppKleur];
+  if (!oppCardsKleur) return false;
+  if (berekenHcp(hand) < 13) return false;
+
+  const lengtes = berekenKleurlengtes(hand);
+  if ((lengtes[oppCardsKleur] ?? 0) > 2) return false;
+
+  const alleKleuren: CardsKleur[] = [
+    CardsKleur.Schoppen,
+    CardsKleur.Harten,
+    CardsKleur.Ruiten,
+    CardsKleur.Klaveren,
+  ];
+
+  for (const k of alleKleuren) {
+    if ((lengtes[k] ?? 0) >= 5) return false;
+  }
+
+  for (const k of alleKleuren) {
+    if (k !== oppCardsKleur && (lengtes[k] ?? 0) < 3) return false;
+  }
+
+  return true;
+}
+
+function isInformationalDoubleSituationVoorTrace(context: BiedContext): boolean {
+  const verloop = context.biedverloop;
+  if (!verloop || verloop.length === 0) return false;
+  const echteBods = verloop.filter((b) => b.type === BodType.Bod);
+  return (
+    echteBods.length === 1 &&
+    echteBods[0].niveau === 1 &&
+    echteBods[0].kleur !== undefined &&
+    echteBods[0].kleur !== BiedKleur.SansAtout &&
+    context.laatsteBiedingPartner?.type !== BodType.Double
+  );
+}
+
+function bepaalTussenbodKleurVoorTrace(context: BiedContext): BiedKleur | null {
+  const { biedverloop } = context;
+  if (!biedverloop || biedverloop.length < 2) return null;
+  const heeft1SA = biedverloop.some(
+    (b) => b.type === BodType.Bod && b.niveau === 1 && (b.isSansAtout || b.kleur === BiedKleur.SansAtout)
+  );
+  if (!heeft1SA) return null;
+
+  for (let i = biedverloop.length - 1; i >= 0; i--) {
+    const b = biedverloop[i];
+    if (b.type === BodType.Bod && b.niveau === 2 && b.kleur && b.kleur !== BiedKleur.SansAtout) {
+      return b.kleur;
+    }
+  }
+  return null;
+}
+
+function bepaalZwakkeTweeKleurVoorTrace(context: BiedContext): BiedKleur | null {
+  const { biedverloop } = context;
+  if (!biedverloop || biedverloop.length === 0) return null;
+  const echteBiedingen = biedverloop.filter((b) => b.type === BodType.Bod);
+  if (echteBiedingen.length === 0) return null;
+
+  const eersteBod = echteBiedingen[0];
+  const isZwakkeTwee =
+    eersteBod.niveau === 2 &&
+    (eersteBod.kleur === BiedKleur.Ruiten ||
+      eersteBod.kleur === BiedKleur.Harten ||
+      eersteBod.kleur === BiedKleur.Schoppen);
+  if (!isZwakkeTwee) return null;
+  if (context.laatsteBiedingPartner && context.laatsteBiedingPartner.niveau === 2) return null;
+  return eersteBod.kleur ?? null;
+}
+
+function analyseerOpenerHerbiedingVoorTrace(context: BiedContext): boolean {
+  const verloop = context.biedverloop;
+  if (!verloop || verloop.length < 3 || context.isCompetitief) return false;
+  const echteBiedingen = verloop.filter((b) => b.type === BodType.Bod);
+  if (echteBiedingen.length !== 2 && echteBiedingen.length !== 4) return false;
+
+  const openingsBod = echteBiedingen[0];
+  if (!openingsBod.kleur || openingsBod.niveau !== 1 || openingsBod.kleur === BiedKleur.SansAtout) {
+    return false;
+  }
+
+  if (echteBiedingen.length === 4) {
+    const openerRebid = echteBiedingen[2];
+    const isReverse = Boolean(
+      openerRebid.alert ||
+        (openerRebid.kleur &&
+          openerRebid.kleur !== openingsBod.kleur &&
+          openerRebid.niveau === 2 &&
+          KLEUR_RANG_TRACE[openerRebid.kleur] > KLEUR_RANG_TRACE[openingsBod.kleur])
+    );
+    return isReverse;
+  }
+
+  return true;
+}
 
 /**
  * Converteert een Bieding object naar een menselijke string (bijv. "1♠", "1SA", "Pas", "Doublet").
@@ -177,7 +333,6 @@ export function evaluateHandForTrace(hand: Hand, context: BiedContext): HandEval
   ];
   const longestSuitLength = Math.max(...distribution);
 
-  // Bepaal de langste kleur voor de basis-speelslagenberekening
   const kleuren = [CardsKleur.Schoppen, CardsKleur.Harten, CardsKleur.Ruiten, CardsKleur.Klaveren];
   let langsteKleur = CardsKleur.Schoppen;
   let maxL = -1;
@@ -187,7 +342,7 @@ export function evaluateHandForTrace(hand: Hand, context: BiedContext): HandEval
       langsteKleur = k;
     }
   }
-  const playTricks = berekenSpeelslagen(hand, langsteKleur);
+  const playTricks = berekenSpeelslagenVoorTrace(hand, langsteKleur);
 
   const oppSuit = findOpponentSuit(context);
   const hasStopperInOpponentSuit = oppSuit ? heeftStopperInKleur(hand, oppSuit) : false;
@@ -223,19 +378,23 @@ export function createBiddingTrace(
   const beoordeling = evaluerenHand(hand);
   const oppSuit = findOpponentSuit(context);
 
-  // Single Source of Truth: Gebruik context.ronde / context.fase uit biddingEngine.ts als poortwachter
-  const ronde = context.ronde ?? context.fase ?? (
-    (!context.biedverloop || context.biedverloop.length === 0 || context.biedverloop.every(b => b.type === BodType.Pas))
+  const ronde =
+    context.ronde ??
+    context.fase ??
+    (!context.biedverloop ||
+    context.biedverloop.length === 0 ||
+    context.biedverloop.every((b) => b.type === BodType.Pas)
       ? 'opening'
-      : 'volgbod'
-  );
+      : 'volgbod');
   const isOpeningFase = ronde === 'opening';
 
-  // Herstel Non-Opening Pas: Tegenstander heeft geopend ALLEEN als er een echt bod (BodType.Bod) is en we in volgbod/competitieve ronde zitten
-  const isTegenstanderBod = context.laatsteBiedingTegenstander?.type === BodType.Bod || (context.biedverloop?.some(b => b.type === BodType.Bod) ?? false);
-  const heeftTegenstanderGeopend = (ronde === 'volgbod' || ronde === 'competitief') && Boolean(oppSuit || isTegenstanderBod);
+  const isTegenstanderBod =
+    context.laatsteBiedingTegenstander?.type === BodType.Bod ||
+    (context.biedverloop?.some((b) => b.type === BodType.Bod) ?? false);
+  const heeftTegenstanderGeopend =
+    (ronde === 'volgbod' || ronde === 'competitief') && Boolean(oppSuit || isTegenstanderBod);
 
-  // --- Rule 1: NBB_GROEN_1_OPENING (Opening 1-kleur of 1SA) ---
+  // --- Rule 1: NBB_GROEN_1_OPENING ---
   const kanOpen = kanOpenen(hand, opties);
   if (isOpeningFase) {
     if (kanOpen) {
@@ -243,7 +402,9 @@ export function createBiddingTrace(
         ruleId: 'NBB_GROEN_1_OPENING',
         ruleName: 'NBB Biedermeijer Groen 1 — Opening (15-17 NT of 12+ kleur)',
         category: 'NBB_LESSON',
-        matched: selectedBid.type === BodType.Bod && (selectedBid.niveau === 1 || selectedBid.niveau === 2 || selectedBid.niveau === 3),
+        matched:
+          selectedBid.type === BodType.Bod &&
+          (selectedBid.niveau === 1 || selectedBid.niveau === 2 || selectedBid.niveau === 3),
       });
     } else {
       consideredRules.push({
@@ -256,15 +417,21 @@ export function createBiddingTrace(
     }
   }
 
-  // --- Rule 2: NBB_GROEN_4_INFODOUBLET (Informatiedoublet) ---
+  // --- Rule 2: NBB_GROEN_4_INFODOUBLET ---
   if (heeftTegenstanderGeopend) {
-    const isInfoSituation = isInformationalDoubleSituation(context);
-    const oppBiedKleur = context.laatsteBiedingTegenstander?.kleur ?? (oppSuit ? CARDS_TO_BIED_KLEUR[oppSuit] : undefined);
-    const kanDouble = isInfoSituation && oppBiedKleur ? kanInformatiedoubletPlaatsen(hand, oppBiedKleur) : false;
+    const isInfoSituation = isInformationalDoubleSituationVoorTrace(context);
+    const oppBiedKleur =
+      context.laatsteBiedingTegenstander?.kleur ??
+      (oppSuit ? CARDS_TO_BIED_KLEUR[oppSuit] : undefined);
+    const kanDouble =
+      isInfoSituation && oppBiedKleur
+        ? kanInformatiedoubletPlaatsenVoorTrace(hand, oppBiedKleur)
+        : false;
     if (isInfoSituation && kanDouble) {
       consideredRules.push({
         ruleId: 'NBB_GROEN_4_INFODOUBLET',
-        ruleName: 'NBB Biedermeijer Groen 4 — Informatiedoublet (13+ HCP, kort in openingskleur, tolerantie)',
+        ruleName:
+          'NBB Biedermeijer Groen 4 — Informatiedoublet (13+ HCP, kort in openingskleur, tolerantie)',
         category: 'NBB_LESSON',
         matched: selectedBid.type === BodType.Double,
       });
@@ -274,22 +441,30 @@ export function createBiddingTrace(
         ruleName: 'NBB Biedermeijer Groen 4 — Informatiedoublet',
         category: 'NBB_LESSON',
         matched: false,
-        rejectionReason: handEval.hcp < 13
-          ? `Onvoldoende punten voor doublet (HCP ${handEval.hcp} < 13)`
-          : 'Geen geschikte verdeling (te lang in vijandelijke kleur of onvoldoende tolerantie)',
+        rejectionReason:
+          handEval.hcp < 13
+            ? `Onvoldoende punten voor doublet (HCP ${handEval.hcp} < 13)`
+            : 'Geen geschikte verdeling (te lang in vijandelijke kleur of onvoldoende tolerantie)',
       });
     }
   }
 
-  // --- Rule 3: NBB_GROEN_4_VOLG_NT (1SA-volgbod) ---
+  // --- Rule 3: NBB_GROEN_4_VOLG_NT ---
   if (heeftTegenstanderGeopend) {
-    const isVolgNtKandidaat = handEval.hcp >= 15 && handEval.hcp <= 17 && beoordeling.evenwichtig && handEval.hasStopperInOpponentSuit;
+    const isVolgNtKandidaat =
+      handEval.hcp >= 15 &&
+      handEval.hcp <= 17 &&
+      beoordeling.evenwichtig &&
+      handEval.hasStopperInOpponentSuit;
     if (isVolgNtKandidaat) {
       consideredRules.push({
         ruleId: 'NBB_GROEN_4_VOLG_NT',
         ruleName: 'NBB Biedermeijer Groen 4 — 1SA-volgbod (15-17 HCP, evenwichtig met stop)',
         category: 'NBB_LESSON',
-        matched: selectedBid.type === BodType.Bod && selectedBid.niveau === 1 && selectedBid.kleur === BiedKleur.SansAtout,
+        matched:
+          selectedBid.type === BodType.Bod &&
+          selectedBid.niveau === 1 &&
+          selectedBid.kleur === BiedKleur.SansAtout,
       });
     } else if (handEval.hcp >= 15 && handEval.hcp <= 17) {
       consideredRules.push({
@@ -304,20 +479,28 @@ export function createBiddingTrace(
     }
   }
 
-  // --- Rule 4: NBB_GROEN_3_VOLGBOD (Regel van Twee en Drie) ---
-  if (heeftTegenstanderGeopend && selectedBid.type !== BodType.Double && !(selectedBid.niveau === 1 && selectedBid.kleur === BiedKleur.SansAtout)) {
+  // --- Rule 4: NBB_GROEN_3_VOLGBOD ---
+  if (
+    heeftTegenstanderGeopend &&
+    selectedBid.type !== BodType.Double &&
+    !(selectedBid.niveau === 1 && selectedBid.kleur === BiedKleur.SansAtout)
+  ) {
     const volgbodMatch = selectedBid.type === BodType.Bod && handEval.longestSuitLength >= 5;
     consideredRules.push({
       ruleId: 'NBB_GROEN_3_VOLGBOD',
       ruleName: 'NBB Biedermeijer Groen 3 — Volgbod (Regel van Twee en Drie, 5+ kaart)',
       category: 'NBB_LESSON',
       matched: volgbodMatch,
-      rejectionReason: volgbodMatch ? undefined : 'Onvoldoende speelslagenkracht of geen 5+-kaart',
+      rejectionReason: volgbodMatch
+        ? undefined
+        : 'Onvoldoende speelslagenkracht of geen 5+-kaart',
     });
   }
 
   // --- Rule 5: CONV_LEBENSOHL ---
-  const tussenbod2Niveau = heeftTegenstanderGeopend ? bepaalTussenbodKleur(context) : null;
+  const tussenbod2Niveau = heeftTegenstanderGeopend
+    ? bepaalTussenbodKleurVoorTrace(context)
+    : null;
   if (tussenbod2Niveau) {
     consideredRules.push({
       ruleId: 'CONV_LEBENSOHL',
@@ -329,7 +512,9 @@ export function createBiddingTrace(
   }
 
   // --- Rule 6: CONV_WEAK_TWO_INTERFERENCE ---
-  const zwakkeTweeKleur = heeftTegenstanderGeopend ? bepaalZwakkeTweeKleur(context) : null;
+  const zwakkeTweeKleur = heeftTegenstanderGeopend
+    ? bepaalZwakkeTweeKleurVoorTrace(context)
+    : null;
   if (zwakkeTweeKleur) {
     consideredRules.push({
       ruleId: 'CONV_WEAK_TWO_INTERFERENCE',
@@ -340,7 +525,7 @@ export function createBiddingTrace(
     });
   }
 
-  // --- Rule 7: NBB_GROEN_2_RESPONDER_HERBIEDING ---
+  // --- Rule 7 & 8: NBB Herbiedingen ---
   const responderHerbiedingMatch = selectedBid.uitleg?.includes('NBB Biedermeijer Groen 2');
   if (responderHerbiedingMatch) {
     consideredRules.push({
@@ -351,9 +536,7 @@ export function createBiddingTrace(
     });
   }
 
-  // --- Rule 8: NBB_GROEN_1_OPENER_HERBIEDING ---
-  const openerHerbiedingSituatie = analyseerOpenerHerbiedingSituatie(context);
-  if (openerHerbiedingSituatie) {
+  if (analyseerOpenerHerbiedingVoorTrace(context)) {
     consideredRules.push({
       ruleId: 'NBB_GROEN_1_OPENER_HERBIEDING',
       ruleName: 'NBB Biedermeijer Groen 1 — Herbieding van de Openaar (minimum/medium/maximum)',
@@ -363,8 +546,9 @@ export function createBiddingTrace(
   }
 
   // --- Triggering Rule & Human Explanation ---
-  let triggeringRuleId = 'STANDARD';
-  let humanExplanation = `Bod ${formatBidToString(selectedBid)} gespeeld conform standaardregels.`;
+  let triggeringRuleId = selectedBid.analyse?.herkomst.regelId ?? 'STANDARD';
+  let humanExplanation =
+    selectedBid.uitleg ?? `Bod ${formatBidToString(selectedBid)} gespeeld conform standaardregels.`;
 
   if (selectedBid.type === BodType.Pas) {
     triggeringRuleId = 'STANDARD_PASS';
@@ -373,7 +557,7 @@ export function createBiddingTrace(
       bid: '1♣ / 1♦',
       reason: `Vereist minimaal 12 HCP (hand heeft ${handEval.hcp} HCP).`,
     });
-  } else if (selectedBid.type === BodType.Double) {
+  } else if (selectedBid.type === BodType.Double && !selectedBid.uitleg?.toLowerCase().includes('dont')) {
     triggeringRuleId = 'NBB_GROEN_4_INFODOUBLET';
     humanExplanation = `Informatiedoublet: ${handEval.hcp} HCP met kortheid in de openingskleur en tolerantie voor alle ongeboden kleuren.`;
     rejectedAlternativeBids.push({
@@ -397,7 +581,10 @@ export function createBiddingTrace(
       category: 'NBB_LESSON',
       matched: true,
     });
-  } else if (selectedBid.uitleg?.toLowerCase().includes('reversebod') || selectedBid.uitleg?.toLowerCase().includes('reverse')) {
+  } else if (
+    selectedBid.uitleg?.toLowerCase().includes('reversebod') ||
+    selectedBid.uitleg?.toLowerCase().includes('reverse')
+  ) {
     triggeringRuleId = 'NBB_BLAUW_1_OPENAAR_REVERSE';
     humanExplanation = selectedBid.uitleg;
     consideredRules.push({
@@ -420,8 +607,7 @@ export function createBiddingTrace(
     humanExplanation = `Volgbod ${formatBidToString(selectedBid)} gebaseerd op de Regel van Twee en Drie (${handEval.playTricks} speelslagen).`;
   }
 
-  // Zorg dat de winnende regel altijd expliciet in consideredRules staat
-  if (!consideredRules.some(r => r.ruleId === triggeringRuleId)) {
+  if (!consideredRules.some((r) => r.ruleId === triggeringRuleId)) {
     consideredRules.unshift({
       ruleId: triggeringRuleId,
       ruleName: triggeringRuleId,
@@ -449,7 +635,7 @@ export function createBiddingTrace(
 }
 
 /**
- * Voert kiesBieding uit en retourneert zowel het gekozen bod als de volledige BiddingTrace.
+ * Voert bepaalBieding (JSON-biedengine) uit en retourneert zowel het gekozen bod als de volledige BiddingTrace.
  */
 export function kiesBiedingMetTrace(
   hand: Hand,
@@ -458,13 +644,13 @@ export function kiesBiedingMetTrace(
   systeem?: BiedSysteemDefinitie,
   traceContext?: TraceContext
 ): { bid: Bieding; trace: BiddingTrace } {
-  const bid = kiesBieding(hand, context, opties, systeem);
-  const trace = createBiddingTrace(hand, context, bid, opties, systeem);
+  const { bod } = bepaalBieding(hand, context, systeem, opties);
+  const trace = createBiddingTrace(hand, context, bod, opties, systeem);
 
-  // In Developer Mode of Trainer Mode wordt de trace ook direct aan het bod gekoppeld
+  const resultBid: Bieding = { ...bod };
   if (traceContext?.developerMode || traceContext?.trainerMode) {
-    bid.trace = trace;
+    resultBid.trace = trace;
   }
 
-  return { bid, trace };
+  return { bid: resultBid, trace };
 }

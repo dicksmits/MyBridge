@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   BESCHIKBARE_BIEDSYSTEMEN,
   maakBiedSysteem,
-  kiesBieding,
+  bepaalBieding,
 } from '../src/engine/biddingEngine';
 import { BodType, Kleur as BiedKleur } from '../src/types/bidding';
 import type { Hand } from '../src/types/cards';
@@ -48,7 +48,7 @@ describe('Sessie 122 — Biedsysteem Opschoning & Familie-uitschakeling', () => 
 
   it('systeem opent 1SA met een 17 HCP gebalanceerde hand', () => {
     const sys = BESCHIKBARE_BIEDSYSTEMEN[0];
-    const bod = kiesBieding(
+    const bod = bepaalBieding(
       hand16Hcp,
       {
         biedverloop: [],
@@ -58,9 +58,8 @@ describe('Sessie 122 — Biedsysteem Opschoning & Familie-uitschakeling', () => 
         fase: 'opening',
         kwetsbaarheid: { wij: false, zij: false },
       },
-      undefined,
       sys
-    );
+    ).bod;
     expect(bod.type).toBe(BodType.Bod);
     expect(bod.niveau).toBe(1);
     expect(bod.kleur).toBe(BiedKleur.SansAtout);

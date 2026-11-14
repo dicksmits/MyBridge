@@ -1,0 +1,240 @@
+[
+  {
+    "id": "muiderberg_2h",
+    "naam": "Muiderberg 2♥",
+    "beschrijving": "Muiderberg 2♥: 5♥ en een 4+ minor, 6-10 HCP",
+    "familieId": "muiderberg",
+    "biedFase": "opening",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": {
+        "harten": { "min": 5, "max": 5 },
+        "schoppen": { "max": 4 }
+      },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2s",
+    "naam": "Muiderberg 2♠",
+    "beschrijving": "Muiderberg 2♠: 5♠ en een 4+ minor, 6-10 HCP",
+    "familieId": "muiderberg",
+    "biedFase": "opening",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": {
+        "schoppen": { "min": 5, "max": 5 },
+        "harten": { "max": 4 }
+      },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_2sa",
+    "naam": "Muiderberg 2SA Vraagbod",
+    "beschrijving": "2SA: Mancheforcing vraagbod naar de lage kleur van Muiderberg opener (15+ HCP)",
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 110,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_4h",
+    "naam": "Muiderberg 4♥ Manchebod",
+    "beschrijving": "4♥: Direct manchebod (eindbod) na Muiderberg (11+ HCP, 3+ ♥)",
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 105,
+    "condities": {
+      "hcp": { "min": 11, "max": 14 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_4s",
+    "naam": "Muiderberg 4♠ Manchebod",
+    "beschrijving": "4♠: Direct manchebod (eindbod) na Muiderberg (11+ HCP, 3+ ♠)",
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 105,
+    "condities": {
+      "hcp": { "min": 11, "max": 14 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_3h",
+    "naam": "Muiderberg 3♥ Barragebod",
+    "beschrijving": "3♥: Barrage/preëmptieve verhoging na Muiderberg (< 10 HCP, 3+ ♥)",
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 100,
+    "condities": {
+      "hcp": { "min": 0, "max": 9 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_3s",
+    "naam": "Muiderberg 3♠ Barragebod",
+    "beschrijving": "3♠: Barrage/preëmptieve verhoging na Muiderberg (< 10 HCP, 3+ ♠)",
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 100,
+    "condities": {
+      "hcp": { "min": 0, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_3c_na_2h",
+    "naam": "Muiderberg 3♣ Pass of corrigeer (na 2♥)",
+    "beschrijving": "3♣: Pass of corrigeer (steun voor de lage kleuren, geen ♥-fit)",
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": {
+        "harten": { "max": 2 },
+        "klaveren": { "min": 3 },
+        "ruiten": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_3c_na_2s",
+    "naam": "Muiderberg 3♣ Pass of corrigeer (na 2♠)",
+    "beschrijving": "3♣: Pass of corrigeer (steun voor de lage kleuren, geen ♠-fit)",
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": {
+        "schoppen": { "max": 2 },
+        "klaveren": { "min": 3 },
+        "ruiten": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_rebid_2sa_3d",
+    "naam": "Muiderberg Opener 3♦ na 2SA",
+    "beschrijving": "3♦: Toont 4+-kaart ruiten als tweede kleur na 2SA",
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 115,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } } },
+        { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } }
+      ]
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_rebid_2sa_3c",
+    "naam": "Muiderberg Opener 3♣ na 2SA",
+    "beschrijving": "3♣: Toont 4+-kaart klaveren als tweede kleur na 2SA",
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 114,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_rebid_3c_pas",
+    "naam": "Muiderberg Opener Pas op 3♣",
+    "beschrijving": "Pas op 3♣ (klaveren is tweede kleur)",
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 115,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-3C(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "max": 3 } } },
+        { "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "min": 4, "max": 4 } } },
+        { "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "max": 5 } } }
+      ]
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_rebid_3c_3d",
+    "naam": "Muiderberg Opener 3♦ correctie na 3♣",
+    "beschrijving": "3♦: Correctie naar ruiten (tweede kleur van opener)",
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 114,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-3C(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

@@ -2,13 +2,14 @@
   {
     "id": "overcall-1sa",
     "naam": "1SA Volgbod (15-18 HCP)",
-    "beschrijving": "1SA volgbod na een opening van tegenstander met 15-18 HCP en evenwichtige verdeling",
+    "beschrijving": "1SA volgbod na een opening van tegenstander met 15-18 HCP en evenwichtige verdeling en stopper",
     "familieId": "opening-1sa",
     "biedFase": "volgbod",
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 15, "max": 18 },
       "verdeling": ["4333", "4432", "5332"],
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)$"
     },
     "bod": "1SA",
@@ -67,12 +68,63 @@
     "standaardActief": true
   },
   {
+    "id": "overcall-2h",
+    "naam": "2♥ Volgbod (10-16 HCP, 5+ ♥)",
+    "beschrijving": "Kleurvolgbod op 2-niveau na 1♠ opening met 10-16 HCP en solide 5+ kaart harten (min. 2 honneurs)",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 10, "max": 16 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-2d",
+    "naam": "2♦ Volgbod (10-16 HCP, 5+ ♦)",
+    "beschrijving": "Kleurvolgbod op 2-niveau na 1♥/1♠ opening met 10-16 HCP en solide 5+ kaart ruiten (min. 2 honneurs)",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 10, "max": 16 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-2c",
+    "naam": "2♣ Volgbod (10-16 HCP, 5+ ♣)",
+    "beschrijving": "Kleurvolgbod op 2-niveau na 1♦/1♥/1♠ opening met 10-16 HCP en solide 5+ kaart klaveren (min. 2 honneurs)",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 10, "max": 16 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "takeout-double-na-1c",
     "naam": "Informatiedoublet na 1♣",
     "beschrijving": "Take-out doublet na 1♣ opening van tegenstander: 12+ HCP, kort in klaveren en 3+ steun in overige kleuren",
     "familieId": "informatiedoublet",
     "biedFase": "competitief",
-    "prioriteit": 78,
+    "prioriteit": 82,
     "condities": {
       "hcp": { "min": 12, "max": 22 },
       "kleurLengte": {
@@ -93,7 +145,7 @@
     "beschrijving": "Take-out doublet na 1♦ opening van tegenstander: 12+ HCP, kort in ruiten en 3+ steun in overige kleuren",
     "familieId": "informatiedoublet",
     "biedFase": "competitief",
-    "prioriteit": 78,
+    "prioriteit": 82,
     "condities": {
       "hcp": { "min": 12, "max": 22 },
       "kleurLengte": {
@@ -114,7 +166,7 @@
     "beschrijving": "Take-out doublet na 1♥ opening van tegenstander: 12+ HCP, kort in harten en 4+ schoppen met steun in lage kleuren",
     "familieId": "informatiedoublet",
     "biedFase": "competitief",
-    "prioriteit": 78,
+    "prioriteit": 82,
     "condities": {
       "hcp": { "min": 12, "max": 22 },
       "kleurLengte": {
@@ -135,7 +187,7 @@
     "beschrijving": "Take-out doublet na 1♠ opening van tegenstander: 12+ HCP, kort in schoppen en 4+ harten met steun in lage kleuren",
     "familieId": "informatiedoublet",
     "biedFase": "competitief",
-    "prioriteit": 78,
+    "prioriteit": 82,
     "condities": {
       "hcp": { "min": 12, "max": 22 },
       "kleurLengte": {
@@ -151,54 +203,283 @@
     "standaardActief": true
   },
   {
-    "id": "overcall-2h",
-    "naam": "2♥ Volgbod (10-16 HCP, 5+ ♥)",
-    "beschrijving": "Kleurvolgbod op 2-niveau na 1♠ opening met 10-16 HCP en solide 5+ kaart harten (min. 2 honneurs)",
-    "familieId": "volgbieden",
-    "biedFase": "volgbod",
+    "id": "info-double-antwoord-3sa",
+    "naam": "Antwoord op Informatiedoublet: 3SA",
+    "beschrijving": "Manchebod 3SA na partner's informatiedoublet (13+ HCP met stopper in vijandelijke kleur)",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 13, "max": 20 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-X(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-2sa",
+    "naam": "Antwoord op Informatiedoublet: 2SA (10-12 HCP)",
+    "beschrijving": "Inviterend 2SA na partner's informatiedoublet (10-12 HCP met stopper)",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-X(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-1sa",
+    "naam": "Antwoord op Informatiedoublet: 1SA (6-9 HCP)",
+    "beschrijving": "Natuurlijk 1SA antwoord na partner's informatiedoublet (6-9 HCP met stopper)",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-X(-PAS)?$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-sprong-2s",
+    "naam": "Antwoord op Informatiedoublet: Sprong 2♠ (9-11 HCP)",
+    "beschrijving": "Inviterende sprong naar 2♠ na partner's informatiedoublet (9-11 HCP, 4+ ♠)",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
     "prioriteit": 83,
     "condities": {
-      "hcp": { "min": 10, "max": 16 },
-      "kleurLengte": { "harten": { "min": 5 } },
-      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
-      "biedverloopPatroon": "^(PAS-)*1S$"
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-sprong-2h",
+    "naam": "Antwoord op Informatiedoublet: Sprong 2♥ (9-11 HCP)",
+    "beschrijving": "Inviterende sprong naar 2♥ na partner's informatiedoublet (9-11 HCP, 4+ ♥)",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-X(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-1h",
+    "naam": "Antwoord op Informatiedoublet: 1♥",
+    "beschrijving": "Goedkoopste 4-kaart hoge kleur 1♥ na partner's informatiedoublet (0-8 HCP)",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-X(-PAS)?$"
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-1s",
+    "naam": "Antwoord op Informatiedoublet: 1♠",
+    "beschrijving": "Goedkoopste 4-kaart schoppen 1♠ na partner's informatiedoublet (0-8 HCP)",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X(-PAS)?$"
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-2h-na-1s",
+    "naam": "Antwoord op Informatiedoublet: 2♥ na 1♠",
+    "beschrijving": "Antwoord 2♥ met 4+ harten na informatiedoublet op 1♠",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 77,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-X(-PAS)?$"
     },
     "bod": "2H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
-    "id": "overcall-2d",
-    "naam": "2♦ Volgbod (10-16 HCP, 5+ ♦)",
-    "beschrijving": "Kleurvolgbod op 2-niveau na 1♥/1♠ opening met 10-16 HCP en solide 5+ kaart ruiten (min. 2 honneurs)",
-    "familieId": "volgbieden",
-    "biedFase": "volgbod",
-    "prioriteit": 82,
+    "id": "info-double-antwoord-1d",
+    "naam": "Antwoord op Informatiedoublet: 1♦",
+    "beschrijving": "Goedkoopste lage kleur 1♦ na informatiedoublet op 1♣",
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 76,
     "condities": {
-      "hcp": { "min": 10, "max": 16 },
-      "kleurLengte": { "ruiten": { "min": 5 } },
-      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
-      "biedverloopPatroon": "^(PAS-)*(1H|1S)$"
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-X(-PAS)?$"
     },
-    "bod": "2D",
+    "bod": "1D",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
-    "id": "overcall-2c",
-    "naam": "2♣ Volgbod (10-16 HCP, 5+ ♣)",
-    "beschrijving": "Kleurvolgbod op 2-niveau na 1♦/1♥/1♠ opening met 10-16 HCP en solide 5+ kaart klaveren (min. 2 honneurs)",
+    "id": "advancer-steun-3s",
+    "naam": "Advancer inviterende steun 3♠ na 1♠ volgbod",
+    "beschrijving": "Advancer steunt partner's 1♠ volgbod met 10-12 HCP en 3+ ♠",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-2s",
+    "naam": "Advancer steun 2♠ na 1♠ volgbod",
+    "beschrijving": "Advancer steunt partner's 1♠ volgbod met 6-9 HCP en 3+ ♠",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-3h",
+    "naam": "Advancer inviterende steun 3♥ na 1♥/2♥ volgbod",
+    "beschrijving": "Advancer steunt partner's 1♥/2♥ volgbod met 10-12 HCP en 3+ ♥",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1S)-(1H|2H)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-2h",
+    "naam": "Advancer steun 2♥ na 1♥ volgbod",
+    "beschrijving": "Advancer steunt partner's 1♥ volgbod met 6-9 HCP en 3+ ♥",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "competitief-steun-2s-na-tussenbod",
+    "naam": "Competitieve steun 2♠ na tussenbod",
+    "beschrijving": "Partner opent 1♠, tegenstander intervenieert, antwoordende hand steunt met 3+ ♠ en 6-10 HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(X|2C|2R|2D|2H)$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "competitief-steun-2h-na-tussenbod",
+    "naam": "Competitieve steun 2♥ na tussenbod",
+    "beschrijving": "Partner opent 1♥, tegenstander intervenieert, antwoordende hand steunt met 3+ ♥ en 6-10 HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(X|1S|2C|2R|2D)$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "leaping-lebensohl-4c-harten",
+    "naam": "Leaping Lebensohl 4♣ (♣ + andere major)",
+    "beschrijving": "Leaping Michaels / Lebensohl 4♣ tegen vijandelijke zwakke 2♦/2♥/2♠ (14+ HCP, 5-5)",
     "familieId": "volgbieden",
     "biedFase": "volgbod",
-    "prioriteit": 81,
+    "prioriteit": 89,
     "condities": {
-      "hcp": { "min": 10, "max": 16 },
+      "hcp": { "min": 14, "max": 37 },
       "kleurLengte": { "klaveren": { "min": 5 } },
-      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
-      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)$"
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 5 } } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS-PAS)?$"
     },
-    "bod": "2C",
-    "forcingStatus": "non-forcing",
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "leaping-lebensohl-4d-harten",
+    "naam": "Leaping Lebensohl 4♦ (♦ + andere major)",
+    "beschrijving": "Leaping Michaels 4♦ tegen vijandelijke zwakke 2♥/2♠ (14+ HCP, 5-5)",
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 5 } } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
     "standaardActief": true
   }
 ]

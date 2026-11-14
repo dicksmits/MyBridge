@@ -291,5 +291,11 @@ Status: actief
 Bron: sessie 110
 Besluit: Gemengde controlebiedingen (cuebids) worden uitgesloten in `isCuebodSituation` na een opener reverse + limietbod op 3-niveau (`1♦ - 1♠ - 2♥ - 3♥`).
 Reden: Antwoorder is gelimiteerd op 8–9 HCP; met 18–19 HCP ontbreekt slemkracht en moet openaar direct `4♥` bieden.
+
+### BID-S128-1
+Status: actief
+Bron: sessie 128
+Besluit: `dont` is als aparte JSON-familie met `standaardActief: false` opgenomen naast `multi-landy` (Blauw aan, Groen/ACOL uit).
+Reden: Gebruikers kunnen DONT desgewenst activeren in `ConventionManagerView` zonder het standaard Multi-Landy profiel te verstoren.
 <!-- END GENERATED DECISIONS -->
 

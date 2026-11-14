@@ -22,7 +22,10 @@
     "reverse": true,
     "vierde-kleur": true,
     "lebensohl": true,
-    "multi-landy": true
+    "multi-landy": true,
+    "dont": false,
+    "kwantitatief-4sa": true,
+    "gemengde-cuebids": true
   },
-  "disabledRuleIds": ["opening-1sa-12-14", "rebid-opener-1sa-15-17"]
+  "disabledRuleIds": ["opening-1sa-12-14", "rebid-opener-1sa-15-17", "opening-1s-4krt", "opening-1h-4krt"]
 }

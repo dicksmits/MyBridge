@@ -35,6 +35,26 @@ export function evaluerenConditie(
     if (conditie.totaalPunten.max !== undefined && totaal > conditie.totaalPunten.max) return false;
   }
 
+  // 2b. ZarPunten
+  if (conditie.zarPunten) {
+    const zar = beoord.zarPunten;
+    if (conditie.zarPunten.min !== undefined && zar < conditie.zarPunten.min) return false;
+    if (conditie.zarPunten.max !== undefined && zar > conditie.zarPunten.max) return false;
+  }
+
+  // 2c. Aantal Azen en Heren (voor Blackwood/Gerber/Heren-vraag)
+  if (conditie.aantalAzen) {
+    const azen = h.filter((c) => c.rang === Rang.Aas).length;
+    if (conditie.aantalAzen.min !== undefined && azen < conditie.aantalAzen.min) return false;
+    if (conditie.aantalAzen.max !== undefined && azen > conditie.aantalAzen.max) return false;
+  }
+
+  if (conditie.aantalHeren) {
+    const heren = h.filter((c) => c.rang === Rang.Heer).length;
+    if (conditie.aantalHeren.min !== undefined && heren < conditie.aantalHeren.min) return false;
+    if (conditie.aantalHeren.max !== undefined && heren > conditie.aantalHeren.max) return false;
+  }
+
   // 3. Verdeling / Vorm
   if (conditie.verdeling && conditie.verdeling.length > 0) {
     const vorm = beoord.vorm;
@@ -171,7 +191,7 @@ function normalizeKleur(key: string): Kleur | null {
   return null;
 }
 
-function heeftStopperInKleur(hand: Hand, kleur: Kleur): boolean {
+export function heeftStopperInKleur(hand: Hand, kleur: Kleur): boolean {
   const inKleur = hand.filter((c) => c.kleur === kleur);
   const len = inKleur.length;
   if (len === 0) return false;

@@ -45,5 +45,11 @@ Status: actief
 Bron: sessie 96
 Besluit: package.json verschilt bewust tussen de lokale tree en AI Studio; scriptwijzigingen worden handmatig overgenomen.
 Reden: lokaal bewust conservatieve toolchain (Vite 5.4, TypeScript 5.6, Vitest 2), zie HANDOFF §5.
+
+### PRC-S128-1
+Status: actief
+Bron: sessie 128
+Besluit: Deel B6 — Verwijdering van 21 verouderde legacy-testbestanden (o.a. `convention-landy-dont.test.ts` en directe tests op verwijderde `kiesBieding`/`./conventions/*`-exports) en omzetting van 3 behouden tests (`convention-manager-view`, `bidding-cleanup-families`, `sessie-62-bidding-bugfix`) naar `bepaalBieding(...).bod`.
+Reden: De geteste legacy-API's bestaan niet meer en alle bridge-semantiek (DONT, Multi-Landy, Lebensohl, Reverse, 4e kleur, Blackwood/Gerber, volgbiedingen, Stayman/Jacoby, Zar) wordt nu rechtstreeks gedekt door `json-bidding-phase3a/3b/4/5/6.test.ts` en de behouden integratietests.
 <!-- END GENERATED DECISIONS -->
 

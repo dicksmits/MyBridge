@@ -12,7 +12,6 @@ export type { BiedAnalyse, BiedHerkomst };
 import { Kleur as CardsKleur, type Hand, type HandBeoordeling } from '../types/cards';
 import { evaluerenHand } from './evaluator';
 import {
-  evalueerRegel,
   getActiefBiedSysteem,
   getActiefJsonSysteem,
   vindMatchendeJsonRegel,
@@ -34,6 +33,11 @@ const KLEUR_NAMEN: Record<BiedKleur, string> = {
   [BiedKleur.SansAtout]: 'Sans Atout',
 };
 
+const FAMILIE_NAAM_ALIASSEN: Record<string, string> = {
+  stayman: '1SA-Behandeling',
+  'jacoby-transfers': '1SA-Behandeling',
+};
+
 /**
  * Converteert een BiedKleur naar CardsKleur voor handevaluatie.
  */
@@ -53,24 +57,9 @@ function biedKleurNaarCardsKleur(kleur?: BiedKleur): CardsKleur | undefined {
   }
 }
 
-import {
-  analyseerOpenerHerbiedingSituatie,
-  bepaalNbbOpenerHerbieding,
-} from './conventions/nbbOpenerRebid';
-import {
-  analyseerResponderHerbiedingSituatie,
-  bepaalNbbResponderHerbieding,
-} from './conventions/nbbResponderRebid';
-import {
-  analyseerVolgbodSituatie,
-  bepaalNbbVolgbod,
-  bepaalNbbAdvancerBod,
-} from './conventions/nbbOvercallRules';
-import { isInformationalDoubleSituation } from './conventions/informationalDouble';
-
 /**
  * Bepaalt de 3-laags herkomst en besluitvorming van een uitgebracht bod
- * conform de architectuur van Module 3 (Biedsysteem, Conventiefamilie, Atomaire Regel).
+ * via de JSON-biedregelbibliotheek en WBF-basiscriteria.
  */
 export function bepaalBiedHerkomst(
   bod: Bieding,
@@ -79,7 +68,6 @@ export function bepaalBiedHerkomst(
   systeem: BiedSysteemDefinitie,
   beoordeling: HandBeoordeling
 ): BiedHerkomst {
-  // Vul actuele partner-bieding automatisch aan indien niet expliciet meegegeven
   let partnerBod = context.laatsteBiedingPartner;
   if (!partnerBod && context.biedverloop && context.biedverloop.length > 0) {
     for (let i = context.biedverloop.length - 1; i >= 0; i--) {
@@ -97,242 +85,7 @@ export function bepaalBiedHerkomst(
     fase: context.fase ?? context.ronde ?? (context.biedverloop?.length === 1 ? 'eerste_antwoord' : 'opening'),
   };
 
-  // 0. Controleer NBB Herbieding van de Openaar situaties
-  const nbbSituatie = analyseerOpenerHerbiedingSituatie(effectieveContext);
-  if (nbbSituatie) {
-    const nbbBod = bepaalNbbOpenerHerbieding(hand, effectieveContext);
-    if (
-      nbbBod &&
-      nbbBod.type === bod.type &&
-      nbbBod.niveau === bod.niveau &&
-      nbbBod.kleur === bod.kleur
-    ) {
-      return {
-        type: nbbBod.alert ? 'conventie' : 'natuurlijk',
-        regelId: 'nbb_opener_herbieding',
-        regelNaam: 'Herbieding van de openaar',
-        familieId: 'nbb_opener_herbieding',
-        familieNaam: 'NBB Biedermeijer Groen 1',
-        beschrijving: bod.uitleg ?? nbbBod.uitleg ?? 'NBB Biedermeijer Groen 1: Herbieding van de openaar',
-        niveau: 1,
-      };
-    }
-    if (bod.type === BodType.Bod) {
-      return {
-        type: bod.alert ? 'conventie' : 'natuurlijk',
-        regelId: 'nbb_opener_herbieding',
-        regelNaam: bod.alert ? 'Reversebod (NBB)' : 'Herbieding van de openaar',
-        familieId: 'nbb_opener_herbieding',
-        familieNaam: 'NBB Biedermeijer Groen 1',
-        beschrijving:
-          bod.uitleg ??
-          `NBB Biedermeijer Groen 1: Herbieding van de openaar (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
-        niveau: 1,
-      };
-    }
-  }
-
-  // 0b. Controleer NBB Herbieding van de Antwoordende Hand (Tweede bijbod) situaties
-  const nbbRespSituatie = analyseerResponderHerbiedingSituatie(effectieveContext);
-  if (nbbRespSituatie) {
-    const nbbBod = bepaalNbbResponderHerbieding(hand, effectieveContext);
-    if (
-      nbbBod &&
-      nbbBod.type === bod.type &&
-      (bod.type === BodType.Pas ||
-        (nbbBod.niveau === bod.niveau && nbbBod.kleur === bod.kleur))
-    ) {
-      return {
-        type: nbbBod.alert ? 'conventie' : 'natuurlijk',
-        regelId: 'nbb_responder_herbieding',
-        regelNaam: 'Herbieding van de antwoordende hand (tweede bijbod)',
-        familieId: 'nbb_responder_herbieding',
-        familieNaam: 'NBB Biedermeijer Groen 2',
-        beschrijving: bod.uitleg ?? nbbBod.uitleg ?? 'NBB Biedermeijer Groen 2: Tweede bijbod van de antwoordende hand',
-        niveau: 1,
-      };
-    }
-    if (bod.type === BodType.Bod) {
-      return {
-        type: bod.alert ? 'conventie' : 'natuurlijk',
-        regelId: 'nbb_responder_herbieding',
-        regelNaam: bod.alert ? 'Vierde Kleur / Conventie (NBB)' : 'Tweede bijbod (NBB)',
-        familieId: 'nbb_responder_herbieding',
-        familieNaam: 'NBB Biedermeijer Groen 2',
-        beschrijving:
-          bod.uitleg ??
-          `NBB Biedermeijer Groen 2: Tweede bijbod van de antwoordende hand (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
-        niveau: 1,
-      };
-    }
-    if (bod.type === BodType.Pas) {
-      return {
-        type: 'natuurlijk',
-        regelId: 'nbb_responder_herbieding_pas',
-        regelNaam: 'Pas (Tweede bijbod NBB)',
-        familieId: 'nbb_responder_herbieding',
-        familieNaam: 'NBB Biedermeijer Groen 2',
-        beschrijving: bod.uitleg ?? 'NBB Biedermeijer Groen 2: Pas als tweede bijbod van de antwoordende hand',
-        niveau: 1,
-      };
-    }
-  }
-
-  // 0d. Controleer NBB Informatiedoublet & 1SA-volgbod (NBB Biedermeijer Groen 4)
-  if (bod.type === BodType.Double) {
-    return {
-      type: 'conventie',
-      regelId: 'nbb_informatiedoublet',
-      regelNaam: 'Informatiedoublet (NBB)',
-      familieId: 'nbb_informatiedoublet',
-      familieNaam: 'NBB Biedermeijer Groen 4',
-      beschrijving:
-        bod.uitleg ??
-        'NBB Biedermeijer Groen 4: Informatiedoublet (13+ punten, openingskracht, kort in openingskleur, tolerantie)',
-      niveau: 1,
-    };
-  }
-
-  const isVolgbod1SA =
-    bod.niveau === 1 &&
-    bod.kleur === BiedKleur.SansAtout &&
-    (bod.uitleg?.toLowerCase().includes('1sa-volgbod') ||
-      (effectieveContext.ronde === 'volgbod' &&
-        effectieveContext.biedverloop?.some(
-          (b) => b.type === BodType.Bod && b.kleur !== BiedKleur.SansAtout
-        )));
-
-  if (isVolgbod1SA) {
-    return {
-      type: 'conventie',
-      regelId: 'nbb_1sa_volgbod',
-      regelNaam: '1SA-volgbod (NBB)',
-      familieId: 'nbb_informatiedoublet',
-      familieNaam: 'NBB Biedermeijer Groen 4',
-      beschrijving:
-        bod.uitleg ??
-        'NBB Biedermeijer Groen 4: 1SA-volgbod (15-17 HCP, evenwichtig, met stop in de geopende kleur)',
-      niveau: 1,
-    };
-  }
-
-  if (isInformationalDoubleSituation(effectieveContext)) {
-    const isCuebod = bod.alert || bod.uitleg?.toLowerCase().includes('cuebod');
-    return {
-      type: isCuebod ? 'conventie' : 'natuurlijk',
-      regelId: 'nbb_antwoord_informatiedoublet',
-      regelNaam: isCuebod ? 'Cuebod (NBB)' : 'Antwoord op informatiedoublet (NBB)',
-      familieId: 'nbb_informatiedoublet',
-      familieNaam: 'NBB Biedermeijer Groen 4',
-      beschrijving:
-        bod.uitleg ??
-        `NBB Biedermeijer Groen 4: Antwoord op informatiedoublet (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
-      niveau: 1,
-    };
-  }
-
-  // 0c. Controleer NBB Volgbiedingen en Antwoorden (NBB Biedermeijer Groen 3) situaties
-  const nbbVolgSituatie = analyseerVolgbodSituatie(effectieveContext);
-  if (nbbVolgSituatie) {
-    if (
-      nbbVolgSituatie.isAdvancer &&
-      nbbVolgSituatie.partnerKleur === BiedKleur.SansAtout
-    ) {
-      const isStaymanCuebod = bod.alert || bod.uitleg?.toLowerCase().includes('stayman');
-      return {
-        type: isStaymanCuebod ? 'conventie' : 'natuurlijk',
-        regelId: 'nbb_reactie_1sa_volgbod',
-        regelNaam: isStaymanCuebod ? 'Cuebod Stayman na 1SA-volgbod (NBB)' : 'Reactie op 1SA-volgbod (NBB)',
-        familieId: 'nbb_informatiedoublet',
-        familieNaam: 'NBB Biedermeijer Groen 4',
-        beschrijving:
-          bod.uitleg ??
-          `NBB Biedermeijer Groen 4: Reactie op 1SA-volgbod (${bod.niveau ?? ''}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
-        niveau: 1,
-      };
-    }
-    const nbbBod = nbbVolgSituatie.isAdvancer
-      ? bepaalNbbAdvancerBod(hand, effectieveContext)
-      : bepaalNbbVolgbod(hand, effectieveContext);
-
-    if (
-      nbbBod &&
-      nbbBod.type === bod.type &&
-      (bod.type === BodType.Pas ||
-        (nbbBod.niveau === bod.niveau && nbbBod.kleur === bod.kleur))
-    ) {
-      return {
-        type: nbbBod.alert ? 'conventie' : 'natuurlijk',
-        regelId: 'nbb_volgbod',
-        regelNaam: nbbVolgSituatie.isAdvancer ? 'Antwoord op volgbod (NBB)' : 'Volgbod (NBB)',
-        familieId: 'nbb_volgboden',
-        familieNaam: 'NBB Biedermeijer Groen 3',
-        beschrijving:
-          bod.uitleg ??
-          nbbBod.uitleg ??
-          (nbbVolgSituatie.isAdvancer
-            ? 'NBB Biedermeijer Groen 3: Antwoord op volgbod'
-            : 'NBB Biedermeijer Groen 3: Volgbod conform de regel van twee en drie'),
-        niveau: 1,
-      };
-    }
-    if (bod.type === BodType.Bod) {
-      return {
-        type: bod.alert ? 'conventie' : 'natuurlijk',
-        regelId: 'nbb_volgbod',
-        regelNaam: bod.alert ? 'Cuebid / Conventie (NBB)' : 'Volgbod (NBB)',
-        familieId: 'nbb_volgboden',
-        familieNaam: 'NBB Biedermeijer Groen 3',
-        beschrijving:
-          bod.uitleg ??
-          `NBB Biedermeijer Groen 3: ${
-            nbbVolgSituatie.isAdvancer ? 'Antwoord op volgbod' : 'Volgbod'
-          } (${bod.niveau}${bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : ''})`,
-        niveau: 1,
-      };
-    }
-    if (bod.type === BodType.Pas) {
-      return {
-        type: 'natuurlijk',
-        regelId: 'nbb_volgbod_pas',
-        regelNaam: 'Pas (Regel van twee en drie NBB)',
-        familieId: 'nbb_volgboden',
-        familieNaam: 'NBB Biedermeijer Groen 3',
-        beschrijving:
-          bod.uitleg ??
-          'NBB Biedermeijer Groen 3: Pas (onvoldoende speelslagenkracht volgens de regel van twee en drie)',
-        niveau: 1,
-      };
-    }
-  }
-
-  // 1. Zoek eerst of een ingeschakelde conventieregel uit het actieve systeem dit bod verklaart
-  for (const familie of systeem.families) {
-    if (!familie.ingeschakeld) {
-      continue;
-    }
-    for (const regel of familie.regels) {
-      if (
-        regel.bod.type === bod.type &&
-        regel.bod.niveau === bod.niveau &&
-        regel.bod.kleur === bod.kleur
-      ) {
-        if (evalueerRegel(regel, hand, effectieveContext)) {
-          return {
-            type: 'conventie',
-            regelId: regel.id,
-            regelNaam: regel.naam,
-            familieId: familie.id,
-            familieNaam: familie.naam,
-            beschrijving: regel.beschrijving ?? regel.naam,
-            niveau: 1,
-          };
-        }
-      }
-    }
-  }
-
-  // 2. Pas-besluiten conform WBF Law 18A
+  // 1. Pas-besluiten conform WBF Law 18A
   if (bod.type === BodType.Pas) {
     const fase = context.ronde ?? context.fase ?? 'opening';
     let beschrijving = 'Pas conform WBF Law 18A';
@@ -357,7 +110,7 @@ export function bepaalBiedHerkomst(
     };
   }
 
-  // 3. Redouble
+  // 2. Redouble (WBF Law 19)
   if (bod.type === BodType.Redouble) {
     return {
       type: 'tactisch',
@@ -368,11 +121,42 @@ export function bepaalBiedHerkomst(
     };
   }
 
-  // 4. Natuurlijke biedingen (WBF Law 18E)
+  // 3. Zoek de matchende JSON-biedregel uit de declaratieve bibliotheek
+  const jsonSysteem = getActiefJsonSysteem();
+  const isActief = systeem?.id && jsonSysteem?.id !== systeem.id ? systeem : jsonSysteem;
+  const jsonMatch =
+    vindMatchendeJsonRegel(bod, hand, effectieveContext, jsonSysteem) ??
+    vindMatchendeJsonRegel(bod, hand, effectieveContext, isActief);
+
+  if (jsonMatch) {
+    const isNatuurlijkeOpening =
+      jsonMatch.familieId === 'opening-1-kleur' || jsonMatch.familieId === 'opening-1sa';
+    const isPreempt = jsonMatch.familieId === 'preempts' || jsonMatch.familieId === 'zwakke-twee';
+    const isConventioneel =
+      Boolean(bod.alert) ||
+      (!isNatuurlijkeOpening && !isPreempt && jsonMatch.familieId !== 'herbiedingen');
+
+    return {
+      type: isPreempt ? 'tactisch' : isConventioneel ? 'conventie' : 'natuurlijk',
+      regelId: jsonMatch.regelId,
+      regelNaam: jsonMatch.regelNaam,
+      familieId: jsonMatch.familieId,
+      familieNaam: FAMILIE_NAAM_ALIASSEN[jsonMatch.familieId] ?? jsonMatch.familieNaam,
+      systeemId: jsonMatch.systeemId,
+      systeemNaam: jsonMatch.systeemNaam,
+      beschrijving:
+        bod.uitleg ??
+        (isNatuurlijkeOpening
+          ? `${jsonMatch.regelNaam}: ${jsonMatch.beschrijving}`
+          : jsonMatch.beschrijving),
+      niveau: 1,
+    };
+  }
+
+  // 4. Natuurlijke biedingen (WBF Law 18E fallback voor handmatige analyse)
   const symbool = bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : '';
   const kleurNaam = bod.kleur ? KLEUR_NAMEN[bod.kleur] : '';
 
-  // 1SA opening
   if (bod.niveau === 1 && bod.kleur === BiedKleur.SansAtout) {
     return {
       type: 'natuurlijk',
@@ -384,7 +168,6 @@ export function bepaalBiedHerkomst(
     };
   }
 
-  // Preëmptief 3-niveau bod
   if (bod.niveau === 3 && bod.kleur && bod.kleur !== BiedKleur.SansAtout) {
     return {
       type: 'tactisch',
@@ -395,7 +178,6 @@ export function bepaalBiedHerkomst(
     };
   }
 
-  // Natuurlijke 5-kaart hoog (1♠ of 1♥)
   if (
     bod.niveau === 1 &&
     (bod.kleur === BiedKleur.Schoppen || bod.kleur === BiedKleur.Harten)
@@ -409,7 +191,6 @@ export function bepaalBiedHerkomst(
     };
   }
 
-  // Natuurlijke lage kleur (1♦ of 1♣)
   if (
     bod.niveau === 1 &&
     (bod.kleur === BiedKleur.Ruiten || bod.kleur === BiedKleur.Klaveren)
@@ -423,12 +204,11 @@ export function bepaalBiedHerkomst(
     };
   }
 
-  // Algemene natuurlijke fallback
   return {
-    type: 'natuurlijk',
-    regelNaam: `Bod ${bod.niveau}${symbool}`,
+    type: bod.alert ? 'conventie' : 'natuurlijk',
+    regelNaam: bod.uitleg ?? `Bod ${bod.niveau ?? ''}${symbool}`,
     familieNaam: 'Natuurlijke Basissystemen',
-    beschrijving: `Natuurlijk bod ${bod.niveau}${symbool} (${kleurNaam}) conform WBF Law 18E`,
+    beschrijving: bod.uitleg ?? `Natuurlijk bod ${bod.niveau ?? ''}${symbool} (${kleurNaam}) conform WBF Law 18E`,
     niveau: 1,
   };
 }
@@ -445,7 +225,6 @@ export function genereerBiedAnalyse(
 ): BiedAnalyse {
   const effectiefSysteem = systeem ?? getActiefBiedSysteem();
 
-  // Bepaal eventuele fitkleur voor Goren fitpunten
   const fitKleur =
     biedKleurNaarCardsKleur(bod.kleur) ??
     biedKleurNaarCardsKleur(context.laatsteBiedingPartner?.kleur);
