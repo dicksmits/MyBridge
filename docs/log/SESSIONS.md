@@ -142,5 +142,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 122 | Subproject Biedsystemen (Fase 1b) — Opschoning & Consolideren Bied-engine en Beheerscherm | engine | 3 | – |
 | 123 | Subproject Biedsystemen (Fase 2) — JSON-Schema, Generieke ConditionEvaluator & Validator | engine | 5 | – |
 | 124 | Subproject Biedsystemen (Fase 3a) — Migratie Openingen, Antwoorden & Basissystemen naar JSON | engine | 4 | – |
+| 125 | Subproject Biedsystemen (Fase 3b) — JSON Bibliotheekuitbreiding, Engine-koppeling & Deal-integriteit Hotfix | engine | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -11,9 +11,17 @@ import {
   type ConventieFamilie,
   type BiedSysteemDefinitie,
   type BiedSysteemBasisParameters,
+  type BiedAnalyse,
 } from '../types/bidding';
 import { Kleur as CardsKleur, type Hand } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
+import type { BiedSysteem } from './biddingSchema';
+import { bepaalBiedingMetJSON } from './jsonBiddingEngine';
+import {
+  ALLE_BASIS_FAMILIES,
+  ALLE_BASIS_REGELS,
+  INGEBOUWDE_JSON_SYSTEMEN,
+} from '../data/bidding';
 import {
   evaluerenHand,
   berekenHcp,
@@ -1331,6 +1339,204 @@ export function kiesBieding(
   }
 
   return { type: BodType.Pas };
+}
+
+export interface BiedBeslissingMetAnalyse {
+  bod: Bieding;
+  analyse: BiedAnalyse;
+}
+
+const SPELER_NAAM_MAP: Record<Speler, BiedAnalyse['speler']> = {
+  north: 'Noord',
+  east: 'Oost',
+  south: 'Zuid',
+  west: 'West',
+};
+
+const LEGACY_NAAR_JSON_SYSTEEM_ID: Record<string, string> = {
+  biedermeijer_rood: 'nbb-biedermeijer-groen',
+  acol: 'acol-standaard',
+};
+
+/**
+ * Converteert een JSON-bodnotatie (bijv. "1SA", "4SA", "2C", "2D", "PAS", "X", "XX") naar een Bieding-object.
+ */
+export function parseJsonBodNaarBieding(
+  bodStr: string,
+  alert?: boolean,
+  uitleg?: string
+): Bieding {
+  const trimmed = bodStr.trim().toUpperCase();
+  const baseExtras = {
+    ...(alert !== undefined ? { alert } : {}),
+    ...(uitleg ? { uitleg } : {}),
+  };
+
+  if (trimmed === 'PAS' || trimmed === 'PASS') {
+    return { type: BodType.Pas, ...baseExtras };
+  }
+  if (trimmed === 'X' || trimmed === 'DBL') {
+    return { type: BodType.Double, ...baseExtras };
+  }
+  if (trimmed === 'XX' || trimmed === 'RDBL') {
+    return { type: BodType.Redouble, ...baseExtras };
+  }
+
+  const match = /^([1-7])(SA|NT|S|H|R|D|C|K)$/.exec(trimmed);
+  if (match) {
+    const niveau = Number(match[1]);
+    const kleurSym = match[2];
+    let kleur: BiedKleur;
+    let isSansAtout = false;
+
+    if (kleurSym === 'SA' || kleurSym === 'NT') {
+      kleur = BiedKleur.SansAtout;
+      isSansAtout = true;
+    } else if (kleurSym === 'S') {
+      kleur = BiedKleur.Schoppen;
+    } else if (kleurSym === 'H') {
+      kleur = BiedKleur.Harten;
+    } else if (kleurSym === 'R' || kleurSym === 'D') {
+      kleur = BiedKleur.Ruiten;
+    } else {
+      kleur = BiedKleur.Klaveren;
+    }
+
+    return {
+      type: BodType.Bod,
+      niveau,
+      kleur,
+      ...(isSansAtout ? { isSansAtout: true } : {}),
+      ...baseExtras,
+    };
+  }
+
+  return { type: BodType.Pas, ...baseExtras };
+}
+
+function resolveJsonSysteem(
+  systeem?: string | BiedSysteemDefinitie
+): BiedSysteem | undefined {
+  if (!systeem) {
+    return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-biedermeijer-groen');
+  }
+
+  const gezochteId =
+    typeof systeem === 'string'
+      ? (LEGACY_NAAR_JSON_SYSTEEM_ID[systeem] ?? systeem)
+      : (LEGACY_NAAR_JSON_SYSTEEM_ID[systeem.id] ?? systeem.id);
+
+  return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === gezochteId);
+}
+
+/**
+ * Fase 3b geïntegreerde bied-API: raadpleegt eerst de declaratieve JSON-engine
+ * voor het opgegeven biedsysteem (met volledige BiedAnalyse/herkomst-metadata)
+ * en valt deterministisch terug op kiesBieding indien geen JSON-regel matcht.
+ */
+export function bepaalBieding(
+  hand: Hand,
+  context: BiedContext,
+  systeem?: string | BiedSysteemDefinitie,
+  opties?: NatuurlijkBiedOpties
+): BiedBeslissingMetAnalyse {
+  const spelerNaam = context.speler ? SPELER_NAAM_MAP[context.speler] : 'Noord';
+  const jsonSysteem = resolveJsonSysteem(systeem);
+
+  if (jsonSysteem) {
+    const jsonRes = bepaalBiedingMetJSON(
+      jsonSysteem,
+      ALLE_BASIS_REGELS,
+      ALLE_BASIS_FAMILIES,
+      context,
+      hand
+    );
+
+    if (jsonRes.gekozenRegel && jsonRes.bod !== 'PAS') {
+      const uitlegTekst = jsonRes.gekozenRegel.beschrijving ?? jsonRes.gekozenRegel.naam;
+      const kandidaatBod = parseJsonBodNaarBieding(
+        jsonRes.bod,
+        jsonRes.gekozenRegel.alert,
+        uitlegTekst
+      );
+
+      // WBF Law 18E: Een kleur-/SA-bod moet strikt hoger zijn dan het laatst geplaatste bod
+      let isLegaal = true;
+      if (kandidaatBod.type === BodType.Bod) {
+        let laatstBod: Bieding | undefined;
+        for (let i = context.biedverloop.length - 1; i >= 0; i--) {
+          const b = context.biedverloop[i];
+          if (b.type === BodType.Bod && b.niveau && b.kleur) {
+            laatstBod = b;
+            break;
+          }
+        }
+        if (laatstBod && !isHogerBod(kandidaatBod, laatstBod)) {
+          isLegaal = false;
+        }
+      }
+
+      if (isLegaal) {
+        const familie = ALLE_BASIS_FAMILIES.find(
+          (f) => f.id === jsonRes.gekozenRegel?.familieId
+        );
+        const beoordeling = evaluerenHand(hand);
+        const analyse: BiedAnalyse = {
+          speler: spelerNaam,
+          hand: [...hand],
+          beoordeling,
+          herkomst: {
+            type: 'conventie',
+            regelId: jsonRes.gekozenRegel.id,
+            regelNaam: jsonRes.gekozenRegel.naam,
+            familieId: jsonRes.gekozenRegel.familieId,
+            familieNaam: familie?.naam ?? jsonRes.gekozenRegel.familieId,
+            beschrijving: jsonRes.reden,
+            niveau: 1,
+          },
+          alert: jsonRes.gekozenRegel.alert,
+          uitleg: uitlegTekst,
+        };
+
+        const bodMetAnalyse: Bieding = {
+          ...kandidaatBod,
+          analyse,
+        };
+
+        return {
+          bod: bodMetAnalyse,
+          analyse,
+        };
+      }
+    }
+  }
+
+  const legacySysteem = typeof systeem === 'object' ? systeem : undefined;
+  const fallbackBod = kiesBieding(hand, context, opties, legacySysteem);
+  const beoordeling = evaluerenHand(hand);
+  const fallbackAnalyse: BiedAnalyse = fallbackBod.analyse ?? {
+    speler: spelerNaam,
+    hand: [...hand],
+    beoordeling,
+    herkomst: {
+      type:
+        fallbackBod.type === BodType.Pas
+          ? 'pas'
+          : fallbackBod.alert
+            ? 'conventie'
+            : 'natuurlijk',
+      regelNaam: fallbackBod.type === BodType.Pas ? 'Pas' : 'Natuurlijk / Fallback bod',
+      beschrijving: fallbackBod.uitleg ?? 'Bepaald via kiesBieding fallback',
+      niveau: 1,
+    },
+    alert: fallbackBod.alert,
+    uitleg: fallbackBod.uitleg,
+  };
+
+  return {
+    bod: fallbackBod,
+    analyse: fallbackAnalyse,
+  };
 }
 
 export {

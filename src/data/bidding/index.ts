@@ -8,6 +8,9 @@ import type { BiedFamilie, BiedRegel, BiedSysteem } from '../../engine/biddingSc
 import familiesData from './families.json';
 import openingsData from './rules/openings.json';
 import responsesData from './rules/responses.json';
+import overcallsData from './rules/overcalls.json';
+import preemptsAndSlamData from './rules/preempts-and-slam.json';
+import rebidsData from './rules/rebids.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -18,6 +21,9 @@ export const ALLE_BASIS_FAMILIES: BiedFamilie[] = familiesData as BiedFamilie[];
 export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(openingsData as BiedRegel[]),
   ...(responsesData as BiedRegel[]),
+  ...(overcallsData as BiedRegel[]),
+  ...(preemptsAndSlamData as BiedRegel[]),
+  ...(rebidsData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteem[] = [

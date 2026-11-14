@@ -132,5 +132,17 @@ Status: actief
 Bron: sessie 124
 Besluit: Kern van openingen en antwoorden succesvol naar pure JSON gemigreerd in Fase 3a.
 Reden: Datagedreven flexibiliteit zonder verlies van bestaande functionaliteit.
+
+### ENG-S125-1
+Status: actief
+Bron: sessie 125
+Besluit: `bepaalBieding` gebruikt de JSON-engine als primaire bron per systeemprofiel met WBF Law 18E-check en valt bij `PAS` terug op `kiesBieding`, terwijl `kiesBieding` zelf ongewijzigd blijft.
+Reden: Maakt stapsgewijze JSON-integratie met `BiedAnalyse` mogelijk zonder regressies op bestaande NBB- en conventietests.
+
+### ENG-S125-2
+Status: actief
+Bron: sessie 125
+Besluit: Het niet in `BiedRegel` gedefinieerde veld `opcode` is uit `src/data/bidding/rules/rebids.json` verwijderd.
+Reden: `BiedRegel.biedFase` dekt herbiedingen al af en strikte TypeScript/schema-validatie vereist zuivere overeenkomst met `biddingSchema.ts`.
 <!-- END GENERATED DECISIONS -->
 

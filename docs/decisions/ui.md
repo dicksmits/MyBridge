@@ -237,6 +237,12 @@ Status: actief
 Bron: sessie 120
 Besluit: NBB Groen 9 SA-speelplan en regels geïntegreerd in CardPlayInspector en saSpeelplan.
 Reden: Transparante educatie en robot-toelichting tijdens afspel van SA-contracten.
+
+### UI-S125-1
+Status: actief
+Bron: sessie 125
+Besluit: `GameTable.tsx` gebruikt de originele gedeelde `deal` in plaats van gemuteerde hand-arrays voor de deal-lifecycle en toont een foutmelding bij ongeldige deals.
+Reden: Voorkomt corrupte deal-herladingen na het afspelen van slagen.
 <!-- END GENERATED DECISIONS -->
 
 

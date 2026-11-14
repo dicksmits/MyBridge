@@ -1,0 +1,17 @@
+[
+  {
+    "id": "rebid-opener-1sa-na-stayman",
+    "naam": "Opener herbieding na Stayman",
+    "beschrijving": "Opener herbiedt 2♦ zonder 4-kaart hoog, of 2♥/2♠ met 4-kaart in die kleur",
+    "familieId": "stayman",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "biedverloopPatroon": "^1SA-2C$"
+    },
+    "bod": "2D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  }
+]

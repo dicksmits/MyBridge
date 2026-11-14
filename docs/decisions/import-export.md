@@ -22,6 +22,10 @@ Spec: docs/specs/16_EXTERNE_IMPORTERS_LIN_DLM_RRS.md
 
 Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
 <!-- BEGIN GENERATED DECISIONS -->
-(nog geen besluiten vanaf sessie 96)
+### IMP-S125-1
+Status: actief
+Bron: sessie 125
+Besluit: PBN-parser negeert losse spelerstags voor dealconstructie en `.lin`-importer vult een weggelaten 4e hand deterministisch aan tot 4x13 kaarten.
+Reden: Voorkomt de runtimefout waarbij `east` slechts 2 kaarten kreeg in plaats van 13 conform Law 2.
 <!-- END GENERATED DECISIONS -->
 

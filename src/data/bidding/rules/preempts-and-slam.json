@@ -1,0 +1,34 @@
+[
+  {
+    "id": "blackwood-4sa-rkc",
+    "naam": "4SA Blackwood / RKC 1430",
+    "beschrijving": "Azenvraag op 4-niveau na vastgestelde troefkleur of sterke veiling",
+    "familieId": "blackwood-rkc",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "biedverloopPatroon": "^(1H|1S|2H|2S|3H|3S|4H|4S)-.*-(4H|4S)-.*$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4c-sa",
+    "naam": "4♣ Gerber Azenvraag na SA",
+    "beschrijving": "Gerber azenvraag na een 1SA of 2SA opening of herbieding",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "biedverloopPatroon": "^(1SA|2SA)-$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  }
+]
