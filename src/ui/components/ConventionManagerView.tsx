@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useState, useRef, type ReactElement, type ChangeEvent, type FormEvent } from 'react';
 import {
   type BiedSysteemDefinitie,
   type ConventieFamilie,
@@ -9,19 +9,363 @@ import {
   setActiefBiedSysteem,
   getActiefJsonSysteem,
   setActiefJsonSysteem,
+  getActiefSysteemIdNZ,
+  getActiefSysteemIdOW,
+  setActiefSysteemIdNZ,
+  setActiefSysteemIdOW,
   maakBiedSysteem,
 } from '../../engine/biddingEngine';
-import type { BiedSysteem } from '../../engine/biddingSchema';
-import { valideerBiedSysteemData } from '../../engine/biddingValidator';
+import type {
+  BiedRegel,
+  BiedSysteemProfiel,
+} from '../../engine/biddingSchema';
+
+export type KleurNaam = 'klaveren' | 'ruiten' | 'harten' | 'schoppen';
 import {
   ALLE_BASIS_FAMILIES,
   ALLE_BASIS_REGELS,
   INGEBOUWDE_JSON_SYSTEMEN,
+  resolveBiedSysteemRegels,
 } from '../../data/bidding';
-import { Settings2, ShieldCheck, ChevronDown, ChevronUp, X, Database, CheckCircle2, AlertTriangle } from 'lucide-react';
+import {
+  UserBiddingSystemStore,
+  userBiddingSystemStore,
+} from '../../storage/userBiddingSystemStore';
+import { voegSysteemRegelsSamen } from '../../engine/jsonBiddingEngine';
+import {
+  Settings2,
+  ShieldCheck,
+  ChevronDown,
+  ChevronUp,
+  X,
+  Database,
+  CheckCircle2,
+  AlertTriangle,
+  Copy,
+  Upload,
+  Download,
+  RotateCcw,
+  Trash2,
+  Printer,
+  Plus,
+  Sliders,
+} from 'lucide-react';
+
+export interface SysteemkaartFaseDefinitie {
+  nummer: 1 | 2 | 3 | 4 | 5;
+  id: string;
+  titel: string;
+  subtitel: string;
+  familieIds: string[];
+}
+
+export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
+  {
+    nummer: 1,
+    id: 'algemeen-openingen',
+    titel: 'Algemeen & Openingstijl',
+    subtitel: '1SA-puntenrange, 4- of 5-kaart hoog, beste lage kleur, sterke 2♣ en Zar-punten',
+    familieIds: ['opening-1sa', 'opening-1-kleur', 'sterke-2klaver'],
+  },
+  {
+    nummer: 2,
+    id: 'bijbiedingen-herbiedingen',
+    titel: 'Bijbiedingen & Herbiedingen',
+    subtitel: 'Stayman, Jacoby Transfers, 1SA-herbiedingen, Reverse en Vierde kleur kunstmatig',
+    familieIds: ['stayman', 'jacoby-transfers', 'herbiedingen', 'reverse', 'vierde-kleur'],
+  },
+  {
+    nummer: 3,
+    id: 'volgbiedingen-preempts',
+    titel: 'Volgbiedingen & Informatiedoublet',
+    subtitel: '1- en 2-niveau kleurvolgbod, Take-out doublet, Muiderbergse twee en zwakke openingen',
+    familieIds: ['volgbieden', 'informatiedoublet', 'muiderberg', 'zwakke-twee', 'preempts'],
+  },
+  {
+    nummer: 4,
+    id: 'verdediging-1sa',
+    titel: 'Verdediging tegen 1SA',
+    subtitel: 'Multi-Landy, DONT en Lebensohl na tussenbod op 1SA',
+    familieIds: ['multi-landy', 'dont', 'lebensohl'],
+  },
+  {
+    nummer: 5,
+    id: 'slembieden',
+    titel: 'Slembieden',
+    subtitel: 'Blackwood / RKC 1430, Gerber 4♣, Kwantitatieve 4SA en Gemengde Cuebids',
+    familieIds: ['blackwood-rkc', 'gerber', 'kwantitatief-4sa', 'gemengde-cuebids'],
+  },
+] as const;
+
+export interface SysteemConflict {
+  id: string;
+  titel: string;
+  uitleg: string;
+  betrokkenFamilies: string[];
+}
+
+/**
+ * Detecteert inhoudelijke bridge-conflicten tussen tegelijk ingeschakelde conventiefamilies.
+ */
+export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): SysteemConflict[] {
+  const conflicten: SysteemConflict[] = [];
+  const isActief = (famId: string, standaard = false): boolean =>
+    profiel.actieveFamilies[famId] ?? standaard;
+
+  if (isActief('multi-landy', true) && isActief('dont', false)) {
+    conflicten.push({
+      id: 'conflict-1sa-verdediging',
+      titel: 'Conflict bij verdediging tegen 1SA: Multi-Landy én DONT actief',
+      uitleg:
+        'Zowel Multi-Landy als DONT zijn ingeschakeld. Beide conventies kennen een andere betekenis toe aan 2♣, 2♦, 2♥ en 2♠ na een 1SA-opening van de tegenpartij. Schakel één van beide uit.',
+      betrokkenFamilies: ['multi-landy', 'dont'],
+    });
+  }
+
+  if (isActief('zwakke-twee', true) && isActief('muiderberg', false)) {
+    conflicten.push({
+      id: 'conflict-2-openingen',
+      titel: 'Overlap op 2-niveau: Zwakke Twee én Muiderberg actief',
+      uitleg:
+        'Zowel Zwakke Twee (6-kaart) als Muiderberg (5-kaart hoog + 4+ lage kleur) zijn actief voor 2♥ en 2♠. Controleer of uw paar één eenduidige afspraak hanteert.',
+      betrokkenFamilies: ['zwakke-twee', 'muiderberg'],
+    });
+  }
+
+  const disabled = new Set(profiel.disabledRuleIds ?? []);
+  if (
+    isActief('opening-1sa', true) &&
+    !disabled.has('opening-1sa-15-17') &&
+    !disabled.has('opening-1sa-12-14')
+  ) {
+    conflicten.push({
+      id: 'conflict-1sa-ranges',
+      titel: 'Dubbele 1SA-openingsrange actief (12–14 én 15–17 HCP)',
+      uitleg:
+        'Zowel de sterke 1SA (15–17 HCP) als de zwakke 1SA (12–14 HCP) staan actief zonder uitschakeling in disabledRuleIds.',
+      betrokkenFamilies: ['opening-1sa'],
+    });
+  }
+
+  return conflicten;
+}
+
+export interface RegelParameterWijziging {
+  minHcp?: number;
+  maxHcp?: number;
+  kleur?: KleurNaam;
+  minKaartLengte?: number;
+  beschrijving?: string;
+  naam?: string;
+}
+
+/**
+ * Past parametrische wijzigingen (minHcp, maxHcp, kaartlengte, beschrijving) toe op een eigen systeemprofiel
+ * via delta-opslag (`ruleOverrides`) en bewaart het resultaat in UserBiddingSystemStore.
+ */
+export function pasRegelParameterToeOpProfiel(
+  profiel: BiedSysteemProfiel,
+  regelId: string,
+  wijziging: RegelParameterWijziging,
+  store: UserBiddingSystemStore = userBiddingSystemStore
+): BiedSysteemProfiel {
+  const basisRegel = ALLE_BASIS_REGELS.find((r) => r.id === regelId);
+  const bestaandeOverride = profiel.ruleOverrides?.[regelId] ?? {};
+  const bestaandeCondities = {
+    ...(basisRegel?.condities ?? {}),
+    ...(bestaandeOverride.condities ?? {}),
+  };
+
+  if (wijziging.minHcp !== undefined || wijziging.maxHcp !== undefined) {
+    const huidigHcp = bestaandeOverride.condities?.hcp ?? basisRegel?.condities.hcp ?? {};
+    bestaandeCondities.hcp = {
+      ...huidigHcp,
+      ...(wijziging.minHcp !== undefined ? { min: wijziging.minHcp } : {}),
+      ...(wijziging.maxHcp !== undefined ? { max: wijziging.maxHcp } : {}),
+    };
+  }
+
+  if (wijziging.kleur && wijziging.minKaartLengte !== undefined) {
+    const huidigKleur =
+      bestaandeOverride.condities?.kleurLengte ?? basisRegel?.condities.kleurLengte ?? {};
+    bestaandeCondities.kleurLengte = {
+      ...huidigKleur,
+      [wijziging.kleur]: {
+        ...(huidigKleur[wijziging.kleur] ?? {}),
+        min: wijziging.minKaartLengte,
+      },
+    };
+  }
+
+  const nieuweOverride: Partial<BiedRegel> = {
+    ...bestaandeOverride,
+    condities: bestaandeCondities,
+    ...(wijziging.beschrijving !== undefined ? { beschrijving: wijziging.beschrijving } : {}),
+    ...(wijziging.naam !== undefined ? { naam: wijziging.naam } : {}),
+  };
+
+  const bijgewerkt: BiedSysteemProfiel = {
+    ...profiel,
+    ruleOverrides: {
+      ...(profiel.ruleOverrides ?? {}),
+      [regelId]: nieuweOverride,
+    },
+  };
+
+  return store.slaGebruikersSysteemOp(bijgewerkt);
+}
+
+export interface NieuweCustomRegelInvoer {
+  id: string;
+  naam: string;
+  familieId: string;
+  biedFase: BiedRegel['biedFase'];
+  bod: string;
+  prioriteit: number;
+  minHcp?: number;
+  maxHcp?: number;
+  beschrijving?: string;
+  alert?: boolean;
+}
+
+/**
+ * Voegt een nieuwe eigen biedregel toe aan `customRules` van een eigen systeemprofiel
+ * en valideert + bewaart deze via UserBiddingSystemStore.
+ */
+export function voegCustomRegelToeAanProfiel(
+  profiel: BiedSysteemProfiel,
+  invoer: NieuweCustomRegelInvoer,
+  store: UserBiddingSystemStore = userBiddingSystemStore
+): BiedSysteemProfiel {
+  const regelId = invoer.id.trim();
+  const regelNaam = invoer.naam.trim();
+  const nieuweRegel: BiedRegel = {
+    id: regelId,
+    naam: regelNaam,
+    beschrijving: invoer.beschrijving?.trim() || regelNaam,
+    familieId: invoer.familieId,
+    biedFase: invoer.biedFase,
+    prioriteit: invoer.prioriteit,
+    condities: {
+      ...(invoer.minHcp !== undefined || invoer.maxHcp !== undefined
+        ? {
+            hcp: {
+              ...(invoer.minHcp !== undefined ? { min: invoer.minHcp } : {}),
+              ...(invoer.maxHcp !== undefined ? { max: invoer.maxHcp } : {}),
+            },
+          }
+        : {}),
+    },
+    bod: invoer.bod.trim().toUpperCase(),
+    ...(invoer.alert ? { alert: true } : {}),
+    standaardActief: true,
+  };
+
+  const bestaandeCustom = (profiel.customRules ?? []).filter((r) => r.id !== regelId);
+  const bijgewerkt: BiedSysteemProfiel = {
+    ...profiel,
+    customRules: [...bestaandeCustom, nieuweRegel],
+  };
+
+  return store.slaGebruikersSysteemOp(bijgewerkt);
+}
+
+/**
+ * Schakelt een conventiefamilie aan of uit in een systeemprofiel.
+ * Slaat bij een eigen systeemprofiel het resultaat op in UserBiddingSystemStore.
+ */
+export function wisselFamilieInProfiel(
+  profiel: BiedSysteemProfiel,
+  familieId: string,
+  actief: boolean,
+  store: UserBiddingSystemStore = userBiddingSystemStore
+): BiedSysteemProfiel {
+  const bijgewerkt: BiedSysteemProfiel = {
+    ...profiel,
+    actieveFamilies: {
+      ...profiel.actieveFamilies,
+      [familieId]: actief,
+    },
+  };
+
+  if (!profiel.isReadOnly && !profiel.isStandaard && !profiel.ingebouwd) {
+    return store.slaGebruikersSysteemOp(bijgewerkt);
+  }
+  return bijgewerkt;
+}
+
+function formatHcpSamenvatting(regel: BiedRegel): string | null {
+  const hcp = regel.condities.hcp;
+  if (hcp && (hcp.min !== undefined || hcp.max !== undefined)) {
+    if (hcp.min !== undefined && hcp.max !== undefined) {
+      return `${hcp.min}–${hcp.max} HCP`;
+    }
+    if (hcp.min !== undefined) {
+      return `${hcp.min}+ HCP`;
+    }
+    if (hcp.max !== undefined) {
+      return `max ${hcp.max} HCP`;
+    }
+  }
+  if (regel.condities.anyOf) {
+    for (const tak of regel.condities.anyOf) {
+      if (tak.hcp?.min !== undefined && tak.hcp?.max !== undefined) {
+        return `${tak.hcp.min}–${tak.hcp.max} HCP`;
+      }
+      if (tak.hcp?.min !== undefined) {
+        return `${tak.hcp.min}+ HCP`;
+      }
+    }
+  }
+  return null;
+}
+
+function formatKaartlengteSamenvatting(regel: BiedRegel): string | null {
+  const kl = regel.condities.kleurLengte;
+  if (!kl) return null;
+  const symbolen: Record<KleurNaam, string> = {
+    schoppen: '♠',
+    harten: '♥',
+    ruiten: '♦',
+    klaveren: '♣',
+  };
+  const delen: string[] = [];
+  for (const [kleur, range] of Object.entries(kl) as Array<[KleurNaam, { min?: number; max?: number }]>) {
+    if (range?.min !== undefined) {
+      delen.push(`${range.min}+ ${symbolen[kleur]}`);
+    }
+  }
+  return delen.length > 0 ? delen.join(', ') : null;
+}
+
+function formatBodLabel(bod: string): string {
+  return bod
+    .replace(/([1-7])S$/, '$1♠')
+    .replace(/([1-7])H$/, '$1♥')
+    .replace(/([1-7])D$/, '$1♦')
+    .replace(/([1-7])R$/, '$1♦')
+    .replace(/([1-7])C$/, '$1♣')
+    .replace(/([1-7])K$/, '$1♣');
+}
+
+function bepaalEffectieve1SARange(regels: BiedRegel[]): string {
+  const sa1517 = regels.find((r) => r.id === 'opening-1sa-15-17');
+  if (sa1517?.condities.hcp?.min !== undefined && sa1517.condities.hcp.max !== undefined) {
+    return `${sa1517.condities.hcp.min}–${sa1517.condities.hcp.max} HCP`;
+  }
+  const sa1214 = regels.find((r) => r.id === 'opening-1sa-12-14');
+  if (sa1214?.condities.hcp?.min !== undefined && sa1214.condities.hcp.max !== undefined) {
+    return `${sa1214.condities.hcp.min}–${sa1214.condities.hcp.max} HCP`;
+  }
+  return '15–17 HCP';
+}
 
 export interface ConventionManagerViewProps {
   actiefSysteem?: BiedSysteemDefinitie;
+  geselecteerdJsonSysteemId?: string;
+  toonRegelDetailsStandaard?: boolean;
+  toonPrintWeergaveStandaard?: boolean;
+  importFoutMelding?: string;
   onSysteemWissel?: (systeem: BiedSysteemDefinitie) => void;
   onFamilieToggle?: (familieId: string, ingeschakeld: boolean) => void;
   onSluiten?: () => void;
@@ -29,60 +373,272 @@ export interface ConventionManagerViewProps {
 
 export function ConventionManagerView({
   actiefSysteem: propsSysteem,
+  geselecteerdJsonSysteemId,
+  toonRegelDetailsStandaard = false,
+  toonPrintWeergaveStandaard = false,
+  importFoutMelding: initieleImportFout,
   onSysteemWissel,
   onFamilieToggle,
   onSluiten,
 }: ConventionManagerViewProps): ReactElement {
+  const [eigenSystemen, setEigenSystemen] = useState<BiedSysteemProfiel[]>(() =>
+    userBiddingSystemStore.laadAlleGebruikersSystemen()
+  );
+
   const [systeem, setSysteem] = useState<BiedSysteemDefinitie>(
     () => propsSysteem ?? getActiefBiedSysteem()
   );
-  const [jsonSysteem, setJsonSysteem] = useState<BiedSysteem>(() => {
+
+  const [jsonSysteem, setJsonSysteem] = useState<BiedSysteemProfiel>(() => {
+    if (geselecteerdJsonSysteemId) {
+      const gevonden = userBiddingSystemStore.haalSysteemOp(geselecteerdJsonSysteemId);
+      if (gevonden) return gevonden;
+    }
     if (propsSysteem?.id === 'acol') {
-      return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'acol-standaard') ?? getActiefJsonSysteem();
+      return (
+        INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'acol-standaard') ?? getActiefJsonSysteem()
+      );
     }
     if (propsSysteem?.id === 'biedermeijer_rood') {
-      return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-biedermeijer-groen') ?? getActiefJsonSysteem();
+      return (
+        INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-biedermeijer-groen') ??
+        getActiefJsonSysteem()
+      );
     }
     return getActiefJsonSysteem();
   });
+
+  const [systeemIdNZ, setSysteemIdNZState] = useState<string>(() => getActiefSysteemIdNZ());
+  const [systeemIdOW, setSysteemIdOWState] = useState<string>(() => getActiefSysteemIdOW());
+
+  const [toonKloonInvoer, setToonKloonInvoer] = useState<boolean>(false);
+  const [kloonNaam, setKloonNaam] = useState<string>(() => `${jsonSysteem.naam} (Kopie)`);
+  const [importFout, setImportFout] = useState<string | null>(initieleImportFout ?? null);
+  const [actieMelding, setActieMelding] = useState<string | null>(null);
+  const [toonRegelDetails, setToonRegelDetails] = useState<boolean>(toonRegelDetailsStandaard);
+  const [toonPrintWeergave, setToonPrintWeergave] = useState<boolean>(toonPrintWeergaveStandaard);
+
   const [uitgeklapteFamilies, setUitgeklapteFamilies] = useState<Record<string, boolean>>({
     '1sa_antwoorden': true,
   });
   const [uitgeklapteJsonFamilies, setUitgeklapteJsonFamilies] = useState<Record<string, boolean>>({});
+  const [bewerkRegelId, setBewerkRegelId] = useState<string | null>(null);
+  const [editMinHcp, setEditMinHcp] = useState<string>('');
+  const [editMaxHcp, setEditMaxHcp] = useState<string>('');
+  const [editBeschrijving, setEditBeschrijving] = useState<string>('');
 
-  const validatie = valideerBiedSysteemData({
-    systeem: jsonSysteem,
-    regels: ALLE_BASIS_REGELS,
-    families: ALLE_BASIS_FAMILIES,
-  });
+  // Custom regel formulier state
+  const [customId, setCustomId] = useState<string>('');
+  const [customNaam, setCustomNaam] = useState<string>('');
+  const [customFamilieId, setCustomFamilieId] = useState<string>('opening-1sa');
+  const [customBiedFase, setCustomBiedFase] = useState<BiedRegel['biedFase']>('opening');
+  const [customBod, setCustomBod] = useState<string>('2D');
+  const [customPrioriteit, setCustomPrioriteit] = useState<string>('85');
+  const [customMinHcp, setCustomMinHcp] = useState<string>('18');
+  const [customMaxHcp, setCustomMaxHcp] = useState<string>('19');
+  const [customBeschrijving, setCustomBeschrijving] = useState<string>('');
+  const [customAlert, setCustomAlert] = useState<boolean>(true);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isStandaardSysteem =
+    jsonSysteem.isReadOnly === true ||
+    jsonSysteem.isStandaard === true ||
+    jsonSysteem.ingebouwd === true;
+
+  const { regels: effectieveRegels, validatie } = resolveBiedSysteemRegels(jsonSysteem);
+  const { alleRegels: samengevoegdeSysteemRegels } = voegSysteemRegelsSamen(
+    jsonSysteem,
+    ALLE_BASIS_REGELS
+  );
+  const conflicten = detecteerSysteemConflicten(jsonSysteem);
+  const alleBeschikbareSystemen = [...INGEBOUWDE_JSON_SYSTEMEN, ...eigenSystemen];
+
+  const verversEigenSystemen = () => {
+    setEigenSystemen(userBiddingSystemStore.laadAlleGebruikersSystemen());
+  };
 
   const handleSysteemKiezen = (systeemId: string) => {
     const gekozen = BESCHIKBARE_BIEDSYSTEMEN.find((s) => s.id === systeemId);
     if (!gekozen) return;
     setSysteem(gekozen);
     setActiefBiedSysteem(gekozen);
-    setJsonSysteem(getActiefJsonSysteem());
+    const nieuwJson = getActiefJsonSysteem();
+    setJsonSysteem(nieuwJson);
+    setKloonNaam(`${nieuwJson.naam} (Kopie)`);
     onSysteemWissel?.(gekozen);
   };
 
   const handleJsonSysteemKiezen = (jsonId: string) => {
-    const gekozen = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === jsonId);
+    const gekozen = userBiddingSystemStore.haalSysteemOp(jsonId);
     if (!gekozen) return;
     setJsonSysteem(gekozen);
     setActiefJsonSysteem(gekozen);
+    setKloonNaam(`${gekozen.naam} (Kopie)`);
+    setImportFout(null);
+  };
+
+  const handleKiesSysteemNZ = (id: string) => {
+    setActiefSysteemIdNZ(id);
+    setSysteemIdNZState(getActiefSysteemIdNZ());
+  };
+
+  const handleKiesSysteemOW = (id: string) => {
+    setActiefSysteemIdOW(id);
+    setSysteemIdOWState(getActiefSysteemIdOW());
+  };
+
+  const handleKloonSysteem = () => {
+    try {
+      const doelNaam = kloonNaam.trim() || `${jsonSysteem.naam} (Kopie)`;
+      const gekloond = userBiddingSystemStore.kloneBiedSysteem(jsonSysteem.id, doelNaam);
+      verversEigenSystemen();
+      setJsonSysteem(gekloond);
+      setActiefJsonSysteem(gekloond);
+      setToonKloonInvoer(false);
+      setImportFout(null);
+      setActieMelding(`Eigen systeem "${gekloond.naam}" aangemaakt.`);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Klonen mislukt.');
+    }
+  };
+
+  const handleExporteerJson = () => {
+    try {
+      const jsonStr = userBiddingSystemStore.exporteerSysteemNaarJson(jsonSysteem.id);
+      if (typeof window !== 'undefined' && typeof Blob !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${jsonSysteem.id}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+      setActieMelding(`Systeem "${jsonSysteem.naam}" geëxporteerd als JSON.`);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Exporteren mislukt.');
+    }
+  };
+
+  const handleImportBestand = (e: ChangeEvent<HTMLInputElement>) => {
+    const bestand = e.target.files?.[0];
+    if (!bestand) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const inhoud = typeof reader.result === 'string' ? reader.result : '';
+        const geimporteerd = userBiddingSystemStore.importeerSysteemUitJson(inhoud);
+        verversEigenSystemen();
+        setJsonSysteem(geimporteerd);
+        setActiefJsonSysteem(geimporteerd);
+        setImportFout(null);
+        setActieMelding(`Systeem "${geimporteerd.naam}" succesvol geïmporteerd.`);
+      } catch (err) {
+        setImportFout(
+          err instanceof Error ? err.message : 'Ongeldig JSON-bestand bij importeren.'
+        );
+      }
+    };
+    reader.readAsText(bestand);
+  };
+
+  const handleHerstelStandaard = () => {
+    if (isStandaardSysteem) return;
+    try {
+      const hersteld = userBiddingSystemStore.herstelNaarStandaard(jsonSysteem.id);
+      verversEigenSystemen();
+      setJsonSysteem(hersteld);
+      setActiefJsonSysteem(hersteld);
+      setImportFout(null);
+      setActieMelding(`Systeem "${hersteld.naam}" hersteld naar standaardwaarden.`);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Herstellen mislukt.');
+    }
+  };
+
+  const handleVerwijderSysteem = () => {
+    if (isStandaardSysteem) return;
+    try {
+      const verwijderdeNaam = jsonSysteem.naam;
+      userBiddingSystemStore.verwijderGebruikersSysteem(jsonSysteem.id);
+      verversEigenSystemen();
+      const standaard = INGEBOUWDE_JSON_SYSTEMEN[0];
+      setJsonSysteem(standaard);
+      setActiefJsonSysteem(standaard);
+      setImportFout(null);
+      setActieMelding(`Eigen systeem "${verwijderdeNaam}" verwijderd.`);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Verwijderen mislukt.');
+    }
   };
 
   const handleToggleJsonFamilie = (familieId: string) => {
     const huidigeStatus = jsonSysteem.actieveFamilies[familieId] ?? true;
-    const geüpdatet: BiedSysteem = {
-      ...jsonSysteem,
-      actieveFamilies: {
-        ...jsonSysteem.actieveFamilies,
-        [familieId]: !huidigeStatus,
-      },
-    };
-    setJsonSysteem(geüpdatet);
-    setActiefJsonSysteem(geüpdatet);
+    try {
+      const geüpdatet = wisselFamilieInProfiel(jsonSysteem, familieId, !huidigeStatus);
+      verversEigenSystemen();
+      setJsonSysteem(geüpdatet);
+      setActiefJsonSysteem(geüpdatet);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Wijzigen van familie mislukt.');
+    }
+  };
+
+  const handleStartBewerkRegel = (regel: BiedRegel) => {
+    setBewerkRegelId(regel.id);
+    setEditMinHcp(regel.condities.hcp?.min !== undefined ? String(regel.condities.hcp.min) : '');
+    setEditMaxHcp(regel.condities.hcp?.max !== undefined ? String(regel.condities.hcp.max) : '');
+    setEditBeschrijving(regel.beschrijving ?? regel.naam);
+  };
+
+  const handleSlaRegelOverrideOp = (regelId: string) => {
+    try {
+      const minVal = editMinHcp.trim() !== '' ? Number(editMinHcp) : undefined;
+      const maxVal = editMaxHcp.trim() !== '' ? Number(editMaxHcp) : undefined;
+      const bijgewerkt = pasRegelParameterToeOpProfiel(jsonSysteem, regelId, {
+        ...(minVal !== undefined && !Number.isNaN(minVal) ? { minHcp: minVal } : {}),
+        ...(maxVal !== undefined && !Number.isNaN(maxVal) ? { maxHcp: maxVal } : {}),
+        beschrijving: editBeschrijving.trim(),
+      });
+      verversEigenSystemen();
+      setJsonSysteem(bijgewerkt);
+      setActiefJsonSysteem(bijgewerkt);
+      setBewerkRegelId(null);
+      setImportFout(null);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Opslaan van regelaanpassing mislukt.');
+    }
+  };
+
+  const handleVoegCustomRegelToe = (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      const id = customId.trim() || `custom-${Date.now()}`;
+      const naam = customNaam.trim() || `Eigen regel ${customBod}`;
+      const bijgewerkt = voegCustomRegelToeAanProfiel(jsonSysteem, {
+        id,
+        naam,
+        familieId: customFamilieId,
+        biedFase: customBiedFase,
+        bod: customBod,
+        prioriteit: Number(customPrioriteit) || 80,
+        minHcp: customMinHcp.trim() !== '' ? Number(customMinHcp) : undefined,
+        maxHcp: customMaxHcp.trim() !== '' ? Number(customMaxHcp) : undefined,
+        beschrijving: customBeschrijving.trim() || naam,
+        alert: customAlert,
+      });
+      verversEigenSystemen();
+      setJsonSysteem(bijgewerkt);
+      setActiefJsonSysteem(bijgewerkt);
+      setCustomId('');
+      setCustomNaam('');
+      setCustomBeschrijving('');
+      setImportFout(null);
+      setActieMelding(`Eigen regel "${naam}" toegevoegd.`);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Toevoegen van eigen regel mislukt.');
+    }
   };
 
   const handleToggleFamilie = (familieId: string) => {
@@ -120,26 +676,34 @@ export function ConventionManagerView({
     onSysteemWissel?.(geüpdatet);
   };
 
+  const effectieve1SARange =
+    propsSysteem?.id === 'acol'
+      ? `${systeem.basisParameters.saMinHcp}–${systeem.basisParameters.saMaxHcp} HCP`
+      : bepaalEffectieve1SARange(effectieveRegels);
+
+  const speelt4KaartHoog =
+    propsSysteem?.id === 'acol'
+      ? true
+      : effectieveRegels.some((r) => r.id === 'opening-1h-4krt' || r.id === 'opening-1s-4krt') &&
+        systeem.basisParameters.vierKaartHoog;
+
   return (
     <div
       data-testid="convention-manager-view"
-      className="max-w-4xl mx-auto p-4 sm:p-6 bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800"
+      className="max-w-5xl mx-auto p-4 sm:p-6 bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800 space-y-6"
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+      <div className="flex items-center justify-between border-b border-slate-800 pb-4">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-emerald-600/20 text-emerald-400 rounded-lg border border-emerald-500/30">
             <Settings2 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              Biedsysteem & Conventiebeheer
-              <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                3-Laags DSL
-              </span>
+            <h2 className="text-xl font-bold tracking-tight text-white">
+              Systeemkaart &amp; Biedsysteembeheer
             </h2>
             <p className="text-xs text-slate-400">
-              Configureer het actieve biedsysteem (Niveau 3), conventiefamilies (Niveau 2) en atomaire regels (Niveau 1)
+              Beheer standaard- en eigen biedsystemen, stel NZ/OW-tafelprofielen in en configureer de 5-fasen systeemkaart
             </p>
           </div>
         </div>
@@ -155,56 +719,227 @@ export function ConventionManagerView({
         )}
       </div>
 
-      {/* Niveau 3: Systeemkiezer & Basisparameters */}
-      <div className="bg-slate-800/60 rounded-xl p-4 border border-slate-700/60 mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-          <div>
-            <label htmlFor="systeem-select" className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1">
-              Niveau 3: Actief Biedsysteem
-            </label>
-            <select
-              id="systeem-select"
-              data-testid="systeem-select"
-              value={systeem.id}
-              onChange={(e) => handleSysteemKiezen(e.target.value)}
-              className="bg-slate-900 border border-slate-700 text-white text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
+      {/* Onderdeel 1: Systeemkiezer, Beheerbalk & Tafelkoppeling (NZ / OW) */}
+      <div className="bg-slate-800/60 rounded-xl p-4 border border-slate-700/60 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="flex-1 space-y-1.5">
+            <label
+              htmlFor="json-systeem-select"
+              className="text-xs font-semibold text-slate-300 block"
             >
-              {BESCHIKBARE_BIEDSYSTEMEN.map((s) => (
+              Geselecteerd Biedsysteem (Systeemkaart)
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                id="json-systeem-select"
+                data-testid="json-systeem-select"
+                value={jsonSysteem.id}
+                onChange={(e) => handleJsonSysteemKiezen(e.target.value)}
+                className="bg-slate-900 border border-slate-700 text-white text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
+              >
+                <optgroup label="Standaardsystemen (Alleen-lezen)">
+                  {INGEBOUWDE_JSON_SYSTEMEN.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.naam} (Standaard)
+                    </option>
+                  ))}
+                </optgroup>
+                {eigenSystemen.length > 0 && (
+                  <optgroup label="Eigen systemen">
+                    {eigenSystemen.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.naam} (Eigen)
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+
+              <select
+                id="systeem-select"
+                data-testid="systeem-select"
+                value={systeem.id}
+                onChange={(e) => handleSysteemKiezen(e.target.value)}
+                aria-label="Basisprofiel"
+                className="bg-slate-900 border border-slate-700 text-slate-300 text-xs rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
+              >
+                {BESCHIKBARE_BIEDSYSTEMEN.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.naam}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Beheer-actieknoppen */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="btn-klone-systeem"
+              onClick={() => {
+                setKloonNaam(`${jsonSysteem.naam} (Kopie)`);
+                setToonKloonInvoer((v) => !v);
+              }}
+              className="px-3 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              Kopieer naar nieuw systeem
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportBestand}
+              className="hidden"
+              data-testid="input-importeer-json"
+            />
+            <button
+              type="button"
+              data-testid="btn-importeer-json"
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              Importeren (.json)
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-exporteer-json"
+              onClick={handleExporteerJson}
+              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Exporteren (.json)
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-herstel-standaard"
+              disabled={isStandaardSysteem}
+              onClick={handleHerstelStandaard}
+              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Herstel standaard
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-verwijder-systeem"
+              disabled={isStandaardSysteem}
+              onClick={handleVerwijderSysteem}
+              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-red-950/60 disabled:opacity-40 disabled:cursor-not-allowed text-red-300 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Verwijderen
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-print-systeemkaart"
+              onClick={() => setToonPrintWeergave((v) => !v)}
+              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Systeemkaart printen / PDF
+            </button>
+          </div>
+        </div>
+
+        {/* Inline invoer voor klonen */}
+        {toonKloonInvoer && (
+          <div className="pt-3 border-t border-slate-700/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input
+              type="text"
+              data-testid="input-klone-naam"
+              value={kloonNaam}
+              onChange={(e) => setKloonNaam(e.target.value)}
+              placeholder="Naam voor het eigen biedsysteem..."
+              className="flex-1 bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <button
+              type="button"
+              data-testid="btn-bevestig-klone"
+              onClick={handleKloonSysteem}
+              className="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Kopie opslaan
+            </button>
+          </div>
+        )}
+
+        {/* Aparte snelkeuze voor de actieve speltafel: Ons systeem (NZ) vs Tegenpartij (OW) */}
+        <div
+          data-testid="tafel-systeem-koppeling"
+          className="pt-3 border-t border-slate-700/60 grid grid-cols-1 sm:grid-cols-2 gap-3"
+        >
+          <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-semibold text-white block">Ons systeem (Noord-Zuid)</span>
+              <span className="text-[11px] text-slate-400">Actief voor Noord en Zuid aan de speeltafel</span>
+            </div>
+            <select
+              data-testid="select-systeem-nz"
+              value={systeemIdNZ}
+              onChange={(e) => handleKiesSysteemNZ(e.target.value)}
+              aria-label="Ons systeem (NZ)"
+              className="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+            >
+              {alleBeschikbareSystemen.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.naam}
                 </option>
               ))}
             </select>
           </div>
-          <div className="text-xs text-slate-400 max-w-md">
-            <p className="italic">{systeem.beschrijving}</p>
+
+          <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-semibold text-white block">Tegenpartij (Oost-West)</span>
+              <span className="text-[11px] text-slate-400">Actief voor Oost en West aan de speeltafel</span>
+            </div>
+            <select
+              data-testid="select-systeem-ow"
+              value={systeemIdOW}
+              onChange={(e) => handleKiesSysteemOW(e.target.value)}
+              aria-label="Tegenpartij systeem (OW)"
+              className="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+            >
+              {alleBeschikbareSystemen.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.naam}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Basisparameters overzicht */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-700/50 text-xs">
+        {/* Samenvatting kernparameters (Algemeen & Openingstijl) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-700/50 text-xs tabular-nums">
           <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
             <span className="text-slate-400 block mb-0.5">Hoge Kleuren</span>
             <span className="font-semibold text-slate-200">
-              {systeem.basisParameters.vierKaartHoog ? '4-kaart hoog' : '5-kaart hoog'}
+              {speelt4KaartHoog ? '4-kaart hoog' : '5-kaart hoog'}
             </span>
           </div>
           <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
             <span className="text-slate-400 block mb-0.5">1SA Bereik</span>
-            <span className="font-semibold text-slate-200">
-              {systeem.basisParameters.saMinHcp}–{systeem.basisParameters.saMaxHcp} HCP
-            </span>
+            <span className="font-semibold text-slate-200">{effectieve1SARange}</span>
           </div>
           <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
             <span className="text-slate-400 block mb-0.5">Openingskracht</span>
             <span className="font-semibold text-slate-200">
-              {systeem.basisParameters.minHcpVoorOpening ?? 12}+ HCP / Zar 26+
+              {systeem.basisParameters.minHcpVoorOpening ?? 12}+ HCP · Zar 26+
             </span>
           </div>
           <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
-            <span className="text-slate-400 block mb-0.5">Status Motor</span>
+            <span className="text-slate-400 block mb-0.5">Systeemstatus</span>
             <span className="font-semibold text-emerald-400 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> Gekoppeld
+              <ShieldCheck className="w-3.5 h-3.5" />
+              {isStandaardSysteem ? 'Standaardsjabloon' : 'Eigen systeem'}
             </span>
           </div>
 
@@ -233,12 +968,538 @@ export function ConventionManagerView({
         </div>
       </div>
 
-      {/* Niveau 2: Conventie Families */}
+      {/* Meldingen: Importfout, Actiebevestiging, Standaardsysteem-notificatie & Conflictdetectie */}
+      {importFout && (
+        <div
+          data-testid="import-foutmelding"
+          role="alert"
+          className="p-3.5 rounded-xl bg-red-950/60 border border-red-700/60 text-red-200 text-xs flex items-start justify-between gap-3"
+        >
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <div>
+              <strong className="font-semibold block text-red-100">Fout bij verwerken van biedsysteem</strong>
+              <span>{importFout}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setImportFout(null)}
+            className="text-red-300 hover:text-white cursor-pointer"
+            aria-label="Sluit foutmelding"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {actieMelding && (
+        <div
+          data-testid="actie-melding"
+          className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-emerald-200 text-xs flex items-center justify-between"
+        >
+          <span>{actieMelding}</span>
+          <button
+            type="button"
+            onClick={() => setActieMelding(null)}
+            className="text-emerald-300 hover:text-white cursor-pointer"
+            aria-label="Sluit melding"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {isStandaardSysteem && (
+        <div
+          data-testid="standaard-systeem-melding"
+          className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+        >
+          <div className="text-slate-200">
+            <strong className="font-semibold text-white">
+              Standaardsysteem — maak een kopie om aanpassingen te maken
+            </strong>
+            <p className="text-slate-400 mt-0.5">
+              Ingebouwde NBB/ACOL-sjablonen zijn alleen-lezen zodat de referentie-instellingen altijd behouden blijven.
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="btn-direct-kopieren"
+            onClick={handleKloonSysteem}
+            className="px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            Direct kopie maken
+          </button>
+        </div>
+      )}
+
+      {conflicten.length > 0 && (
+        <div
+          data-testid="systeem-conflict-waarschuwing"
+          role="alert"
+          className="p-4 rounded-xl bg-amber-950/50 border border-amber-600/50 space-y-2 text-xs"
+        >
+          <div className="flex items-center gap-2 text-amber-300 font-semibold">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>Conflictdetectie ({conflicten.length} aandachtspunt{conflicten.length > 1 ? 'en' : ''})</span>
+          </div>
+          <div className="space-y-1.5 text-amber-100/90">
+            {conflicten.map((c) => (
+              <div key={c.id} data-testid={`conflict-item-${c.id}`}>
+                <strong className="font-semibold text-amber-200">{c.titel}:</strong> {c.uitleg}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Optionele WBF / NBB Systeemkaart Printweergave */}
+      {toonPrintWeergave && (
+        <div
+          data-testid="systeemkaart-print-weergave"
+          className="p-5 rounded-xl bg-slate-950 border border-slate-700 space-y-4 text-xs"
+        >
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 className="text-base font-bold text-white">
+                WBF / NBB Systeemkaart — {jsonSysteem.naam}
+              </h3>
+              <p className="text-slate-400">
+                Paar NZ: {alleBeschikbareSystemen.find((s) => s.id === systeemIdNZ)?.naam ?? systeemIdNZ} · Paar OW: {alleBeschikbareSystemen.find((s) => s.id === systeemIdOW)?.naam ?? systeemIdOW}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined' && typeof window.print === 'function') {
+                  window.print();
+                }
+              }}
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Afdrukken / Opslaan als PDF
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {SYSTEEMKAART_FASEN.map((fase) => (
+              <div key={fase.id} className="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                <div className="font-semibold text-white mb-1">
+                  {fase.nummer}. {fase.titel}
+                </div>
+                <ul className="space-y-1 text-slate-300">
+                  {fase.familieIds.map((fid) => {
+                    const fam = ALLE_BASIS_FAMILIES.find((f) => f.id === fid);
+                    if (!fam) return null;
+                    const aan = jsonSysteem.actieveFamilies[fid] ?? fam.standaardActief;
+                    return (
+                      <li key={fid} className="flex items-center justify-between gap-2">
+                        <span>{fam.naam}</span>
+                        <span className={aan ? 'text-emerald-400 font-semibold' : 'text-slate-500'}>
+                          {aan ? 'Actief' : 'Uit'}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Onderdeel 2 & 3: Gestructureerde 5-Fasen Systeemkaart & Interactieve Editor */}
+      <div
+        data-testid="json-bibliotheek-sectie"
+        className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/60 space-y-5"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/50 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30">
+              <Database className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-bold text-white">
+                  Systeemkaart in 5 Biedfasen — {jsonSysteem.naam}
+                </h3>
+                <span
+                  data-testid="json-validatie-badge"
+                  className={`inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded border ${
+                    validatie.isGeldig
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-red-500/15 text-red-300 border-red-500/30'
+                  }`}
+                >
+                  {validatie.isGeldig ? (
+                    <CheckCircle2 className="w-3 h-3" />
+                  ) : (
+                    <AlertTriangle className="w-3 h-3" />
+                  )}
+                  {validatie.isGeldig
+                    ? `Valide · ${ALLE_BASIS_FAMILIES.length} families · ${effectieveRegels.length} actieve regels`
+                    : `${validatie.fouten.length} validatiefouten`}
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {jsonSysteem.beschrijving ?? 'Overzicht van alle biedafspraken volgens de natuurlijke opbouw van een bridgeveiling.'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-testid="toggle-geavanceerd-regeldetails"
+            onClick={() => setToonRegelDetails((v) => !v)}
+            className="px-3 py-1.5 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Sliders className="w-3.5 h-3.5" />
+            Geavanceerd / Regeldetails {toonRegelDetails ? 'verbergen' : 'tonen'}
+          </button>
+        </div>
+
+        {/* De 5 natuurlijke bridge-biedfasen */}
+        <div className="space-y-5">
+          {SYSTEEMKAART_FASEN.map((fase) => {
+            const faseFamilies = fase.familieIds
+              .map((fid) => ALLE_BASIS_FAMILIES.find((f) => f.id === fid))
+              .filter((f): f is NonNullable<typeof f> => Boolean(f));
+
+            return (
+              <div
+                key={fase.id}
+                data-testid={`systeemkaart-fase-${fase.nummer}`}
+                className="bg-slate-900/40 border border-slate-800 rounded-xl p-4 space-y-3"
+              >
+                <div className="border-b border-slate-800 pb-2">
+                  <h4 className="text-sm font-bold text-white">
+                    {fase.nummer}. {fase.titel}
+                  </h4>
+                  <p className="text-xs text-slate-400">{fase.subtitel}</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {faseFamilies.map((jf) => {
+                    const actief = jsonSysteem.actieveFamilies[jf.id] ?? jf.standaardActief;
+                    const familieRegels = samengevoegdeSysteemRegels.filter(
+                      (r) => r.familieId === jf.id
+                    );
+                    const open =
+                      toonRegelDetails || !!uitgeklapteJsonFamilies[jf.id];
+
+                    return (
+                      <div
+                        key={jf.id}
+                        data-testid={`json-familie-${jf.id}`}
+                        className={`border rounded-lg p-3 space-y-2 transition-colors ${
+                          actief
+                            ? 'bg-slate-900/80 border-slate-700/80'
+                            : 'bg-slate-950/50 border-slate-800/60 opacity-75'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-white">{jf.naam}</div>
+                            <p className="text-[11px] text-slate-400 mt-0.5">{jf.beschrijving}</p>
+                            <div className="text-[11px] text-slate-500 mt-1 tabular-nums">
+                              {familieRegels.length} biedafspraken
+                              {toonRegelDetails ? ` · familie: ${jf.id}` : ''}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              data-testid={`json-familie-toggle-${jf.id}`}
+                              onClick={() => handleToggleJsonFamilie(jf.id)}
+                              className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                                actief
+                                  ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+                              }`}
+                            >
+                              {actief ? 'Aan' : 'Uit'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setUitgeklapteJsonFamilies((prev) => ({
+                                  ...prev,
+                                  [jf.id]: !prev[jf.id],
+                                }))
+                              }
+                              className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
+                              aria-label={`Toon biedregels voor ${jf.naam}`}
+                            >
+                              {open ? (
+                                <ChevronUp className="w-3.5 h-3.5" />
+                              ) : (
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+
+                        {open && familieRegels.length > 0 && (
+                          <div className="pt-2 border-t border-slate-800 space-y-2">
+                            {familieRegels.map((r) => {
+                              const hcpTekst = formatHcpSamenvatting(r);
+                              const lengteTekst = formatKaartlengteSamenvatting(r);
+                              const isAanHetBewerken = bewerkRegelId === r.id;
+
+                              return (
+                                <div
+                                  key={r.id}
+                                  className="p-2 rounded bg-slate-950/70 border border-slate-800/80 space-y-1.5 text-[11px]"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <span className="font-semibold text-slate-200 block truncate">
+                                        {r.naam}
+                                      </span>
+                                      {r.beschrijving && (
+                                        <span className="text-slate-400 block">
+                                          {r.beschrijving}
+                                        </span>
+                                      )}
+                                      <div className="text-slate-400 mt-0.5 tabular-nums">
+                                        {[
+                                          hcpTekst,
+                                          lengteTekst,
+                                          toonRegelDetails ? `id: ${r.id}` : null,
+                                          toonRegelDetails ? `prio: ${r.prioriteit}` : null,
+                                        ]
+                                          .filter(Boolean)
+                                          .join(' · ')}
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      <span className="px-2 py-0.5 rounded bg-slate-800 font-mono text-emerald-300 font-semibold">
+                                        {formatBodLabel(r.bod)}
+                                      </span>
+                                      {!isStandaardSysteem && (
+                                        <button
+                                          type="button"
+                                          data-testid={`btn-bewerk-regel-${r.id}`}
+                                          onClick={() =>
+                                            isAanHetBewerken
+                                              ? setBewerkRegelId(null)
+                                              : handleStartBewerkRegel(r)
+                                          }
+                                          className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer whitespace-nowrap"
+                                        >
+                                          {isAanHetBewerken ? 'Sluit' : 'Pas aan'}
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {!isStandaardSysteem && isAanHetBewerken && (
+                                    <div className="pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                      <label className="block">
+                                        <span className="text-slate-400 block mb-0.5">Min HCP</span>
+                                        <input
+                                          type="number"
+                                          value={editMinHcp}
+                                          onChange={(e) => setEditMinHcp(e.target.value)}
+                                          className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                        />
+                                      </label>
+                                      <label className="block">
+                                        <span className="text-slate-400 block mb-0.5">Max HCP</span>
+                                        <input
+                                          type="number"
+                                          value={editMaxHcp}
+                                          onChange={(e) => setEditMaxHcp(e.target.value)}
+                                          className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                        />
+                                      </label>
+                                      <label className="block sm:col-span-3">
+                                        <span className="text-slate-400 block mb-0.5">
+                                          Nederlandse omschrijving
+                                        </span>
+                                        <div className="flex gap-2">
+                                          <input
+                                            type="text"
+                                            value={editBeschrijving}
+                                            onChange={(e) => setEditBeschrijving(e.target.value)}
+                                            className="flex-1 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                          />
+                                          <button
+                                            type="button"
+                                            onClick={() => handleSlaRegelOverrideOp(r.id)}
+                                            className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer whitespace-nowrap"
+                                          >
+                                            Opslaan
+                                          </button>
+                                        </div>
+                                      </label>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Custom Regel Formulier (alleen voor bewerkbare eigen systemen) */}
+        {!isStandaardSysteem && (
+          <form
+            data-testid="custom-regel-formulier"
+            onSubmit={handleVoegCustomRegelToe}
+            className="bg-slate-900/70 border border-slate-700 rounded-xl p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                  Eigen biedregel toevoegen aan {jsonSysteem.naam}
+                </h4>
+                <p className="text-[11px] text-slate-400">
+                  Wordt direct gevalideerd tegen het biedsysteem-schema en opgeslagen in uw eigen systeemprofiel.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+              <label className="block">
+                <span className="text-slate-400 block mb-1">Naam van afspraak</span>
+                <input
+                  type="text"
+                  data-testid="input-custom-naam"
+                  value={customNaam}
+                  onChange={(e) => setCustomNaam(e.target.value)}
+                  placeholder="bijv. Mexican 2♦"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-slate-400 block mb-1">Conventiefamilie</span>
+                <select
+                  data-testid="select-custom-familie"
+                  value={customFamilieId}
+                  onChange={(e) => setCustomFamilieId(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                >
+                  {ALLE_BASIS_FAMILIES.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.naam}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-slate-400 block mb-1">Biedfase</span>
+                <select
+                  value={customBiedFase}
+                  onChange={(e) => setCustomBiedFase(e.target.value as BiedRegel['biedFase'])}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                >
+                  <option value="opening">Opening</option>
+                  <option value="antwoord">Antwoord</option>
+                  <option value="herbieding">Herbieding</option>
+                  <option value="volgbod">Volgbod</option>
+                  <option value="competitief">Competitief</option>
+                  <option value="slem">Slem</option>
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-slate-400 block mb-1">Bod (bijv. 2D, 2SA)</span>
+                <input
+                  type="text"
+                  data-testid="input-custom-bod"
+                  value={customBod}
+                  onChange={(e) => setCustomBod(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-slate-400 block mb-1">Min HCP</span>
+                <input
+                  type="number"
+                  value={customMinHcp}
+                  onChange={(e) => setCustomMinHcp(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-slate-400 block mb-1">Max HCP</span>
+                <input
+                  type="number"
+                  value={customMaxHcp}
+                  onChange={(e) => setCustomMaxHcp(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-slate-400 block mb-1">Prioriteit (1–100)</span>
+                <input
+                  type="number"
+                  value={customPrioriteit}
+                  onChange={(e) => setCustomPrioriteit(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+              </label>
+
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  data-testid="btn-voeg-custom-regel-toe"
+                  className="w-full px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Regel toevoegen
+                </button>
+              </div>
+            </div>
+
+            {toonRegelDetails && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-800">
+                <label className="block">
+                  <span className="text-slate-400 block mb-1">Technisch regel-ID (optioneel)</span>
+                  <input
+                    type="text"
+                    value={customId}
+                    onChange={(e) => setCustomId(e.target.value)}
+                    placeholder="bijv. eigen-2d-mexican"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+                  />
+                </label>
+                <label className="flex items-center gap-2 pt-5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={customAlert}
+                    onChange={(e) => setCustomAlert(e.target.checked)}
+                  />
+                  <span className="text-slate-300">Alertplichtig bod (WBF Law 40)</span>
+                </label>
+              </div>
+            )}
+          </form>
+        )}
+      </div>
+
+      {/* Overzicht Conventiebundels (snelschakelaars voor 1SA-behandeling, Muiderberg, etc.) */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">
-          Niveau 2: Conventiefamilies & Bundels
+        <h3 className="text-xs font-semibold text-slate-400 mb-2.5">
+          Sneloverzicht Basisbundels ({systeem.naam})
         </h3>
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {systeem.families.map((familie: ConventieFamilie) => {
             const isUitgeklapt = !!uitgeklapteFamilies[familie.id];
             return (
@@ -251,14 +1512,13 @@ export function ConventionManagerView({
                     : 'bg-slate-900/40 border-slate-800 opacity-75'
                 }`}
               >
-                {/* Familie Header */}
-                <div className="p-4 flex items-center justify-between gap-4">
+                <div className="p-3.5 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       data-testid={`familie-toggle-${familie.id}`}
                       onClick={() => handleToggleFamilie(familie.id)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900 ${
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
                         familie.ingeschakeld ? 'bg-emerald-600' : 'bg-slate-700'
                       }`}
                       aria-label={`Toggle ${familie.naam}`}
@@ -274,14 +1534,8 @@ export function ConventionManagerView({
                         <span className="font-semibold text-white text-sm">
                           {familie.naam}
                         </span>
-                        <span
-                          className={`text-2xs uppercase px-1.5 py-0.5 rounded font-mono ${
-                            familie.ingeschakeld
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                              : 'bg-slate-700/50 text-slate-400 border border-slate-600/40'
-                          }`}
-                        >
-                          {familie.ingeschakeld ? 'Ingeschakeld' : 'Uitgeschakeld'}
+                        <span className="text-xs text-slate-400">
+                          · {familie.ingeschakeld ? 'Ingeschakeld' : 'Uitgeschakeld'}
                         </span>
                       </div>
                       <p className="text-xs text-slate-400 mt-0.5">
@@ -290,11 +1544,10 @@ export function ConventionManagerView({
                     </div>
                   </div>
 
-                  {/* Uitklapknop voor Niveau 1 regels */}
                   <button
                     type="button"
                     onClick={() => toggleUitklappen(familie.id)}
-                    className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs"
+                    className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs whitespace-nowrap shrink-0"
                     aria-label="Toon regels"
                   >
                     <span>{familie.regels.length} regels</span>
@@ -306,156 +1559,29 @@ export function ConventionManagerView({
                   </button>
                 </div>
 
-                {/* Niveau 1: Uitgeklapte Atomaire Regels */}
-                {isUitgeklapt && (
-                  <div className="px-4 pb-4 pt-1 border-t border-slate-700/40">
-                    <span className="text-2xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
-                      Niveau 1: Atomaire Biedregels
-                    </span>
-                    <div className="space-y-2">
-                      {familie.regels.map((regel) => (
-                        <div
-                          key={regel.id}
-                          className="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-slate-200">
-                              {regel.naam}
+                {isUitgeklapt && familie.regels.length > 0 && (
+                  <div className="px-4 pb-3.5 pt-2 border-t border-slate-700/40 space-y-1.5">
+                    {familie.regels.map((regel) => (
+                      <div
+                        key={regel.id}
+                        className="bg-slate-900/60 p-2 rounded-lg border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-slate-200">
+                            {regel.naam}
+                          </span>
+                          {regel.alert && (
+                            <span className="text-amber-300 text-2xs font-semibold">
+                              · Alert
                             </span>
-                            {regel.alert && (
-                              <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1 py-0.2 rounded text-2xs font-bold">
-                                ALERT
-                              </span>
-                            )}
-                            <span className="text-slate-400 text-2xs">
-                              (prioriteit: {regel.prioriteit})
-                            </span>
-                          </div>
-                          <div className="text-slate-400 flex items-center gap-2 text-2xs">
-                            {regel.uitleg && (
-                              <span className="italic">{regel.uitleg}</span>
-                            )}
-                            <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
-                              Bod: {regel.bod.niveau} {regel.bod.kleur ?? 'Pas'}
-                            </span>
-                          </div>
+                          )}
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* JSON-Regelbibliotheek & Actief Profiel (Fase 4) */}
-      <div
-        data-testid="json-bibliotheek-sectie"
-        className="mt-6 bg-slate-800/50 rounded-xl p-4 border border-slate-700/60 space-y-4"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/50 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30">
-              <Database className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                JSON-Biedbibliotheek (Fase 5)
-                <span
-                  data-testid="json-validatie-badge"
-                  className={`inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded-full border ${
-                    validatie.isGeldig
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-red-500/15 text-red-300 border-red-500/30'
-                  }`}
-                >
-                  {validatie.isGeldig ? (
-                    <CheckCircle2 className="w-3 h-3" />
-                  ) : (
-                    <AlertTriangle className="w-3 h-3" />
-                  )}
-                  {validatie.isGeldig
-                    ? `Valide · ${ALLE_BASIS_FAMILIES.length} families · ${ALLE_BASIS_REGELS.length} regels`
-                    : `${validatie.fouten.length} validatiefouten`}
-                </span>
-              </h3>
-              <p className="text-xs text-slate-400">
-                Actief JSON-profiel: <strong className="text-slate-200">{jsonSysteem.naam}</strong> ({jsonSysteem.id})
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <label htmlFor="json-systeem-select" className="text-xs text-slate-400">
-              JSON-Profiel:
-            </label>
-            <select
-              id="json-systeem-select"
-              data-testid="json-systeem-select"
-              value={jsonSysteem.id}
-              onChange={(e) => handleJsonSysteemKiezen(e.target.value)}
-              className="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none cursor-pointer"
-            >
-              {INGEBOUWDE_JSON_SYSTEMEN.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.naam}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {ALLE_BASIS_FAMILIES.map((jf) => {
-            const actief = jsonSysteem.actieveFamilies[jf.id] ?? jf.standaardActief;
-            const familieRegels = ALLE_BASIS_REGELS.filter((r) => r.familieId === jf.id);
-            const open = !!uitgeklapteJsonFamilies[jf.id];
-            return (
-              <div
-                key={jf.id}
-                data-testid={`json-familie-${jf.id}`}
-                className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">{jf.naam}</div>
-                    <div className="text-[11px] text-slate-400 font-mono">{jf.id} · {familieRegels.length} regels</div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      data-testid={`json-familie-toggle-${jf.id}`}
-                      onClick={() => handleToggleJsonFamilie(jf.id)}
-                      className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer transition-colors ${
-                        actief
-                          ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-slate-800 text-slate-400 border border-slate-700'
-                      }`}
-                    >
-                      {actief ? 'Aan' : 'Uit'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setUitgeklapteJsonFamilies((prev) => ({ ...prev, [jf.id]: !prev[jf.id] }))
-                      }
-                      className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
-                      aria-label={`Toon JSON-regels voor ${jf.naam}`}
-                    >
-                      {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-                </div>
-                {open && familieRegels.length > 0 && (
-                  <div className="pt-2 border-t border-slate-800 space-y-1">
-                    {familieRegels.map((r) => (
-                      <div key={r.id} className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
-                        <span className="truncate font-mono text-slate-400">{r.id}</span>
-                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-slate-800 font-mono text-emerald-300">
-                          {r.bod} (p{r.prioriteit})
-                        </span>
+                        <div className="text-slate-400 flex items-center gap-2 text-2xs">
+                          {regel.uitleg && <span>{regel.uitleg}</span>}
+                          <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
+                            Bod: {regel.bod.niveau} {regel.bod.kleur ?? 'Pas'}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>

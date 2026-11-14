@@ -255,6 +255,18 @@ Status: actief
 Bron: sessie 127
 Besluit: `ConventionManagerView` voorziet elke JSON-conventiefamilie van een stabiele `json-familie-toggle-*` knop onder het Fase 5-overzicht.
 Reden: Maakt rechtstreekse inspectie en testen van per-systeem aan/uit-status voor alle vier nieuwe conventies mogelijk.
+
+### UI-S130-1
+Status: actief
+Bron: sessie 130
+Besluit: De 20 conventiefamilies zijn ondergebracht in een vaste 5-fasen systeemkaart (`SYSTEEMKAART_FASEN`) waarbij technische `regelId`'s en prioriteiten standaard verborgen zijn achter een schakelaar `Geavanceerd / Regeldetails`.
+Reden: sluit aan op de WBF/NBB-systeemkaart voor bridgespelers terwijl volledige transparantie voor gevorderden en ontwikkelaars behouden blijft.
+
+### UI-S130-2
+Status: actief
+Bron: sessie 130
+Besluit: Inhoudelijke bridge-conflicten (zoals gelijktijdig actieve `multi-landy` + `dont` of `zwakke-twee` + `muiderberg`) worden via `detecteerSysteemConflicten` direct als waarschuwingsbanner getoond zonder de gebruiker hard te blokkeren tijdens het bewerken.
+Reden: geeft direct inzicht in overlappende biedbetekenissen terwijl het vrij samenstellen van een eigen systeem soepel blijft.
 <!-- END GENERATED DECISIONS -->
 
 

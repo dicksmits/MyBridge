@@ -147,5 +147,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 127 | Subproject Biedsystemen (Fase 5) — Migratie van reverse, vierde kleur, Lebensohl en Multi-Landy naar pure JSON | engine | 11 | – |
 | 128 | Subproject Biedsystemen (Fase 6) — Volledige JSON-migratie, DONT & Opruiming Legacy | engine | 7 | – |
 | 129 | Subproject Biedsystemen (Fase 7) — Externe opslag gebruikerssystemen, JSON import/export & NZ/OW-profielen | engine | 9 | – |
+| 130 | Subproject Biedsystemen (Fase 8) — Herontwerp ConventionManagerView (5-fasen systeemkaart, visuele editor & conflictdetectie) | ui | 7 | – |
 <!-- END GENERATED SESSIONS -->
 
