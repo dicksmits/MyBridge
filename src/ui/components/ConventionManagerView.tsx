@@ -362,7 +362,7 @@ export function ConventionManagerView({
             </div>
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                JSON-Biedbibliotheek (Fase 4)
+                JSON-Biedbibliotheek (Fase 5)
                 <span
                   data-testid="json-validatie-badge"
                   className={`inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded-full border ${
@@ -426,6 +426,7 @@ export function ConventionManagerView({
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
+                      data-testid={`json-familie-toggle-${jf.id}`}
                       onClick={() => handleToggleJsonFamilie(jf.id)}
                       className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer transition-colors ${
                         actief

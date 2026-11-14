@@ -18,7 +18,11 @@
     "volgbieden": true,
     "informatiedoublet": true,
     "preempts": true,
-    "herbiedingen": true
+    "herbiedingen": true,
+    "reverse": false,
+    "vierde-kleur": false,
+    "lebensohl": false,
+    "multi-landy": false
   },
   "disabledRuleIds": ["opening-1sa-12-14", "rebid-opener-1sa-15-17"]
 }

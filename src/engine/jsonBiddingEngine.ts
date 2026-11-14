@@ -81,11 +81,40 @@ export function evaluerenConditie(
     }
   }
 
+  // 5b. Stopper in kleur (vast of dynamisch: laatsteTegenstanderKleur / vierdeKleur)
+  if (conditie.stopperInKleur) {
+    for (const [kleurKey, verwachtStopper] of Object.entries(conditie.stopperInKleur)) {
+      if (verwachtStopper === undefined) continue;
+      let targetKleur: Kleur | null = null;
+      if (kleurKey === 'laatsteTegenstanderKleur') {
+        targetKleur = bepaalLaatsteTegenstanderKleur(context);
+      } else if (kleurKey === 'vierdeKleur') {
+        targetKleur = bepaalVierdeKleurUitVerloop(context);
+      } else {
+        targetKleur = normalizeKleur(kleurKey);
+      }
+      if (!targetKleur) return false;
+      const heeftStopper = heeftStopperInKleur(h, targetKleur);
+      if (heeftStopper !== verwachtStopper) return false;
+    }
+  }
+
   // 6. Biedverloop patroon
   if (conditie.biedverloopPatroon) {
     const verloopStr = formatBiedverloop(context.biedverloop);
     const regex = new RegExp(conditie.biedverloopPatroon, 'i');
     if (!regex.test(verloopStr)) return false;
+  }
+
+  // 6b. ContextFase / nietInFase
+  if (conditie.contextFase && conditie.contextFase.length > 0) {
+    const actueleFase = context.ronde ?? context.fase ?? leidFaseAfUitVerloop(context.biedverloop);
+    if (!conditie.contextFase.includes(actueleFase)) return false;
+  }
+
+  if (conditie.nietInFase && conditie.nietInFase.length > 0) {
+    const explicieteFase = context.ronde ?? context.fase;
+    if (explicieteFase && conditie.nietInFase.includes(explicieteFase)) return false;
   }
 
   // 7. Kwetsbaarheid
@@ -142,6 +171,92 @@ function normalizeKleur(key: string): Kleur | null {
   return null;
 }
 
+function heeftStopperInKleur(hand: Hand, kleur: Kleur): boolean {
+  const inKleur = hand.filter((c) => c.kleur === kleur);
+  const len = inKleur.length;
+  if (len === 0) return false;
+
+  const isTien = (r: Rang | string) => r === Rang.Tien || r === 'T';
+  if (inKleur.some((c) => c.rang === Rang.Aas)) return true;
+  if (inKleur.some((c) => c.rang === Rang.Heer) && len >= 2) return true;
+  const heeftVrouw = inKleur.some((c) => c.rang === Rang.Vrouw);
+  const heeftTien = inKleur.some((c) => isTien(c.rang));
+  if (heeftVrouw && (len >= 3 || (len >= 2 && heeftTien))) return true;
+  if (inKleur.some((c) => c.rang === Rang.Boer) && heeftTien && len >= 3) return true;
+  return false;
+}
+
+function bepaalLaatsteTegenstanderKleur(context: BiedContext): Kleur | null {
+  const opp = context.laatsteBiedingTegenstander;
+  if (opp && opp.type === 'bod' && opp.kleur) {
+    const k = normalizeKleur(opp.kleur);
+    if (k) return k;
+  }
+
+  const verloop = context.biedverloop ?? [];
+  const n = verloop.length;
+  const partnerMap: Record<string, string> = {
+    north: 'south',
+    south: 'north',
+    east: 'west',
+    west: 'east',
+  };
+  const heeftSpelers = Boolean(context.speler) && verloop.some((b) => Boolean(b.speler));
+
+  for (let i = n - 1; i >= 0; i--) {
+    const b = verloop[i];
+    if (b.type !== 'bod' || !b.kleur) continue;
+    const isTegenstander =
+      heeftSpelers && b.speler && context.speler
+        ? b.speler !== context.speler && b.speler !== partnerMap[context.speler]
+        : (n - i) % 2 === 1;
+    if (!isTegenstander) continue;
+    const k = normalizeKleur(b.kleur);
+    if (k) return k;
+  }
+
+  return null;
+}
+
+function bepaalVierdeKleurUitVerloop(context: BiedContext): Kleur | null {
+  const verloop = context.biedverloop ?? [];
+  const contractBiedingen = verloop.filter((b) => b.type === 'bod' && b.kleur);
+  if (contractBiedingen.length < 3) return null;
+
+  const geboden = new Set<Kleur>();
+  for (let i = 0; i < 3; i++) {
+    const kleur = contractBiedingen[i].kleur;
+    if (!kleur || kleur === 'sans_atout') return null;
+    const k = normalizeKleur(kleur);
+    if (!k) return null;
+    geboden.add(k);
+  }
+  if (geboden.size !== 3) return null;
+
+  const alle: Kleur[] = [Kleur.Klaveren, Kleur.Ruiten, Kleur.Harten, Kleur.Schoppen];
+  return alle.find((k) => !geboden.has(k)) ?? null;
+}
+
+function leidFaseAfUitVerloop(
+  biedverloop: Bieding[]
+): 'opening' | 'eerste_antwoord' | 'herbieding' | 'volgbod' | 'competitief' {
+  const openIndex = biedverloop.findIndex((b) => b.type === 'bod');
+  if (openIndex === -1) return 'opening';
+  const n = biedverloop.length;
+  const verschil = (n - openIndex) % 4;
+  if (verschil === 1) return 'volgbod';
+  if (verschil === 2) {
+    if (n - openIndex === 2) {
+      return biedverloop[n - 1]?.type === 'bod' ? 'competitief' : 'eerste_antwoord';
+    }
+    return 'herbieding';
+  }
+  if (verschil === 3) {
+    return biedverloop[n - 2]?.type === 'bod' ? 'competitief' : 'volgbod';
+  }
+  return 'herbieding';
+}
+
 function formatBiedverloop(biedverloop: Bieding[]): string {
   if (!biedverloop || biedverloop.length === 0) return '';
   return biedverloop
@@ -149,7 +264,10 @@ function formatBiedverloop(biedverloop: Bieding[]): string {
       if (b.type === 'pas') return 'PAS';
       if (b.type === 'double') return 'X';
       if (b.type === 'redouble') return 'XX';
-      if (b.niveau && b.kleur) {
+      if (b.niveau && (b.kleur || b.isSansAtout)) {
+        if (b.isSansAtout || b.kleur === 'sans_atout') {
+          return `${b.niveau}SA`;
+        }
         const kleurMap: Record<string, string> = {
           schoppen: 'S',
           harten: 'H',
@@ -157,7 +275,7 @@ function formatBiedverloop(biedverloop: Bieding[]): string {
           klaveren: 'C',
           sans_atout: 'SA',
         };
-        return `${b.niveau}${kleurMap[b.kleur] ?? b.kleur}`;
+        return `${b.niveau}${kleurMap[b.kleur!] ?? b.kleur}`;
       }
       return 'PAS';
     })

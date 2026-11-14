@@ -27,7 +27,10 @@ export interface BiedConditie {
   verdeling?: string[]; // Bijv. ["4333", "4432", "5332"] of "gebalanceerd" / "ongebalanceerd"
   kleurLengte?: Partial<Record<Kleur | string, BereikConditie>>;
   honourKwaliteit?: Partial<Record<Kleur | string, { minHonneurs?: number; vereistePlaatjes?: string[] }>>;
+  stopperInKleur?: Partial<Record<Kleur | 'laatsteTegenstanderKleur' | 'vierdeKleur' | string, boolean>>;
   biedverloopPatroon?: string; // Regex of biedingreeks patroon
+  contextFase?: Array<'opening' | 'eerste_antwoord' | 'herbieding' | 'volgbod' | 'competitief'>;
+  nietInFase?: Array<'opening' | 'eerste_antwoord' | 'herbieding' | 'volgbod' | 'competitief'>;
   kwetsbaarheid?: Array<'allen' | 'geen' | 'wij' | 'zij'>;
   positie?: Array<'1e' | '2e' | '3e' | '4e'>;
   allOf?: BiedConditie[];

@@ -162,5 +162,23 @@ Status: actief
 Bron: sessie 126
 Besluit: Systeemgebonden 1SA-herbiedingen (`rebid-opener-1sa-12-14` vs `rebid-opener-1sa-15-17`) worden per systeemprofiel via `disabledRuleIds` gescheiden.
 Reden: Houdt sterke-1SA systemen (Groen/Blauw) en zwakke-1SA systemen (ACOL) zuiver zonder gedupliceerde regelsets.
+
+### ENG-S127-1
+Status: actief
+Bron: sessie 127
+Besluit: `stopperInKleur` ondersteunt symbolische sleutels (`laatsteTegenstanderKleur`, `vierdeKleur`) in plaats van aparte per-kleur regelduplicatie voor Lebensohl en Fourth Suit Forcing.
+Reden: Houdt declaratieve JSON-regels compact en onafhankelijk van specifieke openings-/tussenbodkleuren.
+
+### ENG-S127-2
+Status: actief
+Bron: sessie 127
+Besluit: `nietInFase` toetst uitsluitend een expliciet in `BiedContext` meegegeven `ronde`/`fase`, terwijl `contextFase` bij afwezigheid ook uit het biedverloop mag afleiden.
+Reden: Voorkomt regressies in bestaande aanroepen zonder `ronde` (zoals Fase 3a 1SA-antwoordtests) en voorkomt tegelijk dat Multi-Landy onbedoeld op eigen 1SA-openingen vuurt.
+
+### ENG-S127-3
+Status: actief
+Bron: sessie 127
+Besluit: `bepaalBieding` laat expliciete JSON `PAS`-regels door de legaliteitscontrole lopen en injecteert bij terugval op `kiesBieding` uitgeschakelde legacy-familie-stubs voor uitgeschakelde JSON-families.
+Reden: Zorgt dat zowel Lebensohl-`PAS` als profielfiltering (`Groen`/`ACOL`) sluitend via `BiedAnalyse` en systeemprofielen werken zonder legacy-tests te breken.
 <!-- END GENERATED DECISIONS -->
 

@@ -1,0 +1,305 @@
+[
+  {
+    "id": "lebensohl-opener-3c-verplicht",
+    "naam": "Lebensohl 3♣ (Verplicht Relais Antwoord)",
+    "beschrijving": "Opener antwoordt verplicht 3♣ na partner's kunstmatige 2SA Lebensohl-relais",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-direct-3sa",
+    "naam": "Lebensohl Direct 3SA (Manche met dekking)",
+    "beschrijving": "Direct 3SA na 1SA - (2x) toont manchekracht (10+ HCP), geen 5-kaart en dekking in de vijandelijke kleur",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": {
+        "schoppen": { "max": 4 },
+        "harten": { "max": 4 },
+        "ruiten": { "max": 4 },
+        "klaveren": { "max": 4 }
+      },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "3SA",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-2sa-mancheforcing",
+    "naam": "Lebensohl 2SA Relais (Mancheforcing met 5+ kaart & dekking)",
+    "beschrijving": "2SA-relais naar 3♣ om een mancheforcing 5+ kaart (12+ HCP) met dekking in de tussenbodkleur te tonen",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 5 } } },
+        { "kleurLengte": { "harten": { "min": 5 } } },
+        { "kleurLengte": { "ruiten": { "min": 5 } } },
+        { "kleurLengte": { "klaveren": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-2sa-zonder-stopper",
+    "naam": "Lebensohl 2SA Relais (Manchekracht zonder dekking)",
+    "beschrijving": "2SA-relais naar 3♣ met manchekracht (10+ HCP) zonder dekking in de vijandelijke kleur",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": false },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-2sa-zwak",
+    "naam": "Lebensohl 2SA Relais (Zwak afzwaaien 0-7 HCP)",
+    "beschrijving": "2SA-relais naar 3♣ om met een zwakke hand (0-7 HCP, 5+ kaart) te passen op 3♣ of af te zwaaien op 3-niveau",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 5 } } },
+        { "kleurLengte": { "harten": { "min": 5 } } },
+        { "kleurLengte": { "ruiten": { "min": 5 } } },
+        { "kleurLengte": { "klaveren": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-direct-3s",
+    "naam": "Lebensohl Direct 3♠ (Inviterend 8-11 HCP)",
+    "beschrijving": "Direct 3♠ na 1SA - (2x) is inviterend met 8-11 HCP en 5+ kaart schoppen",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "3S",
+    "alert": false,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-direct-3h",
+    "naam": "Lebensohl Direct 3♥ (Inviterend 8-11 HCP)",
+    "beschrijving": "Direct 3♥ na 1SA - (2x) is inviterend met 8-11 HCP en 5+ kaart harten",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "3H",
+    "alert": false,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-direct-3d",
+    "naam": "Lebensohl Direct 3♦ (Inviterend 8-11 HCP)",
+    "beschrijving": "Direct 3♦ na 1SA - (2x) is inviterend met 8-11 HCP en 5+ kaart ruiten",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "3D",
+    "alert": false,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-direct-3c",
+    "naam": "Lebensohl Direct 3♣ (Inviterend 8-11 HCP)",
+    "beschrijving": "Direct 3♣ na 1SA - (2x) is inviterend met 8-11 HCP en 5+ kaart klaveren",
+    "familieId": "lebensohl",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)$"
+    },
+    "bod": "3C",
+    "alert": false,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-gf-3s",
+    "naam": "Lebensohl 3♠ GF (via 2SA -> 3♣)",
+    "beschrijving": "Mancheforcing (12+ HCP) met 5+ kaart schoppen na 2SA -> 3♣ relais",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-gf-3h",
+    "naam": "Lebensohl 3♥ GF (via 2SA -> 3♣)",
+    "beschrijving": "Mancheforcing (12+ HCP) met 5+ kaart harten na 2SA -> 3♣ relais",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-gf-3d",
+    "naam": "Lebensohl 3♦ GF (via 2SA -> 3♣)",
+    "beschrijving": "Mancheforcing (12+ HCP) met 5+ kaart ruiten na 2SA -> 3♣ relais",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-gf-3sa",
+    "naam": "Lebensohl 3SA (via 2SA -> 3♣)",
+    "beschrijving": "Manchekracht 3SA na 2SA -> 3♣ relais (met/zonder dekking afhankelijk van afspraak)",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-zwak-pas-3c",
+    "naam": "Lebensohl Zwak Pas op 3♣",
+    "beschrijving": "Zwak afzwaaien: pas op partners verplichte 3♣ met lange klaveren (0-7 HCP)",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "PAS",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-zwak-3s",
+    "naam": "Lebensohl Zwak Afzwaaien 3♠",
+    "beschrijving": "Zwak afzwaaien op 3-niveau naar 3♠ (0-7 HCP, 5+ ♠) na 2SA -> 3♣",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-zwak-3h",
+    "naam": "Lebensohl Zwak Afzwaaien 3♥",
+    "beschrijving": "Zwak afzwaaien op 3-niveau naar 3♥ (0-7 HCP, 5+ ♥) na 2SA -> 3♣",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl-rebid-zwak-3d",
+    "naam": "Lebensohl Zwak Afzwaaien 3♦",
+    "beschrijving": "Zwak afzwaaien op 3-niveau naar 3♦ (0-7 HCP, 5+ ♦) na 2SA -> 3♣",
+    "familieId": "lebensohl",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

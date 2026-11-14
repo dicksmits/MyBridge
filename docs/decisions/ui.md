@@ -249,6 +249,12 @@ Status: actief
 Bron: sessie 126
 Besluit: Actief biedsysteem en matchende JSON `regelId` worden getoond in `ConventionManagerView`, `BiddingBox` en `BiddingAnalysisModal` zonder wijziging aan bestaande `herkomst.type`-semantiek.
 Reden: Directe transparantie aan tafel met behoud van achterwaartse compatibiliteit.
+
+### UI-S127-1
+Status: actief
+Bron: sessie 127
+Besluit: `ConventionManagerView` voorziet elke JSON-conventiefamilie van een stabiele `json-familie-toggle-*` knop onder het Fase 5-overzicht.
+Reden: Maakt rechtstreekse inspectie en testen van per-systeem aan/uit-status voor alle vier nieuwe conventies mogelijk.
 <!-- END GENERATED DECISIONS -->
 
 

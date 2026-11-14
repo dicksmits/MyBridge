@@ -1,0 +1,361 @@
+[
+  {
+    "id": "reverse-1d-2h",
+    "naam": "Reverse 2♥ na 1♦ - 1♠",
+    "beschrijving": "Omkering: openaar biedt 2♥ na 1♦ - 1♠ met 17+ HCP en onevenwichtige 5♦ + 4♥ hand (1-ronde forcing)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "verdeling": ["ongebalanceerd"],
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "min": 4 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1S(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "reverse-1c-2h",
+    "naam": "Reverse 2♥ na 1♣ - 1♠",
+    "beschrijving": "Omkering: openaar biedt 2♥ na 1♣ - 1♠ met 17+ HCP en onevenwichtige 5♣ + 4♥ hand (1-ronde forcing)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "verdeling": ["ongebalanceerd"],
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "min": 4 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1S(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "reverse-1c-2d",
+    "naam": "Reverse 2♦ na 1♣ - 1♥/1♠",
+    "beschrijving": "Omkering: openaar biedt 2♦ na 1♣ - 1♥/1♠ met 17+ HCP en onevenwichtige 5♣ + 4♦ hand (1-ronde forcing)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "verdeling": ["ongebalanceerd"],
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 4 } },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H(-PAS)?$", "kleurLengte": { "harten": { "max": 3 } } },
+        { "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1S(-PAS)?$", "kleurLengte": { "schoppen": { "max": 3 } } }
+      ]
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "reverse-1h-2s",
+    "naam": "Reverse 2♠ na 1♥ - 1SA/2♣/2♦",
+    "beschrijving": "Omkering: openaar biedt 2♠ na 1♥ en 1SA/2♣/2♦ met 17+ HCP en onevenwichtige 5♥ + 4♠ hand (1-ronde forcing)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "verdeling": ["ongebalanceerd"],
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(1SA|2C|2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "reverse-1d-2s",
+    "naam": "Reverse 2♠ na 1♦ - 2♣",
+    "beschrijving": "Omkering: openaar biedt 2♠ na 1♦ - 2♣ met 17+ HCP en onevenwichtige 5♦ + 4♠ hand (mancheforcing)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "verdeling": ["ongebalanceerd"],
+      "kleurLengte": { "ruiten": { "min": 5 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?2C(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "reverse-1d-2h-na-2c",
+    "naam": "Reverse 2♥ na 1♦ - 2♣",
+    "beschrijving": "Omkering: openaar biedt 2♥ na 1♦ - 2♣ met 17+ HCP en onevenwichtige 5♦ + 4♥ hand (mancheforcing)",
+    "familieId": "reverse",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "verdeling": ["ongebalanceerd"],
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?2C(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2c-na-1d-1h-1s",
+    "naam": "Vierde Kleur 2♣ (na 1♦ - 1♥ - 1♠)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♣ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in harten",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "stopperInKleur": { "klaveren": false } },
+        { "kleurLengte": { "harten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-1H-PAS-1S(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-3c-na-1d-1s-2h",
+    "naam": "Vierde Kleur 3♣ (na 1♦ - 1♠ - 2♥)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 3♣ op 3-niveau (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in schoppen",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "anyOf": [
+        { "stopperInKleur": { "klaveren": false } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-1S-PAS-2H(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-3c-na-1h-1s-2d",
+    "naam": "Vierde Kleur 3♣ (na 1♥ - 1♠ - 2♦)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 3♣ op 3-niveau (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in schoppen",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "max": 2 } },
+      "anyOf": [
+        { "stopperInKleur": { "klaveren": false } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1S-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2d-na-1c-1h-1s",
+    "naam": "Vierde Kleur 2♦ (na 1♣ - 1♥ - 1♠)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♦ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in harten",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "stopperInKleur": { "ruiten": false } },
+        { "kleurLengte": { "harten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-1S(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2d-na-1h-1s-2c",
+    "naam": "Vierde Kleur 2♦ (na 1♥ - 1♠ - 2♣)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♦ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in schoppen",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "max": 2 } },
+      "anyOf": [
+        { "stopperInKleur": { "ruiten": false } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1S-PAS-2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-3d-na-1c-1s-2h",
+    "naam": "Vierde Kleur 3♦ (na 1♣ - 1♠ - 2♥)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 3♦ op 3-niveau (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in schoppen",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "anyOf": [
+        { "stopperInKleur": { "ruiten": false } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-2H(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2h-na-1c-1d-1s",
+    "naam": "Vierde Kleur 2♥ (na 1♣ - 1♦ - 1♠)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♥ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "stopperInKleur": { "harten": false } },
+        { "kleurLengte": { "ruiten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-1S(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2h-na-1c-1s-2d",
+    "naam": "Vierde Kleur 2♥ (na 1♣ - 1♠ - 2♦)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♥ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in schoppen",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "anyOf": [
+        { "stopperInKleur": { "harten": false } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2h-na-1d-1s-2c",
+    "naam": "Vierde Kleur 2♥ (na 1♦ - 1♠ - 2♣)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♥ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in schoppen",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "anyOf": [
+        { "stopperInKleur": { "harten": false } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-1S-PAS-2C(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2s-na-1c-1h-2d",
+    "naam": "Vierde Kleur 2♠ (na 1♣ - 1♥ - 2♦)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♠ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in harten",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "anyOf": [
+        { "stopperInKleur": { "schoppen": false } },
+        { "kleurLengte": { "harten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2s-na-1d-1h-2c",
+    "naam": "Vierde Kleur 2♠ (na 1♦ - 1♥ - 2♣)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♠ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun in harten",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "anyOf": [
+        { "stopperInKleur": { "schoppen": false } },
+        { "kleurLengte": { "harten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-1H-PAS-2C(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-2s-na-1c-1d-2h",
+    "naam": "Vierde Kleur 2♠ (na 1♣ - 1♦ - 2♥)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod 2♠ (12+ HCP), vraagt om 3SA-dekking of 3-kaart steun",
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "anyOf": [
+        { "stopperInKleur": { "schoppen": false } },
+        { "kleurLengte": { "ruiten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  }
+]

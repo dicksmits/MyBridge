@@ -1,0 +1,106 @@
+[
+  {
+    "id": "multi-landy-2sa",
+    "naam": "Multi-Landy 2SA (Beide Lage Kleuren)",
+    "beschrijving": "Unusual 2SA tegen vijandelijke 1SA-opening: minstens 5-5 in de lage kleuren (♣ en ♦), 6-15 HCP",
+    "familieId": "multi-landy",
+    "biedFase": "volgbod",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 6, "max": 15 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi-landy-2c",
+    "naam": "Multi-Landy 2♣ (Beide Hoge Kleuren 5-4+)",
+    "beschrijving": "Landy 2♣ tegen vijandelijke 1SA-opening: beide hoge kleuren (minstens 5-4 verdeling in ♠ en ♥), 8-16 HCP",
+    "familieId": "multi-landy",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 16 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } },
+        { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi-landy-2d",
+    "naam": "Multi-Landy 2♦ (Onbekende 6-kaart Hoog)",
+    "beschrijving": "Multi 2♦ tegen vijandelijke 1SA-opening: onbekende 6+ kaart ♥ of ♠ (6-12 HCP)",
+    "familieId": "multi-landy",
+    "biedFase": "volgbod",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 6, "max": 12 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 3 } } },
+        { "kleurLengte": { "schoppen": { "min": 6 }, "harten": { "max": 3 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi-landy-2h",
+    "naam": "Multi-Landy 2♥ (5+ ♥ en 4+ Lage Kleur)",
+    "beschrijving": "2♥ tegen vijandelijke 1SA-opening: 5+ kaart harten en 4+ kaart in een lage kleur (♣ of ♦), 6-10 HCP",
+    "familieId": "multi-landy",
+    "biedFase": "volgbod",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi-landy-2s",
+    "naam": "Multi-Landy 2♠ (5+ ♠ en 4+ Lage Kleur)",
+    "beschrijving": "2♠ tegen vijandelijke 1SA-opening: 5+ kaart schoppen en 4+ kaart in een lage kleur (♣ of ♦), 6-10 HCP",
+    "familieId": "multi-landy",
+    "biedFase": "volgbod",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 3 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

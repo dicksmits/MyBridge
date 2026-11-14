@@ -89,5 +89,33 @@
     "beschrijving": "Vervolgbiedingen na 1-kleuropening en 1-over-1 / 2-over-1 antwoord",
     "categorie": "rebids",
     "standaardActief": true
+  },
+  {
+    "id": "reverse",
+    "naam": "Reverse (Omkering)",
+    "beschrijving": "Openaar biedt na 1-kleuropening en 1-over-1 antwoord een hogere tweede kleur op 2-niveau (17+ HCP, onevenwichtig 5-4+)",
+    "categorie": "rebids",
+    "standaardActief": true
+  },
+  {
+    "id": "vierde-kleur",
+    "naam": "Vierde Kleur (Fourth Suit Forcing)",
+    "beschrijving": "Kunstmatig mancheforcing wachtbod in de 4e ongeboden kleur op 2- of 3-niveau (12+ HCP)",
+    "categorie": "conventions",
+    "standaardActief": true
+  },
+  {
+    "id": "lebensohl",
+    "naam": "Lebensohl na 1SA",
+    "beschrijving": "2SA-relais naar 3♣ na vijandelijk tussenbod op 2-niveau over onze 1SA-opening",
+    "categorie": "conventions",
+    "standaardActief": true
+  },
+  {
+    "id": "multi-landy",
+    "naam": "Multi-Landy (Verdediging tegen 1SA)",
+    "beschrijving": "2♣ (5-4+ hoog), 2♦ (6-krt hoog), 2♥/2♠ (5 hoog + 4+ laag) en 2SA (beide lage kleuren) tegen 1SA",
+    "categorie": "overcalls",
+    "standaardActief": true
   }
 ]

@@ -1537,10 +1537,6 @@ export function bepaalBieding(
 
     for (const kandidaat of jsonRes.kandidaatRegels) {
       const regel = kandidaat.regel;
-      if (regel.bod.trim().toUpperCase() === 'PAS' || regel.bod.trim().toUpperCase() === 'PASS') {
-        continue;
-      }
-
       const uitlegTekst = regel.beschrijving ?? regel.naam;
       const kandidaatBod = parseJsonBodNaarBieding(
         regel.bod,
@@ -1560,7 +1556,7 @@ export function bepaalBieding(
         hand: [...hand],
         beoordeling,
         herkomst: {
-          type: 'conventie',
+          type: kandidaatBod.type === BodType.Pas ? 'pas' : 'conventie',
           regelId: regel.id,
           regelNaam: regel.naam,
           familieId: regel.familieId,
@@ -1586,10 +1582,54 @@ export function bepaalBieding(
     }
   }
 
-  const legacySysteem =
+  const basisLegacySysteem =
     typeof systeem === 'object' && !('actieveFamilies' in systeem)
       ? systeem
-      : undefined;
+      : jsonSysteem?.id === 'acol-standaard'
+        ? STANDAARD_ACOL
+        : undefined;
+
+  let legacySysteem: BiedSysteemDefinitie | undefined = basisLegacySysteem;
+  if (jsonSysteem && (!systeem || typeof systeem === 'string' || 'actieveFamilies' in systeem)) {
+    const bron = basisLegacySysteem ?? STANDAARD_BIEDERMEIJER_ROOD;
+    const uitgeschakeldeLegacyIds = new Set<string>();
+    if (jsonSysteem.actieveFamilies['reverse'] === false) {
+      uitgeschakeldeLegacyIds.add('nbb_opener_herbieding');
+    }
+    if (jsonSysteem.actieveFamilies['vierde-kleur'] === false) {
+      uitgeschakeldeLegacyIds.add('vierde_kleur');
+      uitgeschakeldeLegacyIds.add('nbb_responder_herbieding');
+    }
+    if (jsonSysteem.actieveFamilies['lebensohl'] === false) {
+      uitgeschakeldeLegacyIds.add('lebensohl');
+    }
+    if (jsonSysteem.actieveFamilies['multi-landy'] === false) {
+      uitgeschakeldeLegacyIds.add('multi_landy');
+      uitgeschakeldeLegacyIds.add('landy');
+      uitgeschakeldeLegacyIds.add('dont');
+    }
+
+    const gefilterdeFamilies = bron.families.map((fam) =>
+      uitgeschakeldeLegacyIds.has(fam.id) ? { ...fam, ingeschakeld: false } : fam
+    );
+    for (const id of uitgeschakeldeLegacyIds) {
+      if (!gefilterdeFamilies.some((f) => f.id === id)) {
+        gefilterdeFamilies.push({
+          id,
+          naam: id,
+          beschrijving: '',
+          categorie: 'overig',
+          ingeschakeld: false,
+          regels: [],
+        });
+      }
+    }
+    legacySysteem = {
+      ...bron,
+      families: gefilterdeFamilies,
+    };
+  }
+
   const fallbackBod = kiesBieding(hand, context, opties, legacySysteem);
   const beoordeling = evaluerenHand(hand);
   const fallbackAnalyse: BiedAnalyse = fallbackBod.analyse ?? {
