@@ -1,0 +1,241 @@
+import type { ReactElement } from 'react';
+import { Printer, X } from 'lucide-react';
+import { useTranslation } from '../../../i18n';
+import { bouwSysteemkaartPdfData } from '../../../engine/systemCardHelpers';
+import type { BiedSysteemProfiel } from '../../../engine/biddingSchema';
+
+export interface SysteemkaartPdfViewProps {
+  profiel: BiedSysteemProfiel;
+  systeemNaamNZ?: string;
+  systeemNaamOW?: string;
+  onSluiten?: () => void;
+}
+
+function renderTekstMetKleurSymbolen(tekst: string): ReactElement {
+  const delen = tekst.split(/([♠♥♦♣])/g);
+  return (
+    <>
+      {delen.map((deel, idx) => {
+        if (deel === '♥' || deel === '♦') {
+          return (
+            <span key={idx} className="text-red-600 font-semibold">
+              {deel}
+            </span>
+          );
+        }
+        if (deel === '♠' || deel === '♣') {
+          return (
+            <span key={idx} className="text-slate-900 font-semibold">
+              {deel}
+            </span>
+          );
+        }
+        return <span key={idx}>{deel}</span>;
+      })}
+    </>
+  );
+}
+
+export function SysteemkaartPdfView({
+  profiel,
+  systeemNaamNZ,
+  systeemNaamOW,
+  onSluiten,
+}: SysteemkaartPdfViewProps): ReactElement {
+  const { t, taal } = useTranslation();
+  const pdf = bouwSysteemkaartPdfData(profiel, {
+    taal,
+    systeemNaamNZ,
+    systeemNaamOW,
+  });
+
+  return (
+    <section
+      data-testid="systeemkaart-print-weergave"
+      className="bg-white text-slate-900 rounded-xl border border-slate-300 shadow-lg p-6 sm:p-8 space-y-5 max-w-[210mm] mx-auto print:max-w-none print:shadow-none print:border-0 print:p-0"
+    >
+      {/* Print-werkbalk (verborgen bij afdrukken) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 print:hidden">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 block">
+            {t('systeemkaart.pdfTitel')} · A4
+          </span>
+          <h3 className="text-lg font-bold text-slate-900">{pdf.systeemNaam}</h3>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="btn-uitvoeren-pdf-print"
+            onClick={() => {
+              if (typeof window !== 'undefined' && typeof window.print === 'function') {
+                window.print();
+              }
+            }}
+            className="px-3.5 py-2 text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            {t('systeemkaart.pdfAfdrukkenKnop')}
+          </button>
+          {onSluiten && (
+            <button
+              type="button"
+              data-testid="btn-sluit-pdf-weergave"
+              onClick={onSluiten}
+              className="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+              {t('systeemkaart.pdfSluitenKnop')}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* A4 Kopblok */}
+      <header className="border-b-2 border-slate-900 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+            {t('systeemkaart.pdfTitel')}
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            {pdf.systeemNaam}
+          </h2>
+          {pdf.beschrijving && (
+            <p className="text-xs text-slate-600 mt-0.5">
+              {renderTekstMetKleurSymbolen(pdf.beschrijving)}
+            </p>
+          )}
+        </div>
+        <div className="text-xs text-slate-700 space-y-0.5 tabular-nums sm:text-right">
+          {pdf.systeemNaamNZ && (
+            <div>
+              <strong>{t('biedsysteem.onsSysteemNZ')}:</strong> {pdf.systeemNaamNZ}
+            </div>
+          )}
+          {pdf.systeemNaamOW && (
+            <div>
+              <strong>{t('biedsysteem.tegenpartijOW')}:</strong> {pdf.systeemNaamOW}
+            </div>
+          )}
+          <div>
+            <strong>{t('biedsysteem.saBereik')}:</strong> {pdf.karakteristiek.saBereik} ·{' '}
+            <strong>{t('biedsysteem.hogeKleuren')}:</strong> {pdf.karakteristiek.hogeKleuren}
+          </div>
+        </div>
+      </header>
+
+      {/* Hoofdkarakteristiek-strook */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs tabular-nums">
+        <div>
+          <span className="text-slate-500 block">{t('biedsysteem.saBereik')}</span>
+          <span className="font-semibold text-slate-900">{pdf.karakteristiek.saBereik}</span>
+        </div>
+        <div>
+          <span className="text-slate-500 block">{t('biedsysteem.tweeOpeningen')}</span>
+          <span className="font-semibold text-slate-900">
+            {renderTekstMetKleurSymbolen(pdf.karakteristiek.tweeOpeningen)}
+          </span>
+        </div>
+        <div>
+          <span className="text-slate-500 block">{t('biedsysteem.conventiesLabel')}</span>
+          <span className="font-semibold text-slate-900">
+            {pdf.karakteristiek.belangrijksteConventies.join(' · ') || '—'}
+          </span>
+        </div>
+      </div>
+
+      {/* 6 Hoofdstukken in compacte A4 2-koloms indeling */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        {pdf.hoofdstukken.map((hoofdstuk) => (
+          <div
+            key={hoofdstuk.id}
+            data-testid={`pdf-hoofdstuk-${hoofdstuk.nummer}`}
+            className="border border-slate-300 rounded-lg p-3 space-y-2 break-inside-avoid"
+          >
+            <div className="border-b border-slate-200 pb-1.5">
+              <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wide">
+                {hoofdstuk.nummer}. {hoofdstuk.titel}
+              </h4>
+            </div>
+
+            {hoofdstuk.id === 'uitkomen-signaleren' ? (
+              <dl className="space-y-1.5 text-[11px]">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
+                  <dd className="font-medium text-slate-900 text-right">
+                    {pdf.uitkomenEnSignaleren.uitkomstTegenKleur}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenSA')}:</dt>
+                  <dd className="font-medium text-slate-900 text-right">
+                    {pdf.uitkomenEnSignaleren.uitkomstTegenSA}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-600">{t('systeemkaart.aanloopSignaal')}:</dt>
+                  <dd className="font-medium text-slate-900 text-right">
+                    {pdf.uitkomenEnSignaleren.aanloopSignaal}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-600">{t('systeemkaart.afwerpSignaal')}:</dt>
+                  <dd className="font-medium text-slate-900 text-right">
+                    {pdf.uitkomenEnSignaleren.afwerpSignaal}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-600">{t('systeemkaart.tellenSignaal')}:</dt>
+                  <dd className="font-medium text-slate-900 text-right">
+                    {pdf.uitkomenEnSignaleren.tellenSignaal}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <div className="space-y-2">
+                {hoofdstuk.families.map((fam) => (
+                  <div key={fam.id} className={fam.actief ? '' : 'opacity-50'}>
+                    <div className="flex items-center justify-between font-semibold text-slate-800">
+                      <span>{renderTekstMetKleurSymbolen(fam.naam)}</span>
+                      <span className="text-[10px] font-medium text-slate-500">
+                        {fam.actief ? t('algemeen.ja') : t('algemeen.nee')}
+                      </span>
+                    </div>
+                    {fam.actief && fam.regels.length > 0 && (
+                      <ul className="mt-1 space-y-0.5 pl-2 border-l border-slate-200">
+                        {fam.regels.slice(0, 6).map((regel) => (
+                          <li
+                            key={regel.id}
+                            className="flex items-baseline justify-between gap-2 text-[11px] text-slate-700"
+                          >
+                            <span className="truncate">
+                              <span className="font-mono font-bold mr-1.5">
+                                {renderTekstMetKleurSymbolen(regel.bodLabel)}
+                              </span>
+                              {regel.alert && (
+                                <span className="text-[10px] font-bold text-amber-700 mr-1">
+                                  [A]
+                                </span>
+                              )}
+                              <span>{renderTekstMetKleurSymbolen(regel.naam)}</span>
+                            </span>
+                            {(regel.hcpTekst || regel.kleurLengteTekst) && (
+                              <span className="text-[10px] text-slate-500 tabular-nums shrink-0">
+                                {[regel.hcpTekst, regel.kleurLengteTekst]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

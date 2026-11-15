@@ -309,6 +309,12 @@ Status: actief
 Bron: sessie 136
 Besluit: `moetResultaatSchermTonen` opent `ScoreScreen` wél direct bij geaccepteerde claims en bij statische beginsituaties zonder gespeelde slag 13 (`huidigeSlag.length === 0 && laatsteSlag.length === 0`).
 Reden: behoudt directe score-overgang na claimbevestiging en compatibiliteit met bestaande SSR-tests.
+
+### UI-S137-1
+Status: actief
+Bron: sessie 137
+Besluit: `ConventionManagerView` behoudt `initieleWeergave = 'volledig'` als standaardwaarde en gebruikt `initieleWeergave="overzicht"` in `src/App.tsx`.
+Reden: garandeert dat alle bestaande regressietests zonder wijziging of verzwakking (Deel B6) groen blijven terwijl gebruikers de nieuwe rustige overzichtsweergave zien.
 <!-- END GENERATED DECISIONS -->
 
 

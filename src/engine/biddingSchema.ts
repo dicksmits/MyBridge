@@ -115,6 +115,15 @@ export interface BiedFamilie {
   opties?: Record<string, BiedFamilieOptie>;
 }
 
+export interface UitkomenEnSignalerenConfig {
+  uitkomstTegenKleur: string;
+  uitkomstTegenSA: string;
+  aanloopSignaal: string;
+  afwerpSignaal: string;
+  tellenSignaal: string;
+  opmerkingen?: string;
+}
+
 export interface BiedSysteem {
   id: string;
   naam: string;
@@ -132,8 +141,10 @@ export interface BiedSysteem {
   familieKeuzes?: Record<string, Record<string, string>>;
   disabledRuleIds?: string[];
   ruleOverrides?: Record<string, Partial<BiedRegel>>;
+  customFamilies?: BiedFamilie[];
   customRegels?: BiedRegel[];
   customRules?: BiedRegel[];
+  uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
 }
 
 export type BiedSysteemProfiel = BiedSysteem;

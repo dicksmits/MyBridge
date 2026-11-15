@@ -14,7 +14,9 @@ export function valideerBiedSysteemData(data: {
   const fouten: string[] = [];
   const waarschuwingen: string[] = [];
 
-  const families = data.families ?? [];
+  const basisFamilies = data.families ?? [];
+  const customFamilies = data.systeem?.customFamilies ?? [];
+  const families = [...basisFamilies, ...customFamilies];
   const overrides = data.systeem?.ruleOverrides ?? {};
   const basisMetOverrides = (data.regels ?? []).map((regel) => {
     const delta = overrides[regel.id];
@@ -36,7 +38,7 @@ export function valideerBiedSysteemData(data: {
   ];
   const regels = [...basisMetOverrides, ...customGecombineerd];
 
-  const familieIds = new Set(families.map((f) => f.id));
+  const familieIds = new Set(families.map((f) => f.id).filter(Boolean));
   const regelIds = new Set<string>();
 
   // 1. Controleer regels
@@ -74,6 +76,16 @@ export function valideerBiedSysteemData(data: {
         fouten.push(`dubbel familie-ID gevonden: "${familie.id}".`);
       }
       familieIdSet.add(familie.id);
+    }
+  }
+
+  for (const customFamilie of customFamilies) {
+    const naam =
+      typeof customFamilie.naam === 'string'
+        ? customFamilie.naam.trim()
+        : customFamilie.naam?.nl?.trim() ?? '';
+    if (!naam) {
+      fouten.push(`Eigen familie "${customFamilie.id || 'onbekend'}" mist een geldige "naam".`);
     }
   }
 

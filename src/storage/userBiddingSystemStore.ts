@@ -88,6 +88,17 @@ function isGeldigProfielStructuur(waarde: unknown): waarde is Record<string, unk
   if (obj.customRegels !== undefined && !Array.isArray(obj.customRegels)) {
     return false;
   }
+  if (obj.customFamilies !== undefined && !Array.isArray(obj.customFamilies)) {
+    return false;
+  }
+  if (
+    obj.uitkomenEnSignaleren !== undefined &&
+    (typeof obj.uitkomenEnSignaleren !== 'object' ||
+      obj.uitkomenEnSignaleren === null ||
+      Array.isArray(obj.uitkomenEnSignaleren))
+  ) {
+    return false;
+  }
   if (
     obj.ruleOverrides !== undefined &&
     (typeof obj.ruleOverrides !== 'object' ||

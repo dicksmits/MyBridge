@@ -204,7 +204,7 @@ export default function App(): ReactElement {
           />
         )}
 
-        {actieveTab === 'biedsystemen' && <ConventionManagerView />}
+        {actieveTab === 'biedsystemen' && <ConventionManagerView initieleWeergave="overzicht" />}
 
         {actieveTab === 'composer' && (
           <HandComposer

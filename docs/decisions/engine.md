@@ -204,5 +204,11 @@ Status: actief
 Bron: sessie 133
 Besluit: `resolveBiedTekst(veld, taal)` in `src/engine/biddingSchema.ts` accepteert zowel platte strings, i18n-vertaalsleutels als `{ nl, en?, fr? }`-objecten met fallback naar `nl`.
 Reden: garandeert 100% backwards-compatibility met alle bestaande JSON-biedregels en gebruikerssystemen in `localStorage`.
+
+### ENG-S137-1
+Status: actief
+Bron: sessie 137
+Besluit: `customFamilies` en `uitkomenEnSignaleren` zijn optioneel toegevoegd aan `BiedSysteem` en meegevalideerd in `valideerBiedSysteemData` / `UserBiddingSystemStore`.
+Reden: bestaande opgeslagen gebruikersprofielen blijven zonder migratie compatibel terwijl eigen conventiefamilies direct in de biedmotor werken.
 <!-- END GENERATED DECISIONS -->
 
