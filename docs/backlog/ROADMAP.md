@@ -13,6 +13,7 @@ Om de ontwikkeling behapbaar, afwisselend en doelgericht te houden, hanteren we 
 - **Afwisseling in type werk:** Om de eentonigheid van conventie-programmering te breken, plannen we educatieve conventie-blokken in reeksen van maximaal 5 opeenvolgende sessies, afgewisseld met UI-, import/export- of netwerktaken.
 - **Architecturale consistentie:** Elke uitbreiding (zoals eigen biedsystemen of netwerkspel) bouwt voort op de bestaande TypeScript- en module-architectuur.
 - **Gebruiker centraal:** Zowel de serieuze wedstrijdspeler als de lerende bridger moet in haar/zijn behoeften worden bediend (strikte wedstrijdmodus versus educatieve training).
+- **Verplichte i18n-ontwikkelregel (vanaf Sessie 133):** *Alle nieuwe UI-componenten, foutmeldingen en JSON-biedregels moeten verplicht via `t(...)`, `bridgeFormat` en meertalige schema-velden lopen; geen nieuwe hardcoded Nederlandse strings in JSX of engine-code.*
 
 ---
 
@@ -125,11 +126,14 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
 
    - Ontwikkelen van een professionele huisstijl inclusief logo's, herkenbare scherm-achtergonden (zoals traditionele viltkleuren en moderne thema's) en een consistente look-and-feel voor zowel desktop als mobiele varianten.
 
-4. **Internationalisering (i18n):**
+4. **Internationalisering (i18n):** — ◐ **Fundament gelegd in sessie 133** (`src/i18n/`, `src/i18n/bridgeFormat.ts`, meertalige `BiedTekstVeld` & `resolveBiedTekst` in `biddingSchema.ts`).
 
-   - Inrichten van een flexibele vertaalstructuur voor de gebruikersinterface en het bridge-jargon.
+   - Inrichten van een flexibele vertaalstructuur voor de gebruikersinterface en het bridge-jargon (`OndersteundeTaal = 'nl' | 'en' | 'fr'`, `t(key, params?, taal?)`, `useTranslation` en fallback naar `'nl'`).
 
-   - Ondersteuning voor meertalige bridge-commentaren en toernooiteksten (waaronder Nederlands, Frans en Engels), passend bij internationale simultaanwedstrijden.
+   - Taalafhankelijke bridge-notatieformatters (`formatHonneur`, `formatKaart`, `formatBod`, `formatWindrichting`) voor NL (`H/V/B`, `1SA/D/RD`, `N/O/Z/W`), EN (`K/Q/J`, `1NT/X/XX`, `N/E/S/W`) en FR (`R/D/V`, `1SA/X/XX`, `N/E/S/O`).
+
+   - Ondersteuning voor meertalige bridge-commentaren, JSON-biedregels (`{ nl, en?, fr? }`) en toernooiteksten (waaronder Nederlands, Frans en Engels), passend bij internationale simultaanwedstrijden.
+   - **Vaste ontwikkelregel:** *Alle nieuwe UI-componenten, foutmeldingen en JSON-biedregels moeten verplicht via `t(...)`, `bridgeFormat` en meertalige schema-velden lopen; geen nieuwe hardcoded Nederlandse strings in JSX of engine-code.*
 
 5. ###### Externe Uitslagen & Bondskoppelingen via Verrijkte PBN
 

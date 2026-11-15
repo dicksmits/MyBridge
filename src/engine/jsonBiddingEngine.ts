@@ -3,7 +3,14 @@
  * Pure functies zonder hardcoded systeemkennis.
  */
 
-import type { BiedConditie, BiedRegel, BiedFamilie, BiedSysteem, BiedBeslissingResultaat } from './biddingSchema';
+import {
+  resolveBiedTekst,
+  type BiedConditie,
+  type BiedRegel,
+  type BiedFamilie,
+  type BiedSysteem,
+  type BiedBeslissingResultaat,
+} from './biddingSchema';
 import type { BiedContext, Bieding } from '../types/bidding';
 import { Kleur, Rang, type Hand } from '../types/cards';
 import { evaluerenHand, berekenKleurlengtes } from './evaluator';
@@ -406,11 +413,12 @@ export function bepaalBiedingMetJSON(
 
   if (kandidaatRegels.length > 0) {
     const beste = kandidaatRegels[0];
+    const regelNaam = resolveBiedTekst(beste.regel.naam);
     return {
       bod: beste.regel.bod,
       gekozenRegel: beste.regel,
       kandidaatRegels,
-      reden: `Regel "${beste.regel.naam}" (${beste.regel.id}) gematcht met prioriteit ${beste.score}.`,
+      reden: `Regel "${regelNaam}" (${beste.regel.id}) gematcht met prioriteit ${beste.score}.`,
     };
   }
 

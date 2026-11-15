@@ -279,6 +279,12 @@ Status: actief
 Bron: sessie 132
 Besluit: Zowel de ingebouwde schema's (Howell, Mitchell, Multiplex NBB '93) als geïmporteerde schema's worden in `TournamentView` vertaald naar `LoopschemaData` zodat elk paar via `genereerPaarLoopbriefje` direct een persoonlijk loopbriefje per ronde kan opvragen.
 Reden: geeft spelers direct inzicht in tafel, richting (NZ/OW), tegenstanders en bordnummers per ronde.
+
+### UI-S133-1
+Status: actief
+Bron: sessie 133
+Besluit: De interne engine blijft uitsluitend op canonieke symbolen (`S/H/D/C`, `A/K/Q/J/10`, `1NT`, `X`, `XX`, `north/east/south/west`) rekenen; lokalisatie vindt plaats aan de weergavegrens via `src/i18n/bridgeFormat.ts` en `t(...)`.
+Reden: voorkomt taalafhankelijke bugs in regelmatching, PBN/LIN-parsers en DDS-evaluatie.
 <!-- END GENERATED DECISIONS -->
 
 

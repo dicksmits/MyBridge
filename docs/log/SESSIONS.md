@@ -150,5 +150,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 130 | Subproject Biedsystemen (Fase 8) — Herontwerp ConventionManagerView (5-fasen systeemkaart, visuele editor & conflictdetectie) | ui | 7 | – |
 | 131 | Import-routing & Toernooischerm ontsluiten voor PBN ([ScoreTable]) en LIN naast RRS | import-export | 8 | – |
 | 132 | Loopschema-Importer ondersteunen voor het NBB-rekenprogramma formaat en JSON | import-export | 7 | – |
+| 133 | Lichtgewicht i18n-fundament (NL/EN/FR) & taalafhankelijke bridge-notatieformatters | ui | 12 | – |
 <!-- END GENERATED SESSIONS -->
 

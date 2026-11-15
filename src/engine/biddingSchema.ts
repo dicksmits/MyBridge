@@ -7,6 +7,50 @@
  */
 
 import { Kleur } from '../types/cards';
+import {
+  t,
+  heeftVertaalSleutel,
+  interpoleerParameters,
+  haalActieveTaalOp,
+  type OndersteundeTaal,
+  type VertaalParameters,
+} from '../i18n';
+
+export interface MeertaligeBiedTekst {
+  nl: string;
+  en?: string;
+  fr?: string;
+}
+
+export type BiedTekstVeld = string | MeertaligeBiedTekst;
+
+/**
+ * Lost een tekstveld uit een JSON-biedregel, familie of systeem op naar de gevraagde taal.
+ * Ondersteunt:
+ * 1. Platte strings (backwards-compatible)
+ * 2. Vertaalsleutels uit de centrale i18n-catalogus (bijv. `'biedsysteem.staymanBeschrijving'`)
+ * 3. Meertalige objecten (`{ nl: string; en?: string; fr?: string }`) met automatische fallback naar `'nl'`.
+ */
+export function resolveBiedTekst(
+  veld: BiedTekstVeld | undefined,
+  taal: OndersteundeTaal = haalActieveTaalOp(),
+  params?: VertaalParameters
+): string {
+  if (!veld) return '';
+
+  if (typeof veld === 'object') {
+    const gekozen = veld[taal];
+    const ruweTekst =
+      typeof gekozen === 'string' && gekozen.trim().length > 0 ? gekozen : veld.nl ?? '';
+    return interpoleerParameters(ruweTekst, params);
+  }
+
+  if (heeftVertaalSleutel(veld, taal)) {
+    return t(veld, params, taal);
+  }
+
+  return interpoleerParameters(veld, params);
+}
 
 export interface BereikConditie {
   min?: number;
@@ -43,8 +87,9 @@ export interface BiedConditie {
 
 export interface BiedRegel {
   id: string;
-  naam: string;
-  beschrijving?: string;
+  naam: BiedTekstVeld;
+  beschrijving?: BiedTekstVeld;
+  uitleg?: BiedTekstVeld;
   familieId: string;
   biedFase: BiedFase;
   prioriteit: number; // Hogere prioriteit wint bij meerdere matches
@@ -56,15 +101,15 @@ export interface BiedRegel {
 }
 
 export interface BiedFamilieOptie {
-  label: string;
+  label: BiedTekstVeld;
   keuzes: string[];
   standaard: string;
 }
 
 export interface BiedFamilie {
   id: string;
-  naam: string;
-  beschrijving?: string;
+  naam: BiedTekstVeld;
+  beschrijving?: BiedTekstVeld;
   categorie?: string;
   standaardActief: boolean;
   opties?: Record<string, BiedFamilieOptie>;
@@ -73,7 +118,8 @@ export interface BiedFamilie {
 export interface BiedSysteem {
   id: string;
   naam: string;
-  beschrijving?: string;
+  naamI18n?: MeertaligeBiedTekst;
+  beschrijving?: BiedTekstVeld;
   versie?: string;
   auteur?: string;
   ingebouwd: boolean;

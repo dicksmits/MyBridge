@@ -198,5 +198,11 @@ Status: actief
 Bron: sessie 129
 Besluit: `biddingEngine.ts` behoudt `STANDAARD_BIEDERMEIJER_ROOD` als initiële inline-configuratie totdat een expliciete NZ/OW-systeemkeuze of context-ID wordt gezet, terwijl `laadEnValideerSysteemOpId` bij ongeldige/ontbrekende IDs terugvalt op `nbb-biedermeijer-groen`.
 Reden: Garandeert volledige achterwaartse compatibiliteit met bestaande tests (zoals Muiderberg-openingen) én veerkrachtige afhandeling van corrupte `localStorage`-data.
+
+### ENG-S133-1
+Status: actief
+Bron: sessie 133
+Besluit: `resolveBiedTekst(veld, taal)` in `src/engine/biddingSchema.ts` accepteert zowel platte strings, i18n-vertaalsleutels als `{ nl, en?, fr? }`-objecten met fallback naar `nl`.
+Reden: garandeert 100% backwards-compatibility met alle bestaande JSON-biedregels en gebruikerssystemen in `localStorage`.
 <!-- END GENERATED DECISIONS -->
 

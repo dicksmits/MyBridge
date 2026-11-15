@@ -15,9 +15,10 @@ import {
   setActiefSysteemIdOW,
   maakBiedSysteem,
 } from '../../engine/biddingEngine';
-import type {
-  BiedRegel,
-  BiedSysteemProfiel,
+import {
+  resolveBiedTekst,
+  type BiedRegel,
+  type BiedSysteemProfiel,
 } from '../../engine/biddingSchema';
 
 export type KleurNaam = 'klaveren' | 'ruiten' | 'harten' | 'schoppen';
@@ -589,7 +590,7 @@ export function ConventionManagerView({
     setBewerkRegelId(regel.id);
     setEditMinHcp(regel.condities.hcp?.min !== undefined ? String(regel.condities.hcp.min) : '');
     setEditMaxHcp(regel.condities.hcp?.max !== undefined ? String(regel.condities.hcp.max) : '');
-    setEditBeschrijving(regel.beschrijving ?? regel.naam);
+    setEditBeschrijving(resolveBiedTekst(regel.beschrijving) || resolveBiedTekst(regel.naam));
   };
 
   const handleSlaRegelOverrideOp = (regelId: string) => {
@@ -1095,7 +1096,7 @@ export function ConventionManagerView({
                     const aan = jsonSysteem.actieveFamilies[fid] ?? fam.standaardActief;
                     return (
                       <li key={fid} className="flex items-center justify-between gap-2">
-                        <span>{fam.naam}</span>
+                        <span>{resolveBiedTekst(fam.naam)}</span>
                         <span className={aan ? 'text-emerald-400 font-semibold' : 'text-slate-500'}>
                           {aan ? 'Actief' : 'Uit'}
                         </span>
@@ -1143,7 +1144,7 @@ export function ConventionManagerView({
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                {jsonSysteem.beschrijving ?? 'Overzicht van alle biedafspraken volgens de natuurlijke opbouw van een bridgeveiling.'}
+                {resolveBiedTekst(jsonSysteem.beschrijving) || 'Overzicht van alle biedafspraken volgens de natuurlijke opbouw van een bridgeveiling.'}
               </p>
             </div>
           </div>
@@ -1200,8 +1201,8 @@ export function ConventionManagerView({
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-white">{jf.naam}</div>
-                            <p className="text-[11px] text-slate-400 mt-0.5">{jf.beschrijving}</p>
+                            <div className="text-xs font-semibold text-white">{resolveBiedTekst(jf.naam)}</div>
+                            <p className="text-[11px] text-slate-400 mt-0.5">{resolveBiedTekst(jf.beschrijving)}</p>
                             <div className="text-[11px] text-slate-500 mt-1 tabular-nums">
                               {familieRegels.length} biedafspraken
                               {toonRegelDetails ? ` · familie: ${jf.id}` : ''}
@@ -1230,7 +1231,7 @@ export function ConventionManagerView({
                                 }))
                               }
                               className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
-                              aria-label={`Toon biedregels voor ${jf.naam}`}
+                              aria-label={`Toon biedregels voor ${resolveBiedTekst(jf.naam)}`}
                             >
                               {open ? (
                                 <ChevronUp className="w-3.5 h-3.5" />
@@ -1256,11 +1257,11 @@ export function ConventionManagerView({
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="min-w-0">
                                       <span className="font-semibold text-slate-200 block truncate">
-                                        {r.naam}
+                                        {resolveBiedTekst(r.naam)}
                                       </span>
                                       {r.beschrijving && (
                                         <span className="text-slate-400 block">
-                                          {r.beschrijving}
+                                          {resolveBiedTekst(r.beschrijving)}
                                         </span>
                                       )}
                                       <div className="text-slate-400 mt-0.5 tabular-nums">
@@ -1394,7 +1395,7 @@ export function ConventionManagerView({
                 >
                   {ALLE_BASIS_FAMILIES.map((f) => (
                     <option key={f.id} value={f.id}>
-                      {f.naam}
+                      {resolveBiedTekst(f.naam)}
                     </option>
                   ))}
                 </select>

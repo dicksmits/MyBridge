@@ -63,5 +63,11 @@ Status: actief
 Bron: sessie 132
 Besluit: Conform Deel B6 is in de nieuwe testfixture `NBB_COMPACT_LOOPSCHEMA` (ronde 3) een typefout (`4-8 A 6-2 B` waarbij paar 4 en 2 dubbel in ronde 3 stonden) gecorrigeerd naar de geldige Multiplex-8 ronde `6-1 A 8-3 B 4-7 C 2-5 D`.
 Reden: de rondeduplicaat-validator in `valideerLoopschemaData` signaleerde terecht dat paar 4 twee keer in dezelfde ronde voorkwam.
+
+### PRC-S133-1
+Status: actief
+Bron: sessie 133
+Besluit: In `docs/backlog/ROADMAP.md` is als vaste ontwikkelregel vastgelegd dat alle nieuwe UI-componenten, foutmeldingen en JSON-biedregels verplicht via `t(...)`, `bridgeFormat` en meertalige schemavelden lopen zonder bestaande schermen nu massaal te herschrijven.
+Reden: houdt de migratie incrementeel en beheersbaar per toekomstige sessie.
 <!-- END GENERATED DECISIONS -->
 

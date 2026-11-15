@@ -14,7 +14,7 @@ import {
 } from '../types/bidding';
 import { Kleur as CardsKleur, type Hand } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
-import type { BiedSysteem } from './biddingSchema';
+import { resolveBiedTekst, type BiedSysteem } from './biddingSchema';
 import { checkBiedLegaliteit } from './bidding';
 import { bepaalBiedingMetJSON } from './jsonBiddingEngine';
 import {
@@ -1439,14 +1439,15 @@ export function vindMatchendeJsonRegel(
     const parsed = parseJsonBodNaarBieding(kandidaat.regel.bod);
     if (zijnBiedingenGelijk(parsed, bod)) {
       const familie = ALLE_BASIS_FAMILIES.find((f) => f.id === kandidaat.regel.familieId);
+      const regelNaam = resolveBiedTekst(kandidaat.regel.naam);
       return {
         regelId: kandidaat.regel.id,
-        regelNaam: kandidaat.regel.naam,
+        regelNaam,
         familieId: kandidaat.regel.familieId,
-        familieNaam: familie?.naam ?? kandidaat.regel.familieId,
+        familieNaam: familie ? resolveBiedTekst(familie.naam) : kandidaat.regel.familieId,
         systeemId: jsonSysteem.id,
         systeemNaam: jsonSysteem.naam,
-        beschrijving: kandidaat.regel.beschrijving ?? kandidaat.regel.naam,
+        beschrijving: resolveBiedTekst(kandidaat.regel.beschrijving) || regelNaam,
       };
     }
   }
@@ -1485,7 +1486,8 @@ export function bepaalBieding(
 
   for (const kandidaat of jsonRes.kandidaatRegels) {
     const regel = kandidaat.regel;
-    const uitlegTekst = regel.beschrijving ?? regel.naam;
+    const regelNaam = resolveBiedTekst(regel.naam);
+    const uitlegTekst = resolveBiedTekst(regel.beschrijving) || regelNaam;
     const kandidaatBod = parseJsonBodNaarBieding(
       regel.bod,
       regel.alert,
@@ -1505,12 +1507,12 @@ export function bepaalBieding(
       herkomst: {
         type: kandidaatBod.type === BodType.Pas ? 'pas' : 'conventie',
         regelId: regel.id,
-        regelNaam: regel.naam,
+        regelNaam,
         familieId: regel.familieId,
-        familieNaam: familie?.naam ?? regel.familieId,
+        familieNaam: familie ? resolveBiedTekst(familie.naam) : regel.familieId,
         systeemId: jsonSysteem.id,
         systeemNaam: jsonSysteem.naam,
-        beschrijving: `Regel "${regel.naam}" (${regel.id}) gematcht met prioriteit ${kandidaat.score} in ${jsonSysteem.naam}.`,
+        beschrijving: `Regel "${regelNaam}" (${regel.id}) gematcht met prioriteit ${kandidaat.score} in ${jsonSysteem.naam}.`,
         niveau: 1,
       },
       alert: regel.alert,
