@@ -17,6 +17,7 @@ import {
 } from './engine/tournament/rollingScore';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { setActiveGameId } from './store/gameHistoryStore';
+import { I18nProvider } from './i18n';
 
 function maakDefaultSpelState(): SpelState {
   const deck = maakStandaardDeck();
@@ -144,7 +145,8 @@ export default function App(): ReactElement {
   }, [actueleSpelState.dealer]);
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
+    <I18nProvider>
+      <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
       <Header
         actieveTab={actieveTab}
         onTabWissel={setActieveTab}
@@ -325,6 +327,7 @@ export default function App(): ReactElement {
           <div>Laws of Duplicate Bridge 2017 compliant</div>
         </div>
       </footer>
-    </div>
+      </div>
+    </I18nProvider>
   );
 }
