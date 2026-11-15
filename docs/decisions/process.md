@@ -57,5 +57,11 @@ Status: actief
 Bron: sessie 129
 Besluit: Deel B6 — In `test/user-bidding-system-store.test.ts` de fallback-expectatie op `hand13Evenwichtig` (4♠-3♥-3♦-3♣, 13 HCP) gecorrigeerd van `1♣` naar `1♠`.
 Reden: NBB Biedermeijer Groen speelt 4-kaart hoog en opent deze hand legitiem met `1♠` (Blauw opent `1♣` met 5-kaart hoog).
+
+### PRC-S132-1
+Status: actief
+Bron: sessie 132
+Besluit: Conform Deel B6 is in de nieuwe testfixture `NBB_COMPACT_LOOPSCHEMA` (ronde 3) een typefout (`4-8 A 6-2 B` waarbij paar 4 en 2 dubbel in ronde 3 stonden) gecorrigeerd naar de geldige Multiplex-8 ronde `6-1 A 8-3 B 4-7 C 2-5 D`.
+Reden: de rondeduplicaat-validator in `valideerLoopschemaData` signaleerde terecht dat paar 4 twee keer in dezelfde ronde voorkwam.
 <!-- END GENERATED DECISIONS -->
 

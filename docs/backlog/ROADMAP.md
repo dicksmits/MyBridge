@@ -84,7 +84,7 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
   - Hoe werkt het bij een mix van mensen en robots, en bij een toernooi met bijvoorbeeld 6 tafels?
   - Hoe en wanneer mag een speler de systeemkaart van een andere speler (mens of robot) opvragen (WBF Law)?
 
-**Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); Toernooi-import `.rrs`, `.pbn` (`[ScoreTable]`) en `.lin` ✅ (sessie 131); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
+**Fase 4: Geavanceerde Competitievormen & Historische Toernooien** — ◐ Meespelen met historisch toernooi ✅ (sessie 83–87); Toernooi-import `.rrs`, `.pbn` (`[ScoreTable]`) en `.lin` ✅ (sessie 131); Loopschema-Importer (NBB + JSON) ✅ (sessie 132); basis Swiss, Round Robin, Mitchell en Howell staat sinds sessie 20–27; viertallenmodus, uitbreiding schema's en dubbele modus (wedstrijd/training) ⬜
 
 - **Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.**
 
@@ -93,13 +93,13 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
   * Type: Functionele uitbreiding (Parser & Import)
   * Gerealiseerd: Uniforme resultatendetectie (`heeftResultaten`) voor `.rrs`, `.pbn` (inclusief `[ScoreTable]`, `%`-directives, `#`-tag-overerving en `[North]`/`[South]`/`[East]`/`[West]`-spelersnamen) en `.lin` (`rs|`, `mc|`, `sc|`, contract/leider/scoreberekening conform WBF Law 77), automatische conversie van zaalresultaten naar frequentiestaten (WBF Law 78A), een logisch import-keuzescherm (Scenario 1 direct naar Speeltafel, Scenario 2 keuze tussen Toernooischerm en Speeltafel) en weergave van zaalresultaten per tafel in het Toernooischerm.
 
-- **Loopschema-Importer (NBB-rekenprogramma formaat + JSON):**
+- **Loopschema-Importer (NBB-rekenprogramma formaat + JSON)** — ✅ **Afgerond in sessie 132.**
 
-  - Standaardschema’s (Howell, Mitchell, Multiplex NBB ’93) worden als gestructureerde data meegeleverd met de applicatie.
+  - Standaardschema’s (Howell, Mitchell, Multiplex NBB ’93) worden als gestructureerde data meegeleverd en zijn converteerbaar naar `LoopschemaData`.
 
-  - Gebruikers kunnen eigen clubschema’s inladen via het standaard NBB-tekstformaat (`paren tafels ronden spelgroepen type`, gevolgd door `NZ-OW Groep` per ronde en optioneel `Qf`/`Qo` metadata) of via `.json`-export/import.
+  - Gebruikers kunnen eigen clubschema’s inladen via zowel het compacte NBB-tekstformaat (`paren tafels ronden spelgroepen type`, gevolgd door `NZ-OW Groep` per ronde en optioneel `Qf`/`Qo` metadata), uitgeschreven NBB-tabelexports (`Ronde` / `Tafel` / `NZ` / `OW` / `Spellen`) als via `.json`-export/import.
 
-  - Geïmporteerde schema’s worden lokaal gecachet en zijn als `.json` of NBB-tekstbestand eenvoudig deelbaar met andere gebruikers/apparaten.
+  - Geïmporteerde schema’s worden direct in het Toernooischerm getoond inclusief persoonlijk paar-loopbriefje per ronde (`genereerPaarLoopbriefje`).
 
 **Fase 5: Netwerkarchitectuur & Multiplatform** — ⬜
 

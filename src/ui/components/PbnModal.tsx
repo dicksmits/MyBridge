@@ -6,6 +6,11 @@ import {
   type HistoricalTournament,
 } from '../../engine/tournament/historicalTournament';
 import {
+  isLoopschemaBestand,
+  parseLoopschema,
+  type LoopschemaData,
+} from '../../utils/importers/loopschemaImporter';
+import {
   Upload,
   X,
   FileText,
@@ -15,6 +20,7 @@ import {
   Trophy,
   PlayCircle,
   CheckCircle2,
+  Layers,
 } from 'lucide-react';
 
 export interface PbnModalProps {
@@ -25,19 +31,22 @@ export interface PbnModalProps {
   initieleBestandsnaam?: string;
   onImporteerSpelState: (state: SpelState, alleStates?: SpelState[]) => void;
   onImporteerToernooi?: (tournament: HistoricalTournament) => void;
+  onImporteerLoopschema?: (schema: LoopschemaData) => void;
 }
 
-export type BestandsFormaat = 'auto' | 'pbn' | 'lin' | 'dlm' | 'rrs';
+export type BestandsFormaat = 'auto' | 'pbn' | 'lin' | 'dlm' | 'rrs' | 'loopschema';
 
 export interface ImportRoutingResultaat {
-  actie: 'direct-speeltafel' | 'toon-keuzescherm';
-  analyse: GeimporteerdBestandResultaat;
+  actie: 'direct-speeltafel' | 'toon-keuzescherm' | 'open-loopschema';
+  analyse?: GeimporteerdBestandResultaat;
+  loopschema?: LoopschemaData;
   kiesToernooischerm: () => void;
   kiesSpeeltafel: () => void;
 }
 
 /**
- * Pure routeringsfunctie voor het inlezen van een bridgebestand:
+ * Pure routeringsfunctie voor het inlezen van een bridgebestand of loopschema:
+ * - Loopschema (.json / NBB-rekenprogramma): routeert naar het bewegingsschema in het Toernooischerm.
  * - Scenario 1 (heeftResultaten === false): laadt direct naar de speeltafel.
  * - Scenario 2 (heeftResultaten === true): biedt de keuze tussen Toernooischerm en Speeltafel.
  */
@@ -48,10 +57,26 @@ export function routeerImportBestand(
     bestandsnaam?: string;
     onImporteerSpelState: (state: SpelState, alleStates?: SpelState[]) => void;
     onImporteerToernooi?: (tournament: HistoricalTournament) => void;
+    onImporteerLoopschema?: (schema: LoopschemaData) => void;
   }
 ): ImportRoutingResultaat {
+  const gekozenFormaat = opties.formaat ?? 'auto';
+  if (
+    gekozenFormaat === 'loopschema' ||
+    (gekozenFormaat === 'auto' && isLoopschemaBestand(tekst))
+  ) {
+    const loopschema = parseLoopschema(tekst);
+    opties.onImporteerLoopschema?.(loopschema);
+    return {
+      actie: 'open-loopschema',
+      loopschema,
+      kiesToernooischerm: () => opties.onImporteerLoopschema?.(loopschema),
+      kiesSpeeltafel: () => {},
+    };
+  }
+
   const analyse = analyseerEnParseImportBestand(tekst, {
-    formaat: opties.formaat ?? 'auto',
+    formaat: gekozenFormaat,
     bestandsnaam: opties.bestandsnaam,
   });
 
@@ -92,16 +117,33 @@ export function PbnModal({
   initieleBestandsnaam,
   onImporteerSpelState,
   onImporteerToernooi,
+  onImporteerLoopschema,
 }: PbnModalProps): ReactElement | null {
   const [actiefFormaat, setActiefFormaat] = useState<BestandsFormaat>('auto');
   const [importTekst, setImportTekst] = useState<string>(initieleImportTekst);
   const [bestandsnaam, setBestandsnaam] = useState<string | undefined>(initieleBestandsnaam);
   const [foutmelding, setFoutmelding] = useState<string | null>(null);
 
-  const geanalyseerd = useMemo<GeimporteerdBestandResultaat | null>(() => {
-    if (!importTekst || importTekst.trim().length === 0) {
+  const gedetecteerdLoopschema = useMemo<LoopschemaData | null>(() => {
+    if (!importTekst || importTekst.trim().length === 0) return null;
+    if (
+      actiefFormaat !== 'loopschema' &&
+      !(actiefFormaat === 'auto' && isLoopschemaBestand(importTekst))
+    ) {
       return null;
     }
+    try {
+      return parseLoopschema(importTekst);
+    } catch {
+      return null;
+    }
+  }, [importTekst, actiefFormaat]);
+
+  const geanalyseerd = useMemo<GeimporteerdBestandResultaat | null>(() => {
+    if (!importTekst || importTekst.trim().length === 0 || gedetecteerdLoopschema) {
+      return null;
+    }
+    if (actiefFormaat === 'loopschema') return null;
     try {
       return analyseerEnParseImportBestand(importTekst, {
         formaat: actiefFormaat,
@@ -110,11 +152,24 @@ export function PbnModal({
     } catch {
       return null;
     }
-  }, [importTekst, actiefFormaat, bestandsnaam]);
+  }, [importTekst, actiefFormaat, bestandsnaam, gedetecteerdLoopschema]);
 
   if (!isOpen) {
     return null;
   }
+
+  const handleOpenLoopschema = () => {
+    setFoutmelding(null);
+    try {
+      const schema = gedetecteerdLoopschema ?? parseLoopschema(importTekst);
+      onImporteerLoopschema?.(schema);
+      onClose();
+    } catch (err) {
+      setFoutmelding(
+        err instanceof Error ? err.message : 'Fout bij het inlezen van het loopschema.'
+      );
+    }
+  };
 
   const handleOpenInToernooischerm = () => {
     setFoutmelding(null);
@@ -124,6 +179,10 @@ export function PbnModal({
     }
 
     try {
+      if (gedetecteerdLoopschema || actiefFormaat === 'loopschema') {
+        handleOpenLoopschema();
+        return;
+      }
       const analyse =
         geanalyseerd ??
         analyseerEnParseImportBestand(importTekst, {
@@ -152,6 +211,15 @@ export function PbnModal({
     }
 
     try {
+      if (
+        actiefFormaat === 'loopschema' ||
+        (actiefFormaat === 'auto' && isLoopschemaBestand(tekst))
+      ) {
+        const schema = parseLoopschema(tekst);
+        onImporteerLoopschema?.(schema);
+        onClose();
+        return;
+      }
       const analyse =
         overrideTekst === undefined && geanalyseerd
           ? geanalyseerd
@@ -178,6 +246,7 @@ export function PbnModal({
     else if (extensie === 'lin') gedetecteerdFormaat = 'lin';
     else if (extensie === 'dlm') gedetecteerdFormaat = 'dlm';
     else if (extensie === 'pbn') gedetecteerdFormaat = 'pbn';
+    else if (extensie === 'json') gedetecteerdFormaat = 'loopschema';
 
     setActiefFormaat(gedetecteerdFormaat);
     setBestandsnaam(bestand.name);
@@ -194,8 +263,9 @@ export function PbnModal({
           bestandsnaam: bestand.name,
           onImporteerSpelState,
           onImporteerToernooi,
+          onImporteerLoopschema,
         });
-        if (resultaat.actie === 'direct-speeltafel') {
+        if (resultaat.actie === 'direct-speeltafel' || resultaat.actie === 'open-loopschema') {
           onClose();
         }
       } catch (err) {
@@ -318,6 +388,22 @@ export function PbnModal({
           >
             <span>RRS (Simultaan)</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiefFormaat('loopschema');
+              setFoutmelding(null);
+            }}
+            className={`py-2.5 px-3 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+              actiefFormaat === 'loopschema'
+                ? 'border-emerald-700 text-slate-900 font-bold'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Loopschema (NBB/JSON)</span>
+          </button>
         </div>
 
         {/* Inhoud */}
@@ -326,6 +412,40 @@ export function PbnModal({
             <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2.5 text-red-800 text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
               <span>{foutmelding}</span>
+            </div>
+          )}
+
+          {/* Loopschema gedetecteerd: directe doorklik naar het Toernooischerm */}
+          {gedetecteerdLoopschema && (
+            <div
+              data-testid="import-loopschema-info"
+              className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg space-y-3"
+            >
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                  Loopschema Gedetecteerd ({gedetecteerdLoopschema.metadata?.bronFormaat?.toUpperCase() ?? 'SCHEMA'})
+                </div>
+                <h3 className="text-sm font-bold text-white">{gedetecteerdLoopschema.naam}</h3>
+                <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono">
+                  <span>{gedetecteerdLoopschema.aantalTafels} tafels</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{gedetecteerdLoopschema.aantalRonden} ronden</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{gedetecteerdLoopschema.aantalParen} paren</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{gedetecteerdLoopschema.spellenPerRonde} spellen / ronde</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-testid="open-loopschema-toernooischerm-btn"
+                onClick={handleOpenLoopschema}
+                className="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              >
+                <Layers className="w-4 h-4 text-emerald-200 shrink-0" />
+                <span>Open Loopschema in Toernooischerm</span>
+              </button>
             </div>
           )}
 

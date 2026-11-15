@@ -33,5 +33,11 @@ Status: actief
 Bron: sessie 131
 Besluit: Zaalresultaten uit PBN `[ScoreTable]` en LIN (`rs|`/`mc|`/`sc|`) worden via `bouwFrequentiestaatUitZaalResultaten` geaggregeerd tot een standaard `FrequencyRow[]` (conform WBF Law 78A matchpoints of expliciete `Percentage_NS`-waarden) én behouden als `tableResults` op `HistoricalBoard`.
 Reden: hierdoor werken `evaluateScoreAgainstFrequency` en `RollingTournamentStanding` uniform voor `.rrs`, `.pbn` en `.lin`, terwijl ook individuele tafelresultaten inzichtelijk blijven.
+
+### IMP-S132-1
+Status: actief
+Bron: sessie 132
+Besluit: `parseLoopschemaNbb` ondersteunt zowel het compacte NBB-schemaformaat (`paren tafels ronden spelgroepen type` met `NZ-OW Groep` en `Qf`/`Qo`) als uitgeschreven NBB-tabelexports (`Ronde`/`Tafel`/`NZ`/`OW`/`Spellen`).
+Reden: sluit zowel aan op de compacte NBB-rekenprogramma definities uit de roadmap als op leesbare club- en lijnexports.
 <!-- END GENERATED DECISIONS -->
 

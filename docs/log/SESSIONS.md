@@ -149,5 +149,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 129 | Subproject Biedsystemen (Fase 7) — Externe opslag gebruikerssystemen, JSON import/export & NZ/OW-profielen | engine | 9 | – |
 | 130 | Subproject Biedsystemen (Fase 8) — Herontwerp ConventionManagerView (5-fasen systeemkaart, visuele editor & conflictdetectie) | ui | 7 | – |
 | 131 | Import-routing & Toernooischerm ontsluiten voor PBN ([ScoreTable]) en LIN naast RRS | import-export | 8 | – |
+| 132 | Loopschema-Importer ondersteunen voor het NBB-rekenprogramma formaat en JSON | import-export | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

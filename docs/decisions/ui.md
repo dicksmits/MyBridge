@@ -273,6 +273,12 @@ Status: actief
 Bron: sessie 131
 Besluit: `RollingTournamentStanding` is gekoppeld aan `tournamentId` en `TournamentView`/`TournamentTraining` resetten alle gespeelde en onthulde borden zodra een nieuw toernooi wordt geladen.
 Reden: voorkomt dat gespeelde spelnummers uit een vorig toernooi onbedoeld de kaarten en uitslagen van dezelfde spelnummers in een nieuw ingeladen toernooi onthullen.
+
+### UI-S132-1
+Status: actief
+Bron: sessie 132
+Besluit: Zowel de ingebouwde schema's (Howell, Mitchell, Multiplex NBB '93) als geïmporteerde schema's worden in `TournamentView` vertaald naar `LoopschemaData` zodat elk paar via `genereerPaarLoopbriefje` direct een persoonlijk loopbriefje per ronde kan opvragen.
+Reden: geeft spelers direct inzicht in tafel, richting (NZ/OW), tegenstanders en bordnummers per ronde.
 <!-- END GENERATED DECISIONS -->
 
 
