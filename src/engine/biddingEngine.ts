@@ -169,9 +169,10 @@ export const KLEUR_RANG: Record<BiedKleur, number> = {
 
 function normaliseerNaarBieding(item: Bieding | BiedCall): Bieding {
   if ('callType' in item) {
-    if (item.callType === 'pass') return { type: BodType.Pas };
-    if (item.callType === 'double') return { type: BodType.Double };
-    if (item.callType === 'redouble') return { type: BodType.Redouble };
+    const spelerVeld = item.bieder ? { speler: item.bieder } : {};
+    if (item.callType === 'pass') return { type: BodType.Pas, ...spelerVeld };
+    if (item.callType === 'double') return { type: BodType.Double, ...spelerVeld };
+    if (item.callType === 'redouble') return { type: BodType.Redouble, ...spelerVeld };
     const bod = item.bod;
     const kMap: Record<string, BiedKleur> = {
       spades: BiedKleur.Schoppen,
@@ -184,6 +185,7 @@ function normaliseerNaarBieding(item: Bieding | BiedCall): Bieding {
       type: BodType.Bod,
       niveau: bod?.niveau,
       kleur: bod?.kleur ? kMap[bod.kleur] : undefined,
+      ...spelerVeld,
     };
   }
   return item;

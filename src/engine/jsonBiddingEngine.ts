@@ -11,10 +11,152 @@ import {
   type BiedSysteem,
   type BiedBeslissingResultaat,
 } from './biddingSchema';
-import type { BiedContext, Bieding } from '../types/bidding';
+import type { BiedContext, Bieding, Speler } from '../types/bidding';
 import { Kleur, Rang, type Hand } from '../types/cards';
 import { evaluerenHand, berekenKleurlengtes } from './evaluator';
 import type { HandBeoordeling } from '../types/cards';
+
+export type BiederRol = 'eigen' | 'partner' | 'lho' | 'rho' | 'onbekend';
+
+const PARTNER_MAP: Record<Speler, Speler> = {
+  north: 'south',
+  south: 'north',
+  east: 'west',
+  west: 'east',
+};
+
+const LHO_MAP: Record<Speler, Speler> = {
+  north: 'east',
+  east: 'south',
+  south: 'west',
+  west: 'north',
+};
+
+const RHO_MAP: Record<Speler, Speler> = {
+  north: 'west',
+  east: 'north',
+  south: 'east',
+  west: 'south',
+};
+
+/**
+ * Bepaalt de relatieve rol ('eigen', 'partner', 'lho', 'rho') van een bieder op positie `index`
+ * in `biedverloop` ten opzichte van de huidige speler aan bod (conform WBF Law 17E / Law 19A).
+ */
+export function bepaalBiederRol(
+  biedverloop: Bieding[],
+  index: number,
+  huidigeSpeler?: Speler
+): BiederRol {
+  const item = biedverloop[index];
+  if (!item) return 'onbekend';
+
+  if (item.speler && huidigeSpeler) {
+    if (item.speler === huidigeSpeler) return 'eigen';
+    if (item.speler === PARTNER_MAP[huidigeSpeler]) return 'partner';
+    if (item.speler === LHO_MAP[huidigeSpeler]) return 'lho';
+    if (item.speler === RHO_MAP[huidigeSpeler]) return 'rho';
+  }
+
+  // Zonder expliciete speler-tags: in een veiling van >= 2 calls ligt de klokwijzers-afstand vast
+  if (biedverloop.length >= 2) {
+    const stepsBack = biedverloop.length - index;
+    const mod = stepsBack % 4;
+    if (mod === 2) return 'partner';
+    if (mod === 1) return 'rho';
+    if (mod === 3) return 'lho';
+    return 'eigen';
+  }
+
+  return 'onbekend';
+}
+
+/**
+ * Verifieert dat het relatieve perspectief van de bieders in het biedverloop overeenkomt
+ * met de rol die de biedregel vereist (bijv. partner als openaar vs. tegenstander als openaar
+ * en partner als doubleerder bij een informatiedoublet).
+ */
+export function controleerPerspectiefRollen(
+  regel: BiedRegel,
+  context: BiedContext
+): boolean {
+  const verloop = context.biedverloop ?? [];
+  const openIndex = verloop.findIndex((b) => b.type === 'bod');
+  if (openIndex === -1) return true;
+
+  const openerRol = bepaalBiederRol(verloop, openIndex, context.speler);
+  if (openerRol === 'onbekend') return true;
+
+  const isTegenstanderOpening = openerRol === 'lho' || openerRol === 'rho';
+
+  // Specifiek geval in volgbieden-familie waarbij partner opende en tegenstander tussenkwam
+  if (regel.id.startsWith('competitief-steun-')) {
+    return openerRol === 'partner';
+  }
+
+  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT)
+  if (
+    regel.biedFase === 'volgbod' ||
+    regel.familieId === 'informatiedoublet' ||
+    regel.familieId === 'volgbieden' ||
+    regel.familieId === 'multi-landy' ||
+    regel.familieId === 'dont'
+  ) {
+    if (!isTegenstanderOpening) return false;
+
+    // Antwoord op partners informatiedoublet of DONT-doublet: de X moet van partner zijn
+    if (
+      regel.id.startsWith('info-double-antwoord-') ||
+      regel.id === 'dont-resp-x-relais-2c'
+    ) {
+      let laatsteDoubleIndex = -1;
+      for (let i = verloop.length - 1; i > openIndex; i--) {
+        if (verloop[i].type === 'double') {
+          laatsteDoubleIndex = i;
+          break;
+        }
+      }
+      if (laatsteDoubleIndex === -1) return false;
+      const doubleRol = bepaalBiederRol(verloop, laatsteDoubleIndex, context.speler);
+      if (doubleRol !== 'partner') return false;
+    }
+
+    // Steun op partners volgbod of antwoord op partners DONT-volgbod: het volgbod moet van partner zijn
+    if (
+      regel.id.startsWith('advancer-steun-') ||
+      (regel.id.startsWith('dont-resp-') && regel.id !== 'dont-resp-x-relais-2c')
+    ) {
+      let volgbodIndex = -1;
+      for (let i = openIndex + 1; i < verloop.length; i++) {
+        if (verloop[i].type === 'bod') {
+          volgbodIndex = i;
+          break;
+        }
+      }
+      if (volgbodIndex === -1) return false;
+      const volgbodRol = bepaalBiederRol(verloop, volgbodIndex, context.speler);
+      if (volgbodRol !== 'partner') return false;
+    }
+
+    return true;
+  }
+
+  // 2. Reguliere antwoordregels op partners opening (responses.json, slem-antwoorden op opening)
+  if (regel.biedFase === 'antwoord') {
+    if (openerRol !== 'partner') return false;
+  }
+
+  // 3. Lebensohl-regels (na tussenbod van tegenstander op onze 1SA-opening)
+  if (regel.familieId === 'lebensohl') {
+    if (regel.id === 'lebensohl-opener-3c-verplicht') {
+      if (openerRol !== 'eigen') return false;
+    } else if (openerRol !== 'partner') {
+      return false;
+    }
+  }
+
+  return true;
+}
 
 /**
  * Evalueert een enkele BiedConditie tegen de gegeven hand, beoordeling en biedcontext.
@@ -402,6 +544,8 @@ export function bepaalBiedingMetJSON(
 
     const familieActief = systeem.actieveFamilies[regel.familieId] ?? true;
     if (!familieActief) continue;
+
+    if (!controleerPerspectiefRollen(regel, context)) continue;
 
     const matches = evaluerenConditie(regel.condities, context, hand, beoordeling);
     if (matches) {

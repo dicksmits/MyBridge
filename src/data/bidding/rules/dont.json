@@ -120,7 +120,7 @@
     "prioriteit": 97,
     "condities": {
       "kleurLengte": { "klaveren": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -135,7 +135,7 @@
     "prioriteit": 96,
     "condities": {
       "kleurLengte": { "klaveren": { "max": 2 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS$"
     },
     "bod": "2D",
     "alert": true,
@@ -151,7 +151,7 @@
     "prioriteit": 97,
     "condities": {
       "kleurLengte": { "ruiten": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2R|2D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2R|2D)-PAS$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -166,7 +166,7 @@
     "prioriteit": 96,
     "condities": {
       "kleurLengte": { "ruiten": { "max": 2 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2R|2D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2R|2D)-PAS$"
     },
     "bod": "2H",
     "alert": true,
@@ -181,7 +181,7 @@
     "biedFase": "antwoord",
     "prioriteit": 97,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2H(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2H-PAS$",
       "anyOf": [
         { "kleurLengte": { "schoppen": { "min": 1 }, "harten": { "max": 0 } } },
         { "kleurLengte": { "schoppen": { "min": 2 }, "harten": { "max": 1 } } },
@@ -202,7 +202,7 @@
     "biedFase": "antwoord",
     "prioriteit": 95,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2H-PAS$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -216,7 +216,7 @@
     "biedFase": "antwoord",
     "prioriteit": 96,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2S-PAS$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -230,7 +230,7 @@
     "biedFase": "antwoord",
     "prioriteit": 96,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-PAS$"
     },
     "bod": "2C",
     "alert": true,

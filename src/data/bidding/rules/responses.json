@@ -141,7 +141,7 @@
     "condities": {
       "hcp": { "min": 13, "max": 37 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -157,7 +157,7 @@
     "condities": {
       "hcp": { "min": 13, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -173,7 +173,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 12 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
     },
     "bod": "3H",
     "forcingStatus": "inviterend",
@@ -189,7 +189,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 12 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
     },
     "bod": "3S",
     "forcingStatus": "inviterend",
@@ -205,7 +205,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 9 },
       "kleurLengte": { "harten": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
     },
     "bod": "2H",
     "forcingStatus": "non-forcing",
@@ -221,7 +221,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 9 },
       "kleurLengte": { "schoppen": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
     },
     "bod": "2S",
     "forcingStatus": "non-forcing",
@@ -237,7 +237,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-(PAS|X))?$"
     },
     "bod": "1S",
     "forcingStatus": "forcing-1-ronde",
@@ -253,7 +253,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 37 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-(PAS|X))?$"
     },
     "bod": "1H",
     "forcingStatus": "forcing-1-ronde",
@@ -269,7 +269,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-(PAS|X))?$"
     },
     "bod": "1S",
     "forcingStatus": "forcing-1-ronde",
@@ -285,7 +285,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 37 },
       "kleurLengte": { "ruiten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
     },
     "bod": "1D",
     "forcingStatus": "forcing-1-ronde",
@@ -301,7 +301,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 10 },
       "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
-      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-(PAS|X))?$"
     },
     "bod": "2D",
     "forcingStatus": "non-forcing",
@@ -317,7 +317,7 @@
     "condities": {
       "hcp": { "min": 6, "max": 10 },
       "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
     },
     "bod": "2C",
     "forcingStatus": "non-forcing",
@@ -333,7 +333,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 37 },
       "kleurLengte": { "klaveren": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
     },
     "bod": "2C",
     "forcingStatus": "forcing-1-ronde",
@@ -349,7 +349,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 37 },
       "kleurLengte": { "ruiten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?$"
     },
     "bod": "2D",
     "forcingStatus": "forcing-1-ronde",
@@ -365,7 +365,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 37 },
       "kleurLengte": { "harten": { "min": 5 } },
-      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
     },
     "bod": "2H",
     "forcingStatus": "forcing-1-ronde",
@@ -381,7 +381,7 @@
     "condities": {
       "hcp": { "min": 13, "max": 15 },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
     },
     "bod": "3SA",
     "forcingStatus": "non-forcing",
@@ -397,7 +397,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 12 },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
     },
     "bod": "2SA",
     "forcingStatus": "inviterend",
@@ -412,7 +412,7 @@
     "prioriteit": 68,
     "condities": {
       "hcp": { "min": 6, "max": 9 },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
     },
     "bod": "1SA",
     "forcingStatus": "non-forcing",
@@ -427,7 +427,7 @@
     "prioriteit": 60,
     "condities": {
       "hcp": { "min": 0, "max": 5 },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",

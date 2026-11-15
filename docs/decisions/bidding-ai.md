@@ -297,5 +297,17 @@ Status: actief
 Bron: sessie 128
 Besluit: `dont` is als aparte JSON-familie met `standaardActief: false` opgenomen naast `multi-landy` (Blauw aan, Groen/ACOL uit).
 Reden: Gebruikers kunnen DONT desgewenst activeren in `ConventionManagerView` zonder het standaard Multi-Landy profiel te verstoren.
+
+### BID-S134-1
+Status: actief
+Bron: sessie 134
+Besluit: In `src/engine/jsonBiddingEngine.ts` wordt via `controleerPerspectiefRollen` en `bepaalBiederRol` vóór conditie-evaluatie afgedwongen dat de relatieve positie van openaar en doubleerder/volgbieder (`partner` vs. `lho`/`rho` tegenstander) overeenkomt met het perspectief van de regel.
+Reden: voorkomt dat verkorte of overlappende regex-patronen ooit een bod van partner en een bod van een tegenstander met elkaar kunnen verwisselen.
+
+### BID-S134-2
+Status: actief
+Bron: sessie 134
+Besluit: In `overcalls.json` (`info-double-antwoord-*`, `advancer-steun-*`) en `dont.json` (`dont-resp-*`) is `-PAS$` verplicht gemaakt na partners doublet of volgbod, terwijl `responses.json` bij 1-kleuropeningen `(-(PAS|X))?$` ondersteunt.
+Reden: maakt het onderscheid tussen *"partner opent en tegenstander doubleert"* (`1D-X`) en *"tegenstander opent, partner doubleert en rechtertegenstander past"* (`1D-X-PAS`) ook op patroonniveau eenduidig.
 <!-- END GENERATED DECISIONS -->
 
