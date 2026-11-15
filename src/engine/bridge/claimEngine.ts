@@ -10,6 +10,11 @@
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../../types/cards';
 import type { Denominatie } from '../../types/double-dummy';
 
+export type RobotClaimRedenCode =
+  | 'top_winners_no_trump'
+  | 'top_winners_trump_control'
+  | 'concession';
+
 export interface ClaimVerzoek {
   claimendeSpeler: Speler; // 'north' | 'south' | 'east' | 'west'
   geclaimdeSlagen: number; // Aantal geclaimde resterende slagen (0 t/m R)
@@ -17,6 +22,8 @@ export interface ClaimVerzoek {
   troef: Denominatie; // 'schoppen' | 'harten' | 'ruiten' | 'klaveren' | 'sans_atout'
   aanZet: Speler;
   resterendeHanden: Deal;
+  redenCode?: RobotClaimRedenCode;
+  topKaarten?: Kaart[];
 }
 
 export interface ClaimEvaluatieResultaat {
@@ -262,8 +269,125 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
   }
 }
 
+const PARTNER_SPELER_MAP: Record<Speler, Speler> = {
+  north: 'south',
+  south: 'north',
+  east: 'west',
+  west: 'east',
+};
+
+const ALLE_KLEUREN: readonly Kleur[] = [
+  Kleur.Schoppen,
+  Kleur.Harten,
+  Kleur.Ruiten,
+  Kleur.Klaveren,
+];
+
 /**
- * Controleert of een robot-speler op een bepaald moment een automatische claim of concessie kan indienen.
+ * Controleert Single-Dummy (zonder "glazen bol") of de bekende hand(en) van de claimende robot
+ * daadwerkelijk over voldoende onverslaanbare topkaarten en troefcontrole beschikken om alle R
+ * resterende slagen van bovenaf te incasseren zonder op een snit of gunstige zitsel-gok te rekenen.
+ */
+function evalueerSingleDummyTopKaarten(opties: {
+  robotSpeler: Speler;
+  leider?: Speler;
+  troef: Denominatie;
+  resterendeHanden: Deal;
+  R: number;
+}): { isWaterdicht: boolean; topKaarten: Kaart[]; redenCode: RobotClaimRedenCode } {
+  const { robotSpeler, leider, troef, resterendeHanden, R } = opties;
+  const isNs = isNsSpeler(robotSpeler);
+  const partner = PARTNER_SPELER_MAP[robotSpeler];
+  const [opp1, opp2]: [Speler, Speler] = isNs ? ['east', 'west'] : ['north', 'south'];
+
+  const isVerdediger = leider !== undefined && isNsSpeler(leider) !== isNs;
+
+  // Een leider ziet eigen hand + dummy; een verdediger kan voor een topkaart-claim alleen op eigen hand bouwen
+  const bekendeClaimKaarten: Kaart[] = isVerdediger
+    ? [...(resterendeHanden[robotSpeler] ?? [])]
+    : [...(resterendeHanden[robotSpeler] ?? []), ...(resterendeHanden[partner] ?? [])];
+
+  const tegenstanderKaarten: Kaart[] = [
+    ...(resterendeHanden[opp1] ?? []),
+    ...(resterendeHanden[opp2] ?? []),
+  ];
+
+  // Controleer troefcontrole indien er een troefkleur is
+  if (troef !== 'sans_atout') {
+    const vijandTroeven = tegenstanderKaarten.filter((k) => k.kleur === troef);
+    if (vijandTroeven.length > 0) {
+      const hoogsteVijandTroef = Math.max(...vijandTroeven.map((k) => RANG_WAARDE[k.rang]));
+      const eigenMasterTroeven = bekendeClaimKaarten.filter(
+        (k) => k.kleur === troef && RANG_WAARDE[k.rang] > hoogsteVijandTroef
+      );
+      // Als de tegenpartij nog troeven heeft die niet allemaal van bovenaf met hogere troeven
+      // getrokken kunnen worden (zelfs als ze 100% bij één tegenstander zitten), is er geen single-dummy zekerheid
+      if (eigenMasterTroeven.length < vijandTroeven.length) {
+        return {
+          isWaterdicht: false,
+          topKaarten: [],
+          redenCode: 'top_winners_trump_control',
+        };
+      }
+    }
+  }
+
+  const topKaarten: Kaart[] = [];
+  let gegarandeerdeWinnaars = 0;
+
+  for (const kleur of ALLE_KLEUREN) {
+    const eigenInKleur = bekendeClaimKaarten
+      .filter((k) => k.kleur === kleur)
+      .sort((a, b) => RANG_WAARDE[b.rang] - RANG_WAARDE[a.rang]);
+
+    if (eigenInKleur.length === 0) continue;
+
+    const vijandInKleur = tegenstanderKaarten.filter((k) => k.kleur === kleur);
+    const hoogsteVijandRang =
+      vijandInKleur.length > 0
+        ? Math.max(...vijandInKleur.map((k) => RANG_WAARDE[k.rang]))
+        : 0;
+
+    const masterKaarten = eigenInKleur.filter((k) => RANG_WAARDE[k.rang] > hoogsteVijandRang);
+
+    if (masterKaarten.length > 0) {
+      // Als we genoeg topkaarten hebben om ALLE vijandelijke kaarten in deze kleur te vangen
+      // (zelfs in het slechtste geval dat één tegenstander ze allemaal vasthoudt), zijn ook
+      // de resterende vrijgespeelde lengtekaarten in deze kleur onverslaanbaar.
+      // Let op: als een enkele hand in een partner-combinatie maximaal min(eigenHand, partnerHand)
+      // kaarten in één kleur kan incasseren, bewaakt DDS hierna eventuele blokkades.
+      if (masterKaarten.length >= vijandInKleur.length) {
+        topKaarten.push(...eigenInKleur);
+        gegarandeerdeWinnaars += eigenInKleur.length;
+      } else {
+        topKaarten.push(...masterKaarten);
+        gegarandeerdeWinnaars += masterKaarten.length;
+      }
+    }
+  }
+
+  // Bij een troefcontract tellen vrije troeven (nadat vijandelijke troeven getrokken zijn) ook mee
+  const redenCode: RobotClaimRedenCode =
+    troef === 'sans_atout' ? 'top_winners_no_trump' : 'top_winners_trump_control';
+
+  if (gegarandeerdeWinnaars < R || topKaarten.length === 0) {
+    return {
+      isWaterdicht: false,
+      topKaarten: [],
+      redenCode,
+    };
+  }
+
+  return {
+    isWaterdicht: true,
+    topKaarten: topKaarten.slice(0, Math.max(R, topKaarten.length)),
+    redenCode,
+  };
+}
+
+/**
+ * // Law 68A (Claim of Tricks): Controleert of een robot-speler op een geldig moment
+ * tussen twee slagen (2 <= R <= 6) een 100% waterdichte Single-Dummy + DDS claim kan indienen.
  */
 export function detecteerRobotClaim(opties: {
   robotSpeler: Speler;
@@ -271,41 +395,88 @@ export function detecteerRobotClaim(opties: {
   troef: Denominatie;
   aanZet: Speler;
   resterendeHanden: Deal;
+  leider?: Speler;
+  mensPositie?: Speler;
+  huidigeSlagLengte?: number;
 }): ClaimVerzoek | null {
-  const { robotSpeler, reedsBehaaldeSlagen, troef, aanZet, resterendeHanden } = opties;
+  const {
+    robotSpeler,
+    reedsBehaaldeSlagen,
+    troef,
+    aanZet,
+    resterendeHanden,
+    leider,
+    huidigeSlagLengte,
+  } = opties;
+
+  // a) Alleen tussen twee slagen in en alleen wanneer er 2 t/m 6 slagen resteren
+  if (huidigeSlagLengte !== undefined && huidigeSlagLengte !== 0) {
+    return null;
+  }
+
+  const R = (resterendeHanden[robotSpeler] ?? []).length;
+  if (R < 2 || R > 6) {
+    return null;
+  }
+
   const isNs = isNsSpeler(robotSpeler);
   const claimendePartij = isNs ? 'NS' : 'EW';
-  const R = (resterendeHanden[robotSpeler] ?? []).length;
 
-  if (R <= 0) return null;
-
-  const ddsGarandeertSlagen = berekenGarandeerdeSlagen(resterendeHanden, troef, claimendePartij, aanZet);
-
-  // 1) Robot-zijde wint 100% van de R resterende slagen
-  if (ddsGarandeertSlagen === R) {
-    return {
-      claimendeSpeler: robotSpeler,
-      geclaimdeSlagen: R,
-      reedsBehaaldeSlagen,
-      troef,
-      aanZet,
-      resterendeHanden,
-    };
+  // b) De claimende partij moet aan slag zijn; een robot-tegenspeler claimt alleen als hij zelf aan slag is.
+  // Geen ongevraagde robot-concessie wanneer een andere speler (zoals de menselijke leider) alle slagen maakt.
+  if (isNsSpeler(aanZet) !== isNs) {
+    return null;
+  }
+  if (leider !== undefined && isNsSpeler(leider) !== isNs && aanZet !== robotSpeler) {
+    return null;
   }
 
-  // 2) Robot-zijde wint 0 van de R resterende slagen (concessie) bij R >= 2
-  if (ddsGarandeertSlagen === 0 && R >= 2) {
-    return {
-      claimendeSpeler: robotSpeler,
-      geclaimdeSlagen: 0,
-      reedsBehaaldeSlagen,
-      troef,
-      aanZet,
-      resterendeHanden,
-    };
+  // c) Single-Dummy bewijs: controleer topkaarten en troefcontrole zonder glazen bol
+  const singleDummy = evalueerSingleDummyTopKaarten({
+    robotSpeler,
+    leider,
+    troef,
+    resterendeHanden,
+    R,
+  });
+  if (!singleDummy.isWaterdicht) {
+    return null;
   }
 
-  return null;
+  // d) DDS-vangnet op de daadwerkelijke verdeling (bewijst dat er geen blokkade of overname-dwang is)
+  const ddsGarandeertSlagen = berekenGarandeerdeSlagen(
+    resterendeHanden,
+    troef,
+    claimendePartij,
+    aanZet
+  );
+  if (ddsGarandeertSlagen !== R) {
+    return null;
+  }
+
+  // e) Anti-snit ("Glazen Bol") vangnet: zelfs als de twee vijandelijke handen volledig
+  // met elkaar worden verwisseld, moet DDS nog steeds alle R slagen garanderen.
+  const [opp1, opp2]: [Speler, Speler] = isNs ? ['east', 'west'] : ['north', 'south'];
+  const geswapteDeal: Deal = {
+    ...resterendeHanden,
+    [opp1]: resterendeHanden[opp2],
+    [opp2]: resterendeHanden[opp1],
+  };
+  const ddsNaSwap = berekenGarandeerdeSlagen(geswapteDeal, troef, claimendePartij, aanZet);
+  if (ddsNaSwap !== R) {
+    return null;
+  }
+
+  return {
+    claimendeSpeler: robotSpeler,
+    geclaimdeSlagen: R,
+    reedsBehaaldeSlagen,
+    troef,
+    aanZet,
+    resterendeHanden,
+    redenCode: singleDummy.redenCode,
+    topKaarten: singleDummy.topKaarten,
+  };
 }
 
 /**

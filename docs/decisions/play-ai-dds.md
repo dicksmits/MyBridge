@@ -109,5 +109,11 @@ Status: actief
 Bron: sessie 113
 Besluit: `SlagVoltooid` legt expliciet de uitgespeelde kaartvolgorde (`kaarten`) vast voor `CompletedTrick.uitkomst`.
 Reden: Vaste `N/O/Z/W`-iteratie verloor wie de slag uitkwam bij replay.
+
+### PLAY-S134-1
+Status: actief
+Bron: sessie 134
+Besluit: In `src/engine/bridge/claimEngine.ts` vereist `detecteerRobotClaim` naast een exacte DDS-garantie (`berekenGarandeerdeSlagen === R`) ook een Single-Dummy topkaarten/troefcontrole-bewijs (`evalueerSingleDummyTopKaarten`) én een DDS-controle met verwisselde vijandelijke handen.
+Reden: voorkomt dat een robot met "glazen bol"-informatie claimt op een snit die alleen Double Dummy zeker is (WBF Law 68A).
 <!-- END GENERATED DECISIONS -->
 

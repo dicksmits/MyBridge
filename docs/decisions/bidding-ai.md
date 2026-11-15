@@ -307,7 +307,7 @@ Reden: voorkomt dat verkorte of overlappende regex-patronen ooit een bod van par
 ### BID-S134-2
 Status: actief
 Bron: sessie 134
-Besluit: In `overcalls.json` (`info-double-antwoord-*`, `advancer-steun-*`) en `dont.json` (`dont-resp-*`) is `-PAS$` verplicht gemaakt na partners doublet of volgbod, terwijl `responses.json` bij 1-kleuropeningen `(-(PAS|X))?$` ondersteunt.
-Reden: maakt het onderscheid tussen *"partner opent en tegenstander doubleert"* (`1D-X`) en *"tegenstander opent, partner doubleert en rechtertegenstander past"* (`1D-X-PAS`) ook op patroonniveau eenduidig.
+Besluit: In `overcalls.json` en `dont.json` is `-PAS$` verplicht gemaakt na partners doublet of volgbod, terwijl `responses.json` bij 1-kleuropeningen `(-(PAS|X))?$` ondersteunt.
+Reden: maakt het onderscheid tussen `1D-X` en `1D-X-PAS` eenduidig.
 <!-- END GENERATED DECISIONS -->
 

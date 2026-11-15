@@ -60,6 +60,7 @@ export interface GameTableEvents {
   onBodGedaan?: (call: BiedCall) => void;
   onKaartGespeeld?: (speler: Speler, kaart: Kaart, trace?: CardPlayTrace) => void | Promise<unknown> | unknown;
   onSlagVoltooid?: (slag: SlagVoltooid) => void | Promise<unknown> | unknown;
+  onVoorSlagStart?: (slagNummer: number, aanBeurt: Speler, huidigeHanden: Deal) => void | Promise<unknown> | unknown;
 }
 
 export interface GameTableOpties {
@@ -201,6 +202,9 @@ export class GameTable {
   scoreResultaat: ContractScore | null = null;
 
   private pauzeResolver?: () => void;
+  private isSpelfaseGestopt = false;
+  private claimPauzePromise: Promise<void> | null = null;
+  private claimPauzeResolver?: () => void;
   private events?: GameTableEvents;
   private systeemIdNZ?: string;
   private systeemIdOW?: string;
@@ -391,6 +395,9 @@ export class GameTable {
     this.slagen = [];
     this.slagenNs = 0;
     this.slagenEw = 0;
+    this.isSpelfaseGestopt = false;
+    this.claimPauzePromise = null;
+    this.claimPauzeResolver = undefined;
 
     const troefKleur = TROEF_MAP[this.contract.suit];
 
@@ -407,9 +414,33 @@ export class GameTable {
 
     // 13 slagen conform Law 44B
     for (let slagNummer = 1; slagNummer <= 13; slagNummer++) {
+      if (this.isSpelfaseGestopt) {
+        break;
+      }
+
+      if (this.events?.onVoorSlagStart) {
+        await this.events.onVoorSlagStart(slagNummer, this.huidigeAanBeurt, {
+          north: [...handen.north],
+          east: [...handen.east],
+          south: [...handen.south],
+          west: [...handen.west],
+        });
+      }
+
+      if (this.claimPauzePromise) {
+        await this.claimPauzePromise;
+      }
+
+      if (this.isSpelfaseGestopt) {
+        break;
+      }
+
       const huidigeSlag: Array<{ speler: Speler; kaart: Kaart }> = [];
 
       for (let beurt = 0; beurt < 4; beurt++) {
+        if (this.isSpelfaseGestopt) {
+          break;
+        }
         const actieveSpeler = this.huidigeAanBeurt;
         const spelerInstantie = this.spelers[actieveSpeler];
         const spelerHand = handen[actieveSpeler];
@@ -475,6 +506,10 @@ export class GameTable {
           }
         );
 
+        if (this.isSpelfaseGestopt) {
+          break;
+        }
+
         const traceVanSpeler = (
           spelerInstantie as SpelerInterface & {
             getLaatsteSpeelTrace?: () => CardPlayTrace | undefined;
@@ -497,6 +532,10 @@ export class GameTable {
         if (beurt < 3) {
           this.huidigeAanBeurt = volgendeSpeler(this.huidigeAanBeurt);
         }
+      }
+
+      if (this.isSpelfaseGestopt || huidigeSlag.length < 4) {
+        break;
       }
 
       // Slag voltooid: bepaal de winnaar conform Law 44E/F
@@ -596,5 +635,39 @@ export class GameTable {
       this.pauzeResolver = undefined;
       resolver();
     }
+  }
+
+  /**
+   * // Law 68D (Suspension of Play): Pauzeert de spelfase vóór de start van een slag
+   * zodat een actief claimvoorstel aan de speeltafel kan worden beoordeeld.
+   */
+  pauzeerVoorClaim(): void {
+    if (!this.claimPauzePromise) {
+      this.claimPauzePromise = new Promise<void>((resolve) => {
+        this.claimPauzeResolver = resolve;
+      });
+    }
+  }
+
+  /**
+   * // Law 68D / Law 70: Hervat het uitspelen van de resterende slagen nadat een claim is geweigerd.
+   */
+  hervatNaClaimWeigering(): void {
+    if (this.claimPauzeResolver) {
+      const resolver = this.claimPauzeResolver;
+      this.claimPauzeResolver = undefined;
+      this.claimPauzePromise = null;
+      resolver();
+    }
+  }
+
+  /**
+   * // Law 68A / Law 69: Beëindigt de spelfase onmiddellijk op het geaccepteerde aantal slagen.
+   */
+  stopSpelfaseVoorClaim(eindSlagenNs: number, eindSlagenEw: number): void {
+    this.isSpelfaseGestopt = true;
+    this.slagenNs = eindSlagenNs;
+    this.slagenEw = eindSlagenEw;
+    this.hervatNaClaimWeigering();
   }
 }

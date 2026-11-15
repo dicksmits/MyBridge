@@ -58,8 +58,11 @@ import {
   evalueerClaim,
   detecteerRobotClaim,
   type ClaimEvaluatieResultaat,
+  type ClaimVerzoek,
 } from '../../engine/bridge/claimEngine';
 import type { Denominatie } from '../../types/double-dummy';
+import { useTranslation } from '../../i18n';
+import { formatKaart } from '../../i18n/bridgeFormat';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
 
@@ -305,9 +308,12 @@ export function GameTable({
   preferencesRef.current = preferences;
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
 
+  const { t, taal } = useTranslation();
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
   const [claimMelding, setClaimMelding] = useState<ClaimEvaluatieResultaat | null>(null);
   const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(false);
+  const [isRobotClaimAfgewezen, setIsRobotClaimAfgewezen] = useState<boolean>(false);
+  const robotClaimAfgewezenRef = useRef<boolean>(false);
   const [isBiddingPauseConfirmed, setIsBiddingPauseConfirmed] = useState<boolean>(false);
 
   const cardPlayTracing = useCardPlayTracing();
@@ -573,6 +579,42 @@ export function GameTable({
             }
           }
         },
+        onVoorSlagStart: (_slagNummer: number, aanBeurt: Speler, huidigeHanden: Deal) => {
+          if (isGeannuleerd || robotClaimAfgewezenRef.current) {
+            return;
+          }
+          const isNzLeider = tafel.leider === 'north' || tafel.leider === 'south';
+          const isMensBestuurd =
+            mensPositieEn === 'south' && isNzLeider
+              ? aanBeurt === 'north' || aanBeurt === 'south'
+              : aanBeurt === mensPositieEn;
+          if (isMensBestuurd) {
+            return;
+          }
+          const troefDenomMap: Readonly<Record<BodKleur, Denominatie>> = {
+            spades: CardsKleur.Schoppen,
+            hearts: CardsKleur.Harten,
+            diamonds: CardsKleur.Ruiten,
+            clubs: CardsKleur.Klaveren,
+            notrump: 'sans_atout',
+          };
+          const troefDenom: Denominatie = tafel.contract
+            ? troefDenomMap[tafel.contract.suit]
+            : 'sans_atout';
+          const voorstel = detecteerRobotClaim({
+            robotSpeler: aanBeurt,
+            leider: tafel.leider,
+            mensPositie: mensPositieEn,
+            huidigeSlagLengte: 0,
+            reedsBehaaldeSlagen: { ns: tafel.slagenNs, ew: tafel.slagenEw },
+            troef: troefDenom,
+            aanZet: aanBeurt,
+            resterendeHanden: huidigeHanden,
+          });
+          if (voorstel) {
+            tafel.pauzeerVoorClaim();
+          }
+        },
       },
     });
 
@@ -751,6 +793,8 @@ export function GameTable({
     setSlagenStand({ nz: 0, ow: 0 });
     setOverrideAanDeBeurt(null);
     setIsClaimVoltooid(false);
+    setIsRobotClaimAfgewezen(false);
+    robotClaimAfgewezenRef.current = false;
     setIsBiddingPauseConfirmed(false);
     setClaimMelding(null);
     setIsClaimModalOpen(false);
@@ -901,54 +945,75 @@ export function GameTable({
     setClaimMelding(res);
 
     if (res.isGoedgekeurd) {
+      engineTafelRef.current?.stopSpelfaseVoorClaim(res.eindSlagenNs, res.eindSlagenEw);
       setSlagenStand({ nz: res.eindSlagenNs, ow: res.eindSlagenEw });
       setIsClaimVoltooid(true);
-      if (onSpelVoltooid && effectiefFinalContract) {
-        onSpelVoltooid({
-          scoreNs: calculateScore(effectiefFinalContract, res.eindSlagenNs, vulnerability).score,
-          contract: veilingStatus.contractString,
-          declarer: SPELER_NL_TO_EN[veilingStatus.status.contract?.leider ?? 'Zuid'] as 'N' | 'S' | 'E' | 'W',
-          tricks: res.eindSlagenNs,
-        });
-      }
     }
   };
 
-  // Robot claim detectie
-  useEffect(() => {
-    if (veilingStatus.status.fase === 'playing' && !isClaimVoltooid && slagenStand.nz + slagenStand.ow < 13) {
-      const actueelEn = SPELER_NL_TO_EN[actieveSpeler];
-      const isRobot = actieveSpeler !== mensPositie;
-      const R = handen[actieveSpeler]?.length ?? 0;
-
-      if (isRobot && R > 0 && R <= 10 && huidigeSlag.length === 0) {
-        const robotClaim = detecteerRobotClaim({
-          robotSpeler: actueelEn,
-          reedsBehaaldeSlagen: { ns: slagenStand.nz, ew: slagenStand.ow },
-          troef: getActueleDenominatie(),
-          aanZet: actueelEn,
-          resterendeHanden: getActueleHandenAsDeal(),
-        });
-
-        if (robotClaim) {
-          const res = evalueerClaim(robotClaim);
-          setClaimMelding(res);
-          if (res.isGoedgekeurd) {
-            setSlagenStand({ nz: res.eindSlagenNs, ow: res.eindSlagenEw });
-            setIsClaimVoltooid(true);
-            if (onSpelVoltooid && effectiefFinalContract) {
-              onSpelVoltooid({
-                scoreNs: calculateScore(effectiefFinalContract, res.eindSlagenNs, vulnerability).score,
-                contract: veilingStatus.contractString,
-                declarer: SPELER_NL_TO_EN[veilingStatus.status.contract?.leider ?? 'Zuid'] as 'N' | 'S' | 'E' | 'W',
-                tricks: res.eindSlagenNs,
-              });
-            }
-          }
-        }
-      }
+  // Eerlijke Single-Dummy + DDS Robot-Claim detectie (WBF Law 68)
+  const actieveRobotClaim = useMemo<ClaimVerzoek | null>(() => {
+    if (
+      veilingStatus.status.fase !== 'playing' ||
+      isClaimVoltooid ||
+      isRobotClaimAfgewezen ||
+      huidigeSlag.length !== 0 ||
+      slagenStand.nz + slagenStand.ow >= 13
+    ) {
+      return null;
     }
-  }, [actieveSpeler, veilingStatus.status.fase, isClaimVoltooid, slagenStand, handen]);
+
+    // Als een robot aan slag is (niet bediend door de menselijke speler)
+    if (isMensAanDeBeurt) {
+      return null;
+    }
+
+    const actueelEn = SPELER_NL_TO_EN[actieveSpeler];
+    const leiderEn = veilingStatus.status.contract?.leider
+      ? SPELER_NL_TO_EN[veilingStatus.status.contract.leider]
+      : undefined;
+
+    return detecteerRobotClaim({
+      robotSpeler: actueelEn,
+      leider: leiderEn,
+      mensPositie: SPELER_NL_TO_EN[mensPositie],
+      huidigeSlagLengte: huidigeSlag.length,
+      reedsBehaaldeSlagen: { ns: slagenStand.nz, ew: slagenStand.ow },
+      troef: getActueleDenominatie(),
+      aanZet: actueelEn,
+      resterendeHanden: getActueleHandenAsDeal(),
+    });
+  }, [
+    veilingStatus.status.fase,
+    veilingStatus.status.contract?.leider,
+    veilingStatus.troef,
+    isClaimVoltooid,
+    isRobotClaimAfgewezen,
+    huidigeSlag.length,
+    slagenStand.nz,
+    slagenStand.ow,
+    isMensAanDeBeurt,
+    actieveSpeler,
+    mensPositie,
+    handen,
+  ]);
+
+  const handleAccepteerRobotClaim = () => {
+    if (!actieveRobotClaim) return;
+    const res = evalueerClaim(actieveRobotClaim);
+    setClaimMelding(res);
+    if (res.isGoedgekeurd) {
+      engineTafelRef.current?.stopSpelfaseVoorClaim(res.eindSlagenNs, res.eindSlagenEw);
+      setSlagenStand({ nz: res.eindSlagenNs, ow: res.eindSlagenEw });
+      setIsClaimVoltooid(true);
+    }
+  };
+
+  const handleWeigerRobotClaim = () => {
+    robotClaimAfgewezenRef.current = true;
+    setIsRobotClaimAfgewezen(true);
+    engineTafelRef.current?.hervatNaClaimWeigering();
+  };
 
   const isSpelVoltooid =
     slagenStand.nz + slagenStand.ow === 13 ||
@@ -1336,44 +1401,113 @@ export function GameTable({
         </div>
       )}
 
-      {/* Fase 2: Slagenspel (PlayTable) */}
+      {/* Fase 2: Slagenspel (PlayTable) + Optionele Robot-Claim Banner (WBF Law 68C) */}
       {!isSpelVoltooid &&
         veilingStatus.status.fase === 'playing' &&
         (isBiddingPauseConfirmed || preferences.inspectieModus === 'off') && (
-        <PlayTable
-          huidigeSlag={huidigeSlag}
-          handSpeler={handen[actieveSpeler]}
-          aanDeBeurt={actieveSpeler}
-          onSpeelKaart={handleSpeelKaart}
-          troef={veilingStatus.troef}
-          alleHanden={handen}
-          deal={deal}
-          slagenStand={slagenStand}
-          contract={veilingStatus.contractString}
-          leider={veilingStatus.status.contract?.leider}
-          dummy={veilingStatus.status.contract?.dummy ?? (veilingStatus.status.contract?.leider ? PARTNER_NL[veilingStatus.status.contract.leider] : undefined)}
-          isMensAanDeBeurt={isMensAanDeBeurt}
-          mensPositie={mensPositie}
-          legaleKaarten={mensSpelerRef.current?.actieveLegaleKaarten}
-          onVolgendeSlag={handleVolgendeSlag}
-          trickDelayMs={actueleTrickDelay}
-          onTrickDelayChange={(ms) => setActueleTrickDelay(ms)}
-          slagDelayModus={preferences.slagDelayModus}
-          onSlagDelayModusChange={(modus) => handleSavePreferences({ ...preferences, slagDelayModus: modus })}
-          toonDds={false}
-          onClaimClick={() => setIsClaimModalOpen(true)}
-          onOpenBiedverloop={() => {
-            const targetIdx = biedingen.length > 0 ? biedingen.length - 1 : 0;
-            setInspectorIndex(targetIdx);
-            setIsInspectorOpen(true);
-          }}
-          onOpenAfspelInspector={
-            preferences.inspectieModus !== 'off'
-              ? () => setIsCardPlayInspectorOpen(true)
-              : undefined
-          }
-          afspelTraceCount={cardPlayTracing.traces.length}
-        />
+        <div className="space-y-4">
+          {actieveRobotClaim && (
+            <div
+              data-testid="robot-claim-banner"
+              className="p-4 rounded-xl bg-amber-950/95 text-amber-50 border-2 border-amber-400 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Flag className="w-4 h-4 text-amber-400 shrink-0" />
+                  <h4 className="font-bold text-sm tracking-tight text-white">
+                    {t('claim.robotClaimTitel', {
+                      speler: SPELER_EN_TO_NL[actieveRobotClaim.claimendeSpeler],
+                      aantal: actieveRobotClaim.geclaimdeSlagen,
+                    })}
+                  </h4>
+                </div>
+                <p className="text-xs text-amber-100/90 leading-relaxed">
+                  {t(
+                    actieveRobotClaim.redenCode === 'top_winners_trump_control'
+                      ? 'claim.uitlegMetTroef'
+                      : 'claim.uitlegZonderTroef',
+                    {
+                      speler: SPELER_EN_TO_NL[actieveRobotClaim.claimendeSpeler],
+                      aantal: actieveRobotClaim.geclaimdeSlagen,
+                      kaarten: (actieveRobotClaim.topKaarten ?? [])
+                        .map((kaart) => formatKaart(kaart, taal))
+                        .join(', '),
+                    }
+                  )}
+                </p>
+                <p className="text-[11px] font-mono text-amber-300 font-semibold">
+                  {t('claim.eindstandPreview', {
+                    nz:
+                      actieveRobotClaim.claimendeSpeler === 'north' ||
+                      actieveRobotClaim.claimendeSpeler === 'south'
+                        ? slagenStand.nz + actieveRobotClaim.geclaimdeSlagen
+                        : slagenStand.nz,
+                    ow:
+                      actieveRobotClaim.claimendeSpeler === 'east' ||
+                      actieveRobotClaim.claimendeSpeler === 'west'
+                        ? slagenStand.ow + actieveRobotClaim.geclaimdeSlagen
+                        : slagenStand.ow,
+                  })}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-testid="accepteer-robot-claim-btn"
+                  onClick={handleAccepteerRobotClaim}
+                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs tracking-wide cursor-pointer shadow-md transition-colors"
+                >
+                  {t('claim.accepteerKnop')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="weiger-robot-claim-btn"
+                  onClick={handleWeigerRobotClaim}
+                  className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold rounded-lg text-xs cursor-pointer shadow-xs transition-colors"
+                >
+                  {t('claim.weigerKnop')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <PlayTable
+            huidigeSlag={huidigeSlag}
+            handSpeler={handen[actieveSpeler]}
+            aanDeBeurt={actieveSpeler}
+            onSpeelKaart={handleSpeelKaart}
+            troef={veilingStatus.troef}
+            alleHanden={handen}
+            deal={deal}
+            slagenStand={slagenStand}
+            contract={veilingStatus.contractString}
+            leider={veilingStatus.status.contract?.leider}
+            dummy={veilingStatus.status.contract?.dummy ?? (veilingStatus.status.contract?.leider ? PARTNER_NL[veilingStatus.status.contract.leider] : undefined)}
+            isMensAanDeBeurt={isMensAanDeBeurt && !actieveRobotClaim}
+            mensPositie={mensPositie}
+            legaleKaarten={mensSpelerRef.current?.actieveLegaleKaarten}
+            onVolgendeSlag={handleVolgendeSlag}
+            trickDelayMs={actueleTrickDelay}
+            onTrickDelayChange={(ms) => setActueleTrickDelay(ms)}
+            slagDelayModus={preferences.slagDelayModus}
+            onSlagDelayModusChange={(modus) => handleSavePreferences({ ...preferences, slagDelayModus: modus })}
+            toonDds={false}
+            onClaimClick={() => setIsClaimModalOpen(true)}
+            onOpenBiedverloop={() => {
+              const targetIdx = biedingen.length > 0 ? biedingen.length - 1 : 0;
+              setInspectorIndex(targetIdx);
+              setIsInspectorOpen(true);
+            }}
+            onOpenAfspelInspector={
+              preferences.inspectieModus !== 'off'
+                ? () => setIsCardPlayInspectorOpen(true)
+                : undefined
+            }
+            afspelTraceCount={cardPlayTracing.traces.length}
+            alleHandenOpen={Boolean(actieveRobotClaim)}
+          />
+        </div>
       )}
 
       {/* Claim Adjudication Toast Banner */}

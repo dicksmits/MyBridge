@@ -48,6 +48,7 @@ export interface PlayTableProps {
   onOpenBiedverloop?: () => void;
   onOpenAfspelInspector?: () => void;
   afspelTraceCount?: number;
+  alleHandenOpen?: boolean;
 }
 
 function OwDummyHand({
@@ -239,19 +240,26 @@ function naarPlayRang(rang: Card['rang']): PlayRang {
 // Law 41D (Dummy's Hand)
 // Law 45A (Card to Be Played - Play of Card from Dummy)
 // Law 45B (Cards to Be Played from Hand)
+// Law 68C (Clarification Required for Claim - hands faced on table)
 export function isHandOpenOpTafel({
   speler,
   mensPositie = 'Zuid',
   leider,
   dummy,
   isDummyOpen = false,
+  alleHandenOpen = false,
 }: {
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   leider?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   dummy?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   isDummyOpen?: boolean;
+  alleHandenOpen?: boolean;
 }): boolean {
+  // Law 68C: Tijdens een actieve claim worden alle kaarten open op tafel gelegd
+  if (alleHandenOpen) {
+    return true;
+  }
   // Als er geen leider en dummy zijn gedefinieerd (bijv. component-test zonder contract), toon handen
   if (!leider && !dummy) {
     return true;
@@ -333,6 +341,7 @@ export function PlayTable({
   onOpenBiedverloop,
   onOpenAfspelInspector,
   afspelTraceCount = 0,
+  alleHandenOpen = false,
 }: PlayTableProps): ReactElement {
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
@@ -1002,6 +1011,7 @@ export function PlayTable({
                   leider: effectieveLeider,
                   dummy: effectieveDummy,
                   isDummyOpen: dummyIsGeopend,
+                  alleHandenOpen,
                 }) ? (
                   <div className="p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
                     {gefilterdeAlleHanden.Noord.length === 0 ? (
@@ -1065,7 +1075,7 @@ export function PlayTable({
                       speler="West"
                       aanDeBeurt={aanDeBeurt}
                     />
-                  ) : isOwContract && effectieveLeider === 'West' && !isHandOpenOpTafel({ speler: 'West', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend }) ? (
+                  ) : isOwContract && effectieveLeider === 'West' && !isHandOpenOpTafel({ speler: 'West', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend, alleHandenOpen }) ? (
                     <OwLeiderGeslotenHand
                       aantalKaarten={gefilterdeAlleHanden.West.length}
                       gespeeldeKaartenAantal={slagenStand.nz + slagenStand.ow + huidigeSlag.length}
@@ -1076,6 +1086,7 @@ export function PlayTable({
                     leider: effectieveLeider,
                     dummy: effectieveDummy,
                     isDummyOpen: dummyIsGeopend,
+                    alleHandenOpen,
                   }) ? (
                     gefilterdeAlleHanden.West.map((k) => {
                       const isActieveHand = aanDeBeurt === 'West';
@@ -1247,7 +1258,7 @@ export function PlayTable({
                       speler="Oost"
                       aanDeBeurt={aanDeBeurt}
                     />
-                  ) : isOwContract && effectieveLeider === 'Oost' && !isHandOpenOpTafel({ speler: 'Oost', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend }) ? (
+                  ) : isOwContract && effectieveLeider === 'Oost' && !isHandOpenOpTafel({ speler: 'Oost', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend, alleHandenOpen }) ? (
                     <OwLeiderGeslotenHand
                       aantalKaarten={gefilterdeAlleHanden.Oost.length}
                       gespeeldeKaartenAantal={slagenStand.nz + slagenStand.ow + huidigeSlag.length}
@@ -1258,6 +1269,7 @@ export function PlayTable({
                     leider: effectieveLeider,
                     dummy: effectieveDummy,
                     isDummyOpen: dummyIsGeopend,
+                    alleHandenOpen,
                   }) ? (
                     gefilterdeAlleHanden.Oost.map((k) => {
                       const isActieveHand = aanDeBeurt === 'Oost';

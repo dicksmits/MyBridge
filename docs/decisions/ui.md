@@ -285,6 +285,12 @@ Status: actief
 Bron: sessie 133
 Besluit: De interne engine blijft uitsluitend op canonieke symbolen (`S/H/D/C`, `A/K/Q/J/10`, `1NT`, `X`, `XX`, `north/east/south/west`) rekenen; lokalisatie vindt plaats aan de weergavegrens via `src/i18n/bridgeFormat.ts` en `t(...)`.
 Reden: voorkomt taalafhankelijke bugs in regelmatching, PBN/LIN-parsers en DDS-evaluatie.
+
+### UI-S134-1
+Status: actief
+Bron: sessie 134
+Besluit: Conform WBF Law 68C en Law 68D pauzeert een robot-claim het spel vóór de slag begint (`onVoorSlagStart` / `pauzeerVoorClaim`), legt alle kaarten open op tafel (`alleHandenOpen={true}`) en laat de menselijke speler kiezen tussen accepteren (`stopSpelfaseVoorClaim`) of weigeren en uitspelen (`hervatNaClaimWeigering`).
+Reden: een claim mag het spel nooit zonder inzage in de kaarten en speelwijze abrupt beëindigen.
 <!-- END GENERATED DECISIONS -->
 
 

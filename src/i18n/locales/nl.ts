@@ -50,6 +50,16 @@ export const nlVertalingen = {
     systeemAlleenLezen: 'Ingebouwde standaardsystemen zijn alleen-lezen en kunnen niet worden overschreven.',
     regelNietGevonden: 'Biedregel "{id}" is niet gevonden.',
   },
+  claim: {
+    robotClaimTitel: 'Robot {speler} claimt de resterende {aantal} slagen (WBF Law 68)',
+    uitlegZonderTroef:
+      'Alle kaarten liggen nu open op tafel (Law 68C). {speler} incasseert de resterende {aantal} slagen van bovenaf met onverslaanbare topkaarten: {kaarten}.',
+    uitlegMetTroef:
+      'Alle kaarten liggen nu open op tafel (Law 68C). {speler} heeft volledige troefcontrole en incasseert de resterende {aantal} slagen van bovenaf met: {kaarten}.',
+    eindstandPreview: 'Geclaimde eindstand: NZ {nz} slagen · OW {ow} slagen',
+    accepteerKnop: 'Accepteer claim & naar score',
+    weigerKnop: 'Weiger & speel uit',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;
