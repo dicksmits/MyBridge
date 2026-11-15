@@ -89,9 +89,12 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
 - **Viertallenmodus, uitbreiding toernooischema's, en de 'Meespelen met historisch toernooi'-functionaliteit.**
 
 - **Toernooi-import uitbreiden naar `.rrs`, `.pbn` en `.lin`** — ✅ **Afgerond in sessie 131.**
+
   * Type: Functionele uitbreiding (Parser & Import)
   * Gerealiseerd: Uniforme resultatendetectie (`heeftResultaten`) voor `.rrs`, `.pbn` (inclusief `[ScoreTable]`, `%`-directives, `#`-tag-overerving en `[North]`/`[South]`/`[East]`/`[West]`-spelersnamen) en `.lin` (`rs|`, `mc|`, `sc|`, contract/leider/scoreberekening conform WBF Law 77), automatische conversie van zaalresultaten naar frequentiestaten (WBF Law 78A), een logisch import-keuzescherm (Scenario 1 direct naar Speeltafel, Scenario 2 keuze tussen Toernooischerm en Speeltafel) en weergave van zaalresultaten per tafel in het Toernooischerm.
+
 - **Loopschema-Importer (NBB-rekenprogramma formaat + JSON):**
+
   - Standaardschema’s (Howell, Mitchell, Multiplex NBB ’93) worden als gestructureerde data meegeleverd met de applicatie.
 
   - Gebruikers kunnen eigen clubschema’s inladen via het standaard NBB-tekstformaat (`paren tafels ronden spelgroepen type`, gevolgd door `NZ-OW Groep` per ronde en optioneel `Qf`/`Qo` metadata) of via `.json`-export/import.
@@ -128,14 +131,44 @@ Om deze visie te realiseren zonder vast te lopen, hanteren we een cyclische rout
 
    - Ondersteuning voor meertalige bridge-commentaren en toernooiteksten (waaronder Nederlands, Frans en Engels), passend bij internationale simultaanwedstrijden.
 
-5. ###### Plugin-architectuur voor Externe Toernooibronnen (`TournamentSourcePlugin`)
+5. ###### Externe Uitslagen & Bondskoppelingen via Verrijkte PBN
 
-   - **Type:** Architectuur & Uitbreidbaarheid (Lange termijn / Internationaal)
-   - **Doel:** Een gestandaardiseerde Plugin/API-interface waarmee externe clubsites en bondsuitslagen (zoals de NBB Uitslagenservice in NL, maar later ook EBU in de UK of ACBL) kunnen worden ontsloten zonder de kern van MyBridge aan te passen.
-   - **Werking (Use Case NBB NL):**
-     - Een NBB-plugin haalt zowel het **PBN-bestand** (de kaartverdelingen van de clubavond) als de **frequentietabellen** (gespeelde contracten, slagen en scores) op van een clubavond.
-     - De plugin vertaalt deze brongegevens naar het interne `ImportedTournamentBundle`-formaat van MyBridge.
-   - **Architectuureisen:**
-     - Strikte scheiding tussen de MyBridge-kern en land-/bondspecifieke scrapers/parsers via een `TournamentSourcePlugin`-interface (`id`, `name`, `countryCode`, `fetchTournament()`).
-     - Oplossing voor browser-CORS bij het ophalen van externe uitslagenpagina's (bijv. via een lichtgewicht edge-proxy of companion-import).
-     - Volledige koppeling met de Kaartentafel en de Inspection & Traceability Suite om eigen clubavonden achteraf te analyseren.
+         *Architectuurbesluit (vervangt interne TournamentSourcePlugin)*
+* **Besluit:** Geen land- of bondspecifieke scrapers, browser-CORS-proxies of `TournamentSourcePlugin`-interface binnen de MyBridge-kern.
+* **Aanpak:** Externe bronnen (zoals de NBB Uitslagenservice, EBU of ACBL) worden ontsloten via losse, buiten de web-app staande hulpprogramma's/scripts die brongegevens omzetten naar een **verrijkte PBN** (met standaard speltags, spelerstags `[North]`/`[South]`/`[East]`/`[West]` en een `[ScoreTable]`-sectie per spel).
+* **Koppeling met MyBridge:** De PBN-importer (`src/engine/pbn.ts` & `analyseerEnParseImportBestand`, afgerond in Sessie 131) verwerkt deze verrijkte PBN's rechtstreeks naar `HistoricalTournament` voor zowel het Toernooischerm als de Speeltafel en Tracing-analyse.
+
+---
+
+## 
+
+## Architectuur & Subvisies
+
+Gedetailleerde ontwerpkeuzes en gefaseerde uitwerkingen per domein zijn vastgelegd in `docs/architecture/`:
+
+* **Kernarchitectuur, Afspel & Spelregels**
+
+  * [`Architectuur - Afspel en AI.md`](docs/architecture/Architectuur%20-%20Afspel%20en%20AI.md) — Ontwerp voor afspel-AI en kaartspelengine.
+  * [`architectuur_deel_2_md.md`](docs/architecture/architectuur_deel_2_md.md) — Vervolg op de hoofdarchitectuur.
+  * [`architectuur_document_module_3_bied_dsl_tactiek.md`](docs/architecture/architectuur_document_module_3_bied_dsl_tactiek.md) — Bied-DSL en tactische biedmodule.
+  * [`WBF-2017LawsofDuplicateBridge.pdf`](docs/architecture/WBF-2017LawsofDuplicateBridge.pdf) — Officiële WBF-spelregels (referentie).
+
+* **Biedsystemen (JSON-engine, opslag buiten dev-tree & 5-fasen systeemkaart)** — *Afgerond (Sessie 128–130)*
+
+  * [`bidding_systems_in_mybridge.md`](docs/architecture/BIDDINGSYSTEMS%20ARCHITECTURE/bidding_systems_in_mybridge.md) — Overzicht van biedsystemen in MyBridge.
+  * [`biddingsystems_project.md`](docs/architecture/BIDDINGSYSTEMS%20ARCHITECTURE/biddingsystems_project.md) — Projectopzet subproject Biedsystemen.
+  * [`architectuur_en_designimpact_eigen_biedsystemen_biedsysteem_scherm_fase_7_8.md`](docs/architecture/BIDDINGSYSTEMS%20ARCHITECTURE/architectuur_en_designimpact_eigen_biedsystemen_biedsysteem_scherm_fase_7_8.md) — Architectuur en UI-ontwerp voor eigen biedsystemen en NZ/OW-scheiding (Fase 7 & 8).
+  * [`AUDIT_BIEDREGELS.md`](docs/architecture/BIDDINGSYSTEMS%20ARCHITECTURE/AUDIT_BIEDREGELS.md) — Audit en verificatie van biedregels.
+  * [`docs/bidding/bridgetv-systeem.md`](docs/bidding/bridgetv-systeem.md) — Analyse en distributieplan voor het BridgeTV-systeem (Simon de Wijs & Tim Verbeek).
+
+* **Tracing & Biedanalyse (`Inspection & Traceability Suite`)** — *Geïntegreerd in JSON-biedengine*
+
+  * [`Inspection & tracability suite.md`](docs/architecture/TRACING_ARCHITECTURE/Inspection%20%26%20tracability%20suite.md) — Hoofdvisie voor inspectie en traceerbaarheid.
+  * [`TRACING_ARCHITECTURE 1.md`](docs/architecture/TRACING_ARCHITECTURE/TRACING_ARCHITECTURE%201.md) — Architectuur voor `BiddingTrace`, hand-evaluatie en regelmatching.
+  * [`CARDPLAY_TRACING_ARCHITECTURE 1.md`](docs/architecture/TRACING_ARCHITECTURE/CARDPLAY_TRACING_ARCHITECTURE%201.md) — Tracing-architectuur voor het afspel.
+
+* **Toernooien, Verrijkte PBN & Wedstrijdleider** — *Toekomstvisie (na Sessie 132)*
+
+  * [`specificatie_verrijkte_pbn_voor_externe_hulpprogramma_s.md`](docs/architecture/TOERNOOIEN/specificatie_verrijkte_pbn_voor_externe_hulpprogramma_s.md) — Contract voor externe scripts/hulpprogramma's die NBB/bondsuitslagen als verrijkte PBN aanleveren.
+  * [`architectuurvisie_loopschema_s_paar_perspectief_toernooiregelaar.md`](docs/architecture/TOERNOOIEN/architectuurvisie_loopschema_s_paar_perspectief_toernooiregelaar.md) — Datamodel voor statische/dynamische schema's en paar-rotatie (NZ ↔ OW).
+  * [`projectschets_fasering_toernooiregelaar_geavanceerde_bewegingen.md`](docs/architecture/TOERNOOIEN/projectschets_fasering_toernooiregelaar_geavanceerde_bewegingen.md) — Gefaseerd implementatieplan richting volwaardige toernooiregelaar.
