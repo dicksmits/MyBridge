@@ -151,6 +151,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 131 | Import-routing & Toernooischerm ontsluiten voor PBN ([ScoreTable]) en LIN naast RRS | import-export | 8 | – |
 | 132 | Loopschema-Importer ondersteunen voor het NBB-rekenprogramma formaat en JSON | import-export | 7 | – |
 | 133 | Lichtgewicht i18n-fundament (NL/EN/FR) & taalafhankelijke bridge-notatieformatters | ui | 12 | – |
-| 134 | Perspectief-bugfix bij biedregelmatching & eerlijke Single-Dummy Robot-Claims (WBF Law 68) | play-ai-dds | 11 | – |
+| 134 | Perspectief-bugfix bij biedregelmatching, Single-Dummy Robot-Claims (WBF Law 68) & DDS slag-consistentie | play-ai-dds | 16 | – |
+| 135 | Exacte Partiële / Eindspel DDS Solver & Analysetafel-fix (2♥ door Noord) | play-ai-dds | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

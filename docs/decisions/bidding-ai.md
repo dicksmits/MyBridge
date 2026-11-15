@@ -301,8 +301,8 @@ Reden: Gebruikers kunnen DONT desgewenst activeren in `ConventionManagerView` zo
 ### BID-S134-1
 Status: actief
 Bron: sessie 134
-Besluit: In `src/engine/jsonBiddingEngine.ts` wordt via `controleerPerspectiefRollen` en `bepaalBiederRol` vóór conditie-evaluatie afgedwongen dat de relatieve positie van openaar en doubleerder/volgbieder (`partner` vs. `lho`/`rho` tegenstander) overeenkomt met het perspectief van de regel.
-Reden: voorkomt dat verkorte of overlappende regex-patronen ooit een bod van partner en een bod van een tegenstander met elkaar kunnen verwisselen.
+Besluit: In `src/engine/jsonBiddingEngine.ts` dwingt `controleerPerspectiefRollen` af dat de relatieve positie van openaar en doubleerder/volgbieder (`partner` vs. `lho`/`rho` tegenstander) overeenkomt met het perspectief van de regel.
+Reden: voorkomt dat regex-patronen een bod van partner en tegenstander verwisselen.
 
 ### BID-S134-2
 Status: actief

@@ -15,6 +15,10 @@
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../types/cards';
 import type { Denominatie } from '../types/double-dummy';
 import { berekenDDSSync } from './double-dummy';
+import {
+  berekenExactePartieleDds,
+  evalueerKaartenMetExacteDds,
+} from './exactPartialDds';
 import { RANG_VOLGORDE } from '../ui/bridgeConstants';
 
 export interface GespeeldeSlagKaart {
@@ -32,6 +36,7 @@ export interface DdsKaartEvaluatieOpties {
   reedsBehaaldLeider?: number;
   declarer?: Speler;
   nogTeGaanBaseline?: number;
+  exactDdsToestaan?: boolean;
 }
 
 export interface DdsKaartEvaluatie {
@@ -70,6 +75,7 @@ export interface AnalyseDdsSlagenOpties {
   reedsBehaaldVerdediging: number;
   currentTrickCards?: GespeeldeSlagKaart[];
   leadKleur?: Kleur | null;
+  spelerAanZet?: Speler;
 }
 
 export interface AnalyseDdsSlagenStatus {
@@ -152,42 +158,262 @@ function isKaartHoger(k1: Kaart, k2: Kaart, leadKleur: Kleur, troef: Denominatie
   return false;
 }
 
-function kiesOptimaleKaartVoorHuidigeSlag(
-  hand: readonly Kaart[],
-  speler: Speler,
-  huidigeSlag: readonly GespeeldeSlagKaart[],
-  leadKleur: Kleur,
-  troef: Denominatie
-): Kaart | null {
-  if (hand.length === 0) return null;
-  const heeftLead = hand.some((k) => k.kleur === leadKleur);
-  const legaal = heeftLead ? hand.filter((k) => k.kleur === leadKleur) : [...hand];
+function isZelfdeKaart(a: Kaart, b: Kaart): boolean {
+  return a.kleur === b.kleur && getRangWaarde(a.rang) === getRangWaarde(b.rang);
+}
 
-  let winKaart = huidigeSlag[0].kaart;
-  let winSpeler = huidigeSlag[0].speler;
-  for (let i = 1; i < huidigeSlag.length; i++) {
-    if (isKaartHoger(huidigeSlag[i].kaart, winKaart, leadKleur, troef)) {
-      winKaart = huidigeSlag[i].kaart;
-      winSpeler = huidigeSlag[i].speler;
+/**
+ * Herstelt de handverdeling aan het begin van de huidige slag door reeds gespeelde
+ * kaarten in de lopende slag terug te plaatsen bij hun eigenaar (indien nog niet aanwezig).
+ */
+function herstelSlagStartDeal(
+  displayDeal: Deal,
+  currentTrickCards: GespeeldeSlagKaart[]
+): Deal {
+  const slagStartDeal: Deal = {
+    north: [...displayDeal.north],
+    east: [...displayDeal.east],
+    south: [...displayDeal.south],
+    west: [...displayDeal.west],
+  };
+
+  for (const item of currentTrickCards) {
+    const hand = slagStartDeal[item.speler];
+    const alAanwezig = hand.some((k) => isZelfdeKaart(k, item.kaart));
+    if (!alAanwezig) {
+      hand.push(item.kaart);
     }
   }
 
-  const gesorteerdLaagNaarHoog = [...legaal].sort(
-    (a, b) => getRangWaarde(a.rang) - getRangWaarde(b.rang)
-  );
+  return slagStartDeal;
+}
 
-  if (isZelfdePartij(winSpeler, speler)) {
-    return gesorteerdLaagNaarHoog[0];
+/**
+ * Controleert of `deal` en `huidigeSlag` samen een geldige, conflict-vrije deelstand vormen
+ * zonder dubbele kaarten en met kloppende kaart-aantallen per speler voor `aanZet`.
+ */
+function heeftConsistenteEndgameHanden(
+  deal: Deal,
+  huidigeSlag: GespeeldeSlagKaart[],
+  aanZet: Speler
+): boolean {
+  if (huidigeSlag.length >= 4) return false;
+  const remTricks = deal[aanZet]?.length ?? 0;
+  if (remTricks <= 0) return false;
+
+  const reedsGespeeldInSlag = new Set(huidigeSlag.map((s) => s.speler));
+  if (reedsGespeeldInSlag.has(aanZet)) return false;
+
+  for (const sp of SPELER_VOLGORDE) {
+    const verwacht = reedsGespeeldInSlag.has(sp) ? remTricks - 1 : remTricks;
+    if ((deal[sp]?.length ?? 0) !== verwacht) return false;
   }
 
-  const winnendeOpties = gesorteerdLaagNaarHoog.filter((k) =>
-    isKaartHoger(k, winKaart, leadKleur, troef)
-  );
-  if (winnendeOpties.length > 0) {
-    return winnendeOpties[0];
+  // Controleer op dubbele kaarten (sommige synthetische unit-tests hergebruiken kaarten)
+  const geziene = new Set<string>();
+  for (const sp of SPELER_VOLGORDE) {
+    for (const k of deal[sp] ?? []) {
+      const key = `${k.kleur}-${getRangWaarde(k.rang)}`;
+      if (geziene.has(key)) return false;
+      geziene.add(key);
+    }
+  }
+  for (const item of huidigeSlag) {
+    const key = `${item.kaart.kleur}-${getRangWaarde(item.kaart.rang)}`;
+    if (geziene.has(key)) return false;
+    geziene.add(key);
   }
 
-  return gesorteerdLaagNaarHoog[0];
+  return true;
+}
+
+/**
+ * Berekent de verwachte resterende slagen voor de leider aan het begin van een slag
+ * (waarbij alle 4 spelers exact `resterendeSlagen` kaarten hebben).
+ */
+function berekenSlagStartDdsBaseline(
+  actieveDeal: Deal,
+  slagStartDeal: Deal,
+  troef: Denominatie,
+  declarer: Speler,
+  completedTricks: number,
+  resterendeSlagen: number,
+  reedsBehaaldLeider = 0
+): number {
+  if (resterendeSlagen <= 0) {
+    return 0;
+  }
+
+  const isActieveDealVolledig = SPELER_VOLGORDE.every(
+    (sp) => (actieveDeal[sp]?.length ?? 0) === 13
+  );
+
+  // Bij slag 1 (completedTricks === 0) is de volledige 13-kaarts DDS-matrix het exacte anker
+  if (completedTricks === 0 && isActieveDealVolledig) {
+    const dds = berekenDDSSync(actieveDeal, troef);
+    return Math.max(0, Math.min(13, dds.volledigeMatrix.slagen[declarer][troef]));
+  }
+
+  if (resterendeSlagen === 1) {
+    const allHands = SPELER_VOLGORDE.map((sp) => ({
+      speler: sp,
+      kaart: slagStartDeal[sp][0],
+    })).filter((x) => Boolean(x.kaart));
+
+    if (allHands.length === 4) {
+      const effLead = allHands[0].kaart.kleur;
+      let winK = allHands[0].kaart;
+      let winSp = allHands[0].speler;
+      for (let i = 1; i < allHands.length; i++) {
+        if (isKaartHoger(allHands[i].kaart, winK, effLead, troef)) {
+          winK = allHands[i].kaart;
+          winSp = allHands[i].speler;
+        }
+      }
+      return isZelfdePartij(winSp, declarer) ? 1 : 0;
+    }
+    return 0;
+  }
+
+  const partner = PARTNER_MAP[declarer];
+  const kleuren: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+
+  // Wanneer de 13-kaarts uitgangsdeal bekend is, verankeren we de resterende DDS-slagen
+  // aan (initieleDdsTotaal - reedsBehaaldLeider), begrensd door de daadwerkelijk nog
+  // aanwezige onontkoombare verdedigingsslagen in slagStartDeal.
+  if (isActieveDealVolledig) {
+    const dds0 = berekenDDSSync(actieveDeal, troef);
+    const initieleDdsTotaal = Math.max(
+      0,
+      Math.min(13, dds0.volledigeMatrix.slagen[declarer][troef])
+    );
+    const verwachtVanuitInitieel = Math.max(
+      0,
+      Math.min(resterendeSlagen, initieleDdsTotaal - reedsBehaaldLeider)
+    );
+
+    let zekereVerdedigingsSlagenOpRest = 0;
+    if (troef !== 'sans_atout') {
+      // 1. Aaneengesloten hoogste resterende troeven bij de verdediging
+      const alleTroeven = SPELER_VOLGORDE.flatMap((sp) =>
+        slagStartDeal[sp]
+          .filter((k) => k.kleur === troef)
+          .map((k) => ({ sp, w: getRangWaarde(k.rang) }))
+      ).sort((a, b) => b.w - a.w);
+
+      for (const item of alleTroeven) {
+        if (!isZelfdePartij(item.sp, declarer)) {
+          zekereVerdedigingsSlagenOpRest += 1;
+        } else {
+          break;
+        }
+      }
+
+      // 2. Bijkleuren waarin noch leider noch dummy een renonce heeft:
+      // Eerst controleren of de verdediging een onontkoombare entree heeft (toptroef of bijkleur-Aas).
+      const heeftBijkleurAasEntree = kleuren.some((kl) => {
+        if (kl === troef) return false;
+        const declLen = slagStartDeal[declarer].filter((k) => k.kleur === kl).length;
+        const dummyLen = slagStartDeal[partner].filter((k) => k.kleur === kl).length;
+        if (Math.min(declLen, dummyLen) === 0) return false;
+        return SPELER_VOLGORDE.some(
+          (sp) =>
+            !isZelfdePartij(sp, declarer) &&
+            slagStartDeal[sp].some((k) => k.kleur === kl && k.rang === Rang.Aas)
+        );
+      });
+      const heeftVerdedigingZekereEntree =
+        zekereVerdedigingsSlagenOpRest > 0 || heeftBijkleurAasEntree;
+
+      for (const kl of kleuren) {
+        if (kl === troef) continue;
+        const declLen = slagStartDeal[declarer].filter((k) => k.kleur === kl).length;
+        const dummyLen = slagStartDeal[partner].filter((k) => k.kleur === kl).length;
+        const minLen = Math.min(declLen, dummyLen);
+        if (minLen === 0) continue;
+
+        const alleInKleur = SPELER_VOLGORDE.flatMap((sp) =>
+          slagStartDeal[sp]
+            .filter((k) => k.kleur === kl)
+            .map((k) => ({ sp, w: getRangWaarde(k.rang), rang: k.rang }))
+        ).sort((a, b) => b.w - a.w);
+
+        let defTopInKleur = 0;
+        for (const item of alleInKleur) {
+          if (!isZelfdePartij(item.sp, declarer)) {
+            if (item.rang === Rang.Aas || heeftVerdedigingZekereEntree) {
+              defTopInKleur += 1;
+            } else {
+              break;
+            }
+          } else {
+            break;
+          }
+        }
+        zekereVerdedigingsSlagenOpRest += Math.min(minLen, defTopInKleur);
+      }
+    }
+
+    const maxHaalbaarOpRest = Math.max(
+      0,
+      resterendeSlagen - zekereVerdedigingsSlagenOpRest
+    );
+    return Math.max(0, Math.min(maxHaalbaarOpRest, verwachtVanuitInitieel));
+  }
+
+  const declKaarten = [
+    ...slagStartDeal[declarer],
+    ...slagStartDeal[partner],
+  ];
+  const defSpelers = SPELER_VOLGORDE.filter(
+    (sp) => !isZelfdePartij(sp, declarer)
+  );
+  const defKaarten = defSpelers.flatMap((sp) => slagStartDeal[sp]);
+
+  const declHcp = declKaarten.reduce((s, k) => s + getHcpWaarde(k.rang), 0);
+  const defHcp = defKaarten.reduce((s, k) => s + getHcpWaarde(k.rang), 0);
+  const totHcp = declHcp + defHcp;
+
+  const hcpAandeel = totHcp > 0 ? declHcp / totHcp : 0.5;
+  let schatting = hcpAandeel * resterendeSlagen;
+
+  if (troef !== 'sans_atout') {
+    const declTroef = declKaarten.filter((k) => k.kleur === troef).length;
+    const defTroef = defKaarten.filter((k) => k.kleur === troef).length;
+    schatting += (declTroef - defTroef) * 0.25;
+  }
+
+  // Tel directe hoogste kaarten in elke kleur als anker
+  let topSlagenDecl = 0;
+  for (const kl of kleuren) {
+    const alleInKleur = SPELER_VOLGORDE.flatMap((sp) =>
+      slagStartDeal[sp]
+        .filter((k) => k.kleur === kl)
+        .map((k) => ({ sp, w: getRangWaarde(k.rang) }))
+    ).sort((a, b) => b.w - a.w);
+
+    for (const item of alleInKleur) {
+      if (isZelfdePartij(item.sp, declarer)) {
+        topSlagenDecl += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  const maxHandLengte = Math.max(
+    slagStartDeal[declarer].length,
+    slagStartDeal[partner].length,
+    resterendeSlagen
+  );
+  const begrensdeTop = Math.min(topSlagenDecl, maxHandLengte);
+  const toekomstigeSlagen = Math.round(schatting * 0.7 + begrensdeTop * 0.3);
+  return Math.max(0, Math.min(resterendeSlagen, toekomstigeSlagen));
 }
 
 /**
@@ -208,6 +434,7 @@ export function berekenAnalyseDdsSlagenStatus(
     reedsBehaaldVerdediging,
     currentTrickCards = [],
     leadKleur = null,
+    spelerAanZet,
   } = opties;
 
   const completedTricks = reedsBehaaldLeider + reedsBehaaldVerdediging;
@@ -221,159 +448,118 @@ export function berekenAnalyseDdsSlagenStatus(
 
   if (resterendeSlagen === 0) {
     nogTeGaanDds = 0;
-  } else if (completedTricks === 0 && currentTrickCards.length === 0) {
-    const dds = berekenDDSSync(actieveDeal, troef);
-    nogTeGaanDds = Math.max(
-      0,
-      Math.min(13, dds.volledigeMatrix.slagen[declarer][troef])
-    );
   } else {
-    // Bepaal eerst de lopende slag (indien 1..3 kaarten gespeeld)
-    let lopendeSlagWinst = 0;
-    let restSlagenAantal = resterendeSlagen;
-    const resterendNaLopende: Deal = {
-      north: [...displayDeal.north],
-      east: [...displayDeal.east],
-      south: [...displayDeal.south],
-      west: [...displayDeal.west],
-    };
+    const actieveSlag = currentTrickCards.length === 4 ? [] : currentTrickCards;
+    const effAanZet: Speler | undefined =
+      actieveSlag.length > 0
+        ? SPELER_VOLGORDE[
+            (SPELER_VOLGORDE.indexOf(actieveSlag[actieveSlag.length - 1].speler) + 1) % 4
+          ]
+        : spelerAanZet;
 
+    let exactGevonden = false;
     if (
-      currentTrickCards.length > 0 &&
-      currentTrickCards.length < 4 &&
-      leadKleur !== null
+      resterendeSlagen <= 9 &&
+      effAanZet !== undefined &&
+      heeftConsistenteEndgameHanden(displayDeal, actieveSlag, effAanZet)
     ) {
-      const gesimuleerdeSlag: GespeeldeSlagKaart[] = [...currentTrickCards];
-      let huidigeSpeler =
-        SPELER_VOLGORDE[
-          (SPELER_VOLGORDE.indexOf(
-            currentTrickCards[currentTrickCards.length - 1].speler
-          ) +
-            1) %
-            4
-        ];
+      const exactRes = berekenExactePartieleDds({
+        deal: displayDeal,
+        troef,
+        aanZet: effAanZet,
+        huidigeSlag: actieveSlag,
+        maxNodes: resterendeSlagen <= 8 ? 250_000 : 120_000,
+      });
+      if (exactRes !== null) {
+        const declarerIsNs = declarer === 'north' || declarer === 'south';
+        nogTeGaanDds = declarerIsNs ? exactRes.nsSlagen : exactRes.ewSlagen;
+        exactGevonden = true;
+      }
+    }
 
-      while (gesimuleerdeSlag.length < 4) {
-        const hand = resterendNaLopende[huidigeSpeler];
-        const keuze = kiesOptimaleKaartVoorHuidigeSlag(
-          hand,
-          huidigeSpeler,
-          gesimuleerdeSlag,
-          leadKleur,
-          troef
+    if (!exactGevonden) {
+      // 1. Bepaal de baseline aan het begin van de huidige slag (0 gespeelde kaarten in de slag)
+      const slagStartDeal = herstelSlagStartDeal(displayDeal, currentTrickCards);
+      const slagStartBaseline = berekenSlagStartDdsBaseline(
+        actieveDeal,
+        slagStartDeal,
+        troef,
+        declarer,
+        completedTricks,
+        resterendeSlagen,
+        reedsBehaaldLeider
+      );
+
+    // 2. Corrigeer de slagstart-baseline uitsluitend voor eventuele fouten (impact < 0)
+    // die tijdens de reeds gespeelde kaarten van de lopende slag zijn gemaakt.
+    // Zolang spelers in de lopende slag optimale kaarten spelen (impact === 0),
+    // blijft nogTeGaanDds exact gelijk aan slagStartBaseline (géén sprong halverwege een slag!).
+    let leiderSlagDelta = 0;
+    if (currentTrickCards.length > 0 && currentTrickCards.length < 4) {
+      const lopendeDeal: Deal = {
+        north: [...slagStartDeal.north],
+        east: [...slagStartDeal.east],
+        south: [...slagStartDeal.south],
+        west: [...slagStartDeal.west],
+      };
+      const effLeadKleur = leadKleur ?? currentTrickCards[0].kaart.kleur;
+
+      for (let i = 0; i < currentTrickCards.length; i++) {
+        const stap = currentTrickCards[i];
+        const slagTotNu = currentTrickCards.slice(0, i);
+        const stapLead = i === 0 ? null : effLeadKleur;
+        const handVoorStap = lopendeDeal[stap.speler] ?? [];
+
+        const heeftStapLead =
+          stapLead !== null && handVoorStap.some((k) => k.kleur === stapLead);
+        const legaleVoorStap = handVoorStap.filter((k) =>
+          heeftStapLead && stapLead !== null ? k.kleur === stapLead : true
         );
-        if (keuze) {
-          gesimuleerdeSlag.push({ speler: huidigeSpeler, kaart: keuze });
-          resterendNaLopende[huidigeSpeler] = hand.filter(
-            (k) => !(k.kleur === keuze.kleur && k.rang === keuze.rang)
+
+        if (legaleVoorStap.length > 0) {
+          const rawImpacts = legaleVoorStap.map((k) =>
+            berekenKaartSlagImpact(
+              k,
+              stap.speler,
+              handVoorStap,
+              troef,
+              slagTotNu,
+              stapLead,
+              lopendeDeal
+            )
           );
-        } else {
-          break;
-        }
-        huidigeSpeler =
-          SPELER_VOLGORDE[(SPELER_VOLGORDE.indexOf(huidigeSpeler) + 1) % 4];
-      }
-
-      if (gesimuleerdeSlag.length > 0) {
-        let winKaart = gesimuleerdeSlag[0].kaart;
-        let winSpeler = gesimuleerdeSlag[0].speler;
-        for (let i = 1; i < gesimuleerdeSlag.length; i++) {
-          if (isKaartHoger(gesimuleerdeSlag[i].kaart, winKaart, leadKleur, troef)) {
-            winKaart = gesimuleerdeSlag[i].kaart;
-            winSpeler = gesimuleerdeSlag[i].speler;
+          const maxRaw = Math.max(...rawImpacts);
+          const gekozenRaw = berekenKaartSlagImpact(
+            stap.kaart,
+            stap.speler,
+            handVoorStap,
+            troef,
+            slagTotNu,
+            stapLead,
+            lopendeDeal
+          );
+          const genormaliseerdeImpact = gekozenRaw - maxRaw; // <= 0
+          if (genormaliseerdeImpact < 0) {
+            if (isZelfdePartij(stap.speler, declarer)) {
+              leiderSlagDelta += genormaliseerdeImpact;
+            } else {
+              leiderSlagDelta -= genormaliseerdeImpact;
+            }
           }
         }
-        if (isZelfdePartij(winSpeler, declarer)) {
-          lopendeSlagWinst = 1;
-        }
-        restSlagenAantal = Math.max(0, resterendeSlagen - 1);
+
+        // Verwijder gespeelde kaart voor de volgende stap in de lopende slag
+        lopendeDeal[stap.speler] = handVoorStap.filter(
+          (k) => !(k.kleur === stap.kaart.kleur && k.rang === stap.kaart.rang)
+        );
       }
     }
 
-    let toekomstigeSlagen = 0;
-    if (restSlagenAantal === 1) {
-      const allHands = SPELER_VOLGORDE.map((sp) => ({
-        speler: sp,
-        kaart: resterendNaLopende[sp][0],
-      })).filter((x) => Boolean(x.kaart));
-
-      if (allHands.length === 4) {
-        const effLead = allHands[0].kaart.kleur;
-        let winK = allHands[0].kaart;
-        let winSp = allHands[0].speler;
-        for (let i = 1; i < allHands.length; i++) {
-          if (isKaartHoger(allHands[i].kaart, winK, effLead, troef)) {
-            winK = allHands[i].kaart;
-            winSp = allHands[i].speler;
-          }
-        }
-        toekomstigeSlagen = isZelfdePartij(winSp, declarer) ? 1 : 0;
-      }
-    } else if (restSlagenAantal > 1) {
-      const partner = PARTNER_MAP[declarer];
-      const declKaarten = [
-        ...resterendNaLopende[declarer],
-        ...resterendNaLopende[partner],
-      ];
-      const defSpelers = SPELER_VOLGORDE.filter(
-        (sp) => !isZelfdePartij(sp, declarer)
-      );
-      const defKaarten = defSpelers.flatMap((sp) => resterendNaLopende[sp]);
-
-      const declHcp = declKaarten.reduce((s, k) => s + getHcpWaarde(k.rang), 0);
-      const defHcp = defKaarten.reduce((s, k) => s + getHcpWaarde(k.rang), 0);
-      const totHcp = declHcp + defHcp;
-
-      const hcpAandeel = totHcp > 0 ? declHcp / totHcp : 0.5;
-      let schatting = hcpAandeel * restSlagenAantal;
-
-      if (troef !== 'sans_atout') {
-        const declTroef = declKaarten.filter((k) => k.kleur === troef).length;
-        const defTroef = defKaarten.filter((k) => k.kleur === troef).length;
-        schatting += (declTroef - defTroef) * 0.25;
-      }
-
-      // Tel directe hoogste kaarten in elke kleur als anker
-      let topSlagenDecl = 0;
-      const kleuren: readonly Kleur[] = [
-        Kleur.Schoppen,
-        Kleur.Harten,
-        Kleur.Ruiten,
-        Kleur.Klaveren,
-      ];
-      for (const kl of kleuren) {
-        const alleInKleur = SPELER_VOLGORDE.flatMap((sp) =>
-          resterendNaLopende[sp]
-            .filter((k) => k.kleur === kl)
-            .map((k) => ({ sp, w: getRangWaarde(k.rang) }))
-        ).sort((a, b) => b.w - a.w);
-
-        for (const item of alleInKleur) {
-          if (isZelfdePartij(item.sp, declarer)) {
-            topSlagenDecl += 1;
-          } else {
-            break;
-          }
-        }
-      }
-
-      const maxHandLengte = Math.max(
-        resterendNaLopende[declarer].length,
-        resterendNaLopende[partner].length,
-        restSlagenAantal
-      );
-      const begrensdeTop = Math.min(topSlagenDecl, maxHandLengte);
-      toekomstigeSlagen = Math.round(schatting * 0.7 + begrensdeTop * 0.3);
-      toekomstigeSlagen = Math.max(
+      nogTeGaanDds = Math.max(
         0,
-        Math.min(restSlagenAantal, toekomstigeSlagen)
+        Math.min(resterendeSlagen, slagStartBaseline + leiderSlagDelta)
       );
     }
-
-    nogTeGaanDds = Math.max(
-      0,
-      Math.min(resterendeSlagen, lopendeSlagWinst + toekomstigeSlagen)
-    );
   }
 
   const totaalVerwachtLeider = reedsBehaaldLeider + nogTeGaanDds;
@@ -404,7 +590,8 @@ function berekenKaartSlagImpact(
   hand: Kaart[],
   troef: Denominatie,
   huidigeSlag: GespeeldeSlagKaart[],
-  leadKleur: Kleur | null
+  leadKleur: Kleur | null,
+  deal?: Deal
 ): number {
   const partner = PARTNER_MAP[speler];
 
@@ -418,6 +605,99 @@ function berekenKaartSlagImpact(
       if (isKaartHoger(huidigeSlag[i].kaart, huidigeWinnendeKaart, leadKleur, troef)) {
         huidigeWinnendeKaart = huidigeSlag[i].kaart;
         huidigeWinnaar = huidigeSlag[i].speler;
+      }
+    }
+
+    const heeftLeadKleur = hand.some((k) => k.kleur === leadKleur);
+    const legaleHand = heeftLeadKleur
+      ? hand.filter((k) => k.kleur === leadKleur)
+      : hand;
+
+    // Specifiek voor 3e hand (huidigeSlag.length === 2): controleer wat 4e hand kan doen
+    if (huidigeSlag.length === 2 && deal) {
+      const vierdeSpeler =
+        SPELER_VOLGORDE[(SPELER_VOLGORDE.indexOf(speler) + 1) % 4];
+      const vierdeHand = deal[vierdeSpeler] ?? [];
+      if (vierdeHand.length > 0) {
+        const vierdeVolgt = vierdeHand.some((k) => k.kleur === leadKleur);
+        const vierdeLegaal = vierdeVolgt
+          ? vierdeHand.filter((k) => k.kleur === leadKleur)
+          : vierdeHand;
+
+        const evalueerDerdeHandOptie = (k: Kaart) => {
+          const teKloppen = isKaartHoger(k, huidigeWinnendeKaart, leadKleur, troef)
+            ? k
+            : huidigeWinnendeKaart;
+          const voorlopigeWinnaar = isKaartHoger(
+            k,
+            huidigeWinnendeKaart,
+            leadKleur,
+            troef
+          )
+            ? speler
+            : huidigeWinnaar;
+          const eigenPartijLigtVoor = isZelfdePartij(voorlopigeWinnaar, speler);
+
+          if (!eigenPartijLigtVoor) {
+            return { wintSlag: false, dwangWaardeVierde: 0 };
+          }
+
+          const vierdeWinners = vierdeLegaal.filter((vk) =>
+            isKaartHoger(vk, teKloppen, leadKleur, troef)
+          );
+          if (vierdeWinners.length === 0) {
+            return { wintSlag: true, dwangWaardeVierde: 99 };
+          }
+          const goedkoopsteVierdeWinnaar = Math.min(
+            ...vierdeWinners.map((vk) =>
+               (troef !== 'sans_atout' && vk.kleur === troef ? 20 : 0) +
+              getRangWaarde(vk.rang)
+            )
+          );
+          return { wintSlag: false, dwangWaardeVierde: goedkoopsteVierdeWinnaar };
+        };
+
+        const alleOpties = legaleHand.map((lk) => ({
+          kaart: lk,
+          res: evalueerDerdeHandOptie(lk),
+        }));
+        const kanSlagWinnenInDerdeHand = alleOpties.some((o) => o.res.wintSlag);
+        const maxDwangWaarde = Math.max(
+          ...alleOpties.map((o) => o.res.dwangWaardeVierde)
+        );
+        const dezeOptie = evalueerDerdeHandOptie(kaart);
+
+        if (kanSlagWinnenInDerdeHand) {
+          if (!dezeOptie.wintSlag) {
+            return -1; // Verliest een winbare slag aan 2e of 4e hand
+          }
+          // Als meerdere kaarten de slag al winnen, verspil geen onnodig hoge honneur boven een reeds winnende partnerkaart
+          const vierdeKanPartnerKloppen = vierdeLegaal.some((vk) =>
+            isKaartHoger(vk, huidigeWinnendeKaart, leadKleur, troef)
+          );
+          if (
+            huidigeWinnaar === partner &&
+            !vierdeKanPartnerKloppen &&
+            getRangWaarde(kaart.rang) >= 12 &&
+            kaart.kleur === leadKleur
+          ) {
+            const lagereBeschikbaar = legaleHand.some(
+              (lk) =>
+                lk.kleur === leadKleur &&
+                getRangWaarde(lk.rang) < getRangWaarde(kaart.rang)
+            );
+            if (lagereBeschikbaar) {
+              return -1;
+            }
+          }
+          return 0;
+        }
+
+        // Als 4e hand altijd de slag kan winnen, maar 3e hand een hoge honneur van 4e hand kan dwingen (3rd hand high)
+        if (dezeOptie.dwangWaardeVierde < maxDwangWaarde) {
+          return -1; // Duiken in 3e hand laat 4e hand goedkoop de slag maken
+        }
+        return 0;
       }
     }
 
@@ -450,6 +730,16 @@ function berekenKaartSlagImpact(
       if (kaartWintSlag) {
         return 0; // Slag overnemen is optimaal
       } else {
+        // In 4e hand (laatste speler in de slag): als we een legale kaart hebben die de slag
+        // wél wint, kost niet-overnemen direct deze slag.
+        if (huidigeSlag.length === 3) {
+          const handKanSlagWinnen = legaleHand.some((lk) =>
+            isKaartHoger(lk, huidigeWinnendeKaart, leadKleur, troef)
+          );
+          if (handKanSlagWinnen) {
+            return -1;
+          }
+        }
         // Kaart kan de slag niet winnen:
         // Als een speler een hoge honneur (A, K, V) bijlegt onder een nog hogere kaart
         // van de tegenstander terwijl hij een kleinere kaart heeft, is dat uitschot.
@@ -501,30 +791,185 @@ export function evalueerSpeelbareKaartenMetDds(
     reedsBehaaldLeider = 0,
     declarer,
     nogTeGaanBaseline,
+    exactDdsToestaan = true,
   } = opties;
 
   const hand = deal[spelerAanZet] ?? [];
   const spelerWindrichting = SPELER_TO_NL[spelerAanZet];
-
-  // Bepaal de baseline slagen vanuit de DDS matrix of aangeleverde resterende DDS
-  const dds = nogTeGaanBaseline === undefined ? berekenDDSSync(deal, troef) : null;
   const effectieveDeclarer = declarer ?? spelerAanZet;
+  const isSpelerOpLeiderPartij = isZelfdePartij(spelerAanZet, effectieveDeclarer);
+
+  // Exacte per-kaart Double Dummy evaluatie in het eindspel (<= 8 resterende slagen)
+  if (
+    exactDdsToestaan &&
+    hand.length >= 1 &&
+    hand.length <= 8 &&
+    heeftConsistenteEndgameHanden(deal, huidigeSlag, spelerAanZet)
+  ) {
+    const exactEvals = evalueerKaartenMetExacteDds({
+      deal,
+      troef,
+      aanZet: spelerAanZet,
+      huidigeSlag,
+      maxNodes: 250_000,
+    });
+    if (exactEvals !== null && exactEvals.length > 0) {
+      const declarerIsNs =
+        effectieveDeclarer === 'north' || effectieveDeclarer === 'south';
+      const legaalLeiderSlagen = exactEvals
+        .filter((e) => e.isLegaal)
+        .map((e) => (declarerIsNs ? e.nsSlagen : hand.length - e.nsSlagen));
+
+      if (legaalLeiderSlagen.length > 0) {
+        const optLeiderSlagen = isSpelerOpLeiderPartij
+          ? Math.max(...legaalLeiderSlagen)
+          : Math.min(...legaalLeiderSlagen);
+
+        if (
+          nogTeGaanBaseline === undefined ||
+          optLeiderSlagen === nogTeGaanBaseline
+        ) {
+          const legaleKaarten = exactEvals
+            .filter((e) => e.isLegaal)
+            .map((e) => e.kaart);
+
+          const afgewerkteEvaluaties: DdsKaartEvaluatie[] = exactEvals.map((e) => {
+            if (!e.isLegaal) {
+              return {
+                kaart: e.kaart,
+                isLegaal: false,
+                minSlagen: 0,
+                maxSlagen: optLeiderSlagen,
+                slagen: 0,
+                isOptimaal: false,
+                slagenVerschil: -optLeiderSlagen,
+                isUitschot: false,
+                slagenverwachting: 'Niet speelbaar (kleur bekennen verplicht)',
+                badgeTekst: '—',
+                tooltip:
+                  'Niet speelbaar conform WBF Law 44 (kleur bekennen verplicht)',
+                totaalSlagenLeider: reedsBehaaldLeider + optLeiderSlagen,
+                contractVerschil: null,
+              };
+            }
+
+            const leiderSlagen = declarerIsNs
+              ? e.nsSlagen
+              : hand.length - e.nsSlagen;
+            const impact = isSpelerOpLeiderPartij
+              ? leiderSlagen - optLeiderSlagen
+              : optLeiderSlagen - leiderSlagen;
+            const slagen = Math.max(0, Math.min(13, optLeiderSlagen + impact));
+            const isOptimaal = impact === 0;
+            const isUitschot = impact < 0;
+            const totaalSlagenLeider = reedsBehaaldLeider + leiderSlagen;
+
+            if (contractDoelSlagen !== undefined) {
+              const contractVerschil = totaalSlagenLeider - contractDoelSlagen;
+              const badgeTekst = formateerContractVerschil(contractVerschil);
+              const slagenverwachting = `${totaalSlagenLeider} slagen totaal (${badgeTekst})`;
+              const statusSuffix = isOptimaal ? 'optimaal' : 'uitschot';
+              const tooltip = `${totaalSlagenLeider} slagen totaal (${badgeTekst}, ${statusSuffix})`;
+
+              return {
+                kaart: e.kaart,
+                isLegaal: true,
+                minSlagen: slagen,
+                maxSlagen: optLeiderSlagen,
+                slagen,
+                isOptimaal,
+                slagenVerschil: impact,
+                isUitschot,
+                slagenverwachting,
+                badgeTekst,
+                tooltip,
+                totaalSlagenLeider,
+                contractVerschil,
+              };
+            }
+
+            const slagenverwachting = `${slagen} slagen`;
+            const badgeTekst = isOptimaal ? `=${slagen}` : `${impact}`;
+            const verliesTekst =
+              Math.abs(impact) === 1
+                ? '1 slag'
+                : `${Math.abs(impact)} slagen`;
+            const tooltip = isOptimaal
+              ? `${slagenverwachting} (optimaal)`
+              : `${slagenverwachting} (-${verliesTekst}, uitschot)`;
+
+            return {
+              kaart: e.kaart,
+              isLegaal: true,
+              minSlagen: slagen,
+              maxSlagen: optLeiderSlagen,
+              slagen,
+              isOptimaal,
+              slagenVerschil: impact,
+              isUitschot,
+              slagenverwachting,
+              badgeTekst,
+              tooltip,
+              totaalSlagenLeider,
+              contractVerschil: null,
+            };
+          });
+
+          return {
+            speler: spelerAanZet,
+            spelerWindrichting,
+            troef,
+            basisSlagen: optLeiderSlagen,
+            optimaleSlagen: optLeiderSlagen,
+            legaleKaarten,
+            evaluaties: afgewerkteEvaluaties,
+          };
+        }
+      }
+    }
+  }
+
+  // Bepaal de baseline slagen vanuit de DDS matrix of aangeleverde resterende DDS.
+  // Indien nogTeGaanBaseline ontbreekt tijdens een lopende slag, herstel eerst de 4 handen tot gelijke lengte.
+  const slagStartDealVoorDds =
+    nogTeGaanBaseline === undefined && huidigeSlag.length > 0
+      ? herstelSlagStartDeal(deal, huidigeSlag)
+      : deal;
+  const kanVolledigeDdsDraaien =
+    nogTeGaanBaseline === undefined &&
+    SPELER_VOLGORDE.every((sp) => (slagStartDealVoorDds[sp]?.length ?? 0) === 13);
+  const dds = kanVolledigeDdsDraaien
+    ? berekenDDSSync(slagStartDealVoorDds, troef)
+    : null;
   const isNoordZuid = spelerAanZet === 'north' || spelerAanZet === 'south';
+  const fallbackBaseline =
+    nogTeGaanBaseline === undefined && !dds
+      ? berekenSlagStartDdsBaseline(
+          slagStartDealVoorDds,
+          slagStartDealVoorDds,
+          troef,
+          effectieveDeclarer,
+          Math.max(0, 13 - (slagStartDealVoorDds[spelerAanZet]?.length ?? 0)),
+          slagStartDealVoorDds[spelerAanZet]?.length ?? 0
+        )
+      : 0;
   const basisSlagen =
     nogTeGaanBaseline !== undefined
       ? nogTeGaanBaseline
-      : declarer !== undefined
-      ? dds!.volledigeMatrix.slagen[effectieveDeclarer][troef]
-      : isNoordZuid
-      ? dds!.maxSlagenPartij.ns
-      : dds!.maxSlagenPartij.ew;
+      : dds
+      ? declarer !== undefined
+        ? dds.volledigeMatrix.slagen[effectieveDeclarer][troef]
+        : isNoordZuid
+        ? dds.maxSlagenPartij.ns
+        : dds.maxSlagenPartij.ew
+      : fallbackBaseline;
 
   const leiderBasisTotaal =
     nogTeGaanBaseline !== undefined
       ? reedsBehaaldLeider + nogTeGaanBaseline
-      : reedsBehaaldLeider + dds!.volledigeMatrix.slagen[effectieveDeclarer][troef];
-
-  const isSpelerOpLeiderPartij = isZelfdePartij(spelerAanZet, effectieveDeclarer);
+      : dds
+      ? reedsBehaaldLeider + dds.volledigeMatrix.slagen[effectieveDeclarer][troef]
+      : reedsBehaaldLeider + fallbackBaseline;
 
   // Kleur bekennen conform WBF Law 44C/44D
   const heeftLeadKleur =
@@ -555,7 +1000,8 @@ export function evalueerSpeelbareKaartenMetDds(
         hand,
         troef,
         huidigeSlag,
-        leadKleur
+        leadKleur,
+        deal
       ),
     };
   });

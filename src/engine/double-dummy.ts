@@ -670,6 +670,99 @@ function berekenVerdedigersTopSlagenNT(declarer: Speler, deal: Deal): number {
 }
 
 /**
+ * Berekent het minimale aantal onontkoombare slagen voor de verdediging in een troefcontract:
+ * 1) Aaneengesloten toptroeven vanaf het Aas bij de verdediging.
+ * 2) In bijkleuren waarin noch leider noch dummy een renonce heeft (`minLen >= 1`):
+ *    - Eerste ronde: verdediging bezit het Aas.
+ *    - Tweede ronde (`minLen >= 2`): verdediging bezit A+K, of verdediging bezit K+Q
+ *      terwijl leider+dummy hooguit het Aas hebben en de verdediging een directe troef-entree bezit.
+ */
+function berekenVerdedigersTopSlagenTroef(
+  leider: Speler,
+  deal: Deal,
+  troef: Kleur
+): number {
+  const lhoMap: Record<Speler, Speler> = {
+    north: 'east',
+    east: 'south',
+    south: 'west',
+    west: 'north',
+  };
+  const partnerMap: Record<Speler, Speler> = {
+    north: 'south',
+    south: 'north',
+    east: 'west',
+    west: 'east',
+  };
+  const lho = lhoMap[leider];
+  const rho = partnerMap[lho];
+  const declHand = deal[leider];
+  const dummyHand = deal[partnerMap[leider]];
+  const defCards = [...deal[lho], ...deal[rho]];
+
+  // 1. Onontkoombare troefverliezers vanaf het Aas
+  const defTrumpRanks = new Set(
+    defCards
+      .filter((c) => c.kleur === troef)
+      .map((c) => normaliseerRangTeken(c.rang))
+  );
+  let troefVerliezers = 0;
+  for (const rank of ['A', 'K', 'Q']) {
+    if (defTrumpRanks.has(rank)) {
+      troefVerliezers += 1;
+    } else {
+      break;
+    }
+  }
+
+  // 2. Onontkoombare bijkleurverliezers
+  const suits: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+  let bijKleurVerliezers = 0;
+
+  for (const suit of suits) {
+    if (suit === troef) continue;
+
+    const declSuit = declHand.filter((c) => c.kleur === suit);
+    const dummySuit = dummyHand.filter((c) => c.kleur === suit);
+    const minLen = Math.min(declSuit.length, dummySuit.length);
+    if (minLen === 0) continue;
+
+    const defSuitRanks = new Set(
+      defCards
+        .filter((c) => c.kleur === suit)
+        .map((c) => normaliseerRangTeken(c.rang))
+    );
+    const declDummyRanks = new Set(
+      [...declSuit, ...dummySuit].map((c) => normaliseerRangTeken(c.rang))
+    );
+
+    if (defSuitRanks.has('A')) {
+      bijKleurVerliezers += 1;
+      if (minLen >= 2 && defSuitRanks.has('K')) {
+        bijKleurVerliezers += 1;
+      }
+    } else if (
+      minLen >= 2 &&
+      declDummyRanks.has('A') &&
+      !declDummyRanks.has('K') &&
+      !declDummyRanks.has('Q') &&
+      defSuitRanks.has('K') &&
+      defSuitRanks.has('Q') &&
+      troefVerliezers > 0
+    ) {
+      bijKleurVerliezers += 1;
+    }
+  }
+
+  return troefVerliezers + bijKleurVerliezers;
+}
+
+/**
  * Berekent een robuuste, deterministische schatting van het aantal slagen per speler en speelsoort
  * voor willekeurige deals wanneer geen binaire Wasm of corpus record voorhanden is.
  */
@@ -723,7 +816,27 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
         const troeven = gezamenlijkeHand.filter((k) => k.kleur === denom).length;
         const hcpDeel = Math.round((totaalHcp / 40) * 8);
         const troefDeel = Math.max(0, troeven - 5);
-        basisSlagen = hcpDeel + troefDeel + 1;
+        const bijkleuren: readonly Kleur[] = [
+          Kleur.Schoppen,
+          Kleur.Harten,
+          Kleur.Ruiten,
+          Kleur.Klaveren,
+        ];
+        let langBijkleurBonus = 0;
+        for (const bk of bijkleuren) {
+          if (bk === denom) continue;
+          const inBijkleur = gezamenlijkeHand.filter((k) => k.kleur === bk);
+          if (inBijkleur.length >= 9) {
+            const bijkleurHcp = inBijkleur.reduce(
+              (sum, k) => sum + hcpPunten(normaliseerRangTeken(k.rang)),
+              0
+            );
+            if (bijkleurHcp >= 6) {
+              langBijkleurBonus += 2;
+            }
+          }
+        }
+        basisSlagen = hcpDeel + troefDeel + 1 + Math.min(2, langBijkleurBonus);
       }
 
       const asymmetrie = berekenLeiderAsymmetrie(speler, deal, denom);
@@ -731,6 +844,13 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
       if (denom === 'sans_atout') {
         const defCashable = berekenVerdedigersTopSlagenNT(speler, deal);
         slagen = Math.max(0, Math.min(13 - defCashable, slagen));
+      } else {
+        const defTroefCashable = berekenVerdedigersTopSlagenTroef(
+          speler,
+          deal,
+          denom
+        );
+        slagen = Math.max(0, Math.min(13 - defTroefCashable, slagen));
       }
       resultaat.slagen[speler][denom] = slagen;
     }

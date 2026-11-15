@@ -631,6 +631,7 @@ export function BoardTable({
         currentTrickCards:
           currentTrickCards.length === 4 ? [] : currentTrickCards,
         leadKleur,
+        spelerAanZet,
       });
     } catch {
       return null;
@@ -643,6 +644,7 @@ export function BoardTable({
     tricksBehaald,
     currentTrickCards,
     leadKleur,
+    spelerAanZet,
   ]);
 
   const kaartEvaluatiesPerSpeler = useMemo<
@@ -692,6 +694,7 @@ export function BoardTable({
           nogTeGaanBaseline: ddsSlagenStatus
             ? ddsSlagenStatus.nogTeGaanDds
             : undefined,
+          exactDdsToestaan: speler === spelerAanZet,
         });
 
         const map: Record<string, DdsKaartEvaluatie> = {};
@@ -721,6 +724,7 @@ export function BoardTable({
     ddsSlagenStatus,
     currentTrickCards,
     leadKleur,
+    spelerAanZet,
   ]);
 
   const actieveInspectieKaart = hoveredKaart ?? geselecteerdeKaart;

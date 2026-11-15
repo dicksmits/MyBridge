@@ -289,8 +289,14 @@ Reden: voorkomt taalafhankelijke bugs in regelmatching, PBN/LIN-parsers en DDS-e
 ### UI-S134-1
 Status: actief
 Bron: sessie 134
-Besluit: Conform WBF Law 68C en Law 68D pauzeert een robot-claim het spel vóór de slag begint (`onVoorSlagStart` / `pauzeerVoorClaim`), legt alle kaarten open op tafel (`alleHandenOpen={true}`) en laat de menselijke speler kiezen tussen accepteren (`stopSpelfaseVoorClaim`) of weigeren en uitspelen (`hervatNaClaimWeigering`).
-Reden: een claim mag het spel nooit zonder inzage in de kaarten en speelwijze abrupt beëindigen.
+Besluit: Conform WBF Law 68C en Law 68D pauzeert een robot-claim het spel vóór de slag begint, legt alle kaarten open op tafel (`alleHandenOpen={true}`) en laat de speler kiezen tussen accepteren of weigeren.
+Reden: een claim mag het spel nooit zonder inzage in de kaarten beëindigen.
+
+### UI-S135-1
+Status: actief
+Bron: sessie 135
+Besluit: `BoardTable.tsx` geeft `spelerAanZet` door aan `berekenAnalyseDdsSlagenStatus` en beperkt exacte per-kaart evaluatie tot de actieve hand (`exactDdsToestaan: speler === spelerAanZet`).
+Reden: garandeert exacte slag- en kaartbadges zonder overbodige rekentijd op inactieve handen.
 <!-- END GENERATED DECISIONS -->
 
 

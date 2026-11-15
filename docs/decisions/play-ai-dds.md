@@ -113,7 +113,25 @@ Reden: Vaste `N/O/Z/W`-iteratie verloor wie de slag uitkwam bij replay.
 ### PLAY-S134-1
 Status: actief
 Bron: sessie 134
-Besluit: In `src/engine/bridge/claimEngine.ts` vereist `detecteerRobotClaim` naast een exacte DDS-garantie (`berekenGarandeerdeSlagen === R`) ook een Single-Dummy topkaarten/troefcontrole-bewijs (`evalueerSingleDummyTopKaarten`) én een DDS-controle met verwisselde vijandelijke handen.
-Reden: voorkomt dat een robot met "glazen bol"-informatie claimt op een snit die alleen Double Dummy zeker is (WBF Law 68A).
+Besluit: In `src/engine/bridge/claimEngine.ts` vereist `detecteerRobotClaim` naast een exacte DDS-garantie ook Single-Dummy topkaarten/troefcontrole én een DDS-controle met verwisselde vijandelijke handen.
+Reden: voorkomt dat een robot met "glazen bol"-informatie claimt op een onbewezen snit (WBF Law 68A).
+
+### PLAY-S134-2
+Status: actief
+Bron: sessie 134
+Besluit: In `src/engine/double-dummy.ts` en `src/engine/ddsCardEvaluation.ts` worden troefcontracten begrensd op onontkoombare troef-/bijkleurverliezers (`berekenVerdedigersTopSlagenTroef`) en verankert `berekenSlagStartDdsBaseline` vervolgslagen (`completedTricks >= 1`) aan `initieleDdsTotaal - reedsBehaaldLeider` begrensd door resterende zekere verdedigingsslagen.
+Reden: voorkomt dat de DDS-verwachting na slag 1 verspringt (zoals van `+3` naar `-1` nadat een slag met het Aas is gehaald).
+
+### PLAY-S135-1
+Status: actief
+Bron: sessie 135
+Besluit: Voor `resterendeSlagen <= 9` (slagstatus) en `<= 8` (per-kaart badges) wordt in `src/engine/exactPartialDds.ts` een exacte TypeScript alpha-beta solver gebruikt i.p.v. de verankerde startheuristiek.
+Reden: zonder `crossOriginIsolated` WASM-pthreads blokkeerde de oude verankering het eindspel op een verkeerde startschatting (`-2` t/m slag 12) en negeerde verdedigings- of afspeelfouten.
+
+### PLAY-S135-2
+Status: actief
+Bron: sessie 135
+Besluit: `berekenFallbackDoubleDummy` voegt maximaal `+2` slagen toe bij troefcontracten met een sterke bijkleur van minstens 9 kaarten (`>= 6` HCP).
+Reden: voorkomt dat troefcontracten met een lange sterke bijkleur lager worden ingeschat dan Sans Atout terwijl 8-kaarts bijkleuren (zoals `2♣` door West) ongemoeid blijven.
 <!-- END GENERATED DECISIONS -->
 
