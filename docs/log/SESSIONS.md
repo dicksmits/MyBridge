@@ -155,5 +155,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 135 | Exacte Partiële / Eindspel DDS Solver & Analysetafel-fix (2♥ door Noord) | play-ai-dds | 2 | – |
 | 136 | Laatste slag (slag 13) zichtbaar houden op de Speeltafel vóór het resultaatscherm | ui | 5 | – |
 | 137 | Biedsystemen Overzicht, 6-Hoofdstukken Systeemkaart, PDF & Conventie-JSON-Editor | ui | 8 | – |
+| 138 | Universele NBB Zitting Importer CLI onder examples/nbb-zitting-importer | import-export | 13 | – |
 <!-- END GENERATED SESSIONS -->
 

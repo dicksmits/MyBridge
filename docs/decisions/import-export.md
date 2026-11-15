@@ -39,5 +39,17 @@ Status: actief
 Bron: sessie 132
 Besluit: `parseLoopschemaNbb` ondersteunt zowel het compacte NBB-schemaformaat (`paren tafels ronden spelgroepen type` met `NZ-OW Groep` en `Qf`/`Qo`) als uitgeschreven NBB-tabelexports (`Ronde`/`Tafel`/`NZ`/`OW`/`Spellen`).
 Reden: sluit zowel aan op de compacte NBB-rekenprogramma definities uit de roadmap als op leesbare club- en lijnexports.
+
+### IMP-S138-1
+Status: actief
+Bron: sessie 138
+Besluit: De NBB-zitting-importer leeft volledig zelfstandig onder `examples/nbb-zitting-importer/` met een eigen `package.json` en dynamische `playwright`-import.
+Reden: houdt `src/` browser-puur en maakt testen zonder live browser of root-dependency op `playwright` mogelijk.
+
+### IMP-S138-2
+Status: actief
+Bron: sessie 138
+Besluit: `verrijkPbnMetFrequenties` zet dubbele aanhalingstekens om `Note`-waarden met spaties en standaardiseert bestandsnamen op `nbb-zitting-<club>-<datum>-lijn-<lijn>.pbn`.
+Reden: garandeert foutloze parsing door `tokenizeScoreTableLine` in `src/engine/pbn.ts` en voorspelbare lokale opslag voor clubbridgers.
 <!-- END GENERATED DECISIONS -->
 
