@@ -53,4 +53,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     validatieFout: 'Schema validation failed: {fout}',
     verplichtVeld: 'The field "{veld}" is required.',
   },
+  speeltafel: {
+    laatsteSlagGespeeld: 'Last trick played',
+    klikLakenOfKnopResultaat: 'Click the table or button to view the result.',
+    bekijkResultaat: 'View result',
+    bekijkLaatsteSlag: 'View last trick',
+  },
 };

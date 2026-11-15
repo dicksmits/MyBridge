@@ -60,6 +60,12 @@ export const nlVertalingen = {
     accepteerKnop: 'Accepteer claim & naar score',
     weigerKnop: 'Weiger & speel uit',
   },
+  speeltafel: {
+    laatsteSlagGespeeld: 'Laatste slag gespeeld',
+    klikLakenOfKnopResultaat: 'Klik op het laken of op de knop om het resultaat te bekijken.',
+    bekijkResultaat: 'Bekijk resultaat',
+    bekijkLaatsteSlag: 'Bekijk laatste slag',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

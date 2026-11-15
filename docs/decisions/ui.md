@@ -297,6 +297,18 @@ Status: actief
 Bron: sessie 135
 Besluit: `BoardTable.tsx` geeft `spelerAanZet` door aan `berekenAnalyseDdsSlagenStatus` en beperkt exacte per-kaart evaluatie tot de actieve hand (`exactDdsToestaan: speler === spelerAanZet`).
 Reden: garandeert exacte slag- en kaartbadges zonder overbodige rekentijd op inactieve handen.
+
+### UI-S136-1
+Status: actief
+Bron: sessie 136
+Besluit: Bij regulier spelverloop (geen claim, geen rondgepast spel) pauzeert `GameTable` na slag 13 op `PlayTable` met alle 4 kaarten en winnaarsmarkering zichtbaar totdat de speler op *"Bekijk resultaat"* of het laken klikt, terwijl `onSpelVoltooid` direct bij slag 13 wordt geregistreerd.
+Reden: voorkomt dat het resultaatscherm de laatste slag onzichtbaar maakt zonder dat toernooiscoring vertraagt.
+
+### UI-S136-2
+Status: actief
+Bron: sessie 136
+Besluit: `moetResultaatSchermTonen` opent `ScoreScreen` wél direct bij geaccepteerde claims en bij statische beginsituaties zonder gespeelde slag 13 (`huidigeSlag.length === 0 && laatsteSlag.length === 0`).
+Reden: behoudt directe score-overgang na claimbevestiging en compatibiliteit met bestaande SSR-tests.
 <!-- END GENERATED DECISIONS -->
 
 

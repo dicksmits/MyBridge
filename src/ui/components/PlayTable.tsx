@@ -9,7 +9,8 @@ import { KLEUR_SYMBOLEN, KLEUR_NAMEN, sorteerKaarten, isRodeKleur } from '../bri
 import { getCardBackPath } from '../../utils/cardAssets';
 import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
 
-import { Flag, Search } from 'lucide-react';
+import { Flag, Search, Trophy } from 'lucide-react';
+import { useTranslation } from '../../i18n';
 
 export interface PlayTableProps {
   huidigeSlag: readonly { speler: string; kaart: Card }[];
@@ -49,6 +50,8 @@ export interface PlayTableProps {
   onOpenAfspelInspector?: () => void;
   afspelTraceCount?: number;
   alleHandenOpen?: boolean;
+  isLaatsteSlagVoltooid?: boolean;
+  onBekijkResultaat?: () => void;
 }
 
 function OwDummyHand({
@@ -342,7 +345,10 @@ export function PlayTable({
   onOpenAfspelInspector,
   afspelTraceCount = 0,
   alleHandenOpen = false,
+  isLaatsteSlagVoltooid = false,
+  onBekijkResultaat,
 }: PlayTableProps): ReactElement {
+  const { t } = useTranslation();
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
     slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
@@ -368,9 +374,13 @@ export function PlayTable({
     }
   }, [slagDelayModus]);
 
+  const isLaatsteSlag = Boolean(
+    isLaatsteSlagVoltooid || (slagenStand.nz + slagenStand.ow >= 13 && huidigeSlag.length === 4)
+  );
+
   // WBF Law 65 (Arrangement of Completed Tricks): Configureerbare slag-pauze na 4e kaart
   useEffect(() => {
-    if (huidigeSlag.length === 4 && onVolgendeSlag) {
+    if (huidigeSlag.length === 4 && onVolgendeSlag && !isLaatsteSlag) {
       if (actueleSlagDelayModus === 'handmatig') {
         return; // Handmatige modus: wacht tot gebruiker op "Volgende slag" klikt
       }
@@ -381,7 +391,7 @@ export function PlayTable({
         return () => clearTimeout(timer);
       }
     }
-  }, [huidigeSlag.length, onVolgendeSlag, actueleTrickDelayMs, actueleSlagDelayModus]);
+  }, [huidigeSlag.length, onVolgendeSlag, actueleTrickDelayMs, actueleSlagDelayModus, isLaatsteSlag]);
 
   // Bepaal of het ruwe DDS-paneel getoond mag worden (standaard ingeschakeld tenzij expliciet uitgeschakeld zoals op de Speeltafel)
   const magDdsTonen = toonDds !== false;
@@ -950,8 +960,43 @@ export function PlayTable({
         </div>
       )}
 
+      {/* Niet-blokkerende actiebanner na slag 13 om resultaat te openen */}
+      {isLaatsteSlag && onBekijkResultaat && (
+        <div
+          data-testid="laatste-slag-resultaat-balk"
+          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/60 text-slate-900 shadow-xs"
+        >
+          <div className="flex items-center gap-2 text-xs sm:text-sm">
+            <Trophy className="w-4 h-4 text-amber-600 shrink-0" />
+            <span className="font-bold text-slate-900">
+              {t('speeltafel.laatsteSlagGespeeld')}
+            </span>
+            <span className="text-slate-600 hidden sm:inline">—</span>
+            <span className="text-slate-700">
+              {t('speeltafel.klikLakenOfKnopResultaat')}
+            </span>
+          </div>
+          <button
+            type="button"
+            data-testid="bekijk-resultaat-btn"
+            onClick={onBekijkResultaat}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow-sm cursor-pointer transition-colors shrink-0"
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            <span>{t('speeltafel.bekijkResultaat')}</span>
+          </button>
+        </div>
+      )}
+
       {/* Groene Speeltafel (Felt table arena) */}
-      <div className="relative p-6 sm:p-8 rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden min-h-[460px]">
+      <div
+        data-testid="speeltafel-laken"
+        onClick={isLaatsteSlag && onBekijkResultaat ? onBekijkResultaat : undefined}
+        title={isLaatsteSlag && onBekijkResultaat ? t('speeltafel.klikLakenOfKnopResultaat') : undefined}
+        className={`relative p-6 sm:p-8 rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden min-h-[460px] ${
+          isLaatsteSlag && onBekijkResultaat ? 'cursor-pointer ring-2 ring-amber-400/70' : ''
+        }`}
+      >
         <div className="absolute inset-0 bg-radial from-[#318549]/70 via-[#246637]/80 to-[#184524]/90 pointer-events-none" />
 
         {/* Slagentellers aan de randen (Oost-West links, Noord-Zuid rechts) */}
@@ -1128,13 +1173,17 @@ export function PlayTable({
                 {/* Noord (boven: row 1, col 2) */}
                 <div
                   data-windrichting="Noord"
-                  className="col-start-2 row-start-1 flex flex-col items-center justify-center"
+                  data-slag-winnaar={slagResultaat?.winnaar === 'Noord' ? 'true' : undefined}
+                  className={`col-start-2 row-start-1 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                    slagResultaat?.winnaar === 'Noord' ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                  }`}
                 >
                   <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">N</span>
                   {uniekeHuidigeSlag.find((s) => s.speler === 'Noord') ? (
                     <CardComponent
                       kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Noord')!.kaart}
                       size="sm"
+                      selected={slagResultaat?.winnaar === 'Noord'}
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
@@ -1146,13 +1195,17 @@ export function PlayTable({
                 {/* West (links: row 2, col 1) */}
                 <div
                   data-windrichting="West"
-                  className="col-start-1 row-start-2 flex flex-col items-center justify-center"
+                  data-slag-winnaar={slagResultaat?.winnaar === 'West' ? 'true' : undefined}
+                  className={`col-start-1 row-start-2 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                    slagResultaat?.winnaar === 'West' ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                  }`}
                 >
                   <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">W</span>
                   {uniekeHuidigeSlag.find((s) => s.speler === 'West') ? (
                     <CardComponent
                       kaart={uniekeHuidigeSlag.find((s) => s.speler === 'West')!.kaart}
                       size="sm"
+                      selected={slagResultaat?.winnaar === 'West'}
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
@@ -1172,13 +1225,17 @@ export function PlayTable({
                 {/* Oost (rechts: row 2, col 3) */}
                 <div
                   data-windrichting="Oost"
-                  className="col-start-3 row-start-2 flex flex-col items-center justify-center"
+                  data-slag-winnaar={slagResultaat?.winnaar === 'Oost' ? 'true' : undefined}
+                  className={`col-start-3 row-start-2 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                    slagResultaat?.winnaar === 'Oost' ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                  }`}
                 >
                   <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">O</span>
                   {uniekeHuidigeSlag.find((s) => s.speler === 'Oost') ? (
                     <CardComponent
                       kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Oost')!.kaart}
                       size="sm"
+                      selected={slagResultaat?.winnaar === 'Oost'}
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
@@ -1190,12 +1247,16 @@ export function PlayTable({
                 {/* Zuid (onder: row 3, col 2) */}
                 <div
                   data-windrichting="Zuid"
-                  className="col-start-2 row-start-3 flex flex-col items-center justify-center"
+                  data-slag-winnaar={slagResultaat?.winnaar === 'Zuid' ? 'true' : undefined}
+                  className={`col-start-2 row-start-3 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                    slagResultaat?.winnaar === 'Zuid' ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                  }`}
                 >
                   {uniekeHuidigeSlag.find((s) => s.speler === 'Zuid') ? (
                     <CardComponent
                       kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Zuid')!.kaart}
                       size="sm"
+                      selected={slagResultaat?.winnaar === 'Zuid'}
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
@@ -1211,15 +1272,29 @@ export function PlayTable({
                 {slagResultaat ? (
                   <div className="text-xs text-amber-300 font-semibold flex items-center gap-2">
                     <span>{slagResultaat.winnaar} wint de slag ({slagResultaat.reden})</span>
-                    {onVolgendeSlag && (
+                    {isLaatsteSlag && onBekijkResultaat ? (
                       <button
                         type="button"
-                        data-testid="volgende-slag-btn"
-                        onClick={onVolgendeSlag}
-                        className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
+                        data-testid="centrale-bekijk-resultaat-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onBekijkResultaat();
+                        }}
+                        className="px-2.5 py-0.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded text-[11px] font-bold cursor-pointer shadow-xs transition-colors"
                       >
-                        Volgende Slag
+                        {t('speeltafel.bekijkResultaat')}
                       </button>
+                    ) : (
+                      onVolgendeSlag && (
+                        <button
+                          type="button"
+                          data-testid="volgende-slag-btn"
+                          onClick={onVolgendeSlag}
+                          className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
+                        >
+                          Volgende Slag
+                        </button>
+                      )
                     )}
                   </div>
                 ) : (

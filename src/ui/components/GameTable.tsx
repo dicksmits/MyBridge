@@ -105,6 +105,8 @@ export interface GameTableProps {
   onTerugNaarToernooi?: () => void;
   systeemIdNZ?: string;
   systeemIdOW?: string;
+  initialHuidigeSlag?: { speler: string; kaart: Card }[];
+  initialResultaatGeopend?: boolean;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -252,6 +254,35 @@ function valideerDealVoorTafel(deal: Deal): string | null {
 
 const DEFAULT_BIEDINGEN: readonly Bid[] = [];
 
+export function moetResultaatSchermTonen({
+  isSpelVoltooid,
+  isRondgepast,
+  heeftContract,
+  isClaimVoltooid,
+  huidigeSlagLengte,
+  laatsteSlagLengte,
+  isResultaatGeopend,
+}: {
+  isSpelVoltooid: boolean;
+  isRondgepast: boolean;
+  heeftContract: boolean;
+  isClaimVoltooid: boolean;
+  huidigeSlagLengte: number;
+  laatsteSlagLengte: number;
+  isResultaatGeopend: boolean;
+}): boolean {
+  if (!isSpelVoltooid || isRondgepast || !heeftContract) {
+    return false;
+  }
+  if (isClaimVoltooid) {
+    return true;
+  }
+  if (huidigeSlagLengte === 4 || laatsteSlagLengte === 4) {
+    return isResultaatGeopend;
+  }
+  return true;
+}
+
 export function GameTable({
   initialHanden,
   initialBiedingen = DEFAULT_BIEDINGEN,
@@ -269,6 +300,8 @@ export function GameTable({
   onTerugNaarToernooi,
   systeemIdNZ,
   systeemIdOW,
+  initialHuidigeSlag,
+  initialResultaatGeopend = false,
 }: GameTableProps): ReactElement {
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
@@ -291,7 +324,15 @@ export function GameTable({
     [deal, engineTable, autoStartVeiling, initialBiedingen.length]
   );
   const [biedingen, setBiedingen] = useState<readonly Bid[]>(() => initialBiedingen);
-  const [huidigeSlag, setHuidigeSlag] = useState<{ speler: string; kaart: Card }[]>([]);
+  const [huidigeSlag, setHuidigeSlag] = useState<{ speler: string; kaart: Card }[]>(
+    () => (initialHuidigeSlag ? [...initialHuidigeSlag] : [])
+  );
+  const [laatsteSlag, setLaatsteSlag] = useState<{ speler: string; kaart: Card }[]>(
+    () => (initialHuidigeSlag && initialHuidigeSlag.length === 4 ? [...initialHuidigeSlag] : [])
+  );
+  const [isResultaatGeopend, setIsResultaatGeopend] = useState<boolean>(
+    () => initialResultaatGeopend
+  );
   const [slagenStand, setSlagenStand] = useState(() => initialSlagenStand ?? { nz: 0, ow: 0 });
   const [overrideAanDeBeurt, setOverrideAanDeBeurt] = useState<
     'Noord' | 'Oost' | 'Zuid' | 'West' | null
@@ -555,6 +596,17 @@ export function GameTable({
             };
             voltooideSlagenRef.current.push(completedTrick);
 
+            // Slag 13: houd alle 4 kaarten zichtbaar op tafel totdat de speler het resultaat opent
+            if (voltooideSlagenRef.current.length >= 13) {
+              const laatsteSlagKaarten = kaartenInSlag.map((item) => ({
+                speler: item.speler,
+                kaart: item.kaart,
+              }));
+              setLaatsteSlag(laatsteSlagKaarten);
+              setHuidigeSlag(laatsteSlagKaarten);
+              return;
+            }
+
             // Wacht op de slag-delay
             if (preferencesRef.current.slagDelayModus === 'handmatig') {
               await new Promise<void>((resolve) => {
@@ -790,6 +842,8 @@ export function GameTable({
     });
     setBiedingen([]);
     setHuidigeSlag([]);
+    setLaatsteSlag([]);
+    setIsResultaatGeopend(false);
     setSlagenStand({ nz: 0, ow: 0 });
     setOverrideAanDeBeurt(null);
     setIsClaimVoltooid(false);
@@ -901,6 +955,9 @@ export function GameTable({
       }));
       setHuidigeSlag(bijgewerkteSlag);
       setSlagenStand(nieuweStand);
+      if (nieuweStand.nz + nieuweStand.ow >= 13) {
+        setLaatsteSlag(bijgewerkteSlag);
+      }
     } else {
       const volgende = VOLGENDE_SPELER_NL[huidigeSpeler];
       setHanden((prev) => ({
@@ -913,6 +970,9 @@ export function GameTable({
   };
 
   const handleVolgendeSlag = () => {
+    if (slagenStand.nz + slagenStand.ow >= 13) {
+      return;
+    }
     if (volgendeSlagResolverRef.current) {
       volgendeSlagResolverRef.current();
       volgendeSlagResolverRef.current = null;
@@ -948,6 +1008,7 @@ export function GameTable({
       engineTafelRef.current?.stopSpelfaseVoorClaim(res.eindSlagenNs, res.eindSlagenEw);
       setSlagenStand({ nz: res.eindSlagenNs, ow: res.eindSlagenEw });
       setIsClaimVoltooid(true);
+      setIsResultaatGeopend(true);
     }
   };
 
@@ -1006,6 +1067,7 @@ export function GameTable({
       engineTafelRef.current?.stopSpelfaseVoorClaim(res.eindSlagenNs, res.eindSlagenEw);
       setSlagenStand({ nz: res.eindSlagenNs, ow: res.eindSlagenEw });
       setIsClaimVoltooid(true);
+      setIsResultaatGeopend(true);
     }
   };
 
@@ -1021,6 +1083,21 @@ export function GameTable({
     isClaimVoltooid;
 
   const effectiefFinalContract = veilingStatus.finalContract ?? initialFinalContract;
+  const getoondeSlag =
+    huidigeSlag.length === 4
+      ? huidigeSlag
+      : isSpelVoltooid && laatsteSlag.length === 4
+      ? laatsteSlag
+      : huidigeSlag;
+  const toonResultaatScherm = moetResultaatSchermTonen({
+    isSpelVoltooid,
+    isRondgepast: Boolean(veilingStatus.isRondgepast),
+    heeftContract: Boolean(effectiefFinalContract),
+    isClaimVoltooid,
+    huidigeSlagLengte: huidigeSlag.length,
+    laatsteSlagLengte: laatsteSlag.length,
+    isResultaatGeopend,
+  });
 
   const slagenVoorLeider = effectiefFinalContract
     ? effectiefFinalContract.declarer === 'north' || effectiefFinalContract.declarer === 'south'
@@ -1373,7 +1450,7 @@ export function GameTable({
       )}
 
       {/* Fase 3: Eindscherm & Scoretelling conform Law 77/78 + Geïntegreerde Analyse-Sidebar */}
-      {isSpelVoltooid && !veilingStatus.isRondgepast && effectiefFinalContract && (
+      {toonResultaatScherm && effectiefFinalContract && (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
           <div className="min-w-0">
             <ScoreScreen
@@ -1383,6 +1460,11 @@ export function GameTable({
               onNieuwSpel={handleNieuwSpel}
               onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
               onTerugNaarToernooi={onTerugNaarToernooi}
+              onBekijkLaatsteSlag={
+                !isClaimVoltooid && getoondeSlag.length === 4
+                  ? () => setIsResultaatGeopend(false)
+                  : undefined
+              }
             />
           </div>
           <div className="w-full">
@@ -1402,9 +1484,10 @@ export function GameTable({
       )}
 
       {/* Fase 2: Slagenspel (PlayTable) + Optionele Robot-Claim Banner (WBF Law 68C) */}
-      {!isSpelVoltooid &&
+      {!toonResultaatScherm &&
+        !veilingStatus.isRondgepast &&
         veilingStatus.status.fase === 'playing' &&
-        (isBiddingPauseConfirmed || preferences.inspectieModus === 'off') && (
+        (isSpelVoltooid || isBiddingPauseConfirmed || preferences.inspectieModus === 'off') && (
         <div className="space-y-4">
           {actieveRobotClaim && (
             <div
@@ -1473,7 +1556,7 @@ export function GameTable({
           )}
 
           <PlayTable
-            huidigeSlag={huidigeSlag}
+            huidigeSlag={getoondeSlag}
             handSpeler={handen[actieveSpeler]}
             aanDeBeurt={actieveSpeler}
             onSpeelKaart={handleSpeelKaart}
@@ -1484,10 +1567,10 @@ export function GameTable({
             contract={veilingStatus.contractString}
             leider={veilingStatus.status.contract?.leider}
             dummy={veilingStatus.status.contract?.dummy ?? (veilingStatus.status.contract?.leider ? PARTNER_NL[veilingStatus.status.contract.leider] : undefined)}
-            isMensAanDeBeurt={isMensAanDeBeurt && !actieveRobotClaim}
+            isMensAanDeBeurt={isMensAanDeBeurt && !actieveRobotClaim && !isSpelVoltooid}
             mensPositie={mensPositie}
             legaleKaarten={mensSpelerRef.current?.actieveLegaleKaarten}
-            onVolgendeSlag={handleVolgendeSlag}
+            onVolgendeSlag={isSpelVoltooid ? undefined : handleVolgendeSlag}
             trickDelayMs={actueleTrickDelay}
             onTrickDelayChange={(ms) => setActueleTrickDelay(ms)}
             slagDelayModus={preferences.slagDelayModus}
@@ -1506,6 +1589,12 @@ export function GameTable({
             }
             afspelTraceCount={cardPlayTracing.traces.length}
             alleHandenOpen={Boolean(actieveRobotClaim)}
+            isLaatsteSlagVoltooid={isSpelVoltooid && getoondeSlag.length === 4}
+            onBekijkResultaat={
+              isSpelVoltooid && getoondeSlag.length === 4
+                ? () => setIsResultaatGeopend(true)
+                : undefined
+            }
           />
         </div>
       )}

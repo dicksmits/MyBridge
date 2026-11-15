@@ -4,6 +4,7 @@ import type { Vulnerability } from '../../types/dealer';
 import type { ContractScore } from '../../types/scoring';
 import { calculateScore } from '../../engine/scoring';
 import { Trophy, RotateCcw, AlertTriangle, CheckCircle2, Eye } from 'lucide-react';
+import { useTranslation } from '../../i18n';
 
 export interface ScoreScreenProps {
   contract: FinalContract;
@@ -13,6 +14,7 @@ export interface ScoreScreenProps {
   onNieuwSpel: () => void;
   onBekijkAnalyse?: () => void;
   onTerugNaarToernooi?: () => void;
+  onBekijkLaatsteSlag?: () => void;
 }
 
 const SUIT_SYMBOLEN: Record<BodKleur, string> = {
@@ -50,7 +52,9 @@ export function ScoreScreen({
   onNieuwSpel,
   onBekijkAnalyse,
   onTerugNaarToernooi,
+  onBekijkLaatsteSlag,
 }: ScoreScreenProps): ReactElement {
+  const { t } = useTranslation();
   // Pure berekening van score via de bridge-engine indien niet vooraf meegegeven
   const berekend = scoreResultaat ?? calculateScore(contract, tricksMade, vulnerability);
   const leiderNl = SPELER_EN_TO_NL[contract.declarer] ?? contract.declarer;
@@ -259,6 +263,18 @@ export function ScoreScreen({
           >
             <Trophy className="w-4 h-4" />
             <span>Terug naar Toernooioverzicht</span>
+          </button>
+        )}
+
+        {onBekijkLaatsteSlag && (
+          <button
+            type="button"
+            data-testid="bekijk-laatste-slag-btn"
+            onClick={onBekijkLaatsteSlag}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer"
+          >
+            <Eye className="w-4 h-4 text-amber-400" />
+            <span>{t('speeltafel.bekijkLaatsteSlag')}</span>
           </button>
         )}
 

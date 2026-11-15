@@ -50,4 +50,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     ongeldigBestand: 'Le fichier sélectionné a un format invalide.',
     importMislukt: 'Échec de l\'importation : {reden}',
   },
+  speeltafel: {
+    laatsteSlagGespeeld: 'Dernière levée jouée',
+    klikLakenOfKnopResultaat: 'Cliquez sur le tapis ou le bouton pour voir le résultat.',
+    bekijkResultaat: 'Voir le résultat',
+    bekijkLaatsteSlag: 'Voir la dernière levée',
+  },
 };
