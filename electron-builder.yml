@@ -1,6 +1,5 @@
 appId: nl.mybridge.app
 productName: MyBridge
-publish: null
 directories:
   output: release
 files:
@@ -9,6 +8,7 @@ files:
   - package.json
 asar: true
 forceCodeSigning: false
+publish: []
 linux:
   target:
     - AppImage

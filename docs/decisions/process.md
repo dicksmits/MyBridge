@@ -81,5 +81,17 @@ Status: actief
 Bron: sessie 142
 Besluit: `vite.config.ts` gebruikt `base: './'` en `electron/main.cjs` mapt root-relatieve `file://` requests voor `/cards/`, `/cardbacks/` en `/wasm/` naar `dist/`.
 Reden: garandeert dat zowel Vite's gecompileerde assets als de bestaande kaartpaden (`src/utils/cardAssets.ts`) foutloos werken bij `win.loadFile(...)` zonder webtests te breken.
+
+### PRC-S143-1
+Status: actief
+Bron: sessie 143
+Besluit: `test/desktop-build-config.test.ts` is aangepast om `--publish never` op de `desktop:build:*` scripts en `publish: []` in `electron-builder.yml` te verifiëren.
+Reden: de eerdere testverwachting zonder `--publish never` blokkeerde de bewuste CI-beveiliging tegen onbedoeld publiceren zonder `GH_TOKEN`.
+
+### PRC-S143-2
+Status: actief
+Bron: sessie 143
+Besluit: Zowel `publish: []` (configuratie) als `--publish never` (CLI-vlag) worden gehanteerd.
+Reden: dubbele borging dat lokale en CI-testbuilds nooit een GitHub Release proberen aan te maken of `GH_TOKEN` vereisen.
 <!-- END GENERATED DECISIONS -->
 

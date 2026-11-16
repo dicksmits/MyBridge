@@ -36,13 +36,13 @@ describe('Electron desktop-wrapper en multi-platform buildconfiguratie', () => {
 
     expect(pkg.main).toBe('electron/main.cjs');
     expect(pkg.scripts?.['desktop:build:linux']).toBe(
-      'npm run build && electron-builder --linux AppImage'
+      'npm run build && electron-builder --linux AppImage --publish never'
     );
     expect(pkg.scripts?.['desktop:build:win']).toBe(
-      'npm run build && electron-builder --win portable'
+      'npm run build && electron-builder --win portable --publish never'
     );
     expect(pkg.scripts?.['desktop:build:mac']).toBe(
-      'npm run build && electron-builder --mac zip'
+      'npm run build && electron-builder --mac zip --publish never'
     );
     expect(pkg.devDependencies?.electron).toBeTruthy();
     expect(pkg.devDependencies?.['electron-builder']).toBeTruthy();
@@ -56,6 +56,7 @@ describe('Electron desktop-wrapper en multi-platform buildconfiguratie', () => {
     expect(yml).toContain('appId: nl.mybridge.app');
     expect(yml).toContain('productName: MyBridge');
     expect(yml).toMatch(/output:\s*release/);
+    expect(yml).toContain('publish: []');
     expect(yml).toContain('identity: null');
     expect(yml).toContain('sign: null');
     expect(yml).toContain('AppImage');

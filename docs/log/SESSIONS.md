@@ -160,5 +160,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 140 | Productie-CSS importvolgorde borgen in src/main.tsx en src/index.css | ui | 2 | – |
 | 141 | TS5097 fix voor App-import zonder .tsx-extensie in src/main.tsx | ui | 1 | – |
 | 142 | Electron desktop-wrapper en multi-platform test-build workflow (Linux/Windows/macOS) | process | 6 | – |
+| 143 | Voorkom automatisch publiceren door electron-builder in CI via publish: [] en --publish never | process | 0 | – |
 <!-- END GENERATED SESSIONS -->
 
