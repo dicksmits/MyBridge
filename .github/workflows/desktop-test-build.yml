@@ -28,6 +28,9 @@ jobs:
             artifact_path: release/*.zip
 
     steps:
+      - name: Configure Git line endings
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
