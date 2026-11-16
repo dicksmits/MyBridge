@@ -82,15 +82,34 @@ export function isDdsEnvironmentSupported(): boolean {
   }
 }
 
+interface NodeFsModule {
+  existsSync: (filePath: string) => boolean;
+  readFileSync: (filePath: string) => Uint8Array;
+}
+
+interface NodePathModule {
+  resolve: (...segments: string[]) => string;
+}
+
+function getWasmAssetUrl(fileName = 'dds.wasm'): string {
+  const metaEnv =
+    typeof import.meta !== 'undefined'
+      ? (import.meta as { env?: { BASE_URL?: string } }).env
+      : undefined;
+  const baseUrl = metaEnv?.BASE_URL || '/';
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  return `${normalizedBase}wasm/${fileName}`;
+}
+
 /**
  * Laadt de WASM binaire bytes op een veilige manier afhankelijk van de runtime
- * (browser via fetch, of Node/Vitest via fs of fetch).
+ * (browser via fetch vanaf public/wasm/ -> dist/wasm/, of Node/Vitest via dynamische Node-import).
  */
 async function loadWasmBinary(): Promise<Uint8Array | null> {
   // Browser omgeving
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
     try {
-      const response = await fetch('/wasm/dds.wasm');
+      const response = await fetch(getWasmAssetUrl('dds.wasm'));
       if (response.ok) {
         const buffer = await response.arrayBuffer();
         return new Uint8Array(buffer);
@@ -100,11 +119,13 @@ async function loadWasmBinary(): Promise<Uint8Array | null> {
     }
   }
 
-  // Node.js / SSR / Vitest omgeving
+  // Node.js / SSR / Vitest omgeving (dynamische specifier zodat Vite/Rollup fs & path niet bundelt)
   if (typeof process !== 'undefined' && process.versions?.node) {
     try {
-      const fs = await import('fs');
-      const path = await import('path');
+      const fsSpecifier = ['node', 'fs'].join(':');
+      const pathSpecifier = ['node', 'path'].join(':');
+      const fs = (await import(/* @vite-ignore */ fsSpecifier)) as unknown as NodeFsModule;
+      const path = (await import(/* @vite-ignore */ pathSpecifier)) as unknown as NodePathModule;
       const publicPath = path.resolve(process.cwd(), 'public/wasm/dds.wasm');
       if (fs.existsSync(publicPath)) {
         const buf = fs.readFileSync(publicPath);
@@ -168,7 +189,10 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
       }
       const createModule = candidate as CreateDdsModuleFn;
 
-      const instance = await createModule({ wasmBinary });
+      const instance = await createModule({
+        wasmBinary,
+        locateFile: (fileName) => getWasmAssetUrl(fileName),
+      });
       if (instance && typeof instance.ccall === 'function') {
         ddsModuleInstance = instance;
         return instance;

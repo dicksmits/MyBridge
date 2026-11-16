@@ -133,5 +133,17 @@ Status: actief
 Bron: sessie 135
 Besluit: `berekenFallbackDoubleDummy` voegt maximaal `+2` slagen toe bij troefcontracten met een sterke bijkleur van minstens 9 kaarten (`>= 6` HCP).
 Reden: voorkomt dat troefcontracten met een lange sterke bijkleur lager worden ingeschat dan Sans Atout terwijl 8-kaarts bijkleuren (zoals `2♣` door West) ongemoeid blijven.
+
+### PLAY-S139-1
+Status: actief
+Bron: sessie 139
+Besluit: Node-specifieke `fs`/`path`-resolutie in `src/engine/wasm/ddsLoader.ts` gebruikt runtime-opgebouwde `node:`-specifiers met `/* @vite-ignore */` binnen een Node-guard.
+Reden: voorkomt dat Vite/Rollup `__vite-browser-external`-chunks of waarschuwingen genereert voor browser-bundels terwijl Vitest in Node onveranderd blijft werken.
+
+### PLAY-S139-2
+Status: actief
+Bron: sessie 139
+Besluit: `vite.config.ts` stubt Node-builtins (`node:module`, `node:fs`, `node:path`, `node:worker_threads`) via een pre-resolve Vite-plugin die `options?.ssr` en `process.env.VITEST` overslaat.
+Reden: houdt het originele Emscripten-bestand `dds_web_wasm.js` intact en voorkomt de `createRequire`-exportfout in Rollup-productiebuilds zonder Node/Vitest-tests te beïnvloeden.
 <!-- END GENERATED DECISIONS -->
 
