@@ -71,7 +71,13 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     id: '2-niveau-preemptief',
     titelSleutel: 'systeemkaart.hoofdstuk2Titel',
     subtitelSleutel: 'systeemkaart.hoofdstuk2Subtitel',
-    familieIds: ['sterke-2klaver', 'zwakke-twee', 'muiderberg', 'preempts'],
+    familieIds: [
+      'sterke-2klaver',
+      'zwakke-twee',
+      'zwakke-twee-5-6-ogust',
+      'muiderberg',
+      'preempts',
+    ],
     customCategorieen: ['2-niveau', 'preemptief', 'tweekleuren'],
   },
   {
@@ -227,6 +233,11 @@ export function berekenSysteemKarakteristiek(
   if (isActief('zwakke-twee')) {
     tweeDelen.push(
       `${t('biedsysteem.zwakkeKort', undefined, taal)} ${formatBod('2D', taal)}/${formatBod('2H', taal)}/${formatBod('2S', taal)}`
+    );
+  }
+  if (isActief('zwakke-twee-5-6-ogust')) {
+    tweeDelen.push(
+      `Semiforcing ${formatBod('2D', taal)} · ${t('biedsysteem.zwakkeKort', undefined, taal)} 5/6 ${formatBod('2H', taal)}/${formatBod('2S', taal)} (Ogust)`
     );
   }
   const tweeOpeningen =

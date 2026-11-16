@@ -120,8 +120,16 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     nummer: 3,
     id: 'volgbiedingen-preempts',
     titel: 'Volgbiedingen & Informatiedoublet',
-    subtitel: '1- en 2-niveau kleurvolgbod, Take-out doublet, Muiderbergse twee en zwakke openingen',
-    familieIds: ['volgbieden', 'informatiedoublet', 'muiderberg', 'zwakke-twee', 'preempts'],
+    subtitel:
+      '1- en 2-niveau kleurvolgbod, Take-out doublet, Zwakke Twee, Ogust, Muiderberg en 3-niveau preëmpts',
+    familieIds: [
+      'volgbieden',
+      'informatiedoublet',
+      'muiderberg',
+      'zwakke-twee',
+      'zwakke-twee-5-6-ogust',
+      'preempts',
+    ],
   },
   {
     nummer: 4,
@@ -172,13 +180,17 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
     });
   }
 
-  if (isActief('zwakke-twee') && isActief('muiderberg')) {
+  const actieveTweeFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'twee-openingen' && isActief(f.id)
+  );
+  if (actieveTweeFamilies.length > 1) {
     conflicten.push({
       id: 'conflict-2-openingen',
-      titel: 'Overlap op 2-niveau: Zwakke Twee én Muiderberg actief',
-      uitleg:
-        'Zowel Zwakke Twee (6-kaart) als Muiderberg (5-kaart hoog + 4+ lage kleur) zijn actief voor 2♥ en 2♠. Controleer of uw paar één eenduidige afspraak hanteert.',
-      betrokkenFamilies: ['zwakke-twee', 'muiderberg'],
+      titel: 'Overlap op 2-niveau: meerdere 2-openingconventies tegelijk actief',
+      uitleg: `Meerdere exclusieve 2-openingconventies staan actief (${actieveTweeFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Schakel één eenduidige afspraak voor 2♦/2♥/2♠ in.`,
+      betrokkenFamilies: actieveTweeFamilies.map((f) => f.id),
     });
   }
 

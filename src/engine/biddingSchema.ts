@@ -74,6 +74,8 @@ export interface BiedConditie {
   keycards?: BereikConditie;
   heeftTroefHeer?: boolean;
   heeftTroefVrouw?: boolean;
+  speelslagen?: BereikConditie;
+  verliezers?: BereikConditie;
   familieOptie?: Record<string, string>;
   verdeling?: string[]; // Bijv. ["4333", "4432", "5332"] of "gebalanceerd" / "ongebalanceerd"
   kleurLengte?: Partial<Record<Kleur | string, BereikConditie>>;

@@ -1,0 +1,377 @@
+[
+  {
+    "id": "opening-zwakke-2s",
+    "naam": "Zwakke 2♠ Opening (6-kaart, 6-10 HCP)",
+    "beschrijving": "Zwakke twee opening in schoppen met een goede 6-kaart en 6-10 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "opening",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-zwakke-2h",
+    "naam": "Zwakke 2♥ Opening (6-kaart, 6-10 HCP)",
+    "beschrijving": "Zwakke twee opening in harten met een goede 6-kaart en 6-10 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "opening",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "opening-zwakke-2d",
+    "naam": "Zwakke 2♦ Opening (6-kaart, 6-10 HCP)",
+    "beschrijving": "Zwakke twee opening in ruiten met een goede 6-kaart en 6-10 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "opening",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "ruiten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-2sa",
+    "naam": "2SA Forcing Vraagbod na Zwakke Twee",
+    "beschrijving": "2SA: Manche-onderzoek / forcing vraagbod naar sterkte en eventuele zijkleur-feature (15+ HCP)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-4h",
+    "naam": "4♥ Steun/Manchebod na Zwakke 2♥",
+    "beschrijving": "4♥: Preëmptief met 4+ ♥ of manchebod met 3+ ♥ en 11-14 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } }, "hcp": { "min": 0, "max": 14 } },
+        { "kleurLengte": { "harten": { "min": 3 } }, "hcp": { "min": 11, "max": 14 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-4s",
+    "naam": "4♠ Steun/Manchebod na Zwakke 2♠",
+    "beschrijving": "4♠: Preëmptief met 4+ ♠ of manchebod met 3+ ♠ en 11-14 HCP",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 4 } }, "hcp": { "min": 0, "max": 14 } },
+        { "kleurLengte": { "schoppen": { "min": 3 } }, "hcp": { "min": 11, "max": 14 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-2s-nieuwe-kleur",
+    "naam": "2♠ Nieuwe Kleur na Zwakke 2♦/2♥",
+    "beschrijving": "2♠: Natuurlijke sterke 5+-kaart schoppen (12+ HCP, forcing 1 ronde)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-2h-nieuwe-kleur",
+    "naam": "2♥ Nieuwe Kleur na Zwakke 2♦",
+    "beschrijving": "2♥: Natuurlijke sterke 5+-kaart harten (12+ HCP, forcing 1 ronde)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-3h-nieuwe-kleur",
+    "naam": "3♥ Nieuwe Kleur na Zwakke 2♠",
+    "beschrijving": "3♥: Natuurlijke sterke 5+-kaart harten op 3-niveau (12+ HCP, forcing 1 ronde)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-3d-nieuwe-kleur",
+    "naam": "3♦ Nieuwe Kleur na Zwakke 2♥/2♠",
+    "beschrijving": "3♦: Natuurlijke sterke 5+-kaart ruiten op 3-niveau (12+ HCP, forcing 1 ronde)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-3c-nieuwe-kleur",
+    "naam": "3♣ Nieuwe Kleur na Zwakke Twee",
+    "beschrijving": "3♣: Natuurlijke sterke 5+-kaart klaveren op 3-niveau (12+ HCP, forcing 1 ronde)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-3d-steun",
+    "naam": "3♦ Preëmptieve Steun na Zwakke 2♦",
+    "beschrijving": "3♦: Preëmptieve verhoging met 3+ ♦ en beperkte kracht (0-11 HCP)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-3h-steun",
+    "naam": "3♥ Preëmptieve Steun na Zwakke 2♥",
+    "beschrijving": "3♥: Preëmptieve verhoging met 3+ ♥ en beperkte kracht (0-10 HCP)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "harten": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-3s-steun",
+    "naam": "3♠ Preëmptieve Steun na Zwakke 2♠",
+    "beschrijving": "3♠: Preëmptieve verhoging met 3+ ♠ en beperkte kracht (0-10 HCP)",
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-max-feature-3c",
+    "naam": "2SA Feature-antwoord: 3♣ (A/H in ♣, maximum)",
+    "beschrijving": "Na 2SA toont openaar met maximum (8-10 HCP) een ♣-feature (Aas of Heer)",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-PAS-2SA(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } }
+      ]
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-max-feature-3d",
+    "naam": "2SA Feature-antwoord: 3♦ (A/H in ♦, maximum)",
+    "beschrijving": "Na 2SA toont openaar met maximum (8-10 HCP) een ♦-feature (Aas of Heer)",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } }
+      ]
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-max-feature-3h",
+    "naam": "2SA Feature-antwoord: 3♥ (A/H in ♥, maximum)",
+    "beschrijving": "Na 2SA toont openaar met maximum (8-10 HCP) een ♥-feature (Aas of Heer)",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-PAS-2SA(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } }
+      ]
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-max-feature-3s",
+    "naam": "2SA Feature-antwoord: 3♠ (A/H in ♠, maximum)",
+    "beschrijving": "Na 2SA toont openaar met maximum (8-10 HCP) een ♠-feature (Aas of Heer)",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-PAS-2SA(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } }
+      ]
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-min-3d",
+    "naam": "2SA Minimum-antwoord: 3♦ (6-7 HCP)",
+    "beschrijving": "Na 2SA herhaalt openaar met minimum (6-7 HCP) de 6-kaart ruiten op 3-niveau",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-min-3h",
+    "naam": "2SA Minimum-antwoord: 3♥ (6-7 HCP)",
+    "beschrijving": "Na 2SA herhaalt openaar met minimum (6-7 HCP) de 6-kaart harten op 3-niveau",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-min-3s",
+    "naam": "2SA Minimum-antwoord: 3♠ (6-7 HCP)",
+    "beschrijving": "Na 2SA herhaalt openaar met minimum (6-7 HCP) de 6-kaart schoppen op 3-niveau",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-rebid-max-3sa",
+    "naam": "2SA Maximum zonder zij-feature: 3SA",
+    "beschrijving": "Na 2SA toont openaar met maximum (8-10 HCP) zonder zijkleur-feature een sterke eigen kleur via 3SA",
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

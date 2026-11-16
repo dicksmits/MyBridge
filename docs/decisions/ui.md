@@ -333,6 +333,12 @@ Status: actief
 Bron: sessie 145
 Besluit: Wederzijdse uitsluiting via `exclusieveGroep: "azen-vragen"` automatisch afgedwongen bij activering in `wisselFamilieInProfiel` én bewaakt via `detecteerSysteemConflicten`.
 Reden: voorkomt conflicterende 4SA-antwoorden bij handmatige toggles terwijl geïmporteerde profielen een expliciete waarschuwing tonen.
+
+### UI-S146-1
+Status: actief
+Bron: sessie 146
+Besluit: Bestaande test in `test/convention-manager-phase8.test.tsx` (regel 255) aangepast (B6): `wisselFamilieInProfiel` schakelt `zwakke-twee` nu automatisch uit bij activatie van `muiderberg`; de `conflict-2-openingen`-check gebruikt nu expliciet een handmatig gecombineerd profiel.
+Reden: de oude test veronderstelde dat twee 2-openingstijlen via `wisselFamilieInProfiel` tegelijk actief bleven, wat met `exclusieveGroep: "twee-openingen"` bewust is opgeheven.
 <!-- END GENERATED DECISIONS -->
 
 

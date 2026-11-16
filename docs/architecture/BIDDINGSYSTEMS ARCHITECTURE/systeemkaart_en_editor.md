@@ -20,8 +20,10 @@ Het Biedsystemen-scherm (`src/ui/components/ConventionManagerView.tsx`) biedt na
   - `maakOfBewerkCustomRegelInProfiel` / `verwijderCustomRegelUitProfiel` beheren `BiedSysteem.customRules` (inclusief `kleurLengte`, `biedverloopPatroon`, `alert`, `prioriteit` en meertalige velden).
   - `valideerBiedSysteemData` (`src/engine/biddingValidator.ts`) valideert zowel basisfamilies als `systeem.customFamilies`.
 - **Veilig verwijderen (`verwijderEigenSysteemVeilig`)**: Verwijdert gebruikerssystemen via `UserBiddingSystemStore` (standaardsystemen blijven beschermd) en zet actieve NZ/OW-verwijzingen veilig terug op `nbb-biedermeijer-groen`.
-- **Universele slem-conventies & variantkiezer (`slem-bieden`, Sessie 145)**:
-  - Hoofdstuk 5 (`slem-bieden`) groepeert vier losse slem-conventiefamilies: `rkcb` (1430/3041, Queen Ask, 5SA King Ask), `klassiek-blackwood` (4SA/5SA), `avarelli` (3041/1430 inclusief troef-Heer bij 2 Azen) en `gerber` (onafhankelijke toggle voor 4♣/5♣ na directe SA-openingen of SA-herbiedingen).
+- **Universele slem-conventies & variantkiezer (`slem-bieden`, Sessie 145–146)**:
+  - Hoofdstuk 5 (`slem-bieden`) groepeert vier losse slem-conventiefamilies: `rkcb` (1430/3041, Queen Ask met `5SA` = wel Vrouw zonder buitenheer of nieuwe kleur = wel Vrouw + die Heer, 5SA King Ask), `klassiek-blackwood` (4SA/5SA bij 4 Azen), `avarelli` (3041/1430 inclusief troef-Heer bij 2 Azen, 5SA Heren) en `gerber` (onafhankelijke toggle voor 4♣/5♣ na directe SA-openingen of SA-herbiedingen).
   - `rkcb`, `klassiek-blackwood` en `avarelli` delen `exclusieveGroep: "azen-vragen"`: inschakelen van één optie via `wisselFamilieInProfiel` schakelt de overige uit; `detecteerSysteemConflicten` waarschuwt bij dubbele activatie.
   - `wisselFamilieOptieInProfiel` bewaart variantkeuzes (zoals `1430` vs. `3041`) in `BiedSysteem.familieKeuzes`.
-
+- **Exclusieve 2-openingen (`2-niveau-preemptief`, Sessie 146)**:
+  - Hoofdstuk 2 (`2-niveau-preemptief`) biedt naast `sterke-2klaver` en `preempts` drie onderling uitsluitende 2-openingsfamilies met `exclusieveGroep: "twee-openingen"`: `zwakke-twee` (klassieke 6-kaart 6–10 HCP met 3♥/4♥ steun, 2SA vraagbod en natuurlijke forcing 1-ronde antwoorden), `zwakke-twee-5-6-ogust` (semiforcing 2♦ met 8–9 `speelslagen` + 2♥ relais/positieve antwoorden, zwakke 5/6-kaart 2♥/2♠ op 5–9 HCP met Regel van 2 en 3 `verliezers` max 6 NV / max 5 V, en 2SA Ogust) en `muiderberg`.
+  - `speelslagen` (`berekenSpeelslagen`) en `verliezers` (`berekenVerliezers` conform standaard LTC) worden in `evaluator.ts`, `biddingValidator.ts` en `jsonBiddingEngine.ts` ondersteund.

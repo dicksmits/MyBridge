@@ -13,7 +13,7 @@ import {
 } from './biddingSchema';
 import type { BiedContext, Bieding, Speler } from '../types/bidding';
 import { Kleur, Rang, type Hand } from '../types/cards';
-import { evaluerenHand, berekenKleurlengtes } from './evaluator';
+import { evaluerenHand, berekenKleurlengtes, berekenSpeelslagen, berekenVerliezers } from './evaluator';
 import type { HandBeoordeling } from '../types/cards';
 
 export type BiederRol = 'eigen' | 'partner' | 'lho' | 'rho' | 'onbekend';
@@ -300,7 +300,7 @@ export function evaluerenConditie(
     if (conditie.aantalHeren.max !== undefined && heren > conditie.aantalHeren.max) return false;
   }
 
-  // 2d. Keycards, troef-Heer, troef-Vrouw en familieOptie
+  // 2d. Keycards, troef-Heer, troef-Vrouw, speelslagen, verliezers en familieOptie
   if (conditie.keycards) {
     const troef = bepaalVastgesteldeTroef(context);
     if (!troef) return false;
@@ -323,6 +323,18 @@ export function evaluerenConditie(
     if (!troef) return false;
     const heeftVrouw = h.some((c) => c.kleur === troef && c.rang === Rang.Vrouw);
     if (heeftVrouw !== conditie.heeftTroefVrouw) return false;
+  }
+
+  if (conditie.speelslagen) {
+    const slagen = berekenSpeelslagen(h);
+    if (conditie.speelslagen.min !== undefined && slagen < conditie.speelslagen.min) return false;
+    if (conditie.speelslagen.max !== undefined && slagen > conditie.speelslagen.max) return false;
+  }
+
+  if (conditie.verliezers) {
+    const ltc = berekenVerliezers(h);
+    if (conditie.verliezers.min !== undefined && ltc < conditie.verliezers.min) return false;
+    if (conditie.verliezers.max !== undefined && ltc > conditie.verliezers.max) return false;
   }
 
   if (conditie.familieOptie) {
@@ -378,8 +390,15 @@ export function evaluerenConditie(
         if (honneurs.length < eisen.minHonneurs) return false;
       }
       if (eisen.vereistePlaatjes && eisen.vereistePlaatjes.length > 0) {
+        const plaatjeMap: Record<string, string> = {
+          H: Rang.Heer,
+          V: Rang.Vrouw,
+          B: Rang.Boer,
+          T: Rang.Tien,
+        };
         for (const plaatje of eisen.vereistePlaatjes) {
-          const hasCard = kleurKaarten.some((c) => c.rang === plaatje);
+          const doelRang = plaatjeMap[plaatje] ?? plaatje;
+          const hasCard = kleurKaarten.some((c) => c.rang === doelRang);
           if (!hasCard) return false;
         }
       }

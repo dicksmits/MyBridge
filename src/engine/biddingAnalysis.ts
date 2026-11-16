@@ -131,7 +131,10 @@ export function bepaalBiedHerkomst(
   if (jsonMatch) {
     const isNatuurlijkeOpening =
       jsonMatch.familieId === 'opening-1-kleur' || jsonMatch.familieId === 'opening-1sa';
-    const isPreempt = jsonMatch.familieId === 'preempts' || jsonMatch.familieId === 'zwakke-twee';
+    const isPreempt =
+      jsonMatch.familieId === 'preempts' ||
+      jsonMatch.familieId === 'zwakke-twee' ||
+      jsonMatch.familieId === 'zwakke-twee-5-6-ogust';
     const isConventioneel =
       Boolean(bod.alert) ||
       (!isNatuurlijkeOpening && !isPreempt && jsonMatch.familieId !== 'herbiedingen');

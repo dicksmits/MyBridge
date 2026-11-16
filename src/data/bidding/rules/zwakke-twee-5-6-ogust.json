@@ -1,0 +1,790 @@
+[
+  {
+    "id": "opening-semiforcing-2d",
+    "naam": "Semiforcing 2♦ Opening (8-9 speelslagen)",
+    "beschrijving": "Semiforcing 2♦: sterke 6+ kaart ♥ of ♠ met 8-9 speelslagen (onder sterke 2♣)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "opening",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 11, "max": 21 },
+      "speelslagen": { "min": 8, "max": 9 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "min": 6 } },
+          "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 6 } },
+          "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } }
+        }
+      ]
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-resp-2h-relais",
+    "naam": "2♥ Relais na Semiforcing 2♦ (0-7 HCP)",
+    "beschrijving": "Kunstmatig 2♥ relais (0-7 HCP) na semiforcing 2♦ opening",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-resp-3c",
+    "naam": "3♣ Positief Antwoord na Semiforcing 2♦ (8+ HCP)",
+    "beschrijving": "3♣: Positief antwoord (8+ HCP, 5+ ♣) na semiforcing 2♦, mancheforcing",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-resp-3d",
+    "naam": "3♦ Positief Antwoord na Semiforcing 2♦ (8+ HCP)",
+    "beschrijving": "3♦: Positief antwoord (8+ HCP, 5+ ♦) na semiforcing 2♦, mancheforcing",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-resp-2sa",
+    "naam": "2SA Positief Antwoord na Semiforcing 2♦ (8+ HCP)",
+    "beschrijving": "2SA: Positief antwoord (8+ HCP zonder eigen 5+ lage kleur) na semiforcing 2♦, mancheforcing",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-rebid-4s",
+    "naam": "Semiforcing 2♦ Herbieding: 4♠ (9 speelslagen ♠)",
+    "beschrijving": "Na 2♦ - 2♥ forceert openaar manche in 4♠ met 9 speelslagen",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "speelslagen": { "min": 9, "max": 13 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-rebid-2s",
+    "naam": "Semiforcing 2♦ Herbieding: 2♠ (8 speelslagen ♠)",
+    "beschrijving": "Na 2♦ - 2♥ toont 2♠ een 6+ schoppen met 8 speelslagen (pasbaar voor antwoorder)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "speelslagen": { "min": 8, "max": 8.5 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-rebid-4h",
+    "naam": "Semiforcing 2♦ Herbieding: 4♥ (9 speelslagen ♥)",
+    "beschrijving": "Na 2♦ - 2♥ forceert openaar manche in 4♥ met 9 speelslagen",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "speelslagen": { "min": 9, "max": 13 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-rebid-3h",
+    "naam": "Semiforcing 2♦ Herbieding: 3♥ (8 speelslagen ♥)",
+    "beschrijving": "Na 2♦ - 2♥ toont 3♥ een 6+ harten met 8 speelslagen",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "speelslagen": { "min": 8, "max": 8.5 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-vervolg-pas-2s",
+    "naam": "Pas na Semiforcing 2♦ - 2♥ - 2♠ (8 slagen)",
+    "beschrijving": "Antwoorder mag passen op 2♠ na 2♦ - 2♥ met zwakke hand (0-4 HCP)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 0, "max": 4 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-vervolg-4s-na-2s",
+    "naam": "4♠ na Semiforcing 2♦ - 2♥ - 2♠ (5-7 HCP, fit)",
+    "beschrijving": "Antwoorder biedt 4♠ met 5-7 HCP en 2+ ♠ na openaars 2♠",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 5, "max": 7 },
+      "kleurLengte": { "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-semi2d-vervolg-4h-na-3h",
+    "naam": "4♥ na Semiforcing 2♦ - 2♥ - 3♥ (5-7 HCP, fit)",
+    "beschrijving": "Antwoorder verhoogt 3♥ naar 4♥ met 5-7 HCP en 2+ ♥",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 5, "max": 7 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-zwakke-2s-nv",
+    "naam": "Zwakke 2♠ (5/6-kaart, 5-9 HCP, niet kwetsbaar)",
+    "beschrijving": "Zwakke 2♠ opening met 5- of 6-kaart schoppen, 5-9 HCP en max 6 verliezers (Regel van 2 en 3)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "opening",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "schoppen": { "min": 5, "max": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "verliezers": { "max": 6 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-zwakke-2s-v",
+    "naam": "Zwakke 2♠ (5/6-kaart, 5-9 HCP, kwetsbaar)",
+    "beschrijving": "Zwakke 2♠ opening met 5- of 6-kaart schoppen, 5-9 HCP en max 5 verliezers (Regel van 2 en 3)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "opening",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "schoppen": { "min": 5, "max": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-zwakke-2h-nv",
+    "naam": "Zwakke 2♥ (5/6-kaart, 5-9 HCP, niet kwetsbaar)",
+    "beschrijving": "Zwakke 2♥ opening met 5- of 6-kaart harten, 5-9 HCP en max 6 verliezers (Regel van 2 en 3)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "opening",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": {
+        "harten": { "min": 5, "max": 6 },
+        "schoppen": { "max": 4 }
+      },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "verliezers": { "max": 6 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-zwakke-2h-v",
+    "naam": "Zwakke 2♥ (5/6-kaart, 5-9 HCP, kwetsbaar)",
+    "beschrijving": "Zwakke 2♥ opening met 5- of 6-kaart harten, 5-9 HCP en max 5 verliezers (Regel van 2 en 3)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "opening",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": {
+        "harten": { "min": 5, "max": 6 },
+        "schoppen": { "max": 4 }
+      },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-resp-2sa",
+    "naam": "2SA Ogust Vraagbod (15+ HCP)",
+    "beschrijving": "2SA Ogust: vraagt om lengte (5 vs 6) en puntenkracht (5-7 vs 8-9 HCP) na zwakke 2♥/2♠",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-resp-4h",
+    "naam": "4♥ Steun/Manchebod na 5/6-kaart 2♥",
+    "beschrijving": "4♥: Preëmptief met 4+ ♥ of manchebod met 3+ ♥ (11-14 HCP)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } }, "hcp": { "min": 0, "max": 14 } },
+        { "kleurLengte": { "harten": { "min": 3 } }, "hcp": { "min": 11, "max": 14 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-resp-4s",
+    "naam": "4♠ Steun/Manchebod na 5/6-kaart 2♠",
+    "beschrijving": "4♠: Preëmptief met 4+ ♠ of manchebod met 3+ ♠ (11-14 HCP)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 4 } }, "hcp": { "min": 0, "max": 14 } },
+        { "kleurLengte": { "schoppen": { "min": 3 } }, "hcp": { "min": 11, "max": 14 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-resp-3h",
+    "naam": "3♥ Preëmptieve Steun na 2♥",
+    "beschrijving": "3♥: Preëmptieve verhoging met 3 ♥ en beperkte kracht (0-10 HCP)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "harten": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-resp-3s",
+    "naam": "3♠ Preëmptieve Steun na 2♠",
+    "beschrijving": "3♠: Preëmptieve verhoging met 3 ♠ en beperkte kracht (0-10 HCP)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-rebid-3sa",
+    "naam": "Ogust Antwoord: 3SA (solide 6-kaart AKV + 9 HCP)",
+    "beschrijving": "3SA op 2SA Ogust toont een solide 6-kaart met A, K en V én 9 HCP",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 99,
+    "condities": {
+      "hcp": { "min": 9, "max": 10 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+          "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A", "K", "V"] } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+          "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A", "K", "V"] } }
+        }
+      ]
+    },
+    "bod": "3SA",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-rebid-3c",
+    "naam": "Ogust Antwoord: 3♣ (5-kaart, 5-7 HCP)",
+    "beschrijving": "3♣ op 2SA Ogust toont een 5-kaart en 5-7 HCP (minimum)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 5, "max": 7 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "harten": { "min": 5, "max": 5 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "schoppen": { "min": 5, "max": 5 } }
+        }
+      ]
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-rebid-3d",
+    "naam": "Ogust Antwoord: 3♦ (6-kaart, 5-7 HCP)",
+    "beschrijving": "3♦ op 2SA Ogust toont een 6-kaart en 5-7 HCP (minimum)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 5, "max": 7 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "harten": { "min": 6, "max": 6 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "schoppen": { "min": 6, "max": 6 } }
+        }
+      ]
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-rebid-3h",
+    "naam": "Ogust Antwoord: 3♥ (5-kaart, 8-9 HCP)",
+    "beschrijving": "3♥ op 2SA Ogust toont een 5-kaart en 8-9 HCP (maximum)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "harten": { "min": 5, "max": 5 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "schoppen": { "min": 5, "max": 5 } }
+        }
+      ]
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-rebid-3s",
+    "naam": "Ogust Antwoord: 3♠ (6-kaart, 8-9 HCP)",
+    "beschrijving": "3♠ op 2SA Ogust toont een 6-kaart en 8-9 HCP (maximum zonder AKV)",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "harten": { "min": 6, "max": 6 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA(-PAS)?$",
+          "kleurLengte": { "schoppen": { "min": 6, "max": 6 } }
+        }
+      ]
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3c-4h",
+    "naam": "2SA-vrager na Ogust 3♣: 4♥ (18+ HCP + ♥-fit)",
+    "beschrijving": "Na 2♥ - 2SA - 3♣ (5-krt, 5-7) biedt 2SA-vrager 4♥ met 18+ HCP en 3+ ♥",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3c-4s",
+    "naam": "2SA-vrager na Ogust 3♣: 4♠ (18+ HCP + ♠-fit)",
+    "beschrijving": "Na 2♠ - 2SA - 3♣ (5-krt, 5-7) biedt 2SA-vrager 4♠ met 18+ HCP en 3+ ♠",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3c-3sa",
+    "naam": "2SA-vrager na Ogust 3♣: 3SA (18+ HCP, geen 3-krt fit)",
+    "beschrijving": "Na Ogust 3♣ (5-krt, 5-7) biedt 2SA-vrager 3SA met 18+ HCP zonder troef-fit",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3c-3h",
+    "naam": "2SA-vrager na Ogust 3♣: 3♥ Signoff (15-17 HCP)",
+    "beschrijving": "Na 2♥ - 2SA - 3♣ (5-krt, 5-7) stopt 2SA-vrager in 3♥ met 15-17 HCP",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3c-3s",
+    "naam": "2SA-vrager na Ogust 3♣: 3♠ Signoff (15-17 HCP)",
+    "beschrijving": "Na 2♠ - 2SA - 3♣ (5-krt, 5-7) stopt 2SA-vrager in 3♠ met 15-17 HCP",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3d-4h",
+    "naam": "2SA-vrager na Ogust 3♦: 4♥ (17+ HCP of 2+ ♥)",
+    "beschrijving": "Na 2♥ - 2SA - 3♦ (6-krt, 5-7) biedt 2SA-vrager 4♥ met fit of 17+ HCP",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-(3R|3D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 17, "max": 37 } },
+        { "hcp": { "min": 15, "max": 16 }, "kleurLengte": { "harten": { "min": 2 } } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3d-4s",
+    "naam": "2SA-vrager na Ogust 3♦: 4♠ (17+ HCP of 2+ ♠)",
+    "beschrijving": "Na 2♠ - 2SA - 3♦ (6-krt, 5-7) biedt 2SA-vrager 4♠ met fit of 17+ HCP",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-(3R|3D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 17, "max": 37 } },
+        { "hcp": { "min": 15, "max": 16 }, "kleurLengte": { "schoppen": { "min": 2 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3d-3h",
+    "naam": "2SA-vrager na Ogust 3♦: 3♥ Signoff (15-16 HCP, singleton/renonce)",
+    "beschrijving": "Na 2♥ - 2SA - 3♦ stopt 2SA-vrager in 3♥ zonder 2-kaart fit en 15-16 HCP",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3d-3s",
+    "naam": "2SA-vrager na Ogust 3♦: 3♠ Signoff (15-16 HCP, singleton/renonce)",
+    "beschrijving": "Na 2♠ - 2SA - 3♦ stopt 2SA-vrager in 3♠ zonder 2-kaart fit en 15-16 HCP",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3h-4h",
+    "naam": "2SA-vrager na Ogust 3♥: 4♥ (3+ ♥ fit)",
+    "beschrijving": "Na 2♥ - 2SA - 3♥ (5-krt, 8-9) biedt 2SA-vrager 4♥ met 3+ ♥",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3h-4s",
+    "naam": "2SA-vrager na Ogust 3♥: 4♠ (3+ ♠ fit)",
+    "beschrijving": "Na 2♠ - 2SA - 3♥ (5-krt, 8-9) biedt 2SA-vrager 4♠ met 3+ ♠",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3h-3sa",
+    "naam": "2SA-vrager na Ogust 3♥: 3SA (geen 3-krt fit)",
+    "beschrijving": "Na Ogust 3♥ (5-krt, 8-9) biedt 2SA-vrager 3SA zonder 3-kaart troefsteun",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3s-4h",
+    "naam": "2SA-vrager na Ogust 3♠: 4♥ (2+ ♥ fit)",
+    "beschrijving": "Na 2♥ - 2SA - 3♠ (6-krt, 8-9) biedt 2SA-vrager manche 4♥ met 2+ ♥",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3S(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3s-4s",
+    "naam": "2SA-vrager na Ogust 3♠: 4♠ (2+ ♠ fit)",
+    "beschrijving": "Na 2♠ - 2SA - 3♠ (6-krt, 8-9) biedt 2SA-vrager manche 4♠ met 2+ ♠",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3s-3sa",
+    "naam": "2SA-vrager na Ogust 3♠: 3SA (misfit)",
+    "beschrijving": "Na Ogust 3♠ (6-krt, 8-9) biedt 2SA-vrager 3SA bij misfit",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3sa-4h",
+    "naam": "2SA-vrager na Ogust 3SA: 4♥ (3+ ♥ of onevenwichtig)",
+    "beschrijving": "Na 2♥ - 2SA - 3SA (solide AKV) kiest 2SA-vrager 4♥ bij fit of onevenwichtige hand",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3SA(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 } } },
+        { "verdeling": ["ongebalanceerd"] }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3sa-4s",
+    "naam": "2SA-vrager na Ogust 3SA: 4♠ (3+ ♠ of onevenwichtig)",
+    "beschrijving": "Na 2♠ - 2SA - 3SA (solide AKV) kiest 2SA-vrager 4♠ bij fit of onevenwichtige hand",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3SA(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "verdeling": ["ongebalanceerd"] }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ogust-vervolg-na-3sa-pas",
+    "naam": "2SA-vrager na Ogust 3SA: Pas (eindcontract)",
+    "beschrijving": "Na Ogust 3SA (solide AKV 6-kaart) past een evenwichtige 2SA-vrager voor 9 slagen",
+    "familieId": "zwakke-twee-5-6-ogust",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

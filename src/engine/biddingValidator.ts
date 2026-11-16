@@ -153,6 +153,24 @@ function valideerConditie(conditie: BiedConditie | undefined, regelId: string, f
     }
   }
 
+  // Valideer speelslagen bereik
+  if (conditie.speelslagen) {
+    if (conditie.speelslagen.min !== undefined && conditie.speelslagen.max !== undefined) {
+      if (conditie.speelslagen.min > conditie.speelslagen.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig speelslagen-bereik (min > max: min ${conditie.speelslagen.min} > max ${conditie.speelslagen.max}).`);
+      }
+    }
+  }
+
+  // Valideer verliezers bereik
+  if (conditie.verliezers) {
+    if (conditie.verliezers.min !== undefined && conditie.verliezers.max !== undefined) {
+      if (conditie.verliezers.min > conditie.verliezers.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig verliezers-bereik (min > max: min ${conditie.verliezers.min} > max ${conditie.verliezers.max}).`);
+      }
+    }
+  }
+
   // Valideer kleurLengte bereik
   if (conditie.kleurLengte) {
     for (const [kleur, bereik] of Object.entries(conditie.kleurLengte)) {

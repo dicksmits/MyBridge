@@ -209,3 +209,101 @@ export function evaluerenHand(
     kleurlengtes,
   };
 }
+
+const ALLE_KLEUREN: readonly Kleur[] = [
+  Kleur.Schoppen,
+  Kleur.Harten,
+  Kleur.Ruiten,
+  Kleur.Klaveren,
+];
+
+/**
+ * Berekent het aantal verliezers (Losing Trick Count / LTC) van een hand:
+ * - Renonce (0 kaarten): 0 verliezers
+ * - Singleton (1 kaart): 0 verliezers met Aas, anders 1 verliezer
+ * - Doubleton (2 kaarten): 0 met AK, 1 met A of K, anders 2 verliezers
+ * - 3+ kaarten: 3 minus het aantal aanwezige top-3 honneurs (A, K, Q) in die kleur
+ */
+export function berekenVerliezers(hand: Hand): number {
+  if (hand.length === 0) return 0;
+
+  let verliezers = 0;
+  for (const kleur of ALLE_KLEUREN) {
+    const kaarten = hand.filter((k) => k.kleur === kleur);
+    const len = kaarten.length;
+    if (len === 0) continue;
+
+    const rangen = new Set(kaarten.map((k) => normalizeRang(k.rang)));
+    const heeftA = rangen.has(Rang.Aas);
+    const heeftK = rangen.has(Rang.Heer);
+    const heeftQ = rangen.has(Rang.Vrouw);
+
+    if (len === 1) {
+      verliezers += heeftA ? 0 : 1;
+    } else if (len === 2) {
+      if (heeftA && heeftK) verliezers += 0;
+      else if (heeftA || heeftK) verliezers += 1;
+      else verliezers += 2;
+    } else {
+      const top3Aantal = (heeftA ? 1 : 0) + (heeftK ? 1 : 0) + (heeftQ ? 1 : 0);
+      verliezers += 3 - top3Aantal;
+    }
+  }
+  return verliezers;
+}
+
+function berekenSpeelslagenVoorTroef(hand: Hand, troefkleur: Kleur): number {
+  let slagen = 0;
+  for (const kleur of ALLE_KLEUREN) {
+    const kaarten = hand.filter((k) => k.kleur === kleur);
+    const len = kaarten.length;
+    if (len === 0) continue;
+
+    const rangen = new Set(kaarten.map((k) => normalizeRang(k.rang)));
+    const hasA = rangen.has(Rang.Aas);
+    const hasK = rangen.has(Rang.Heer);
+    const hasQ = rangen.has(Rang.Vrouw);
+    const hasJ = rangen.has(Rang.Boer);
+    const has10 = rangen.has(Rang.Tien);
+
+    let kleurSlagen = 0;
+    if (hasA && hasK && hasQ) kleurSlagen = 3;
+    else if (hasA && hasK && hasJ) kleurSlagen = 2.5;
+    else if (hasA && hasK) kleurSlagen = 2;
+    else if (hasA && hasQ && hasJ) kleurSlagen = 2.5;
+    else if (hasA && hasQ) kleurSlagen = 2;
+    else if (hasK && hasQ && (hasJ || has10)) kleurSlagen = 2;
+    else if (hasK && hasQ) kleurSlagen = 1;
+    else if (hasA) kleurSlagen = 1;
+    else if (hasK && len >= 2) kleurSlagen = 0.5;
+    else if (hasQ && hasJ && len >= 3) kleurSlagen = 0.5;
+
+    if (kleur === troefkleur && len > 3 && (hasA || hasK || hasQ || (hasJ && has10))) {
+      kleurSlagen += len - 3;
+    }
+
+    slagen += kleurSlagen;
+  }
+  return slagen;
+}
+
+/**
+ * Berekent de speelslagenkracht (playing tricks) van een hand met de langste (beste) kleur als troefkleur.
+ */
+export function berekenSpeelslagen(hand: Hand): number {
+  if (hand.length === 0) return 0;
+
+  const lengtes = berekenKleurlengtes(hand);
+  const maxLengte = Math.max(...ALLE_KLEUREN.map((k) => lengtes[k]));
+  let maxSlagen = 0;
+
+  for (const kleur of ALLE_KLEUREN) {
+    if (lengtes[kleur] === maxLengte) {
+      const slagen = berekenSpeelslagenVoorTroef(hand, kleur);
+      if (slagen > maxSlagen) {
+        maxSlagen = slagen;
+      }
+    }
+  }
+  return maxSlagen;
+}

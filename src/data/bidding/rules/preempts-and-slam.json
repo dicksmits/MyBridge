@@ -189,59 +189,5 @@
     "bod": "3C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
-  },
-  {
-    "id": "opening-zwakke-2s",
-    "naam": "Zwakke 2♠ Opening (6-kaart, 6-10 HCP)",
-    "beschrijving": "Zwakke twee opening in schoppen met een goede 6-kaart en 6-10 HCP",
-    "familieId": "zwakke-twee",
-    "biedFase": "opening",
-    "prioriteit": 85,
-    "condities": {
-      "hcp": { "min": 6, "max": 10 },
-      "zarPunten": { "max": 25 },
-      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
-      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
-      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
-    },
-    "bod": "2S",
-    "forcingStatus": "non-forcing",
-    "standaardActief": true
-  },
-  {
-    "id": "opening-zwakke-2h",
-    "naam": "Zwakke 2♥ Opening (6-kaart, 6-10 HCP)",
-    "beschrijving": "Zwakke twee opening in harten met een goede 6-kaart en 6-10 HCP",
-    "familieId": "zwakke-twee",
-    "biedFase": "opening",
-    "prioriteit": 84,
-    "condities": {
-      "hcp": { "min": 6, "max": 10 },
-      "zarPunten": { "max": 25 },
-      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
-      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
-      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
-    },
-    "bod": "2H",
-    "forcingStatus": "non-forcing",
-    "standaardActief": true
-  },
-  {
-    "id": "opening-zwakke-2d",
-    "naam": "Zwakke 2♦ Opening (6-kaart, 6-10 HCP)",
-    "beschrijving": "Zwakke twee opening in ruiten met een goede 6-kaart en 6-10 HCP",
-    "familieId": "zwakke-twee",
-    "biedFase": "opening",
-    "prioriteit": 83,
-    "condities": {
-      "hcp": { "min": 6, "max": 10 },
-      "zarPunten": { "max": 25 },
-      "kleurLengte": { "ruiten": { "min": 6, "max": 6 } },
-      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
-      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
-    },
-    "bod": "2D",
-    "forcingStatus": "non-forcing",
-    "standaardActief": true
   }
 ]

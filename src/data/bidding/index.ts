@@ -24,6 +24,8 @@ import lebensohlData from './rules/lebensohl.json';
 import multiLandyData from './rules/multi-landy.json';
 import dontData from './rules/dont.json';
 import muiderbergData from './rules/muiderberg.json';
+import zwakkeTweeData from './rules/zwakke-twee.json';
+import zwakkeTweeOgustData from './rules/zwakke-twee-5-6-ogust.json';
 import rkcbData from './rules/rkcb.json';
 import klassiekBlackwoodData from './rules/klassiek-blackwood.json';
 import avarelliData from './rules/avarelli.json';
@@ -59,6 +61,8 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(multiLandyData as BiedRegel[]),
   ...(dontData as BiedRegel[]),
   ...(muiderbergData as BiedRegel[]),
+  ...(zwakkeTweeData as BiedRegel[]),
+  ...(zwakkeTweeOgustData as BiedRegel[]),
   ...(rkcbData as BiedRegel[]),
   ...(klassiekBlackwoodData as BiedRegel[]),
   ...(avarelliData as BiedRegel[]),

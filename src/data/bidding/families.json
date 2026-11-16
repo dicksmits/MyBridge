@@ -30,15 +30,25 @@
   {
     "id": "zwakke-twee",
     "naam": "Zwakke Twee Openingen",
-    "beschrijving": "Zwakke openingen op 2-niveau in Ruiten, Harten of Schoppen (6-kaart, 6-10 HCP)",
+    "beschrijving": "Zwakke openingen op 2-niveau in Ruiten, Harten of Schoppen (6-kaart, 6-10 HCP) met 2SA vraagbod",
     "categorie": "openings",
+    "exclusieveGroep": "twee-openingen",
     "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-5-6-ogust",
+    "naam": "Zwakke Twee 5/6 + Semiforcing 2♦ & Ogust",
+    "beschrijving": "Semiforcing 2♦ (8-9 speelslagen ♥/♠), zwakke 2♥/2♠ (5/6-kaart, 5-9 HCP, Regel van 2 en 3) en 2SA Ogust",
+    "categorie": "openings",
+    "exclusieveGroep": "twee-openingen",
+    "standaardActief": false
   },
   {
     "id": "muiderberg",
     "naam": "Muiderberg Conventie",
     "beschrijving": "Tweekleurenopening op 2-hoog (5-kaart hoog + 4+ ruiten/klaveren, zwak)",
     "categorie": "openings",
+    "exclusieveGroep": "twee-openingen",
     "standaardActief": false
   },
   {

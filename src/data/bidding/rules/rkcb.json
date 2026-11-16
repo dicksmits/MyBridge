@@ -251,9 +251,60 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-queen-resp-harten-met-5d-5s",
+    "naam": "RKCB Queen Ask Antwoord: 5♠ (wel ♥V + ♠H)",
+    "beschrijving": "Toont ♥V én de ♠H na Queen Ask 5♦",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-harten-met-5d-6c",
+    "naam": "RKCB Queen Ask Antwoord: 6♣ (wel ♥V + ♣H)",
+    "beschrijving": "Toont ♥V én de ♣H na Queen Ask 5♦",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-harten-met-5d-6d",
+    "naam": "RKCB Queen Ask Antwoord: 6♦ (wel ♥V + ♦H)",
+    "beschrijving": "Toont ♥V én de ♦H na Queen Ask 5♦",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-queen-resp-harten-met-5d",
-    "naam": "RKCB Queen Ask Antwoord: 6♥ (met ♥V)",
-    "beschrijving": "Bevestigt ♥V na Queen Ask 5♦ met 6♥",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (wel ♥V, geen buitenheer)",
+    "beschrijving": "Bevestigt ♥V zonder buitenheer na Queen Ask 5♦ met 5SA",
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 99,
@@ -261,8 +312,9 @@
       "heeftTroefVrouw": true,
       "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
-    "bod": "6H",
-    "forcingStatus": "non-forcing",
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
     "standaardActief": true
   },
   {
@@ -281,9 +333,43 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-queen-resp-harten-met-5s-6c",
+    "naam": "RKCB Queen Ask Antwoord: 6♣ (wel ♥V + ♣H)",
+    "beschrijving": "Toont ♥V én de ♣H na Queen Ask 5♠",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-harten-met-5s-6d",
+    "naam": "RKCB Queen Ask Antwoord: 6♦ (wel ♥V + ♦H)",
+    "beschrijving": "Toont ♥V én de ♦H na Queen Ask 5♠",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-queen-resp-harten-met-5s",
-    "naam": "RKCB Queen Ask Antwoord: 5SA (met ♥V)",
-    "beschrijving": "Bevestigt ♥V na Queen Ask 5♠ met 5SA",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (wel ♥V, geen buitenheer)",
+    "beschrijving": "Bevestigt ♥V zonder buitenheer na Queen Ask 5♠ met 5SA",
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 99,
@@ -312,9 +398,77 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-queen-resp-schoppen-met-5h",
+    "naam": "RKCB Queen Ask Antwoord: 5♥ (wel ♠V + ♥H)",
+    "beschrijving": "Toont ♠V én de ♥H na Queen Ask 5♦",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-schoppen-met-6c",
+    "naam": "RKCB Queen Ask Antwoord: 6♣ (wel ♠V + ♣H)",
+    "beschrijving": "Toont ♠V én de ♣H na Queen Ask",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-schoppen-met-6d",
+    "naam": "RKCB Queen Ask Antwoord: 6♦ (wel ♠V + ♦H)",
+    "beschrijving": "Toont ♠V én de ♦H na Queen Ask",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-schoppen-met-6h",
+    "naam": "RKCB Queen Ask Antwoord: 6♥ (wel ♠V + ♥H)",
+    "beschrijving": "Toont ♠V én de ♥H na Queen Ask 5♥",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5H(-PAS)?$"
+    },
+    "bod": "6H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-queen-resp-schoppen-met",
-    "naam": "RKCB Queen Ask Antwoord: 6♠ (met ♠V)",
-    "beschrijving": "Bevestigt ♠V na Queen Ask met 6♠",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (wel ♠V, geen buitenheer)",
+    "beschrijving": "Bevestigt ♠V zonder buitenheer na Queen Ask met 5SA",
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 99,
@@ -322,8 +476,9 @@
       "heeftTroefVrouw": true,
       "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
-    "bod": "6S",
-    "forcingStatus": "non-forcing",
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
     "standaardActief": true
   },
   {
@@ -342,9 +497,43 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-queen-resp-klaveren-met-5h",
+    "naam": "RKCB Queen Ask Antwoord: 5♥ (wel ♣V + ♥H)",
+    "beschrijving": "Toont ♣V én de ♥H na Queen Ask 5♦",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-klaveren-met-5s",
+    "naam": "RKCB Queen Ask Antwoord: 5♠ (wel ♣V + ♠H)",
+    "beschrijving": "Toont ♣V én de ♠H na Queen Ask",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-queen-resp-klaveren-met",
-    "naam": "RKCB Queen Ask Antwoord: 5SA (met ♣V)",
-    "beschrijving": "Bevestigt ♣V na Queen Ask met 5SA",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (wel ♣V, geen toonbare buitenheer)",
+    "beschrijving": "Bevestigt ♣V zonder toonbare buitenheer na Queen Ask met 5SA",
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 99,
@@ -373,9 +562,43 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-queen-resp-ruiten-met-5s",
+    "naam": "RKCB Queen Ask Antwoord: 5♠ (wel ♦V + ♠H)",
+    "beschrijving": "Toont ♦V én de ♠H na Queen Ask 5♥",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-5H(-PAS)?$"
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-ruiten-met-6c",
+    "naam": "RKCB Queen Ask Antwoord: 6♣ (wel ♦V + ♣H)",
+    "beschrijving": "Toont ♦V én de ♣H na Queen Ask 5♥",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
+      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-5H(-PAS)?$"
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-queen-resp-ruiten-met",
-    "naam": "RKCB Queen Ask Antwoord: 5SA (met ♦V)",
-    "beschrijving": "Bevestigt ♦V na Queen Ask 5♥ met 5SA",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (wel ♦V, geen toonbare buitenheer)",
+    "beschrijving": "Bevestigt ♦V zonder toonbare buitenheer na Queen Ask 5♥ met 5SA",
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 99,

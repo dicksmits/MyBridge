@@ -113,13 +113,33 @@
   {
     "id": "klassiek-blackwood-5sa-vraag",
     "naam": "Klassiek Blackwood 5SA (Heren-vraag)",
-    "beschrijving": "5SA vraagt om het aantal Heren na 4SA Blackwood",
+    "beschrijving": "5SA vraagt om het aantal Heren na 4SA Blackwood indien alle 4 Azen aanwezig zijn",
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 96,
     "condities": {
       "hcp": { "min": 19, "max": 37 },
-      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?$"
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$",
+          "anyOf": [
+            { "aantalAzen": { "min": 0, "max": 0 } },
+            { "aantalAzen": { "min": 4, "max": 4 } }
+          ]
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$",
+          "aantalAzen": { "min": 3, "max": 3 }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$",
+          "aantalAzen": { "min": 2, "max": 2 }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$",
+          "aantalAzen": { "min": 1, "max": 1 }
+        }
+      ]
     },
     "bod": "5SA",
     "alert": true,

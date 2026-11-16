@@ -321,5 +321,11 @@ Status: actief
 Bron: sessie 145
 Besluit: Backwards-compatibility voor `actieveFamilies["blackwood-rkc"]` in `isFamilieActiefVoorSysteem` afgehandeld zonder opgeslagen gebruikersprofielen destructief te herschrijven.
 Reden: bestaande gebruikerssystemen in `localStorage` of geëxporteerde JSON-bestanden blijven direct foutloos werken als RKCB.
+
+### BID-S146-1
+Status: actief
+Bron: sessie 146
+Besluit: `zwakke-twee`, `zwakke-twee-5-6-ogust` en `muiderberg` ondergebracht in `exclusieveGroep: "twee-openingen"` terwijl `sterke-2klaver` onafhankelijk blijft.
+Reden: voorkomt botsende 2♦/2♥/2♠-afspraken en maakt éénklikswissel mogelijk tussen de drie 2-openingstijlen.
 <!-- END GENERATED DECISIONS -->
 
