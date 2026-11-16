@@ -93,5 +93,11 @@ Status: actief
 Bron: sessie 143
 Besluit: Zowel `publish: []` (configuratie) als `--publish never` (CLI-vlag) worden gehanteerd.
 Reden: dubbele borging dat lokale en CI-testbuilds nooit een GitHub Release proberen aan te maken of `GH_TOKEN` vereisen.
+
+### PRC-S144-1
+Status: actief
+Bron: sessie 144
+Besluit: Engelse en Franse documentatie aangeboden als aparte bestanden `README.en.md` en `README.fr.md` naast het Nederlandstalige `README.md`, gekoppeld via een taalbalk bovenaan.
+Reden: volgt de standaard GitHub-conventie en houdt elke taalversie overzichtelijk en leesbaar zonder één lang meertalig document.
 <!-- END GENERATED DECISIONS -->
 

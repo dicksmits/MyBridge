@@ -1,5 +1,7 @@
 # MyBridge
 
+[Nederlands](README.md) | [English](README.en.md) | [Français](README.fr.md)
+
 Een modern, professioneel bridge-systeem in zuiver TypeScript, ontworpen als geavanceerde trainings- en speelomgeving voor zowel menselijke spelers als robots.
 
 ## Status
@@ -25,6 +27,17 @@ Een client-side bridgeplatform dat de kloof overbrugt tussen een technische engi
 - Geen commerciële online bridge-dienst (zoals BBO of Stepbridge, hoewel de architectuur hierop is voorbereid).
 
 - Geen ondersteunde productiesoftware met garanties; primair gebouwd voor educatieve en serieuze trainingsdoeleinden.
+
+## Snelstart & Desktop
+
+```bash
+npm install
+npm run dev        # Start lokale webserver op http://localhost:3000
+npm run build      # Bouwt productie-bundel in dist/
+npm test           # Draait alle unit- en integratietests
+```
+
+Voor zelfstandige desktop-builds (Linux AppImage, Windows portable, macOS `.zip`) zie `docs/DESKTOP_BUILD.md`.
 
 ## Ontwikkeling & Architectuur
 
