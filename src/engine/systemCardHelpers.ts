@@ -20,7 +20,7 @@ import {
   ALLE_BASIS_REGELS,
   resolveBiedSysteemRegels,
 } from '../data/bidding';
-import { voegSysteemRegelsSamen } from './jsonBiddingEngine';
+import { voegSysteemRegelsSamen, isFamilieActiefVoorSysteem } from './jsonBiddingEngine';
 import {
   getActiefJsonSysteem,
   getActiefSysteemIdNZ,
@@ -103,7 +103,7 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     id: 'slem-bieden',
     titelSleutel: 'systeemkaart.hoofdstuk5Titel',
     subtitelSleutel: 'systeemkaart.hoofdstuk5Subtitel',
-    familieIds: ['blackwood-rkc', 'gerber', 'gemengde-cuebids'],
+    familieIds: ['rkcb', 'klassiek-blackwood', 'avarelli', 'gerber', 'gemengde-cuebids'],
     customCategorieen: ['slem', 'slemconventies'],
   },
   {
@@ -214,17 +214,17 @@ export function berekenSysteemKarakteristiek(
     ? t('biedsysteem.vierKaartHoogLabel', undefined, taal)
     : t('biedsysteem.vijfKaartHoogLabel', undefined, taal);
 
-  const isActief = (famId: string, standaard = false): boolean =>
-    profiel.actieveFamilies[famId] ?? standaard;
+  const isActief = (famId: string): boolean =>
+    isFamilieActiefVoorSysteem(profiel, famId, ALLE_BASIS_FAMILIES);
 
   const tweeDelen: string[] = [];
-  if (isActief('sterke-2klaver', true)) {
+  if (isActief('sterke-2klaver')) {
     tweeDelen.push(`${formatBod('2C', taal)} ${t('biedsysteem.sterkKort', undefined, taal)}`);
   }
-  if (isActief('muiderberg', false)) {
+  if (isActief('muiderberg')) {
     tweeDelen.push(`Muiderberg ${formatBod('2H', taal)}/${formatBod('2S', taal)}`);
   }
-  if (isActief('zwakke-twee', true)) {
+  if (isActief('zwakke-twee')) {
     tweeDelen.push(
       `${t('biedsysteem.zwakkeKort', undefined, taal)} ${formatBod('2D', taal)}/${formatBod('2H', taal)}/${formatBod('2S', taal)}`
     );
@@ -233,16 +233,26 @@ export function berekenSysteemKarakteristiek(
     tweeDelen.join(' · ') || t('biedsysteem.natuurlijkKort', undefined, taal);
 
   const conventies: string[] = [];
-  if (isActief('stayman', true)) conventies.push('Stayman');
-  if (isActief('jacoby-transfers', true)) conventies.push('Jacoby');
-  if (isActief('vierde-kleur', false)) {
+  if (isActief('stayman')) conventies.push('Stayman');
+  if (isActief('jacoby-transfers')) conventies.push('Jacoby');
+  if (isActief('vierde-kleur')) {
     conventies.push(t('biedsysteem.vierdeKleurKort', undefined, taal));
   }
-  if (isActief('multi-landy', false)) conventies.push('Multi-Landy');
-  if (isActief('dont', false)) conventies.push('DONT');
-  if (isActief('lebensohl', false)) conventies.push('Lebensohl');
-  if (isActief('blackwood-rkc', true)) conventies.push('RKC 1430');
-  if (isActief('gerber', true)) conventies.push(`Gerber ${formatBod('4C', taal)}`);
+  if (isActief('multi-landy')) conventies.push('Multi-Landy');
+  if (isActief('dont')) conventies.push('DONT');
+  if (isActief('lebensohl')) conventies.push('Lebensohl');
+  if (isActief('rkcb')) {
+    const rkcbVariant = profiel.familieKeuzes?.['rkcb']?.variant ?? '1430';
+    conventies.push(`RKCB ${rkcbVariant}`);
+  }
+  if (isActief('klassiek-blackwood')) {
+    conventies.push('Klassiek Blackwood');
+  }
+  if (isActief('avarelli')) {
+    const avarelliVariant = profiel.familieKeuzes?.['avarelli']?.variant ?? '3041';
+    conventies.push(`Avarelli ${avarelliVariant}`);
+  }
+  if (isActief('gerber')) conventies.push(`Gerber ${formatBod('4C', taal)}`);
 
   for (const customFam of profiel.customFamilies ?? []) {
     if (profiel.actieveFamilies[customFam.id] ?? customFam.standaardActief) {
@@ -353,9 +363,10 @@ export function bouwSysteemkaartPdfData(
   const disabledSet = new Set(profiel.disabledRuleIds ?? []);
   const uitkomenEnSignaleren = bepaalStandaardUitkomenEnSignaleren(profiel);
 
+  const alleSysteemFamilies = haalAlleSysteemFamiliesOp(profiel);
   const hoofdstukken: SysteemkaartPdfHoofdstuk[] = SYSTEEMKAART_HOOFDSTUKKEN.map((h) => {
     const fams = haalFamiliesVoorHoofdstuk(profiel, h).map<SysteemkaartPdfFamilieItem>((fam) => {
-      const actief = profiel.actieveFamilies[fam.id] ?? fam.standaardActief;
+      const actief = isFamilieActiefVoorSysteem(profiel, fam.id, alleSysteemFamilies);
       const famRegels = alleRegels
         .filter((r) => r.familieId === fam.id && !disabledSet.has(r.id))
         .map<SysteemkaartPdfRegelItem>((r) => ({
@@ -640,4 +651,32 @@ export function verwijderEigenSysteemVeilig(
   if (getActiefJsonSysteem().id === systeemId) {
     setActiefJsonSysteem(STANDAARD_FALLBACK_SYSTEEM_ID);
   }
+}
+
+/**
+ * Werkt een familie-optiekeuze (zoals `variant`: "1430" | "3041") bij in `profiel.familieKeuzes`.
+ * Slaat bij een eigen systeemprofiel het resultaat op in UserBiddingSystemStore.
+ */
+export function wisselFamilieOptieInProfiel(
+  profiel: BiedSysteemProfiel,
+  familieId: string,
+  optieKey: string,
+  waarde: string,
+  store: UserBiddingSystemStore = userBiddingSystemStore
+): BiedSysteemProfiel {
+  const bijgewerkt: BiedSysteemProfiel = {
+    ...profiel,
+    familieKeuzes: {
+      ...(profiel.familieKeuzes ?? {}),
+      [familieId]: {
+        ...(profiel.familieKeuzes?.[familieId] ?? {}),
+        [optieKey]: waarde,
+      },
+    },
+  };
+
+  if (!isStandaardBiedSysteem(profiel)) {
+    return store.slaGebruikersSysteemOp(bijgewerkt);
+  }
+  return bijgewerkt;
 }

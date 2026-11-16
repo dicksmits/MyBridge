@@ -11,7 +11,7 @@ import type {
   ValidatieResultaat,
 } from '../../engine/biddingSchema';
 import { valideerBiedSysteemData } from '../../engine/biddingValidator';
-import { voegSysteemRegelsSamen } from '../../engine/jsonBiddingEngine';
+import { voegSysteemRegelsSamen, isFamilieActiefVoorSysteem } from '../../engine/jsonBiddingEngine';
 
 import familiesData from './families.json';
 import openingsData from './rules/openings.json';
@@ -24,6 +24,10 @@ import lebensohlData from './rules/lebensohl.json';
 import multiLandyData from './rules/multi-landy.json';
 import dontData from './rules/dont.json';
 import muiderbergData from './rules/muiderberg.json';
+import rkcbData from './rules/rkcb.json';
+import klassiekBlackwoodData from './rules/klassiek-blackwood.json';
+import avarelliData from './rules/avarelli.json';
+import gerberData from './rules/gerber.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -55,6 +59,10 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(multiLandyData as BiedRegel[]),
   ...(dontData as BiedRegel[]),
   ...(muiderbergData as BiedRegel[]),
+  ...(rkcbData as BiedRegel[]),
+  ...(klassiekBlackwoodData as BiedRegel[]),
+  ...(avarelliData as BiedRegel[]),
+  ...(gerberData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
@@ -92,8 +100,7 @@ export function resolveBiedSysteemRegels(
   const effectieveRegels = alleRegels.filter((regel) => {
     if (disabledSet.has(regel.id)) return false;
     if (!regel.standaardActief && !customIds.has(regel.id)) return false;
-    const familieActief = profiel.actieveFamilies[regel.familieId] ?? true;
-    return familieActief;
+    return isFamilieActiefVoorSysteem(profiel, regel.familieId, basisFamilies);
   });
 
   return {

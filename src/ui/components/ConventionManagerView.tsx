@@ -26,6 +26,7 @@ import {
   berekenSysteemKarakteristiek,
   bouwSysteemkaartPdfData,
   bepaalStandaardUitkomenEnSignaleren,
+  haalAlleSysteemFamiliesOp,
   haalFamiliesVoorHoofdstuk,
   maakOfBewerkCustomFamilieInProfiel,
   verwijderCustomFamilieUitProfiel,
@@ -33,6 +34,7 @@ import {
   verwijderCustomRegelUitProfiel,
   werkSysteemMetadataBijInProfiel,
   verwijderEigenSysteemVeilig,
+  wisselFamilieOptieInProfiel,
   type DetailTabId,
 } from '../../engine/systemCardHelpers';
 import { useTranslation } from '../../i18n';
@@ -50,6 +52,7 @@ export {
   verwijderCustomRegelUitProfiel,
   werkSysteemMetadataBijInProfiel,
   verwijderEigenSysteemVeilig,
+  wisselFamilieOptieInProfiel,
 };
 
 export type KleurNaam = 'klaveren' | 'ruiten' | 'harten' | 'schoppen';
@@ -63,7 +66,10 @@ import {
   UserBiddingSystemStore,
   userBiddingSystemStore,
 } from '../../storage/userBiddingSystemStore';
-import { voegSysteemRegelsSamen } from '../../engine/jsonBiddingEngine';
+import {
+  voegSysteemRegelsSamen,
+  isFamilieActiefVoorSysteem,
+} from '../../engine/jsonBiddingEngine';
 import {
   Settings2,
   ShieldCheck,
@@ -128,8 +134,15 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     nummer: 5,
     id: 'slembieden',
     titel: 'Slembieden',
-    subtitel: 'Blackwood / RKC 1430, Gerber 4♣, Kwantitatieve 4SA en Gemengde Cuebids',
-    familieIds: ['blackwood-rkc', 'gerber', 'kwantitatief-4sa', 'gemengde-cuebids'],
+    subtitel: 'RKCB 4SA, Klassiek Blackwood, Avarelli 4SA, Gerber 4♣, Kwantitatieve 4SA en Gemengde Cuebids',
+    familieIds: [
+      'rkcb',
+      'klassiek-blackwood',
+      'avarelli',
+      'gerber',
+      'kwantitatief-4sa',
+      'gemengde-cuebids',
+    ],
   },
 ] as const;
 
@@ -145,10 +158,11 @@ export interface SysteemConflict {
  */
 export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): SysteemConflict[] {
   const conflicten: SysteemConflict[] = [];
-  const isActief = (famId: string, standaard = false): boolean =>
-    profiel.actieveFamilies[famId] ?? standaard;
+  const alleFamilies = haalAlleSysteemFamiliesOp(profiel);
+  const isActief = (famId: string): boolean =>
+    isFamilieActiefVoorSysteem(profiel, famId, alleFamilies);
 
-  if (isActief('multi-landy', true) && isActief('dont', false)) {
+  if (isActief('multi-landy') && isActief('dont')) {
     conflicten.push({
       id: 'conflict-1sa-verdediging',
       titel: 'Conflict bij verdediging tegen 1SA: Multi-Landy én DONT actief',
@@ -158,7 +172,7 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
     });
   }
 
-  if (isActief('zwakke-twee', true) && isActief('muiderberg', false)) {
+  if (isActief('zwakke-twee') && isActief('muiderberg')) {
     conflicten.push({
       id: 'conflict-2-openingen',
       titel: 'Overlap op 2-niveau: Zwakke Twee én Muiderberg actief',
@@ -170,7 +184,7 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
 
   const disabled = new Set(profiel.disabledRuleIds ?? []);
   if (
-    isActief('opening-1sa', true) &&
+    isActief('opening-1sa') &&
     !disabled.has('opening-1sa-15-17') &&
     !disabled.has('opening-1sa-12-14')
   ) {
@@ -180,6 +194,20 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
       uitleg:
         'Zowel de sterke 1SA (15–17 HCP) als de zwakke 1SA (12–14 HCP) staan actief zonder uitschakeling in disabledRuleIds.',
       betrokkenFamilies: ['opening-1sa'],
+    });
+  }
+
+  const actieveAzenFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'azen-vragen' && isActief(f.id)
+  );
+  if (actieveAzenFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-azen-vragen',
+      titel: 'Conflict bij slem-azenvraag: meerdere 4SA-conventies tegelijk actief',
+      uitleg: `Meerdere exclusieve azenvraag-conventies staan actief (${actieveAzenFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Schakel er één aan voor eenduidige 4SA/5SA-antwoorden.`,
+      betrokkenFamilies: actieveAzenFamilies.map((f) => f.id),
     });
   }
 
@@ -316,12 +344,24 @@ export function wisselFamilieInProfiel(
   actief: boolean,
   store: UserBiddingSystemStore = userBiddingSystemStore
 ): BiedSysteemProfiel {
+  const alleFamilies = haalAlleSysteemFamiliesOp(profiel);
+  const doelFamilie = alleFamilies.find((f) => f.id === familieId);
+  const nieuweActieveFamilies: Record<string, boolean> = {
+    ...profiel.actieveFamilies,
+    [familieId]: actief,
+  };
+
+  if (actief && doelFamilie?.exclusieveGroep) {
+    for (const andere of alleFamilies) {
+      if (andere.exclusieveGroep === doelFamilie.exclusieveGroep && andere.id !== familieId) {
+        nieuweActieveFamilies[andere.id] = false;
+      }
+    }
+  }
+
   const bijgewerkt: BiedSysteemProfiel = {
     ...profiel,
-    actieveFamilies: {
-      ...profiel.actieveFamilies,
-      [familieId]: actief,
-    },
+    actieveFamilies: nieuweActieveFamilies,
   };
 
   if (!profiel.isReadOnly && !profiel.isStandaard && !profiel.ingebouwd) {
@@ -625,7 +665,8 @@ export function ConventionManagerView({
   };
 
   const handleToggleJsonFamilie = (familieId: string) => {
-    const huidigeStatus = jsonSysteem.actieveFamilies[familieId] ?? true;
+    const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
+    const huidigeStatus = isFamilieActiefVoorSysteem(jsonSysteem, familieId, alleFamilies);
     try {
       const geüpdatet = wisselFamilieInProfiel(jsonSysteem, familieId, !huidigeStatus);
       verversEigenSystemen();
@@ -633,6 +674,17 @@ export function ConventionManagerView({
       setActiefJsonSysteem(geüpdatet);
     } catch (err) {
       setImportFout(err instanceof Error ? err.message : 'Wijzigen van familie mislukt.');
+    }
+  };
+
+  const handleWisselFamilieOptie = (familieId: string, optieKey: string, waarde: string) => {
+    try {
+      const geüpdatet = wisselFamilieOptieInProfiel(jsonSysteem, familieId, optieKey, waarde);
+      verversEigenSystemen();
+      setJsonSysteem(geüpdatet);
+      setActiefJsonSysteem(geüpdatet);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Wijzigen van optie mislukt.');
     }
   };
 
@@ -749,8 +801,10 @@ export function ConventionManagerView({
   };
 
   const handleOpenSysteemDetail = (profiel: BiedSysteemProfiel, tab?: DetailTabId) => {
-    synchroniseerActiefProfiel(profiel);
-    setKloonNaam(`${profiel.naam} (Kopie)`);
+    const huidigActief = getActiefJsonSysteem();
+    const teOpenen = huidigActief.id === profiel.id ? huidigActief : profiel;
+    synchroniseerActiefProfiel(teOpenen);
+    setKloonNaam(`${teOpenen.naam} (Kopie)`);
     setToonPrintWeergave(false);
     setBevestigVerwijderId(null);
     setKloonDoelId(null);
@@ -1582,7 +1636,8 @@ export function ConventionManagerView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {haalFamiliesVoorHoofdstuk(jsonSysteem, huidigHoofdstuk).map((jf) => {
-                  const actief = jsonSysteem.actieveFamilies[jf.id] ?? jf.standaardActief;
+                  const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
+                  const actief = isFamilieActiefVoorSysteem(jsonSysteem, jf.id, alleFamilies);
                   const familieRegels = samengevoegdeSysteemRegels.filter(
                     (r) => r.familieId === jf.id
                   );
@@ -1641,6 +1696,39 @@ export function ConventionManagerView({
                           </button>
                         </div>
                       </div>
+
+                      {jf.opties && Object.keys(jf.opties).length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {Object.entries(jf.opties).map(([optieKey, optieDef]) => {
+                            const huidigeKeuze =
+                              jsonSysteem.familieKeuzes?.[jf.id]?.[optieKey] ?? optieDef.standaard;
+                            return (
+                              <label
+                                key={optieKey}
+                                className="flex items-center gap-1.5 text-[11px] text-slate-300"
+                              >
+                                <span className="text-slate-400">
+                                  {resolveBiedTekst(optieDef.label, taal)}:
+                                </span>
+                                <select
+                                  data-testid={`json-familie-optie-${jf.id}-${optieKey}`}
+                                  value={huidigeKeuze}
+                                  onChange={(e) =>
+                                    handleWisselFamilieOptie(jf.id, optieKey, e.target.value)
+                                  }
+                                  className="bg-slate-950 border border-slate-700 text-white text-[11px] rounded px-2 py-0.5 cursor-pointer"
+                                >
+                                  {optieDef.keuzes.map((keuze) => (
+                                    <option key={keuze} value={keuze}>
+                                      {keuze}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
 
                       {open && familieRegels.length > 0 && (
                         <div className="pt-2 border-t border-slate-800 space-y-1.5">
@@ -2080,9 +2168,10 @@ export function ConventionManagerView({
                 </div>
                 <ul className="space-y-1 text-slate-300">
                   {fase.familieIds.map((fid) => {
-                    const fam = ALLE_BASIS_FAMILIES.find((f) => f.id === fid);
+                    const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
+                    const fam = alleFamilies.find((f) => f.id === fid);
                     if (!fam) return null;
-                    const aan = jsonSysteem.actieveFamilies[fid] ?? fam.standaardActief;
+                    const aan = isFamilieActiefVoorSysteem(jsonSysteem, fid, alleFamilies);
                     return (
                       <li key={fid} className="flex items-center justify-between gap-2">
                         <span>{resolveBiedTekst(fam.naam)}</span>
@@ -2171,7 +2260,8 @@ export function ConventionManagerView({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {faseFamilies.map((jf) => {
-                    const actief = jsonSysteem.actieveFamilies[jf.id] ?? jf.standaardActief;
+                    const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
+                    const actief = isFamilieActiefVoorSysteem(jsonSysteem, jf.id, alleFamilies);
                     const familieRegels = samengevoegdeSysteemRegels.filter(
                       (r) => r.familieId === jf.id
                     );
@@ -2230,6 +2320,39 @@ export function ConventionManagerView({
                             </button>
                           </div>
                         </div>
+
+                        {jf.opties && Object.keys(jf.opties).length > 0 && (
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {Object.entries(jf.opties).map(([optieKey, optieDef]) => {
+                              const huidigeKeuze =
+                                jsonSysteem.familieKeuzes?.[jf.id]?.[optieKey] ?? optieDef.standaard;
+                              return (
+                                <label
+                                  key={optieKey}
+                                  className="flex items-center gap-1.5 text-[11px] text-slate-300"
+                                >
+                                  <span className="text-slate-400">
+                                    {resolveBiedTekst(optieDef.label, taal)}:
+                                  </span>
+                                  <select
+                                    data-testid={`json-familie-optie-${jf.id}-${optieKey}`}
+                                    value={huidigeKeuze}
+                                    onChange={(e) =>
+                                      handleWisselFamilieOptie(jf.id, optieKey, e.target.value)
+                                    }
+                                    className="bg-slate-950 border border-slate-700 text-white text-[11px] rounded px-2 py-0.5 cursor-pointer"
+                                  >
+                                    {optieDef.keuzes.map((keuze) => (
+                                      <option key={keuze} value={keuze}>
+                                        {keuze}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        )}
 
                         {open && familieRegels.length > 0 && (
                           <div className="pt-2 border-t border-slate-800 space-y-2">

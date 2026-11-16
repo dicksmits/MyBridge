@@ -20,3 +20,8 @@ Het Biedsystemen-scherm (`src/ui/components/ConventionManagerView.tsx`) biedt na
   - `maakOfBewerkCustomRegelInProfiel` / `verwijderCustomRegelUitProfiel` beheren `BiedSysteem.customRules` (inclusief `kleurLengte`, `biedverloopPatroon`, `alert`, `prioriteit` en meertalige velden).
   - `valideerBiedSysteemData` (`src/engine/biddingValidator.ts`) valideert zowel basisfamilies als `systeem.customFamilies`.
 - **Veilig verwijderen (`verwijderEigenSysteemVeilig`)**: Verwijdert gebruikerssystemen via `UserBiddingSystemStore` (standaardsystemen blijven beschermd) en zet actieve NZ/OW-verwijzingen veilig terug op `nbb-biedermeijer-groen`.
+- **Universele slem-conventies & variantkiezer (`slem-bieden`, Sessie 145)**:
+  - Hoofdstuk 5 (`slem-bieden`) groepeert vier losse slem-conventiefamilies: `rkcb` (1430/3041, Queen Ask, 5SA King Ask), `klassiek-blackwood` (4SA/5SA), `avarelli` (3041/1430 inclusief troef-Heer bij 2 Azen) en `gerber` (onafhankelijke toggle voor 4♣/5♣ na directe SA-openingen of SA-herbiedingen).
+  - `rkcb`, `klassiek-blackwood` en `avarelli` delen `exclusieveGroep: "azen-vragen"`: inschakelen van één optie via `wisselFamilieInProfiel` schakelt de overige uit; `detecteerSysteemConflicten` waarschuwt bij dubbele activatie.
+  - `wisselFamilieOptieInProfiel` bewaart variantkeuzes (zoals `1430` vs. `3041`) in `BiedSysteem.familieKeuzes`.
+

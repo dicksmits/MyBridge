@@ -71,6 +71,10 @@ export interface BiedConditie {
   zarPunten?: BereikConditie;
   aantalAzen?: BereikConditie;
   aantalHeren?: BereikConditie;
+  keycards?: BereikConditie;
+  heeftTroefHeer?: boolean;
+  heeftTroefVrouw?: boolean;
+  familieOptie?: Record<string, string>;
   verdeling?: string[]; // Bijv. ["4333", "4432", "5332"] of "gebalanceerd" / "ongebalanceerd"
   kleurLengte?: Partial<Record<Kleur | string, BereikConditie>>;
   honourKwaliteit?: Partial<Record<Kleur | string, { minHonneurs?: number; vereistePlaatjes?: string[] }>>;
@@ -111,6 +115,7 @@ export interface BiedFamilie {
   naam: BiedTekstVeld;
   beschrijving?: BiedTekstVeld;
   categorie?: string;
+  exclusieveGroep?: string;
   standaardActief: boolean;
   opties?: Record<string, BiedFamilieOptie>;
 }

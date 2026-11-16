@@ -1122,7 +1122,13 @@ function bridgeBiedSysteemDefinitieNaarJson(
     } else if (fam.id === 'informatiedoublet' || fam.id === 'nbb_informatiedoublet') {
       actieveFamilies['informatiedoublet'] = fam.ingeschakeld;
     } else if (fam.id === 'slemconventies' || fam.id === 'blackwood-rkc') {
-      actieveFamilies['blackwood-rkc'] = fam.ingeschakeld;
+      if (!fam.ingeschakeld) {
+        actieveFamilies['rkcb'] = false;
+        actieveFamilies['klassiek-blackwood'] = false;
+        actieveFamilies['avarelli'] = false;
+      }
+    } else if (fam.id === 'rkcb' || fam.id === 'klassiek-blackwood' || fam.id === 'avarelli') {
+      actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id === 'gerber') {
       actieveFamilies['gerber'] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {

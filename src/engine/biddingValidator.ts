@@ -144,6 +144,15 @@ function valideerConditie(conditie: BiedConditie | undefined, regelId: string, f
     }
   }
 
+  // Valideer keycards bereik
+  if (conditie.keycards) {
+    if (conditie.keycards.min !== undefined && conditie.keycards.max !== undefined) {
+      if (conditie.keycards.min > conditie.keycards.max) {
+        fouten.push(`Regel "${regelId}": Ongeldig keycards-bereik (min > max: min ${conditie.keycards.min} > max ${conditie.keycards.max}).`);
+      }
+    }
+  }
+
   // Valideer kleurLengte bereik
   if (conditie.kleurLengte) {
     for (const [kleur, bereik] of Object.entries(conditie.kleurLengte)) {

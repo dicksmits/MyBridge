@@ -50,17 +50,48 @@
   },
   {
     "id": "gerber",
-    "naam": "Gerber Azenvraag",
-    "beschrijving": "4♣ azenvraag na een Sans Atout opening of herbieding",
+    "naam": "Gerber Azenvraag (4♣ / 5♣)",
+    "beschrijving": "4♣ azenvraag en 5♣ herenvraag na een Sans Atout opening of herbieding",
     "categorie": "slam",
     "standaardActief": true
   },
   {
-    "id": "blackwood-rkc",
-    "naam": "Blackwood / RKC 1430",
-    "beschrijving": "4SA azenvraag voor slemcontracten",
+    "id": "rkcb",
+    "naam": "RKCB 4SA (Roman Key Card Blackwood)",
+    "beschrijving": "4SA keycard-vraag (4 Azen + troef-Heer) met keuze uit 1430 of 3041, Queen Ask en 5SA Heren-vraag",
     "categorie": "slam",
-    "standaardActief": true
+    "exclusieveGroep": "azen-vragen",
+    "standaardActief": true,
+    "opties": {
+      "variant": {
+        "label": "Antwoordschema",
+        "keuzes": ["1430", "3041"],
+        "standaard": "1430"
+      }
+    }
+  },
+  {
+    "id": "klassiek-blackwood",
+    "naam": "Klassiek Blackwood (4SA / 5SA)",
+    "beschrijving": "Klassieke 4SA azenvraag (0/4, 1, 2, 3 Azen) en 5SA herenvraag (0/4, 1, 2, 3 Heren)",
+    "categorie": "slam",
+    "exclusieveGroep": "azen-vragen",
+    "standaardActief": false
+  },
+  {
+    "id": "avarelli",
+    "naam": "Avarelli 4SA",
+    "beschrijving": "4SA azenvraag (5♣/5♦ = 0/3 of 1/4 Azen, 5♥/5♠ = 2 Azen zonder/mét troef-Heer) en 5SA herenvraag",
+    "categorie": "slam",
+    "exclusieveGroep": "azen-vragen",
+    "standaardActief": false,
+    "opties": {
+      "variant": {
+        "label": "Antwoordschema",
+        "keuzes": ["3041", "1430"],
+        "standaard": "3041"
+      }
+    }
   },
   {
     "id": "volgbieden",

@@ -1,0 +1,168 @@
+[
+  {
+    "id": "gerber-4c-sa",
+    "naam": "4♣ Gerber Azenvraag na SA",
+    "beschrijving": "Gerber 4♣: Azen-vraagbod direct na 1SA/2SA-opening of SA-herbieding",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*((1SA|2SA)|((1C|1R|1D|1H|1S)(-PAS)?-(1R|1D|1H|1S|1SA|2C|2R|2D|2H)(-PAS)?-(1SA|2SA))|(2C(-PAS)?-(2R|2D)(-PAS)?-2SA))(-PAS)?$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4d-azen",
+    "naam": "Gerber Antwoord: 4♦ (0 of 4 Azen)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4♦ toont 0 of 4 Azen",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "anyOf": [
+        { "aantalAzen": { "min": 0, "max": 0 } },
+        { "aantalAzen": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4h-azen",
+    "naam": "Gerber Antwoord: 4♥ (1 Aas)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4♥ toont 1 Aas",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "aantalAzen": { "min": 1, "max": 1 }
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4s-azen",
+    "naam": "Gerber Antwoord: 4♠ (2 Azen)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4♠ toont 2 Azen",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "aantalAzen": { "min": 2, "max": 2 }
+    },
+    "bod": "4S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-4sa-azen",
+    "naam": "Gerber Antwoord: 4SA (3 Azen)",
+    "beschrijving": "Antwoord op 4♣ Gerber: 4SA toont 3 Azen",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?$",
+      "aantalAzen": { "min": 3, "max": 3 }
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-5c-heren",
+    "naam": "5♣ Gerber Heren-vraag na 4♣",
+    "beschrijving": "Gerber 5♣: vraagt naar het aantal Heren na 4♣ azenvraag",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?-(4R|4D|4H|4S|4SA)(-PAS)?$"
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-5d-heren",
+    "naam": "Gerber Heren-antwoord: 5♦ (0 of 4 Heren)",
+    "beschrijving": "Antwoord op 5♣ Gerber: 5♦ toont 0 of 4 Heren",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?-(4R|4D|4H|4S|4SA)(-PAS)?-5C(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 0, "max": 0 } },
+        { "aantalHeren": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-5h-heren",
+    "naam": "Gerber Heren-antwoord: 5♥ (1 Heer)",
+    "beschrijving": "Antwoord op 5♣ Gerber: 5♥ toont 1 Heer",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?-(4R|4D|4H|4S|4SA)(-PAS)?-5C(-PAS)?$",
+      "aantalHeren": { "min": 1, "max": 1 }
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-5s-heren",
+    "naam": "Gerber Heren-antwoord: 5♠ (2 Heren)",
+    "beschrijving": "Antwoord op 5♣ Gerber: 5♠ toont 2 Heren",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?-(4R|4D|4H|4S|4SA)(-PAS)?-5C(-PAS)?$",
+      "aantalHeren": { "min": 2, "max": 2 }
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "gerber-5sa-heren",
+    "naam": "Gerber Heren-antwoord: 5SA (3 Heren)",
+    "beschrijving": "Antwoord op 5♣ Gerber: 5SA toont 3 Heren",
+    "familieId": "gerber",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(.*-)?(1SA|2SA)(-PAS)?-4C(-PAS)?-(4R|4D|4H|4S|4SA)(-PAS)?-5C(-PAS)?$",
+      "aantalHeren": { "min": 3, "max": 3 }
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

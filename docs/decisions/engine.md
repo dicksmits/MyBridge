@@ -210,5 +210,11 @@ Status: actief
 Bron: sessie 137
 Besluit: `customFamilies` en `uitkomenEnSignaleren` zijn optioneel toegevoegd aan `BiedSysteem` en meegevalideerd in `valideerBiedSysteemData` / `UserBiddingSystemStore`.
 Reden: bestaande opgeslagen gebruikersprofielen blijven zonder migratie compatibel terwijl eigen conventiefamilies direct in de biedmotor werken.
+
+### ENG-S145-1
+Status: actief
+Bron: sessie 145
+Besluit: `bepaalVastgesteldeTroef` stopt vóór het eerste 4SA/5SA-bod bij het afleiden van de troefkleur uit het biedverloop.
+Reden: voorkomt dat keycard-antwoorden als 5♦ of 5♥ de eerder vastgestelde troefkleur overschrijven.
 <!-- END GENERATED DECISIONS -->
 

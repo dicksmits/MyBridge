@@ -1,0 +1,274 @@
+[
+  {
+    "id": "avarelli-4sa",
+    "naam": "4SA Avarelli (Azen + troef-Heer bij 2 Azen)",
+    "beschrijving": "4SA Avarelli azenvraag (3041 of 1430) na bewezen troef-fit",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "anyOf": [
+        {
+          "hcp": { "min": 17, "max": 37 },
+          "biedverloopPatroon": "^(PAS-)*(1H|1S|2H|2S|3H|3S|4H|4S)(-PAS)?-(4H|4S)(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 15, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?-(3R|3D)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" }
+          ]
+        },
+        {
+          "hcp": { "min": 20, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-2S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-2S(-PAS)?$" }
+          ]
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-3041-5c",
+    "naam": "Avarelli 3041 Antwoord: 5♣ (0 of 3 Azen)",
+    "beschrijving": "Antwoord op 4SA Avarelli (3041): 5♣ toont 0 of 3 Azen",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "3041" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "aantalAzen": { "min": 0, "max": 0 } },
+        { "aantalAzen": { "min": 3, "max": 3 } }
+      ]
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-3041-5d",
+    "naam": "Avarelli 3041 Antwoord: 5♦ (1 of 4 Azen)",
+    "beschrijving": "Antwoord op 4SA Avarelli (3041): 5♦ toont 1 of 4 Azen",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "3041" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "aantalAzen": { "min": 1, "max": 1 } },
+        { "aantalAzen": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-1430-5c",
+    "naam": "Avarelli 1430 Antwoord: 5♣ (1 of 4 Azen)",
+    "beschrijving": "Antwoord op 4SA Avarelli (1430): 5♣ toont 1 of 4 Azen",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "1430" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "aantalAzen": { "min": 1, "max": 1 } },
+        { "aantalAzen": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-1430-5d",
+    "naam": "Avarelli 1430 Antwoord: 5♦ (0 of 3 Azen)",
+    "beschrijving": "Antwoord op 4SA Avarelli (1430): 5♦ toont 0 of 3 Azen",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "1430" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "aantalAzen": { "min": 0, "max": 0 } },
+        { "aantalAzen": { "min": 3, "max": 3 } }
+      ]
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-5h-zonder-troefheer",
+    "naam": "Avarelli Antwoord: 5♥ (2 Azen zonder troef-Heer)",
+    "beschrijving": "Antwoord op 4SA Avarelli: 5♥ toont 2 Azen zonder de troef-Heer",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 2, "max": 2 },
+      "heeftTroefHeer": false
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-5s-met-troefheer",
+    "naam": "Avarelli Antwoord: 5♠ (2 Azen mét troef-Heer)",
+    "beschrijving": "Antwoord op 4SA Avarelli: 5♠ toont 2 Azen mét de troef-Heer",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 2, "max": 2 },
+      "heeftTroefHeer": true
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-5sa-vraag",
+    "naam": "Avarelli 5SA (Heren-vraag)",
+    "beschrijving": "5SA vraagt naar Heren volgens het Avarelli 3041/1430-stramien",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-3041-6c-heren",
+    "naam": "Avarelli 3041 5SA Antwoord: 6♣ (0 of 3 Heren)",
+    "beschrijving": "Antwoord op Avarelli 5SA (3041): 6♣ toont 0 of 3 Heren",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "familieOptie": { "variant": "3041" },
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 0, "max": 0 } },
+        { "aantalHeren": { "min": 3, "max": 3 } }
+      ]
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-3041-6d-heren",
+    "naam": "Avarelli 3041 5SA Antwoord: 6♦ (1 of 4 Heren)",
+    "beschrijving": "Antwoord op Avarelli 5SA (3041): 6♦ toont 1 of 4 Heren",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "familieOptie": { "variant": "3041" },
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 1, "max": 1 } },
+        { "aantalHeren": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-1430-6c-heren",
+    "naam": "Avarelli 1430 5SA Antwoord: 6♣ (1 of 4 Heren)",
+    "beschrijving": "Antwoord op Avarelli 5SA (1430): 6♣ toont 1 of 4 Heren",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "familieOptie": { "variant": "1430" },
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 1, "max": 1 } },
+        { "aantalHeren": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-1430-6d-heren",
+    "naam": "Avarelli 1430 5SA Antwoord: 6♦ (0 of 3 Heren)",
+    "beschrijving": "Antwoord op Avarelli 5SA (1430): 6♦ toont 0 of 3 Heren",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "familieOptie": { "variant": "1430" },
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 0, "max": 0 } },
+        { "aantalHeren": { "min": 3, "max": 3 } }
+      ]
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "avarelli-6h-heren",
+    "naam": "Avarelli 5SA Antwoord: 6♥ (2 Heren)",
+    "beschrijving": "Antwoord op Avarelli 5SA: 6♥ toont 2 Heren",
+    "familieId": "avarelli",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "aantalHeren": { "min": 2, "max": 2 }
+    },
+    "bod": "6H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

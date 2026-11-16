@@ -1,0 +1,483 @@
+[
+  {
+    "id": "rkcb-4sa-vraag",
+    "naam": "4SA RKCB (Roman Key Card Blackwood)",
+    "beschrijving": "4SA keycard-vraag (4 Azen + troef-Heer) na bewezen troef-fit",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "anyOf": [
+        {
+          "hcp": { "min": 17, "max": 37 },
+          "biedverloopPatroon": "^(PAS-)*(1H|1S|2H|2S|3H|3S|4H|4S)(-PAS)?-(4H|4S)(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 15, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?-(3R|3D)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" }
+          ]
+        },
+        {
+          "hcp": { "min": 20, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-2S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-2S(-PAS)?$" }
+          ]
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-1430-5c",
+    "naam": "RKCB 1430 Antwoord: 5♣ (1 of 4 keycards)",
+    "beschrijving": "Antwoord op 4SA RKCB (1430): 5♣ toont 1 of 4 keycards (4 Azen + troef-Heer)",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "1430" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "keycards": { "min": 1, "max": 1 } },
+        { "keycards": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-1430-5d",
+    "naam": "RKCB 1430 Antwoord: 5♦ (0 of 3 keycards)",
+    "beschrijving": "Antwoord op 4SA RKCB (1430): 5♦ toont 0 of 3 keycards (4 Azen + troef-Heer)",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "1430" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "keycards": { "min": 0, "max": 0 } },
+        { "keycards": { "min": 3, "max": 3 } }
+      ]
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-3041-5c",
+    "naam": "RKCB 3041 Antwoord: 5♣ (0 of 3 keycards)",
+    "beschrijving": "Antwoord op 4SA RKCB (3041): 5♣ toont 0 of 3 keycards (4 Azen + troef-Heer)",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "3041" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "keycards": { "min": 0, "max": 0 } },
+        { "keycards": { "min": 3, "max": 3 } }
+      ]
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-3041-5d",
+    "naam": "RKCB 3041 Antwoord: 5♦ (1 of 4 keycards)",
+    "beschrijving": "Antwoord op 4SA RKCB (3041): 5♦ toont 1 of 4 keycards (4 Azen + troef-Heer)",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "variant": "3041" },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "keycards": { "min": 1, "max": 1 } },
+        { "keycards": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5h-zonder-vrouw",
+    "naam": "RKCB Antwoord: 5♥ (2/5 keycards zonder troef-Vrouw)",
+    "beschrijving": "Antwoord op 4SA RKCB: 5♥ toont 2 of 5 keycards zonder de troef-Vrouw",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "keycards": { "min": 2, "max": 2 } },
+        { "keycards": { "min": 5, "max": 5 } }
+      ],
+      "heeftTroefVrouw": false
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5s-met-vrouw",
+    "naam": "RKCB Antwoord: 5♠ (2/5 keycards mét troef-Vrouw)",
+    "beschrijving": "Antwoord op 4SA RKCB: 5♠ toont 2 of 5 keycards mét de troef-Vrouw",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "keycards": { "min": 2, "max": 2 } },
+        { "keycards": { "min": 5, "max": 5 } }
+      ],
+      "heeftTroefVrouw": true
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-ask-5d-na-5c",
+    "naam": "RKCB Queen Ask: 5♦ (vraagt troef-Vrouw na 5♣)",
+    "beschrijving": "Na 4SA - 5♣ vraagt 5♦ naar de troef-Vrouw (wanneer troef niet ruiten is)",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$",
+      "not": { "biedverloopPatroon": "(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA" }
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-ask-5h-na-5c-ruiten",
+    "naam": "RKCB Queen Ask: 5♥ (vraagt ♦V na 5♣)",
+    "beschrijving": "Na 4SA - 5♣ met ruiten als troef vraagt 5♥ naar de ♦V",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?$"
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-ask-5h-na-5d",
+    "naam": "RKCB Queen Ask: 5♥ (vraagt troef-Vrouw na 5♦)",
+    "beschrijving": "Na 4SA - 5♦ vraagt 5♥ naar de troef-Vrouw (wanneer troef niet harten is)",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$",
+      "not": { "biedverloopPatroon": "(2H|3H|4H)(-PAS)?-4SA" }
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-ask-5s-na-5d-harten",
+    "naam": "RKCB Queen Ask: 5♠ (vraagt ♥V na 5♦)",
+    "beschrijving": "Na 4SA - 5♦ met harten als troef vraagt 5♠ naar de ♥V",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*(2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-harten-zonder-5d",
+    "naam": "RKCB Queen Ask Antwoord: 5♥ (geen ♥V)",
+    "beschrijving": "Ontkent ♥V na Queen Ask 5♦ met signoff in 5♥",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "5H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-harten-met-5d",
+    "naam": "RKCB Queen Ask Antwoord: 6♥ (met ♥V)",
+    "beschrijving": "Bevestigt ♥V na Queen Ask 5♦ met 6♥",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-harten-zonder-5s",
+    "naam": "RKCB Queen Ask Antwoord: 6♥ (geen ♥V)",
+    "beschrijving": "Ontkent ♥V na Queen Ask 5♠ met 6♥",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-harten-met-5s",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (met ♥V)",
+    "beschrijving": "Bevestigt ♥V na Queen Ask 5♠ met 5SA",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-schoppen-zonder",
+    "naam": "RKCB Queen Ask Antwoord: 5♠ (geen ♠V)",
+    "beschrijving": "Ontkent ♠V na Queen Ask met signoff in 5♠",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+    },
+    "bod": "5S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-schoppen-met",
+    "naam": "RKCB Queen Ask Antwoord: 6♠ (met ♠V)",
+    "beschrijving": "Bevestigt ♠V na Queen Ask met 6♠",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+    },
+    "bod": "6S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-klaveren-zonder",
+    "naam": "RKCB Queen Ask Antwoord: 6♣ (geen ♣V)",
+    "beschrijving": "Ontkent ♣V na Queen Ask met 6♣",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+    },
+    "bod": "6C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-klaveren-met",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (met ♣V)",
+    "beschrijving": "Bevestigt ♣V na Queen Ask met 5SA",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-ruiten-zonder",
+    "naam": "RKCB Queen Ask Antwoord: 6♦ (geen ♦V)",
+    "beschrijving": "Ontkent ♦V na Queen Ask 5♥ met 6♦",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": false,
+      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-5H(-PAS)?$"
+    },
+    "bod": "6D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-queen-resp-ruiten-met",
+    "naam": "RKCB Queen Ask Antwoord: 5SA (met ♦V)",
+    "beschrijving": "Bevestigt ♦V na Queen Ask 5♥ met 5SA",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "heeftTroefVrouw": true,
+      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-5H(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5sa-heren-vraag",
+    "naam": "RKCB 5SA King Ask",
+    "beschrijving": "5SA vraagt om buitentroef-Heren voor onderzoek naar groot slem",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6c-heren",
+    "naam": "RKCB 5SA Antwoord: 6♣ (0 buitentroef-Heren)",
+    "beschrijving": "Antwoord op RKCB 5SA King Ask: 6♣ toont 0 Heren buiten de troefkleur",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 0, "max": 0 }, "heeftTroefHeer": false },
+        { "aantalHeren": { "min": 1, "max": 1 }, "heeftTroefHeer": true }
+      ]
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6d-heren",
+    "naam": "RKCB 5SA Antwoord: 6♦ (1 buitentroef-Heer)",
+    "beschrijving": "Antwoord op RKCB 5SA King Ask: 6♦ toont 1 Heer buiten de troefkleur",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 1, "max": 1 }, "heeftTroefHeer": false },
+        { "aantalHeren": { "min": 2, "max": 2 }, "heeftTroefHeer": true }
+      ]
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6h-heren",
+    "naam": "RKCB 5SA Antwoord: 6♥ (2 buitentroef-Heren)",
+    "beschrijving": "Antwoord op RKCB 5SA King Ask: 6♥ toont 2 Heren buiten de troefkleur",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 2, "max": 2 }, "heeftTroefHeer": false },
+        { "aantalHeren": { "min": 3, "max": 3 }, "heeftTroefHeer": true }
+      ]
+    },
+    "bod": "6H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6s-heren",
+    "naam": "RKCB 5SA Antwoord: 6♠ (3 buitentroef-Heren)",
+    "beschrijving": "Antwoord op RKCB 5SA King Ask: 6♠ toont 3 Heren buiten de troefkleur",
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 3, "max": 3 }, "heeftTroefHeer": false },
+        { "aantalHeren": { "min": 4, "max": 4 }, "heeftTroefHeer": true }
+      ]
+    },
+    "bod": "6S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

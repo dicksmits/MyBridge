@@ -309,5 +309,17 @@ Status: actief
 Bron: sessie 134
 Besluit: In `overcalls.json` en `dont.json` is `-PAS$` verplicht gemaakt na partners doublet of volgbod, terwijl `responses.json` bij 1-kleuropeningen `(-(PAS|X))?$` ondersteunt.
 Reden: maakt het onderscheid tussen `1D-X` en `1D-X-PAS` eenduidig.
+
+### BID-S145-1
+Status: actief
+Bron: sessie 145
+Besluit: Vier losse conventiefamilies (`rkcb`, `klassiek-blackwood`, `avarelli`, `gerber`) in aparte JSON-bestanden gemodelleerd in plaats van één gecombineerde `blackwood-rkc`-familie.
+Reden: maakt onafhankelijke combinatie van Gerber met elk 4SA-systeem en schone wederzijdse uitsluiting tussen de drie 4SA-conventies mogelijk.
+
+### BID-S145-2
+Status: actief
+Bron: sessie 145
+Besluit: Backwards-compatibility voor `actieveFamilies["blackwood-rkc"]` in `isFamilieActiefVoorSysteem` afgehandeld zonder opgeslagen gebruikersprofielen destructief te herschrijven.
+Reden: bestaande gebruikerssystemen in `localStorage` of geëxporteerde JSON-bestanden blijven direct foutloos werken als RKCB.
 <!-- END GENERATED DECISIONS -->
 

@@ -158,6 +158,101 @@ export function controleerPerspectiefRollen(
   return true;
 }
 
+export interface ConditieEvaluatieOpties {
+  systeem?: BiedSysteem;
+  regel?: BiedRegel;
+  basisFamilies?: BiedFamilie[];
+}
+
+const AZEN_VRAGEN_FAMILIE_IDS = new Set(['rkcb', 'klassiek-blackwood', 'avarelli']);
+
+/**
+ * Bepaalt of een conventiefamilie actief is voor het gegeven systeemprofiel,
+ * met backwards-compatibility voor oude profielen die nog `blackwood-rkc` bevatten.
+ */
+export function isFamilieActiefVoorSysteem(
+  systeem: BiedSysteem,
+  familieId: string,
+  basisFamilies: BiedFamilie[] = []
+): boolean {
+  const actieve = systeem.actieveFamilies ?? {};
+
+  if (AZEN_VRAGEN_FAMILIE_IDS.has(familieId)) {
+    const heeftNieuweSleutel =
+      actieve['rkcb'] !== undefined ||
+      actieve['klassiek-blackwood'] !== undefined ||
+      actieve['avarelli'] !== undefined;
+
+    if (heeftNieuweSleutel) {
+      return actieve[familieId] ?? false;
+    }
+
+    if (actieve['blackwood-rkc'] !== undefined) {
+      return actieve['blackwood-rkc'] === true ? familieId === 'rkcb' : false;
+    }
+  }
+
+  if (actieve[familieId] !== undefined) {
+    return actieve[familieId];
+  }
+
+  const alleFamilies = [...basisFamilies, ...(systeem.customFamilies ?? [])];
+  const fam = alleFamilies.find((f) => f.id === familieId);
+  return fam?.standaardActief ?? true;
+}
+
+/**
+ * Bepaalt de vastgestelde troefkleur op basis van de laatst gesteunde of herhaalde kleur
+ * in het biedverloop vóór een eventuele 4SA/5SA azenvraag.
+ */
+export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
+  const verloop = context.biedverloop ?? [];
+  if (verloop.length === 0) return null;
+
+  const heeftSpelers = Boolean(context.speler) && verloop.some((b) => Boolean(b.speler));
+  const gezieneKleuren: Record<'eigen' | 'ander', Set<Kleur>> = {
+    eigen: new Set<Kleur>(),
+    ander: new Set<Kleur>(),
+  };
+  let laatsteSteunEigen: Kleur | null = null;
+  let laatsteSteunAnder: Kleur | null = null;
+
+  for (let i = 0; i < verloop.length; i++) {
+    const b = verloop[i];
+    if (b.type !== 'bod') continue;
+
+    // Stop vóór 4SA/5SA azenvraag zodat 5♣/5♦/5♥/5♠ antwoorden nooit de troefkleur overschrijven
+    if ((b.isSansAtout || b.kleur === 'sans_atout') && (b.niveau === 4 || b.niveau === 5)) {
+      break;
+    }
+
+    if (!b.kleur || b.kleur === 'sans_atout' || b.isSansAtout) continue;
+    const kleur = normalizeKleur(b.kleur);
+    if (!kleur) continue;
+
+    let isEigenPaar: boolean;
+    if (heeftSpelers && context.speler && b.speler) {
+      const rol = bepaalBiederRol(verloop, i, context.speler);
+      isEigenPaar = rol === 'eigen' || rol === 'partner';
+    } else {
+      isEigenPaar = (verloop.length - i) % 2 === 0;
+    }
+
+    const bucket = isEigenPaar ? 'eigen' : 'ander';
+    if (gezieneKleuren[bucket].has(kleur)) {
+      if (isEigenPaar) {
+        laatsteSteunEigen = kleur;
+      } else {
+        laatsteSteunAnder = kleur;
+      }
+    } else {
+      gezieneKleuren[bucket].add(kleur);
+    }
+  }
+
+  return laatsteSteunEigen ?? (heeftSpelers ? null : laatsteSteunAnder);
+}
+
 /**
  * Evalueert een enkele BiedConditie tegen de gegeven hand, beoordeling en biedcontext.
  */
@@ -165,7 +260,8 @@ export function evaluerenConditie(
   conditie: BiedConditie,
   context: BiedContext,
   hand?: Hand,
-  beoordeling?: HandBeoordeling
+  beoordeling?: HandBeoordeling,
+  opties?: ConditieEvaluatieOpties
 ): boolean {
   const h = hand ?? [];
   const beoord = beoordeling ?? evaluerenHand(h);
@@ -202,6 +298,46 @@ export function evaluerenConditie(
     const heren = h.filter((c) => c.rang === Rang.Heer).length;
     if (conditie.aantalHeren.min !== undefined && heren < conditie.aantalHeren.min) return false;
     if (conditie.aantalHeren.max !== undefined && heren > conditie.aantalHeren.max) return false;
+  }
+
+  // 2d. Keycards, troef-Heer, troef-Vrouw en familieOptie
+  if (conditie.keycards) {
+    const troef = bepaalVastgesteldeTroef(context);
+    if (!troef) return false;
+    const azen = h.filter((c) => c.rang === Rang.Aas).length;
+    const heeftHeer = h.some((c) => c.kleur === troef && c.rang === Rang.Heer);
+    const kc = azen + (heeftHeer ? 1 : 0);
+    if (conditie.keycards.min !== undefined && kc < conditie.keycards.min) return false;
+    if (conditie.keycards.max !== undefined && kc > conditie.keycards.max) return false;
+  }
+
+  if (conditie.heeftTroefHeer !== undefined) {
+    const troef = bepaalVastgesteldeTroef(context);
+    if (!troef) return false;
+    const heeftHeer = h.some((c) => c.kleur === troef && c.rang === Rang.Heer);
+    if (heeftHeer !== conditie.heeftTroefHeer) return false;
+  }
+
+  if (conditie.heeftTroefVrouw !== undefined) {
+    const troef = bepaalVastgesteldeTroef(context);
+    if (!troef) return false;
+    const heeftVrouw = h.some((c) => c.kleur === troef && c.rang === Rang.Vrouw);
+    if (heeftVrouw !== conditie.heeftTroefVrouw) return false;
+  }
+
+  if (conditie.familieOptie) {
+    const familieId = opties?.regel?.familieId;
+    const alleFamilies = [
+      ...(opties?.basisFamilies ?? []),
+      ...(opties?.systeem?.customFamilies ?? []),
+    ];
+    const familie = familieId ? alleFamilies.find((f) => f.id === familieId) : undefined;
+    for (const [optieKey, verwachtWaarde] of Object.entries(conditie.familieOptie)) {
+      const gekozen =
+        (familieId ? opties?.systeem?.familieKeuzes?.[familieId]?.[optieKey] : undefined) ??
+        familie?.opties?.[optieKey]?.standaard;
+      if (gekozen !== verwachtWaarde) return false;
+    }
   }
 
   // 3. Verdeling / Vorm
@@ -310,17 +446,19 @@ export function evaluerenConditie(
   // 9. Samengestelde operators: allOf, anyOf, not
   if (conditie.allOf && conditie.allOf.length > 0) {
     for (const sub of conditie.allOf) {
-      if (!evaluerenConditie(sub, context, h, beoord)) return false;
+      if (!evaluerenConditie(sub, context, h, beoord, opties)) return false;
     }
   }
 
   if (conditie.anyOf && conditie.anyOf.length > 0) {
-    const passedAny = conditie.anyOf.some((sub) => evaluerenConditie(sub, context, h, beoord));
+    const passedAny = conditie.anyOf.some((sub) =>
+      evaluerenConditie(sub, context, h, beoord, opties)
+    );
     if (!passedAny) return false;
   }
 
   if (conditie.not) {
-    if (evaluerenConditie(conditie.not, context, h, beoord)) return false;
+    if (evaluerenConditie(conditie.not, context, h, beoord, opties)) return false;
   }
 
   return true;
@@ -542,12 +680,16 @@ export function bepaalBiedingMetJSON(
       continue;
     }
 
-    const familieActief = systeem.actieveFamilies[regel.familieId] ?? true;
+    const familieActief = isFamilieActiefVoorSysteem(systeem, regel.familieId, _basisFamilies);
     if (!familieActief) continue;
 
     if (!controleerPerspectiefRollen(regel, context)) continue;
 
-    const matches = evaluerenConditie(regel.condities, context, hand, beoordeling);
+    const matches = evaluerenConditie(regel.condities, context, hand, beoordeling, {
+      systeem,
+      regel,
+      basisFamilies: _basisFamilies,
+    });
     if (matches) {
       kandidaatRegels.push({ regel, score: regel.prioriteit });
     }

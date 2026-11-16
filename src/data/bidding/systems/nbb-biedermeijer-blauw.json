@@ -14,7 +14,9 @@
     "muiderberg": false,
     "sterke-2klaver": true,
     "gerber": true,
-    "blackwood-rkc": true,
+    "rkcb": true,
+    "klassiek-blackwood": false,
+    "avarelli": false,
     "volgbieden": true,
     "informatiedoublet": true,
     "preempts": true,
@@ -26,6 +28,11 @@
     "dont": false,
     "kwantitatief-4sa": true,
     "gemengde-cuebids": true
+  },
+  "familieKeuzes": {
+    "rkcb": {
+      "variant": "1430"
+    }
   },
   "disabledRuleIds": ["opening-1sa-12-14", "rebid-opener-1sa-15-17", "opening-1s-4krt", "opening-1h-4krt"]
 }

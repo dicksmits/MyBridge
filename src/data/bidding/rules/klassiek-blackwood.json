@@ -1,0 +1,196 @@
+[
+  {
+    "id": "klassiek-blackwood-4sa",
+    "naam": "4SA Klassiek Blackwood",
+    "beschrijving": "4SA Blackwood azenvraag (0/4, 1, 2, 3 Azen) na bewezen troef-fit",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "anyOf": [
+        {
+          "hcp": { "min": 17, "max": 37 },
+          "biedverloopPatroon": "^(PAS-)*(1H|1S|2H|2S|3H|3S|4H|4S)(-PAS)?-(4H|4S)(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 15, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?-(3R|3D)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" }
+          ]
+        },
+        {
+          "hcp": { "min": 20, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-2S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-2H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-2S(-PAS)?$" }
+          ]
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-5c",
+    "naam": "Klassiek Blackwood Antwoord: 5♣ (0 of 4 Azen)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♣ toont 0 of 4 Azen",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "anyOf": [
+        { "aantalAzen": { "min": 0, "max": 0 } },
+        { "aantalAzen": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-5d",
+    "naam": "Klassiek Blackwood Antwoord: 5♦ (1 Aas)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♦ toont 1 Aas",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 1, "max": 1 }
+    },
+    "bod": "5D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-5h",
+    "naam": "Klassiek Blackwood Antwoord: 5♥ (2 Azen)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♥ toont 2 Azen",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 2, "max": 2 }
+    },
+    "bod": "5H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-5s",
+    "naam": "Klassiek Blackwood Antwoord: 5♠ (3 Azen)",
+    "beschrijving": "Antwoord op 4SA Blackwood: 5♠ toont 3 Azen",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
+      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "aantalAzen": { "min": 3, "max": 3 }
+    },
+    "bod": "5S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-5sa-vraag",
+    "naam": "Klassiek Blackwood 5SA (Heren-vraag)",
+    "beschrijving": "5SA vraagt om het aantal Heren na 4SA Blackwood",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6c-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♣ (0 of 4 Heren)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♣ toont 0 of 4 Heren",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "anyOf": [
+        { "aantalHeren": { "min": 0, "max": 0 } },
+        { "aantalHeren": { "min": 4, "max": 4 } }
+      ]
+    },
+    "bod": "6C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6d-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♦ (1 Heer)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♦ toont 1 Heer",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "aantalHeren": { "min": 1, "max": 1 }
+    },
+    "bod": "6D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6h-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♥ (2 Heren)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♥ toont 2 Heren",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "aantalHeren": { "min": 2, "max": 2 }
+    },
+    "bod": "6H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6s-heren",
+    "naam": "5SA Heren-vraag Antwoord: 6♠ (3 Heren)",
+    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♠ toont 3 Heren",
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*-5SA(-PAS)?$",
+      "aantalHeren": { "min": 3, "max": 3 }
+    },
+    "bod": "6S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

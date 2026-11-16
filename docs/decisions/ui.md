@@ -327,6 +327,12 @@ Status: actief
 Bron: sessie 141
 Besluit: `src/main.tsx` importeert `./App` zonder `.tsx`-extensie.
 Reden: voorkomt `TS5097` op TypeScript-configuraties zonder `allowImportingTsExtensions`.
+
+### UI-S145-1
+Status: actief
+Bron: sessie 145
+Besluit: Wederzijdse uitsluiting via `exclusieveGroep: "azen-vragen"` automatisch afgedwongen bij activering in `wisselFamilieInProfiel` én bewaakt via `detecteerSysteemConflicten`.
+Reden: voorkomt conflicterende 4SA-antwoorden bij handmatige toggles terwijl geïmporteerde profielen een expliciete waarschuwing tonen.
 <!-- END GENERATED DECISIONS -->
 
 
