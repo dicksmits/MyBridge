@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
 function nodeBuiltinsBrowserStub(): Plugin {
@@ -46,7 +47,7 @@ function nodeBuiltinsBrowserStub(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [nodeBuiltinsBrowserStub(), react()],
+  plugins: [nodeBuiltinsBrowserStub(), react(), tailwindcss()],
 
   resolve: {
     alias: {
@@ -55,7 +56,7 @@ export default defineConfig({
   },
 
   test: {
-    environment: 'node', // (of 'jsdom' als je component-tests draait die de DOM nodig hebben)
+    environment: 'node',
     include: ['src/**/*.{test,spec}.{ts,tsx}', 'test/**/*.{test,spec}.{ts,tsx}'],
   },
 })

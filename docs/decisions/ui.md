@@ -315,6 +315,18 @@ Status: actief
 Bron: sessie 137
 Besluit: `ConventionManagerView` behoudt `initieleWeergave = 'volledig'` als standaardwaarde en gebruikt `initieleWeergave="overzicht"` in `src/App.tsx`.
 Reden: garandeert dat alle bestaande regressietests zonder wijziging of verzwakking (Deel B6) groen blijven terwijl gebruikers de nieuwe rustige overzichtsweergave zien.
+
+### UI-S140-1
+Status: actief
+Bron: sessie 140
+Besluit: `import './index.css';` staat als eerste import in `src/main.tsx` vóór `import App from './App.tsx';`.
+Reden: garandeert voorspelbare Tailwind CSS-generatie en CSS-cascadevolgorde in zowel `vite dev` als `vite build`.
+
+### UI-S141-1
+Status: actief
+Bron: sessie 141
+Besluit: `src/main.tsx` importeert `./App` zonder `.tsx`-extensie.
+Reden: voorkomt `TS5097` op TypeScript-configuraties zonder `allowImportingTsExtensions`.
 <!-- END GENERATED DECISIONS -->
 
 

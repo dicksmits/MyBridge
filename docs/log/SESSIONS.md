@@ -157,5 +157,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 137 | Biedsystemen Overzicht, 6-Hoofdstukken Systeemkaart, PDF & Conventie-JSON-Editor | ui | 8 | – |
 | 138 | Universele NBB Zitting Importer CLI onder examples/nbb-zitting-importer | import-export | 13 | – |
 | 139 | Vite/Rollup browser-build compatibiliteit voor dds_web_wasm.js en ddsLoader.ts | play-ai-dds | 3 | – |
+| 140 | Productie-CSS importvolgorde borgen in src/main.tsx en src/index.css | ui | 2 | – |
+| 141 | TS5097 fix voor App-import zonder .tsx-extensie in src/main.tsx | ui | 1 | – |
 <!-- END GENERATED SESSIONS -->
 
