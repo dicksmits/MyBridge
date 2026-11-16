@@ -76,7 +76,8 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
       'muiderberg',
-      'preempts',
+      'preempts-normaal',
+      'preempts-agressief',
     ],
     customCategorieen: ['2-niveau', 'preemptief', 'tweekleuren'],
   },
@@ -264,6 +265,7 @@ export function berekenSysteemKarakteristiek(
     conventies.push(`Avarelli ${avarelliVariant}`);
   }
   if (isActief('gerber')) conventies.push(`Gerber ${formatBod('4C', taal)}`);
+  if (isActief('preempts-agressief')) conventies.push('Agressieve preëmpts');
 
   for (const customFam of profiel.customFamilies ?? []) {
     if (profiel.actieveFamilies[customFam.id] ?? customFam.standaardActief) {

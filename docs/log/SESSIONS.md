@@ -164,5 +164,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 144 | Aparte Engelse en Franse README-versies (README.en.md en README.fr.md) | process | 3 | – |
 | 145 | Vier universele slem-conventies (RKCB, Klassiek Blackwood, Avarelli en Gerber) | bidding-ai | 12 | – |
 | 146 | Exclusieve 2-openingen (Zwakke Twee, Semiforcing 2♦ + Ogust, Muiderberg) en RKCB Queen Ask verfijning | bidding-ai | 7 | – |
+| 147 | Exclusieve Preëmpts (Normaal vs. Agressief volgens Regel van 2 en 3) | bidding-ai | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

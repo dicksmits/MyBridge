@@ -1117,13 +1117,22 @@ function bridgeBiedSysteemDefinitieNaarJson(
     } else if (fam.id === 'dont') {
       actieveFamilies['dont'] = fam.ingeschakeld;
     } else if (fam.id === 'preempts') {
-      actieveFamilies['preempts'] = fam.ingeschakeld;
+      if (fam.ingeschakeld) {
+        if (!actieveFamilies['preempts-agressief']) {
+          actieveFamilies['preempts-normaal'] = true;
+        }
+      } else {
+        actieveFamilies['preempts-normaal'] = false;
+        actieveFamilies['preempts-agressief'] = false;
+      }
       if (
         !actieveFamilies['muiderberg'] &&
         !actieveFamilies['zwakke-twee-5-6-ogust']
       ) {
         actieveFamilies['zwakke-twee'] = fam.ingeschakeld;
       }
+    } else if (fam.id === 'preempts-normaal' || fam.id === 'preempts-agressief') {
+      actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id === 'volgboden' || fam.id === 'nbb_volgboden') {
       actieveFamilies['volgbieden'] = fam.ingeschakeld;
     } else if (fam.id === 'informatiedoublet' || fam.id === 'nbb_informatiedoublet') {

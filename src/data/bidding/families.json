@@ -118,11 +118,20 @@
     "standaardActief": true
   },
   {
-    "id": "preempts",
-    "naam": "3-Niveau Speropeningen (Preëmpts)",
-    "beschrijving": "Preëmptieve openingen op 3-niveau met 7-kaart en 6-10 HCP",
+    "id": "preempts-normaal",
+    "naam": "Normale Preëmpts (3- en 4-openingen)",
+    "beschrijving": "Klassieke speropeningen op 3-niveau (7+ kaart, 6-10 HCP) en 4-niveau (8+ kaart, 6-10 HCP) inclusief steun, 3SA en nieuwe kleur",
     "categorie": "openings",
+    "exclusieveGroep": "preempts",
     "standaardActief": true
+  },
+  {
+    "id": "preempts-agressief",
+    "naam": "Agressieve Preëmpts (Regel van 2 & 3)",
+    "beschrijving": "Kwetsbaarheidsafhankelijke preëmpts: niet-kwetsbaar vanaf 6-kaart (5-9 HCP, max 6 verliezers), kwetsbaar degelijke 7+ kaart (max 5 verliezers) en +2 HCP zwaardere partner-manchedrempel",
+    "categorie": "openings",
+    "exclusieveGroep": "preempts",
+    "standaardActief": false
   },
   {
     "id": "herbiedingen",

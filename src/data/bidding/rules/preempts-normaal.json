@@ -1,0 +1,494 @@
+[
+  {
+    "id": "preempt-4s-schoppen",
+    "naam": "4♠ Speropening (8+ ♠, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 4-niveau in schoppen met een goede 8+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 8 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-4h-harten",
+    "naam": "4♥ Speropening (8+ ♥, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 4-niveau in harten met een goede 8+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 8 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-4d-ruiten",
+    "naam": "4♦ Speropening (8+ ♦, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 4-niveau in ruiten met een goede 8+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 8 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-4c-klaveren",
+    "naam": "4♣ Speropening (8+ ♣, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 4-niveau in klaveren met een goede 8+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 8 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3s-schoppen",
+    "naam": "3♠ Speropening (7+ ♠, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in schoppen met een goede 7+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3h-harten",
+    "naam": "3♥ Speropening (7+ ♥, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in harten met een goede 7+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "harten": { "min": 7 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3d-ruiten",
+    "naam": "3♦ Speropening (7+ ♦, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in ruiten met een goede 7+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "ruiten": { "min": 7 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-3c-klaveren",
+    "naam": "3♣ Speropening (7+ ♣, 6-10 HCP)",
+    "beschrijving": "Preëmptieve opening op 3-niveau in klaveren met een goede 7+ kaart en 6-10 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "opening",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "klaveren": { "min": 7 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4sa-na-3",
+    "naam": "4SA Slemvraag na 3-opening",
+    "beschrijving": "4SA azenvraag / keycard-vraag bij sleminteresse (18+ HCP en 2+ Azen) na 3-preëmpt",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H|3S)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 18, "max": 37 }, "aantalAzen": { "min": 2 } },
+        { "hcp": { "min": 20, "max": 37 }, "aantalAzen": { "min": 1 } }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4sa-na-4",
+    "naam": "4SA Slemvraag na 4-opening",
+    "beschrijving": "4SA azenvraag bij sleminteresse (20+ HCP en 2+ Azen) na 4-preëmpt",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 20, "max": 37 },
+      "aantalAzen": { "min": 2 },
+      "biedverloopPatroon": "^(PAS-)*(4C|4R|4D|4H|4S)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-3sa-na-3c",
+    "naam": "3SA Manchebod na 3♣",
+    "beschrijving": "3SA met 15-19 HCP en stoppers in ♦, ♥ en ♠ na 3♣ preëmpt",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 19 },
+      "stopperInKleur": { "ruiten": true, "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-3sa-na-3d",
+    "naam": "3SA Manchebod na 3♦",
+    "beschrijving": "3SA met 15-19 HCP en stoppers in ♣, ♥ en ♠ na 3♦ preëmpt",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 19 },
+      "stopperInKleur": { "klaveren": true, "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-3sa-na-3h",
+    "naam": "3SA Manchebod na 3♥",
+    "beschrijving": "3SA evenwichtig (16-19 HCP, max 2 ♥) met stoppers in ♣, ♦ en ♠ na 3♥ preëmpt",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 16, "max": 19 },
+      "verdeling": ["gebalanceerd"],
+      "kleurLengte": { "harten": { "max": 2 } },
+      "stopperInKleur": { "klaveren": true, "ruiten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-3sa-na-3s",
+    "naam": "3SA Manchebod na 3♠",
+    "beschrijving": "3SA evenwichtig (16-19 HCP, max 2 ♠) met stoppers in ♣, ♦ en ♥ na 3♠ preëmpt",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 16, "max": 19 },
+      "verdeling": ["gebalanceerd"],
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "stopperInKleur": { "klaveren": true, "ruiten": true, "harten": true },
+      "biedverloopPatroon": "^(PAS-)*3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4h-steun",
+    "naam": "4♥ Steun/Manchebod na 3♥",
+    "beschrijving": "4♥: manchebod (3+ ♥, 14+ HCP) of preëmptieve blokkade (4+ ♥)",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3H(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 } }, "hcp": { "min": 14, "max": 37 } },
+        { "kleurLengte": { "harten": { "min": 4 } }, "hcp": { "min": 0, "max": 17 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4s-steun",
+    "naam": "4♠ Steun/Manchebod na 3♠",
+    "beschrijving": "4♠: manchebod (3+ ♠, 14+ HCP) of preëmptieve blokkade (4+ ♠)",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3S(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 3 } }, "hcp": { "min": 14, "max": 37 } },
+        { "kleurLengte": { "schoppen": { "min": 4 } }, "hcp": { "min": 0, "max": 17 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-5c-steun",
+    "naam": "5♣ Manchebod na 3♣",
+    "beschrijving": "5♣: manchebod met 3+ ♣ en 14+ HCP (zonder 3SA)",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-5d-steun",
+    "naam": "5♦ Manchebod na 3♦",
+    "beschrijving": "5♦: manchebod met 3+ ♦ en 14+ HCP (zonder 3SA)",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4c-blok",
+    "naam": "4♣ Preëmptieve Steun na 3♣",
+    "beschrijving": "4♣: preëmptieve verhoging met 4+ ♣ en < 13 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 12 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4d-blok",
+    "naam": "4♦ Preëmptieve Steun na 3♦",
+    "beschrijving": "4♦: preëmptieve verhoging met 4+ ♦ en < 13 HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 12 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-5c-na-4c",
+    "naam": "5♣ Manchebod na 4♣",
+    "beschrijving": "5♣: verhoging naar de manche met 2+ ♣ en 14+ HCP na 4♣",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*4C(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-5d-na-4d",
+    "naam": "5♦ Manchebod na 4♦",
+    "beschrijving": "5♦: verhoging naar de manche met 2+ ♦ en 14+ HCP na 4♦",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(4R|4D)(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-3s-nieuw",
+    "naam": "3♠ Nieuwe Kleur na 3♣/3♦/3♥",
+    "beschrijving": "3♠: forcing 1 ronde met goede 5+ ♠ en 15+ HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H)(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-3h-nieuw",
+    "naam": "3♥ Nieuwe Kleur na 3♣/3♦",
+    "beschrijving": "3♥: forcing 1 ronde met goede 5+ ♥ en 15+ HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-3d-nieuw",
+    "naam": "3♦ Nieuwe Kleur na 3♣",
+    "beschrijving": "3♦: forcing 1 ronde met goede 5+ ♦ en 15+ HCP",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4h-nieuw",
+    "naam": "4♥ Nieuwe Kleur na 3♠",
+    "beschrijving": "4♥: zelfstandige goede 6+ ♥ met 15+ HCP (forcing 1 ronde)",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*3S(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4d-nieuw",
+    "naam": "4♦ Nieuwe Kleur na 3♥/3♠",
+    "beschrijving": "4♦: zelfstandige goede 6+ ♦ met 15+ HCP (forcing 1 ronde)",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(3H|3S)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-4c-nieuw",
+    "naam": "4♣ Nieuwe Kleur na 3♦/3♥/3♠",
+    "beschrijving": "4♣: zelfstandige goede 6+ ♣ met 15+ HCP (forcing 1 ronde)",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D|3H|3S)(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-normaal-resp-pas",
+    "naam": "Pas na 3-/4-Preëmpt",
+    "beschrijving": "Antwoorder past op 3- of 4-opening zonder manche- of steunwaarden",
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 50,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H|3S|4C|4R|4D|4H|4S)(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

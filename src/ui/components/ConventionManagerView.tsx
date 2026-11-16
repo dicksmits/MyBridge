@@ -128,7 +128,8 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'muiderberg',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
-      'preempts',
+      'preempts-normaal',
+      'preempts-agressief',
     ],
   },
   {
@@ -220,6 +221,20 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
         .map((f) => resolveBiedTekst(f.naam))
         .join(', ')}). Schakel er één aan voor eenduidige 4SA/5SA-antwoorden.`,
       betrokkenFamilies: actieveAzenFamilies.map((f) => f.id),
+    });
+  }
+
+  const actievePreemptFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'preempts' && isActief(f.id)
+  );
+  if (actievePreemptFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-preempts',
+      titel: 'Conflict bij preëmpts: Normale én Agressieve Preëmpts tegelijk actief',
+      uitleg: `Meerdere exclusieve preëmpt-stijlen staan actief (${actievePreemptFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige preëmptstijl.`,
+      betrokkenFamilies: actievePreemptFamilies.map((f) => f.id),
     });
   }
 

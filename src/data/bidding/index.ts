@@ -30,6 +30,8 @@ import rkcbData from './rules/rkcb.json';
 import klassiekBlackwoodData from './rules/klassiek-blackwood.json';
 import avarelliData from './rules/avarelli.json';
 import gerberData from './rules/gerber.json';
+import preemptsNormaalData from './rules/preempts-normaal.json';
+import preemptsAgressiefData from './rules/preempts-agressief.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -67,6 +69,8 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(klassiekBlackwoodData as BiedRegel[]),
   ...(avarelliData as BiedRegel[]),
   ...(gerberData as BiedRegel[]),
+  ...(preemptsNormaalData as BiedRegel[]),
+  ...(preemptsAgressiefData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

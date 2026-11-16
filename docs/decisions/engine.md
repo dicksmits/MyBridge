@@ -222,5 +222,11 @@ Status: actief
 Bron: sessie 146
 Besluit: Standaard Losing Trick Count (`berekenVerliezers`) met letterlijke drempels `max: 6` (niet-kwetsbaar) en `max: 5` (kwetsbaar) in `zwakke-twee-5-6-ogust.json` geïmplementeerd.
 Reden: volgt de specificatie exact; aandachtspunt voor de architect (B15) dat onder standaard-LTC alleen distributionele 5–9 HCP-handen (bv. 6-4-2-1 of 5-4-4-0) ≤ 6/5 verliezers halen, terwijl vlakke 5-3-3-2/6-3-2-2 handen 7–8 LTC-verliezers tellen.
+
+### ENG-S147-1
+Status: actief
+Bron: sessie 147
+Besluit: In `preempts-agressief.json` hebben 4-openingen niet-kwetsbaar met 7-kaart een extra onderscheid (`verliezers <= 5` of `10 HCP`), terwijl 7-kaart `5–9 HCP` met 6 verliezers op 3-niveau opent.
+Reden: voorkomt dat NV 4-openingen alle 7-kaart 3-openingen verdringen en sluit aan bij de Regel van 3.
 <!-- END GENERATED DECISIONS -->
 

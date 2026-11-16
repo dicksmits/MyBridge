@@ -165,10 +165,11 @@ export interface ConditieEvaluatieOpties {
 }
 
 const AZEN_VRAGEN_FAMILIE_IDS = new Set(['rkcb', 'klassiek-blackwood', 'avarelli']);
+const PREEMPTS_FAMILIE_IDS = new Set(['preempts-normaal', 'preempts-agressief']);
 
 /**
  * Bepaalt of een conventiefamilie actief is voor het gegeven systeemprofiel,
- * met backwards-compatibility voor oude profielen die nog `blackwood-rkc` bevatten.
+ * met backwards-compatibility voor oude profielen die nog `blackwood-rkc` of `preempts` bevatten.
  */
 export function isFamilieActiefVoorSysteem(
   systeem: BiedSysteem,
@@ -189,6 +190,20 @@ export function isFamilieActiefVoorSysteem(
 
     if (actieve['blackwood-rkc'] !== undefined) {
       return actieve['blackwood-rkc'] === true ? familieId === 'rkcb' : false;
+    }
+  }
+
+  if (PREEMPTS_FAMILIE_IDS.has(familieId)) {
+    const heeftNieuwePreemptSleutel =
+      actieve['preempts-normaal'] !== undefined ||
+      actieve['preempts-agressief'] !== undefined;
+
+    if (heeftNieuwePreemptSleutel) {
+      return actieve[familieId] ?? false;
+    }
+
+    if (actieve['preempts'] !== undefined) {
+      return actieve['preempts'] === true ? familieId === 'preempts-normaal' : false;
     }
   }
 

@@ -1,0 +1,758 @@
+[
+  {
+    "id": "preempt-agressief-4s-nv",
+    "naam": "Agressieve 4♠ Opening (NV: 7/8-kaart ♠, 5-10 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 4♠: 8+ kaart (5-10 HCP) of distributionele 7-kaart (5-10 HCP, max 5 verliezers of 10 HCP)",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 5, "max": 10 },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 8 } } },
+        { "kleurLengte": { "schoppen": { "min": 7, "max": 7 } }, "verliezers": { "max": 5 } },
+        { "kleurLengte": { "schoppen": { "min": 7, "max": 7 } }, "hcp": { "min": 10, "max": 10 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-4h-nv",
+    "naam": "Agressieve 4♥ Opening (NV: 7/8-kaart ♥, 5-10 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 4♥: 8+ kaart (5-10 HCP) of distributionele 7-kaart (5-10 HCP, max 5 verliezers of 10 HCP)",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 5, "max": 10 },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 8 } } },
+        { "kleurLengte": { "harten": { "min": 7, "max": 7 } }, "verliezers": { "max": 5 } },
+        { "kleurLengte": { "harten": { "min": 7, "max": 7 } }, "hcp": { "min": 10, "max": 10 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-4d-nv",
+    "naam": "Agressieve 4♦ Opening (NV: 7/8-kaart ♦, 5-10 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 4♦: 8+ kaart (5-10 HCP) of distributionele 7-kaart (5-10 HCP, max 5 verliezers of 10 HCP)",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 5, "max": 10 },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "min": 8 } } },
+        { "kleurLengte": { "ruiten": { "min": 7, "max": 7 } }, "verliezers": { "max": 5 } },
+        { "kleurLengte": { "ruiten": { "min": 7, "max": 7 } }, "hcp": { "min": 10, "max": 10 } }
+      ]
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-4c-nv",
+    "naam": "Agressieve 4♣ Opening (NV: 7/8-kaart ♣, 5-10 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 4♣: 8+ kaart (5-10 HCP) of distributionele 7-kaart (5-10 HCP, max 5 verliezers of 10 HCP)",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 5, "max": 10 },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 8 } } },
+        { "kleurLengte": { "klaveren": { "min": 7, "max": 7 } }, "verliezers": { "max": 5 } },
+        { "kleurLengte": { "klaveren": { "min": 7, "max": 7 } }, "hcp": { "min": 10, "max": 10 } }
+      ]
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-4s-v",
+    "naam": "Agressieve 4♠ Opening (V: 8+ ♠, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 4♠: 8+ kaart schoppen met 6-10 HCP en min 1 honneur",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 8 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-4h-v",
+    "naam": "Agressieve 4♥ Opening (V: 8+ ♥, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 4♥: 8+ kaart harten met 6-10 HCP en min 1 honneur",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 8 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-4d-v",
+    "naam": "Agressieve 4♦ Opening (V: 8+ ♦, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 4♦: 8+ kaart ruiten met 6-10 HCP en min 1 honneur",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 8 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-4c-v",
+    "naam": "Agressieve 4♣ Opening (V: 8+ ♣, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 4♣: 8+ kaart klaveren met 6-10 HCP en min 1 honneur",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 8 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3s-nv",
+    "naam": "Agressieve 3♠ Opening (NV: 6/7-kaart, 5-9 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 3♠ volgens Regel van 3: 6- of 7-kaart, 5-9 HCP, max 6 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 7 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "verliezers": { "max": 6 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3h-nv",
+    "naam": "Agressieve 3♥ Opening (NV: 6/7-kaart, 5-9 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 3♥ volgens Regel van 3: 6- of 7-kaart, 5-9 HCP, max 6 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "kleurLengte": { "harten": { "min": 6, "max": 7 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "verliezers": { "max": 6 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3d-nv",
+    "naam": "Agressieve 3♦ Opening (NV: 6/7-kaart, 5-9 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 3♦ volgens Regel van 3: 6- of 7-kaart, 5-9 HCP, max 6 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "kleurLengte": { "ruiten": { "min": 6, "max": 7 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "verliezers": { "max": 6 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3c-nv",
+    "naam": "Agressieve 3♣ Opening (NV: 6/7-kaart, 5-9 HCP)",
+    "beschrijving": "Niet-kwetsbare agressieve 3♣ volgens Regel van 3: 6- of 7-kaart, 5-9 HCP, max 6 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 5, "max": 9 },
+      "kleurLengte": { "klaveren": { "min": 6, "max": 7 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "verliezers": { "max": 6 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3s-v",
+    "naam": "Agressieve 3♠ Opening (V: 7+ ♠, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 3♠ volgens Regel van 2: degelijke 7+ kaart, 6-10 HCP, max 5 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3h-v",
+    "naam": "Agressieve 3♥ Opening (V: 7+ ♥, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 3♥ volgens Regel van 2: degelijke 7+ kaart, 6-10 HCP, max 5 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 7 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3d-v",
+    "naam": "Agressieve 3♦ Opening (V: 7+ ♦, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 3♦ volgens Regel van 2: degelijke 7+ kaart, 6-10 HCP, max 5 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 7 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-3c-v",
+    "naam": "Agressieve 3♣ Opening (V: 7+ ♣, 6-10 HCP)",
+    "beschrijving": "Kwetsbare 3♣ volgens Regel van 2: degelijke 7+ kaart, 6-10 HCP, max 5 verliezers",
+    "familieId": "preempts-agressief",
+    "biedFase": "opening",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 7 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4sa-nv",
+    "naam": "4SA Slemvraag na NV 3-opening (20+ HCP)",
+    "beschrijving": "4SA azenvraag / keycard-vraag (+2 HCP gekalibreerd: 20+ HCP met 2+ Azen) na niet-kwetsbare 3-opening",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 20, "max": 37 },
+      "aantalAzen": { "min": 2 },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H|3S)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4sa-v",
+    "naam": "4SA Slemvraag na V 3-opening (18+ HCP)",
+    "beschrijving": "4SA azenvraag / keycard-vraag (18+ HCP met snelle controles) na kwetsbare 3-opening",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H|3S)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 18, "max": 37 }, "aantalAzen": { "min": 2 } },
+        { "hcp": { "min": 20, "max": 37 }, "aantalAzen": { "min": 1 } }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3c-nv",
+    "naam": "3SA Manchebod na NV 3♣ (17-21 HCP)",
+    "beschrijving": "3SA (+2 HCP gekalibreerd: 17-21 HCP) met stoppers in ♦, ♥ en ♠ na niet-kwetsbare 3♣",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "kwetsbaarheid": ["geen", "zij"],
+      "stopperInKleur": { "ruiten": true, "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3c-v",
+    "naam": "3SA Manchebod na V 3♣ (15-19 HCP)",
+    "beschrijving": "3SA (15-19 HCP) met stoppers in ♦, ♥ en ♠ na kwetsbare 3♣",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 19 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "stopperInKleur": { "ruiten": true, "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3d-nv",
+    "naam": "3SA Manchebod na NV 3♦ (17-21 HCP)",
+    "beschrijving": "3SA (+2 HCP gekalibreerd: 17-21 HCP) met stoppers in ♣, ♥ en ♠ na niet-kwetsbare 3♦",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "kwetsbaarheid": ["geen", "zij"],
+      "stopperInKleur": { "klaveren": true, "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3d-v",
+    "naam": "3SA Manchebod na V 3♦ (15-19 HCP)",
+    "beschrijving": "3SA (15-19 HCP) met stoppers in ♣, ♥ en ♠ na kwetsbare 3♦",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 19 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "stopperInKleur": { "klaveren": true, "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3h-nv",
+    "naam": "3SA Manchebod na NV 3♥ (18-21 HCP)",
+    "beschrijving": "3SA (+2 HCP gekalibreerd: 18-21 HCP evenwichtig) met stoppers in ♣, ♦ en ♠ na NV 3♥",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 18, "max": 21 },
+      "verdeling": ["gebalanceerd"],
+      "kleurLengte": { "harten": { "max": 2 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "stopperInKleur": { "klaveren": true, "ruiten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3h-v",
+    "naam": "3SA Manchebod na V 3♥ (16-19 HCP)",
+    "beschrijving": "3SA (16-19 HCP evenwichtig) met stoppers in ♣, ♦ en ♠ na kwetsbare 3♥",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 16, "max": 19 },
+      "verdeling": ["gebalanceerd"],
+      "kleurLengte": { "harten": { "max": 2 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "stopperInKleur": { "klaveren": true, "ruiten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3s-nv",
+    "naam": "3SA Manchebod na NV 3♠ (18-21 HCP)",
+    "beschrijving": "3SA (+2 HCP gekalibreerd: 18-21 HCP evenwichtig) met stoppers in ♣, ♦ en ♥ na NV 3♠",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 18, "max": 21 },
+      "verdeling": ["gebalanceerd"],
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "stopperInKleur": { "klaveren": true, "ruiten": true, "harten": true },
+      "biedverloopPatroon": "^(PAS-)*3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3sa-na-3s-v",
+    "naam": "3SA Manchebod na V 3♠ (16-19 HCP)",
+    "beschrijving": "3SA (16-19 HCP evenwichtig) met stoppers in ♣, ♦ en ♥ na kwetsbare 3♠",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 16, "max": 19 },
+      "verdeling": ["gebalanceerd"],
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "stopperInKleur": { "klaveren": true, "ruiten": true, "harten": true },
+      "biedverloopPatroon": "^(PAS-)*3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4h-nv",
+    "naam": "4♥ Manche/Blokkade na NV 3♥ (16+ HCP bij 3-krt)",
+    "beschrijving": "4♥ (+2 HCP gekalibreerd na NV 3♥): 3+ ♥ met 16+ HCP, of preëmptieve blokkade met 4+ ♥",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*3H(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 } }, "hcp": { "min": 16, "max": 37 } },
+        { "kleurLengte": { "harten": { "min": 4 } }, "hcp": { "min": 0, "max": 17 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4h-v",
+    "naam": "4♥ Manche/Blokkade na V 3♥ (14+ HCP bij 3-krt)",
+    "beschrijving": "4♥ na kwetsbare 3♥: 3+ ♥ met 14+ HCP, of preëmptieve blokkade met 4+ ♥",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*3H(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 } }, "hcp": { "min": 14, "max": 37 } },
+        { "kleurLengte": { "harten": { "min": 4 } }, "hcp": { "min": 0, "max": 17 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4s-nv",
+    "naam": "4♠ Manche/Blokkade na NV 3♠ (16+ HCP bij 3-krt)",
+    "beschrijving": "4♠ (+2 HCP gekalibreerd na NV 3♠): 3+ ♠ met 16+ HCP, of preëmptieve blokkade met 4+ ♠",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*3S(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 3 } }, "hcp": { "min": 16, "max": 37 } },
+        { "kleurLengte": { "schoppen": { "min": 4 } }, "hcp": { "min": 0, "max": 17 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4s-v",
+    "naam": "4♠ Manche/Blokkade na V 3♠ (14+ HCP bij 3-krt)",
+    "beschrijving": "4♠ na kwetsbare 3♠: 3+ ♠ met 14+ HCP, of preëmptieve blokkade met 4+ ♠",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*3S(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 3 } }, "hcp": { "min": 14, "max": 37 } },
+        { "kleurLengte": { "schoppen": { "min": 4 } }, "hcp": { "min": 0, "max": 17 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-5c-nv",
+    "naam": "5♣ Manchebod na NV 3♣ (16+ HCP)",
+    "beschrijving": "5♣ (+2 HCP gekalibreerd): 3+ ♣ met 16+ HCP na niet-kwetsbare 3♣",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-5c-v",
+    "naam": "5♣ Manchebod na V 3♣ (14+ HCP)",
+    "beschrijving": "5♣: 3+ ♣ met 14+ HCP na kwetsbare 3♣",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-5d-nv",
+    "naam": "5♦ Manchebod na NV 3♦ (16+ HCP)",
+    "beschrijving": "5♦ (+2 HCP gekalibreerd): 3+ ♦ met 16+ HCP na niet-kwetsbare 3♦",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-5d-v",
+    "naam": "5♦ Manchebod na V 3♦ (14+ HCP)",
+    "beschrijving": "5♦: 3+ ♦ met 14+ HCP na kwetsbare 3♦",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4c-blok",
+    "naam": "4♣ Preëmptieve Steun na 3♣",
+    "beschrijving": "4♣: preëmptieve verhoging met 4+ ♣ en < 13 HCP",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 12 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*3C(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-4d-blok",
+    "naam": "4♦ Preëmptieve Steun na 3♦",
+    "beschrijving": "4♦: preëmptieve verhoging met 4+ ♦ en < 13 HCP",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 12 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3s-nieuw-nv",
+    "naam": "3♠ Nieuwe Kleur na NV 3♣/3♦/3♥ (17+ HCP)",
+    "beschrijving": "3♠ (+2 HCP gekalibreerd): forcing 1 ronde met goede 5+ ♠ en 17+ HCP",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H)(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3s-nieuw-v",
+    "naam": "3♠ Nieuwe Kleur na V 3♣/3♦/3♥ (15+ HCP)",
+    "beschrijving": "3♠: forcing 1 ronde met goede 5+ ♠ en 15+ HCP",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H)(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3h-nieuw-nv",
+    "naam": "3♥ Nieuwe Kleur na NV 3♣/3♦ (17+ HCP)",
+    "beschrijving": "3♥ (+2 HCP gekalibreerd): forcing 1 ronde met goede 5+ ♥ en 17+ HCP",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-3h-nieuw-v",
+    "naam": "3♥ Nieuwe Kleur na V 3♣/3♦ (15+ HCP)",
+    "beschrijving": "3♥: forcing 1 ronde met goede 5+ ♥ en 15+ HCP",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-agressief-resp-pas",
+    "naam": "Pas na Agressieve 3-/4-Preëmpt",
+    "beschrijving": "Antwoorder past op 3- of 4-opening zonder voldoende waarden",
+    "familieId": "preempts-agressief",
+    "biedFase": "antwoord",
+    "prioriteit": 50,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H|3S|4C|4R|4D|4H|4S)(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

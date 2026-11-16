@@ -133,6 +133,8 @@ export function bepaalBiedHerkomst(
       jsonMatch.familieId === 'opening-1-kleur' || jsonMatch.familieId === 'opening-1sa';
     const isPreempt =
       jsonMatch.familieId === 'preempts' ||
+      jsonMatch.familieId === 'preempts-normaal' ||
+      jsonMatch.familieId === 'preempts-agressief' ||
       jsonMatch.familieId === 'zwakke-twee' ||
       jsonMatch.familieId === 'zwakke-twee-5-6-ogust';
     const isConventioneel =

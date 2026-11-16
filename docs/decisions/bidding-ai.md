@@ -327,5 +327,11 @@ Status: actief
 Bron: sessie 146
 Besluit: `zwakke-twee`, `zwakke-twee-5-6-ogust` en `muiderberg` ondergebracht in `exclusieveGroep: "twee-openingen"` terwijl `sterke-2klaver` onafhankelijk blijft.
 Reden: voorkomt botsende 2♦/2♥/2♠-afspraken en maakt éénklikswissel mogelijk tussen de drie 2-openingstijlen.
+
+### BID-S147-1
+Status: actief
+Bron: sessie 147
+Besluit: `preempts` opgesplitst in `preempts-normaal` en `preempts-agressief` binnen `exclusieveGroep: "preempts"`, en legacy rule-ID's `preempt-3s-schoppen`, `preempt-3h-harten`, `preempt-3d-ruiten`, `preempt-3c-klaveren` behouden in `preempts-normaal.json`.
+Reden: garandeert onderlinge uitsluiting zonder regressie op bestaande tests (`test/json-bidding-phase4.test.tsx`) of oude gebruikersprofielen.
 <!-- END GENERATED DECISIONS -->
 
