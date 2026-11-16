@@ -69,5 +69,17 @@ Status: actief
 Bron: sessie 133
 Besluit: In `docs/backlog/ROADMAP.md` is als vaste ontwikkelregel vastgelegd dat alle nieuwe UI-componenten, foutmeldingen en JSON-biedregels verplicht via `t(...)`, `bridgeFormat` en meertalige schemavelden lopen zonder bestaande schermen nu massaal te herschrijven.
 Reden: houdt de migratie incrementeel en beheersbaar per toekomstige sessie.
+
+### PRC-S142-1
+Status: actief
+Bron: sessie 142
+Besluit: DevDependencies `electron` en `electron-builder` toegevoegd aan `package.json` naast de bestaande web-dependencies.
+Reden: maakt zelfstandige desktop-packaging voor Linux (AppImage), Windows (portable .exe) en macOS (.zip) mogelijk zonder de Vite web-build of browser-zuiverheid van `src/` te wijzigen.
+
+### PRC-S142-2
+Status: actief
+Bron: sessie 142
+Besluit: `vite.config.ts` gebruikt `base: './'` en `electron/main.cjs` mapt root-relatieve `file://` requests voor `/cards/`, `/cardbacks/` en `/wasm/` naar `dist/`.
+Reden: garandeert dat zowel Vite's gecompileerde assets als de bestaande kaartpaden (`src/utils/cardAssets.ts`) foutloos werken bij `win.loadFile(...)` zonder webtests te breken.
 <!-- END GENERATED DECISIONS -->
 

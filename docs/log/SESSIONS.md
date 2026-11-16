@@ -159,5 +159,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 139 | Vite/Rollup browser-build compatibiliteit voor dds_web_wasm.js en ddsLoader.ts | play-ai-dds | 3 | – |
 | 140 | Productie-CSS importvolgorde borgen in src/main.tsx en src/index.css | ui | 2 | – |
 | 141 | TS5097 fix voor App-import zonder .tsx-extensie in src/main.tsx | ui | 1 | – |
+| 142 | Electron desktop-wrapper en multi-platform test-build workflow (Linux/Windows/macOS) | process | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -1,0 +1,27 @@
+appId: nl.mybridge.app
+productName: MyBridge
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/main.cjs
+  - package.json
+asar: true
+forceCodeSigning: false
+linux:
+  target:
+    - AppImage
+  category: Game
+win:
+  target:
+    - portable
+  forceCodeSigning: false
+  signExecutable: false
+  signtoolOptions: null
+mac:
+  target:
+    - zip
+  category: public.app-category.card-games
+  identity: null
+  sign: null
+  hardenedRuntime: false

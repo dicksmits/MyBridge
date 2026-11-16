@@ -15,6 +15,7 @@ out/
 *.tsbuildinfo
 .vite/
 .cache/
+release/
 
 # ─── Environment ────────────────────────────────────────────
 .env
