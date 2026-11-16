@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
     "docs": "tsx scripts/docs/build.ts",
-    "docs:check": "tsx scripts/docs/build.ts --check"
+    "docs:check": "tsx scripts/docs/build.ts --check",
+    "preview": "vite preview"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
