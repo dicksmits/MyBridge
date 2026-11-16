@@ -56,7 +56,6 @@ describe('Electron desktop-wrapper en multi-platform buildconfiguratie', () => {
     expect(yml).toContain('appId: nl.mybridge.app');
     expect(yml).toContain('productName: MyBridge');
     expect(yml).toMatch(/output:\s*release/);
-    expect(yml).toContain('publish: []');
     expect(yml).toContain('identity: null');
     expect(yml).toContain('sign: null');
     expect(yml).toContain('AppImage');
@@ -77,9 +76,9 @@ describe('Electron desktop-wrapper en multi-platform buildconfiguratie', () => {
     expect(wf).toContain('npm ci');
     expect(wf).toContain('npx vitest run');
     expect(wf).toContain('npm run build');
-    expect(wf).toContain('desktop:build:linux');
-    expect(wf).toContain('desktop:build:win');
-    expect(wf).toContain('desktop:build:mac');
+    expect(wf).toContain('npx electron-builder --linux AppImage --publish never');
+    expect(wf).toContain('npx electron-builder --win portable --publish never');
+    expect(wf).toContain('npx electron-builder --mac zip --publish never');
     expect(wf).toContain('actions/upload-artifact');
   });
 
