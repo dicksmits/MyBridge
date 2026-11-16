@@ -43,10 +43,9 @@ jobs:
       - name: Run unit tests
         run: npx vitest run
 
-      - name: Build web bundle
-        run: npm run build
-
       - name: Build desktop artifact
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
         run: ${{ matrix.build_cmd }}
 
       - name: Upload desktop artifact
