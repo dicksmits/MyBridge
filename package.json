@@ -17,9 +17,9 @@
     "docs": "tsx scripts/docs/build.ts",
     "docs:check": "tsx scripts/docs/build.ts --check",
     "preview": "vite preview",
-    "desktop:build:linux": "npm run build && electron-builder --linux AppImage",
-    "desktop:build:win": "npm run build && electron-builder --win portable",
-    "desktop:build:mac": "npm run build && electron-builder --mac zip"
+    "desktop:build:linux": "npm run build && electron-builder --linux AppImage --publish never",
+    "desktop:build:win": "npm run build && electron-builder --win portable --publish never",
+    "desktop:build:mac": "npm run build && electron-builder --mac zip --publish never"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

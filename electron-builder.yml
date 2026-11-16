@@ -1,5 +1,6 @@
 appId: nl.mybridge.app
 productName: MyBridge
+publish: null
 directories:
   output: release
 files:
