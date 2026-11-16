@@ -8,7 +8,6 @@ files:
   - package.json
 asar: true
 forceCodeSigning: false
-publish: []
 linux:
   target:
     - AppImage

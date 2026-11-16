@@ -15,15 +15,15 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            build_cmd: npm run desktop:build:linux
+            build_cmd: npx electron-builder --linux AppImage --publish never
             artifact_name: MyBridge-Linux-AppImage
             artifact_path: release/*.AppImage
           - os: windows-latest
-            build_cmd: npm run desktop:build:win
+            build_cmd: npx electron-builder --win portable --publish never
             artifact_name: MyBridge-Windows-Portable
             artifact_path: release/*.exe
           - os: macos-latest
-            build_cmd: npm run desktop:build:mac
+            build_cmd: npx electron-builder --mac zip --publish never
             artifact_name: MyBridge-macOS-Zip
             artifact_path: release/*.zip
 
@@ -42,6 +42,9 @@ jobs:
 
       - name: Run unit tests
         run: npx vitest run
+
+      - name: Build web bundle
+        run: npm run build
 
       - name: Build desktop artifact
         env:
