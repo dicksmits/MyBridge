@@ -54,6 +54,13 @@ import bergenRaisesData from './rules/bergen-raises.json';
 import checkbackUitData from './rules/checkback-uit.json';
 import checkbackNmfData from './rules/checkback-nmf.json';
 import xySaData from './rules/xy-sa.json';
+import negatiefDoubletData from './rules/negatief-doublet.json';
+import steunDoubletData from './rules/steun-doublet.json';
+import responsiefDoubletData from './rules/responsief-doublet.json';
+import heropeningsDoubletData from './rules/heropenings-doublet.json';
+import maximaalDoubletData from './rules/maximaal-doublet.json';
+import lightnerDoubletData from './rules/lightner-doublet.json';
+import strafdoublet1saData from './rules/strafdoublet-1sa.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -115,6 +122,13 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(checkbackUitData as BiedRegel[]),
   ...(checkbackNmfData as BiedRegel[]),
   ...(xySaData as BiedRegel[]),
+  ...(negatiefDoubletData as BiedRegel[]),
+  ...(steunDoubletData as BiedRegel[]),
+  ...(responsiefDoubletData as BiedRegel[]),
+  ...(heropeningsDoubletData as BiedRegel[]),
+  ...(maximaalDoubletData as BiedRegel[]),
+  ...(lightnerDoubletData as BiedRegel[]),
+  ...(strafdoublet1saData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

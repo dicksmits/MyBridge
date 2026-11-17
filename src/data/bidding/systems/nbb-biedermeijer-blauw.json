@@ -38,6 +38,11 @@
     "avarelli": false,
     "volgbieden": true,
     "informatiedoublet": true,
+    "negatief-doublet": true,
+    "steun-doublet": true,
+    "responsief-doublet": true,
+    "heropenings-doublet": true,
+    "maximaal-doublet": true,
     "preempts-normaal": true,
     "preempts-agressief": false,
     "herbiedingen": true,
@@ -46,8 +51,10 @@
     "lebensohl": true,
     "multi-landy": true,
     "dont": false,
+    "strafdoublet-1sa": false,
     "kwantitatief-4sa": true,
-    "gemengde-cuebids": true
+    "gemengde-cuebids": true,
+    "lightner-doublet": true
   },
   "familieKeuzes": {
     "opening-1sa-15-17": {

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "lightner-doublet-tegen-6s-7s",
+    "naam": "Lightner Doublet tegen vijandelijk Schoppen-slem",
+    "beschrijving": "Vraagt partner om een ongebruikelijke uitkomst (zijkleur-renonce of sterke A-H zijkleur) tegen 6♠/7♠",
+    "familieId": "lightner-doublet",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(?:.*-)?[67]S(-PAS-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 0 } } },
+        { "kleurLengte": { "ruiten": { "max": 0 } } },
+        { "kleurLengte": { "harten": { "max": 0 } } },
+        { "kleurLengte": { "klaveren": { "min": 6 } }, "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "ruiten": { "min": 6 } }, "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "harten": { "min": 6 } }, "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A", "K"] } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lightner-doublet-tegen-6h-7h",
+    "naam": "Lightner Doublet tegen vijandelijk Harten-slem",
+    "beschrijving": "Vraagt partner om een ongebruikelijke uitkomst (zijkleur-renonce of sterke A-H zijkleur) tegen 6♥/7♥",
+    "familieId": "lightner-doublet",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(?:.*-)?[67]H(-PAS-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 0 } } },
+        { "kleurLengte": { "ruiten": { "max": 0 } } },
+        { "kleurLengte": { "schoppen": { "max": 0 } } },
+        { "kleurLengte": { "klaveren": { "min": 6 } }, "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "ruiten": { "min": 6 } }, "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "schoppen": { "min": 6 } }, "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A", "K"] } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lightner-doublet-tegen-6d-7d",
+    "naam": "Lightner Doublet tegen vijandelijk Ruiten-slem",
+    "beschrijving": "Vraagt partner om een ongebruikelijke uitkomst (zijkleur-renonce of sterke A-H zijkleur) tegen 6♦/7♦",
+    "familieId": "lightner-doublet",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(?:.*-)?[67](R|D)(-PAS-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 0 } } },
+        { "kleurLengte": { "harten": { "max": 0 } } },
+        { "kleurLengte": { "schoppen": { "max": 0 } } },
+        { "kleurLengte": { "klaveren": { "min": 6 } }, "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "harten": { "min": 6 } }, "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "schoppen": { "min": 6 } }, "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A", "K"] } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lightner-doublet-tegen-6c-7c",
+    "naam": "Lightner Doublet tegen vijandelijk Klaveren-slem",
+    "beschrijving": "Vraagt partner om een ongebruikelijke uitkomst (zijkleur-renonce of sterke A-H zijkleur) tegen 6♣/7♣",
+    "familieId": "lightner-doublet",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(?:.*-)?[67]C(-PAS-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "max": 0 } } },
+        { "kleurLengte": { "harten": { "max": 0 } } },
+        { "kleurLengte": { "schoppen": { "max": 0 } } },
+        { "kleurLengte": { "ruiten": { "min": 6 } }, "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "harten": { "min": 6 } }, "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "schoppen": { "min": 6 } }, "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A", "K"] } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "lightner-doublet-tegen-6sa-7sa",
+    "naam": "Lightner Doublet tegen vijandelijk Sans Atout-slem",
+    "beschrijving": "Vraagt partner om een ongebruikelijke uitkomst (eigen/dummy's kleur, sterke 6+ kaart met A-H of renonce) tegen 6SA/7SA",
+    "familieId": "lightner-doublet",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(?:.*-)?[67]SA(-PAS-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 6 } }, "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "ruiten": { "min": 6 } }, "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "harten": { "min": 6 } }, "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A", "K"] } } },
+        { "kleurLengte": { "schoppen": { "min": 6 } }, "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A", "K"] } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

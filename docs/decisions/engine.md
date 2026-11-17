@@ -240,5 +240,11 @@ Status: actief
 Bron: sessie 149
 Besluit: `controleerPerspectiefRollen` in `jsonBiddingEngine.ts` uitgebreid voor `biedFase === "competitief"` binnen de drie `opening-1-stijl`-families (`openerRol === 'partner'`).
 Reden: voorkomt dat `1♣–(1♦/1♥/1♠)`-acties ooit triggeren na een tegenstander-opening.
+
+### ENG-S150-1
+Status: actief
+Bron: sessie 150
+Besluit: `controleerPerspectiefRollen` controleert alle 7 nieuwe families (incl. laatste-slembieder check voor `lightner-doublet`), behandelt `openerRol === 'onbekend'` in expliciete `'volgbod'`-fase als vijandelijke opening en blokkeert `gerber` en `kwantitatief-4sa` tegen vijandelijke 1SA/2SA.
+Reden: voorkomt dat aanvalsslemconventies en defensieve doubletten elkaars posities kapen.
 <!-- END GENERATED DECISIONS -->
 

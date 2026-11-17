@@ -111,5 +111,11 @@ Status: actief
 Bron: sessie 149
 Besluit: `hand4d3c` in `test/one-opening-conventions.test.tsx` (regel 125–130) gecorrigeerd (B6) naar 18 HCP (`♦H` i.p.v. `♦10`) en `InMemoryStorage` voorzien van `Storage`-leden (`length`, `key`).
 Reden: de oorspronkelijke `4-2-4-3` hand telde 15 HCP (viel daardoor onder Blauws `15-17 1SA`) terwijl bij 13 HCP Groens `12-14 1SA` voorrang krijgt; 18 HCP test zuiver `1♦` (Blauw) vs. `1♠` (Groen).
+
+### PRC-S150-1
+Status: actief
+Bron: sessie 150
+Besluit: Bestaande test `test/convention-manager-phase8.test.tsx` (r. 254–271) aangepast (B6): `metBeideConflicten` zet `'multi-landy': true, dont: true` nu expliciet.
+Reden: `wisselFamilieInProfiel(kloon, 'dont', true)` schakelt `multi-landy` voortaan automatisch uit via `exclusieveGroep: "verdediging-1sa"`, terwijl de test handmatige/geïmporteerde conflictdetectie toetst.
 <!-- END GENERATED DECISIONS -->
 

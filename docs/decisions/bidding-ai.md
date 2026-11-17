@@ -345,5 +345,11 @@ Status: actief
 Bron: sessie 149
 Besluit: Bestaande regel-ID's `opening-1h-4krt`, `opening-1s-4krt` en `antw-1s-na-1cdh` behouden in `opening-1-vierkaart-hoog.json`, met `opening-1-kleur` in `legacyFamilieAliassen` en `isFamilieActiefVoorSysteem`.
 Reden: backwards-compatibility voor opgeslagen gebruikersprofielen en bestaande custom rules zonder `disabledRuleIds`-hacks in standaardsystemen.
+
+### BID-S150-1
+Status: actief
+Bron: sessie 150
+Besluit: `strafdoublet-1sa`, `multi-landy` en `dont` delen `exclusieveGroep: "verdediging-1sa"`, met `standaardActief: false` op `strafdoublet-1sa` en prioriteit `88..84` op de 1SA-volgbiedingen.
+Reden: bestaande profielen krijgen geen impliciet conflict en `jacoby-transfers` (92), `gerber` (90) en `kwantitatief-4sa` (89) blijven onaangetast bij 1-call tests zonder speler-tags.
 <!-- END GENERATED DECISIONS -->
 

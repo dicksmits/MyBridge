@@ -270,6 +270,62 @@
     "standaardActief": true
   },
   {
+    "id": "negatief-doublet",
+    "naam": "Negatief Doublet (tot gekozen niveau)",
+    "beschrijving": "Na 1-kleuropening en tussenbod: doublet door antwoorder belooft 4+ kaart in ongeboden hoge kleur(en) of speelkracht",
+    "categorie": "competitive",
+    "standaardActief": true,
+    "opties": {
+      "totEnMetNiveau": {
+        "label": "Doublet geldig t/m niveau",
+        "keuzes": ["2S", "3S", "4H"],
+        "standaard": "3S"
+      }
+    }
+  },
+  {
+    "id": "steun-doublet",
+    "naam": "Steundoublet & Redoublet (3-kaart steun)",
+    "beschrijving": "Na 1♣/1♦ – 1♥/1♠ en tussenbod/X toont openaar met X/XX exact 3-kaart steun in partners hoge kleur",
+    "categorie": "competitive",
+    "standaardActief": false,
+    "opties": {
+      "totEnMet": {
+        "label": "Steundoublet geldig t/m",
+        "keuzes": ["2H", "2S"],
+        "standaard": "2S"
+      }
+    }
+  },
+  {
+    "id": "responsief-doublet",
+    "naam": "Responsief Doublet",
+    "beschrijving": "Na 1x – X – (verhoging 2x/3x) vraagt partner van doubleerder (7-11 HCP) naar de beste ongeboden kleur",
+    "categorie": "competitive",
+    "standaardActief": false,
+    "opties": {
+      "totEnMetNiveau": {
+        "label": "Responsief doublet t/m",
+        "keuzes": ["2S", "3D"],
+        "standaard": "3D"
+      }
+    }
+  },
+  {
+    "id": "heropenings-doublet",
+    "naam": "Heropeningsdoublet in 4e hand",
+    "beschrijving": "Uitpas-doublet in 4e hand na 1x – Pas – Pas – ? (vanaf 8-11 HCP met kortheid in vijandelijke kleur)",
+    "categorie": "competitive",
+    "standaardActief": true
+  },
+  {
+    "id": "maximaal-doublet",
+    "naam": "Maximaal Doublet (Manchepoging)",
+    "beschrijving": "Na 1♠ – (2♥) – 2♠ – (3♥) of 1♥ – (2♦) – 2♥ – (3♦) toont X een maximale 15-17 HCP hand",
+    "categorie": "competitive",
+    "standaardActief": false
+  },
+  {
     "id": "preempts-normaal",
     "naam": "Normale Preëmpts (3- en 4-openingen)",
     "beschrijving": "Klassieke speropeningen op 3-niveau (7+ kaart, 6-10 HCP) en 4-niveau (8+ kaart, 6-10 HCP) inclusief steun, 3SA en nieuwe kleur",
@@ -316,8 +372,9 @@
   {
     "id": "multi-landy",
     "naam": "Multi-Landy (Verdediging tegen 1SA)",
-    "beschrijving": "2♣ (5-4+ hoog), 2♦ (6-krt hoog), 2♥/2♠ (5 hoog + 4+ laag) en 2SA (beide lage kleuren) tegen 1SA",
+    "beschrijving": "2♣ (5-4+ hoog), 2♦ (6-krt hoog), 2♥/2♠ (5 hoog + 4+ laag), 2SA (beide lage kleuren) en X (15+ HCP straf) tegen 1SA",
     "categorie": "overcalls",
+    "exclusieveGroep": "verdediging-1sa",
     "standaardActief": true
   },
   {
@@ -325,6 +382,15 @@
     "naam": "DONT (Verdediging tegen 1SA)",
     "beschrijving": "Disturb Opponents Notrump: Doublet (6+ één kleur), 2♣/2♦ (klaveren/ruiten + hogere kleur), 2♥ (5-4+ hoog) en 2♠ (6+ ♠)",
     "categorie": "overcalls",
+    "exclusieveGroep": "verdediging-1sa",
+    "standaardActief": false
+  },
+  {
+    "id": "strafdoublet-1sa",
+    "naam": "Strafdoublet tegen 1SA (Natuurlijk)",
+    "beschrijving": "Doublet (15+ HCP) voor straf tegen 1SA naast natuurlijke 2-niveau kleurvolgbiedingen",
+    "categorie": "overcalls",
+    "exclusieveGroep": "verdediging-1sa",
     "standaardActief": false
   },
   {
@@ -340,5 +406,12 @@
     "beschrijving": "4-niveau controlebiedingen (Aas, Heer, singleton of renonce) na vastgestelde troefkleur bij sleminteresse",
     "categorie": "slam",
     "standaardActief": true
+  },
+  {
+    "id": "lightner-doublet",
+    "naam": "Lightner Doublet (Slem-uitkomstdoublet)",
+    "beschrijving": "Doublet tegen een vrijwillig bereikt 6- of 7-slem vraagt partner om een ongebruikelijke uitkomst (zijkleur-renonce of sterke A-H kleur)",
+    "categorie": "slam",
+    "standaardActief": false
   }
 ]

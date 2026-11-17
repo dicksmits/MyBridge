@@ -1,0 +1,215 @@
+[
+  {
+    "id": "steun-doublet-x-na-1h",
+    "naam": "Steundoublet (X) na 1x – 1♥ – (1♠/2♣/2♦)",
+    "beschrijving": "Openaar toont exact 3-kaart ♥-steun voor antwoorder (12-18 HCP of Zar >= 26)",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 18 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "harten": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(1S|2C|2R|2D)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-x-na-1h-2s",
+    "naam": "Steundoublet (X) na 1x – 1♥ – (2♠)",
+    "beschrijving": "Openaar toont exact 3-kaart ♥-steun na 2♠ tussenbod (alleen indien totEnMet = 2S)",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "familieOptie": { "totEnMet": "2S" },
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 18 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "harten": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-2S$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-x-na-1s",
+    "naam": "Steundoublet (X) na 1x – 1♠ – (2♣/2♦/2♥)",
+    "beschrijving": "Openaar toont exact 3-kaart ♠-steun voor antwoorder (12-18 HCP of Zar >= 26)",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 18 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "schoppen": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(2C|2R|2D|2H)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-xx-na-1h",
+    "naam": "Steunredoublet (XX) na 1x – 1♥ – (X)",
+    "beschrijving": "Openaar redoubleert na vijandelijk doublet om exact 3-kaart ♥-steun te tonen",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 18 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "harten": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-X$"
+    },
+    "bod": "XX",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-xx-na-1s",
+    "naam": "Steunredoublet (XX) na 1x – 1♠ – (X)",
+    "beschrijving": "Openaar redoubleert na vijandelijk doublet om exact 3-kaart ♠-steun te tonen",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 18 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "schoppen": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-X$"
+    },
+    "bod": "XX",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-antw-4h-manche",
+    "naam": "Antwoorder Manche 4♥ na Steundoublet/Redoublet",
+    "beschrijving": "Antwoorder biedt 4♥ (12+ HCP, 5+ ♥) na partners Steundoublet/Redoublet",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(1S|2C|2R|2D|2S|X)-(X|XX)-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-antw-3h-invite",
+    "naam": "Antwoorder Inviterend 3♥ na Steundoublet/Redoublet",
+    "beschrijving": "Antwoorder inviteert met 3♥ (10-11 HCP, 5+ ♥) na partners Steundoublet/Redoublet",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(1S|2C|2R|2D|2S|X)-(X|XX)-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-antw-3h-na-2s",
+    "naam": "Antwoorder 3♥ Sign-off na Steundoublet op 2♠",
+    "beschrijving": "Antwoorder tekent legaal af op 3♥ (6-9 HCP, 5+ ♥) na 2♠ tussenbod en Steundoublet",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-2S-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-antw-2h-signoff",
+    "naam": "Antwoorder Sign-off 2♥ na Steundoublet/Redoublet",
+    "beschrijving": "Antwoorder tekent af met 2♥ (6-9 HCP, 5+ ♥) na partners Steundoublet/Redoublet",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(1S|2C|2R|2D|X)-(X|XX)-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-antw-4s-manche",
+    "naam": "Antwoorder Manche 4♠ na Steundoublet/Redoublet",
+    "beschrijving": "Antwoorder biedt 4♠ (12+ HCP, 5+ ♠) na partners Steundoublet/Redoublet",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(2C|2R|2D|2H|X)-(X|XX)-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-antw-3s-invite",
+    "naam": "Antwoorder Inviterend 3♠ na Steundoublet/Redoublet",
+    "beschrijving": "Antwoorder inviteert met 3♠ (10-11 HCP, 5+ ♠) na partners Steundoublet/Redoublet",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(2C|2R|2D|2H|X)-(X|XX)-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "steun-doublet-antw-2s-signoff",
+    "naam": "Antwoorder Sign-off 2♠ na Steundoublet/Redoublet",
+    "beschrijving": "Antwoorder tekent af met 2♠ (6-9 HCP, 5+ ♠) na partners Steundoublet/Redoublet",
+    "familieId": "steun-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(2C|2R|2D|2H|X)-(X|XX)-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

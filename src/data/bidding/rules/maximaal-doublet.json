@@ -1,0 +1,104 @@
+[
+  {
+    "id": "maximaal-doublet-x-na-1s",
+    "naam": "Maximaal Doublet (X) na 1♠ – (2♥) – 2♠ – (3♥)",
+    "beschrijving": "Geen ruimte voor 3♥-manchepoging: Doublet (alert) toont maximale 15-17 HCP hand en inviteert naar 4♠",
+    "familieId": "maximaal-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2H-2S-3H$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "maximaal-doublet-x-na-1h",
+    "naam": "Maximaal Doublet (X) na 1♥ – (2♦) – 2♥ – (3♦)",
+    "beschrijving": "Geen ruimte voor 3♦-manchepoging: Doublet (alert) toont maximale 15-17 HCP hand en inviteert naar 4♥",
+    "familieId": "maximaal-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-2H-(3R|3D)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "maximaal-doublet-antw-4s-accept",
+    "naam": "Antwoorder Accepteert 4♠ na Maximaal Doublet",
+    "beschrijving": "Antwoorder biedt 4♠ met maximum (8-9+ HCP of 4+ troeven) na openaars Maximaal Doublet",
+    "familieId": "maximaal-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 11 } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S-2H-2S-3H-X-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "maximaal-doublet-antw-3s-signoff",
+    "naam": "Antwoorder Tekent Af met 3♠ na Maximaal Doublet",
+    "beschrijving": "Antwoorder keert terug naar 3♠ met minimum (6-7 HCP en max 3-kaart ♠) na openaars Maximaal Doublet",
+    "familieId": "maximaal-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2H-2S-3H-X-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "maximaal-doublet-antw-4h-accept",
+    "naam": "Antwoorder Accepteert 4♥ na Maximaal Doublet",
+    "beschrijving": "Antwoorder biedt 4♥ met maximum (8-9+ HCP of 4+ troeven) na openaars Maximaal Doublet",
+    "familieId": "maximaal-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 11 } },
+        { "kleurLengte": { "harten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-2H-(3R|3D)-X-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "maximaal-doublet-antw-3h-signoff",
+    "naam": "Antwoorder Tekent Af met 3♥ na Maximaal Doublet",
+    "beschrijving": "Antwoorder keert terug naar 3♥ met minimum (6-7 HCP en max 3-kaart ♥) na openaars Maximaal Doublet",
+    "familieId": "maximaal-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-2H-(3R|3D)-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

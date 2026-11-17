@@ -1,0 +1,528 @@
+[
+  {
+    "id": "negatief-doublet-rebid-4h-sprong-2h",
+    "naam": "Openaar Sprongherbieding 2♥ na Negatief Doublet",
+    "beschrijving": "Openaar springt naar 2♥ na 1♣ – (1♦) – X met 16-18 HCP en 4+ ♥",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-4s-sprong-2s",
+    "naam": "Openaar Sprongherbieding 2♠ na Negatief Doublet",
+    "beschrijving": "Openaar springt naar 2♠ na 1♣/1♦ – (1♥) – X of 1♣ – (1♦) – X met 16-18 HCP en 4+ ♠",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(1R|1D|1H)|(1R|1D)-1H)-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-4h-1h",
+    "naam": "Openaar Herbiedt 1♥ na Negatief Doublet",
+    "beschrijving": "Openaar biedt goedkoopste 4-kaart ♥ (1♥) na 1♣ – (1♦) – X met 12-15 HCP (of 8-11 HCP + Zar >= 26)",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-X-PAS$"
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-4s-1s",
+    "naam": "Openaar Herbiedt 1♠ na Negatief Doublet",
+    "beschrijving": "Openaar biedt 4-kaart ♠ (1♠) na 1♣/1♦ – (1♦/1♥) – X met 12-15 HCP (of 8-11 HCP + Zar >= 26)",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(1R|1D|1H)|(1R|1D)-1H)-X-PAS$"
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-3h-sprong-na-2niveau",
+    "naam": "Openaar Sprongherbieding 3♥ na Negatief Doublet",
+    "beschrijving": "Openaar springt naar 3♥ na 1-kleur – (1♠/2♣/2♦) – X met 16-18 HCP en 4+ ♥",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D)-1S|(1R|1D|1S)-(2C|2R|2D))-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-2h-na-2niveau",
+    "naam": "Openaar Herbiedt 2♥ na Negatief Doublet",
+    "beschrijving": "Openaar biedt 2♥ na 1-kleur – (1♠/2♣/2♦) – X met 12-15 HCP en 4+ ♥",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D)-1S|(1R|1D|1S)-(2C|2R|2D))-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-3s-sprong-na-2niveau",
+    "naam": "Openaar Sprongherbieding 3♠ na Negatief Doublet",
+    "beschrijving": "Openaar springt naar 3♠ na 1♦/1♥ – (2♣/2♦) – X met 16-18 HCP en 4+ ♠",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*((1R|1D)-(2C)|(1H)-(2C|2R|2D))-X-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-2s-na-2niveau",
+    "naam": "Openaar Herbiedt 2♠ na Negatief Doublet",
+    "beschrijving": "Openaar biedt 2♠ na 1♦/1♥ – (2♣/2♦) – X met 12-15 HCP en 4+ ♠",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*((1R|1D)-(2C)|(1H)-(2C|2R|2D))-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-1sa-stopper",
+    "naam": "Openaar Herbiedt 1SA met Stopper na Negatief Doublet",
+    "beschrijving": "Openaar biedt 1SA na 1x – (1y) – X met 12-14 HCP en stopper in de vijandelijke kleur",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1(R|D|H|S)-X-PAS$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-2sa-stopper-na-1niveau",
+    "naam": "Openaar Herbiedt 2SA (18-19 HCP) met Stopper na Negatief Doublet",
+    "beschrijving": "Openaar biedt 2SA na 1x – (1y) – X met 18-19 HCP en stopper in de vijandelijke kleur",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1(R|D|H|S)-X-PAS$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-2sa-stopper-na-2niveau",
+    "naam": "Openaar Herbiedt 2SA met Stopper na Negatief Doublet op 2-niveau",
+    "beschrijving": "Openaar biedt 2SA na 1x – (2y) – X met 12-15 HCP en stopper in de vijandelijke kleur",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-(2C|2R|2D|2H)-X-PAS$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-3sa-stopper-na-2niveau",
+    "naam": "Openaar Herbiedt 3SA met Stopper na Negatief Doublet op 2-niveau",
+    "beschrijving": "Openaar biedt 3SA na 1x – (2y) – X met 16-19 HCP en stopper in de vijandelijke kleur",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 16, "max": 19 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-(2C|2R|2D|2H)-X-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-eigen-6c",
+    "naam": "Openaar Herbiedt eigen 6+ ♣ (2♣) na Negatief Doublet",
+    "beschrijving": "Openaar herhaalt eigen 6+ kaart klaveren (2♣) na 1♣ – (1y) – X",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 84,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D|1H|1S)-X-PAS$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-eigen-6d",
+    "naam": "Openaar Herbiedt eigen 6+ ♦ (2♦) na Negatief Doublet",
+    "beschrijving": "Openaar herhaalt eigen 6+ kaart ruiten (2♦) na 1♦ – (1y/2♣) – X",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 84,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(1H|1S|2C)-X-PAS$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-eigen-6h",
+    "naam": "Openaar Herbiedt eigen 6+ ♥ (2♥) na Negatief Doublet",
+    "beschrijving": "Openaar herhaalt eigen 6+ kaart harten (2♥) na 1♥ – (1♠/2♣/2♦) – X",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 84,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(1S|2C|2R|2D)-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-eigen-6s",
+    "naam": "Openaar Herbiedt eigen 6+ ♠ (2♠) na Negatief Doublet",
+    "beschrijving": "Openaar herhaalt eigen 6+ kaart schoppen (2♠) na 1♠ – (2♣/2♦/2♥) – X",
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 84,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(2C|2R|2D|2H)-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-1s-na-1c1d-1h",
+    "naam": "Competitief 1♠ na 1♣/1♦ – (1♥) (5+ ♠)",
+    "beschrijving": "Met 5+ kaart ♠ en 6+ HCP biedt antwoorder 1♠ in plaats van Negatief Doublet",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-2h-na-1c1d-1s",
+    "naam": "Competitief 2♥ na 1♣/1♦ – (1♠) (5+ ♥, 10+ HCP)",
+    "beschrijving": "Met 5+ kaart ♥ en 10+ HCP biedt antwoorder 2♥ na 1♠ tussenbod",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1S$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-1c-1d",
+    "naam": "Negatief Doublet na 1♣ – (1♦)",
+    "beschrijving": "6+ HCP, belooft minstens één 4-kaart ♥ of ♠ (meestal zonder 5-kaart hoog)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-1c1d-1h",
+    "naam": "Negatief Doublet na 1♣/1♦ – (1♥)",
+    "beschrijving": "6+ HCP, belooft exact 4-kaart ♠ (met 5+ ♠ biedt men 1♠)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4, "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-1c1d-1s",
+    "naam": "Negatief Doublet na 1♣/1♦ – (1♠)",
+    "beschrijving": "6+ HCP, belooft 4+ ♥ (of 4+ ♥ onvoldoende sterk voor 2♥)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1S$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-1h-1s",
+    "naam": "Negatief Doublet na 1♥ – (1♠)",
+    "beschrijving": "6+ HCP, belooft minstens 4-kaart in beide lage kleuren (♣ en ♦)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-1S$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-2c",
+    "naam": "Negatief Doublet na 1♦/1♥/1♠ – (2♣)",
+    "beschrijving": "8+ HCP, belooft 4+ kaart in de ongeboden hoge kleur(en)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*(1R|1D)-2C$",
+          "anyOf": [
+            { "kleurLengte": { "harten": { "min": 4 } } },
+            { "kleurLengte": { "schoppen": { "min": 4 } } }
+          ]
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1H-2C$",
+          "kleurLengte": { "schoppen": { "min": 4 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1S-2C$",
+          "kleurLengte": { "harten": { "min": 4 } }
+        }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-2d",
+    "naam": "Negatief Doublet na 1♥/1♠ – (2♦)",
+    "beschrijving": "8+ HCP, belooft 4+ kaart in de ongeboden hoge kleur (♠ na 1♥, ♥ na 1♠)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)$",
+          "kleurLengte": { "schoppen": { "min": 4 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1S-(2R|2D)$",
+          "kleurLengte": { "harten": { "min": 4 } }
+        }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-2h",
+    "naam": "Negatief Doublet na 1♠ – (2♥)",
+    "beschrijving": "8+ HCP na 1♠ – (2♥): speelkracht / interesse in de lage kleuren (♣ en/of ♦)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1S-2H$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "min": 4 } } },
+        { "kleurLengte": { "klaveren": { "min": 5 } } },
+        { "kleurLengte": { "ruiten": { "min": 5 } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-3niveau",
+    "naam": "Negatief Doublet op 3-niveau (1-kleur – 3♣/3♦/3♥/3♠)",
+    "beschrijving": "10+ HCP, speelkracht / fit in ongeboden kleuren op 3-niveau (actief bij keuze 3S of 4H)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "allOf": [
+        {
+          "anyOf": [
+            { "familieOptie": { "totEnMetNiveau": "3S" } },
+            { "familieOptie": { "totEnMetNiveau": "4H" } }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(3C|3R|3D|3H|3S)$",
+              "anyOf": [
+                { "kleurLengte": { "harten": { "min": 4 } } },
+                { "kleurLengte": { "schoppen": { "min": 4 } } }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1H-(3C|3R|3D)$",
+              "anyOf": [
+                { "kleurLengte": { "schoppen": { "min": 4 } } },
+                { "kleurLengte": { "harten": { "min": 3 } } }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1S-(3C|3R|3D|3H)$",
+              "anyOf": [
+                { "kleurLengte": { "harten": { "min": 4 } } },
+                { "kleurLengte": { "schoppen": { "min": 3 } } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-na-4niveau",
+    "naam": "Negatief Doublet op 4-niveau (t/m 4♥)",
+    "beschrijving": "11+ HCP, speelkracht na vijandelijke sprong t/m 4♥ (alleen bij keuze 4H)",
+    "familieId": "negatief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "familieOptie": { "totEnMetNiveau": "4H" },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(4C|4R|4D|4H)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

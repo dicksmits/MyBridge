@@ -102,5 +102,21 @@
     "alert": true,
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "multi-landy-x-straf",
+    "naam": "Multi-Landy Strafdoublet (X) tegen 1SA",
+    "beschrijving": "Strafdoublet (15+ HCP) tegen vijandelijke 1SA-opening naast de Multi-Landy 2-niveau volgbiedingen",
+    "familieId": "multi-landy",
+    "biedFase": "volgbod",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

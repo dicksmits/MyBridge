@@ -1,0 +1,298 @@
+[
+  {
+    "id": "heropenings-doublet-x-1c",
+    "naam": "Heropeningsdoublet (X) na 1♣ – Pas – Pas",
+    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♣, 3+ overige kleuren)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 8, "max": 22 },
+      "kleurLengte": {
+        "klaveren": { "max": 2 },
+        "ruiten": { "min": 3 },
+        "harten": { "min": 3 },
+        "schoppen": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-1(R|D|H|S|SA))?-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-x-1d",
+    "naam": "Heropeningsdoublet (X) na 1♦ – Pas – Pas",
+    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♦, 3+ overige kleuren)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 8, "max": 22 },
+      "kleurLengte": {
+        "ruiten": { "max": 2 },
+        "klaveren": { "min": 3 },
+        "harten": { "min": 3 },
+        "schoppen": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-(1H|1S|1SA))?-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-x-1h",
+    "naam": "Heropeningsdoublet (X) na 1♥ – Pas – Pas",
+    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♥, 3+ overige kleuren)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 8, "max": 22 },
+      "kleurLengte": {
+        "harten": { "max": 2 },
+        "schoppen": { "min": 3 },
+        "ruiten": { "min": 3 },
+        "klaveren": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*1H(-PAS-(1S|1SA))?-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-x-1s",
+    "naam": "Heropeningsdoublet (X) na 1♠ – Pas – Pas",
+    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♠, 3+ overige kleuren)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 8, "max": 22 },
+      "kleurLengte": {
+        "schoppen": { "max": 2 },
+        "harten": { "min": 3 },
+        "ruiten": { "min": 3 },
+        "klaveren": { "min": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS-1SA)?-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-straf-pas-1c",
+    "naam": "Strafpas na Heropeningsdoublet op 1♣",
+    "beschrijving": "Partner maakt van Heropeningsdoublet een strafdoublet met 5+ sterke klaveren (10+ HCP)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-PAS-X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-straf-pas-1d",
+    "naam": "Strafpas na Heropeningsdoublet op 1♦",
+    "beschrijving": "Partner maakt van Heropeningsdoublet een strafdoublet met 5+ sterke ruiten (10+ HCP)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-PAS-X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-straf-pas-1h",
+    "naam": "Strafpas na Heropeningsdoublet op 1♥",
+    "beschrijving": "Partner maakt van Heropeningsdoublet een strafdoublet met 5+ sterke harten (10+ HCP)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-PAS-X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-straf-pas-1s",
+    "naam": "Strafpas na Heropeningsdoublet op 1♠",
+    "beschrijving": "Partner maakt van Heropeningsdoublet een strafdoublet met 5+ sterke schoppen (10+ HCP)",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-PAS-X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-2sa-stopper",
+    "naam": "Antwoord 2SA na Heropeningsdoublet",
+    "beschrijving": "Inviterend 2SA (12-14 HCP) met stopper in de vijandelijke kleur na Heropeningsdoublet",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS-(1(R|D|H|S)|1SA))?-PAS-PAS-X-PAS$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-1sa-stopper",
+    "naam": "Antwoord 1SA na Heropeningsdoublet",
+    "beschrijving": "Natuurlijk 1SA (8-11 HCP) met stopper in de vijandelijke kleur na Heropeningsdoublet",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS-(1(R|D|H|S)|1SA))?-PAS-PAS-X-PAS$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-sprong-2h",
+    "naam": "Antwoord Sprong 2♥ na Heropeningsdoublet",
+    "beschrijving": "Constructieve sprong 2♥ (9-11 HCP, 4+ ♥) na Heropeningsdoublet op 1♣/1♦",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-sprong-2s",
+    "naam": "Antwoord Sprong 2♠ na Heropeningsdoublet",
+    "beschrijving": "Constructieve sprong 2♠ (9-11 HCP, 4+ ♠) na Heropeningsdoublet op 1♣/1♦/1♥",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-PAS-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-1h",
+    "naam": "Antwoord 1♥ na Heropeningsdoublet",
+    "beschrijving": "Goedkoopste 4-kaart kleur 1♥ (0-8 HCP) na Heropeningsdoublet op 1♣/1♦",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS-X-PAS$"
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-1s",
+    "naam": "Antwoord 1♠ na Heropeningsdoublet",
+    "beschrijving": "Goedkoopste 4-kaart kleur 1♠ (0-8 HCP) na Heropeningsdoublet op 1♣/1♦/1♥",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-PAS-X-PAS$"
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-2h-na-1s",
+    "naam": "Antwoord 2♥ na Heropeningsdoublet op 1♠",
+    "beschrijving": "4+ kaart ♥ (0-11 HCP) na Heropeningsdoublet op 1♠",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-PAS-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-1d",
+    "naam": "Antwoord 1♦ na Heropeningsdoublet op 1♣",
+    "beschrijving": "Goedkoopste kleur 1♦ (0-8 HCP) na Heropeningsdoublet op 1♣",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-PAS-X-PAS$"
+    },
+    "bod": "1D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-2c",
+    "naam": "Antwoord 2♣ na Heropeningsdoublet",
+    "beschrijving": "Goedkoopste lange kleur 2♣ (0-11 HCP) na Heropeningsdoublet op 1♦/1♥/1♠",
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 81,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

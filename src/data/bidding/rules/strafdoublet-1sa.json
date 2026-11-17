@@ -1,0 +1,169 @@
+[
+  {
+    "id": "strafdoublet-1sa-x",
+    "naam": "Strafdoublet (X) tegen 1SA",
+    "beschrijving": "Natuurlijk strafdoublet tegen vijandelijke 1SA-opening vanaf 15+ HCP",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "volgbod",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-2s",
+    "naam": "Natuurlijk 2♠ volgbod na 1SA",
+    "beschrijving": "Natuurlijk kleurvolgbod 2♠ na vijandelijke 1SA (8-14 HCP, 5+ ♠ met honneur)",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "volgbod",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-2h",
+    "naam": "Natuurlijk 2♥ volgbod na 1SA",
+    "beschrijving": "Natuurlijk kleurvolgbod 2♥ na vijandelijke 1SA (8-14 HCP, 5+ ♥ met honneur)",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "volgbod",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-2d",
+    "naam": "Natuurlijk 2♦ volgbod na 1SA",
+    "beschrijving": "Natuurlijk kleurvolgbod 2♦ na vijandelijke 1SA (8-14 HCP, 5+ ♦ met honneur)",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "volgbod",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-2c",
+    "naam": "Natuurlijk 2♣ volgbod na 1SA",
+    "beschrijving": "Natuurlijk kleurvolgbod 2♣ na vijandelijke 1SA (8-14 HCP, 5+ ♣ met honneur)",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "volgbod",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-antw-pas",
+    "naam": "Strafpas na Strafdoublet op 1SA",
+    "beschrijving": "Partner past voor straf op 1SA gedoubleerd (6+ HCP)",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "competitief",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-antw-2s",
+    "naam": "Vluchtbod 2♠ na Strafdoublet op 1SA",
+    "beschrijving": "Zwakke hand (0-5 HCP, 5+ ♠) loopt weg naar 2♠ na partners strafdoublet",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "competitief",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-antw-2h",
+    "naam": "Vluchtbod 2♥ na Strafdoublet op 1SA",
+    "beschrijving": "Zwakke hand (0-5 HCP, 5+ ♥) loopt weg naar 2♥ na partners strafdoublet",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "competitief",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-antw-2d",
+    "naam": "Vluchtbod 2♦ na Strafdoublet op 1SA",
+    "beschrijving": "Zwakke hand (0-5 HCP, 5+ ♦) loopt weg naar 2♦ na partners strafdoublet",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "competitief",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-PAS$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "strafdoublet-1sa-antw-2c",
+    "naam": "Vluchtbod 2♣ na Strafdoublet op 1SA",
+    "beschrijving": "Zwakke hand (0-5 HCP, 5+ ♣) loopt weg naar 2♣ na partners strafdoublet",
+    "familieId": "strafdoublet-1sa",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-PAS$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

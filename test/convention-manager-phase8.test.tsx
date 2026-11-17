@@ -251,19 +251,22 @@ describe('Sessie 130 — Fase 8: Systeemkaart-indeling, Visuele Editor & Conflic
         false
       );
 
-      // Kloon Blauw en schakel DONT in naast Multi-Landy, en verifieer dat wisselFamilieInProfiel
-      // binnen exclusieveGroep 'twee-openingen' Zwakke Twee automatisch uitschakelt bij Muiderberg.
+      // Kloon Blauw en schakel DONT in: binnen exclusieveGroep 'verdediging-1sa' wordt Multi-Landy
+      // automatisch uitgeschakeld, en binnen 'twee-openingen' wordt Zwakke Twee uitgeschakeld bij Muiderberg.
       const kloon = store.kloneBiedSysteem('nbb-biedermeijer-blauw', 'Conflict Test Systeem');
       const metDont = wisselFamilieInProfiel(kloon, 'dont', true, store);
+      expect(metDont.actieveFamilies['multi-landy']).toBe(false);
       const metMuiderberg = wisselFamilieInProfiel(metDont, 'muiderberg', true, store);
       expect(metMuiderberg.actieveFamilies['zwakke-twee']).toBe(false);
 
-      // Bij een handmatig/geïmporteerd profiel met zowel Zwakke Twee als Muiderberg actief
-      // detecteert detecteerSysteemConflicten wél zowel 1SA- als 2-openingen-conflict.
+      // Bij een handmatig/geïmporteerd profiel met zowel Multi-Landy + DONT als Zwakke Twee + Muiderberg actief
+      // detecteert detecteerSysteemConflicten beide conflicten.
       const metBeideConflicten = store.slaGebruikersSysteemOp({
         ...metMuiderberg,
         actieveFamilies: {
           ...metMuiderberg.actieveFamilies,
+          'multi-landy': true,
+          dont: true,
           'zwakke-twee': true,
           muiderberg: true,
         },

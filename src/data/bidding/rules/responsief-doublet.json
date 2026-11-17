@@ -1,0 +1,244 @@
+[
+  {
+    "id": "responsief-doublet-x-1c-2c",
+    "naam": "Responsief Doublet (X) na 1♣ – X – (2♣)",
+    "beschrijving": "7-11 HCP, vraagt doubleerder de beste ongeboden 4-kaart kleur (♦/♥/♠) te kiezen",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 11 },
+      "biedverloopPatroon": "^(PAS-)*1C-X-2C$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 }, "schoppen": { "min": 4 } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-x-1d-2d",
+    "naam": "Responsief Doublet (X) na 1♦ – X – (2♦)",
+    "beschrijving": "7-11 HCP, toont beide hoge kleuren (4+ ♥ en 4+ ♠) zonder duidelijke 5-kaart",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 11 },
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-X-(2R|2D)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-x-1h-2h",
+    "naam": "Responsief Doublet (X) na 1♥ – X – (2♥)",
+    "beschrijving": "7-11 HCP, toont speelkracht en steun voor de ongeboden kleuren (♣/♦/♠)",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 11 },
+      "biedverloopPatroon": "^(PAS-)*1H-X-2H$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 }, "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 }, "ruiten": { "min": 4 } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-x-1s-2s",
+    "naam": "Responsief Doublet (X) na 1♠ – X – (2♠)",
+    "beschrijving": "7-11 HCP, toont speelkracht en steun voor de ongeboden kleuren (♥/♣/♦)",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 11 },
+      "biedverloopPatroon": "^(PAS-)*1S-X-2S$",
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "min": 4 } } },
+        { "kleurLengte": { "harten": { "min": 4 }, "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "harten": { "min": 4 }, "ruiten": { "min": 4 } } }
+      ]
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-x-3c-3d",
+    "naam": "Responsief Doublet (X) op 3♣ / 3♦ verhoging",
+    "beschrijving": "8-12 HCP na 1♣/1♦ – X – (3♣/3♦) met 4-4 hoog (alleen bij totEnMetNiveau = 3D)",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "familieOptie": { "totEnMetNiveau": "3D" },
+      "hcp": { "min": 8, "max": 12 },
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-X-3C|(1R|1D)-X-(3R|3D))$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-3h-sprong",
+    "naam": "Doubleerder Sprong 3♥ na Responsief Doublet",
+    "beschrijving": "Doubleerder springt naar 3♥ met 16+ HCP en 4+ ♥",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-X-2C|(1R|1D)-X-(2R|2D))-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-3s-sprong",
+    "naam": "Doubleerder Sprong 3♠ na Responsief Doublet",
+    "beschrijving": "Doubleerder springt naar 3♠ met 16+ HCP en 4+ ♠",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-X-2C|(1R|1D)-X-(2R|2D)|1H-X-2H)-X-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-2d",
+    "naam": "Doubleerder Biedt 2♦ na Responsief Doublet",
+    "beschrijving": "Doubleerder kiest goedkoopste 4-kaart kleur (2♦) na 1♣ – X – (2♣) – X",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-X-2C-X-PAS$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-2h",
+    "naam": "Doubleerder Biedt 2♥ na Responsief Doublet",
+    "beschrijving": "Doubleerder kiest 4+ ♥ (2♥) na 1♣/1♦ – X – (2♣/2♦) – X",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-X-2C|(1R|1D)-X-(2R|2D))-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-2s",
+    "naam": "Doubleerder Biedt 2♠ na Responsief Doublet",
+    "beschrijving": "Doubleerder kiest 4+ ♠ (2♠) na 1♣/1♦/1♥ – X – (2♣/2♦/2♥) – X",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-X-2C|(1R|1D)-X-(2R|2D)|1H-X-2H)-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-3c",
+    "naam": "Doubleerder Biedt 3♣ na Responsief Doublet",
+    "beschrijving": "Doubleerder kiest 4+ ♣ (3♣) na 1♥/1♠ – X – (2♥/2♠) – X",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H-X-2H|1S-X-2S)-X-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-3d",
+    "naam": "Doubleerder Biedt 3♦ na Responsief Doublet",
+    "beschrijving": "Doubleerder kiest 4+ ♦ (3♦) na 1♥/1♠ – X – (2♥/2♠) – X",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H-X-2H|1S-X-2S)-X-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-3h-hoog",
+    "naam": "Doubleerder Biedt 3♥ op 3-niveau na Responsief Doublet",
+    "beschrijving": "Doubleerder kiest 4+ ♥ (3♥) na 1♠ – X – (2♠) – X of 3-niveau responsief doublet",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1S-X-2S|1C-X-3C|(1R|1D)-X-(3R|3D))-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "responsief-doublet-rebid-3s-hoog",
+    "naam": "Doubleerder Biedt 3♠ op 3-niveau na Responsief Doublet",
+    "beschrijving": "Doubleerder kiest 4+ ♠ (3♠) na 3♣/3♦ responsief doublet",
+    "familieId": "responsief-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-X-3C|(1R|1D)-X-(3R|3D))-X-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

@@ -153,6 +153,11 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     familieIds: [
       'volgbieden',
       'informatiedoublet',
+      'negatief-doublet',
+      'steun-doublet',
+      'responsief-doublet',
+      'heropenings-doublet',
+      'maximaal-doublet',
       'muiderberg',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
@@ -164,14 +169,14 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     nummer: 4,
     id: 'verdediging-1sa',
     titel: 'Verdediging tegen 1SA',
-    subtitel: 'Multi-Landy, DONT en Lebensohl na tussenbod op 1SA',
-    familieIds: ['multi-landy', 'dont', 'lebensohl'],
+    subtitel: 'Multi-Landy, DONT, Strafdoublet tegen 1SA en Lebensohl na tussenbod op 1SA',
+    familieIds: ['multi-landy', 'dont', 'strafdoublet-1sa', 'lebensohl'],
   },
   {
     nummer: 5,
     id: 'slembieden',
     titel: 'Slembieden',
-    subtitel: 'RKCB 4SA, Klassiek Blackwood, Avarelli 4SA, Gerber 4♣, Kwantitatieve 4SA en Gemengde Cuebids',
+    subtitel: 'RKCB 4SA, Klassiek Blackwood, Avarelli 4SA, Gerber 4♣, Kwantitatieve 4SA, Gemengde Cuebids en Lightner Doublet',
     familieIds: [
       'rkcb',
       'klassiek-blackwood',
@@ -179,6 +184,7 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'gerber',
       'kwantitatief-4sa',
       'gemengde-cuebids',
+      'lightner-doublet',
     ],
   },
 ] as const;
@@ -199,14 +205,42 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
   const isActief = (famId: string): boolean =>
     isFamilieActiefVoorSysteem(profiel, famId, alleFamilies);
 
-  if (isActief('multi-landy') && isActief('dont')) {
+  const actieve1saVerdedigingFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'verdediging-1sa' && isActief(f.id)
+  );
+  if (actieve1saVerdedigingFamilies.length > 1) {
     conflicten.push({
       id: 'conflict-1sa-verdediging',
-      titel: 'Conflict bij verdediging tegen 1SA: Multi-Landy én DONT actief',
-      uitleg:
-        'Zowel Multi-Landy als DONT zijn ingeschakeld. Beide conventies kennen een andere betekenis toe aan 2♣, 2♦, 2♥ en 2♠ na een 1SA-opening van de tegenpartij. Schakel één van beide uit.',
-      betrokkenFamilies: ['multi-landy', 'dont'],
+      titel: 'Conflict bij verdediging tegen 1SA: meerdere verdedigingsconventies tegelijk actief',
+      uitleg: `Meerdere exclusieve 1SA-verdedigingen staan tegelijk actief (${actieve1saVerdedigingFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Deze kennen verschillende betekenissen toe aan X en 2♣/2♦/2♥/2♠ na 1SA. Kies één eenduidige verdediging.`,
+      betrokkenFamilies: actieve1saVerdedigingFamilies.map((f) => f.id),
     });
+  }
+
+  if (isActief('dont')) {
+    const disabledSet = new Set(profiel.disabledRuleIds ?? []);
+    const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
+    const customStraf1sa = customRegels.filter((r) => {
+      if (disabledSet.has(r.id) || r.familieId === 'dont') return false;
+      if (!isActief(r.familieId)) return false;
+      const isDoublet = r.bod.trim().toUpperCase() === 'X';
+      const patroon = r.condities?.biedverloopPatroon ?? '';
+      return isDoublet && /1sa/i.test(patroon);
+    });
+    if (customStraf1sa.length > 0) {
+      const betrokken = Array.from(
+        new Set(['dont', ...customStraf1sa.map((r) => r.familieId)])
+      );
+      conflicten.push({
+        id: 'conflict-custom-strafdoublet-dont',
+        titel: 'Conflict bij verdediging tegen 1SA: eigen Strafdoublet én DONT actief',
+        uitleg:
+          'DONT gebruikt het Doublet na 1SA kunstmatig voor een onbekend 1-kleurenspel (6+ kaart), waardoor een eigen strafdoublet tegen 1SA hiermee botst. Schakel DONT uit of pas uw eigen regel aan.',
+        betrokkenFamilies: betrokken,
+      });
+    }
   }
 
   const actieveTweeFamilies = alleFamilies.filter(

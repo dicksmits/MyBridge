@@ -1174,7 +1174,14 @@ function bridgeBiedSysteemDefinitieNaarJson(
       fam.id === 'bergen-raises' ||
       fam.id === 'checkback-uit' ||
       fam.id === 'checkback-nmf' ||
-      fam.id === 'xy-sa'
+      fam.id === 'xy-sa' ||
+      fam.id === 'negatief-doublet' ||
+      fam.id === 'steun-doublet' ||
+      fam.id === 'responsief-doublet' ||
+      fam.id === 'heropenings-doublet' ||
+      fam.id === 'maximaal-doublet' ||
+      fam.id === 'lightner-doublet' ||
+      fam.id === 'strafdoublet-1sa'
     ) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {

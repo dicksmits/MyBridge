@@ -123,10 +123,16 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     familieIds: [
       'volgbieden',
       'informatiedoublet',
+      'negatief-doublet',
+      'steun-doublet',
+      'responsief-doublet',
+      'heropenings-doublet',
+      'maximaal-doublet',
       'reverse',
       'vierde-kleur',
       'multi-landy',
       'dont',
+      'strafdoublet-1sa',
       'lebensohl',
     ],
     customCategorieen: ['conventies', 'tussenbieden', 'volgboden', 'verdediging'],
@@ -136,7 +142,14 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     id: 'slem-bieden',
     titelSleutel: 'systeemkaart.hoofdstuk5Titel',
     subtitelSleutel: 'systeemkaart.hoofdstuk5Subtitel',
-    familieIds: ['rkcb', 'klassiek-blackwood', 'avarelli', 'gerber', 'gemengde-cuebids'],
+    familieIds: [
+      'rkcb',
+      'klassiek-blackwood',
+      'avarelli',
+      'gerber',
+      'gemengde-cuebids',
+      'lightner-doublet',
+    ],
     customCategorieen: ['slem', 'slemconventies'],
   },
   {
@@ -288,6 +301,12 @@ export function berekenSysteemKarakteristiek(
   }
   if (isActief('multi-landy')) conventies.push('Multi-Landy');
   if (isActief('dont')) conventies.push('DONT');
+  if (isActief('strafdoublet-1sa')) conventies.push('Strafdoublet 1SA');
+  if (isActief('negatief-doublet')) conventies.push('Negatief Doublet');
+  if (isActief('steun-doublet')) conventies.push('Steundoublet');
+  if (isActief('responsief-doublet')) conventies.push('Responsief Doublet');
+  if (isActief('heropenings-doublet')) conventies.push('Heropeningsdoublet');
+  if (isActief('maximaal-doublet')) conventies.push('Maximaal Doublet');
   if (isActief('lebensohl')) conventies.push('Lebensohl');
   if (isActief('rkcb')) {
     const rkcbVariant = profiel.familieKeuzes?.['rkcb']?.variant ?? '1430';
@@ -301,6 +320,7 @@ export function berekenSysteemKarakteristiek(
     conventies.push(`Avarelli ${avarelliVariant}`);
   }
   if (isActief('gerber')) conventies.push(`Gerber ${formatBod('4C', taal)}`);
+  if (isActief('lightner-doublet')) conventies.push('Lightner Doublet');
   if (isActief('preempts-agressief')) conventies.push('Agressieve preëmpts');
 
   for (const customFam of profiel.customFamilies ?? []) {

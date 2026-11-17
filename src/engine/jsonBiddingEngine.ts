@@ -85,29 +85,33 @@ export function controleerPerspectiefRollen(
   if (openIndex === -1) return true;
 
   const openerRol = bepaalBiederRol(verloop, openIndex, context.speler);
-  if (openerRol === 'onbekend') return true;
+  const explicieteFase = context.ronde ?? context.fase;
+  const isOnbekendVolgbod = openerRol === 'onbekend' && explicieteFase === 'volgbod';
+  if (openerRol === 'onbekend' && !isOnbekendVolgbod) return true;
 
-  const isTegenstanderOpening = openerRol === 'lho' || openerRol === 'rho';
+  const isTegenstanderOpening = isOnbekendVolgbod || openerRol === 'lho' || openerRol === 'rho';
 
   // Specifiek geval in volgbieden-familie waarbij partner opende en tegenstander tussenkwam
   if (regel.id.startsWith('competitief-steun-')) {
     return openerRol === 'partner';
   }
 
-  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT)
+  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT, Strafdoublet 1SA)
   if (
     regel.biedFase === 'volgbod' ||
     regel.familieId === 'informatiedoublet' ||
     regel.familieId === 'volgbieden' ||
     regel.familieId === 'multi-landy' ||
-    regel.familieId === 'dont'
+    regel.familieId === 'dont' ||
+    regel.familieId === 'strafdoublet-1sa'
   ) {
     if (!isTegenstanderOpening) return false;
 
-    // Antwoord op partners informatiedoublet of DONT-doublet: de X moet van partner zijn
+    // Antwoord op partners informatiedoublet, DONT-doublet of Strafdoublet tegen 1SA: de X moet van partner zijn
     if (
       regel.id.startsWith('info-double-antwoord-') ||
-      regel.id === 'dont-resp-x-relais-2c'
+      regel.id === 'dont-resp-x-relais-2c' ||
+      regel.id.startsWith('strafdoublet-1sa-antw-')
     ) {
       let laatsteDoubleIndex = -1;
       for (let i = verloop.length - 1; i > openIndex; i--) {
@@ -156,6 +160,14 @@ export function controleerPerspectiefRollen(
     if (openerRol !== 'partner') return false;
   }
 
+  // 2c. Gerber 4♣ en Kwantitatieve 4SA gelden alleen op partner/eigen SA-opening, nooit na vijandelijk volgbod
+  if (
+    (regel.familieId === 'gerber' || regel.familieId === 'kwantitatief-4sa') &&
+    isTegenstanderOpening
+  ) {
+    return false;
+  }
+
   // 3. Lebensohl-regels (na tussenbod van tegenstander op onze 1SA-opening)
   if (regel.familieId === 'lebensohl') {
     if (regel.id === 'lebensohl-opener-3c-verplicht') {
@@ -163,6 +175,90 @@ export function controleerPerspectiefRollen(
     } else if (openerRol !== 'partner') {
       return false;
     }
+  }
+
+  // 4. Negatief Doublet (eigen pair opende; antwoorder doubleert na tussenbod, openaar herbiedt na X)
+  if (regel.familieId === 'negatief-doublet') {
+    if (regel.id.startsWith('negatief-doublet-rebid-')) {
+      return openerRol === 'eigen';
+    }
+    return openerRol === 'partner';
+  }
+
+  // 5. Steundoublet & Redoublet (openaar toont 3-krt steun; antwoorder vervolgt)
+  if (regel.familieId === 'steun-doublet') {
+    if (regel.id.startsWith('steun-doublet-antw-')) {
+      return openerRol === 'partner';
+    }
+    return openerRol === 'eigen';
+  }
+
+  // 6. Responsief Doublet (vijandelijke opening + partner X + vijandelijke verhoging)
+  if (regel.familieId === 'responsief-doublet') {
+    if (!isTegenstanderOpening) return false;
+    let eersteDoubleIdx = -1;
+    for (let i = openIndex + 1; i < verloop.length; i++) {
+      if (verloop[i].type === 'double') {
+        eersteDoubleIdx = i;
+        break;
+      }
+    }
+    if (eersteDoubleIdx === -1) return false;
+    const eersteDoubleRol = bepaalBiederRol(verloop, eersteDoubleIdx, context.speler);
+
+    if (regel.id.startsWith('responsief-doublet-rebid-')) {
+      if (eersteDoubleRol !== 'eigen') return false;
+      let tweedeDoubleIdx = -1;
+      for (let i = eersteDoubleIdx + 1; i < verloop.length; i++) {
+        if (verloop[i].type === 'double') {
+          tweedeDoubleIdx = i;
+          break;
+        }
+      }
+      if (tweedeDoubleIdx === -1) return false;
+      return bepaalBiederRol(verloop, tweedeDoubleIdx, context.speler) === 'partner';
+    }
+
+    return eersteDoubleRol === 'partner';
+  }
+
+  // 7. Heropeningsdoublet in 4e hand (vijandelijke opening; X in uitpaspositie)
+  if (regel.familieId === 'heropenings-doublet') {
+    if (!isTegenstanderOpening) return false;
+    if (regel.id.startsWith('heropenings-doublet-antw-')) {
+      let laatsteDoubleIdx = -1;
+      for (let i = verloop.length - 1; i > openIndex; i--) {
+        if (verloop[i].type === 'double') {
+          laatsteDoubleIdx = i;
+          break;
+        }
+      }
+      if (laatsteDoubleIdx === -1) return false;
+      return bepaalBiederRol(verloop, laatsteDoubleIdx, context.speler) === 'partner';
+    }
+    return true;
+  }
+
+  // 8. Maximaal Doublet (eigen pair opende; openaar doubleert 3-niveau tussenbod, antwoorder vervolgt)
+  if (regel.familieId === 'maximaal-doublet') {
+    if (regel.id.startsWith('maximaal-doublet-antw-')) {
+      return openerRol === 'partner';
+    }
+    return openerRol === 'eigen';
+  }
+
+  // 9. Lightner Doublet (tegenstander bereikt vrijwillig een 6- of 7-slem)
+  if (regel.familieId === 'lightner-doublet') {
+    let laatsteBodIdx = -1;
+    for (let i = verloop.length - 1; i >= 0; i--) {
+      if (verloop[i].type === 'bod') {
+        laatsteBodIdx = i;
+        break;
+      }
+    }
+    if (laatsteBodIdx === -1) return false;
+    const laatsteBodRol = bepaalBiederRol(verloop, laatsteBodIdx, context.speler);
+    return laatsteBodRol === 'lho' || laatsteBodRol === 'rho';
   }
 
   return true;
@@ -186,6 +282,7 @@ const OPENING_1_STIJL_FAMILIE_IDS = new Set([
 const MINOR_RAISES_FAMILIE_IDS = new Set(['minor-raises-natuurlijk', 'inverted-minors']);
 const MAJOR_RAISES_FAMILIE_IDS = new Set(['major-raises-standaard', 'bergen-raises']);
 const CHECKBACK_1SA_FAMILIE_IDS = new Set(['checkback-uit', 'checkback-nmf', 'xy-sa']);
+const VERDEDIGING_1SA_FAMILIE_IDS = new Set(['multi-landy', 'dont', 'strafdoublet-1sa']);
 
 /**
  * Bepaalt of een conventiefamilie actief is voor het gegeven systeemprofiel,
@@ -265,6 +362,16 @@ export function isFamilieActiefVoorSysteem(
       actieve['checkback-nmf'] !== undefined ||
       actieve['xy-sa'] !== undefined;
     if (heeftCheckbackSleutel) {
+      return actieve[familieId] ?? false;
+    }
+  }
+
+  if (VERDEDIGING_1SA_FAMILIE_IDS.has(familieId)) {
+    const heeft1saVerdedigingSleutel =
+      actieve['multi-landy'] !== undefined ||
+      actieve['dont'] !== undefined ||
+      actieve['strafdoublet-1sa'] !== undefined;
+    if (heeft1saVerdedigingSleutel) {
       return actieve[familieId] ?? false;
     }
   }

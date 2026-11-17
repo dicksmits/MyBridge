@@ -345,6 +345,12 @@ Status: actief
 Bron: sessie 148
 Besluit: Bestaande test in `test/convention-manager-phase8.test.tsx` (regel 121–126) aangepast (B6): controleert nu `id: opening-1sa-15-17` en `antw-1sa-3sa-manche` i.p.v. de kale substring `opening-1sa-15-17`.
 Reden: `opening-1sa-15-17` is nu tevens een familienaam met `data-testid="json-familie-opening-1sa-15-17"` in de standaardweergave.
+
+### UI-S150-1
+Status: actief
+Bron: sessie 150
+Besluit: `detecteerSysteemConflicten` signaleert naast groepsconflicten ook actieve custom `X`-regels op `1SA` naast actieve `dont` (`conflict-custom-strafdoublet-dont`).
+Reden: voorkomt botsing tussen eigen strafdoublet en kunstmatig DONT-doublet.
 <!-- END GENERATED DECISIONS -->
 
 

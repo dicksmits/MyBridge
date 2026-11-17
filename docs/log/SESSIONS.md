@@ -167,5 +167,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 147 | Exclusieve Preëmpts (Normaal vs. Agressief volgens Regel van 2 en 3) | bidding-ai | 7 | – |
 | 148 | Modulair SA-Complex, Exclusieve Keuzegroepen & Secundaire ACOL-presentatie | bidding-ai | 11 | – |
 | 149 | Modulaire 1-Openingsstijlen, Montreal 4432, Zar-herbiedingen & Vervolg-keuzegroepen | bidding-ai | 14 | – |
+| 150 | Modulaire Doublet-conventies & Exclusieve 1SA-Verdediging | bidding-ai | 11 | – |
 <!-- END GENERATED SESSIONS -->
 
