@@ -251,15 +251,24 @@ export class PersistentStorageService {
   private syncCache = new Map<string, string>();
   private initPromise: Promise<PersistentStorageInitResultaat> | null = null;
   private laatsteInitResultaat: PersistentStorageInitResultaat | null = null;
+  private readonly standaardOpties?: PersistentStorageInitOpties;
+
+  constructor(standaardOpties?: PersistentStorageInitOpties) {
+    this.standaardOpties = standaardOpties;
+  }
 
   public async initialiseer(
     opties?: PersistentStorageInitOpties
   ): Promise<PersistentStorageInitResultaat> {
-    if (this.initPromise && !opties?.forceerHerinitialisatie) {
+    const samengevoegd: PersistentStorageInitOpties | undefined =
+      this.standaardOpties || opties
+        ? { ...this.standaardOpties, ...opties }
+        : undefined;
+    if (this.initPromise && !samengevoegd?.forceerHerinitialisatie) {
       return this.initPromise;
     }
 
-    this.initPromise = this.voerInitialisatieUit(opties);
+    this.initPromise = this.voerInitialisatieUit(samengevoegd);
     return this.initPromise;
   }
 

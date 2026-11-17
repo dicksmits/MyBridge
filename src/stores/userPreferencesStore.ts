@@ -38,6 +38,7 @@ export const DEFAULT_USER_PREFERENCES: PlayerPreferences = {
   geluidVolume: 80,
   standaardKwetsbaarheid: 'None',
   standaardSpelerPositie: 'south',
+  learningMode: false,
 };
 
 export interface ActieveSysteemIds {
@@ -171,6 +172,10 @@ function normaliseerVoorkeuren(
       bron.standaardSpelerPositie === 'west'
         ? bron.standaardSpelerPositie
         : (basis.standaardSpelerPositie ?? 'south'),
+    learningMode:
+      typeof bron.learningMode === 'boolean'
+        ? bron.learningMode
+        : Boolean(basis.learningMode),
   };
 }
 
@@ -187,10 +192,23 @@ export class UserPreferencesStore {
   private bezigMetInterneSync = false;
   private listeners = new Set<() => void>();
 
-  constructor(opties?: UserPreferencesStoreOpties) {
-    this.storage = opties?.persistentStorage ?? persistentStorage;
-    this.biddingStore = opties?.biddingSystemStore ?? userBiddingSystemStore;
-    this.debounceMs = opties?.debounceMs ?? 250;
+  constructor(
+    opties?: UserPreferencesStoreOpties | PersistentStorageService,
+    debounceMsOverride?: number
+  ) {
+    const isDirectStorage =
+      opties !== undefined &&
+      typeof (opties as PersistentStorageService).leesItem === 'function';
+    const genormaliseerdeOpties: UserPreferencesStoreOpties = isDirectStorage
+      ? {
+          persistentStorage: opties as PersistentStorageService,
+          debounceMs: debounceMsOverride,
+        }
+      : ((opties as UserPreferencesStoreOpties | undefined) ?? {});
+
+    this.storage = genormaliseerdeOpties.persistentStorage ?? persistentStorage;
+    this.biddingStore = genormaliseerdeOpties.biddingSystemStore ?? userBiddingSystemStore;
+    this.debounceMs = genormaliseerdeOpties.debounceMs ?? debounceMsOverride ?? 250;
 
     // Koppel wijzigingen vanuit de gebruikerssysteemopslag
     this.biddingStore.registreerWijzigingsListener(() => {
@@ -281,6 +299,14 @@ export class UserPreferencesStore {
 
   public haalVoorkeurenOp(): PlayerPreferences {
     return { ...this.voorkeuren };
+  }
+
+  public isLearningModeActief(): boolean {
+    return Boolean(this.voorkeuren.learningMode);
+  }
+
+  public stelLearningModeIn(actief: boolean): PlayerPreferences {
+    return this.werkVoorkeurenBij({ learningMode: Boolean(actief) });
   }
 
   public werkVoorkeurenBij(patch: Partial<PlayerPreferences>): PlayerPreferences {

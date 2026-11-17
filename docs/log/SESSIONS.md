@@ -176,5 +176,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 156 | Browser- en Platform-Agnostische Profiel- & Voorkeurenopslag (IndexedDB + LocalStorage + Profiel Backup/Herstel) | import-export | 4 | – |
 | 157 | Bugfix & Logging in BUGS.md — Extern Biedsysteem naar Speeltafel & "Terug naar toernooi"-knop Alleen bij Actief Toernooi | ui | 2 | – |
 | 158 | Bugfix & Logging in BUGS.md — Bidding Inspector (Traceability) Toont Actief Extern/Custom Biedsysteem Niet | ui | 2 | – |
+| 159 | Training / Learning Modus — Schakelaar, Hint-knop & Undo | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

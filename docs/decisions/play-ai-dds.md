@@ -145,5 +145,11 @@ Status: actief
 Bron: sessie 139
 Besluit: `vite.config.ts` stubt Node-builtins (`node:module`, `node:fs`, `node:path`, `node:worker_threads`) via een pre-resolve Vite-plugin die `options?.ssr` en `process.env.VITEST` overslaat.
 Reden: houdt het originele Emscripten-bestand `dds_web_wasm.js` intact en voorkomt de `createRequire`-exportfout in Rollup-productiebuilds zonder Node/Vitest-tests te beïnvloeden.
+
+### PLAY-S159-1
+Status: actief
+Bron: sessie 159
+Besluit: Synchrone evaluatie `evalueerSpeelKaartSync` geëxporteerd uit `src/engine/ai/playPipeline.ts`.
+Reden: maakt het mogelijk om speelhints in de speel-UI direct zonder async-vertraging of render-flicker te tonen.
 <!-- END GENERATED DECISIONS -->
 

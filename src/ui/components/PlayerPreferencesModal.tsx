@@ -57,9 +57,13 @@ export function PlayerPreferencesModal({
   const [signalSystem, setSignalSystem] = useState<SignalSystem>(
     preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
   );
+  const [learningMode, setLearningMode] = useState<boolean>(
+    Boolean(preferences.learningMode)
+  );
 
   const handleSave = () => {
     onSave({
+      ...preferences,
       sorteervolgorde,
       kleurVolgorde,
       kaartRichting,
@@ -69,6 +73,7 @@ export function PlayerPreferencesModal({
       slagDelayModus,
       inspectieModus,
       signalSystem,
+      learningMode,
     });
     onClose();
   };
@@ -658,6 +663,58 @@ export function PlayerPreferencesModal({
                 </div>
                 <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
                   Laag = aan; afwerpen: zwart vraagt rood, rood vraagt zwart (6 neutraal).
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Sectie 8: Leermodus / Training (Hints & Actie Terugdraaien) */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Search className="w-4 h-4 text-emerald-600" />
+              Leermodus / Training (Hints &amp; Actie Terugdraaien)
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-testid="learningmode-option-off"
+                onClick={() => setLearningMode(false)}
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  !learningMode
+                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-950 shadow-xs ring-1 ring-emerald-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold">Uitgeschakeld (Wedstrijdmodus)</span>
+                  {!learningMode && (
+                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
+                  Geen hints of terugdraaien van acties tijdens het spelen.
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="learningmode-option-on"
+                onClick={() => setLearningMode(true)}
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  learningMode
+                    ? 'bg-indigo-50 border-indigo-500 font-bold text-indigo-950 shadow-xs ring-1 ring-indigo-500/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-indigo-900">Leermodus / Training Actief</span>
+                  {learningMode && (
+                    <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
+                  Toont de Hint-knop (bieden &amp; afspelen) en de knop &quot;Actie terugdraaien&quot; (Undo).
                 </span>
               </button>
             </div>

@@ -165,5 +165,11 @@ Status: actief
 Bron: sessie 158
 Besluit: BUG-158 eerst geregistreerd in `docs/backlog/BUGS.md` en met een falende test in `test/biddingInspectorTrace.test.ts` gereproduceerd vóór implementatie conform B2, en de familienaam-assertie in test 2 bewust afgestemd op de exacte `naam` in `examples/bridge-tv/bridge-tv.json` (`1-Openingen & Amersfoort (1♣ 2+ met Transfer Walsh)`) conform B6 en B7.
 Reden: de test controleerde eerst op een verkorte titel, terwijl de engine de volledige familienaam uit `bridge-tv.json` rendert.
+
+### PRC-S159-1
+Status: actief
+Bron: sessie 159
+Besluit: In `test/learningMode.test.ts` de initialFinalContract voorzien van `bod` conform het strikte `FinalContract`-type uit `src/types/bidding.ts` en de Law 44B beurtvolgorde geverifieerd.
+Reden: type-veiligheid en strikte conformiteit met `tsc --noEmit`.
 <!-- END GENERATED DECISIONS -->
 

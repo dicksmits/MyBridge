@@ -34,6 +34,7 @@ export interface PlayerPreferences {
   geluidVolume?: number;
   standaardKwetsbaarheid?: StandaardKwetsbaarheidOptie;
   standaardSpelerPositie?: StandaardSpelerPositieOptie;
+  learningMode?: boolean;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -47,6 +48,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   inspectieModus: 'off',
   analyseModus: 'speler',
   signalSystem: 'STANDARD_HIGH_LOW',
+  learningMode: false,
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -161,6 +163,10 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.signalSystem === 'SCHIEDAMS_DISCARD'
           ? 'SCHIEDAMS_DISCARD'
           : 'STANDARD_HIGH_LOW',
+      learningMode:
+        typeof parsed.learningMode === 'boolean'
+          ? parsed.learningMode
+          : Boolean(DEFAULT_PREFERENCES.learningMode),
       ...(parsed.kaartStijl === 'klassiek' ||
       parsed.kaartStijl === 'vierkleuren' ||
       parsed.kaartStijl === 'groot_contrast'

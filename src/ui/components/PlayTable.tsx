@@ -52,6 +52,7 @@ export interface PlayTableProps {
   alleHandenOpen?: boolean;
   isLaatsteSlagVoltooid?: boolean;
   onBekijkResultaat?: () => void;
+  hintedKaart?: Card | null;
 }
 
 function OwDummyHand({
@@ -347,6 +348,7 @@ export function PlayTable({
   alleHandenOpen = false,
   isLaatsteSlagVoltooid = false,
   onBekijkResultaat,
+  hintedKaart = null,
 }: PlayTableProps): ReactElement {
   const { t } = useTranslation();
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
@@ -1068,15 +1070,33 @@ export function PlayTable({
                         const isActieveHand = aanDeBeurt === 'Noord';
                         const legaal = isMensAanZetVoorNoord && isKaartLegaalVoorSpeler(k, 'Noord');
                         const isDimmed = isActieveHand && !legaal;
+                        const isHinted =
+                          isActieveHand &&
+                          hintedKaart !== null &&
+                          hintedKaart.kleur === k.kleur &&
+                          hintedKaart.rang === k.rang;
                         return (
-                          <CardComponent
+                          <div
                             key={`${k.kleur}-${k.rang}`}
-                            kaart={k}
-                            size="md"
-                            disabled={!legaal}
-                            dimmed={isDimmed}
-                            onClick={isMensAanZetVoorNoord && legaal ? () => handleKaartKlik(k, 'Noord') : undefined}
-                          />
+                            data-testid={isHinted ? 'learning-hinted-card' : undefined}
+                            className={`relative inline-flex flex-col items-center ${
+                              isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
+                            }`}
+                          >
+                            {isHinted && (
+                              <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                                Hint
+                              </span>
+                            )}
+                            <CardComponent
+                              kaart={k}
+                              size="md"
+                              selected={isHinted}
+                              disabled={!legaal}
+                              dimmed={isDimmed}
+                              onClick={isMensAanZetVoorNoord && legaal ? () => handleKaartKlik(k, 'Noord') : undefined}
+                            />
+                          </div>
                         );
                       })
                     )}
@@ -1398,15 +1418,33 @@ export function PlayTable({
                     const isActieveHand = aanDeBeurt === 'Zuid';
                     const legaal = isMensAanZetVoorZuid && isKaartLegaalVoorSpeler(k, 'Zuid');
                     const isDimmed = isActieveHand && !legaal;
+                    const isHinted =
+                      isActieveHand &&
+                      hintedKaart !== null &&
+                      hintedKaart.kleur === k.kleur &&
+                      hintedKaart.rang === k.rang;
                     return (
-                      <CardComponent
+                      <div
                         key={`${k.kleur}-${k.rang}`}
-                        kaart={k}
-                        size="md"
-                        disabled={!legaal}
-                        dimmed={isDimmed}
-                        onClick={isMensAanZetVoorZuid && legaal ? () => handleKaartKlik(k, 'Zuid') : undefined}
-                      />
+                        data-testid={isHinted ? 'learning-hinted-card' : undefined}
+                        className={`relative inline-flex flex-col items-center ${
+                          isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
+                        }`}
+                      >
+                        {isHinted && (
+                          <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                            Hint
+                          </span>
+                        )}
+                        <CardComponent
+                          kaart={k}
+                          size="md"
+                          selected={isHinted}
+                          disabled={!legaal}
+                          dimmed={isDimmed}
+                          onClick={isMensAanZetVoorZuid && legaal ? () => handleKaartKlik(k, 'Zuid') : undefined}
+                        />
+                      </div>
                     );
                   })
                 )}

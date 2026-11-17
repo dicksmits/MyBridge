@@ -423,5 +423,11 @@ Status: actief
 Bron: sessie 158
 Besluit: `BiddingTrace` en `createBiddingTrace` verrijkt met `systeemId`, `systeemNaam`, `isCustomSysteem`, `actieveFamilies` en resolutie tegen de samengestelde regel- en familieset (`voegSysteemRegelsSamen` + `customFamilies`).
 Reden: garandeert dat elke trace weet onder welk systeem hij tot stand kwam en voorkomt dat een gematchte `customRule` (zoals Amersfoort `1♣ – 1♦`) in de trace wordt overschreven door een statisch `NBB_GROEN_*`-label of als kale ID wordt getoond.
+
+### BID-S159-1
+Status: actief
+Bron: sessie 159
+Besluit: Biedhints (`berekenBiedHint`) laten evalueren tegen het werkelijk actieve (custom) biedsysteem via `kiesBiedingMetTrace` en `voegSysteemRegelsSamen`.
+Reden: garandeert dat hints onder Bridge TV conform Amersfoort/Transfer Walsh responderen (bijv. `1♦` op `1♣` met 4-kaart harten) in plaats van generieke standaardregels.
 <!-- END GENERATED DECISIONS -->
 

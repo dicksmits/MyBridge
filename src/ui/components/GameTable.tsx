@@ -27,7 +27,7 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings, Eye, Flag, Search } from 'lucide-react';
+import { RotateCcw, Settings, Eye, Flag, Search, Lightbulb, Undo2, GraduationCap, Check } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -37,6 +37,17 @@ import {
   savePreferences,
   sorteerHand,
 } from '../../utils/playerPreferences';
+import { userPreferencesStore } from '../../stores/userPreferencesStore';
+import {
+  berekenBiedHint,
+  berekenSpeelHint,
+  herstelVeilingNaarLaatsteMensBeurt,
+  maakLegeUndoStack,
+  popUndoSnapshot,
+  pushBiedUndoSnapshot,
+  pushSpeelUndoSnapshot,
+  type LearningUndoSnapshot,
+} from '../../engine/learningModeHelper';
 import { PlayerPreferencesModal } from './PlayerPreferencesModal';
 import { BiddingInspector } from './BiddingInspector';
 import { CardPlayInspector } from './CardPlayInspector';
@@ -108,6 +119,7 @@ export interface GameTableProps {
   systeemIdOW?: string;
   initialHuidigeSlag?: { speler: string; kaart: Card }[];
   initialResultaatGeopend?: boolean;
+  initialLearningHintOpen?: boolean;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -304,10 +316,12 @@ export function GameTable({
   systeemIdOW,
   initialHuidigeSlag,
   initialResultaatGeopend = false,
+  initialLearningHintOpen = false,
 }: GameTableProps): ReactElement {
   const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
+  const engineSlagenRef = useRef<SlagVoltooid[]>([]);
   const heeftSpelOpgeslagenRef = useRef<boolean>(false);
 
   const [dealNummer, setDealNummer] = useState<number>(0);
@@ -351,6 +365,23 @@ export function GameTable({
   const preferencesRef = useRef<PlayerPreferences>(preferences);
   preferencesRef.current = preferences;
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isHintOpen, setIsHintOpen] = useState<boolean>(() => initialLearningHintOpen);
+  const [undoStack, setUndoStack] = useState<LearningUndoSnapshot[]>(() => maakLegeUndoStack());
+  const [engineResumeState, setEngineResumeState] = useState<
+    | null
+    | { id: number; fase: 'bidding'; biedverloop: BiedCall[] }
+    | {
+        id: number;
+        fase: 'playing';
+        biedverloop: BiedCall[];
+        handen: Deal;
+        huidigeSlag: Array<{ speler: Speler; kaart: Card }>;
+        slagen: SlagVoltooid[];
+        slagenNs: number;
+        slagenEw: number;
+        huidigeAanBeurt: Speler;
+      }
+  >(null);
 
   const { t, taal } = useTranslation();
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
@@ -374,12 +405,24 @@ export function GameTable({
 
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
     savePreferences(newPrefs);
+    userPreferencesStore.werkVoorkeurenBij(newPrefs);
     setPreferences(newPrefs);
+    if (!newPrefs.learningMode) {
+      setIsHintOpen(false);
+    }
     const activeSignal = newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW';
     setStoreSignalSystem(activeSignal);
     for (const bot of Object.values(robotsRef.current)) {
       bot?.setSignalSystem(activeSignal);
     }
+  };
+
+  const handleToggleLearningMode = () => {
+    const nieuw = !preferences.learningMode;
+    handleSavePreferences({
+      ...preferences,
+      learningMode: nieuw,
+    });
   };
 
   const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
@@ -424,7 +467,7 @@ export function GameTable({
       return;
     }
 
-    if (!autoStartVeiling || initialBiedingen.length > 0) {
+    if (!autoStartVeiling || (initialBiedingen.length > 0 && !engineResumeState)) {
       return;
     }
 
@@ -444,27 +487,33 @@ export function GameTable({
     mensSpelerRef.current = mens;
 
     const activeSignal = preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW';
-    clearCardPlayTraces();
-    resetAnalyse();
-    actieveSlagKaartenRef.current = [];
+    if (!engineResumeState) {
+      clearCardPlayTraces();
+      resetAnalyse();
+      actieveSlagKaartenRef.current = [];
+      engineSlagenRef.current = [];
+    }
+
+    const bronHandenVoorBots: Deal =
+      engineResumeState?.fase === 'playing' ? engineResumeState.handen : dealEn;
 
     const botNorth = new RobotSpeler('bot-n', 'Robot Noord', 'north', {
-      hand: dealEn.north,
+      hand: bronHandenVoorBots.north,
       thinkingDelayMs: 350,
       signalSystem: activeSignal,
     });
     const botEast = new RobotSpeler('bot-e', 'Robot Oost', 'east', {
-      hand: dealEn.east,
+      hand: bronHandenVoorBots.east,
       thinkingDelayMs: 350,
       signalSystem: activeSignal,
     });
     const botSouth = new RobotSpeler('bot-s', 'Robot Zuid', 'south', {
-      hand: dealEn.south,
+      hand: bronHandenVoorBots.south,
       thinkingDelayMs: 350,
       signalSystem: activeSignal,
     });
     const botWest = new RobotSpeler('bot-w', 'Robot West', 'west', {
-      hand: dealEn.west,
+      hand: bronHandenVoorBots.west,
       thinkingDelayMs: 350,
       signalSystem: activeSignal,
     });
@@ -562,6 +611,7 @@ export function GameTable({
         },
         onSlagVoltooid: async (slag: SlagVoltooid) => {
           if (!isGeannuleerd) {
+            engineSlagenRef.current.push(slag);
             const vastgelegdeVolgorde =
               slag.kaarten && slag.kaarten.length > 0
                 ? slag.kaarten
@@ -675,25 +725,56 @@ export function GameTable({
 
     engineTafelRef.current = tafel;
 
-    tafel
-      .startBiedfase()
-      .then(async () => {
-        if (!isGeannuleerd && !tafel.isIngegooid && tafel.contract) {
-          if (
-            (tafel.leider === 'north' || tafel.leider === 'south') &&
-            mensPositieEn === 'south'
-          ) {
-            tafel.spelers.north = mens;
-            tafel.spelers.south = mens;
-          }
-          await tafel.speelSpelfase();
+    const runTafel = async () => {
+      if (engineResumeState?.fase === 'playing') {
+        tafel.biedverloop = [...engineResumeState.biedverloop];
+        tafel.contract = initialFinalContract ?? extractFinalContract(tafel.biedverloop);
+        tafel.leider = tafel.contract.declarer;
+        const partnerMap: Record<Speler, Speler> = {
+          north: 'south',
+          south: 'north',
+          east: 'west',
+          west: 'east',
+        };
+        tafel.dummy = partnerMap[tafel.leider];
+        if (
+          (tafel.leider === 'north' || tafel.leider === 'south') &&
+          mensPositieEn === 'south'
+        ) {
+          tafel.spelers.north = mens;
+          tafel.spelers.south = mens;
         }
-      })
-      .catch((err) => {
-        if (!isGeannuleerd) {
-          console.error('Fout in spelverloop:', err);
+        await tafel.speelSpelfase({
+          handen: engineResumeState.handen,
+          huidigeSlag: engineResumeState.huidigeSlag,
+          slagen: engineResumeState.slagen,
+          slagenNs: engineResumeState.slagenNs,
+          slagenEw: engineResumeState.slagenEw,
+          huidigeAanBeurt: engineResumeState.huidigeAanBeurt,
+        });
+        return;
+      }
+
+      await tafel.startBiedfase(
+        engineResumeState?.fase === 'bidding' ? engineResumeState.biedverloop : undefined
+      );
+      if (!isGeannuleerd && !tafel.isIngegooid && tafel.contract) {
+        if (
+          (tafel.leider === 'north' || tafel.leider === 'south') &&
+          mensPositieEn === 'south'
+        ) {
+          tafel.spelers.north = mens;
+          tafel.spelers.south = mens;
         }
-      });
+        await tafel.speelSpelfase();
+      }
+    };
+
+    runTafel().catch((err) => {
+      if (!isGeannuleerd) {
+        console.error('Fout in spelverloop:', err);
+      }
+    });
 
     return () => {
       isGeannuleerd = true;
@@ -705,7 +786,16 @@ export function GameTable({
         mens.annuleerBeurt('Spel herstart of component ontkoppeld');
       }
     };
-  }, [dealNummer, deal, gever, mensPositie, autoStartVeiling, engineTable, initialBiedingen.length]);
+  }, [
+    dealNummer,
+    deal,
+    gever,
+    mensPositie,
+    autoStartVeiling,
+    engineTable,
+    initialBiedingen.length,
+    engineResumeState,
+  ]);
 
   // Evalueer de status van de veiling via de pure engine
   const veilingStatus = useMemo(() => {
@@ -809,17 +899,199 @@ export function GameTable({
     onStatusChange?.(veilingStatus.status);
   }, [veilingStatus.status, onStatusChange]);
 
-  const actieveSpeler = overrideAanDeBeurt ?? veilingStatus.aanDeBeurt;
+  // Law 44B (Subsequent Players): na de uitkomst spelen de overige spelers met de klok mee
+  const afgeleideSpelerInSlag =
+    veilingStatus.status.fase === 'playing' &&
+    huidigeSlag.length > 0 &&
+    huidigeSlag.length < 4
+      ? VOLGENDE_SPELER_NL[
+          huidigeSlag[huidigeSlag.length - 1].speler as 'Noord' | 'Oost' | 'Zuid' | 'West'
+        ] ?? veilingStatus.aanDeBeurt
+      : veilingStatus.aanDeBeurt;
+
+  const actieveSpeler = overrideAanDeBeurt ?? afgeleideSpelerInSlag;
   const leiderNl = veilingStatus.status.contract?.leider;
   const isNzContract = leiderNl === 'Noord' || leiderNl === 'Zuid';
   const isMensAanDeBeurt =
-    mensPositie === 'Zuid' && isNzContract
+    veilingStatus.status.fase === 'bidding'
+      ? actieveSpeler === mensPositie
+      : mensPositie === 'Zuid' && isNzContract
       ? actieveSpeler === 'Zuid' || actieveSpeler === 'Noord'
       : actieveSpeler === mensPositie;
   const isVergrendeld =
     veilingStatus.status.fase === 'bidding' ? actieveSpeler !== mensPositie : !isMensAanDeBeurt;
 
+  const isLearningMode = Boolean(preferences.learningMode);
+
+  const actieveBiedHint = useMemo(() => {
+    if (!isLearningMode || !isHintOpen || veilingStatus.status.fase !== 'bidding') {
+      return null;
+    }
+    const mensHand = handen[mensPositie] ?? [];
+    if (mensHand.length === 0) return null;
+    return berekenBiedHint({
+      hand: mensHand,
+      biedingen,
+      speler: mensPositie,
+      gever,
+      vulnerability,
+      systeemIdNZ,
+      systeemIdOW,
+    });
+  }, [
+    isLearningMode,
+    isHintOpen,
+    veilingStatus.status.fase,
+    handen,
+    mensPositie,
+    biedingen,
+    gever,
+    vulnerability,
+    systeemIdNZ,
+    systeemIdOW,
+  ]);
+
+  const actieveSpeelHint = useMemo(() => {
+    if (!isLearningMode || !isHintOpen || veilingStatus.status.fase !== 'playing') {
+      return null;
+    }
+    const actieveHand = handen[actieveSpeler] ?? [];
+    if (actieveHand.length === 0) return null;
+    const dummyPos =
+      veilingStatus.status.contract?.dummy ??
+      (veilingStatus.status.contract?.leider
+        ? PARTNER_NL[veilingStatus.status.contract.leider]
+        : undefined);
+    return berekenSpeelHint({
+      hand: actieveHand,
+      huidigeSlag,
+      aanDeBeurt: actieveSpeler,
+      leider: veilingStatus.status.contract?.leider,
+      dummy: dummyPos,
+      dummyHand: dummyPos ? handen[dummyPos] : undefined,
+      troef: veilingStatus.troef,
+      legaleKaarten: mensSpelerRef.current?.actieveLegaleKaarten,
+      biedingen,
+      signalSystem: preferences.signalSystem,
+      contract: veilingStatus.contractString,
+      slagNummer: voltooideSlagenRef.current.length + 1,
+    });
+  }, [
+    isLearningMode,
+    isHintOpen,
+    veilingStatus.status.fase,
+    veilingStatus.status.contract?.leider,
+    veilingStatus.status.contract?.dummy,
+    veilingStatus.troef,
+    veilingStatus.contractString,
+    handen,
+    actieveSpeler,
+    huidigeSlag,
+    biedingen,
+    preferences.signalSystem,
+  ]);
+
+  const fallbackBiedUndoSnapshot = useMemo(() => {
+    if (veilingStatus.status.fase !== 'bidding') return null;
+    return herstelVeilingNaarLaatsteMensBeurt(biedingen, gever, mensPositie);
+  }, [veilingStatus.status.fase, biedingen, gever, mensPositie]);
+
+  const kanUndo =
+    isLearningMode && (undoStack.length > 0 || fallbackBiedUndoSnapshot !== null);
+
+  const handleUndo = () => {
+    if (!kanUndo) return;
+    setIsHintOpen(false);
+
+    if (volgendeSlagResolverRef.current) {
+      volgendeSlagResolverRef.current();
+      volgendeSlagResolverRef.current = null;
+    }
+    if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
+      mensSpelerRef.current.annuleerBeurt('Laatste actie teruggedraaid in Leermodus');
+    }
+
+    const gepopt = popUndoSnapshot(undoStack);
+    const snapshot = gepopt.snapshot ?? fallbackBiedUndoSnapshot;
+    if (!snapshot) return;
+
+    setUndoStack(gepopt.stack);
+
+    if (snapshot.type === 'bidding') {
+      setBiedingen(snapshot.biedingen);
+      setOverrideAanDeBeurt(null);
+      setIsBiddingPauseConfirmed(false);
+      setIsResultaatGeopend(false);
+      setIsClaimVoltooid(false);
+      if (autoStartVeiling && !engineTable) {
+        setEngineResumeState({
+          id: Date.now(),
+          fase: 'bidding',
+          biedverloop: converteerNaarBiedCalls(snapshot.biedingen, gever),
+        });
+      }
+      return;
+    }
+
+    // snapshot.type === 'playing'
+    setHanden({
+      Noord: [...snapshot.handen.Noord],
+      Oost: [...snapshot.handen.Oost],
+      Zuid: [...snapshot.handen.Zuid],
+      West: [...snapshot.handen.West],
+    });
+    setHuidigeSlag([...snapshot.huidigeSlag]);
+    setLaatsteSlag([...snapshot.laatsteSlag]);
+    setSlagenStand({ ...snapshot.slagenStand });
+    setOverrideAanDeBeurt(snapshot.aanDeBeurt);
+    setIsResultaatGeopend(false);
+    setIsClaimVoltooid(false);
+    setClaimMelding(null);
+    voltooideSlagenRef.current = [...snapshot.voltooideSlagen];
+    engineSlagenRef.current = engineSlagenRef.current.slice(
+      0,
+      snapshot.voltooideSlagen.length
+    );
+    actieveSlagKaartenRef.current = snapshot.huidigeSlag.map((s) => ({
+      speler: SPELER_NL_TO_EN[s.speler],
+      kaart: s.kaart,
+    }));
+    clearCardPlayTraces();
+    for (const tr of snapshot.cardPlayTraces) {
+      recordCardPlayTrace(tr);
+    }
+
+    if (autoStartVeiling && !engineTable) {
+      setEngineResumeState({
+        id: Date.now(),
+        fase: 'playing',
+        biedverloop: converteerNaarBiedCalls(biedingen, gever),
+        handen: {
+          north: [...snapshot.handen.Noord],
+          east: [...snapshot.handen.Oost],
+          south: [...snapshot.handen.Zuid],
+          west: [...snapshot.handen.West],
+        },
+        huidigeSlag: snapshot.huidigeSlag.map((s) => ({
+          speler: SPELER_NL_TO_EN[s.speler],
+          kaart: s.kaart,
+        })),
+        slagen: [...engineSlagenRef.current],
+        slagenNs: snapshot.slagenStand.nz,
+        slagenEw: snapshot.slagenStand.ow,
+        huidigeAanBeurt: SPELER_NL_TO_EN[snapshot.aanDeBeurt],
+      });
+    }
+  };
+
   const handleDoeBod = (bod: Bid) => {
+    setIsHintOpen(false);
+    setUndoStack((prev) =>
+      pushBiedUndoSnapshot(prev, {
+        biedingen: [...biedingen],
+        aanDeBeurt: actieveSpeler,
+      })
+    );
     if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
       mensSpelerRef.current.ontvangBod(bod);
     } else {
@@ -855,8 +1127,12 @@ export function GameTable({
     setIsBiddingPauseConfirmed(false);
     setClaimMelding(null);
     setIsClaimModalOpen(false);
+    setIsHintOpen(false);
+    setUndoStack(maakLegeUndoStack());
+    setEngineResumeState(null);
     setDealNummer((prev) => prev + 1);
     voltooideSlagenRef.current = [];
+    engineSlagenRef.current = [];
     actieveSlagKaartenRef.current = [];
     clearCardPlayTraces();
     resetAnalyse();
@@ -866,6 +1142,20 @@ export function GameTable({
   };
 
   const handleSpeelKaart = (kaart: Card) => {
+    setIsHintOpen(false);
+    const huidigeSlagVoorActie = huidigeSlag.length >= 4 ? [] : [...huidigeSlag];
+    setUndoStack((prev) =>
+      pushSpeelUndoSnapshot(prev, {
+        handen,
+        huidigeSlag: huidigeSlagVoorActie,
+        laatsteSlag,
+        slagenStand,
+        voltooideSlagen: [...voltooideSlagenRef.current],
+        aanDeBeurt: actieveSpeler,
+        cardPlayTraces: [...getCardPlayTraces()],
+      })
+    );
+
     if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
       mensSpelerRef.current.ontvangKaart(kaart);
       return;
@@ -1302,7 +1592,62 @@ export function GameTable({
             ? 'Veilingfase (WBF Law 17-22)'
             : 'Slagenspel Simulator (WBF Law 44)'}
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Prominente Switch voor Training / Learning Modus (Opdracht 159) */}
+          <button
+            type="button"
+            data-testid="toggle-learning-mode-btn"
+            aria-pressed={isLearningMode}
+            onClick={handleToggleLearningMode}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-xs cursor-pointer border ${
+              isLearningMode
+                ? 'bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700 ring-2 ring-indigo-300/60'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+            title="Schakel Leermodus / Training in of uit (Hints & Actie terugdraaien)"
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            <span>Leermodus: {isLearningMode ? 'Aan' : 'Uit'}</span>
+          </button>
+
+          {/* Hint-knop wanneer Leermodus aan staat en de speler aan de beurt is */}
+          {isLearningMode && !isSpelVoltooid && isMensAanDeBeurt && (
+            <button
+              type="button"
+              data-testid="learning-hint-btn"
+              onClick={() => setIsHintOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
+                isHintOpen
+                  ? 'bg-amber-500 text-slate-950 border-amber-600'
+                  : 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-200'
+              }`}
+              title="Vraag een onderbouwde hint voor het huidige bod of de te spelen kaart"
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              <span>Hint</span>
+            </button>
+          )}
+
+          {/* Knop "Actie terugdraaien" (Undo) in Leermodus */}
+          {isLearningMode && (
+            <button
+              type="button"
+              data-testid="learning-undo-btn"
+              data-undo-enabled={kanUndo ? 'true' : 'false'}
+              disabled={!kanUndo}
+              onClick={handleUndo}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs border ${
+                kanUndo
+                  ? 'bg-white text-indigo-900 border-indigo-300 hover:bg-indigo-50 cursor-pointer'
+                  : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+              }`}
+              title="Draai je laatste bod of gespeelde kaart terug (inclusief tussenliggende AI-acties)"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              <span>Actie terugdraaien</span>
+            </button>
+          )}
+
           {preferences.inspectieModus !== 'off' && (
             <>
               <button
@@ -1427,6 +1772,75 @@ export function GameTable({
       {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
       {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
         <div className="space-y-4">
+          {actieveBiedHint && (
+            <div
+              data-testid="learning-bidding-hint-card"
+              className="p-4 rounded-xl bg-indigo-950 text-indigo-50 border-2 border-indigo-400 shadow-xl space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-mono font-black text-base shadow-sm">
+                    {actieveBiedHint.bodLabel}
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-indigo-200">
+                      Aanbevolen bod ({actieveBiedHint.systeemNaam})
+                    </div>
+                    <div className="text-sm font-bold text-white">
+                      {actieveBiedHint.uitleg}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="learning-apply-hint-btn"
+                    onClick={() => handleDoeBod(actieveBiedHint.aanbevolenBod)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg shadow-sm cursor-pointer transition-colors"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Speel suggestie ({actieveBiedHint.bodLabel})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsHintOpen(false)}
+                    className="px-2.5 py-1.5 bg-indigo-900 hover:bg-indigo-800 text-indigo-200 text-xs font-semibold rounded-lg border border-indigo-700 cursor-pointer"
+                  >
+                    Sluiten
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-indigo-800/80 text-xs">
+                <div className="bg-indigo-900/60 px-3 py-1.5 rounded-lg border border-indigo-800">
+                  <span className="text-indigo-300 block text-[10px] uppercase font-semibold">
+                    Regel &amp; Familie
+                  </span>
+                  <span className="font-semibold text-white">
+                    {actieveBiedHint.regelNaam} · {actieveBiedHint.familieNaam}
+                  </span>
+                </div>
+                <div className="bg-indigo-900/60 px-3 py-1.5 rounded-lg border border-indigo-800">
+                  <span className="text-indigo-300 block text-[10px] uppercase font-semibold">
+                    Forcing-status
+                  </span>
+                  <span className="font-semibold text-amber-300">
+                    {actieveBiedHint.forcingStatus}
+                  </span>
+                </div>
+                <div className="bg-indigo-900/60 px-3 py-1.5 rounded-lg border border-indigo-800">
+                  <span className="text-indigo-300 block text-[10px] uppercase font-semibold">
+                    Handevaluatie &amp; Fit
+                  </span>
+                  <span className="font-mono text-emerald-300">
+                    {actieveBiedHint.handSamenvatting}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           <BiddingBox
             huidigeBiedingHistorie={biedingen}
             aanDeBeurt={actieveSpeler}
@@ -1570,6 +1984,46 @@ export function GameTable({
             </div>
           )}
 
+          {actieveSpeelHint && (
+            <div
+              data-testid="learning-play-hint-card"
+              className="p-4 rounded-xl bg-indigo-950 text-indigo-50 border-2 border-indigo-400 shadow-xl flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-mono font-black text-base shadow-sm">
+                  {actieveSpeelHint.kaartLabel}
+                </span>
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-200">
+                    Aanbevolen speelkaart ({actieveSpeelHint.rolLabel} · {actieveSpeelHint.regelId})
+                  </div>
+                  <div className="text-sm font-bold text-white">
+                    {actieveSpeelHint.tactischeToelichting}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="learning-apply-play-hint-btn"
+                  onClick={() => handleSpeelKaart(actieveSpeelHint.aanbevolenKaart)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg shadow-sm cursor-pointer transition-colors"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Speel suggestie ({actieveSpeelHint.kaartLabel})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsHintOpen(false)}
+                  className="px-2.5 py-1.5 bg-indigo-900 hover:bg-indigo-800 text-indigo-200 text-xs font-semibold rounded-lg border border-indigo-700 cursor-pointer"
+                >
+                  Sluiten
+                </button>
+              </div>
+            </div>
+          )}
+
           <PlayTable
             huidigeSlag={getoondeSlag}
             handSpeler={handen[actieveSpeler]}
@@ -1610,6 +2064,7 @@ export function GameTable({
                 ? () => setIsResultaatGeopend(true)
                 : undefined
             }
+            hintedKaart={actieveSpeelHint?.aanbevolenKaart ?? null}
           />
         </div>
       )}

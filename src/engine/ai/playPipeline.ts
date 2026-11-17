@@ -1393,6 +1393,70 @@ export async function evalueerSpeelKaartMetTrace(
 }
 
 /**
+ * Synchrone evaluatie van de kaartkeuze (Laag 1 + Laag 2) inclusief CardPlayTrace.
+ * Ideaal voor directe UI-hints in Learning / Training Modus zonder asynchrone wachttijd.
+ */
+export function evalueerSpeelKaartSync(context: SpeelContext): PlayEvaluationResult {
+  const { legaleKaarten } = context;
+
+  // LAAG 1: Wettelijk Filter (WBF Law 44: Manner of Play)
+  if (!legaleKaarten || legaleKaarten.length === 0) {
+    throw new Error('Geen legale kaarten beschikbaar om te spelen (Law 44 schending).');
+  }
+
+  const snapshot = bouwContextSnapshot(context);
+  const traceId = `T${snapshot.trickNumber}-P${snapshot.playIndexInTrick}-${snapshot.seat}`;
+
+  if (legaleKaarten.length === 1) {
+    const enigeKaart = legaleKaarten[0];
+    const cardStr = formatCardToTraceString(enigeKaart);
+    const trace: CardPlayTrace = {
+      id: traceId,
+      chosenCard: cardStr,
+      decisionSource: 'FORCED_SINGLE_CARD',
+      matchedRuleId: 'SYS_FORCED_SINGLE_CARD',
+      signalMeaning: 'NONE',
+      context: snapshot,
+      candidates: [
+        {
+          card: cardStr,
+          score: 100,
+          ruleId: 'SYS_FORCED_SINGLE_CARD',
+          reason: 'Enige legale kaart beschikbaar (WBF Law 44).',
+        },
+      ],
+      trainerExplanation: `Er is slechts één legale kaart (${cardStr}); u bent verplicht deze kaart te spelen.`,
+      developerSummary: 'Layer 1 forced single legal card (SYS_FORCED_SINGLE_CARD).',
+    };
+    return { kaart: enigeKaart, trace };
+  }
+
+  const beslissing = evalueerLaag2Beslissing(
+    context,
+    snapshot.role,
+    snapshot.activeSignalSystem
+  );
+  const cardStr = formatCardToTraceString(beslissing.kaart);
+
+  const trace: CardPlayTrace = {
+    id: traceId,
+    chosenCard: cardStr,
+    decisionSource: beslissing.decisionSource,
+    matchedRuleId: beslissing.matchedRuleId,
+    signalMeaning: beslissing.signalMeaning,
+    context: snapshot,
+    candidates: beslissing.candidates,
+    trainerExplanation: beslissing.trainerExplanation,
+    developerSummary: beslissing.developerSummary,
+    ...(beslissing.simulationSummary
+      ? { simulationSummary: beslissing.simulationSummary }
+      : {}),
+  };
+
+  return { kaart: beslissing.kaart, trace };
+}
+
+/**
  * Evalueert de kaartkeuze volgens de 3-laags gelaagde pipeline.
  * Backwards-compatible wrapper rond evalueerSpeelKaartMetTrace (Single Source of Truth).
  */

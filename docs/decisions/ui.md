@@ -375,6 +375,18 @@ Status: actief
 Bron: sessie 158
 Besluit: In `BiddingInspector.tsx` zowel bovenaan een systeem-badge (`data-testid="inspector-active-system-badge"`) als per regel een familie-badge (`data-testid="custom-rule-family-badge"`) toegevoegd, gevoed door `resolveBiddingRuleAndFamilyInfo`.
 Reden: maakt in zowel Trainer- als Developer-modus direct zichtbaar welk (extern/custom) systeem actief is en uit welke conventiefamilie een regel afkomstig is.
+
+### UI-S159-1
+Status: actief
+Bron: sessie 159
+Besluit: Leermodus-schakelaar zowel in de vaste bovenbalk van `GameTable.tsx` als in de voorkeurenmodal geplaatst.
+Reden: een speler moet tijdens het oefenen direct met één klik de leermodus kunnen in- en uitschakelen zonder naar instellingen te hoeven navigeren.
+
+### UI-S159-2
+Status: actief
+Bron: sessie 159
+Besluit: Suggesties (zowel bod als speelkaart) worden nooit stilzwijgend automatisch uitgevoerd.
+Reden: didactische regels vereisen dat de speler de suggestie eerst leest en zelf bewust kiest om deze op te volgen.
 <!-- END GENERATED DECISIONS -->
 
 

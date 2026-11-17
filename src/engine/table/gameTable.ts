@@ -261,10 +261,12 @@ export class GameTable {
   /**
    * Start en doorloopt de biedfase totdat het contract vaststaat of iedereen gepast heeft.
    */
-  async startBiedfase(): Promise<void> {
+  async startBiedfase(initieelBiedverloop?: readonly BiedCall[]): Promise<void> {
     this.setFase('bieden');
-    this.huidigeAanBeurt = this.dealer;
-    this.biedverloop = [];
+    this.biedverloop = initieelBiedverloop ? [...initieelBiedverloop] : [];
+    const volgorde: readonly Speler[] = ['north', 'east', 'south', 'west'];
+    const dealerIdx = volgorde.indexOf(this.dealer);
+    this.huidigeAanBeurt = volgorde[(dealerIdx + this.biedverloop.length) % 4];
     this.contract = null;
     this.isIngegooid = false;
 
@@ -383,7 +385,14 @@ export class GameTable {
   /**
    * Start en doorloopt de spelfase (13 slagen).
    */
-  async speelSpelfase(): Promise<void> {
+  async speelSpelfase(initieleSpeelStatus?: {
+    handen: Deal;
+    huidigeSlag: Array<{ speler: Speler; kaart: Kaart }>;
+    slagen: SlagVoltooid[];
+    slagenNs: number;
+    slagenEw: number;
+    huidigeAanBeurt: Speler;
+  }): Promise<void> {
     if (!this.deal) {
       throw new Error('Geen deal geladen aan de speeltafel.');
     }
@@ -392,9 +401,9 @@ export class GameTable {
     }
 
     this.setFase('spelen');
-    this.slagen = [];
-    this.slagenNs = 0;
-    this.slagenEw = 0;
+    this.slagen = initieleSpeelStatus ? [...initieleSpeelStatus.slagen] : [];
+    this.slagenNs = initieleSpeelStatus ? initieleSpeelStatus.slagenNs : 0;
+    this.slagenEw = initieleSpeelStatus ? initieleSpeelStatus.slagenEw : 0;
     this.isSpelfaseGestopt = false;
     this.claimPauzePromise = null;
     this.claimPauzeResolver = undefined;
@@ -402,23 +411,33 @@ export class GameTable {
     const troefKleur = TROEF_MAP[this.contract.suit];
 
     // Law 44A: De openingsuitkomst wordt gedaan door de speler links van de leider
-    this.huidigeAanBeurt = volgendeSpeler(this.leider);
+    this.huidigeAanBeurt = initieleSpeelStatus
+      ? initieleSpeelStatus.huidigeAanBeurt
+      : volgendeSpeler(this.leider);
 
     // Maak kopieën van de handen voor bijhouden van gespeelde kaarten
+    const bronHanden = initieleSpeelStatus ? initieleSpeelStatus.handen : this.deal;
     const handen: Record<Speler, Kaart[]> = {
-      north: [...this.deal.north],
-      east: [...this.deal.east],
-      south: [...this.deal.south],
-      west: [...this.deal.west],
+      north: [...bronHanden.north],
+      east: [...bronHanden.east],
+      south: [...bronHanden.south],
+      west: [...bronHanden.west],
     };
 
+    const startSlagNummer = this.slagen.length + 1;
+
     // 13 slagen conform Law 44B
-    for (let slagNummer = 1; slagNummer <= 13; slagNummer++) {
+    for (let slagNummer = startSlagNummer; slagNummer <= 13; slagNummer++) {
       if (this.isSpelfaseGestopt) {
         break;
       }
 
-      if (this.events?.onVoorSlagStart) {
+      const isHervatteSlag =
+        slagNummer === startSlagNummer &&
+        initieleSpeelStatus !== undefined &&
+        initieleSpeelStatus.huidigeSlag.length > 0;
+
+      if (!isHervatteSlag && this.events?.onVoorSlagStart) {
         await this.events.onVoorSlagStart(slagNummer, this.huidigeAanBeurt, {
           north: [...handen.north],
           east: [...handen.east],
@@ -435,9 +454,11 @@ export class GameTable {
         break;
       }
 
-      const huidigeSlag: Array<{ speler: Speler; kaart: Kaart }> = [];
+      const huidigeSlag: Array<{ speler: Speler; kaart: Kaart }> = isHervatteSlag
+        ? [...initieleSpeelStatus.huidigeSlag]
+        : [];
 
-      for (let beurt = 0; beurt < 4; beurt++) {
+      for (let beurt = huidigeSlag.length; beurt < 4; beurt++) {
         if (this.isSpelfaseGestopt) {
           break;
         }
