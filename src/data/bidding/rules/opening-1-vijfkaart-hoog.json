@@ -1,0 +1,320 @@
+[
+  {
+    "id": "vkh-opening-1h-6plus-over-5s",
+    "naam": "1 Harten Opening (6+ ♥ boven 5♠)",
+    "beschrijving": "Opening 1♥ wanneer harten minstens 6-kaart is en langer dan schoppen (<= 5 ♠)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "opening",
+    "prioriteit": 81,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-opening-1s",
+    "naam": "1 Schoppen Opening (5+ ♠)",
+    "beschrijving": "Opening 1♠ met minstens 5-kaart schoppen (12-21 HCP of 8-11 HCP met Zar >= 26)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "opening",
+    "prioriteit": 80,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-opening-1h",
+    "naam": "1 Harten Opening (5+ ♥)",
+    "beschrijving": "Opening 1♥ met minstens 5-kaart harten (12-21 HCP of 8-11 HCP met Zar >= 26)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "opening",
+    "prioriteit": 75,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-opening-1d",
+    "naam": "1 Ruiten Opening (langste lage kleur)",
+    "beschrijving": "Opening 1♦ vanaf 4-kaart (4♦-3♣ en 4♦-4♣ -> 1♦; 3♦-4♣ en 3-3 -> 1♣)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "opening",
+    "prioriteit": 70,
+    "condities": {
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "hcp": { "min": 12, "max": 21 } },
+            { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+          ]
+        },
+        {
+          "anyOf": [
+            { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 4 } } },
+            { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 5 } } },
+            { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } },
+            { "kleurLengte": { "ruiten": { "min": 7 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "1D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-opening-1c",
+    "naam": "1 Klaveren Opening (langste lage kleur / 3-3)",
+    "beschrijving": "Opening 1♣ met langste klaveren (incl. 3♦-4♣) of 3-3 in de lage kleuren",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "opening",
+    "prioriteit": 65,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-1s-5plus-over-4h",
+    "naam": "1♠ Antwoord (5+ ♠ boven 4♥)",
+    "beschrijving": "1-over-1 antwoord 1♠ met minstens 5♠ en hoogstens 4♥ (6+ HCP, forcing 1 ronde)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 81,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-(PAS|X))?$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-1h-na-1cd",
+    "naam": "1♥ Antwoord (1-over-1)",
+    "beschrijving": "1-over-1 antwoord 1♥ met 4+ ♥ en 6+ HCP (bij 4-4 hoog eerst 1♥, forcing 1 ronde)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-(PAS|X))?$"
+    },
+    "bod": "1H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-1s-na-1cdh",
+    "naam": "1♠ Antwoord (1-over-1)",
+    "beschrijving": "1-over-1 antwoord 1♠ met 4+ ♠ en 6+ HCP (forcing 1 ronde)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-(PAS|X))?$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-1d-na-1c",
+    "naam": "1♦ Antwoord na 1♣",
+    "beschrijving": "1-over-1 antwoord 1♦ met 4+ ♦ en 6+ HCP (forcing 1 ronde)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "1D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-2c-na-1dhs",
+    "naam": "2♣ Antwoord (2-over-1)",
+    "beschrijving": "2-over-1 antwoord 2♣ met 10+ HCP en 4+ klaveren (forcing 1 ronde)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 76,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "2C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-2d-na-1hs",
+    "naam": "2♦ Antwoord (2-over-1)",
+    "beschrijving": "2-over-1 antwoord 2♦ na 1♥/1♠ met 10+ HCP en 4+ ruiten (forcing 1 ronde)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 75,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-2h-na-1s",
+    "naam": "2♥ Antwoord (2-over-1 na 1♠)",
+    "beschrijving": "2-over-1 antwoord 2♥ na 1♠ met 10+ HCP en 5+ harten (forcing 1 ronde)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 74,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-3sa-na-1kleur",
+    "naam": "3SA Mancheantwoord op 1-kleuropening",
+    "beschrijving": "3SA manchebod na 1-kleuropening met 13-15 HCP zonder ongeboden 4-kaart hoog",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 70,
+    "condities": {
+      "hcp": { "min": 13, "max": 15 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-2sa-na-1kleur",
+    "naam": "2SA Inviterend antwoord op 1-kleuropening",
+    "beschrijving": "Inviterend 2SA na 1-kleuropening (10-12 HCP, evenwichtig)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 69,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-1sa-na-1kleur",
+    "naam": "1SA Antwoord op 1-kleuropening (6-9 HCP)",
+    "beschrijving": "Natuurlijk 1SA antwoord (6-9 HCP, zonder fit of hoger bod)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 68,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-antw-pas-zwak",
+    "naam": "Pas als antwoord (0-5 HCP)",
+    "beschrijving": "Pas conform WBF Law 18A (< 6 HCP na partner opening)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "antwoord",
+    "prioriteit": 60,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-rebid-opener-1h-na-1c-1d",
+    "naam": "Opener biedt 4-kaart ♥ (1♥) na 1♣ - 1♦",
+    "beschrijving": "Openaar toont een 4-kaart harten op 1-niveau na 1♣ - 1♦ (ook met 8-11 HCP en Zar >= 26)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4, "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 19 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "vkh-rebid-opener-1s-na-1c-1d",
+    "naam": "Opener biedt 4-kaart ♠ (1♠) na 1♣ - 1♦",
+    "beschrijving": "Openaar toont een 4-kaart schoppen op 1-niveau na 1♣ - 1♦ (zonder 4-kaart ♥, ook met Zar >= 26)",
+    "familieId": "opening-1-vijfkaart-hoog",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4, "max": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 19 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

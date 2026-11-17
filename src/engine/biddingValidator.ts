@@ -44,6 +44,7 @@ export function valideerBiedSysteemData(data: {
     'stayman',
     'blackwood-rkc',
     'preempts',
+    'opening-1-kleur',
   ]);
   const regelIds = new Set<string>();
 

@@ -66,7 +66,7 @@ describe('Sessie 134 — Bugfix: Voorkom verwisseling van partner en tegenstande
     expect((res.analyse.uitleg ?? '').toLowerCase()).not.toContain('informatiedoublet');
     // Moet matchen op regulier 1♠ antwoord op partners 1♦ opening
     expect(res.analyse.herkomst.regelId).toBe('antw-1s-na-1cdh');
-    expect(res.analyse.herkomst.familieId).toBe('opening-1-kleur');
+    expect(res.analyse.herkomst.familieId).toBe('opening-1-vierkaart-hoog');
   });
 
   it('werkt voor alle 4 windrichtingen met correct relatief perspectief (partner opent 1♦, tegenstander doubleert)', () => {
@@ -97,7 +97,7 @@ describe('Sessie 134 — Bugfix: Voorkom verwisseling van partner en tegenstande
       expect(res.bod.niveau).toBe(1);
       expect(res.bod.kleur).toBe(BiedKleur.Schoppen);
       expect(res.analyse.herkomst.regelId).toBe('antw-1s-na-1cdh');
-      expect(res.analyse.herkomst.familieId).toBe('opening-1-kleur');
+      expect(res.analyse.herkomst.familieId).toBe('opening-1-vierkaart-hoog');
     }
   });
 

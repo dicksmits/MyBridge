@@ -1,0 +1,66 @@
+[
+  {
+    "id": "checkback-uit-4h-gf",
+    "naam": "Natuurlijk 4♥ na 1x - 1♥ - 1SA",
+    "beschrijving": "Direct manchebod 4♥ met 6+ ♥ en 12+ HCP na 1SA-herbieding (Checkback uit)",
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-4s-gf",
+    "naam": "Natuurlijk 4♠ na 1x - 1♠ - 1SA",
+    "beschrijving": "Direct manchebod 4♠ met 6+ ♠ en 12+ HCP na 1SA-herbieding (Checkback uit)",
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-3h-inv",
+    "naam": "Natuurlijk inviterend 3♥ na 1x - 1♥ - 1SA",
+    "beschrijving": "Inviterend 3♥ met 6+ ♥ en 10-11 HCP na 1SA-herbieding (Checkback uit)",
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-3s-inv",
+    "naam": "Natuurlijk inviterend 3♠ na 1x - 1♠ - 1SA",
+    "beschrijving": "Inviterend 3♠ met 6+ ♠ en 10-11 HCP na 1SA-herbieding (Checkback uit)",
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  }
+]

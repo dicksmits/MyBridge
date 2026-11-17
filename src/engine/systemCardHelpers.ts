@@ -63,7 +63,19 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     id: '1-niveau-antwoorden',
     titelSleutel: 'systeemkaart.hoofdstuk1Titel',
     subtitelSleutel: 'systeemkaart.hoofdstuk1Subtitel',
-    familieIds: ['opening-1-kleur', 'herbiedingen'],
+    familieIds: [
+      'opening-1-vijfkaart-hoog',
+      'opening-1-montreal-4432',
+      'opening-1-vierkaart-hoog',
+      'minor-raises-natuurlijk',
+      'inverted-minors',
+      'major-raises-standaard',
+      'bergen-raises',
+      'checkback-uit',
+      'checkback-nmf',
+      'xy-sa',
+      'herbiedingen',
+    ],
     customCategorieen: ['1-niveau', 'openingen', 'antwoorden', 'herbiedingen'],
   },
   {
@@ -228,15 +240,15 @@ export function berekenSysteemKarakteristiek(
     saBereik = `${sa1214.condities.hcp.min}–${sa1214.condities.hcp.max} HCP`;
   }
 
-  const heeft4KaartHoog = regels.some(
-    (r) => r.id === 'opening-1h-4krt' || r.id === 'opening-1s-4krt'
-  );
+  const isActief = (famId: string): boolean =>
+    isFamilieActiefVoorSysteem(profiel, famId, ALLE_BASIS_FAMILIES);
+
+  const heeft4KaartHoog =
+    isActief('opening-1-vierkaart-hoog') ||
+    regels.some((r) => r.id === 'opening-1h-4krt' || r.id === 'opening-1s-4krt');
   const hogeKleuren = heeft4KaartHoog
     ? t('biedsysteem.vierKaartHoogLabel', undefined, taal)
     : t('biedsysteem.vijfKaartHoogLabel', undefined, taal);
-
-  const isActief = (famId: string): boolean =>
-    isFamilieActiefVoorSysteem(profiel, famId, ALLE_BASIS_FAMILIES);
 
   const tweeDelen: string[] = [];
   if (isActief('sterke-2klaver')) {
@@ -259,6 +271,11 @@ export function berekenSysteemKarakteristiek(
     tweeDelen.join(' · ') || t('biedsysteem.natuurlijkKort', undefined, taal);
 
   const conventies: string[] = [];
+  if (isActief('opening-1-montreal-4432')) conventies.push('Montreal (1♦ = 4+)');
+  if (isActief('inverted-minors')) conventies.push('Inverted Minors');
+  if (isActief('bergen-raises')) conventies.push('Bergen Raises');
+  if (isActief('checkback-nmf')) conventies.push('Checkback NMF');
+  if (isActief('xy-sa')) conventies.push('XY-SA');
   if (isActief('stayman-klassiek')) conventies.push('Stayman');
   if (isActief('puppet-stayman-1sa')) conventies.push('Puppet Stayman 1SA');
   if (isActief('niemeijer-2sa')) conventies.push('Niemeijer 2SA');

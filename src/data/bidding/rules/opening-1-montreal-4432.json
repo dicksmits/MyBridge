@@ -1,0 +1,680 @@
+[
+  {
+    "id": "montreal-opening-1h-6plus-over-5s",
+    "naam": "Montreal 1♥ Opening (6+ ♥ boven 5♠)",
+    "beschrijving": "Opening 1♥ met 6+ ♥ en hoogstens 5♠ (12-21 HCP of Zar >= 26)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "opening",
+    "prioriteit": 81,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-opening-1s",
+    "naam": "Montreal 1♠ Opening (5+ ♠)",
+    "beschrijving": "Opening 1♠ met altijd 5+ kaart schoppen (12-21 HCP of Zar >= 26)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "opening",
+    "prioriteit": 80,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-opening-1h",
+    "naam": "Montreal 1♥ Opening (5+ ♥)",
+    "beschrijving": "Opening 1♥ met altijd 5+ kaart harten (12-21 HCP of Zar >= 26)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "opening",
+    "prioriteit": 75,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-opening-1c-evenwichtig",
+    "naam": "Montreal 1♣ Opening (alle 4432 en 4333)",
+    "beschrijving": "Voorbereidende 1♣ opening met elke 4-4-3-2 of 4-3-3-3 hand (12-14 of 18-19 HCP, of Zar >= 26) zonder 5-kaart hoog",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "opening",
+    "prioriteit": 74,
+    "condities": {
+      "verdeling": ["4432", "4333"],
+      "kleurLengte": { "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-opening-1d",
+    "naam": "Montreal 1♦ Opening (echte 4+ ♦, geen 4432/4333)",
+    "beschrijving": "Beloofde echte 4+ ♦ opening: uitsluitend met 5+ ♦ of onevenwichtige 4+ ♦-verdeling (nooit 4432)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "opening",
+    "prioriteit": 70,
+    "condities": {
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "not": { "verdeling": ["4432", "4333"] },
+      "allOf": [
+        {
+          "anyOf": [
+            { "hcp": { "min": 12, "max": 21 } },
+            { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+          ]
+        },
+        {
+          "anyOf": [
+            { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 4 } } },
+            { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 5 } } },
+            { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } },
+            { "kleurLengte": { "ruiten": { "min": 7 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "1D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-opening-1c",
+    "naam": "Montreal 1♣ Opening (voorbereidend vanaf 2-kaart ♣)",
+    "beschrijving": "Voorbereidende 1♣ opening met 5+ ♣, 4+ ♣ zonder 4♦, of zwakke/onevenwichtige ♣-handen",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "opening",
+    "prioriteit": 65,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 21 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1h-6plus-over-5s",
+    "naam": "Montreal 1♥ na 1♣ (6+ ♥ boven 5♠)",
+    "beschrijving": "Beloofde 5+ kaart harten na Montreal 1♣ (6+ ♥ boven 5♠, forcing 1 ronde)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "1H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1s-na-1c",
+    "naam": "Montreal 1♠ na 1♣ (5+ ♠)",
+    "beschrijving": "Beloofde 5+ kaart schoppen na Montreal 1♣ (6+ HCP, forcing 1 ronde)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 81,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1h-na-1c",
+    "naam": "Montreal 1♥ na 1♣ (5+ ♥)",
+    "beschrijving": "Beloofde 5+ kaart harten na Montreal 1♣ (6+ HCP, forcing 1 ronde)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "1H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1d-relais-na-1c",
+    "naam": "Montreal 1♦ Relais na 1♣ (minstens één 4-kaart ♥/♠)",
+    "beschrijving": "Kunstmatig 1♦ relais na Montreal 1♣ (alert): 6+ HCP, geen 5+ hoog, minstens één 4-kaart ♥ en/of ♠",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "1D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-2d-na-1c",
+    "naam": "Montreal Natuurlijk 2♦ na 1♣ (sterk 5+ ♦)",
+    "beschrijving": "Natuurlijke onevenwichtige 5+ ♦ hand (11+ HCP) zonder 4-kaart ♥/♠ na Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "verdeling": ["ongebalanceerd"],
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-2sa-na-1c",
+    "naam": "Montreal 2SA na 1♣ (11-12 HCP, geen 4-kaart hoog)",
+    "beschrijving": "Inviterend 2SA na Montreal 1♣ (11-12 HCP, geen 4-kaart ♥/♠)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 76,
+    "condities": {
+      "hcp": { "min": 11, "max": 12 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-3sa-na-1c",
+    "naam": "Montreal 3SA na 1♣ (13-15 HCP, geen 4-kaart hoog)",
+    "beschrijving": "3SA manchebod na Montreal 1♣ (13-15 HCP, evenwichtig, geen 4-kaart ♥/♠)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 75,
+    "condities": {
+      "hcp": { "min": 13, "max": 15 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1sa-na-1c",
+    "naam": "Montreal 1SA na 1♣ (6-10 HCP, geen 4-kaart hoog)",
+    "beschrijving": "1SA na Montreal 1♣ met 6-10 HCP zonder 4-kaart ♥/♠ (ook met lange ♦)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 74,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-pas-na-1c",
+    "naam": "Montreal Pas na 1♣ (0-5 HCP)",
+    "beschrijving": "Pas na Montreal 1♣ opening (< 6 HCP)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 60,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1s-5plus-over-4h",
+    "naam": "1♠ Antwoord na 1♦/1♥ (5+ ♠ boven 4♥)",
+    "beschrijving": "1-over-1 antwoord 1♠ na 1♦/1♥ met 5+ ♠ en max 4♥ (6+ HCP)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 81,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)(-(PAS|X))?$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1h-na-1d",
+    "naam": "1♥ Antwoord na 1♦",
+    "beschrijving": "1-over-1 antwoord 1♥ na 1♦ met 4+ ♥ en 6+ HCP",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-(PAS|X))?$"
+    },
+    "bod": "1H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1s-na-1dh",
+    "naam": "1♠ Antwoord na 1♦/1♥",
+    "beschrijving": "1-over-1 antwoord 1♠ na 1♦/1♥ met 4+ ♠ en 6+ HCP",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)(-(PAS|X))?$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-2c-na-1dhs",
+    "naam": "2♣ Antwoord na 1♦/1♥/1♠ (2-over-1)",
+    "beschrijving": "2-over-1 antwoord 2♣ met 10+ HCP en 4+ klaveren",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 76,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "2C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-2d-na-1hs",
+    "naam": "2♦ Antwoord na 1♥/1♠ (2-over-1)",
+    "beschrijving": "2-over-1 antwoord 2♦ na 1♥/1♠ met 10+ HCP en 4+ ruiten",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 75,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-2h-na-1s",
+    "naam": "2♥ Antwoord na 1♠ (2-over-1)",
+    "beschrijving": "2-over-1 antwoord 2♥ na 1♠ met 10+ HCP en 5+ harten",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 74,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-3sa-na-1dhs",
+    "naam": "3SA Mancheantwoord na 1♦/1♥/1♠",
+    "beschrijving": "3SA manchebod na 1♦/1♥/1♠ (13-15 HCP, evenwichtig)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 70,
+    "condities": {
+      "hcp": { "min": 13, "max": 15 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-2sa-na-1dhs",
+    "naam": "2SA Inviterend antwoord na 1♦/1♥/1♠",
+    "beschrijving": "Inviterend 2SA na 1♦/1♥/1♠ (10-12 HCP, evenwichtig)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 69,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-1sa-na-1dhs",
+    "naam": "1SA Antwoord na 1♦/1♥/1♠ (6-9 HCP)",
+    "beschrijving": "Natuurlijk 1SA antwoord (6-9 HCP) na 1♦/1♥/1♠",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 68,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-antw-pas-na-1dhs",
+    "naam": "Pas na 1♦/1♥/1♠ (0-5 HCP)",
+    "beschrijving": "Pas conform WBF Law 18A (< 6 HCP na 1♦/1♥/1♠)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "antwoord",
+    "prioriteit": 60,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-rebid-2sa",
+    "naam": "Montreal Opener 2SA na 1♣ - 1♦ (18-19 HCP evenwichtig)",
+    "beschrijving": "18-19 HCP evenwichtig na Montreal 1♣ - 1♦ (mag een 4-kaart hoog bevatten; voorrang boven 1♥/1♠)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-rebid-1h",
+    "naam": "Montreal Opener 1♥ na 1♣ - 1♦ (4-kaart ♥)",
+    "beschrijving": "Openaar toont 4-kaart ♥ na Montreal 1♣ - 1♦ (bij 4♥+4♠ altijd eerst 1♥; ook met Zar >= 26)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4, "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 19 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-rebid-1s",
+    "naam": "Montreal Opener 1♠ na 1♣ - 1♦ (4-kaart ♠)",
+    "beschrijving": "Openaar toont 4-kaart ♠ zonder 4-kaart ♥ na Montreal 1♣ - 1♦ (ook met Zar >= 26)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4, "max": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 19 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-rebid-2c",
+    "naam": "Montreal Opener 2♣ na 1♣ - 1♦ (6+ ♣, geen 4-kaart hoog)",
+    "beschrijving": "Openaar herbiedt echte 6+ ♣ zonder 4-kaart hoog na Montreal 1♣ - 1♦ (12-15 HCP of Zar >= 26)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-rebid-1sa",
+    "naam": "Montreal Opener 1SA na 1♣ - 1♦ (12-14 / Zar >= 26, geen 4M)",
+    "beschrijving": "Openaar herbiedt 1SA zonder 4-kaart hoog en < 6♣ na Montreal 1♣ - 1♦ (12-14 HCP of Zar >= 26)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "kleurLengte": { "klaveren": { "max": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 14 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1d-1h",
+    "naam": "Montreal Competitief 1♥ na 1♣ - (1♦)",
+    "beschrijving": "5+ kaart harten (6+ HCP, forcing 1 ronde) na 1♦ tussenbod over partners Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)$"
+    },
+    "bod": "1H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1d-1s",
+    "naam": "Montreal Competitief 1♠ na 1♣ - (1♦)",
+    "beschrijving": "5+ kaart schoppen (6+ HCP, forcing 1 ronde) na 1♦ tussenbod over partners Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1d-x",
+    "naam": "Montreal Doublet na 1♣ - (1♦) (4-kaart ♥/♠)",
+    "beschrijving": "Doublet (alert) toont minstens één 4-kaart ♥ of ♠ (6+ HCP, neemt functie van Montreal 1♦-relais over)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1d-1sa",
+    "naam": "Montreal Competitief 1SA na 1♣ - (1♦)",
+    "beschrijving": "6-9 HCP zonder 4-kaart ♥/♠ mét ♦-dekking na 1♣ - (1♦)",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "stopperInKleur": { "ruiten": true },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1d-pas",
+    "naam": "Montreal Competitief Pas na 1♣ - (1♦)",
+    "beschrijving": "Pas (0-5 HCP) na 1♦ tussenbod op Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 70,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1h-1s",
+    "naam": "Montreal Competitief 1♠ na 1♣ - (1♥)",
+    "beschrijving": "5+ kaart schoppen (6+ HCP, forcing 1 ronde) na 1♥ tussenbod over Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-1H$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1h-x",
+    "naam": "Montreal Doublet na 1♣ - (1♥) (4-kaart ♠)",
+    "beschrijving": "Doublet (alert) toont exact 4-kaart ♠ (6+ HCP) na 1♥ tussenbod over Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4, "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-1H$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1s-2h",
+    "naam": "Montreal Competitief 2♥ na 1♣ - (1♠)",
+    "beschrijving": "5+ kaart harten (10+ HCP, forcing 1 ronde) na 1♠ tussenbod over Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-1S$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "montreal-comp-1c-1s-x",
+    "naam": "Montreal Doublet na 1♣ - (1♠) (4-kaart ♥)",
+    "beschrijving": "Doublet (alert) toont exact 4-kaart ♥ (6+ HCP) na 1♠ tussenbod over Montreal 1♣",
+    "familieId": "opening-1-montreal-4432",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4, "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-1S$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  }
+]

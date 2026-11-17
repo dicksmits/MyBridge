@@ -99,5 +99,17 @@ Status: actief
 Bron: sessie 144
 Besluit: Engelse en Franse documentatie aangeboden als aparte bestanden `README.en.md` en `README.fr.md` naast het Nederlandstalige `README.md`, gekoppeld via een taalbalk bovenaan.
 Reden: volgt de standaard GitHub-conventie en houdt elke taalversie overzichtelijk en leesbaar zonder één lang meertalig document.
+
+### PRC-S149-1
+Status: actief
+Bron: sessie 149
+Besluit: Bestaande test `test/bidding-partner-vs-opponent.test.ts` (regels 69 en 100) bijgewerkt (B6): verwacht nu `familieId === 'opening-1-vierkaart-hoog'` i.p.v. `'opening-1-kleur'`.
+Reden: Groen gebruikt nu de opgesplitste 4-kaart-hoog familie terwijl de geteste regel-ID `antw-1s-na-1cdh` ongewijzigd bleef.
+
+### PRC-S149-2
+Status: actief
+Bron: sessie 149
+Besluit: `hand4d3c` in `test/one-opening-conventions.test.tsx` (regel 125–130) gecorrigeerd (B6) naar 18 HCP (`♦H` i.p.v. `♦10`) en `InMemoryStorage` voorzien van `Storage`-leden (`length`, `key`).
+Reden: de oorspronkelijke `4-2-4-3` hand telde 15 HCP (viel daardoor onder Blauws `15-17 1SA`) terwijl bij 13 HCP Groens `12-14 1SA` voorrang krijgt; 18 HCP test zuiver `1♦` (Blauw) vs. `1♠` (Groen).
 <!-- END GENERATED DECISIONS -->
 

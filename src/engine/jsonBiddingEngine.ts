@@ -146,6 +146,16 @@ export function controleerPerspectiefRollen(
     if (openerRol !== 'partner') return false;
   }
 
+  // 2b. Competitieve antwoorden op partners 1-kleuropening (bijv. 1♣ - (1♦/1♥/1♠) - X/bod)
+  if (
+    regel.biedFase === 'competitief' &&
+    (regel.familieId === 'opening-1-montreal-4432' ||
+      regel.familieId === 'opening-1-vijfkaart-hoog' ||
+      regel.familieId === 'opening-1-vierkaart-hoog')
+  ) {
+    if (openerRol !== 'partner') return false;
+  }
+
   // 3. Lebensohl-regels (na tussenbod van tegenstander op onze 1SA-opening)
   if (regel.familieId === 'lebensohl') {
     if (regel.id === 'lebensohl-opener-3c-verplicht') {
@@ -168,10 +178,18 @@ const AZEN_VRAGEN_FAMILIE_IDS = new Set(['rkcb', 'klassiek-blackwood', 'avarelli
 const PREEMPTS_FAMILIE_IDS = new Set(['preempts-normaal', 'preempts-agressief']);
 const OPENING_1SA_FAMILIE_IDS = new Set(['opening-1sa-15-17', 'opening-1sa-12-14']);
 const STAYMAN_1SA_FAMILIE_IDS = new Set(['stayman-klassiek', 'puppet-stayman-1sa']);
+const OPENING_1_STIJL_FAMILIE_IDS = new Set([
+  'opening-1-vijfkaart-hoog',
+  'opening-1-montreal-4432',
+  'opening-1-vierkaart-hoog',
+]);
+const MINOR_RAISES_FAMILIE_IDS = new Set(['minor-raises-natuurlijk', 'inverted-minors']);
+const MAJOR_RAISES_FAMILIE_IDS = new Set(['major-raises-standaard', 'bergen-raises']);
+const CHECKBACK_1SA_FAMILIE_IDS = new Set(['checkback-uit', 'checkback-nmf', 'xy-sa']);
 
 /**
  * Bepaalt of een conventiefamilie actief is voor het gegeven systeemprofiel,
- * met backwards-compatibility voor oude profielen (`blackwood-rkc`, `preempts`, `opening-1sa`, `stayman`).
+ * met backwards-compatibility voor oude profielen (`blackwood-rkc`, `preempts`, `opening-1sa`, `stayman`, `opening-1-kleur`).
  */
 export function isFamilieActiefVoorSysteem(
   systeem: BiedSysteem,
@@ -180,6 +198,13 @@ export function isFamilieActiefVoorSysteem(
 ): boolean {
   const actieve = systeem.actieveFamilies ?? {};
 
+  if (familieId === 'opening-1-kleur') {
+    return (
+      isFamilieActiefVoorSysteem(systeem, 'opening-1-vijfkaart-hoog', basisFamilies) ||
+      isFamilieActiefVoorSysteem(systeem, 'opening-1-montreal-4432', basisFamilies) ||
+      isFamilieActiefVoorSysteem(systeem, 'opening-1-vierkaart-hoog', basisFamilies)
+    );
+  }
   if (familieId === 'opening-1sa') {
     return (
       isFamilieActiefVoorSysteem(systeem, 'opening-1sa-15-17', basisFamilies) ||
@@ -194,6 +219,54 @@ export function isFamilieActiefVoorSysteem(
   }
   if (familieId === 'preempts') {
     return isFamilieActiefVoorSysteem(systeem, 'preempts-normaal', basisFamilies);
+  }
+
+  if (OPENING_1_STIJL_FAMILIE_IDS.has(familieId)) {
+    const heeftNieuwe1StijlSleutel =
+      actieve['opening-1-vijfkaart-hoog'] !== undefined ||
+      actieve['opening-1-montreal-4432'] !== undefined ||
+      actieve['opening-1-vierkaart-hoog'] !== undefined;
+
+    if (heeftNieuwe1StijlSleutel) {
+      return actieve[familieId] ?? false;
+    }
+
+    if (actieve['opening-1-kleur'] !== undefined) {
+      if (actieve['opening-1-kleur'] !== true) return false;
+      const disabled = systeem.disabledRuleIds ?? [];
+      if (disabled.includes('opening-1h-4krt') || disabled.includes('opening-1s-4krt')) {
+        return familieId === 'opening-1-vijfkaart-hoog';
+      }
+      return familieId === 'opening-1-vierkaart-hoog';
+    }
+  }
+
+  if (MINOR_RAISES_FAMILIE_IDS.has(familieId)) {
+    const heeftMinorRaiseSleutel =
+      actieve['minor-raises-natuurlijk'] !== undefined ||
+      actieve['inverted-minors'] !== undefined;
+    if (heeftMinorRaiseSleutel) {
+      return actieve[familieId] ?? false;
+    }
+  }
+
+  if (MAJOR_RAISES_FAMILIE_IDS.has(familieId)) {
+    const heeftMajorRaiseSleutel =
+      actieve['major-raises-standaard'] !== undefined ||
+      actieve['bergen-raises'] !== undefined;
+    if (heeftMajorRaiseSleutel) {
+      return actieve[familieId] ?? false;
+    }
+  }
+
+  if (CHECKBACK_1SA_FAMILIE_IDS.has(familieId)) {
+    const heeftCheckbackSleutel =
+      actieve['checkback-uit'] !== undefined ||
+      actieve['checkback-nmf'] !== undefined ||
+      actieve['xy-sa'] !== undefined;
+    if (heeftCheckbackSleutel) {
+      return actieve[familieId] ?? false;
+    }
   }
 
   if (OPENING_1SA_FAMILIE_IDS.has(familieId)) {

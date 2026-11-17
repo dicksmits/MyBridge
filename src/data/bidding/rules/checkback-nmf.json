@@ -1,0 +1,142 @@
+[
+  {
+    "id": "nmf-2d-na-1c-1m-1sa",
+    "naam": "New Minor Forcing 2♦ na 1♣ - 1♥/1♠ - 1SA",
+    "beschrijving": "Kunstmatig vraagbod 2♦ (11+ HCP, alert) op zoek naar 3-kaart fit of ongeboden 4-kaart hoog",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 5 } } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } },
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1H|1S)-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-2c-na-1dh-1m-1sa",
+    "naam": "New Minor Forcing 2♣ na 1♦/1♥ - 1♥/1♠ - 1SA",
+    "beschrijving": "Kunstmatig vraagbod 2♣ (11+ HCP, alert) op zoek naar 3-kaart fit of ongeboden 4-kaart hoog",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 5 } } },
+        { "kleurLengte": { "schoppen": { "min": 5 } } },
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-2h-steun",
+    "naam": "Opener 2♥ (3-kaart steun) na NMF",
+    "beschrijving": "Openaar toont 3-kaart hartensteun na antwoorders 1♥ en New Minor Forcing",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?1H-(PAS-)?1SA-(PAS-)?(2R|2D)|(1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-2s-steun",
+    "naam": "Opener 2♠ (3-kaart steun) na NMF",
+    "beschrijving": "Openaar toont 3-kaart schoppensteun na antwoorders 1♠ en New Minor Forcing",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?1S-(PAS-)?1SA-(PAS-)?(2R|2D)|(1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C)(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-2h-4krt-na-1s",
+    "naam": "Opener 2♥ (4-kaart ♥) na 1♠ en NMF",
+    "beschrijving": "Openaar toont ongeboden 4-kaart harten zonder 3-kaart ♠-steun na NMF",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?1S-(PAS-)?1SA-(PAS-)?(2R|2D)|(1R|1D)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-2s-4krt-na-1h",
+    "naam": "Opener 2♠ (4-kaart ♠) na 1♥ en NMF",
+    "beschrijving": "Openaar toont 4-kaart schoppen zonder 3-kaart ♥-steun na NMF",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?1H-(PAS-)?1SA-(PAS-)?(2R|2D)|(1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C)(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-3sa-max",
+    "naam": "Opener 3SA (maximum zonder fit) na NMF",
+    "beschrijving": "Maximum 1SA-herbieding (14+ HCP of Zar >= 27) zonder 3-kaart steun of 4-kaart hoog",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2R|2D)|(1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?2C)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 17 } },
+        { "zarPunten": { "min": 27 } }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-2sa-min",
+    "naam": "Opener 2SA (minimum zonder fit) na NMF",
+    "beschrijving": "Minimum 1SA-herbieding (12-13 HCP of Zar 26) zonder 3-kaart steun of 4-kaart hoog",
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2R|2D)|(1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?2C)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 13 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26, "max": 26 } }
+      ]
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

@@ -1,0 +1,179 @@
+[
+  {
+    "id": "inv-minor-2c-na-1c",
+    "naam": "Inverted Minor 2♣ na 1♣ (10+ HCP, forcing)",
+    "beschrijving": "10+ HCP met 5+ ♣ zonder 4-kaart hoog (alert, forcing 1 ronde)",
+    "familieId": "inverted-minors",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-2d-na-1d",
+    "naam": "Inverted Minor 2♦ na 1♦ (10+ HCP, forcing)",
+    "beschrijving": "10+ HCP met 4+ ♦ zonder 4-kaart hoog (alert, forcing 1 ronde)",
+    "familieId": "inverted-minors",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-(PAS|X))?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-3c-na-1c",
+    "naam": "Inverted Minor Zwakke 3♣ na 1♣ (5-8 HCP)",
+    "beschrijving": "Preëmptieve verhoging 3♣ (5-8 HCP, 5+ ♣, geen 4-kaart hoog, alert)",
+    "familieId": "inverted-minors",
+    "biedFase": "antwoord",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 5, "max": 8 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-3d-na-1d",
+    "naam": "Inverted Minor Zwakke 3♦ na 1♦ (5-8 HCP)",
+    "beschrijving": "Preëmptieve verhoging 3♦ (5-8 HCP, 5+ ♦, geen 4-kaart hoog, alert)",
+    "familieId": "inverted-minors",
+    "biedFase": "antwoord",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 5, "max": 8 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-(PAS|X))?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-rebid-3sa",
+    "naam": "Opener 3SA na Inverted Minor (dekking in beide hoge kleuren)",
+    "beschrijving": "Openaar biedt 3SA met 14-17 HCP en dekking in ♥ en ♠ na Inverted Minor",
+    "familieId": "inverted-minors",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 14, "max": 17 },
+      "stopperInKleur": { "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?2C|(1R|1D)-(PAS-)?(2R|2D))(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-rebid-2h-stopper",
+    "naam": "Opener 2♥ na Inverted Minor (♥-dekking)",
+    "beschrijving": "Openaar toont dekking in harten op weg naar 3SA (of natuurlijke ♥-waarden)",
+    "familieId": "inverted-minors",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "stopperInKleur": { "harten": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?2C|(1R|1D)-(PAS-)?(2R|2D))(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 19 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-rebid-2s-stopper",
+    "naam": "Opener 2♠ na Inverted Minor (♠-dekking)",
+    "beschrijving": "Openaar toont dekking in schoppen op weg naar 3SA",
+    "familieId": "inverted-minors",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "stopperInKleur": { "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?2C|(1R|1D)-(PAS-)?(2R|2D))(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 19 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "2S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-rebid-2sa-min",
+    "naam": "Opener 2SA na Inverted Minor (minimum evenwichtig)",
+    "beschrijving": "Evenwichtige minimumhand (12-14 HCP of Zar >= 26) na Inverted Minor",
+    "familieId": "inverted-minors",
+    "biedFase": "herbieding",
+    "prioriteit": 83,
+    "condities": {
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?2C|(1R|1D)-(PAS-)?(2R|2D))(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 14 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-rebid-3c-min",
+    "naam": "Opener 3♣ na 1♣ - 2♣ (minimum onevenwichtig)",
+    "beschrijving": "Openaar beperkt de hand op 3♣ met minimum zonder SA-stoppers (12-15 HCP of Zar >= 26)",
+    "familieId": "inverted-minors",
+    "biedFase": "herbieding",
+    "prioriteit": 81,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?2C(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "inv-minor-rebid-3d-min",
+    "naam": "Opener 3♦ na 1♦ - 2♦ (minimum onevenwichtig)",
+    "beschrijving": "Openaar beperkt de hand op 3♦ met minimum zonder SA-stoppers (12-15 HCP of Zar >= 26)",
+    "familieId": "inverted-minors",
+    "biedFase": "herbieding",
+    "prioriteit": 81,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(2R|2D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

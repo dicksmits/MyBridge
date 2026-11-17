@@ -1,0 +1,117 @@
+[
+  {
+    "id": "xy-sa-2d-gf",
+    "naam": "XY-SA 2♦ Kunstmatig Mancheforcing na 1x - 1y - 1SA",
+    "beschrijving": "XY-SA 2♦ (alert): alle mancheforcing handen (12+ HCP) na 1x - 1y - 1SA, vraagt naar verdeling/steun",
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "not": { "verdeling": ["4333", "4432", "5332"] } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-2c-relais",
+    "naam": "XY-SA 2♣ Relais naar 2♦ (alle invitaties 10-11 of ♦ sign-off)",
+    "beschrijving": "XY-SA 2♣ (alert): verplicht 2♦ bij openaar, voor alle inviterende handen (10-11 HCP) of ♦-afzwaai",
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?1SA(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 11 } },
+        { "hcp": { "min": 6, "max": 9 }, "kleurLengte": { "ruiten": { "min": 5 } } }
+      ]
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-opener-2d-relais",
+    "naam": "XY-SA Opener 2♦ verplicht relaisbod na 2♣",
+    "beschrijving": "Openaar biedt verplicht 2♦ (alert) op antwoorders XY-SA 2♣-relais",
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-opener-2h-na-2d-gf",
+    "naam": "XY-SA Opener 2♥ na 2♦ (3-krt ♥ steun of 4-krt ♥)",
+    "beschrijving": "Na 2♦ mancheforcing toont openaar 3-kaart ♥ steun of een 4-kaart ♥",
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?(2R|2D)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "harten": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1R|1D|1S)-(PAS-)?1SA-(PAS-)?(2R|2D)(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-opener-2s-na-2d-gf",
+    "naam": "XY-SA Opener 2♠ na 2♦ (3-krt ♠ steun of 4-krt ♠)",
+    "beschrijving": "Na 2♦ mancheforcing toont openaar 3-kaart ♠ steun of een 4-kaart ♠",
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?(2R|2D)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1R|1D|1H)-(PAS-)?1SA-(PAS-)?(2R|2D)(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2S",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-opener-2sa-na-2d-gf",
+    "naam": "XY-SA Opener 2SA na 2♦ (geen steun/hoog)",
+    "beschrijving": "Openaar ontkent 3-kaart steun en 4-kaart hoog na XY-SA 2♦ mancheforcing",
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  }
+]

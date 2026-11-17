@@ -44,6 +44,16 @@ import minorTransfers2s3cData from './rules/minor-transfers-2s-3c.json';
 import minorTransfersFourSuitData from './rules/minor-transfers-four-suit.json';
 import jacobyTransfersData from './rules/jacoby-transfers.json';
 import texasTransfersData from './rules/texas-transfers.json';
+import opening1VijfkaartHoogData from './rules/opening-1-vijfkaart-hoog.json';
+import opening1Montreal4432Data from './rules/opening-1-montreal-4432.json';
+import opening1VierkaartHoogData from './rules/opening-1-vierkaart-hoog.json';
+import minorRaisesNatuurlijkData from './rules/minor-raises-natuurlijk.json';
+import invertedMinorsData from './rules/inverted-minors.json';
+import majorRaisesStandaardData from './rules/major-raises-standaard.json';
+import bergenRaisesData from './rules/bergen-raises.json';
+import checkbackUitData from './rules/checkback-uit.json';
+import checkbackNmfData from './rules/checkback-nmf.json';
+import xySaData from './rules/xy-sa.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -95,6 +105,16 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(minorTransfersFourSuitData as BiedRegel[]),
   ...(jacobyTransfersData as BiedRegel[]),
   ...(texasTransfersData as BiedRegel[]),
+  ...(opening1VijfkaartHoogData as BiedRegel[]),
+  ...(opening1Montreal4432Data as BiedRegel[]),
+  ...(opening1VierkaartHoogData as BiedRegel[]),
+  ...(minorRaisesNatuurlijkData as BiedRegel[]),
+  ...(invertedMinorsData as BiedRegel[]),
+  ...(majorRaisesStandaardData as BiedRegel[]),
+  ...(bergenRaisesData as BiedRegel[]),
+  ...(checkbackUitData as BiedRegel[]),
+  ...(checkbackNmfData as BiedRegel[]),
+  ...(xySaData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

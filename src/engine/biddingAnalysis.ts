@@ -139,6 +139,9 @@ export function bepaalBiedHerkomst(
   if (jsonMatch) {
     const isNatuurlijkeOpening =
       jsonMatch.familieId === 'opening-1-kleur' ||
+      jsonMatch.familieId === 'opening-1-vijfkaart-hoog' ||
+      jsonMatch.familieId === 'opening-1-montreal-4432' ||
+      jsonMatch.familieId === 'opening-1-vierkaart-hoog' ||
       jsonMatch.familieId === 'opening-1sa' ||
       jsonMatch.familieId === 'opening-1sa-15-17' ||
       jsonMatch.familieId === 'opening-1sa-12-14' ||

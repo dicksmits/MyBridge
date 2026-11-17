@@ -1,9 +1,26 @@
 [
   {
-    "id": "opening-1-kleur",
-    "naam": "Opening 1 in een kleur",
-    "beschrijving": "Natuurlijke en conventionele openingen op 1-niveau (1♣, 1♦, 1♥, 1♠)",
+    "id": "opening-1-vijfkaart-hoog",
+    "naam": "5-Kaart Hoog Opening (1♥/1♠ = 5+)",
+    "beschrijving": "1♥/1♠ belooft 5+ kaart; 1♦/1♣ langste lage kleur (4♦-3♣ → 1♦, 3♦-4♣ → 1♣, 3-3 → 1♣)",
     "categorie": "openings",
+    "exclusieveGroep": "opening-1-stijl",
+    "standaardActief": false
+  },
+  {
+    "id": "opening-1-montreal-4432",
+    "naam": "Montreal 1♣ (4432) & 1♦ = 4+ ♦",
+    "beschrijving": "5-kaart hoog; 1♣ opent voorbereidend met alle 4-4-3-2/4-3-3-3 en ♣-handen; 1♦ belooft echte 4+ ♦; 1♣–1♦ kunstmatig relais",
+    "categorie": "openings",
+    "exclusieveGroep": "opening-1-stijl",
+    "standaardActief": false
+  },
+  {
+    "id": "opening-1-vierkaart-hoog",
+    "naam": "4-Kaart Hoog Opening (1♥/1♠ = 4+)",
+    "beschrijving": "Klassieke 4-kaart hoog openingen (NBB Biedermeijer Groen & Acol) met natuurlijke 1-over-1 en 2-over-1 antwoorden",
+    "categorie": "openings",
+    "exclusieveGroep": "opening-1-stijl",
     "standaardActief": true
   },
   {
@@ -136,6 +153,62 @@
     "beschrijving": "Kunstmatige sterke opening (22+ HCP of speelsterkte)",
     "categorie": "openings",
     "standaardActief": true
+  },
+  {
+    "id": "minor-raises-natuurlijk",
+    "naam": "Natuurlijke Lage-Kleur Steun (1♣–2♣ / 1♦–2♦)",
+    "beschrijving": "Enkelvoudige steun 2♣/2♦ (6-10 HCP) en natuurlijke inviterende verhoging 3♣/3♦",
+    "categorie": "responses",
+    "exclusieveGroep": "minor-raises",
+    "standaardActief": true
+  },
+  {
+    "id": "inverted-minors",
+    "naam": "Inverted Minors (2♣/2♦ = 10+ F, 3♣/3♦ = zwak)",
+    "beschrijving": "Omgekeerde lage-kleur steun: 1♣–2♣ en 1♦–2♦ = 10+ HCP forcing 1 ronde; 1♣–3♣ en 1♦–3♦ = zwak/preëmptief (5-8 HCP, 5+ kaart)",
+    "categorie": "responses",
+    "exclusieveGroep": "minor-raises",
+    "standaardActief": false
+  },
+  {
+    "id": "major-raises-standaard",
+    "naam": "Standaard Hoge-Kleur Steun + Jacoby 2SA & Splinters",
+    "beschrijving": "2♥/2♠ (6-9 HCP, 3+ steun), 3♥/3♠ (10-12 HCP inviterend), 4♥/4♠ (13-15), Jacoby 2SA (13+ 4+ fit MF) en sprongsleutel-splinters",
+    "categorie": "responses",
+    "exclusieveGroep": "major-raises",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-raises",
+    "naam": "Bergen Raises (3♣/3♦/3♥/3♠) + Jacoby 2SA",
+    "beschrijving": "2♥/2♠ (6-9 HCP, 3-krt), 3♣ (7-9 HCP, 4-krt steun), 3♦ (10-12 HCP, 4-krt limit raise), 3♥/3♠ preëmptief (0-6 HCP, 4-krt) en Jacoby 2SA (13+ MF)",
+    "categorie": "responses",
+    "exclusieveGroep": "major-raises",
+    "standaardActief": false
+  },
+  {
+    "id": "checkback-uit",
+    "naam": "Natuurlijk na 1x – 1y – 1SA (Geen Checkback)",
+    "beschrijving": "Natuurlijke herbiedingen door antwoorder na 1SA-herbieding van openaar (zonder kunstmatig 2♣/2♦ Checkback)",
+    "categorie": "conventions",
+    "exclusieveGroep": "checkback-1sa",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-nmf",
+    "naam": "New Minor Forcing (NMF 2♣ / 2♦)",
+    "beschrijving": "Kunstmatig bod in de ongeboden lage kleur (11+ HCP) om te vragen naar 3-kaart steun in antwoorders hoge kleur of een tweede 4-kaart hoog",
+    "categorie": "conventions",
+    "exclusieveGroep": "checkback-1sa",
+    "standaardActief": false
+  },
+  {
+    "id": "xy-sa",
+    "naam": "XY-SA Conventie (2♣ Relais / 2♦ MF)",
+    "beschrijving": "Na 1x–1y–1SA: 2♣ is verplicht 2♦-relais voor inviterende handen (10-11 HCP) of ♦ sign-off; 2♦ is kunstmatig mancheforcing (12+ HCP)",
+    "categorie": "conventions",
+    "exclusieveGroep": "checkback-1sa",
+    "standaardActief": false
   },
   {
     "id": "gerber",

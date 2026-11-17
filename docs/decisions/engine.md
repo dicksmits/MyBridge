@@ -234,5 +234,11 @@ Status: actief
 Bron: sessie 148
 Besluit: `opening-2sa` kreeg prioriteit `96` (boven `opening-2c-sterk` `95`) en `jacoby-transfer-*` prioriteit `92` (boven `minor-transfers-*` `91` en `gerber` `90`).
 Reden: 20–22 HCP evenwichtig opent correct `2SA` en 5-kaart hoog behoudt voorrang.
+
+### ENG-S149-1
+Status: actief
+Bron: sessie 149
+Besluit: `controleerPerspectiefRollen` in `jsonBiddingEngine.ts` uitgebreid voor `biedFase === "competitief"` binnen de drie `opening-1-stijl`-families (`openerRol === 'partner'`).
+Reden: voorkomt dat `1♣–(1♦/1♥/1♠)`-acties ooit triggeren na een tegenstander-opening.
 <!-- END GENERATED DECISIONS -->
 

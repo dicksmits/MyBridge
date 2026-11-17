@@ -106,14 +106,22 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     nummer: 1,
     id: 'algemeen-openingen',
     titel: 'Algemeen & Openingstijl',
-    subtitel: '1SA-puntenrange, 2SA-opening, 4- of 5-kaart hoog, beste lage kleur, sterke 2♣ en Zar-punten',
-    familieIds: ['opening-1sa-15-17', 'opening-1sa-12-14', 'opening-2sa', 'opening-1-kleur', 'sterke-2klaver'],
+    subtitel: '1SA-puntenrange, 2SA-opening, 4- of 5-kaart hoog, Montreal 4-4-3-2, sterke 2♣ en Zar-punten',
+    familieIds: [
+      'opening-1sa-15-17',
+      'opening-1sa-12-14',
+      'opening-2sa',
+      'opening-1-vijfkaart-hoog',
+      'opening-1-montreal-4432',
+      'opening-1-vierkaart-hoog',
+      'sterke-2klaver',
+    ],
   },
   {
     nummer: 2,
     id: 'bijbiedingen-herbiedingen',
     titel: 'Bijbiedingen & Herbiedingen',
-    subtitel: 'Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Herbiedingen, Reverse en 4e kleur',
+    subtitel: 'Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Raises, Checkback / XY-SA, Herbiedingen, Reverse en 4e kleur',
     familieIds: [
       'stayman-klassiek',
       'puppet-stayman-1sa',
@@ -124,6 +132,13 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'minor-transfers-uit',
       'minor-transfers-2s-3c',
       'minor-transfers-four-suit',
+      'minor-raises-natuurlijk',
+      'inverted-minors',
+      'major-raises-standaard',
+      'bergen-raises',
+      'checkback-uit',
+      'checkback-nmf',
+      'xy-sa',
       'herbiedingen',
       'reverse',
       'vierde-kleur',
@@ -289,6 +304,62 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
         .map((f) => resolveBiedTekst(f.naam))
         .join(', ')}). Kies één eenduidige preëmptstijl.`,
       betrokkenFamilies: actievePreemptFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieve1StijlFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'opening-1-stijl' && isActief(f.id)
+  );
+  if (actieve1StijlFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-1-openingsstijl',
+      titel: 'Conflict bij 1-openingsstijl: meerdere 1-openingsvarianten tegelijk actief',
+      uitleg: `Meerdere exclusieve 1-openingsstijlen staan actief (${actieve1StijlFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige 1-openingsstijl.`,
+      betrokkenFamilies: actieve1StijlFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveMinorRaiseFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'minor-raises' && isActief(f.id)
+  );
+  if (actieveMinorRaiseFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-minor-raises',
+      titel: 'Conflict bij steun op lage kleur: Natuurlijk én Inverted Minors tegelijk actief',
+      uitleg: `Meerdere exclusieve minor-raise-afspraken staan actief (${actieveMinorRaiseFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige afspraak voor 1♣/1♦-steun.`,
+      betrokkenFamilies: actieveMinorRaiseFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveMajorRaiseFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'major-raises' && isActief(f.id)
+  );
+  if (actieveMajorRaiseFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-major-raises',
+      titel: 'Conflict bij steun op hoge kleur: Standaard én Bergen Raises tegelijk actief',
+      uitleg: `Meerdere exclusieve major-raise-afspraken staan actief (${actieveMajorRaiseFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige afspraak voor 1♥/1♠-steun.`,
+      betrokkenFamilies: actieveMajorRaiseFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveCheckbackFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'checkback-1sa' && isActief(f.id)
+  );
+  if (actieveCheckbackFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-checkback-1sa',
+      titel: 'Conflict bij Checkback na 1SA-herbieding: meerdere varianten tegelijk actief',
+      uitleg: `Meerdere exclusieve Checkback-afspraken na 1SA-herbieding staan actief (${actieveCheckbackFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige Checkback-variant.`,
+      betrokkenFamilies: actieveCheckbackFamilies.map((f) => f.id),
     });
   }
 

@@ -6,7 +6,9 @@
   "auteur": "NBB / MyBridge",
   "ingebouwd": true,
   "actieveFamilies": {
-    "opening-1-kleur": true,
+    "opening-1-vijfkaart-hoog": true,
+    "opening-1-montreal-4432": false,
+    "opening-1-vierkaart-hoog": false,
     "opening-1sa-15-17": true,
     "opening-1sa-12-14": false,
     "stayman-klassiek": true,
@@ -23,6 +25,13 @@
     "zwakke-twee-5-6-ogust": false,
     "muiderberg": false,
     "sterke-2klaver": true,
+    "minor-raises-natuurlijk": true,
+    "inverted-minors": false,
+    "major-raises-standaard": true,
+    "bergen-raises": false,
+    "checkback-uit": true,
+    "checkback-nmf": false,
+    "xy-sa": false,
     "gerber": true,
     "rkcb": true,
     "klassiek-blackwood": false,
@@ -48,5 +57,5 @@
       "variant": "1430"
     }
   },
-  "disabledRuleIds": ["rebid-opener-1sa-15-17", "opening-1s-4krt", "opening-1h-4krt"]
+  "disabledRuleIds": ["rebid-opener-1sa-15-17"]
 }

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "antw-2d-steun-1d",
+    "naam": "2♦ Enkelvoudige steun op 1♦",
+    "beschrijving": "Natuurlijke ruitensteun (6-9 HCP, 4+ ♦, geen 4-kaart hoog)",
+    "familieId": "minor-raises-natuurlijk",
+    "biedFase": "antwoord",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-(PAS|X))?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-2c-steun-1c",
+    "naam": "2♣ Enkelvoudige steun op 1♣",
+    "beschrijving": "Natuurlijke klaverensteun (6-9 HCP, 5+ ♣, geen 4-kaart hoog/ruiten)",
+    "familieId": "minor-raises-natuurlijk",
+    "biedFase": "antwoord",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-3d-inv-1d",
+    "naam": "3♦ Inviterende steun op 1♦",
+    "beschrijving": "Natuurlijke inviterende ruitensteun (10-11 HCP, 5+ ♦, geen 4-kaart hoog)",
+    "familieId": "minor-raises-natuurlijk",
+    "biedFase": "antwoord",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-(PAS|X))?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-3c-inv-1c",
+    "naam": "3♣ Inviterende steun op 1♣",
+    "beschrijving": "Natuurlijke inviterende klaverensteun (10-11 HCP, 5+ ♣, geen 4-kaart hoog)",
+    "familieId": "minor-raises-natuurlijk",
+    "biedFase": "antwoord",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  }
+]

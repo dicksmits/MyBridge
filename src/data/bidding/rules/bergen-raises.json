@@ -1,0 +1,494 @@
+[
+  {
+    "id": "bergen-splinter-4c-na-1h",
+    "naam": "Bergen/Splinter 4♣ na 1♥ (singleton/renonce ♣)",
+    "beschrijving": "Mancheforcing splinterbod 4♣ na 1♥: 12-16 HCP, 4+ ♥ steun en 0-1 klaveren (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "harten": { "min": 4 }, "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-splinter-4d-na-1h",
+    "naam": "Bergen/Splinter 4♦ na 1♥ (singleton/renonce ♦)",
+    "beschrijving": "Mancheforcing splinterbod 4♦ na 1♥: 12-16 HCP, 4+ ♥ steun en 0-1 ruiten (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "harten": { "min": 4 }, "ruiten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-splinter-3s-na-1h",
+    "naam": "Bergen/Splinter 3♠ na 1♥ (singleton/renonce ♠)",
+    "beschrijving": "Mancheforcing splinterbod 3♠ na 1♥: 12-16 HCP, 4+ ♥ steun en 0-1 schoppen (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-splinter-4c-na-1s",
+    "naam": "Bergen/Splinter 4♣ na 1♠ (singleton/renonce ♣)",
+    "beschrijving": "Mancheforcing splinterbod 4♣ na 1♠: 12-16 HCP, 4+ ♠ steun en 0-1 klaveren (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 4 }, "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-splinter-4d-na-1s",
+    "naam": "Bergen/Splinter 4♦ na 1♠ (singleton/renonce ♦)",
+    "beschrijving": "Mancheforcing splinterbod 4♦ na 1♠: 12-16 HCP, 4+ ♠ steun en 0-1 ruiten (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 4 }, "ruiten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-splinter-4h-na-1s",
+    "naam": "Bergen/Splinter 4♥ na 1♠ (singleton/renonce ♥)",
+    "beschrijving": "Mancheforcing splinterbod 4♥ na 1♠: 12-16 HCP, 4+ ♠ steun en 0-1 harten (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-jacoby-2sa-na-1h",
+    "naam": "Jacoby 2SA na 1♥ (4+ steun, mancheforcing)",
+    "beschrijving": "Jacoby 2SA na 1♥: 13+ HCP en 4+ kaart ♥ steun, mancheforcing (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-jacoby-2sa-na-1s",
+    "naam": "Jacoby 2SA na 1♠ (4+ steun, mancheforcing)",
+    "beschrijving": "Jacoby 2SA na 1♠: 13+ HCP en 4+ kaart ♠ steun, mancheforcing (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-3c-zwak-na-1h",
+    "naam": "Bergen 3♣ na 1♥ (zwak 4-kaart steun, 7-9 HCP)",
+    "beschrijving": "Bergen Raise 3♣ na 1♥: 7-9 HCP met minstens 4-kaart hartensteun (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 7, "max": 9 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-3c-zwak-na-1s",
+    "naam": "Bergen 3♣ na 1♠ (zwak 4-kaart steun, 7-9 HCP)",
+    "beschrijving": "Bergen Raise 3♣ na 1♠: 7-9 HCP met minstens 4-kaart schoppensteun (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 7, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-3d-inv-na-1h",
+    "naam": "Bergen 3♦ na 1♥ (inviterend 4-kaart steun, 10-12 HCP)",
+    "beschrijving": "Bergen Limit Raise 3♦ na 1♥: 10-12 HCP met minstens 4-kaart hartensteun (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-3d-inv-na-1s",
+    "naam": "Bergen 3♦ na 1♠ (inviterend 4-kaart steun, 10-12 HCP)",
+    "beschrijving": "Bergen Limit Raise 3♦ na 1♠: 10-12 HCP met minstens 4-kaart schoppensteun (alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-3h-preempt",
+    "naam": "Bergen 3♥ preëmptief op 1♥ (0-6 HCP, 4+ ♥)",
+    "beschrijving": "Preëmptieve 3♥ verhoging (0-6 HCP, 4+ kaart hartensteun, alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 0, "max": 6 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-3s-preempt",
+    "naam": "Bergen 3♠ preëmptief op 1♠ (0-6 HCP, 4+ ♠)",
+    "beschrijving": "Preëmptieve 3♠ verhoging (0-6 HCP, 4+ kaart schoppensteun, alert)",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 0, "max": 6 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-2h-steun",
+    "naam": "2♥ Steun op 1♥ (3-kaart ♥, 6-9 HCP)",
+    "beschrijving": "Enkelvoudige verhoging 2♥ belooft 3-kaart ♥ (6-9 HCP) in Bergen Raises",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-2s-steun",
+    "naam": "2♠ Steun op 1♠ (3-kaart ♠, 6-9 HCP)",
+    "beschrijving": "Enkelvoudige verhoging 2♠ belooft 3-kaart ♠ (6-9 HCP) in Bergen Raises",
+    "familieId": "bergen-raises",
+    "biedFase": "antwoord",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 3, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-4h-na-3c",
+    "naam": "Opener 4♥ na Bergen 1♥ - 3♣ (16+ HCP)",
+    "beschrijving": "Openaar biedt alsnog 4♥ na zwakke Bergen 3♣ met extra waarden (16+ HCP)",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 22 },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?3C(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-3h-na-3c",
+    "naam": "Opener 3♥ sign-off na Bergen 1♥ - 3♣",
+    "beschrijving": "Openaar tekent af in 3♥ na zwakke Bergen 3♣ (12-15 HCP of Zar >= 26)",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?3C(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-4s-na-3c",
+    "naam": "Opener 4♠ na Bergen 1♠ - 3♣ (16+ HCP)",
+    "beschrijving": "Openaar biedt alsnog 4♠ na zwakke Bergen 3♣ met extra waarden (16+ HCP)",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 22 },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?3C(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-3s-na-3c",
+    "naam": "Opener 3♠ sign-off na Bergen 1♠ - 3♣",
+    "beschrijving": "Openaar tekent af in 3♠ na zwakke Bergen 3♣ (12-15 HCP of Zar >= 26)",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?3C(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 15 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-4h-na-3d",
+    "naam": "Opener 4♥ na Bergen 1♥ - 3♦ (14+ HCP of Zar >= 27)",
+    "beschrijving": "Openaar neemt inviterende Bergen 3♦ aan naar 4♥",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(3R|3D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 22 } },
+        { "zarPunten": { "min": 27 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-3h-na-3d",
+    "naam": "Opener 3♥ minimum na Bergen 1♥ - 3♦",
+    "beschrijving": "Openaar slaat invitatie af in 3♥ na Bergen 3♦ (12-13 HCP / Zar 26)",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(3R|3D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 13 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26, "max": 26 } }
+      ]
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-4s-na-3d",
+    "naam": "Opener 4♠ na Bergen 1♠ - 3♦ (14+ HCP of Zar >= 27)",
+    "beschrijving": "Openaar neemt inviterende Bergen 3♦ aan naar 4♠",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(3R|3D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 22 } },
+        { "zarPunten": { "min": 27 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-opener-3s-na-3d",
+    "naam": "Opener 3♠ minimum na Bergen 1♠ - 3♦",
+    "beschrijving": "Openaar slaat invitatie af in 3♠ na Bergen 3♦ (12-13 HCP / Zar 26)",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(3R|3D)(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 13 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26, "max": 26 } }
+      ]
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-jacoby-opener-3c-kort",
+    "naam": "Opener 3♣ na Jacoby 2SA (singleton/renonce ♣)",
+    "beschrijving": "Toont singleton of renonce in klaveren na Jacoby 2SA",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-jacoby-opener-3d-kort",
+    "naam": "Opener 3♦ na Jacoby 2SA (singleton/renonce ♦)",
+    "beschrijving": "Toont singleton of renonce in ruiten na Jacoby 2SA",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "ruiten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-jacoby-opener-3sa-midden",
+    "naam": "Opener 3SA na Jacoby 2SA (15-17 HCP, geen kortte)",
+    "beschrijving": "15-17 HCP zonder singleton/renonce na Jacoby 2SA",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-jacoby-opener-4h-min",
+    "naam": "Opener 4♥ na 1♥ - 2SA (minimum, geen kortte)",
+    "beschrijving": "Minimumhand zonder kortte na Jacoby 2SA",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2SA(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 14 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "bergen-jacoby-opener-4s-min",
+    "naam": "Opener 4♠ na 1♠ - 2SA (minimum, geen kortte)",
+    "beschrijving": "Minimumhand zonder kortte na Jacoby 2SA",
+    "familieId": "bergen-raises",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2SA(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 14 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

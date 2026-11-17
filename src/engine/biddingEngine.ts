@@ -1063,9 +1063,17 @@ function pasOptiesToeOpJsonSysteem(
   }
 
   if (opties.vierKaartHoog === false) {
+    if (!actieveFamilies['opening-1-montreal-4432']) {
+      actieveFamilies['opening-1-vierkaart-hoog'] = false;
+      actieveFamilies['opening-1-vijfkaart-hoog'] = true;
+    }
     disabledSet.add('opening-1h-4krt');
     disabledSet.add('opening-1s-4krt');
   } else if (opties.vierKaartHoog === true) {
+    actieveFamilies['opening-1-vijfkaart-hoog'] = false;
+    if (!actieveFamilies['opening-1-montreal-4432']) {
+      actieveFamilies['opening-1-vierkaart-hoog'] = true;
+    }
     disabledSet.delete('opening-1h-4krt');
     disabledSet.delete('opening-1s-4krt');
   }
@@ -1156,6 +1164,19 @@ function bridgeBiedSysteemDefinitieNaarJson(
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id === 'gerber') {
       actieveFamilies['gerber'] = fam.ingeschakeld;
+    } else if (
+      fam.id === 'opening-1-vijfkaart-hoog' ||
+      fam.id === 'opening-1-montreal-4432' ||
+      fam.id === 'opening-1-vierkaart-hoog' ||
+      fam.id === 'minor-raises-natuurlijk' ||
+      fam.id === 'inverted-minors' ||
+      fam.id === 'major-raises-standaard' ||
+      fam.id === 'bergen-raises' ||
+      fam.id === 'checkback-uit' ||
+      fam.id === 'checkback-nmf' ||
+      fam.id === 'xy-sa'
+    ) {
+      actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     }
