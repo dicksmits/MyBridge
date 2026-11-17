@@ -14,6 +14,7 @@ export interface ScoreScreenProps {
   onNieuwSpel: () => void;
   onBekijkAnalyse?: () => void;
   onTerugNaarToernooi?: () => void;
+  isToernooiModus?: boolean;
   onBekijkLaatsteSlag?: () => void;
 }
 
@@ -52,6 +53,7 @@ export function ScoreScreen({
   onNieuwSpel,
   onBekijkAnalyse,
   onTerugNaarToernooi,
+  isToernooiModus,
   onBekijkLaatsteSlag,
 }: ScoreScreenProps): ReactElement {
   const { t } = useTranslation();
@@ -254,7 +256,7 @@ export function ScoreScreen({
           <span>Nieuw Spel / Opnieuw Delen</span>
         </button>
 
-        {onTerugNaarToernooi && (
+        {onTerugNaarToernooi && isToernooiModus !== false && (
           <button
             type="button"
             data-testid="terug-naar-toernooi-btn"

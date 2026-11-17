@@ -16,6 +16,7 @@ import {
   type RollingTournamentStanding,
 } from './engine/tournament/rollingScore';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
+import { getActiefSysteemIdNZ, getActiefSysteemIdOW } from './engine/biddingEngine';
 import { setActiveGameId } from './store/gameHistoryStore';
 import { I18nProvider } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
@@ -196,9 +197,12 @@ export default function App(): ReactElement {
             }}
             gever={geverNl}
             vulnerability={actueleSpelState.vulnerable}
+            systeemIdNZ={getActiefSysteemIdNZ()}
+            systeemIdOW={getActiefSysteemIdOW()}
             onBekijkAnalyse={handleBekijkAnalyse}
             onSpelVoltooid={handleSpelVoltooid}
-            onTerugNaarToernooi={handleTerugNaarToernooi}
+            isToernooiModus={activeTournamentBoard !== null}
+            onTerugNaarToernooi={activeTournamentBoard !== null ? handleTerugNaarToernooi : undefined}
           />
         )}
 
@@ -217,7 +221,19 @@ export default function App(): ReactElement {
           />
         )}
 
-        {actieveTab === 'biedsystemen' && <ConventionManagerView initieleWeergave="overzicht" />}
+        {actieveTab === 'biedsystemen' && (
+          <ConventionManagerView
+            initieleWeergave="overzicht"
+            onGaNaarSpeeltafel={() => {
+              setActieveTab('speeltafel');
+              setRefreshKey((prev) => prev + 1);
+            }}
+            onSysteemWissel={() => {
+              setActieveTab('speeltafel');
+              setRefreshKey((prev) => prev + 1);
+            }}
+          />
+        )}
 
         {actieveTab === 'composer' && (
           <HandComposer

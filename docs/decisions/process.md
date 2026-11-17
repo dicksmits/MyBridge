@@ -153,5 +153,11 @@ Status: actief
 Bron: sessie 156
 Besluit: Verwachting voor `herladenBtv.customFamilies?.length` in `test/persistentStorage.test.ts` bewust gecorrigeerd van `6` naar `10` conform B6.
 Reden: `examples/bridge-tv/bridge-tv.json` bevat sinds de afronding in Sessie 155 in totaal 10 custom families.
+
+### PRC-S157-1
+Status: actief
+Bron: sessie 157
+Besluit: Verwachte `regelId` en `familieId` in `test/navigationAndSystemSelection.test.ts` bewust afgestemd op de daadwerkelijke ID's in `examples/bridge-tv/bridge-tv.json` (`btv-antw-1c-1d` en `btv-opening-1-amersfoort`) conform B6 en B7.
+Reden: de test gebruikte aanvankelijk een aangenomen ID-naam terwijl `bridge-tv.json` de Amersfoort-transfer definieert onder `btv-antw-1c-1d` in familie `btv-opening-1-amersfoort`.
 <!-- END GENERATED DECISIONS -->
 

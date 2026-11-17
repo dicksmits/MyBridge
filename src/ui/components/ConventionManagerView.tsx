@@ -69,6 +69,7 @@ import {
 import {
   exporteerVolledigProfielNaarJson,
   herstelVolledigProfielUitJson,
+  userPreferencesStore,
   type ProfielHerstelModus,
 } from '../../stores/userPreferencesStore';
 import {
@@ -659,6 +660,24 @@ function bepaalEffectieve1SARange(regels: BiedRegel[]): string {
   return '15–17 HCP';
 }
 
+export function selecteerBiedSysteemEnOpenSpeeltafel(
+  systeemId: string,
+  onGaNaarSpeeltafel?: (profiel: BiedSysteemProfiel) => void,
+  store: UserBiddingSystemStore = userBiddingSystemStore
+): BiedSysteemProfiel {
+  const gevonden = store.haalSysteemOp(systeemId);
+  if (!gevonden) {
+    throw new Error(`Biedsysteem met ID "${systeemId}" niet gevonden in de store.`);
+  }
+  setActiefJsonSysteem(gevonden);
+  userPreferencesStore.stelActiefSysteemIn(gevonden.id, {
+    nz: gevonden.id,
+    ow: gevonden.id,
+  });
+  onGaNaarSpeeltafel?.(gevonden);
+  return gevonden;
+}
+
 export interface ConventionManagerViewProps {
   actiefSysteem?: BiedSysteemDefinitie;
   geselecteerdJsonSysteemId?: string;
@@ -668,6 +687,7 @@ export interface ConventionManagerViewProps {
   toonPrintWeergaveStandaard?: boolean;
   importFoutMelding?: string;
   onSysteemWissel?: (systeem: BiedSysteemDefinitie) => void;
+  onGaNaarSpeeltafel?: (profiel: BiedSysteemProfiel) => void;
   onFamilieToggle?: (familieId: string, ingeschakeld: boolean) => void;
   onSluiten?: () => void;
 }
@@ -681,6 +701,7 @@ export function ConventionManagerView({
   toonPrintWeergaveStandaard = false,
   importFoutMelding: initieleImportFout,
   onSysteemWissel,
+  onGaNaarSpeeltafel,
   onFamilieToggle,
   onSluiten,
 }: ConventionManagerViewProps): ReactElement {
@@ -698,6 +719,10 @@ export function ConventionManagerView({
     if (geselecteerdJsonSysteemId) {
       const gevonden = userBiddingSystemStore.haalSysteemOp(geselecteerdJsonSysteemId);
       if (gevonden) return gevonden;
+    }
+    if (propsSysteem?.id) {
+      const directGevonden = userBiddingSystemStore.haalSysteemOp(propsSysteem.id);
+      if (directGevonden) return directGevonden;
     }
     if (propsSysteem?.id === 'acol') {
       return (
@@ -774,15 +799,38 @@ export function ConventionManagerView({
     setEigenSystemen(userBiddingSystemStore.laadAlleGebruikersSystemen());
   };
 
+  const handleKiesEnSpeelSysteem = (systeemId: string) => {
+    try {
+      const gekozen = selecteerBiedSysteemEnOpenSpeeltafel(
+        systeemId,
+        onGaNaarSpeeltafel,
+        userBiddingSystemStore
+      );
+      setJsonSysteem(gekozen);
+      setSysteemIdNZState(getActiefSysteemIdNZ());
+      setSysteemIdOWState(getActiefSysteemIdOW());
+      setKloonNaam(`${gekozen.naam} (Kopie)`);
+      setImportFout(null);
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Systeem kiezen mislukt.');
+    }
+  };
+
   const handleSysteemKiezen = (systeemId: string) => {
-    const gekozen = BESCHIKBARE_BIEDSYSTEMEN.find((s) => s.id === systeemId);
-    if (!gekozen) return;
-    setSysteem(gekozen);
-    setActiefBiedSysteem(gekozen);
-    const nieuwJson = getActiefJsonSysteem();
-    setJsonSysteem(nieuwJson);
-    setKloonNaam(`${nieuwJson.naam} (Kopie)`);
-    onSysteemWissel?.(gekozen);
+    const gekozenLegacy = BESCHIKBARE_BIEDSYSTEMEN.find((s) => s.id === systeemId);
+    if (gekozenLegacy) {
+      setSysteem(gekozenLegacy);
+      setActiefBiedSysteem(gekozenLegacy);
+      const nieuwJson = getActiefJsonSysteem();
+      setJsonSysteem(nieuwJson);
+      setSysteemIdNZState(getActiefSysteemIdNZ());
+      setSysteemIdOWState(getActiefSysteemIdOW());
+      setKloonNaam(`${nieuwJson.naam} (Kopie)`);
+      onSysteemWissel?.(gekozenLegacy);
+      onGaNaarSpeeltafel?.(nieuwJson);
+      return;
+    }
+    handleKiesEnSpeelSysteem(systeemId);
   };
 
   const handleJsonSysteemKiezen = (jsonId: string) => {
@@ -790,6 +838,12 @@ export function ConventionManagerView({
     if (!gekozen) return;
     setJsonSysteem(gekozen);
     setActiefJsonSysteem(gekozen);
+    userPreferencesStore.stelActiefSysteemIn(gekozen.id, {
+      nz: gekozen.id,
+      ow: gekozen.id,
+    });
+    setSysteemIdNZState(getActiefSysteemIdNZ());
+    setSysteemIdOWState(getActiefSysteemIdOW());
     setKloonNaam(`${gekozen.naam} (Kopie)`);
     setImportFout(null);
   };
@@ -1436,9 +1490,19 @@ export function ConventionManagerView({
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <button
                       type="button"
+                      data-testid={`btn-kies-en-speel-${profiel.id}`}
+                      onClick={() => handleKiesEnSpeelSysteem(profiel.id)}
+                      className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Kies &amp; Speel</span>
+                    </button>
+
+                    <button
+                      type="button"
                       data-testid={`btn-open-systeem-${profiel.id}`}
                       onClick={() => handleOpenSysteemDetail(profiel)}
-                      className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                      className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <FolderOpen className="w-3.5 h-3.5" />
                       {t('biedsysteem.openSysteemKnop')}

@@ -1105,6 +1105,7 @@ function bridgeBiedSysteemDefinitieNaarJson(
 ): BiedSysteem | undefined {
   const jsonId = LEGACY_NAAR_JSON_SYSTEEM_ID[systeem.id] ?? systeem.id;
   const basis =
+    userBiddingSystemStore.haalSysteemOp(jsonId) ??
     INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === jsonId) ??
     INGEBOUWDE_JSON_SYSTEMEN[0];
   if (!basis) return undefined;
@@ -1523,10 +1524,15 @@ export function vindMatchendeJsonRegel(
   const jsonSysteem = resolveJsonSysteem(systeem, undefined, context.speler, context);
   if (!jsonSysteem || hand.length === 0) return null;
 
+  const alleFamilies = [
+    ...ALLE_BASIS_FAMILIES,
+    ...(jsonSysteem.customFamilies ?? []),
+  ];
+
   const jsonRes = bepaalBiedingMetJSON(
     jsonSysteem,
     ALLE_BASIS_REGELS,
-    ALLE_BASIS_FAMILIES,
+    alleFamilies,
     context,
     hand
   );
@@ -1534,7 +1540,7 @@ export function vindMatchendeJsonRegel(
   for (const kandidaat of jsonRes.kandidaatRegels) {
     const parsed = parseJsonBodNaarBieding(kandidaat.regel.bod);
     if (zijnBiedingenGelijk(parsed, bod)) {
-      const familie = ALLE_BASIS_FAMILIES.find((f) => f.id === kandidaat.regel.familieId);
+      const familie = alleFamilies.find((f) => f.id === kandidaat.regel.familieId);
       const regelNaam = resolveBiedTekst(kandidaat.regel.naam);
       return {
         regelId: kandidaat.regel.id,
@@ -1567,10 +1573,15 @@ export function bepaalBieding(
     getActiefJsonSysteem(context.speler, context);
   const beoordeling = evaluerenHand(hand);
 
+  const alleFamilies = [
+    ...ALLE_BASIS_FAMILIES,
+    ...(jsonSysteem.customFamilies ?? []),
+  ];
+
   const jsonRes = bepaalBiedingMetJSON(
     jsonSysteem,
     ALLE_BASIS_REGELS,
-    ALLE_BASIS_FAMILIES,
+    alleFamilies,
     context,
     hand
   );
@@ -1595,7 +1606,7 @@ export function bepaalBieding(
       continue;
     }
 
-    const familie = ALLE_BASIS_FAMILIES.find((f) => f.id === regel.familieId);
+    const familie = alleFamilies.find((f) => f.id === regel.familieId);
     const analyse: BiedAnalyse = {
       speler: spelerNaam,
       hand: [...hand],

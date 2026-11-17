@@ -357,6 +357,18 @@ Status: actief
 Bron: sessie 156
 Besluit: Volledige profiel-export en -herstel (`mybridge-profiel.json`) geïmplementeerd met standaard `<a download>` en `<input type="file">` in `ConventionManagerView`.
 Reden: werkt identiek in Firefox, Safari, Chrome, Edge en desktop-builds op Linux, Windows en macOS zonder browser-specifieke permissieprompts.
+
+### UI-S157-1
+Status: actief
+Bron: sessie 157
+Besluit: Universele actie `selecteerBiedSysteemEnOpenSpeeltafel` en `data-testid="btn-kies-en-speel-${profiel.id}"` ingevoerd op elke systeemkaart in `ConventionManagerView` en doorgekoppeld naar `setActiveTab('speeltafel')` in `App.tsx`.
+Reden: behandelt de 3 standaardsystemen en extern geïmporteerde/custom JSON-systemen zoals `bridge-tv-v1-12` volledig gelijkwaardig zonder whitelist op vaste systeem-ID's.
+
+### UI-S157-2
+Status: actief
+Bron: sessie 157
+Besluit: Zichtbaarheid van `data-testid="terug-naar-toernooi-btn"` op `GameTable` en `ScoreScreen` expliciet begrensd op `Boolean(isToernooiModus && onTerugNaarToernooi)`.
+Reden: voorkomt dat spelers vanuit een regulier oefenspel onbedoeld naar het toernooischerm worden gestuurd wanneer er geen toernooi actief is.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -103,6 +103,7 @@ export interface GameTableProps {
     tricks?: number;
   }) => void;
   onTerugNaarToernooi?: () => void;
+  isToernooiModus?: boolean;
   systeemIdNZ?: string;
   systeemIdOW?: string;
   initialHuidigeSlag?: { speler: string; kaart: Card }[];
@@ -298,11 +299,13 @@ export function GameTable({
   onBekijkAnalyse,
   onSpelVoltooid,
   onTerugNaarToernooi,
+  isToernooiModus,
   systeemIdNZ,
   systeemIdOW,
   initialHuidigeSlag,
   initialResultaatGeopend = false,
 }: GameTableProps): ReactElement {
+  const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
   const heeftSpelOpgeslagenRef = useRef<boolean>(false);
@@ -1357,6 +1360,17 @@ export function GameTable({
             <span>Voorkeuren</span>
           </button>
 
+          {!toonResultaatScherm && kanTerugNaarToernooi && (
+            <button
+              type="button"
+              data-testid="terug-naar-toernooi-btn"
+              onClick={onTerugNaarToernooi}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition-colors shadow-xs cursor-pointer"
+            >
+              <span>Terug naar toernooi</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleNieuwSpel}
@@ -1459,7 +1473,8 @@ export function GameTable({
               vulnerability={vulnerability}
               onNieuwSpel={handleNieuwSpel}
               onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
-              onTerugNaarToernooi={onTerugNaarToernooi}
+              onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
+              isToernooiModus={kanTerugNaarToernooi}
               onBekijkLaatsteSlag={
                 !isClaimVoltooid && getoondeSlag.length === 4
                   ? () => setIsResultaatGeopend(false)

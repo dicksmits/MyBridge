@@ -411,5 +411,11 @@ Status: actief
 Bron: sessie 156
 Besluit: `setPaarBiedSystemen` gebruikt bij het hydrateren en instellen van actieve systeem-ID's in `UserPreferencesStore`.
 Reden: werkt `systeemIdNZ` en `systeemIdOW` atomair bij zonder dat een tussenliggende `setActiefJsonSysteem`-aanroep het OW-systeem overschrijft.
+
+### BID-S157-1
+Status: actief
+Bron: sessie 157
+Besluit: `customFamilies` van het actieve `BiedSysteemProfiel` samengevoegd met `ALLE_BASIS_FAMILIES` in `bepaalBieding` en `vindMatchendeJsonRegel`, plus fallback naar `userBiddingSystemStore.haalSysteemOp(jsonId)` in `bridgeBiedSysteemDefinitieNaarJson`.
+Reden: garandeert dat de speeltafel en biedengine alle custom families en regels van een extern systeem zoals Bridge TV (bijv. Amersfoort `1♣ – 1♦`) daadwerkelijk evalueren.
 <!-- END GENERATED DECISIONS -->
 
