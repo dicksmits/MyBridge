@@ -52,7 +52,7 @@
     "volgbieden": true,
     "zwakke-sprongvolgbiedingen": true,
     "intermediate-sprongvolgbiedingen": false,
-    "michaels-unusual-2sa": true,
+    "michaels-unusual-2sa": false,
     "ghestem": false,
     "informatiedoublet": true,
     "negatief-doublet": true,
@@ -66,7 +66,7 @@
     "reverse": true,
     "vierde-kleur": true,
     "lebensohl": true,
-    "multi-landy": true,
+    "multi-landy": false,
     "dont": false,
     "strafdoublet-1sa": false,
     "kwantitatief-4sa": true,
@@ -74,7 +74,9 @@
     "lightner-doublet": false,
     "btv-1sa-vervolgen": true,
     "btv-2sa-vervolgen": true,
-    "btv-preempts-gambling": true
+    "btv-preempts-gambling": true,
+    "btv-slem": true,
+    "btv-verdediging-competitief": true
   },
   "familieKeuzes": {
     "opening-1sa-15-17": {
@@ -121,7 +123,14 @@
     "minor-2s3c-3c-naar-3d",
     "minor-2s3c-opener-3d",
     "minor-2s3c-antw-na-3c-pas",
-    "minor-2s3c-antw-na-3d-pas"
+    "minor-2s3c-antw-na-3d-pas",
+    "rkcb-6c-heren",
+    "rkcb-6d-heren",
+    "rkcb-6h-heren",
+    "rkcb-6s-heren",
+    "overcall-2c",
+    "overcall-2d",
+    "overcall-2h"
   ],
   "customFamilies": [
     {
@@ -178,6 +187,20 @@
       "naam": "Bridge TV Zwakke 2, Preëmpts & Gambling 3SA",
       "beschrijving": "Bridge TV preëmptief systeem: Zwakke 2 met 2SA-kortheidsvraag en niet-forcing nieuwe kleur, agressieve 3-niveau preëmpts (NV ook 6-kaart incl. 4M), 4-niveau preëmpts en Gambling 3SA met 4♣/4♦ vervolgen.",
       "categorie": "preemptief",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem",
+      "naam": "Bridge TV Slem & Controlebiedingen (3♠ na ♥-fit, 4SA-regel & 1430)",
+      "beschrijving": "4-niveau controlebiedingen (incl. 3♠ na ♥-fit), 4SA kwantitatief (na 3SA of met sprong) vs. RKCB 1430, Troefvrouw- en specifieke Herenvragen van onderaf.",
+      "categorie": "slem",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-verdediging-competitief",
+      "naam": "Bridge TV Tussenbieden, Volgbieden, Michaels, Landy & Lebensohl",
+      "beschrijving": "XX voor straf, cuebid fit-invite, doublet als fit-invite zonder biedruimte, negatief doublet t/m 4♥ (incl. 1SA), 2-niveau volgbieden (6-krt of 14+), Michaels incl. (1♦)–3♦, Landy (X=1SA, 2♣=5-4M, 2♦/♥/♠=echt) en Lebensohl na zwakke 2.",
+      "categorie": "verdediging",
       "standaardActief": true
     }
   ],
@@ -5905,6 +5928,1640 @@
         "biedverloopPatroon": "^(PAS-)*(3C|3R|3D|3H|3S|4C|4R|4D|4H|4S)(-PAS)?$"
       },
       "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-kwant-4sa-na-3sa",
+      "naam": "Bridge TV Kwantitatief 4SA na 3SA",
+      "beschrijving": "4SA na 3SA (zonder vastgestelde kleurfit) is altijd kwantitatief (12–17 HCP evenwichtig met sleminteresse)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 12, "max": 17 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S|1SA|2SA)(-PAS|-[123][CRDHS]|-[12]SA)*-3SA(-PAS)?$"
+      },
+      "bod": "4SA",
+      "alert": false,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-kwant-4sa-sprong",
+      "naam": "Bridge TV Kwantitatief 4SA met Sprong (12–13 HCP)",
+      "beschrijving": "4SA met sprong (bijv. 1♥–1♠–3♣–4SA) zonder fit is kwantitatief (12–13 HCP evenwichtig)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 12, "max": 13 },
+        "verdeling": ["4333", "4432", "5332"],
+        "anyOf": [
+          {
+            "kleurLengte": { "klaveren": { "max": 3 } },
+            "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS)?-1[HS](-PAS)?-3C(-PAS)?$"
+          },
+          {
+            "kleurLengte": { "ruiten": { "max": 3 } },
+            "biedverloopPatroon": "^(PAS-)*(1C|1H|1S)(-PAS)?-1[HS](-PAS)?-(3R|3D)(-PAS)?$"
+          },
+          {
+            "kleurLengte": { "harten": { "max": 3 } },
+            "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1S(-PAS)?-3H(-PAS)?$"
+          }
+        ]
+      },
+      "bod": "4SA",
+      "alert": false,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-kwant-accept-6sa",
+      "naam": "Bridge TV Accepteer Kwantitatieve 4SA → 6SA",
+      "beschrijving": "Na kwantitatieve 4SA (na 3SA of met sprong) biedt partner 6SA met maximum",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 100,
+      "condities": {
+        "anyOf": [
+          { "hcp": { "min": 19, "max": 37 }, "biedverloopPatroon": "^(PAS-)*.*-(3C|3R|3D|3H)(-PAS)?-4SA(-PAS)?$" },
+          { "hcp": { "min": 14, "max": 37 }, "biedverloopPatroon": "^(PAS-)*.*-3SA(-PAS)?-4SA(-PAS)?$" }
+        ]
+      },
+      "bod": "6SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-kwant-pas",
+      "naam": "Bridge TV Pas op Kwantitatieve 4SA",
+      "beschrijving": "Na kwantitatieve 4SA (na 3SA of met sprong) past partner met minimum",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 99,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*.*-(3SA|3C|3R|3D|3H)(-PAS)?-4SA(-PAS)?$"
+      },
+      "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-4c-fit-na-1h-1s-3c",
+      "naam": "Bridge TV 4♣ Fitbepaling na 1x–1y–3♣",
+      "beschrijving": "Met klaverenfit en sleminteresse eerst rustig 4♣ bieden (niet springen naar kwantitatieve 4SA) zodat partner controlebiedingen kan doen",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS)?-1[HS](-PAS)?-3C(-PAS)?$"
+      },
+      "bod": "4C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-4d-fit-na-3d",
+      "naam": "Bridge TV 4♦ Fitbepaling na 1x–1y–3♦",
+      "beschrijving": "Met ruitenfit en sleminteresse eerst 4♦ bieden voordat 4SA RKCB gevraagd wordt",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1H|1S)(-PAS)?-1[HS](-PAS)?-(3R|3D)(-PAS)?$"
+      },
+      "bod": "4D",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-cue-3s-na-hartenfit",
+      "naam": "Bridge TV Controlebod 3♠ na Hartenfit",
+      "beschrijving": "Specifieke Bridge TV-uitzondering: na vastgestelde ♥-fit geeft 3♠ een 1e of 2e controle in ♠ aan (A, H, singleton of renonce)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-(2C|2R|2D)(-PAS)?-2H(-PAS)?-3H(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "schoppen": { "max": 1 } } }
+        ]
+      },
+      "bod": "3S",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-cue-4c-na-hartenfit",
+      "naam": "Bridge TV Controlebod 4♣ na Hartenfit (ontkent ♠ indien direct)",
+      "beschrijving": "Controlebod 4♣ (1e/2e controle in ♣) na ♥-fit; na direct 3♥ ontkent 4♣ een ♠-controle",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-(2C|2R|2D)(-PAS)?-2H(-PAS)?-3H(-PAS)?(-3S(-PAS)?)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "klaveren": { "max": 1 } } }
+        ]
+      },
+      "bod": "4C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-cue-4d-na-hartenfit",
+      "naam": "Bridge TV Controlebod 4♦ na Hartenfit",
+      "beschrijving": "Controlebod 4♦ (1e/2e controle in ♦) na ♥-fit (ontkent overgeslagen controles in ♠/♣)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-(2C|2R|2D)(-PAS)?-2H(-PAS)?-3H(-PAS)?(-3S(-PAS)?|-4C(-PAS)?|-3S(-PAS)?-4C(-PAS)?)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "ruiten": { "max": 1 } } }
+        ]
+      },
+      "bod": "4D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-cue-4c-na-schoppenfit",
+      "naam": "Bridge TV Controlebod 4♣ na Schoppenfit",
+      "beschrijving": "Controlebod 4♣ (1e/2e controle in ♣) op 4-niveau na vastgestelde ♠-fit",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?-(2C|2R|2D|2H)(-PAS)?-2S(-PAS)?-3S(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "klaveren": { "max": 1 } } }
+        ]
+      },
+      "bod": "4C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-cue-4d-na-schoppenfit",
+      "naam": "Bridge TV Controlebod 4♦ na Schoppenfit",
+      "beschrijving": "Controlebod 4♦ (1e/2e controle in ♦) op 4-niveau na vastgestelde ♠-fit",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?-(2C|2R|2D|2H)(-PAS)?-2S(-PAS)?-3S(-PAS)?(-4C(-PAS)?)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "ruiten": { "max": 1 } } }
+        ]
+      },
+      "bod": "4D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-cue-4h-na-schoppenfit",
+      "naam": "Bridge TV Controlebod 4♥ na Schoppenfit",
+      "beschrijving": "Controlebod 4♥ (1e/2e controle in ♥) op 4-niveau na vastgestelde ♠-fit",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?-(2C|2R|2D|2H)(-PAS)?-2S(-PAS)?-3S(-PAS)?(-4C(-PAS)?|-4[RD](-PAS)?|-4C(-PAS)?-4[RD](-PAS)?)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "harten": { "max": 1 } } }
+        ]
+      },
+      "bod": "4H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-cue-4dh-na-4c",
+      "naam": "Bridge TV Controlebod 4♦/4♥ na 4♣-Fit",
+      "beschrijving": "Controlebod 4♦ na vastgestelde klaverenfit 4♣",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*.*-3C(-PAS)?-4C(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "ruiten": { "max": 1 } } }
+        ]
+      },
+      "bod": "4D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-4sa-na-cuebid",
+      "naam": "Bridge TV RKCB 4SA (1430) na Fit & Controlebod",
+      "beschrijving": "Elk niet-springend 4SA na vastgestelde troef-fit / controlebod is RKCB 1430 azenvragen",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 98,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "anyOf": [
+          { "biedverloopPatroon": "^(PAS-)*.*-(3H|3S)(-PAS)?-(3S|4C|4R|4D|4H)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)(-PAS)?-(4R|4D|4H|4S)(-PAS)?$" }
+        ]
+      },
+      "bod": "4SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-h-zonder",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: geen ♥V",
+      "beschrijving": "Na troefvrouwvraag (5♦ na 5♣ of 5♠ na 5♦) biedt partner de troefkleur ♥ zonder ♥V",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 103,
+      "condities": {
+        "heeftTroefVrouw": false,
+        "anyOf": [
+          { "biedverloopPatroon": "^(PAS-)*.*-2H(-PAS)?-3H(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*.*-(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)+-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$" }
+        ]
+      },
+      "bod": "5H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-h-zonder-6h",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 6♥ (geen ♥V na 5♠)",
+      "beschrijving": "Na troefvrouwvraag 5♠ (na 5♦) biedt partner 6♥ zonder ♥V",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 103,
+      "condities": {
+        "heeftTroefVrouw": false,
+        "biedverloopPatroon": "^(PAS-)*.*-(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+      },
+      "bod": "6H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-h-5s",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 5♠ (wel ♥V + ♠H)",
+      "beschrijving": "Na troefvrouwvraag 5♦ toont 5♠ ♥V én ♠H (laagste kleur met Heer)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 105,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      },
+      "bod": "5S",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-h-6c",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 6♣ (wel ♥V + ♣H)",
+      "beschrijving": "Na troefvrouwvraag toont 6♣ ♥V én ♣H (laagste kleur met Heer)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 104,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5S)(-PAS)?$"
+      },
+      "bod": "6C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-h-6d",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 6♦ (wel ♥V + ♦H)",
+      "beschrijving": "Na troefvrouwvraag toont 6♦ ♥V én ♦H (laagste kleur met Heer)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 103,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5S)(-PAS)?$"
+      },
+      "bod": "6D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-h-5sa",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 5SA (wel ♥V, geen buitenheer)",
+      "beschrijving": "Na troefvrouwvraag toont 5SA ♥V zonder toonbare buitenheer",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 102,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "biedverloopPatroon": "^(PAS-)*.*-(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5S)(-PAS)?$"
+      },
+      "bod": "5SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-s-zonder",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 5♠ (geen ♠V)",
+      "beschrijving": "Na troefvrouwvraag (5♦ na 5♣ of 5♥ na 5♦) biedt partner 5♠ zonder ♠V",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 103,
+      "condities": {
+        "heeftTroefVrouw": false,
+        "biedverloopPatroon": "^(PAS-)*.*-(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      },
+      "bod": "5S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-s-5h",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 5♥ (wel ♠V + ♥H)",
+      "beschrijving": "Na troefvrouwvraag 5♦ toont 5♥ ♠V én ♥H",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 105,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      },
+      "bod": "5H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-s-6c",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 6♣ (wel ♠V + ♣H)",
+      "beschrijving": "Na troefvrouwvraag toont 6♣ ♠V én ♣H",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 104,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      },
+      "bod": "6C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-s-6d",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 6♦ (wel ♠V + ♦H)",
+      "beschrijving": "Na troefvrouwvraag toont 6♦ ♠V én ♦H",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 103,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      },
+      "bod": "6D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-s-6h",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 6♥ (wel ♠V + ♥H na 5♥)",
+      "beschrijving": "Na troefvrouwvraag 5♥ toont 6♥ ♠V én ♥H",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 103,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5R|5D)(-PAS)?-5H(-PAS)?$"
+      },
+      "bod": "6H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-rkcb-queen-resp-s-5sa",
+      "naam": "Bridge TV RKCB Troefvrouw-antwoord: 5SA (wel ♠V, geen buitenheer)",
+      "beschrijving": "Na troefvrouwvraag toont 5SA ♠V zonder buitenheer",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 102,
+      "condities": {
+        "heeftTroefVrouw": true,
+        "biedverloopPatroon": "^(PAS-)*.*-(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      },
+      "bod": "5SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-5sa-king-6c",
+      "naam": "Bridge TV 5SA Herenvraag: 6♣ (♣H)",
+      "beschrijving": "Na 5SA specifieke Herenvraag biedt antwoorder van onderaf de laagste kleur met een buitenheer: 6♣ toont ♣H",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 103,
+      "condities": {
+        "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$",
+        "not": { "biedverloopPatroon": "^(PAS-)*.*-(3C|4C)(-PAS)?(-(4R|4D|4H|4S)(-PAS)?)*-4SA" }
+      },
+      "bod": "6C",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-5sa-king-6d",
+      "naam": "Bridge TV 5SA Herenvraag: 6♦ (♦H zonder ♣H)",
+      "beschrijving": "Na 5SA specifieke Herenvraag toont 6♦ de ♦H (ontkent ♣H)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 102,
+      "condities": {
+        "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$",
+        "not": { "biedverloopPatroon": "^(PAS-)*.*-(3R|3D|4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)*-4SA" }
+      },
+      "bod": "6D",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-5sa-king-6h",
+      "naam": "Bridge TV 5SA Herenvraag: 6♥ (♥H zonder ♣H/♦H)",
+      "beschrijving": "Na 5SA specifieke Herenvraag toont 6♥ de ♥H (ontkent ♣H/♦H)",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 101,
+      "condities": {
+        "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
+        "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$",
+        "not": { "biedverloopPatroon": "^(PAS-)*.*-(3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA" }
+      },
+      "bod": "6H",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-5sa-signoff-6h",
+      "naam": "Bridge TV 5SA Herenvraag: terug naar 6♥ (geen buitenheer)",
+      "beschrijving": "Zonder verdere buitentroef-Heren na 5SA terug naar de troefkleur 6♥",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 99,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*.*-(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$"
+      },
+      "bod": "6H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-5sa-signoff-6s",
+      "naam": "Bridge TV 5SA Herenvraag: terug naar 6♠ (geen buitenheer)",
+      "beschrijving": "Zonder verdere buitentroef-Heren na 5SA terug naar de troefkleur 6♠",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 99,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*.*-(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$"
+      },
+      "bod": "6S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-5sa-signoff-6c",
+      "naam": "Bridge TV 5SA Herenvraag: terug naar 6♣ (geen buitenheer)",
+      "beschrijving": "Zonder verdere buitentroef-Heren na 5SA terug naar de troefkleur 6♣",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 99,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*.*-(3C|4C)(-PAS)?(-(4R|4D|4H|4S)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$"
+      },
+      "bod": "6C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-5sa-signoff-6d",
+      "naam": "Bridge TV 5SA Herenvraag: terug naar 6♦ (geen buitenheer)",
+      "beschrijving": "Zonder verdere buitentroef-Heren na 5SA terug naar de troefkleur 6♦",
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 99,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*.*-(3R|3D|4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$"
+      },
+      "bod": "6D",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-xx-na-x",
+      "naam": "Bridge TV Redoublet (XX) na Doublet op 1-Opening",
+      "beschrijving": "XX na vijandelijk doublet op onze 1-opening toont 10+ HCP, meestal zonder directe fit, en is strafgericht (overig system-on)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1S-X$" },
+          { "kleurLengte": { "harten": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1H-X$" },
+          { "kleurLengte": { "ruiten": { "max": 3 } }, "biedverloopPatroon": "^(PAS-)*(1R|1D)-X$" },
+          { "kleurLengte": { "klaveren": { "max": 3 } }, "biedverloopPatroon": "^(PAS-)*1C-X$" }
+        ]
+      },
+      "bod": "XX",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-3c-na-1h-2c",
+      "naam": "Bridge TV Cuebid 3♣ na 1♥ – (2♣)",
+      "beschrijving": "Kleur van de tegenpartij (3♣) na 1♥ – (2♣): inviterende of sterkere hand (10+ HCP) met 3+ ♥ fit",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H-2C$"
+      },
+      "bod": "3C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-3c-na-1s-2c",
+      "naam": "Bridge TV Cuebid 3♣ na 1♠ – (2♣)",
+      "beschrijving": "Kleur van de tegenpartij (3♣) na 1♠ – (2♣): 10+ HCP met 3+ ♠ fit",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S-2C$"
+      },
+      "bod": "3C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-3d-na-1hs-2d",
+      "naam": "Bridge TV Cuebid 3♦ na 1♥/1♠ – (2♦)",
+      "beschrijving": "Kleur van de tegenpartij (3♦) na 1♥/1♠ – (2♦): 10+ HCP met 3+ fit in partners hoge kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)$" },
+          { "kleurLengte": { "schoppen": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1S-(2R|2D)$" }
+        ]
+      },
+      "bod": "3D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-3h-na-1s-2h",
+      "naam": "Bridge TV Cuebid 3♥ na 1♠ – (2♥)",
+      "beschrijving": "Kleur van de tegenpartij (3♥) na 1♠ – (2♥): 10+ HCP met 3+ ♠ fit",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S-2H$"
+      },
+      "bod": "3H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-2hs-na-1niveau",
+      "naam": "Bridge TV Cuebid 2♥/2♠ na 1-kleur – (1♥/1♠)",
+      "beschrijving": "Kleur van de tegenpartij op 2-niveau na 1-niveau volgbod: 10+ HCP met 4+ fit in partners lage kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "klaveren": { "min": 4 } }, "biedverloopPatroon": "^(PAS-)*1C-1H$" },
+          { "kleurLengte": { "ruiten": { "min": 4 } }, "biedverloopPatroon": "^(PAS-)*(1R|1D)-1H$" }
+        ]
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-2s-na-1s",
+      "naam": "Bridge TV Cuebid 2♠ na 1♣/1♦/1♥ – (1♠)",
+      "beschrijving": "Kleur van de tegenpartij (2♠) na 1♠ tussenbod: 10+ HCP met 3+ ♥ / 4+ lage fit",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1H-1S$" },
+          { "kleurLengte": { "ruiten": { "min": 4 } }, "biedverloopPatroon": "^(PAS-)*(1R|1D)-1S$" },
+          { "kleurLengte": { "klaveren": { "min": 4 } }, "biedverloopPatroon": "^(PAS-)*1C-1S$" }
+        ]
+      },
+      "bod": "2S",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-2sa-natuurlijk-na-tussenbod",
+      "naam": "Bridge TV Natuurlijk 2SA na Vijandelijk Kleurvolgbod",
+      "beschrijving": "Na kleurvolgbod (bijv. 1♥–(2♣)) is 2SA natuurlijk inviterend (10–12 HCP) met stopper in de tussenbodkleur en zonder fit",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 10, "max": 12 },
+        "stopperInKleur": { "laatsteTegenstanderKleur": true },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1H-(2C|2R|2D)$" },
+          { "kleurLengte": { "schoppen": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1S-(2C|2R|2D|2H)$" }
+        ]
+      },
+      "bod": "2SA",
+      "alert": false,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-neg-x-na-1sa-tussenbod",
+      "naam": "Bridge TV Negatief Doublet na 1SA – (Tussenbod t/m 4♥)",
+      "beschrijving": "Ook na onze 1SA-opening is een doublet op een tussenbod t/m 4♥ negatief (takeout / ongeboden hoge kleur)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "anyOf": [
+          {
+            "hcp": { "min": 8, "max": 37 },
+            "biedverloopPatroon": "^(PAS-)*1SA-(2[CRDH]|3[CRD])$",
+            "anyOf": [
+              { "kleurLengte": { "schoppen": { "min": 4 } } },
+              { "kleurLengte": { "harten": { "min": 4 } } }
+            ]
+          },
+          {
+            "hcp": { "min": 9, "max": 37 },
+            "kleurLengte": { "schoppen": { "min": 4 } },
+            "biedverloopPatroon": "^(PAS-)*1SA-(3H|4H)$"
+          },
+          {
+            "hcp": { "min": 10, "max": 37 },
+            "kleurLengte": { "harten": { "min": 4 } },
+            "biedverloopPatroon": "^(PAS-)*1SA-(2S|3S)$"
+          },
+          {
+            "hcp": { "min": 10, "max": 37 },
+            "biedverloopPatroon": "^(PAS-)*1SA-(4C|4R|4D)$",
+            "anyOf": [
+              { "kleurLengte": { "harten": { "min": 4 } } },
+              { "kleurLengte": { "schoppen": { "min": 4 } } }
+            ]
+          }
+        ]
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-straf-x-vanaf-4s",
+      "naam": "Bridge TV Strafdoublet vanaf 4♠",
+      "beschrijving": "Vanaf 4♠ en hoger is doublet na eigen opening strafgericht (11+ HCP)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 11, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S|1SA)-(4S|5[CRDHS])$"
+      },
+      "bod": "X",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-fit-invite-3h-ruimte",
+      "naam": "Bridge TV Fit-Invite 3♥ met Vrije Biedruimte (1♠–2♠–(3♣/3♦)–3♥)",
+      "beschrijving": "Met vrije biedruimte tussen hun bod en onze kleur (1♠–PAS–2♠–3♦) nodigt 3♥ uit voor 4♠",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 15, "max": 18 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-(3C|3R|3D)$"
+      },
+      "bod": "3H",
+      "alert": true,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-fit-invite-3d-ruimte",
+      "naam": "Bridge TV Fit-Invite 3♦ met Vrije Biedruimte (1♥–2♥–(3♣)–3♦)",
+      "beschrijving": "Met vrije biedruimte tussen 3♣ en 3♥ (1♥–PAS–2♥–3♣) nodigt 3♦ uit voor 4♥",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 15, "max": 18 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-3C$"
+      },
+      "bod": "3D",
+      "alert": true,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-fit-invite-x-zonder-ruimte",
+      "naam": "Bridge TV Fit-Invite Doublet (X) zonder Biedruimte",
+      "beschrijving": "Zonder vrije biedruimte (1♠–PAS–2♠–(3♥) of 1♥–PAS–2♥–(3♦)) is doublet de manche-invite voor 4♠/4♥ (3♠/3♥ is om te spelen)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 15, "max": 18 },
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "min": 5 } }, "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-3H$" },
+          { "kleurLengte": { "harten": { "min": 5 } }, "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-(3R|3D)$" }
+        ]
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-3s-om-te-spelen",
+      "naam": "Bridge TV Competitief 3♠ (om te spelen)",
+      "beschrijving": "Direct 3♠ over 2♠ na tussenbod is competitief om te spelen (12–14 HCP)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 11, "max": 14 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-(3C|3R|3D|3H)$"
+      },
+      "bod": "3S",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-3h-om-te-spelen",
+      "naam": "Bridge TV Competitief 3♥ (om te spelen)",
+      "beschrijving": "Direct 3♥ over 2♥ na tussenbod is competitief om te spelen (12–14 HCP)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 11, "max": 14 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-(3C|3R|3D)$"
+      },
+      "bod": "3H",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-2h",
+      "naam": "Bridge TV 2♥ Volgbod (6+ ♥ of 14+ HCP)",
+      "beschrijving": "2-niveau volgbod 2♥ na 1♠ belooft een 6+ kaart of minstens 14 HCP (5-kaart solide)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 86,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$",
+        "anyOf": [
+          {
+            "hcp": { "min": 10, "max": 17 },
+            "kleurLengte": { "harten": { "min": 6 } },
+            "honourKwaliteit": { "harten": { "minHonneurs": 1 } }
+          },
+          {
+            "hcp": { "min": 14, "max": 17 },
+            "kleurLengte": { "harten": { "min": 5 } },
+            "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+          }
+        ]
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-2d",
+      "naam": "Bridge TV 2♦ Volgbod (6+ ♦ of 14+ HCP)",
+      "beschrijving": "2-niveau volgbod 2♦ na 1♥/1♠ belooft een 6+ kaart of minstens 14 HCP (5-kaart solide)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 85,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS-PAS)?$",
+        "anyOf": [
+          {
+            "hcp": { "min": 10, "max": 17 },
+            "kleurLengte": { "ruiten": { "min": 6 } },
+            "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } }
+          },
+          {
+            "hcp": { "min": 14, "max": 17 },
+            "kleurLengte": { "ruiten": { "min": 5 } },
+            "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } }
+          }
+        ]
+      },
+      "bod": "2D",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-2c",
+      "naam": "Bridge TV 2♣ Volgbod (6+ ♣ of 14+ HCP)",
+      "beschrijving": "2-niveau volgbod 2♣ na 1♦/1♥/1♠ belooft een 6+ kaart of minstens 14 HCP (5-kaart solide)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 84,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS-PAS)?$",
+        "anyOf": [
+          {
+            "hcp": { "min": 10, "max": 17 },
+            "kleurLengte": { "klaveren": { "min": 6 } },
+            "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } }
+          },
+          {
+            "hcp": { "min": 14, "max": 17 },
+            "kleurLengte": { "klaveren": { "min": 5 } },
+            "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } }
+          }
+        ]
+      },
+      "bod": "2C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-advancer-cuebid-2c",
+      "naam": "Bridge TV Advancer Cuebid 2♣ na (1♣)–Volgbod",
+      "beschrijving": "Kleur van de tegenpartij (2♣) na partners 1♦/1♥/1♠-volgbod toont 10+ HCP met 3+ fit in partners kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1C-1S-PAS$" },
+          { "kleurLengte": { "harten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1C-1H-PAS$" },
+          { "kleurLengte": { "ruiten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-PAS$" }
+        ]
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-advancer-cuebid-2d-na-2c",
+      "naam": "Bridge TV Advancer Cuebid 2♦ na (1♦)–Volgbod",
+      "beschrijving": "Kleur van de tegenpartij (2♦) na partners 1♥/1♠/2♣-volgbod toont 10+ HCP met 3+ fit in partners kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*(1R|1D)-1S-PAS$" },
+          { "kleurLengte": { "harten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*(1R|1D)-1H-PAS$" },
+          { "kleurLengte": { "klaveren": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*(1R|1D)-2C-PAS$" }
+        ]
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-advancer-cuebid-2h",
+      "naam": "Bridge TV Advancer Cuebid 2♥ na (1♥)–Volgbod",
+      "beschrijving": "Kleur van de tegenpartij (2♥) na partners 1♠/2♣/2♦-volgbod toont 10+ HCP met 3+ fit in partners kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1H-1S-PAS$" },
+          { "kleurLengte": { "ruiten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-PAS$" },
+          { "kleurLengte": { "klaveren": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1H-2C-PAS$" }
+        ]
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-advancer-cuebid-2s",
+      "naam": "Bridge TV Advancer Cuebid 2♠ na (1♠)–Volgbod",
+      "beschrijving": "Kleur van de tegenpartij (2♠) na partners 2♣/2♦/2♥-volgbod toont 10+ HCP met 3+ fit in partners kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1S-2H-PAS$" },
+          { "kleurLengte": { "ruiten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1S-(2R|2D)-PAS$" },
+          { "kleurLengte": { "klaveren": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1S-2C-PAS$" }
+        ]
+      },
+      "bod": "2S",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-zwak-sprong-2sa-kortheid",
+      "naam": "Bridge TV 2SA Kortheidsvraag na Zwak Sprongvolgbod",
+      "beschrijving": "Na een zwak sprongvolgbod op 2-niveau vraagt 2SA (alert) net als na een zwakke 2 naar kracht en kortheid",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "ruiten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*1C-(2R|2D)-PAS$" },
+          { "kleurLengte": { "harten": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-2H-PAS$" },
+          { "kleurLengte": { "schoppen": { "min": 3 } }, "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-2S-PAS$" }
+        ]
+      },
+      "bod": "2SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-1sa-15-18",
+      "naam": "Bridge TV 1SA Volgbod (15–18 HCP met stopper)",
+      "beschrijving": "Direct 1SA volgbod (15–18 HCP, evenwichtig met stopper); hierna system-on",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 15, "max": 18 },
+        "verdeling": ["4333", "4432", "5332"],
+        "stopperInKleur": { "laatsteTegenstanderKleur": true },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-2sa-over-zwakke2",
+      "naam": "Bridge TV 2SA Volgbod over Zwakke 2 (16–18/19 HCP, system-on Niemeijer)",
+      "beschrijving": "2SA volgbod over vijandelijke zwakke 2 (16–19 HCP evenwichtig met stopper); hierna Niemeijer 3♣ & transfers",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 16, "max": 19 },
+        "verdeling": ["4333", "4432", "5332"],
+        "stopperInKleur": { "laatsteTegenstanderKleur": true },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-1sa-systemon-2d",
+      "naam": "Bridge TV System-on 2♦ Jacoby na 1SA Volgbod / Landy X",
+      "beschrijving": "Na 1SA volgbod of Landy X speelt partner system-on: 2♦ Jacoby transfer naar ♥ (5+ ♥)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-1sa-systemon-2h",
+      "naam": "Bridge TV System-on 2♥ Jacoby na 1SA Volgbod / Landy X",
+      "beschrijving": "Na 1SA volgbod of Landy X speelt partner system-on: 2♥ Jacoby transfer naar ♠ (5+ ♠)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS$"
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-1sa-systemon-2c",
+      "naam": "Bridge TV System-on 2♣ Stayman na 1SA Volgbod / Landy X",
+      "beschrijving": "Na 1SA volgbod of Landy X speelt partner system-on Stayman 2♣ (8+ HCP, 4-krt hoog)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 4 } } },
+          { "kleurLengte": { "schoppen": { "min": 4 } } }
+        ],
+        "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS$"
+      },
+      "bod": "2C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-volg-2sa-niemeijer-3c",
+      "naam": "Bridge TV System-on Niemeijer 3♣ na 2SA over Zwakke 2",
+      "beschrijving": "Na 2SA over zwakke 2 speelt partner system-on Niemeijer 3♣ (4+ HCP, vraagt 4-/5-kaart hoog)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 4, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 4 } } },
+          { "kleurLengte": { "schoppen": { "min": 4 } } }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-2SA-PAS$"
+      },
+      "bod": "3C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1c-2c",
+      "naam": "Bridge TV Michaels 2♣ na 1♣ (5–5 ♥+♠)",
+      "beschrijving": "Cuebid 2♣ na 1♣ toont minstens 5–5 in ♥ en ♠",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 18 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1d-2d",
+      "naam": "Bridge TV Michaels 2♦ na 1♦ (5–5 ♥+♠)",
+      "beschrijving": "Cuebid 2♦ na 1♦ toont minstens 5–5 in ♥ en ♠",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 18 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1d-3d",
+      "naam": "Bridge TV Michaels 3♦ na 1♦ (5–5 ♣+♠)",
+      "beschrijving": "Sprongcuebid 3♦ na 1♦ toont 5–5 in de uiterste kleuren ♣ en ♠",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 8, "max": 18 },
+        "kleurLengte": { "klaveren": { "min": 5 }, "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$"
+      },
+      "bod": "3D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1h-2h",
+      "naam": "Bridge TV Michaels 2♥ na 1♥ (5♠ + 5m)",
+      "beschrijving": "Cuebid 2♥ na 1♥ toont 5+ ♠ en 5+ in een lage kleur (♣ of ♦)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 18 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "anyOf": [
+          { "kleurLengte": { "klaveren": { "min": 5 } } },
+          { "kleurLengte": { "ruiten": { "min": 5 } } }
+        ],
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS-PAS)?$"
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1s-2s",
+      "naam": "Bridge TV Michaels 2♠ na 1♠ (5♥ + 5m)",
+      "beschrijving": "Cuebid 2♠ na 1♠ toont 5+ ♥ en 5+ in een lage kleur (♣ of ♦)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 18 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "anyOf": [
+          { "kleurLengte": { "klaveren": { "min": 5 } } },
+          { "kleurLengte": { "ruiten": { "min": 5 } } }
+        ],
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$"
+      },
+      "bod": "2S",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-2sa-laagste",
+      "naam": "Bridge TV Michaels 2SA (2 laagste ongeboden kleuren 5–5)",
+      "beschrijving": "2SA toont altijd 5–5 in de twee laagste ongeboden kleuren (♦+♥ na 1♣, ♣+♥ na 1♦, ♣+♦ na 1♥/1♠)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 18 },
+        "anyOf": [
+          { "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "min": 5 } }, "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$" },
+          { "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "min": 5 } }, "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$" },
+          { "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } }, "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS-PAS)?$" }
+        ]
+      },
+      "bod": "2SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-antw-na-3d-3s",
+      "naam": "Bridge TV Michaels Voorkeur 3♠ na (1♦)–3♦",
+      "beschrijving": "Na (1♦)–3♦ (5–5 ♣+♠) kiest partner 3♠ of 4♠ met schoppensteun",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 90,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(3R|3D)-PAS$"
+      },
+      "bod": "3S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-antw-na-3d-4c",
+      "naam": "Bridge TV Michaels Voorkeur 4♣ na (1♦)–3♦",
+      "beschrijving": "Na (1♦)–3♦ (5–5 ♣+♠) kiest partner 4♣ met klaverenvoorkeur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 89,
+      "condities": {
+        "kleurLengte": { "klaveren": { "min": 3 }, "schoppen": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(3R|3D)-PAS$"
+      },
+      "bod": "4C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-x-eigen-1sa",
+      "naam": "Bridge TV Landy Doublet (X) na 1SA (eigen 1SA-hand)",
+      "beschrijving": "Landy X tegen vijandelijke 1SA: toont eigen sterke 1SA-hand (15+ HCP); hierna system-on (Stayman & Jacoby)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "nietInFase": ["eerste_antwoord"],
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-2c-beide-hoog",
+      "naam": "Bridge TV Landy 2♣ na 1SA (5–4/5–5 Hoog)",
+      "beschrijving": "Landy 2♣ tegen 1SA toont 5–4 (of 5–5) in ♥ en ♠",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 6, "max": 14 },
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } },
+          { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } }
+        ],
+        "nietInFase": ["eerste_antwoord"],
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-2sa-beide-laag",
+      "naam": "Bridge TV Landy 2SA na 1SA (5–5 ♣+♦)",
+      "beschrijving": "2SA tegen 1SA toont 5–5 in de lage kleuren ♣ en ♦",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 6, "max": 14 },
+        "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+        "nietInFase": ["eerste_antwoord"],
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      },
+      "bod": "2SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-2d-echt",
+      "naam": "Bridge TV Landy 2♦ na 1SA (echt éénkleurenspel)",
+      "beschrijving": "Natuurlijk éénkleurenspel 2♦ tegen 1SA (6+ ♦)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 6, "max": 14 },
+        "kleurLengte": { "ruiten": { "min": 6 } },
+        "nietInFase": ["eerste_antwoord"],
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      },
+      "bod": "2D",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-2h-echt",
+      "naam": "Bridge TV Landy 2♥ na 1SA (echt éénkleurenspel)",
+      "beschrijving": "Natuurlijk éénkleurenspel 2♥ tegen 1SA (6+ ♥)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 6, "max": 14 },
+        "kleurLengte": { "harten": { "min": 6 } },
+        "nietInFase": ["eerste_antwoord"],
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      },
+      "bod": "2H",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-2s-echt",
+      "naam": "Bridge TV Landy 2♠ na 1SA (echt éénkleurenspel)",
+      "beschrijving": "Natuurlijk éénkleurenspel 2♠ tegen 1SA (6+ ♠)",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 6, "max": 14 },
+        "kleurLengte": { "schoppen": { "min": 6 } },
+        "nietInFase": ["eerste_antwoord"],
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      },
+      "bod": "2S",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-2c-antw-2h",
+      "naam": "Bridge TV Landy 2♣ Antwoord: 2♥",
+      "beschrijving": "Partner kiest 2♥ (voorkeur in hoog) na Landy 2♣",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 90,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-landy-2c-antw-2s",
+      "naam": "Bridge TV Landy 2♣ Antwoord: 2♠",
+      "beschrijving": "Partner kiest 2♠ (voorkeur in hoog) na Landy 2♣",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 89,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-doublet",
+      "naam": "Bridge TV Informatiedoublet (X) tegen Zwakke 2",
+      "beschrijving": "Informatiedoublet (12+ HCP, kortheid in de geboden kleur en steun in overige kleuren) tegen vijandelijke zwakke 2",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 88,
+      "condities": {
+        "hcp": { "min": 12, "max": 22 },
+        "anyOf": [
+          {
+            "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 4 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } },
+            "biedverloopPatroon": "^(PAS-)*2S(-PAS-PAS)?$"
+          },
+          {
+            "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "min": 4 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } },
+            "biedverloopPatroon": "^(PAS-)*2H(-PAS-PAS)?$"
+          },
+          {
+            "kleurLengte": { "ruiten": { "max": 2 }, "schoppen": { "min": 4 }, "harten": { "min": 4 } },
+            "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS-PAS)?$"
+          }
+        ]
+      },
+      "bod": "X",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-2sa",
+      "naam": "Bridge TV Lebensohl 2SA na (Zwakke 2) – X",
+      "beschrijving": "Na (2♦/2♥/2♠) – X geeft 2SA (alert) een zwakke hand (0–7 HCP) aan en verplicht partner 3♣ te bieden",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-PAS$"
+      },
+      "bod": "2SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-3c-verplicht",
+      "naam": "Bridge TV Lebensohl Verplicht 3♣ na (Zwakke 2) – X – 2SA",
+      "beschrijving": "Doubleerder biedt verplicht 3♣ na partners Lebensohl 2SA",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 96,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-PAS-2SA-PAS$"
+      },
+      "bod": "3C",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-pas-3c",
+      "naam": "Bridge TV Lebensohl Zwak Pas op 3♣",
+      "beschrijving": "Zwak afzwaaien in ♣ (0–7 HCP) door te passen op 3♣",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "kleurLengte": { "klaveren": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-PAS-2SA-PAS-3C-PAS$"
+      },
+      "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-afzwaai-3h",
+      "naam": "Bridge TV Lebensohl Zwak Afzwaaien 3♥",
+      "beschrijving": "Zwak afzwaaien in ♥ (0–7 HCP, 4+ ♥) via 2SA → 3♣ → 3♥",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-X-PAS-2SA-PAS-3C-PAS$"
+      },
+      "bod": "3H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-afzwaai-3d",
+      "naam": "Bridge TV Lebensohl Zwak Afzwaaien 3♦",
+      "beschrijving": "Zwak afzwaaien in ♦ (0–7 HCP, 4+ ♦) via 2SA → 3♣ → 3♦",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "kleurLengte": { "ruiten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)-X-PAS-2SA-PAS-3C-PAS$"
+      },
+      "bod": "3D",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-direct-3h",
+      "naam": "Bridge TV Constructief 3♥ na (Zwakke 2) – X (8–11 HCP)",
+      "beschrijving": "Direct 3♥ na (2♦/2♠) – X belooft 8–11 HCP en een echte ♥-kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 11 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-X-PAS$"
+      },
+      "bod": "3H",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-direct-3s",
+      "naam": "Bridge TV Constructief 3♠ na (Zwakke 2) – X (8–11 HCP)",
+      "beschrijving": "Direct 3♠ na (2♦/2♥) – X belooft 8–11 HCP en een echte ♠-kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 11 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-X-PAS$"
+      },
+      "bod": "3S",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-direct-3d",
+      "naam": "Bridge TV Constructief 3♦ na (Zwakke 2) – X (8–11 HCP)",
+      "beschrijving": "Direct 3♦ na (2♥/2♠) – X belooft 8–11 HCP en een echte ♦-kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 11 },
+        "kleurLengte": { "ruiten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)-X-PAS$"
+      },
+      "bod": "3D",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-direct-3c",
+      "naam": "Bridge TV Constructief 3♣ na (Zwakke 2) – X (8–11 HCP)",
+      "beschrijving": "Direct 3♣ na (2♦/2♥/2♠) – X belooft 8–11 HCP en een echte ♣-kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 8, "max": 11 },
+        "kleurLengte": { "klaveren": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-PAS$"
+      },
+      "bod": "3C",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-direct-3sa",
+      "naam": "Bridge TV Direct 3SA na (Zwakke 2) – X (12+ HCP, stopper)",
+      "beschrijving": "Direct 3SA na (2♦/2♥/2♠) – X toont manchekracht (12+ HCP) met stopper in de zwakke-2 kleur",
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "stopperInKleur": { "laatsteTegenstanderKleur": true },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-PAS$"
+      },
+      "bod": "3SA",
       "forcingStatus": "non-forcing",
       "standaardActief": true
     }

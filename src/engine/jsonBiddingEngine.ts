@@ -171,6 +171,11 @@ export function controleerPerspectiefRollen(
     if (openerRol !== 'partner') return false;
   }
 
+  // 2a. Herbiedingsregels gelden uitsluitend wanneer ons eigen paar geopend heeft (nooit na vijandelijke opening)
+  if (regel.biedFase === 'herbieding' && isTegenstanderOpening) {
+    return false;
+  }
+
   // 2b. Competitieve antwoorden op partners 1-kleuropening (bijv. 1♣ - (1♦/1♥/1♠) - X/bod)
   if (
     regel.biedFase === 'competitief' &&

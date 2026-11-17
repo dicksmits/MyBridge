@@ -393,5 +393,17 @@ Status: actief
 Bron: sessie 154
 Besluit: `btv-preempt-resp-3sa-na-3h` begrensd op `schoppen: { max: 4 }` en `btv-preempt-resp-3s/3h-nieuw-forcing` gezet op `prioriteit: 92`.
 Reden: na een 3-niveau preëmpt moet een sterke 5+ kleur eerst forcing worden geboden boven `3SA`.
+
+### BID-S155-1
+Status: actief
+Bron: sessie 155
+Besluit: Standaardfamilies `michaels-unusual-2sa` en `multi-landy` op `false` gezet in `bridge-tv.json` en `overcall-2c/2d/2h` + `rkcb-6c/6d/6h/6s-heren` toegevoegd aan `disabledRuleIds`.
+Reden: voorkomt botsingen met Bridge TV Michaels `(1♦)–3♦`, Landy `X`/`2♦`/`2♥`/`2♠`, de 6-kaart/14+ HCP-eis voor 2-niveau volgbiedingen en het van onderaf tonen van specifieke Heren na `5SA`, terwijl `detecteerSysteemConflicten` leeg blijft.
+
+### BID-S155-2
+Status: actief
+Bron: sessie 155
+Besluit: Advancer-cuebids (`(1♣)–1♥–(pas)–2♣` e.d.) in `btv-verdediging-competitief` voorzien van `biedFase: "volgbod"` en `prioriteit: 95`.
+Reden: garandeert dat de vijandelijke kleur als fit-invite na een volgbod voorrang heeft boven algemene herbiedingsregels.
 <!-- END GENERATED DECISIONS -->
 

@@ -141,5 +141,11 @@ Status: actief
 Bron: sessie 154
 Besluit: `basisContext()` in `test/bridgeTvSystem.test.ts` leidt `isGedoubleerd` en `isRegedoubleerd` nu af uit `biedverloop`.
 Reden: voorkomt dat `checkBiedLegaliteit` (`Law 19B`) een terecht `XX` in `1SA–(X)–XX` afkeurt door hardcoded `false`.
+
+### PRC-S155-1
+Status: actief
+Bron: sessie 155
+Besluit: Testgeval `volger12Met5H` in `test/bridgeTvSystem.test.ts` voor 2-niveau volgbod ingesteld op verdeling `3♠-5♥-3♦-2♣` (met daarnaast een `14` HCP testgeval).
+Reden: een `2♠-5♥-3♦-3♣` hand met 12 HCP kwalificeert terecht voor een informatiedoublet (`takeout-double-na-1s`), terwijl een hand met 3 kaarten ♠ zuiver de 2-niveau volgbod-drempel test.
 <!-- END GENERATED DECISIONS -->
 

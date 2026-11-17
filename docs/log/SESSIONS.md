@@ -172,5 +172,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 152 | Extern Biedsysteem Bridge TV (v1.12) Deel 1 — Basis, 1♣ Amersfoort & Inverted Minors | bidding-ai | 6 | – |
 | 153 | Extern Biedsysteem Bridge TV (v1.12) Deel 2 — Submap, README & 1♥/1♠ + 2/1 + Checkback + Lebensohl | bidding-ai | 3 | – |
 | 154 | Extern Biedsysteem Bridge TV (v1.12) Deel 3 — SA-Complex, Smolen, Zwakke 2 met Kortheidsvraag, Preëmpts & Gambling 3SA | bidding-ai | 3 | – |
+| 155 | Extern Biedsysteem Bridge TV (v1.12) Deel 4 — Slem, Verdedigend Bieden, Landy, Michaels, Lebensohl na Zwakke 2 & Afronding README | bidding-ai | 3 | – |
 <!-- END GENERATED SESSIONS -->
 
