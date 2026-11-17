@@ -1,13 +1,13 @@
 [
   {
     "id": "overcall-1sa",
-    "naam": "1SA Volgbod (15-18 HCP)",
-    "beschrijving": "1SA volgbod na een opening van tegenstander met 15-18 HCP en evenwichtige verdeling en stopper",
+    "naam": "1SA Volgbod (15-17 HCP)",
+    "beschrijving": "1SA volgbod na een opening van tegenstander met 15-17 HCP, evenwichtige verdeling en stopper",
     "familieId": "volgbieden",
     "biedFase": "volgbod",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 15, "max": 18 },
+      "hcp": { "min": 15, "max": 17 },
       "verdeling": ["4333", "4432", "5332"],
       "stopperInKleur": { "laatsteTegenstanderKleur": true },
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)$"
@@ -345,25 +345,261 @@
     "standaardActief": true
   },
   {
-    "id": "advancer-steun-3s",
-    "naam": "Advancer inviterende steun 3♠ na 1♠ volgbod",
-    "beschrijving": "Advancer steunt partner's 1♠ volgbod met 10-12 HCP en 3+ ♠",
+    "id": "advancer-cuebid-2c-na-1s",
+    "naam": "Advancer Cuebid 2♣ (10+ HCP, 3+ ♠)",
+    "beschrijving": "Cuebid 2♣ in de vijandelijke 1♣-opening toont inviterende of sterkere ♠-steun (10+ HCP, 3+ ♠)",
     "familieId": "volgbieden",
     "biedFase": "competitief",
-    "prioriteit": 82,
+    "prioriteit": 86,
     "condities": {
-      "hcp": { "min": 10, "max": 12 },
+      "hcp": { "min": 10, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-1S-PAS$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2c-na-1h",
+    "naam": "Advancer Cuebid 2♣ (10+ HCP, 3+ ♥)",
+    "beschrijving": "Cuebid 2♣ in de vijandelijke 1♣-opening toont inviterende of sterkere ♥-steun (10+ HCP, 3+ ♥)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-1H-PAS$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2c-na-1d",
+    "naam": "Advancer Cuebid 2♣ (10+ HCP, 3+ ♦)",
+    "beschrijving": "Cuebid 2♣ in de vijandelijke 1♣-opening toont inviterende of sterkere ♦-steun (10+ HCP, 3+ ♦)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-PAS$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2d-na-1s",
+    "naam": "Advancer Cuebid 2♦ (10+ HCP, 3+ ♠)",
+    "beschrijving": "Cuebid 2♦ in de vijandelijke 1♦-opening toont inviterende of sterkere ♠-steun (10+ HCP, 3+ ♠)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1S-PAS$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2d-na-1h",
+    "naam": "Advancer Cuebid 2♦ (10+ HCP, 3+ ♥)",
+    "beschrijving": "Cuebid 2♦ in de vijandelijke 1♦-opening toont inviterende of sterkere ♥-steun (10+ HCP, 3+ ♥)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1H-PAS$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2d-na-2c",
+    "naam": "Advancer Cuebid 2♦ (10+ HCP, 3+ ♣)",
+    "beschrijving": "Cuebid 2♦ in de vijandelijke 1♦-opening toont inviterende of sterkere ♣-steun (10+ HCP, 3+ ♣)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-2C-PAS$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2h-na-1s",
+    "naam": "Advancer Cuebid 2♥ (10+ HCP, 3+ ♠)",
+    "beschrijving": "Cuebid 2♥ in de vijandelijke 1♥-opening toont inviterende of sterkere ♠-steun (10+ HCP, 3+ ♠)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-1S-PAS$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2h-na-2d",
+    "naam": "Advancer Cuebid 2♥ (10+ HCP, 3+ ♦)",
+    "beschrijving": "Cuebid 2♥ in de vijandelijke 1♥-opening toont inviterende of sterkere ♦-steun (10+ HCP, 3+ ♦)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-PAS$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2h-na-2c",
+    "naam": "Advancer Cuebid 2♥ (10+ HCP, 3+ ♣)",
+    "beschrijving": "Cuebid 2♥ in de vijandelijke 1♥-opening toont inviterende of sterkere ♣-steun (10+ HCP, 3+ ♣)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-2C-PAS$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2s-na-2h",
+    "naam": "Advancer Cuebid 2♠ (10+ HCP, 3+ ♥)",
+    "beschrijving": "Cuebid 2♠ in de vijandelijke 1♠-opening toont inviterende of sterkere ♥-steun (10+ HCP, 3+ ♥)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2H-PAS$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2s-na-2d",
+    "naam": "Advancer Cuebid 2♠ (10+ HCP, 3+ ♦)",
+    "beschrijving": "Cuebid 2♠ in de vijandelijke 1♠-opening toont inviterende of sterkere ♦-steun (10+ HCP, 3+ ♦)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(2R|2D)-PAS$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-cuebid-2s-na-2c",
+    "naam": "Advancer Cuebid 2♠ (10+ HCP, 3+ ♣)",
+    "beschrijving": "Cuebid 2♠ in de vijandelijke 1♠-opening toont inviterende of sterkere ♣-steun (10+ HCP, 3+ ♣)",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2C-PAS$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-sprongsteun-3s",
+    "naam": "Advancer Preëmptieve Sprongsteun 3♠ (4-8 HCP, 4+ ♠)",
+    "beschrijving": "Preëmptieve sprongsteun 3♠ op partners 1♠ volgbod met 4-8 HCP en 4+ kaart schoppen",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 4, "max": 8 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S-PAS$"
     },
     "bod": "3S",
-    "forcingStatus": "inviterend",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-sprongsteun-3h",
+    "naam": "Advancer Preëmptieve Sprongsteun 3♥ (4-8 HCP, 4+ ♥)",
+    "beschrijving": "Preëmptieve sprongsteun 3♥ op partners 1♥ volgbod met 4-8 HCP en 4+ kaart harten",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 4, "max": 8 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-sprongsteun-3d",
+    "naam": "Advancer Preëmptieve Sprongsteun 3♦ (4-8 HCP, 4+ ♦)",
+    "beschrijving": "Preëmptieve sprongsteun 3♦ op partners 1♦ volgbod met 4-8 HCP en 4+ kaart ruiten",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 4, "max": 8 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
     "id": "advancer-steun-2s",
-    "naam": "Advancer steun 2♠ na 1♠ volgbod",
-    "beschrijving": "Advancer steunt partner's 1♠ volgbod met 6-9 HCP en 3+ ♠",
+    "naam": "Advancer Enkelvoudige Steun 2♠ (6-9 HCP, 3+ ♠)",
+    "beschrijving": "Enkelvoudige steun 2♠ op partners 1♠ volgbod met 6-9 HCP en 3+ troef",
     "familieId": "volgbieden",
     "biedFase": "competitief",
     "prioriteit": 80,
@@ -377,25 +613,9 @@
     "standaardActief": true
   },
   {
-    "id": "advancer-steun-3h",
-    "naam": "Advancer inviterende steun 3♥ na 1♥/2♥ volgbod",
-    "beschrijving": "Advancer steunt partner's 1♥/2♥ volgbod met 10-12 HCP en 3+ ♥",
-    "familieId": "volgbieden",
-    "biedFase": "competitief",
-    "prioriteit": 82,
-    "condities": {
-      "hcp": { "min": 10, "max": 12 },
-      "kleurLengte": { "harten": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1S)-(1H|2H)-PAS$"
-    },
-    "bod": "3H",
-    "forcingStatus": "inviterend",
-    "standaardActief": true
-  },
-  {
     "id": "advancer-steun-2h",
-    "naam": "Advancer steun 2♥ na 1♥ volgbod",
-    "beschrijving": "Advancer steunt partner's 1♥ volgbod met 6-9 HCP en 3+ ♥",
+    "naam": "Advancer Enkelvoudige Steun 2♥ (6-9 HCP, 3+ ♥)",
+    "beschrijving": "Enkelvoudige steun 2♥ op partners 1♥ volgbod met 6-9 HCP en 3+ troef",
     "familieId": "volgbieden",
     "biedFase": "competitief",
     "prioriteit": 80,
@@ -405,6 +625,214 @@
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-PAS$"
     },
     "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-2d",
+    "naam": "Advancer Enkelvoudige Steun 2♦ (6-9 HCP, 3+ ♦)",
+    "beschrijving": "Enkelvoudige steun 2♦ op partners 1♦ volgbod met 6-9 HCP en 3+ troef",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-PAS$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-3h-na-2h",
+    "naam": "Advancer Steun 3♥ na 2♥ volgbod (6-9 HCP, 3+ ♥)",
+    "beschrijving": "Enkelvoudige steun 3♥ op partners 2♥ volgbod met 6-9 HCP en 3+ troef",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2H-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-3d-na-2d",
+    "naam": "Advancer Steun 3♦ na 2♦ volgbod (6-9 HCP, 3+ ♦)",
+    "beschrijving": "Enkelvoudige steun 3♦ op partners 2♦ volgbod met 6-9 HCP en 3+ troef",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(2R|2D)-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-3c-na-2c",
+    "naam": "Advancer Steun 3♣ na 2♣ volgbod (6-9 HCP, 3+ ♣)",
+    "beschrijving": "Enkelvoudige steun 3♣ op partners 2♣ volgbod met 6-9 HCP en 3+ troef",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-2C-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-1s",
+    "naam": "Advancer Nieuwe Kleur 1♠ (8+ HCP, 5+ ♠)",
+    "beschrijving": "Nieuwe 5+ kaart kleur 1♠ na partners 1♦/1♥ volgbod vanaf 8+ HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(1R|1D|1H)-PAS$"
+    },
+    "bod": "1S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-1h",
+    "naam": "Advancer Nieuwe Kleur 1♥ (8+ HCP, 5+ ♥)",
+    "beschrijving": "Nieuwe 5+ kaart kleur 1♥ na partners 1♦ volgbod vanaf 8+ HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-PAS$"
+    },
+    "bod": "1H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-2s",
+    "naam": "Advancer Nieuwe Kleur 2♠ (10+ HCP, 5+ ♠)",
+    "beschrijving": "Nieuwe 5+ kaart kleur 2♠ na partners 2-niveau volgbod vanaf 10+ HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(2C|2R|2D|2H)-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-2h",
+    "naam": "Advancer Nieuwe Kleur 2♥ (10+ HCP, 5+ ♥)",
+    "beschrijving": "Nieuwe 5+ kaart kleur 2♥ na partners volgbod vanaf 10+ HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D)-1S|(1R|1D|1S)-(2C|2R|2D))-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-2d",
+    "naam": "Advancer Nieuwe Kleur 2♦ (10+ HCP, 5+ ♦)",
+    "beschrijving": "Nieuwe 5+ kaart kleur 2♦ na partners volgbod vanaf 10+ HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*((1C|1H)-(1S|2C)|1S-2C)-PAS$"
+    },
+    "bod": "2D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-2c",
+    "naam": "Advancer Nieuwe Kleur 2♣ (10+ HCP, 5+ ♣)",
+    "beschrijving": "Nieuwe 5+ kaart kleur 2♣ na partners 1-niveau volgbod vanaf 10+ HCP",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)-(1H|1S)-PAS$"
+    },
+    "bod": "2C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-3sa",
+    "naam": "Advancer 3SA met Stopper (13+ HCP)",
+    "beschrijving": "Manchebod 3SA na partners volgbod met 13+ HCP en stopper in de vijandelijke openingskleur",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 76,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(1R|1D|1H|1S|2C|2R|2D|2H)-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-2sa",
+    "naam": "Advancer 2SA Inviterend met Stopper (11-12 HCP)",
+    "beschrijving": "Inviterend 2SA na partners volgbod met 11-12 HCP en stopper in de vijandelijke openingskleur",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 76,
+    "condities": {
+      "hcp": { "min": 11, "max": 12 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(1R|1D|1H|1S|2C|2R|2D|2H)-PAS$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-1sa",
+    "naam": "Advancer 1SA met Stopper (8-10 HCP)",
+    "beschrijving": "Natuurlijk 1SA antwoord na partners 1-niveau volgbod met 8-10 HCP en stopper in de vijandelijke openingskleur",
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 76,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(1R|1D|1H|1S)-PAS$"
+    },
+    "bod": "1SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

@@ -1,0 +1,262 @@
+[
+  {
+    "id": "intermediate-sprong-3s-dubbel",
+    "naam": "Intermediate Sprongvolgbod 3♠ (7+ ♠, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 3♠ met goede 7+ kaart schoppen en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-3h-enkel",
+    "naam": "Intermediate Sprongvolgbod 3♥ na 1♠ (6+ ♥, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 3♥ na 1♠ met goede 6+ kaart harten en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-3h-dubbel",
+    "naam": "Intermediate Sprongvolgbod 3♥ (7+ ♥, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 3♥ na 1♣/1♦ met goede 7+ kaart harten en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 7 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-3d-enkel",
+    "naam": "Intermediate Sprongvolgbod 3♦ na 1♥/1♠ (6+ ♦, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 3♦ na 1♥/1♠ met goede 6+ kaart ruiten en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-3d-dubbel",
+    "naam": "Intermediate Sprongvolgbod 3♦ na 1♣ (7+ ♦, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 3♦ na 1♣ met goede 7+ kaart ruiten en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 7 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-3c",
+    "naam": "Intermediate Sprongvolgbod 3♣ (6+ ♣, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 3♣ na 1♦/1♥/1♠ met goede 6+ kaart klaveren en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-2s",
+    "naam": "Intermediate Sprongvolgbod 2♠ (6+ ♠, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 2♠ na 1♣/1♦/1♥ met goede 6+ kaart schoppen en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-2h",
+    "naam": "Intermediate Sprongvolgbod 2♥ (6+ ♥, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 2♥ na 1♣/1♦ met goede 6+ kaart harten en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-2d",
+    "naam": "Intermediate Sprongvolgbod 2♦ (6+ ♦, 11-14 HCP / Zar >= 26)",
+    "beschrijving": "Constructief sprongvolgbod 2♦ na 1♣ met goede 6+ kaart ruiten en 11-14 HCP of 9-14 HCP met Zar >= 26",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 } },
+        { "hcp": { "min": 9, "max": 14 }, "zarPunten": { "min": 26 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-antw-4s",
+    "naam": "Partnerantwoord 4♠ na Intermediate 2♠/3♠",
+    "beschrijving": "Manchebod 4♠ na partners intermediate sprongvolgbod 2♠/3♠ (10+ HCP en 2+ troefsteun)",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(2S|3S)-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-antw-4h",
+    "naam": "Partnerantwoord 4♥ na Intermediate 2♥/3♥",
+    "beschrijving": "Manchebod 4♥ na partners intermediate sprongvolgbod 2♥/3♥ (10+ HCP en 2+ troefsteun)",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-2H|(1R|1D)-2H|1C-3H|(1R|1D)-3H|1S-3H)-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-antw-3sa",
+    "naam": "Partnerantwoord 3SA na Intermediate Sprongvolgbod",
+    "beschrijving": "Manchebod 3SA na partners intermediate sprongvolgbod (11+ HCP en stopper in de vijandelijke openingskleur)",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(2R|2D|2H|2S)|((1R|1D)-(2H|2S|3C))|(1H-(2S|3C|3R|3D))|(1S-(3C|3R|3D|3H)))-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-antw-3s",
+    "naam": "Partnerantwoord 3♠ Inviterend na Intermediate 2♠",
+    "beschrijving": "Inviterende steun 3♠ na partners intermediate 2♠ sprongvolgbod (7-9 HCP, 2+ troef)",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-2S-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprong-antw-3h",
+    "naam": "Partnerantwoord 3♥ Inviterend na Intermediate 2♥",
+    "beschrijving": "Inviterende steun 3♥ na partners intermediate 2♥ sprongvolgbod (7-9 HCP, 2+ troef)",
+    "familieId": "intermediate-sprongvolgbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 9 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-2H-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  }
+]

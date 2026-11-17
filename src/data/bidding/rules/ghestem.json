@@ -1,0 +1,232 @@
+[
+  {
+    "id": "ghestem-2sa-na-1c",
+    "naam": "Ghestem 2SA na 1♣ (5-5 ♦+♥)",
+    "beschrijving": "2SA na 1♣ toont de twee laagste ongeboden kleuren: minstens 5-5 in ♦ en ♥",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-2sa-na-1d",
+    "naam": "Ghestem 2SA na 1♦ (5-5 ♣+♥)",
+    "beschrijving": "2SA na 1♦ toont de twee laagste ongeboden kleuren: minstens 5-5 in ♣ en ♥",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-2sa-na-1hs",
+    "naam": "Ghestem 2SA na 1♥/1♠ (5-5 ♣+♦)",
+    "beschrijving": "2SA na 1♥/1♠ toont de twee laagste ongeboden kleuren: minstens 5-5 in ♣ en ♦",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-cuebid-1c-2c",
+    "naam": "Ghestem Cuebid 2♣ na 1♣ (5-5 ♥+♠)",
+    "beschrijving": "Cuebid 2♣ na 1♣ toont de twee hoogste ongeboden kleuren: minstens 5-5 in ♥ en ♠",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-cuebid-1d-2d",
+    "naam": "Ghestem Cuebid 2♦ na 1♦ (5-5 ♥+♠)",
+    "beschrijving": "Cuebid 2♦ na 1♦ toont de twee hoogste ongeboden kleuren: minstens 5-5 in ♥ en ♠",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-cuebid-1h-2h",
+    "naam": "Ghestem Cuebid 2♥ na 1♥ (5-5 ♦+♠)",
+    "beschrijving": "Cuebid 2♥ na 1♥ toont de twee hoogste ongeboden kleuren: minstens 5-5 in ♦ en ♠",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-cuebid-1s-2s",
+    "naam": "Ghestem Cuebid 2♠ na 1♠ (5-5 ♦+♥)",
+    "beschrijving": "Cuebid 2♠ na 1♠ toont de twee hoogste ongeboden kleuren: minstens 5-5 in ♦ en ♥",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-3c-na-1c",
+    "naam": "Ghestem Sprong 3♣ na 1♣ (5-5 ♦+♠)",
+    "beschrijving": "Sprong naar 3♣ na 1♣ toont de uiterste twee ongeboden kleuren (hoogste + laagste): minstens 5-5 in ♦ en ♠",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-3c-na-1dh",
+    "naam": "Ghestem Sprong 3♣ na 1♦/1♥ (5-5 ♣+♠)",
+    "beschrijving": "Sprong naar 3♣ na 1♦/1♥ toont de uiterste twee ongeboden kleuren (hoogste + laagste): minstens 5-5 in ♣ en ♠",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)(-PAS-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-3c-na-1s",
+    "naam": "Ghestem Sprong 3♣ na 1♠ (5-5 ♣+♥)",
+    "beschrijving": "Sprong naar 3♣ na 1♠ toont de uiterste twee ongeboden kleuren (hoogste + laagste): minstens 5-5 in ♣ en ♥",
+    "familieId": "ghestem",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-antw-3s",
+    "naam": "Ghestem Voorkeur 3♠",
+    "beschrijving": "Partner kiest ♠ na Ghestem-volgbod waarin ♠ zit (1♣–2♣/3♣, 1♦–2♦/3♣, 1♥–2♥/3♣)",
+    "familieId": "ghestem",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(2C|3C)|(1R|1D)-(2R|2D|3C)|1H-(2H|3C))-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-antw-3h",
+    "naam": "Ghestem Voorkeur 3♥",
+    "beschrijving": "Partner kiest ♥ na Ghestem-volgbod waarin ♥ zit",
+    "familieId": "ghestem",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(2SA|2C)|(1R|1D)-(2SA|2R|2D)|1S-(2S|3C))-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-antw-3d",
+    "naam": "Ghestem Voorkeur 3♦",
+    "beschrijving": "Partner kiest ♦ na Ghestem-volgbod waarin ♦ zit",
+    "familieId": "ghestem",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-(2SA|3C)|1H-(2SA|2H)|1S-(2SA|2S))-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem-antw-3c",
+    "naam": "Ghestem Voorkeur 3♣",
+    "beschrijving": "Partner kiest ♣ na Ghestem 2SA waarin ♣ zit (na 1♦/1♥/1♠)",
+    "familieId": "ghestem",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-2SA-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

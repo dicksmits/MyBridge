@@ -61,6 +61,10 @@ import heropeningsDoubletData from './rules/heropenings-doublet.json';
 import maximaalDoubletData from './rules/maximaal-doublet.json';
 import lightnerDoubletData from './rules/lightner-doublet.json';
 import strafdoublet1saData from './rules/strafdoublet-1sa.json';
+import zwakkeSprongvolgbiedingenData from './rules/zwakke-sprongvolgbiedingen.json';
+import intermediateSprongvolgbiedingenData from './rules/intermediate-sprongvolgbiedingen.json';
+import michaelsUnusual2saData from './rules/michaels-unusual-2sa.json';
+import ghestemData from './rules/ghestem.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -129,6 +133,10 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(maximaalDoubletData as BiedRegel[]),
   ...(lightnerDoubletData as BiedRegel[]),
   ...(strafdoublet1saData as BiedRegel[]),
+  ...(zwakkeSprongvolgbiedingenData as BiedRegel[]),
+  ...(intermediateSprongvolgbiedingenData as BiedRegel[]),
+  ...(michaelsUnusual2saData as BiedRegel[]),
+  ...(ghestemData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

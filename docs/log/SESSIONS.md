@@ -168,5 +168,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 148 | Modulair SA-Complex, Exclusieve Keuzegroepen & Secundaire ACOL-presentatie | bidding-ai | 11 | – |
 | 149 | Modulaire 1-Openingsstijlen, Montreal 4432, Zar-herbiedingen & Vervolg-keuzegroepen | bidding-ai | 14 | – |
 | 150 | Modulaire Doublet-conventies & Exclusieve 1SA-Verdediging | bidding-ai | 11 | – |
+| 151 | Volgbiedingen, Zwakke/Intermediate Sprongvolgbiedingen, Michaels/Ghestem & Lebensohl | bidding-ai | 9 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -351,5 +351,11 @@ Status: actief
 Bron: sessie 150
 Besluit: `strafdoublet-1sa`, `multi-landy` en `dont` delen `exclusieveGroep: "verdediging-1sa"`, met `standaardActief: false` op `strafdoublet-1sa` en prioriteit `88..84` op de 1SA-volgbiedingen.
 Reden: bestaande profielen krijgen geen impliciet conflict en `jacoby-transfers` (92), `gerber` (90) en `kwantitatief-4sa` (89) blijven onaangetast bij 1-call tests zonder speler-tags.
+
+### BID-S151-1
+Status: actief
+Bron: sessie 151
+Besluit: `zwakke-sprongvolgbiedingen` en `intermediate-sprongvolgbiedingen` delen `exclusieveGroep: "sprongvolgbiedingen"`; intermediate vereist `11–14 HCP` of `9–14 HCP` met `zarPunten >= 26` en minstens 2 honneurs in de 6+/7+ kleur.
+Reden: directe sprongvolgbiedingen op 2- en 3-niveau kunnen maar één betekenis hebben (zwak óf intermediate), en de combinatie HCP + Zar dekt zowel solide 11–14 handen als distributionele 9–10 HCP handen met Zar ≥ 26.
 <!-- END GENERATED DECISIONS -->
 

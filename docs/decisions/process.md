@@ -117,5 +117,11 @@ Status: actief
 Bron: sessie 150
 Besluit: Bestaande test `test/convention-manager-phase8.test.tsx` (r. 254–271) aangepast (B6): `metBeideConflicten` zet `'multi-landy': true, dont: true` nu expliciet.
 Reden: `wisselFamilieInProfiel(kloon, 'dont', true)` schakelt `multi-landy` voortaan automatisch uit via `exclusieveGroep: "verdediging-1sa"`, terwijl de test handmatige/geïmporteerde conflictdetectie toetst.
+
+### PRC-S151-1
+Status: actief
+Bron: sessie 151
+Besluit: Bestaande test `test/json-bidding-phase5.test.ts` (r. 414–428) bewust aangepast (B6): `mancheZonderHartenStopper` verwacht nu direct `3SA` (`lebensohl-direct-3sa`) en `mancheMetHartenStopper` verwacht `2SA` (`lebensohl-2sa-met-stopper`).
+Reden: Sessie 151 vervangt de oude omgekeerde afspraak (`lebensohl-2sa-zonder-stopper`) door *slow shows stopper / fast denies stopper*.
 <!-- END GENERATED DECISIONS -->
 

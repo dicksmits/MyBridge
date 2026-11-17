@@ -411,17 +411,17 @@ describe('Sessie 127 — Subproject Biedsystemen (Fase 5): Reverse, Vierde Kleur
       expect(resPas.analyse.herkomst.regelId).toBe('lebensohl-rebid-zwak-pas-3c');
     });
 
-    it('onderscheidt mancheforcing handen met stopper (direct 3SA) vs zonder stopper (2SA relais) en filtert per systeemprofiel', () => {
-      const resDirect3sa = bepaalBieding(mancheMetHartenStopper, ctx1sa2h, 'nbb-biedermeijer-blauw');
+    it('onderscheidt mancheforcing handen zonder stopper (direct 3SA, fast denies) vs met stopper (2SA relais, slow shows) en filtert per systeemprofiel', () => {
+      const resDirect3sa = bepaalBieding(mancheZonderHartenStopper, ctx1sa2h, 'nbb-biedermeijer-blauw');
       expect(resDirect3sa.bod.niveau).toBe(3);
       expect(resDirect3sa.bod.kleur).toBe(BiedKleur.SansAtout);
       expect(resDirect3sa.analyse.herkomst.regelId).toBe('lebensohl-direct-3sa');
 
-      const resZonderStopper = bepaalBieding(mancheZonderHartenStopper, ctx1sa2h, 'nbb-biedermeijer-blauw');
-      expect(resZonderStopper.bod.niveau).toBe(2);
-      expect(resZonderStopper.bod.kleur).toBe(BiedKleur.SansAtout);
-      expect(resZonderStopper.bod.alert).toBe(true);
-      expect(resZonderStopper.analyse.herkomst.regelId).toBe('lebensohl-2sa-zonder-stopper');
+      const resMetStopper = bepaalBieding(mancheMetHartenStopper, ctx1sa2h, 'nbb-biedermeijer-blauw');
+      expect(resMetStopper.bod.niveau).toBe(2);
+      expect(resMetStopper.bod.kleur).toBe(BiedKleur.SansAtout);
+      expect(resMetStopper.bod.alert).toBe(true);
+      expect(resMetStopper.analyse.herkomst.regelId).toBe('lebensohl-2sa-met-stopper');
 
       const resGroen = bepaalBieding(zwakRuiten, ctx1sa2h, 'nbb-biedermeijer-groen');
       expect(resGroen.analyse.herkomst.familieId).not.toBe('lebensohl');

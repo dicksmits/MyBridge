@@ -122,6 +122,10 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     subtitelSleutel: 'systeemkaart.hoofdstuk4Subtitel',
     familieIds: [
       'volgbieden',
+      'zwakke-sprongvolgbiedingen',
+      'intermediate-sprongvolgbiedingen',
+      'michaels-unusual-2sa',
+      'ghestem',
       'informatiedoublet',
       'negatief-doublet',
       'steun-doublet',
@@ -299,6 +303,10 @@ export function berekenSysteemKarakteristiek(
   if (isActief('vierde-kleur')) {
     conventies.push(t('biedsysteem.vierdeKleurKort', undefined, taal));
   }
+  if (isActief('zwakke-sprongvolgbiedingen')) conventies.push('Zwakke sprongvolgbiedingen');
+  if (isActief('intermediate-sprongvolgbiedingen')) conventies.push('Intermediate sprongvolgbiedingen');
+  if (isActief('michaels-unusual-2sa')) conventies.push('Michaels & Unusual 2SA');
+  if (isActief('ghestem')) conventies.push('Ghestem');
   if (isActief('multi-landy')) conventies.push('Multi-Landy');
   if (isActief('dont')) conventies.push('DONT');
   if (isActief('strafdoublet-1sa')) conventies.push('Strafdoublet 1SA');

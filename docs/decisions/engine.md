@@ -246,5 +246,11 @@ Status: actief
 Bron: sessie 150
 Besluit: `controleerPerspectiefRollen` controleert alle 7 nieuwe families (incl. laatste-slembieder check voor `lightner-doublet`), behandelt `openerRol === 'onbekend'` in expliciete `'volgbod'`-fase als vijandelijke opening en blokkeert `gerber` en `kwantitatief-4sa` tegen vijandelijke 1SA/2SA.
 Reden: voorkomt dat aanvalsslemconventies en defensieve doubletten elkaars posities kapen.
+
+### ENG-S151-1
+Status: actief
+Bron: sessie 151
+Besluit: `controleerPerspectiefRollen` bewaakt voor `advancer-*`, `intermediate-sprong-antw-*`, `michaels-antw-*` en `ghestem-antw-*` dat het eerste volgbod van `partner` kwam, bij `michaels-rebid-*` van `eigen`, en bij `lebensohl-opener-*` dat `openerRol === 'eigen'`.
+Reden: voorkomt kruislings vuren in competitieve biedverlopen.
 <!-- END GENERATED DECISIONS -->
 

@@ -96,11 +96,15 @@ export function controleerPerspectiefRollen(
     return openerRol === 'partner';
   }
 
-  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT, Strafdoublet 1SA)
+  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT, Strafdoublet 1SA, Zwakke Sprongvolgbiedingen, Michaels, Ghestem)
   if (
     regel.biedFase === 'volgbod' ||
     regel.familieId === 'informatiedoublet' ||
     regel.familieId === 'volgbieden' ||
+    regel.familieId === 'zwakke-sprongvolgbiedingen' ||
+    regel.familieId === 'intermediate-sprongvolgbiedingen' ||
+    regel.familieId === 'michaels-unusual-2sa' ||
+    regel.familieId === 'ghestem' ||
     regel.familieId === 'multi-landy' ||
     regel.familieId === 'dont' ||
     regel.familieId === 'strafdoublet-1sa'
@@ -125,9 +129,12 @@ export function controleerPerspectiefRollen(
       if (doubleRol !== 'partner') return false;
     }
 
-    // Steun op partners volgbod of antwoord op partners DONT-volgbod: het volgbod moet van partner zijn
+    // Antwoord op partners volgbod (advancer, Michaels, Ghestem, DONT): het volgbod moet van partner zijn
     if (
-      regel.id.startsWith('advancer-steun-') ||
+      regel.id.startsWith('advancer-') ||
+      regel.id.startsWith('intermediate-sprong-antw-') ||
+      regel.id.startsWith('michaels-antw-') ||
+      regel.id.startsWith('ghestem-antw-') ||
       (regel.id.startsWith('dont-resp-') && regel.id !== 'dont-resp-x-relais-2c')
     ) {
       let volgbodIndex = -1;
@@ -140,6 +147,20 @@ export function controleerPerspectiefRollen(
       if (volgbodIndex === -1) return false;
       const volgbodRol = bepaalBiederRol(verloop, volgbodIndex, context.speler);
       if (volgbodRol !== 'partner') return false;
+    }
+
+    // Herbieding na eigen Michaels 2♥/2♠ + partner's 2SA-relais: het oorspronkelijke volgbod moet van 'eigen' zijn
+    if (regel.id.startsWith('michaels-rebid-')) {
+      let volgbodIndex = -1;
+      for (let i = openIndex + 1; i < verloop.length; i++) {
+        if (verloop[i].type === 'bod') {
+          volgbodIndex = i;
+          break;
+        }
+      }
+      if (volgbodIndex === -1) return false;
+      const volgbodRol = bepaalBiederRol(verloop, volgbodIndex, context.speler);
+      if (volgbodRol !== 'eigen') return false;
     }
 
     return true;
@@ -170,7 +191,7 @@ export function controleerPerspectiefRollen(
 
   // 3. Lebensohl-regels (na tussenbod van tegenstander op onze 1SA-opening)
   if (regel.familieId === 'lebensohl') {
-    if (regel.id === 'lebensohl-opener-3c-verplicht') {
+    if (regel.id.startsWith('lebensohl-opener-')) {
       if (openerRol !== 'eigen') return false;
     } else if (openerRol !== 'partner') {
       return false;
@@ -283,6 +304,11 @@ const MINOR_RAISES_FAMILIE_IDS = new Set(['minor-raises-natuurlijk', 'inverted-m
 const MAJOR_RAISES_FAMILIE_IDS = new Set(['major-raises-standaard', 'bergen-raises']);
 const CHECKBACK_1SA_FAMILIE_IDS = new Set(['checkback-uit', 'checkback-nmf', 'xy-sa']);
 const VERDEDIGING_1SA_FAMILIE_IDS = new Set(['multi-landy', 'dont', 'strafdoublet-1sa']);
+const TWEEKLEUREN_VOLGBOD_FAMILIE_IDS = new Set(['michaels-unusual-2sa', 'ghestem']);
+const SPRONGVOLGBIEDINGEN_FAMILIE_IDS = new Set([
+  'zwakke-sprongvolgbiedingen',
+  'intermediate-sprongvolgbiedingen',
+]);
 
 /**
  * Bepaalt of een conventiefamilie actief is voor het gegeven systeemprofiel,
@@ -372,6 +398,24 @@ export function isFamilieActiefVoorSysteem(
       actieve['dont'] !== undefined ||
       actieve['strafdoublet-1sa'] !== undefined;
     if (heeft1saVerdedigingSleutel) {
+      return actieve[familieId] ?? false;
+    }
+  }
+
+  if (TWEEKLEUREN_VOLGBOD_FAMILIE_IDS.has(familieId)) {
+    const heeftTweekleurenSleutel =
+      actieve['michaels-unusual-2sa'] !== undefined ||
+      actieve['ghestem'] !== undefined;
+    if (heeftTweekleurenSleutel) {
+      return actieve[familieId] ?? false;
+    }
+  }
+
+  if (SPRONGVOLGBIEDINGEN_FAMILIE_IDS.has(familieId)) {
+    const heeftSprongvolgbodSleutel =
+      actieve['zwakke-sprongvolgbiedingen'] !== undefined ||
+      actieve['intermediate-sprongvolgbiedingen'] !== undefined;
+    if (heeftSprongvolgbodSleutel) {
       return actieve[familieId] ?? false;
     }
   }

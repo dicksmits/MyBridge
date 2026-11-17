@@ -1,0 +1,380 @@
+[
+  {
+    "id": "michaels-1c-2c",
+    "naam": "Michaels Cuebid 2♣ na 1♣ (5-5 ♥+♠)",
+    "beschrijving": "Cuebid 2♣ op 1♣-opening toont minstens 5-5 in ♥ en ♠",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-1d-2d",
+    "naam": "Michaels Cuebid 2♦ na 1♦ (5-5 ♥+♠)",
+    "beschrijving": "Cuebid 2♦ op 1♦-opening toont minstens 5-5 in ♥ en ♠",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-1h-2h",
+    "naam": "Michaels Cuebid 2♥ na 1♥ (5♠ + 5m)",
+    "beschrijving": "Cuebid 2♥ op 1♥-opening toont 5+ ♠ en 5+ in een onbekende lage kleur (♣ of ♦)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 5 } } },
+        { "kleurLengte": { "ruiten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-1s-2s",
+    "naam": "Michaels Cuebid 2♠ na 1♠ (5♥ + 5m)",
+    "beschrijving": "Cuebid 2♠ op 1♠-opening toont 5+ ♥ en 5+ in een onbekende lage kleur (♣ of ♦)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 5 } } },
+        { "kleurLengte": { "ruiten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "unusual-2sa-na-1c",
+    "naam": "Unusual 2SA na 1♣ (5-5 ♦+♥)",
+    "beschrijving": "Sprong 2SA na 1♣ toont de twee laagste ongeboden kleuren: minstens 5-5 in ♦ en ♥",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "unusual-2sa-na-1d",
+    "naam": "Unusual 2SA na 1♦ (5-5 ♣+♥)",
+    "beschrijving": "Sprong 2SA na 1♦ toont de twee laagste ongeboden kleuren: minstens 5-5 in ♣ en ♥",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "unusual-2sa-na-1hs",
+    "naam": "Unusual 2SA na 1♥/1♠ (5-5 ♣+♦)",
+    "beschrijving": "Sprong 2SA na 1♥/1♠ toont de twee laagste ongeboden kleuren: minstens 5-5 in ♣ en ♦",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-2sa-relais-na-2h",
+    "naam": "Michaels 2SA Relais (vraagt lage kleur na 2♥)",
+    "beschrijving": "Partner vraagt met kunstmatig 2SA naar de onbekende lage kleur (♣ of ♦) na Michaels 2♥ (zonder 3+ ♠)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1H-2H-PAS$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-2sa-relais-na-2s",
+    "naam": "Michaels 2SA Relais (vraagt lage kleur na 2♠)",
+    "beschrijving": "Partner vraagt met kunstmatig 2SA naar de onbekende lage kleur (♣ of ♦) na Michaels 2♠ (zonder 3+ ♥)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2S-PAS$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-4s-na-2h",
+    "naam": "Michaels Antwoord 4♠ na 2♥",
+    "beschrijving": "Manchebod 4♠ na Michaels 2♥ met 13+ HCP en 3+ ♠",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-2H-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-3s-na-2h",
+    "naam": "Michaels Antwoord 3♠ Inviterend na 2♥",
+    "beschrijving": "Inviterend 3♠ na Michaels 2♥ met 10-12 HCP en 3+ ♠",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-2H-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-2s-na-2h",
+    "naam": "Michaels Antwoord 2♠ Voorkeur na 2♥",
+    "beschrijving": "Voorkeur 2♠ na Michaels 2♥ met 0-9 HCP en 3+ ♠",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 0, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-2H-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-4h-na-2s",
+    "naam": "Michaels Antwoord 4♥ na 2♠",
+    "beschrijving": "Manchebod 4♥ na Michaels 2♠ met 11+ HCP en 3+ ♥",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2S-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-3h-na-2s",
+    "naam": "Michaels Antwoord 3♥ Voorkeur na 2♠",
+    "beschrijving": "Voorkeur 3♥ na Michaels 2♠ met 0-10 HCP en 3+ ♥",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2S-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-major-na-2cd-4h",
+    "naam": "Michaels Antwoord 4♥ na 2♣/2♦",
+    "beschrijving": "Manchebod 4♥ na Michaels 2♣/2♦ (12+ HCP, 3+ ♥)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-2C|(1R|1D)-(2R|2D))-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-major-na-2cd-4s",
+    "naam": "Michaels Antwoord 4♠ na 2♣/2♦",
+    "beschrijving": "Manchebod 4♠ na Michaels 2♣/2♦ (12+ HCP, 3+ ♠)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-2C|(1R|1D)-(2R|2D))-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-major-na-2cd-2h",
+    "naam": "Michaels Voorkeur 2♥ na 2♣/2♦",
+    "beschrijving": "Voorkeur 2♥ na Michaels 2♣/2♦ (0-11 HCP, 3+ ♥)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-2C|(1R|1D)-(2R|2D))-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-major-na-2cd-2s",
+    "naam": "Michaels Voorkeur 2♠ na 2♣/2♦",
+    "beschrijving": "Voorkeur 2♠ na Michaels 2♣/2♦ (0-11 HCP, 3+ ♠)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-2C|(1R|1D)-(2R|2D))-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-rebid-3c",
+    "naam": "Michaels Herbieding 3♣ na 2SA-relais",
+    "beschrijving": "Na partner's 2SA-relais toont Michaels-bieder 5+ kaart klaveren met 3♣",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1H-2H|1S-2S)-PAS-2SA-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-rebid-3d",
+    "naam": "Michaels Herbieding 3♦ na 2SA-relais",
+    "beschrijving": "Na partner's 2SA-relais toont Michaels-bieder 5+ kaart ruiten met 3♦",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1H-2H|1S-2S)-PAS-2SA-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-unusual-3c",
+    "naam": "Voorkeur 3♣ op Unusual 2SA",
+    "beschrijving": "Partner kiest 3♣ als voorkeur op Unusual 2SA (♣+♦ of ♣+♥)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-2SA-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-unusual-3d",
+    "naam": "Voorkeur 3♦ op Unusual 2SA",
+    "beschrijving": "Partner kiest 3♦ als voorkeur op Unusual 2SA (♦+♥ of ♣+♦)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1H|1S)-2SA-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-unusual-3h",
+    "naam": "Voorkeur 3♥ op Unusual 2SA",
+    "beschrijving": "Partner kiest 3♥ als voorkeur op Unusual 2SA (♦+♥ of ♣+♥)",
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-2SA-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

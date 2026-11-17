@@ -1,0 +1,265 @@
+[
+  {
+    "id": "zwak-sprong-3s-nv",
+    "naam": "Zwak Sprongvolgbod 3♠ (NV, 7+ ♠)",
+    "beschrijving": "Niet-kwetsbaar sprongvolgbod 3♠ met 6-10 HCP en 7+ kaart schoppen (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "speelslagen": { "min": 5 },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-3s-v",
+    "naam": "Zwak Sprongvolgbod 3♠ (Kwetsbaar, 7+ ♠)",
+    "beschrijving": "Kwetsbaar sprongvolgbod 3♠ met 6-10 HCP, sterke 7+ kaart schoppen en min. 6 speelslagen (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "speelslagen": { "min": 6 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-3h-nv",
+    "naam": "Zwak Sprongvolgbod 3♥ (NV, 7+ ♥)",
+    "beschrijving": "Niet-kwetsbaar sprongvolgbod 3♥ met 6-10 HCP en 7+ kaart harten (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 7 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "speelslagen": { "min": 5 },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-3h-v",
+    "naam": "Zwak Sprongvolgbod 3♥ (Kwetsbaar, 7+ ♥)",
+    "beschrijving": "Kwetsbaar sprongvolgbod 3♥ met 6-10 HCP, sterke 7+ kaart harten en min. 6 speelslagen (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 7 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "speelslagen": { "min": 6 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-3d-nv",
+    "naam": "Zwak Sprongvolgbod 3♦ (NV, 7+ ♦)",
+    "beschrijving": "Niet-kwetsbaar sprongvolgbod 3♦ met 6-10 HCP en 7+ kaart ruiten (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 7 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "speelslagen": { "min": 5 },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-3d-v",
+    "naam": "Zwak Sprongvolgbod 3♦ (Kwetsbaar, 7+ ♦)",
+    "beschrijving": "Kwetsbaar sprongvolgbod 3♦ met 6-10 HCP, sterke 7+ kaart ruiten en min. 6 speelslagen (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 7 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "speelslagen": { "min": 6 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-3c-nv",
+    "naam": "Zwak Sprongvolgbod 3♣ (NV, 7+ ♣)",
+    "beschrijving": "Niet-kwetsbaar sprongvolgbod 3♣ met 6-10 HCP en 7+ kaart klaveren (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 7 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "speelslagen": { "min": 5 },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-3c-v",
+    "naam": "Zwak Sprongvolgbod 3♣ (Kwetsbaar, 7+ ♣)",
+    "beschrijving": "Kwetsbaar sprongvolgbod 3♣ met 6-10 HCP, sterke 7+ kaart klaveren en min. 6 speelslagen (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 7 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "speelslagen": { "min": 6 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-2s-nv",
+    "naam": "Zwak Sprongvolgbod 2♠ (NV, goede 6-krt ♠)",
+    "beschrijving": "Niet-kwetsbaar sprongvolgbod 2♠ na 1♣/1♦/1♥ met 6-10 HCP en goede 6-kaart schoppen (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-2s-v",
+    "naam": "Zwak Sprongvolgbod 2♠ (Kwetsbaar, goede 6-krt ♠)",
+    "beschrijving": "Kwetsbaar sprongvolgbod 2♠ na 1♣/1♦/1♥ met 6-10 HCP, solide 6-kaart schoppen en min. 5.5 speelslagen",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "speelslagen": { "min": 5.5 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-2h-nv",
+    "naam": "Zwak Sprongvolgbod 2♥ (NV, goede 6-krt ♥)",
+    "beschrijving": "Niet-kwetsbaar sprongvolgbod 2♥ na 1♣/1♦ met 6-10 HCP en goede 6-kaart harten (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-2h-v",
+    "naam": "Zwak Sprongvolgbod 2♥ (Kwetsbaar, goede 6-krt ♥)",
+    "beschrijving": "Kwetsbaar sprongvolgbod 2♥ na 1♣/1♦ met 6-10 HCP, solide 6-kaart harten en min. 5.5 speelslagen",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "speelslagen": { "min": 5.5 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-2d-nv",
+    "naam": "Zwak Sprongvolgbod 2♦ (NV, goede 6-krt ♦)",
+    "beschrijving": "Niet-kwetsbaar sprongvolgbod 2♦ na 1♣ met 6-10 HCP en goede 6-kaart ruiten (Regel van 2 en 3)",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "kwetsbaarheid": ["geen", "zij"],
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwak-sprong-2d-v",
+    "naam": "Zwak Sprongvolgbod 2♦ (Kwetsbaar, goede 6-krt ♦)",
+    "beschrijving": "Kwetsbaar sprongvolgbod 2♦ na 1♣ met 6-10 HCP, solide 6-kaart ruiten en min. 5.5 speelslagen",
+    "familieId": "zwakke-sprongvolgbiedingen",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "speelslagen": { "min": 5.5 },
+      "kwetsbaarheid": ["wij", "allen"],
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

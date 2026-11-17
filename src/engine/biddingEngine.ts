@@ -1181,7 +1181,11 @@ function bridgeBiedSysteemDefinitieNaarJson(
       fam.id === 'heropenings-doublet' ||
       fam.id === 'maximaal-doublet' ||
       fam.id === 'lightner-doublet' ||
-      fam.id === 'strafdoublet-1sa'
+      fam.id === 'strafdoublet-1sa' ||
+      fam.id === 'zwakke-sprongvolgbiedingen' ||
+      fam.id === 'intermediate-sprongvolgbiedingen' ||
+      fam.id === 'michaels-unusual-2sa' ||
+      fam.id === 'ghestem'
     ) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {

@@ -152,6 +152,10 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       '1- en 2-niveau kleurvolgbod, Take-out doublet, Zwakke Twee, Ogust, Muiderberg en 3-niveau preëmpts',
     familieIds: [
       'volgbieden',
+      'zwakke-sprongvolgbiedingen',
+      'intermediate-sprongvolgbiedingen',
+      'michaels-unusual-2sa',
+      'ghestem',
       'informatiedoublet',
       'negatief-doublet',
       'steun-doublet',
@@ -394,6 +398,34 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
         .map((f) => resolveBiedTekst(f.naam))
         .join(', ')}). Kies één eenduidige Checkback-variant.`,
       betrokkenFamilies: actieveCheckbackFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveTweekleurenFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'tweekleuren-volgbiedingen' && isActief(f.id)
+  );
+  if (actieveTweekleurenFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-tweekleuren-volgbiedingen',
+      titel: 'Conflict bij tweekleuren-volgbiedingen: Michaels/Unusual 2SA én Ghestem tegelijk actief',
+      uitleg: `Meerdere exclusieve tweekleuren-volgbodconventies staan actief (${actieveTweekleurenFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige tweekleuren-afspraak.`,
+      betrokkenFamilies: actieveTweekleurenFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveSprongvolgbodFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'sprongvolgbiedingen' && isActief(f.id)
+  );
+  if (actieveSprongvolgbodFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-sprongvolgbiedingen',
+      titel: 'Conflict bij sprongvolgbiedingen: Zwak én Intermediate tegelijk actief',
+      uitleg: `Meerdere exclusieve sprongvolgbod-afspraken staan actief (${actieveSprongvolgbodFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige krachtrange voor directe sprongvolgbiedingen.`,
+      betrokkenFamilies: actieveSprongvolgbodFamilies.map((f) => f.id),
     });
   }
 

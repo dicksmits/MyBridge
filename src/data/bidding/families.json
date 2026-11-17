@@ -257,10 +257,42 @@
   },
   {
     "id": "volgbieden",
-    "naam": "Kleurvolgbiedingen",
-    "beschrijving": "Eenvoudige kleurvolgbiedingen op 1- en 2-niveau na een opening van de tegenstander",
+    "naam": "Kleurvolgbiedingen & 1SA Volgbod",
+    "beschrijving": "Enkelvoudige kleurvolgbiedingen (1- en 2-niveau), direct 1SA-volgbod (15-17 HCP met stopper) en volledige antwoorden (steun, cuebid, preëmptieve sprongsteun, nieuwe kleur en SA)",
     "categorie": "overcalls",
     "standaardActief": true
+  },
+  {
+    "id": "zwakke-sprongvolgbiedingen",
+    "naam": "Zwakke Sprongvolgbiedingen (2- en 3-niveau)",
+    "beschrijving": "Directe sprongvolgbiedingen op 2-niveau (goede 6-kaart, 6-10 HCP) en 3-niveau (7+ kaart, 6-10 HCP) volgens de Regel van 2 en 3",
+    "categorie": "overcalls",
+    "exclusieveGroep": "sprongvolgbiedingen",
+    "standaardActief": true
+  },
+  {
+    "id": "intermediate-sprongvolgbiedingen",
+    "naam": "Intermediate Sprongvolgbiedingen (11–14 HCP / Zar ≥ 26)",
+    "beschrijving": "Constructieve sprongvolgbiedingen op 2- en 3-niveau met goede 6+/7+ kaart en ca. 11–14 HCP (of 9–14 HCP met Zar ≥ 26), incl. partnerantwoorden",
+    "categorie": "overcalls",
+    "exclusieveGroep": "sprongvolgbiedingen",
+    "standaardActief": false
+  },
+  {
+    "id": "michaels-unusual-2sa",
+    "naam": "Michaels Cuebid & Unusual 2SA",
+    "beschrijving": "Tweekleuren-volgbiedingen (5-5+): 2♣/2♦ voor ♥+♠, 2♥/2♠ voor andere hoge kleur + lage kleur (incl. 2SA-relais), en 2SA voor de twee laagste ongeboden kleuren",
+    "categorie": "overcalls",
+    "exclusieveGroep": "tweekleuren-volgbiedingen",
+    "standaardActief": true
+  },
+  {
+    "id": "ghestem",
+    "naam": "Ghestem Tweekleuren-volgbiedingen",
+    "beschrijving": "Exacte tweekleuren-volgbiedingen (5-5+): 2SA (twee laagste ongeboden), cuebid 2x (twee hoogste ongeboden) en sprong 3♣ (uiterste twee ongeboden kleuren)",
+    "categorie": "overcalls",
+    "exclusieveGroep": "tweekleuren-volgbiedingen",
+    "standaardActief": false
   },
   {
     "id": "informatiedoublet",
@@ -365,7 +397,7 @@
   {
     "id": "lebensohl",
     "naam": "Lebensohl na 1SA",
-    "beschrijving": "2SA-relais naar 3♣ na vijandelijk tussenbod op 2-niveau over onze 1SA-opening",
+    "beschrijving": "2SA-relais naar 3♣ na tussenbod op 2-niveau over onze 1SA-opening: slow shows stopper (2SA→3♣→3SA/cuebid) vs. fast denies stopper (direct 3SA/cuebid)",
     "categorie": "conventions",
     "standaardActief": true
   },
