@@ -381,5 +381,17 @@ Status: actief
 Bron: sessie 153
 Besluit: Custom families ingedeeld onder `categorie: "1-niveau"`.
 Reden: sluit aan op `SYSTEEMKAART_HOOFDSTUKKEN[0].customCategorieen` in `src/engine/systemCardHelpers.ts`.
+
+### BID-S154-1
+Status: actief
+Bron: sessie 154
+Besluit: Conflicterende standaardregels (`rebid-stayman-na-2d-*`, `rebid-opener-jacoby-superaccept-*`, `minor-2s3c-*`) toegevoegd aan `disabledRuleIds` in `bridge-tv.json`.
+Reden: geeft Bridge TV Smolen, agressieve `2♠→2SA` en `16–17` super-accepts prioriteit terwijl `detecteerSysteemConflicten` leeg blijft.
+
+### BID-S154-2
+Status: actief
+Bron: sessie 154
+Besluit: `btv-preempt-resp-3sa-na-3h` begrensd op `schoppen: { max: 4 }` en `btv-preempt-resp-3s/3h-nieuw-forcing` gezet op `prioriteit: 92`.
+Reden: na een 3-niveau preëmpt moet een sterke 5+ kleur eerst forcing worden geboden boven `3SA`.
 <!-- END GENERATED DECISIONS -->
 

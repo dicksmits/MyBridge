@@ -10,6 +10,10 @@ import { bepaalBiedingMetJSON } from '../src/engine/jsonBiddingEngine';
 import { bepaalBieding } from '../src/engine/biddingEngine';
 import { UserBiddingSystemStore } from '../src/storage/userBiddingSystemStore';
 import { detecteerSysteemConflicten } from '../src/ui/components/ConventionManagerView';
+import {
+  SYSTEEMKAART_HOOFDSTUKKEN,
+  haalFamiliesVoorHoofdstuk,
+} from '../src/engine/systemCardHelpers';
 import { BodType, Kleur as BiedKleur, type BiedContext } from '../src/types/bidding';
 import { Kleur, Rang, type Hand, type Kaart } from '../src/types/cards';
 
@@ -47,17 +51,18 @@ function maakHand(kaarten: Array<[Kleur, Rang]>): Hand {
 }
 
 function basisContext(biedverloop: BiedContext['biedverloop'] = [], speler: BiedContext['speler'] = 'south'): BiedContext {
+  const laatsteNietPas = [...biedverloop].reverse().find((b) => b.type !== BodType.Pas);
   return {
     biedverloop,
     isAanBod: true,
-    isGedoubleerd: false,
-    isRegedoubleerd: false,
+    isGedoubleerd: laatsteNietPas?.type === BodType.Double,
+    isRegedoubleerd: laatsteNietPas?.type === BodType.Redouble,
     kwetsbaarheid: { wij: false, zij: false },
     speler,
   };
 }
 
-describe('Opdracht 152 & 153 — Extern Biedsysteem: Bridge TV (v1.12) (Amersfoort, Inverted Minors, 1♥/1♠, 2/1, Checkback & Lebensohl)', () => {
+describe('Opdracht 152, 153 & 154 — Extern Biedsysteem: Bridge TV (v1.12)', () => {
   const bridgeTvPad = path.resolve(__dirname, '../examples/bridge-tv/bridge-tv.json');
   const bridgeTvReadmePad = path.resolve(__dirname, '../examples/bridge-tv/README.md');
   let storage: InMemoryStorage;
@@ -104,6 +109,15 @@ describe('Opdracht 152 & 153 — Extern Biedsysteem: Bridge TV (v1.12) (Amersfoo
     expect(geimporteerd.actieveFamilies['btv-majors-2over1']).toBe(true);
     expect(geimporteerd.actieveFamilies['btv-2over1-vervolgen']).toBe(true);
     expect(geimporteerd.actieveFamilies['btv-checkback-lebensohl']).toBe(true);
+    expect(geimporteerd.actieveFamilies['btv-1sa-vervolgen']).toBe(true);
+    expect(geimporteerd.actieveFamilies['btv-2sa-vervolgen']).toBe(true);
+    expect(geimporteerd.actieveFamilies['btv-preempts-gambling']).toBe(true);
+
+    const h2 = SYSTEEMKAART_HOOFDSTUKKEN.find((h) => h.id === '2-niveau-preemptief')!;
+    const h3 = SYSTEEMKAART_HOOFDSTUKKEN.find((h) => h.id === 'sa-systeem')!;
+    expect(haalFamiliesVoorHoofdstuk(geimporteerd, h2).some((f) => f.id === 'btv-preempts-gambling')).toBe(true);
+    expect(haalFamiliesVoorHoofdstuk(geimporteerd, h3).some((f) => f.id === 'btv-1sa-vervolgen')).toBe(true);
+    expect(haalFamiliesVoorHoofdstuk(geimporteerd, h3).some((f) => f.id === 'btv-2sa-vervolgen')).toBe(true);
 
     const { validatie, regels } = resolveBiedSysteemRegels(geimporteerd);
     expect(validatie.isGeldig).toBe(true);
@@ -877,5 +891,573 @@ describe('Opdracht 152 & 153 — Extern Biedsysteem: Bridge TV (v1.12) (Amersfoo
       niveau: 3,
       kleur: BiedKleur.SansAtout,
     });
+  });
+
+  it('ondersteunt 1SA-complex (Stayman-vervolgen, Smolen, 16–17 super-accept, agressieve minor-transfer, kortheidsbod en XX na doublet)', () => {
+    const profiel = store.importeerSysteemUitJson(fs.readFileSync(bridgeTvPad, 'utf8'));
+
+    const ctxNa1sa = basisContext(
+      [
+        { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+    const ctxNa1sa2c2d = basisContext(
+      [
+        { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Klaveren, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Ruiten, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+
+    // Zwak (0–7 HCP) met 4-4 hoog: 1SA – 2♣ – 2♦ – 2♥ (alert)
+    const zwak44Hoog = maakHand([
+      [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Tien], [Kleur.Schoppen, Rang.Zes], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Boer], [Kleur.Harten, Rang.Negen], [Kleur.Harten, Rang.Vijf], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Acht], [Kleur.Ruiten, Rang.Vier],
+      [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(zwak44Hoog, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Klaveren,
+      alert: true,
+    });
+    expect(bepaalBieding(zwak44Hoog, ctxNa1sa2c2d, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Harten,
+      alert: true,
+    });
+
+    // Inviterend (8–9 HCP) 5♠ + 4♥: eerst 2♣ Stayman, na 2♦ -> 2♠ (alert)
+    const inv5S4H = maakHand([
+      [Kleur.Schoppen, Rang.Heer], [Kleur.Schoppen, Rang.Boer], [Kleur.Schoppen, Rang.Negen], [Kleur.Schoppen, Rang.Vijf], [Kleur.Schoppen, Rang.Twee],
+      [Kleur.Harten, Rang.Aas], [Kleur.Harten, Rang.Acht], [Kleur.Harten, Rang.Vier], [Kleur.Harten, Rang.Drie],
+      [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Zes],
+      [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(inv5S4H, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Klaveren,
+    });
+    expect(bepaalBieding(inv5S4H, ctxNa1sa2c2d, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Schoppen,
+      alert: true,
+    });
+
+    // Inviterend (8–9 HCP) 5♥ + 4♠: eerst Jacoby 2♦ -> 2♥ -> 2♠
+    const inv5H4S = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Vier], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Heer], [Kleur.Harten, Rang.Boer], [Kleur.Harten, Rang.Negen], [Kleur.Harten, Rang.Vijf], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Zes],
+      [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(inv5H4S, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Ruiten,
+      alert: true,
+    });
+    const ctxNa1sa2d2h = basisContext(
+      [
+        ...ctxNa1sa.biedverloop,
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Ruiten, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+    expect(bepaalBieding(inv5H4S, ctxNa1sa2d2h, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Schoppen,
+    });
+
+    // Smolen (10+ HCP): 5♠+4♥ -> 2♣ -> 2♦ -> 3♥ (alert); 5♥+4♠ -> 2♣ -> 2♦ -> 3♠ (alert)
+    const smolen5S4H = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Heer], [Kleur.Schoppen, Rang.Negen], [Kleur.Schoppen, Rang.Vijf], [Kleur.Schoppen, Rang.Twee],
+      [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Boer], [Kleur.Harten, Rang.Acht], [Kleur.Harten, Rang.Drie],
+      [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Zes],
+      [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(smolen5S4H, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Klaveren,
+    });
+    expect(bepaalBieding(smolen5S4H, ctxNa1sa2c2d, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Harten,
+      alert: true,
+    });
+
+    const smolen5H4S = maakHand([
+      [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Boer], [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Aas], [Kleur.Harten, Rang.Heer], [Kleur.Harten, Rang.Negen], [Kleur.Harten, Rang.Vijf], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Zes],
+      [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(smolen5H4S, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Klaveren,
+    });
+    expect(bepaalBieding(smolen5H4S, ctxNa1sa2c2d, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Schoppen,
+      alert: true,
+    });
+
+    // Jacoby Super-accept al bij 16 HCP met 4-kaart steun
+    const opener16Met4H = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Tien], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Heer], [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Acht], [Kleur.Harten, Rang.Vier],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Zes],
+      [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Negen], [Kleur.Klaveren, Rang.Twee],
+    ]);
+    const ctxNa1sa2d = basisContext(
+      [
+        ...ctxNa1sa.biedverloop,
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Ruiten, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    expect(bepaalBieding(opener16Met4H, ctxNa1sa2d, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Harten,
+    });
+
+    // Agressieve minor-transfer super-accept: 1SA – 2♠ – 2SA met ♣Vx doubleton
+    const antw6Klaveren = maakHand([
+      [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Zes], [Kleur.Schoppen, Rang.Twee],
+      [Kleur.Harten, Rang.Boer], [Kleur.Harten, Rang.Vier],
+      [Kleur.Ruiten, Rang.Tien], [Kleur.Ruiten, Rang.Drie],
+      [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Negen], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf], [Kleur.Klaveren, Rang.Vier],
+    ]);
+    expect(bepaalBieding(antw6Klaveren, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Schoppen,
+      alert: true,
+    });
+    const ctxNa1sa2s = basisContext(
+      [
+        ...ctxNa1sa.biedverloop,
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Schoppen, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    const opener16MetVxKlaveren = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Tien], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Aas], [Kleur.Harten, Rang.Boer], [Kleur.Harten, Rang.Zes], [Kleur.Harten, Rang.Drie],
+      [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Negen], [Kleur.Ruiten, Rang.Vijf],
+      [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Twee],
+    ]);
+    expect(bepaalBieding(opener16MetVxKlaveren, ctxNa1sa2s, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.SansAtout,
+    });
+
+    // Kortheidsbod na 1SA – 3♣ – 3♦ – 3♥ (singleton ♥ + 6+ ♦, 10+ HCP)
+    const antw6DMetKortH = maakHand([
+      [Kleur.Schoppen, Rang.Heer], [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Zes],
+      [Kleur.Harten, Rang.Vier],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Negen], [Kleur.Ruiten, Rang.Zeven], [Kleur.Ruiten, Rang.Vijf], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Acht], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(antw6DMetKortH, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Klaveren,
+      alert: true,
+    });
+    const ctxNa1sa3c3d = basisContext(
+      [
+        ...ctxNa1sa.biedverloop,
+        { type: BodType.Bod, niveau: 3, kleur: BiedKleur.Klaveren, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+        { type: BodType.Bod, niveau: 3, kleur: BiedKleur.Ruiten, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+    expect(bepaalBieding(antw6DMetKortH, ctxNa1sa3c3d, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Harten,
+      alert: true,
+    });
+
+    // 1SA – 3♦ (7–8 HCP met goede 6-kaart ♦, inviterend)
+    const antw7Goede6D = maakHand([
+      [Kleur.Schoppen, Rang.Boer], [Kleur.Schoppen, Rang.Zeven], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Acht], [Kleur.Harten, Rang.Vijf],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Tien], [Kleur.Ruiten, Rang.Zes], [Kleur.Ruiten, Rang.Vier], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Negen], [Kleur.Klaveren, Rang.Vier],
+    ]);
+    expect(bepaalBieding(antw7Goede6D, ctxNa1sa, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Ruiten,
+    });
+
+    // Tegenpartij doubleert 1SA: 1SA – (X) – XX (8+ straf én 0–7 vlucht naar 2♣/2♦)
+    const ctxNa1saX = basisContext(
+      [
+        { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Double, speler: 'east' },
+      ],
+      'south'
+    );
+    const antw9Geen5M = maakHand([
+      [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Heer], [Kleur.Harten, Rang.Negen], [Kleur.Harten, Rang.Vier],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Tien], [Kleur.Ruiten, Rang.Zes], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Acht], [Kleur.Klaveren, Rang.Vijf], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(antw9Geen5M, ctxNa1saX, profiel).bod).toMatchObject({
+      type: BodType.Redouble,
+      alert: true,
+    });
+    const zwak5D = maakHand([
+      [Kleur.Schoppen, Rang.Negen], [Kleur.Schoppen, Rang.Vier], [Kleur.Schoppen, Rang.Twee],
+      [Kleur.Harten, Rang.Acht], [Kleur.Harten, Rang.Drie],
+      [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Tien], [Kleur.Ruiten, Rang.Zeven], [Kleur.Ruiten, Rang.Vijf], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Zes], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(zwak5D, ctxNa1saX, profiel).bod).toMatchObject({
+      type: BodType.Redouble,
+      alert: true,
+    });
+    const ctxNa1saXXX = basisContext(
+      [
+        { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Double, speler: 'east' },
+        { type: BodType.Redouble, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    expect(bepaalBieding(opener16Met4H, ctxNa1saXXX, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Klaveren,
+    });
+    const ctxNa1saXXX2c = basisContext(
+      [
+        { type: BodType.Bod, niveau: 1, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Double, speler: 'east' },
+        { type: BodType.Redouble, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Klaveren, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+    expect(bepaalBieding(zwak5D, ctxNa1saXXX2c, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Ruiten,
+    });
+  });
+
+  it('ondersteunt 2SA-complex (3♠ beide lage kleuren, 4♣/4♦ transfers naar ♥/♠ en 4♥/4♠ sleminvite naar ♣/♦)', () => {
+    const profiel = store.importeerSysteemUitJson(fs.readFileSync(bridgeTvPad, 'utf8'));
+
+    const ctxNa2sa = basisContext(
+      [
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+
+    // 2SA – 3♠ (alert, beide lage kleuren 5-5)
+    const antw55Laag = maakHand([
+      [Kleur.Schoppen, Rang.Zeven], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Acht],
+      [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Negen], [Kleur.Ruiten, Rang.Vijf], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Tien], [Kleur.Klaveren, Rang.Acht], [Kleur.Klaveren, Rang.Zes], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(antw55Laag, ctxNa2sa, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Schoppen,
+      alert: true,
+    });
+
+    // 2SA – 4♥ (alert, 6+ ♣ sleminvite) -> 4♠ (positief slem) of 4SA (afwijzend, nooit 5♣)
+    const antw6KlaverenSlem = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Drie],
+      [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Negen], [Kleur.Ruiten, Rang.Vijf],
+      [Kleur.Klaveren, Rang.Heer], [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Tien], [Kleur.Klaveren, Rang.Acht], [Kleur.Klaveren, Rang.Zes], [Kleur.Klaveren, Rang.Twee],
+    ]);
+    expect(bepaalBieding(antw6KlaverenSlem, ctxNa2sa, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.Harten,
+      alert: true,
+    });
+
+    const ctxNa2sa4h = basisContext(
+      [
+        ...ctxNa2sa.biedverloop,
+        { type: BodType.Bod, niveau: 4, kleur: BiedKleur.Harten, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    const opener22MetKlaverFit = maakHand([
+      [Kleur.Schoppen, Rang.Heer], [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Twee],
+      [Kleur.Harten, Rang.Aas], [Kleur.Harten, Rang.Heer], [Kleur.Harten, Rang.Tien],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Vier],
+      [Kleur.Klaveren, Rang.Aas], [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(opener22MetKlaverFit, ctxNa2sa4h, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.Schoppen,
+    });
+
+    const opener20MinZonderFit = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Boer], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Aas], [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Negen], [Kleur.Harten, Rang.Vier],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Heer], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(opener20MinZonderFit, ctxNa2sa4h, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.SansAtout,
+    });
+
+    // 2SA – 4♣ (alert, 6+ ♥ sleminvite) -> 4♦ (twijfel/accept)
+    const antw6HartenSlem = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Heer], [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Tien], [Kleur.Harten, Rang.Acht], [Kleur.Harten, Rang.Zes], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Drie],
+      [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Negen], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(antw6HartenSlem, ctxNa2sa, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.Klaveren,
+      alert: true,
+    });
+
+    // 2SA – 4♠ (alert, 6+ ♦ sleminvite) -> 5♣ (positief) of 4SA (negatief)
+    const antw6RuitenSlem = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Drie],
+      [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Tien], [Kleur.Ruiten, Rang.Acht], [Kleur.Ruiten, Rang.Zes], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Negen], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(antw6RuitenSlem, ctxNa2sa, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.Schoppen,
+      alert: true,
+    });
+    const ctxNa2sa4s = basisContext(
+      [
+        ...ctxNa2sa.biedverloop,
+        { type: BodType.Bod, niveau: 4, kleur: BiedKleur.Schoppen, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    expect(bepaalBieding(opener22MetKlaverFit, ctxNa2sa4s, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.SansAtout,
+    });
+  });
+
+  it('ondersteunt Zwakke 2 met 2SA-kortheidsvraag, 3/4-preëmpts en Gambling 3SA', () => {
+    const profiel = store.importeerSysteemUitJson(fs.readFileSync(bridgeTvPad, 'utf8'));
+
+    // Zwakke 2 NV tegen Wel in 1e hand: 5-kaart ♥ is toegestaan, in 2e hand niet
+    const hand5HZw2 = maakHand([
+      [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Boer], [Kleur.Harten, Rang.Negen], [Kleur.Harten, Rang.Zes], [Kleur.Harten, Rang.Vier],
+      [Kleur.Ruiten, Rang.Acht], [Kleur.Ruiten, Rang.Drie], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Heer], [Kleur.Klaveren, Rang.Tien], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    const ctxNvTegenWel1e: BiedContext = {
+      biedverloop: [],
+      isAanBod: true,
+      isGedoubleerd: false,
+      isRegedoubleerd: false,
+      kwetsbaarheid: { wij: false, zij: true },
+      speler: 'north',
+    };
+    expect(bepaalBieding(hand5HZw2, ctxNvTegenWel1e, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.Harten,
+    });
+
+    const ctxNvTegenWel2e: BiedContext = {
+      biedverloop: [{ type: BodType.Pas, speler: 'north' }],
+      isAanBod: true,
+      isGedoubleerd: false,
+      isRegedoubleerd: false,
+      kwetsbaarheid: { wij: false, zij: true },
+      speler: 'east',
+    };
+    expect(bepaalBieding(hand5HZw2, ctxNvTegenWel2e, profiel).bod.type).toBe(BodType.Pas);
+
+    // 2♥ – 2SA (alert) – 3♣ (alert: maximum 8–10 HCP + korte ♣)
+    const ctxNa2h = basisContext(
+      [
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+    const antw16Voor2sa = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Heer], [Kleur.Schoppen, Rang.Zes],
+      [Kleur.Harten, Rang.Aas], [Kleur.Harten, Rang.Vier], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Acht], [Kleur.Ruiten, Rang.Drie],
+      [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Negen], [Kleur.Klaveren, Rang.Vijf],
+    ]);
+    expect(bepaalBieding(antw16Voor2sa, ctxNa2h, profiel).bod).toMatchObject({
+      niveau: 2,
+      kleur: BiedKleur.SansAtout,
+      alert: true,
+    });
+
+    const ctxNa2h2sa = basisContext(
+      [
+        ...ctxNa2h.biedverloop,
+        { type: BodType.Bod, niveau: 2, kleur: BiedKleur.SansAtout, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    const opener9MaxKortC = maakHand([
+      [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Aas], [Kleur.Harten, Rang.Heer], [Kleur.Harten, Rang.Tien], [Kleur.Harten, Rang.Zeven], [Kleur.Harten, Rang.Vijf], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Negen], [Kleur.Ruiten, Rang.Drie],
+      [Kleur.Klaveren, Rang.Zes],
+    ]);
+    expect(bepaalBieding(opener9MaxKortC, ctxNa2h2sa, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Klaveren,
+      alert: true,
+    });
+
+    // Gambling 3SA (alert): dichte 7-kaart ♣ zonder zij-Aas of zij-Heer
+    const gamblingClubs = maakHand([
+      [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Boer], [Kleur.Harten, Rang.Zes],
+      [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Drie],
+      [Kleur.Klaveren, Rang.Aas], [Kleur.Klaveren, Rang.Heer], [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Tien], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf], [Kleur.Klaveren, Rang.Twee],
+    ]);
+    expect(bepaalBieding(gamblingClubs, basisContext(), profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.SansAtout,
+      alert: true,
+    });
+
+    // Gambling 3SA – 4♣ (pass-or-correct) -> PAS met 7+ ♣, 4♦ met 7+ ♦
+    const ctxNaG3sa4c = basisContext(
+      [
+        { type: BodType.Bod, niveau: 3, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+        { type: BodType.Bod, niveau: 4, kleur: BiedKleur.Klaveren, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    expect(bepaalBieding(gamblingClubs, ctxNaG3sa4c, profiel).bod.type).toBe(BodType.Pas);
+
+    const gamblingDiamonds = maakHand([
+      [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Vier],
+      [Kleur.Harten, Rang.Negen], [Kleur.Harten, Rang.Zes],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Tien], [Kleur.Ruiten, Rang.Zeven], [Kleur.Ruiten, Rang.Vijf], [Kleur.Ruiten, Rang.Twee],
+      [Kleur.Klaveren, Rang.Boer], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(gamblingDiamonds, ctxNaG3sa4c, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.Ruiten,
+    });
+
+    // Gambling 3SA – 4♦ (kortheidsvraag) -> 4♥ (kort ♥), 4SA (7222)
+    const ctxNaG3sa4d = basisContext(
+      [
+        { type: BodType.Bod, niveau: 3, kleur: BiedKleur.SansAtout, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+        { type: BodType.Bod, niveau: 4, kleur: BiedKleur.Ruiten, speler: 'south' },
+        { type: BodType.Pas, speler: 'west' },
+      ],
+      'north'
+    );
+    const gamblingKortH = maakHand([
+      [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Vier], [Kleur.Schoppen, Rang.Twee],
+      [Kleur.Harten, Rang.Zes],
+      [Kleur.Ruiten, Rang.Vrouw], [Kleur.Ruiten, Rang.Drie],
+      [Kleur.Klaveren, Rang.Aas], [Kleur.Klaveren, Rang.Heer], [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Tien], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf], [Kleur.Klaveren, Rang.Twee],
+    ]);
+    expect(bepaalBieding(gamblingKortH, ctxNaG3sa4d, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.Harten,
+    });
+    expect(bepaalBieding(gamblingClubs, ctxNaG3sa4d, profiel).bod).toMatchObject({
+      niveau: 4,
+      kleur: BiedKleur.SansAtout,
+    });
+
+    // Gambling 3SA – 4♦ – 5♣ (kortheid in de andere lage kleur)
+    const gamblingKortAndereMinor = maakHand([
+      [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Vier], [Kleur.Schoppen, Rang.Twee],
+      [Kleur.Harten, Rang.Vrouw], [Kleur.Harten, Rang.Zes],
+      [Kleur.Ruiten, Rang.Drie],
+      [Kleur.Klaveren, Rang.Aas], [Kleur.Klaveren, Rang.Heer], [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Tien], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Vijf], [Kleur.Klaveren, Rang.Twee],
+    ]);
+    expect(bepaalBieding(gamblingKortAndereMinor, ctxNaG3sa4d, profiel).bod).toMatchObject({
+      niveau: 5,
+      kleur: BiedKleur.Klaveren,
+    });
+
+    // 3♣ NV met 6♣ en 4-kaart hoog (♠T963 ♥82 ♦4 ♣AKQ763, 9 HCP): NV -> 3♣, Wel -> PAS (< 20 R20 en geen 7♣)
+    const hand6C4S = maakHand([
+      [Kleur.Schoppen, Rang.Tien], [Kleur.Schoppen, Rang.Negen], [Kleur.Schoppen, Rang.Zes], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Acht], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Vier],
+      [Kleur.Klaveren, Rang.Aas], [Kleur.Klaveren, Rang.Heer], [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Zes], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    expect(bepaalBieding(hand6C4S, ctxNvTegenWel1e, profiel).bod).toMatchObject({
+      niveau: 3,
+      kleur: BiedKleur.Klaveren,
+    });
+    const ctxWelTegenNv1e: BiedContext = {
+      biedverloop: [],
+      isAanBod: true,
+      isGedoubleerd: false,
+      isRegedoubleerd: false,
+      kwetsbaarheid: { wij: true, zij: false },
+      speler: 'north',
+    };
+    expect(bepaalBieding(hand6C4S, ctxWelTegenNv1e, profiel).bod.type).toBe(BodType.Pas);
+
+    // Nieuwe kleur na Zwakke 2 (2♥ – 3♦) = niet forcing; na 3-opening (3♥ – 3♠) = forcing
+    const hand5D13 = maakHand([
+      [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Acht], [Kleur.Schoppen, Rang.Drie],
+      [Kleur.Harten, Rang.Vier], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Heer], [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Negen], [Kleur.Ruiten, Rang.Vijf],
+      [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Zeven], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    const resNa2h3d = bepaalBiedingMetJSON(profiel, ALLE_BASIS_REGELS, ALLE_BASIS_FAMILIES, ctxNa2h, hand5D13);
+    expect(resNa2h3d.bod).toBe('3D');
+    expect(resNa2h3d.gekozenRegel?.forcingStatus).toBe('non-forcing');
+
+    const ctxNa3h = basisContext(
+      [
+        { type: BodType.Bod, niveau: 3, kleur: BiedKleur.Harten, speler: 'north' },
+        { type: BodType.Pas, speler: 'east' },
+      ],
+      'south'
+    );
+    const hand5S16 = maakHand([
+      [Kleur.Schoppen, Rang.Aas], [Kleur.Schoppen, Rang.Heer], [Kleur.Schoppen, Rang.Vrouw], [Kleur.Schoppen, Rang.Negen], [Kleur.Schoppen, Rang.Vijf],
+      [Kleur.Harten, Rang.Vier], [Kleur.Harten, Rang.Twee],
+      [Kleur.Ruiten, Rang.Aas], [Kleur.Ruiten, Rang.Boer], [Kleur.Ruiten, Rang.Zes],
+      [Kleur.Klaveren, Rang.Vrouw], [Kleur.Klaveren, Rang.Acht], [Kleur.Klaveren, Rang.Drie],
+    ]);
+    const resNa3h3s = bepaalBiedingMetJSON(profiel, ALLE_BASIS_REGELS, ALLE_BASIS_FAMILIES, ctxNa3h, hand5S16);
+    expect(resNa3h3s.bod).toBe('3S');
+    expect(resNa3h3s.gekozenRegel?.forcingStatus).toBe('forcing-1-ronde');
   });
 });

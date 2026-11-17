@@ -135,5 +135,11 @@ Status: actief
 Bron: sessie 153
 Besluit: In `test/bridgeTvSystem.test.ts` de test-hand `antwFit11Met3H` gecorrigeerd van `♦QJ` (12 HCP) naar `♦Q10` (11 HCP) en placeholder `antw13Met2CEn3H` vervangen door concrete 2/1-, 3e- en 4e-kleur-forcing-asserties.
 Reden: een 12-HCP-hand met 3-kaart ♥ hoort conform Bridge TV `2♣` (MF) te bieden; `2SA` geldt voor 10–11 HCP (conform B6-testcorrectieregel).
+
+### PRC-S154-1
+Status: actief
+Bron: sessie 154
+Besluit: `basisContext()` in `test/bridgeTvSystem.test.ts` leidt `isGedoubleerd` en `isRegedoubleerd` nu af uit `biedverloop`.
+Reden: voorkomt dat `checkBiedLegaliteit` (`Law 19B`) een terecht `XX` in `1SA–(X)–XX` afkeurt door hardcoded `false`.
 <!-- END GENERATED DECISIONS -->
 
