@@ -357,5 +357,17 @@ Status: actief
 Bron: sessie 151
 Besluit: `zwakke-sprongvolgbiedingen` en `intermediate-sprongvolgbiedingen` delen `exclusieveGroep: "sprongvolgbiedingen"`; intermediate vereist `11–14 HCP` of `9–14 HCP` met `zarPunten >= 26` en minstens 2 honneurs in de 6+/7+ kleur.
 Reden: directe sprongvolgbiedingen op 2- en 3-niveau kunnen maar één betekenis hebben (zwak óf intermediate), en de combinatie HCP + Zar dekt zowel solide 11–14 handen als distributionele 9–10 HCP handen met Zar ≥ 26.
+
+### BID-S152-1
+Status: actief
+Bron: sessie 152
+Besluit: `uitkomenEnSignaleren` gebruikt de bestaande schema-velden `aanloopSignaal`, `afwerpSignaal` en `tellenSignaal`, en `actieveFamilies` gebruikt `"xy-sa"` (bestaande Two-Way Checkback familie-ID).
+Reden: strikte naleving van `BiedSysteem` in `src/engine/biddingSchema.ts` en `src/data/bidding/families.json` zonder verzonnen sleutels (B7/B14).
+
+### BID-S152-2
+Status: actief
+Bron: sessie 152
+Besluit: `disabledRuleIds` schakelt uitsluitend botsende `inv-minor-*` en `1♣–1♦`-specifieke `rebids.json`-regels uit terwijl `inverted-minors`, `herbiedingen` en `xy-sa` actief blijven, en `btv-opening-1-amersfoort` / `btv-inverted-minors` krijgen `categorie: "1-niveau"`.
+Reden: voorkomt dat standaard `1♣–1♦` (natuurlijk ruiten) of `inv-minor-rebid-2h-stopper`/`3sa` voorrang nemen op Amersfoort en Bridge TV Inverted Minors, terwijl hoofdstuk-1-indeling en 0 systeemconflicten behouden blijven.
 <!-- END GENERATED DECISIONS -->
 

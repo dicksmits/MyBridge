@@ -123,5 +123,11 @@ Status: actief
 Bron: sessie 151
 Besluit: Bestaande test `test/json-bidding-phase5.test.ts` (r. 414–428) bewust aangepast (B6): `mancheZonderHartenStopper` verwacht nu direct `3SA` (`lebensohl-direct-3sa`) en `mancheMetHartenStopper` verwacht `2SA` (`lebensohl-2sa-met-stopper`).
 Reden: Sessie 151 vervangt de oude omgekeerde afspraak (`lebensohl-2sa-zonder-stopper`) door *slow shows stopper / fast denies stopper*.
+
+### PRC-S152-1
+Status: actief
+Bron: sessie 152
+Besluit: Tests geplaatst in `test/bridgeTvSystem.test.ts` conform repo-indeling (`/test/`).
+Reden: de codebase verzamelt alle tests onder `test/` en heeft geen `tests/`-map (B14).
 <!-- END GENERATED DECISIONS -->
 
