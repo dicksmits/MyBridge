@@ -129,5 +129,11 @@ Status: actief
 Bron: sessie 152
 Besluit: Tests geplaatst in `test/bridgeTvSystem.test.ts` conform repo-indeling (`/test/`).
 Reden: de codebase verzamelt alle tests onder `test/` en heeft geen `tests/`-map (B14).
+
+### PRC-S153-1
+Status: actief
+Bron: sessie 153
+Besluit: In `test/bridgeTvSystem.test.ts` de test-hand `antwFit11Met3H` gecorrigeerd van `♦QJ` (12 HCP) naar `♦Q10` (11 HCP) en placeholder `antw13Met2CEn3H` vervangen door concrete 2/1-, 3e- en 4e-kleur-forcing-asserties.
+Reden: een 12-HCP-hand met 3-kaart ♥ hoort conform Bridge TV `2♣` (MF) te bieden; `2SA` geldt voor 10–11 HCP (conform B6-testcorrectieregel).
 <!-- END GENERATED DECISIONS -->
 

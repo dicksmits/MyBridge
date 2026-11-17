@@ -170,5 +170,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 150 | Modulaire Doublet-conventies & Exclusieve 1SA-Verdediging | bidding-ai | 11 | – |
 | 151 | Volgbiedingen, Zwakke/Intermediate Sprongvolgbiedingen, Michaels/Ghestem & Lebensohl | bidding-ai | 9 | – |
 | 152 | Extern Biedsysteem Bridge TV (v1.12) Deel 1 — Basis, 1♣ Amersfoort & Inverted Minors | bidding-ai | 6 | – |
+| 153 | Extern Biedsysteem Bridge TV (v1.12) Deel 2 — Submap, README & 1♥/1♠ + 2/1 + Checkback + Lebensohl | bidding-ai | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

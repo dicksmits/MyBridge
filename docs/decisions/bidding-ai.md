@@ -369,5 +369,17 @@ Status: actief
 Bron: sessie 152
 Besluit: `disabledRuleIds` schakelt uitsluitend botsende `inv-minor-*` en `1♣–1♦`-specifieke `rebids.json`-regels uit terwijl `inverted-minors`, `herbiedingen` en `xy-sa` actief blijven, en `btv-opening-1-amersfoort` / `btv-inverted-minors` krijgen `categorie: "1-niveau"`.
 Reden: voorkomt dat standaard `1♣–1♦` (natuurlijk ruiten) of `inv-minor-rebid-2h-stopper`/`3sa` voorrang nemen op Amersfoort en Bridge TV Inverted Minors, terwijl hoofdstuk-1-indeling en 0 systeemconflicten behouden blijven.
+
+### BID-S153-1
+Status: actief
+Bron: sessie 153
+Besluit: `disabledRuleIds` uitgebreid met `rebid-opener-steun-3c/3d/3h-na-2c/2d/2h`, `rebid-opener-reverse-pas-3h` en `xy-sa-opener-2h/2s/2sa-na-2d-gf`.
+Reden: voorkomt dat standaard `rebids.json` en `xy-sa.json` voorrang nemen op Bridge TV 2/1-herbiedingen, 15+ reverse-GF en Two-Way Checkback (Amersfoort + prioriteit voor 3-kaart steun), terwijl `detecteerSysteemConflicten` leeg blijft.
+
+### BID-S153-2
+Status: actief
+Bron: sessie 153
+Besluit: Custom families ingedeeld onder `categorie: "1-niveau"`.
+Reden: sluit aan op `SYSTEEMKAART_HOOFDSTUKKEN[0].customCategorieen` in `src/engine/systemCardHelpers.ts`.
 <!-- END GENERATED DECISIONS -->
 
