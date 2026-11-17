@@ -429,5 +429,11 @@ Status: actief
 Bron: sessie 159
 Besluit: Biedhints (`berekenBiedHint`) laten evalueren tegen het werkelijk actieve (custom) biedsysteem via `kiesBiedingMetTrace` en `voegSysteemRegelsSamen`.
 Reden: garandeert dat hints onder Bridge TV conform Amersfoort/Transfer Walsh responderen (bijv. `1♦` op `1♣` met 4-kaart harten) in plaats van generieke standaardregels.
+
+### BID-S161-1
+Status: actief
+Bron: sessie 161
+Besluit: De dode procedurele functies in `biddingEngine.ts` worden pas in een latere dedicated opschoonsessie gesaneerd.
+Reden: beheersbare diffs en strikte scheiding van scope conform Grondregel B3.
 <!-- END GENERATED DECISIONS -->
 

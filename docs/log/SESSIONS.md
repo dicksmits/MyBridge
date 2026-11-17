@@ -178,5 +178,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 158 | Bugfix & Logging in BUGS.md — Bidding Inspector (Traceability) Toont Actief Extern/Custom Biedsysteem Niet | ui | 2 | – |
 | 159 | Training / Learning Modus — Schakelaar, Hint-knop & Undo | ui | 3 | – |
 | 160 | Herstructurering Navigatie, Start-Hub & Gebruikersstromen (4 Pijlers + Over/Info) | ui | 3 | – |
+| 161 | Codebase Audit — Afspeel-/Tegenspel-AI, Seinsystemen & Niet-Modulaire Restanten | play-ai-dds | 0 | – |
 <!-- END GENERATED SESSIONS -->
 

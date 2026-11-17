@@ -151,5 +151,17 @@ Status: actief
 Bron: sessie 159
 Besluit: Synchrone evaluatie `evalueerSpeelKaartSync` geëxporteerd uit `src/engine/ai/playPipeline.ts`.
 Reden: maakt het mogelijk om speelhints in de speel-UI direct zonder async-vertraging of render-flicker te tonen.
+
+### PLAY-S161-1
+Status: actief
+Bron: sessie 161
+Besluit: In Sessie 161 conform de opdracht géén code gewijzigd, maar uitsluitend een diepgaande audit uitgevoerd en gedocumenteerd.
+Reden: Grondregel B1 (één taak per sessie) en expliciete gebruikersopdracht om eerst een zuiver inventarisatierapport op te leveren.
+
+### PLAY-S161-2
+Status: actief
+Bron: sessie 161
+Besluit: `uitkomenEnSignaleren` in `biddingSchema.ts` behoudt voorlopig zijn vrije tekstvelden voor PDF/kaartweergave, maar vereist een gestructureerde uitbreiding (enums voor lead-styles en signaalstijlen) om door de tegenspel-AI te kunnen worden geparseerd.
+Reden: voorkomt dat bots vaste aannames blijven doen die afwijken van het actieve biedsysteem.
 <!-- END GENERATED DECISIONS -->
 
