@@ -17,8 +17,11 @@ import type { InspectieModus } from '../../utils/playerPreferences';
 import {
   getBiddingRuleCatalog,
   getBiddingRuleCatalogStats,
+  resolveBiddingRuleAndFamilyInfo,
+  resolveSysteemVoorInspector,
   type BiddingRuleCatalogItem,
 } from '../../engine/bridge/biddingRuleCatalog';
+import { INGEBOUWDE_JSON_SYSTEMEN } from '../../data/bidding';
 import {
   getCardPlayRuleCatalog,
   getCardPlayRuleCatalogStats,
@@ -75,8 +78,33 @@ export function BiddingInspector({
   const [catalogDomain, setCatalogDomain] = useState<'bidding' | 'cardplay'>(initialCatalogDomain);
   const [catalogFilter, setCatalogFilter] = useState<'all' | 'implemented' | 'planned'>('all');
 
-  const catalog = useMemo(() => getBiddingRuleCatalog(), []);
-  const catalogStats = useMemo(() => getBiddingRuleCatalogStats(), []);
+  const actiefSysteem = useMemo(
+    () =>
+      resolveSysteemVoorInspector(
+        trace?.systeemId ?? _bod?.analyse?.herkomst.systeemId
+      ),
+    [trace?.systeemId, _bod?.analyse?.herkomst.systeemId]
+  );
+
+  const actieveSysteemNaam =
+    trace?.systeemNaam ??
+    _bod?.analyse?.herkomst.systeemNaam ??
+    actiefSysteem.naam;
+
+  const isCustomSysteem =
+    trace?.isCustomSysteem ??
+    (!INGEBOUWDE_JSON_SYSTEMEN.some((s) => s.id === actiefSysteem.id) ||
+      Boolean(
+        (actiefSysteem.customRules?.length ?? 0) > 0 ||
+          (actiefSysteem.customRegels?.length ?? 0) > 0 ||
+          (actiefSysteem.customFamilies?.length ?? 0) > 0
+      ));
+
+  const catalog = useMemo(() => getBiddingRuleCatalog(actiefSysteem), [actiefSysteem]);
+  const catalogStats = useMemo(
+    () => getBiddingRuleCatalogStats(actiefSysteem),
+    [actiefSysteem]
+  );
   const cardPlayCatalog = useMemo(() => getCardPlayRuleCatalog(), []);
   const cardPlayCatalogStats = useMemo(() => getCardPlayRuleCatalogStats(), []);
 
@@ -127,8 +155,39 @@ export function BiddingInspector({
     }
   };
 
-  const selectedRule = trace.consideredRules.find(
+  const enrichedConsideredRules = trace.consideredRules.map((rule) => {
+    const resolved = resolveBiddingRuleAndFamilyInfo(rule.ruleId, actiefSysteem);
+    const ruleName =
+      rule.ruleName && rule.ruleName !== rule.ruleId
+        ? rule.ruleName
+        : (resolved?.ruleName ?? rule.ruleName);
+    const familieNaam = rule.familieNaam ?? resolved?.familieNaam;
+    const familieId = rule.familieId ?? resolved?.familieId;
+    const isCustomRule = Boolean(rule.isCustomRule ?? resolved?.isCustomRule);
+    return {
+      ...rule,
+      ruleName,
+      familieId,
+      familieNaam,
+      isCustomRule,
+    };
+  });
+
+  const selectedRule = enrichedConsideredRules.find(
     (r) => r.ruleId === trace.selectedBid.triggeringRuleId
+  );
+  const selectedRuleName =
+    selectedRule?.ruleName ??
+    trace.selectedBid.triggeringRuleName ??
+    resolveBiddingRuleAndFamilyInfo(trace.selectedBid.triggeringRuleId, actiefSysteem)?.ruleName;
+  const selectedRuleFamilyName =
+    selectedRule?.familieNaam ??
+    trace.selectedBid.familieNaam ??
+    resolveBiddingRuleAndFamilyInfo(trace.selectedBid.triggeringRuleId, actiefSysteem)?.familieNaam;
+  const selectedRuleIsCustom = Boolean(
+    selectedRule?.isCustomRule ??
+      trace.selectedBid.isCustomRule ??
+      resolveBiddingRuleAndFamilyInfo(trace.selectedBid.triggeringRuleId, actiefSysteem)?.isCustomRule
   );
 
   return (
@@ -144,7 +203,7 @@ export function BiddingInspector({
               <Search className="w-4 h-4" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-sm tracking-tight">Biedinspector</span>
                 <span
                   data-testid="inspector-mode-badge"
@@ -162,6 +221,20 @@ export function BiddingInspector({
                     <>
                       <GraduationCap className="w-3 h-3" /> Trainer Modus
                     </>
+                  )}
+                </span>
+                <span
+                  data-testid="inspector-active-system-badge"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
+                >
+                  Actief systeem: {actieveSysteemNaam}
+                  {isCustomSysteem && (
+                    <span
+                      data-testid="inspector-custom-system-badge"
+                      className="ml-1 px-1 py-0.2 rounded bg-emerald-400/30 text-emerald-100 uppercase text-[9px] font-bold"
+                    >
+                      Extern / Custom
+                    </span>
                   )}
                 </span>
               </div>
@@ -310,20 +383,39 @@ export function BiddingInspector({
           {activeTab === 'explanation' && (
             <div className="space-y-3">
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2">
-                <div className="flex items-center gap-2 font-bold text-sm text-emerald-900">
-                  <Sparkles className="w-4 h-4 text-emerald-600" />
-                  <span>Beslissing van de Robot: {trace.selectedBid.bid}</span>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 font-bold text-sm text-emerald-900">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
+                    <span>Beslissing van de Robot: {trace.selectedBid.bid}</span>
+                  </div>
+                  {selectedRuleFamilyName && (
+                    <span
+                      data-testid="custom-rule-family-badge"
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                        selectedRuleIsCustom
+                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                          : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                      }`}
+                    >
+                      {selectedRuleIsCustom ? `Custom regel · ${selectedRuleFamilyName}` : selectedRuleFamilyName}
+                    </span>
+                  )}
                 </div>
-                {selectedRule && (
+                {selectedRuleName && (
                   <div className="text-xs font-semibold text-emerald-800">
-                    Regel: {selectedRule.ruleName}
+                    Regel: {selectedRuleName}
                   </div>
                 )}
                 <p className="text-xs leading-relaxed text-emerald-900/90 font-medium">
                   {trace.selectedBid.humanExplanation}
                 </p>
-                <div className="text-[11px] font-mono text-emerald-700/80 pt-1 border-t border-emerald-200/60">
-                  Regel-ID: <strong>{trace.selectedBid.triggeringRuleId}</strong>
+                <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700/80 pt-1 border-t border-emerald-200/60 flex-wrap gap-2">
+                  <span>
+                    Regel-ID: <strong>{trace.selectedBid.triggeringRuleId}</strong>
+                  </span>
+                  <span>
+                    Systeem: <strong>{actieveSysteemNaam}</strong>
+                  </span>
                 </div>
               </div>
 
@@ -393,11 +485,12 @@ export function BiddingInspector({
           {activeTab === 'rules' && (
             <div className="space-y-4">
               <div className="text-[11px] text-slate-500">
-                Hieronder staan de geëvalueerde regels en conventies in volgorde van beoordeling.
+                Hieronder staan de geëvalueerde regels en conventies in volgorde van beoordeling voor{' '}
+                <strong className="text-slate-700">{actieveSysteemNaam}</strong>.
               </div>
 
               <div className="space-y-1.5">
-                {trace.consideredRules.map((rule, idx) => (
+                {enrichedConsideredRules.map((rule, idx) => (
                   <div
                     key={idx}
                     className={`p-3 rounded-xl border flex flex-col gap-1 transition-all ${
@@ -406,8 +499,8 @@ export function BiddingInspector({
                         : 'bg-slate-50 border-slate-200 opacity-90'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {rule.matched ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                         ) : (
@@ -420,6 +513,18 @@ export function BiddingInspector({
                         >
                           {rule.ruleName}
                         </span>
+                        {rule.familieNaam && (
+                          <span
+                            data-testid="custom-rule-family-badge"
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                              rule.isCustomRule
+                                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                : 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                            }`}
+                          >
+                            {rule.isCustomRule ? `Custom · ${rule.familieNaam}` : rule.familieNaam}
+                          </span>
+                        )}
                       </div>
 
                       <span
@@ -428,6 +533,8 @@ export function BiddingInspector({
                             ? 'bg-emerald-200 text-emerald-900'
                             : rule.category === 'DEFENSIVE_CONVENTION'
                             ? 'bg-sky-200 text-sky-900'
+                            : rule.category === 'CUSTOM_RULE'
+                            ? 'bg-amber-200 text-amber-950'
                             : 'bg-slate-200 text-slate-800'
                         }`}
                       >

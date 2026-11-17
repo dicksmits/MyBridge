@@ -3,6 +3,16 @@
  * en conventies binnen de MyBridge biedmotor conform TRACING ARCHITECTURE.
  */
 
+import {
+  ALLE_BASIS_FAMILIES,
+  ALLE_BASIS_REGELS,
+  INGEBOUWDE_JSON_SYSTEMEN,
+} from '../../data/bidding';
+import { getActiefJsonSysteem } from '../biddingEngine';
+import { resolveBiedTekst, type BiedSysteem } from '../biddingSchema';
+import { voegSysteemRegelsSamen } from '../jsonBiddingEngine';
+import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
+
 export type RuleStatus = 'implemented' | 'planned';
 
 export type CatalogCategory =
@@ -10,7 +20,8 @@ export type CatalogCategory =
   | 'EVALUATION'
   | 'CONVENTIONS'
   | 'DEFENSIVE_CONVENTIONS'
-  | 'PLANNED_CONVENTIONS';
+  | 'PLANNED_CONVENTIONS'
+  | 'CUSTOM_SYSTEM_RULES';
 
 export interface BiddingRuleCatalogItem {
   id: string;
@@ -22,6 +33,19 @@ export interface BiddingRuleCatalogItem {
   source: string;
   ruleCode?: string;
   implementedSession?: number;
+  familieId?: string;
+  familieNaam?: string;
+  isCustomRule?: boolean;
+}
+
+export interface ResolvedRuleAndFamilyInfo {
+  ruleId: string;
+  ruleName: string;
+  description: string;
+  familieId?: string;
+  familieNaam?: string;
+  isCustomRule: boolean;
+  isCustomFamily: boolean;
 }
 
 export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
@@ -420,16 +444,130 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
   },
 ];
 
-export function getBiddingRuleCatalog(): readonly BiddingRuleCatalogItem[] {
-  return BIDDING_RULE_CATALOG;
+export function resolveSysteemVoorInspector(
+  systeemId?: string,
+  systeemOverride?: BiedSysteem
+): BiedSysteem {
+  if (systeemOverride) {
+    return systeemOverride;
+  }
+  if (systeemId) {
+    const opgeslagen =
+      userBiddingSystemStore.haalSysteemOp(systeemId) ??
+      INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === systeemId);
+    if (opgeslagen) {
+      return opgeslagen;
+    }
+  }
+  return getActiefJsonSysteem();
 }
 
-export function getImplementedRules(): BiddingRuleCatalogItem[] {
-  return BIDDING_RULE_CATALOG.filter((item) => item.status === 'implemented');
+/**
+ * Zoekt een biedregel en haar bijbehorende conventiefamilie op in de volledige samengestelde
+ * regelset (`ALLE_BASIS_REGELS` + `customRules` / `customRegels`) en familieset
+ * (`ALLE_BASIS_FAMILIES` + `customFamilies`) van het opgegeven of actieve systeem.
+ */
+export function resolveBiddingRuleAndFamilyInfo(
+  ruleId: string,
+  systeem?: BiedSysteem
+): ResolvedRuleAndFamilyInfo | null {
+  const actiefSysteem = resolveSysteemVoorInspector(undefined, systeem);
+  const { alleRegels, customIds } = voegSysteemRegelsSamen(actiefSysteem, ALLE_BASIS_REGELS);
+  const alleFamilies = [
+    ...ALLE_BASIS_FAMILIES,
+    ...(actiefSysteem.customFamilies ?? []),
+  ];
+  const customFamilyIds = new Set(
+    (actiefSysteem.customFamilies ?? []).map((f) => f.id)
+  );
+
+  const jsonRegel = alleRegels.find((r) => r.id === ruleId);
+  if (jsonRegel) {
+    const familie = alleFamilies.find((f) => f.id === jsonRegel.familieId);
+    const ruleName = resolveBiedTekst(jsonRegel.naam) || jsonRegel.id;
+    const familieNaam = familie
+      ? resolveBiedTekst(familie.naam) || familie.id
+      : jsonRegel.familieId;
+    const isCustomFamily = customFamilyIds.has(jsonRegel.familieId);
+    const isCustomRule = customIds.has(jsonRegel.id) || isCustomFamily;
+
+    return {
+      ruleId: jsonRegel.id,
+      ruleName,
+      description: resolveBiedTekst(jsonRegel.beschrijving) || ruleName,
+      familieId: jsonRegel.familieId,
+      familieNaam,
+      isCustomRule,
+      isCustomFamily,
+    };
+  }
+
+  const statisch = BIDDING_RULE_CATALOG.find((r) => r.id === ruleId);
+  if (statisch) {
+    return {
+      ruleId: statisch.id,
+      ruleName: statisch.name,
+      description: statisch.description,
+      familieId: statisch.familieId,
+      familieNaam: statisch.familieNaam ?? statisch.categoryLabel,
+      isCustomRule: Boolean(statisch.isCustomRule),
+      isCustomFamily: false,
+    };
+  }
+
+  return null;
 }
 
-export function getPlannedRules(): BiddingRuleCatalogItem[] {
-  return BIDDING_RULE_CATALOG.filter((item) => item.status === 'planned');
+export function getBiddingRuleCatalog(
+  systeem?: BiedSysteem
+): readonly BiddingRuleCatalogItem[] {
+  if (!systeem) {
+    return BIDDING_RULE_CATALOG;
+  }
+
+  const customLijst = [
+    ...(systeem.customRegels ?? []),
+    ...(systeem.customRules ?? []),
+  ];
+  if (customLijst.length === 0) {
+    return BIDDING_RULE_CATALOG;
+  }
+
+  const alleFamilies = [
+    ...ALLE_BASIS_FAMILIES,
+    ...(systeem.customFamilies ?? []),
+  ];
+
+  const customItems: BiddingRuleCatalogItem[] = customLijst.map((regel) => {
+    const familie = alleFamilies.find((f) => f.id === regel.familieId);
+    const familieNaam = familie
+      ? resolveBiedTekst(familie.naam) || familie.id
+      : regel.familieId;
+    const regelNaam = resolveBiedTekst(regel.naam) || regel.id;
+    return {
+      id: regel.id,
+      name: `${regelNaam} (${regel.bod})`,
+      category: 'CUSTOM_SYSTEM_RULES',
+      categoryLabel: familieNaam,
+      status: 'implemented',
+      description: resolveBiedTekst(regel.beschrijving) || regelNaam,
+      source: `${systeem.naam} — ${familieNaam}`,
+      ruleCode: regel.id,
+      familieId: regel.familieId,
+      familieNaam,
+      isCustomRule: true,
+    };
+  });
+
+  return [...customItems, ...BIDDING_RULE_CATALOG];
+}
+
+export function getImplementedRules(systeem?: BiedSysteem): BiddingRuleCatalogItem[] {
+  return getBiddingRuleCatalog(systeem).filter((item) => item.status === 'implemented');
+}
+
+export function getPlannedRules(systeem?: BiedSysteem): BiddingRuleCatalogItem[] {
+  return getBiddingRuleCatalog(systeem).filter((item) => item.status === 'planned');
 }
 
 export interface BiddingRuleCatalogStats {
@@ -439,10 +577,11 @@ export interface BiddingRuleCatalogStats {
   implementedPercentage: number;
 }
 
-export function getBiddingRuleCatalogStats(): BiddingRuleCatalogStats {
-  const total = BIDDING_RULE_CATALOG.length;
-  const implemented = getImplementedRules().length;
-  const planned = getPlannedRules().length;
+export function getBiddingRuleCatalogStats(systeem?: BiedSysteem): BiddingRuleCatalogStats {
+  const catalog = getBiddingRuleCatalog(systeem);
+  const total = catalog.length;
+  const implemented = catalog.filter((item) => item.status === 'implemented').length;
+  const planned = catalog.filter((item) => item.status === 'planned').length;
   const implementedPercentage = total > 0 ? Math.round((implemented / total) * 100) : 0;
 
   return {
@@ -452,3 +591,4 @@ export function getBiddingRuleCatalogStats(): BiddingRuleCatalogStats {
     implementedPercentage,
   };
 }
+

@@ -369,6 +369,12 @@ Status: actief
 Bron: sessie 157
 Besluit: Zichtbaarheid van `data-testid="terug-naar-toernooi-btn"` op `GameTable` en `ScoreScreen` expliciet begrensd op `Boolean(isToernooiModus && onTerugNaarToernooi)`.
 Reden: voorkomt dat spelers vanuit een regulier oefenspel onbedoeld naar het toernooischerm worden gestuurd wanneer er geen toernooi actief is.
+
+### UI-S158-1
+Status: actief
+Bron: sessie 158
+Besluit: In `BiddingInspector.tsx` zowel bovenaan een systeem-badge (`data-testid="inspector-active-system-badge"`) als per regel een familie-badge (`data-testid="custom-rule-family-badge"`) toegevoegd, gevoed door `resolveBiddingRuleAndFamilyInfo`.
+Reden: maakt in zowel Trainer- als Developer-modus direct zichtbaar welk (extern/custom) systeem actief is en uit welke conventiefamilie een regel afkomstig is.
 <!-- END GENERATED DECISIONS -->
 
 

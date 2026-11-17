@@ -159,5 +159,11 @@ Status: actief
 Bron: sessie 157
 Besluit: Verwachte `regelId` en `familieId` in `test/navigationAndSystemSelection.test.ts` bewust afgestemd op de daadwerkelijke ID's in `examples/bridge-tv/bridge-tv.json` (`btv-antw-1c-1d` en `btv-opening-1-amersfoort`) conform B6 en B7.
 Reden: de test gebruikte aanvankelijk een aangenomen ID-naam terwijl `bridge-tv.json` de Amersfoort-transfer definieert onder `btv-antw-1c-1d` in familie `btv-opening-1-amersfoort`.
+
+### PRC-S158-1
+Status: actief
+Bron: sessie 158
+Besluit: BUG-158 eerst geregistreerd in `docs/backlog/BUGS.md` en met een falende test in `test/biddingInspectorTrace.test.ts` gereproduceerd vóór implementatie conform B2, en de familienaam-assertie in test 2 bewust afgestemd op de exacte `naam` in `examples/bridge-tv/bridge-tv.json` (`1-Openingen & Amersfoort (1♣ 2+ met Transfer Walsh)`) conform B6 en B7.
+Reden: de test controleerde eerst op een verkorte titel, terwijl de engine de volledige familienaam uit `bridge-tv.json` rendert.
 <!-- END GENERATED DECISIONS -->
 
