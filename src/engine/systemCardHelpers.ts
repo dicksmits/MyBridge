@@ -86,7 +86,21 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     id: 'sa-systeem',
     titelSleutel: 'systeemkaart.hoofdstuk3Titel',
     subtitelSleutel: 'systeemkaart.hoofdstuk3Subtitel',
-    familieIds: ['opening-1sa', 'stayman', 'jacoby-transfers', 'kwantitatief-4sa'],
+    familieIds: [
+      'opening-1sa-15-17',
+      'opening-1sa-12-14',
+      'stayman-klassiek',
+      'puppet-stayman-1sa',
+      'opening-2sa',
+      'stayman-2sa-klassiek',
+      'niemeijer-2sa',
+      'jacoby-transfers',
+      'texas-transfers',
+      'minor-transfers-uit',
+      'minor-transfers-2s-3c',
+      'minor-transfers-four-suit',
+      'kwantitatief-4sa',
+    ],
     customCategorieen: ['sa', 'sa-systeem', 'sa_antwoorden'],
   },
   {
@@ -245,8 +259,13 @@ export function berekenSysteemKarakteristiek(
     tweeDelen.join(' · ') || t('biedsysteem.natuurlijkKort', undefined, taal);
 
   const conventies: string[] = [];
-  if (isActief('stayman')) conventies.push('Stayman');
+  if (isActief('stayman-klassiek')) conventies.push('Stayman');
+  if (isActief('puppet-stayman-1sa')) conventies.push('Puppet Stayman 1SA');
+  if (isActief('niemeijer-2sa')) conventies.push('Niemeijer 2SA');
   if (isActief('jacoby-transfers')) conventies.push('Jacoby');
+  if (isActief('texas-transfers')) conventies.push('Texas');
+  if (isActief('minor-transfers-2s-3c')) conventies.push('Minor Transfers (2♠→3♣ / 3♣→3♦)');
+  if (isActief('minor-transfers-four-suit')) conventies.push('Four-Suit Transfers');
   if (isActief('vierde-kleur')) {
     conventies.push(t('biedsysteem.vierdeKleurKort', undefined, taal));
   }

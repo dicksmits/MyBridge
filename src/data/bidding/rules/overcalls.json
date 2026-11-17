@@ -3,7 +3,7 @@
     "id": "overcall-1sa",
     "naam": "1SA Volgbod (15-18 HCP)",
     "beschrijving": "1SA volgbod na een opening van tegenstander met 15-18 HCP en evenwichtige verdeling en stopper",
-    "familieId": "opening-1sa",
+    "familieId": "volgbieden",
     "biedFase": "volgbod",
     "prioriteit": 90,
     "condities": {

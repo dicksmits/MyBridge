@@ -1,0 +1,300 @@
+[
+  {
+    "id": "niemeijer-2sa-3c",
+    "naam": "Niemeijer 3♣ na 2SA",
+    "beschrijving": "Niemeijer 3♣ (alert): vraagt na 2SA naar 4- of 5-kaart hoog (4+ HCP, mancheforcing)",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 4, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 } } },
+        { "kleurLengte": { "schoppen": { "min": 3 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-3h",
+    "naam": "Niemeijer 2SA: 3♥ (5-kaart ♥)",
+    "beschrijving": "Openaar toont een 5-kaart harten na 2SA - 3♣ Niemeijer",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-3s",
+    "naam": "Niemeijer 2SA: 3♠ (5-kaart ♠)",
+    "beschrijving": "Openaar toont een 5-kaart schoppen na 2SA - 3♣ Niemeijer",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-3d",
+    "naam": "Niemeijer 2SA: 3♦ (minstens één 4-kaart hoog)",
+    "beschrijving": "3♦ (alert): openaar heeft minstens één 4-kaart hoog en geen 5-kaart hoog",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-3sa",
+    "naam": "Niemeijer 2SA: 3SA (geen 4- of 5-kaart hoog)",
+    "beschrijving": "Openaar ontkent zowel een 4-kaart als een 5-kaart hoog na 2SA - 3♣",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-na-3d-4d",
+    "naam": "Niemeijer na 3♦: 4♦ (beide 4-kaarten hoog)",
+    "beschrijving": "4♦ (alert): antwoorder toont beide 4-kaarten hoog",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-na-3d-3h",
+    "naam": "Niemeijer na 3♦: 3♥ (toont 4♠, ontkent 4♥)",
+    "beschrijving": "3♥ (alert): antwoorder toont 4-kaart schoppen en ontkent 4-kaart harten",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-na-3d-3s",
+    "naam": "Niemeijer na 3♦: 3♠ (toont 4♥, ontkent 4♠)",
+    "beschrijving": "3♠ (alert): antwoorder toont 4-kaart harten en ontkent 4-kaart schoppen",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-na-3d-3sa",
+    "naam": "Niemeijer na 3♦: 3SA (geen 4-kaart hoog)",
+    "beschrijving": "Antwoorder heeft geen 4-kaart hoog (zocht alleen 5-kaart) en biedt 3SA",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-na-3h-4s",
+    "naam": "Niemeijer: 4♠ na 3♦ - 3♥",
+    "beschrijving": "Openaar sluit aan in 4♠ met 4-kaart schoppensteun",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-3H(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-na-3h-3sa",
+    "naam": "Niemeijer: 3SA na 3♦ - 3♥",
+    "beschrijving": "Openaar corrigeert naar 3SA zonder 4-kaart schoppen",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-na-3s-4h",
+    "naam": "Niemeijer: 4♥ na 3♦ - 3♠",
+    "beschrijving": "Openaar sluit aan in 4♥ met 4-kaart hartensteun",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-3S(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-na-3s-3sa",
+    "naam": "Niemeijer: 3SA na 3♦ - 3♠",
+    "beschrijving": "Openaar corrigeert naar 3SA zonder 4-kaart harten",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-na-4d-4h",
+    "naam": "Niemeijer: 4♥ na 3♦ - 4♦",
+    "beschrijving": "Openaar kiest 4♥ fit na 4♦ (beide 4-kaarten hoog)",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-(4R|4D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-na-4d-4s",
+    "naam": "Niemeijer: 4♠ na 3♦ - 4♦",
+    "beschrijving": "Openaar kiest 4♠ fit na 4♦ (beide 4-kaarten hoog)",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-(4R|4D)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-antw-na-3h-4h",
+    "naam": "Niemeijer: 4♥ na 5-kaart 3♥",
+    "beschrijving": "Antwoorder steunt openaar's 5-kaart ♥ naar 4♥ met 3+ ♥",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-antw-na-3h-3sa",
+    "naam": "Niemeijer: 3SA na 5-kaart 3♥",
+    "beschrijving": "Antwoorder biedt 3SA zonder 3-kaart ♥ steun",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-antw-na-3s-4s",
+    "naam": "Niemeijer: 4♠ na 5-kaart 3♠",
+    "beschrijving": "Antwoorder steunt openaar's 5-kaart ♠ naar 4♠ met 3+ ♠",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-antw-na-3s-3sa",
+    "naam": "Niemeijer: 3SA na 5-kaart 3♠",
+    "beschrijving": "Antwoorder biedt 3SA zonder 3-kaart ♠ steun",
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

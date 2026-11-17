@@ -16,40 +16,6 @@
     "standaardActief": true
   },
   {
-    "id": "opening-1sa-15-17",
-    "naam": "1SA Opening (15-17 HCP)",
-    "beschrijving": "Evenwichtige hand (4333, 4432, 5332 zonder 5-kaart hoog) met 15 tot 17 HCP",
-    "familieId": "opening-1sa",
-    "biedFase": "opening",
-    "prioriteit": 90,
-    "condities": {
-      "hcp": { "min": 15, "max": 17 },
-      "verdeling": ["4333", "4432", "5332"],
-      "kleurLengte": { "schoppen": { "max": 4 }, "harten": { "max": 4 } },
-      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
-    },
-    "bod": "1SA",
-    "forcingStatus": "non-forcing",
-    "standaardActief": true
-  },
-  {
-    "id": "opening-1sa-12-14",
-    "naam": "1SA Opening (12-14 HCP - Acol)",
-    "beschrijving": "Evenwichtige hand met 12 tot 14 HCP (voor ACOL)",
-    "familieId": "opening-1sa",
-    "biedFase": "opening",
-    "prioriteit": 88,
-    "condities": {
-      "hcp": { "min": 12, "max": 14 },
-      "verdeling": ["4333", "4432", "5332"],
-      "kleurLengte": { "schoppen": { "max": 4 }, "harten": { "max": 4 } },
-      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
-    },
-    "bod": "1SA",
-    "forcingStatus": "non-forcing",
-    "standaardActief": true
-  },
-  {
     "id": "opening-1h-6plus-over-5s",
     "naam": "1 Harten Opening (langste 6+ ♥ boven 5♠)",
     "beschrijving": "Opening 1♥ wanneer harten langer is dan schoppen (6+ ♥ en <= 5 ♠)",

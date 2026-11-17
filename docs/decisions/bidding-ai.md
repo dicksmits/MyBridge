@@ -333,5 +333,11 @@ Status: actief
 Bron: sessie 147
 Besluit: `preempts` opgesplitst in `preempts-normaal` en `preempts-agressief` binnen `exclusieveGroep: "preempts"`, en legacy rule-ID's `preempt-3s-schoppen`, `preempt-3h-harten`, `preempt-3d-ruiten`, `preempt-3c-klaveren` behouden in `preempts-normaal.json`.
 Reden: garandeert onderlinge uitsluiting zonder regressie op bestaande tests (`test/json-bidding-phase4.test.tsx`) of oude gebruikersprofielen.
+
+### BID-S148-1
+Status: actief
+Bron: sessie 148
+Besluit: Bestaande regel-ID's (`opening-1sa-15-17`, `opening-1sa-12-14`, `stayman-2c`, `jacoby-transfer-*`) en `legacyFamilieAliassen` behouden.
+Reden: voorkomt dat bestaande gebruikersprofielen, `ruleOverrides` en `customRules` breken.
 <!-- END GENERATED DECISIONS -->
 

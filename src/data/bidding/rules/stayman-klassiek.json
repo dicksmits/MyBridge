@@ -1,0 +1,260 @@
+[
+  {
+    "id": "stayman-2c",
+    "naam": "Stayman 2♣ na 1SA",
+    "beschrijving": "Klassiek Stayman 2♣: vraagt om 4-kaart hoog na partner's 1SA opening (8+ HCP)",
+    "familieId": "stayman-klassiek",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-1sa-na-stayman-2h",
+    "naam": "Opener antwoordt 2♥ op Stayman",
+    "beschrijving": "Opener toont 4+ kaart harten na Stayman 2♣",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-1sa-na-stayman-2s",
+    "naam": "Opener antwoordt 2♠ op Stayman",
+    "beschrijving": "Opener toont 4+ kaart schoppen (zonder 4-kaart harten) na Stayman 2♣",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-1sa-na-stayman",
+    "naam": "Opener herbieding 2♦ na Stayman",
+    "beschrijving": "Opener herbiedt 2♦ zonder 4-kaart hoog na Stayman 2♣",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-2h",
+    "naam": "Antwoorder 2♥ na Stayman 2♦ (5-kaart)",
+    "beschrijving": "Antwoorder toont 5+ harten (inviterend) nadat opener 2♦ bood",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-2s",
+    "naam": "Antwoorder 2♠ na Stayman 2♦ (5-kaart)",
+    "beschrijving": "Antwoorder toont 5+ schoppen (inviterend) nadat opener 2♦ bood",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-3sa",
+    "naam": "Antwoorder 3SA na Stayman 2♦ (manchekracht)",
+    "beschrijving": "Antwoorder biedt 3SA (10+ HCP) zonder 4-kaart fit na Stayman 2♦",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-2sa",
+    "naam": "Antwoorder 2SA na Stayman 2♦ (inviterend)",
+    "beschrijving": "Antwoorder inviteert met 2SA (8-9 HCP) zonder fit na Stayman 2♦",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2h-4h",
+    "naam": "Antwoorder 4♥ na Stayman 2♥ (manche met fit)",
+    "beschrijving": "Antwoorder biedt manche 4♥ met 4+ hartensteun en 10+ HCP",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2h-3h",
+    "naam": "Antwoorder 3♥ na Stayman 2♥ (inviterend met fit)",
+    "beschrijving": "Antwoorder inviteert met 3♥ (8-9 HCP, 4+ ♥)",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2h-3sa",
+    "naam": "Antwoorder 3SA na Stayman 2♥ (geen fit, manche)",
+    "beschrijving": "Antwoorder biedt 3SA zonder 4-kaart hartensteun (10+ HCP)",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2h-2sa",
+    "naam": "Antwoorder 2SA na Stayman 2♥ (geen fit, inviterend)",
+    "beschrijving": "Antwoorder inviteert met 2SA zonder hartensteun (8-9 HCP)",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2s-4s",
+    "naam": "Antwoorder 4♠ na Stayman 2♠ (manche met fit)",
+    "beschrijving": "Antwoorder biedt manche 4♠ met 4+ schoppensteun en 10+ HCP",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2s-3s",
+    "naam": "Antwoorder 3♠ na Stayman 2♠ (inviterend met fit)",
+    "beschrijving": "Antwoorder inviteert met 3♠ (8-9 HCP, 4+ ♠)",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2s-3sa",
+    "naam": "Antwoorder 3SA na Stayman 2♠ (geen fit, manche)",
+    "beschrijving": "Antwoorder biedt 3SA zonder 4-kaart schoppensteun (10+ HCP)",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2s-2sa",
+    "naam": "Antwoorder 2SA na Stayman 2♠ (geen fit, inviterend)",
+    "beschrijving": "Antwoorder inviteert met 2SA zonder schoppensteun (8-9 HCP)",
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  }
+]

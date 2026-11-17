@@ -118,12 +118,14 @@ describe('Sessie 130 — Fase 8: Systeemkaart-indeling, Visuele Editor & Conflic
         <ConventionManagerView toonRegelDetailsStandaard={false} />
       );
       expect(htmlStandaard).toContain('data-testid="toggle-geavanceerd-regeldetails"');
-      expect(htmlStandaard).not.toContain('opening-1sa-15-17');
+      expect(htmlStandaard).not.toContain('id: opening-1sa-15-17');
+      expect(htmlStandaard).not.toContain('antw-1sa-3sa-manche');
 
       const htmlGeavanceerd = renderToStaticMarkup(
         <ConventionManagerView toonRegelDetailsStandaard={true} />
       );
-      expect(htmlGeavanceerd).toContain('opening-1sa-15-17');
+      expect(htmlGeavanceerd).toContain('id: opening-1sa-15-17');
+      expect(htmlGeavanceerd).toContain('antw-1sa-3sa-manche');
     });
 
     it('toont bij een ingebouwd standaardsysteem de alleen-lezen melding met kopieerknop en ondersteunt WBF/NBB-printweergave', () => {

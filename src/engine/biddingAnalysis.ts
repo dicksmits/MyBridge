@@ -35,7 +35,15 @@ const KLEUR_NAMEN: Record<BiedKleur, string> = {
 
 const FAMILIE_NAAM_ALIASSEN: Record<string, string> = {
   stayman: '1SA-Behandeling',
+  'stayman-klassiek': '1SA-Behandeling',
+  'puppet-stayman-1sa': '1SA-Behandeling',
+  'stayman-2sa-klassiek': '2SA-Behandeling',
+  'niemeijer-2sa': '2SA-Behandeling',
   'jacoby-transfers': '1SA-Behandeling',
+  'texas-transfers': '1SA-Behandeling',
+  'minor-transfers-uit': '1SA-Behandeling',
+  'minor-transfers-2s-3c': '1SA-Behandeling',
+  'minor-transfers-four-suit': '1SA-Behandeling',
 };
 
 /**
@@ -130,7 +138,11 @@ export function bepaalBiedHerkomst(
 
   if (jsonMatch) {
     const isNatuurlijkeOpening =
-      jsonMatch.familieId === 'opening-1-kleur' || jsonMatch.familieId === 'opening-1sa';
+      jsonMatch.familieId === 'opening-1-kleur' ||
+      jsonMatch.familieId === 'opening-1sa' ||
+      jsonMatch.familieId === 'opening-1sa-15-17' ||
+      jsonMatch.familieId === 'opening-1sa-12-14' ||
+      jsonMatch.familieId === 'opening-2sa';
     const isPreempt =
       jsonMatch.familieId === 'preempts' ||
       jsonMatch.familieId === 'preempts-normaal' ||

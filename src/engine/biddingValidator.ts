@@ -39,6 +39,12 @@ export function valideerBiedSysteemData(data: {
   const regels = [...basisMetOverrides, ...customGecombineerd];
 
   const familieIds = new Set(families.map((f) => f.id).filter(Boolean));
+  const legacyFamilieAliassen = new Set([
+    'opening-1sa',
+    'stayman',
+    'blackwood-rkc',
+    'preempts',
+  ]);
   const regelIds = new Set<string>();
 
   // 1. Controleer regels
@@ -54,7 +60,7 @@ export function valideerBiedSysteemData(data: {
 
     if (!regel.familieId) {
       fouten.push(`Regel "${regel.id || 'onbekend'}" mist een "familieId".`);
-    } else if (!familieIds.has(regel.familieId)) {
+    } else if (!familieIds.has(regel.familieId) && !legacyFamilieAliassen.has(regel.familieId)) {
       fouten.push(`Regel "${regel.id}" verwijst naar een onbekende familie: "${regel.familieId}".`);
     }
 

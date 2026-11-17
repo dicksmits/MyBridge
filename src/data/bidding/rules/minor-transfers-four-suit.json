@@ -1,0 +1,100 @@
+[
+  {
+    "id": "minor-4suit-2s-naar-3c",
+    "naam": "Four-Suit Transfer 2♠ naar 3♣",
+    "beschrijving": "2♠ (alert): Four-Suit Transfer naar 3♣ met 6+ kaart klaveren",
+    "familieId": "minor-transfers-four-suit",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 0, "max": 9 } },
+        { "hcp": { "min": 15, "max": 37 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-4suit-opener-3c",
+    "naam": "Openaar verplicht 3♣ na Four-Suit 2♠",
+    "beschrijving": "Openaar voert verplichte transfer uit naar 3♣ na 1SA - 2♠",
+    "familieId": "minor-transfers-four-suit",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2S(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-4suit-2sa-naar-3d",
+    "naam": "Four-Suit Transfer 2SA naar 3♦",
+    "beschrijving": "2SA (alert): Four-Suit Transfer naar 3♦ met 6+ kaart ruiten",
+    "familieId": "minor-transfers-four-suit",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 0, "max": 9 } },
+        { "hcp": { "min": 15, "max": 37 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-4suit-opener-3d",
+    "naam": "Openaar verplicht 3♦ na Four-Suit 2SA",
+    "beschrijving": "Openaar voert verplichte transfer uit naar 3♦ na 1SA - 2SA",
+    "familieId": "minor-transfers-four-suit",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-4suit-antw-na-3c-pas",
+    "naam": "Antwoorder Pas op 3♣ (Four-Suit)",
+    "beschrijving": "Antwoorder past op 3♣ met zwakke 6+ klaveren (0-9 HCP)",
+    "familieId": "minor-transfers-four-suit",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 9 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2S-PAS-3C(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-4suit-antw-na-3d-pas",
+    "naam": "Antwoorder Pas op 3♦ (Four-Suit)",
+    "beschrijving": "Antwoorder past op 3♦ met zwakke 6+ ruiten (0-9 HCP)",
+    "familieId": "minor-transfers-four-suit",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 9 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

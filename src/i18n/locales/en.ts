@@ -38,6 +38,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     overzichtTitel: 'Bidding Systems',
     overzichtSubtitel: 'Manage standard and custom bidding systems, assign NS/EW pair profiles and view the WBF Convention Card.',
     standaardSystemen: 'Standard Systems (Templates)',
+    overigeInternationaleSystemen: 'Other / International Standard Systems',
     eigenSystemen: 'Custom Systems',
     standaardBadge: 'Standard',
     eigenBadge: 'Custom system',

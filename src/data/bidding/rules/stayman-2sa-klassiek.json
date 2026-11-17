@@ -1,0 +1,141 @@
+[
+  {
+    "id": "stayman-2sa-3c",
+    "naam": "Klassiek Stayman 3♣ na 2SA",
+    "beschrijving": "Vraagt na 2SA naar een 4-kaart harten of schoppen (4+ HCP)",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 4, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2sa-na-3c-3h",
+    "naam": "Opener 3♥ op 2SA Stayman",
+    "beschrijving": "Opener toont 4+ kaart harten na 2SA - 3♣",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2sa-na-3c-3s",
+    "naam": "Opener 3♠ op 2SA Stayman",
+    "beschrijving": "Opener toont 4+ kaart schoppen (zonder 4-kaart harten) na 2SA - 3♣",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2sa-na-3c-3d",
+    "naam": "Opener 3♦ op 2SA Stayman",
+    "beschrijving": "Opener ontkent een 4-kaart hoog na 2SA - 3♣",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-na-3h-4h",
+    "naam": "Antwoorder 4♥ na 2SA - 3♣ - 3♥",
+    "beschrijving": "Antwoorder sluit aan in 4♥ met 4-kaart hartensteun",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-na-3h-3sa",
+    "naam": "Antwoorder 3SA na 2SA - 3♣ - 3♥",
+    "beschrijving": "Antwoorder biedt 3SA zonder hartensteun",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-na-3s-4s",
+    "naam": "Antwoorder 4♠ na 2SA - 3♣ - 3♠",
+    "beschrijving": "Antwoorder sluit aan in 4♠ met 4-kaart schoppensteun",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-na-3s-3sa",
+    "naam": "Antwoorder 3SA na 2SA - 3♣ - 3♠",
+    "beschrijving": "Antwoorder biedt 3SA zonder schoppensteun",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-na-3d-3sa",
+    "naam": "Antwoorder 3SA na 2SA - 3♣ - 3♦",
+    "beschrijving": "Antwoorder biedt 3SA zonder majorfit na 3♦",
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

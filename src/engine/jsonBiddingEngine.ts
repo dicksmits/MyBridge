@@ -166,10 +166,12 @@ export interface ConditieEvaluatieOpties {
 
 const AZEN_VRAGEN_FAMILIE_IDS = new Set(['rkcb', 'klassiek-blackwood', 'avarelli']);
 const PREEMPTS_FAMILIE_IDS = new Set(['preempts-normaal', 'preempts-agressief']);
+const OPENING_1SA_FAMILIE_IDS = new Set(['opening-1sa-15-17', 'opening-1sa-12-14']);
+const STAYMAN_1SA_FAMILIE_IDS = new Set(['stayman-klassiek', 'puppet-stayman-1sa']);
 
 /**
  * Bepaalt of een conventiefamilie actief is voor het gegeven systeemprofiel,
- * met backwards-compatibility voor oude profielen die nog `blackwood-rkc` of `preempts` bevatten.
+ * met backwards-compatibility voor oude profielen (`blackwood-rkc`, `preempts`, `opening-1sa`, `stayman`).
  */
 export function isFamilieActiefVoorSysteem(
   systeem: BiedSysteem,
@@ -177,6 +179,55 @@ export function isFamilieActiefVoorSysteem(
   basisFamilies: BiedFamilie[] = []
 ): boolean {
   const actieve = systeem.actieveFamilies ?? {};
+
+  if (familieId === 'opening-1sa') {
+    return (
+      isFamilieActiefVoorSysteem(systeem, 'opening-1sa-15-17', basisFamilies) ||
+      isFamilieActiefVoorSysteem(systeem, 'opening-1sa-12-14', basisFamilies)
+    );
+  }
+  if (familieId === 'stayman') {
+    return isFamilieActiefVoorSysteem(systeem, 'stayman-klassiek', basisFamilies);
+  }
+  if (familieId === 'blackwood-rkc') {
+    return isFamilieActiefVoorSysteem(systeem, 'rkcb', basisFamilies);
+  }
+  if (familieId === 'preempts') {
+    return isFamilieActiefVoorSysteem(systeem, 'preempts-normaal', basisFamilies);
+  }
+
+  if (OPENING_1SA_FAMILIE_IDS.has(familieId)) {
+    const heeftNieuwe1saSleutel =
+      actieve['opening-1sa-15-17'] !== undefined ||
+      actieve['opening-1sa-12-14'] !== undefined;
+
+    if (heeftNieuwe1saSleutel) {
+      return actieve[familieId] ?? false;
+    }
+
+    if (actieve['opening-1sa'] !== undefined) {
+      if (actieve['opening-1sa'] !== true) return false;
+      const disabled = systeem.disabledRuleIds ?? [];
+      if (disabled.includes('opening-1sa-15-17') && !disabled.includes('opening-1sa-12-14')) {
+        return familieId === 'opening-1sa-12-14';
+      }
+      return familieId === 'opening-1sa-15-17';
+    }
+  }
+
+  if (STAYMAN_1SA_FAMILIE_IDS.has(familieId)) {
+    const heeftNieuweStaymanSleutel =
+      actieve['stayman-klassiek'] !== undefined ||
+      actieve['puppet-stayman-1sa'] !== undefined;
+
+    if (heeftNieuweStaymanSleutel) {
+      return actieve[familieId] ?? false;
+    }
+
+    if (actieve['stayman'] !== undefined) {
+      return actieve['stayman'] === true ? familieId === 'stayman-klassiek' : false;
+    }
+  }
 
   if (AZEN_VRAGEN_FAMILIE_IDS.has(familieId)) {
     const heeftNieuweSleutel =

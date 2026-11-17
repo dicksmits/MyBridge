@@ -1,0 +1,34 @@
+[
+  {
+    "id": "minor-uit-3c-invite",
+    "naam": "Natuurlijk 3♣ inviterend na 1SA",
+    "beschrijving": "Natuurlijk 3♣ (6+ klaveren, 8-9 HCP, inviterend voor 3SA)",
+    "familieId": "minor-transfers-uit",
+    "biedFase": "antwoord",
+    "prioriteit": 72,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-uit-3d-invite",
+    "naam": "Natuurlijk 3♦ inviterend na 1SA",
+    "beschrijving": "Natuurlijk 3♦ (6+ ruiten, 8-9 HCP, inviterend voor 3SA)",
+    "familieId": "minor-transfers-uit",
+    "biedFase": "antwoord",
+    "prioriteit": 72,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  }
+]

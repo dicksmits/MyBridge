@@ -339,6 +339,12 @@ Status: actief
 Bron: sessie 146
 Besluit: Bestaande test in `test/convention-manager-phase8.test.tsx` (regel 255) aangepast (B6): `wisselFamilieInProfiel` schakelt `zwakke-twee` nu automatisch uit bij activatie van `muiderberg`; de `conflict-2-openingen`-check gebruikt nu expliciet een handmatig gecombineerd profiel.
 Reden: de oude test veronderstelde dat twee 2-openingstijlen via `wisselFamilieInProfiel` tegelijk actief bleven, wat met `exclusieveGroep: "twee-openingen"` bewust is opgeheven.
+
+### UI-S148-1
+Status: actief
+Bron: sessie 148
+Besluit: Bestaande test in `test/convention-manager-phase8.test.tsx` (regel 121–126) aangepast (B6): controleert nu `id: opening-1sa-15-17` en `antw-1sa-3sa-manche` i.p.v. de kale substring `opening-1sa-15-17`.
+Reden: `opening-1sa-15-17` is nu tevens een familienaam met `data-testid="json-familie-opening-1sa-15-17"` in de standaardweergave.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -106,15 +106,28 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     nummer: 1,
     id: 'algemeen-openingen',
     titel: 'Algemeen & Openingstijl',
-    subtitel: '1SA-puntenrange, 4- of 5-kaart hoog, beste lage kleur, sterke 2♣ en Zar-punten',
-    familieIds: ['opening-1sa', 'opening-1-kleur', 'sterke-2klaver'],
+    subtitel: '1SA-puntenrange, 2SA-opening, 4- of 5-kaart hoog, beste lage kleur, sterke 2♣ en Zar-punten',
+    familieIds: ['opening-1sa-15-17', 'opening-1sa-12-14', 'opening-2sa', 'opening-1-kleur', 'sterke-2klaver'],
   },
   {
     nummer: 2,
     id: 'bijbiedingen-herbiedingen',
     titel: 'Bijbiedingen & Herbiedingen',
-    subtitel: 'Stayman, Jacoby Transfers, 1SA-herbiedingen, Reverse en Vierde kleur kunstmatig',
-    familieIds: ['stayman', 'jacoby-transfers', 'herbiedingen', 'reverse', 'vierde-kleur'],
+    subtitel: 'Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Herbiedingen, Reverse en 4e kleur',
+    familieIds: [
+      'stayman-klassiek',
+      'puppet-stayman-1sa',
+      'stayman-2sa-klassiek',
+      'niemeijer-2sa',
+      'jacoby-transfers',
+      'texas-transfers',
+      'minor-transfers-uit',
+      'minor-transfers-2s-3c',
+      'minor-transfers-four-suit',
+      'herbiedingen',
+      'reverse',
+      'vierde-kleur',
+    ],
   },
   {
     nummer: 3,
@@ -195,18 +208,59 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
     });
   }
 
-  const disabled = new Set(profiel.disabledRuleIds ?? []);
-  if (
-    isActief('opening-1sa') &&
-    !disabled.has('opening-1sa-15-17') &&
-    !disabled.has('opening-1sa-12-14')
-  ) {
+  const actieve1saRangeFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'opening-1sa-range' && isActief(f.id)
+  );
+  if (actieve1saRangeFamilies.length > 1) {
     conflicten.push({
       id: 'conflict-1sa-ranges',
       titel: 'Dubbele 1SA-openingsrange actief (12–14 én 15–17 HCP)',
-      uitleg:
-        'Zowel de sterke 1SA (15–17 HCP) als de zwakke 1SA (12–14 HCP) staan actief zonder uitschakeling in disabledRuleIds.',
-      betrokkenFamilies: ['opening-1sa'],
+      uitleg: `Meerdere exclusieve 1SA-ranges staan tegelijk actief (${actieve1saRangeFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige 1SA-puntenrange.`,
+      betrokkenFamilies: actieve1saRangeFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveStayman1saFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'stayman-1sa' && isActief(f.id)
+  );
+  if (actieveStayman1saFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-stayman-1sa',
+      titel: 'Conflict bij 2♣ na 1SA: Klassiek Stayman én Puppet Stayman tegelijk actief',
+      uitleg: `Meerdere exclusieve 1SA-Staymanvarianten staan tegelijk actief (${actieveStayman1saFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige afspraak voor 2♣ na 1SA.`,
+      betrokkenFamilies: actieveStayman1saFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveStayman2saFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'stayman-2sa' && isActief(f.id)
+  );
+  if (actieveStayman2saFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-stayman-2sa',
+      titel: 'Conflict bij 3♣ na 2SA: Klassiek 2SA Stayman én Niemeijer tegelijk actief',
+      uitleg: `Meerdere exclusieve 2SA-Staymanvarianten staan tegelijk actief (${actieveStayman2saFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige afspraak voor 3♣ na 2SA.`,
+      betrokkenFamilies: actieveStayman2saFamilies.map((f) => f.id),
+    });
+  }
+
+  const actieveMinorTransferFamilies = alleFamilies.filter(
+    (f) => f.exclusieveGroep === 'minor-transfers-1sa' && isActief(f.id)
+  );
+  if (actieveMinorTransferFamilies.length > 1) {
+    conflicten.push({
+      id: 'conflict-minor-transfers-1sa',
+      titel: 'Conflict bij lage-kleur-transfers na 1SA: meerdere varianten tegelijk actief',
+      uitleg: `Meerdere exclusieve minor-transfervarianten na 1SA staan tegelijk actief (${actieveMinorTransferFamilies
+        .map((f) => resolveBiedTekst(f.naam))
+        .join(', ')}). Kies één eenduidige afspraak voor 2♠/2SA/3♣ na 1SA.`,
+      betrokkenFamilies: actieveMinorTransferFamilies.map((f) => f.id),
     });
   }
 
@@ -548,7 +602,7 @@ export function ConventionManagerView({
   // Custom regel formulier state
   const [customId, setCustomId] = useState<string>('');
   const [customNaam, setCustomNaam] = useState<string>('');
-  const [customFamilieId, setCustomFamilieId] = useState<string>('opening-1sa');
+  const [customFamilieId, setCustomFamilieId] = useState<string>('opening-1sa-15-17');
   const [customBiedFase, setCustomBiedFase] = useState<BiedRegel['biedFase']>('opening');
   const [customBod, setCustomBod] = useState<string>('2D');
   const [customPrioriteit, setCustomPrioriteit] = useState<string>('85');
@@ -1072,9 +1126,14 @@ export function ConventionManagerView({
           />
         )}
 
-        {/* Rustige systeemkaarten */}
-        <div className="grid grid-cols-1 gap-4 print:hidden">
-          {alleBeschikbareSystemen.map((profiel) => {
+        {/* Rustige systeemkaarten: primaire Nederlandse & eigen systemen eerst, internationale sjablonen daaronder */}
+        {(() => {
+          const isSecundairSysteem = (p: BiedSysteemProfiel): boolean =>
+            p.categorie === 'internationaal' || p.secundair === true;
+          const primaireSystemen = alleBeschikbareSystemen.filter((p) => !isSecundairSysteem(p));
+          const secundaireSystemen = alleBeschikbareSystemen.filter((p) => isSecundairSysteem(p));
+
+          const renderSysteemKaart = (profiel: BiedSysteemProfiel) => {
             const kar = berekenSysteemKarakteristiek(profiel, taal);
             const isStandaard = kar.isStandaard;
             const actiefVoorNZ = systeemIdNZ === profiel.id;
@@ -1255,8 +1314,33 @@ export function ConventionManagerView({
                 )}
               </article>
             );
-          })}
-        </div>
+          };
+
+          return (
+            <>
+              <div
+                data-testid="sectie-primaire-systemen"
+                className="grid grid-cols-1 gap-4 print:hidden"
+              >
+                {primaireSystemen.map(renderSysteemKaart)}
+              </div>
+
+              {secundaireSystemen.length > 0 && (
+                <section
+                  data-testid="sectie-internationale-systemen"
+                  className="space-y-3 pt-2 print:hidden"
+                >
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    {t('biedsysteem.overigeInternationaleSystemen')}
+                  </h3>
+                  <div className="grid grid-cols-1 gap-4">
+                    {secundaireSystemen.map(renderSysteemKaart)}
+                  </div>
+                </section>
+              )}
+            </>
+          );
+        })()}
       </div>
     );
   }

@@ -1072,13 +1072,13 @@ function pasOptiesToeOpJsonSysteem(
 
   if (opties.saMinHcp !== undefined) {
     if (opties.saMinHcp <= 12) {
-      disabledSet.add('opening-1sa-15-17');
-      disabledSet.delete('opening-1sa-12-14');
+      actieveFamilies['opening-1sa-15-17'] = false;
+      actieveFamilies['opening-1sa-12-14'] = true;
       disabledSet.add('rebid-opener-1sa-12-14');
       disabledSet.delete('rebid-opener-1sa-15-17');
     } else if (opties.saMinHcp >= 15) {
-      disabledSet.add('opening-1sa-12-14');
-      disabledSet.delete('opening-1sa-15-17');
+      actieveFamilies['opening-1sa-12-14'] = false;
+      actieveFamilies['opening-1sa-15-17'] = true;
       disabledSet.add('rebid-opener-1sa-15-17');
       disabledSet.delete('rebid-opener-1sa-12-14');
     }
@@ -1106,9 +1106,18 @@ function bridgeBiedSysteemDefinitieNaarJson(
 
   for (const fam of systeem.families) {
     if (fam.id === '1sa_antwoorden') {
-      actieveFamilies['stayman'] = fam.ingeschakeld;
+      if (fam.ingeschakeld) {
+        if (!actieveFamilies['puppet-stayman-1sa']) {
+          actieveFamilies['stayman-klassiek'] = true;
+        }
+      } else {
+        actieveFamilies['stayman-klassiek'] = false;
+        actieveFamilies['puppet-stayman-1sa'] = false;
+      }
       actieveFamilies['jacoby-transfers'] = fam.ingeschakeld;
-    } else if (fam.id === 'stayman' || fam.id === 'jacoby-transfers') {
+    } else if (fam.id === 'stayman') {
+      actieveFamilies['stayman-klassiek'] = fam.ingeschakeld;
+    } else if (fam.id === 'stayman-klassiek' || fam.id === 'puppet-stayman-1sa' || fam.id === 'jacoby-transfers' || fam.id === 'texas-transfers') {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id === 'tweekleuren' || fam.id === 'muiderberg') {
       actieveFamilies['muiderberg'] = fam.ingeschakeld;

@@ -138,6 +138,8 @@ export interface BiedSysteem {
   beschrijving?: BiedTekstVeld;
   versie?: string;
   auteur?: string;
+  categorie?: string;
+  secundair?: boolean;
   ingebouwd: boolean;
   bronSysteemId?: string;
   isStandaard?: boolean;

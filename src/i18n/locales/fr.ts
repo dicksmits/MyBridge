@@ -38,6 +38,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     overzichtTitel: 'Systèmes d\'enchères',
     overzichtSubtitel: 'Gérez les systèmes standards et personnalisés, configurez les paires NS/EO et consultez la feuille de conventions.',
     standaardSystemen: 'Systèmes standards (Modèles)',
+    overigeInternationaleSystemen: 'Autres / Systèmes standards internationaux',
     eigenSystemen: 'Systèmes personnalisés',
     standaardBadge: 'Standard',
     eigenBadge: 'Système personnalisé',

@@ -7,25 +7,104 @@
     "standaardActief": true
   },
   {
-    "id": "opening-1sa",
-    "naam": "Opening 1 Sans Atout",
-    "beschrijving": "Evenwichtige openingen op 1SA (15-17 HCP of 12-14 HCP)",
+    "id": "opening-1sa-15-17",
+    "naam": "Sterke 1SA Opening (15–17 HCP)",
+    "beschrijving": "Evenwichtige 1SA-opening (15-17 HCP) met keuze om wel of niet met een 5-kaart hoog te openen",
+    "categorie": "openings",
+    "exclusieveGroep": "opening-1sa-range",
+    "standaardActief": true,
+    "opties": {
+      "vijfKaartHoog": {
+        "label": "5-kaart hoog toegestaan in 1SA",
+        "keuzes": ["ja", "nee"],
+        "standaard": "ja"
+      }
+    }
+  },
+  {
+    "id": "opening-1sa-12-14",
+    "naam": "Zwakke 1SA Opening (12–14 HCP)",
+    "beschrijving": "Evenwichtige zwakke 1SA-opening met 12-14 HCP (o.a. ACOL)",
+    "categorie": "openings",
+    "exclusieveGroep": "opening-1sa-range",
+    "standaardActief": false
+  },
+  {
+    "id": "stayman-klassiek",
+    "naam": "Klassiek Stayman 2♣ na 1SA",
+    "beschrijving": "2♣ vraag naar 4-kaart hoog (2♦ = geen 4-kaart, 2♥ = 4+ ♥, 2♠ = 4+ ♠) incl. inviterende en mancheforcing vervolgen",
+    "categorie": "conventions",
+    "exclusieveGroep": "stayman-1sa",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-stayman-1sa",
+    "naam": "Puppet Stayman 2♣ na 1SA",
+    "beschrijving": "2♣ vraag naar 4- of 5-kaart hoog: 2♦ (alert) = minstens één 4-kaart hoog, 2♥/2♠ = 5-kaart, 2SA = geen 4/5-kaart hoog",
+    "categorie": "conventions",
+    "exclusieveGroep": "stayman-1sa",
+    "standaardActief": false
+  },
+  {
+    "id": "opening-2sa",
+    "naam": "2SA Opening (20–22 HCP) & Transfers",
+    "beschrijving": "Evenwichtige 2SA-opening (20-22 HCP) met 3♦/3♥ Jacoby Transfers naar ♥/♠",
     "categorie": "openings",
     "standaardActief": true
   },
   {
-    "id": "stayman",
-    "naam": "Stayman Conventie",
-    "beschrijving": "2♣ Vraag om een 4-kaart hoog na partner's 1SA opening",
+    "id": "stayman-2sa-klassiek",
+    "naam": "Klassiek Stayman 3♣ na 2SA",
+    "beschrijving": "3♣ vraag naar 4-kaart hoog na 2SA (3♦ = geen 4-kaart, 3♥ = 4+ ♥, 3♠ = 4+ ♠)",
+    "categorie": "conventions",
+    "exclusieveGroep": "stayman-2sa",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-2sa",
+    "naam": "Niemeijer 3♣ na 2SA",
+    "beschrijving": "3♣ vraag naar 4- of 5-kaart hoog na 2SA: 3♦ (alert) = 4-kaart hoog (3♥/3♠/4♦ vervolgen), 3♥/3♠ = 5-kaart, 3SA = geen 4/5-kaart hoog",
+    "categorie": "conventions",
+    "exclusieveGroep": "stayman-2sa",
+    "standaardActief": false
+  },
+  {
+    "id": "jacoby-transfers",
+    "naam": "Jacoby Transfers (2♦/2♥) & Super-Accept",
+    "beschrijving": "2♦/2♥ transfers naar ♥/♠ na 1SA inclusief super-accept (3♥/3♠ met 4-kaart steun en 17 HCP) en vervolgen",
     "categorie": "conventions",
     "standaardActief": true
   },
   {
-    "id": "jacoby-transfers",
-    "naam": "Jacoby Transfers",
-    "beschrijving": "2♦ en 2♥ transfers naar resp. harten en schoppen na 1SA opening",
+    "id": "texas-transfers",
+    "naam": "Texas Transfers (4♦/4♥ na 1SA & 2SA)",
+    "beschrijving": "Optionele directe manchetransfers 4♦ (→ 4♥) en 4♥ (→ 4♠) met 6+ kaart hoog na 1SA of 2SA",
     "categorie": "conventions",
+    "standaardActief": false
+  },
+  {
+    "id": "minor-transfers-uit",
+    "naam": "Minor Transfers Uit (Natuurlijk)",
+    "beschrijving": "Natuurlijke 2SA-invite (8-9 HCP) en natuurlijke inviterende 3♣/3♦ (6-kaart, 8-9 HCP) na 1SA",
+    "categorie": "conventions",
+    "exclusieveGroep": "minor-transfers-1sa",
     "standaardActief": true
+  },
+  {
+    "id": "minor-transfers-2s-3c",
+    "naam": "Minor Transfers (2♠→3♣ / 3♣→3♦)",
+    "beschrijving": "2♠ (→ 3♣) en 3♣ (→ 3♦) transfers voor zwakke of sleminviterende 6+ klaveren/ruiten, terwijl 2SA natuurlijk inviterend blijft",
+    "categorie": "conventions",
+    "exclusieveGroep": "minor-transfers-1sa",
+    "standaardActief": false
+  },
+  {
+    "id": "minor-transfers-four-suit",
+    "naam": "Four-Suit Transfers (2♠→3♣ / 2SA→3♦)",
+    "beschrijving": "2♠ (→ 3♣) en 2SA (→ 3♦) transfers naar lage kleuren na 1SA",
+    "categorie": "conventions",
+    "exclusieveGroep": "minor-transfers-1sa",
+    "standaardActief": false
   },
   {
     "id": "zwakke-twee",

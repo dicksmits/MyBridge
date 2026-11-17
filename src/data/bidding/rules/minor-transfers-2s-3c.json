@@ -1,0 +1,100 @@
+[
+  {
+    "id": "minor-2s3c-2s-naar-3c",
+    "naam": "2♠ Transfer naar 3♣ (zwak of sleminviterend)",
+    "beschrijving": "2♠ (alert): transfer naar 3♣ met zwakke 6+ klaveren (0-7 HCP) of sleminviterende hand (15+ HCP)",
+    "familieId": "minor-transfers-2s-3c",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 0, "max": 7 } },
+        { "hcp": { "min": 15, "max": 37 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-2s3c-opener-3c",
+    "naam": "Openaar verplicht 3♣ na 2♠ minor transfer",
+    "beschrijving": "Openaar voert verplichte transfer uit naar 3♣ na 1SA - 2♠",
+    "familieId": "minor-transfers-2s-3c",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2S(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-2s3c-3c-naar-3d",
+    "naam": "3♣ Transfer naar 3♦ (zwak of sleminviterend)",
+    "beschrijving": "3♣ (alert): transfer naar 3♦ met zwakke 6+ ruiten (0-7 HCP) of sleminviterende hand (15+ HCP)",
+    "familieId": "minor-transfers-2s-3c",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 0, "max": 7 } },
+        { "hcp": { "min": 15, "max": 37 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-2s3c-opener-3d",
+    "naam": "Openaar verplicht 3♦ na 3♣ minor transfer",
+    "beschrijving": "Openaar voert verplichte transfer uit naar 3♦ na 1SA - 3♣",
+    "familieId": "minor-transfers-2s-3c",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-2s3c-antw-na-3c-pas",
+    "naam": "Antwoorder Pas op 3♣ (zwakke 6+ ♣)",
+    "beschrijving": "Antwoorder past op 3♣ met zwakke hand (0-7 HCP)",
+    "familieId": "minor-transfers-2s-3c",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2S-PAS-3C(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "minor-2s3c-antw-na-3d-pas",
+    "naam": "Antwoorder Pas op 3♦ (zwakke 6+ ♦)",
+    "beschrijving": "Antwoorder past op 3♦ met zwakke hand (0-7 HCP)",
+    "familieId": "minor-transfers-2s-3c",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

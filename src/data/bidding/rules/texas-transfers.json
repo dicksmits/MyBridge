@@ -1,0 +1,98 @@
+[
+  {
+    "id": "texas-1sa-4d-harten",
+    "naam": "Texas Transfer 4♦ naar 4♥ na 1SA",
+    "beschrijving": "Texas 4♦ (alert): directe manchetransfer naar 4♥ met 6+ kaart harten",
+    "familieId": "texas-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "texas-1sa-4h-schoppen",
+    "naam": "Texas Transfer 4♥ naar 4♠ na 1SA",
+    "beschrijving": "Texas 4♥ (alert): directe manchetransfer naar 4♠ met 6+ kaart schoppen",
+    "familieId": "texas-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "texas-2sa-4d-harten",
+    "naam": "Texas Transfer 4♦ naar 4♥ na 2SA",
+    "beschrijving": "Texas 4♦ (alert): directe manchetransfer naar 4♥ met 6+ kaart harten na 2SA",
+    "familieId": "texas-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 4, "max": 11 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "texas-2sa-4h-schoppen",
+    "naam": "Texas Transfer 4♥ naar 4♠ na 2SA",
+    "beschrijving": "Texas 4♥ (alert): directe manchetransfer naar 4♠ met 6+ kaart schoppen na 2SA",
+    "familieId": "texas-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 4, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-texas-4h",
+    "naam": "Openaar verplicht 4♥ na Texas 4♦",
+    "beschrijving": "Openaar voert verplichte Texas Transfer uit naar 4♥",
+    "familieId": "texas-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)-PAS-(4R|4D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-texas-4s",
+    "naam": "Openaar verplicht 4♠ na Texas 4♥",
+    "beschrijving": "Openaar voert verplichte Texas Transfer uit naar 4♠",
+    "familieId": "texas-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)-PAS-4H(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

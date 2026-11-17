@@ -32,6 +32,7 @@ export const nlVertalingen = {
     overzichtTitel: 'Biedsystemen',
     overzichtSubtitel: 'Beheer standaard- en eigen biedsystemen, stel paarprofielen in en open de WBF/NBB-systeemkaart.',
     standaardSystemen: 'Standaardsystemen (Sjablonen)',
+    overigeInternationaleSystemen: 'Overige / Internationale standaardsystemen',
     eigenSystemen: 'Eigen systemen',
     standaardBadge: 'Standaard',
     eigenBadge: 'Eigen systeem',

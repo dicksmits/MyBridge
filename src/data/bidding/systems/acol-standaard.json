@@ -2,14 +2,25 @@
   "id": "acol-standaard",
   "naam": "ACOL Standaard",
   "beschrijving": "Britse Acol standaard met zwakke 1SA (12-14 HCP) en 4-kaart hoog",
+  "categorie": "internationaal",
+  "secundair": true,
   "versie": "1.0",
   "auteur": "ACOL / MyBridge",
   "ingebouwd": true,
   "actieveFamilies": {
     "opening-1-kleur": true,
-    "opening-1sa": true,
-    "stayman": true,
+    "opening-1sa-15-17": false,
+    "opening-1sa-12-14": true,
+    "stayman-klassiek": true,
+    "puppet-stayman-1sa": false,
+    "opening-2sa": true,
+    "stayman-2sa-klassiek": true,
+    "niemeijer-2sa": false,
     "jacoby-transfers": true,
+    "texas-transfers": false,
+    "minor-transfers-uit": true,
+    "minor-transfers-2s-3c": false,
+    "minor-transfers-four-suit": false,
     "zwakke-twee": true,
     "zwakke-twee-5-6-ogust": false,
     "muiderberg": false,
@@ -31,5 +42,5 @@
     "kwantitatief-4sa": true,
     "gemengde-cuebids": true
   },
-  "disabledRuleIds": ["opening-1sa-15-17", "rebid-opener-1sa-12-14"]
+  "disabledRuleIds": ["rebid-opener-1sa-12-14"]
 }

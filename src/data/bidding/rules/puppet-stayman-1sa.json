@@ -1,0 +1,314 @@
+[
+  {
+    "id": "puppet-1sa-2c",
+    "naam": "Puppet Stayman 2♣ na 1SA",
+    "beschrijving": "Puppet Stayman 2♣: vraagt na 1SA naar 4- of 5-kaart hoog (10+ HCP, mancheforcing)",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 } } },
+        { "kleurLengte": { "schoppen": { "min": 3 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-2h",
+    "naam": "Puppet Stayman 1SA: 2♥ (5-kaart ♥)",
+    "beschrijving": "Openaar toont een 5-kaart harten na 1SA - 2♣ Puppet Stayman",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-2s",
+    "naam": "Puppet Stayman 1SA: 2♠ (5-kaart ♠)",
+    "beschrijving": "Openaar toont een 5-kaart schoppen na 1SA - 2♣ Puppet Stayman",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-2d",
+    "naam": "Puppet Stayman 1SA: 2♦ (minstens één 4-kaart hoog)",
+    "beschrijving": "2♦ (alert): minstens één 4-kaart hoog, geen 5-kaart hoog",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-2sa",
+    "naam": "Puppet Stayman 1SA: 2SA (geen 4- of 5-kaart hoog)",
+    "beschrijving": "Openaar ontkent zowel een 4-kaart als een 5-kaart hoog",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-na-2d-3d",
+    "naam": "Puppet Stayman 1SA na 2♦: 3♦ (beide 4-kaarten hoog)",
+    "beschrijving": "3♦ (alert): antwoorder toont beide 4-kaarten hoog (mancheforcing)",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-na-2d-2h",
+    "naam": "Puppet Stayman 1SA na 2♦: 2♥ (toont 4♠, ontkent 4♥)",
+    "beschrijving": "2♥ (alert): antwoorder toont 4-kaart schoppen en ontkent 4-kaart harten",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-na-2d-2s",
+    "naam": "Puppet Stayman 1SA na 2♦: 2♠ (toont 4♥, ontkent 4♠)",
+    "beschrijving": "2♠ (alert): antwoorder toont 4-kaart harten en ontkent 4-kaart schoppen",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-na-2d-3sa",
+    "naam": "Puppet Stayman 1SA na 2♦: 3SA (geen 4-kaart hoog)",
+    "beschrijving": "Antwoorder heeft alleen een 3-kaart hoog (op zoek naar 5-kaart) en biedt 3SA",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-na-2h-4s",
+    "naam": "Puppet Stayman 1SA: 4♠ na 2♦ - 2♥",
+    "beschrijving": "Openaar sluit aan in 4♠ met 4-kaart schoppensteun",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-na-2h-3sa",
+    "naam": "Puppet Stayman 1SA: 3SA na 2♦ - 2♥",
+    "beschrijving": "Openaar corrigeert naar 3SA zonder 4-kaart schoppen",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-na-2s-4h",
+    "naam": "Puppet Stayman 1SA: 4♥ na 2♦ - 2♠",
+    "beschrijving": "Openaar sluit aan in 4♥ met 4-kaart hartensteun",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-na-2s-3sa",
+    "naam": "Puppet Stayman 1SA: 3SA na 2♦ - 2♠",
+    "beschrijving": "Openaar corrigeert naar 3SA zonder 4-kaart harten",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-na-3d-4h",
+    "naam": "Puppet Stayman 1SA: 4♥ na 2♦ - 3♦",
+    "beschrijving": "Openaar kiest 4♥ fit na 3♦ (beide 4-kaarten hoog)",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-opener-na-3d-4s",
+    "naam": "Puppet Stayman 1SA: 4♠ na 2♦ - 3♦",
+    "beschrijving": "Openaar kiest 4♠ fit na 3♦ (beide 4-kaarten hoog)",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-antw-na-2h-4h",
+    "naam": "Puppet Stayman 1SA: 4♥ na 5-kaart 2♥",
+    "beschrijving": "Antwoorder steunt openaar's 5-kaart ♥ naar 4♥ met 3+ ♥",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-antw-na-2h-3sa",
+    "naam": "Puppet Stayman 1SA: 3SA na 5-kaart 2♥",
+    "beschrijving": "Antwoorder biedt 3SA zonder 3-kaart ♥ steun",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-antw-na-2s-4s",
+    "naam": "Puppet Stayman 1SA: 4♠ na 5-kaart 2♠",
+    "beschrijving": "Antwoorder steunt openaar's 5-kaart ♠ naar 4♠ met 3+ ♠",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-antw-na-2s-3sa",
+    "naam": "Puppet Stayman 1SA: 3SA na 5-kaart 2♠",
+    "beschrijving": "Antwoorder biedt 3SA zonder 3-kaart ♠ steun",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "puppet-1sa-antw-na-2sa-3sa",
+    "naam": "Puppet Stayman 1SA: 3SA na 2SA",
+    "beschrijving": "Antwoorder sluit af in 3SA wanneer openaar geen 4- of 5-kaart hoog heeft",
+    "familieId": "puppet-stayman-1sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

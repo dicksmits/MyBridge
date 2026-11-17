@@ -1,0 +1,95 @@
+[
+  {
+    "id": "opening-1sa-12-14",
+    "naam": "1SA Opening (12-14 HCP)",
+    "beschrijving": "Zwakke 1SA: evenwichtige hand (4333, 4432, 5332) met 12 tot 14 HCP",
+    "familieId": "opening-1sa-12-14",
+    "biedFase": "opening",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "schoppen": { "max": 4 }, "harten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-12-14-3sa-manche",
+    "naam": "3SA na zwakke 1SA (Manche)",
+    "beschrijving": "Direct naar 3SA na zwakke 1SA (13-15 HCP evenwichtig)",
+    "familieId": "opening-1sa-12-14",
+    "biedFase": "antwoord",
+    "prioriteit": 70,
+    "condities": {
+      "hcp": { "min": 13, "max": 15 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-12-14-2sa-invite",
+    "naam": "2SA Inviterend na zwakke 1SA",
+    "beschrijving": "Inviterend 2SA na zwakke 1SA opening (11-12 HCP)",
+    "familieId": "opening-1sa-12-14",
+    "biedFase": "antwoord",
+    "prioriteit": 68,
+    "condities": {
+      "hcp": { "min": 11, "max": 12 },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-12-14-pas",
+    "naam": "Pas na zwakke 1SA",
+    "beschrijving": "Pas na zwakke 1SA (< 11 HCP zonder transfer)",
+    "familieId": "opening-1sa-12-14",
+    "biedFase": "antwoord",
+    "prioriteit": 60,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-1sa-12-14-na-2sa-accept",
+    "naam": "Openaar 3SA na 2SA-invite (zwakke 1SA)",
+    "beschrijving": "Openaar accepteert 2SA-invite met 13-14 HCP",
+    "familieId": "opening-1sa-12-14",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 13, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-1sa-12-14-na-2sa-pas",
+    "naam": "Openaar Pas op 2SA-invite (zwakke 1SA)",
+    "beschrijving": "Openaar past op 2SA-invite met minimum 12 HCP",
+    "familieId": "opening-1sa-12-14",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 12 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

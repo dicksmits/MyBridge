@@ -228,5 +228,11 @@ Status: actief
 Bron: sessie 147
 Besluit: In `preempts-agressief.json` hebben 4-openingen niet-kwetsbaar met 7-kaart een extra onderscheid (`verliezers <= 5` of `10 HCP`), terwijl 7-kaart `5–9 HCP` met 6 verliezers op 3-niveau opent.
 Reden: voorkomt dat NV 4-openingen alle 7-kaart 3-openingen verdringen en sluit aan bij de Regel van 3.
+
+### ENG-S148-1
+Status: actief
+Bron: sessie 148
+Besluit: `opening-2sa` kreeg prioriteit `96` (boven `opening-2c-sterk` `95`) en `jacoby-transfer-*` prioriteit `92` (boven `minor-transfers-*` `91` en `gerber` `90`).
+Reden: 20–22 HCP evenwichtig opent correct `2SA` en 5-kaart hoog behoudt voorrang.
 <!-- END GENERATED DECISIONS -->
 

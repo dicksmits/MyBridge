@@ -63,7 +63,7 @@ export function ConventieJsonEditor({
   // Regel-formulier state
   const [regelId, setRegelId] = useState<string>('');
   const [regelFamilieId, setRegelFamilieId] = useState<string>(
-    customFamilies[0]?.id ?? alleFamilies[0]?.id ?? 'opening-1sa'
+    customFamilies[0]?.id ?? alleFamilies[0]?.id ?? 'opening-1sa-15-17'
   );
   const [regelFase, setRegelFase] = useState<BiedRegel['biedFase']>('opening');
   const [regelPatroon, setRegelPatroon] = useState<string>('^(PAS(-PAS)*)?$');

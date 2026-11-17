@@ -32,6 +32,18 @@ import avarelliData from './rules/avarelli.json';
 import gerberData from './rules/gerber.json';
 import preemptsNormaalData from './rules/preempts-normaal.json';
 import preemptsAgressiefData from './rules/preempts-agressief.json';
+import opening1sa1517Data from './rules/opening-1sa-15-17.json';
+import opening1sa1214Data from './rules/opening-1sa-12-14.json';
+import staymanKlassiekData from './rules/stayman-klassiek.json';
+import puppetStayman1saData from './rules/puppet-stayman-1sa.json';
+import opening2saData from './rules/opening-2sa.json';
+import stayman2saKlassiekData from './rules/stayman-2sa-klassiek.json';
+import niemeijer2saData from './rules/niemeijer-2sa.json';
+import minorTransfersUitData from './rules/minor-transfers-uit.json';
+import minorTransfers2s3cData from './rules/minor-transfers-2s-3c.json';
+import minorTransfersFourSuitData from './rules/minor-transfers-four-suit.json';
+import jacobyTransfersData from './rules/jacoby-transfers.json';
+import texasTransfersData from './rules/texas-transfers.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -71,6 +83,18 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(gerberData as BiedRegel[]),
   ...(preemptsNormaalData as BiedRegel[]),
   ...(preemptsAgressiefData as BiedRegel[]),
+  ...(opening1sa1517Data as BiedRegel[]),
+  ...(opening1sa1214Data as BiedRegel[]),
+  ...(staymanKlassiekData as BiedRegel[]),
+  ...(puppetStayman1saData as BiedRegel[]),
+  ...(opening2saData as BiedRegel[]),
+  ...(stayman2saKlassiekData as BiedRegel[]),
+  ...(niemeijer2saData as BiedRegel[]),
+  ...(minorTransfersUitData as BiedRegel[]),
+  ...(minorTransfers2s3cData as BiedRegel[]),
+  ...(minorTransfersFourSuitData as BiedRegel[]),
+  ...(jacobyTransfersData as BiedRegel[]),
+  ...(texasTransfersData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

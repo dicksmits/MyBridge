@@ -1,0 +1,284 @@
+[
+  {
+    "id": "jacoby-transfer-2d-harten",
+    "naam": "Jacoby Transfer 2♦ naar Harten",
+    "beschrijving": "Transfer naar harten met 5+ harten na 1SA opening",
+    "familieId": "jacoby-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "jacoby-transfer-2h-schoppen",
+    "naam": "Jacoby Transfer 2♥ naar Schoppen",
+    "beschrijving": "Transfer naar schoppen met 5+ schoppen na 1SA opening",
+    "familieId": "jacoby-transfers",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-superaccept-3h",
+    "naam": "Opener Super-Accept 3♥ na Jacoby 2♦",
+    "beschrijving": "Opener springt naar 3♥ met 4+ hartensteun en maximum (17+ HCP)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 17, "max": 18 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-superaccept-3s",
+    "naam": "Opener Super-Accept 3♠ na Jacoby 2♥",
+    "beschrijving": "Opener springt naar 3♠ met 4+ schoppensteun en maximum (17+ HCP)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 17, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2h",
+    "naam": "Opener accepteert Jacoby Transfer naar 2♥",
+    "beschrijving": "Opener voert verplichte transfer uit naar 2♥ na partner's 2♦",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2s",
+    "naam": "Opener accepteert Jacoby Transfer naar 2♠",
+    "beschrijving": "Opener voert verplichte transfer uit naar 2♠ na partner's 2♥",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-4h",
+    "naam": "Antwoorder 4♥ na Jacoby 2♥ (6+ ♥, manche)",
+    "beschrijving": "Antwoorder biedt manche 4♥ met 6+ harten en 10+ HCP",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-3sa",
+    "naam": "Antwoorder 3SA na Jacoby 2♥ (5 ♥, manche)",
+    "beschrijving": "Antwoorder biedt 3SA met 5-kaart harten en 10+ HCP",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "min": 5, "max": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-3h",
+    "naam": "Antwoorder 3♥ na Jacoby 2♥ (6+ ♥, inviterend)",
+    "beschrijving": "Antwoorder inviteert met 3♥ (8-9 HCP, 6+ harten)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-2sa",
+    "naam": "Antwoorder 2SA na Jacoby 2♥ (5 ♥, inviterend)",
+    "beschrijving": "Antwoorder inviteert met 2SA (8-9 HCP, 5-kaart harten)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "harten": { "min": 5, "max": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-pas",
+    "naam": "Antwoorder Pas na Jacoby 2♥ (zwak)",
+    "beschrijving": "Antwoorder past op 2♥ met zwakke hand (0-7 HCP)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-4s",
+    "naam": "Antwoorder 4♠ na Jacoby 2♠ (6+ ♠, manche)",
+    "beschrijving": "Antwoorder biedt manche 4♠ met 6+ schoppen en 10+ HCP",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-3sa",
+    "naam": "Antwoorder 3SA na Jacoby 2♠ (5 ♠, manche)",
+    "beschrijving": "Antwoorder biedt 3SA met 5-kaart schoppen en 10+ HCP",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 5, "max": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-3s",
+    "naam": "Antwoorder 3♠ na Jacoby 2♠ (6+ ♠, inviterend)",
+    "beschrijving": "Antwoorder inviteert met 3♠ (8-9 HCP, 6+ schoppen)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-2sa",
+    "naam": "Antwoorder 2SA na Jacoby 2♠ (5 ♠, inviterend)",
+    "beschrijving": "Antwoorder inviteert met 2SA (8-9 HCP, 5-kaart schoppen)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 5, "max": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-pas",
+    "naam": "Antwoorder Pas na Jacoby 2♠ (zwak)",
+    "beschrijving": "Antwoorder past op 2♠ met zwakke hand (0-7 HCP)",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-superaccept-3h-4h",
+    "naam": "Antwoorder 4♥ na Super-Accept 3♥",
+    "beschrijving": "Antwoorder aanvaardt super-accept 3♥ naar 4♥ met 6+ HCP",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-superaccept-3s-4s",
+    "naam": "Antwoorder 4♠ na Super-Accept 3♠",
+    "beschrijving": "Antwoorder aanvaardt super-accept 3♠ naar 4♠ met 6+ HCP",
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

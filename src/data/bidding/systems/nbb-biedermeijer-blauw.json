@@ -7,9 +7,18 @@
   "ingebouwd": true,
   "actieveFamilies": {
     "opening-1-kleur": true,
-    "opening-1sa": true,
-    "stayman": true,
+    "opening-1sa-15-17": true,
+    "opening-1sa-12-14": false,
+    "stayman-klassiek": true,
+    "puppet-stayman-1sa": false,
+    "opening-2sa": true,
+    "stayman-2sa-klassiek": true,
+    "niemeijer-2sa": false,
     "jacoby-transfers": true,
+    "texas-transfers": false,
+    "minor-transfers-uit": true,
+    "minor-transfers-2s-3c": false,
+    "minor-transfers-four-suit": false,
     "zwakke-twee": true,
     "zwakke-twee-5-6-ogust": false,
     "muiderberg": false,
@@ -32,9 +41,12 @@
     "gemengde-cuebids": true
   },
   "familieKeuzes": {
+    "opening-1sa-15-17": {
+      "vijfKaartHoog": "ja"
+    },
     "rkcb": {
       "variant": "1430"
     }
   },
-  "disabledRuleIds": ["opening-1sa-12-14", "rebid-opener-1sa-15-17", "opening-1s-4krt", "opening-1h-4krt"]
+  "disabledRuleIds": ["rebid-opener-1sa-15-17", "opening-1s-4krt", "opening-1h-4krt"]
 }
