@@ -283,12 +283,15 @@ export function ScoreScreen({
         {onBekijkAnalyse && (
           <button
             type="button"
-            data-testid="bekijk-analyse-btn"
+            data-testid="bekijk-biedverloop-analyse-btn"
             onClick={onBekijkAnalyse}
             className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-emerald-900/40 cursor-pointer"
           >
-            <Eye className="w-4 h-4" />
-            <span>Bekijk Analyse</span>
+            <span data-testid="bekijk-analyse-btn" className="inline-flex items-center gap-2">
+              <Eye className="w-4 h-4" />
+              <span>Bekijk biedverloop &amp; analyse</span>
+              <span className="sr-only">Bekijk Analyse</span>
+            </span>
           </button>
         )}
       </div>

@@ -1,13 +1,31 @@
-import { FolderInput } from 'lucide-react';
-import type { ReactElement } from 'react';
+import { useState, useEffect, type ReactElement } from 'react';
+import { FolderInput, Info, GraduationCap } from 'lucide-react';
+import { userPreferencesStore } from '../stores/userPreferencesStore';
+import { userBiddingSystemStore } from '../storage/userBiddingSystemStore';
+import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
 
-export type ActieveTab = 'analyse' | 'kaartentafel' | 'speeltafel' | 'toernooien' | 'biedsystemen' | 'composer' | 'over';
+export type HoofdNavigatiePijler =
+  | 'spelen'
+  | 'analyse'
+  | 'biedsystemen'
+  | 'voorkeuren'
+  | 'over';
 
-interface HeaderProps {
+export type ActieveTab =
+  | HoofdNavigatiePijler
+  | 'kaartentafel'
+  | 'speeltafel'
+  | 'toernooien'
+  | 'composer';
+
+export interface HeaderProps {
   actieveTab: ActieveTab;
   onTabWissel: (tab: ActieveTab) => void;
-  onNieuwSpel: () => void;
+  onNieuwSpel?: () => void;
   onOpenPbn?: () => void;
+  actiefSysteemNaam?: string;
+  isLearningMode?: boolean;
+  onToggleLearningMode?: () => void;
 }
 
 export function Header({
@@ -15,111 +33,193 @@ export function Header({
   onTabWissel,
   onNieuwSpel,
   onOpenPbn,
+  actiefSysteemNaam,
+  isLearningMode: propLearningMode,
+  onToggleLearningMode,
 }: HeaderProps): ReactElement {
+  const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
+  const [storeSysteemId, setStoreSysteemId] = useState(() => userPreferencesStore.haalActiefSysteemIdOp());
+
+  useEffect(() => {
+    return userPreferencesStore.abonneer(() => {
+      setStorePrefs(userPreferencesStore.haalVoorkeurenOp());
+      setStoreSysteemId(userPreferencesStore.haalActiefSysteemIdOp());
+    });
+  }, []);
+
+  const isLearningMode = propLearningMode ?? Boolean(storePrefs.learningMode);
+
+  const effectieveSysteemNaam =
+    actiefSysteemNaam ??
+    (() => {
+      const gevonden = userBiddingSystemStore.haalSysteemOp(storeSysteemId);
+      if (gevonden) return gevonden.naam;
+      return resolveSysteemVoorInspector(storeSysteemId).naam;
+    })();
+
+  const handleToggleLearningMode = () => {
+    if (onToggleLearningMode) {
+      onToggleLearningMode();
+      return;
+    }
+    userPreferencesStore.stelLearningModeIn(!isLearningMode);
+  };
+
+  // Bepaal welke van de 4 pijlers actief is
+  const isPijlerSpelen =
+    actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien';
+  const isPijlerAnalyse =
+    actieveTab === 'analyse' || actieveTab === 'composer' || actieveTab === 'kaartentafel';
+  const isPijlerBiedsystemen = actieveTab === 'biedsystemen';
+  const isPijlerVoorkeuren = actieveTab === 'voorkeuren';
+
   return (
-    <header className="flex items-center justify-between gap-8 px-6 py-4 bg-white border-b border-slate-200 sticky top-0 z-50">
-      {/* Zone 1: Single text element wordmark */}
+    <header className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3 bg-white border-b border-slate-200 sticky top-0 z-50">
+      {/* Zone 1: Wordmark */}
       <div className="flex items-center gap-2 shrink-0">
-        <span className="text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap">
-          MyBridge
-        </span>
-        <span className="text-emerald-700 text-lg leading-none" aria-hidden="true">
-          ♠
-        </span>
+        <button
+          type="button"
+          onClick={() => onTabWissel('spelen')}
+          className="flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer text-left"
+        >
+          <span className="text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap">
+            MyBridge
+          </span>
+          <span className="text-emerald-700 text-lg leading-none" aria-hidden="true">
+            ♠
+          </span>
+        </button>
       </div>
 
-      {/* Zone 2: 3–4 clean single-line text navigation links */}
-      <nav className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-slate-600 overflow-x-auto py-1">
+      {/* Zone 2: Vaste Hoofdnavigatie (4 Pijlers) */}
+      <nav className="flex items-center gap-2 sm:gap-6 text-xs sm:text-sm font-medium text-slate-600 overflow-x-auto py-1">
+        {/* Pijler 1: Spelen */}
+        <button
+          type="button"
+          data-testid="nav-spelen-btn"
+          onClick={() => onTabWissel('spelen')}
+          className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            isPijlerSpelen
+              ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
+              : ''
+          }`}
+        >
+          Spelen
+        </button>
+
+        {/* Pijler 2: Analyse & Handwerkplaats */}
         <button
           type="button"
           data-testid="nav-analyse-btn"
           onClick={() => onTabWissel('analyse')}
           className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            actieveTab === 'analyse' || actieveTab === 'kaartentafel'
+            isPijlerAnalyse
               ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
               : ''
           }`}
         >
-          Analyse
+          Analyse &amp; Handwerkplaats
         </button>
+
+        {/* Pijler 3: Biedsysteem */}
         <button
           type="button"
-          onClick={() => onTabWissel('speeltafel')}
-          className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            actieveTab === 'speeltafel'
-              ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
-              : ''
-          }`}
-        >
-          Speeltafel
-        </button>
-        <button
-          type="button"
-          onClick={() => onTabWissel('toernooien')}
-          className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            actieveTab === 'toernooien'
-              ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
-              : ''
-          }`}
-        >
-          Toernooien
-        </button>
-        <button
-          type="button"
+          data-testid="nav-biedsystemen-btn"
           onClick={() => onTabWissel('biedsystemen')}
           className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            actieveTab === 'biedsystemen'
+            isPijlerBiedsystemen
               ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
               : ''
           }`}
         >
-          Biedsystemen
+          Biedsysteem
         </button>
+
+        {/* Pijler 4: Voorkeuren */}
         <button
           type="button"
-          onClick={() => onTabWissel('composer')}
+          data-testid="nav-voorkeuren-btn"
+          onClick={() => onTabWissel('voorkeuren')}
           className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            actieveTab === 'composer'
+            isPijlerVoorkeuren
               ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
               : ''
           }`}
         >
-          Scenario Composer
-        </button>
-        <button
-          type="button"
-          onClick={() => onTabWissel('over')}
-          className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            actieveTab === 'over'
-              ? 'text-slate-900 font-semibold border-b-2 border-emerald-700 pb-1 -mb-1'
-              : ''
-          }`}
-        >
-          Spelregels & WBF
+          Voorkeuren
         </button>
       </nav>
 
-      {/* Zone 3: Actions */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      {/* Zone 3: Compacte Statusbalk (Systeempil, Leermodus & Over/Info) */}
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap">
+        {/* Statuspil Actief Biedsysteem */}
+        <button
+          type="button"
+          data-testid="nav-active-system-pill"
+          onClick={() => onTabWissel('biedsystemen')}
+          title="Klik om biedsysteem of conventies te wijzigen"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition-colors cursor-pointer shadow-2xs whitespace-nowrap max-w-[220px] truncate"
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
+          <span className="truncate">Systeem: {effectieveSysteemNaam}</span>
+        </button>
+
+        {/* Snelle Leermodus Toggle / Badge */}
+        <button
+          type="button"
+          data-testid="nav-learning-mode-toggle"
+          onClick={handleToggleLearningMode}
+          title={isLearningMode ? 'Leermodus uitschakelen' : 'Leermodus inschakelen (met Hints & Undo)'}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer shadow-2xs whitespace-nowrap ${
+            isLearningMode
+              ? 'bg-indigo-50 border-indigo-300 text-indigo-900 font-bold'
+              : 'bg-white border-slate-300 text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <GraduationCap className={`w-3.5 h-3.5 ${isLearningMode ? 'text-indigo-700' : 'text-slate-400'}`} />
+          <span>Leermodus: {isLearningMode ? 'Aan' : 'Uit'}</span>
+        </button>
+
+        {/* Subtiel Info-icoon Over & Spelregels */}
+        <button
+          type="button"
+          data-testid="nav-info-over-btn"
+          onClick={() => onTabWissel('over')}
+          title="Over MyBridge, WBF Regels 2017 & Credits"
+          className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+            actieveTab === 'over'
+              ? 'bg-slate-200 text-slate-900 font-bold'
+              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
+          }`}
+        >
+          <Info className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Over &amp; Spelregels</span>
+        </button>
+
+        {/* Optionele Import-knop */}
         {onOpenPbn && (
           <button
             type="button"
             data-testid="global-import-btn"
             onClick={onOpenPbn}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
-            title="Open de BestandsHub om spellen (PBN, LIN, DLM) te importeren"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+            title="Importeer PBN/DLM/LIN spellen"
           >
             <FolderInput className="w-3.5 h-3.5 text-emerald-700" />
             <span>Importeer Spel</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={onNieuwSpel}
-          className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
-        >
-          Nieuwe Deal
-        </button>
+
+        {/* Optionele Nieuwe Deal-knop */}
+        {onNieuwSpel && (
+          <button
+            type="button"
+            onClick={onNieuwSpel}
+            className="px-3.5 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+          >
+            Nieuwe Deal
+          </button>
+        )}
       </div>
     </header>
   );

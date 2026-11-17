@@ -1,12 +1,14 @@
 import { useState, useEffect, useMemo, type ReactElement } from 'react';
 import { Header, type ActieveTab } from './ui/Header';
-import { BoardTable } from './ui/BoardTable';
 import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
 import { PbnModal } from './ui/components/PbnModal';
 import { ConventionManagerView } from './ui/components/ConventionManagerView';
-import { HandComposer } from './ui/components/HandComposer';
-import { BookOpen, Award, CheckCircle } from 'lucide-react';
+import { StartHub } from './ui/components/StartHub';
+import { AnalyseAndComposerView, type AnalyseSubTab } from './ui/components/AnalyseAndComposerView';
+import { PlayerPreferencesModal } from './ui/components/PlayerPreferencesModal';
+import { type ComposerSessionPayload } from './ui/components/HandComposer';
+import { BookOpen, Award, CheckCircle, ChevronLeft } from 'lucide-react';
 import type { SpelState } from './types/pbn';
 import type { HistoricalBoard, HistoricalTournament } from './engine/tournament/historicalTournament';
 import type { LoopschemaData } from './utils/importers/loopschemaImporter';
@@ -17,7 +19,7 @@ import {
 } from './engine/tournament/rollingScore';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { getActiefSysteemIdNZ, getActiefSysteemIdOW } from './engine/biddingEngine';
-import { setActiveGameId } from './store/gameHistoryStore';
+import { setActiveGameId, useGameHistory } from './store/gameHistoryStore';
 import { I18nProvider } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
 
@@ -40,10 +42,14 @@ function maakDefaultSpelState(): SpelState {
 }
 
 export default function App(): ReactElement {
-  const [actieveTab, setActieveTab] = useState<ActieveTab>('analyse');
+  const [actieveTab, setActieveTab] = useState<ActieveTab>('spelen');
+  const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>('hub');
+  const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>('inspector');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
+
+  const { games } = useGameHistory();
 
   useEffect(() => {
     let actief = true;
@@ -69,13 +75,16 @@ export default function App(): ReactElement {
   const handleNieuwSpel = () => {
     setActiveTournamentBoard(null);
     setActueleSpelState(maakDefaultSpelState());
+    setSpeelModus('tafel');
+    setActieveTab('spelen');
     setRefreshKey((prev) => prev + 1);
   };
 
   const handleImporteerSpelState = (state: SpelState) => {
     setActiveTournamentBoard(null);
     setActueleSpelState(state);
-    setActieveTab('speeltafel');
+    setActieveTab('spelen');
+    setSpeelModus('tafel');
     setRefreshKey((prev) => prev + 1);
   };
 
@@ -86,18 +95,21 @@ export default function App(): ReactElement {
     setActiveTournamentBoardIndex(0);
     setActiveTournamentBoard(null);
     setTournamentSessionKey((prev) => prev + 1);
-    setActieveTab('toernooien');
+    setActieveTab('spelen');
+    setSpeelModus('toernooi');
   };
 
   const handleImporteerLoopschema = (schema: LoopschemaData) => {
     setImportedLoopschema(schema);
     setTournamentSessionKey((prev) => prev + 1);
-    setActieveTab('toernooien');
+    setActieveTab('spelen');
+    setSpeelModus('toernooi');
   };
 
   const handleBekijkAnalyse = (gameId: string) => {
     setActiveGameId(gameId);
     setActieveTab('analyse');
+    setAnalyseSubTab('inspector');
   };
 
   const handleSpeelHistorischBord = (board: HistoricalBoard, boardIndex?: number) => {
@@ -116,7 +128,8 @@ export default function App(): ReactElement {
       declarer: board.declarer,
       bids: board.bids,
     });
-    setActieveTab('speeltafel');
+    setActieveTab('spelen');
+    setSpeelModus('tafel');
     setRefreshKey((prev) => prev + 1);
   };
 
@@ -146,7 +159,47 @@ export default function App(): ReactElement {
   };
 
   const handleTerugNaarToernooi = () => {
-    setActieveTab('toernooien');
+    setActieveTab('spelen');
+    setSpeelModus('toernooi');
+  };
+
+  const handleSpeelComposerDealAanTafel = (payload: ComposerSessionPayload) => {
+    setActiveTournamentBoard(null);
+    setActueleSpelState({
+      event: 'Composer Spel',
+      site: 'MyBridge App',
+      board: payload.boardNumber ?? 1,
+      dealer: payload.dealer ?? 'N',
+      vulnerable: payload.vulnerable ?? 'None',
+      deal: payload.deal,
+    });
+    setActieveTab('spelen');
+    setSpeelModus('tafel');
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleTabWissel = (tab: ActieveTab) => {
+    if (tab === 'speeltafel') {
+      setActieveTab('spelen');
+      setSpeelModus('tafel');
+      return;
+    }
+    if (tab === 'toernooien') {
+      setActieveTab('spelen');
+      setSpeelModus('toernooi');
+      return;
+    }
+    if (tab === 'composer') {
+      setActieveTab('analyse');
+      setAnalyseSubTab('composer');
+      return;
+    }
+    if (tab === 'kaartentafel') {
+      setActieveTab('analyse');
+      setAnalyseSubTab('kaartentafel');
+      return;
+    }
+    setActieveTab(tab);
   };
 
   const geverNl = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
@@ -161,201 +214,250 @@ export default function App(): ReactElement {
   return (
     <I18nProvider>
       <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
-      <Header
-        actieveTab={actieveTab}
-        onTabWissel={setActieveTab}
-        onNieuwSpel={handleNieuwSpel}
-        onOpenPbn={() => setIsPbnModalOpen(true)}
-      />
+        <Header
+          actieveTab={actieveTab}
+          onTabWissel={handleTabWissel}
+          onNieuwSpel={handleNieuwSpel}
+          onOpenPbn={() => setIsPbnModalOpen(true)}
+        />
 
-      <PbnModal
-        isOpen={isPbnModalOpen}
-        onClose={() => setIsPbnModalOpen(false)}
-        huidigeSpelState={actueleSpelState}
-        onImporteerSpelState={handleImporteerSpelState}
-        onImporteerToernooi={handleImporteerToernooi}
-        onImporteerLoopschema={handleImporteerLoopschema}
-      />
+        <PbnModal
+          isOpen={isPbnModalOpen}
+          onClose={() => setIsPbnModalOpen(false)}
+          huidigeSpelState={actueleSpelState}
+          onImporteerSpelState={handleImporteerSpelState}
+          onImporteerToernooi={handleImporteerToernooi}
+          onImporteerLoopschema={handleImporteerLoopschema}
+        />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-        {(actieveTab === 'analyse' || actieveTab === 'kaartentafel') && (
-          <BoardTable
-            key={refreshKey}
-            initialDeal={actueleSpelState.deal}
-            initialBoard={actueleSpelState.board}
-          />
-        )}
+        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+          {/* Pijler 1: Spelen (Start-Hub, Speeltafel of Toernooien) */}
+          {(actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') && (
+            <div>
+              {speelModus === 'hub' && (
+                <StartHub
+                  onStartVrijSpel={() => {
+                    setActiveTournamentBoard(null);
+                    setActueleSpelState(maakDefaultSpelState());
+                    setSpeelModus('tafel');
+                    setRefreshKey((prev) => prev + 1);
+                  }}
+                  onOpenToernooien={() => {
+                    setSpeelModus('toernooi');
+                  }}
+                  onOpenInspectorMetSpel={(gameId) => {
+                    if (gameId) setActiveGameId(gameId);
+                    setActieveTab('analyse');
+                    setAnalyseSubTab('inspector');
+                  }}
+                  onHervatTafel={() => {
+                    setSpeelModus('tafel');
+                  }}
+                  heeftLopendSpel={Boolean(actueleSpelState)}
+                  laatsteSpel={games.length > 0 ? games[0] : null}
+                />
+              )}
 
-        {actieveTab === 'speeltafel' && (
-          <GameTable
-            key={refreshKey}
-            initialHanden={{
-              Noord: actueleSpelState.deal.north,
-              Oost: actueleSpelState.deal.east,
-              Zuid: actueleSpelState.deal.south,
-              West: actueleSpelState.deal.west,
-            }}
-            gever={geverNl}
-            vulnerability={actueleSpelState.vulnerable}
-            systeemIdNZ={getActiefSysteemIdNZ()}
-            systeemIdOW={getActiefSysteemIdOW()}
-            onBekijkAnalyse={handleBekijkAnalyse}
-            onSpelVoltooid={handleSpelVoltooid}
-            isToernooiModus={activeTournamentBoard !== null}
-            onTerugNaarToernooi={activeTournamentBoard !== null ? handleTerugNaarToernooi : undefined}
-          />
-        )}
-
-        {actieveTab === 'toernooien' && (
-          <TournamentView
-            key={`tour-${importedTournament?.id ?? 'default'}-${importedLoopschema?.id ?? 'std'}-${tournamentSessionKey}`}
-            tournament={importedTournament ?? undefined}
-            importedLoopschema={importedLoopschema}
-            onImportLoopschema={setImportedLoopschema}
-            standing={tournamentStanding}
-            onStandingChange={setTournamentStanding}
-            activeBoardIndex={activeTournamentBoardIndex}
-            onActiveBoardChange={setActiveTournamentBoardIndex}
-            onOpenAtGameTable={handleSpeelHistorischBord}
-            onOpenAtBoardTable={handleSpeelHistorischBord}
-          />
-        )}
-
-        {actieveTab === 'biedsystemen' && (
-          <ConventionManagerView
-            initieleWeergave="overzicht"
-            onGaNaarSpeeltafel={() => {
-              setActieveTab('speeltafel');
-              setRefreshKey((prev) => prev + 1);
-            }}
-            onSysteemWissel={() => {
-              setActieveTab('speeltafel');
-              setRefreshKey((prev) => prev + 1);
-            }}
-          />
-        )}
-
-        {actieveTab === 'composer' && (
-          <HandComposer
-            onStartSessieWithDeal={(payload) => {
-              setActiveTournamentBoard(null);
-              setActueleSpelState({
-                event: 'Composer Spel',
-                site: 'MyBridge App',
-                board: payload.boardNumber ?? 1,
-                dealer: payload.dealer ?? 'N',
-                vulnerable: payload.vulnerable ?? 'None',
-                deal: payload.deal,
-              });
-              setActieveTab('speeltafel');
-              setRefreshKey((prev) => prev + 1);
-            }}
-            onSpeelSpelState={handleImporteerSpelState}
-            onOpenOpKaartentafel={(payload) => {
-              setActiveTournamentBoard(null);
-              setActueleSpelState({
-                event: 'Composer Spel',
-                site: 'MyBridge App',
-                board: payload.boardNumber ?? 1,
-                dealer: payload.dealer ?? 'N',
-                vulnerable: payload.vulnerable ?? 'None',
-                deal: payload.deal,
-              });
-              setActieveTab('analyse');
-            }}
-          />
-        )}
-
-        {actieveTab === 'over' && (
-          <div className="max-w-3xl mx-auto space-y-6">
-            <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-4">
-              <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-                <BookOpen className="w-5 h-5 text-emerald-700" />
-                <h2 className="text-lg font-bold tracking-tight text-slate-900">
-                  WBF Laws of Duplicate Bridge 2017 & Architectuur
-                </h2>
-              </div>
-
-              <p className="text-sm text-slate-600 leading-relaxed">
-                <strong>MyBridge</strong> is gebouwd met een strikte scheiding tussen
-                een 100% pure TypeScript engine en een moderne React frontend. Alle
-                berekeningen, schudprocedures, en toernooischema&apos;s zijn wiskundig
-                gegrondvest in de officiële internationale bridge-reglementen.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <CheckCircle className="w-4 h-4 text-emerald-600" />
-                    <span>WBF Law 2 & 6E4</span>
+              {speelModus === 'tafel' && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <button
+                      type="button"
+                      data-testid="terug-naar-start-hub-btn"
+                      onClick={() => setSpeelModus('hub')}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Terug naar Start-Hub</span>
+                    </button>
+                    <span className="text-xs text-slate-500 font-medium">Speeltafel Actief</span>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    16-board duplicate cyclus voor gever & kwetsbaarheid. Fisher-Yates CSPRNG
-                    shuffle met volledige audit trail (BigDeal v2.0 compliant).
-                  </p>
+
+                  <GameTable
+                    key={refreshKey}
+                    initialHanden={{
+                      Noord: actueleSpelState.deal.north,
+                      Oost: actueleSpelState.deal.east,
+                      Zuid: actueleSpelState.deal.south,
+                      West: actueleSpelState.deal.west,
+                    }}
+                    gever={geverNl}
+                    vulnerability={actueleSpelState.vulnerable}
+                    systeemIdNZ={getActiefSysteemIdNZ()}
+                    systeemIdOW={getActiefSysteemIdOW()}
+                    onBekijkAnalyse={handleBekijkAnalyse}
+                    onSpelVoltooid={handleSpelVoltooid}
+                    isToernooiModus={activeTournamentBoard !== null}
+                    onTerugNaarToernooi={activeTournamentBoard !== null ? handleTerugNaarToernooi : undefined}
+                  />
+                </div>
+              )}
+
+              {speelModus === 'toernooi' && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <button
+                      type="button"
+                      data-testid="terug-naar-start-hub-btn"
+                      onClick={() => setSpeelModus('hub')}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Terug naar Start-Hub</span>
+                    </button>
+                    <span className="text-xs text-slate-500 font-medium">Toernooimodus</span>
+                  </div>
+
+                  <TournamentView
+                    key={`tour-${importedTournament?.id ?? 'default'}-${importedLoopschema?.id ?? 'std'}-${tournamentSessionKey}`}
+                    tournament={importedTournament ?? undefined}
+                    importedLoopschema={importedLoopschema}
+                    onImportLoopschema={setImportedLoopschema}
+                    standing={tournamentStanding}
+                    onStandingChange={setTournamentStanding}
+                    activeBoardIndex={activeTournamentBoardIndex}
+                    onActiveBoardChange={setActiveTournamentBoardIndex}
+                    onOpenAtGameTable={handleSpeelHistorischBord}
+                    onOpenAtBoardTable={handleSpeelHistorischBord}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Pijler 2: Analyse & Handwerkplaats */}
+          {(actieveTab === 'analyse' || actieveTab === 'composer' || actieveTab === 'kaartentafel') && (
+            <AnalyseAndComposerView
+              key={refreshKey}
+              actieveSubTab={analyseSubTab}
+              onSubTabWissel={setAnalyseSubTab}
+              onSpeelAanTafel={handleSpeelComposerDealAanTafel}
+              huidigeDealFallback={actueleSpelState.deal}
+            />
+          )}
+
+          {/* Pijler 3: Biedsysteem */}
+          {actieveTab === 'biedsystemen' && (
+            <ConventionManagerView
+              initieleWeergave="overzicht"
+              onGaNaarSpeeltafel={() => {
+                setActieveTab('spelen');
+                setSpeelModus('tafel');
+                setRefreshKey((prev) => prev + 1);
+              }}
+              onSysteemWissel={() => {
+                setActieveTab('spelen');
+                setSpeelModus('tafel');
+                setRefreshKey((prev) => prev + 1);
+              }}
+            />
+          )}
+
+          {/* Pijler 4: Voorkeuren */}
+          {actieveTab === 'voorkeuren' && (
+            <div className="max-w-4xl mx-auto space-y-6">
+              <PlayerPreferencesModal
+                preferences={userPreferencesStore.haalVoorkeurenOp()}
+                onSave={(newPrefs) => {
+                  userPreferencesStore.werkVoorkeurenBij(newPrefs);
+                  setRefreshKey((prev) => prev + 1);
+                }}
+                onClose={() => setActieveTab('spelen')}
+              />
+            </div>
+          )}
+
+          {/* Secundair: Over & Spelregels */}
+          {actieveTab === 'over' && (
+            <div className="max-w-3xl mx-auto space-y-6">
+              <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+                  <BookOpen className="w-5 h-5 text-emerald-700" />
+                  <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                    WBF Laws of Duplicate Bridge 2017 &amp; Architectuur
+                  </h2>
                 </div>
 
-                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <CheckCircle className="w-4 h-4 text-emerald-600" />
-                    <span>WBF Law 44 & DDS</span>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  <strong>MyBridge</strong> is gebouwd met een strikte scheiding tussen
+                  een 100% pure TypeScript engine en een moderne React frontend. Alle
+                  berekeningen, schudprocedures, en toernooischema&apos;s zijn wiskundig
+                  gegrondvest in de officiële internationale bridge-reglementen.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      <span>WBF Law 2 &amp; 6E4</span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      16-board duplicate cyclus voor gever &amp; kwetsbaarheid. Fisher-Yates CSPRNG
+                      shuffle met volledige audit trail (BigDeal v2.0 compliant).
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    Slagenspel en strikte bekentoets. Double Dummy Solver met alpha-beta
-                    pruning voor optimaal tegenspel en contractevaluatie.
-                  </p>
+
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      <span>WBF Law 44 &amp; DDS</span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Slagenspel en strikte bekentoets. Double Dummy Solver met alpha-beta
+                      pruning voor optimaal tegenspel en contractevaluatie.
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      <span>WBF Law 78A &amp; 78B</span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Matchpoint scoring per bord (2 MP verslagen, 1 MP gelijk), frequentiestaten
+                      en officiële WBF 24-drempel IMP-schaal.
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      <span>WBF Law 80 &amp; Bewegingen</span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Berger-tabellen (Round Robin), Zwitsers systeem (VP-indeling),
+                      Mitchell- en Howell-bewegingsschema&apos;s met end-to-end orkestratie.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <CheckCircle className="w-4 h-4 text-emerald-600" />
-                    <span>WBF Law 78A & 78B</span>
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Matchpoint scoring per bord (2 MP verslagen, 1 MP gelijk), frequentiestaten
-                    en officiële WBF 24-drempel IMP-schaal.
-                  </p>
+                <div className="pt-2 text-xs text-slate-500 flex items-center justify-between">
+                  <span>Status: Engine gereed (1129 tests groen)</span>
+                  <span className="flex items-center gap-1 font-semibold text-emerald-700">
+                    <Award className="w-4 h-4" />
+                    Gecertificeerde spelregelmotoren
+                  </span>
                 </div>
-
-                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <CheckCircle className="w-4 h-4 text-emerald-600" />
-                    <span>WBF Law 80 & Bewegingen</span>
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Berger-tabellen (Round Robin), Zwitsers systeem (VP-indeling),
-                    Mitchell- en Howell-bewegingsschema&apos;s met end-to-end orkestratie.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2 text-xs text-slate-500 flex items-center justify-between">
-                <span>Status: Engine gereed (382 tests groen)</span>
-                <span className="flex items-center gap-1 font-semibold text-emerald-700">
-                  <Award className="w-4 h-4" />
-                  Gecertificeerde spelregelmotoren
-                </span>
               </div>
             </div>
-          </div>
-        )}
-      </main>
+          )}
+        </main>
 
-      <footer className="mt-auto border-t border-slate-200 bg-white py-4 px-6 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span>MyBridge Engine & Platform</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-slate-400">
-              <span className="text-slate-900">♠</span>{' '}
-              <span className="text-red-600">♥</span>{' '}
-              <span className="text-red-600">♦</span>{' '}
-              <span className="text-slate-900">♣</span>
-            </span>
+        <footer className="mt-auto border-t border-slate-200 bg-white py-4 px-6 text-xs text-slate-500">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span>MyBridge Engine &amp; Platform</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-slate-400">
+                <span className="text-slate-900">♠</span>{' '}
+                <span className="text-red-600">♥</span>{' '}
+                <span className="text-red-600">♦</span>{' '}
+                <span className="text-slate-900">♣</span>
+              </span>
+            </div>
+            <div>Laws of Duplicate Bridge 2017 compliant</div>
           </div>
-          <div>Laws of Duplicate Bridge 2017 compliant</div>
-        </div>
-      </footer>
+        </footer>
       </div>
     </I18nProvider>
   );

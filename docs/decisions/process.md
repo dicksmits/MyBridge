@@ -171,5 +171,11 @@ Status: actief
 Bron: sessie 159
 Besluit: In `test/learningMode.test.ts` de initialFinalContract voorzien van `bod` conform het strikte `FinalContract`-type uit `src/types/bidding.ts` en de Law 44B beurtvolgorde geverifieerd.
 Reden: type-veiligheid en strikte conformiteit met `tsc --noEmit`.
+
+### PRC-S160-1
+Status: actief
+Bron: sessie 160
+Besluit: Eerst een falende test in `test/appNavigationArchitecture.test.ts` geschreven en gecontroleerd conform B2, daarna de implementatie gerealiseerd.
+Reden: naleving van de verplichte test-first grondregel.
 <!-- END GENERATED DECISIONS -->
 

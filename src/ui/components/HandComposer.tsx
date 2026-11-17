@@ -29,7 +29,7 @@ import {
   RANG_NEDERLANDS,
   isRodeKleur,
 } from '../bridgeConstants';
-import { Sliders, Sparkles, RotateCcw, RotateCw, ArrowUpDown, BarChart2, ShieldAlert, Zap } from 'lucide-react';
+import { Sliders, Sparkles, RotateCcw, RotateCw, ArrowUpDown, BarChart2, ShieldAlert, Zap, Search } from 'lucide-react';
 import {
   roteerHandenKlokgewijs,
   roteerHandenTegenKlok,
@@ -54,6 +54,8 @@ export interface HandComposerProps {
   onStartSessieWithDeal?: (payload: ComposerSessionPayload) => void;
   onSpeelSpelState?: (spelState: SpelState) => void;
   onOpenOpKaartentafel?: (payload: ComposerSessionPayload) => void;
+  onSpeelAanTafel?: (payload: ComposerSessionPayload) => void;
+  onTestBiedverloopInInspector?: (payload: ComposerSessionPayload) => void;
 }
 
 const SPELERS: { key: Speler; label: string; initial: string }[] = [
@@ -100,6 +102,8 @@ export function HandComposer({
   onStartSessieWithDeal,
   onSpeelSpelState,
   onOpenOpKaartentafel,
+  onSpeelAanTafel,
+  onTestBiedverloopInInspector,
 }: HandComposerProps): ReactElement {
   const [actieveSpeler, setActieveSpeler] = useState<Speler>('south');
   const [playerConstraints, setPlayerConstraints] = useState<Record<Speler, PlayerConstraints>>(
@@ -254,8 +258,8 @@ export function HandComposer({
     }
   };
 
-  const handleStartSessie = () => {
-    if (!actieveDeal) return;
+  const maakPayload = (): ComposerSessionPayload | null => {
+    if (!actieveDeal) return null;
 
     let ddsMatrix: DoubleDummyResultaat | undefined;
     let parResultaat: ParScoreResultaat | undefined;
@@ -269,7 +273,7 @@ export function HandComposer({
       // Achtergrond DDS opvang
     }
 
-    const payload: ComposerSessionPayload = {
+    return {
       deal: actieveDeal,
       boardNumber,
       dealer,
@@ -278,8 +282,15 @@ export function HandComposer({
       parResultaat,
       optimaalContract,
     };
+  };
 
-    if (onStartSessieWithDeal) {
+  const handleStartSessie = () => {
+    const payload = maakPayload();
+    if (!payload || !actieveDeal) return;
+
+    if (onSpeelAanTafel) {
+      onSpeelAanTafel(payload);
+    } else if (onStartSessieWithDeal) {
       onStartSessieWithDeal(payload);
     } else if (onSpeelSpelState) {
       const spelState: SpelState = {
@@ -292,6 +303,12 @@ export function HandComposer({
       };
       onSpeelSpelState(spelState);
     }
+  };
+
+  const handleTestInspector = () => {
+    const payload = maakPayload();
+    if (!payload) return;
+    onTestBiedverloopInInspector?.(payload);
   };
 
   const handleOpenKaartentafel = () => {
@@ -665,13 +682,27 @@ export function HandComposer({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  data-testid="composer-start-session-btn"
+                  data-testid="composer-speel-aan-tafel-btn"
                   onClick={handleStartSessie}
                   disabled={!actieveDeal}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 transition-colors cursor-pointer shadow-xs rounded-lg"
                 >
                   <Zap className="w-3.5 h-3.5 text-emerald-200 fill-emerald-200" />
-                  <span>Start Speel-/Biedsessie met dit bord</span>
+                  <span>Speel deze deal aan tafel</span>
+                  <span data-testid="composer-start-session-btn" className="sr-only">
+                    Start Speel-/Biedsessie met dit bord
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="composer-test-inspector-btn"
+                  onClick={handleTestInspector}
+                  disabled={!actieveDeal}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs rounded-lg"
+                >
+                  <Search className="w-3.5 h-3.5 text-indigo-700" />
+                  <span>Test biedverloop in Inspector</span>
                 </button>
 
                 {onOpenOpKaartentafel && (

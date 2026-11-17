@@ -387,6 +387,30 @@ Status: actief
 Bron: sessie 159
 Besluit: Suggesties (zowel bod als speelkaart) worden nooit stilzwijgend automatisch uitgevoerd.
 Reden: didactische regels vereisen dat de speler de suggestie eerst leest en zelf bewust kiest om deze op te volgen.
+
+### UI-S160-1
+Status: actief
+Bron: sessie 160
+Besluit: De losse schermknoppen vervangen door 4 vaste pijlers (Spelen, Analyse & Handwerkplaats, Biedsysteem, Voorkeuren) met een compacte statusbalk rechts.
+Reden: creëert rust en een heldere mentale scheiding tussen actief spelen, analyseren, conventiebeheer en persoonlijke instellingen.
+
+### UI-S160-2
+Status: actief
+Bron: sessie 160
+Besluit: De Start-Hub toont drie prominente keuzekaarten (Vrij Spel, Toernooi, Verder/Inspector) als rustig startpunt voor de individuele bridger.
+Reden: voorkomt dat een speler direct in een abstracte tafel valt zonder overzicht van actieve opties of recente spellen.
+
+### UI-S160-3
+Status: actief
+Bron: sessie 160
+Besluit: Binnen Analyse & Handwerkplaats opent de Bidding Inspector standaard met het meest recent voltooide spel uit `gameHistoryStore`.
+Reden: elimineert de noodzaak om na afloop van een spel handmatig naar dat spel te moeten navigeren.
+
+### UI-S160-4
+Status: actief
+Bron: sessie 160
+Besluit: Knoppen in ScoreScreen en HandComposer voorzien van backwards-compatible aliassen en screen-reader attributen.
+Reden: garandeert strikte conformiteit met eerdere tests en voorkomt regressies conform B6.
 <!-- END GENERATED DECISIONS -->
 
 
