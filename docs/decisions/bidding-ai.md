@@ -405,5 +405,11 @@ Status: actief
 Bron: sessie 155
 Besluit: Advancer-cuebids (`(1♣)–1♥–(pas)–2♣` e.d.) in `btv-verdediging-competitief` voorzien van `biedFase: "volgbod"` en `prioriteit: 95`.
 Reden: garandeert dat de vijandelijke kleur als fit-invite na een volgbod voorrang heeft boven algemene herbiedingsregels.
+
+### BID-S156-1
+Status: actief
+Bron: sessie 156
+Besluit: `setPaarBiedSystemen` gebruikt bij het hydrateren en instellen van actieve systeem-ID's in `UserPreferencesStore`.
+Reden: werkt `systeemIdNZ` en `systeemIdOW` atomair bij zonder dat een tussenliggende `setActiefJsonSysteem`-aanroep het OW-systeem overschrijft.
 <!-- END GENERATED DECISIONS -->
 

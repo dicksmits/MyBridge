@@ -78,6 +78,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     zwakkeKort: 'Weak',
     natuurlijkKort: 'Natural',
     vierdeKleurKort: '4th suit',
+    exporteerVolledigProfielKnop: 'Export full profile & preferences (.json)',
+    herstelVolledigProfielKnop: 'Restore profile & preferences (.json)',
+    herstelModusSamenvoegen: 'Merge with existing systems',
+    herstelModusOverschrijven: 'Overwrite (replace saved systems)',
+    profielGeexporteerdMelding: 'Full profile and preferences exported as mybridge-profiel.json.',
+    profielHersteldMelding: 'Profile, preferences and {aantal} custom system(s) restored ({modus}).',
   },
   systeemkaart: {
     hoofdstuk1Titel: '1-level & Responses',

@@ -1244,6 +1244,32 @@ export function getActiefBiedSysteem(): BiedSysteemDefinitie {
   return actiefBiedSysteem;
 }
 
+type ActiefSysteemListener = (ids: {
+  actiefSysteemId: string;
+  systeemIdNZ: string;
+  systeemIdOW: string;
+}) => void;
+
+const actiefSysteemListeners = new Set<ActiefSysteemListener>();
+
+export function registreerActiefSysteemListener(listener: ActiefSysteemListener): () => void {
+  actiefSysteemListeners.add(listener);
+  return () => {
+    actiefSysteemListeners.delete(listener);
+  };
+}
+
+function meldActiefSysteemWijziging(): void {
+  const payload = {
+    actiefSysteemId: actiefSysteemIdNZ,
+    systeemIdNZ: actiefSysteemIdNZ,
+    systeemIdOW: actiefSysteemIdOW,
+  };
+  for (const listener of actiefSysteemListeners) {
+    listener(payload);
+  }
+}
+
 export function getActiefSysteemIdNZ(): string {
   return actiefSysteemIdNZ;
 }
@@ -1255,11 +1281,13 @@ export function getActiefSysteemIdOW(): string {
 export function setActiefSysteemIdNZ(id: string): void {
   actiefSysteemIdNZ = LEGACY_NAAR_JSON_SYSTEEM_ID[id] ?? id;
   actiefInlineJsonSysteem = null;
+  meldActiefSysteemWijziging();
 }
 
 export function setActiefSysteemIdOW(id: string): void {
   actiefSysteemIdOW = LEGACY_NAAR_JSON_SYSTEEM_ID[id] ?? id;
   actiefInlineJsonSysteem = null;
+  meldActiefSysteemWijziging();
 }
 
 export function setPaarBiedSystemen(config: {
@@ -1275,6 +1303,7 @@ export function setPaarBiedSystemen(config: {
       LEGACY_NAAR_JSON_SYSTEEM_ID[config.systeemIdOW] ?? config.systeemIdOW;
   }
   actiefInlineJsonSysteem = null;
+  meldActiefSysteemWijziging();
 }
 
 export function getSysteemIdVoorSpeler(
@@ -1312,12 +1341,14 @@ export function setActiefJsonSysteem(systeemOfId: BiedSysteem | string): void {
       actiefSysteemIdNZ = gevonden.id;
       actiefSysteemIdOW = gevonden.id;
       actiefInlineJsonSysteem = null;
+      meldActiefSysteemWijziging();
     }
     return;
   }
   actiefInlineJsonSysteem = systeemOfId;
   actiefSysteemIdNZ = systeemOfId.id;
   actiefSysteemIdOW = systeemOfId.id;
+  meldActiefSysteemWijziging();
 }
 
 export function setActiefBiedSysteem(systeem: BiedSysteemDefinitie): void {

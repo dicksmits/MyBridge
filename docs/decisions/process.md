@@ -147,5 +147,11 @@ Status: actief
 Bron: sessie 155
 Besluit: Testgeval `volger12Met5H` in `test/bridgeTvSystem.test.ts` voor 2-niveau volgbod ingesteld op verdeling `3♠-5♥-3♦-2♣` (met daarnaast een `14` HCP testgeval).
 Reden: een `2♠-5♥-3♦-3♣` hand met 12 HCP kwalificeert terecht voor een informatiedoublet (`takeout-double-na-1s`), terwijl een hand met 3 kaarten ♠ zuiver de 2-niveau volgbod-drempel test.
+
+### PRC-S156-1
+Status: actief
+Bron: sessie 156
+Besluit: Verwachting voor `herladenBtv.customFamilies?.length` in `test/persistentStorage.test.ts` bewust gecorrigeerd van `6` naar `10` conform B6.
+Reden: `examples/bridge-tv/bridge-tv.json` bevat sinds de afronding in Sessie 155 in totaal 10 custom families.
 <!-- END GENERATED DECISIONS -->
 

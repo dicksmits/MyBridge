@@ -351,6 +351,12 @@ Status: actief
 Bron: sessie 150
 Besluit: `detecteerSysteemConflicten` signaleert naast groepsconflicten ook actieve custom `X`-regels op `1SA` naast actieve `dont` (`conflict-custom-strafdoublet-dont`).
 Reden: voorkomt botsing tussen eigen strafdoublet en kunstmatig DONT-doublet.
+
+### UI-S156-1
+Status: actief
+Bron: sessie 156
+Besluit: Volledige profiel-export en -herstel (`mybridge-profiel.json`) geïmplementeerd met standaard `<a download>` en `<input type="file">` in `ConventionManagerView`.
+Reden: werkt identiek in Firefox, Safari, Chrome, Edge en desktop-builds op Linux, Windows en macOS zonder browser-specifieke permissieprompts.
 <!-- END GENERATED DECISIONS -->
 
 

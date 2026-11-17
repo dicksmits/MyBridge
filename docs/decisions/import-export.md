@@ -51,5 +51,11 @@ Status: actief
 Bron: sessie 138
 Besluit: `verrijkPbnMetFrequenties` zet dubbele aanhalingstekens om `Note`-waarden met spaties en standaardiseert bestandsnamen op `nbb-zitting-<club>-<datum>-lijn-<lijn>.pbn`.
 Reden: garandeert foutloze parsing door `tokenizeScoreTableLine` in `src/engine/pbn.ts` en voorspelbare lokale opslag voor clubbridgers.
+
+### IMP-S156-1
+Status: actief
+Bron: sessie 156
+Besluit: Primaire opslag ondergebracht in standaard IndexedDB (`mybridge_user_data` / `profiel_en_systemen`) met een synchrone write-through cache en automatische `localStorage`-fallback/migratie.
+Reden: voorkomt het 5 MB `localStorage`-plafond bij meerdere complete externe JSON-systemen zoals Bridge TV, terwijl bestaande synchrone lezers in de engine en UI zonder breekpunten blijven werken.
 <!-- END GENERATED DECISIONS -->
 

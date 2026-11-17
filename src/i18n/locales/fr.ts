@@ -77,6 +77,12 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     zwakkeKort: 'Faibles',
     natuurlijkKort: 'Naturel',
     vierdeKleurKort: '4e couleur',
+    exporteerVolledigProfielKnop: 'Exporter le profil complet & préférences (.json)',
+    herstelVolledigProfielKnop: 'Restaurer le profil & préférences (.json)',
+    herstelModusSamenvoegen: 'Fusionner avec les systèmes existants',
+    herstelModusOverschrijven: 'Écraser (remplacer les systèmes enregistrés)',
+    profielGeexporteerdMelding: 'Profil complet et préférences exportés sous mybridge-profiel.json.',
+    profielHersteldMelding: 'Profil, préférences et {aantal} système(s) personnalisé(s) restaurés ({modus}).',
   },
   systeemkaart: {
     hoofdstuk1Titel: 'Palier de 1 & Réponses',

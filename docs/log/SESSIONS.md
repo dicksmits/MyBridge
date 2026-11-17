@@ -173,5 +173,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 153 | Extern Biedsysteem Bridge TV (v1.12) Deel 2 — Submap, README & 1♥/1♠ + 2/1 + Checkback + Lebensohl | bidding-ai | 3 | – |
 | 154 | Extern Biedsysteem Bridge TV (v1.12) Deel 3 — SA-Complex, Smolen, Zwakke 2 met Kortheidsvraag, Preëmpts & Gambling 3SA | bidding-ai | 3 | – |
 | 155 | Extern Biedsysteem Bridge TV (v1.12) Deel 4 — Slem, Verdedigend Bieden, Landy, Michaels, Lebensohl na Zwakke 2 & Afronding README | bidding-ai | 3 | – |
+| 156 | Browser- en Platform-Agnostische Profiel- & Voorkeurenopslag (IndexedDB + LocalStorage + Profiel Backup/Herstel) | import-export | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

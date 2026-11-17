@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useEffect, useMemo, type ReactElement } from 'react';
 import { Header, type ActieveTab } from './ui/Header';
 import { BoardTable } from './ui/BoardTable';
 import { TournamentView } from './ui/TournamentView';
@@ -18,6 +18,7 @@ import {
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { setActiveGameId } from './store/gameHistoryStore';
 import { I18nProvider } from './i18n';
+import { userPreferencesStore } from './stores/userPreferencesStore';
 
 function maakDefaultSpelState(): SpelState {
   const deck = maakStandaardDeck();
@@ -42,6 +43,18 @@ export default function App(): ReactElement {
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    let actief = true;
+    void userPreferencesStore.initialiseer().then(() => {
+      if (actief) {
+        setRefreshKey((prev) => prev + 1);
+      }
+    });
+    return () => {
+      actief = false;
+    };
+  }, []);
 
   const [importedTournament, setImportedTournament] = useState<HistoricalTournament | null>(null);
   const [importedLoopschema, setImportedLoopschema] = useState<LoopschemaData | null>(null);

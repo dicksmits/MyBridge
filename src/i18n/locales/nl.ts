@@ -72,6 +72,12 @@ export const nlVertalingen = {
     zwakkeKort: 'Zwakke',
     natuurlijkKort: 'Natuurlijk',
     vierdeKleurKort: '4e kleur',
+    exporteerVolledigProfielKnop: 'Volledig profiel & voorkeuren exporteren (.json)',
+    herstelVolledigProfielKnop: 'Profiel & voorkeuren herstellen (.json)',
+    herstelModusSamenvoegen: 'Samenvoegen met bestaande systemen',
+    herstelModusOverschrijven: 'Overschrijven (vervang opgeslagen systemen)',
+    profielGeexporteerdMelding: 'Volledig profiel en voorkeuren geëxporteerd als mybridge-profiel.json.',
+    profielHersteldMelding: 'Profiel, voorkeuren en {aantal} gebruikerssyste(e)m(en) succesvol hersteld ({modus}).',
   },
   systeemkaart: {
     hoofdstuk1Titel: '1-niveau & Antwoorden',

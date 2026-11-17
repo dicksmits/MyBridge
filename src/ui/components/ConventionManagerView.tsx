@@ -67,6 +67,11 @@ import {
   userBiddingSystemStore,
 } from '../../storage/userBiddingSystemStore';
 import {
+  exporteerVolledigProfielNaarJson,
+  herstelVolledigProfielUitJson,
+  type ProfielHerstelModus,
+} from '../../stores/userPreferencesStore';
+import {
   voegSysteemRegelsSamen,
   isFamilieActiefVoorSysteem,
 } from '../../engine/jsonBiddingEngine';
@@ -749,6 +754,8 @@ export function ConventionManagerView({
   const [customAlert, setCustomAlert] = useState<boolean>(true);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const profielFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [herstelModus, setHerstelModus] = useState<ProfielHerstelModus>('samenvoegen');
 
   const isStandaardSysteem =
     jsonSysteem.isReadOnly === true ||
@@ -848,6 +855,61 @@ export function ConventionManagerView({
           err instanceof Error ? err.message : 'Ongeldig JSON-bestand bij importeren.'
         );
       }
+    };
+    reader.readAsText(bestand);
+  };
+
+  const handleExporteerVolledigProfiel = () => {
+    try {
+      const jsonStr = exporteerVolledigProfielNaarJson();
+      if (
+        typeof window !== 'undefined' &&
+        typeof Blob !== 'undefined' &&
+        typeof URL.createObjectURL === 'function'
+      ) {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'mybridge-profiel.json';
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+      setImportFout(null);
+      setActieMelding(t('conventies.profielGeexporteerdMelding'));
+    } catch (err) {
+      setImportFout(err instanceof Error ? err.message : 'Profiel exporteren mislukt.');
+    }
+  };
+
+  const handleHerstelVolledigProfielBestand = (e: ChangeEvent<HTMLInputElement>) => {
+    const bestand = e.target.files?.[0];
+    if (!bestand) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const inhoud = typeof reader.result === 'string' ? reader.result : '';
+      void herstelVolledigProfielUitJson(inhoud, herstelModus)
+        .then((hersteld) => {
+          verversEigenSystemen();
+          const nieuwActief = getActiefJsonSysteem();
+          setJsonSysteem(nieuwActief);
+          setSysteemIdNZState(getActiefSysteemIdNZ());
+          setSysteemIdOWState(getActiefSysteemIdOW());
+          setImportFout(null);
+          setActieMelding(
+            t('conventies.profielHersteldMelding', {
+              aantal: hersteld.systemen.length,
+              modus: herstelModus,
+            })
+          );
+        })
+        .catch((err: unknown) => {
+          setImportFout(
+            err instanceof Error
+              ? err.message
+              : 'Ongeldig JSON-bestand bij herstellen van profiel.'
+          );
+        });
     };
     reader.readAsText(bestand);
   };
@@ -1213,6 +1275,64 @@ export function ConventionManagerView({
             )}
           </div>
         </header>
+
+        {/* Universele Profiel & Voorkeuren Backup / Herstel balk (mybridge-profiel.json) */}
+        <section
+          data-testid="sectie-profiel-backup"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-800/50 border border-slate-700/70 rounded-xl px-3.5 py-2.5 print:hidden"
+        >
+          <div className="flex items-center gap-2 text-xs text-slate-300">
+            <Database className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="font-medium">
+              Profiel &amp; voorkeuren backup (<code className="text-emerald-300">mybridge-profiel.json</code>)
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="btn-exporteer-volledig-profiel"
+              onClick={handleExporteerVolledigProfiel}
+              className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {t('conventies.exporteerVolledigProfielKnop')}
+            </button>
+
+            <select
+              data-testid="select-herstel-modus"
+              aria-label="Herstelmodus profiel"
+              value={herstelModus}
+              onChange={(e) =>
+                setHerstelModus(
+                  e.target.value === 'overschrijven' ? 'overschrijven' : 'samenvoegen'
+                )
+              }
+              className="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+            >
+              <option value="samenvoegen">{t('conventies.herstelModusSamenvoegen')}</option>
+              <option value="overschrijven">{t('conventies.herstelModusOverschrijven')}</option>
+            </select>
+
+            <input
+              ref={profielFileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleHerstelVolledigProfielBestand}
+              className="hidden"
+              data-testid="input-herstel-volledig-profiel"
+            />
+            <button
+              type="button"
+              data-testid="btn-herstel-volledig-profiel"
+              onClick={() => profielFileInputRef.current?.click()}
+              className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {t('conventies.herstelVolledigProfielKnop')}
+            </button>
+          </div>
+        </section>
 
         {/* Meldingen */}
         {importFout && (

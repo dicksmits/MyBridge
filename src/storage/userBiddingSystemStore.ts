@@ -8,6 +8,10 @@ import {
   resolveBiedSysteemRegels,
 } from '../data/bidding';
 import type { BiedSysteemProfiel } from '../engine/biddingSchema';
+import {
+  persistentStorage,
+  type PersistentStorageService,
+} from '../services/persistentStorage';
 
 export const USER_BIDDING_SYSTEMS_STORAGE_KEY = 'mybridge_user_bidding_systems';
 
@@ -110,24 +114,63 @@ function isGeldigProfielStructuur(waarde: unknown): waarde is Record<string, unk
   return true;
 }
 
+let laatstExplicietePersistentStorage: PersistentStorageService | undefined;
+
 export class UserBiddingSystemStore {
   private readonly explicieteStorage?: Storage;
+  private readonly explicietePersistentStorage?: PersistentStorageService;
+  private readonly wijzigingsListeners = new Set<(systemen: BiedSysteemProfiel[]) => void>();
   private volgnummer = 0;
 
-  constructor(storage?: Storage) {
+  constructor(storage?: Storage, persistentStorageService?: PersistentStorageService) {
     this.explicieteStorage = storage;
+    this.explicietePersistentStorage = persistentStorageService;
     if (storage) {
       laatstExplicieteStorage = storage;
     }
+    if (persistentStorageService) {
+      laatstExplicietePersistentStorage = persistentStorageService;
+    }
+  }
+
+  public registreerWijzigingsListener(
+    listener: (systemen: BiedSysteemProfiel[]) => void
+  ): () => void {
+    this.wijzigingsListeners.add(listener);
+    return () => {
+      this.wijzigingsListeners.delete(listener);
+    };
+  }
+
+  private krijgPersistentStorage(): PersistentStorageService {
+    return (
+      this.explicietePersistentStorage ??
+      laatstExplicietePersistentStorage ??
+      persistentStorage
+    );
   }
 
   private leesRuweWaarde(): string | null {
     const storage = krijgStorage(this.explicieteStorage);
     if (storage) {
       try {
-        return storage.getItem(USER_BIDDING_SYSTEMS_STORAGE_KEY);
+        const uitStorage = storage.getItem(USER_BIDDING_SYSTEMS_STORAGE_KEY);
+        if (uitStorage !== null) {
+          return uitStorage;
+        }
       } catch {
-        return null;
+        // Negeer en probeer persistentStorage
+      }
+    }
+    const pStorage = this.krijgPersistentStorage();
+    if (
+      this.explicietePersistentStorage ||
+      laatstExplicietePersistentStorage ||
+      pStorage.isGeinitialiseerd()
+    ) {
+      const uitPersistent = pStorage.leesItemSynchroon<unknown>(USER_BIDDING_SYSTEMS_STORAGE_KEY);
+      if (uitPersistent !== undefined) {
+        return JSON.stringify(uitPersistent);
       }
     }
     return GEDEELDE_GEHEUGEN_OPSLAG.get(USER_BIDDING_SYSTEMS_STORAGE_KEY) ?? null;
@@ -136,14 +179,39 @@ export class UserBiddingSystemStore {
   private schrijfRuweWaarde(payload: string): void {
     const storage = krijgStorage(this.explicieteStorage);
     if (storage) {
-      storage.setItem(USER_BIDDING_SYSTEMS_STORAGE_KEY, payload);
-      return;
+      try {
+        storage.setItem(USER_BIDDING_SYSTEMS_STORAGE_KEY, payload);
+      } catch {
+        // Negeer quota-fout op localStorage
+      }
+    } else {
+      GEDEELDE_GEHEUGEN_OPSLAG.set(USER_BIDDING_SYSTEMS_STORAGE_KEY, payload);
     }
-    GEDEELDE_GEHEUGEN_OPSLAG.set(USER_BIDDING_SYSTEMS_STORAGE_KEY, payload);
   }
 
   private schrijfLijst(systemen: BiedSysteemProfiel[]): void {
     this.schrijfRuweWaarde(JSON.stringify(systemen));
+    const pStorage = this.krijgPersistentStorage();
+    pStorage.schrijfItemSynchroon(USER_BIDDING_SYSTEMS_STORAGE_KEY, systemen);
+    for (const listener of this.wijzigingsListeners) {
+      listener(systemen);
+    }
+  }
+
+  /**
+   * Vervangt de volledige lijst van opgeslagen gebruikerssystemen (gebruikt bij profielherstel).
+   */
+  public vervangAlleGebruikersSystemen(systemen: BiedSysteemProfiel[]): void {
+    const schoongemaakt = systemen
+      .filter((s) => s && s.id && !INGEBOUWDE_IDS.has(s.id))
+      .map((s) => ({
+        ...s,
+        ingebouwd: false,
+        isStandaard: false,
+        isReadOnly: false,
+        schemaVersie: s.schemaVersie ?? 1,
+      }));
+    this.schrijfLijst(schoongemaakt);
   }
 
   /**

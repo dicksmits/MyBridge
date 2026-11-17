@@ -1,0 +1,561 @@
+import type { BiedSysteemProfiel } from '../engine/biddingSchema';
+import { resolveBiedSysteemRegels } from '../data/bidding';
+import {
+  getActiefSysteemIdNZ,
+  getActiefSysteemIdOW,
+  registreerActiefSysteemListener,
+  setPaarBiedSystemen,
+} from '../engine/biddingEngine';
+import { stelActieveTaalIn, type OndersteundeTaal } from '../i18n';
+import {
+  persistentStorage,
+  type PersistentStorageService,
+} from '../services/persistentStorage';
+import {
+  USER_BIDDING_SYSTEMS_STORAGE_KEY,
+  UserBiddingSystemStore,
+  userBiddingSystemStore,
+} from '../storage/userBiddingSystemStore';
+import {
+  DEFAULT_PREFERENCES,
+  getStoredPreferences,
+  registreerVoorkeurListener,
+  savePreferences,
+  type PlayerPreferences,
+} from '../utils/playerPreferences';
+
+export const USER_PREFERENCES_STORAGE_KEY = 'mybridge_user_preferences';
+export const PLAYER_PREFERENCES_STORAGE_KEY = 'mybridge_player_preferences';
+export const ACTIVE_SYSTEM_IDS_STORAGE_KEY = 'mybridge_active_system_ids';
+
+const STANDAard_SYSTEEM_ID = 'nbb-biedermeijer-groen';
+
+export const DEFAULT_USER_PREFERENCES: PlayerPreferences = {
+  ...DEFAULT_PREFERENCES,
+  kaartStijl: 'klassiek',
+  animatieSnelheid: 'normaal',
+  geluidAan: true,
+  geluidVolume: 80,
+  standaardKwetsbaarheid: 'None',
+  standaardSpelerPositie: 'south',
+};
+
+export interface ActieveSysteemIds {
+  actiefSysteemId: string;
+  systeemIdNZ: string;
+  systeemIdOW: string;
+}
+
+export type ProfielHerstelModus = 'samenvoegen' | 'overschrijven';
+
+export interface MyBridgeProfielBundel {
+  versie: 1;
+  geexporteerdOp: string;
+  actiefSysteemId: string;
+  systeemIdNZ: string;
+  systeemIdOW: string;
+  voorkeuren: PlayerPreferences;
+  systemen: BiedSysteemProfiel[];
+}
+
+export interface UserPreferencesStoreOpties {
+  persistentStorage?: PersistentStorageService;
+  biddingSystemStore?: UserBiddingSystemStore;
+  debounceMs?: number;
+}
+
+function isOndersteundeI18nTaal(taal: string): taal is OndersteundeTaal {
+  return taal === 'nl' || taal === 'en' || taal === 'fr';
+}
+
+function normaliseerVoorkeuren(
+  bron?: Partial<PlayerPreferences> | null,
+  basis: PlayerPreferences = DEFAULT_USER_PREFERENCES
+): PlayerPreferences {
+  if (!bron || typeof bron !== 'object') {
+    return { ...basis };
+  }
+
+  const kaartSet =
+    bron.kaartSet === 'set1-2color' ||
+    bron.kaartSet === 'set2-4color' ||
+    bron.kaartSet === 'set3-2color' ||
+    bron.kaartSet === 'set4-4color'
+      ? bron.kaartSet
+      : basis.kaartSet ?? 'set1-2color';
+
+  const afgeleideKaartStijl =
+    bron.kaartStijl === 'klassiek' ||
+    bron.kaartStijl === 'vierkleuren' ||
+    bron.kaartStijl === 'groot_contrast'
+      ? bron.kaartStijl
+      : kaartSet === 'set2-4color' || kaartSet === 'set4-4color'
+        ? 'vierkleuren'
+        : basis.kaartStijl ?? 'klassiek';
+
+  return {
+    sorteervolgorde:
+      bron.sorteervolgorde === 'standaard' ||
+      bron.sorteervolgorde === 'kleurlengte' ||
+      bron.sorteervolgorde === 'hcp'
+        ? bron.sorteervolgorde
+        : basis.sorteervolgorde,
+    kleurVolgorde:
+      bron.kleurVolgorde === 'shrk' ||
+      bron.kleurVolgorde === 'shkr' ||
+      bron.kleurVolgorde === 'khsr'
+        ? bron.kleurVolgorde
+        : basis.kleurVolgorde,
+    kaartRichting:
+      bron.kaartRichting === 'laag_naar_hoog' || bron.kaartRichting === 'hoog_naar_laag'
+        ? bron.kaartRichting
+        : basis.kaartRichting,
+    taal:
+      bron.taal === 'nl' || bron.taal === 'en' || bron.taal === 'de' || bron.taal === 'fr'
+        ? bron.taal
+        : basis.taal,
+    kaartSet,
+    kaartStijl: afgeleideKaartStijl,
+    kaartRug:
+      bron.kaartRug === 'blauw_grijs' ||
+      bron.kaartRug === 'groen_salie' ||
+      bron.kaartRug === 'lila_pastel' ||
+      bron.kaartRug === 'terracotta_perzik'
+        ? bron.kaartRug
+        : basis.kaartRug,
+    slagDelayModus:
+      bron.slagDelayModus === 'handmatig' || bron.slagDelayModus === 'automatisch'
+        ? bron.slagDelayModus
+        : basis.slagDelayModus,
+    inspectieModus:
+      bron.inspectieModus === 'off' ||
+      bron.inspectieModus === 'trainer' ||
+      bron.inspectieModus === 'developer'
+        ? bron.inspectieModus
+        : basis.inspectieModus,
+    analyseModus:
+      bron.analyseModus === 'speler' ||
+      bron.analyseModus === 'trainer' ||
+      bron.analyseModus === 'developer'
+        ? bron.analyseModus
+        : basis.analyseModus,
+    signalSystem:
+      bron.signalSystem === 'SCHIEDAMS_DISCARD' ||
+      bron.signalSystem === 'STANDARD_HIGH_LOW'
+        ? bron.signalSystem
+        : basis.signalSystem,
+    animatieSnelheid:
+      bron.animatieSnelheid === 'langzaam' ||
+      bron.animatieSnelheid === 'normaal' ||
+      bron.animatieSnelheid === 'snel' ||
+      bron.animatieSnelheid === 'instant'
+        ? bron.animatieSnelheid
+        : basis.animatieSnelheid ?? 'normaal',
+    geluidAan:
+      typeof bron.geluidAan === 'boolean' ? bron.geluidAan : (basis.geluidAan ?? true),
+    geluidVolume:
+      typeof bron.geluidVolume === 'number' && Number.isFinite(bron.geluidVolume)
+        ? Math.max(0, Math.min(100, bron.geluidVolume))
+        : (basis.geluidVolume ?? 80),
+    standaardKwetsbaarheid:
+      bron.standaardKwetsbaarheid === 'None' ||
+      bron.standaardKwetsbaarheid === 'NS' ||
+      bron.standaardKwetsbaarheid === 'EW' ||
+      bron.standaardKwetsbaarheid === 'All'
+        ? bron.standaardKwetsbaarheid
+        : (basis.standaardKwetsbaarheid ?? 'None'),
+    standaardSpelerPositie:
+      bron.standaardSpelerPositie === 'south' ||
+      bron.standaardSpelerPositie === 'north' ||
+      bron.standaardSpelerPositie === 'east' ||
+      bron.standaardSpelerPositie === 'west'
+        ? bron.standaardSpelerPositie
+        : (basis.standaardSpelerPositie ?? 'south'),
+  };
+}
+
+export class UserPreferencesStore {
+  private readonly storage: PersistentStorageService;
+  private readonly biddingStore: UserBiddingSystemStore;
+  private readonly debounceMs: number;
+
+  private voorkeuren: PlayerPreferences = { ...DEFAULT_USER_PREFERENCES };
+  private actiefSysteemId: string = STANDAard_SYSTEEM_ID;
+  private systeemIdNZ: string = STANDAard_SYSTEEM_ID;
+  private systeemIdOW: string = STANDAard_SYSTEEM_ID;
+  private debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private bezigMetInterneSync = false;
+  private listeners = new Set<() => void>();
+
+  constructor(opties?: UserPreferencesStoreOpties) {
+    this.storage = opties?.persistentStorage ?? persistentStorage;
+    this.biddingStore = opties?.biddingSystemStore ?? userBiddingSystemStore;
+    this.debounceMs = opties?.debounceMs ?? 250;
+
+    // Koppel wijzigingen vanuit de gebruikerssysteemopslag
+    this.biddingStore.registreerWijzigingsListener(() => {
+      if (!this.bezigMetInterneSync) {
+        this.planDebouncedOpslag();
+      }
+    });
+  }
+
+  public abonneer(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private meldListeners(): void {
+    for (const listener of this.listeners) {
+      listener();
+    }
+  }
+
+  public async initialiseer(): Promise<void> {
+    if (!this.storage.isGeinitialiseerd()) {
+      await this.storage.initialiseer();
+    }
+
+    this.bezigMetInterneSync = true;
+    try {
+      // 1. Hydrateer opgeslagen gebruikerssystemen vanuit IndexedDB / persistentStorage
+      const opgeslagenSystemen = await this.storage.leesItem<BiedSysteemProfiel[]>(
+        USER_BIDDING_SYSTEMS_STORAGE_KEY
+      );
+      if (Array.isArray(opgeslagenSystemen) && opgeslagenSystemen.length > 0) {
+        this.biddingStore.vervangAlleGebruikersSystemen(opgeslagenSystemen);
+      }
+
+      // 2. Hydrateer persoonlijke voorkeuren
+      const uitUserPrefs = await this.storage.leesItem<Partial<PlayerPreferences>>(
+        USER_PREFERENCES_STORAGE_KEY
+      );
+      const uitPlayerPrefs = await this.storage.leesItem<Partial<PlayerPreferences>>(
+        PLAYER_PREFERENCES_STORAGE_KEY
+      );
+      const bronVoorkeuren = uitUserPrefs ?? uitPlayerPrefs ?? getStoredPreferences();
+      this.voorkeuren = normaliseerVoorkeuren(bronVoorkeuren, DEFAULT_USER_PREFERENCES);
+
+      savePreferences(this.voorkeuren);
+      if (isOndersteundeI18nTaal(this.voorkeuren.taal)) {
+        stelActieveTaalIn(this.voorkeuren.taal);
+      }
+
+      // 3. Hydrateer laatst actieve biedsysteem (algemeen + NZ + OW)
+      const opgeslagenSysteemIds = await this.storage.leesItem<Partial<ActieveSysteemIds>>(
+        ACTIVE_SYSTEM_IDS_STORAGE_KEY
+      );
+      const kandidaatActief =
+        opgeslagenSysteemIds?.actiefSysteemId ?? getActiefSysteemIdNZ() ?? STANDAard_SYSTEEM_ID;
+      const kandidaatNZ = opgeslagenSysteemIds?.systeemIdNZ ?? kandidaatActief;
+      const kandidaatOW =
+        opgeslagenSysteemIds?.systeemIdOW ??
+        (opgeslagenSysteemIds?.actiefSysteemId ? kandidaatActief : getActiefSysteemIdOW());
+
+      const geldigActief = this.biddingStore.haalSysteemOp(kandidaatActief)
+        ? kandidaatActief
+        : STANDAard_SYSTEEM_ID;
+      const geldigNZ = this.biddingStore.haalSysteemOp(kandidaatNZ)
+        ? kandidaatNZ
+        : geldigActief;
+      const geldigOW = this.biddingStore.haalSysteemOp(kandidaatOW)
+        ? kandidaatOW
+        : geldigActief;
+
+      this.actiefSysteemId = geldigActief;
+      this.systeemIdNZ = geldigNZ;
+      this.systeemIdOW = geldigOW;
+
+      setPaarBiedSystemen({
+        systeemIdNZ: geldigNZ,
+        systeemIdOW: geldigOW,
+      });
+    } finally {
+      this.bezigMetInterneSync = false;
+    }
+
+    this.meldListeners();
+  }
+
+  public haalVoorkeurenOp(): PlayerPreferences {
+    return { ...this.voorkeuren };
+  }
+
+  public werkVoorkeurenBij(patch: Partial<PlayerPreferences>): PlayerPreferences {
+    this.voorkeuren = normaliseerVoorkeuren(
+      { ...this.voorkeuren, ...patch },
+      this.voorkeuren
+    );
+
+    this.bezigMetInterneSync = true;
+    try {
+      savePreferences(this.voorkeuren);
+      if (patch.taal && isOndersteundeI18nTaal(this.voorkeuren.taal)) {
+        stelActieveTaalIn(this.voorkeuren.taal);
+      }
+    } finally {
+      this.bezigMetInterneSync = false;
+    }
+
+    this.planDebouncedOpslag();
+    this.meldListeners();
+    return { ...this.voorkeuren };
+  }
+
+  public haalActiefSysteemIdOp(): string {
+    return this.actiefSysteemId;
+  }
+
+  public haalActieveSysteemIdsOp(): ActieveSysteemIds {
+    return {
+      actiefSysteemId: this.actiefSysteemId,
+      systeemIdNZ: this.systeemIdNZ,
+      systeemIdOW: this.systeemIdOW,
+    };
+  }
+
+  public stelActiefSysteemIn(
+    systeemId: string,
+    paarOpties?: { nz?: string; ow?: string }
+  ): void {
+    const geldigHoofd = this.biddingStore.haalSysteemOp(systeemId)
+      ? systeemId
+      : STANDAard_SYSTEEM_ID;
+    const gewenstNZ = paarOpties?.nz ?? geldigHoofd;
+    const gewenstOW = paarOpties?.ow ?? geldigHoofd;
+
+    this.actiefSysteemId = geldigHoofd;
+    this.systeemIdNZ = this.biddingStore.haalSysteemOp(gewenstNZ)
+      ? gewenstNZ
+      : geldigHoofd;
+    this.systeemIdOW = this.biddingStore.haalSysteemOp(gewenstOW)
+      ? gewenstOW
+      : geldigHoofd;
+
+    this.bezigMetInterneSync = true;
+    try {
+      setPaarBiedSystemen({
+        systeemIdNZ: this.systeemIdNZ,
+        systeemIdOW: this.systeemIdOW,
+      });
+    } finally {
+      this.bezigMetInterneSync = false;
+    }
+
+    this.planDebouncedOpslag();
+    this.meldListeners();
+  }
+
+  private planDebouncedOpslag(): void {
+    // Schrijf direct naar de synchrone cache zodat directe reads altijd actueel zijn
+    this.storage.schrijfItemSynchroon(USER_PREFERENCES_STORAGE_KEY, this.voorkeuren);
+    this.storage.schrijfItemSynchroon(PLAYER_PREFERENCES_STORAGE_KEY, this.voorkeuren);
+    this.storage.schrijfItemSynchroon(ACTIVE_SYSTEM_IDS_STORAGE_KEY, {
+      actiefSysteemId: this.actiefSysteemId,
+      systeemIdNZ: this.systeemIdNZ,
+      systeemIdOW: this.systeemIdOW,
+    });
+
+    if (this.debounceTimer !== null) {
+      clearTimeout(this.debounceTimer);
+    }
+    this.debounceTimer = setTimeout(() => {
+      this.debounceTimer = null;
+      void this.schrijfAllesNaarOpslag();
+    }, this.debounceMs);
+  }
+
+  public async flush(): Promise<void> {
+    if (this.debounceTimer !== null) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+    }
+    await this.schrijfAllesNaarOpslag();
+  }
+
+  private async schrijfAllesNaarOpslag(): Promise<void> {
+    const systemen = this.biddingStore.laadAlleGebruikersSystemen();
+    await this.storage.schrijfItem(USER_BIDDING_SYSTEMS_STORAGE_KEY, systemen);
+    await this.storage.schrijfItem(USER_PREFERENCES_STORAGE_KEY, this.voorkeuren);
+    await this.storage.schrijfItem(PLAYER_PREFERENCES_STORAGE_KEY, this.voorkeuren);
+    await this.storage.schrijfItem(ACTIVE_SYSTEM_IDS_STORAGE_KEY, {
+      actiefSysteemId: this.actiefSysteemId,
+      systeemIdNZ: this.systeemIdNZ,
+      systeemIdOW: this.systeemIdOW,
+    });
+  }
+
+  public exporteerVolledigProfielNaarJson(nu: Date = new Date()): string {
+    const systemen = this.biddingStore.laadAlleGebruikersSystemen();
+    const bundel: MyBridgeProfielBundel = {
+      versie: 1,
+      geexporteerdOp: nu.toISOString(),
+      actiefSysteemId: this.actiefSysteemId,
+      systeemIdNZ: this.systeemIdNZ,
+      systeemIdOW: this.systeemIdOW,
+      voorkeuren: { ...this.voorkeuren },
+      systemen,
+    };
+    return JSON.stringify(bundel, null, 2);
+  }
+
+  public async herstelVolledigProfielUitJson(
+    jsonString: string,
+    modus: ProfielHerstelModus = 'samenvoegen'
+  ): Promise<MyBridgeProfielBundel> {
+    let ruw: unknown;
+    try {
+      ruw = JSON.parse(jsonString);
+    } catch {
+      throw new Error('Ongeldig JSON-bestand: kan het profielbestand niet parseren.');
+    }
+
+    if (!ruw || typeof ruw !== 'object' || Array.isArray(ruw)) {
+      throw new Error('Ongeldig profielbestand: hoofdstructuur moet een JSON-object zijn.');
+    }
+
+    const obj = ruw as Record<string, unknown>;
+    if (obj.versie !== 1) {
+      throw new Error(
+        `Ongeldig profielbestand: niet-ondersteunde profielversie "${String(obj.versie)}".`
+      );
+    }
+
+    if (
+      !obj.voorkeuren ||
+      typeof obj.voorkeuren !== 'object' ||
+      Array.isArray(obj.voorkeuren)
+    ) {
+      throw new Error('Ongeldig profielbestand: sectie "voorkeuren" ontbreekt of is ongeldig.');
+    }
+
+    if (!Array.isArray(obj.systemen)) {
+      throw new Error('Ongeldig profielbestand: sectie "systemen" moet een lijst zijn.');
+    }
+
+    const gevalideerdeSystemen: BiedSysteemProfiel[] = [];
+    for (const item of obj.systemen) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        throw new Error('Ongeldig profielbestand: een van de biedsystemen is geen geldig object.');
+      }
+      const kandidaat = item as BiedSysteemProfiel;
+      if (typeof kandidaat.id !== 'string' || !kandidaat.id.trim()) {
+        throw new Error('Ongeldig profielbestand: biedsysteem mist een geldig "id".');
+      }
+      if (typeof kandidaat.naam !== 'string' || !kandidaat.naam.trim()) {
+        throw new Error(
+          `Ongeldig profielbestand: biedsysteem "${kandidaat.id}" mist een geldige naam.`
+        );
+      }
+      const { validatie } = resolveBiedSysteemRegels(kandidaat);
+      if (!validatie.isGeldig) {
+        throw new Error(
+          `Ongeldig biedsysteem "${kandidaat.naam}" in profielbestand: ${validatie.fouten.join('; ')}`
+        );
+      }
+      gevalideerdeSystemen.push({
+        ...kandidaat,
+        ingebouwd: false,
+        isStandaard: false,
+        isReadOnly: false,
+        schemaVersie: kandidaat.schemaVersie ?? 1,
+      });
+    }
+
+    this.bezigMetInterneSync = true;
+    try {
+      if (modus === 'overschrijven') {
+        this.biddingStore.vervangAlleGebruikersSystemen(gevalideerdeSystemen);
+      } else {
+        const bestaande = this.biddingStore.laadAlleGebruikersSystemen();
+        const samengevoegdMap = new Map<string, BiedSysteemProfiel>();
+        for (const s of bestaande) {
+          samengevoegdMap.set(s.id, s);
+        }
+        for (const s of gevalideerdeSystemen) {
+          samengevoegdMap.set(s.id, s);
+        }
+        this.biddingStore.vervangAlleGebruikersSystemen(Array.from(samengevoegdMap.values()));
+      }
+
+      this.voorkeuren = normaliseerVoorkeuren(
+        obj.voorkeuren as Partial<PlayerPreferences>,
+        DEFAULT_USER_PREFERENCES
+      );
+      savePreferences(this.voorkeuren);
+      if (isOndersteundeI18nTaal(this.voorkeuren.taal)) {
+        stelActieveTaalIn(this.voorkeuren.taal);
+      }
+
+      const gewenstActief =
+        typeof obj.actiefSysteemId === 'string' && obj.actiefSysteemId
+          ? obj.actiefSysteemId
+          : STANDAard_SYSTEEM_ID;
+      const gewenstNZ =
+        typeof obj.systeemIdNZ === 'string' && obj.systeemIdNZ
+          ? obj.systeemIdNZ
+          : gewenstActief;
+      const gewenstOW =
+        typeof obj.systeemIdOW === 'string' && obj.systeemIdOW
+          ? obj.systeemIdOW
+          : gewenstActief;
+
+      this.stelActiefSysteemIn(gewenstActief, { nz: gewenstNZ, ow: gewenstOW });
+    } finally {
+      this.bezigMetInterneSync = false;
+    }
+
+    await this.flush();
+    this.meldListeners();
+
+    return {
+      versie: 1,
+      geexporteerdOp:
+        typeof obj.geexporteerdOp === 'string'
+          ? obj.geexporteerdOp
+          : new Date().toISOString(),
+      actiefSysteemId: this.actiefSysteemId,
+      systeemIdNZ: this.systeemIdNZ,
+      systeemIdOW: this.systeemIdOW,
+      voorkeuren: { ...this.voorkeuren },
+      systemen: this.biddingStore.laadAlleGebruikersSystemen(),
+    };
+  }
+}
+
+export const userPreferencesStore = new UserPreferencesStore();
+
+// Koppel globale wijzigingen in playerPreferences en biddingEngine aan de centrale store
+registreerVoorkeurListener((nieuwePrefs) => {
+  const huidige = userPreferencesStore.haalVoorkeurenOp();
+  if (JSON.stringify(huidige) !== JSON.stringify(nieuwePrefs)) {
+    userPreferencesStore.werkVoorkeurenBij(nieuwePrefs);
+  }
+});
+
+registreerActiefSysteemListener(({ actiefSysteemId, systeemIdNZ, systeemIdOW }) => {
+  const huidige = userPreferencesStore.haalActieveSysteemIdsOp();
+  if (
+    huidige.actiefSysteemId !== actiefSysteemId ||
+    huidige.systeemIdNZ !== systeemIdNZ ||
+    huidige.systeemIdOW !== systeemIdOW
+  ) {
+    userPreferencesStore.stelActiefSysteemIn(actiefSysteemId, {
+      nz: systeemIdNZ,
+      ow: systeemIdOW,
+    });
+  }
+});
+
+export function exporteerVolledigProfielNaarJson(nu?: Date): string {
+  return userPreferencesStore.exporteerVolledigProfielNaarJson(nu);
+}
+
+export function herstelVolledigProfielUitJson(
+  jsonString: string,
+  modus: ProfielHerstelModus = 'samenvoegen'
+): Promise<MyBridgeProfielBundel> {
+  return userPreferencesStore.herstelVolledigProfielUitJson(jsonString, modus);
+}

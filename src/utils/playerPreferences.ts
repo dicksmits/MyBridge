@@ -1,13 +1,18 @@
 import { Kleur, Rang, type Hand, type Kaart } from '../types/cards';
 import type { SignalSystem } from '../types/cardPlayTracing';
+import { persistentStorage } from '../services/persistentStorage';
 
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
 export type KleurVolgordeOptie = 'shrk' | 'shkr' | 'khsr';
 export type KaartRichtingOptie = 'hoog_naar_laag' | 'laag_naar_hoog';
 export type TaalOptie = 'nl' | 'en' | 'de' | 'fr';
 export type KaartSetOptie = 'set1-2color' | 'set2-4color' | 'set3-2color' | 'set4-4color';
+export type KaartStijlOptie = 'klassiek' | 'vierkleuren' | 'groot_contrast';
 export type KaartRugOptie = 'blauw_grijs' | 'groen_salie' | 'lila_pastel' | 'terracotta_perzik';
 export type SlagDelayModus = 'automatisch' | 'handmatig';
+export type AnimatieSnelheidOptie = 'langzaam' | 'normaal' | 'snel' | 'instant';
+export type StandaardKwetsbaarheidOptie = 'None' | 'NS' | 'EW' | 'All';
+export type StandaardSpelerPositieOptie = 'south' | 'north' | 'east' | 'west';
 
 export type InspectieModus = 'off' | 'trainer' | 'developer';
 export type AnalyseSidebarModus = 'speler' | 'trainer' | 'developer';
@@ -18,11 +23,17 @@ export interface PlayerPreferences {
   kaartRichting?: KaartRichtingOptie;
   taal: TaalOptie;
   kaartSet?: KaartSetOptie;
+  kaartStijl?: KaartStijlOptie;
   kaartRug?: KaartRugOptie;
   slagDelayModus?: SlagDelayModus;
   inspectieModus?: InspectieModus;
   analyseModus?: AnalyseSidebarModus;
   signalSystem?: SignalSystem;
+  animatieSnelheid?: AnimatieSnelheidOptie;
+  geluidAan?: boolean;
+  geluidVolume?: number;
+  standaardKwetsbaarheid?: StandaardKwetsbaarheidOptie;
+  standaardSpelerPositie?: StandaardSpelerPositieOptie;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -150,24 +161,65 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.signalSystem === 'SCHIEDAMS_DISCARD'
           ? 'SCHIEDAMS_DISCARD'
           : 'STANDARD_HIGH_LOW',
+      ...(parsed.kaartStijl === 'klassiek' ||
+      parsed.kaartStijl === 'vierkleuren' ||
+      parsed.kaartStijl === 'groot_contrast'
+        ? { kaartStijl: parsed.kaartStijl }
+        : {}),
+      ...(parsed.animatieSnelheid === 'langzaam' ||
+      parsed.animatieSnelheid === 'normaal' ||
+      parsed.animatieSnelheid === 'snel' ||
+      parsed.animatieSnelheid === 'instant'
+        ? { animatieSnelheid: parsed.animatieSnelheid }
+        : {}),
+      ...(typeof parsed.geluidAan === 'boolean' ? { geluidAan: parsed.geluidAan } : {}),
+      ...(typeof parsed.geluidVolume === 'number'
+        ? { geluidVolume: Math.max(0, Math.min(100, parsed.geluidVolume)) }
+        : {}),
+      ...(parsed.standaardKwetsbaarheid === 'None' ||
+      parsed.standaardKwetsbaarheid === 'NS' ||
+      parsed.standaardKwetsbaarheid === 'EW' ||
+      parsed.standaardKwetsbaarheid === 'All'
+        ? { standaardKwetsbaarheid: parsed.standaardKwetsbaarheid }
+        : {}),
+      ...(parsed.standaardSpelerPositie === 'south' ||
+      parsed.standaardSpelerPositie === 'north' ||
+      parsed.standaardSpelerPositie === 'east' ||
+      parsed.standaardSpelerPositie === 'west'
+        ? { standaardSpelerPositie: parsed.standaardSpelerPositie }
+        : {}),
     };
   } catch {
     return { ...DEFAULT_PREFERENCES };
   }
 }
 
+const voorkeurListeners = new Set<(prefs: PlayerPreferences) => void>();
+
+export function registreerVoorkeurListener(
+  listener: (prefs: PlayerPreferences) => void
+): () => void {
+  voorkeurListeners.add(listener);
+  return () => {
+    voorkeurListeners.delete(listener);
+  };
+}
+
 /**
- * Slaat speler-voorkeuren op in localStorage.
+ * Slaat speler-voorkeuren op in localStorage en synchroniseert met persistentStorage.
  */
 export function savePreferences(preferences: PlayerPreferences): void {
   const storage = getLocalStorage();
-  if (!storage) {
-    return;
+  if (storage) {
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+    } catch {
+      // Negeer eventuele quota of opslag-fouten
+    }
   }
-  try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-  } catch {
-    // Negeer eventuele quota of opslag-fouten
+  persistentStorage.schrijfItemSynchroon(STORAGE_KEY, preferences);
+  for (const listener of voorkeurListeners) {
+    listener(preferences);
   }
 }
 
