@@ -435,5 +435,11 @@ Status: actief
 Bron: sessie 161
 Besluit: De dode procedurele functies in `biddingEngine.ts` worden pas in een latere dedicated opschoonsessie gesaneerd.
 Reden: beheersbare diffs en strikte scheiding van scope conform Grondregel B3.
+
+### BID-S162-1
+Status: actief
+Bron: sessie 162
+Besluit: `normaliseerUitkomenEnSignaleren` garandeert 100% backwards compatibility voor oudere en externe JSON-bestanden door vrije tekst direct te parsen en omgekeerd gegenereerde tekst paraat te houden voor PDF-export.
+Reden: voorkomt regressies bij import/export en bestaande toernooi-deals.
 <!-- END GENERATED DECISIONS -->
 

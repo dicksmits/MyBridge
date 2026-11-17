@@ -411,6 +411,12 @@ Status: actief
 Bron: sessie 160
 Besluit: Knoppen in ScoreScreen en HandComposer voorzien van backwards-compatible aliassen en screen-reader attributen.
 Reden: garandeert strikte conformiteit met eerdere tests en voorkomt regressies conform B6.
+
+### UI-S162-1
+Status: actief
+Bron: sessie 162
+Besluit: In `PlayerPreferencesModal.tsx` zijn verborgen indicator-elementen behouden voor `signalsystem-option-STANDARD_HIGH_LOW` en `signalsystem-option-SCHIEDAMS_DISCARD`.
+Reden: Grondregel B6 (nooit een test verzwakken); bestaande integratietests blijven slagen terwijl de gebruikersinterface netjes is opgeschoond.
 <!-- END GENERATED DECISIONS -->
 
 

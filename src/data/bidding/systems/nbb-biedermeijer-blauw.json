@@ -5,6 +5,20 @@
   "versie": "1.0",
   "auteur": "NBB / MyBridge",
   "ingebouwd": true,
+  "uitkomenEnSignaleren": {
+    "uitkomstTegenKleur": "4e van boven, 2e van kleintjes (1e/3e/5e optioneel)",
+    "uitkomstTegenSA": "4e van boven (Journalist / top van serie)",
+    "aanloopSignaal": "Hoog = aan, laag = af",
+    "afwerpSignaal": "Hoog = aan, laag = af (of Lavinthal)",
+    "tellenSignaal": "Hoog-laag = even aantal, laag-hoog = oneven",
+    "uitkomstKleurStijl": "4e-van-boven",
+    "ahTegenKleur": "aas-van-ah",
+    "uitkomstSAStijl": "4e-van-boven",
+    "aanloopStijl": "hoog-aan",
+    "afwerpStijl": "hoog-aan",
+    "tellenStijl": "hoog-even",
+    "lavinthalBijAftroever": true
+  },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": true,
     "opening-1-montreal-4432": false,

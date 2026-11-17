@@ -11,7 +11,14 @@
     "uitkomstTegenSA": "Kleintje plaatje, 2e van slechte kleuren, hoogste van (interne) series",
     "aanloopSignaal": "Laag = aan, Hoog = af",
     "afwerpSignaal": "Laag = aan, Hoog = af (Lavinthal bij aftroever)",
-    "tellenSignaal": "Laag = even, Hoog = oneven (Lavinthal bij aftroever)"
+    "tellenSignaal": "Laag = even, Hoog = oneven (Lavinthal bij aftroever)",
+    "uitkomstKleurStijl": "1-3-5",
+    "ahTegenKleur": "heer-van-ah-sec",
+    "uitkomstSAStijl": "kleintje-plaatje-2e-slecht",
+    "aanloopStijl": "laag-aan",
+    "afwerpStijl": "laag-aan",
+    "tellenStijl": "laag-even",
+    "lavinthalBijAftroever": true
   },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": false,

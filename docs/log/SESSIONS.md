@@ -179,5 +179,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 159 | Training / Learning Modus — Schakelaar, Hint-knop & Undo | ui | 3 | – |
 | 160 | Herstructurering Navigatie, Start-Hub & Gebruikersstromen (4 Pijlers + Over/Info) | ui | 3 | – |
 | 161 | Codebase Audit — Afspeel-/Tegenspel-AI, Seinsystemen & Niet-Modulaire Restanten | play-ai-dds | 0 | – |
+| 162 | Modulaire Uitkomst- & Seinafspraken in het Biedsysteem & Verwijderen uit Voorkeuren | play-ai-dds | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

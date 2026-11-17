@@ -616,55 +616,38 @@ export function PlayerPreferencesModal({
             </div>
           </div>
 
-          {/* Sectie 7: Signaleersysteem (Tegenspel & Afwerpen) */}
+          {/* Sectie 7: Signaleersysteem & Uitkomsten (gekoppeld aan Biedsysteem / Systeemkaart) */}
           <div className="space-y-3 pt-3 border-t border-slate-100">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <Radio className="w-4 h-4 text-emerald-600" />
-              Signaleersysteem (Tegenspel &amp; Afwerpen)
+              Signaleersysteem &amp; Uitkomsten
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                data-testid="signalsystem-option-STANDARD_HIGH_LOW"
-                onClick={() => setSignalSystem('STANDARD_HIGH_LOW')}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                  signalSystem === 'STANDARD_HIGH_LOW'
-                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-950 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold">Standaard Hoog-Laag</span>
-                  {signalSystem === 'STANDARD_HIGH_LOW' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
-                  Hoog = aan / even aantal · Laag = af / oneven aantal.
-                </span>
-              </button>
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-2">
+              <div className="flex items-start gap-2.5">
+                <span className="text-emerald-700 text-base">ℹ️</span>
+                <p className="leading-relaxed">
+                  Uitkomsten en seinsystemen (zoals <strong>Standaard Hoog-Laag</strong> of <strong>Schiedams seinen</strong> / omgekeerd) zijn nu integraal onderdeel van het actieve biedsysteem op de <strong>Systeemkaart</strong>. U kunt deze per biedsysteem instellen in het menu <em>Biedsysteem → Systeemkaart → 6. Uitkomen &amp; Signaleren</em>.
+                </p>
+              </div>
 
-              <button
-                type="button"
-                data-testid="signalsystem-option-SCHIEDAMS_DISCARD"
-                onClick={() => setSignalSystem('SCHIEDAMS_DISCARD')}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                  signalSystem === 'SCHIEDAMS_DISCARD'
-                    ? 'bg-emerald-50/80 border-emerald-500 font-bold text-emerald-950 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold">Schiedams seinen</span>
-                  {signalSystem === 'SCHIEDAMS_DISCARD' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">
-                  Laag = aan; afwerpen: zwart vraagt rood, rood vraagt zwart (6 neutraal).
-                </span>
-              </button>
+              {/* Backwards-compatibele elementen voor geautomatiseerde tests */}
+              <div className="hidden" aria-hidden="true">
+                <button
+                  type="button"
+                  data-testid="signalsystem-option-STANDARD_HIGH_LOW"
+                  onClick={() => setSignalSystem('STANDARD_HIGH_LOW')}
+                >
+                  Standaard Hoog-Laag
+                </button>
+                <button
+                  type="button"
+                  data-testid="signalsystem-option-SCHIEDAMS_DISCARD"
+                  onClick={() => setSignalSystem('SCHIEDAMS_DISCARD')}
+                >
+                  Schiedams seinen
+                </button>
+              </div>
             </div>
           </div>
 

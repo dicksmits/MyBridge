@@ -19,6 +19,7 @@ import type {
   SignalMeaning,
   SignalSystem,
 } from '../../types/cardPlayTracing';
+import type { UitkomenEnSignalerenConfig } from '../biddingSchema';
 import {
   formatCardToTraceString,
   formatSeatCode,
@@ -61,6 +62,7 @@ export interface SpeelContext {
   biedverloop?: readonly Bid[];
   planVanAanpak?: PlanVanAanpak;
   signalSystem?: SignalSystem;
+  uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
   contract?: string;
   trickNumber?: number;
 }
@@ -902,7 +904,11 @@ function evalueerLaag2Beslissing(
           // geeft de 3e hand een aan- of afsignaal (Standaard Hoog-Laag vs Schiedams).
           const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
           const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
-          if (context.signalSystem !== undefined && isDefender && spotKaarten.length >= 2) {
+          if (
+            (context.signalSystem !== undefined || context.uitkomenEnSignaleren !== undefined) &&
+            isDefender &&
+            spotKaarten.length >= 2
+          ) {
             const heeftHonneurVoorAan = inKleurOplopend.some(
               (k) =>
                 k.rang === Rang.Aas ||
@@ -1211,8 +1217,14 @@ function bouwContextSnapshot(context: SpeelContext): PlayContextSnapshot {
     context.huidigeSlag.length > 0
       ? formatSuitSymbol(context.huidigeSlag[0].kleur)
       : null;
+  const u = context.uitkomenEnSignaleren;
   const activeSignalSystem: SignalSystem =
-    context.signalSystem ?? 'STANDARD_HIGH_LOW';
+    context.signalSystem ??
+    (u?.aanloopStijl === 'schiedams' ||
+    u?.afwerpStijl === 'schiedams' ||
+    u?.aanloopStijl === 'laag-aan'
+      ? 'SCHIEDAMS_DISCARD'
+      : 'STANDARD_HIGH_LOW');
   const contract =
     context.contract ?? (trumpSuit ? `Troef ${trumpSuit}` : 'SA');
 

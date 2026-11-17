@@ -14,6 +14,7 @@ import {
   type BiedSysteemProfiel,
   type BiedTekstVeld,
   type UitkomenEnSignalerenConfig,
+  normaliseerUitkomenEnSignaleren,
 } from './biddingSchema';
 import {
   ALLE_BASIS_FAMILIES,
@@ -215,6 +216,27 @@ export function bepaalStandaardUitkomenEnSignaleren(
 ): UitkomenEnSignalerenConfig {
   const isAcol =
     profiel.id === 'acol-standaard' || profiel.bronSysteemId === 'acol-standaard';
+  const isBridgeTv =
+    profiel.id === 'bridge-tv-v1-12' || profiel.bronSysteemId === 'bridge-tv-v1-12';
+
+  if (isBridgeTv) {
+    return normaliseerUitkomenEnSignaleren({
+      uitkomstTegenKleur: '1e / 3e / 5e (AH sec = Heer; van series hoogste)',
+      uitkomstTegenSA: 'Kleintje plaatje, 2e van slechte kleuren, hoogste van (interne) series',
+      aanloopSignaal: 'Laag = aan, Hoog = af',
+      afwerpSignaal: 'Laag = aan, Hoog = af (Lavinthal bij aftroever)',
+      tellenSignaal: 'Laag = even, Hoog = oneven (Lavinthal bij aftroever)',
+      uitkomstKleurStijl: '1-3-5',
+      ahTegenKleur: 'heer-van-ah-sec',
+      uitkomstSAStijl: 'kleintje-plaatje-2e-slecht',
+      aanloopStijl: 'laag-aan',
+      afwerpStijl: 'laag-aan',
+      tellenStijl: 'laag-even',
+      lavinthalBijAftroever: true,
+      ...(profiel.uitkomenEnSignaleren ?? {}),
+    });
+  }
+
   const basisDefaults: UitkomenEnSignalerenConfig = isAcol
     ? {
         uitkomstTegenKleur: '4e van boven (MUD van drie kleintjes)',
@@ -223,6 +245,13 @@ export function bepaalStandaardUitkomenEnSignaleren(
         afwerpSignaal: 'Hoog = aan (direct)',
         tellenSignaal: 'Hoog-laag = even aantal',
         opmerkingen: 'Acol standaard verdedigingsafspraken',
+        uitkomstKleurStijl: '4e-van-boven',
+        ahTegenKleur: 'heer-van-ah',
+        uitkomstSAStijl: '4e-van-boven',
+        aanloopStijl: 'hoog-aan',
+        afwerpStijl: 'hoog-aan',
+        tellenStijl: 'hoog-even',
+        lavinthalBijAftroever: false,
       }
     : {
         uitkomstTegenKleur: '4e van boven, 2e van kleintjes (1e/3e/5e optioneel)',
@@ -231,12 +260,19 @@ export function bepaalStandaardUitkomenEnSignaleren(
         afwerpSignaal: 'Hoog = aan, laag = af (of Lavinthal)',
         tellenSignaal: 'Hoog-laag = even aantal, laag-hoog = oneven',
         opmerkingen: 'Conform NBB Systeemkaart',
+        uitkomstKleurStijl: '4e-van-boven',
+        ahTegenKleur: 'aas-van-ah',
+        uitkomstSAStijl: '4e-van-boven',
+        aanloopStijl: 'hoog-aan',
+        afwerpStijl: 'hoog-aan',
+        tellenStijl: 'hoog-even',
+        lavinthalBijAftroever: true,
       };
 
-  return {
+  return normaliseerUitkomenEnSignaleren({
     ...basisDefaults,
     ...(profiel.uitkomenEnSignaleren ?? {}),
-  };
+  });
 }
 
 export function berekenSysteemKarakteristiek(
@@ -699,10 +735,10 @@ export function werkSysteemMetadataBijInProfiel(
       : {}),
     ...(wijzigingen.uitkomenEnSignaleren
       ? {
-          uitkomenEnSignaleren: {
+          uitkomenEnSignaleren: normaliseerUitkomenEnSignaleren({
             ...huidigeLeads,
             ...wijzigingen.uitkomenEnSignaleren,
-          },
+          }),
         }
       : {}),
   };

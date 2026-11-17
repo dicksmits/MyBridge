@@ -163,5 +163,17 @@ Status: actief
 Bron: sessie 161
 Besluit: `uitkomenEnSignaleren` in `biddingSchema.ts` behoudt voorlopig zijn vrije tekstvelden voor PDF/kaartweergave, maar vereist een gestructureerde uitbreiding (enums voor lead-styles en signaalstijlen) om door de tegenspel-AI te kunnen worden geparseerd.
 Reden: voorkomt dat bots vaste aannames blijven doen die afwijken van het actieve biedsysteem.
+
+### PLAY-S162-1
+Status: actief
+Bron: sessie 162
+Besluit: Uitkomsten en seinsystemen zijn een integraal onderdeel van de partnerschapsafspraken (het biedsysteem) en horen op de Systeemkaart, niet in de persoonlijke spelersvoorkeuren.
+Reden: in bridge spelen partners volgens een gedeeld systeem; individuele instellingen veroorzaakten inconsistenties tussen mens, partner en tegenstanders.
+
+### PLAY-S162-2
+Status: actief
+Bron: sessie 162
+Besluit: Wanneer `aanloopStijl === 'laag-aan'` (zoals bij Bridge TV), schakelt de robotspeler automatisch door naar `SCHIEDAMS_DISCARD` / `SIG_SCHIEDAMS_ENCOURAGE_LOW`.
+Reden: directe executie van omgekeerd/laag-aanmoedigend afwerp- en aanloopgedrag in de tegenspel-AI.
 <!-- END GENERATED DECISIONS -->
 

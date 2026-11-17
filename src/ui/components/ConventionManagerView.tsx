@@ -20,6 +20,13 @@ import {
   type BiedRegel,
   type BiedSysteemProfiel,
   type UitkomenEnSignalerenConfig,
+  type UitkomstKleurStijl,
+  type UitkomstSAStijl,
+  type AhTegenKleurStijl,
+  type AanloopStijl,
+  type AfwerpStijl,
+  type TellenStijl,
+  normaliseerUitkomenEnSignaleren,
 } from '../../engine/biddingSchema';
 import {
   SYSTEEMKAART_HOOFDSTUKKEN,
@@ -1235,6 +1242,16 @@ export function ConventionManagerView({
     }
   };
 
+  const updateGestructureerdVeld = <K extends keyof UitkomenEnSignalerenConfig>(
+    veld: K,
+    waarde: UitkomenEnSignalerenConfig[K]
+  ) => {
+    setLeadsForm((prev) => {
+      const updated = { ...prev, [veld]: waarde };
+      return normaliseerUitkomenEnSignaleren(updated, true);
+    });
+  };
+
   const nzSysteemNaam =
     alleBeschikbareSystemen.find((s) => s.id === systeemIdNZ)?.naam ?? systeemIdNZ;
   const owSysteemNaam =
@@ -1930,29 +1947,65 @@ export function ConventionManagerView({
               </div>
 
               {isStandaardSysteem ? (
-                <div className="space-y-3">
-                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                      <dt className="text-slate-400 mb-0.5">{t('systeemkaart.uitkomstTegenKleur')}</dt>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-slate-400">{t('systeemkaart.uitkomstTegenKleur')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                          {leadsForm.uitkomstKleurStijl ?? '4e-van-boven'}
+                        </span>
+                      </div>
                       <dd className="font-semibold text-white">{leadsForm.uitkomstTegenKleur}</dd>
                     </div>
                     <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                      <dt className="text-slate-400 mb-0.5">{t('systeemkaart.uitkomstTegenSA')}</dt>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-slate-400">{t('systeemkaart.uitkomstTegenSA')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                          {leadsForm.uitkomstSAStijl ?? '4e-van-boven'}
+                        </span>
+                      </div>
                       <dd className="font-semibold text-white">{leadsForm.uitkomstTegenSA}</dd>
                     </div>
                     <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                      <dt className="text-slate-400 mb-0.5">{t('systeemkaart.aanloopSignaal')}</dt>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-slate-400">{t('systeemkaart.aanloopSignaal')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                          {leadsForm.aanloopStijl ?? 'hoog-aan'}
+                        </span>
+                      </div>
                       <dd className="font-semibold text-white">{leadsForm.aanloopSignaal}</dd>
                     </div>
                     <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                      <dt className="text-slate-400 mb-0.5">{t('systeemkaart.afwerpSignaal')}</dt>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-slate-400">{t('systeemkaart.afwerpSignaal')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                          {leadsForm.afwerpStijl ?? 'hoog-aan'}
+                        </span>
+                      </div>
                       <dd className="font-semibold text-white">{leadsForm.afwerpSignaal}</dd>
                     </div>
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3 sm:col-span-2">
-                      <dt className="text-slate-400 mb-0.5">{t('systeemkaart.tellenSignaal')}</dt>
+                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-slate-400">{t('systeemkaart.tellenSignaal')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                          {leadsForm.tellenStijl ?? 'hoog-even'}
+                        </span>
+                      </div>
                       <dd className="font-semibold text-white">{leadsForm.tellenSignaal}</dd>
                     </div>
-                  </dl>
+                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-slate-400">Lavinthal bij introever</span>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.lavinthalBijAftroever ? 'bg-emerald-950/80 border border-emerald-700/40 text-emerald-300' : 'bg-slate-800 border border-slate-700 text-slate-400'}`}>
+                          {leadsForm.lavinthalBijAftroever ? 'Actief' : 'Niet ingesteld'}
+                        </span>
+                      </div>
+                      <dd className="font-semibold text-white">
+                        {leadsForm.lavinthalBijAftroever ? 'Kleurpreferentie bij aftroever partner' : 'Geen vaste aftroef-kleurpreferentie'}
+                      </dd>
+                    </div>
+                  </div>
                   <div className="flex justify-end">
                     <button
                       type="button"
@@ -1969,74 +2022,209 @@ export function ConventionManagerView({
                 <form
                   data-testid="uitkomen-signaleren-editor"
                   onSubmit={handleSlaUitkomenEnSignalerenOp}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  className="space-y-4"
                 >
-                  <label className="block">
-                    <span className="text-slate-300 block mb-1">
-                      {t('systeemkaart.uitkomstTegenKleur')}
-                    </span>
-                    <input
-                      type="text"
-                      value={leadsForm.uitkomstTegenKleur}
-                      onChange={(e) =>
-                        setLeadsForm((p) => ({ ...p, uitkomstTegenKleur: e.target.value }))
-                      }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-slate-300 block mb-1">
-                      {t('systeemkaart.uitkomstTegenSA')}
-                    </span>
-                    <input
-                      type="text"
-                      value={leadsForm.uitkomstTegenSA}
-                      onChange={(e) =>
-                        setLeadsForm((p) => ({ ...p, uitkomstTegenSA: e.target.value }))
-                      }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-slate-300 block mb-1">
-                      {t('systeemkaart.aanloopSignaal')}
-                    </span>
-                    <input
-                      type="text"
-                      value={leadsForm.aanloopSignaal}
-                      onChange={(e) =>
-                        setLeadsForm((p) => ({ ...p, aanloopSignaal: e.target.value }))
-                      }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-slate-300 block mb-1">
-                      {t('systeemkaart.afwerpSignaal')}
-                    </span>
-                    <input
-                      type="text"
-                      value={leadsForm.afwerpSignaal}
-                      onChange={(e) =>
-                        setLeadsForm((p) => ({ ...p, afwerpSignaal: e.target.value }))
-                      }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
-                    />
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="text-slate-300 block mb-1">
-                      {t('systeemkaart.tellenSignaal')}
-                    </span>
-                    <input
-                      type="text"
-                      value={leadsForm.tellenSignaal}
-                      onChange={(e) =>
-                        setLeadsForm((p) => ({ ...p, tellenSignaal: e.target.value }))
-                      }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
-                    />
-                  </label>
-                  <div className="sm:col-span-2 flex justify-end">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="block">
+                      <span className="text-slate-300 block mb-1 font-medium">
+                        Uitkomststijl troefcontract (kleur)
+                      </span>
+                      <select
+                        data-testid="select-uitkomst-kleur-stijl"
+                        value={leadsForm.uitkomstKleurStijl ?? '4e-van-boven'}
+                        onChange={(e) =>
+                          updateGestructureerdVeld('uitkomstKleurStijl', e.target.value as UitkomstKleurStijl)
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      >
+                        <option value="4e-van-boven">4e van boven</option>
+                        <option value="1-3-5">1e / 3e / 5e (oneven-aanmoedigend)</option>
+                        <option value="hoogste-kleintje-plaatje">Hoogste van serie / kleintje plaatje</option>
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="text-slate-300 block mb-1 font-medium">
+                        Honneurs tegen troef (A/H afspraak)
+                      </span>
+                      <select
+                        data-testid="select-ah-tegen-kleur"
+                        value={leadsForm.ahTegenKleur ?? 'aas-van-ah'}
+                        onChange={(e) =>
+                          updateGestructureerdVeld('ahTegenKleur', e.target.value as AhTegenKleurStijl)
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      >
+                        <option value="aas-van-ah">Aas van AH (vraagt aan/af signaal)</option>
+                        <option value="heer-van-ah">Heer van AH (standaard Acol)</option>
+                        <option value="heer-van-ah-sec">Heer van AH sec / AHx (Bridge TV)</option>
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="text-slate-300 block mb-1 font-medium">
+                        Uitkomststijl SA-contract
+                      </span>
+                      <select
+                        data-testid="select-uitkomst-sa-stijl"
+                        value={leadsForm.uitkomstSAStijl ?? '4e-van-boven'}
+                        onChange={(e) =>
+                          updateGestructureerdVeld('uitkomstSAStijl', e.target.value as UitkomstSAStijl)
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      >
+                        <option value="4e-van-boven">4e van boven</option>
+                        <option value="kleintje-plaatje-2e-slecht">Kleintje plaatje, 2e van slechte kleur</option>
+                        <option value="mud">MUD (Middle-Up-Down)</option>
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="text-slate-300 block mb-1 font-medium">
+                        Aanloopsignaal (bij partners uitkomst)
+                      </span>
+                      <select
+                        data-testid="select-aanloop-stijl"
+                        value={leadsForm.aanloopStijl ?? 'hoog-aan'}
+                        onChange={(e) =>
+                          updateGestructureerdVeld('aanloopStijl', e.target.value as AanloopStijl)
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      >
+                        <option value="hoog-aan">Hoog-laag = aanmoedigend (standaard)</option>
+                        <option value="laag-aan">Laag-hoog = aanmoedigend / Omgekeerd (Bridge TV)</option>
+                        <option value="schiedams">Schiedams (indirect / even=aan)</option>
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="text-slate-300 block mb-1 font-medium">
+                        Afwerpsignaal (eerste afgooi)
+                      </span>
+                      <select
+                        data-testid="select-afwerp-stijl"
+                        value={leadsForm.afwerpStijl ?? 'hoog-aan'}
+                        onChange={(e) =>
+                          updateGestructureerdVeld('afwerpStijl', e.target.value as AfwerpStijl)
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      >
+                        <option value="hoog-aan">Hoog = aan, Laag = af (standaard)</option>
+                        <option value="laag-aan">Laag = aan, Hoog = af / Omgekeerd (Bridge TV)</option>
+                        <option value="schiedams">Schiedams (kleur van aflegger)</option>
+                        <option value="lavinthal">Lavinthal (kleurpreferentie)</option>
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="text-slate-300 block mb-1 font-medium">
+                        Telsignaal (lengte aangeven)
+                      </span>
+                      <select
+                        data-testid="select-tellen-stijl"
+                        value={leadsForm.tellenStijl ?? 'hoog-even'}
+                        onChange={(e) =>
+                          updateGestructureerdVeld('tellenStijl', e.target.value as TellenStijl)
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      >
+                        <option value="hoog-even">Hoog-laag = even aantal (standaard)</option>
+                        <option value="laag-even">Laag-hoog = even aantal / Omgekeerd (Bridge TV)</option>
+                      </select>
+                    </label>
+
+                    <div className="sm:col-span-2 bg-slate-900/60 border border-slate-800 rounded-lg p-3">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          data-testid="checkbox-lavinthal-aftroever"
+                          checked={leadsForm.lavinthalBijAftroever ?? false}
+                          onChange={(e) =>
+                            updateGestructureerdVeld('lavinthalBijAftroever', e.target.checked)
+                          }
+                          className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-400"
+                        />
+                        <span className="text-slate-200 font-medium">
+                          Lavinthal bij aftroever (kleurpreferentie bij geven van introever door partner)
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-700/60">
+                    <h4 className="text-xs font-semibold text-slate-300 mb-2">
+                      Systeemkaart-tekst (automatisch gegenereerd, direct aanpasbaar)
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <label className="block">
+                        <span className="text-slate-400 block mb-1">
+                          {t('systeemkaart.uitkomstTegenKleur')}
+                        </span>
+                        <input
+                          type="text"
+                          value={leadsForm.uitkomstTegenKleur}
+                          onChange={(e) =>
+                            setLeadsForm((p) => ({ ...p, uitkomstTegenKleur: e.target.value }))
+                          }
+                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-slate-400 block mb-1">
+                          {t('systeemkaart.uitkomstTegenSA')}
+                        </span>
+                        <input
+                          type="text"
+                          value={leadsForm.uitkomstTegenSA}
+                          onChange={(e) =>
+                            setLeadsForm((p) => ({ ...p, uitkomstTegenSA: e.target.value }))
+                          }
+                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-slate-400 block mb-1">
+                          {t('systeemkaart.aanloopSignaal')}
+                        </span>
+                        <input
+                          type="text"
+                          value={leadsForm.aanloopSignaal}
+                          onChange={(e) =>
+                            setLeadsForm((p) => ({ ...p, aanloopSignaal: e.target.value }))
+                          }
+                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-slate-400 block mb-1">
+                          {t('systeemkaart.afwerpSignaal')}
+                        </span>
+                        <input
+                          type="text"
+                          value={leadsForm.afwerpSignaal}
+                          onChange={(e) =>
+                            setLeadsForm((p) => ({ ...p, afwerpSignaal: e.target.value }))
+                          }
+                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                        />
+                      </label>
+                      <label className="block sm:col-span-2">
+                        <span className="text-slate-400 block mb-1">
+                          {t('systeemkaart.tellenSignaal')}
+                        </span>
+                        <input
+                          type="text"
+                          value={leadsForm.tellenSignaal}
+                          onChange={(e) =>
+                            setLeadsForm((p) => ({ ...p, tellenSignaal: e.target.value }))
+                          }
+                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-2">
                     <button
                       type="submit"
                       data-testid="btn-opslaan-uitkomen-signaleren"

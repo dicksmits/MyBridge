@@ -7,6 +7,20 @@
   "versie": "1.0",
   "auteur": "ACOL / MyBridge",
   "ingebouwd": true,
+  "uitkomenEnSignaleren": {
+    "uitkomstTegenKleur": "4e van boven (MUD van drie kleintjes)",
+    "uitkomstTegenSA": "4e van boven",
+    "aanloopSignaal": "Hoog = aan, laag = af",
+    "afwerpSignaal": "Hoog = aan (direct)",
+    "tellenSignaal": "Hoog-laag = even aantal",
+    "uitkomstKleurStijl": "4e-van-boven",
+    "ahTegenKleur": "heer-van-ah",
+    "uitkomstSAStijl": "4e-van-boven",
+    "aanloopStijl": "hoog-aan",
+    "afwerpStijl": "hoog-aan",
+    "tellenStijl": "hoog-even",
+    "lavinthalBijAftroever": false
+  },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": false,
     "opening-1-montreal-4432": false,

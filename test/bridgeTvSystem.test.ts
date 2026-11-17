@@ -94,6 +94,13 @@ describe('Opdracht 152, 153, 154 & 155 — Extern Biedsysteem: Bridge TV (v1.12)
       aanloopSignaal: 'Laag = aan, Hoog = af',
       afwerpSignaal: 'Laag = aan, Hoog = af (Lavinthal bij aftroever)',
       tellenSignaal: 'Laag = even, Hoog = oneven (Lavinthal bij aftroever)',
+      uitkomstKleurStijl: '1-3-5',
+      ahTegenKleur: 'heer-van-ah-sec',
+      uitkomstSAStijl: 'kleintje-plaatje-2e-slecht',
+      aanloopStijl: 'laag-aan',
+      afwerpStijl: 'laag-aan',
+      tellenStijl: 'laag-even',
+      lavinthalBijAftroever: true,
     });
 
     expect(geimporteerd.actieveFamilies['opening-1sa-15-17']).toBe(true);

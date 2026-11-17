@@ -52,7 +52,8 @@ import { PlayerPreferencesModal } from './PlayerPreferencesModal';
 import { BiddingInspector } from './BiddingInspector';
 import { CardPlayInspector } from './CardPlayInspector';
 import { kiesBiedingMetTrace, type BiddingTrace } from '../../engine/bridge/tracing';
-import { bepaalBiedContext } from '../../engine/biddingEngine';
+import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
+import { bepaalStandaardUitkomenEnSignaleren } from '../../engine/systemCardHelpers';
 import type { CardPlayTrace } from '../../types/cardPlayTracing';
 import {
   clearCardPlayTraces,
@@ -357,6 +358,16 @@ export function GameTable({
   const [actueleTrickDelay, setActueleTrickDelay] = useState<number>(trickDelayMs);
   const actueleTrickDelayRef = useRef<number>(trickDelayMs);
   actueleTrickDelayRef.current = actueleTrickDelay;
+
+  const leadsNZ = useMemo(() => {
+    const sys = getActiefJsonSysteem('north', { systeemIdNZ, systeemIdOW });
+    return bepaalStandaardUitkomenEnSignaleren(sys);
+  }, [systeemIdNZ, systeemIdOW]);
+
+  const leadsOW = useMemo(() => {
+    const sys = getActiefJsonSysteem('east', { systeemIdNZ, systeemIdOW });
+    return bepaalStandaardUitkomenEnSignaleren(sys);
+  }, [systeemIdNZ, systeemIdOW]);
   const volgendeSlagResolverRef = useRef<(() => void) | null>(null);
 
   const [preferences, setPreferences] = useState<PlayerPreferences>(() =>
@@ -486,7 +497,15 @@ export function GameTable({
     const mens = new MensSpeler('mens-' + mensPositieEn, `Jij (${mensPositie})`, mensPositieEn);
     mensSpelerRef.current = mens;
 
-    const activeSignal = preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW';
+    const activeSignalNZ =
+      leadsNZ.aanloopStijl === 'laag-aan'
+        ? 'SCHIEDAMS_DISCARD'
+        : (preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW');
+    const activeSignalOW =
+      leadsOW.aanloopStijl === 'laag-aan'
+        ? 'SCHIEDAMS_DISCARD'
+        : (preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW');
+
     if (!engineResumeState) {
       clearCardPlayTraces();
       resetAnalyse();
@@ -500,22 +519,26 @@ export function GameTable({
     const botNorth = new RobotSpeler('bot-n', 'Robot Noord', 'north', {
       hand: bronHandenVoorBots.north,
       thinkingDelayMs: 350,
-      signalSystem: activeSignal,
+      signalSystem: activeSignalNZ,
+      uitkomenEnSignaleren: leadsNZ,
     });
     const botEast = new RobotSpeler('bot-e', 'Robot Oost', 'east', {
       hand: bronHandenVoorBots.east,
       thinkingDelayMs: 350,
-      signalSystem: activeSignal,
+      signalSystem: activeSignalOW,
+      uitkomenEnSignaleren: leadsOW,
     });
     const botSouth = new RobotSpeler('bot-s', 'Robot Zuid', 'south', {
       hand: bronHandenVoorBots.south,
       thinkingDelayMs: 350,
-      signalSystem: activeSignal,
+      signalSystem: activeSignalNZ,
+      uitkomenEnSignaleren: leadsNZ,
     });
     const botWest = new RobotSpeler('bot-w', 'Robot West', 'west', {
       hand: bronHandenVoorBots.west,
       thinkingDelayMs: 350,
-      signalSystem: activeSignal,
+      signalSystem: activeSignalOW,
+      uitkomenEnSignaleren: leadsOW,
     });
     robotsRef.current = {
       north: botNorth,
@@ -588,7 +611,8 @@ export function GameTable({
                 ledSuit,
                 leiderPositie: tafel.leider,
                 dummyPositie: tafel.dummy,
-                activeSignalSystem: preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW',
+                activeSignalSystem:
+                  speler === 'north' || speler === 'south' ? activeSignalNZ : activeSignalOW,
               });
               recordCardPlayTrace(manualTrace);
             }
@@ -962,6 +986,13 @@ export function GameTable({
       (veilingStatus.status.contract?.leider
         ? PARTNER_NL[veilingStatus.status.contract.leider]
         : undefined);
+    const isActieveSpelerNZ = actieveSpeler === 'Noord' || actieveSpeler === 'Zuid';
+    const actieveLeads = isActieveSpelerNZ ? leadsNZ : leadsOW;
+    const actieveSignal =
+      actieveLeads.aanloopStijl === 'laag-aan'
+        ? 'SCHIEDAMS_DISCARD'
+        : (preferences.signalSystem ?? 'STANDARD_HIGH_LOW');
+
     return berekenSpeelHint({
       hand: actieveHand,
       huidigeSlag,
@@ -972,7 +1003,8 @@ export function GameTable({
       troef: veilingStatus.troef,
       legaleKaarten: mensSpelerRef.current?.actieveLegaleKaarten,
       biedingen,
-      signalSystem: preferences.signalSystem,
+      signalSystem: actieveSignal,
+      uitkomenEnSignaleren: actieveLeads,
       contract: veilingStatus.contractString,
       slagNummer: voltooideSlagenRef.current.length + 1,
     });
@@ -989,6 +1021,8 @@ export function GameTable({
     huidigeSlag,
     biedingen,
     preferences.signalSystem,
+    leadsNZ,
+    leadsOW,
   ]);
 
   const fallbackBiedUndoSnapshot = useMemo(() => {
@@ -1188,7 +1222,12 @@ export function GameTable({
           ledSuit,
           leiderPositie: leiderEn,
           dummyPositie: dummyEn,
-          activeSignalSystem: preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW',
+          activeSignalSystem:
+            (spelerEn === 'north' || spelerEn === 'south'
+              ? leadsNZ.aanloopStijl
+              : leadsOW.aanloopStijl) === 'laag-aan'
+              ? 'SCHIEDAMS_DISCARD'
+              : (preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW'),
         })
       );
     }

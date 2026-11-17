@@ -21,6 +21,7 @@ import {
   resolveBiedTekst,
   type BiedRegel,
   type BiedSysteemProfiel,
+  type UitkomenEnSignalerenConfig,
 } from './biddingSchema';
 import { voegSysteemRegelsSamen } from './jsonBiddingEngine';
 import { ALLE_BASIS_REGELS } from '../data/bidding';
@@ -250,6 +251,7 @@ export interface BerekenSpeelHintOpties {
   biedingen?: readonly Bid[];
   gespeeldeSlagen?: readonly GespeeldeSlagInfo[];
   signalSystem?: SignalSystem;
+  uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
   contract?: string;
   slagNummer?: number;
 }
@@ -307,6 +309,11 @@ export function berekenSpeelHint(opties: BerekenSpeelHintOpties): SpeelHintResul
   const leiderEn = opties.leider ? SPELER_NL_TO_EN[opties.leider] : undefined;
   const dummyEn = opties.dummy ? SPELER_NL_TO_EN[opties.dummy] : undefined;
 
+  const effectiveSignalSystem =
+    opties.uitkomenEnSignaleren?.aanloopStijl === 'laag-aan'
+      ? 'SCHIEDAMS_DISCARD'
+      : opties.signalSystem;
+
   const { kaart: aanbevolenKaart, trace } = evalueerSpeelKaartSync({
     huidigeSlag: slagKaarten,
     huidigeSlagSpelers: slagSpelers,
@@ -319,7 +326,8 @@ export function berekenSpeelHint(opties: BerekenSpeelHintOpties): SpeelHintResul
     leiderPositie: leiderEn,
     gespeeldeSlagen: opties.gespeeldeSlagen,
     biedverloop: opties.biedingen,
-    signalSystem: opties.signalSystem,
+    signalSystem: effectiveSignalSystem,
+    uitkomenEnSignaleren: opties.uitkomenEnSignaleren,
     contract: opties.contract,
     trickNumber: opties.slagNummer ?? 1,
   });

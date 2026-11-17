@@ -13,6 +13,7 @@ import {
 } from '../../types/bidding';
 import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
 import type { CardPlayTrace, SignalSystem } from '../../types/cardPlayTracing';
+import type { UitkomenEnSignalerenConfig } from '../biddingSchema';
 import {
   bepaalBiedContext,
   getActiefBiedSysteem,
@@ -55,6 +56,7 @@ export interface RobotOpties {
   ddsOpties?: DdsStrategieOpties;
   troef?: Kleur;
   signalSystem?: SignalSystem;
+  uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
   onTraceGenerated?: (trace: CardPlayTrace) => void;
 }
 
@@ -88,6 +90,13 @@ export class RobotSpeler implements SpelerInterface {
     this.opties = {
       ...this.opties,
       signalSystem,
+    };
+  }
+
+  setUitkomenEnSignaleren(uitkomenEnSignaleren: UitkomenEnSignalerenConfig): void {
+    this.opties = {
+      ...this.opties,
+      uitkomenEnSignaleren,
     };
   }
 
@@ -132,7 +141,7 @@ export class RobotSpeler implements SpelerInterface {
         this.hand,
         actueleContext,
         undefined,
-        this.opties?.biedSysteem ?? getActiefBiedSysteem()
+        this.opties?.biedSysteem
       );
 
       const bodMetUitleg: Bid = { ...aiBod, trace };
@@ -163,13 +172,15 @@ export class RobotSpeler implements SpelerInterface {
         west: 'West',
       };
       const spelerNl = this.positie ? spelerNlMap[this.positie] : 'Noord';
-      bodMetUitleg.analyse = genereerBiedAnalyse(
-        bodMetUitleg,
-        this.hand,
-        actueleContext,
-        spelerNl,
-        this.opties?.biedSysteem ?? getActiefBiedSysteem()
-      );
+      bodMetUitleg.analyse =
+        bodMetUitleg.analyse ??
+        genereerBiedAnalyse(
+          bodMetUitleg,
+          this.hand,
+          actueleContext,
+          spelerNl,
+          this.opties?.biedSysteem
+        );
 
       // Verifieer legaliteit indien legaleBiedingen zijn meegeleverd
       if (legaleBiedingen && legaleBiedingen.length > 0) {
@@ -258,6 +269,19 @@ export class RobotSpeler implements SpelerInterface {
       });
     }
 
+    const effectiveLeads =
+      context?.uitkomenEnSignaleren ?? this.opties?.uitkomenEnSignaleren;
+    const resolvedSignalSystem =
+      context?.signalSystem ??
+      this.opties?.signalSystem ??
+      (effectiveLeads?.aanloopStijl === 'schiedams' ||
+      effectiveLeads?.afwerpStijl === 'schiedams' ||
+      effectiveLeads?.aanloopStijl === 'laag-aan'
+        ? 'SCHIEDAMS_DISCARD'
+        : effectiveLeads
+        ? 'STANDARD_HIGH_LOW'
+        : undefined);
+
     // Gebruik de gelaagde AI-pipeline met inline CardPlayTrace (Wettelijk filter -> Heuristieken -> Analytische hook)
     const { kaart, trace } = await evalueerSpeelKaartMetTrace({
       huidigeSlag,
@@ -274,7 +298,8 @@ export class RobotSpeler implements SpelerInterface {
       ddsOpties: context?.ddsOpties ?? this.opties?.ddsOpties,
       biedverloop: context?.biedverloop,
       planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
-      signalSystem: context?.signalSystem ?? this.opties?.signalSystem,
+      signalSystem: resolvedSignalSystem,
+      uitkomenEnSignaleren: effectiveLeads,
       contract: context?.contract,
       trickNumber:
         context?.trickNumber ??
