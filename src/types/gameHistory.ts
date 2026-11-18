@@ -44,4 +44,12 @@ export interface CompletedGame {
   slagen: CompletedTrick[];
   gever: SpelerWindrichting;
   cardPlayTraces?: CardPlayTrace[];
+  mensPositie?: SpelerWindrichting;
+  spelers?: {
+    north?: string;
+    east?: string;
+    south?: string;
+    west?: string;
+  };
+  robotPosities?: readonly SpelerWindrichting[];
 }

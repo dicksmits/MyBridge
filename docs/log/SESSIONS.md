@@ -190,5 +190,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 170 | Opdracht 169 — UI-Opschoning (Prio 2): Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte/Lange PDF | ui | 8 | – |
 | 171 | Opdracht 171 — UI-Verbeteringen (Prio 3): Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zuid bij Bieden & Compact Toernooischerm | ui | 9 | – |
 | 172 | Opdracht 172 — UI-Verbeteringen (Prio 3): Licht / Donker / Systeem Thema's & Handwerkplaats / PBN-Editor | ui | 6 | – |
+| 173 | Opdracht 173 — UI-Afronding (Prio 4 & 5): Kaartentafel Slagenverloop, DDS-Labels & PBN Robot-Tags | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

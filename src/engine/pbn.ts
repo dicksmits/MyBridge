@@ -801,16 +801,16 @@ export function exportNaarPbn(state: SpelState): string {
   const tags: Array<{ name: string; value: string }> = [];
 
   tags.push({ name: 'Event', value: state.event ?? 'MyBridge Game' });
-  tags.push({ name: 'Site', value: state.site ?? 'MyBridge App' });
+  tags.push({ name: 'Site', value: state.site ?? 'MyBridge' });
   tags.push({
     name: 'Date',
     value: state.date ?? new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
   });
   tags.push({ name: 'Board', value: String(state.board ?? 1) });
-  tags.push({ name: 'West', value: '-' });
-  tags.push({ name: 'North', value: '-' });
-  tags.push({ name: 'East', value: '-' });
-  tags.push({ name: 'South', value: '-' });
+  tags.push({ name: 'West', value: state.players?.west ?? '-' });
+  tags.push({ name: 'North', value: state.players?.north ?? '-' });
+  tags.push({ name: 'East', value: state.players?.east ?? '-' });
+  tags.push({ name: 'South', value: state.players?.south ?? '-' });
   tags.push({ name: 'Dealer', value: state.dealer ?? 'N' });
   tags.push({ name: 'Vulnerable', value: state.vulnerable ?? 'None' });
 
@@ -829,6 +829,14 @@ export function exportNaarPbn(state: SpelState): string {
   }
   if (state.result) {
     tags.push({ name: 'Result', value: state.result });
+  }
+  if (state.notes && state.notes.length > 0) {
+    for (const note of state.notes) {
+      const cleaned = note.trim();
+      if (cleaned.length > 0) {
+        tags.push({ name: 'Note', value: cleaned });
+      }
+    }
   }
 
   const lines: string[] = [];
@@ -1008,8 +1016,8 @@ export function formatKaartNaarPbn(kaart: Kaart): string {
 
 /**
  * Exporteert een volwaardig gespeelde game (CompletedGame) naar PBN 2.1 string.
- * Bevat verplichte metadata header tags, de [Deal] verdeling, de [Auction] veiling
- * en het [Play] speelverloop van alle slagen.
+ * Bevat verplichte metadata header tags, mens/AI-robot spelersnamen per windrichting,
+ * de [Deal] verdeling, de [Auction] veiling en het [Play] speelverloop van alle slagen.
  */
 export function exportCompletedGameNaarPbn(game: CompletedGame): string {
   const dealer = spelerNaarPbnRichting(game.gever);
@@ -1049,9 +1057,42 @@ export function exportCompletedGameNaarPbn(game: CompletedGame): string {
     ? new Date(game.timestamp).toISOString().slice(0, 10).replace(/-/g, '.')
     : new Date().toISOString().slice(0, 10).replace(/-/g, '.');
 
+  const mensZitplaats = game.mensPositie ?? 'Zuid';
+  const robotSet = new Set(
+    game.robotPosities ??
+      (['Noord', 'Oost', 'Zuid', 'West'] as const).filter((pos) => pos !== mensZitplaats)
+  );
+
+  const bepaalSpelerNaam = (
+    posNl: 'Noord' | 'Oost' | 'Zuid' | 'West',
+    kort: 'N' | 'O' | 'Z' | 'W',
+    override?: string
+  ): { naam: string; isRobot: boolean } => {
+    const isRobot = robotSet.has(posNl);
+    if (override && override.trim().length > 0) {
+      return { naam: override.trim(), isRobot };
+    }
+    return {
+      naam: isRobot ? `MyBridge Bot (${kort})` : `Speler (${kort})`,
+      isRobot,
+    };
+  };
+
+  const nInfo = bepaalSpelerNaam('Noord', 'N', game.spelers?.north);
+  const eInfo = bepaalSpelerNaam('Oost', 'O', game.spelers?.east);
+  const sInfo = bepaalSpelerNaam('Zuid', 'Z', game.spelers?.south);
+  const wInfo = bepaalSpelerNaam('West', 'W', game.spelers?.west);
+
+  const spelerRollenNote = [
+    `Noord=${nInfo.naam} (${nInfo.isRobot ? 'AI-robot' : 'Mens'})`,
+    `Oost=${eInfo.naam} (${eInfo.isRobot ? 'AI-robot' : 'Mens'})`,
+    `Zuid=${sInfo.naam} (${sInfo.isRobot ? 'AI-robot' : 'Mens'})`,
+    `West=${wInfo.naam} (${wInfo.isRobot ? 'AI-robot' : 'Mens'})`,
+  ].join(', ');
+
   const spelState: SpelState = {
     event: 'MyBridge Game',
-    site: 'MyBridge App',
+    site: 'MyBridge',
     date: dateStr,
     board: game.boardNumber ?? 1,
     dealer,
@@ -1062,9 +1103,16 @@ export function exportCompletedGameNaarPbn(game: CompletedGame): string {
       south: game.deal.south ?? [],
       west: game.deal.west ?? [],
     },
+    players: {
+      north: nInfo.naam,
+      east: eInfo.naam,
+      south: sInfo.naam,
+      west: wInfo.naam,
+    },
     declarer,
     contract: contractStr,
     result: String(game.tricksMade ?? 0),
+    notes: [`Spelers: ${spelerRollenNote}`],
   };
 
   if (game.biedverloop && game.biedverloop.length > 0) {
@@ -1091,4 +1139,5 @@ export function exportCompletedGameNaarPbn(game: CompletedGame): string {
 
   return exportNaarPbn(spelState);
 }
+
 

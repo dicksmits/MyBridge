@@ -489,6 +489,18 @@ Status: actief
 Bron: sessie 172
 Besluit: Pure PBN-werkplaatslogica geïsoleerd in `src/engine/composer/pbnWorkshop.ts`.
 Reden: kaartvalidatie, randomisatie-injectie en `[Auction]`-conversie blijven puur en unit-testbaar los van React.
+
+### UI-S173-1
+Status: actief
+Bron: sessie 173
+Besluit: In `AnalyseTrickTable.tsx` de aparte `Uitkomer`- en `Winnaar`-kolommen laten vallen ten gunste van een rustige 5-koloms indeling (`# | N | O | Z | W`) met klikbaar slagnummer (`trick-jump-btn-${slag}`) en directe markering van uitkomer (`▸`) en winnaar (`✓`) op de kaartcel zelf (inclusief bewuste testaanpassing conform B6).
+Reden: voorkomt visuele drukte en krappe kolommen in de 420px-sidebar.
+
+### UI-S173-2
+Status: actief
+Bron: sessie 173
+Besluit: In de DDS-tabel het maakbare contractniveau (`(niveau + speelsoort)` vanaf 7 slagen) horizontaal achter het aantal te behalen slagen op dezelfde regel geplaatst (`inline-flex items-baseline gap-1 whitespace-nowrap`).
+Reden: houdt de tabelrijen laag en rustig leesbaar.
 <!-- END GENERATED DECISIONS -->
 
 

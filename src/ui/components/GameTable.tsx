@@ -1538,6 +1538,7 @@ export function GameTable({
       slagen: [...voltooideSlagenRef.current],
       gever,
       cardPlayTraces: [...cardPlayTracing.traces],
+      mensPositie,
     };
   }, [
     isSpelVoltooid,
@@ -1551,6 +1552,7 @@ export function GameTable({
     veilingStatus.status.contract?.leider,
     veilingStatus.isRondgepast,
     cardPlayTracing.traces,
+    mensPositie,
   ]);
 
   // Sla afgesloten spel automatisch op in de centrale spelhistorie
@@ -1629,6 +1631,7 @@ export function GameTable({
         slagen: [...voltooideSlagenRef.current],
         gever,
         cardPlayTraces: [...getCardPlayTraces()],
+        mensPositie,
       };
       addCompletedGame(completedGame);
     }
@@ -1644,6 +1647,7 @@ export function GameTable({
     deal,
     biedingen,
     gever,
+    mensPositie,
   ]);
 
   if (dealFout) {

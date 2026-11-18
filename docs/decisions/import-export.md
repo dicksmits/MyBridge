@@ -57,5 +57,11 @@ Status: actief
 Bron: sessie 156
 Besluit: Primaire opslag ondergebracht in standaard IndexedDB (`mybridge_user_data` / `profiel_en_systemen`) met een synchrone write-through cache en automatische `localStorage`-fallback/migratie.
 Reden: voorkomt het 5 MB `localStorage`-plafond bij meerdere complete externe JSON-systemen zoals Bridge TV, terwijl bestaande synchrone lezers in de engine en UI zonder breekpunten blijven werken.
+
+### IMP-S173-1
+Status: actief
+Bron: sessie 173
+Besluit: Standaard PBN-tags `[North]`..`[West]`, `[Site "MyBridge"]` en `[Note "Spelers: ..."]` gebruikt voor robot- vs. mens-aanduiding in `exportNaarPbn` en `exportCompletedGameNaarPbn`.
+Reden: volledig conform de PBN 2.1-specificatie en verliesvrij round-trip te importeren via `importeerVanPbn`.
 <!-- END GENERATED DECISIONS -->
 

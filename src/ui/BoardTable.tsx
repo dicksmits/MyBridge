@@ -1293,27 +1293,26 @@ export function BoardTable({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                 <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span
                   data-testid="replay-counter"
                   className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                 >
-                  Slag {Math.min(13, Math.floor(Math.max(0, currentReplayStep - 1) / 4) + 1)}
-                  /13 · Kaart {currentReplayStep}/{maxReplaySteps}
+                  Slag {Math.min(13, Math.floor(Math.max(0, currentReplayStep - 1) / 4) + 1)} van 13 · Kaart {currentReplayStep}/{maxReplaySteps}
                 </span>
                 <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                   ·
                 </span>
                 <span>
-                  Aan zet:{' '}
+                  Aan slag / Aan zet:{' '}
                   <strong className="text-slate-900 dark:text-slate-100">
                     {SPELER_EN_NAAR_NL[spelerAanZet]}
                   </strong>
                 </span>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap">
                 <button
                   type="button"
                   data-testid="replay-start-btn"
@@ -1322,10 +1321,11 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Begin van het spel (zet 0)"
+                  title="Eerste slag (Begin van het spel, zet 0)"
                 >
                   <SkipBack className="w-3.5 h-3.5" />
-                  <span>Begin</span>
+                  <span>Eerste slag</span>
+                  <span className="sr-only">Begin</span>
                 </button>
 
                 <button
@@ -1336,7 +1336,7 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Vorige slag (-4)"
+                  title="Vorige slag (-4 kaarten)"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Slag</span>
@@ -1396,7 +1396,7 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Volgende slag (+4)"
+                  title="Volgende slag (+4 kaarten)"
                 >
                   <span className="hidden sm:inline">Slag</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1410,9 +1410,10 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Einde van het spel"
+                  title="Laatste slag (Einde van het spel)"
                 >
-                  <span>Einde</span>
+                  <span>Laatste slag</span>
+                  <span className="sr-only">Einde</span>
                   <SkipForward className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -1441,11 +1442,16 @@ export function BoardTable({
               className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <BarChart2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                    Double Dummy Solver (DDS) &amp; Optimaal Contract
-                  </h3>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <BarChart2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                      Double Dummy Solver (DDS) &amp; Optimaal Contract
+                    </h3>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Te behalen slagen en haalbaar contractniveau per speelsoort (♠ ♥ ♦ ♣ SA) bij foutloos spel met open kaarten
+                  </p>
                 </div>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   WBF Law 44 &amp; Law 77/78
@@ -1455,11 +1461,14 @@ export function BoardTable({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 space-y-0.5">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
-                    Optimaal contract (Deal Par)
+                    Optimaal contract (Par-contract)
                   </span>
                   <div className="text-xs font-bold truncate">
                     {optimaalResultaat.algemeenOptimum.samenvatting}
                   </div>
+                  <p className="text-[10px] text-slate-400">
+                    Beste eindcontract als beide paren optimaal bieden
+                  </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-0.5">
@@ -1476,6 +1485,9 @@ export function BoardTable({
                   <div className="text-xs font-bold text-emerald-950 dark:text-emerald-100">
                     {optimaalResultaat.noordZuid.samenvatting}
                   </div>
+                  <p className="text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
+                    Hoogst maakbare contract voor Noord-Zuid
+                  </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-0.5">
@@ -1492,22 +1504,46 @@ export function BoardTable({
                   <div className="text-xs font-bold text-amber-950 dark:text-amber-100">
                     {optimaalResultaat.oostWest.samenvatting}
                   </div>
+                  <p className="text-[10px] text-amber-800/80 dark:text-amber-300/80">
+                    Hoogst maakbare contract voor Oost-West
+                  </p>
                 </div>
               </div>
 
               <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900">
+                <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  <span className="font-semibold">
+                    Te behalen slagen &amp; Contractniveau per Speelsoort
+                  </span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    Vanaf 7 slagen is een contract maakbaar (7 slagen = niveau 1, 10 slagen = niveau 4)
+                  </span>
+                </div>
                 <table className="w-full text-center border-collapse">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs">
-                      <th className="py-1.5 px-3 text-left font-semibold">Speler</th>
-                      <th className="py-1.5 px-3 font-bold text-slate-900 dark:text-slate-100 text-sm">♠</th>
-                      <th className="py-1.5 px-3 font-bold text-red-600 dark:text-red-400 text-sm">♥</th>
+                      <th className="py-1.5 px-3 text-left font-semibold">
+                        Leider (Speler)
+                      </th>
+                      <th
+                        className="py-1.5 px-3 font-bold text-slate-900 dark:text-slate-100 text-sm"
+                        title="Speelsoort Schoppen (♠)"
+                      >
+                        ♠
+                      </th>
+                      <th
+                        className="py-1.5 px-3 font-bold text-red-600 dark:text-red-400 text-sm"
+                        title="Speelsoort Harten (♥)"
+                      >
+                        ♥
+                      </th>
                       <th
                         className={`py-1.5 px-3 font-bold text-sm ${
                           fourColorActive
                             ? 'text-amber-600 dark:text-amber-400'
                             : 'text-red-600 dark:text-red-400'
                         }`}
+                        title="Speelsoort Ruiten (♦)"
                       >
                         ♦
                       </th>
@@ -1517,20 +1553,39 @@ export function BoardTable({
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : 'text-slate-900 dark:text-slate-100'
                         }`}
+                        title="Speelsoort Klaveren (♣)"
                       >
                         ♣
                       </th>
-                      <th className="py-1.5 px-3 font-bold text-slate-700 dark:text-slate-200 text-sm">SA</th>
+                      <th
+                        className="py-1.5 px-3 font-bold text-slate-700 dark:text-slate-200 text-sm"
+                        title="Speelsoort Sans Atout (SA — zonder troef)"
+                      >
+                        SA
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-xs tabular-nums">
                     {[
-                      { key: 'north' as const, label: 'Noord', partij: 'NZ' },
-                      { key: 'south' as const, label: 'Zuid', partij: 'NZ' },
-                      { key: 'east' as const, label: 'Oost', partij: 'OW' },
-                      { key: 'west' as const, label: 'West', partij: 'OW' },
+                      { key: 'north' as const, label: 'Noord', partij: 'Noord-Zuid' },
+                      { key: 'south' as const, label: 'Zuid', partij: 'Noord-Zuid' },
+                      { key: 'east' as const, label: 'Oost', partij: 'Oost-West' },
+                      { key: 'west' as const, label: 'West', partij: 'Oost-West' },
                     ].map(({ key, label, partij }) => {
                       const row = ddsMatrix.slagen[key];
+                      const renderCell = (slagen: number, symbool: string) => {
+                        const niveau = slagen >= 7 ? slagen - 6 : null;
+                        return (
+                          <div className="inline-flex items-baseline justify-center gap-1 whitespace-nowrap">
+                            <span>{slagen}</span>
+                            {niveau !== null && (
+                              <span className="text-[10px] font-sans font-semibold text-emerald-700/80 dark:text-emerald-300/80">
+                                ({niveau}{symbool})
+                              </span>
+                            )}
+                          </div>
+                        );
+                      };
                       return (
                         <tr key={key} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/60">
                           <td className="py-1.5 px-3 text-left font-sans font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
@@ -1546,7 +1601,7 @@ export function BoardTable({
                                 : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
-                            {row[Kleur.Schoppen]}
+                            {renderCell(row[Kleur.Schoppen], '♠')}
                           </td>
                           <td
                             className={`py-1.5 px-3 ${
@@ -1555,7 +1610,7 @@ export function BoardTable({
                                 : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
-                            {row[Kleur.Harten]}
+                            {renderCell(row[Kleur.Harten], '♥')}
                           </td>
                           <td
                             className={`py-1.5 px-3 ${
@@ -1564,7 +1619,7 @@ export function BoardTable({
                                 : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
-                            {row[Kleur.Ruiten]}
+                            {renderCell(row[Kleur.Ruiten], '♦')}
                           </td>
                           <td
                             className={`py-1.5 px-3 ${
@@ -1573,7 +1628,7 @@ export function BoardTable({
                                 : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
-                            {row[Kleur.Klaveren]}
+                            {renderCell(row[Kleur.Klaveren], '♣')}
                           </td>
                           <td
                             className={`py-1.5 px-3 ${
@@ -1582,7 +1637,7 @@ export function BoardTable({
                                 : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
-                            {row['sans_atout']}
+                            {renderCell(row['sans_atout'], 'SA')}
                           </td>
                         </tr>
                       );

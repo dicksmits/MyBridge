@@ -87,6 +87,14 @@ export function AnalyseTrickTable({
       data-testid="analyse-trick-table"
       className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900"
     >
+      <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-[11px]">
+        <span className="font-bold text-slate-800 dark:text-slate-100">
+          Slagenverloop (Slag 1 t/m {slagen.length})
+        </span>
+        <span className="text-slate-500 dark:text-slate-400">
+          Klik op een slag of kaart
+        </span>
+      </div>
       <div className="max-h-72 overflow-y-auto">
         <table className="w-full text-center text-xs border-collapse">
           <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold">
@@ -97,7 +105,7 @@ export function AnalyseTrickTable({
               {SEAT_COLUMNS.map((col) => (
                 <th
                   key={col.code}
-                  className="py-2 px-2 text-center font-sans text-[11px] tracking-wide"
+                  className="py-2 px-2 w-1/4 text-center font-sans text-[11px] tracking-wide"
                 >
                   {col.code}
                 </th>
@@ -109,13 +117,46 @@ export function AnalyseTrickTable({
               const uitkomstSpeler = slag.uitkomst ?? slag.kaarten[0]?.speler;
               const isRowActive = activeTrickNumber === slag.slagNummer;
 
+              const handleSpringNaarSlag = () => {
+                if (!onSelectPlay) return;
+                const laatsteIdx = Math.max(0, slag.kaarten.length - 1);
+                const laatsteKaart = slag.kaarten[laatsteIdx];
+                const zetInSlag = Math.max(1, Math.min(4, slag.kaarten.length || 1)) as 1 | 2 | 3 | 4;
+                const speler = laatsteKaart?.speler ?? slag.winnaar;
+                const matchingTrace = vindTraceVoorZet(
+                  cardPlayTraces,
+                  slag.slagNummer,
+                  zetInSlag,
+                  speler
+                );
+                onSelectPlay({
+                  slagNummer: slag.slagNummer,
+                  zetInSlag,
+                  speler,
+                  traceId: matchingTrace?.id ?? null,
+                });
+              };
+
               return (
                 <tr
                   key={slag.slagNummer}
+                  data-testid={`trick-row-${slag.slagNummer}`}
                   className={isRowActive ? 'bg-slate-50/90 dark:bg-slate-800/70' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/40'}
                 >
-                  <td className="py-1.5 px-2 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums border-r border-slate-100 dark:border-slate-800">
-                    {slag.slagNummer}
+                  <td className="py-1.5 px-1.5 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums border-r border-slate-100 dark:border-slate-800">
+                    <button
+                      type="button"
+                      data-testid={`trick-jump-btn-${slag.slagNummer}`}
+                      onClick={handleSpringNaarSlag}
+                      title={`Spring naar slag ${slag.slagNummer}`}
+                      className={`px-1.5 py-0.5 rounded font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                        isRowActive
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                      }`}
+                    >
+                      {slag.slagNummer}
+                    </button>
                   </td>
 
                   {SEAT_COLUMNS.map((col) => {
@@ -235,3 +276,4 @@ export function AnalyseTrickTable({
     </div>
   );
 }
+
