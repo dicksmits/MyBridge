@@ -195,5 +195,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 175 | Opdracht 175 — Voorbeeldsysteem "Modern Standard Precision" (Sterke 1♣) met 3-Talige Attributie (NL / EN / FR) naar C.C. Wei | bidding-ai | 9 | – |
 | 176 | Opdracht 176 — Centrale Examples Registry & Direct Inladen/Downloaden over HTTPS | import-export | 5 | – |
 | 177 | Opdracht 177 — Viertallen (IMP-Telling): Kamervergelijking & Bieden aan Speeltafel | tournaments | 5 | – |
+| 178 | Opdracht 178 — Lokale .rrs-Bestandslader & Parser om Toernooibestanden te Testen | import-export | 5 | – |
+| 179 | Standalone CLI-Lader & Parser-Validator voor Ko Vijn .rrs-Bestanden | import-export | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -16,6 +16,8 @@ import {
   Download,
   AlertCircle,
   FileUp,
+  FileText,
+  CheckCircle2,
   Sparkles,
 } from 'lucide-react';
 import { TournamentTraining } from './components/TournamentTraining';
@@ -25,6 +27,9 @@ import {
   type HistoricalBoard,
   type HistoricalTournament,
 } from '../engine/tournament/historicalTournament';
+import {
+  parseRrsTournament,
+} from '../engine/rrsParser';
 import {
   haalVoorbeeldToernooi,
   downloadVoorbeeldBestand,
@@ -130,12 +135,21 @@ export function TournamentView({
     closedPropTournamentId,
   });
 
+  const [rrsBevestiging, setRrsBevestiging] = useState<{
+    titel: string;
+    numBoards: number;
+    tellingLabel: string;
+  } | null>(null);
+
+  const rrsFileInputRef = useRef<HTMLInputElement>(null);
+
   const handleSluitToernooi = () => {
     setLoadedTournament(null);
     if (tournament) {
       setClosedPropTournamentId(tournament.id);
     }
     setImportFout(null);
+    setRrsBevestiging(null);
     onCloseTournament?.();
   };
 
@@ -157,17 +171,59 @@ export function TournamentView({
     }
   };
 
+  const handleRrsBestandSelectie = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportFout(null);
+    try {
+      const buffer = await file.arrayBuffer();
+      const parsed = parseRrsTournament(buffer, {
+        id: `rrs-${Date.now()}`,
+        title: file.name.replace(/\.[^/.]+$/, ''),
+      });
+      setClosedPropTournamentId(null);
+      setRrsBevestiging({
+        titel: parsed.title,
+        numBoards: parsed.boards.length,
+        tellingLabel: parsed.scoringType === 'imp' ? 'Viertallen IMP' : 'Paren (Matchpoints)',
+      });
+      setLoadedTournament(parsed);
+      onLoadTournament?.(parsed);
+    } catch (err) {
+      setImportFout(
+        err instanceof Error ? err.message : 'Het gekozen .rrs-bestand kon niet worden ingelezen.'
+      );
+    }
+  };
+
   const handleBestandSelectie = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setImportFout(null);
     try {
-      const tekst = await file.text();
-      const res = analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
-      setClosedPropTournamentId(null);
-      setLoadedTournament(res.tournament);
-      onLoadTournament?.(res.tournament);
+      if (file.name.toLowerCase().endsWith('.rrs')) {
+        const buffer = await file.arrayBuffer();
+        const parsed = parseRrsTournament(buffer, {
+          id: `rrs-${Date.now()}`,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+        });
+        setClosedPropTournamentId(null);
+        setRrsBevestiging({
+          titel: parsed.title,
+          numBoards: parsed.boards.length,
+          tellingLabel: parsed.scoringType === 'imp' ? 'Viertallen IMP' : 'Paren (Matchpoints)',
+        });
+        setLoadedTournament(parsed);
+        onLoadTournament?.(parsed);
+      } else {
+        const tekst = await file.text();
+        const res = analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
+        setClosedPropTournamentId(null);
+        setLoadedTournament(res.tournament);
+        onLoadTournament?.(res.tournament);
+      }
     } catch (err) {
       setImportFout(
         err instanceof Error ? err.message : 'Het gekozen toernooibestand kon niet worden ingelezen.'
@@ -320,63 +376,105 @@ export function TournamentView({
       </div>
 
       {activeSubTab === 'training' ? (
-        activeTournament ? (
-          <TournamentTraining
-            key={activeTournament.id}
-            tournament={activeTournament}
-            initialBoardCount={initialBoardCount}
-            onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
-            onOpenAtBoardTable={onOpenAtBoardTable}
-            onCloseTournament={handleSluitToernooi}
-            standing={standing}
-            onStandingChange={onStandingChange}
-            activeBoardIndex={activeBoardIndex}
-            onActiveBoardChange={onActiveBoardChange}
-          />
-        ) : (
-          <div
-            data-testid="toernooi-lege-staat"
-            className="p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center space-y-6"
-          >
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-              <Trophy className="w-7 h-7" />
-            </div>
-            <div className="space-y-2 max-w-lg mx-auto">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Geen actief toernooi geladen
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Start een nieuw toernooi door een eigen toernooibestand (.pbn, .lin, .rrs) te laden,
-                een kant-en-klaar voorbeeldtoernooi te openen, of een loopschema te maken in de
-                simulator.
-              </p>
-            </div>
-
-            {importFout && (
-              <div className="max-w-md mx-auto p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-800 dark:text-red-200 flex items-center justify-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-                <span>{importFout}</span>
+        <div className="space-y-4">
+          {rrsBevestiging && (
+            <div
+              data-testid="rrs-import-bevestiging"
+              className="p-3.5 bg-purple-50 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 rounded-2xl text-xs text-purple-900 dark:text-purple-200 flex items-center justify-between gap-3 shadow-xs"
+            >
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+                <span>
+                  Toernooi succesvol geladen: <strong>{rrsBevestiging.titel}</strong> ({rrsBevestiging.numBoards} spellen) · Telling: <strong className="px-1.5 py-0.5 rounded bg-purple-200/60 dark:bg-purple-900/60">{rrsBevestiging.tellingLabel}</strong>
+                </span>
               </div>
-            )}
-
-            <input
-              ref={bestandInputRef}
-              type="file"
-              accept=".pbn,.lin,.rrs,.dlm,.txt"
-              onChange={handleBestandSelectie}
-              className="hidden"
-            />
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                data-testid="btn-laad-toernooibestand"
-                onClick={() => bestandInputRef.current?.click()}
-                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+                onClick={() => setRrsBevestiging(null)}
+                className="text-purple-500 hover:text-purple-700 dark:hover:text-purple-300 font-bold px-2 py-0.5 cursor-pointer text-sm"
+                title="Sluit melding"
               >
-                <FileUp className="w-4 h-4" />
-                <span>Toernooibestand laden (.pbn / .lin / .rrs)</span>
+                ✕
               </button>
+            </div>
+          )}
+
+          {activeTournament ? (
+            <TournamentTraining
+              key={activeTournament.id}
+              tournament={activeTournament}
+              initialBoardCount={initialBoardCount}
+              onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
+              onOpenAtBoardTable={onOpenAtBoardTable}
+              onCloseTournament={handleSluitToernooi}
+              standing={standing}
+              onStandingChange={onStandingChange}
+              activeBoardIndex={activeBoardIndex}
+              onActiveBoardChange={onActiveBoardChange}
+            />
+          ) : (
+            <div
+              data-testid="toernooi-lege-staat"
+              className="p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center space-y-6"
+            >
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                <Trophy className="w-7 h-7" />
+              </div>
+              <div className="space-y-2 max-w-lg mx-auto">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                  Geen actief toernooi geladen
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Start een nieuw toernooi door een lokaal .rrs-bestand te laden, een ander toernooibestand (.pbn, .lin) te selecteren,
+                  een kant-en-klaar voorbeeldtoernooi te openen, of een loopschema te maken in de simulator.
+                </p>
+              </div>
+
+              {importFout && (
+                <div className="max-w-md mx-auto p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-800 dark:text-red-200 flex items-center justify-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+                  <span>{importFout}</span>
+                </div>
+              )}
+
+              <input
+                ref={rrsFileInputRef}
+                type="file"
+                accept=".rrs,.txt"
+                data-testid="rrs-file-input"
+                onChange={handleRrsBestandSelectie}
+                className="hidden"
+              />
+
+              <input
+                ref={bestandInputRef}
+                type="file"
+                accept=".pbn,.lin,.rrs,.dlm,.txt"
+                onChange={handleBestandSelectie}
+                className="hidden"
+              />
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  data-testid="btn-laad-rrs-bestand"
+                  onClick={() => rrsFileInputRef.current?.click()}
+                  className="px-4 py-2.5 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+                  title="Laad een lokaal .rrs bestand van schijf (automatische UTF-8/Windows-1252 herkenning)"
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>Laad .rrs-bestand van schijf</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="btn-laad-toernooibestand"
+                  onClick={() => bestandInputRef.current?.click()}
+                  className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+                >
+                  <FileUp className="w-4 h-4" />
+                  <span>Toernooibestand laden (.pbn / .lin / .rrs)</span>
+                </button>
 
               <div className="inline-flex items-center rounded-xl shadow-xs overflow-hidden border border-slate-900 dark:border-slate-700">
                 <button
@@ -438,7 +536,8 @@ export function TournamentView({
               </button>
             </div>
           </div>
-        )
+        )}
+        </div>
       ) : (
         <div className="space-y-6">
           {/* Header & Schermtitel */}

@@ -55,5 +55,17 @@ Status: actief
 Bron: sessie 177
 Besluit: Toernooiborden starten aan de Speeltafel altijd met een blanco veilingfase.
 Reden: de speler moet het toernooispel volledig zelf kunnen bieden en spelen vanuit Zuid, zonder dat de historische PBN-veiling het spel vooraf invult.
+
+### TRN-S178-1
+Status: actief
+Bron: sessie 178
+Besluit: Wanneer een `.rrs`-bestand Open- en Gesloten kamerdata of expliciete IMP-tags bevat, wordt het automatisch als viertallentoernooi gemarkeerd (`scoringType: 'imp'`).
+Reden: hierdoor activeert direct het viertallen team-scorebord en de kamervergelijkingstabel zonder handmatige configuratie door de gebruiker.
+
+### TRN-S179-1
+Status: actief
+Bron: sessie 179
+Besluit: De validator controleert elk spel op exact 13 kaarten per windrichting (totaal 52 kaarten) en signaleert afwijkingen als waarschuwingen.
+Reden: toernooibestanden kunnen onvolledige of corrupte spellen bevatten; heldere CLI-waarschuwingen maken dit direct inzichtelijk vóórdat een bestand in de UI wordt geladen.
 <!-- END GENERATED DECISIONS -->
 

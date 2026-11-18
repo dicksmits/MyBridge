@@ -531,6 +531,12 @@ Status: actief
 Bron: sessie 177
 Besluit: Ongespeelde spellen worden niet in de vergelijkingstabel getoond en ontgrendelen pas bord voor bord wanneer de speler een bord heeft afgerond.
 Reden: vooraf tonen van contracten en scores uit de Gesloten en Open Kamer lekt spoilers; pas na het voltooien van een bord wordt de vergelijking getoond.
+
+### UI-S178-1
+Status: actief
+Bron: sessie 178
+Besluit: Na het inladen van een `.rrs`-bestand toont het toernooischerm een compacte paarse statusstrook met toernooinaam, aantal spellen en speeltype.
+Reden: de gebruiker krijgt direct duidelijke feedback dat het lokale bestand succesvol is geparseerd en weet meteen welke toernooivorm actief is.
 <!-- END GENERATED DECISIONS -->
 
 

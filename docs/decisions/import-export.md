@@ -69,5 +69,23 @@ Status: actief
 Bron: sessie 176
 Besluit: Alle voorbeeldbestanden (`.json` en `.pbn?raw`) worden via `src/data/examplesRegistry.ts` statisch in de Vite client-bundle opgenomen.
 Reden: gebruikers die MyBridge via HTTPS in de browser openen hebben geen toegang tot een lokaal bestandssysteem, maar kunnen nu direct met één klik elk voorbeeldsysteem en toernooi laden en downloaden.
+
+### IMP-S178-1
+Status: actief
+Bron: sessie 178
+Besluit: Bestandsbytes van `.rrs`-bestanden worden direct als `ArrayBuffer` ingelezen en via `decodeRrsBytes` gedecodeerd met fallback naar Windows-1252.
+Reden: klassieke Franse en Nederlandse bridgebestanden gebruiken vaak single-byte Windows-1252 tekens (zoals `0xE9` voor `é`), waardoor standaard `file.text()` in browsers leidt tot tekencorruptie (replacement characters).
+
+### IMP-S179-1
+Status: actief
+Bron: sessie 179
+Besluit: Het script voor bridge.vijnberg.nl is bewust als zelfstandige CLI in `scripts/` gebouwd en niet in `src/`.
+Reden: integratie met de hoofd-UI en backend-proxy vindt pas plaats nadat Ko Vijn groen licht heeft gegeven voor live koppelingen; dit script stelt de architect in staat bestanden lokaal te testen en valideren.
+
+### IMP-S179-2
+Status: actief
+Bron: sessie 179
+Besluit: Bestandsnamen voor `.rrs` downloads worden strikt gevalideerd tegen path-traversal tekens (`..`, `/`, `\`) en niet-toegestane karakters.
+Reden: voorkomt dat kwaadaardige of corrupte bestandsnamen bestanden buiten de doelmap overschrijven.
 <!-- END GENERATED DECISIONS -->
 
