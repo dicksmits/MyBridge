@@ -299,7 +299,7 @@ describe('Sessie 137: Biedsystemen UX Overzicht, 6-Hoofdstukken Systeemkaart, PD
       expect(pdfNl.uitkomenEnSignaleren.uitkomstTegenKleur.length).toBeGreaterThan(0);
     });
 
-    it('rendert het detailscherm voor een standaardsysteem als alleen-lezen met kloon-knop in het Editor-tabblad', () => {
+    it('rendert het detailscherm voor een standaardsysteem als overzichtelijke samenvatting met toegestane varianten en kloon-knop', () => {
       const html = renderToStaticMarkup(
         <ConventionManagerView
           initieleWeergave="detail"
@@ -309,9 +309,11 @@ describe('Sessie 137: Biedsystemen UX Overzicht, 6-Hoofdstukken Systeemkaart, PD
       );
 
       expect(html).toContain('data-testid="btn-terug-naar-overzicht"');
-      expect(html).toContain('data-testid="detail-tab-editor"');
+      expect(html).toContain('data-testid="vast-systeem-samenvatting"');
+      expect(html).toContain('data-testid="vaste-systeem-varianten"');
       expect(html).toContain('data-testid="standaard-systeem-melding"');
-      expect(html).toContain('data-testid="btn-direct-kopieren"');
+      expect(html).toContain('data-testid="btn-kloon-om-aan-te-passen"');
+      expect(html).not.toContain('data-testid="detail-tab-editor"');
       expect(html).not.toContain('data-testid="custom-familievorm"');
     });
 

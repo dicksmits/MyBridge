@@ -177,5 +177,11 @@ Status: actief
 Bron: sessie 160
 Besluit: Eerst een falende test in `test/appNavigationArchitecture.test.ts` geschreven en gecontroleerd conform B2, daarna de implementatie gerealiseerd.
 Reden: naleving van de verplichte test-first grondregel.
+
+### PRC-S170-1
+Status: actief
+Bron: sessie 170
+Besluit: Grondregel B6 bewuste testaanpassing in `test/convention-manager-ux.test.tsx` (r. 302) en `test/slam-conventions.test.tsx` (r. 629).
+Reden: beide faalden na Opdracht 169 doordat ze nog de oude 7-tab `detail`-boom (`detail-tab-editor` en op Blauw uitgeschakelde `avarelli`) op vaste systemen verwachtten; omgezet naar samenvatting/kloon-knop resp. RKCB in `detail` + `avarelli` in `volledig`.
 <!-- END GENERATED DECISIONS -->
 

@@ -38,7 +38,7 @@ export const DEFAULT_USER_PREFERENCES: PlayerPreferences = {
   geluidVolume: 80,
   standaardKwetsbaarheid: 'None',
   standaardSpelerPositie: 'south',
-  learningMode: false,
+  wedstrijdregels: false,
 };
 
 export interface ActieveSysteemIds {
@@ -70,12 +70,19 @@ function isOndersteundeI18nTaal(taal: string): taal is OndersteundeTaal {
 }
 
 function normaliseerVoorkeuren(
-  bron?: Partial<PlayerPreferences> | null,
+  bron?: (Partial<PlayerPreferences> & { learningMode?: boolean }) | null,
   basis: PlayerPreferences = DEFAULT_USER_PREFERENCES
 ): PlayerPreferences {
   if (!bron || typeof bron !== 'object') {
     return { ...basis };
   }
+
+  const wedstrijdregels =
+    typeof bron.wedstrijdregels === 'boolean'
+      ? bron.wedstrijdregels
+      : typeof bron.learningMode === 'boolean'
+        ? !bron.learningMode
+        : Boolean(basis.wedstrijdregels);
 
   const kaartSet =
     bron.kaartSet === 'set1-2color' ||
@@ -172,10 +179,7 @@ function normaliseerVoorkeuren(
       bron.standaardSpelerPositie === 'west'
         ? bron.standaardSpelerPositie
         : (basis.standaardSpelerPositie ?? 'south'),
-    learningMode:
-      typeof bron.learningMode === 'boolean'
-        ? bron.learningMode
-        : Boolean(basis.learningMode),
+    wedstrijdregels,
   };
 }
 
@@ -301,12 +305,12 @@ export class UserPreferencesStore {
     return { ...this.voorkeuren };
   }
 
-  public isLearningModeActief(): boolean {
-    return Boolean(this.voorkeuren.learningMode);
+  public isWedstrijdregelsActief(): boolean {
+    return Boolean(this.voorkeuren.wedstrijdregels);
   }
 
-  public stelLearningModeIn(actief: boolean): PlayerPreferences {
-    return this.werkVoorkeurenBij({ learningMode: Boolean(actief) });
+  public stelWedstrijdregelsIn(actief: boolean): PlayerPreferences {
+    return this.werkVoorkeurenBij({ wedstrijdregels: Boolean(actief) });
   }
 
   public werkVoorkeurenBij(patch: Partial<PlayerPreferences>): PlayerPreferences {

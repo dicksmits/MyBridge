@@ -46,7 +46,10 @@ import {
 } from '../../engine/systemCardHelpers';
 import { useTranslation } from '../../i18n';
 import { formatBod } from '../../i18n/bridgeFormat';
-import { SysteemkaartPdfView } from './convention/SysteemkaartPdfView';
+import {
+  SysteemkaartPdfView,
+  type SysteemkaartPdfVariant,
+} from './convention/SysteemkaartPdfView';
 import { ConventieJsonEditor } from './convention/ConventieJsonEditor';
 
 export {
@@ -763,6 +766,7 @@ export function ConventionManagerView({
   const [actieMelding, setActieMelding] = useState<string | null>(null);
   const [toonRegelDetails, setToonRegelDetails] = useState<boolean>(toonRegelDetailsStandaard);
   const [toonPrintWeergave, setToonPrintWeergave] = useState<boolean>(toonPrintWeergaveStandaard);
+  const [pdfVariant, setPdfVariant] = useState<SysteemkaartPdfVariant>('uitgebreid');
 
   const [uitgeklapteFamilies, setUitgeklapteFamilies] = useState<Record<string, boolean>>({
     '1sa_antwoorden': true,
@@ -1156,8 +1160,12 @@ export function ConventionManagerView({
     setWeergave('detail');
   };
 
-  const handleOpenPdfVoorSysteem = (profiel: BiedSysteemProfiel) => {
+  const handleOpenPdfVoorSysteem = (
+    profiel: BiedSysteemProfiel,
+    variant: SysteemkaartPdfVariant = 'uitgebreid'
+  ) => {
     synchroniseerActiefProfiel(profiel);
+    setPdfVariant(variant);
     setToonPrintWeergave(true);
   };
 
@@ -1165,7 +1173,16 @@ export function ConventionManagerView({
     try {
       const bron = userBiddingSystemStore.haalSysteemOp(bronId);
       const naam = doelNaam.trim() || `${bron?.naam ?? jsonSysteem.naam} (Kopie)`;
-      const gekloond = userBiddingSystemStore.kloneBiedSysteem(bronId, naam);
+      let gekloond = userBiddingSystemStore.kloneBiedSysteem(bronId, naam);
+      if (bronId === jsonSysteem.id && jsonSysteem.familieKeuzes) {
+        gekloond = userBiddingSystemStore.slaGebruikersSysteemOp({
+          ...gekloond,
+          familieKeuzes: {
+            ...(gekloond.familieKeuzes ?? {}),
+            ...jsonSysteem.familieKeuzes,
+          },
+        });
+      }
       synchroniseerActiefProfiel(gekloond, `Eigen systeem "${gekloond.naam}" aangemaakt.`);
       setToonKloonInvoer(false);
       setKloonDoelId(null);
@@ -1461,6 +1478,8 @@ export function ConventionManagerView({
             profiel={jsonSysteem}
             systeemNaamNZ={nzSysteemNaam}
             systeemNaamOW={owSysteemNaam}
+            variant={pdfVariant}
+            onVariantWissel={setPdfVariant}
             onSluiten={() => setToonPrintWeergave(false)}
           />
         )}
@@ -1482,11 +1501,14 @@ export function ConventionManagerView({
               <article
                 key={profiel.id}
                 data-testid={`systeem-overzicht-kaart-${profiel.id}`}
-                className="bg-slate-800/55 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4"
+                className="bg-slate-800/55 border border-slate-700/70 rounded-xl p-3.5 sm:p-4 space-y-2.5"
               >
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                <div
+                  data-testid={`systeem-kaart-kop-${profiel.id}`}
+                  className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5"
+                >
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-base font-bold text-white tracking-tight">
                         {profiel.naam}
                       </h3>
@@ -1508,14 +1530,14 @@ export function ConventionManagerView({
                       )}
                     </div>
                     {profiel.beschrijving && (
-                      <p className="text-xs text-slate-300 leading-relaxed">
+                      <p className="text-xs text-slate-300 leading-snug">
                         {resolveBiedTekst(profiel.beschrijving, taal)}
                       </p>
                     )}
                   </div>
 
-                  {/* Actieknoppen */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {/* Primaire actieknoppen */}
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       data-testid={`btn-kies-en-speel-${profiel.id}`}
@@ -1535,58 +1557,11 @@ export function ConventionManagerView({
                       <FolderOpen className="w-3.5 h-3.5" />
                       {t('biedsysteem.openSysteemKnop')}
                     </button>
-
-                    <button
-                      type="button"
-                      data-testid={`btn-pdf-systeem-${profiel.id}`}
-                      onClick={() => handleOpenPdfVoorSysteem(profiel)}
-                      className="px-3 py-1.5 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      {t('biedsysteem.systeemkaartPdfKnop')}
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid={`btn-kloon-systeem-${profiel.id}`}
-                      onClick={() => {
-                        setKloonNaam(`${profiel.naam} (Kopie)`);
-                        setKloonDoelId((prev) => (prev === profiel.id ? null : profiel.id));
-                      }}
-                      className="px-3 py-1.5 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      {t('biedsysteem.kloonKnop')}
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid={`btn-exporteer-systeem-${profiel.id}`}
-                      onClick={() => handleExporteerVoorId(profiel.id, profiel.naam)}
-                      className="px-3 py-1.5 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      {t('biedsysteem.exporteerJsonKnop')}
-                    </button>
-
-                    {/* Verwijder-knop uitsluitend voor eigen/gekloonde systemen */}
-                    {!isStandaard && (
-                      <button
-                        type="button"
-                        data-testid={`btn-verwijder-systeem-${profiel.id}`}
-                        onClick={() => setBevestigVerwijderId(profiel.id)}
-                        className="px-3 py-1.5 text-xs font-medium bg-slate-900 hover:bg-red-950/70 text-red-300 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                        aria-label={`${t('biedsysteem.verwijderSysteemKnop')} ${profiel.naam}`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        {t('biedsysteem.verwijderSysteemKnop')}
-                      </button>
-                    )}
                   </div>
                 </div>
 
                 {/* Hoofdkarakteristiek-strook */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-700/50 text-xs tabular-nums">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5 pt-2.5 border-t border-slate-700/50 text-xs tabular-nums">
                   <div>
                     <span className="text-slate-400 block">{t('biedsysteem.saBereik')}</span>
                     <span className="font-semibold text-white">{kar.saBereik}</span>
@@ -1605,6 +1580,69 @@ export function ConventionManagerView({
                       {kar.belangrijksteConventies.slice(0, 4).join(' · ') || '—'}
                     </span>
                   </div>
+                </div>
+
+                {/* Secundaire actieknoppen (PDF, Kloon, JSON, Verwijder) */}
+                <div
+                  data-testid={`systeem-kaart-actiebalk-${profiel.id}`}
+                  className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-700/40"
+                >
+                  <button
+                    type="button"
+                    data-testid={`btn-pdf-kort-${profiel.id}`}
+                    onClick={() => handleOpenPdfVoorSysteem(profiel, 'kort')}
+                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <FileText className="w-3 h-3" />
+                    {t('biedsysteem.korteSysteemkaartPdfKnop')}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid={`btn-pdf-systeem-${profiel.id}`}
+                    onClick={() => handleOpenPdfVoorSysteem(profiel, 'uitgebreid')}
+                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <FileText className="w-3 h-3" />
+                    {t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid={`btn-kloon-systeem-${profiel.id}`}
+                    onClick={() => {
+                      setKloonNaam(`${profiel.naam} (Kopie)`);
+                      setKloonDoelId((prev) => (prev === profiel.id ? null : profiel.id));
+                    }}
+                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <Copy className="w-3 h-3" />
+                    {t('biedsysteem.kloonKnop')}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid={`btn-exporteer-systeem-${profiel.id}`}
+                    onClick={() => handleExporteerVoorId(profiel.id, profiel.naam)}
+                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <Download className="w-3 h-3" />
+                    {t('biedsysteem.exporteerJsonKnop')}
+                  </button>
+
+                  {/* Verwijder-knop uitsluitend voor eigen/gekloonde systemen */}
+                  {!isStandaard && (
+                    <button
+                      type="button"
+                      data-testid={`btn-verwijder-systeem-${profiel.id}`}
+                      onClick={() => setBevestigVerwijderId(profiel.id)}
+                      className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-red-950/70 text-red-300 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      aria-label={`${t('biedsysteem.verwijderSysteemKnop')} ${profiel.naam}`}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      {t('biedsysteem.verwijderSysteemKnop')}
+                    </button>
+                  )}
                 </div>
 
                 {/* Inline kloon-invoer */}
@@ -1722,12 +1760,27 @@ export function ConventionManagerView({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                data-testid="btn-print-systeemkaart"
-                onClick={() => setToonPrintWeergave((v) => !v)}
+                data-testid="btn-pdf-kort-detail"
+                onClick={() => {
+                  setPdfVariant('kort');
+                  setToonPrintWeergave(true);
+                }}
                 className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-3.5 h-3.5" />
-                {t('biedsysteem.systeemkaartPdfKnop')}
+                {t('biedsysteem.korteSysteemkaartPdfKnop')}
+              </button>
+              <button
+                type="button"
+                data-testid="btn-print-systeemkaart"
+                onClick={() => {
+                  setPdfVariant('uitgebreid');
+                  setToonPrintWeergave(true);
+                }}
+                className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                {t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}
               </button>
               <button
                 type="button"
@@ -1890,10 +1943,197 @@ export function ConventionManagerView({
             profiel={jsonSysteem}
             systeemNaamNZ={nzSysteemNaam}
             systeemNaamOW={owSysteemNaam}
+            variant={pdfVariant}
+            onVariantWissel={setPdfVariant}
             onSluiten={() => setToonPrintWeergave(false)}
           />
         )}
 
+        {isStandaardSysteem ? (
+          /* Vaste standaardsystemen: rustige samenvatting + uitsluitend toegestane varianten + duidelijke kloonknop */
+          <div className="space-y-4 print:hidden">
+            <section
+              data-testid="vast-systeem-samenvatting"
+              className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 text-xs"
+            >
+              <div className="border-b border-slate-700/60 pb-2.5">
+                <h3 className="text-sm font-bold text-white">
+                  {t('biedsysteem.vasteSamenvattingTitel')}
+                </h3>
+                <p className="text-slate-400">
+                  {resolveBiedTekst(jsonSysteem.beschrijving, taal)}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
+                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.saBereik')}</span>
+                  <span className="font-semibold text-white">{detailKarakteristiek.saBereik}</span>
+                </div>
+                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.hogeKleuren')}</span>
+                  <span className="font-semibold text-white">{detailKarakteristiek.hogeKleuren}</span>
+                </div>
+                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.tweeOpeningen')}</span>
+                  <span className="font-semibold text-white">{detailKarakteristiek.tweeOpeningen}</span>
+                </div>
+                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.conventiesLabel')}</span>
+                  <span className="font-semibold text-slate-200">
+                    {detailKarakteristiek.belangrijksteConventies.slice(0, 5).join(' · ') || '—'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-3.5 space-y-2">
+                <h4 className="font-semibold text-slate-200">
+                  {t('systeemkaart.hoofdstuk6Titel')}
+                </h4>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[11px]">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-400">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
+                    <dd className="text-slate-100 font-medium text-right">{leadsForm.uitkomstTegenKleur}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-400">{t('systeemkaart.uitkomstTegenSA')}:</dt>
+                    <dd className="text-slate-100 font-medium text-right">{leadsForm.uitkomstTegenSA}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-400">{t('systeemkaart.aanloopSignaal')}:</dt>
+                    <dd className="text-slate-100 font-medium text-right">{leadsForm.aanloopSignaal}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-400">{t('systeemkaart.afwerpSignaal')}:</dt>
+                    <dd className="text-slate-100 font-medium text-right">{leadsForm.afwerpSignaal}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-400">{t('systeemkaart.tellenSignaal')}:</dt>
+                    <dd className="text-slate-100 font-medium text-right">{leadsForm.tellenSignaal}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-400">Smith-echo tegen SA:</dt>
+                    <dd className="text-slate-100 font-medium text-right">
+                      {leadsForm.smithEcho ? t('algemeen.ja') : t('algemeen.nee')}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
+            {/* Uitsluitend expliciet vrijgegeven systeem-varianten */}
+            <section
+              data-testid="vaste-systeem-varianten"
+              className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-3 text-xs"
+            >
+              <h3 className="text-sm font-bold text-white">
+                {t('biedsysteem.vrijgegevenVariantenTitel')}
+              </h3>
+              {(() => {
+                const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
+                const heeft1SA1517 = isFamilieActiefVoorSysteem(
+                  jsonSysteem,
+                  'opening-1sa-15-17',
+                  alleFamilies
+                );
+                const heeftRkcb = isFamilieActiefVoorSysteem(jsonSysteem, 'rkcb', alleFamilies);
+                const vijfKaartHoogKeuze =
+                  jsonSysteem.familieKeuzes?.['opening-1sa-15-17']?.vijfKaartHoog ?? 'ja';
+                const rkcbVariantKeuze =
+                  jsonSysteem.familieKeuzes?.['rkcb']?.variant ?? '1430';
+
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {heeft1SA1517 && (
+                      <label className="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
+                        <div>
+                          <span className="font-semibold text-white block">
+                            {t('biedsysteem.eenSaVijfKaartHoogLabel')}
+                          </span>
+                          <span className="text-[11px] text-slate-400">
+                            1SA (15–17 HCP) ook met 5-kaart ♥ of ♠ openen
+                          </span>
+                        </div>
+                        <select
+                          data-testid="json-familie-optie-opening-1sa-15-17-vijfKaartHoog"
+                          value={vijfKaartHoogKeuze}
+                          onChange={(e) =>
+                            handleWisselFamilieOptie(
+                              'opening-1sa-15-17',
+                              'vijfKaartHoog',
+                              e.target.value
+                            )
+                          }
+                          className="bg-slate-950 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 cursor-pointer"
+                        >
+                          <option value="ja">{t('biedsysteem.welToegestaan')}</option>
+                          <option value="nee">{t('biedsysteem.nietToegestaan')}</option>
+                        </select>
+                      </label>
+                    )}
+
+                    {heeftRkcb && (
+                      <label className="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
+                        <div>
+                          <span className="font-semibold text-white block">
+                            RKCB 4SA Antwoordschema
+                          </span>
+                          <span className="text-[11px] text-slate-400">
+                            5♣/5♦ antwoordvolgorde (1430 of 3041)
+                          </span>
+                        </div>
+                        <select
+                          data-testid="json-familie-optie-rkcb-variant"
+                          value={rkcbVariantKeuze}
+                          onChange={(e) =>
+                            handleWisselFamilieOptie('rkcb', 'variant', e.target.value)
+                          }
+                          className="bg-slate-950 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 cursor-pointer"
+                        >
+                          <option value="1430">1430</option>
+                          <option value="3041">3041</option>
+                        </select>
+                      </label>
+                    )}
+
+                    {!heeft1SA1517 && !heeftRkcb && (
+                      <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3 text-slate-300 md:col-span-2">
+                        Dit standaardsysteem gebruikt vaste basisafspraken (zoals 1SA {detailKarakteristiek.saBereik} en {detailKarakteristiek.hogeKleuren}). Kloon het systeem om varianten en conventies aan te passen.
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </section>
+
+            {/* Duidelijke oproep om te klonen */}
+            <div
+              data-testid="standaard-systeem-melding"
+              className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+            >
+              <div className="text-slate-200">
+                <strong className="font-semibold text-white">
+                  {t('biedsysteem.alleenLezenEditorTitel')}
+                </strong>
+                <p className="text-slate-400 mt-0.5">
+                  {t('biedsysteem.alleenLezenEditorMelding')}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="btn-kloon-om-aan-te-passen"
+                onClick={() =>
+                  handleKloonVanuitId(jsonSysteem.id, `${jsonSysteem.naam} (Kopie)`, true)
+                }
+                className="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {t('biedsysteem.kloonOmAanTePassenKnop')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
         {/* 7 Tabbladen: 6 Systeemkaart-hoofdstukken + Editor */}
         <nav
           role="tablist"
@@ -2419,6 +2659,8 @@ export function ConventionManagerView({
             </div>
           ) : null}
         </div>
+          </>
+        )}
       </div>
     );
   }

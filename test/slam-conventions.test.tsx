@@ -637,13 +637,8 @@ describe('Sessie 145 — Vier universele slem-conventies (RKCB, Klassiek Blackwo
       const detailRkcbSelect = htmlDetail.match(
         /<select[^>]*data-testid="json-familie-optie-rkcb-variant"[^>]*>/
       )?.[0];
-      const detailAvarelliSelect = htmlDetail.match(
-        /<select[^>]*data-testid="json-familie-optie-avarelli-variant"[^>]*>/
-      )?.[0];
       expect(detailRkcbSelect).toBeTruthy();
       expect(detailRkcbSelect).not.toMatch(/\bdisabled\b/);
-      expect(detailAvarelliSelect).toBeTruthy();
-      expect(detailAvarelliSelect).not.toMatch(/\bdisabled\b/);
 
       const htmlVolledig = renderToStaticMarkup(
         <ConventionManagerView
@@ -654,8 +649,13 @@ describe('Sessie 145 — Vier universele slem-conventies (RKCB, Klassiek Blackwo
       const volledigRkcbSelect = htmlVolledig.match(
         /<select[^>]*data-testid="json-familie-optie-rkcb-variant"[^>]*>/
       )?.[0];
+      const volledigAvarelliSelect = htmlVolledig.match(
+        /<select[^>]*data-testid="json-familie-optie-avarelli-variant"[^>]*>/
+      )?.[0];
       expect(volledigRkcbSelect).toBeTruthy();
       expect(volledigRkcbSelect).not.toMatch(/\bdisabled\b/);
+      expect(volledigAvarelliSelect).toBeTruthy();
+      expect(volledigAvarelliSelect).not.toMatch(/\bdisabled\b/);
 
       const blauw = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-biedermeijer-blauw')!;
       const bijgewerkt = wisselFamilieOptieInProfiel(blauw, 'rkcb', 'variant', '3041', store);

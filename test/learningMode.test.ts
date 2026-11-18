@@ -131,24 +131,24 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
     });
     new UserBiddingSystemStore(localStorageMock);
     setActiefJsonSysteem('nbb-biedermeijer-groen');
-    userPreferencesStore.stelLearningModeIn(false);
+    userPreferencesStore.stelWedstrijdregelsIn(false);
   });
 
-  it('1. kan learningMode aan- en uitzetten, slaat deze persistent op in userPreferencesStore / IndexedDB en toont de schakelaar op speeltafel en in voorkeuren', async () => {
+  it('1. kan wedstrijdregels aan- en uitzetten, slaat deze persistent op in userPreferencesStore / IndexedDB en toont de schakelaar op speeltafel en in voorkeuren', async () => {
     const idbMemory = maakInMemoryIndexedDB();
     const storage1 = new PersistentStorageService({ indexedDB: idbMemory });
     const store1 = new UserPreferencesStore(storage1, 10);
     await store1.initialiseer();
 
-    // Standaard uitgeschakeld
-    expect(store1.haalVoorkeurenOp().learningMode).toBe(false);
-    expect(store1.isLearningModeActief()).toBe(false);
+    // Standaard uitgeschakeld (oefen- en trainingsmodus met Hints & Undo)
+    expect(store1.haalVoorkeurenOp().wedstrijdregels).toBe(false);
+    expect(store1.isWedstrijdregelsActief()).toBe(false);
 
-    // Zet Leermodus aan
-    store1.stelLearningModeIn(true);
-    expect(store1.haalVoorkeurenOp().learningMode).toBe(true);
-    expect(store1.isLearningModeActief()).toBe(true);
-    expect(getStoredPreferences().learningMode).toBe(true);
+    // Zet Wedstrijdregels aan (officiële speelwijze zonder Hints & Undo)
+    store1.stelWedstrijdregelsIn(true);
+    expect(store1.haalVoorkeurenOp().wedstrijdregels).toBe(true);
+    expect(store1.isWedstrijdregelsActief()).toBe(true);
+    expect(getStoredPreferences().wedstrijdregels).toBe(true);
     await store1.flush();
 
     // Nieuwe sessie (herstart vanuit dezelfde IndexedDB zonder localStorage)
@@ -157,8 +157,8 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
     const store2 = new UserPreferencesStore(storage2, 10);
     await store2.initialiseer();
 
-    expect(store2.haalVoorkeurenOp().learningMode).toBe(true);
-    expect(store2.isLearningModeActief()).toBe(true);
+    expect(store2.haalVoorkeurenOp().wedstrijdregels).toBe(true);
+    expect(store2.isWedstrijdregelsActief()).toBe(true);
 
     // Controleer de optie in PlayerPreferencesModal
     const modalHtml = renderToStaticMarkup(
@@ -168,27 +168,13 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
         onClose: () => {},
       })
     );
-    expect(modalHtml).toContain('data-testid="learningmode-option-on"');
-    expect(modalHtml).toContain('data-testid="learningmode-option-off"');
+    expect(modalHtml).toContain('data-testid="wedstrijdregels-option-on"');
+    expect(modalHtml).toContain('data-testid="wedstrijdregels-option-off"');
 
-    // Controleer speeltafel met learningMode = false vs learningMode = true
+    // Controleer speeltafel met wedstrijdregels = true (geen Hint/Undo) vs wedstrijdregels = false (wel Hint/Undo)
     const handen = maakVolledigeTestHanden();
-    savePreferences({ ...getStoredPreferences(), learningMode: false });
-    userPreferencesStore.stelLearningModeIn(false);
-
-    const tafelUitHtml = renderToStaticMarkup(
-      React.createElement(GameTable, {
-        initialHanden: handen,
-        gever: 'Zuid',
-        mensPositie: 'Zuid',
-        autoStartVeiling: false,
-      })
-    );
-    expect(tafelUitHtml).toContain('data-testid="toggle-learning-mode-btn"');
-    expect(tafelUitHtml).not.toContain('data-testid="learning-hint-btn"');
-
-    savePreferences({ ...getStoredPreferences(), learningMode: true });
-    userPreferencesStore.stelLearningModeIn(true);
+    savePreferences({ ...getStoredPreferences(), wedstrijdregels: true });
+    userPreferencesStore.stelWedstrijdregelsIn(true);
 
     const tafelAanHtml = renderToStaticMarkup(
       React.createElement(GameTable, {
@@ -198,8 +184,26 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
         autoStartVeiling: false,
       })
     );
-    expect(tafelAanHtml).toContain('data-testid="toggle-learning-mode-btn"');
-    expect(tafelAanHtml).toContain('data-testid="learning-hint-btn"');
+    expect(tafelAanHtml).toContain('data-testid="toggle-wedstrijdregels-btn"');
+    expect(tafelAanHtml).toContain('Wedstrijdregels: Aan');
+    expect(tafelAanHtml).not.toContain('data-testid="learning-hint-btn"');
+    expect(tafelAanHtml).not.toContain('data-testid="learning-undo-btn"');
+
+    savePreferences({ ...getStoredPreferences(), wedstrijdregels: false });
+    userPreferencesStore.stelWedstrijdregelsIn(false);
+
+    const tafelUitHtml = renderToStaticMarkup(
+      React.createElement(GameTable, {
+        initialHanden: handen,
+        gever: 'Zuid',
+        mensPositie: 'Zuid',
+        autoStartVeiling: false,
+      })
+    );
+    expect(tafelUitHtml).toContain('data-testid="toggle-wedstrijdregels-btn"');
+    expect(tafelUitHtml).toContain('Wedstrijdregels: Uit');
+    expect(tafelUitHtml).toContain('data-testid="learning-hint-btn"');
+    expect(tafelUitHtml).toContain('data-testid="learning-undo-btn"');
   });
 
   it('2. geeft via de Hint-knop tijdens bieden én afspelen een onderbouwde suggestie zonder die automatisch uit te voeren', () => {
@@ -234,9 +238,9 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
     expect(biedHint.forcingStatus.toLowerCase()).toContain('forcing');
     expect(biedHint.handSamenvatting).toContain('10 HCP');
 
-    // 2b. Render-test op GameTable tijdens bieden met geopende hint-popover: toont 1♦, Amersfoort, forcing-status en "Speel suggestie" zonder het bod automatisch uit te voeren
-    savePreferences({ ...getStoredPreferences(), learningMode: true });
-    userPreferencesStore.stelLearningModeIn(true);
+    // 2b. Render-test op GameTable tijdens bieden met geopende hint-popover (wedstrijdregels = false): toont 1♦, Amersfoort, forcing-status en "Speel suggestie" zonder het bod automatisch uit te voeren
+    savePreferences({ ...getStoredPreferences(), wedstrijdregels: false });
+    userPreferencesStore.stelWedstrijdregelsIn(false);
 
     const biedTafelHtml = renderToStaticMarkup(
       React.createElement(GameTable, {
@@ -317,8 +321,8 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
   });
 
   it('3. draait met de Undo-functionaliteit in de biedfase en speelfase de laatste menselijke actie (incl. tussenliggende AI-acties en slagenstand) foutloos terug', () => {
-    savePreferences({ ...getStoredPreferences(), learningMode: true });
-    userPreferencesStore.stelLearningModeIn(true);
+    savePreferences({ ...getStoredPreferences(), wedstrijdregels: false });
+    userPreferencesStore.stelWedstrijdregelsIn(false);
 
     const handen = maakVolledigeTestHanden();
 

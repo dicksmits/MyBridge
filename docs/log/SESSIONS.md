@@ -187,5 +187,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 167 | Beter Afspelen (Leider) — Koppeling SA-Speelplan (Hold-up), Deblokkeren & Entreebeheer | play-ai-dds | 6 | – |
 | 168 | Beter Tegenspelen (Verdediging) — Dummy-Inzicht, Tellen & Verdedigend Ophouden, en Smith-Echo | play-ai-dds | 5 | – |
 | 169 | Bugfix BUG-169 — Duidelijke knopteksten & herstel i18n-namespace in sectie Profiel & Voorkeuren Backup | ui | 1 | – |
+| 170 | Opdracht 169 — UI-Opschoning (Prio 2): Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte/Lange PDF | ui | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

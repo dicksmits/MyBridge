@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactElement } from 'react';
-import { FolderInput, Info, GraduationCap } from 'lucide-react';
+import { FolderInput, Info, ShieldCheck } from 'lucide-react';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { userBiddingSystemStore } from '../storage/userBiddingSystemStore';
 import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
@@ -24,8 +24,8 @@ export interface HeaderProps {
   onNieuwSpel?: () => void;
   onOpenPbn?: () => void;
   actiefSysteemNaam?: string;
-  isLearningMode?: boolean;
-  onToggleLearningMode?: () => void;
+  wedstrijdregels?: boolean;
+  onToggleWedstrijdregels?: () => void;
 }
 
 export function Header({
@@ -34,8 +34,8 @@ export function Header({
   onNieuwSpel,
   onOpenPbn,
   actiefSysteemNaam,
-  isLearningMode: propLearningMode,
-  onToggleLearningMode,
+  wedstrijdregels: propWedstrijdregels,
+  onToggleWedstrijdregels,
 }: HeaderProps): ReactElement {
   const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
   const [storeSysteemId, setStoreSysteemId] = useState(() => userPreferencesStore.haalActiefSysteemIdOp());
@@ -47,7 +47,7 @@ export function Header({
     });
   }, []);
 
-  const isLearningMode = propLearningMode ?? Boolean(storePrefs.learningMode);
+  const isWedstrijdregels = propWedstrijdregels ?? Boolean(storePrefs.wedstrijdregels);
 
   const effectieveSysteemNaam =
     actiefSysteemNaam ??
@@ -57,12 +57,12 @@ export function Header({
       return resolveSysteemVoorInspector(storeSysteemId).naam;
     })();
 
-  const handleToggleLearningMode = () => {
-    if (onToggleLearningMode) {
-      onToggleLearningMode();
+  const handleToggleWedstrijdregels = () => {
+    if (onToggleWedstrijdregels) {
+      onToggleWedstrijdregels();
       return;
     }
-    userPreferencesStore.stelLearningModeIn(!isLearningMode);
+    userPreferencesStore.stelWedstrijdregelsIn(!isWedstrijdregels);
   };
 
   // Bepaal welke van de 4 pijlers actief is
@@ -164,20 +164,27 @@ export function Header({
           <span className="truncate">Systeem: {effectieveSysteemNaam}</span>
         </button>
 
-        {/* Snelle Leermodus Toggle / Badge */}
+        {/* Snelle Wedstrijdregels Toggle / Badge */}
         <button
           type="button"
-          data-testid="nav-learning-mode-toggle"
-          onClick={handleToggleLearningMode}
-          title={isLearningMode ? 'Leermodus uitschakelen' : 'Leermodus inschakelen (met Hints & Undo)'}
+          data-testid="nav-wedstrijdregels-toggle"
+          aria-pressed={isWedstrijdregels}
+          onClick={handleToggleWedstrijdregels}
+          title={
+            isWedstrijdregels
+              ? 'Officiële speelwijze actief (Hints & Undo uitgeschakeld) — klik om te oefenen'
+              : 'Oefen- en trainingsmodus actief (met Hints & Undo) — klik voor Wedstrijdregels'
+          }
           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer shadow-2xs whitespace-nowrap ${
-            isLearningMode
-              ? 'bg-indigo-50 border-indigo-300 text-indigo-900 font-bold'
+            isWedstrijdregels
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
               : 'bg-white border-slate-300 text-slate-600 hover:text-slate-900'
           }`}
         >
-          <GraduationCap className={`w-3.5 h-3.5 ${isLearningMode ? 'text-indigo-700' : 'text-slate-400'}`} />
-          <span>Leermodus: {isLearningMode ? 'Aan' : 'Uit'}</span>
+          <ShieldCheck
+            className={`w-3.5 h-3.5 ${isWedstrijdregels ? 'text-emerald-700' : 'text-slate-400'}`}
+          />
+          <span>Wedstrijdregels: {isWedstrijdregels ? 'Aan' : 'Uit'}</span>
         </button>
 
         {/* Subtiel Info-icoon Over & Spelregels */}

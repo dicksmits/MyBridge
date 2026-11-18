@@ -98,11 +98,11 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
       configurable: true,
     });
     setActiefJsonSysteem('nbb-biedermeijer-groen');
-    userPreferencesStore.stelLearningModeIn(false);
+    userPreferencesStore.stelWedstrijdregelsIn(false);
     clearGameHistory();
   });
 
-  it('1. toont een vaste hoofdnavigatie met 4 pijlers (Spelen, Analyse & Handwerkplaats, Biedsysteem, Voorkeuren), actieve systeemstatuspil, leermodus-toggle en secundaire Over & Spelregels-knop', () => {
+  it('1. toont een vaste hoofdnavigatie met 4 pijlers (Spelen, Analyse & Handwerkplaats, Biedsysteem, Voorkeuren), actieve systeemstatuspil, wedstrijdregels-toggle en secundaire Over & Spelregels-knop', () => {
     const headerHtml = renderToStaticMarkup(
       React.createElement(Header, {
         actieveTab: 'spelen',
@@ -128,9 +128,9 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(headerHtml).toContain('data-testid="nav-active-system-pill"');
     expect(headerHtml).toContain('Biedermeijer Groen');
 
-    // Snelle Leermodus toggle / badge
-    expect(headerHtml).toContain('data-testid="nav-learning-mode-toggle"');
-    expect(headerHtml).toContain('Leermodus');
+    // Snelle Wedstrijdregels toggle / badge
+    expect(headerHtml).toContain('data-testid="nav-wedstrijdregels-toggle"');
+    expect(headerHtml).toContain('Wedstrijdregels: Uit');
 
     // Subtiel info-icoon Over & Spelregels (niet langer een primaire navigatieknop)
     expect(headerHtml).toContain('data-testid="nav-info-over-btn"');

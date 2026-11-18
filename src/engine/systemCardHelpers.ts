@@ -405,6 +405,7 @@ export interface SysteemkaartPdfFamilieItem {
   naam: string;
   beschrijving: string;
   actief: boolean;
+  optiesTekst?: string[];
   regels: SysteemkaartPdfRegelItem[];
 }
 
@@ -421,6 +422,8 @@ export interface SysteemkaartPdfData {
   systeemNaam: string;
   beschrijving: string;
   isStandaard: boolean;
+  eenOpeningenTekst: string;
+  eenSaVijfKaartHoogTekst?: string;
   karakteristiek: SysteemKarakteristiek;
   systeemNaamNZ?: string;
   systeemNaamOW?: string;
@@ -499,11 +502,20 @@ export function bouwSysteemkaartPdfData(
           kleurLengteTekst: formatKleurLengtes(r.condities),
         }));
 
+      const optiesTekst: string[] = [];
+      if (fam.opties) {
+        for (const [optieKey, optieDef] of Object.entries(fam.opties)) {
+          const keuze = profiel.familieKeuzes?.[fam.id]?.[optieKey] ?? optieDef.standaard;
+          optiesTekst.push(`${resolveBiedTekst(optieDef.label, taal)}: ${keuze}`);
+        }
+      }
+
       return {
         id: fam.id,
         naam: resolveBiedTekst(fam.naam, taal),
         beschrijving: resolveBiedTekst(fam.beschrijving, taal),
         actief,
+        ...(optiesTekst.length > 0 ? { optiesTekst } : {}),
         regels: famRegels,
       };
     });
@@ -517,11 +529,24 @@ export function bouwSysteemkaartPdfData(
     };
   });
 
+  const isActief = (fid: string) =>
+    isFamilieActiefVoorSysteem(profiel, fid, alleSysteemFamilies);
+  const eenOpeningenTekst = isActief('opening-1-montreal-4432')
+    ? `Montreal 1♣ (4432) & 1♦ (4+) · ${karakteristiek.hogeKleuren}`
+    : karakteristiek.hogeKleuren;
+  const eenSaVijfKaartHoogTekst = isActief('opening-1sa-15-17')
+    ? (profiel.familieKeuzes?.['opening-1sa-15-17']?.vijfKaartHoog ?? 'ja') === 'nee'
+      ? t('biedsysteem.nietToegestaan', undefined, taal)
+      : t('biedsysteem.welToegestaan', undefined, taal)
+    : undefined;
+
   return {
     systeemId: profiel.id,
     systeemNaam: profiel.naamI18n ? resolveBiedTekst(profiel.naamI18n, taal) : profiel.naam,
     beschrijving: resolveBiedTekst(profiel.beschrijving, taal),
     isStandaard: isStandaardBiedSysteem(profiel),
+    eenOpeningenTekst,
+    ...(eenSaVijfKaartHoogTekst ? { eenSaVijfKaartHoogTekst } : {}),
     karakteristiek,
     systeemNaamNZ: opties?.systeemNaamNZ,
     systeemNaamOW: opties?.systeemNaamOW,

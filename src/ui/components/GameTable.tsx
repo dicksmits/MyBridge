@@ -27,7 +27,7 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings, Eye, Flag, Search, Lightbulb, Undo2, GraduationCap, Check } from 'lucide-react';
+import { RotateCcw, Settings, Eye, Flag, Search, Lightbulb, Undo2, ShieldCheck, Check } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -427,7 +427,7 @@ export function GameTable({
     savePreferences(newPrefs);
     userPreferencesStore.werkVoorkeurenBij(newPrefs);
     setPreferences(newPrefs);
-    if (!newPrefs.learningMode) {
+    if (newPrefs.wedstrijdregels) {
       setIsHintOpen(false);
     }
     const activeSignalNZ = bepaalSignalSystemUitConfig(
@@ -445,11 +445,11 @@ export function GameTable({
     robotsRef.current.west?.setSignalSystem(activeSignalOW);
   };
 
-  const handleToggleLearningMode = () => {
-    const nieuw = !preferences.learningMode;
+  const handleToggleWedstrijdregels = () => {
+    const nieuw = !preferences.wedstrijdregels;
     handleSavePreferences({
       ...preferences,
-      learningMode: nieuw,
+      wedstrijdregels: nieuw,
     });
   };
 
@@ -962,10 +962,11 @@ export function GameTable({
   const isVergrendeld =
     veilingStatus.status.fase === 'bidding' ? actieveSpeler !== mensPositie : !isMensAanDeBeurt;
 
-  const isLearningMode = Boolean(preferences.learningMode);
+  const isWedstrijdregels = Boolean(preferences.wedstrijdregels);
+  const kanHintsEnUndoGebruiken = !isWedstrijdregels;
 
   const actieveBiedHint = useMemo(() => {
-    if (!isLearningMode || !isHintOpen || veilingStatus.status.fase !== 'bidding') {
+    if (!kanHintsEnUndoGebruiken || !isHintOpen || veilingStatus.status.fase !== 'bidding') {
       return null;
     }
     const mensHand = handen[mensPositie] ?? [];
@@ -980,7 +981,7 @@ export function GameTable({
       systeemIdOW,
     });
   }, [
-    isLearningMode,
+    kanHintsEnUndoGebruiken,
     isHintOpen,
     veilingStatus.status.fase,
     handen,
@@ -993,7 +994,7 @@ export function GameTable({
   ]);
 
   const actieveSpeelHint = useMemo(() => {
-    if (!isLearningMode || !isHintOpen || veilingStatus.status.fase !== 'playing') {
+    if (!kanHintsEnUndoGebruiken || !isHintOpen || veilingStatus.status.fase !== 'playing') {
       return null;
     }
     const actieveHand = handen[actieveSpeler] ?? [];
@@ -1043,7 +1044,7 @@ export function GameTable({
       slagNummer: voltooideSlagenRef.current.length + 1,
     });
   }, [
-    isLearningMode,
+    kanHintsEnUndoGebruiken,
     isHintOpen,
     veilingStatus.status.fase,
     veilingStatus.status.contract?.leider,
@@ -1065,7 +1066,7 @@ export function GameTable({
   }, [veilingStatus.status.fase, biedingen, gever, mensPositie]);
 
   const kanUndo =
-    isLearningMode && (undoStack.length > 0 || fallbackBiedUndoSnapshot !== null);
+    kanHintsEnUndoGebruiken && (undoStack.length > 0 || fallbackBiedUndoSnapshot !== null);
 
   const handleUndo = () => {
     if (!kanUndo) return;
@@ -1076,7 +1077,7 @@ export function GameTable({
       volgendeSlagResolverRef.current = null;
     }
     if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
-      mensSpelerRef.current.annuleerBeurt('Laatste actie teruggedraaid in Leermodus');
+      mensSpelerRef.current.annuleerBeurt('Laatste actie teruggedraaid');
     }
 
     const gepopt = popUndoSnapshot(undoStack);
@@ -1664,25 +1665,29 @@ export function GameTable({
             : 'Slagenspel Simulator (WBF Law 44)'}
         </span>
         <div className="flex flex-wrap items-center gap-2">
-          {/* Prominente Switch voor Training / Learning Modus (Opdracht 159) */}
+          {/* Prominente Switch voor Wedstrijdregels (Aan = officieel zonder Hints/Undo, Uit = oefenmodus) */}
           <button
             type="button"
-            data-testid="toggle-learning-mode-btn"
-            aria-pressed={isLearningMode}
-            onClick={handleToggleLearningMode}
+            data-testid="toggle-wedstrijdregels-btn"
+            aria-pressed={isWedstrijdregels}
+            onClick={handleToggleWedstrijdregels}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-xs cursor-pointer border ${
-              isLearningMode
-                ? 'bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700 ring-2 ring-indigo-300/60'
+              isWedstrijdregels
+                ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 ring-2 ring-emerald-300/60'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
-            title="Schakel Leermodus / Training in of uit (Hints & Actie terugdraaien)"
+            title={
+              isWedstrijdregels
+                ? 'Officiële speelwijze: Hint en Actie terugdraaien zijn verborgen. Klik om te oefenen.'
+                : 'Oefen- en trainingsmodus: Hint en Actie terugdraaien zijn beschikbaar. Klik voor Wedstrijdregels.'
+            }
           >
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span>Leermodus: {isLearningMode ? 'Aan' : 'Uit'}</span>
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Wedstrijdregels: {isWedstrijdregels ? 'Aan' : 'Uit'}</span>
           </button>
 
-          {/* Hint-knop wanneer Leermodus aan staat en de speler aan de beurt is */}
-          {isLearningMode && !isSpelVoltooid && isMensAanDeBeurt && (
+          {/* Hint-knop wanneer Wedstrijdregels uit staan en de speler aan de beurt is */}
+          {kanHintsEnUndoGebruiken && !isSpelVoltooid && isMensAanDeBeurt && (
             <button
               type="button"
               data-testid="learning-hint-btn"
@@ -1699,8 +1704,8 @@ export function GameTable({
             </button>
           )}
 
-          {/* Knop "Actie terugdraaien" (Undo) in Leermodus */}
-          {isLearningMode && (
+          {/* Knop "Actie terugdraaien" (Undo) wanneer Wedstrijdregels uit staan */}
+          {kanHintsEnUndoGebruiken && (
             <button
               type="button"
               data-testid="learning-undo-btn"

@@ -27,7 +27,7 @@ export function StartHub({
   const actiefSysteemId = getActiefSysteemIdNZ();
   const actiefSysteem = resolveSysteemVoorInspector(actiefSysteemId);
   const weergaveSysteemNaam = actiefSysteemNaam ?? actiefSysteem.naam;
-  const isLearningMode = userPreferencesStore.isLearningModeActief();
+  const isWedstrijdregels = userPreferencesStore.isWedstrijdregelsActief();
 
   return (
     <div
@@ -56,9 +56,9 @@ export function StartHub({
               <strong className="text-slate-900">{weergaveSysteemNaam}</strong>
             </div>
             <div className="text-slate-500">
-              Status Leermodus:{' '}
-              <strong className={isLearningMode ? 'text-indigo-700' : 'text-slate-700'}>
-                {isLearningMode ? 'Aan (met Hints & Undo)' : 'Uit'}
+              Wedstrijdregels:{' '}
+              <strong className={isWedstrijdregels ? 'text-emerald-700' : 'text-indigo-700'}>
+                {isWedstrijdregels ? 'Aan (Officiële speelwijze)' : 'Uit (met Hints & Undo)'}
               </strong>
             </div>
           </div>

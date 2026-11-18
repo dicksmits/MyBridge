@@ -435,6 +435,18 @@ Status: actief
 Bron: sessie 169
 Besluit: In `ConventionManagerView.tsx` de foutieve `t('conventies.*')`-sleutels vervangen door `t('biedsysteem.*')` en voorzien van heldere spelerstaal in `nl.ts`, `en.ts` en `fr.ts` plus een korte toelichting in `sectie-profiel-backup`.
 Reden: doordat de namespace `conventies` niet bestond, toonde de UI letterlijk de ruwe sleutelnamen (`conventies.exporteerVolledigProfielKnop` e.d.) en was het doel van de 3 knoppen onduidelijk voor spelers.
+
+### UI-S170-1
+Status: actief
+Bron: sessie 170
+Besluit: `learningMode` vervangen door `wedstrijdregels: boolean` met omgekeerde migratie bij het laden van oude profielen.
+Reden: bestaande spelers behouden zo hun voorkeurshouding voor hints en undo.
+
+### UI-S170-2
+Status: actief
+Bron: sessie 170
+Besluit: In `ConventionManagerView.tsx` verbergt `detail` bij vaste systemen de vergrendelde boom en toont alleen samenvatting, toegestane varianten en kloon-CTA (`volledig` blijft intact).
+Reden: duidelijker onderscheid tussen vaste en eigen systemen zonder breuk van integratietests.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -34,7 +34,7 @@ export interface PlayerPreferences {
   geluidVolume?: number;
   standaardKwetsbaarheid?: StandaardKwetsbaarheidOptie;
   standaardSpelerPositie?: StandaardSpelerPositieOptie;
-  learningMode?: boolean;
+  wedstrijdregels?: boolean;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -48,7 +48,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   inspectieModus: 'off',
   analyseModus: 'speler',
   signalSystem: 'STANDARD_HIGH_LOW',
-  learningMode: false,
+  wedstrijdregels: false,
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -113,7 +113,15 @@ export function getStoredPreferences(): PlayerPreferences {
     if (!json) {
       return { ...DEFAULT_PREFERENCES };
     }
-    const parsed = JSON.parse(json) as Partial<PlayerPreferences>;
+    const parsed = JSON.parse(json) as Partial<PlayerPreferences> & {
+      learningMode?: boolean;
+    };
+    const wedstrijdregels =
+      typeof parsed.wedstrijdregels === 'boolean'
+        ? parsed.wedstrijdregels
+        : typeof parsed.learningMode === 'boolean'
+          ? !parsed.learningMode
+          : Boolean(DEFAULT_PREFERENCES.wedstrijdregels);
     return {
       sorteervolgorde:
         parsed.sorteervolgorde === 'kleurlengte' ||
@@ -163,10 +171,7 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.signalSystem === 'SCHIEDAMS_DISCARD'
           ? 'SCHIEDAMS_DISCARD'
           : 'STANDARD_HIGH_LOW',
-      learningMode:
-        typeof parsed.learningMode === 'boolean'
-          ? parsed.learningMode
-          : Boolean(DEFAULT_PREFERENCES.learningMode),
+      wedstrijdregels,
       ...(parsed.kaartStijl === 'klassiek' ||
       parsed.kaartStijl === 'vierkleuren' ||
       parsed.kaartStijl === 'groot_contrast'
