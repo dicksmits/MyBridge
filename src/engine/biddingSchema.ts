@@ -306,6 +306,29 @@ export function normaliseerUitkomenEnSignaleren(
   };
 }
 
+export type EngineSignalSystem = 'STANDARD_HIGH_LOW' | 'SCHIEDAMS_DISCARD';
+
+/**
+ * Bepaalt het 2-waardige motor/UI-seinsysteem op basis van een modulair
+ * UitkomenEnSignalerenConfig-profiel. Als een systeemprofiel is meegegeven,
+ * is de paarafspraak op de systeemkaart leidend boven een eventuele fallback.
+ */
+export function bepaalSignalSystemUitConfig(
+  config?: Partial<UitkomenEnSignalerenConfig> | null,
+  fallback: EngineSignalSystem = 'STANDARD_HIGH_LOW'
+): EngineSignalSystem {
+  if (!config) return fallback;
+  const n = normaliseerUitkomenEnSignaleren(config);
+  if (
+    n.aanloopStijl === 'schiedams' ||
+    n.afwerpStijl === 'schiedams' ||
+    n.aanloopStijl === 'laag-aan'
+  ) {
+    return 'SCHIEDAMS_DISCARD';
+  }
+  return 'STANDARD_HIGH_LOW';
+}
+
 export interface BiedSysteem {
   id: string;
   naam: string;

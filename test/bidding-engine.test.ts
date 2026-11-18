@@ -10,6 +10,8 @@ import {
 import {
   bepaalNatuurlijkeOpening,
   kanOpenen,
+  berekenAgressieModifier,
+  bepaalPreemptOpening,
   type NatuurlijkBiedOpties,
 } from '../src/engine/biddingEngine';
 import { BodType, Kleur as BiedKleur } from '../src/types/bidding';
@@ -353,4 +355,98 @@ describe('Sessie 50 — Hand-Evaluatie & Natuurlijke Basisbiedingen', () => {
       expect(bod.kleur).toBe(BiedKleur.Harten);
     });
   });
+
+  describe('4. Kwetsbaarheidstactiek & Preëmpts (Spec 03 / S164 herstel)', () => {
+    it('geeft agressiemodifier -2 bij gunstige kwetsbaarheid, +1 bij ongunstige en 0 bij neutraal', () => {
+      expect(berekenAgressieModifier({ wij: false, zij: true })).toBe(-2);
+      expect(berekenAgressieModifier({ wij: true, zij: false })).toBe(1);
+      expect(berekenAgressieModifier({ wij: false, zij: false })).toBe(0);
+      expect(berekenAgressieModifier({ wij: true, zij: true })).toBe(0);
+      expect(berekenAgressieModifier(undefined)).toBe(0);
+    });
+
+    it('past preëmpt-HCP-drempel aan o.b.v. kwetsbaarheid (5-10 gunstig, 6-10 neutraal, 7-11 ongunstig)', () => {
+      // 7-kaart ♠, 5 HCP (♠ H V 6 5 4 3 2, ♥ 5 4, ♦ 4 3, ♣ 3 2 -> 5 HCP)
+      const vijfHcpPreempt: Hand = [
+        k(Kleur.Schoppen, Rang.Heer),
+        k(Kleur.Schoppen, Rang.Vrouw),
+        k(Kleur.Schoppen, Rang.Zes),
+        k(Kleur.Schoppen, Rang.Vijf),
+        k(Kleur.Schoppen, Rang.Vier),
+        k(Kleur.Schoppen, Rang.Drie),
+        k(Kleur.Schoppen, Rang.Twee),
+        k(Kleur.Harten, Rang.Vijf),
+        k(Kleur.Harten, Rang.Vier),
+        k(Kleur.Ruiten, Rang.Vier),
+        k(Kleur.Ruiten, Rang.Drie),
+        k(Kleur.Klaveren, Rang.Drie),
+        k(Kleur.Klaveren, Rang.Twee),
+      ];
+
+      expect(bepaalPreemptOpening(vijfHcpPreempt, { wij: false, zij: true })).toEqual({
+        type: BodType.Bod,
+        niveau: 3,
+        kleur: BiedKleur.Schoppen,
+      });
+      expect(bepaalPreemptOpening(vijfHcpPreempt, { wij: false, zij: false })).toBeUndefined();
+
+      // 6 HCP: neutraal wel 3♠, ongunstig niet
+      const zesHcpPreempt: Hand = [
+        ...vijfHcpPreempt.slice(0, 7),
+        k(Kleur.Harten, Rang.Aas), // 4+5=9? Wacht: Aas=4. Laat V=2 -> 4-2? Nee, vervang 5 door B(1) -> 5+1=6 HCP
+        ...vijfHcpPreempt.slice(8),
+      ];
+      zesHcpPreempt[7] = k(Kleur.Harten, Rang.Boer);
+      expect(bepaalPreemptOpening(zesHcpPreempt, { wij: false, zij: false })).toEqual({
+        type: BodType.Bod,
+        niveau: 3,
+        kleur: BiedKleur.Schoppen,
+      });
+      expect(bepaalPreemptOpening(zesHcpPreempt, { wij: true, zij: false })).toBeUndefined();
+
+      // 11 HCP: ongunstig mag 7-11 HCP nog 3-hoog openen (Spec 03 §2)
+      const elfHcpPreempt: Hand = [
+        k(Kleur.Schoppen, Rang.Aas),
+        k(Kleur.Schoppen, Rang.Heer),
+        k(Kleur.Schoppen, Rang.Vrouw),
+        k(Kleur.Schoppen, Rang.Boer), // 10 HCP
+        k(Kleur.Schoppen, Rang.Zes),
+        k(Kleur.Schoppen, Rang.Vijf),
+        k(Kleur.Schoppen, Rang.Vier),
+        k(Kleur.Harten, Rang.Boer), // +1 = 11 HCP
+        k(Kleur.Harten, Rang.Vier),
+        k(Kleur.Ruiten, Rang.Vier),
+        k(Kleur.Ruiten, Rang.Drie),
+        k(Kleur.Klaveren, Rang.Drie),
+        k(Kleur.Klaveren, Rang.Twee),
+      ];
+      expect(bepaalPreemptOpening(elfHcpPreempt, { wij: true, zij: false })).toEqual({
+        type: BodType.Bod,
+        niveau: 3,
+        kleur: BiedKleur.Schoppen,
+      });
+      expect(bepaalPreemptOpening(elfHcpPreempt, { wij: false, zij: false })).toBeUndefined();
+    });
+
+    it('opent geen preëmpt als de hand een 4-kaart in een andere hoge kleur heeft (Spec 03 §3)', () => {
+      // 7-kaart ♣, 7 HCP, en een 4-kaart ♥
+      const metVierkaartHoog: Hand = [
+        k(Kleur.Klaveren, Rang.Heer),
+        k(Kleur.Klaveren, Rang.Vrouw),
+        k(Kleur.Klaveren, Rang.Boer),
+        k(Kleur.Klaveren, Rang.Zes),
+        k(Kleur.Klaveren, Rang.Vijf),
+        k(Kleur.Klaveren, Rang.Vier),
+        k(Kleur.Klaveren, Rang.Drie),
+        k(Kleur.Harten, Rang.Boer),
+        k(Kleur.Harten, Rang.Vijf),
+        k(Kleur.Harten, Rang.Vier),
+        k(Kleur.Harten, Rang.Drie),
+        k(Kleur.Schoppen, Rang.Drie),
+        k(Kleur.Ruiten, Rang.Twee),
+      ];
+      expect(bepaalPreemptOpening(metVierkaartHoog, { wij: false, zij: false })).toBeUndefined();
+    });
+  });
 });
+

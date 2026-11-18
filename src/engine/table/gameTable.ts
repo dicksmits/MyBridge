@@ -14,7 +14,13 @@ import {
   geefLegaleBiedingen,
   isContractCompleted,
 } from '../bidding';
-import { bepaalBiedContext, setPaarBiedSystemen } from '../biddingEngine';
+import {
+  bepaalBiedContext,
+  getActiefJsonSysteem,
+  setPaarBiedSystemen,
+} from '../biddingEngine';
+import { bepaalSignalSystemUitConfig } from '../biddingSchema';
+import { bepaalStandaardUitkomenEnSignaleren } from '../systemCardHelpers';
 import { calculateScore } from '../scoring';
 import {
   BodType,
@@ -509,6 +515,17 @@ export class GameTable {
           this.contract.isRedouble ? ' XX' : this.contract.isDouble ? ' X' : ''
         }`;
 
+        const actieveSysteemVoorSpeler =
+          this.systeemIdNZ || this.systeemIdOW
+            ? getActiefJsonSysteem(actieveSpeler, {
+                systeemIdNZ: this.systeemIdNZ,
+                systeemIdOW: this.systeemIdOW,
+              })
+            : undefined;
+        const actieveLeads = actieveSysteemVoorSpeler
+          ? bepaalStandaardUitkomenEnSignaleren(actieveSysteemVoorSpeler)
+          : undefined;
+
         const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
           huidigeSlag.map((s) => s.kaart),
           legaleKaarten,
@@ -524,6 +541,12 @@ export class GameTable {
             biedverloop: omgezetteBiedingen,
             contract: contractLabel,
             trickNumber: slagNummer,
+            ...(actieveLeads
+              ? {
+                  uitkomenEnSignaleren: actieveLeads,
+                  signalSystem: bepaalSignalSystemUitConfig(actieveLeads),
+                }
+              : {}),
           }
         );
 

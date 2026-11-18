@@ -19,7 +19,11 @@ import type {
   SignalMeaning,
   SignalSystem,
 } from '../../types/cardPlayTracing';
-import type { UitkomenEnSignalerenConfig } from '../biddingSchema';
+import {
+  bepaalSignalSystemUitConfig,
+  normaliseerUitkomenEnSignaleren,
+  type UitkomenEnSignalerenConfig,
+} from '../biddingSchema';
 import {
   formatCardToTraceString,
   formatSeatCode,
@@ -43,6 +47,8 @@ export interface GespeeldeSlagInfo {
   winnendeKaart: Kaart;
   voorgespeeldeKleur: Kleur;
   troef?: Kleur;
+  kaarten?: readonly { speler: Speler; kaart: Kaart }[];
+  uitkomer?: Speler;
 }
 
 export interface SpeelContext {
@@ -224,6 +230,84 @@ function heeftSerieHoog(kaartenAflopend: readonly Kaart[]): boolean {
   return false;
 }
 
+function vindInterneSerieKaart(
+  kaartenAflopend: readonly Kaart[],
+  isTroefContract: boolean
+): Kaart | undefined {
+  if (kaartenAflopend.length < 3) return undefined;
+  const heeftRang = (r: Rang) => kaartenAflopend.some((k) => k.rang === r);
+
+  // H-B-10 (zonder Vrouw) -> Boer
+  if (heeftRang(Rang.Heer) && !heeftRang(Rang.Vrouw) && heeftRang(Rang.Boer) && heeftRang(Rang.Tien)) {
+    return kaartenAflopend.find((k) => k.rang === Rang.Boer);
+  }
+  // A-B-10 tegen SA (zonder Heer en Vrouw) -> Boer
+  if (
+    !isTroefContract &&
+    heeftRang(Rang.Aas) &&
+    !heeftRang(Rang.Heer) &&
+    !heeftRang(Rang.Vrouw) &&
+    heeftRang(Rang.Boer) &&
+    heeftRang(Rang.Tien)
+  ) {
+    return kaartenAflopend.find((k) => k.rang === Rang.Boer);
+  }
+  // V-10-9 (zonder Boer) -> Tien
+  if (heeftRang(Rang.Vrouw) && !heeftRang(Rang.Boer) && heeftRang(Rang.Tien) && heeftRang(Rang.Negen)) {
+    return kaartenAflopend.find((k) => k.rang === Rang.Tien);
+  }
+  return undefined;
+}
+
+function losEffectieveLeadsConfigOp(
+  context: SpeelContext,
+  activeSignalSystem: SignalSystem
+): Required<
+  Pick<
+    UitkomenEnSignalerenConfig,
+    | 'uitkomstKleurStijl'
+    | 'uitkomstSAStijl'
+    | 'ahTegenKleur'
+    | 'aanloopStijl'
+    | 'afwerpStijl'
+    | 'tellenStijl'
+    | 'lavinthalBijAftroever'
+  >
+> {
+  if (context.uitkomenEnSignaleren) {
+    const n = normaliseerUitkomenEnSignaleren(context.uitkomenEnSignaleren);
+    return {
+      uitkomstKleurStijl: n.uitkomstKleurStijl ?? '4e-van-boven',
+      uitkomstSAStijl: n.uitkomstSAStijl ?? '4e-van-boven',
+      ahTegenKleur: n.ahTegenKleur ?? 'aas-van-ah',
+      aanloopStijl: n.aanloopStijl ?? 'hoog-aan',
+      afwerpStijl: n.afwerpStijl ?? 'hoog-aan',
+      tellenStijl: n.tellenStijl ?? 'hoog-even',
+      lavinthalBijAftroever: n.lavinthalBijAftroever ?? false,
+    };
+  }
+  const isSchiedams = activeSignalSystem === 'SCHIEDAMS_DISCARD';
+  return {
+    uitkomstKleurStijl: '4e-van-boven',
+    uitkomstSAStijl: '4e-van-boven',
+    ahTegenKleur: 'aas-van-ah',
+    aanloopStijl: isSchiedams ? 'schiedams' : 'hoog-aan',
+    afwerpStijl: isSchiedams ? 'schiedams' : 'hoog-aan',
+    tellenStijl: 'hoog-even',
+    lavinthalBijAftroever: false,
+  };
+}
+
+function suitPreferenceMeaning(kleur: Kleur): SignalMeaning {
+  const meaningMap: Record<Kleur, SignalMeaning> = {
+    [Kleur.Schoppen]: 'SUIT_PREFERENCE_SPADES',
+    [Kleur.Harten]: 'SUIT_PREFERENCE_HEARTS',
+    [Kleur.Ruiten]: 'SUIT_PREFERENCE_DIAMONDS',
+    [Kleur.Klaveren]: 'SUIT_PREFERENCE_CLUBS',
+  };
+  return meaningMap[kleur];
+}
+
 const BIED_NAAR_KAART_KLEUR: Readonly<Record<BiedKleur, Kleur | undefined>> = {
   [BiedKleur.Schoppen]: Kleur.Schoppen,
   [BiedKleur.Harten]: Kleur.Harten,
@@ -332,7 +416,10 @@ function evalueerAfwerpMetSignaal(
     }
   }
 
-  if (activeSignalSystem === 'SCHIEDAMS_DISCARD') {
+  const leadsCfg = losEffectieveLeadsConfigOp(context, activeSignalSystem);
+  const afwerpStijl = leadsCfg.afwerpStijl;
+
+  if (afwerpStijl === 'schiedams') {
     // CARDPLAY_TRACING_ARCHITECTURE §4.2: Zwart vraagt om rood, rood vraagt om zwart.
     if (gewensteKleur) {
       const signaalKaart = nevenKaarten.find((k) => {
@@ -354,16 +441,10 @@ function evalueerAfwerpMetSignaal(
       });
 
       if (signaalKaart) {
-        const meaningMap: Record<Kleur, SignalMeaning> = {
-          [Kleur.Schoppen]: 'SUIT_PREFERENCE_SPADES',
-          [Kleur.Harten]: 'SUIT_PREFERENCE_HEARTS',
-          [Kleur.Ruiten]: 'SUIT_PREFERENCE_DIAMONDS',
-          [Kleur.Klaveren]: 'SUIT_PREFERENCE_CLUBS',
-        };
         return {
           kaart: signaalKaart,
           matchedRuleId: 'SIG_SCHIEDAMS_SUIT_PREFERENCE',
-          signalMeaning: meaningMap[gewensteKleur],
+          signalMeaning: suitPreferenceMeaning(gewensteKleur),
           trainerExplanation: `Schiedams seinen: met ${formatCardToTraceString(signaalKaart)} vraagt de verdediger om ${formatSuitSymbol(gewensteKleur)}.`,
         };
       }
@@ -391,6 +472,100 @@ function evalueerAfwerpMetSignaal(
         matchedRuleId: 'SIG_SCHIEDAMS_DISCOURAGE_HIGH',
         signalMeaning: 'ATTITUDE_DISCOURAGE',
         trainerExplanation: `Schiedams seinen: hoge ${formatCardToTraceString(gekozen)} wijst voortzetting in deze kleur af.`,
+      };
+    }
+  }
+
+  if (afwerpStijl === 'oneven-aan') {
+    if (gewensteKleur && perKleur[gewensteKleur].length >= 2) {
+      const onevenInGewenst = perKleur[gewensteKleur]
+        .filter((k) => rangWaarde(k.rang) <= 10 && rangWaarde(k.rang) % 2 === 1)
+        .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang));
+      if (onevenInGewenst.length > 0) {
+        const gekozen = onevenInGewenst[0];
+        return {
+          kaart: gekozen,
+          matchedRuleId: 'SIG_ODD_EVEN_ENCOURAGE',
+          signalMeaning: 'ATTITUDE_ENCOURAGE',
+          trainerExplanation: `Oneven = aan: oneven ${formatCardToTraceString(gekozen)} moedigt ${formatSuitSymbol(gewensteKleur)} aan.`,
+        };
+      }
+    }
+
+    const evenZwakkeKaarten = nevenKaarten
+      .filter(
+        (k) =>
+          k.kleur !== gewensteKleur &&
+          rangWaarde(k.rang) <= 10 &&
+          rangWaarde(k.rang) % 2 === 0
+      )
+      .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang));
+    if (evenZwakkeKaarten.length > 0) {
+      const gekozen = evenZwakkeKaarten[0];
+      return {
+        kaart: gekozen,
+        matchedRuleId: 'SIG_ODD_EVEN_DISCOURAGE',
+        signalMeaning: 'ATTITUDE_DISCOURAGE',
+        trainerExplanation: `Oneven = aan: even ${formatCardToTraceString(gekozen)} wijst voortzetting in ${formatSuitSymbol(gekozen.kleur)} af.`,
+      };
+    }
+  }
+
+  if (afwerpStijl === 'lavinthal' && gewensteKleur) {
+    const ledSuit = context.huidigeSlag[0]?.kleur;
+    const nevenKleuren = ALLE_KLEUREN.filter((kl) => kl !== troef && kl !== ledSuit);
+    const hoogsteNeven = nevenKleuren[0];
+    const laagsteNeven = nevenKleuren[nevenKleuren.length - 1];
+    const zwakkeSpots = nevenKaarten
+      .filter((k) => k.kleur !== gewensteKleur && rangWaarde(k.rang) <= 10)
+      .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang));
+    if (zwakkeSpots.length > 0) {
+      if (gewensteKleur === hoogsteNeven) {
+        const hoog = zwakkeSpots[zwakkeSpots.length - 1];
+        return {
+          kaart: hoog,
+          matchedRuleId: 'SIG_LAVINTHAL_SUIT_PREFERENCE',
+          signalMeaning: suitPreferenceMeaning(gewensteKleur),
+          trainerExplanation: `Lavinthal afwerp: hoge ${formatCardToTraceString(hoog)} vraagt om ${formatSuitSymbol(gewensteKleur)}.`,
+        };
+      }
+      if (gewensteKleur === laagsteNeven) {
+        const laag = zwakkeSpots[0];
+        return {
+          kaart: laag,
+          matchedRuleId: 'SIG_LAVINTHAL_SUIT_PREFERENCE',
+          signalMeaning: suitPreferenceMeaning(gewensteKleur),
+          trainerExplanation: `Lavinthal afwerp: lage ${formatCardToTraceString(laag)} vraagt om ${formatSuitSymbol(gewensteKleur)}.`,
+        };
+      }
+    }
+  }
+
+  if (afwerpStijl === 'laag-aan') {
+    if (gewensteKleur && perKleur[gewensteKleur].length >= 2) {
+      const lageSpotInGewenst = [...perKleur[gewensteKleur]]
+        .reverse()
+        .find((k) => rangWaarde(k.rang) <= 10);
+      if (lageSpotInGewenst) {
+        return {
+          kaart: lageSpotInGewenst,
+          matchedRuleId: 'SIG_SCHIEDAMS_ENCOURAGE_LOW',
+          signalMeaning: 'ATTITUDE_ENCOURAGE',
+          trainerExplanation: `Laag = aan: lage ${formatCardToTraceString(lageSpotInGewenst)} geeft een aan-signaal in ${formatSuitSymbol(gewensteKleur)}.`,
+        };
+      }
+    }
+
+    const hogeZwakkeKaarten = nevenKaarten
+      .filter((k) => k.kleur !== gewensteKleur && rangWaarde(k.rang) <= 10)
+      .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
+    if (hogeZwakkeKaarten.length > 0) {
+      const gekozen = hogeZwakkeKaarten[0];
+      return {
+        kaart: gekozen,
+        matchedRuleId: 'SIG_SCHIEDAMS_DISCOURAGE_HIGH',
+        signalMeaning: 'ATTITUDE_DISCOURAGE',
+        trainerExplanation: `Laag = aan: hoge ${formatCardToTraceString(gekozen)} wijst ${formatSuitSymbol(gekozen.kleur)} af.`,
       };
     }
   }
@@ -454,11 +629,155 @@ function bouwKandidaten(
   return kandidaten;
 }
 
+function interpreteerPartnerSignaal(
+  context: SpeelContext,
+  leadsCfg: ReturnType<typeof losEffectieveLeadsConfigOp>
+): { encouragedSuit?: Kleur; discouragedSuits: Set<Kleur> } {
+  const discouragedSuits = new Set<Kleur>();
+  let encouragedSuit: Kleur | undefined;
+
+  if (!context.gespeeldeSlagen || context.gespeeldeSlagen.length === 0 || !context.positie) {
+    return { encouragedSuit, discouragedSuits };
+  }
+
+  const partner = getPartnerSeat(context.positie);
+
+  for (let i = context.gespeeldeSlagen.length - 1; i >= 0; i--) {
+    const slag = context.gespeeldeSlagen[i];
+    if (!slag.kaarten || slag.kaarten.length === 0) continue;
+
+    const uitkomer = slag.uitkomer ?? slag.kaarten[0].speler;
+    const partnerPlay = slag.kaarten.find((item) => item.speler === partner);
+    if (!partnerPlay) continue;
+
+    const kaart = partnerPlay.kaart;
+    const w = rangWaarde(kaart.rang);
+    const isDiscard =
+      kaart.kleur !== slag.voorgespeeldeKleur && kaart.kleur !== context.troef;
+
+    if (isDiscard && w <= 10) {
+      const afwerp = leadsCfg.afwerpStijl;
+      if (afwerp === 'schiedams') {
+        if (w !== 6) {
+          let gewenst: Kleur | undefined;
+          if (isRoodKleur(kaart.kleur) && w >= 7) gewenst = Kleur.Schoppen;
+          else if (isZwartKleur(kaart.kleur) && w >= 7) gewenst = Kleur.Harten;
+          else if (isZwartKleur(kaart.kleur) && w <= 5) gewenst = Kleur.Ruiten;
+          else if (isRoodKleur(kaart.kleur) && w <= 5) gewenst = Kleur.Klaveren;
+          if (gewenst && gewenst !== context.troef && !encouragedSuit) {
+            encouragedSuit = gewenst;
+          }
+        }
+      } else if (afwerp === 'lavinthal') {
+        const zijKleuren = ALLE_KLEUREN.filter(
+          (kl) => kl !== context.troef && kl !== slag.voorgespeeldeKleur
+        );
+        if (zijKleuren.length >= 2 && !encouragedSuit) {
+          if (w >= 7) encouragedSuit = zijKleuren[0];
+          else if (w <= 5) encouragedSuit = zijKleuren[zijKleuren.length - 1];
+        }
+      } else if (afwerp === 'oneven-aan') {
+        if (w % 2 === 1 && !encouragedSuit) {
+          encouragedSuit = kaart.kleur;
+        } else if (w % 2 === 0) {
+          discouragedSuits.add(kaart.kleur);
+        }
+      } else if (afwerp === 'laag-aan') {
+        if (w <= 5 && !encouragedSuit) encouragedSuit = kaart.kleur;
+        else if (w >= 7) discouragedSuits.add(kaart.kleur);
+      } else {
+        // hoog-aan
+        if (w >= 7 && !encouragedSuit) encouragedSuit = kaart.kleur;
+        else if (w <= 5) discouragedSuits.add(kaart.kleur);
+      }
+      continue;
+    }
+
+    // Aanloopsignaal bij bekennen wanneer wij zelf uitkwamen in die slag
+    if (
+      uitkomer === context.positie &&
+      kaart.kleur === slag.voorgespeeldeKleur &&
+      slag.voorgespeeldeKleur !== context.troef &&
+      w <= 10
+    ) {
+      const aanloop = leadsCfg.aanloopStijl;
+      if (aanloop === 'oneven-aan') {
+        if (w % 2 === 1 && !encouragedSuit) {
+          encouragedSuit = kaart.kleur;
+        } else if (w % 2 === 0) {
+          discouragedSuits.add(kaart.kleur);
+        }
+      } else if (aanloop === 'laag-aan' || aanloop === 'schiedams') {
+        if (w <= 5 && !encouragedSuit) {
+          encouragedSuit = kaart.kleur;
+        } else if (w >= 7) {
+          discouragedSuits.add(kaart.kleur);
+        }
+      } else {
+        // hoog-aan
+        if (w >= 7 && !encouragedSuit) {
+          encouragedSuit = kaart.kleur;
+        } else if (w <= 5) {
+          discouragedSuits.add(kaart.kleur);
+        }
+      }
+    }
+  }
+
+  return { encouragedSuit, discouragedSuits };
+}
+
+function vindPartnerRenonceAftroever(
+  context: SpeelContext,
+  perKleur: Record<Kleur, Kaart[]>
+): { ruffSuit: Kleur; preferredReturnSuit: Kleur; useHighCard: boolean } | undefined {
+  if (!context.troef || !context.gespeeldeSlagen || !context.positie) return undefined;
+  const partner = getPartnerSeat(context.positie);
+
+  for (let i = context.gespeeldeSlagen.length - 1; i >= 0; i--) {
+    const slag = context.gespeeldeSlagen[i];
+    if (!slag.kaarten || slag.voorgespeeldeKleur === context.troef) continue;
+    const partnerPlay = slag.kaarten.find((item) => item.speler === partner);
+    if (!partnerPlay) continue;
+    if (partnerPlay.kaart.kleur !== slag.voorgespeeldeKleur) {
+      const ruffSuit = slag.voorgespeeldeKleur;
+      const inRuffSuit = perKleur[ruffSuit];
+      if (!inRuffSuit || inRuffSuit.length === 0) continue;
+
+      const overigeKleuren = ALLE_KLEUREN.filter(
+        (kl) => kl !== context.troef && kl !== ruffSuit
+      );
+      if (overigeKleuren.length < 2) continue;
+
+      const hoogsteNeven = overigeKleuren[0];
+      const laagsteNeven = overigeKleuren[overigeKleuren.length - 1];
+      const scoreKleur = (kl: Kleur) => {
+        const lijst = perKleur[kl];
+        const aas = lijst.some((k) => k.rang === Rang.Aas) ? 4 : 0;
+        const heer = lijst.some((k) => k.rang === Rang.Heer) ? 3 : 0;
+        const vrouw = lijst.some((k) => k.rang === Rang.Vrouw) ? 2 : 0;
+        return aas + heer + vrouw;
+      };
+      const scoreHoog = scoreKleur(hoogsteNeven);
+      const scoreLaag = scoreKleur(laagsteNeven);
+
+      if (scoreHoog > scoreLaag && scoreHoog >= 3) {
+        return { ruffSuit, preferredReturnSuit: hoogsteNeven, useHighCard: true };
+      }
+      if (scoreLaag > scoreHoog && scoreLaag >= 3) {
+        return { ruffSuit, preferredReturnSuit: laagsteNeven, useHighCard: false };
+      }
+    }
+  }
+  return undefined;
+}
+
 function evalueerUitkomstOfVoorspelen(
   context: SpeelContext,
   role: PlayRole,
   gesorteerdOplopend: readonly Kaart[],
-  gesorteerdAflopend: readonly Kaart[]
+  gesorteerdAflopend: readonly Kaart[],
+  activeSignalSystem: SignalSystem
 ): InternalPlayDecision {
   const { legaleKaarten, troef, planVanAanpak, dummy } = context;
   const isLeiderOfDummy = role === 'DECLARER' || role === 'DUMMY';
@@ -597,15 +916,92 @@ function evalueerUitkomstOfVoorspelen(
   const perKleur = groepeerPerKleur(legaleKaarten);
   const aanwezigeKleuren = ALLE_KLEUREN.filter((kl) => perKleur[kl].length > 0);
   const isMeerkleurigeHand = aanwezigeKleuren.length >= 2;
+  const leadsCfg = losEffectieveLeadsConfigOp(context, activeSignalSystem);
 
-  // 1. Aas van Aas-Heer in troefcontract
+  // 0a. Lavinthal bij een aftroever (partner is bewezen renonce in nevenkleur)
+  if (leadsCfg.lavinthalBijAftroever && troef) {
+    const aftroever = vindPartnerRenonceAftroever(context, perKleur);
+    if (aftroever) {
+      const lijst = perKleur[aftroever.ruffSuit];
+      const gekozen = aftroever.useHighCard
+        ? lijst[0]
+        : lijst[lijst.length - 1];
+      return {
+        kaart: gekozen,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'SIG_LAVINTHAL_SUIT_PREFERENCE',
+        signalMeaning: suitPreferenceMeaning(aftroever.preferredReturnSuit),
+        trainerExplanation: `Lavinthal bij aftroever: speel ${formatCardToTraceString(gekozen)} voor partner om in te troeven en ${formatSuitSymbol(aftroever.preferredReturnSuit)} retour te vragen.`,
+        developerSummary: `Lavinthal ruff lead ${formatCardToTraceString(gekozen)} asking for ${aftroever.preferredReturnSuit}.`,
+        candidates: bouwKandidaten(
+          legaleKaarten,
+          gekozen,
+          'SIG_LAVINTHAL_SUIT_PREFERENCE',
+          'Lavinthal bij aftroever'
+        ),
+      };
+    }
+  }
+
+  // 0b. Partners signaal uit eerdere slagen uitlezen
+  const { encouragedSuit, discouragedSuits } = interpreteerPartnerSignaal(
+    context,
+    leadsCfg
+  );
+  if (
+    encouragedSuit &&
+    encouragedSuit !== troef &&
+    perKleur[encouragedSuit].length > 0
+  ) {
+    const lijst = perKleur[encouragedSuit];
+    const gekozen =
+      lijst.length === 2 ? lijst[0] : lijst[lijst.length - 1];
+    return {
+      kaart: gekozen,
+      decisionSource: 'RULE_BASED',
+      matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
+      signalMeaning: 'NONE',
+      trainerExplanation: `Volg partners aan-signaal uit de vorige slag en speel ${formatCardToTraceString(gekozen)} in ${formatSuitSymbol(encouragedSuit)} door.`,
+      developerSummary: `Defense follows partner's positive signal in ${encouragedSuit} (style ${leadsCfg.aanloopStijl}/${leadsCfg.afwerpStijl}).`,
+      candidates: bouwKandidaten(
+        legaleKaarten,
+        gekozen,
+        'DEF_FOLLOW_PARTNER_SIGNAL',
+        'Partners signaal volgen'
+      ),
+    };
+  }
+
+  const voorkeursKleuren = ALLE_KLEUREN.filter(
+    (kl) => (!troef || kl !== troef) && perKleur[kl].length > 0 && !discouragedSuits.has(kl)
+  );
+  const kandidaatKleuren =
+    voorkeursKleuren.length > 0
+      ? voorkeursKleuren
+      : ALLE_KLEUREN.filter((kl) => (!troef || kl !== troef) && perKleur[kl].length > 0);
+
+  // 1. A-H combinatie tegen troef volgens systeemafspraak (ahTegenKleur)
   if (troef) {
-    for (const kleur of ALLE_KLEUREN) {
-      if (kleur === troef) continue;
+    for (const kleur of kandidaatKleuren) {
       const kaarten = perKleur[kleur];
       const heeftA = kaarten.some((k) => k.rang === Rang.Aas);
       const heeftH = kaarten.some((k) => k.rang === Rang.Heer);
       if (heeftA && heeftH) {
+        const speelHeer =
+          leadsCfg.ahTegenKleur === 'heer-van-ah' ||
+          (leadsCfg.ahTegenKleur === 'heer-van-ah-sec' && kaarten.length === 2);
+        if (speelHeer) {
+          const heer = kaarten.find((k) => k.rang === Rang.Heer)!;
+          return {
+            kaart: heer,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'LEAD_KING_FROM_AK',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Kom uit met de Heer (${formatCardToTraceString(heer)}) van Aas-Heer volgens de systeemafspraak (${leadsCfg.ahTegenKleur}).`,
+            developerSummary: `Opening lead K from AK in ${kleur} (${leadsCfg.ahTegenKleur}).`,
+            candidates: bouwKandidaten(legaleKaarten, heer, 'LEAD_KING_FROM_AK', 'Heer uit Aas-Heer'),
+          };
+        }
         const aas = kaarten.find((k) => k.rang === Rang.Aas)!;
         return {
           kaart: aas,
@@ -621,8 +1017,7 @@ function evalueerUitkomstOfVoorspelen(
   }
 
   // 2. Hoogste van een honneurserie (H-V-B, V-B-10, B-10-9, H-V-10)
-  for (const kleur of ALLE_KLEUREN) {
-    if (troef && kleur === troef) continue;
+  for (const kleur of kandidaatKleuren) {
     const kaarten = perKleur[kleur];
     if (heeftSerieHoog(kaarten)) {
       const top = kaarten[0];
@@ -640,7 +1035,7 @@ function evalueerUitkomstOfVoorspelen(
 
   // 3. Partners geboden kleur starten
   const partnerKleur = kiesPartnerGebodenKleur(context);
-  if (partnerKleur && perKleur[partnerKleur].length > 0) {
+  if (partnerKleur && perKleur[partnerKleur].length > 0 && !discouragedSuits.has(partnerKleur)) {
     const kaarten = perKleur[partnerKleur];
     const gekozen =
       kaarten.length === 2
@@ -659,8 +1054,7 @@ function evalueerUitkomstOfVoorspelen(
 
   // 4. Singleton tegen een troefcontract (als meerkleurige hand)
   if (troef && isMeerkleurigeHand) {
-    for (const kleur of ALLE_KLEUREN) {
-      if (kleur === troef) continue;
+    for (const kleur of kandidaatKleuren) {
       if (perKleur[kleur].length === 1 && perKleur[kleur][0].rang !== Rang.Aas) {
         const singleton = perKleur[kleur][0];
         return {
@@ -676,33 +1070,179 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
-  // 5. 4e van boven van de langste (en sterkste) kleur
-  const kleurenMet4Plus = ALLE_KLEUREN.filter(
-    (kl) => (!troef || kl !== troef) && perKleur[kl].length >= 4
-  ).sort((a, b) => {
+  // 5. Interne serie van 3 kaarten (H-B-10 -> B, V-10-9 -> 10, A-B-10 tegen SA -> B)
+  for (const kleur of kandidaatKleuren) {
+    const kaarten = perKleur[kleur];
+    const internTop = vindInterneSerieKaart(kaarten, Boolean(troef));
+    if (internTop) {
+      return {
+        kaart: internTop,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'LEAD_INTERNAL_SEQUENCE',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Kom uit met ${formatCardToTraceString(internTop)}, de hoogste van de interne serie in ${formatSuitSymbol(kleur)}.`,
+        developerSummary: `Opening lead internal sequence ${formatCardToTraceString(internTop)} in ${kleur}.`,
+        candidates: bouwKandidaten(
+          legaleKaarten,
+          internTop,
+          'LEAD_INTERNAL_SEQUENCE',
+          'Hoogste van interne serie'
+        ),
+      };
+    }
+  }
+
+  // 6. Modulaire lengte- en plaatje/kleintje-uitkomst tegen troef vs. tegen SA
+  const gesorteerdeKandidaatKleuren = [...kandidaatKleuren].sort((a, b) => {
     const lenDiff = perKleur[b].length - perKleur[a].length;
     if (lenDiff !== 0) return lenDiff;
     return rangWaarde(perKleur[b][0].rang) - rangWaarde(perKleur[a][0].rang);
   });
 
-  if (kleurenMet4Plus.length > 0) {
-    const besteKleur = kleurenMet4Plus[0];
-    const vierde = perKleur[besteKleur][3];
-    return {
-      kaart: vierde,
-      decisionSource: 'RULE_BASED',
-      matchedRuleId: 'LEAD_FOURTH_FROM_LONGEST',
-      signalMeaning: 'NONE',
-      trainerExplanation: `Kom uit met ${formatCardToTraceString(vierde)}, de 4e van boven uit uw langste en sterkste kleur (${formatSuitSymbol(besteKleur)}).`,
-      developerSummary: `Opening lead 4th highest from longest suit ${besteKleur} (length ${perKleur[besteKleur].length}).`,
-      candidates: bouwKandidaten(legaleKaarten, vierde, 'LEAD_FOURTH_FROM_LONGEST', '4e van boven'),
-    };
+  if (troef) {
+    const kleurStijl = leadsCfg.uitkomstKleurStijl;
+    if (kleurStijl === '1-3-5') {
+      const kleuren3Plus = gesorteerdeKandidaatKleuren.filter(
+        (kl) => perKleur[kl].length >= 3
+      );
+      if (kleuren3Plus.length > 0) {
+        const besteKleur = kleuren3Plus[0];
+        const kaarten = perKleur[besteKleur];
+        const gekozen = kaarten.length >= 5 ? kaarten[4] : kaarten[2];
+        const rangLabel = kaarten.length >= 5 ? '5e' : '3e';
+        return {
+          kaart: gekozen,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_135',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Kom volgens 1e/3e/5e uit met de ${rangLabel} van boven (${formatCardToTraceString(gekozen)}) uit ${formatSuitSymbol(besteKleur)}.`,
+          developerSummary: `Opening lead 1-3-5 (${rangLabel}) from ${besteKleur} (length ${kaarten.length}).`,
+          candidates: bouwKandidaten(legaleKaarten, gekozen, 'LEAD_135', '1e/3e/5e uitkomst'),
+        };
+      }
+    } else if (kleurStijl === 'hoogste-kleintje-plaatje') {
+      const kleuren3Plus = gesorteerdeKandidaatKleuren.filter(
+        (kl) => perKleur[kl].length >= 3
+      );
+      if (kleuren3Plus.length > 0) {
+        const besteKleur = kleuren3Plus[0];
+        const kaarten = perKleur[besteKleur];
+        const heeftPlaatje = kaarten.some((k) => rangWaarde(k.rang) >= 11);
+        if (heeftPlaatje) {
+          const kleintje = kaarten[kaarten.length - 1];
+          return {
+            kaart: kleintje,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'LEAD_SMALL_FROM_HONOR',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Speel kleintje van plaatje (${formatCardToTraceString(kleintje)}) in ${formatSuitSymbol(besteKleur)}.`,
+            developerSummary: `Opening lead small from honor in ${besteKleur}.`,
+            candidates: bouwKandidaten(legaleKaarten, kleintje, 'LEAD_SMALL_FROM_HONOR', 'Kleintje van plaatje'),
+          };
+        }
+        const hoogste = kaarten[0];
+        return {
+          kaart: hoogste,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_SECOND_FROM_BAD_SUIT',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Speel ${formatCardToTraceString(hoogste)} uit een slechte kleur zonder honneurs.`,
+          developerSummary: `Opening lead top of bad suit in ${besteKleur}.`,
+          candidates: bouwKandidaten(legaleKaarten, hoogste, 'LEAD_SECOND_FROM_BAD_SUIT', 'Uitkomst slechte kleur'),
+        };
+      }
+    } else {
+      const kleuren4Plus = gesorteerdeKandidaatKleuren.filter(
+        (kl) => perKleur[kl].length >= 4
+      );
+      if (kleuren4Plus.length > 0) {
+        const besteKleur = kleuren4Plus[0];
+        const vierde = perKleur[besteKleur][3];
+        return {
+          kaart: vierde,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_FOURTH_FROM_LONGEST',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Kom uit met ${formatCardToTraceString(vierde)}, de 4e van boven uit uw langste en sterkste kleur (${formatSuitSymbol(besteKleur)}).`,
+          developerSummary: `Opening lead 4th highest from longest suit ${besteKleur} (length ${perKleur[besteKleur].length}).`,
+          candidates: bouwKandidaten(legaleKaarten, vierde, 'LEAD_FOURTH_FROM_LONGEST', '4e van boven'),
+        };
+      }
+    }
+  } else {
+    // Tegen Sans Atout (SA)
+    const saStijl = leadsCfg.uitkomstSAStijl;
+    const kleuren4Plus = gesorteerdeKandidaatKleuren.filter(
+      (kl) => perKleur[kl].length >= 4
+    );
+    const kleuren3Plus = gesorteerdeKandidaatKleuren.filter(
+      (kl) => perKleur[kl].length >= 3
+    );
+
+    if (saStijl === 'kleintje-plaatje-2e-slecht' && kleuren3Plus.length > 0) {
+      const besteKleur = kleuren3Plus[0];
+      const kaarten = perKleur[besteKleur];
+      const heeftPlaatje = kaarten.some((k) => rangWaarde(k.rang) >= 11);
+      if (heeftPlaatje) {
+        const kleintje = kaarten[kaarten.length - 1];
+        return {
+          kaart: kleintje,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_SMALL_FROM_HONOR',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Speel tegen SA een kleintje van uw plaatje (${formatCardToTraceString(kleintje)}) in ${formatSuitSymbol(besteKleur)}.`,
+          developerSummary: `NT opening lead small from honor in ${besteKleur}.`,
+          candidates: bouwKandidaten(legaleKaarten, kleintje, 'LEAD_SMALL_FROM_HONOR', 'Kleintje van plaatje'),
+        };
+      }
+      const tweede = kaarten[1];
+      return {
+        kaart: tweede,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'LEAD_SECOND_FROM_BAD_SUIT',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Speel tegen SA de 2e van boven (${formatCardToTraceString(tweede)}) uit uw slechte kleur ${formatSuitSymbol(besteKleur)}.`,
+        developerSummary: `NT opening lead 2nd from bad suit in ${besteKleur}.`,
+        candidates: bouwKandidaten(legaleKaarten, tweede, 'LEAD_SECOND_FROM_BAD_SUIT', '2e van slechte kleur'),
+      };
+    }
+
+    if (saStijl === 'mud' && kleuren3Plus.length > 0) {
+      const besteKleur = kleuren3Plus[0];
+      const kaarten = perKleur[besteKleur];
+      const heeftPlaatje = kaarten.some((k) => rangWaarde(k.rang) >= 11);
+      if (!heeftPlaatje) {
+        const middelste = kaarten[1];
+        return {
+          kaart: middelste,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_MUD',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Speel tegen SA volgens MUD de middelste / 2e kaart (${formatCardToTraceString(middelste)}) uit kleintjes in ${formatSuitSymbol(besteKleur)}.`,
+          developerSummary: `NT opening lead MUD in ${besteKleur}.`,
+          candidates: bouwKandidaten(legaleKaarten, middelste, 'LEAD_MUD', 'MUD-uitkomst'),
+        };
+      }
+    }
+
+    if (kleuren4Plus.length > 0) {
+      const besteKleur = kleuren4Plus[0];
+      const vierde = perKleur[besteKleur][3];
+      return {
+        kaart: vierde,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'LEAD_FOURTH_FROM_LONGEST',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Kom uit met ${formatCardToTraceString(vierde)}, de 4e van boven uit uw langste en sterkste kleur (${formatSuitSymbol(besteKleur)}).`,
+        developerSummary: `Opening lead 4th highest from longest suit ${besteKleur} (length ${perKleur[besteKleur].length}).`,
+        candidates: bouwKandidaten(legaleKaarten, vierde, 'LEAD_FOURTH_FROM_LONGEST', '4e van boven'),
+      };
+    }
   }
 
-  // 6. Hoogste van een doubleton tegen een troefcontract
+  // 7. Hoogste van een doubleton tegen een troefcontract
   if (troef && isMeerkleurigeHand) {
-    for (const kleur of ALLE_KLEUREN) {
-      if (kleur === troef) continue;
+    for (const kleur of kandidaatKleuren) {
       const kaarten = perKleur[kleur];
       if (kaarten.length === 2 && kaarten[0].rang !== Rang.Aas) {
         const top = kaarten[0];
@@ -719,8 +1259,8 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
-  // 7. Directe winstkaart (Aas) incasseren indien beschikbaar (behoudt Sessie 40 compatibiliteit)
-  const azen = legaleKaarten.filter((k) => k.rang === Rang.Aas);
+  // 8. Directe winstkaart (Aas) incasseren indien beschikbaar (behoudt Sessie 40 compatibiliteit)
+  const azen = legaleKaarten.filter((k) => k.rang === Rang.Aas && !discouragedSuits.has(k.kleur));
   if (azen.length > 0) {
     const aas = azen[0];
     return {
@@ -734,7 +1274,7 @@ function evalueerUitkomstOfVoorspelen(
     };
   }
 
-  // 8. Troefuitkomst of laagste kaart fallback
+  // 9. Troefuitkomst of laagste kaart fallback
   if (troef && perKleur[troef].length > 0) {
     const troefKaart = perKleur[troef][perKleur[troef].length - 1];
     return {
@@ -748,7 +1288,11 @@ function evalueerUitkomstOfVoorspelen(
     };
   }
 
-  const laagste = gesorteerdOplopend[0];
+  const fallbackPool =
+    kandidaatKleuren.length > 0
+      ? perKleur[kandidaatKleuren[0]]
+      : gesorteerdOplopend;
+  const laagste = fallbackPool[fallbackPool.length - 1] ?? gesorteerdOplopend[0];
   return {
     kaart: laagste,
     decisionSource: 'RULE_BASED',
@@ -909,27 +1453,68 @@ function evalueerLaag2Beslissing(
             isDefender &&
             spotKaarten.length >= 2
           ) {
+            const leadsCfg = losEffectieveLeadsConfigOp(context, activeSignalSystem);
+            const aanloopStijl = leadsCfg.aanloopStijl;
             const heeftHonneurVoorAan = inKleurOplopend.some(
               (k) =>
                 k.rang === Rang.Aas ||
                 k.rang === Rang.Heer ||
                 k.rang === Rang.Vrouw
             );
-            if (heeftHonneurVoorAan) {
-              if (activeSignalSystem === 'SCHIEDAMS_DISCARD') {
+
+            if (aanloopStijl === 'oneven-aan') {
+              if (heeftHonneurVoorAan) {
+                const oneven = spotKaarten.find((k) => rangWaarde(k.rang) % 2 === 1);
+                if (oneven) {
+                  return {
+                    kaart: oneven,
+                    decisionSource: 'RULE_BASED',
+                    matchedRuleId: 'SIG_ODD_EVEN_ENCOURAGE',
+                    signalMeaning: 'ATTITUDE_ENCOURAGE',
+                    trainerExplanation: `Oneven = aan: speel oneven ${formatCardToTraceString(oneven)} bij als aan-signaal onder partner's ${formatCardToTraceString(partnerKaart)}.`,
+                    developerSummary: '3rd hand odd/even attitude encourage (odd spot).',
+                    candidates: bouwKandidaten(
+                      legaleKaarten,
+                      oneven,
+                      'SIG_ODD_EVEN_ENCOURAGE',
+                      'Oneven aan-signaal'
+                    ),
+                  };
+                }
+              } else {
+                const even = spotKaarten.find((k) => rangWaarde(k.rang) % 2 === 0);
+                if (even) {
+                  return {
+                    kaart: even,
+                    decisionSource: 'RULE_BASED',
+                    matchedRuleId: 'SIG_ODD_EVEN_DISCOURAGE',
+                    signalMeaning: 'ATTITUDE_DISCOURAGE',
+                    trainerExplanation: `Oneven = aan: speel even ${formatCardToTraceString(even)} bij als af-signaal.`,
+                    developerSummary: '3rd hand odd/even attitude discourage (even spot).',
+                    candidates: bouwKandidaten(
+                      legaleKaarten,
+                      even,
+                      'SIG_ODD_EVEN_DISCOURAGE',
+                      'Even af-signaal'
+                    ),
+                  };
+                }
+              }
+            } else if (aanloopStijl === 'laag-aan' || aanloopStijl === 'schiedams') {
+              if (heeftHonneurVoorAan) {
                 const laag = spotKaarten[0];
                 return {
                   kaart: laag,
                   decisionSource: 'RULE_BASED',
                   matchedRuleId: 'SIG_SCHIEDAMS_ENCOURAGE_LOW',
                   signalMeaning: 'ATTITUDE_ENCOURAGE',
-                  trainerExplanation: `Schiedams seinen: leg lage ${formatCardToTraceString(laag)} bij als aan-signaal onder partner's ${formatCardToTraceString(partnerKaart)}.`,
-                  developerSummary: '3rd hand Schiedams attitude encourage (low card).',
+                  trainerExplanation: `Omgekeerd / Schiedams seinen: leg lage ${formatCardToTraceString(laag)} bij als aan-signaal onder partner's ${formatCardToTraceString(partnerKaart)}.`,
+                  developerSummary: '3rd hand low-encourage attitude signal.',
                   candidates: bouwKandidaten(
                     legaleKaarten,
                     laag,
                     'SIG_SCHIEDAMS_ENCOURAGE_LOW',
-                    'Schiedams aan-signaal (laag)'
+                    'Laag = aan signaal'
                   ),
                 };
               }
@@ -937,52 +1522,51 @@ function evalueerLaag2Beslissing(
               return {
                 kaart: hoog,
                 decisionSource: 'RULE_BASED',
-                matchedRuleId: 'SIG_STD_ATTITUDE_ENCOURAGE',
-                signalMeaning: 'ATTITUDE_ENCOURAGE',
-                trainerExplanation: `Standaard Hoog-Laag: leg hoge ${formatCardToTraceString(hoog)} bij als aan-signaal onder partner's ${formatCardToTraceString(partnerKaart)}.`,
-                developerSummary: '3rd hand Standard High-Low attitude encourage (high spot).',
-                candidates: bouwKandidaten(
-                  legaleKaarten,
-                  hoog,
-                  'SIG_STD_ATTITUDE_ENCOURAGE',
-                  'Standaard aan-signaal (hoog)'
-                ),
-              };
-            }
-
-            // Af-signaal (geen honneur in deze kleur)
-            if (activeSignalSystem === 'SCHIEDAMS_DISCARD') {
-              const hoog = spotKaarten[spotKaarten.length - 1];
-              return {
-                kaart: hoog,
-                decisionSource: 'RULE_BASED',
                 matchedRuleId: 'SIG_SCHIEDAMS_DISCOURAGE_HIGH',
                 signalMeaning: 'ATTITUDE_DISCOURAGE',
-                trainerExplanation: `Schiedams seinen: leg hoge ${formatCardToTraceString(hoog)} bij als af-signaal.`,
-                developerSummary: '3rd hand Schiedams attitude discourage (high spot).',
+                trainerExplanation: `Omgekeerd / Schiedams seinen: leg hoge ${formatCardToTraceString(hoog)} bij als af-signaal.`,
+                developerSummary: '3rd hand high-discourage attitude signal.',
                 candidates: bouwKandidaten(
                   legaleKaarten,
                   hoog,
                   'SIG_SCHIEDAMS_DISCOURAGE_HIGH',
-                  'Schiedams af-signaal (hoog)'
+                  'Hoog = af signaal'
+                ),
+              };
+            } else {
+              if (heeftHonneurVoorAan) {
+                const hoog = spotKaarten[spotKaarten.length - 1];
+                return {
+                  kaart: hoog,
+                  decisionSource: 'RULE_BASED',
+                  matchedRuleId: 'SIG_STD_ATTITUDE_ENCOURAGE',
+                  signalMeaning: 'ATTITUDE_ENCOURAGE',
+                  trainerExplanation: `Standaard Hoog-Laag: leg hoge ${formatCardToTraceString(hoog)} bij als aan-signaal onder partner's ${formatCardToTraceString(partnerKaart)}.`,
+                  developerSummary: '3rd hand Standard High-Low attitude encourage (high spot).',
+                  candidates: bouwKandidaten(
+                    legaleKaarten,
+                    hoog,
+                    'SIG_STD_ATTITUDE_ENCOURAGE',
+                    'Standaard aan-signaal (hoog)'
+                  ),
+                };
+              }
+              const laag = spotKaarten[0];
+              return {
+                kaart: laag,
+                decisionSource: 'RULE_BASED',
+                matchedRuleId: 'SIG_STD_ATTITUDE_DISCOURAGE',
+                signalMeaning: 'ATTITUDE_DISCOURAGE',
+                trainerExplanation: `Standaard Hoog-Laag: leg lage ${formatCardToTraceString(laag)} bij als af-signaal.`,
+                developerSummary: '3rd hand Standard High-Low attitude discourage (low spot).',
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  laag,
+                  'SIG_STD_ATTITUDE_DISCOURAGE',
+                  'Standaard af-signaal (laag)'
                 ),
               };
             }
-            const laag = spotKaarten[0];
-            return {
-              kaart: laag,
-              decisionSource: 'RULE_BASED',
-              matchedRuleId: 'SIG_STD_ATTITUDE_DISCOURAGE',
-              signalMeaning: 'ATTITUDE_DISCOURAGE',
-              trainerExplanation: `Standaard Hoog-Laag: leg lage ${formatCardToTraceString(laag)} bij als af-signaal.`,
-              developerSummary: '3rd hand Standard High-Low attitude discourage (low spot).',
-              candidates: bouwKandidaten(
-                legaleKaarten,
-                laag,
-                'SIG_STD_ATTITUDE_DISCOURAGE',
-                'Standaard af-signaal (laag)'
-              ),
-            };
           }
 
           const gekozen = inKleurOplopend[0];
@@ -1154,6 +1738,66 @@ function evalueerLaag2Beslissing(
         }
       }
 
+      const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
+      const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
+      if (
+        context.uitkomenEnSignaleren !== undefined &&
+        isDefender &&
+        voorgespeeld !== troef &&
+        spotKaarten.length >= 2
+      ) {
+        const leadsCfg = losEffectieveLeadsConfigOp(context, activeSignalSystem);
+        const isEven = inKleurOplopend.length % 2 === 0;
+        if (leadsCfg.tellenStijl === 'laag-even') {
+          if (isEven) {
+            const laag = spotKaarten[0];
+            return {
+              kaart: laag,
+              decisionSource: 'RULE_BASED',
+              matchedRuleId: 'SIG_REV_COUNT_EVEN',
+              signalMeaning: 'COUNT_EVEN',
+              trainerExplanation: `Omgekeerd tellen (laag = even): speel lage ${formatCardToTraceString(laag)} bij voor een even aantal kaarten.`,
+              developerSummary: '2nd hand reverse count even (low-high).',
+              candidates: bouwKandidaten(legaleKaarten, laag, 'SIG_REV_COUNT_EVEN', 'Laag = even aantal'),
+            };
+          }
+          const hoog = spotKaarten[spotKaarten.length - 1];
+          return {
+            kaart: hoog,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'SIG_REV_COUNT_ODD',
+            signalMeaning: 'COUNT_ODD',
+            trainerExplanation: `Omgekeerd tellen (laag = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een oneven aantal kaarten.`,
+            developerSummary: '2nd hand reverse count odd (high-low).',
+            candidates: bouwKandidaten(legaleKaarten, hoog, 'SIG_REV_COUNT_ODD', 'Hoog = oneven aantal'),
+          };
+        }
+
+        // hoog-even
+        if (isEven) {
+          const hoog = spotKaarten[spotKaarten.length - 1];
+          return {
+            kaart: hoog,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'SIG_STD_COUNT_EVEN',
+            signalMeaning: 'COUNT_EVEN',
+            trainerExplanation: `Standaard tellen (hoog = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een even aantal kaarten.`,
+            developerSummary: '2nd hand standard count even (high-low).',
+            candidates: bouwKandidaten(legaleKaarten, hoog, 'SIG_STD_COUNT_EVEN', 'Hoog = even aantal'),
+          };
+        }
+        const laag = spotKaarten[0];
+        return {
+          kaart: laag,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'SIG_STD_COUNT_ODD',
+          signalMeaning: 'COUNT_ODD',
+          trainerExplanation: `Standaard tellen (hoog = even): speel lage ${formatCardToTraceString(laag)} bij voor een oneven aantal kaarten.`,
+          developerSummary: '2nd hand standard count odd (low-high).',
+          candidates: bouwKandidaten(legaleKaarten, laag, 'SIG_STD_COUNT_ODD', 'Laag = oneven aantal'),
+        };
+      }
+
       const gekozen = inKleurOplopend[0];
       return {
         kaart: gekozen,
@@ -1191,7 +1835,8 @@ function evalueerLaag2Beslissing(
     context,
     role,
     gesorteerdOplopend,
-    gesorteerdAflopend
+    gesorteerdAflopend,
+    activeSignalSystem
   );
 }
 
@@ -1217,14 +1862,12 @@ function bouwContextSnapshot(context: SpeelContext): PlayContextSnapshot {
     context.huidigeSlag.length > 0
       ? formatSuitSymbol(context.huidigeSlag[0].kleur)
       : null;
-  const u = context.uitkomenEnSignaleren;
-  const activeSignalSystem: SignalSystem =
-    context.signalSystem ??
-    (u?.aanloopStijl === 'schiedams' ||
-    u?.afwerpStijl === 'schiedams' ||
-    u?.aanloopStijl === 'laag-aan'
-      ? 'SCHIEDAMS_DISCARD'
-      : 'STANDARD_HIGH_LOW');
+  const activeSignalSystem: SignalSystem = context.uitkomenEnSignaleren
+    ? bepaalSignalSystemUitConfig(
+        context.uitkomenEnSignaleren,
+        context.signalSystem ?? 'STANDARD_HIGH_LOW'
+      )
+    : (context.signalSystem ?? 'STANDARD_HIGH_LOW');
   const contract =
     context.contract ?? (trumpSuit ? `Troef ${trumpSuit}` : 'SA');
 

@@ -13,7 +13,10 @@ import {
 } from '../../types/bidding';
 import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
 import type { CardPlayTrace, SignalSystem } from '../../types/cardPlayTracing';
-import type { UitkomenEnSignalerenConfig } from '../biddingSchema';
+import {
+  bepaalSignalSystemUitConfig,
+  type UitkomenEnSignalerenConfig,
+} from '../biddingSchema';
 import {
   bepaalBiedContext,
   getActiefBiedSysteem,
@@ -273,14 +276,12 @@ export class RobotSpeler implements SpelerInterface {
       context?.uitkomenEnSignaleren ?? this.opties?.uitkomenEnSignaleren;
     const resolvedSignalSystem =
       context?.signalSystem ??
-      this.opties?.signalSystem ??
-      (effectiveLeads?.aanloopStijl === 'schiedams' ||
-      effectiveLeads?.afwerpStijl === 'schiedams' ||
-      effectiveLeads?.aanloopStijl === 'laag-aan'
-        ? 'SCHIEDAMS_DISCARD'
-        : effectiveLeads
-        ? 'STANDARD_HIGH_LOW'
-        : undefined);
+      (effectiveLeads
+        ? bepaalSignalSystemUitConfig(
+            effectiveLeads,
+            this.opties?.signalSystem ?? 'STANDARD_HIGH_LOW'
+          )
+        : this.opties?.signalSystem);
 
     // Gebruik de gelaagde AI-pipeline met inline CardPlayTrace (Wettelijk filter -> Heuristieken -> Analytische hook)
     const { kaart, trace } = await evalueerSpeelKaartMetTrace({

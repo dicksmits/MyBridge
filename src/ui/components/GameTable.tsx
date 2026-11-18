@@ -53,6 +53,7 @@ import { BiddingInspector } from './BiddingInspector';
 import { CardPlayInspector } from './CardPlayInspector';
 import { kiesBiedingMetTrace, type BiddingTrace } from '../../engine/bridge/tracing';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
+import { bepaalSignalSystemUitConfig } from '../../engine/biddingSchema';
 import { bepaalStandaardUitkomenEnSignaleren } from '../../engine/systemCardHelpers';
 import type { CardPlayTrace } from '../../types/cardPlayTracing';
 import {
@@ -407,12 +408,20 @@ export function GameTable({
   const actieveSlagKaartenRef = useRef<{ speler: Speler; kaart: Card }[]>([]);
 
   useEffect(() => {
-    const activeSignal = preferences.signalSystem ?? 'STANDARD_HIGH_LOW';
-    setStoreSignalSystem(activeSignal);
-    for (const bot of Object.values(robotsRef.current)) {
-      bot?.setSignalSystem(activeSignal);
-    }
-  }, [preferences.signalSystem]);
+    const activeSignalNZ = bepaalSignalSystemUitConfig(
+      leadsNZ,
+      preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
+    );
+    const activeSignalOW = bepaalSignalSystemUitConfig(
+      leadsOW,
+      preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
+    );
+    setStoreSignalSystem(activeSignalNZ);
+    robotsRef.current.north?.setSignalSystem(activeSignalNZ);
+    robotsRef.current.south?.setSignalSystem(activeSignalNZ);
+    robotsRef.current.east?.setSignalSystem(activeSignalOW);
+    robotsRef.current.west?.setSignalSystem(activeSignalOW);
+  }, [leadsNZ, leadsOW, preferences.signalSystem]);
 
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
     savePreferences(newPrefs);
@@ -421,11 +430,19 @@ export function GameTable({
     if (!newPrefs.learningMode) {
       setIsHintOpen(false);
     }
-    const activeSignal = newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW';
-    setStoreSignalSystem(activeSignal);
-    for (const bot of Object.values(robotsRef.current)) {
-      bot?.setSignalSystem(activeSignal);
-    }
+    const activeSignalNZ = bepaalSignalSystemUitConfig(
+      leadsNZ,
+      newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW'
+    );
+    const activeSignalOW = bepaalSignalSystemUitConfig(
+      leadsOW,
+      newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW'
+    );
+    setStoreSignalSystem(activeSignalNZ);
+    robotsRef.current.north?.setSignalSystem(activeSignalNZ);
+    robotsRef.current.south?.setSignalSystem(activeSignalNZ);
+    robotsRef.current.east?.setSignalSystem(activeSignalOW);
+    robotsRef.current.west?.setSignalSystem(activeSignalOW);
   };
 
   const handleToggleLearningMode = () => {
@@ -497,14 +514,14 @@ export function GameTable({
     const mens = new MensSpeler('mens-' + mensPositieEn, `Jij (${mensPositie})`, mensPositieEn);
     mensSpelerRef.current = mens;
 
-    const activeSignalNZ =
-      leadsNZ.aanloopStijl === 'laag-aan'
-        ? 'SCHIEDAMS_DISCARD'
-        : (preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW');
-    const activeSignalOW =
-      leadsOW.aanloopStijl === 'laag-aan'
-        ? 'SCHIEDAMS_DISCARD'
-        : (preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW');
+    const activeSignalNZ = bepaalSignalSystemUitConfig(
+      leadsNZ,
+      preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW'
+    );
+    const activeSignalOW = bepaalSignalSystemUitConfig(
+      leadsOW,
+      preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW'
+    );
 
     if (!engineResumeState) {
       clearCardPlayTraces();
@@ -988,10 +1005,26 @@ export function GameTable({
         : undefined);
     const isActieveSpelerNZ = actieveSpeler === 'Noord' || actieveSpeler === 'Zuid';
     const actieveLeads = isActieveSpelerNZ ? leadsNZ : leadsOW;
-    const actieveSignal =
-      actieveLeads.aanloopStijl === 'laag-aan'
-        ? 'SCHIEDAMS_DISCARD'
-        : (preferences.signalSystem ?? 'STANDARD_HIGH_LOW');
+    const actieveSignal = bepaalSignalSystemUitConfig(
+      actieveLeads,
+      preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
+    );
+    const gespeeldeSlagenVoorHint = voltooideSlagenRef.current.map((slag) => {
+      const winnendeKaart =
+        slag.kaarten.find((c) => c.speler === slag.winnaar)?.kaart ??
+        slag.kaarten[0]?.kaart;
+      return {
+        winnaar: SPELER_NL_TO_EN[slag.winnaar] ?? 'north',
+        winnendeKaart,
+        voorgespeeldeKleur: slag.leadKleur,
+        troef: slag.troefKleur ?? undefined,
+        uitkomer: slag.uitkomst ? SPELER_NL_TO_EN[slag.uitkomst] : undefined,
+        kaarten: slag.kaarten.map((c) => ({
+          speler: SPELER_NL_TO_EN[c.speler] ?? 'north',
+          kaart: c.kaart,
+        })),
+      };
+    });
 
     return berekenSpeelHint({
       hand: actieveHand,
@@ -1002,6 +1035,7 @@ export function GameTable({
       dummyHand: dummyPos ? handen[dummyPos] : undefined,
       troef: veilingStatus.troef,
       legaleKaarten: mensSpelerRef.current?.actieveLegaleKaarten,
+      gespeeldeSlagen: gespeeldeSlagenVoorHint,
       biedingen,
       signalSystem: actieveSignal,
       uitkomenEnSignaleren: actieveLeads,
@@ -1222,12 +1256,10 @@ export function GameTable({
           ledSuit,
           leiderPositie: leiderEn,
           dummyPositie: dummyEn,
-          activeSignalSystem:
-            (spelerEn === 'north' || spelerEn === 'south'
-              ? leadsNZ.aanloopStijl
-              : leadsOW.aanloopStijl) === 'laag-aan'
-              ? 'SCHIEDAMS_DISCARD'
-              : (preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW'),
+          activeSignalSystem: bepaalSignalSystemUitConfig(
+            spelerEn === 'north' || spelerEn === 'south' ? leadsNZ : leadsOW,
+            preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW'
+          ),
         })
       );
     }

@@ -181,5 +181,17 @@ Status: actief
 Bron: sessie 163
 Besluit: Ondersteuning voor `oneven-aan` en flexibele aanloop-/afwerpstijlen is direct geïntegreerd in de tegenspel-AI (`playPipeline.ts`), zodat bots signalen nauwkeurig interpreteren volgens het actieve biedsysteem.
 Reden: sluit naadloos aan bij moderne wedstrijdconventies.
+
+### PLAY-S165-1
+Status: actief
+Bron: sessie 165
+Besluit: Bestaande 2-waardige `SignalSystem`-union (`STANDARD_HIGH_LOW` | `SCHIEDAMS_DISCARD`) en bestaande `SignalMeaning`-waarden behouden, terwijl `playPipeline.ts` intern op alle 7 genormaliseerde velden van `UitkomenEnSignalerenConfig` stuurt.
+Reden: voorkomt brekende UI-recordwijzigingen in `CardPlayInspector` / `AnalyseSidebar` en behoudt 100% compatibiliteit met bestaande tracing-tests.
+
+### PLAY-S165-2
+Status: actief
+Bron: sessie 165
+Besluit: Tweede-hand tellen (`tellenStijl`) wordt alleen actief als `context.uitkomenEnSignaleren` expliciet is meegegeven.
+Reden: behoudt standaard `DEF_SECOND_HAND_LOW`-gedrag voor legacy-aanroepen zonder systeemkaartcontext.
 <!-- END GENERATED DECISIONS -->
 

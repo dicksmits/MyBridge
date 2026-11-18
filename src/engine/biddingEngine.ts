@@ -48,7 +48,7 @@ export function bepaalKwetsbaarheidSituatie(
 export function berekenAgressieModifier(kwetsbaarheid?: PartijKwetsbaarheid): number {
   if (!kwetsbaarheid) return 0;
   if (kwetsbaarheid.wij && !kwetsbaarheid.zij) return 1;
-  if (!kwetsbaarheid.wij && kwetsbaarheid.zij) return -1;
+  if (!kwetsbaarheid.wij && kwetsbaarheid.zij) return -2;
   return 0;
 }
 
@@ -65,8 +65,9 @@ export function bepaalPreemptOpening(
 ): Bieding | undefined {
   const hcp = berekenHcp(hand);
   const parsedKwets = bepaalKwetsbaarheidSituatie(kwetsbaarheid);
-  const minHcp = parsedKwets.wij ? 7 : 5;
-  const maxHcp = 10;
+  const modifier = berekenAgressieModifier(parsedKwets);
+  const minHcp = Math.max(5, 6 + modifier);
+  const maxHcp = 10 + Math.max(0, modifier);
   if (hcp < minHcp || hcp > maxHcp) return undefined;
 
   const lengtes = berekenKleurlengtes(hand);
@@ -80,6 +81,12 @@ export function bepaalPreemptOpening(
   for (const [cardsKlr, biedKlr, niveau] of entries) {
     const l = lengtes[cardsKlr] ?? 0;
     if (l >= 7) {
+      const heeftVierkaartAndereHoog =
+        (cardsKlr !== CardsKleur.Schoppen && (lengtes[CardsKleur.Schoppen] ?? 0) >= 4) ||
+        (cardsKlr !== CardsKleur.Harten && (lengtes[CardsKleur.Harten] ?? 0) >= 4);
+      if (heeftVierkaartAndereHoog) {
+        continue;
+      }
       return {
         type: BodType.Bod,
         niveau,

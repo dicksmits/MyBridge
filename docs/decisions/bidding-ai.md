@@ -453,5 +453,11 @@ Status: actief
 Bron: sessie 164
 Besluit: Tactische hulpfuncties zijn direct in `biddingEngine.ts` ondergebracht met ondersteuning voor kwetsbaarheid bij preëmpts.
 Reden: behoudt robuuste ondersteuning voor natuurlijke openingen zonder externe legacy afhankelijkheden.
+
+### BID-S165-1
+Status: actief
+Bron: sessie 165
+Besluit: `berekenAgressieModifier` en `bepaalPreemptOpening` teruggebracht naar exact de drempels uit `docs/specs/03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md` (§2 & §3).
+Reden: in Sessie 164 waren bij het inlinen vanuit het verwijderde `biddingTactics.ts` de gunstige `-2`-modifier en 4-kaart-hoog-controle weggevallen.
 <!-- END GENERATED DECISIONS -->
 

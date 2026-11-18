@@ -18,6 +18,7 @@ import type { Vulnerability } from '../types/dealer';
 import type { CompletedTrick } from '../types/gameHistory';
 import type { CardPlayTrace, SignalSystem } from '../types/cardPlayTracing';
 import {
+  bepaalSignalSystemUitConfig,
   resolveBiedTekst,
   type BiedRegel,
   type BiedSysteemProfiel,
@@ -309,10 +310,12 @@ export function berekenSpeelHint(opties: BerekenSpeelHintOpties): SpeelHintResul
   const leiderEn = opties.leider ? SPELER_NL_TO_EN[opties.leider] : undefined;
   const dummyEn = opties.dummy ? SPELER_NL_TO_EN[opties.dummy] : undefined;
 
-  const effectiveSignalSystem =
-    opties.uitkomenEnSignaleren?.aanloopStijl === 'laag-aan'
-      ? 'SCHIEDAMS_DISCARD'
-      : opties.signalSystem;
+  const effectiveSignalSystem = opties.uitkomenEnSignaleren
+    ? bepaalSignalSystemUitConfig(
+        opties.uitkomenEnSignaleren,
+        opties.signalSystem ?? 'STANDARD_HIGH_LOW'
+      )
+    : opties.signalSystem;
 
   const { kaart: aanbevolenKaart, trace } = evalueerSpeelKaartSync({
     huidigeSlag: slagKaarten,

@@ -99,6 +99,72 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     source: 'NBB Afspel & Uitkomstregels',
     implementedSession: 111,
   },
+  {
+    id: 'LEAD_KING_FROM_AK',
+    name: 'Uitkomst: Heer van Aas-Heer',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Kom uit met de Heer uit Aas-Heer volgens systeemafspraak (altijd Heer bij Acol, of uitsluitend uit exact 2-kaart A-H sec).',
+    source: 'NBB / Bridge TV / Acol Systeemkaart',
+    implementedSession: 163,
+  },
+  {
+    id: 'LEAD_135',
+    name: 'Uitkomst: 1e / 3e / 5e van boven',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Kom tegen een troefcontract uit met de 3e kaart van 3/4-kaart en de 5e kaart van 5+ kaart volgens het 1e/3e/5e-uitkomstsysteem.',
+    source: 'NBB / Bridge TV Uitkomstafspraken',
+    implementedSession: 163,
+  },
+  {
+    id: 'LEAD_INTERNAL_SEQUENCE',
+    name: 'Uitkomst: Hoogste van interne serie (HB10 / V109 / AB10)',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Start met het hoogste plaatje van een interne serie (Boer uit H-B-10 of A-B-10 tegen SA, 10 uit V-10-9).',
+    source: 'NBB / Bridge TV Uitkomstafspraken',
+    implementedSession: 163,
+  },
+  {
+    id: 'LEAD_SMALL_FROM_HONOR',
+    name: 'Uitkomst: Kleintje van plaatje',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Speel de laagste kaart uit een kleur met een niet-aaneengesloten plaatje om partner in te laten komen en de honneur te beschermen.',
+    source: 'NBB Biedermeijer Blauw / Kleintje Plaatje',
+    implementedSession: 163,
+  },
+  {
+    id: 'LEAD_SECOND_FROM_BAD_SUIT',
+    name: 'Uitkomst: 2e van boven uit slechte kleur',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Speel tegen SA of troef de 2e kaart van boven uit een kleur zonder honneurs om aan te geven dat er geen plaatje in de kleur zit.',
+    source: 'NBB / Bridge TV Kleintje Plaatje & 2e van Slecht',
+    implementedSession: 163,
+  },
+  {
+    id: 'LEAD_MUD',
+    name: 'Uitkomst: MUD (Middle-Up-Down) van kleintjes',
+    category: 'OPENING_LEAD',
+    categoryLabel: 'Uitkomsten',
+    status: 'implemented',
+    description:
+      'Speel bij een slechte kleur zonder honneurs tegen SA de middelste / 2e kaart (MUD) om het bezit van kleintjes aan te geven.',
+    source: 'Acol / Internationaal SA-uitkomstsysteem',
+    implementedSession: 163,
+  },
 
   // =========================================================================
   // 2. DEFENSIVE_PLAY — Bijspelen & Signaleerconventies
@@ -300,6 +366,72 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
       'Schiedams afwerpsignaal zonder specifieke kleurvoorkeur: de kaart 6 is neutraal.',
     source: 'CARDPLAY_TRACING_ARCHITECTURE §4.2',
     implementedSession: 111,
+  },
+  {
+    id: 'SIG_ODD_EVEN_ENCOURAGE',
+    name: 'Signaal (Oneven=Aan): Oneven kaart moedigt aan',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel of werp een oneven spotkaart (3, 5, 7, 9) bij om partner aan te moedigen in die kleur.',
+    source: 'Oneven=Aan / Italiaans Seinen',
+    implementedSession: 163,
+  },
+  {
+    id: 'SIG_ODD_EVEN_DISCOURAGE',
+    name: 'Signaal (Oneven=Aan): Even kaart wijst af',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel of werp een even spotkaart (2, 4, 6, 8, 10) bij om de kleur af te seinen.',
+    source: 'Oneven=Aan / Italiaans Seinen',
+    implementedSession: 163,
+  },
+  {
+    id: 'SIG_REV_COUNT_EVEN',
+    name: 'Signaal (Omgekeerd Tellen): Even aantal (laag-hoog)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Omgekeerd tellen (laag = even): speel de laagste kaart bij een even kleurlengte (2 of 4).',
+    source: 'Bridge TV / Omgekeerd Tellen',
+    implementedSession: 163,
+  },
+  {
+    id: 'SIG_REV_COUNT_ODD',
+    name: 'Signaal (Omgekeerd Tellen): Oneven aantal (hoog-laag)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Omgekeerd tellen (laag = even): speel een hoge kleine kaart bij een oneven kleurlengte (3 of 5).',
+    source: 'Bridge TV / Omgekeerd Tellen',
+    implementedSession: 163,
+  },
+  {
+    id: 'SIG_LAVINTHAL_SUIT_PREFERENCE',
+    name: 'Signaal (Lavinthal): Kleurpreferentie bij afwerpen / aftroever',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel een hoge kaart voor de hoogste resterende nevenkleur of een lage kaart voor de laagste resterende nevenkleur (bij aftroever of Lavinthal-afwerp).',
+    source: 'Lavinthal / Bridge TV Tegenspel',
+    implementedSession: 163,
+  },
+  {
+    id: 'DEF_FOLLOW_PARTNER_SIGNAL',
+    name: 'Tegenspel: Partners signaal uit vorige slag volgen',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Lees partners aan-, af- of kleurpreferentiesignaal uit een eerdere slag uit volgens de actieve systeemkaart en speel de gewenste kleur door.',
+    source: 'Modulaire Tegenspel-AI (Sessie 163)',
+    implementedSession: 163,
   },
 
   // =========================================================================
