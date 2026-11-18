@@ -24,6 +24,7 @@ release/
 *.local
 sync-check.sh
 MyBridge werkwijze per sessie.pdf
+.tmp-vijnberg
 
 # ─── Logs ───────────────────────────────────────────────────
 logs/
