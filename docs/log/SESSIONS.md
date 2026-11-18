@@ -189,5 +189,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 169 | Bugfix BUG-169 — Duidelijke knopteksten & herstel i18n-namespace in sectie Profiel & Voorkeuren Backup | ui | 1 | – |
 | 170 | Opdracht 169 — UI-Opschoning (Prio 2): Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte/Lange PDF | ui | 8 | – |
 | 171 | Opdracht 171 — UI-Verbeteringen (Prio 3): Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zuid bij Bieden & Compact Toernooischerm | ui | 9 | – |
+| 172 | Opdracht 172 — UI-Verbeteringen (Prio 3): Licht / Donker / Systeem Thema's & Handwerkplaats / PBN-Editor | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

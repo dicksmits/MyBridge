@@ -287,14 +287,14 @@ export function TournamentView({
   return (
     <div className="space-y-6">
       {/* Sub-tab Navigatie (Historische Trainingsmodus vs Parencompetitie Simulator) */}
-      <div className="flex border-b border-slate-200 bg-white rounded-xl p-1.5 shadow-xs gap-2">
+      <div className="flex border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl p-1.5 shadow-xs gap-2">
         <button
           type="button"
           onClick={() => setActiveSubTab('training')}
           className={`flex-1 py-2.5 px-4 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-colors flex items-center justify-center gap-2 ${
             activeSubTab === 'training'
               ? 'bg-emerald-700 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
           }`}
         >
           <BookOpen className="w-4 h-4" />
@@ -307,7 +307,7 @@ export function TournamentView({
           className={`flex-1 py-2.5 px-4 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-colors flex items-center justify-center gap-2 ${
             activeSubTab === 'simulator'
               ? 'bg-emerald-700 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
           }`}
         >
           <Sliders className="w-4 h-4" />
@@ -332,16 +332,16 @@ export function TournamentView({
         ) : (
           <div
             data-testid="toernooi-lege-staat"
-            className="p-8 bg-white rounded-2xl border border-slate-200 shadow-xs text-center space-y-6"
+            className="p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center space-y-6"
           >
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
               <Trophy className="w-7 h-7" />
             </div>
             <div className="space-y-2 max-w-lg mx-auto">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 Geen actief toernooi geladen
               </h2>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Start een nieuw toernooi door een eigen toernooibestand (.pbn, .lin, .rrs) te laden,
                 een kant-en-klaar voorbeeldtoernooi te openen, of een loopschema te maken in de
                 simulator.
@@ -349,8 +349,8 @@ export function TournamentView({
             </div>
 
             {importFout && (
-              <div className="max-w-md mx-auto p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-center justify-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <div className="max-w-md mx-auto p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-800 dark:text-red-200 flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                 <span>{importFout}</span>
               </div>
             )}
@@ -378,7 +378,7 @@ export function TournamentView({
                 type="button"
                 data-testid="btn-laad-voorbeeldtoernooi"
                 onClick={() => handleLaadVoorbeeldToernooi('paren')}
-                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+                className="px-4 py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
               >
                 <Sparkles className="w-4 h-4 text-amber-400" />
                 <span>Voorbeeldtoernooi laden (Paren)</span>
@@ -388,16 +388,16 @@ export function TournamentView({
                 type="button"
                 data-testid="btn-laad-voorbeeld-viertallen"
                 onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
-                className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
               >
-                <Layers className="w-4 h-4 text-emerald-700" />
+                <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <span>Voorbeeld Viertallen (IMP)</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveSubTab('simulator')}
-                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
               >
                 <Sliders className="w-4 h-4" />
                 <span>Naar Loopschema Simulator</span>
@@ -408,25 +408,25 @@ export function TournamentView({
       ) : (
         <div className="space-y-6">
           {/* Header & Schermtitel */}
-          <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <Sliders className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 <span>
                   {bewegingType === 'geimporteerd' && actiefGeimporteerdSchema
                     ? `Geïmporteerd Loopschema: ${actiefGeimporteerdSchema.naam}`
                     : "Parencompetitie Simulator (Howell, Mitchell & Multiplex NBB '93)"}
                 </span>
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Simuleer clubavonden en toernooien met officiële loopschema&apos;s, NBB/JSON-import en persoonlijke paar-loopbriefjes.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Spellen / groep:
               </span>
-              <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
                 {[2, 3, 4, 5].map((s) => (
                   <button
                     key={s}
@@ -434,8 +434,8 @@ export function TournamentView({
                     onClick={() => setSpellenPerGroep(s)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                       spellenPerGroep === s
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     {s}
@@ -448,14 +448,14 @@ export function TournamentView({
           {/* Keuzepaneel voor toernooivorm + Loopschema-Importer */}
           <div
             data-testid="loopschema-importer-paneel"
-            className="p-4 bg-white rounded-xl border border-slate-200 shadow-xs space-y-4"
+            className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Bewegingsschema:
                 </span>
-                <div className="inline-flex flex-wrap rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+                <div className="inline-flex flex-wrap rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
                   <button
                     type="button"
                     onClick={() => {
@@ -464,8 +464,8 @@ export function TournamentView({
                     }}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                       bewegingType === 'howell'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Howell (1 lijn)
@@ -478,8 +478,8 @@ export function TournamentView({
                     }}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                       bewegingType === 'mitchell'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Mitchell (2 lijnen)
@@ -492,8 +492,8 @@ export function TournamentView({
                     }}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                       bewegingType === 'multiplex-nbb-93'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Multiplex NBB &apos;93
@@ -506,7 +506,7 @@ export function TournamentView({
                       className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                         bewegingType === 'geimporteerd'
                           ? 'bg-emerald-700 text-white shadow-xs'
-                          : 'text-emerald-700 hover:text-emerald-900'
+                          : 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300'
                       }`}
                     >
                       {actiefGeimporteerdSchema.naam}
@@ -517,10 +517,10 @@ export function TournamentView({
 
               {bewegingType !== 'geimporteerd' && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     Aantal tafels:
                   </span>
-                  <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+                  <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
                     {(bewegingType === 'multiplex-nbb-93' ? [4, 5, 6, 7, 8] : [3, 4]).map((n) => (
                       <button
                         key={n}
@@ -528,8 +528,8 @@ export function TournamentView({
                         onClick={() => setAantalTafels(n)}
                         className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                           aantalTafels === n
-                            ? 'bg-white text-slate-900 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {n} tafels ({n * 2} paren)
@@ -544,7 +544,7 @@ export function TournamentView({
                   type="button"
                   data-testid="toggle-loopschema-import-btn"
                   onClick={() => setToonLoopschemaInvoer((prev) => !prev)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950 transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Loopschema Importeren (NBB / JSON)</span>
@@ -553,10 +553,10 @@ export function TournamentView({
             </div>
 
             {toonLoopschemaInvoer && (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
                 {loopschemaFout && (
-                  <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                  <div className="p-2.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-lg text-xs text-red-800 dark:text-red-200 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                     <span>{loopschemaFout}</span>
                   </div>
                 )}
@@ -565,7 +565,7 @@ export function TournamentView({
                   value={loopschemaTekst}
                   onChange={(e) => setLoopschemaTekst(e.target.value)}
                   placeholder="Plak hier een NBB-rekenprogramma loopschema of JSON-loopschema..."
-                  className="w-full h-32 p-3 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:border-emerald-600 focus:outline-hidden"
+                  className="w-full h-32 p-3 text-xs font-mono bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-600 focus:outline-hidden"
                 />
                 <div className="flex justify-end gap-2">
                   <button
@@ -584,19 +584,19 @@ export function TournamentView({
           {/* Persoonlijk Loopbriefje per Paar */}
           <div
             data-testid="paar-loopbriefje-sectie"
-            className="p-5 bg-white rounded-xl border border-slate-200 shadow-xs space-y-4"
+            className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-600" />
-                <h3 className="text-sm font-bold text-slate-900">
+                <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   Loopbriefje voor Paar {selectedPaar}
                   {actiefLoopschema.lijn ? ` (Lijn ${actiefLoopschema.lijn})` : ''}
                 </h3>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-slate-500 mr-1">Kies jouw paar:</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Kies jouw paar:</span>
                 {Array.from({ length: actiefLoopschema.aantalParen }, (_, i) => i + 1).map((pNr) => (
                   <button
                     key={pNr}
@@ -606,7 +606,7 @@ export function TournamentView({
                     className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer ${
                       selectedPaar === pNr
                         ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     Paar {pNr}
@@ -619,20 +619,20 @@ export function TournamentView({
               {paarLoopbriefje.map((regel) => (
                 <div
                   key={regel.rondeNummer}
-                  className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-1"
+                  className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 flex flex-col justify-between gap-1"
                 >
-                  <div className="flex items-center justify-between font-semibold text-slate-800">
+                  <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
                     <span>Ronde {regel.rondeNummer}</span>
-                    <span className="font-mono text-emerald-700">
+                    <span className="font-mono text-emerald-700 dark:text-emerald-400">
                       {regel.tafelNummer !== null ? `Tafel ${regel.tafelNummer} (${regel.richting})` : 'Stilzit'}
                     </span>
                   </div>
-                  <div className="text-slate-600 font-mono">
+                  <div className="text-slate-600 dark:text-slate-300 font-mono">
                     {regel.tegenstanderPaar !== null
                       ? `${regel.richting} tegen Paar ${regel.tegenstanderPaar}`
                       : 'Geen tegenstander (stilzitronde)'}
                   </div>
-                  <div className="text-[11px] text-slate-500 font-medium">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                     {regel.spellenLabel}
                   </div>
                 </div>
@@ -649,13 +649,13 @@ export function TournamentView({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Ronde-indeling / Bewegingsschema */}
-            <div className="p-5 bg-white rounded-xl border border-slate-200 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-                  <Layers className="w-4 h-4 text-emerald-600" />
+            <div className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm">
+                  <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Tafelschema (WBF Law 80)</span>
                 </div>
-                <span className="text-xs text-slate-500 font-mono">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                   {schema.length} ronden · {schema[0]?.tafels.length} tafels
                 </span>
               </div>
@@ -664,23 +664,23 @@ export function TournamentView({
                 {schema.map((ronde) => (
                   <div
                     key={ronde.rondeNummer}
-                    className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 space-y-2 text-xs"
+                    className="p-3 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 space-y-2 text-xs"
                   >
-                    <div className="font-semibold text-slate-800">
+                    <div className="font-semibold text-slate-800 dark:text-slate-100">
                       Ronde {ronde.rondeNummer}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {ronde.tafels.map((t) => (
                         <div
                           key={t.tafelNummer}
-                          className="p-2 rounded bg-white border border-slate-200 flex items-center justify-between"
+                          className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between"
                         >
-                          <span className="font-medium text-slate-700">
+                          <span className="font-medium text-slate-700 dark:text-slate-200">
                             Tafel {t.tafelNummer}:
                           </span>
-                          <span className="font-mono text-slate-600">
+                          <span className="font-mono text-slate-600 dark:text-slate-300">
                             {t.isDoorgeeftafel ? (
-                              <span className="text-amber-600 font-semibold">Doorgeeftafel (geen spel)</span>
+                              <span className="text-amber-600 dark:text-amber-400 font-semibold">Doorgeeftafel (geen spel)</span>
                             ) : (
                               <>
                                 NZ {t.nsPaar} vs OW {t.ewPaar} ({formatSpelGroepLabel(t.spelSetNummer ?? 1, t.serieLetter)})
@@ -696,13 +696,13 @@ export function TournamentView({
             </div>
 
             {/* WBF Law 78A Eindstand met Matchpoints & Percentages */}
-            <div className="p-5 bg-white rounded-xl border border-slate-200 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
+            <div className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm">
                   <Trophy className="w-4 h-4 text-amber-500" />
                   <span>Eindstand &amp; Percentages (Law 78A)</span>
                 </div>
-                <span className="text-xs text-slate-500 font-mono">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                   {eindstand.length} deelnemers
                 </span>
               </div>
@@ -710,7 +710,7 @@ export function TournamentView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 font-medium">
+                    <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-medium">
                       <th className="py-2 px-2">Rang</th>
                       <th className="py-2 px-2">Paar</th>
                       <th className="py-2 px-2 text-right">Behaalde MP</th>
@@ -718,12 +718,12 @@ export function TournamentView({
                       <th className="py-2 px-2 text-right font-semibold">Percentage</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 font-mono">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-slate-800 dark:text-slate-200">
                     {eindstand.map((stand) => (
                       <tr
                         key={stand.paarNummer}
-                        className={`hover:bg-slate-50 transition-colors ${
-                          stand.ranglijstPositie === 1 ? 'bg-amber-50/40 font-semibold' : ''
+                        className={`hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors ${
+                          stand.ranglijstPositie === 1 ? 'bg-amber-50/40 dark:bg-amber-950/30 font-semibold' : ''
                         }`}
                       >
                         <td className="py-2 px-2">
@@ -731,7 +731,7 @@ export function TournamentView({
                             className={`inline-flex items-center justify-center w-5 h-5 rounded text-[11px] ${
                               stand.ranglijstPositie === 1
                                 ? 'bg-amber-400 text-slate-900 font-bold'
-                                : 'text-slate-600'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {stand.ranglijstPositie}
@@ -745,7 +745,7 @@ export function TournamentView({
                         <td className="py-2 px-2 text-right text-slate-400">
                           {stand.maxMatchpoints}
                         </td>
-                        <td className="py-2 px-2 text-right font-bold text-slate-900">
+                        <td className="py-2 px-2 text-right font-bold text-slate-900 dark:text-slate-100">
                           {stand.percentage.toFixed(2)}%
                         </td>
                       </tr>

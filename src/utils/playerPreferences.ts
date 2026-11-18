@@ -13,6 +13,7 @@ export type SlagDelayModus = 'automatisch' | 'handmatig';
 export type AnimatieSnelheidOptie = 'langzaam' | 'normaal' | 'snel' | 'instant';
 export type StandaardKwetsbaarheidOptie = 'None' | 'NS' | 'EW' | 'All';
 export type StandaardSpelerPositieOptie = 'south' | 'north' | 'east' | 'west';
+export type ThemeOptie = 'light' | 'dark' | 'system';
 
 export type InspectieModus = 'off' | 'trainer' | 'developer';
 export type AnalyseSidebarModus = 'speler' | 'trainer' | 'developer';
@@ -35,6 +36,7 @@ export interface PlayerPreferences {
   standaardKwetsbaarheid?: StandaardKwetsbaarheidOptie;
   standaardSpelerPositie?: StandaardSpelerPositieOptie;
   wedstrijdregels?: boolean;
+  theme?: ThemeOptie;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -49,6 +51,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   analyseModus: 'speler',
   signalSystem: 'STANDARD_HIGH_LOW',
   wedstrijdregels: false,
+  theme: 'system',
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -199,6 +202,10 @@ export function getStoredPreferences(): PlayerPreferences {
       parsed.standaardSpelerPositie === 'west'
         ? { standaardSpelerPositie: parsed.standaardSpelerPositie }
         : {}),
+      theme:
+        parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system'
+          ? parsed.theme
+          : DEFAULT_PREFERENCES.theme,
     };
   } catch {
     return { ...DEFAULT_PREFERENCES };

@@ -471,6 +471,24 @@ Status: actief
 Bron: sessie 171
 Besluit: `Toernooi afsluiten` toont alleen bij deels gespeelde voortgang een bevestigingsmodal (`vereistVoortijdigAfsluitBevestiging`) en sluit bij 0 of alle gespeelde borden direct via `handleSluitToernooi`.
 Reden: voorkomt onbedoeld dataverlies bij voortijdig stoppen zonder extra drempel op ongespeelde of voltooide toernooien.
+
+### UI-S172-1
+Status: actief
+Bron: sessie 172
+Besluit: Tailwind v4 `@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *))` gekoppeld aan `themeManager.ts` op `<html>`.
+Reden: licht, donker en `'system'` via `matchMedia` werken direct zonder flikkering en blijven testbaar met zuivere DOM-adapters.
+
+### UI-S172-2
+Status: actief
+Bron: sessie 172
+Besluit: Speeltafel-lakenkleuren (`#246637`, `#1b4d29`, `#0F5132`) en witte kaartvlakken expliciet buiten de dark/light-paletwisseling gehouden.
+Reden: de kaarttafel behoudt altijd herkenbaar hoog contrast.
+
+### UI-S172-3
+Status: actief
+Bron: sessie 172
+Besluit: Pure PBN-werkplaatslogica geïsoleerd in `src/engine/composer/pbnWorkshop.ts`.
+Reden: kaartvalidatie, randomisatie-injectie en `[Auction]`-conversie blijven puur en unit-testbaar los van React.
 <!-- END GENERATED DECISIONS -->
 
 

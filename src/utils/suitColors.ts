@@ -18,22 +18,26 @@ export function getSuitColorClass(
 ): string {
   const norm = kleur ? String(kleur).toLowerCase() : '';
   if (!norm || norm === 'sans_atout' || norm === 'notrump') {
-    return 'text-slate-800';
+    return 'text-slate-800 dark:text-slate-100';
   }
 
   const fourColor = isFourColorDeck(kaartSet);
 
   if (norm === 'hearts' || norm === 'harten') {
-    return 'text-red-600';
+    return 'text-red-600 dark:text-red-400';
   }
   if (norm === 'diamonds' || norm === 'ruiten') {
-    return fourColor ? 'text-amber-600' : 'text-red-600';
+    return fourColor
+      ? 'text-amber-600 dark:text-amber-400'
+      : 'text-red-600 dark:text-red-400';
   }
   if (norm === 'clubs' || norm === 'klaveren') {
-    return fourColor ? 'text-emerald-700' : 'text-slate-900';
+    return fourColor
+      ? 'text-emerald-700 dark:text-emerald-400'
+      : 'text-slate-900 dark:text-slate-100';
   }
   // Schoppen
-  return 'text-slate-900';
+  return 'text-slate-900 dark:text-slate-100';
 }
 
 export function getSuitSymbol(kleur: AnySuitOrNt | undefined): string {

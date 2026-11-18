@@ -61,13 +61,13 @@ export function formatteerBod(
   kaartSet?: KaartSetOptie
 ): { tekst: string; isRood: boolean; kleurCode?: string } {
   if (bod.type === BodType.Pas) {
-    return { tekst: 'Pas', isRood: false, kleurCode: 'text-emerald-700' };
+    return { tekst: 'Pas', isRood: false, kleurCode: 'text-emerald-700 dark:text-emerald-400' };
   }
   if (bod.type === BodType.Double) {
-    return { tekst: 'X', isRood: true, kleurCode: 'text-red-600 font-bold' };
+    return { tekst: 'X', isRood: true, kleurCode: 'text-red-600 dark:text-red-400 font-bold' };
   }
   if (bod.type === BodType.Redouble) {
-    return { tekst: 'XX', isRood: false, kleurCode: 'text-blue-600 font-bold' };
+    return { tekst: 'XX', isRood: false, kleurCode: 'text-blue-600 dark:text-blue-400 font-bold' };
   }
   const denom = DENOMINATIES.find((d) => d.kleur === bod.kleur);
   const symbool = denom ? denom.symbool : '';
@@ -182,8 +182,8 @@ export function BiddingHistory({
       data-testid="bidding-history-table"
       className="flex flex-col gap-2.5 w-full relative"
     >
-      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
-        <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900">
+      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
+        <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Veilinghistorie
         </span>
         <span className="text-[11px] text-slate-400 font-mono">
@@ -192,16 +192,16 @@ export function BiddingHistory({
       </div>
 
       {/* Scrollbare overzichtscontainer voor langere veilingen */}
-      <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 max-h-52 overflow-y-auto">
+      <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 max-h-52 overflow-y-auto">
         <table className="w-full text-center text-xs border-collapse">
           <thead className="sticky top-0 z-10">
-            <tr className="bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
+            <tr className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
               {WINDRICHTINGEN.map((w) => (
                 <th
                   key={w}
                   className={`py-1.5 px-1 font-sans text-[11px] ${
                     aanDeBeurt === w
-                      ? 'bg-emerald-100 text-emerald-900 font-bold'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 font-bold'
                       : ''
                   }`}
                 >
@@ -210,7 +210,7 @@ export function BiddingHistory({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white font-mono">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900 font-mono">
             {veilingRijen.length === 0 ? (
               <tr>
                 <td
@@ -222,13 +222,13 @@ export function BiddingHistory({
               </tr>
             ) : (
               veilingRijen.map((rij, rIdx) => (
-                <tr key={rIdx} className="hover:bg-slate-50/50">
+                <tr key={rIdx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                   {rij.map((slot, sIdx) => {
                     if (!slot) {
                       return (
                         <td
                           key={sIdx}
-                          className={`${cellPadding} text-slate-300 select-none text-xs`}
+                          className={`${cellPadding} text-slate-300 dark:text-slate-600 select-none text-xs`}
                         >
                           —
                         </td>
@@ -241,7 +241,7 @@ export function BiddingHistory({
                       <td
                         key={sIdx}
                         className={`${cellPadding} font-semibold text-xs ${info.kleurCode ?? ''} ${
-                          isActiveSlot ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-400' : ''
+                          isActiveSlot ? 'bg-emerald-50 dark:bg-emerald-950/60 ring-1 ring-inset ring-emerald-400 dark:ring-emerald-600' : ''
                         }`}
                       >
                         <div className="inline-flex items-center justify-center gap-1">
@@ -279,7 +279,7 @@ export function BiddingHistory({
                                 e.stopPropagation();
                                 onInspectBod(slot.bod, slot.speler, slot.index);
                               }}
-                              className="w-3.5 h-3.5 rounded bg-slate-100 hover:bg-emerald-100 text-slate-500 hover:text-emerald-700 flex items-center justify-center text-[9px] font-bold cursor-pointer transition-colors"
+                              className="w-3.5 h-3.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center justify-center text-[9px] font-bold cursor-pointer transition-colors"
                               title="Biedinspector"
                             >
                               🔍
@@ -298,29 +298,29 @@ export function BiddingHistory({
 
       {/* Alerts & Uitleg Tray (WBF Law 40) */}
       {gealerteerdeBiedingen.length > 0 && (
-        <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-amber-900">
+        <div className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1.5 text-xs">
+          <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
             <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
               !
             </span>
             <span>Alerts &amp; Conventies (WBF Law 40)</span>
           </div>
-          <ul className="divide-y divide-amber-200/50 max-h-28 overflow-y-auto">
+          <ul className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-28 overflow-y-auto">
             {gealerteerdeBiedingen.map((item, idx) => (
               <li
                 key={idx}
-                className="py-1 flex flex-col gap-0.5 hover:bg-amber-100/50 rounded-md px-1 cursor-pointer transition-colors"
+                className="py-1 flex flex-col gap-0.5 hover:bg-amber-100/50 dark:hover:bg-amber-900/40 rounded-md px-1 cursor-pointer transition-colors"
                 onClick={() => handleBodClick(item)}
                 title="Klik voor bied-analyse"
               >
-                <div className="flex items-center justify-between font-semibold text-slate-800">
+                <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
                   <span className="font-mono">
-                    {formatteerBod(item.bod).tekst}
+                    {formatteerBod(item.bod, kaartSet).tekst}
                   </span>
-                  <span className="text-slate-500 text-[11px]">{item.speler}</span>
+                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">{item.speler}</span>
                 </div>
                 {item.bod.uitleg && (
-                  <div className="text-amber-900 text-[11px] italic">
+                  <div className="text-amber-900 dark:text-amber-200 text-[11px] italic">
                     {item.bod.uitleg}
                   </div>
                 )}

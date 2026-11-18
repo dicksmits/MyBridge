@@ -122,6 +122,7 @@ export interface GameTableProps {
   initialHuidigeSlag?: { speler: string; kaart: Card }[];
   initialResultaatGeopend?: boolean;
   initialLearningHintOpen?: boolean;
+  autoStartMetInitialBiedingen?: boolean;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -319,6 +320,7 @@ export function GameTable({
   initialHuidigeSlag,
   initialResultaatGeopend = false,
   initialLearningHintOpen = false,
+  autoStartMetInitialBiedingen = false,
 }: GameTableProps): ReactElement {
   const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
@@ -495,7 +497,10 @@ export function GameTable({
       return;
     }
 
-    if (!autoStartVeiling || (initialBiedingen.length > 0 && !engineResumeState)) {
+    if (
+      !autoStartVeiling ||
+      (initialBiedingen.length > 0 && !engineResumeState && !autoStartMetInitialBiedingen)
+    ) {
       return;
     }
 
@@ -796,9 +801,13 @@ export function GameTable({
         return;
       }
 
-      await tafel.startBiedfase(
-        engineResumeState?.fase === 'bidding' ? engineResumeState.biedverloop : undefined
-      );
+      const initieleCallsVoorStart =
+        engineResumeState?.fase === 'bidding'
+          ? engineResumeState.biedverloop
+          : autoStartMetInitialBiedingen && initialBiedingen.length > 0
+            ? converteerNaarBiedCalls(initialBiedingen, gever)
+            : undefined;
+      await tafel.startBiedfase(initieleCallsVoorStart);
       if (!isGeannuleerd && !tafel.isIngegooid && tafel.contract) {
         if (
           (tafel.leider === 'north' || tafel.leider === 'south') &&
@@ -833,6 +842,7 @@ export function GameTable({
     gever,
     mensPositie,
     autoStartVeiling,
+    autoStartMetInitialBiedingen,
     engineTable,
     initialBiedingen.length,
     engineResumeState,
@@ -1638,9 +1648,9 @@ export function GameTable({
 
   if (dealFout) {
     return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-xl space-y-3" role="alert">
-        <h3 className="text-sm font-bold text-red-900">Ongeldige kaartverdeling</h3>
-        <p className="text-xs text-red-700">{dealFout}</p>
+      <div className="p-6 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl space-y-3" role="alert">
+        <h3 className="text-sm font-bold text-red-900 dark:text-red-200">Ongeldige kaartverdeling</h3>
+        <p className="text-xs text-red-700 dark:text-red-300">{dealFout}</p>
         <button
           type="button"
           onClick={handleNieuwSpel}
@@ -1656,8 +1666,8 @@ export function GameTable({
   return (
     <div className="space-y-4">
       {/* Top Bar: Spelbediening en herstart */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
           {isSpelVoltooid && !veilingStatus.isRondgepast
             ? 'Spel Voltooid (WBF Law 77/78)'
             : veilingStatus.status.fase === 'bidding'
@@ -1674,7 +1684,7 @@ export function GameTable({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-xs cursor-pointer border ${
               isWedstrijdregels
                 ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 ring-2 ring-emerald-300/60'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
             title={
               isWedstrijdregels
@@ -1695,7 +1705,7 @@ export function GameTable({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
                 isHintOpen
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
-                  : 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-200'
+                  : 'bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-200 dark:hover:bg-amber-900/80'
               }`}
               title="Vraag een onderbouwde hint voor het huidige bod of de te spelen kaart"
             >
@@ -1714,8 +1724,8 @@ export function GameTable({
               onClick={handleUndo}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs border ${
                 kanUndo
-                  ? 'bg-white text-indigo-900 border-indigo-300 hover:bg-indigo-50 cursor-pointer'
-                  : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+                  ? 'bg-white dark:bg-slate-800 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 cursor-pointer'
+                  : 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-60'
               }`}
               title="Draai je laatste bod of gespeelde kaart terug (inclusief tussenliggende AI-acties)"
             >
@@ -1737,8 +1747,8 @@ export function GameTable({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border ${
                   preferences.inspectieModus === 'developer'
-                    ? 'bg-amber-500/10 text-amber-800 border-amber-300 hover:bg-amber-500/20'
-                    : 'bg-sky-500/10 text-sky-800 border-sky-300 hover:bg-sky-500/20'
+                    ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700 hover:bg-amber-500/20'
+                    : 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-700 hover:bg-sky-500/20'
                 }`}
                 title="Biedinspector openen"
               >
@@ -1757,7 +1767,7 @@ export function GameTable({
                   type="button"
                   data-testid="open-cardplay-inspector-btn"
                   onClick={() => setIsCardPlayInspectorOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border bg-emerald-500/10 text-emerald-900 border-emerald-300 hover:bg-emerald-500/20"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border bg-emerald-500/10 text-emerald-900 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-500/20"
                   title="Afspel Inspector openen"
                 >
                   <Search className="w-3.5 h-3.5" />
@@ -1774,10 +1784,10 @@ export function GameTable({
             type="button"
             data-testid="open-settings-btn"
             onClick={() => setIsSettingsOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
             title="Speler Voorkeuren & Sorteervolgorde"
           >
-            <Settings className="w-3.5 h-3.5 text-emerald-600" />
+            <Settings className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Voorkeuren</span>
           </button>
 
@@ -1786,7 +1796,7 @@ export function GameTable({
               type="button"
               data-testid="terug-naar-toernooi-btn"
               onClick={onTerugNaarToernooi}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors shadow-xs cursor-pointer"
             >
               <span>Terug naar toernooi</span>
             </button>
@@ -1795,7 +1805,7 @@ export function GameTable({
           <button
             type="button"
             onClick={handleNieuwSpel}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Nieuw Spel Herstarten</span>
@@ -2170,12 +2180,12 @@ export function GameTable({
           data-testid="claim-adjudication-banner"
           className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-xs shadow-md animate-in fade-in transition-colors ${
             claimMelding.isGoedgekeurd
-              ? 'bg-emerald-50 text-emerald-950 border-emerald-300'
-              : 'bg-amber-50 text-amber-950 border-amber-300'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 border-emerald-300 dark:border-emerald-700'
+              : 'bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-100 border-amber-300 dark:border-amber-700'
           }`}
         >
           <div className="flex items-center gap-2.5">
-            <Flag className={`w-5 h-5 shrink-0 ${claimMelding.isGoedgekeurd ? 'text-emerald-700' : 'text-amber-700'}`} />
+            <Flag className={`w-5 h-5 shrink-0 ${claimMelding.isGoedgekeurd ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`} />
             <div>
               <strong className="block text-sm font-bold">
                 {claimMelding.isGoedgekeurd ? 'Claim Goedgekeurd' : 'Claim Afgewezen'}
@@ -2187,7 +2197,7 @@ export function GameTable({
           <button
             type="button"
             onClick={() => setClaimMelding(null)}
-            className="px-3 py-1 bg-white border border-slate-300 rounded text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer shadow-2xs"
+            className="px-3 py-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer shadow-2xs"
           >
             Sluit
           </button>
@@ -2206,14 +2216,14 @@ export function GameTable({
 
       {/* Rondgepast Status (Pass Out conform Law 22) */}
       {veilingStatus.isRondgepast && (
-        <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-4 shadow-xs">
-          <div className="inline-block px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold uppercase tracking-wider">
+        <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-4 shadow-xs">
+          <div className="inline-block px-3 py-1 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-xs font-semibold uppercase tracking-wider">
             WBF Law 22: Passed Out
           </div>
-          <h3 className="text-lg font-bold text-slate-900">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
             Rondgepast (4x achtereenvolgens Pas)
           </h3>
-          <p className="text-sm text-slate-600 max-w-md mx-auto">
+          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
             Er is in deze veiling geen contract tot stand gekomen. Het spel is zonder score beëindigd.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">

@@ -1281,25 +1281,25 @@ export function ConventionManagerView({
     return (
       <div
         data-testid="convention-manager-view"
-        className="max-w-5xl mx-auto p-4 sm:p-6 bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800 space-y-6"
+        className="max-w-5xl mx-auto p-4 sm:p-6 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 space-y-6"
       >
         {/* Topbalk Overzicht: Titel + Paar-selectie Wij (NZ) / Zij (OW) + Importeer JSON */}
-        <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4 print:hidden">
+        <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 print:hidden">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-600/20 text-emerald-400 rounded-lg border border-emerald-500/30">
+            <div className="p-2 bg-emerald-100 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 rounded-lg border border-emerald-300 dark:border-emerald-500/30">
               <Settings2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-white">
+              <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                 {t('biedsysteem.overzichtTitel')}
               </h2>
-              <p className="text-xs text-slate-400">{t('biedsysteem.overzichtSubtitel')}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('biedsysteem.overzichtSubtitel')}</p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2 bg-slate-800/70 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
-              <label htmlFor="overview-select-nz" className="text-xs font-semibold text-slate-200 whitespace-nowrap">
+            <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5">
+              <label htmlFor="overview-select-nz" className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
                 {t('biedsysteem.onsSysteemNZ')}
               </label>
               <select
@@ -1307,7 +1307,7 @@ export function ConventionManagerView({
                 data-testid="select-systeem-nz"
                 value={systeemIdNZ}
                 onChange={(e) => handleKiesSysteemNZ(e.target.value)}
-                className="bg-slate-900 border border-slate-700 text-white text-xs rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
               >
                 {alleBeschikbareSystemen.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -1317,8 +1317,8 @@ export function ConventionManagerView({
               </select>
             </div>
 
-            <div className="flex items-center gap-2 bg-slate-800/70 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
-              <label htmlFor="overview-select-ow" className="text-xs font-semibold text-slate-200 whitespace-nowrap">
+            <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5">
+              <label htmlFor="overview-select-ow" className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
                 {t('biedsysteem.tegenpartijOW')}
               </label>
               <select
@@ -1326,7 +1326,7 @@ export function ConventionManagerView({
                 data-testid="select-systeem-ow"
                 value={systeemIdOW}
                 onChange={(e) => handleKiesSysteemOW(e.target.value)}
-                className="bg-slate-900 border border-slate-700 text-white text-xs rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
               >
                 {alleBeschikbareSystemen.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -1358,7 +1358,7 @@ export function ConventionManagerView({
               <button
                 type="button"
                 onClick={onSluiten}
-                className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
                 aria-label={t('algemeen.sluiten')}
               >
                 <X className="w-4 h-4" />
@@ -1370,16 +1370,16 @@ export function ConventionManagerView({
         {/* Universele Profiel & Voorkeuren Backup / Herstel balk (mybridge-profiel.json) */}
         <section
           data-testid="sectie-profiel-backup"
-          className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-800/50 border border-slate-700/70 rounded-xl px-4 py-3 print:hidden"
+          className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 rounded-xl px-4 py-3 print:hidden"
         >
-          <div className="flex items-start gap-2.5 text-xs text-slate-300">
-            <Database className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <div className="font-semibold text-white">
+              <div className="font-semibold text-slate-900 dark:text-white">
                 {t('biedsysteem.profielBackupTitel')}{' '}
-                <code className="text-emerald-300 font-normal">(mybridge-profiel.json)</code>
+                <code className="text-emerald-700 dark:text-emerald-300 font-normal">(mybridge-profiel.json)</code>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {t('biedsysteem.profielBackupUitleg')}
               </p>
             </div>
@@ -1391,7 +1391,7 @@ export function ConventionManagerView({
               data-testid="btn-exporteer-volledig-profiel"
               onClick={handleExporteerVolledigProfiel}
               title="Sla een backupbestand (mybridge-profiel.json) op met al je eigen biedsystemen en voorkeuren"
-              className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               {t('biedsysteem.exporteerVolledigProfielKnop')}
@@ -1406,7 +1406,7 @@ export function ConventionManagerView({
                   e.target.value === 'overschrijven' ? 'overschrijven' : 'samenvoegen'
                 )
               }
-              className="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               <option value="samenvoegen">{t('biedsysteem.herstelModusSamenvoegen')}</option>
               <option value="overschrijven">{t('biedsysteem.herstelModusOverschrijven')}</option>
@@ -1425,7 +1425,7 @@ export function ConventionManagerView({
               data-testid="btn-herstel-volledig-profiel"
               onClick={() => profielFileInputRef.current?.click()}
               title="Kies een eerder opgeslagen backupbestand (mybridge-profiel.json) om systemen en voorkeuren terug te zetten"
-              className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               {t('biedsysteem.herstelVolledigProfielKnop')}
@@ -1438,16 +1438,16 @@ export function ConventionManagerView({
           <div
             data-testid="import-foutmelding"
             role="alert"
-            className="p-3.5 rounded-xl bg-red-950/60 border border-red-700/60 text-red-200 text-xs flex items-start justify-between gap-3 print:hidden"
+            className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-700/60 text-red-800 dark:text-red-200 text-xs flex items-start justify-between gap-3 print:hidden"
           >
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
               <span>{importFout}</span>
             </div>
             <button
               type="button"
               onClick={() => setImportFout(null)}
-              className="text-red-300 hover:text-white cursor-pointer"
+              className="text-red-700 dark:text-red-300 hover:text-red-900 dark:hover:text-white cursor-pointer"
               aria-label={t('algemeen.sluiten')}
             >
               <X className="w-4 h-4" />
@@ -1458,13 +1458,13 @@ export function ConventionManagerView({
         {actieMelding && (
           <div
             data-testid="actie-melding"
-            className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-emerald-200 text-xs flex items-center justify-between print:hidden"
+            className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between print:hidden"
           >
             <span>{actieMelding}</span>
             <button
               type="button"
               onClick={() => setActieMelding(null)}
-              className="text-emerald-300 hover:text-white cursor-pointer"
+              className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-white cursor-pointer"
               aria-label={t('algemeen.sluiten')}
             >
               <X className="w-4 h-4" />
@@ -1501,7 +1501,7 @@ export function ConventionManagerView({
               <article
                 key={profiel.id}
                 data-testid={`systeem-overzicht-kaart-${profiel.id}`}
-                className="bg-slate-800/55 border border-slate-700/70 rounded-xl p-3.5 sm:p-4 space-y-2.5"
+                className="bg-slate-50 dark:bg-slate-800/55 border border-slate-200 dark:border-slate-700/70 rounded-xl p-3.5 sm:p-4 space-y-2.5"
               >
                 <div
                   data-testid={`systeem-kaart-kop-${profiel.id}`}
@@ -1509,14 +1509,14 @@ export function ConventionManagerView({
                 >
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-bold text-white tracking-tight">
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                         {profiel.naam}
                       </h3>
                       <span
                         className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
                           isStandaard
-                            ? 'bg-slate-900 text-slate-300 border-slate-700'
-                            : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60'
+                            ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                            : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/60'
                         }`}
                       >
                         {isStandaard
@@ -1524,13 +1524,13 @@ export function ConventionManagerView({
                           : t('biedsysteem.eigenBadge')}
                       </span>
                       {(actiefVoorNZ || actiefVoorOW) && (
-                        <span className="text-[11px] font-medium text-emerald-300">
+                        <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                           · {[actiefVoorNZ ? t('biedsysteem.kortNZ') : null, actiefVoorOW ? t('biedsysteem.kortOW') : null].filter(Boolean).join(' & ')}
                         </span>
                       )}
                     </div>
                     {profiel.beschrijving && (
-                      <p className="text-xs text-slate-300 leading-snug">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                         {resolveBiedTekst(profiel.beschrijving, taal)}
                       </p>
                     )}
@@ -1552,7 +1552,7 @@ export function ConventionManagerView({
                       type="button"
                       data-testid={`btn-open-systeem-${profiel.id}`}
                       onClick={() => handleOpenSysteemDetail(profiel)}
-                      className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                      className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <FolderOpen className="w-3.5 h-3.5" />
                       {t('biedsysteem.openSysteemKnop')}
@@ -1561,22 +1561,22 @@ export function ConventionManagerView({
                 </div>
 
                 {/* Hoofdkarakteristiek-strook */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5 pt-2.5 border-t border-slate-700/50 text-xs tabular-nums">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5 pt-2.5 border-t border-slate-200 dark:border-slate-700/50 text-xs tabular-nums">
                   <div>
-                    <span className="text-slate-400 block">{t('biedsysteem.saBereik')}</span>
-                    <span className="font-semibold text-white">{kar.saBereik}</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">{t('biedsysteem.saBereik')}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{kar.saBereik}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">{t('biedsysteem.hogeKleuren')}</span>
-                    <span className="font-semibold text-white">{kar.hogeKleuren}</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">{t('biedsysteem.hogeKleuren')}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{kar.hogeKleuren}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">{t('biedsysteem.tweeOpeningen')}</span>
-                    <span className="font-semibold text-white">{kar.tweeOpeningen}</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">{t('biedsysteem.tweeOpeningen')}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{kar.tweeOpeningen}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">{t('biedsysteem.conventiesLabel')}</span>
-                    <span className="font-semibold text-slate-200">
+                    <span className="text-slate-500 dark:text-slate-400 block">{t('biedsysteem.conventiesLabel')}</span>
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">
                       {kar.belangrijksteConventies.slice(0, 4).join(' · ') || '—'}
                     </span>
                   </div>
@@ -1585,13 +1585,13 @@ export function ConventionManagerView({
                 {/* Secundaire actieknoppen (PDF, Kloon, JSON, Verwijder) */}
                 <div
                   data-testid={`systeem-kaart-actiebalk-${profiel.id}`}
-                  className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-700/40"
+                  className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-200 dark:border-slate-700/40"
                 >
                   <button
                     type="button"
                     data-testid={`btn-pdf-kort-${profiel.id}`}
                     onClick={() => handleOpenPdfVoorSysteem(profiel, 'kort')}
-                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-2.5 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <FileText className="w-3 h-3" />
                     {t('biedsysteem.korteSysteemkaartPdfKnop')}
@@ -1601,7 +1601,7 @@ export function ConventionManagerView({
                     type="button"
                     data-testid={`btn-pdf-systeem-${profiel.id}`}
                     onClick={() => handleOpenPdfVoorSysteem(profiel, 'uitgebreid')}
-                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-2.5 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <FileText className="w-3 h-3" />
                     {t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}
@@ -1614,7 +1614,7 @@ export function ConventionManagerView({
                       setKloonNaam(`${profiel.naam} (Kopie)`);
                       setKloonDoelId((prev) => (prev === profiel.id ? null : profiel.id));
                     }}
-                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-2.5 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <Copy className="w-3 h-3" />
                     {t('biedsysteem.kloonKnop')}
@@ -1624,7 +1624,7 @@ export function ConventionManagerView({
                     type="button"
                     data-testid={`btn-exporteer-systeem-${profiel.id}`}
                     onClick={() => handleExporteerVoorId(profiel.id, profiel.naam)}
-                    className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-2.5 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <Download className="w-3 h-3" />
                     {t('biedsysteem.exporteerJsonKnop')}
@@ -1636,7 +1636,7 @@ export function ConventionManagerView({
                       type="button"
                       data-testid={`btn-verwijder-systeem-${profiel.id}`}
                       onClick={() => setBevestigVerwijderId(profiel.id)}
-                      className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-red-950/70 text-red-300 border border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="px-2.5 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/70 text-red-600 dark:text-red-300 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       aria-label={`${t('biedsysteem.verwijderSysteemKnop')} ${profiel.naam}`}
                     >
                       <Trash2 className="w-3 h-3" />
@@ -1647,12 +1647,12 @@ export function ConventionManagerView({
 
                 {/* Inline kloon-invoer */}
                 {kloonDoelId === profiel.id && (
-                  <div className="pt-3 border-t border-slate-700/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-700/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <input
                       type="text"
                       value={kloonNaam}
                       onChange={(e) => setKloonNaam(e.target.value)}
-                      className="flex-1 bg-slate-950 border border-slate-700 text-white text-xs rounded-lg px-3 py-2"
+                      className="flex-1 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-3 py-2"
                     />
                     <button
                       type="button"
@@ -1664,7 +1664,7 @@ export function ConventionManagerView({
                     <button
                       type="button"
                       onClick={() => setKloonDoelId(null)}
-                      className="px-3 py-2 text-xs bg-slate-900 text-slate-300 border border-slate-700 rounded-lg cursor-pointer whitespace-nowrap"
+                      className="px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg cursor-pointer whitespace-nowrap"
                     >
                       {t('algemeen.annuleren')}
                     </button>
@@ -1675,7 +1675,7 @@ export function ConventionManagerView({
                 {!isStandaard && bevestigVerwijderId === profiel.id && (
                   <div
                     data-testid={`bevestig-verwijderen-${profiel.id}`}
-                    className="pt-3 border-t border-red-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-red-200"
+                    className="pt-3 border-t border-red-200 dark:border-red-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-red-700 dark:text-red-200"
                   >
                     <span>
                       {t('biedsysteem.bevestigVerwijderenVraag', { naam: profiel.naam })}
@@ -1685,14 +1685,14 @@ export function ConventionManagerView({
                         type="button"
                         data-testid={`btn-bevestig-verwijderen-${profiel.id}`}
                         onClick={() => handleVerwijderMetFallback(profiel.id)}
-                        className="px-3 py-1.5 bg-red-700 hover:bg-red-600 text-white font-semibold rounded-lg cursor-pointer whitespace-nowrap"
+                        className="px-3 py-1.5 bg-red-600 dark:bg-red-700 hover:bg-red-500 dark:hover:bg-red-600 text-white font-semibold rounded-lg cursor-pointer whitespace-nowrap"
                       >
                         {t('algemeen.bevestigen')}
                       </button>
                       <button
                         type="button"
                         onClick={() => setBevestigVerwijderId(null)}
-                        className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-lg cursor-pointer whitespace-nowrap"
+                        className="px-3 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg cursor-pointer whitespace-nowrap"
                       >
                         {t('algemeen.annuleren')}
                       </button>
@@ -1717,7 +1717,7 @@ export function ConventionManagerView({
                   data-testid="sectie-internationale-systemen"
                   className="space-y-3 pt-2 print:hidden"
                 >
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {t('biedsysteem.overigeInternationaleSystemen')}
                   </h3>
                   <div className="grid grid-cols-1 gap-4">
@@ -1739,10 +1739,10 @@ export function ConventionManagerView({
     return (
       <div
         data-testid="convention-manager-view"
-        className="max-w-5xl mx-auto p-4 sm:p-6 bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800 space-y-5"
+        className="max-w-5xl mx-auto p-4 sm:p-6 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 space-y-5"
       >
         {/* Detailscherm Header */}
-        <header className="space-y-4 border-b border-slate-800 pb-4 print:hidden">
+        <header className="space-y-4 border-b border-slate-200 dark:border-slate-800 pb-4 print:hidden">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
@@ -1751,7 +1751,7 @@ export function ConventionManagerView({
                 setToonPrintWeergave(false);
                 setWeergave('overzicht');
               }}
-              className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               {t('biedsysteem.terugNaarOverzicht')}
@@ -1765,7 +1765,7 @@ export function ConventionManagerView({
                   setPdfVariant('kort');
                   setToonPrintWeergave(true);
                 }}
-                className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-3.5 h-3.5" />
                 {t('biedsysteem.korteSysteemkaartPdfKnop')}
@@ -1777,7 +1777,7 @@ export function ConventionManagerView({
                   setPdfVariant('uitgebreid');
                   setToonPrintWeergave(true);
                 }}
-                className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-3.5 h-3.5" />
                 {t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}
@@ -1795,7 +1795,7 @@ export function ConventionManagerView({
                 type="button"
                 data-testid="btn-exporteer-json"
                 onClick={() => handleExporteerVoorId(jsonSysteem.id, jsonSysteem.naam)}
-                className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
                 {t('biedsysteem.exporteerJsonKnop')}
@@ -1806,7 +1806,7 @@ export function ConventionManagerView({
                     type="button"
                     data-testid="btn-herstel-standaard"
                     onClick={handleHerstelStandaard}
-                    className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     {t('algemeen.herstellen')}
@@ -1815,7 +1815,7 @@ export function ConventionManagerView({
                     type="button"
                     data-testid={`btn-verwijder-systeem-${jsonSysteem.id}`}
                     onClick={() => setBevestigVerwijderId(jsonSysteem.id)}
-                    className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-red-950/70 text-red-300 border border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/70 text-red-600 dark:text-red-300 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     {t('biedsysteem.verwijderSysteemKnop')}
@@ -1826,20 +1826,20 @@ export function ConventionManagerView({
           </div>
 
           {!isStandaardSysteem && bevestigVerwijderId === jsonSysteem.id && (
-            <div className="p-3 rounded-lg bg-red-950/50 border border-red-800/60 flex items-center justify-between gap-2 text-xs text-red-200">
+            <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 flex items-center justify-between gap-2 text-xs text-red-800 dark:text-red-200">
               <span>{t('biedsysteem.bevestigVerwijderenVraag', { naam: jsonSysteem.naam })}</span>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleVerwijderMetFallback(jsonSysteem.id)}
-                  className="px-3 py-1 bg-red-700 hover:bg-red-600 text-white font-semibold rounded cursor-pointer"
+                  className="px-3 py-1 bg-red-600 dark:bg-red-700 hover:bg-red-500 dark:hover:bg-red-600 text-white font-semibold rounded cursor-pointer"
                 >
                   {t('algemeen.bevestigen')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setBevestigVerwijderId(null)}
-                  className="px-3 py-1 bg-slate-900 text-slate-300 border border-slate-700 rounded cursor-pointer"
+                  className="px-3 py-1 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded cursor-pointer"
                 >
                   {t('algemeen.annuleren')}
                 </button>
@@ -1852,15 +1852,15 @@ export function ConventionManagerView({
             <div className="space-y-1.5 flex-1">
               {isStandaardSysteem ? (
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-xl font-bold text-white">{jsonSysteem.naam}</h2>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">{jsonSysteem.naam}</h2>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
                     {t('biedsysteem.standaardBadge')}
                   </span>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="flex-1 min-w-[220px]">
-                    <span className="text-[11px] text-slate-400 block mb-1">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-1">
                       {t('biedsysteem.systeemNaamLabel')}
                     </span>
                     <input
@@ -1868,7 +1868,7 @@ export function ConventionManagerView({
                       data-testid="input-systeem-naam"
                       value={bewerkSysteemNaam}
                       onChange={(e) => setBewerkSysteemNaam(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white"
+                      className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-900 dark:text-white"
                     />
                   </label>
                   <button
@@ -1882,15 +1882,15 @@ export function ConventionManagerView({
                 </div>
               )}
               {jsonSysteem.beschrijving && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {resolveBiedTekst(jsonSysteem.beschrijving, taal)}
                 </p>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums text-slate-300 bg-slate-800/60 border border-slate-700/60 rounded-lg px-3.5 py-2">
+            <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-lg px-3.5 py-2">
               <span>
-                <strong className="text-white">{detailKarakteristiek.saBereik}</strong>
+                <strong className="text-slate-900 dark:text-white">{detailKarakteristiek.saBereik}</strong>
               </span>
               <span>· {detailKarakteristiek.hogeKleuren}</span>
               <span>· {t('biedsysteem.aantalRegels', { aantal: detailKarakteristiek.actieveRegelsAantal })}</span>
@@ -1903,7 +1903,7 @@ export function ConventionManagerView({
           <div
             data-testid="import-foutmelding"
             role="alert"
-            className="p-3.5 rounded-xl bg-red-950/60 border border-red-700/60 text-red-200 text-xs flex items-center justify-between gap-3 print:hidden"
+            className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-700/60 text-red-800 dark:text-red-200 text-xs flex items-center justify-between gap-3 print:hidden"
           >
             <span>{importFout}</span>
             <button type="button" onClick={() => setImportFout(null)} className="cursor-pointer">
@@ -1915,7 +1915,7 @@ export function ConventionManagerView({
         {actieMelding && (
           <div
             data-testid="actie-melding"
-            className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-emerald-200 text-xs flex items-center justify-between print:hidden"
+            className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between print:hidden"
           >
             <span>{actieMelding}</span>
             <button type="button" onClick={() => setActieMelding(null)} className="cursor-pointer">
@@ -1928,11 +1928,11 @@ export function ConventionManagerView({
           <div
             data-testid="systeem-conflict-waarschuwing"
             role="alert"
-            className="p-3.5 rounded-xl bg-amber-950/50 border border-amber-600/50 space-y-1 text-xs text-amber-100 print:hidden"
+            className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-600/50 space-y-1 text-xs text-amber-900 dark:text-amber-100 print:hidden"
           >
             {conflicten.map((c) => (
               <div key={c.id}>
-                <strong className="text-amber-200">{c.titel}:</strong> {c.uitleg}
+                <strong className="text-amber-950 dark:text-amber-200">{c.titel}:</strong> {c.uitleg}
               </div>
             ))}
           </div>
@@ -1954,66 +1954,66 @@ export function ConventionManagerView({
           <div className="space-y-4 print:hidden">
             <section
               data-testid="vast-systeem-samenvatting"
-              className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 text-xs"
+              className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 text-xs"
             >
-              <div className="border-b border-slate-700/60 pb-2.5">
-                <h3 className="text-sm font-bold text-white">
+              <div className="border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t('biedsysteem.vasteSamenvattingTitel')}
                 </h3>
-                <p className="text-slate-400">
+                <p className="text-slate-500 dark:text-slate-400">
                   {resolveBiedTekst(jsonSysteem.beschrijving, taal)}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
-                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.saBereik')}</span>
-                  <span className="font-semibold text-white">{detailKarakteristiek.saBereik}</span>
+                <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t('biedsysteem.saBereik')}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{detailKarakteristiek.saBereik}</span>
                 </div>
-                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.hogeKleuren')}</span>
-                  <span className="font-semibold text-white">{detailKarakteristiek.hogeKleuren}</span>
+                <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t('biedsysteem.hogeKleuren')}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{detailKarakteristiek.hogeKleuren}</span>
                 </div>
-                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.tweeOpeningen')}</span>
-                  <span className="font-semibold text-white">{detailKarakteristiek.tweeOpeningen}</span>
+                <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t('biedsysteem.tweeOpeningen')}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{detailKarakteristiek.tweeOpeningen}</span>
                 </div>
-                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
-                  <span className="text-slate-400 block mb-0.5">{t('biedsysteem.conventiesLabel')}</span>
-                  <span className="font-semibold text-slate-200">
+                <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                  <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t('biedsysteem.conventiesLabel')}</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
                     {detailKarakteristiek.belangrijksteConventies.slice(0, 5).join(' · ') || '—'}
                   </span>
                 </div>
               </div>
 
-              <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-3.5 space-y-2">
-                <h4 className="font-semibold text-slate-200">
+              <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 space-y-2">
+                <h4 className="font-semibold text-slate-800 dark:text-slate-200">
                   {t('systeemkaart.hoofdstuk6Titel')}
                 </h4>
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[11px]">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
-                    <dd className="text-slate-100 font-medium text-right">{leadsForm.uitkomstTegenKleur}</dd>
+                    <dt className="text-slate-500 dark:text-slate-400">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
+                    <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">{leadsForm.uitkomstTegenKleur}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">{t('systeemkaart.uitkomstTegenSA')}:</dt>
-                    <dd className="text-slate-100 font-medium text-right">{leadsForm.uitkomstTegenSA}</dd>
+                    <dt className="text-slate-500 dark:text-slate-400">{t('systeemkaart.uitkomstTegenSA')}:</dt>
+                    <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">{leadsForm.uitkomstTegenSA}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">{t('systeemkaart.aanloopSignaal')}:</dt>
-                    <dd className="text-slate-100 font-medium text-right">{leadsForm.aanloopSignaal}</dd>
+                    <dt className="text-slate-500 dark:text-slate-400">{t('systeemkaart.aanloopSignaal')}:</dt>
+                    <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">{leadsForm.aanloopSignaal}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">{t('systeemkaart.afwerpSignaal')}:</dt>
-                    <dd className="text-slate-100 font-medium text-right">{leadsForm.afwerpSignaal}</dd>
+                    <dt className="text-slate-500 dark:text-slate-400">{t('systeemkaart.afwerpSignaal')}:</dt>
+                    <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">{leadsForm.afwerpSignaal}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">{t('systeemkaart.tellenSignaal')}:</dt>
-                    <dd className="text-slate-100 font-medium text-right">{leadsForm.tellenSignaal}</dd>
+                    <dt className="text-slate-500 dark:text-slate-400">{t('systeemkaart.tellenSignaal')}:</dt>
+                    <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">{leadsForm.tellenSignaal}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">Smith-echo tegen SA:</dt>
-                    <dd className="text-slate-100 font-medium text-right">
+                    <dt className="text-slate-500 dark:text-slate-400">Smith-echo tegen SA:</dt>
+                    <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">
                       {leadsForm.smithEcho ? t('algemeen.ja') : t('algemeen.nee')}
                     </dd>
                   </div>
@@ -2024,9 +2024,9 @@ export function ConventionManagerView({
             {/* Uitsluitend expliciet vrijgegeven systeem-varianten */}
             <section
               data-testid="vaste-systeem-varianten"
-              className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-3 text-xs"
+              className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-3 text-xs"
             >
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {t('biedsysteem.vrijgegevenVariantenTitel')}
               </h3>
               {(() => {
@@ -2045,12 +2045,12 @@ export function ConventionManagerView({
                 return (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {heeft1SA1517 && (
-                      <label className="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
+                      <label className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
                         <div>
-                          <span className="font-semibold text-white block">
+                          <span className="font-semibold text-slate-900 dark:text-white block">
                             {t('biedsysteem.eenSaVijfKaartHoogLabel')}
                           </span>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
                             1SA (15–17 HCP) ook met 5-kaart ♥ of ♠ openen
                           </span>
                         </div>
@@ -2064,7 +2064,7 @@ export function ConventionManagerView({
                               e.target.value
                             )
                           }
-                          className="bg-slate-950 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 cursor-pointer"
+                          className="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-2.5 py-1.5 cursor-pointer"
                         >
                           <option value="ja">{t('biedsysteem.welToegestaan')}</option>
                           <option value="nee">{t('biedsysteem.nietToegestaan')}</option>
@@ -2073,12 +2073,12 @@ export function ConventionManagerView({
                     )}
 
                     {heeftRkcb && (
-                      <label className="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
+                      <label className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
                         <div>
-                          <span className="font-semibold text-white block">
+                          <span className="font-semibold text-slate-900 dark:text-white block">
                             RKCB 4SA Antwoordschema
                           </span>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
                             5♣/5♦ antwoordvolgorde (1430 of 3041)
                           </span>
                         </div>
@@ -2088,7 +2088,7 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             handleWisselFamilieOptie('rkcb', 'variant', e.target.value)
                           }
-                          className="bg-slate-950 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 cursor-pointer"
+                          className="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-2.5 py-1.5 cursor-pointer"
                         >
                           <option value="1430">1430</option>
                           <option value="3041">3041</option>
@@ -2097,7 +2097,7 @@ export function ConventionManagerView({
                     )}
 
                     {!heeft1SA1517 && !heeftRkcb && (
-                      <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3 text-slate-300 md:col-span-2">
+                      <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-slate-700 dark:text-slate-300 md:col-span-2">
                         Dit standaardsysteem gebruikt vaste basisafspraken (zoals 1SA {detailKarakteristiek.saBereik} en {detailKarakteristiek.hogeKleuren}). Kloon het systeem om varianten en conventies aan te passen.
                       </div>
                     )}
@@ -2109,13 +2109,13 @@ export function ConventionManagerView({
             {/* Duidelijke oproep om te klonen */}
             <div
               data-testid="standaard-systeem-melding"
-              className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
             >
-              <div className="text-slate-200">
-                <strong className="font-semibold text-white">
+              <div className="text-slate-700 dark:text-slate-200">
+                <strong className="font-semibold text-slate-900 dark:text-white">
                   {t('biedsysteem.alleenLezenEditorTitel')}
                 </strong>
-                <p className="text-slate-400 mt-0.5">
+                <p className="text-slate-500 dark:text-slate-400 mt-0.5">
                   {t('biedsysteem.alleenLezenEditorMelding')}
                 </p>
               </div>
@@ -2138,7 +2138,7 @@ export function ConventionManagerView({
         <nav
           role="tablist"
           aria-label={t('biedsysteem.systeemkaart')}
-          className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3 print:hidden"
+          className="flex flex-wrap gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-3 print:hidden"
         >
           {SYSTEEMKAART_HOOFDSTUKKEN.map((h) => {
             const actief = actieveDetailTab === h.id;
@@ -2153,7 +2153,7 @@ export function ConventionManagerView({
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   actief
                     ? 'bg-emerald-600 text-white font-semibold'
-                    : 'bg-slate-800/70 hover:bg-slate-800 text-slate-300 border border-slate-700/60'
+                    : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
                 }`}
               >
                 {h.nummer}. {t(h.titelSleutel)}
@@ -2169,7 +2169,7 @@ export function ConventionManagerView({
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               actieveDetailTab === 'editor'
                 ? 'bg-emerald-600 text-white font-semibold'
-                : 'bg-slate-800/70 hover:bg-slate-800 text-slate-300 border border-slate-700/60'
+                : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
@@ -2189,81 +2189,81 @@ export function ConventionManagerView({
               }
             />
           ) : actieveDetailTab === 'uitkomen-signaleren' ? (
-            <div className="bg-slate-800/45 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 text-xs">
-              <div className="border-b border-slate-700/60 pb-2.5">
-                <h3 className="text-sm font-bold text-white">
+            <div className="bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 text-xs">
+              <div className="border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   6. {t('systeemkaart.hoofdstuk6Titel')}
                 </h3>
-                <p className="text-slate-400">{t('systeemkaart.hoofdstuk6Subtitel')}</p>
+                <p className="text-slate-500 dark:text-slate-400">{t('systeemkaart.hoofdstuk6Subtitel')}</p>
               </div>
 
               {isStandaardSysteem ? (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                    <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400">{t('systeemkaart.uitkomstTegenKleur')}</span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                        <span className="text-slate-500 dark:text-slate-400">{t('systeemkaart.uitkomstTegenKleur')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono">
                           {leadsForm.uitkomstKleurStijl ?? '4e-van-boven'}
                         </span>
                       </div>
-                      <dd className="font-semibold text-white">{leadsForm.uitkomstTegenKleur}</dd>
+                      <dd className="font-semibold text-slate-900 dark:text-white">{leadsForm.uitkomstTegenKleur}</dd>
                     </div>
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                    <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400">{t('systeemkaart.uitkomstTegenSA')}</span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                        <span className="text-slate-500 dark:text-slate-400">{t('systeemkaart.uitkomstTegenSA')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono">
                           {leadsForm.uitkomstSAStijl ?? '4e-van-boven'}
                         </span>
                       </div>
-                      <dd className="font-semibold text-white">{leadsForm.uitkomstTegenSA}</dd>
+                      <dd className="font-semibold text-slate-900 dark:text-white">{leadsForm.uitkomstTegenSA}</dd>
                     </div>
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                    <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400">{t('systeemkaart.aanloopSignaal')}</span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                        <span className="text-slate-500 dark:text-slate-400">{t('systeemkaart.aanloopSignaal')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono">
                           {leadsForm.aanloopStijl ?? 'hoog-aan'}
                         </span>
                       </div>
-                      <dd className="font-semibold text-white">{leadsForm.aanloopSignaal}</dd>
+                      <dd className="font-semibold text-slate-900 dark:text-white">{leadsForm.aanloopSignaal}</dd>
                     </div>
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                    <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400">{t('systeemkaart.afwerpSignaal')}</span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                        <span className="text-slate-500 dark:text-slate-400">{t('systeemkaart.afwerpSignaal')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono">
                           {leadsForm.afwerpStijl ?? 'hoog-aan'}
                         </span>
                       </div>
-                      <dd className="font-semibold text-white">{leadsForm.afwerpSignaal}</dd>
+                      <dd className="font-semibold text-slate-900 dark:text-white">{leadsForm.afwerpSignaal}</dd>
                     </div>
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                    <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400">{t('systeemkaart.tellenSignaal')}</span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-[11px] font-mono">
+                        <span className="text-slate-500 dark:text-slate-400">{t('systeemkaart.tellenSignaal')}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono">
                           {leadsForm.tellenStijl ?? 'hoog-even'}
                         </span>
                       </div>
-                      <dd className="font-semibold text-white">{leadsForm.tellenSignaal}</dd>
+                      <dd className="font-semibold text-slate-900 dark:text-white">{leadsForm.tellenSignaal}</dd>
                     </div>
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                    <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400">Lavinthal bij introever</span>
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.lavinthalBijAftroever ? 'bg-emerald-950/80 border border-emerald-700/40 text-emerald-300' : 'bg-slate-800 border border-slate-700 text-slate-400'}`}>
+                        <span className="text-slate-500 dark:text-slate-400">Lavinthal bij introever</span>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.lavinthalBijAftroever ? 'bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400'}`}>
                           {leadsForm.lavinthalBijAftroever ? 'Actief' : 'Niet ingesteld'}
                         </span>
                       </div>
-                      <dd className="font-semibold text-white">
+                      <dd className="font-semibold text-slate-900 dark:text-white">
                         {leadsForm.lavinthalBijAftroever ? 'Kleurpreferentie bij aftroever partner' : 'Geen vaste aftroef-kleurpreferentie'}
                       </dd>
                     </div>
-                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                    <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400">Smith-echo tegen SA</span>
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.smithEcho ? 'bg-emerald-950/80 border border-emerald-700/40 text-emerald-300' : 'bg-slate-800 border border-slate-700 text-slate-400'}`}>
+                        <span className="text-slate-500 dark:text-slate-400">Smith-echo tegen SA</span>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.smithEcho ? 'bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400'}`}>
                           {leadsForm.smithEcho ? 'Actief' : 'Niet ingesteld'}
                         </span>
                       </div>
-                      <dd className="font-semibold text-white">
+                      <dd className="font-semibold text-slate-900 dark:text-white">
                         {leadsForm.smithEcho ? 'Hoog = positief voor uitkomstkleur op leider’s werkkleur' : 'Geen Smith-echo'}
                       </dd>
                     </div>
@@ -2288,7 +2288,7 @@ export function ConventionManagerView({
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="block">
-                      <span className="text-slate-300 block mb-1 font-medium">
+                      <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
                         Uitkomststijl troefcontract (kleur)
                       </span>
                       <select
@@ -2297,7 +2297,7 @@ export function ConventionManagerView({
                         onChange={(e) =>
                           updateGestructureerdVeld('uitkomstKleurStijl', e.target.value as UitkomstKleurStijl)
                         }
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                        className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
                         <option value="4e-van-boven">4e van boven</option>
                         <option value="1-3-5">1e / 3e / 5e (oneven-aanmoedigend)</option>
@@ -2306,7 +2306,7 @@ export function ConventionManagerView({
                     </label>
 
                     <label className="block">
-                      <span className="text-slate-300 block mb-1 font-medium">
+                      <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
                         Honneurs tegen troef (A/H afspraak)
                       </span>
                       <select
@@ -2315,7 +2315,7 @@ export function ConventionManagerView({
                         onChange={(e) =>
                           updateGestructureerdVeld('ahTegenKleur', e.target.value as AhTegenKleurStijl)
                         }
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                        className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
                         <option value="aas-van-ah">Aas van AH (vraagt aan/af signaal)</option>
                         <option value="heer-van-ah">Heer van AH (standaard Acol)</option>
@@ -2324,7 +2324,7 @@ export function ConventionManagerView({
                     </label>
 
                     <label className="block">
-                      <span className="text-slate-300 block mb-1 font-medium">
+                      <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
                         Uitkomststijl SA-contract
                       </span>
                       <select
@@ -2333,7 +2333,7 @@ export function ConventionManagerView({
                         onChange={(e) =>
                           updateGestructureerdVeld('uitkomstSAStijl', e.target.value as UitkomstSAStijl)
                         }
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                        className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
                         <option value="4e-van-boven">4e van boven</option>
                         <option value="kleintje-plaatje-2e-slecht">Kleintje plaatje, 2e van slechte kleur</option>
@@ -2342,7 +2342,7 @@ export function ConventionManagerView({
                     </label>
 
                     <label className="block">
-                      <span className="text-slate-300 block mb-1 font-medium">
+                      <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
                         Aanloopsignaal (bij partners uitkomst)
                       </span>
                       <select
@@ -2351,7 +2351,7 @@ export function ConventionManagerView({
                         onChange={(e) =>
                           updateGestructureerdVeld('aanloopStijl', e.target.value as AanloopStijl)
                         }
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                        className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
                         <option value="hoog-aan">Hoog-laag = aanmoedigend (standaard)</option>
                         <option value="laag-aan">Laag-hoog = aanmoedigend / Omgekeerd (Bridge TV)</option>
@@ -2361,7 +2361,7 @@ export function ConventionManagerView({
                     </label>
 
                     <label className="block">
-                      <span className="text-slate-300 block mb-1 font-medium">
+                      <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
                         Afwerpsignaal (eerste afgooi)
                       </span>
                       <select
@@ -2370,7 +2370,7 @@ export function ConventionManagerView({
                         onChange={(e) =>
                           updateGestructureerdVeld('afwerpStijl', e.target.value as AfwerpStijl)
                         }
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                        className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
                         <option value="hoog-aan">Hoog = aan, Laag = af (standaard)</option>
                         <option value="laag-aan">Laag = aan, Hoog = af / Omgekeerd (Bridge TV)</option>
@@ -2381,7 +2381,7 @@ export function ConventionManagerView({
                     </label>
 
                     <label className="block">
-                      <span className="text-slate-300 block mb-1 font-medium">
+                      <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
                         Telsignaal (lengte aangeven)
                       </span>
                       <select
@@ -2390,14 +2390,14 @@ export function ConventionManagerView({
                         onChange={(e) =>
                           updateGestructureerdVeld('tellenStijl', e.target.value as TellenStijl)
                         }
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                        className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
                         <option value="hoog-even">Hoog-laag = even aantal (standaard)</option>
                         <option value="laag-even">Laag-hoog = even aantal / Omgekeerd (Bridge TV)</option>
                       </select>
                     </label>
 
-                    <div className="sm:col-span-2 bg-slate-900/60 border border-slate-800 rounded-lg p-3 space-y-2">
+                    <div className="sm:col-span-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-2">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
@@ -2406,9 +2406,9 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             updateGestructureerdVeld('lavinthalBijAftroever', e.target.checked)
                           }
-                          className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-400"
+                          className="rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-400"
                         />
-                        <span className="text-slate-200 font-medium">
+                        <span className="text-slate-800 dark:text-slate-200 font-medium">
                           Lavinthal bij aftroever (kleurpreferentie bij geven van introever door partner)
                         </span>
                       </label>
@@ -2420,22 +2420,22 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             updateGestructureerdVeld('smithEcho', e.target.checked)
                           }
-                          className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-400"
+                          className="rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-400"
                         />
-                        <span className="text-slate-200 font-medium">
+                        <span className="text-slate-800 dark:text-slate-200 font-medium">
                           Smith-echo tegen Sans Atout (hoog op leider’s werkkleur moedigt uitkomstkleur uit slag 1 aan)
                         </span>
                       </label>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-700/60">
-                    <h4 className="text-xs font-semibold text-slate-300 mb-2">
+                  <div className="pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                    <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
                       Systeemkaart-tekst (automatisch gegenereerd, direct aanpasbaar)
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <label className="block">
-                        <span className="text-slate-400 block mb-1">
+                        <span className="text-slate-500 dark:text-slate-400 block mb-1">
                           {t('systeemkaart.uitkomstTegenKleur')}
                         </span>
                         <input
@@ -2444,11 +2444,11 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             setLeadsForm((p) => ({ ...p, uitkomstTegenKleur: e.target.value }))
                           }
-                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                          className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
                         />
                       </label>
                       <label className="block">
-                        <span className="text-slate-400 block mb-1">
+                        <span className="text-slate-500 dark:text-slate-400 block mb-1">
                           {t('systeemkaart.uitkomstTegenSA')}
                         </span>
                         <input
@@ -2457,11 +2457,11 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             setLeadsForm((p) => ({ ...p, uitkomstTegenSA: e.target.value }))
                           }
-                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                          className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
                         />
                       </label>
                       <label className="block">
-                        <span className="text-slate-400 block mb-1">
+                        <span className="text-slate-500 dark:text-slate-400 block mb-1">
                           {t('systeemkaart.aanloopSignaal')}
                         </span>
                         <input
@@ -2470,11 +2470,11 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             setLeadsForm((p) => ({ ...p, aanloopSignaal: e.target.value }))
                           }
-                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                          className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
                         />
                       </label>
                       <label className="block">
-                        <span className="text-slate-400 block mb-1">
+                        <span className="text-slate-500 dark:text-slate-400 block mb-1">
                           {t('systeemkaart.afwerpSignaal')}
                         </span>
                         <input
@@ -2483,11 +2483,11 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             setLeadsForm((p) => ({ ...p, afwerpSignaal: e.target.value }))
                           }
-                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                          className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
                         />
                       </label>
                       <label className="block sm:col-span-2">
-                        <span className="text-slate-400 block mb-1">
+                        <span className="text-slate-500 dark:text-slate-400 block mb-1">
                           {t('systeemkaart.tellenSignaal')}
                         </span>
                         <input
@@ -2496,7 +2496,7 @@ export function ConventionManagerView({
                           onChange={(e) =>
                             setLeadsForm((p) => ({ ...p, tellenSignaal: e.target.value }))
                           }
-                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+                          className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
                         />
                       </label>
                     </div>
@@ -2515,18 +2515,18 @@ export function ConventionManagerView({
               )}
             </div>
           ) : huidigHoofdstuk ? (
-            <div className="bg-slate-800/45 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
+            <div className="bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     {huidigHoofdstuk.nummer}. {t(huidigHoofdstuk.titelSleutel)}
                   </h3>
-                  <p className="text-xs text-slate-400">{t(huidigHoofdstuk.subtitelSleutel)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t(huidigHoofdstuk.subtitelSleutel)}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setToonRegelDetails((v) => !v)}
-                  className="px-2.5 py-1 text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-lg cursor-pointer"
+                  className="px-2.5 py-1 text-xs bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg cursor-pointer"
                 >
                   {toonRegelDetails ? t('systeemkaart.weergaveCompact') : t('systeemkaart.weergaveDetails')}
                 </button>
@@ -2547,17 +2547,17 @@ export function ConventionManagerView({
                       data-testid={`json-familie-${jf.id}`}
                       className={`border rounded-lg p-3 space-y-2 ${
                         actief
-                          ? 'bg-slate-900/80 border-slate-700/80'
-                          : 'bg-slate-950/50 border-slate-800/60 opacity-75'
+                          ? 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-700/80'
+                          : 'bg-slate-100 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800/60 opacity-75'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-white">
+                          <div className="text-xs font-semibold text-slate-900 dark:text-white">
                             {resolveBiedTekst(jf.naam, taal)}
                           </div>
                           {jf.beschrijving && (
-                            <p className="text-[11px] text-slate-400 mt-0.5">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                               {resolveBiedTekst(jf.beschrijving, taal)}
                             </p>
                           )}
@@ -2569,8 +2569,8 @@ export function ConventionManagerView({
                             onClick={() => handleToggleJsonFamilie(jf.id)}
                             className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer ${
                               actief
-                                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
-                                : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                ? 'bg-emerald-100 dark:bg-emerald-600/30 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40'
+                                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
                             }`}
                           >
                             {actief ? t('systeemkaart.statusAan') : t('systeemkaart.statusUit')}
@@ -2583,7 +2583,7 @@ export function ConventionManagerView({
                                 [jf.id]: !prev[jf.id],
                               }))
                             }
-                            className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
+                            className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer"
                             aria-label={resolveBiedTekst(jf.naam, taal)}
                           >
                             {open ? (
@@ -2603,9 +2603,9 @@ export function ConventionManagerView({
                             return (
                               <label
                                 key={optieKey}
-                                className="flex items-center gap-1.5 text-[11px] text-slate-300"
+                                className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
                               >
-                                <span className="text-slate-400">
+                                <span className="text-slate-500 dark:text-slate-400">
                                   {resolveBiedTekst(optieDef.label, taal)}:
                                 </span>
                                 <select
@@ -2614,7 +2614,7 @@ export function ConventionManagerView({
                                   onChange={(e) =>
                                     handleWisselFamilieOptie(jf.id, optieKey, e.target.value)
                                   }
-                                  className="bg-slate-950 border border-slate-700 text-white text-[11px] rounded px-2 py-0.5 cursor-pointer"
+                                  className="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-[11px] rounded px-2 py-0.5 cursor-pointer"
                                 >
                                   {optieDef.keuzes.map((keuze) => (
                                     <option key={keuze} value={keuze}>
@@ -2629,23 +2629,23 @@ export function ConventionManagerView({
                       )}
 
                       {open && familieRegels.length > 0 && (
-                        <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
                           {familieRegels.map((r) => (
                             <div
                               key={r.id}
-                              className="p-2 rounded bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2 text-[11px]"
+                              className="p-2 rounded bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]"
                             >
                               <div className="min-w-0">
-                                <span className="font-semibold text-slate-200 block truncate">
+                                <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
                                   {resolveBiedTekst(r.naam, taal)}
                                 </span>
                                 {r.beschrijving && (
-                                  <span className="text-slate-400 block">
+                                  <span className="text-slate-500 dark:text-slate-400 block">
                                     {resolveBiedTekst(r.beschrijving, taal)}
                                   </span>
                                 )}
                               </div>
-                              <span className="px-2 py-0.5 rounded bg-slate-800 font-mono text-emerald-300 font-semibold shrink-0">
+                              <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-slate-800 font-mono text-emerald-800 dark:text-emerald-300 font-semibold shrink-0">
                                 {formatBod(r.bod, taal)}
                               </span>
                             </div>
@@ -2668,19 +2668,19 @@ export function ConventionManagerView({
   return (
     <div
       data-testid="convention-manager-view"
-      className="max-w-5xl mx-auto p-4 sm:p-6 bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800 space-y-6"
+      className="max-w-5xl mx-auto p-4 sm:p-6 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 space-y-6"
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-emerald-600/20 text-emerald-400 rounded-lg border border-emerald-500/30">
+          <div className="p-2 bg-emerald-100 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 rounded-lg border border-emerald-300 dark:border-emerald-500/30">
             <Settings2 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-white">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               Systeemkaart &amp; Biedsysteembeheer
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Beheer standaard- en eigen biedsystemen, stel NZ/OW-tafelprofielen in en configureer de 5-fasen systeemkaart
             </p>
           </div>
@@ -2689,7 +2689,7 @@ export function ConventionManagerView({
           <button
             type="button"
             onClick={onSluiten}
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
             aria-label="Sluiten"
           >
             <X className="w-5 h-5" />
@@ -2698,12 +2698,12 @@ export function ConventionManagerView({
       </div>
 
       {/* Onderdeel 1: Systeemkiezer, Beheerbalk & Tafelkoppeling (NZ / OW) */}
-      <div className="bg-slate-800/60 rounded-xl p-4 border border-slate-700/60 space-y-4">
+      <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200 dark:border-slate-700/60 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="flex-1 space-y-1.5">
             <label
               htmlFor="json-systeem-select"
-              className="text-xs font-semibold text-slate-300 block"
+              className="text-xs font-semibold text-slate-700 dark:text-slate-300 block"
             >
               Geselecteerd Biedsysteem (Systeemkaart)
             </label>
@@ -2713,7 +2713,7 @@ export function ConventionManagerView({
                 data-testid="json-systeem-select"
                 value={jsonSysteem.id}
                 onChange={(e) => handleJsonSysteemKiezen(e.target.value)}
-                className="bg-slate-900 border border-slate-700 text-white text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
               >
                 <optgroup label="Standaardsystemen (Alleen-lezen)">
                   {INGEBOUWDE_JSON_SYSTEMEN.map((s) => (
@@ -2739,7 +2739,7 @@ export function ConventionManagerView({
                 value={systeem.id}
                 onChange={(e) => handleSysteemKiezen(e.target.value)}
                 aria-label="Basisprofiel"
-                className="bg-slate-900 border border-slate-700 text-slate-300 text-xs rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
               >
                 {BESCHIKBARE_BIEDSYSTEMEN.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -2777,7 +2777,7 @@ export function ConventionManagerView({
               type="button"
               data-testid="btn-importeer-json"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               Importeren (.json)
@@ -2787,7 +2787,7 @@ export function ConventionManagerView({
               type="button"
               data-testid="btn-exporteer-json"
               onClick={handleExporteerJson}
-              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               Exporteren (.json)
@@ -2798,7 +2798,7 @@ export function ConventionManagerView({
               data-testid="btn-herstel-standaard"
               disabled={isStandaardSysteem}
               onClick={handleHerstelStandaard}
-              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Herstel standaard
@@ -2809,7 +2809,7 @@ export function ConventionManagerView({
               data-testid="btn-verwijder-systeem"
               disabled={isStandaardSysteem}
               onClick={handleVerwijderSysteem}
-              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-red-950/60 disabled:opacity-40 disabled:cursor-not-allowed text-red-300 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/60 disabled:opacity-40 disabled:cursor-not-allowed text-red-600 dark:text-red-300 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Verwijderen
@@ -2819,7 +2819,7 @@ export function ConventionManagerView({
               type="button"
               data-testid="btn-print-systeemkaart"
               onClick={() => setToonPrintWeergave((v) => !v)}
-              className="px-3 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Printer className="w-3.5 h-3.5" />
               Systeemkaart printen / PDF
@@ -2829,14 +2829,14 @@ export function ConventionManagerView({
 
         {/* Inline invoer voor klonen */}
         {toonKloonInvoer && (
-          <div className="pt-3 border-t border-slate-700/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-700/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input
               type="text"
               data-testid="input-klone-naam"
               value={kloonNaam}
               onChange={(e) => setKloonNaam(e.target.value)}
               placeholder="Naam voor het eigen biedsysteem..."
-              className="flex-1 bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
             <button
               type="button"
@@ -2852,19 +2852,19 @@ export function ConventionManagerView({
         {/* Aparte snelkeuze voor de actieve speltafel: Ons systeem (NZ) vs Tegenpartij (OW) */}
         <div
           data-testid="tafel-systeem-koppeling"
-          className="pt-3 border-t border-slate-700/60 grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="pt-3 border-t border-slate-200 dark:border-slate-700/60 grid grid-cols-1 sm:grid-cols-2 gap-3"
         >
-          <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900/60 p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-semibold text-white block">Ons systeem (Noord-Zuid)</span>
-              <span className="text-[11px] text-slate-400">Actief voor Noord en Zuid aan de speeltafel</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-white block">Ons systeem (Noord-Zuid)</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Actief voor Noord en Zuid aan de speeltafel</span>
             </div>
             <select
               data-testid="select-systeem-nz"
               value={systeemIdNZ}
               onChange={(e) => handleKiesSysteemNZ(e.target.value)}
               aria-label="Ons systeem (NZ)"
-              className="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              className="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               {alleBeschikbareSystemen.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -2874,17 +2874,17 @@ export function ConventionManagerView({
             </select>
           </div>
 
-          <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900/60 p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-semibold text-white block">Tegenpartij (Oost-West)</span>
-              <span className="text-[11px] text-slate-400">Actief voor Oost en West aan de speeltafel</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-white block">Tegenpartij (Oost-West)</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Actief voor Oost en West aan de speeltafel</span>
             </div>
             <select
               data-testid="select-systeem-ow"
               value={systeemIdOW}
               onChange={(e) => handleKiesSysteemOW(e.target.value)}
               aria-label="Tegenpartij systeem (OW)"
-              className="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              className="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               {alleBeschikbareSystemen.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -2896,43 +2896,43 @@ export function ConventionManagerView({
         </div>
 
         {/* Samenvatting kernparameters (Algemeen & Openingstijl) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-700/50 text-xs tabular-nums">
-          <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
-            <span className="text-slate-400 block mb-0.5">Hoge Kleuren</span>
-            <span className="font-semibold text-slate-200">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-200 dark:border-slate-700/50 text-xs tabular-nums">
+          <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Hoge Kleuren</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
               {speelt4KaartHoog ? '4-kaart hoog' : '5-kaart hoog'}
             </span>
           </div>
-          <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
-            <span className="text-slate-400 block mb-0.5">1SA Bereik</span>
-            <span className="font-semibold text-slate-200">{effectieve1SARange}</span>
+          <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">1SA Bereik</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200">{effectieve1SARange}</span>
           </div>
-          <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
-            <span className="text-slate-400 block mb-0.5">Openingskracht</span>
-            <span className="font-semibold text-slate-200">
+          <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Openingskracht</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
               {systeem.basisParameters.minHcpVoorOpening ?? 12}+ HCP · Zar 26+
             </span>
           </div>
-          <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40">
-            <span className="text-slate-400 block mb-0.5">Systeemstatus</span>
-            <span className="font-semibold text-emerald-400 flex items-center gap-1">
+          <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Systeemstatus</span>
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
               {isStandaardSysteem ? 'Standaardsjabloon' : 'Eigen systeem'}
             </span>
           </div>
 
           {/* Gerber 4♣ Optionele Schakelaar */}
-          <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-700/40 flex items-center justify-between col-span-2 sm:col-span-4 mt-1">
+          <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40 flex items-center justify-between col-span-2 sm:col-span-4 mt-1">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-200">Gerber 4♣ Conventie</span>
-              <span className="text-slate-400 text-2xs">(4♣ Azen vragen direct op 1SA/2SA opening)</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Gerber 4♣ Conventie</span>
+              <span className="text-slate-500 dark:text-slate-400 text-2xs">(4♣ Azen vragen direct op 1SA/2SA opening)</span>
             </div>
             <button
               type="button"
               data-testid="toggle-use-gerber"
               onClick={handleToggleGerber}
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-                systeem.basisParameters.useGerber ? 'bg-emerald-600' : 'bg-slate-700'
+                systeem.basisParameters.useGerber ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
               }`}
               aria-label="Toggle Gerber 4♣"
             >
@@ -2951,19 +2951,19 @@ export function ConventionManagerView({
         <div
           data-testid="import-foutmelding"
           role="alert"
-          className="p-3.5 rounded-xl bg-red-950/60 border border-red-700/60 text-red-200 text-xs flex items-start justify-between gap-3"
+          className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-700/60 text-red-800 dark:text-red-200 text-xs flex items-start justify-between gap-3"
         >
           <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <div>
-              <strong className="font-semibold block text-red-100">Fout bij verwerken van biedsysteem</strong>
+              <strong className="font-semibold block text-red-900 dark:text-red-100">Fout bij verwerken van biedsysteem</strong>
               <span>{importFout}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setImportFout(null)}
-            className="text-red-300 hover:text-white cursor-pointer"
+            className="text-red-700 dark:text-red-300 hover:text-red-900 dark:hover:text-white cursor-pointer"
             aria-label="Sluit foutmelding"
           >
             <X className="w-4 h-4" />
@@ -2974,13 +2974,13 @@ export function ConventionManagerView({
       {actieMelding && (
         <div
           data-testid="actie-melding"
-          className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-emerald-200 text-xs flex items-center justify-between"
+          className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between"
         >
           <span>{actieMelding}</span>
           <button
             type="button"
             onClick={() => setActieMelding(null)}
-            className="text-emerald-300 hover:text-white cursor-pointer"
+            className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-white cursor-pointer"
             aria-label="Sluit melding"
           >
             <X className="w-4 h-4" />
@@ -2991,13 +2991,13 @@ export function ConventionManagerView({
       {isStandaardSysteem && (
         <div
           data-testid="standaard-systeem-melding"
-          className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+          className="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
         >
-          <div className="text-slate-200">
-            <strong className="font-semibold text-white">
+          <div className="text-slate-700 dark:text-slate-200">
+            <strong className="font-semibold text-slate-900 dark:text-white">
               Standaardsysteem — maak een kopie om aanpassingen te maken
             </strong>
-            <p className="text-slate-400 mt-0.5">
+            <p className="text-slate-500 dark:text-slate-400 mt-0.5">
               Ingebouwde NBB/ACOL-sjablonen zijn alleen-lezen zodat de referentie-instellingen altijd behouden blijven.
             </p>
           </div>
@@ -3017,16 +3017,16 @@ export function ConventionManagerView({
         <div
           data-testid="systeem-conflict-waarschuwing"
           role="alert"
-          className="p-4 rounded-xl bg-amber-950/50 border border-amber-600/50 space-y-2 text-xs"
+          className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-600/50 space-y-2 text-xs"
         >
-          <div className="flex items-center gap-2 text-amber-300 font-semibold">
+          <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>Conflictdetectie ({conflicten.length} aandachtspunt{conflicten.length > 1 ? 'en' : ''})</span>
           </div>
-          <div className="space-y-1.5 text-amber-100/90">
+          <div className="space-y-1.5 text-amber-900 dark:text-amber-100/90">
             {conflicten.map((c) => (
               <div key={c.id} data-testid={`conflict-item-${c.id}`}>
-                <strong className="font-semibold text-amber-200">{c.titel}:</strong> {c.uitleg}
+                <strong className="font-semibold text-amber-950 dark:text-amber-200">{c.titel}:</strong> {c.uitleg}
               </div>
             ))}
           </div>
@@ -3037,14 +3037,14 @@ export function ConventionManagerView({
       {toonPrintWeergave && (
         <div
           data-testid="systeemkaart-print-weergave"
-          className="p-5 rounded-xl bg-slate-950 border border-slate-700 space-y-4 text-xs"
+          className="p-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 space-y-4 text-xs"
         >
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 WBF / NBB Systeemkaart — {jsonSysteem.naam}
               </h3>
-              <p className="text-slate-400">
+              <p className="text-slate-500 dark:text-slate-400">
                 Paar NZ: {alleBeschikbareSystemen.find((s) => s.id === systeemIdNZ)?.naam ?? systeemIdNZ} · Paar OW: {alleBeschikbareSystemen.find((s) => s.id === systeemIdOW)?.naam ?? systeemIdOW}
               </p>
             </div>
@@ -3062,11 +3062,11 @@ export function ConventionManagerView({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {SYSTEEMKAART_FASEN.map((fase) => (
-              <div key={fase.id} className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                <div className="font-semibold text-white mb-1">
+              <div key={fase.id} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div className="font-semibold text-slate-900 dark:text-white mb-1">
                   {fase.nummer}. {fase.titel}
                 </div>
-                <ul className="space-y-1 text-slate-300">
+                <ul className="space-y-1 text-slate-700 dark:text-slate-300">
                   {fase.familieIds.map((fid) => {
                     const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
                     const fam = alleFamilies.find((f) => f.id === fid);
@@ -3075,7 +3075,7 @@ export function ConventionManagerView({
                     return (
                       <li key={fid} className="flex items-center justify-between gap-2">
                         <span>{resolveBiedTekst(fam.naam)}</span>
-                        <span className={aan ? 'text-emerald-400 font-semibold' : 'text-slate-500'}>
+                        <span className={aan ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-400 dark:text-slate-500'}>
                           {aan ? 'Actief' : 'Uit'}
                         </span>
                       </li>
@@ -3091,24 +3091,24 @@ export function ConventionManagerView({
       {/* Onderdeel 2 & 3: Gestructureerde 5-Fasen Systeemkaart & Interactieve Editor */}
       <div
         data-testid="json-bibliotheek-sectie"
-        className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/60 space-y-5"
+        className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200 dark:border-slate-700/60 space-y-5"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/50 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700/50 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30">
+            <div className="p-1.5 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30">
               <Database className="w-4 h-4" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Systeemkaart in 5 Biedfasen — {jsonSysteem.naam}
                 </h3>
                 <span
                   data-testid="json-validatie-badge"
                   className={`inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded border ${
                     validatie.isGeldig
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-red-500/15 text-red-300 border-red-500/30'
+                      ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/30'
+                      : 'bg-red-100 dark:bg-red-500/15 text-red-800 dark:text-red-300 border-red-300 dark:border-red-500/30'
                   }`}
                 >
                   {validatie.isGeldig ? (
@@ -3121,7 +3121,7 @@ export function ConventionManagerView({
                     : `${validatie.fouten.length} validatiefouten`}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {resolveBiedTekst(jsonSysteem.beschrijving) || 'Overzicht van alle biedafspraken volgens de natuurlijke opbouw van een bridgeveiling.'}
               </p>
             </div>
@@ -3131,7 +3131,7 @@ export function ConventionManagerView({
             type="button"
             data-testid="toggle-geavanceerd-regeldetails"
             onClick={() => setToonRegelDetails((v) => !v)}
-            className="px-3 py-1.5 text-xs font-medium bg-slate-900 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Sliders className="w-3.5 h-3.5" />
             Geavanceerd / Regeldetails {toonRegelDetails ? 'verbergen' : 'tonen'}
@@ -3149,13 +3149,13 @@ export function ConventionManagerView({
               <div
                 key={fase.id}
                 data-testid={`systeemkaart-fase-${fase.nummer}`}
-                className="bg-slate-900/40 border border-slate-800 rounded-xl p-4 space-y-3"
+                className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3"
               >
-                <div className="border-b border-slate-800 pb-2">
-                  <h4 className="text-sm font-bold text-white">
+                <div className="border-b border-slate-200 dark:border-slate-800 pb-2">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                     {fase.nummer}. {fase.titel}
                   </h4>
-                  <p className="text-xs text-slate-400">{fase.subtitel}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{fase.subtitel}</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3174,14 +3174,14 @@ export function ConventionManagerView({
                         data-testid={`json-familie-${jf.id}`}
                         className={`border rounded-lg p-3 space-y-2 transition-colors ${
                           actief
-                            ? 'bg-slate-900/80 border-slate-700/80'
-                            : 'bg-slate-950/50 border-slate-800/60 opacity-75'
+                            ? 'bg-slate-50 dark:bg-slate-900/80 border-slate-200 dark:border-slate-700/80'
+                            : 'bg-slate-100 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800/60 opacity-75'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-white">{resolveBiedTekst(jf.naam)}</div>
-                            <p className="text-[11px] text-slate-400 mt-0.5">{resolveBiedTekst(jf.beschrijving)}</p>
+                            <div className="text-xs font-semibold text-slate-900 dark:text-white">{resolveBiedTekst(jf.naam)}</div>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{resolveBiedTekst(jf.beschrijving)}</p>
                             <div className="text-[11px] text-slate-500 mt-1 tabular-nums">
                               {familieRegels.length} biedafspraken
                               {toonRegelDetails ? ` · familie: ${jf.id}` : ''}
@@ -3195,8 +3195,8 @@ export function ConventionManagerView({
                               onClick={() => handleToggleJsonFamilie(jf.id)}
                               className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                                 actief
-                                  ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
-                                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                  ? 'bg-emerald-100 dark:bg-emerald-600/30 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40'
+                                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
                               }`}
                             >
                               {actief ? 'Aan' : 'Uit'}
@@ -3209,7 +3209,7 @@ export function ConventionManagerView({
                                   [jf.id]: !prev[jf.id],
                                 }))
                               }
-                              className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
+                              className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer"
                               aria-label={`Toon biedregels voor ${resolveBiedTekst(jf.naam)}`}
                             >
                               {open ? (
@@ -3229,9 +3229,9 @@ export function ConventionManagerView({
                               return (
                                 <label
                                   key={optieKey}
-                                  className="flex items-center gap-1.5 text-[11px] text-slate-300"
+                                  className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
                                 >
-                                  <span className="text-slate-400">
+                                  <span className="text-slate-500 dark:text-slate-400">
                                     {resolveBiedTekst(optieDef.label, taal)}:
                                   </span>
                                   <select
@@ -3240,7 +3240,7 @@ export function ConventionManagerView({
                                     onChange={(e) =>
                                       handleWisselFamilieOptie(jf.id, optieKey, e.target.value)
                                     }
-                                    className="bg-slate-950 border border-slate-700 text-white text-[11px] rounded px-2 py-0.5 cursor-pointer"
+                                    className="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-[11px] rounded px-2 py-0.5 cursor-pointer"
                                   >
                                     {optieDef.keuzes.map((keuze) => (
                                       <option key={keuze} value={keuze}>
@@ -3255,7 +3255,7 @@ export function ConventionManagerView({
                         )}
 
                         {open && familieRegels.length > 0 && (
-                          <div className="pt-2 border-t border-slate-800 space-y-2">
+                          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                             {familieRegels.map((r) => {
                               const hcpTekst = formatHcpSamenvatting(r);
                               const lengteTekst = formatKaartlengteSamenvatting(r);
@@ -3264,19 +3264,19 @@ export function ConventionManagerView({
                               return (
                                 <div
                                   key={r.id}
-                                  className="p-2 rounded bg-slate-950/70 border border-slate-800/80 space-y-1.5 text-[11px]"
+                                  className="p-2 rounded bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 space-y-1.5 text-[11px]"
                                 >
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="min-w-0">
-                                      <span className="font-semibold text-slate-200 block truncate">
+                                      <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
                                         {resolveBiedTekst(r.naam)}
                                       </span>
                                       {r.beschrijving && (
-                                        <span className="text-slate-400 block">
+                                        <span className="text-slate-500 dark:text-slate-400 block">
                                           {resolveBiedTekst(r.beschrijving)}
                                         </span>
                                       )}
-                                      <div className="text-slate-400 mt-0.5 tabular-nums">
+                                      <div className="text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                                         {[
                                           hcpTekst,
                                           lengteTekst,
@@ -3289,7 +3289,7 @@ export function ConventionManagerView({
                                     </div>
 
                                     <div className="flex items-center gap-1.5 shrink-0">
-                                      <span className="px-2 py-0.5 rounded bg-slate-800 font-mono text-emerald-300 font-semibold">
+                                      <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-slate-800 font-mono text-emerald-800 dark:text-emerald-300 font-semibold">
                                         {formatBodLabel(r.bod)}
                                       </span>
                                       {!isStandaardSysteem && (
@@ -3301,7 +3301,7 @@ export function ConventionManagerView({
                                               ? setBewerkRegelId(null)
                                               : handleStartBewerkRegel(r)
                                           }
-                                          className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer whitespace-nowrap"
+                                          className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-transparent cursor-pointer whitespace-nowrap"
                                         >
                                           {isAanHetBewerken ? 'Sluit' : 'Pas aan'}
                                         </button>
@@ -3310,27 +3310,27 @@ export function ConventionManagerView({
                                   </div>
 
                                   {!isStandaardSysteem && isAanHetBewerken && (
-                                    <div className="pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
                                       <label className="block">
-                                        <span className="text-slate-400 block mb-0.5">Min HCP</span>
+                                        <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Min HCP</span>
                                         <input
                                           type="number"
                                           value={editMinHcp}
                                           onChange={(e) => setEditMinHcp(e.target.value)}
-                                          className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                                         />
                                       </label>
                                       <label className="block">
-                                        <span className="text-slate-400 block mb-0.5">Max HCP</span>
+                                        <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Max HCP</span>
                                         <input
                                           type="number"
                                           value={editMaxHcp}
                                           onChange={(e) => setEditMaxHcp(e.target.value)}
-                                          className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                                         />
                                       </label>
                                       <label className="block sm:col-span-3">
-                                        <span className="text-slate-400 block mb-0.5">
+                                        <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
                                           Nederlandse omschrijving
                                         </span>
                                         <div className="flex gap-2">
@@ -3338,7 +3338,7 @@ export function ConventionManagerView({
                                             type="text"
                                             value={editBeschrijving}
                                             onChange={(e) => setEditBeschrijving(e.target.value)}
-                                            className="flex-1 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                            className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                                           />
                                           <button
                                             type="button"
@@ -3370,15 +3370,15 @@ export function ConventionManagerView({
           <form
             data-testid="custom-regel-formulier"
             onSubmit={handleVoegCustomRegelToe}
-            className="bg-slate-900/70 border border-slate-700 rounded-xl p-4 space-y-3"
+            className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-3"
           >
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   Eigen biedregel toevoegen aan {jsonSysteem.naam}
                 </h4>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Wordt direct gevalideerd tegen het biedsysteem-schema en opgeslagen in uw eigen systeemprofiel.
                 </p>
               </div>
@@ -3386,24 +3386,24 @@ export function ConventionManagerView({
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
               <label className="block">
-                <span className="text-slate-400 block mb-1">Naam van afspraak</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">Naam van afspraak</span>
                 <input
                   type="text"
                   data-testid="input-custom-naam"
                   value={customNaam}
                   onChange={(e) => setCustomNaam(e.target.value)}
                   placeholder="bijv. Mexican 2♦"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 />
               </label>
 
               <label className="block">
-                <span className="text-slate-400 block mb-1">Conventiefamilie</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">Conventiefamilie</span>
                 <select
                   data-testid="select-custom-familie"
                   value={customFamilieId}
                   onChange={(e) => setCustomFamilieId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 >
                   {ALLE_BASIS_FAMILIES.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -3414,11 +3414,11 @@ export function ConventionManagerView({
               </label>
 
               <label className="block">
-                <span className="text-slate-400 block mb-1">Biedfase</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">Biedfase</span>
                 <select
                   value={customBiedFase}
                   onChange={(e) => setCustomBiedFase(e.target.value as BiedRegel['biedFase'])}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 >
                   <option value="opening">Opening</option>
                   <option value="antwoord">Antwoord</option>
@@ -3430,43 +3430,43 @@ export function ConventionManagerView({
               </label>
 
               <label className="block">
-                <span className="text-slate-400 block mb-1">Bod (bijv. 2D, 2SA)</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">Bod (bijv. 2D, 2SA)</span>
                 <input
                   type="text"
                   data-testid="input-custom-bod"
                   value={customBod}
                   onChange={(e) => setCustomBod(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"
                 />
               </label>
 
               <label className="block">
-                <span className="text-slate-400 block mb-1">Min HCP</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">Min HCP</span>
                 <input
                   type="number"
                   value={customMinHcp}
                   onChange={(e) => setCustomMinHcp(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 />
               </label>
 
               <label className="block">
-                <span className="text-slate-400 block mb-1">Max HCP</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">Max HCP</span>
                 <input
                   type="number"
                   value={customMaxHcp}
                   onChange={(e) => setCustomMaxHcp(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 />
               </label>
 
               <label className="block">
-                <span className="text-slate-400 block mb-1">Prioriteit (1–100)</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">Prioriteit (1–100)</span>
                 <input
                   type="number"
                   value={customPrioriteit}
                   onChange={(e) => setCustomPrioriteit(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 />
               </label>
 
@@ -3482,15 +3482,15 @@ export function ConventionManagerView({
             </div>
 
             {toonRegelDetails && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
                 <label className="block">
-                  <span className="text-slate-400 block mb-1">Technisch regel-ID (optioneel)</span>
+                  <span className="text-slate-500 dark:text-slate-400 block mb-1">Technisch regel-ID (optioneel)</span>
                   <input
                     type="text"
                     value={customId}
                     onChange={(e) => setCustomId(e.target.value)}
                     placeholder="bijv. eigen-2d-mexican"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"
                   />
                 </label>
                 <label className="flex items-center gap-2 pt-5 cursor-pointer">
@@ -3499,7 +3499,7 @@ export function ConventionManagerView({
                     checked={customAlert}
                     onChange={(e) => setCustomAlert(e.target.checked)}
                   />
-                  <span className="text-slate-300">Alertplichtig bod (WBF Law 40)</span>
+                  <span className="text-slate-700 dark:text-slate-300">Alertplichtig bod (WBF Law 40)</span>
                 </label>
               </div>
             )}
@@ -3509,7 +3509,7 @@ export function ConventionManagerView({
 
       {/* Overzicht Conventiebundels (snelschakelaars voor 1SA-behandeling, Muiderberg, etc.) */}
       <div>
-        <h3 className="text-xs font-semibold text-slate-400 mb-2.5">
+        <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
           Sneloverzicht Basisbundels ({systeem.naam})
         </h3>
         <div className="space-y-2.5">
@@ -3521,8 +3521,8 @@ export function ConventionManagerView({
                 data-testid={`familie-card-${familie.id}`}
                 className={`rounded-xl border transition-colors ${
                   familie.ingeschakeld
-                    ? 'bg-slate-800/80 border-slate-700'
-                    : 'bg-slate-900/40 border-slate-800 opacity-75'
+                    ? 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
+                    : 'bg-slate-100 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-75'
                 }`}
               >
                 <div className="p-3.5 flex items-center justify-between gap-4">
@@ -3532,7 +3532,7 @@ export function ConventionManagerView({
                       data-testid={`familie-toggle-${familie.id}`}
                       onClick={() => handleToggleFamilie(familie.id)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-                        familie.ingeschakeld ? 'bg-emerald-600' : 'bg-slate-700'
+                        familie.ingeschakeld ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
                       }`}
                       aria-label={`Toggle ${familie.naam}`}
                     >
@@ -3544,14 +3544,14 @@ export function ConventionManagerView({
                     </button>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-white text-sm">
+                        <span className="font-semibold text-slate-900 dark:text-white text-sm">
                           {familie.naam}
                         </span>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           · {familie.ingeschakeld ? 'Ingeschakeld' : 'Uitgeschakeld'}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         {familie.beschrijving}
                       </p>
                     </div>
@@ -3560,7 +3560,7 @@ export function ConventionManagerView({
                   <button
                     type="button"
                     onClick={() => toggleUitklappen(familie.id)}
-                    className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs whitespace-nowrap shrink-0"
+                    className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs whitespace-nowrap shrink-0"
                     aria-label="Toon regels"
                   >
                     <span>{familie.regels.length} regels</span>
@@ -3573,25 +3573,25 @@ export function ConventionManagerView({
                 </div>
 
                 {isUitgeklapt && familie.regels.length > 0 && (
-                  <div className="px-4 pb-3.5 pt-2 border-t border-slate-700/40 space-y-1.5">
+                  <div className="px-4 pb-3.5 pt-2 border-t border-slate-200 dark:border-slate-700/40 space-y-1.5">
                     {familie.regels.map((regel) => (
                       <div
                         key={regel.id}
-                        className="bg-slate-900/60 p-2 rounded-lg border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                        className="bg-white dark:bg-slate-900/60 p-2 rounded-lg border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-slate-200">
+                          <span className="font-medium text-slate-800 dark:text-slate-200">
                             {regel.naam}
                           </span>
                           {regel.alert && (
-                            <span className="text-amber-300 text-2xs font-semibold">
+                            <span className="text-amber-700 dark:text-amber-300 text-2xs font-semibold">
                               · Alert
                             </span>
                           )}
                         </div>
-                        <div className="text-slate-400 flex items-center gap-2 text-2xs">
+                        <div className="text-slate-500 dark:text-slate-400 flex items-center gap-2 text-2xs">
                           {regel.uitleg && <span>{regel.uitleg}</span>}
-                          <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
+                          <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
                             Bod: {regel.bod.niveau} {regel.bod.kleur ?? 'Pas'}
                           </span>
                         </div>

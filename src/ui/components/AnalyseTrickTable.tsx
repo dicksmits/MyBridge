@@ -75,7 +75,7 @@ export function AnalyseTrickTable({
     return (
       <div
         data-testid="analyse-trick-table"
-        className="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500"
+        className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-center text-xs text-slate-500 dark:text-slate-400"
       >
         {emptyMessage}
       </div>
@@ -85,13 +85,13 @@ export function AnalyseTrickTable({
   return (
     <div
       data-testid="analyse-trick-table"
-      className="border border-slate-200 rounded-xl overflow-hidden bg-white"
+      className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900"
     >
       <div className="max-h-72 overflow-y-auto">
         <table className="w-full text-center text-xs border-collapse">
-          <thead className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 text-slate-700 font-semibold">
+          <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold">
             <tr>
-              <th className="py-2 px-2 w-10 text-center font-mono text-[11px] text-slate-500">
+              <th className="py-2 px-2 w-10 text-center font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 #
               </th>
               {SEAT_COLUMNS.map((col) => (
@@ -104,7 +104,7 @@ export function AnalyseTrickTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
             {slagen.map((slag) => {
               const uitkomstSpeler = slag.uitkomst ?? slag.kaarten[0]?.speler;
               const isRowActive = activeTrickNumber === slag.slagNummer;
@@ -112,9 +112,9 @@ export function AnalyseTrickTable({
               return (
                 <tr
                   key={slag.slagNummer}
-                  className={isRowActive ? 'bg-slate-50/90' : 'hover:bg-slate-50/50'}
+                  className={isRowActive ? 'bg-slate-50/90 dark:bg-slate-800/70' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/40'}
                 >
-                  <td className="py-1.5 px-2 font-mono text-[11px] font-semibold text-slate-500 tabular-nums border-r border-slate-100">
+                  <td className="py-1.5 px-2 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums border-r border-slate-100 dark:border-slate-800">
                     {slag.slagNummer}
                   </td>
 
@@ -128,7 +128,7 @@ export function AnalyseTrickTable({
                         <td
                           key={col.code}
                           data-testid={`trick-cell-${slag.slagNummer}-${col.code}`}
-                          className="py-1.5 px-1.5 text-slate-300 font-mono select-none"
+                          className="py-1.5 px-1.5 text-slate-300 dark:text-slate-600 font-mono select-none"
                         >
                           —
                         </td>
@@ -186,27 +186,27 @@ export function AnalyseTrickTable({
                             .join(' · ')}
                           className={`w-full py-1 px-1.5 rounded-md font-mono text-xs inline-flex items-center justify-center gap-0.5 transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
                             isSelected
-                              ? 'ring-2 ring-emerald-600 bg-emerald-100/80 border-emerald-400 font-bold'
+                              ? 'ring-2 ring-emerald-600 dark:ring-emerald-500 bg-emerald-100/80 dark:bg-emerald-950/70 border-emerald-400 dark:border-emerald-600 font-bold'
                               : isWinnaar
-                              ? 'bg-emerald-50 border-emerald-300 font-bold hover:bg-emerald-100/70'
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 font-bold hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
                               : isUitkomst
-                              ? 'bg-sky-50/60 border-sky-300 hover:bg-sky-100/60'
-                              : 'bg-white border-transparent hover:bg-slate-100 hover:border-slate-200'
+                              ? 'bg-sky-50/60 dark:bg-sky-950/40 border-sky-300 dark:border-sky-700 hover:bg-sky-100/60 dark:hover:bg-sky-950/60'
+                              : 'bg-white dark:bg-slate-800/80 border-transparent hover:bg-slate-100 dark:hover:bg-slate-700 hover:border-slate-200 dark:hover:border-slate-600'
                           }`}
                         >
                           {isUitkomst && (
                             <span
-                              className="text-[10px] text-sky-700 font-sans leading-none"
+                              className="text-[10px] text-sky-700 dark:text-sky-400 font-sans leading-none"
                               aria-label="Uitkomst"
                             >
                               ▸
                             </span>
                           )}
                           <span className={suitColorClass}>{suitSymbol}</span>
-                          <span className="text-slate-900">{rankLetter}</span>
+                          <span className="text-slate-900 dark:text-slate-100">{rankLetter}</span>
                           {isWinnaar && (
                             <span
-                              className="text-[10px] text-emerald-700 font-sans leading-none ml-0.5"
+                              className="text-[10px] text-emerald-700 dark:text-emerald-400 font-sans leading-none ml-0.5"
                               aria-label="Winnaar"
                             >
                               ✓
@@ -224,12 +224,12 @@ export function AnalyseTrickTable({
       </div>
 
       {/* Compacte legenda voor uitkomst en slagwinnaar */}
-      <div className="px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
+      <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
         <span className="inline-flex items-center gap-1">
-          <span className="text-sky-700 font-bold">▸</span> Uitkomst
+          <span className="text-sky-700 dark:text-sky-400 font-bold">▸</span> Uitkomst
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="text-emerald-700 font-bold">✓</span> Slagwinnaar
+          <span className="text-emerald-700 dark:text-emerald-400 font-bold">✓</span> Slagwinnaar
         </span>
       </div>
     </div>

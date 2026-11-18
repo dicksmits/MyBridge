@@ -422,6 +422,10 @@ export function parsePBN(pbnText: string): PbnDeal[] {
   let currentPlayLines: string[] = [];
   let inPlay = false;
   let inScoreTable = false;
+  let inBraceComment = false;
+  let currentBraceBuffer: string[] = [];
+  let currentComments: string[] = [];
+  let currentNotes: string[] = [];
   let currentScoreTableColumns: string[] = [];
   let currentScoreTableRows: PbnScoreTableRow[] = [];
 
@@ -507,6 +511,18 @@ export function parsePBN(pbnText: string): PbnDeal[] {
       deal.scoreTable = [...currentScoreTableRows];
     }
 
+    if (currentNotes.length > 0) {
+      deal.notes = [...currentNotes];
+    }
+
+    const gecombineerdCommentaar = [...currentComments, ...currentNotes]
+      .map((c) => c.trim())
+      .filter((c) => c.length > 0)
+      .join('\n');
+    if (gecombineerdCommentaar) {
+      deal.comment = gecombineerdCommentaar;
+    }
+
     deals.push(deal);
 
     // Reset voor volgende deal
@@ -519,6 +535,10 @@ export function parsePBN(pbnText: string): PbnDeal[] {
     currentPlayLines = [];
     inPlay = false;
     inScoreTable = false;
+    inBraceComment = false;
+    currentBraceBuffer = [];
+    currentComments = [];
+    currentNotes = [];
     currentScoreTableColumns = [];
     currentScoreTableRows = [];
   }
@@ -590,6 +610,21 @@ export function parsePBN(pbnText: string): PbnDeal[] {
         inAuction = false;
         inPlay = false;
         currentScoreTableColumns = parseScoreTableColumns(tagValue);
+      } else if (tagName === 'NOTE') {
+        const cleanedNote = tagValue.replace(/^\d+:\s*/, '').trim();
+        if (cleanedNote) {
+          currentNotes.push(cleanedNote);
+        }
+        inAuction = false;
+        inPlay = false;
+        inScoreTable = false;
+      } else if (tagName === 'COMMENT') {
+        if (tagValue.trim()) {
+          currentComments.push(tagValue.trim());
+        }
+        inAuction = false;
+        inPlay = false;
+        inScoreTable = false;
       } else {
         inAuction = false;
         inPlay = false;
@@ -597,32 +632,67 @@ export function parsePBN(pbnText: string): PbnDeal[] {
       }
     }
 
+    // Verzamel { ... } PBN-commentaren zonder woorden per ongeluk als biedingen te parsen
+    let resterendeRegel = trimmed;
+    if (!foundTagOnLine) {
+      let geextraheerd = '';
+      let idx = 0;
+      while (idx < resterendeRegel.length) {
+        if (inBraceComment) {
+          const sluitIdx = resterendeRegel.indexOf('}', idx);
+          if (sluitIdx === -1) {
+            currentBraceBuffer.push(resterendeRegel.slice(idx));
+            idx = resterendeRegel.length;
+          } else {
+            currentBraceBuffer.push(resterendeRegel.slice(idx, sluitIdx));
+            const tekst = currentBraceBuffer.join(' ').replace(/\s+/g, ' ').trim();
+            if (tekst) currentComments.push(tekst);
+            currentBraceBuffer = [];
+            inBraceComment = false;
+            idx = sluitIdx + 1;
+          }
+        } else {
+          const openIdx = resterendeRegel.indexOf('{', idx);
+          if (openIdx === -1) {
+            geextraheerd += resterendeRegel.slice(idx);
+            idx = resterendeRegel.length;
+          } else {
+            geextraheerd += resterendeRegel.slice(idx, openIdx);
+            inBraceComment = true;
+            currentBraceBuffer = [];
+            idx = openIdx + 1;
+          }
+        }
+      }
+      resterendeRegel = geextraheerd.trim();
+    }
+
     // Als de regel geen tags bevatte maar we zijn in auction-modus: verzamel biedingen
-    if (!foundTagOnLine && inAuction) {
-      const tokens = trimmed.split(/\s+/).filter(Boolean);
+    if (!foundTagOnLine && inAuction && resterendeRegel.length > 0) {
+      const tokens = resterendeRegel.split(/\s+/).filter(Boolean);
       for (const token of tokens) {
         if (token === '*') {
           inAuction = false;
-        } else if (!token.startsWith('{') && !token.startsWith(';')) {
+        } else if (!token.startsWith(';')) {
           currentBids.push(token);
         }
       }
     }
 
     // Als de regel geen tags bevatte maar we zijn in play-modus: verzamel speelregels
-    if (!foundTagOnLine && inPlay) {
-      currentPlayLines.push(trimmed);
-      if (trimmed.includes('*')) {
+    if (!foundTagOnLine && inPlay && resterendeRegel.length > 0) {
+      currentPlayLines.push(resterendeRegel);
+      if (resterendeRegel.includes('*')) {
         inPlay = false;
       }
     }
 
     // Als de regel geen tags bevatte maar we zijn in ScoreTable-modus: parsen als zaalresultaat
-    if (!foundTagOnLine && inScoreTable) {
-      if (trimmed === '*') {
+    if (!foundTagOnLine && inScoreTable && resterendeRegel.length > 0) {
+      if (resterendeRegel === '*') {
         inScoreTable = false;
       } else {
-        const parsedRow = parseScoreTableRow(trimmed, currentScoreTableColumns);
+        const parsedRow = parseScoreTableRow(resterendeRegel, currentScoreTableColumns);
         if (parsedRow) {
           currentScoreTableRows.push(parsedRow);
         }
@@ -772,6 +842,7 @@ export function exportNaarPbn(state: SpelState): string {
     for (let i = 0; i < state.bids.length; i += 4) {
       lines.push(state.bids.slice(i, i + 4).join(' '));
     }
+    lines.push('*');
   }
 
   // Speelhistorie (Play)
@@ -783,7 +854,24 @@ export function exportNaarPbn(state: SpelState): string {
     lines.push('*');
   }
 
+  // Spelcommentaar / toelichting
+  if (state.comment && state.comment.trim().length > 0) {
+    const safeComment = state.comment.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+    if (safeComment) {
+      lines.push(`{ ${safeComment} }`);
+    }
+  }
+
   return lines.join('\n') + '\n';
+}
+
+export function exportMeerdereNaarPbn(states: readonly SpelState[]): string {
+  return (
+    states
+      .map((state) => exportNaarPbn(state).trimEnd())
+      .filter((block) => block.length > 0)
+      .join('\n\n') + '\n'
+  );
 }
 
 export function converteerPbnDealNaarSpelState(pbnDeal: PbnDeal): SpelState {
@@ -835,6 +923,8 @@ export function converteerPbnDealNaarSpelState(pbnDeal: PbnDeal): SpelState {
     bids: pbnDeal.bids,
     play,
     scoreTable: pbnDeal.scoreTable,
+    comment: pbnDeal.comment,
+    notes: pbnDeal.notes,
   };
 }
 

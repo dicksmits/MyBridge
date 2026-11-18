@@ -103,29 +103,29 @@ export function BiddingBox({
   return (
     <div
       data-testid="bidding-box-compact"
-      className="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs"
+      className="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs"
     >
       {/* Linker kolom: Biedbox Matrix (Niveaus 1 t/m 7 x 5 kleuren + Actieknoppen) */}
       <div className="lg:col-span-7 space-y-3">
-        <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 gap-2 flex-wrap">
+        <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800 gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900">
+            <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Biedbox (WBF Law 18)
             </span>
             <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-slate-600 dark:text-slate-300">
               Aan de beurt:{' '}
-              <strong className="text-emerald-700 font-semibold">{aanDeBeurt}</strong>
+              <strong className="text-emerald-700 dark:text-emerald-400 font-semibold">{aanDeBeurt}</strong>
             </span>
             {isVergrendeld && (
-              <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 animate-pulse">
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
                 Biedbox vergrendeld (robot aan de beurt)
               </span>
             )}
           </div>
           <span
             data-testid="actief-biedsysteem-badge"
-            className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+            className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
             title={`Actief biedsysteem (${actiefJsonSysteem.id})`}
           >
             Systeem: {actiefJsonSysteem.naam}
@@ -135,13 +135,13 @@ export function BiddingBox({
         {laatsteBodMetRegel?.analyse && (
           <div
             data-testid="laatste-bod-regel-badge"
-            className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-emerald-950"
+            className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800 text-[11px] text-emerald-950 dark:text-emerald-200"
           >
             <span className="truncate">
               Laatste regel: <strong>{laatsteBodMetRegel.analyse.herkomst.regelNaam ?? 'Biedregel'}</strong>
             </span>
             {laatsteBodMetRegel.analyse.herkomst.regelId && (
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white text-emerald-800 border border-emerald-200 shrink-0">
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 shrink-0">
                 {laatsteBodMetRegel.analyse.herkomst.regelId}
               </span>
             )}
@@ -199,11 +199,13 @@ export function BiddingBox({
                     disabled={!isLegaal}
                     title={`${niveau} ${denom.label}`}
                     className={`h-7 sm:h-8 px-1 text-center font-bold text-xs sm:text-sm rounded-md border transition-all ${
-                      denom.isRood ? 'text-red-600' : 'text-slate-900'
+                      denom.isRood
+                        ? 'text-red-600 dark:text-red-400'
+                        : 'text-slate-900 dark:text-slate-100'
                     } ${
                       isLegaal
-                        ? 'bg-slate-50 border-slate-200 hover:bg-white hover:border-slate-400 hover:shadow-xs active:translate-y-0 cursor-pointer'
-                        : 'bg-slate-100/50 border-slate-200/50 opacity-30 cursor-not-allowed'
+                        ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-xs active:translate-y-0 cursor-pointer'
+                        : 'bg-slate-100/50 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-800 opacity-30 cursor-not-allowed'
                     }`}
                   >
                     {bodLabel}
@@ -216,7 +218,7 @@ export function BiddingBox({
       </div>
 
       {/* Rechter kolom: Biedhistorie (Veilingverloop per Windrichting via BiddingHistory) */}
-      <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 lg:pl-5">
+      <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-5">
         <BiddingHistory
           biedingen={huidigeBiedingHistorie}
           gever={gever}

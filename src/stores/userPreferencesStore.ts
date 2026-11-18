@@ -39,6 +39,7 @@ export const DEFAULT_USER_PREFERENCES: PlayerPreferences = {
   standaardKwetsbaarheid: 'None',
   standaardSpelerPositie: 'south',
   wedstrijdregels: false,
+  theme: 'system',
 };
 
 export interface ActieveSysteemIds {
@@ -100,6 +101,11 @@ function normaliseerVoorkeuren(
       : kaartSet === 'set2-4color' || kaartSet === 'set4-4color'
         ? 'vierkleuren'
         : basis.kaartStijl ?? 'klassiek';
+
+  const theme =
+    bron.theme === 'light' || bron.theme === 'dark' || bron.theme === 'system'
+      ? bron.theme
+      : basis.theme ?? 'system';
 
   return {
     sorteervolgorde:
@@ -180,6 +186,7 @@ function normaliseerVoorkeuren(
         ? bron.standaardSpelerPositie
         : (basis.standaardSpelerPositie ?? 'south'),
     wedstrijdregels,
+    theme,
   };
 }
 

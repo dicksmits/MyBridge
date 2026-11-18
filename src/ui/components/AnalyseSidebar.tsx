@@ -204,7 +204,7 @@ export function AnalyseSidebar({
   return (
     <aside
       data-testid="analyse-sidebar"
-      className="bg-white border border-slate-200 rounded-2xl shadow-xs flex flex-col overflow-hidden lg:max-h-[calc(100vh-5.5rem)]"
+      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs flex flex-col overflow-hidden lg:max-h-[calc(100vh-5.5rem)]"
     >
       {/* Sidebar Header */}
       <div className="px-4 py-3 bg-slate-900 text-white space-y-2 shrink-0">
@@ -270,15 +270,15 @@ export function AnalyseSidebar({
       </div>
 
       {/* Tab strip */}
-      <div className="flex border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-3 text-xs font-semibold overflow-x-auto shrink-0">
+      <div className="flex border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 pt-2 gap-3 text-xs font-semibold overflow-x-auto shrink-0">
         <button
           type="button"
           data-testid="analyse-tab-play"
           onClick={() => setActiveTab('play')}
           className={`pb-2 px-1 border-b-2 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             activeTab === 'play'
-              ? 'border-emerald-700 text-emerald-900 font-bold'
-              : 'border-transparent text-slate-600 hover:text-slate-900'
+              ? 'border-emerald-700 text-emerald-900 dark:text-emerald-400 font-bold'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -291,8 +291,8 @@ export function AnalyseSidebar({
           onClick={() => setActiveTab('bidding')}
           className={`pb-2 px-1 border-b-2 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             activeTab === 'bidding'
-              ? 'border-emerald-700 text-emerald-900 font-bold'
-              : 'border-transparent text-slate-600 hover:text-slate-900'
+              ? 'border-emerald-700 text-emerald-900 dark:text-emerald-400 font-bold'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <MessageSquareText className="w-3.5 h-3.5" />
@@ -305,8 +305,8 @@ export function AnalyseSidebar({
           onClick={() => setActiveTab('overview')}
           className={`pb-2 px-1 border-b-2 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             activeTab === 'overview'
-              ? 'border-emerald-700 text-emerald-900 font-bold'
-              : 'border-transparent text-slate-600 hover:text-slate-900'
+              ? 'border-emerald-700 text-emerald-900 dark:text-emerald-400 font-bold'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <BarChart2 className="w-3.5 h-3.5" />
@@ -320,11 +320,11 @@ export function AnalyseSidebar({
         {activeTab === 'play' && (
           <div data-testid="slagenverloop-sectie" className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-slate-900 text-xs">
+              <span className="font-bold text-slate-900 dark:text-slate-100 text-xs">
                 Slagenverloop ({slagen.length} slagen)
               </span>
               {actieveSlagSamenvatting && (
-                <span className="text-[11px] text-emerald-800 font-semibold tabular-nums whitespace-nowrap">
+                <span className="text-[11px] text-emerald-800 dark:text-emerald-400 font-semibold tabular-nums whitespace-nowrap">
                   Slag {actieveSlagSamenvatting.slagNummer} · Winnaar:{' '}
                   {actieveSlagSamenvatting.winnaar}
                 </span>
@@ -350,27 +350,27 @@ export function AnalyseSidebar({
             {activeCardPlayTrace ? (
               <div
                 data-testid="inline-cardplay-trace"
-                className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-bold text-slate-900 text-xs">
+                    <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
                       Slag {activeCardPlayTrace.context.trickNumber} ·{' '}
                       {activeCardPlayTrace.context.seat}:{' '}
-                      <span className="font-mono text-emerald-800">
+                      <span className="font-mono text-emerald-800 dark:text-emerald-400">
                         {activeCardPlayTrace.chosenCard}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-600 mt-0.5">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
                       {DUTCH_ROLE_LABELS[activeCardPlayTrace.context.dutchRole]}
                       {effectiveMode === 'developer' && (
                         <>
                           {' · '}
-                          <span className="font-mono text-slate-700">
+                          <span className="font-mono text-slate-700 dark:text-slate-300">
                             {activeCardPlayTrace.matchedRuleId}
                           </span>
                           {' · '}
-                          <span className="font-mono text-slate-500">
+                          <span className="font-mono text-slate-500 dark:text-slate-400">
                             {activeCardPlayTrace.decisionSource}
                           </span>
                         </>
@@ -379,8 +379,8 @@ export function AnalyseSidebar({
                   </div>
 
                   {effectiveMode !== 'speler' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-700 shrink-0 whitespace-nowrap">
-                      <Radio className="w-3 h-3 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-200 shrink-0 whitespace-nowrap">
+                      <Radio className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                       {SIGNAL_SYSTEM_LABELS[activeSignalConvention]}
                     </span>
                   )}
@@ -388,21 +388,21 @@ export function AnalyseSidebar({
 
                 {/* Spelervriendelijke uitleg in alle modi */}
                 <div className="space-y-1">
-                  <div className="text-[11px] font-bold text-slate-900">
+                  <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100">
                     Waarom deze kaart?
                   </div>
-                  <p className="text-xs text-slate-800 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
+                  <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
                     {activeCardPlayTrace.trainerExplanation}
                   </p>
                 </div>
 
                 {/* Trainer & Dev: leesbare regelnaam & toelichting */}
                 {effectiveMode !== 'speler' && matchedPlayRule && (
-                  <div className="text-[11px] text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
-                    <strong className="text-slate-900">
+                  <div className="text-[11px] text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <strong className="text-slate-900 dark:text-slate-100">
                       Conventie: {matchedPlayRule.name}
                     </strong>
-                    <div className="text-slate-600 mt-0.5">
+                    <div className="text-slate-600 dark:text-slate-400 mt-0.5">
                       {matchedPlayRule.description}
                     </div>
                   </div>
@@ -412,13 +412,13 @@ export function AnalyseSidebar({
                 <div className="grid grid-cols-1 gap-2">
                   {(activeCardPlayTrace.signalMeaning !== 'NONE' ||
                     effectiveMode === 'developer') && (
-                    <div className="p-2.5 rounded-lg bg-sky-50/70 border border-sky-200">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-sky-900">
+                    <div className="p-2.5 rounded-lg bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
                         {effectiveMode === 'developer'
                           ? `Signaalbetekenis (${activeCardPlayTrace.signalMeaning})`
                           : 'Signaal aan partner'}
                       </div>
-                      <div className="text-[11px] text-sky-950 font-medium mt-0.5">
+                      <div className="text-[11px] text-sky-950 dark:text-sky-100 font-medium mt-0.5">
                         {
                           SIGNAL_MEANING_SPELER_LABELS[
                             activeCardPlayTrace.signalMeaning
@@ -433,20 +433,20 @@ export function AnalyseSidebar({
                     (effectiveMode === 'developer' &&
                       activeCardPlayTrace.ddsOptimalCards &&
                       activeCardPlayTrace.ddsOptimalCards.length > 0)) && (
-                    <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-900">
+                    <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">
                         Effect op het resultaat
                       </div>
                       {activeCardPlayTrace.notes &&
                         activeCardPlayTrace.notes.map((note, idx) => (
-                          <div key={idx} className="text-[11px] text-emerald-950">
+                          <div key={idx} className="text-[11px] text-emerald-950 dark:text-emerald-100">
                             {note}
                           </div>
                         ))}
                       {effectiveMode === 'developer' &&
                         activeCardPlayTrace.ddsOptimalCards &&
                         activeCardPlayTrace.ddsOptimalCards.length > 0 && (
-                          <div className="text-[11px] font-mono text-emerald-900">
+                          <div className="text-[11px] font-mono text-emerald-900 dark:text-emerald-200">
                             DDS optimaal:{' '}
                             <strong>
                               {activeCardPlayTrace.ddsOptimalCards.join(', ')}
@@ -461,7 +461,7 @@ export function AnalyseSidebar({
                 {effectiveMode !== 'speler' &&
                   activeCardPlayTrace.candidates.length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="text-[11px] font-semibold text-slate-700">
+                      <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                         Alternatieve speelwijzen (
                         {activeCardPlayTrace.candidates.length})
                       </div>
@@ -471,21 +471,21 @@ export function AnalyseSidebar({
                             key={`${cand.card}-${idx}`}
                             className={`px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-2 ${
                               cand.card === activeCardPlayTrace.chosenCard
-                                ? 'bg-emerald-50 border-emerald-300'
-                                : 'bg-white border-slate-200'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700'
+                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-mono font-bold text-slate-900 shrink-0">
+                              <span className="font-mono font-bold text-slate-900 dark:text-slate-100 shrink-0">
                                 {cand.card}
                               </span>
-                              <span className="text-[11px] text-slate-700 truncate">
+                              <span className="text-[11px] text-slate-700 dark:text-slate-300 truncate">
                                 {cand.reason}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2 font-mono text-[10px] text-slate-600 shrink-0 tabular-nums">
+                            <div className="flex items-center gap-2 font-mono text-[10px] text-slate-600 dark:text-slate-400 shrink-0 tabular-nums">
                               {cand.expectedTricks !== undefined && (
-                                <span className="font-semibold text-emerald-800">
+                                <span className="font-semibold text-emerald-800 dark:text-emerald-400">
                                   {cand.expectedTricks} sl.
                                 </span>
                               )}
@@ -501,13 +501,13 @@ export function AnalyseSidebar({
 
                 {effectiveMode === 'developer' &&
                   activeCardPlayTrace.developerSummary && (
-                    <div className="px-2.5 py-1.5 rounded bg-slate-900 text-slate-200 font-mono text-[10px]">
+                    <div className="px-2.5 py-1.5 rounded bg-slate-900 dark:bg-slate-950 text-slate-200 font-mono text-[10px] border border-slate-800">
                       {activeCardPlayTrace.developerSummary}
                     </div>
                   )}
               </div>
             ) : (
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center text-slate-500 dark:text-slate-400 text-xs">
                 Klik een kaart in de slagentabel of stap door de replay om de
                 uitleg te bekijken.
               </div>
@@ -531,70 +531,70 @@ export function AnalyseSidebar({
             {activeBiddingTrace ? (
               <div
                 data-testid="inline-bidding-trace"
-                className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-bold text-slate-900 text-xs">
+                    <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
                       Bod: {activeBiddingTrace.selectedBid.bid} (
                       {activeBiddingTrace.seat})
                     </div>
                     {effectiveMode === 'trainer' && matchedBiddingRuleName && (
-                      <div className="text-[11px] text-slate-600">
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300">
                         Biedafspraak: {matchedBiddingRuleName}
                       </div>
                     )}
                     {effectiveMode === 'developer' && (
-                      <div className="text-[11px] font-mono text-slate-600">
+                      <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
                         {activeBiddingTrace.selectedBid.triggeringRuleId}
                       </div>
                     )}
                   </div>
-                  <span className="font-mono text-[11px] text-slate-600 tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums shrink-0">
                     Bod {(resolvedBidIndex ?? 0) + 1}/{biddingTraces.length}
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="text-[11px] font-bold text-slate-900">
+                  <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100">
                     Waarom dit bod?
                   </div>
-                  <p className="text-xs text-slate-800 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
+                  <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
                     {activeBiddingTrace.selectedBid.humanExplanation}
                   </p>
                 </div>
 
                 {/* Hand-evaluatie */}
                 <div className="grid grid-cols-4 gap-1.5 text-center">
-                  <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
                       HCP
                     </div>
-                    <div className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                       {activeBiddingTrace.handEvaluation.hcp}
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
                       ZAR
                     </div>
-                    <div className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                       {activeBiddingTrace.handEvaluation.zarPoints}
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
                       Vorm
                     </div>
-                    <div className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                       {activeBiddingTrace.handEvaluation.distribution.join('-')}
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-white border border-slate-200">
-                    <div className="text-[10px] text-slate-500 font-semibold">
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
                       Slagen
                     </div>
-                    <div className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                       {activeBiddingTrace.handEvaluation.playTricks}
                     </div>
                   </div>
@@ -603,19 +603,19 @@ export function AnalyseSidebar({
                 {effectiveMode !== 'speler' &&
                   activeBiddingTrace.rejectedAlternativeBids.length > 0 && (
                     <div className="space-y-1">
-                      <div className="text-[11px] font-semibold text-slate-700">
+                      <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                         Afgewezen alternatieven
                       </div>
                       {activeBiddingTrace.rejectedAlternativeBids.map(
                         (alt, i) => (
                           <div
                             key={i}
-                            className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 flex items-start gap-2 text-[11px]"
+                            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-start gap-2 text-[11px]"
                           >
-                            <span className="font-mono font-bold text-slate-900 shrink-0">
+                            <span className="font-mono font-bold text-slate-900 dark:text-slate-100 shrink-0">
                               {alt.bid}
                             </span>
-                            <span className="text-slate-600">{alt.reason}</span>
+                            <span className="text-slate-600 dark:text-slate-300">{alt.reason}</span>
                           </div>
                         )
                       )}
@@ -624,8 +624,8 @@ export function AnalyseSidebar({
 
                 {effectiveMode === 'developer' &&
                   activeBiddingTrace.consideredRules.length > 0 && (
-                    <div className="space-y-1 pt-1 border-t border-slate-200">
-                      <div className="text-[11px] font-semibold text-slate-700">
+                    <div className="space-y-1 pt-1 border-t border-slate-200 dark:border-slate-700">
+                      <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                         Geëvalueerde regels (
                         {activeBiddingTrace.consideredRules.length})
                       </div>
@@ -635,8 +635,8 @@ export function AnalyseSidebar({
                             key={`${rule.ruleId}-${idx}`}
                             className={`px-2 py-1 rounded border text-[10px] font-mono flex items-center justify-between gap-2 ${
                               rule.matched
-                                ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-bold'
-                                : 'bg-white border-slate-200 text-slate-600'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-200 font-bold'
+                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             <span className="truncate">{rule.ruleId}</span>
@@ -648,7 +648,7 @@ export function AnalyseSidebar({
                   )}
               </div>
             ) : (
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center text-slate-500 dark:text-slate-400 text-xs">
                 Klik op een bod in de veilingtabel hierboven om de uitleg te
                 bekijken.
               </div>
@@ -660,39 +660,39 @@ export function AnalyseSidebar({
         {activeTab === 'overview' && (
           <div className="space-y-4">
             {game && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">
                     {game.contractString}
                   </span>
                   <span
                     className={`font-mono font-bold tabular-nums ${
-                      game.score >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                      game.score >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
                     }`}
                   >
                     {game.score >= 0 ? `+${game.score}` : game.score}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+                <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
                   <div>
                     Leider:{' '}
-                    <strong className="text-slate-900">
+                    <strong className="text-slate-900 dark:text-slate-100">
                       {game.leider ?? '—'}
                     </strong>
                   </div>
                   <div>
                     Slagen:{' '}
-                    <strong className="text-slate-900 tabular-nums">
+                    <strong className="text-slate-900 dark:text-slate-100 tabular-nums">
                       {game.tricksMade} / 13
                     </strong>
                   </div>
                   <div>
                     Gever:{' '}
-                    <strong className="text-slate-900">{game.gever}</strong>
+                    <strong className="text-slate-900 dark:text-slate-100">{game.gever}</strong>
                   </div>
                   <div>
                     Kwetsbaar:{' '}
-                    <strong className="text-slate-900">
+                    <strong className="text-slate-900 dark:text-slate-100">
                       {game.vulnerability}
                     </strong>
                   </div>
@@ -701,22 +701,22 @@ export function AnalyseSidebar({
             )}
 
             {(optimaalSamenvatting || nzOptimum || owOptimum) && (
-              <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+              <div className="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">
                   DDS Optimum (Par)
                 </div>
                 {optimaalSamenvatting && (
-                  <div className="text-xs font-semibold text-slate-900">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                     {optimaalSamenvatting}
                   </div>
                 )}
                 {nzOptimum && (
-                  <div className="text-[11px] text-slate-700">
+                  <div className="text-[11px] text-slate-700 dark:text-slate-300">
                     NZ: <strong>{nzOptimum}</strong>
                   </div>
                 )}
                 {owOptimum && (
-                  <div className="text-[11px] text-slate-700">
+                  <div className="text-[11px] text-slate-700 dark:text-slate-300">
                     OW: <strong>{owOptimum}</strong>
                   </div>
                 )}
@@ -727,17 +727,17 @@ export function AnalyseSidebar({
               <button
                 type="button"
                 onClick={onExportPbn}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-emerald-700" />
+                <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>Exporteer naar PBN</span>
               </button>
             )}
 
             {allGames.length > 0 && onSelectGame && (
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  <History className="w-3.5 h-3.5 text-emerald-700" />
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <History className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   <span>Gespeelde Spellen ({allGames.length})</span>
                 </div>
                 <div className="space-y-1.5 max-h-56 overflow-y-auto">
@@ -750,8 +750,8 @@ export function AnalyseSidebar({
                         onClick={() => onSelectGame(g.id)}
                         className={`w-full text-left px-3 py-2 rounded-lg border text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           isActive
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold'
-                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 dark:border-emerald-600 text-emerald-950 dark:text-emerald-200 font-semibold'
+                            : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                         }`}
                       >
                         <span className="truncate">

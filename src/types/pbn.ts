@@ -68,6 +68,8 @@ export interface PbnDeal {
   playLines?: string[];
   scoreTableColumns?: string[];
   scoreTable?: PbnScoreTableRow[];
+  comment?: string;
+  notes?: string[];
 }
 
 export type PbnParserResult = PbnDeal[];
@@ -94,6 +96,8 @@ export interface SpelState {
   bids?: string[];
   play?: PbnPlayState;
   scoreTable?: PbnScoreTableRow[];
+  comment?: string;
+  notes?: string[];
 }
 
 export type PbnSpelState = SpelState;

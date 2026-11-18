@@ -94,13 +94,13 @@ export function ConventieJsonEditor({
     return (
       <div
         data-testid="standaard-systeem-melding"
-        className="p-5 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
+        className="p-5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
       >
         <div className="space-y-1">
-          <strong className="text-sm font-semibold text-white block">
+          <strong className="text-sm font-semibold text-slate-900 dark:text-white block">
             {t('biedsysteem.alleenLezenEditorTitel')}
           </strong>
-          <p className="text-slate-300">{t('biedsysteem.alleenLezenEditorMelding')}</p>
+          <p className="text-slate-600 dark:text-slate-300">{t('biedsysteem.alleenLezenEditorMelding')}</p>
         </div>
         <button
           type="button"
@@ -427,20 +427,20 @@ export function ConventieJsonEditor({
       <form
         data-testid="custom-familie-formulier"
         onSubmit={handleOpslaanFamilie}
-        className="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4 space-y-4 text-xs"
+        className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4 space-y-4 text-xs"
       >
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-          <h4 className="text-sm font-bold text-white">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             {t('systeemkaart.familiesBeherenTitel')}
           </h4>
-          <span className="text-slate-400 tabular-nums">
+          <span className="text-slate-500 dark:text-slate-400 tabular-nums">
             {t('systeemkaart.aantalEigenFamilies', { aantal: customFamilies.length })}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.familieNaamNlLabel')} *</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.familieNaamNlLabel')} *</span>
             <input
               type="text"
               required
@@ -448,26 +448,26 @@ export function ConventieJsonEditor({
               value={famNaamNl}
               onChange={(e) => setFamNaamNl(e.target.value)}
               placeholder={t('systeemkaart.familieNaamPlaceholder')}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.familieIdLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.familieIdLabel')}</span>
             <input
               type="text"
               data-testid="input-familie-id"
               value={famId}
               onChange={(e) => setFamId(e.target.value)}
               placeholder={t('systeemkaart.automatischUitNaamPlaceholder')}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.familieCategorieLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.familieCategorieLabel')}</span>
             <select
               value={famCategorie}
               onChange={(e) => setFamCategorie(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             >
               <option value="1-niveau">{t('systeemkaart.hoofdstuk1Titel')}</option>
               <option value="2-niveau">{t('systeemkaart.hoofdstuk2Titel')}</option>
@@ -479,41 +479,41 @@ export function ConventieJsonEditor({
           </label>
 
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.familieNaamEnLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.familieNaamEnLabel')}</span>
             <input
               type="text"
               value={famNaamEn}
               onChange={(e) => setFamNaamEn(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.familieNaamFrLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.familieNaamFrLabel')}</span>
             <input
               type="text"
               value={famNaamFr}
               onChange={(e) => setFamNaamFr(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.familieOptiesLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.familieOptiesLabel')}</span>
             <input
               type="text"
               value={famOptiesTekst}
               onChange={(e) => setFamOptiesTekst(e.target.value)}
               placeholder="11-15, 11-16"
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.familieBeschrijvingLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.familieBeschrijvingLabel')}</span>
             <input
               type="text"
               value={famBeschrijvingNl}
               onChange={(e) => setFamBeschrijvingNl(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <div className="flex items-end">
@@ -529,23 +529,23 @@ export function ConventieJsonEditor({
         </div>
 
         {customFamilies.length > 0 && (
-          <div className="pt-2 border-t border-slate-800 space-y-1.5">
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
             {customFamilies.map((fam) => (
               <div
                 key={fam.id}
-                className="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2"
+                className="flex items-center justify-between gap-2 bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2"
               >
                 <div className="min-w-0">
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     {resolveBiedTekst(fam.naam, taal)}
                   </span>
-                  <span className="text-slate-400 font-mono ml-2">({fam.id})</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-mono ml-2">({fam.id})</span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleLaadFamilieVoorBewerken(fam)}
-                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer flex items-center gap-1"
+                    className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-transparent cursor-pointer flex items-center gap-1"
                   >
                     <Edit3 className="w-3 h-3" />
                     {t('systeemkaart.regelBewerkenKnop')}
@@ -553,7 +553,7 @@ export function ConventieJsonEditor({
                   <button
                     type="button"
                     onClick={() => handleVerwijderFamilie(fam.id)}
-                    className="px-2 py-1 rounded bg-slate-800 hover:bg-red-950/70 text-red-300 cursor-pointer flex items-center gap-1"
+                    className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/70 text-red-600 dark:text-red-300 border border-slate-200 dark:border-transparent cursor-pointer flex items-center gap-1"
                   >
                     <Trash2 className="w-3 h-3" />
                     {t('systeemkaart.regelVerwijderenKnop')}
@@ -569,25 +569,25 @@ export function ConventieJsonEditor({
       <form
         data-testid="custom-regel-formulier"
         onSubmit={handleOpslaanRegel}
-        className="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4 space-y-4 text-xs"
+        className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4 space-y-4 text-xs"
       >
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-          <h4 className="text-sm font-bold text-white">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             {t('systeemkaart.regelsBeherenTitel')}
           </h4>
-          <span className="text-slate-400 tabular-nums">
+          <span className="text-slate-500 dark:text-slate-400 tabular-nums">
             {t('systeemkaart.aantalEigenRegels', { aantal: customRegels.length })}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <label className="block sm:col-span-2">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.conventieFamilieLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.conventieFamilieLabel')}</span>
             <select
               data-testid="select-custom-familie"
               value={regelFamilieId}
               onChange={(e) => setRegelFamilieId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             >
               {alleFamilies.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -598,11 +598,11 @@ export function ConventieJsonEditor({
           </label>
 
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.biedfaseLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.biedfaseLabel')}</span>
             <select
               value={regelFase}
               onChange={(e) => setRegelFase(e.target.value as BiedRegel['biedFase'])}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             >
               <option value="opening">{t('systeemkaart.faseOpening')}</option>
               <option value="antwoord">{t('systeemkaart.faseAntwoord')}</option>
@@ -614,7 +614,7 @@ export function ConventieJsonEditor({
           </label>
 
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.bodLabel')} *</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.bodLabel')} *</span>
             <input
               type="text"
               required
@@ -622,12 +622,12 @@ export function ConventieJsonEditor({
               value={regelBod}
               onChange={(e) => setRegelBod(e.target.value)}
               placeholder={t('systeemkaart.bodPlaceholder')}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"
             />
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="text-slate-300 block mb-1">
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">
               {t('systeemkaart.biedverloopPatroonLabel')}
             </span>
             <input
@@ -635,7 +635,7 @@ export function ConventieJsonEditor({
               data-testid="input-custom-patroon"
               value={regelPatroon}
               onChange={(e) => setRegelPatroon(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"
             />
             <div className="flex flex-wrap gap-1 mt-1.5">
               {PATROON_VOORINSTELLINGEN.map((p) => (
@@ -643,7 +643,7 @@ export function ConventieJsonEditor({
                   key={p.patroon}
                   type="button"
                   onClick={() => setRegelPatroon(p.patroon)}
-                  className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[10px] text-slate-700 dark:text-slate-300 cursor-pointer"
                 >
                   {p.bod ? t(p.sleutel, { bod: formatBod(p.bod, taal) }) : t(p.sleutel)}
                 </button>
@@ -652,48 +652,48 @@ export function ConventieJsonEditor({
           </label>
 
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.prioriteitLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.prioriteitLabel')}</span>
             <input
               type="number"
               value={regelPrioriteit}
               onChange={(e) => setRegelPrioriteit(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white tabular-nums"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white tabular-nums"
             />
           </label>
 
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.regelIdLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.regelIdLabel')}</span>
             <input
               type="text"
               value={regelId}
               onChange={(e) => setRegelId(e.target.value)}
               placeholder={t('systeemkaart.automatischPlaceholder')}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"
             />
           </label>
 
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.minHcpLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.minHcpLabel')}</span>
             <input
               type="number"
               value={regelMinHcp}
               onChange={(e) => setRegelMinHcp(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white tabular-nums"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white tabular-nums"
             />
           </label>
 
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.maxHcpLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.maxHcpLabel')}</span>
             <input
               type="number"
               value={regelMaxHcp}
               onChange={(e) => setRegelMaxHcp(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white tabular-nums"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white tabular-nums"
             />
           </label>
 
           <div className="sm:col-span-2 flex items-center pt-4">
-            <label className="flex items-center gap-2 cursor-pointer text-slate-200">
+            <label className="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-200">
               <input
                 type="checkbox"
                 data-testid="checkbox-custom-alert"
@@ -706,84 +706,84 @@ export function ConventieJsonEditor({
         </div>
 
         {/* Kleurlengtes per kleur (♠ ♥ ♦ ♣) */}
-        <div className="pt-2 border-t border-slate-800 space-y-2">
-          <span className="text-slate-300 font-semibold block">
+        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <span className="text-slate-700 dark:text-slate-300 font-semibold block">
             {t('systeemkaart.kleurLengteLabel')}
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
-            <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2 space-y-1">
-              <span className="font-semibold text-white">♠ {t('systeemkaart.kleurSchoppen')}</span>
+            <div className="bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-lg p-2 space-y-1">
+              <span className="font-semibold text-slate-900 dark:text-white">♠ {t('systeemkaart.kleurSchoppen')}</span>
               <div className="flex gap-1.5">
                 <input
                   type="number"
                   placeholder="Min"
                   value={schoppenMin}
                   onChange={(e) => setSchoppenMin(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
                   placeholder="Max"
                   value={schoppenMax}
                   onChange={(e) => setSchoppenMax(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2 space-y-1">
-              <span className="font-semibold text-red-400">♥ {t('systeemkaart.kleurHarten')}</span>
+            <div className="bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-lg p-2 space-y-1">
+              <span className="font-semibold text-red-600 dark:text-red-400">♥ {t('systeemkaart.kleurHarten')}</span>
               <div className="flex gap-1.5">
                 <input
                   type="number"
                   placeholder="Min"
                   value={hartenMin}
                   onChange={(e) => setHartenMin(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
                   placeholder="Max"
                   value={hartenMax}
                   onChange={(e) => setHartenMax(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2 space-y-1">
-              <span className="font-semibold text-red-400">♦ {t('systeemkaart.kleurRuiten')}</span>
+            <div className="bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-lg p-2 space-y-1">
+              <span className="font-semibold text-red-600 dark:text-red-400">♦ {t('systeemkaart.kleurRuiten')}</span>
               <div className="flex gap-1.5">
                 <input
                   type="number"
                   placeholder="Min"
                   value={ruitenMin}
                   onChange={(e) => setRuitenMin(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
                   placeholder="Max"
                   value={ruitenMax}
                   onChange={(e) => setRuitenMax(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2 space-y-1">
-              <span className="font-semibold text-white">♣ {t('systeemkaart.kleurKlaveren')}</span>
+            <div className="bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-lg p-2 space-y-1">
+              <span className="font-semibold text-slate-900 dark:text-white">♣ {t('systeemkaart.kleurKlaveren')}</span>
               <div className="flex gap-1.5">
                 <input
                   type="number"
                   placeholder="Min"
                   value={klaverenMin}
                   onChange={(e) => setKlaverenMin(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
                   placeholder="Max"
                   value={klaverenMax}
                   onChange={(e) => setKlaverenMax(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -791,9 +791,9 @@ export function ConventieJsonEditor({
         </div>
 
         {/* Meertalige teksten */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.regelNaamNlLabel')} *</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.regelNaamNlLabel')} *</span>
             <input
               type="text"
               required
@@ -801,52 +801,52 @@ export function ConventieJsonEditor({
               value={regelNaamNl}
               onChange={(e) => setRegelNaamNl(e.target.value)}
               placeholder={t('systeemkaart.familieNaamPlaceholder')}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.regelNaamEnLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.regelNaamEnLabel')}</span>
             <input
               type="text"
               value={regelNaamEn}
               onChange={(e) => setRegelNaamEn(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.regelNaamFrLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.regelNaamFrLabel')}</span>
             <input
               type="text"
               value={regelNaamFr}
               onChange={(e) => setRegelNaamFr(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.regelBeschrijvingNlLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.regelBeschrijvingNlLabel')}</span>
             <input
               type="text"
               value={regelUitlegNl}
               onChange={(e) => setRegelUitlegNl(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.regelBeschrijvingEnLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.regelBeschrijvingEnLabel')}</span>
             <input
               type="text"
               value={regelUitlegEn}
               onChange={(e) => setRegelUitlegEn(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
-            <span className="text-slate-300 block mb-1">{t('systeemkaart.regelBeschrijvingFrLabel')}</span>
+            <span className="text-slate-700 dark:text-slate-300 block mb-1">{t('systeemkaart.regelBeschrijvingFrLabel')}</span>
             <input
               type="text"
               value={regelUitlegFr}
               onChange={(e) => setRegelUitlegFr(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
             />
           </label>
         </div>
@@ -862,20 +862,20 @@ export function ConventieJsonEditor({
         </div>
 
         {customRegels.length > 0 && (
-          <div className="pt-3 border-t border-slate-800 space-y-1.5">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
             {customRegels.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2"
+                className="flex items-center justify-between gap-2 bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2"
               >
                 <div className="min-w-0">
-                  <span className="font-mono font-bold text-emerald-300 mr-2">
+                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 mr-2">
                     {formatBod(r.bod, taal)}
                   </span>
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     {resolveBiedTekst(r.naam, taal)}
                   </span>
-                  <span className="text-slate-400 ml-2">
+                  <span className="text-slate-500 dark:text-slate-400 ml-2">
                     · {r.familieId} · prio {r.prioriteit}
                   </span>
                 </div>
@@ -883,7 +883,7 @@ export function ConventieJsonEditor({
                   <button
                     type="button"
                     onClick={() => handleLaadRegelVoorBewerken(r)}
-                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer flex items-center gap-1"
+                    className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-transparent cursor-pointer flex items-center gap-1"
                   >
                     <Edit3 className="w-3 h-3" />
                     {t('systeemkaart.regelBewerkenKnop')}
@@ -891,7 +891,7 @@ export function ConventieJsonEditor({
                   <button
                     type="button"
                     onClick={() => handleVerwijderRegel(r.id)}
-                    className="px-2 py-1 rounded bg-slate-800 hover:bg-red-950/70 text-red-300 cursor-pointer flex items-center gap-1"
+                    className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/70 text-red-600 dark:text-red-300 border border-slate-200 dark:border-transparent cursor-pointer flex items-center gap-1"
                   >
                     <Trash2 className="w-3 h-3" />
                     {t('systeemkaart.regelVerwijderenKnop')}
@@ -906,19 +906,19 @@ export function ConventieJsonEditor({
       {/* 3. Live JSON-voorvertoning & Direct Export */}
       <div
         data-testid="live-json-preview"
-        className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3 text-xs"
+        className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 text-xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-bold text-white">{t('systeemkaart.liveJsonTitel')}</h4>
-            <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t('systeemkaart.liveJsonTitel')}</h4>
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5">
               <button
                 type="button"
                 onClick={() => setPreviewModus('regel')}
                 className={`px-2.5 py-1 rounded-md cursor-pointer ${
                   previewModus === 'regel'
-                    ? 'bg-slate-800 text-white font-semibold'
-                    : 'text-slate-400'
+                    ? 'bg-slate-900 dark:bg-slate-800 text-white font-semibold'
+                    : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 {t('systeemkaart.regelJsonKnop')}
@@ -928,8 +928,8 @@ export function ConventieJsonEditor({
                 onClick={() => setPreviewModus('systeem')}
                 className={`px-2.5 py-1 rounded-md cursor-pointer ${
                   previewModus === 'systeem'
-                    ? 'bg-slate-800 text-white font-semibold'
-                    : 'text-slate-400'
+                    ? 'bg-slate-900 dark:bg-slate-800 text-white font-semibold'
+                    : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 {t('systeemkaart.systeemJsonKnop')}
@@ -942,9 +942,9 @@ export function ConventieJsonEditor({
               type="button"
               data-testid="btn-kopieer-live-json"
               onClick={() => void handleKopieerJson()}
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-transparent rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              {gekopieerd ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {gekopieerd ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               {t('systeemkaart.kopieerJsonKnop')}
             </button>
             <button
@@ -959,7 +959,7 @@ export function ConventieJsonEditor({
           </div>
         </div>
 
-        <pre className="max-h-72 overflow-auto p-3 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-mono text-emerald-200 leading-relaxed">
+        <pre className="max-h-72 overflow-auto p-3 rounded-lg bg-slate-900 border border-slate-300 dark:border-slate-800 text-[11px] font-mono text-emerald-200 leading-relaxed">
           {liveJsonTekst}
         </pre>
       </div>

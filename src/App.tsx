@@ -22,6 +22,8 @@ import { getActiefSysteemIdNZ, getActiefSysteemIdOW } from './engine/biddingEngi
 import { setActiveGameId, useGameHistory } from './store/gameHistoryStore';
 import { I18nProvider } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
+import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
+import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
 
 function maakDefaultSpelState(): SpelState {
   const deck = maakStandaardDeck();
@@ -53,13 +55,29 @@ export default function App(): ReactElement {
 
   useEffect(() => {
     let actief = true;
+    const pasHuidigeThemaToe = () => {
+      const prefs = userPreferencesStore.haalVoorkeurenOp();
+      pasThemaToeOpRoot(prefs.theme);
+    };
+
+    pasHuidigeThemaToe();
+    const unsubscribePrefs = userPreferencesStore.abonneer(pasHuidigeThemaToe);
+    const unsubscribeOs = abonneerOpSysteemThema(() => {
+      if ((userPreferencesStore.haalVoorkeurenOp().theme ?? 'system') === 'system') {
+        pasHuidigeThemaToe();
+      }
+    });
+
     void userPreferencesStore.initialiseer().then(() => {
       if (actief) {
+        pasHuidigeThemaToe();
         setRefreshKey((prev) => prev + 1);
       }
     });
     return () => {
       actief = false;
+      unsubscribePrefs();
+      unsubscribeOs();
     };
   }, []);
 
@@ -174,12 +192,16 @@ export default function App(): ReactElement {
   const handleSpeelComposerDealAanTafel = (payload: ComposerSessionPayload) => {
     setActiveTournamentBoard(null);
     setActueleSpelState({
-      event: 'Composer Spel',
+      event: 'Handwerkplaats Spel',
       site: 'MyBridge App',
       board: payload.boardNumber ?? 1,
       dealer: payload.dealer ?? 'N',
       vulnerable: payload.vulnerable ?? 'None',
       deal: payload.deal,
+      bids: payload.pbnBids && payload.pbnBids.length > 0 ? payload.pbnBids : undefined,
+      contract: payload.contract,
+      declarer: payload.declarer,
+      comment: payload.comment,
     });
     setActieveTab('spelen');
     setSpeelModus('tafel');
@@ -221,7 +243,7 @@ export default function App(): ReactElement {
 
   return (
     <I18nProvider>
-      <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
+      <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
         <Header
           actieveTab={actieveTab}
           onTabWissel={handleTabWissel}
@@ -268,17 +290,17 @@ export default function App(): ReactElement {
 
               {speelModus === 'tafel' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                     <button
                       type="button"
                       data-testid="terug-naar-start-hub-btn"
                       onClick={() => setSpeelModus('hub')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Terug naar Start-Hub</span>
                     </button>
-                    <span className="text-xs text-slate-500 font-medium">Speeltafel Actief</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Speeltafel Actief</span>
                   </div>
 
                   <GameTable
@@ -289,6 +311,17 @@ export default function App(): ReactElement {
                       Zuid: actueleSpelState.deal.south,
                       West: actueleSpelState.deal.west,
                     }}
+                    initialBiedingen={
+                      actueleSpelState.bids && actueleSpelState.bids.length > 0
+                        ? parsePbnBiedreeksNaarBids(
+                            actueleSpelState.bids,
+                            actueleSpelState.dealer ?? 'N'
+                          )
+                        : undefined
+                    }
+                    autoStartMetInitialBiedingen={Boolean(
+                      actueleSpelState.bids && actueleSpelState.bids.length > 0
+                    )}
                     gever={geverNl}
                     vulnerability={actueleSpelState.vulnerable}
                     systeemIdNZ={getActiefSysteemIdNZ()}
@@ -303,17 +336,17 @@ export default function App(): ReactElement {
 
               {speelModus === 'toernooi' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                     <button
                       type="button"
                       data-testid="terug-naar-start-hub-btn"
                       onClick={() => setSpeelModus('hub')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Terug naar Start-Hub</span>
                     </button>
-                    <span className="text-xs text-slate-500 font-medium">Toernooimodus</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Toernooimodus</span>
                   </div>
 
                   <TournamentView
@@ -380,15 +413,15 @@ export default function App(): ReactElement {
           {/* Secundair: Over & Spelregels */}
           {actieveTab === 'over' && (
             <div className="max-w-3xl mx-auto space-y-6">
-              <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-                  <BookOpen className="w-5 h-5 text-emerald-700" />
-                  <h2 className="text-lg font-bold tracking-tight text-slate-900">
+              <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                  <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+                  <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
                     WBF Laws of Duplicate Bridge 2017 &amp; Architectuur
                   </h2>
                 </div>
 
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   <strong>MyBridge</strong> is gebouwd met een strikte scheiding tussen
                   een 100% pure TypeScript engine en een moderne React frontend. Alle
                   berekeningen, schudprocedures, en toernooischema&apos;s zijn wiskundig
@@ -396,54 +429,54 @@ export default function App(): ReactElement {
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>WBF Law 2 &amp; 6E4</span>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       16-board duplicate cyclus voor gever &amp; kwetsbaarheid. Fisher-Yates CSPRNG
                       shuffle met volledige audit trail (BigDeal v2.0 compliant).
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>WBF Law 44 &amp; DDS</span>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Slagenspel en strikte bekentoets. Double Dummy Solver met alpha-beta
                       pruning voor optimaal tegenspel en contractevaluatie.
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>WBF Law 78A &amp; 78B</span>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Matchpoint scoring per bord (2 MP verslagen, 1 MP gelijk), frequentiestaten
                       en officiële WBF 24-drempel IMP-schaal.
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                      <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>WBF Law 80 &amp; Bewegingen</span>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Berger-tabellen (Round Robin), Zwitsers systeem (VP-indeling),
                       Mitchell- en Howell-bewegingsschema&apos;s met end-to-end orkestratie.
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-2 text-xs text-slate-500 flex items-center justify-between">
+                <div className="pt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
                   <span>Status: Engine gereed (1129 tests groen)</span>
-                  <span className="flex items-center gap-1 font-semibold text-emerald-700">
+                  <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
                     <Award className="w-4 h-4" />
                     Gecertificeerde spelregelmotoren
                   </span>
@@ -453,16 +486,16 @@ export default function App(): ReactElement {
           )}
         </main>
 
-        <footer className="mt-auto border-t border-slate-200 bg-white py-4 px-6 text-xs text-slate-500">
+        <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-6 text-xs text-slate-500 dark:text-slate-400 transition-colors">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span>MyBridge Engine &amp; Platform</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono text-slate-400">
-                <span className="text-slate-900">♠</span>{' '}
-                <span className="text-red-600">♥</span>{' '}
-                <span className="text-red-600">♦</span>{' '}
-                <span className="text-slate-900">♣</span>
+                <span className="text-slate-900 dark:text-slate-100">♠</span>{' '}
+                <span className="text-red-600 dark:text-red-400">♥</span>{' '}
+                <span className="text-red-600 dark:text-red-400">♦</span>{' '}
+                <span className="text-slate-900 dark:text-slate-100">♣</span>
               </span>
             </div>
             <div>Laws of Duplicate Bridge 2017 compliant</div>

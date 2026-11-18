@@ -62,23 +62,23 @@ export function ClaimModal({
       aria-modal="true"
       aria-labelledby="claim-modal-title"
     >
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden flex flex-col">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-amber-50 text-amber-700 rounded-lg">
+            <div className="p-2 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 rounded-lg">
               <Flag className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="claim-modal-title" className="text-base font-bold text-slate-900">
+                <h2 id="claim-modal-title" className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Claim of Concedeer Slagen
                 </h2>
-                <span className="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full">
                   Kaartentafel · claimscherm
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 WBF Law 68–71 · DDS Wedstrijdleider Adjudicatie
               </p>
             </div>
@@ -86,7 +86,7 @@ export function ClaimModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Sluit venster"
           >
             <X className="w-5 h-5" />
@@ -96,22 +96,22 @@ export function ClaimModal({
         {/* Content */}
         <div className="p-6 space-y-5">
           {/* Bridge Jargon & Symbolen Indicatie */}
-          <div className="flex items-center justify-between px-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs">
-            <span className="font-semibold text-slate-600">Bridge-symbolen:</span>
+          <div className="flex items-center justify-between px-3 py-1.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 rounded-lg text-xs">
+            <span className="font-semibold text-slate-600 dark:text-slate-300">Bridge-symbolen:</span>
             <div className="flex items-center gap-2 font-mono text-sm">
-              <span className="text-slate-900 font-bold" title="Schoppen">♠</span>
-              <span className="text-rose-600 font-bold" title="Harten">♥</span>
-              <span className="text-amber-600 font-bold" title="Ruiten">♦</span>
-              <span className="text-emerald-700 font-bold" title="Klaveren">♣</span>
-              <span className="text-slate-800 font-bold text-xs" title="Sans Atout">SA</span>
+              <span className="text-slate-900 dark:text-slate-100 font-bold" title="Schoppen">♠</span>
+              <span className="text-rose-600 dark:text-rose-400 font-bold" title="Harten">♥</span>
+              <span className="text-amber-600 dark:text-amber-400 font-bold" title="Ruiten">♦</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold" title="Klaveren">♣</span>
+              <span className="text-slate-800 dark:text-slate-200 font-bold text-xs" title="Sans Atout">SA</span>
             </div>
             {contract ? (
-              <span className="text-xs text-slate-500 font-medium">Contract: {contract}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Contract: {contract}</span>
             ) : null}
           </div>
 
-          <div className="p-3 bg-amber-50/60 border border-amber-200/80 rounded-xl flex items-start gap-2.5 text-xs text-amber-900">
-            <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="p-3 bg-amber-50/60 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/70 rounded-xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold block mb-0.5">DDS-adjudicatie actief</span>
               <span>
@@ -123,9 +123,9 @@ export function ClaimModal({
 
           {/* Slider sectie */}
           <div className="space-y-2">
-            <label htmlFor="claim-range" className="text-xs font-bold text-slate-700 flex justify-between">
+            <label htmlFor="claim-range" className="text-xs font-bold text-slate-700 dark:text-slate-300 flex justify-between">
               <span>Hoeveel van de resterende {veiligeResterendeSlagen} slagen claimt u?</span>
-              <span className="text-amber-700 font-mono text-sm">
+              <span className="text-amber-700 dark:text-amber-400 font-mono text-sm">
                 {actueleGeclaimdeSlagen} van de {veiligeResterendeSlagen}
               </span>
             </label>
@@ -153,17 +153,17 @@ export function ClaimModal({
             </div>
           </div>
 
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1 text-xs text-slate-700 font-sans">
-            <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-              <Award className="w-4 h-4 text-amber-600" />
+          <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1 text-xs text-slate-700 dark:text-slate-300 font-sans">
+            <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span>Samenvatting voor {claimendeSpelerNaam}:</span>
             </div>
             {actueleGeclaimdeSlagen === 0 ? (
-              <p className="text-slate-600 italic">
+              <p className="text-slate-600 dark:text-slate-400 italic">
                 Concessie: Je staat alle {veiligeResterendeSlagen} resterende slagen af aan de tegenpartij.
               </p>
             ) : (
-              <p className="text-slate-600">
+              <p className="text-slate-600 dark:text-slate-300">
                 Je claimt <strong>{actueleGeclaimdeSlagen}</strong> van de {veiligeResterendeSlagen} resterende slagen. De tegenpartij krijgt{' '}
                 <strong>{veiligeResterendeSlagen - actueleGeclaimdeSlagen}</strong> slagen.
               </p>
@@ -175,7 +175,7 @@ export function ClaimModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+              className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
             >
               Annuleren
             </button>

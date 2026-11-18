@@ -85,17 +85,17 @@ export function HandView({
 
   return (
     <div
-      className={`rounded-xl border p-3.5 bg-white/95 backdrop-blur-xs transition-colors min-h-[296px] flex flex-col justify-between ${
+      className={`rounded-xl border p-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs transition-colors min-h-[296px] flex flex-col justify-between ${
         actief
-          ? 'border-emerald-600 shadow-md ring-1 ring-emerald-500/20'
-          : 'border-slate-200 shadow-xs'
+          ? 'border-emerald-600 dark:border-emerald-500 shadow-md ring-1 ring-emerald-500/20'
+          : 'border-slate-200 dark:border-slate-700 shadow-xs'
       }`}
     >
       <div>
         {/* Header met windrichting, rol en HCP */}
-        <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100 gap-2">
+        <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100 dark:border-slate-800 gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-semibold text-slate-900 text-sm tracking-tight">
+            <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm tracking-tight">
               {windrichting}
             </span>
             {rolLabel && (
@@ -103,7 +103,7 @@ export function HandView({
                 className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${
                   rolLabel === 'Leider'
                     ? 'bg-emerald-700 text-white'
-                    : 'bg-sky-100 text-sky-900 border border-sky-200'
+                    : 'bg-sky-100 dark:bg-sky-950/70 text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800'
                 }`}
               >
                 {rolLabel}
@@ -113,11 +113,11 @@ export function HandView({
               ({hand.length} kaarten)
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-600 font-mono tabular-nums whitespace-nowrap">
+          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap">
             <span>
-              <strong className="text-slate-900">{beoordeling.hcp}</strong> HCP
+              <strong className="text-slate-900 dark:text-slate-100">{beoordeling.hcp}</strong> HCP
             </span>
-            <span aria-hidden="true" className="text-slate-300">
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
               ·
             </span>
             <span>{beoordeling.vorm}</span>
@@ -253,7 +253,7 @@ export function HandView({
       </div>
 
       {/* Evaluatiemetrieken onderaan */}
-      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 gap-2">
+      <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 gap-2">
         <span className="truncate">
           {beoordeling.evenwichtig
             ? 'Evenwichtige verdeling'

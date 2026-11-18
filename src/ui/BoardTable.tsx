@@ -780,15 +780,15 @@ export function BoardTable({
   return (
     <div className="space-y-5">
       {/* Compacte Topbalk voor Scherm "Analyse" */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+          <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Analyse
           </h1>
 
           {games.length > 0 && (
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-emerald-700 shrink-0" />
+              <History className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <label
                 htmlFor="spelhistorie-select"
                 className="sr-only"
@@ -807,7 +807,7 @@ export function BoardTable({
                   setCustomCardPlayTraces(null);
                   setIsAutoPlaying(false);
                 }}
-                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg text-slate-800 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-600 cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-600 cursor-pointer"
               >
                 <option value="vrij">Vrij Bord (Analyse) (Bord {boardNumber})</option>
                 {games.map((g, idx) => (
@@ -821,23 +821,23 @@ export function BoardTable({
           )}
 
           {!activeGame && (
-            <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+            <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-800">
               <button
                 type="button"
                 onClick={handleVorigBoard}
                 aria-label="Vorig board"
-                className="p-1.5 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="px-3 py-1 text-xs font-semibold font-mono text-slate-900 bg-white border-x border-slate-300 tabular-nums">
+              <span className="px-3 py-1 text-xs font-semibold font-mono text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border-x border-slate-300 dark:border-slate-700 tabular-nums">
                 Bord {boardNumber}
               </span>
               <button
                 type="button"
                 onClick={handleVolgendBoard}
                 aria-label="Volgend board"
-                className="p-1.5 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -850,10 +850,10 @@ export function BoardTable({
             type="button"
             data-testid="toggle-kaartkleuren-btn"
             onClick={handleToggleColorMode}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             title="Schakel tussen 2-kleuren en 4-kleuren kaartweergave"
           >
-            <Palette className="w-3.5 h-3.5 text-emerald-700" />
+            <Palette className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
             <span>{fourColorActive ? '4-kleuren' : '2-kleuren'}</span>
           </button>
 
@@ -861,10 +861,10 @@ export function BoardTable({
             type="button"
             data-testid={activeGame ? 'export-pbn-btn' : 'export-pbn-btn-free'}
             onClick={handleExporteerPbn}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             title="Exporteer dit bord naar PBN 2.1"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-700" />
+            <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
             <span>Exporteer PBN</span>
           </button>
 
@@ -877,7 +877,7 @@ export function BoardTable({
                 setCustomPlayedCards(null);
                 setCustomCardPlayTraces(null);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Terug naar Vrij Bord</span>
@@ -904,22 +904,22 @@ export function BoardTable({
         <div className="min-w-0 space-y-4">
           {/* Compacte Contract- & Zuivere DDS Slagenstand-strook */}
           {activeGame && (
-            <div className="px-4 py-3 bg-white border border-slate-200 rounded-xl space-y-2 shadow-xs">
+            <div className="px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                  <span className="font-bold text-sm text-slate-900">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                  <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                     Analyse Spel: {activeGame.contractString}
                   </span>
                   <span>
                     Leider:{' '}
-                    <strong className="text-slate-900">
+                    <strong className="text-slate-900 dark:text-slate-100">
                       {leiderNl ?? '—'}
                     </strong>
                   </span>
                   {dummyNl && (
                     <span>
                       Dummy:{' '}
-                      <strong className="text-slate-900">{dummyNl}</strong>
+                      <strong className="text-slate-900 dark:text-slate-100">{dummyNl}</strong>
                     </span>
                   )}
                 </div>
@@ -927,8 +927,8 @@ export function BoardTable({
                 <div
                   className={`px-3 py-1 rounded-lg font-mono font-bold text-xs tabular-nums border whitespace-nowrap ${
                     activeGame.score >= 0
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-rose-50 border-rose-200 text-rose-800'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
                   }`}
                 >
                   Score:{' '}
@@ -941,30 +941,30 @@ export function BoardTable({
               {ddsSlagenStatus && (
                 <div
                   data-testid="dds-slagentelling-balk"
-                  className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums"
+                  className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums"
                 >
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700 font-mono">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700 dark:text-slate-300 font-mono">
                     <span>
                       Behaald:{' '}
-                      <strong className="text-slate-900">
+                      <strong className="text-slate-900 dark:text-slate-100">
                         {ddsSlagenStatus.reedsBehaaldLeider}
                       </strong>
                     </span>
-                    <span aria-hidden="true" className="text-slate-300">
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                       |
                     </span>
                     <span>
                       Nog te gaan (DDS):{' '}
-                      <strong className="text-slate-900">
+                      <strong className="text-slate-900 dark:text-slate-100">
                         {ddsSlagenStatus.nogTeGaanDds}
                       </strong>
                     </span>
-                    <span aria-hidden="true" className="text-slate-300">
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                       |
                     </span>
                     <span>
                       Totaal:{' '}
-                      <strong className="text-slate-900">
+                      <strong className="text-slate-900 dark:text-slate-100">
                         {ddsSlagenStatus.totaalVerwachtLeider}
                       </strong>
                     </span>
@@ -974,10 +974,10 @@ export function BoardTable({
                     <span
                       className={`font-mono font-bold whitespace-nowrap ${
                         (ddsSlagenStatus.contractVerschil ?? 0) >= 0
-                          ? 'text-emerald-700'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : ddsSlagenStatus.contractVerschil === -1
-                            ? 'text-orange-700'
-                            : 'text-rose-700'
+                            ? 'text-orange-700 dark:text-orange-400'
+                            : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       Contract {activeGame.contractString}:{' '}
@@ -1254,16 +1254,16 @@ export function BoardTable({
           {/* Naspeel Navigatiebalk met gereserveerde variant-strook */}
           <div
             data-testid="naspeel-navigatiebalk"
-            className="p-3.5 bg-white border border-slate-200 rounded-xl shadow-xs space-y-2.5"
+            className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs space-y-2.5"
           >
             <div className="min-h-[38px] flex items-center">
               {customPlayedCards !== null ? (
                 <div
                   data-testid="replay-alternative-branch-banner"
-                  className="w-full px-2.5 py-1.5 bg-amber-50 border border-amber-300 rounded-lg flex flex-wrap items-center justify-between gap-2 text-amber-950 text-xs"
+                  className="w-full px-2.5 py-1.5 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 rounded-lg flex flex-wrap items-center justify-between gap-2 text-amber-950 dark:text-amber-200 text-xs"
                 >
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                    <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     <span>
                       <strong>Alternatieve speellijn:</strong> je verkent een
                       andere variant.
@@ -1280,7 +1280,7 @@ export function BoardTable({
                   </button>
                 </div>
               ) : (
-                <div className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600 flex items-center justify-between gap-2">
+                <div className="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2">
                   <span className="truncate">
                     Klik op een kaart van de speler aan zet om zelf een
                     alternatieve speellijn te proberen.
@@ -1293,21 +1293,21 @@ export function BoardTable({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-slate-700">
-                <Layers className="w-4 h-4 text-emerald-700 shrink-0" />
+              <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span
                   data-testid="replay-counter"
-                  className="font-mono font-bold text-slate-900 tabular-nums"
+                  className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                 >
                   Slag {Math.min(13, Math.floor(Math.max(0, currentReplayStep - 1) / 4) + 1)}
                   /13 · Kaart {currentReplayStep}/{maxReplaySteps}
                 </span>
-                <span aria-hidden="true" className="text-slate-300">
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                   ·
                 </span>
                 <span>
                   Aan zet:{' '}
-                  <strong className="text-slate-900">
+                  <strong className="text-slate-900 dark:text-slate-100">
                     {SPELER_EN_NAAR_NL[spelerAanZet]}
                   </strong>
                 </span>
@@ -1321,7 +1321,7 @@ export function BoardTable({
                     updateReplayStep(0);
                     setIsAutoPlaying(false);
                   }}
-                  className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   title="Begin van het spel (zet 0)"
                 >
                   <SkipBack className="w-3.5 h-3.5" />
@@ -1335,7 +1335,7 @@ export function BoardTable({
                     updateReplayStep((prev) => Math.max(0, prev - 4));
                     setIsAutoPlaying(false);
                   }}
-                  className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   title="Vorige slag (-4)"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -1349,7 +1349,7 @@ export function BoardTable({
                     updateReplayStep((prev) => Math.max(0, prev - 1));
                     setIsAutoPlaying(false);
                   }}
-                  className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   title="Vorige kaart (←)"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -1381,7 +1381,7 @@ export function BoardTable({
                     updateReplayStep((prev) => Math.min(maxReplaySteps, prev + 1));
                     setIsAutoPlaying(false);
                   }}
-                  className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   title="Volgende kaart (→)"
                 >
                   <span>Volgende</span>
@@ -1395,7 +1395,7 @@ export function BoardTable({
                     updateReplayStep((prev) => Math.min(maxReplaySteps, prev + 4));
                     setIsAutoPlaying(false);
                   }}
-                  className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   title="Volgende slag (+4)"
                 >
                   <span className="hidden sm:inline">Slag</span>
@@ -1409,7 +1409,7 @@ export function BoardTable({
                     updateReplayStep(maxReplaySteps);
                     setIsAutoPlaying(false);
                   }}
-                  className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   title="Einde van het spel"
                 >
                   <span>Einde</span>
@@ -1429,7 +1429,7 @@ export function BoardTable({
                   updateReplayStep(Number(e.target.value));
                   setIsAutoPlaying(false);
                 }}
-                className="w-full accent-emerald-700 bg-slate-100 h-2 rounded-lg cursor-pointer"
+                className="w-full accent-emerald-700 bg-slate-100 dark:bg-slate-800 h-2 rounded-lg cursor-pointer"
               />
             )}
           </div>
@@ -1438,22 +1438,22 @@ export function BoardTable({
           {ddsMatrix && optimaalResultaat && (
             <div
               data-testid="dds-optimaal-contract-sectie"
-              className="p-4 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3"
+              className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <BarChart2 className="w-4 h-4 text-emerald-700" />
-                  <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+                  <BarChart2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                     Double Dummy Solver (DDS) &amp; Optimaal Contract
                   </h3>
                 </div>
-                <span className="text-[11px] font-mono text-slate-500">
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   WBF Law 44 &amp; Law 77/78
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                <div className="p-3 rounded-xl bg-slate-900 text-white space-y-0.5">
+                <div className="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 space-y-0.5">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
                     Optimaal contract (Deal Par)
                   </span>
@@ -1462,64 +1462,68 @@ export function BoardTable({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-0.5">
+                <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-0.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">
                       Noord-Zuid optimum:
                     </span>
                     {optimaalResultaat.noordZuid.besteContract && (
-                      <span className="text-[10px] font-mono font-bold text-emerald-800">
+                      <span className="text-[10px] font-mono font-bold text-emerald-800 dark:text-emerald-300">
                         +{optimaalResultaat.noordZuid.besteContract.score} pt
                       </span>
                     )}
                   </div>
-                  <div className="text-xs font-bold text-emerald-950">
+                  <div className="text-xs font-bold text-emerald-950 dark:text-emerald-100">
                     {optimaalResultaat.noordZuid.samenvatting}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-0.5">
+                <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-0.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
                       Oost-West optimum:
                     </span>
                     {optimaalResultaat.oostWest.besteContract && (
-                      <span className="text-[10px] font-mono font-bold text-amber-800">
+                      <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-300">
                         +{optimaalResultaat.oostWest.besteContract.score} pt
                       </span>
                     )}
                   </div>
-                  <div className="text-xs font-bold text-amber-950">
+                  <div className="text-xs font-bold text-amber-950 dark:text-amber-100">
                     {optimaalResultaat.oostWest.samenvatting}
                   </div>
                 </div>
               </div>
 
-              <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+              <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900">
                 <table className="w-full text-center border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs">
+                    <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs">
                       <th className="py-1.5 px-3 text-left font-semibold">Speler</th>
-                      <th className="py-1.5 px-3 font-bold text-slate-900 text-sm">♠</th>
-                      <th className="py-1.5 px-3 font-bold text-red-600 text-sm">♥</th>
+                      <th className="py-1.5 px-3 font-bold text-slate-900 dark:text-slate-100 text-sm">♠</th>
+                      <th className="py-1.5 px-3 font-bold text-red-600 dark:text-red-400 text-sm">♥</th>
                       <th
                         className={`py-1.5 px-3 font-bold text-sm ${
-                          fourColorActive ? 'text-amber-600' : 'text-red-600'
+                          fourColorActive
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-red-600 dark:text-red-400'
                         }`}
                       >
                         ♦
                       </th>
                       <th
                         className={`py-1.5 px-3 font-bold text-sm ${
-                          fourColorActive ? 'text-emerald-700' : 'text-slate-900'
+                          fourColorActive
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-slate-900 dark:text-slate-100'
                         }`}
                       >
                         ♣
                       </th>
-                      <th className="py-1.5 px-3 font-bold text-slate-700 text-sm">SA</th>
+                      <th className="py-1.5 px-3 font-bold text-slate-700 dark:text-slate-200 text-sm">SA</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 font-mono text-xs tabular-nums">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-xs tabular-nums">
                     {[
                       { key: 'north' as const, label: 'Noord', partij: 'NZ' },
                       { key: 'south' as const, label: 'Zuid', partij: 'NZ' },
@@ -1528,8 +1532,8 @@ export function BoardTable({
                     ].map(({ key, label, partij }) => {
                       const row = ddsMatrix.slagen[key];
                       return (
-                        <tr key={key} className="hover:bg-slate-50/80">
-                          <td className="py-1.5 px-3 text-left font-sans font-medium text-slate-700 flex items-center gap-1.5">
+                        <tr key={key} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/60">
+                          <td className="py-1.5 px-3 text-left font-sans font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                             <span>{label}</span>
                             <span className="text-[10px] font-mono text-slate-400">
                               ({partij})
@@ -1538,8 +1542,8 @@ export function BoardTable({
                           <td
                             className={`py-1.5 px-3 ${
                               row[Kleur.Schoppen] >= 7
-                                ? 'font-bold text-emerald-700 bg-emerald-50/30'
-                                : 'text-slate-600'
+                                ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {row[Kleur.Schoppen]}
@@ -1547,8 +1551,8 @@ export function BoardTable({
                           <td
                             className={`py-1.5 px-3 ${
                               row[Kleur.Harten] >= 7
-                                ? 'font-bold text-emerald-700 bg-emerald-50/30'
-                                : 'text-slate-600'
+                                ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {row[Kleur.Harten]}
@@ -1556,8 +1560,8 @@ export function BoardTable({
                           <td
                             className={`py-1.5 px-3 ${
                               row[Kleur.Ruiten] >= 7
-                                ? 'font-bold text-emerald-700 bg-emerald-50/30'
-                                : 'text-slate-600'
+                                ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {row[Kleur.Ruiten]}
@@ -1565,8 +1569,8 @@ export function BoardTable({
                           <td
                             className={`py-1.5 px-3 ${
                               row[Kleur.Klaveren] >= 7
-                                ? 'font-bold text-emerald-700 bg-emerald-50/30'
-                                : 'text-slate-600'
+                                ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {row[Kleur.Klaveren]}
@@ -1574,8 +1578,8 @@ export function BoardTable({
                           <td
                             className={`py-1.5 px-3 ${
                               row['sans_atout'] >= 7
-                                ? 'font-bold text-emerald-700 bg-emerald-50/40'
-                                : 'text-slate-600'
+                                ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/30'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {row['sans_atout']}
@@ -1593,14 +1597,14 @@ export function BoardTable({
           {!activeGame && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
                   Oefenveiling &amp; Biedbox
                 </span>
                 {biedHistorie.length > 0 && (
                   <button
                     type="button"
                     onClick={handleResetVeiling}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg cursor-pointer shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer shadow-xs"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Veiling</span>
@@ -1668,15 +1672,15 @@ export function BoardTable({
       </div>
 
       {/* Audit & Compliance Footer */}
-      <div className="p-3 bg-white border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
           <span>
-            Gevalideerd conform <strong>{dealState.audit.legalReference}</strong> (
+            Gevalideerd conform <strong className="text-slate-700 dark:text-slate-200">{dealState.audit.legalReference}</strong> (
             {dealState.audit.algorithm})
           </span>
         </div>
-        <div className="font-mono text-[11px] text-slate-600">
+        <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
           Hash: {dealState.audit.verificationHash} · Seed:{' '}
           {dealState.audit.seed.substring(0, 16)}...
         </div>

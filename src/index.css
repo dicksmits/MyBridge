@@ -1,2 +1,31 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --mybridge-theme: light;
+  --mybridge-bg: #f8fafc;
+  --mybridge-surface: #ffffff;
+  --mybridge-surface-muted: #f1f5f9;
+  --mybridge-border: #e2e8f0;
+  --mybridge-text: #0f172a;
+  --mybridge-text-muted: #64748b;
+  color-scheme: light;
+}
+
+html.dark {
+  --mybridge-theme: dark;
+  --mybridge-bg: #0f172a;
+  --mybridge-surface: #1e293b;
+  --mybridge-surface-muted: #0b1220;
+  --mybridge-border: #334155;
+  --mybridge-text: #f1f5f9;
+  --mybridge-text-muted: #94a3b8;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background-color: var(--mybridge-bg);
+    color: var(--mybridge-text);
+  }
+}
