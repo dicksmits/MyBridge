@@ -186,5 +186,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 166 | Heruitvoering Codebase Audit (Opdracht 161) na Modulaire Uitkomsten, Seinsystemen & Opschoning | play-ai-dds | 0 | – |
 | 167 | Beter Afspelen (Leider) — Koppeling SA-Speelplan (Hold-up), Deblokkeren & Entreebeheer | play-ai-dds | 6 | – |
 | 168 | Beter Tegenspelen (Verdediging) — Dummy-Inzicht, Tellen & Verdedigend Ophouden, en Smith-Echo | play-ai-dds | 5 | – |
+| 169 | Bugfix BUG-169 — Duidelijke knopteksten & herstel i18n-namespace in sectie Profiel & Voorkeuren Backup | ui | 1 | – |
 <!-- END GENERATED SESSIONS -->
 

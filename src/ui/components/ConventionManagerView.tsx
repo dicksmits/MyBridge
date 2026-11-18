@@ -937,7 +937,7 @@ export function ConventionManagerView({
         URL.revokeObjectURL(url);
       }
       setImportFout(null);
-      setActieMelding(t('conventies.profielGeexporteerdMelding'));
+      setActieMelding(t('biedsysteem.profielGeexporteerdMelding'));
     } catch (err) {
       setImportFout(err instanceof Error ? err.message : 'Profiel exporteren mislukt.');
     }
@@ -958,9 +958,12 @@ export function ConventionManagerView({
           setSysteemIdOWState(getActiefSysteemIdOW());
           setImportFout(null);
           setActieMelding(
-            t('conventies.profielHersteldMelding', {
+            t('biedsysteem.profielHersteldMelding', {
               aantal: hersteld.systemen.length,
-              modus: herstelModus,
+              modus:
+                herstelModus === 'overschrijven'
+                  ? 'huidige systemen vervangen'
+                  : 'toegevoegd aan huidige systemen',
             })
           );
         })
@@ -1350,29 +1353,36 @@ export function ConventionManagerView({
         {/* Universele Profiel & Voorkeuren Backup / Herstel balk (mybridge-profiel.json) */}
         <section
           data-testid="sectie-profiel-backup"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-800/50 border border-slate-700/70 rounded-xl px-3.5 py-2.5 print:hidden"
+          className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-800/50 border border-slate-700/70 rounded-xl px-4 py-3 print:hidden"
         >
-          <div className="flex items-center gap-2 text-xs text-slate-300">
-            <Database className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="font-medium">
-              Profiel &amp; voorkeuren backup (<code className="text-emerald-300">mybridge-profiel.json</code>)
-            </span>
+          <div className="flex items-start gap-2.5 text-xs text-slate-300">
+            <Database className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <div>
+              <div className="font-semibold text-white">
+                {t('biedsysteem.profielBackupTitel')}{' '}
+                <code className="text-emerald-300 font-normal">(mybridge-profiel.json)</code>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                {t('biedsysteem.profielBackupUitleg')}
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               data-testid="btn-exporteer-volledig-profiel"
               onClick={handleExporteerVolledigProfiel}
+              title="Sla een backupbestand (mybridge-profiel.json) op met al je eigen biedsystemen en voorkeuren"
               className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
-              {t('conventies.exporteerVolledigProfielKnop')}
+              {t('biedsysteem.exporteerVolledigProfielKnop')}
             </button>
 
             <select
               data-testid="select-herstel-modus"
-              aria-label="Herstelmodus profiel"
+              aria-label="Herstelmodus bij terugzetten van backup"
               value={herstelModus}
               onChange={(e) =>
                 setHerstelModus(
@@ -1381,8 +1391,8 @@ export function ConventionManagerView({
               }
               className="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
-              <option value="samenvoegen">{t('conventies.herstelModusSamenvoegen')}</option>
-              <option value="overschrijven">{t('conventies.herstelModusOverschrijven')}</option>
+              <option value="samenvoegen">{t('biedsysteem.herstelModusSamenvoegen')}</option>
+              <option value="overschrijven">{t('biedsysteem.herstelModusOverschrijven')}</option>
             </select>
 
             <input
@@ -1397,10 +1407,11 @@ export function ConventionManagerView({
               type="button"
               data-testid="btn-herstel-volledig-profiel"
               onClick={() => profielFileInputRef.current?.click()}
+              title="Kies een eerder opgeslagen backupbestand (mybridge-profiel.json) om systemen en voorkeuren terug te zetten"
               className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              {t('conventies.herstelVolledigProfielKnop')}
+              {t('biedsysteem.herstelVolledigProfielKnop')}
             </button>
           </div>
         </section>

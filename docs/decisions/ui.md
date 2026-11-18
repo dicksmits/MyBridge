@@ -429,6 +429,12 @@ Status: actief
 Bron: sessie 168
 Besluit: In `ConventionManagerView.tsx` onder Hoofdstuk 6 ("Uitkomen & Signaleren") een read-only samenvattingsbadge en een bewerkbare checkbox (`data-testid="checkbox-smith-echo"`) voor Smith-echo toegevoegd.
 Reden: maakt Smith-echo per systeemkaart inzichtelijk en instelbaar.
+
+### UI-S169-1
+Status: actief
+Bron: sessie 169
+Besluit: In `ConventionManagerView.tsx` de foutieve `t('conventies.*')`-sleutels vervangen door `t('biedsysteem.*')` en voorzien van heldere spelerstaal in `nl.ts`, `en.ts` en `fr.ts` plus een korte toelichting in `sectie-profiel-backup`.
+Reden: doordat de namespace `conventies` niet bestond, toonde de UI letterlijk de ruwe sleutelnamen (`conventies.exporteerVolledigProfielKnop` e.d.) en was het doel van de 3 knoppen onduidelijk voor spelers.
 <!-- END GENERATED DECISIONS -->
 
 

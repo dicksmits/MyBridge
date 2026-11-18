@@ -322,6 +322,11 @@ describe('Opdracht 156 — Browser- en Platform-Agnostische Profiel- & Voorkeure
     expect(html).toContain('data-testid="btn-herstel-volledig-profiel"');
     expect(html).toContain('data-testid="input-herstel-volledig-profiel"');
     expect(html).toContain('data-testid="select-herstel-modus"');
+    expect(html).not.toContain('conventies.');
+    expect(html).toContain('Backup opslaan (.json)');
+    expect(html).toContain('Backup terugzetten (.json)');
+    expect(html).toContain('Bij terugzetten: toevoegen aan huidige systemen');
+    expect(html).toContain('Bij terugzetten: huidige systemen vervangen');
   });
 });
 
