@@ -14,7 +14,17 @@ import {
   exportTournamentResultsAsJson,
   exportTournamentResultsAsPbn,
 } from '../../engine/tournament/rollingScore';
-import { HandView } from '../HandView';
+import { Kleur, Rang, type Hand, type Kaart } from '../../types/cards';
+import { evaluerenHand } from '../../engine/evaluator';
+import {
+  KLEUR_NAMEN,
+  KLEUR_SYMBOLEN,
+  KLEUR_VOLGORDE,
+  RANG_NEDERLANDS,
+  RANG_VOLGORDE,
+} from '../bridgeConstants';
+import { getStoredPreferences } from '../../utils/playerPreferences';
+import { getSuitColorClass } from '../../utils/suitColors';
 import {
   Trophy,
   BookOpen,
@@ -31,6 +41,7 @@ import {
   RotateCcw,
   Lock,
   Eye,
+  LogOut,
 } from 'lucide-react';
 
 export interface TournamentTrainingProps {
@@ -42,10 +53,17 @@ export interface TournamentTrainingProps {
   onSelectBoard?: (boardNumber: number) => void;
   onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
+  onCloseTournament?: () => void;
   standing?: RollingTournamentStanding;
   onStandingChange?: (standing: RollingTournamentStanding) => void;
   activeBoardIndex?: number;
   onActiveBoardChange?: (index: number) => void;
+}
+
+export function vereistVoortijdigAfsluitBevestiging(
+  standing: Pick<RollingTournamentStanding, 'playedBoardsCount' | 'totalBoards'>
+): boolean {
+  return standing.playedBoardsCount > 0 && standing.playedBoardsCount < standing.totalBoards;
 }
 
 function triggerDownload(content: string, filename: string, mimeType = 'text/plain'): void {
@@ -61,6 +79,76 @@ function triggerDownload(content: string, filename: string, mimeType = 'text/pla
   URL.revokeObjectURL(url);
 }
 
+function normalizeCompactRang(rang: Rang | string): Rang {
+  return rang === 'T' ? Rang.Tien : (rang as Rang);
+}
+
+function CompactToernooiHand({
+  hand,
+  windrichting,
+}: {
+  hand: Hand;
+  windrichting: 'Noord' | 'Oost' | 'Zuid' | 'West';
+}): ReactElement {
+  const kaartSet = getStoredPreferences().kaartSet ?? 'set1-2color';
+  const genormaliseerd = hand.map((k) => ({
+    kleur: k.kleur,
+    rang: normalizeCompactRang(k.rang),
+  }));
+  const beoordeling = evaluerenHand(genormaliseerd);
+
+  const perKleur: Record<Kleur, Kaart[]> = {
+    [Kleur.Schoppen]: [],
+    [Kleur.Harten]: [],
+    [Kleur.Ruiten]: [],
+    [Kleur.Klaveren]: [],
+  };
+  for (const k of genormaliseerd) {
+    perKleur[k.kleur].push(k);
+  }
+  for (const kleur of KLEUR_VOLGORDE) {
+    perKleur[kleur].sort((a, b) => RANG_VOLGORDE[b.rang] - RANG_VOLGORDE[a.rang]);
+  }
+
+  return (
+    <div
+      data-testid={`compact-hand-${windrichting.toLowerCase()}`}
+      className="rounded-xl border border-slate-700 bg-slate-800/90 p-3 text-slate-100 space-y-2"
+    >
+      <div className="flex items-center justify-between border-b border-slate-700/80 pb-1.5 text-xs">
+        <span className="font-bold text-white tracking-tight">{windrichting}</span>
+        <span className="font-mono text-[11px] text-slate-300 tabular-nums">
+          <strong className="text-emerald-400">{beoordeling.hcp}</strong> HCP · {beoordeling.vorm}
+        </span>
+      </div>
+      <div className="space-y-1 text-xs">
+        {KLEUR_VOLGORDE.map((kleur) => {
+          const kaarten = perKleur[kleur];
+          const suitColorClass = getSuitColorClass(kleur, kaartSet);
+          const symboolClass =
+            suitColorClass === 'text-slate-900' ? 'text-slate-100' : suitColorClass;
+          return (
+            <div key={kleur} className="flex items-baseline gap-2 leading-snug">
+              <span
+                className={`w-4 shrink-0 text-center font-bold text-sm select-none ${symboolClass}`}
+                title={KLEUR_NAMEN[kleur]}
+                aria-label={KLEUR_NAMEN[kleur]}
+              >
+                {KLEUR_SYMBOLEN[kleur]}
+              </span>
+              <span className="font-mono font-semibold tracking-wide text-slate-100">
+                {kaarten.length === 0
+                  ? '—'
+                  : kaarten.map((k) => RANG_NEDERLANDS[k.rang].letter).join(' ')}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function TournamentTraining({
   tournament,
   rawRrsText,
@@ -70,6 +158,7 @@ export function TournamentTraining({
   onSelectBoard,
   onOpenAtGameTable,
   onOpenAtBoardTable,
+  onCloseTournament,
   standing: standingProp,
   onStandingChange,
   activeBoardIndex: activeBoardIndexProp,
@@ -186,6 +275,7 @@ export function TournamentTraining({
   };
 
   const [downloadModalOpen, setDownloadModalOpen] = useState<boolean>(false);
+  const [closeModalOpen, setCloseModalOpen] = useState<boolean>(false);
 
   // Active board (uit de zichtbare bordenlijst)
   const currentBoard: HistoricalBoard = visibleBoards[activeBoardIdx] || visibleBoards[0];
@@ -395,6 +485,25 @@ export function TournamentTraining({
                 <span>Reset Stand</span>
               </button>
             )}
+
+            {onCloseTournament && (
+              <button
+                type="button"
+                data-testid="sluit-toernooi-btn"
+                onClick={() => {
+                  if (vereistVoortijdigAfsluitBevestiging(standing)) {
+                    setCloseModalOpen(true);
+                  } else {
+                    onCloseTournament();
+                  }
+                }}
+                className="px-3.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-xl text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center justify-center gap-1.5 cursor-pointer"
+                title="Sluit dit toernooi (ook voortijdig) om een ander toernooi of voorbeeld te laden"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Toernooi afsluiten</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -486,6 +595,74 @@ export function TournamentTraining({
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
               >
                 Sluiten
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bevestigingsmodal bij voortijdig afsluiten */}
+      {closeModalOpen && onCloseTournament && (
+        <div
+          data-testid="toernooi-afsluiten-modal"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <LogOut className="w-5 h-5 text-rose-600" />
+                <h3 className="text-base font-bold text-slate-900">
+                  Toernooi voortijdig afsluiten?
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCloseModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Je hebt{' '}
+              <strong className="text-slate-900">
+                {standing.playedBoardsCount} van de {standing.totalBoards}
+              </strong>{' '}
+              borden gespeeld ({standing.rollingPercentage.toFixed(1).replace('.', ',')}%). Als je
+              dit toernooi nu afsluit, kun je direct een nieuw toernooi of voorbeeldtoernooi laden.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                data-testid="annuleer-toernooi-afsluiten-btn"
+                onClick={() => setCloseModalOpen(false)}
+                className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              >
+                Annuleren
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCloseModalOpen(false);
+                  setDownloadModalOpen(true);
+                }}
+                className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold rounded-xl transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Eerst downloaden</span>
+              </button>
+              <button
+                type="button"
+                data-testid="bevestig-toernooi-afsluiten-btn"
+                onClick={() => {
+                  setCloseModalOpen(false);
+                  onCloseTournament();
+                }}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-xs"
+              >
+                Definitief afsluiten
               </button>
             </div>
           </div>
@@ -672,13 +849,13 @@ export function TournamentTraining({
             ) : (
               <div
                 data-testid="open-vierhanden-arena"
-                className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center"
+                className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center"
               >
                 <div className="md:col-start-2">
-                  <HandView hand={currentBoard.deal.north} windrichting="Noord" actief={false} />
+                  <CompactToernooiHand hand={currentBoard.deal.north} windrichting="Noord" />
                 </div>
                 <div className="md:col-start-1 md:row-start-2">
-                  <HandView hand={currentBoard.deal.west} windrichting="West" actief={false} />
+                  <CompactToernooiHand hand={currentBoard.deal.west} windrichting="West" />
                 </div>
                 <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
                   <div className="w-36 p-3 rounded-xl bg-slate-800 border border-slate-700 text-center">
@@ -694,10 +871,10 @@ export function TournamentTraining({
                   </div>
                 </div>
                 <div className="md:col-start-3 md:row-start-2">
-                  <HandView hand={currentBoard.deal.east} windrichting="Oost" actief={false} />
+                  <CompactToernooiHand hand={currentBoard.deal.east} windrichting="Oost" />
                 </div>
                 <div className="md:col-start-2 md:row-start-3">
-                  <HandView hand={currentBoard.deal.south} windrichting="Zuid" actief={false} />
+                  <CompactToernooiHand hand={currentBoard.deal.south} windrichting="Zuid" />
                 </div>
               </div>
             )}

@@ -99,6 +99,14 @@ export default function App(): ReactElement {
     setSpeelModus('toernooi');
   };
 
+  const handleSluitToernooi = () => {
+    setImportedTournament(null);
+    setTournamentStanding(undefined);
+    setActiveTournamentBoardIndex(0);
+    setActiveTournamentBoard(null);
+    setTournamentSessionKey((prev) => prev + 1);
+  };
+
   const handleImporteerLoopschema = (schema: LoopschemaData) => {
     setImportedLoopschema(schema);
     setTournamentSessionKey((prev) => prev + 1);
@@ -313,6 +321,8 @@ export default function App(): ReactElement {
                     tournament={importedTournament ?? undefined}
                     importedLoopschema={importedLoopschema}
                     onImportLoopschema={setImportedLoopschema}
+                    onLoadTournament={handleImporteerToernooi}
+                    onCloseTournament={handleSluitToernooi}
                     standing={tournamentStanding}
                     onStandingChange={setTournamentStanding}
                     activeBoardIndex={activeTournamentBoardIndex}

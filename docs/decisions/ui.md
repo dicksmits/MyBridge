@@ -447,6 +447,30 @@ Status: actief
 Bron: sessie 170
 Besluit: In `ConventionManagerView.tsx` verbergt `detail` bij vaste systemen de vergrendelde boom en toont alleen samenvatting, toegestane varianten en kloon-CTA (`volledig` blijft intact).
 Reden: duidelijker onderscheid tussen vaste en eigen systemen zonder breuk van integratietests.
+
+### UI-S171-1
+Status: actief
+Bron: sessie 171
+Besluit: Dummy-troefsortering gecentraliseerd in `bepaalDummyKleurVolgorde` (`bridgeConstants.ts`) conform WBF Law 41D.
+Reden: één zuivere functie bedient zowel horizontale handen als verticale OW-rijen en behoudt `♠ ♥ ♦ ♣` bij SA.
+
+### UI-S171-2
+Status: actief
+Bron: sessie 171
+Besluit: Voorbeeldtoernooien via Vite `?raw`-imports in `TournamentView.tsx` aangeboden i.p.v. auto-load bij mount.
+Reden: het toernooischerm start leeg terwijl gebruikers met één klik een geldig PBN-toernooi kunnen openen.
+
+### UI-S171-3
+Status: actief
+Bron: sessie 171
+Besluit: `CompactToernooiHand` rendert tekstuele kleursymbolen en rangletters op een donkere kaart i.p.v. `<HandView>`-SVG's.
+Reden: alle vier handen blijven in één oogopslag leesbaar naast het bordoverzicht.
+
+### UI-S171-4
+Status: actief
+Bron: sessie 171
+Besluit: `Toernooi afsluiten` toont alleen bij deels gespeelde voortgang een bevestigingsmodal (`vereistVoortijdigAfsluitBevestiging`) en sluit bij 0 of alle gespeelde borden direct via `handleSluitToernooi`.
+Reden: voorkomt onbedoeld dataverlies bij voortijdig stoppen zonder extra drempel op ongespeelde of voltooide toernooien.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useMemo, useRef, type ReactElement, type ChangeEvent } from 'react';
 import { genereerMitchellSchema } from '../engine/pair-movements';
 import { genereerHowellSchema } from '../engine/howell-movements';
 import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movements';
@@ -15,10 +15,18 @@ import {
   Upload,
   Download,
   AlertCircle,
+  FileUp,
+  Sparkles,
 } from 'lucide-react';
 import { TournamentTraining } from './components/TournamentTraining';
-import { createHistoricalTournamentFromRrs } from '../engine/tournament/historicalTournament';
-import { DEFAULT_RRS_TOURNAMENT_TEXT } from '../engine/tournament/defaultTournamentData';
+import {
+  analyseerEnParseImportBestand,
+  createHistoricalTournamentFromPbn,
+  type HistoricalBoard,
+  type HistoricalTournament,
+} from '../engine/tournament/historicalTournament';
+import parenVoorbeeldPbnRaw from '../../examples/tournaments/voorbeeld-paren-clubavond.pbn?raw';
+import viertallenVoorbeeldPbnRaw from '../../examples/tournaments/voorbeeld-viertallen-imp.pbn?raw';
 import {
   converteerStandaardBewegingNaarLoopschema,
   genereerPaarLoopbriefje,
@@ -27,9 +35,25 @@ import {
   exporteerLoopschemaNaarNbbTekst,
   type LoopschemaData,
 } from '../utils/importers/loopschemaImporter';
-
-import type { HistoricalBoard, HistoricalTournament } from '../engine/tournament/historicalTournament';
 import type { RollingTournamentStanding } from '../engine/tournament/rollingScore';
+
+export function bepaalActiefToernooi({
+  propTournament,
+  loadedTournament,
+  closedPropTournamentId,
+}: {
+  propTournament?: HistoricalTournament;
+  loadedTournament: HistoricalTournament | null;
+  closedPropTournamentId: string | null;
+}): HistoricalTournament | null {
+  if (loadedTournament) {
+    return loadedTournament;
+  }
+  if (propTournament && propTournament.id !== closedPropTournamentId) {
+    return propTournament;
+  }
+  return null;
+}
 
 export interface TournamentViewProps {
   tournament?: HistoricalTournament;
@@ -38,6 +62,8 @@ export interface TournamentViewProps {
   importedLoopschema?: LoopschemaData | null;
   initialSelectedPaar?: number;
   onImportLoopschema?: (schema: LoopschemaData) => void;
+  onLoadTournament?: (tournament: HistoricalTournament) => void;
+  onCloseTournament?: () => void;
   onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   standing?: RollingTournamentStanding;
@@ -53,6 +79,8 @@ export function TournamentView({
   importedLoopschema = null,
   initialSelectedPaar = 1,
   onImportLoopschema,
+  onLoadTournament,
+  onCloseTournament,
   onOpenAtGameTable,
   onOpenAtBoardTable,
   standing,
@@ -90,10 +118,58 @@ export function TournamentView({
     return `Groep ${groepCode} (spellen ${startSpel}–${eindSpel})`;
   };
 
-  // Standaard historisch toernooi laden
-  const defaultTournament = useMemo(() => {
-    return createHistoricalTournamentFromRrs(DEFAULT_RRS_TOURNAMENT_TEXT, 'simultaan-08', 'Roy René Simultané 08');
-  }, []);
+  const [loadedTournament, setLoadedTournament] = useState<HistoricalTournament | null>(null);
+  const [closedPropTournamentId, setClosedPropTournamentId] = useState<string | null>(null);
+  const [importFout, setImportFout] = useState<string | null>(null);
+  const bestandInputRef = useRef<HTMLInputElement | null>(null);
+  const activeTournament = bepaalActiefToernooi({
+    propTournament: tournament,
+    loadedTournament,
+    closedPropTournamentId,
+  });
+
+  const handleSluitToernooi = () => {
+    setLoadedTournament(null);
+    if (tournament) {
+      setClosedPropTournamentId(tournament.id);
+    }
+    setImportFout(null);
+    onCloseTournament?.();
+  };
+
+  const handleLaadVoorbeeldToernooi = (type: 'paren' | 'viertallen' = 'paren') => {
+    setImportFout(null);
+    try {
+      const bron = type === 'viertallen' ? viertallenVoorbeeldPbnRaw : parenVoorbeeldPbnRaw;
+      const id = type === 'viertallen' ? 'voorbeeld-viertallen-imp' : 'voorbeeld-paren-clubavond';
+      const parsed = createHistoricalTournamentFromPbn(bron, id);
+      setClosedPropTournamentId(null);
+      setLoadedTournament(parsed);
+      onLoadTournament?.(parsed);
+    } catch (err) {
+      setImportFout(
+        err instanceof Error ? err.message : 'Voorbeeldtoernooi kon niet worden geladen.'
+      );
+    }
+  };
+
+  const handleBestandSelectie = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportFout(null);
+    try {
+      const tekst = await file.text();
+      const res = analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
+      setClosedPropTournamentId(null);
+      setLoadedTournament(res.tournament);
+      onLoadTournament?.(res.tournament);
+    } catch (err) {
+      setImportFout(
+        err instanceof Error ? err.message : 'Het gekozen toernooibestand kon niet worden ingelezen.'
+      );
+    }
+  };
 
   // Actief LoopschemaData object (geïmporteerd of geconverteerd standaardschema)
   const actiefLoopschema = useMemo<LoopschemaData>(() => {
@@ -240,18 +316,95 @@ export function TournamentView({
       </div>
 
       {activeSubTab === 'training' ? (
-        <TournamentTraining
-          key={(tournament ?? defaultTournament).id}
-          tournament={tournament ?? defaultTournament}
-          rawRrsText={!tournament || tournament.sourceFormat === 'rrs' ? DEFAULT_RRS_TOURNAMENT_TEXT : undefined}
-          initialBoardCount={initialBoardCount}
-          onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
-          onOpenAtBoardTable={onOpenAtBoardTable}
-          standing={standing}
-          onStandingChange={onStandingChange}
-          activeBoardIndex={activeBoardIndex}
-          onActiveBoardChange={onActiveBoardChange}
-        />
+        activeTournament ? (
+          <TournamentTraining
+            key={activeTournament.id}
+            tournament={activeTournament}
+            initialBoardCount={initialBoardCount}
+            onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
+            onOpenAtBoardTable={onOpenAtBoardTable}
+            onCloseTournament={handleSluitToernooi}
+            standing={standing}
+            onStandingChange={onStandingChange}
+            activeBoardIndex={activeBoardIndex}
+            onActiveBoardChange={onActiveBoardChange}
+          />
+        ) : (
+          <div
+            data-testid="toernooi-lege-staat"
+            className="p-8 bg-white rounded-2xl border border-slate-200 shadow-xs text-center space-y-6"
+          >
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+              <Trophy className="w-7 h-7" />
+            </div>
+            <div className="space-y-2 max-w-lg mx-auto">
+              <h2 className="text-lg font-bold text-slate-900">
+                Geen actief toernooi geladen
+              </h2>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Start een nieuw toernooi door een eigen toernooibestand (.pbn, .lin, .rrs) te laden,
+                een kant-en-klaar voorbeeldtoernooi te openen, of een loopschema te maken in de
+                simulator.
+              </p>
+            </div>
+
+            {importFout && (
+              <div className="max-w-md mx-auto p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{importFout}</span>
+              </div>
+            )}
+
+            <input
+              ref={bestandInputRef}
+              type="file"
+              accept=".pbn,.lin,.rrs,.dlm,.txt"
+              onChange={handleBestandSelectie}
+              className="hidden"
+            />
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                data-testid="btn-laad-toernooibestand"
+                onClick={() => bestandInputRef.current?.click()}
+                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+              >
+                <FileUp className="w-4 h-4" />
+                <span>Toernooibestand laden (.pbn / .lin / .rrs)</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="btn-laad-voorbeeldtoernooi"
+                onClick={() => handleLaadVoorbeeldToernooi('paren')}
+                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+              >
+                <Sparkles className="w-4 h-4 text-amber-400" />
+                <span>Voorbeeldtoernooi laden (Paren)</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="btn-laad-voorbeeld-viertallen"
+                onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
+                className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+              >
+                <Layers className="w-4 h-4 text-emerald-700" />
+                <span>Voorbeeld Viertallen (IMP)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('simulator')}
+                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+              >
+                <Sliders className="w-4 h-4" />
+                <span>Naar Loopschema Simulator</span>
+              </button>
+            </div>
+          </div>
+        )
       ) : (
         <div className="space-y-6">
           {/* Header & Schermtitel */}

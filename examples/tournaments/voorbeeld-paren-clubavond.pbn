@@ -1,0 +1,113 @@
+% PBN 2.1
+% EXPORT
+[Event "Clubavond Paren — Voorbeeldtoernooi"]
+[Site "Utrecht BC"]
+[Date "2026.11.18"]
+[Scoring "MP"]
+
+[Board "1"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:KT3.AT9872.AJ.K9 54.Q.KQ9732.QJT7 Q976.J643.T4.A85 AJ82.K5.865.6432"]
+[Auction "N"]
+1H Pass 2H Pass
+2NT Pass 4H Pass
+Pass Pass
+[Contract "4H"]
+[Declarer "N"]
+[Result "10"]
+[Comment "Noord speelt 4♥ na een 2SA-proefbod. Trek eerst de troeven en elimineer klaveren zodat de tegenpartij in schoppen moet inlopen."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R;MP_NS\4R;MP_EW\4R;Percentage_NS\5R;Percentage_EW\5R"]
+ 1  2 4H    N 11    650   -650  8.0  0.0 100.0   0.0
+ 3  4 4H    N 10    620   -620  5.0  3.0  62.5  37.5
+ 5  6 4H    N 10    620   -620  5.0  3.0  62.5  37.5
+ 7  8 3H    N 10    170   -170  2.0  6.0  25.0  75.0
+ 9 10 4H    N  9   -100    100  0.0  8.0   0.0 100.0
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "2"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:AK72.864.AKQT.AQ Q3.KJ3.87652.974 854.AQT.J43.KJT3 JT96.9752.9.8652"]
+[Auction "E"]
+Pass Pass Pass 2C
+Pass 2D Pass 2NT
+Pass 3C Pass 3D
+Pass 6NT Pass Pass
+Pass
+[Contract "6NT"]
+[Declarer "N"]
+[Result "12"]
+[Comment "6SA heeft elf top-slagen. Een dubbele hartensnit (eerst de 10 en daarna de Vrouw laten lopen) geeft 75% kans op twaalf of dertien slagen."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R;MP_NS\4R;MP_EW\4R;Percentage_NS\5R;Percentage_EW\5R"]
+ 1  4 6NT   N 13   1020  -1020  8.0  0.0 100.0   0.0
+ 3  6 6NT   N 12    990   -990  5.0  3.0  62.5  37.5
+ 5  8 6NT   N 12    990   -990  5.0  3.0  62.5  37.5
+ 7 10 3NT   N 12    490   -490  2.0  6.0  25.0  75.0
+ 9  2 6NT   N 11    -50     50  0.0  8.0   0.0 100.0
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "3"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "N:A642.86.A63.8754 T9875.KT92.T4.Q3 K3.AQ54.972.AT92 QJ.J73.KQJ85.KJ6"]
+[Auction "S"]
+1C 1D 1S Pass
+1NT Pass Pass Pass
+[Contract "1NT"]
+[Declarer "S"]
+[Result "7"]
+[Comment "Zuid houdt op in ruiten tot de tweede ronde, snijdt op harten en gebruikt ♠A als entree voor een zevende slag in klaveren."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R;MP_NS\4R;MP_EW\4R;Percentage_NS\5R;Percentage_EW\5R"]
+ 1  6 1NT   S  8    120   -120  8.0  0.0 100.0   0.0
+ 3  8 1NT   S  7     90    -90  5.0  3.0  62.5  37.5
+ 5 10 1NT   S  7     90    -90  5.0  3.0  62.5  37.5
+ 7  2 2D    W  7    100   -100  2.0  6.0  25.0  75.0
+ 9  4 1NT   S  6   -100    100  0.0  8.0   0.0 100.0
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "4"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:T8762.53.KT74.63 AJ94.Q82.Q5.T842 K53.AKJT97.63.Q5 Q.64.AJ982.AKJ97"]
+[Auction "W"]
+1D Pass 1S 2H
+3C Pass Pass Pass
+[Contract "3C"]
+[Declarer "W"]
+[Result "10"]
+[Comment "Na een competitief 3♣-bod van West troeft de leider de derde harten hoog in en snijdt over Klaveren Vrouw voor tien slagen."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R;MP_NS\4R;MP_EW\4R;Percentage_NS\5R;Percentage_EW\5R"]
+ 1  8 3H    S  7   -200    200  2.0  6.0  25.0  75.0
+ 3 10 2H    S  8    110   -110  8.0  0.0 100.0   0.0
+ 5  2 3C    W 10   -130    130  4.0  4.0  50.0  50.0
+ 7  4 3C    W  9   -110    110  6.0  2.0  75.0  25.0
+ 9  6 3NT   E  9   -600    600  0.0  8.0   0.0 100.0
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "5"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:2.AQT98.KQJ9.K87 KJT.K53.876.JT52 Q9873.J4.AT2.AQ6 A654.762.543.943"]
+[Auction "W"]
+Pass 1H Pass 1S
+Pass 2D Pass 3NT
+Pass Pass Pass
+[Contract "3NT"]
+[Declarer "S"]
+[Result "10"]
+[Comment "Zuid speelt 3SA op een klaverenstart en speelt ♥B voor. Oost moet ♥H nemen en schoppen naspelen om het contract binnen de perken te houden."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R;MP_NS\4R;MP_EW\4R;Percentage_NS\5R;Percentage_EW\5R"]
+ 1 10 3NT   S 11    460   -460  8.0  0.0 100.0   0.0
+ 3  2 3NT   S 10    430   -430  5.0  3.0  62.5  37.5
+ 5  4 3NT   S 10    430   -430  5.0  3.0  62.5  37.5
+ 7  6 3NT   S  9    400   -400  2.0  6.0  25.0  75.0
+ 9  8 3NT   S  8    -50     50  0.0  8.0   0.0 100.0

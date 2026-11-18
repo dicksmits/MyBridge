@@ -1929,27 +1929,46 @@ export function GameTable({
           />
 
           {/* Kaarten van de menselijke speler tijdens de veiling conform Law 16 */}
-          <div className="p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
-                Hand van {mensPositie}{' '}
-                {actieveSpeler === mensPositie
-                  ? '(Jouw beurt voor bod)'
-                  : `(Wachten op bod van ${actieveSpeler})`}
-              </span>
-              <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
-                <span>{handen[mensPositie]?.length ?? 0} kaarten</span>
-                <span className="text-[10px] text-emerald-300/60 uppercase">
-                  ({preferences.sorteervolgorde})
-                </span>
-              </span>
-            </div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap p-3 bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60">
-              {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
-                <CardComponent key={`${k.kleur}-${k.rang}`} kaart={k} size="md" />
-              ))}
-            </div>
-          </div>
+          {(() => {
+            const isVergroteBiedHand =
+              veilingStatus.status.fase === 'bidding' &&
+              getoondeSlag.length === 0 &&
+              slagenStand.nz + slagenStand.ow === 0;
+            return (
+              <div
+                data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
+                className="p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-3 transition-all duration-200"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
+                    Hand van {mensPositie}{' '}
+                    {actieveSpeler === mensPositie
+                      ? '(Jouw beurt voor bod)'
+                      : `(Wachten op bod van ${actieveSpeler})`}
+                  </span>
+                  <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
+                    <span>{handen[mensPositie]?.length ?? 0} kaarten</span>
+                    <span className="text-[10px] text-emerald-300/60 uppercase">
+                      ({preferences.sorteervolgorde})
+                    </span>
+                  </span>
+                </div>
+                <div
+                  className={`flex items-center justify-center flex-wrap bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 transition-all duration-200 ${
+                    isVergroteBiedHand ? 'gap-2 sm:gap-2.5 p-4' : 'gap-1.5 p-3'
+                  }`}
+                >
+                  {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
+                    <CardComponent
+                      key={`${k.kleur}-${k.rang}`}
+                      kaart={k}
+                      size={isVergroteBiedHand ? 'lg' : 'md'}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 

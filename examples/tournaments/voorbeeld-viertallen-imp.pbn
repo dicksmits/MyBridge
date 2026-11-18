@@ -1,0 +1,79 @@
+% PBN 2.1
+% EXPORT
+[Event "Viertallen IMP-Wedstrijd — Voorbeeldtoernooi"]
+[Site "Den Haag BC"]
+[Date "2026.11.18"]
+[Scoring "IMP"]
+
+[Board "1"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:J9.643.KJT9.7642 AKQ2.K85.763.A95 T863.QT2.54.QJT8 754.AJ97.AQ82.K3"]
+[Auction "N"]
+Pass 1NT Pass 2C
+Pass 2S Pass 3NT
+Pass Pass Pass
+[Contract "3NT"]
+[Declarer "E"]
+[Result "10"]
+[Comment "In 3SA door Oost mag Zuid zijn vierkaart schoppen niet afwerpen op het vrijspelen van de rode kleuren."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
+ 1  2 3NT   E 10   -430    430
+ 3  4 3NT   E  9   -400    400
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "2"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:6.J953.AT983.Q92 Q98752.764.5.AK8 43.AKQT8.QJ2.653 AKJT.2.K764.JT74"]
+[Auction "E"]
+Pass 1H X 2NT
+4S Pass Pass Pass
+[Contract "4S"]
+[Declarer "E"]
+[Result "11"]
+[Comment "Na de start met ♥A kan Noord met ♥9/♥B ruitensignaal geven; als Zuid niet direct ruiten switcht maakt Oost een overslag."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
+ 1  4 4S    E 11   -450    450
+ 3  2 4S    E 10   -420    420
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "3"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:9873.J62.93.QJ74 KT2.KT8.AK64.932 QJ5.Q4.JT75.AKT6 A64.A9753.Q82.85"]
+[Auction "S"]
+1D Pass Pass 1NT
+Pass 2D Pass 2H
+Pass Pass Pass
+[Contract "2H"]
+[Declarer "E"]
+[Result "9"]
+[Comment "Na een zwakke 1SA-volgbod (met ruitenstop) brengt West met 2♦ (Jacoby naar harten) Oost in het rustige deelcontract 2♥."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
+ 1  2 2H    E  9   -140    140
+ 3  4 1NT   E  8   -120    120
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "4"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:AK764.AQT93.2.54 QT2.76.K9543.A76 J53.J2.AQJ6.KQJ3 98.K854.T87.T982"]
+[Auction "E"]
+Pass 1NT Pass 2H
+Pass 2S Pass 4H
+Pass 4S Pass Pass
+Pass
+[Contract "4S"]
+[Declarer "S"]
+[Result "11"]
+[Comment "Met twee hoge kleuren bij Noord biedt Zuid 4♠ af. Na ♣A en ruiten retour snijdt de leider over ♥H en wint elf slagen."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
+ 1  4 4S    S 11    650   -650
+ 3  2 4S    S 10    620   -620

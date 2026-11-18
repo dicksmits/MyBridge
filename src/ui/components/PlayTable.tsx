@@ -5,7 +5,14 @@ import { magKaartSpelen, determineSlagWinnaar } from '../../engine/play';
 import { berekenDDS } from '../../engine/double-dummy';
 import type { DdsResultaat, Denominatie } from '../../types/double-dummy';
 import { Card as CardComponent } from '../Card';
-import { KLEUR_SYMBOLEN, KLEUR_NAMEN, sorteerKaarten, isRodeKleur } from '../bridgeConstants';
+import {
+  KLEUR_SYMBOLEN,
+  KLEUR_NAMEN,
+  sorteerKaarten,
+  bepaalDummyKleurVolgorde,
+  sorteerDummyKaarten,
+  isRodeKleur,
+} from '../bridgeConstants';
 import { getCardBackPath } from '../../utils/cardAssets';
 import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
 
@@ -62,6 +69,7 @@ function OwDummyHand({
   onKaartKlik,
   speler,
   aanDeBeurt,
+  troef = null,
 }: {
   kaarten: readonly Card[];
   isMensAanZet?: boolean;
@@ -69,8 +77,10 @@ function OwDummyHand({
   onKaartKlik?: (k: Card, speler: string) => void;
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
   aanDeBeurt?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  troef?: Kleur | null;
 }): ReactElement {
-  const suits = [Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren];
+  // Law 41D (Dummy's Hand)
+  const suits = bepaalDummyKleurVolgorde(speler, troef);
   const suitNames: Record<Kleur, string> = {
     [Kleur.Schoppen]: 'Schoppen',
     [Kleur.Harten]: 'Harten',
@@ -517,12 +527,24 @@ export function PlayTable({
     };
 
     return {
-      Noord: sorteerKaarten(filterHand(alleHanden.Noord)),
-      Oost: sorteerKaarten(filterHand(alleHanden.Oost)),
-      Zuid: sorteerKaarten(filterHand(alleHanden.Zuid)),
-      West: sorteerKaarten(filterHand(alleHanden.West)),
+      Noord:
+        effectieveDummy === 'Noord' && dummyIsGeopend
+          ? sorteerDummyKaarten(filterHand(alleHanden.Noord), 'Noord', troef)
+          : sorteerKaarten(filterHand(alleHanden.Noord)),
+      Oost:
+        effectieveDummy === 'Oost' && dummyIsGeopend
+          ? sorteerDummyKaarten(filterHand(alleHanden.Oost), 'Oost', troef)
+          : sorteerKaarten(filterHand(alleHanden.Oost)),
+      Zuid:
+        effectieveDummy === 'Zuid' && dummyIsGeopend
+          ? sorteerDummyKaarten(filterHand(alleHanden.Zuid), 'Zuid', troef)
+          : sorteerKaarten(filterHand(alleHanden.Zuid)),
+      West:
+        effectieveDummy === 'West' && dummyIsGeopend
+          ? sorteerDummyKaarten(filterHand(alleHanden.West), 'West', troef)
+          : sorteerKaarten(filterHand(alleHanden.West)),
     };
-  }, [alleHanden, gespeeldeSlagKeys]);
+  }, [alleHanden, gespeeldeSlagKeys, effectieveDummy, dummyIsGeopend, troef]);
 
   // Bepaal of de menselijke speler nu een beurt moet uitvoeren (voor Zuid of Noord conform WBF Law 45A)
   const isMensNuAanZet = useMemo(() => {
@@ -563,7 +585,13 @@ export function PlayTable({
     return res;
   }, [gefilterdeAlleHanden, handSpeler, gespeeldeSlagKeys]);
 
-  const gesorteerdeZuidHand = useMemo(() => sorteerKaarten(zuidHand), [zuidHand]);
+  const gesorteerdeZuidHand = useMemo(
+    () =>
+      effectieveDummy === 'Zuid' && dummyIsGeopend
+        ? sorteerDummyKaarten(zuidHand, 'Zuid', troef)
+        : sorteerKaarten(zuidHand),
+    [zuidHand, effectieveDummy, dummyIsGeopend, troef]
+  );
 
   // Controleer per kaart of het spelen legaal is via de pure speel-engine (Law 44C: Requirement to follow suit)
   const isKaartLegaalVoorSpeler = (kaart: Card, speler: string): boolean => {
@@ -1139,6 +1167,7 @@ export function PlayTable({
                       onKaartKlik={(k) => handleKaartKlik(k, 'West')}
                       speler="West"
                       aanDeBeurt={aanDeBeurt}
+                      troef={troef}
                     />
                   ) : isOwContract && effectieveLeider === 'West' && !isHandOpenOpTafel({ speler: 'West', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend, alleHandenOpen }) ? (
                     <OwLeiderGeslotenHand
@@ -1352,6 +1381,7 @@ export function PlayTable({
                       onKaartKlik={(k) => handleKaartKlik(k, 'Oost')}
                       speler="Oost"
                       aanDeBeurt={aanDeBeurt}
+                      troef={troef}
                     />
                   ) : isOwContract && effectieveLeider === 'Oost' && !isHandOpenOpTafel({ speler: 'Oost', mensPositie: effectieveMensPositie, leider: effectieveLeider, dummy: effectieveDummy, isDummyOpen: dummyIsGeopend, alleHandenOpen }) ? (
                     <OwLeiderGeslotenHand
