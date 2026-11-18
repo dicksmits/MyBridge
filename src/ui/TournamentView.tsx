@@ -25,8 +25,10 @@ import {
   type HistoricalBoard,
   type HistoricalTournament,
 } from '../engine/tournament/historicalTournament';
-import parenVoorbeeldPbnRaw from '../../examples/tournaments/voorbeeld-paren-clubavond.pbn?raw';
-import viertallenVoorbeeldPbnRaw from '../../examples/tournaments/voorbeeld-viertallen-imp.pbn?raw';
+import {
+  haalVoorbeeldToernooi,
+  downloadVoorbeeldBestand,
+} from '../data/examplesRegistry';
 import {
   converteerStandaardBewegingNaarLoopschema,
   genereerPaarLoopbriefje,
@@ -140,9 +142,11 @@ export function TournamentView({
   const handleLaadVoorbeeldToernooi = (type: 'paren' | 'viertallen' = 'paren') => {
     setImportFout(null);
     try {
-      const bron = type === 'viertallen' ? viertallenVoorbeeldPbnRaw : parenVoorbeeldPbnRaw;
-      const id = type === 'viertallen' ? 'voorbeeld-viertallen-imp' : 'voorbeeld-paren-clubavond';
-      const parsed = createHistoricalTournamentFromPbn(bron, id);
+      const voorbeeld = haalVoorbeeldToernooi(type);
+      if (!voorbeeld) {
+        throw new Error(`Voorbeeldtoernooi voor '${type}' niet gevonden.`);
+      }
+      const parsed = createHistoricalTournamentFromPbn(voorbeeld.pbnRaw, voorbeeld.id);
       setClosedPropTournamentId(null);
       setLoadedTournament(parsed);
       onLoadTournament?.(parsed);
@@ -374,25 +378,55 @@ export function TournamentView({
                 <span>Toernooibestand laden (.pbn / .lin / .rrs)</span>
               </button>
 
-              <button
-                type="button"
-                data-testid="btn-laad-voorbeeldtoernooi"
-                onClick={() => handleLaadVoorbeeldToernooi('paren')}
-                className="px-4 py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
-              >
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span>Voorbeeldtoernooi laden (Paren)</span>
-              </button>
+              <div className="inline-flex items-center rounded-xl shadow-xs overflow-hidden border border-slate-900 dark:border-slate-700">
+                <button
+                  type="button"
+                  data-testid="btn-laad-voorbeeldtoernooi"
+                  onClick={() => handleLaadVoorbeeldToernooi('paren')}
+                  className="px-4 py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <span>Voorbeeldtoernooi laden (Paren)</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="btn-download-voorbeeld-paren"
+                  onClick={() => {
+                    const ex = haalVoorbeeldToernooi('paren');
+                    if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
+                  }}
+                  title="Download voorbeeld-paren-clubavond.pbn"
+                  className="px-2.5 py-2.5 bg-slate-800 dark:bg-slate-800 hover:bg-slate-700 dark:hover:bg-slate-600 text-slate-300 border-l border-slate-700 text-xs transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="text-[10px] hidden sm:inline">PBN</span>
+                </button>
+              </div>
 
-              <button
-                type="button"
-                data-testid="btn-laad-voorbeeld-viertallen"
-                onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
-                className="px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
-              >
-                <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                <span>Voorbeeld Viertallen (IMP)</span>
-              </button>
+              <div className="inline-flex items-center rounded-xl shadow-xs overflow-hidden border border-slate-300 dark:border-slate-600">
+                <button
+                  type="button"
+                  data-testid="btn-laad-voorbeeld-viertallen"
+                  onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
+                  className="px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+                >
+                  <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                  <span>Voorbeeld Viertallen (IMP)</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="btn-download-voorbeeld-viertallen"
+                  onClick={() => {
+                    const ex = haalVoorbeeldToernooi('viertallen');
+                    if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
+                  }}
+                  title="Download voorbeeld-viertallen-imp.pbn"
+                  className="px-2.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-l border-slate-300 dark:border-slate-600 text-xs transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="text-[10px] hidden sm:inline">PBN</span>
+                </button>
+              </div>
 
               <button
                 type="button"

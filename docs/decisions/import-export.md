@@ -63,5 +63,11 @@ Status: actief
 Bron: sessie 173
 Besluit: Standaard PBN-tags `[North]`..`[West]`, `[Site "MyBridge"]` en `[Note "Spelers: ..."]` gebruikt voor robot- vs. mens-aanduiding in `exportNaarPbn` en `exportCompletedGameNaarPbn`.
 Reden: volledig conform de PBN 2.1-specificatie en verliesvrij round-trip te importeren via `importeerVanPbn`.
+
+### IMP-S176-1
+Status: actief
+Bron: sessie 176
+Besluit: Alle voorbeeldbestanden (`.json` en `.pbn?raw`) worden via `src/data/examplesRegistry.ts` statisch in de Vite client-bundle opgenomen.
+Reden: gebruikers die MyBridge via HTTPS in de browser openen hebben geen toegang tot een lokaal bestandssysteem, maar kunnen nu direct met één klik elk voorbeeldsysteem en toernooi laden en downloaden.
 <!-- END GENERATED DECISIONS -->
 

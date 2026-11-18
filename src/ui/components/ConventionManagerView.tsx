@@ -51,8 +51,10 @@ import {
   type SysteemkaartPdfVariant,
 } from './convention/SysteemkaartPdfView';
 import { ConventieJsonEditor } from './convention/ConventieJsonEditor';
-import precisionVoorbeeldJson from '../../../examples/precision/precision.json';
-import bridgeTvVoorbeeldJson from '../../../examples/bridge-tv/bridge-tv.json';
+import {
+  VOORBEELD_BIEDSYSTEMEN,
+  downloadVoorbeeldBiedSysteem,
+} from '../../data/examplesRegistry';
 
 export {
   SYSTEEMKAART_HOOFDSTUKKEN,
@@ -1463,31 +1465,59 @@ export function ConventionManagerView({
         >
           <div className="space-y-0.5 text-xs">
             <div className="font-bold text-slate-900 dark:text-white">
-              Voorbeeldsystemen (Direct Inladen &amp; Spelen)
+              Voorbeeldsystemen inladen
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300">
-              Laad een compleet extern voorbeeldsysteem zoals <strong>Modern Standard Precision (Sterke 1♣, C.C. Wei 1969)</strong> of <strong>Bridge TV (v1.12)</strong> met één klik in.
+              Laad een compleet extern voorbeeldsysteem zoals <strong>Modern Standard Precision (Sterke 1♣, C.C. Wei 1969)</strong> of <strong>Bridge TV (v1.12)</strong> direct in over HTTPS, of download het JSON-bestand.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              data-testid="btn-laad-voorbeeld-precision"
-              onClick={() => handleLaadVoorbeeldSysteem(precisionVoorbeeldJson)}
-              className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Modern Standard Precision (1♣ 16+)</span>
-            </button>
-            <button
-              type="button"
-              data-testid="btn-laad-voorbeeld-bridge-tv"
-              onClick={() => handleLaadVoorbeeldSysteem(bridgeTvVoorbeeldJson)}
-              className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Bridge TV Systeem (v1.12)</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {VOORBEELD_BIEDSYSTEMEN.map((sys) => {
+              const isPrecision = sys.id === 'modern-standard-precision';
+              return (
+                <div
+                  key={sys.id}
+                  className="inline-flex items-center rounded-lg shadow-xs overflow-hidden border border-slate-300 dark:border-slate-700"
+                >
+                  <button
+                    type="button"
+                    data-testid={
+                      isPrecision
+                        ? 'btn-laad-voorbeeld-precision'
+                        : 'btn-laad-voorbeeld-bridge-tv'
+                    }
+                    onClick={() => handleLaadVoorbeeldSysteem(sys.data)}
+                    title={`Laad ${sys.titel} in als actief systeem`}
+                    className={`px-3 py-1.5 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                      isPrecision
+                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                        : 'bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200'
+                    }`}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{sys.naam}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid={
+                      isPrecision
+                        ? 'btn-download-voorbeeld-precision'
+                        : 'btn-download-voorbeeld-bridge-tv'
+                    }
+                    onClick={() => downloadVoorbeeldBiedSysteem(sys.id)}
+                    title={`Download ${sys.bestandsnaam}`}
+                    className={`px-2.5 py-1.5 text-xs border-l border-slate-300/70 dark:border-slate-700 transition-colors flex items-center gap-1 cursor-pointer ${
+                      isPrecision
+                        ? 'bg-emerald-700 hover:bg-emerald-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    <Download className="w-3 h-3" />
+                    <span className="text-[10px] font-semibold">Download JSON</span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </section>
 

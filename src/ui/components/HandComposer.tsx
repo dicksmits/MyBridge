@@ -45,6 +45,10 @@ import {
   wijsKaartToeInDeal,
   type WerkplaatsSpel,
 } from '../../engine/composer/pbnWorkshop';
+import {
+  VOORBEELD_PBN_WERKPLAATS,
+  downloadVoorbeeldBestand,
+} from '../../data/examplesRegistry';
 import { HandView } from '../HandView';
 import {
   KLEUR_SYMBOLEN,
@@ -735,6 +739,34 @@ export function HandComposer({
               <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Laad .pbn bestand</span>
             </button>
+
+            <div className="inline-flex items-center rounded-lg shadow-xs overflow-hidden border border-amber-300 dark:border-amber-800">
+              <button
+                type="button"
+                data-testid="werkplaats-pbn-voorbeeld-btn"
+                onClick={() => {
+                  const vb = VOORBEELD_PBN_WERKPLAATS[0];
+                  if (vb) handleLaadPbnTekst(vb.pbnRaw, vb.naam);
+                }}
+                title="Laad 24 clubavond-voorbeeldspellen direct in over HTTPS"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Voorbeeldspellen laden</span>
+              </button>
+              <button
+                type="button"
+                data-testid="werkplaats-pbn-download-voorbeeld-btn"
+                onClick={() => {
+                  const vb = VOORBEELD_PBN_WERKPLAATS[0];
+                  if (vb) downloadVoorbeeldBestand(vb.pbnRaw, vb.bestandsnaam, 'text/plain;charset=utf-8');
+                }}
+                title="Download voorbeeld-paren-clubavond.pbn"
+                className="px-2 py-1.5 text-xs border-l border-amber-300 dark:border-amber-800 bg-amber-100/70 dark:bg-amber-950/70 hover:bg-amber-200 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-200 transition-colors cursor-pointer flex items-center"
+              >
+                <Download className="w-3 h-3" />
+              </button>
+            </div>
 
             <button
               type="button"

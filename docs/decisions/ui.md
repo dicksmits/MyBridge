@@ -519,6 +519,12 @@ Status: actief
 Bron: sessie 175
 Besluit: Zowel `attributie` als `metadata.attributie` van een `BiedSysteem` zijn meertalige `BiedTekstVeld`-objecten (`nl`, `en`, `fr`) die in de Systeemkaart, de korte/lange PDF-systeemkaart en `ⓘ Over & Spelregels` worden getoond.
 Reden: garandeert dat de 3-talige attributie naar C.C. Wei (1969) overal zichtbaar is.
+
+### UI-S176-1
+Status: actief
+Bron: sessie 176
+Besluit: Zowel in het Biedsystemen-scherm, het Toernooischerm als de Handwerkplaats zijn de laadknoppen gecombineerd met een subtiele downloadknop.
+Reden: gebruikers kunnen zo naar keuze direct interactief spelen of het ruwe bestand downloaden ter inspectie en uitwisseling.
 <!-- END GENERATED DECISIONS -->
 
 
