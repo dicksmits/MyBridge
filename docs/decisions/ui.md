@@ -501,6 +501,18 @@ Status: actief
 Bron: sessie 173
 Besluit: In de DDS-tabel het maakbare contractniveau (`(niveau + speelsoort)` vanaf 7 slagen) horizontaal achter het aantal te behalen slagen op dezelfde regel geplaatst (`inline-flex items-baseline gap-1 whitespace-nowrap`).
 Reden: houdt de tabelrijen laag en rustig leesbaar.
+
+### UI-S174-1
+Status: actief
+Bron: sessie 174
+Besluit: Op de Analysetafel (`BoardTable.tsx`) blijft de kompas-indeling (Noord boven, West-Slagarena-Oost midden, Zuid onder) behouden en krijgen alleen de Noord- en Zuid-hand `opEenRij={true}` in `HandView.tsx`.
+Reden: hierdoor staan de 13 kaarten van Noord en Zuid net als op de Speeltafel elk op 1 horizontale rij in plaats van 4 verticale kleurrijen.
+
+### UI-S174-2
+Status: actief
+Bron: sessie 174
+Besluit: Voor de 4 kleurrijen van Oost en West (`!opEenRij`) wordt bij meer dan 4 kaarten in één kleur een waaier-overlap (`flex-nowrap` met `-space-x-2.5` t/m `-space-x-4.5`) toegepast, met de DDS-badge linksonder (`bottom-0.5 left-0.5`) op de onbedekte linkerstrook.
+Reden: voorkomt dat een 5-, 6-, 7- of 8-kaart naar een tweede regel omslaat, terwijl rang, kleursymbool en DDS-badge van elke kaart direct leesbaar blijven.
 <!-- END GENERATED DECISIONS -->
 
 

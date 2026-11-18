@@ -989,14 +989,18 @@ export function BoardTable({
             </div>
           )}
 
-          {/* Groene Vilt-tafel (#0F5132) met vaste hand/arena geometrie */}
-          <div className="relative p-4 sm:p-5 rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden">
-            <div className="relative z-10 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_224px_minmax(0,1fr)] gap-3.5 items-center">
-              {/* Noord */}
-              <div className="md:col-span-3 w-full max-w-[490px] mx-auto">
+          {/* Groene Vilt-tafel (#0F5132) met kompas-indeling: Noord boven (op 1 rij), West-Slagarena-Oost midden, Zuid onder (op 1 rij) */}
+          <div className="relative p-4 sm:p-6 rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden">
+            <div className="relative z-10 space-y-4">
+              {/* Noord (bovenaan, kaarten op 1 rij net als op de Speeltafel) */}
+              <div
+                data-testid="kaartentafel-hand-north"
+                className="max-w-3xl mx-auto"
+              >
                 <HandView
                   hand={displayDeal.north}
                   windrichting="Noord"
+                  opEenRij={true}
                   actief={spelerAanZet === 'north'}
                   rolLabel={getRoleForSeat('Noord')}
                   kaartSet={kaartSet}
@@ -1009,177 +1013,169 @@ export function BoardTable({
                 />
               </div>
 
-              {/* West */}
-              <div className="md:col-start-1 md:row-start-2 min-w-0">
-                <HandView
-                  hand={displayDeal.west}
-                  windrichting="West"
-                  actief={spelerAanZet === 'west'}
-                  rolLabel={getRoleForSeat('West')}
-                  kaartSet={kaartSet}
-                  onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'west')}
-                  geselecteerdeKaart={geselecteerdeKaart}
-                  kaartEvaluaties={kaartEvaluatiesPerSpeler.west}
-                  toonDdsMarkering={spelerAanZet === 'west'}
-                  onKaartHover={setHoveredKaart}
-                  hoveredKaart={hoveredKaart}
-                />
-              </div>
+              {/* Middenrij: West - Centrale Slagzone & Kompas - Oost */}
+              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_240px_minmax(0,1fr)] gap-3.5 items-center">
+                <div data-testid="kaartentafel-hand-west" className="min-w-0">
+                  <HandView
+                    hand={displayDeal.west}
+                    windrichting="West"
+                    actief={spelerAanZet === 'west'}
+                    rolLabel={getRoleForSeat('West')}
+                    kaartSet={kaartSet}
+                    onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'west')}
+                    geselecteerdeKaart={geselecteerdeKaart}
+                    kaartEvaluaties={kaartEvaluatiesPerSpeler.west}
+                    toonDdsMarkering={spelerAanZet === 'west'}
+                    onKaartHover={setHoveredKaart}
+                    hoveredKaart={hoveredKaart}
+                  />
+                </div>
 
-              {/* Centrale Slagzone & Bordkompas met vaste afmeting (geen hoogte-verspringing) */}
-              <div
-                data-testid="actieve-slag-arena"
-                className="md:col-start-2 md:row-start-2 flex flex-col items-center justify-center w-full h-[256px] shrink-0"
-              >
-                <div className="w-full h-full p-3 rounded-xl bg-[#0b3d26]/95 border border-emerald-700/60 text-center text-white flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200 tabular-nums">
-                    <span className="truncate">
+                {/* Centrale Slagzone & Bordkompas met vaste hoogte (h-[256px]) */}
+                <div className="flex flex-col items-center justify-center">
+                  <div
+                    data-testid="actieve-slag-arena"
+                    className="w-full max-w-[240px] h-[256px] min-h-[256px] max-h-[256px] p-3.5 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200 border-b border-emerald-800/80 pb-1.5">
+                      <span className="font-bold text-white">
+                        {activeGame ? activeGame.contractString : `Bord #${boardNumber}`}
+                      </span>
+                      <span>
+                        G: {activeGame ? activeGame.gever[0] : boardInfo.dealer}
+                      </span>
+                    </div>
+
+                    {/* Altijd 4 ruimtelijke slots (N boven, W links, O rechts, Z onder) */}
+                    <div className="grid grid-cols-3 gap-1.5 items-center justify-items-center my-auto py-1">
+                      <div />
+                      {/* Noord */}
+                      <div
+                        data-testid="slag-arena-slot-north"
+                        className="flex flex-col items-center justify-center min-h-[60px]"
+                      >
+                        <span
+                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
+                            !activeGame && isNsKwetsbaar
+                              ? 'bg-red-600 text-white'
+                              : 'text-emerald-200'
+                          }`}
+                        >
+                          N
+                        </span>
+                        {trickCardForSeat('north') ? (
+                          <CardComponent kaart={trickCardForSeat('north')!.kaart} size="sm" />
+                        ) : (
+                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                        )}
+                      </div>
+                      <div />
+
+                      {/* West */}
+                      <div
+                        data-testid="slag-arena-slot-west"
+                        className="flex flex-col items-center justify-center min-h-[60px]"
+                      >
+                        <span
+                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
+                            !activeGame && isOwKwetsbaar
+                              ? 'bg-red-600 text-white'
+                              : 'text-emerald-200'
+                          }`}
+                        >
+                          W
+                        </span>
+                        {trickCardForSeat('west') ? (
+                          <CardComponent kaart={trickCardForSeat('west')!.kaart} size="sm" />
+                        ) : (
+                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                        )}
+                      </div>
+
+                      {/* Midden Kompas-badge */}
+                      <div className="w-10 h-10 rounded-full bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-[10px] font-mono font-bold text-emerald-200">
+                        {activeGame ? `${currentTrickCards.length}/4` : `#${boardNumber}`}
+                      </div>
+
+                      {/* Oost */}
+                      <div
+                        data-testid="slag-arena-slot-east"
+                        className="flex flex-col items-center justify-center min-h-[60px]"
+                      >
+                        <span
+                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
+                            !activeGame && isOwKwetsbaar
+                              ? 'bg-red-600 text-white'
+                              : 'text-emerald-200'
+                          }`}
+                        >
+                          O
+                        </span>
+                        {trickCardForSeat('east') ? (
+                          <CardComponent kaart={trickCardForSeat('east')!.kaart} size="sm" />
+                        ) : (
+                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                        )}
+                      </div>
+
+                      <div />
+                      {/* Zuid */}
+                      <div
+                        data-testid="slag-arena-slot-south"
+                        className="flex flex-col items-center justify-center min-h-[60px]"
+                      >
+                        {trickCardForSeat('south') ? (
+                          <CardComponent kaart={trickCardForSeat('south')!.kaart} size="sm" />
+                        ) : (
+                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                        )}
+                        <span
+                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mt-0.5 ${
+                            !activeGame && isNsKwetsbaar
+                              ? 'bg-red-600 text-white'
+                              : 'text-emerald-200'
+                          }`}
+                        >
+                          Z
+                        </span>
+                      </div>
+                      <div />
+                    </div>
+
+                    <div className="text-[10px] text-emerald-100/90 font-medium pt-1 border-t border-emerald-800/80 truncate">
                       {activeGame
-                        ? activeGame.contractString
-                        : `Bord #${boardNumber}`}
-                    </span>
-                    <span className="shrink-0">
-                      G: {activeGame ? activeGame.gever[0] : boardInfo.dealer}
-                    </span>
+                        ? `Aan zet: ${SPELER_EN_NAAR_NL[spelerAanZet]}`
+                        : kwetsbaarheidTekst}
+                    </div>
                   </div>
+                </div>
 
-                  {/* Altijd 4 vaste ruimtelijke kaartplaatsen (N, W, O, Z) zodat hoogte exact gelijk blijft */}
-                  <div className="grid grid-cols-3 gap-1 items-center justify-items-center py-0.5">
-                    <div />
-                    <div
-                      data-testid="slag-arena-slot-north"
-                      className="flex flex-col items-center"
-                    >
-                      <span
-                        className={`text-[10px] font-mono font-bold mb-0.5 px-1.5 rounded ${
-                          !activeGame && isNsKwetsbaar
-                            ? 'bg-red-600 text-white'
-                            : 'text-emerald-200'
-                        }`}
-                      >
-                        N
-                      </span>
-                      {trickCardForSeat('north') ? (
-                        <CardComponent
-                          kaart={trickCardForSeat('north')!.kaart}
-                          size="sm"
-                        />
-                      ) : (
-                        <div className="w-10 h-14 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                      )}
-                    </div>
-                    <div />
-
-                    <div
-                      data-testid="slag-arena-slot-west"
-                      className="flex flex-col items-center"
-                    >
-                      <span
-                        className={`text-[10px] font-mono font-bold mb-0.5 px-1.5 rounded ${
-                          !activeGame && isOwKwetsbaar
-                            ? 'bg-red-600 text-white'
-                            : 'text-emerald-200'
-                        }`}
-                      >
-                        W
-                      </span>
-                      {trickCardForSeat('west') ? (
-                        <CardComponent
-                          kaart={trickCardForSeat('west')!.kaart}
-                          size="sm"
-                        />
-                      ) : (
-                        <div className="w-10 h-14 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                      )}
-                    </div>
-
-                    <div className="text-[10px] font-mono text-emerald-100 px-1 tabular-nums">
-                      {currentTrickCards.length > 0
-                        ? `${currentTrickCards.length}/4`
-                        : activeGame
-                          ? activeGame.vulnerability
-                          : boardInfo.vulnerability}
-                    </div>
-
-                    <div
-                      data-testid="slag-arena-slot-east"
-                      className="flex flex-col items-center"
-                    >
-                      <span
-                        className={`text-[10px] font-mono font-bold mb-0.5 px-1.5 rounded ${
-                          !activeGame && isOwKwetsbaar
-                            ? 'bg-red-600 text-white'
-                            : 'text-emerald-200'
-                        }`}
-                      >
-                        O
-                      </span>
-                      {trickCardForSeat('east') ? (
-                        <CardComponent
-                          kaart={trickCardForSeat('east')!.kaart}
-                          size="sm"
-                        />
-                      ) : (
-                        <div className="w-10 h-14 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                      )}
-                    </div>
-
-                    <div />
-                    <div
-                      data-testid="slag-arena-slot-south"
-                      className="flex flex-col items-center"
-                    >
-                      <span
-                        className={`text-[10px] font-mono font-bold mb-0.5 px-1.5 rounded ${
-                          !activeGame && isNsKwetsbaar
-                            ? 'bg-red-600 text-white'
-                            : 'text-emerald-200'
-                        }`}
-                      >
-                        Z
-                      </span>
-                      {trickCardForSeat('south') ? (
-                        <CardComponent
-                          kaart={trickCardForSeat('south')!.kaart}
-                          size="sm"
-                        />
-                      ) : (
-                        <div className="w-10 h-14 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                      )}
-                    </div>
-                    <div />
-                  </div>
-
-                  <div className="text-[11px] text-emerald-100/90 truncate">
-                    {activeGame
-                      ? `Aan zet: ${SPELER_EN_NAAR_NL[spelerAanZet]}`
-                      : kwetsbaarheidTekst}
-                  </div>
+                <div data-testid="kaartentafel-hand-east" className="min-w-0">
+                  <HandView
+                    hand={displayDeal.east}
+                    windrichting="Oost"
+                    actief={spelerAanZet === 'east'}
+                    rolLabel={getRoleForSeat('Oost')}
+                    kaartSet={kaartSet}
+                    onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'east')}
+                    geselecteerdeKaart={geselecteerdeKaart}
+                    kaartEvaluaties={kaartEvaluatiesPerSpeler.east}
+                    toonDdsMarkering={spelerAanZet === 'east'}
+                    onKaartHover={setHoveredKaart}
+                    hoveredKaart={hoveredKaart}
+                  />
                 </div>
               </div>
 
-              {/* Oost */}
-              <div className="md:col-start-3 md:row-start-2 min-w-0">
-                <HandView
-                  hand={displayDeal.east}
-                  windrichting="Oost"
-                  actief={spelerAanZet === 'east'}
-                  rolLabel={getRoleForSeat('Oost')}
-                  kaartSet={kaartSet}
-                  onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'east')}
-                  geselecteerdeKaart={geselecteerdeKaart}
-                  kaartEvaluaties={kaartEvaluatiesPerSpeler.east}
-                  toonDdsMarkering={spelerAanZet === 'east'}
-                  onKaartHover={setHoveredKaart}
-                  hoveredKaart={hoveredKaart}
-                />
-              </div>
-
-              {/* Zuid */}
-              <div className="md:col-span-3 md:row-start-3 w-full max-w-[490px] mx-auto">
+              {/* Zuid (onderaan, kaarten op 1 rij net als op de Speeltafel) */}
+              <div
+                data-testid="kaartentafel-hand-south"
+                className="max-w-3xl mx-auto"
+              >
                 <HandView
                   hand={displayDeal.south}
                   windrichting="Zuid"
+                  opEenRij={true}
                   actief={spelerAanZet === 'south'}
                   rolLabel={getRoleForSeat('Zuid')}
                   kaartSet={kaartSet}

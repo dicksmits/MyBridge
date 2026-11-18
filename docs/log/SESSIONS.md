@@ -191,5 +191,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 171 | Opdracht 171 — UI-Verbeteringen (Prio 3): Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zuid bij Bieden & Compact Toernooischerm | ui | 9 | – |
 | 172 | Opdracht 172 — UI-Verbeteringen (Prio 3): Licht / Donker / Systeem Thema's & Handwerkplaats / PBN-Editor | ui | 6 | – |
 | 173 | Opdracht 173 — UI-Afronding (Prio 4 & 5): Kaartentafel Slagenverloop, DDS-Labels & PBN Robot-Tags | ui | 4 | – |
+| 174 | Opdracht 174 — Compact Handenoverzicht op de Analysetafel (Kaartentafel): N en Z op Eén Rij & Waaier bij O/W | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 
