@@ -42,7 +42,12 @@ import {
   Lock,
   Eye,
   LogOut,
+  Users,
 } from 'lucide-react';
+import {
+  isViertallenTournament,
+  berekenTeamsMatchStanding,
+} from '../../engine/tournament/teamsImpTournament';
 
 export interface TournamentTrainingProps {
   tournament: HistoricalTournament;
@@ -249,6 +254,12 @@ export function TournamentTraining({
 
   const standing = validStandingProp ?? activeInternalStanding;
 
+  const isViertallen = useMemo(() => isViertallenTournament(tournament), [tournament]);
+  const teamsStanding = useMemo(
+    () => berekenTeamsMatchStanding(tournament, standing.results),
+    [tournament, standing.results]
+  );
+
   const setStanding = (
     updater:
       | RollingTournamentStanding
@@ -397,116 +408,236 @@ export function TournamentTraining({
 
   return (
     <div data-testid="toernooi-trainingsmodus" className="space-y-6">
-      {/* Vaste Live Rolling Percentage Header Banner */}
-      <div
-        data-testid="rolling-percentage-banner"
-        className="p-6 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl flex flex-wrap items-center justify-between gap-6"
-      >
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <Trophy className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Toernooimodus · Zuid Meespelen</span>
+      {/* Vaste Live Header Banner: Viertallen Team-Scorebord OF Rolling Percentage */}
+      {isViertallen ? (
+        <div
+          data-testid="viertallen-team-scorebord"
+          className="p-6 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl flex flex-wrap items-center justify-between gap-6"
+        >
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Trophy className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Viertallen IMP-Wedstrijd · Open Kamer (NZ)</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              <span>{tournament.title}</span>
+            </h2>
+            <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                Evenement: <strong className="text-white">{tournament.event}</strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Referentie: <strong className="text-white">Gesloten Kamer</strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Totaal spellen: <strong className="text-white">{tournament.numBoards}</strong>
+              </span>
+            </div>
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-            <span>{tournament.title}</span>
-          </h2>
-          <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>
-              Evenement: <strong className="text-white">{tournament.event}</strong>
-            </span>
-            {tournament.date && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Datum: <strong className="text-white">{tournament.date}</strong>
+
+          {/* Live Viertallen Scorebord Widget */}
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="p-3.5 bg-slate-800/90 border border-slate-700/80 rounded-xl text-center min-w-44 space-y-1">
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+                Teamstand (IMP)
+              </span>
+              <div className="flex items-center justify-center gap-2 font-mono font-black text-2xl">
+                <span className="text-emerald-400" title="Jouw Team (Open Kamer NZ)">{teamsStanding.jouwTeamImps}</span>
+                <span className="text-slate-500 font-normal">:</span>
+                <span className="text-rose-400" title="Tegenstanders (Gesloten Kamer NZ)">{teamsStanding.tegenstanderImps}</span>
+              </div>
+              <div className="text-xs font-mono font-bold">
+                <span className={teamsStanding.saldoImps > 0 ? 'text-emerald-400' : teamsStanding.saldoImps < 0 ? 'text-rose-400' : 'text-slate-300'}>
+                  Saldo: {teamsStanding.saldoImps > 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
                 </span>
-              </>
-            )}
-            <span aria-hidden="true">·</span>
-            <span>
-              Totaal spellen: <strong className="text-white">{tournament.numBoards}</strong>
-            </span>
-            {tournament.pairsCount && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Deelnemers: <strong className="text-white">{tournament.pairsCount} paren</strong>
-                </span>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Live Rolling Score Stat Widget */}
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="p-3.5 bg-slate-800/90 border border-slate-700/80 rounded-xl text-center min-w-36 space-y-0.5">
-            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-              Voortschrijdend Gemiddelde
-            </span>
-            <div className="text-2xl font-black font-mono text-emerald-400">
-              {standing.rollingPercentage.toFixed(1).replace('.', ',')}%
+              </div>
+              {teamsStanding.vpJouwTeam !== undefined && teamsStanding.vpTegenstanders !== undefined && (
+                <div className="text-[11px] font-mono text-slate-300">
+                  WBF VP: <strong className="text-white">{teamsStanding.vpJouwTeam} – {teamsStanding.vpTegenstanders}</strong>
+                </div>
+              )}
             </div>
-            <div className="text-[11px] font-medium text-slate-300">
-              {standing.performanceRating}
-            </div>
-          </div>
 
-          <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl text-xs space-y-1 min-w-32">
-            <div className="text-slate-400 text-[10px] font-mono uppercase">Voortgang</div>
-            <div className="font-bold text-white">
-              {standing.playedBoardsCount} / {standing.totalBoards} gespeeld
+            <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl text-xs space-y-1.5 min-w-44">
+              <div className="text-slate-400 text-[10px] font-mono uppercase">Teams &amp; Voortgang</div>
+              <div className="font-bold text-white">
+                {standing.playedBoardsCount} / {standing.totalBoards} gespeeld
+              </div>
+              <div className="text-[11px] text-slate-300 space-y-0.5">
+                <div><strong>Jouw Team (Open Kamer NZ)</strong></div>
+                <div>vs. <strong>Tegenstanders (Gesloten Kamer NZ)</strong></div>
+              </div>
+              {standing.playedBoardsCount > 0 && (
+                <>
+                  <div className="text-[10px] font-mono text-emerald-400 pt-1 border-t border-slate-700/60">
+                    {teamsStanding.deltaTovOrigineel >= 0 ? `+${teamsStanding.deltaTovOrigineel}` : teamsStanding.deltaTovOrigineel} IMP t.o.v. origineel team
+                  </div>
+                  <div className="text-[10px] font-mono text-slate-400">
+                    Origineel op deze spellen: {teamsStanding.origOpenImps} – {teamsStanding.origTegenstanderImps} IMP
+                  </div>
+                </>
+              )}
             </div>
-            <div className="text-slate-400 text-[11px]">
-              Totaal MP%: {standing.totalMatchpointsPctSum.toFixed(1).replace('.', ',')}%
-            </div>
-          </div>
 
-          {/* Actieknoppen: Download & Reset */}
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              data-testid="download-bestand-btn"
-              onClick={() => setDownloadModalOpen(true)}
-              className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download Bestand</span>
-            </button>
-
-            {standing.playedBoardsCount > 0 && (
+            {/* Actieknoppen: Download & Reset */}
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
-                data-testid="reset-toernooistand-btn"
-                onClick={handleResetAll}
-                className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs transition-colors border border-slate-700 flex items-center justify-center gap-1 cursor-pointer"
-                title="Wist alle gespeelde scores van deze sessie"
+                data-testid="download-bestand-btn"
+                onClick={() => setDownloadModalOpen(true)}
+                className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
               >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset Stand</span>
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Bestand</span>
               </button>
-            )}
 
-            {onCloseTournament && (
-              <button
-                type="button"
-                data-testid="sluit-toernooi-btn"
-                onClick={() => {
-                  if (vereistVoortijdigAfsluitBevestiging(standing)) {
-                    setCloseModalOpen(true);
-                  } else {
-                    onCloseTournament();
-                  }
-                }}
-                className="px-3.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-xl text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center justify-center gap-1.5 cursor-pointer"
-                title="Sluit dit toernooi (ook voortijdig) om een ander toernooi of voorbeeld te laden"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Toernooi afsluiten</span>
-              </button>
-            )}
+              {standing.playedBoardsCount > 0 && (
+                <button
+                  type="button"
+                  data-testid="reset-toernooistand-btn"
+                  onClick={handleResetAll}
+                  className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs transition-colors border border-slate-700 flex items-center justify-center gap-1 cursor-pointer"
+                  title="Wist alle gespeelde scores van deze sessie"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset Stand</span>
+                </button>
+              )}
+
+              {onCloseTournament && (
+                <button
+                  type="button"
+                  data-testid="sluit-toernooi-btn"
+                  onClick={() => {
+                    if (vereistVoortijdigAfsluitBevestiging(standing)) {
+                      setCloseModalOpen(true);
+                    } else {
+                      onCloseTournament();
+                    }
+                  }}
+                  className="px-3.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-xl text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center justify-center gap-1.5 cursor-pointer"
+                  title="Sluit dit toernooi (ook voortijdig) om een ander toernooi of voorbeeld te laden"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Toernooi afsluiten</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div
+          data-testid="rolling-percentage-banner"
+          className="p-6 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl flex flex-wrap items-center justify-between gap-6"
+        >
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Trophy className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Toernooimodus · Zuid Meespelen</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              <span>{tournament.title}</span>
+            </h2>
+            <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                Evenement: <strong className="text-white">{tournament.event}</strong>
+              </span>
+              {tournament.date && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Datum: <strong className="text-white">{tournament.date}</strong>
+                  </span>
+                </>
+              )}
+              <span aria-hidden="true">·</span>
+              <span>
+                Totaal spellen: <strong className="text-white">{tournament.numBoards}</strong>
+              </span>
+              {tournament.pairsCount && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Deelnemers: <strong className="text-white">{tournament.pairsCount} paren</strong>
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Live Rolling Score Stat Widget */}
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="p-3.5 bg-slate-800/90 border border-slate-700/80 rounded-xl text-center min-w-36 space-y-0.5">
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+                Voortschrijdend Gemiddelde
+              </span>
+              <div className="text-2xl font-black font-mono text-emerald-400">
+                {standing.rollingPercentage.toFixed(1).replace('.', ',')}%
+              </div>
+              <div className="text-[11px] font-medium text-slate-300">
+                {standing.performanceRating}
+              </div>
+            </div>
+
+            <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl text-xs space-y-1 min-w-32">
+              <div className="text-slate-400 text-[10px] font-mono uppercase">Voortgang</div>
+              <div className="font-bold text-white">
+                {standing.playedBoardsCount} / {standing.totalBoards} gespeeld
+              </div>
+              <div className="text-slate-400 text-[11px]">
+                Totaal MP%: {standing.totalMatchpointsPctSum.toFixed(1).replace('.', ',')}%
+              </div>
+            </div>
+
+            {/* Actieknoppen: Download & Reset */}
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                data-testid="download-bestand-btn"
+                onClick={() => setDownloadModalOpen(true)}
+                className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Bestand</span>
+              </button>
+
+              {standing.playedBoardsCount > 0 && (
+                <button
+                  type="button"
+                  data-testid="reset-toernooistand-btn"
+                  onClick={handleResetAll}
+                  className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs transition-colors border border-slate-700 flex items-center justify-center gap-1 cursor-pointer"
+                  title="Wist alle gespeelde scores van deze sessie"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset Stand</span>
+                </button>
+              )}
+
+              {onCloseTournament && (
+                <button
+                  type="button"
+                  data-testid="sluit-toernooi-btn"
+                  onClick={() => {
+                    if (vereistVoortijdigAfsluitBevestiging(standing)) {
+                      setCloseModalOpen(true);
+                    } else {
+                      onCloseTournament();
+                    }
+                  }}
+                  className="px-3.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-xl text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center justify-center gap-1.5 cursor-pointer"
+                  title="Sluit dit toernooi (ook voortijdig) om een ander toernooi of voorbeeld te laden"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Toernooi afsluiten</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Download Modal / Dropdown Dialog */}
       {downloadModalOpen && (
@@ -741,14 +872,20 @@ export function TournamentTraining({
                     isSelected
                       ? 'text-emerald-100'
                       : isPlayed
-                      ? playRes.matchpointPctNs >= 50
+                      ? isViertallen
+                        ? (teamsStanding.boardComparisons[idx]?.imps ?? 0) >= 0
+                          ? 'text-emerald-700 dark:text-emerald-400 font-bold'
+                          : 'text-rose-600 dark:text-rose-400 font-bold'
+                        : playRes.matchpointPctNs >= 50
                         ? 'text-emerald-700 dark:text-emerald-400 font-bold'
                         : 'text-amber-700 dark:text-amber-400 font-bold'
                       : 'text-slate-400'
                   }`}
                 >
                   {isPlayed
-                    ? `${playRes.matchpointPctNs.toFixed(1).replace('.', ',')}%`
+                    ? isViertallen
+                      ? `${(teamsStanding.boardComparisons[idx]?.imps ?? 0) >= 0 ? '+' : ''}${teamsStanding.boardComparisons[idx]?.imps ?? 0} IMP`
+                      : `${playRes.matchpointPctNs.toFixed(1).replace('.', ',')}%`
                     : 'Open'}
                 </span>
               </button>
@@ -756,6 +893,132 @@ export function TournamentTraining({
           })}
         </div>
       </div>
+
+      {/* Viertallen Vergelijkingstabel: Jouw Open Kamer vs. Origineel Open vs. Gesloten Kamer */}
+      {isViertallen && (
+        <div
+          data-testid="viertallen-vergelijking-tabel"
+          className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
+                <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <span>Viertallen Kamervergelijking (Open vs. Gesloten Kamer)</span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Vergelijking van jouw score in de Open Kamer met de vaste Gesloten Kamer. Het oorspronkelijke Open Kamer-resultaat dient als referentiemateriaal.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-mono">
+              <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
+                Jouw Saldo: {teamsStanding.saldoImps >= 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
+              </span>
+            </div>
+          </div>
+
+          <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 overflow-x-auto">
+            <table className="w-full text-center text-xs border-collapse">
+              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
+                <tr>
+                  <th className="py-2.5 px-3 text-left">Spel</th>
+                  <th className="py-2.5 px-3">Jouw Open Kamer</th>
+                  <th className="py-2.5 px-3 text-slate-500 dark:text-slate-400">Origineel Open</th>
+                  <th className="py-2.5 px-3">Gesloten Kamer</th>
+                  <th className="py-2.5 px-3">Puntenverschil</th>
+                  <th className="py-2.5 px-3">IMP-uitslag</th>
+                  <th className="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+                {teamsStanding.boardComparisons.filter((c) => c.isPlayedByUser).length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="py-8 px-4 text-center text-slate-500 dark:text-slate-400 font-sans"
+                    >
+                      <div className="flex flex-col items-center justify-center gap-1.5">
+                        <Users className="w-6 h-6 text-slate-400 dark:text-slate-500 mb-1" />
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">Nog geen spellen voltooid</span>
+                        <span className="text-xs">
+                          Speel een bord in de Open Kamer om de vergelijking met de Gesloten Kamer bord voor bord te ontgrendelen.
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  teamsStanding.boardComparisons
+                    .filter((c) => c.isPlayedByUser)
+                    .map((comp) => {
+                      const boardIdx = visibleBoards.findIndex((b) => b.boardNumber === comp.boardNumber);
+                      const isSelected = boardIdx === activeBoardIdx;
+                      const isPositive = comp.imps > 0;
+                      const isNegative = comp.imps < 0;
+                      const impBadgeClass = isPositive
+                        ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 font-bold'
+                        : isNegative
+                        ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-700 font-bold'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 font-medium';
+
+                      return (
+                        <tr
+                          key={comp.boardNumber}
+                          data-testid={`viertallen-bord-rij-${comp.boardNumber}`}
+                          onClick={() => {
+                            if (boardIdx >= 0) handleSelectBoard(boardIdx);
+                          }}
+                          className={`hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors ${
+                            isSelected ? 'bg-emerald-50/60 dark:bg-emerald-950/30' : ''
+                          }`}
+                        >
+                          <td className="py-2.5 px-3 text-left font-sans font-bold text-slate-900 dark:text-slate-100">
+                            Bord {comp.boardNumber}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="font-semibold text-slate-900 dark:text-slate-100">
+                              <span>{comp.userOpen?.contract ?? '-'}</span>
+                              <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-1">
+                                ({comp.userOpen?.scoreNs !== undefined ? (comp.userOpen.scoreNs >= 0 ? `+${comp.userOpen.scoreNs}` : comp.userOpen.scoreNs) : '-'})
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                            <span>{comp.origOpen?.contract ?? '-'}</span>
+                            <span className="text-[11px] ml-1">
+                              ({comp.origOpen?.scoreNs !== undefined ? (comp.origOpen.scoreNs >= 0 ? `+${comp.origOpen.scoreNs}` : comp.origOpen.scoreNs) : '-'})
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">
+                            <span>{comp.closedRoom?.contract ?? '-'}</span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-1">
+                              ({comp.closedRoom?.scoreNs !== undefined ? (comp.closedRoom.scoreNs >= 0 ? `+${comp.closedRoom.scoreNs}` : comp.closedRoom.scoreNs) : '-'})
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 font-bold">
+                            <span className={comp.puntenVerschil > 0 ? 'text-emerald-700 dark:text-emerald-400' : comp.puntenVerschil < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-600 dark:text-slate-400'}>
+                              {comp.puntenVerschil > 0 ? `+${comp.puntenVerschil}` : comp.puntenVerschil}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className={`inline-block px-2.5 py-1 rounded-lg border text-xs font-mono ${impBadgeClass}`}>
+                              {comp.imps > 0 ? `+${comp.imps} IMP` : `${comp.imps} IMP`}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 font-sans text-[11px]">
+                            <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Jouw uitslag</span>
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Actief Bord Arena */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

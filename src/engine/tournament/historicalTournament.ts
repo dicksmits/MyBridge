@@ -67,6 +67,7 @@ export interface HistoricalTournament {
   sourceFormat?: BestandsFormaat;
   heeftResultaten?: boolean;
   totalResultRows?: number;
+  scoringType?: 'matchpoints' | 'imp';
   boards: HistoricalBoard[];
 }
 
@@ -326,6 +327,18 @@ export function createHistoricalTournamentFromPbn(
   const firstDate =
     deals[0]?.tags.find((t) => t.name.toUpperCase() === 'DATE')?.value ??
     rawDeals[0]?.tags.find((t) => t.name.toUpperCase() === 'DATE')?.value;
+  const firstScoring =
+    deals[0]?.tags.find((t) => t.name.toUpperCase() === 'SCORING')?.value ??
+    rawDeals[0]?.tags.find((t) => t.name.toUpperCase() === 'SCORING')?.value;
+
+  const scoringType: 'matchpoints' | 'imp' | undefined =
+    firstScoring?.toUpperCase() === 'IMP' ||
+    id.toLowerCase().includes('imp') ||
+    id.toLowerCase().includes('viertallen') ||
+    firstEvent?.toLowerCase().includes('imp') ||
+    firstEvent?.toLowerCase().includes('viertallen')
+      ? 'imp'
+      : undefined;
 
   return {
     id,
@@ -336,6 +349,7 @@ export function createHistoricalTournamentFromPbn(
     sourceFormat: 'pbn',
     heeftResultaten: totalResultRows > 0,
     totalResultRows,
+    scoringType,
     boards,
   };
 }

@@ -194,5 +194,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 174 | Opdracht 174 — Compact Handenoverzicht op de Analysetafel (Kaartentafel): N en Z op Eén Rij & Waaier bij O/W | ui | 3 | – |
 | 175 | Opdracht 175 — Voorbeeldsysteem "Modern Standard Precision" (Sterke 1♣) met 3-Talige Attributie (NL / EN / FR) naar C.C. Wei | bidding-ai | 9 | – |
 | 176 | Opdracht 176 — Centrale Examples Registry & Direct Inladen/Downloaden over HTTPS | import-export | 5 | – |
+| 177 | Opdracht 177 — Viertallen (IMP-Telling): Kamervergelijking & Bieden aan Speeltafel | tournaments | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

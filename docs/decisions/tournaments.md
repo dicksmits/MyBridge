@@ -44,6 +44,16 @@ Besluit: Geïmporteerde bridge-bestanden met meerdere borden (PBN/RRS) zijn dire
 
 Gegenereerd uit docs/sessions/ (vanaf sessie 96). Niet handmatig bewerken: npm run docs.
 <!-- BEGIN GENERATED DECISIONS -->
-(nog geen besluiten vanaf sessie 96)
+### TRN-S177-1
+Status: actief
+Bron: sessie 177
+Besluit: Gesloten Kamer geldt als vaste referentie voor de IMP-berekening conform Law 78B en Law 78D.
+Reden: de speler zit in de Open Kamer; door zijn NZ-score te vergelijken met de Gesloten Kamer ontstaat een realistische viertallenwedstrijd met de originele Open Kamer als extra referentie.
+
+### TRN-S177-2
+Status: actief
+Bron: sessie 177
+Besluit: Toernooiborden starten aan de Speeltafel altijd met een blanco veilingfase.
+Reden: de speler moet het toernooispel volledig zelf kunnen bieden en spelen vanuit Zuid, zonder dat de historische PBN-veiling het spel vooraf invult.
 <!-- END GENERATED DECISIONS -->
 

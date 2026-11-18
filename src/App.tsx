@@ -144,15 +144,14 @@ export default function App(): ReactElement {
       setActiveTournamentBoardIndex(boardIndex);
     }
     setActueleSpelState({
-      event: 'Historisch Toernooi',
+      event: importedTournament?.title || 'Historisch Toernooi',
       site: 'MyBridge App',
       board: board.boardNumber,
       dealer: board.dealer,
       vulnerable: board.vulnerability,
       deal: board.deal,
-      contract: board.contract,
-      declarer: board.declarer,
-      bids: board.bids,
+      // In toernooimodus moet het spel volledig door de speler gespeeld worden:
+      // Geen vooraf ingevulde biedingen of contracten!
     });
     setActieveTab('spelen');
     setSpeelModus('tafel');
@@ -312,7 +311,9 @@ export default function App(): ReactElement {
                       West: actueleSpelState.deal.west,
                     }}
                     initialBiedingen={
-                      actueleSpelState.bids && actueleSpelState.bids.length > 0
+                      activeTournamentBoard === null &&
+                      actueleSpelState.bids &&
+                      actueleSpelState.bids.length > 0
                         ? parsePbnBiedreeksNaarBids(
                             actueleSpelState.bids,
                             actueleSpelState.dealer ?? 'N'
@@ -320,7 +321,9 @@ export default function App(): ReactElement {
                         : undefined
                     }
                     autoStartMetInitialBiedingen={Boolean(
-                      actueleSpelState.bids && actueleSpelState.bids.length > 0
+                      activeTournamentBoard === null &&
+                        actueleSpelState.bids &&
+                        actueleSpelState.bids.length > 0
                     )}
                     gever={geverNl}
                     vulnerability={actueleSpelState.vulnerable}

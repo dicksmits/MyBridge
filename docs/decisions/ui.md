@@ -525,6 +525,12 @@ Status: actief
 Bron: sessie 176
 Besluit: Zowel in het Biedsystemen-scherm, het Toernooischerm als de Handwerkplaats zijn de laadknoppen gecombineerd met een subtiele downloadknop.
 Reden: gebruikers kunnen zo naar keuze direct interactief spelen of het ruwe bestand downloaden ter inspectie en uitwisseling.
+
+### UI-S177-1
+Status: actief
+Bron: sessie 177
+Besluit: Ongespeelde spellen worden niet in de vergelijkingstabel getoond en ontgrendelen pas bord voor bord wanneer de speler een bord heeft afgerond.
+Reden: vooraf tonen van contracten en scores uit de Gesloten en Open Kamer lekt spoilers; pas na het voltooien van een bord wordt de vergelijking getoond.
 <!-- END GENERATED DECISIONS -->
 
 
