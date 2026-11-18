@@ -175,5 +175,11 @@ Status: actief
 Bron: sessie 162
 Besluit: Wanneer `aanloopStijl === 'laag-aan'` (zoals bij Bridge TV), schakelt de robotspeler automatisch door naar `SCHIEDAMS_DISCARD` / `SIG_SCHIEDAMS_ENCOURAGE_LOW`.
 Reden: directe executie van omgekeerd/laag-aanmoedigend afwerp- en aanloopgedrag in de tegenspel-AI.
+
+### PLAY-S163-1
+Status: actief
+Bron: sessie 163
+Besluit: Ondersteuning voor `oneven-aan` en flexibele aanloop-/afwerpstijlen is direct geïntegreerd in de tegenspel-AI (`playPipeline.ts`), zodat bots signalen nauwkeurig interpreteren volgens het actieve biedsysteem.
+Reden: sluit naadloos aan bij moderne wedstrijdconventies.
 <!-- END GENERATED DECISIONS -->
 

@@ -125,8 +125,8 @@ export interface BiedFamilie {
 export type UitkomstKleurStijl = '1-3-5' | '4e-van-boven' | 'hoogste-kleintje-plaatje';
 export type UitkomstSAStijl = '4e-van-boven' | 'kleintje-plaatje-2e-slecht' | 'mud';
 export type AhTegenKleurStijl = 'aas-van-ah' | 'heer-van-ah' | 'heer-van-ah-sec';
-export type AanloopStijl = 'hoog-aan' | 'laag-aan' | 'schiedams';
-export type AfwerpStijl = 'hoog-aan' | 'laag-aan' | 'schiedams' | 'lavinthal';
+export type AanloopStijl = 'hoog-aan' | 'laag-aan' | 'oneven-aan' | 'schiedams';
+export type AfwerpStijl = 'hoog-aan' | 'laag-aan' | 'oneven-aan' | 'schiedams' | 'lavinthal';
 export type TellenStijl = 'hoog-even' | 'laag-even';
 
 export interface UitkomenEnSignalerenConfig {
@@ -197,7 +197,9 @@ export function normaliseerUitkomenEnSignaleren(
 
   let aanloopStijl: AanloopStijl = c.aanloopStijl ?? 'hoog-aan';
   if (!c.aanloopStijl) {
-    if (rawAanloop.includes('laag = aan') || rawAanloop.includes('laag-aan') || rawAanloop.includes('laag aan')) {
+    if (rawAanloop.includes('oneven = aan') || rawAanloop.includes('oneven-aan') || rawAanloop.includes('oneven aan')) {
+      aanloopStijl = 'oneven-aan';
+    } else if (rawAanloop.includes('laag = aan') || rawAanloop.includes('laag-aan') || rawAanloop.includes('laag aan')) {
       aanloopStijl = 'laag-aan';
     } else if (rawAanloop.includes('schiedam')) {
       aanloopStijl = 'schiedams';
@@ -210,6 +212,8 @@ export function normaliseerUitkomenEnSignaleren(
   if (!c.afwerpStijl) {
     if (rawAfwerp.includes('schiedam')) {
       afwerpStijl = 'schiedams';
+    } else if (rawAfwerp.includes('oneven = aan') || rawAfwerp.includes('oneven-aan') || rawAfwerp.includes('oneven aan')) {
+      afwerpStijl = 'oneven-aan';
     } else if (rawAfwerp.includes('laag = aan') || rawAfwerp.includes('laag-aan')) {
       afwerpStijl = 'laag-aan';
     } else if (rawAfwerp.includes('lavinthal') && !rawAfwerp.includes('hoog = aan')) {
@@ -254,12 +258,14 @@ export function normaliseerUitkomenEnSignaleren(
   const aanloopTekstMap: Record<AanloopStijl, string> = {
     'hoog-aan': 'Hoog = aan, Laag = af',
     'laag-aan': 'Laag = aan, Hoog = af',
+    'oneven-aan': 'Oneven = aan (3, 5, 7, 9), Even = af',
     schiedams: 'Schiedams (laag = aan)',
   };
 
   const afwerpTekstMap: Record<AfwerpStijl, string> = {
     'hoog-aan': 'Hoog = aan, Laag = af',
     'laag-aan': 'Laag = aan, Hoog = af',
+    'oneven-aan': 'Oneven = aan (3, 5, 7, 9)',
     schiedams: 'Schiedams (kleurpreferentie)',
     lavinthal: 'Lavinthal (kleurpreferentie)',
   };

@@ -417,6 +417,12 @@ Status: actief
 Bron: sessie 162
 Besluit: In `PlayerPreferencesModal.tsx` zijn verborgen indicator-elementen behouden voor `signalsystem-option-STANDARD_HIGH_LOW` en `signalsystem-option-SCHIEDAMS_DISCARD`.
 Reden: Grondregel B6 (nooit een test verzwakken); bestaande integratietests blijven slagen terwijl de gebruikersinterface netjes is opgeschoond.
+
+### UI-S163-1
+Status: actief
+Bron: sessie 163
+Besluit: Alle dropdowns in de Systeemkaart zijn volledig modulaire keuzes geworden die direct doorwerken in het gedrag van de robotspelers aan tafel.
+Reden: garandeert dat de UI-instellingen exact overeenkomen met het gedrag van de AI-motoren aan de speeltafel.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -2093,6 +2093,7 @@ export function ConventionManagerView({
                       >
                         <option value="hoog-aan">Hoog-laag = aanmoedigend (standaard)</option>
                         <option value="laag-aan">Laag-hoog = aanmoedigend / Omgekeerd (Bridge TV)</option>
+                        <option value="oneven-aan">Oneven = aan (3, 5, 7, 9)</option>
                         <option value="schiedams">Schiedams (indirect / even=aan)</option>
                       </select>
                     </label>
@@ -2111,6 +2112,7 @@ export function ConventionManagerView({
                       >
                         <option value="hoog-aan">Hoog = aan, Laag = af (standaard)</option>
                         <option value="laag-aan">Laag = aan, Hoog = af / Omgekeerd (Bridge TV)</option>
+                        <option value="oneven-aan">Oneven = aan (3, 5, 7, 9)</option>
                         <option value="schiedams">Schiedams (kleur van aflegger)</option>
                         <option value="lavinthal">Lavinthal (kleurpreferentie)</option>
                       </select>
