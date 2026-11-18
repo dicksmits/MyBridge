@@ -465,5 +465,17 @@ Status: actief
 Bron: sessie 168
 Besluit: `smithEcho?: boolean` toegevoegd aan `UitkomenEnSignalerenConfig` (standaard `true` in NBB Biedermeijer Blauw en Bridge TV, `false` in Acol Standaard) en conform B6 de exacte object-assertion op `geimporteerd.uitkomenEnSignaleren` in `test/bridgeTvSystem.test.ts` uitgebreid met `smithEcho: true`.
 Reden: die assertion verifieert de volledige genormaliseerde structuur van `bridge-tv.json`.
+
+### BID-S175-1
+Status: actief
+Bron: sessie 175
+Besluit: Het voorbeeldsysteem `examples/precision/precision.json` (`id: "modern-standard-precision"`, `basisSysteem: "vijfkaart-hoog"`) definieert zijn volledige Precision-structuur via 9 eigen `families` met hogere prioriteit dan de standaard 5-kaart hoog basisregels.
+Reden: werkt zelfstandig in de modulaire JSON-biedengine zonder wijziging aan bestaande basisregels en vult alle 6 systeemkaart-hoofdstukken.
+
+### BID-S175-2
+Status: actief
+Bron: sessie 175
+Besluit: In `test/precisionSystem.test.ts` (Test 3) is `opener18Bal` gecorrigeerd van `♣ HV3` (21 HCP) naar `♣ V73` (exact 18 HCP).
+Reden: rekenfout in de nieuw opgestelde testhand voor een 18 HCP `1♣`-opening (conform Grondregel B6).
 <!-- END GENERATED DECISIONS -->
 

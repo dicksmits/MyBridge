@@ -289,9 +289,12 @@ export function berekenSysteemKarakteristiek(
   const { regels } = resolveBiedSysteemRegels(profiel);
   const sa1517 = regels.find((r) => r.id === 'opening-1sa-15-17');
   const sa1214 = regels.find((r) => r.id === 'opening-1sa-12-14');
+  const prec1sa = regels.find((r) => r.id === 'prec-open-1sa-14-16');
 
   let saBereik = '15–17 HCP';
-  if (sa1517?.condities.hcp?.min !== undefined && sa1517.condities.hcp.max !== undefined) {
+  if (prec1sa?.condities.hcp?.min !== undefined && prec1sa.condities.hcp.max !== undefined) {
+    saBereik = `${prec1sa.condities.hcp.min}–${prec1sa.condities.hcp.max} HCP`;
+  } else if (sa1517?.condities.hcp?.min !== undefined && sa1517.condities.hcp.max !== undefined) {
     saBereik = `${sa1517.condities.hcp.min}–${sa1517.condities.hcp.max} HCP`;
   } else if (
     sa1214?.condities.hcp?.min !== undefined &&
@@ -300,32 +303,48 @@ export function berekenSysteemKarakteristiek(
     saBereik = `${sa1214.condities.hcp.min}–${sa1214.condities.hcp.max} HCP`;
   }
 
+  const alleFamilies = haalAlleSysteemFamiliesOp(profiel);
   const isActief = (famId: string): boolean =>
-    isFamilieActiefVoorSysteem(profiel, famId, ALLE_BASIS_FAMILIES);
+    isFamilieActiefVoorSysteem(profiel, famId, alleFamilies);
+
+  const isPrecision =
+    profiel.id === 'modern-standard-precision' ||
+    profiel.bronSysteemId === 'modern-standard-precision' ||
+    (alleFamilies.some((f) => f.id === 'prec-1c-sterk') && isActief('prec-1c-sterk'));
 
   const heeft4KaartHoog =
     isActief('opening-1-vierkaart-hoog') ||
     regels.some((r) => r.id === 'opening-1h-4krt' || r.id === 'opening-1s-4krt');
-  const hogeKleuren = heeft4KaartHoog
-    ? t('biedsysteem.vierKaartHoogLabel', undefined, taal)
-    : t('biedsysteem.vijfKaartHoogLabel', undefined, taal);
+  const hogeKleuren = isPrecision
+    ? '1♣ 16+ · 5-kaart hoog (11–15)'
+    : heeft4KaartHoog
+      ? t('biedsysteem.vierKaartHoogLabel', undefined, taal)
+      : t('biedsysteem.vijfKaartHoogLabel', undefined, taal);
 
   const tweeDelen: string[] = [];
-  if (isActief('sterke-2klaver')) {
-    tweeDelen.push(`${formatBod('2C', taal)} ${t('biedsysteem.sterkKort', undefined, taal)}`);
-  }
-  if (isActief('muiderberg')) {
-    tweeDelen.push(`Muiderberg ${formatBod('2H', taal)}/${formatBod('2S', taal)}`);
-  }
-  if (isActief('zwakke-twee')) {
+  if (isPrecision) {
     tweeDelen.push(
-      `${t('biedsysteem.zwakkeKort', undefined, taal)} ${formatBod('2D', taal)}/${formatBod('2H', taal)}/${formatBod('2S', taal)}`
+      `${formatBod('2C', taal)} 6+ ♣ (11–15)`,
+      `${formatBod('2D', taal)} 4-4-1-4`,
+      `${t('biedsysteem.zwakkeKort', undefined, taal)} ${formatBod('2H', taal)}/${formatBod('2S', taal)}`
     );
-  }
-  if (isActief('zwakke-twee-5-6-ogust')) {
-    tweeDelen.push(
-      `Semiforcing ${formatBod('2D', taal)} · ${t('biedsysteem.zwakkeKort', undefined, taal)} 5/6 ${formatBod('2H', taal)}/${formatBod('2S', taal)} (Ogust)`
-    );
+  } else {
+    if (isActief('sterke-2klaver')) {
+      tweeDelen.push(`${formatBod('2C', taal)} ${t('biedsysteem.sterkKort', undefined, taal)}`);
+    }
+    if (isActief('muiderberg')) {
+      tweeDelen.push(`Muiderberg ${formatBod('2H', taal)}/${formatBod('2S', taal)}`);
+    }
+    if (isActief('zwakke-twee')) {
+      tweeDelen.push(
+        `${t('biedsysteem.zwakkeKort', undefined, taal)} ${formatBod('2D', taal)}/${formatBod('2H', taal)}/${formatBod('2S', taal)}`
+      );
+    }
+    if (isActief('zwakke-twee-5-6-ogust')) {
+      tweeDelen.push(
+        `Semiforcing ${formatBod('2D', taal)} · ${t('biedsysteem.zwakkeKort', undefined, taal)} 5/6 ${formatBod('2H', taal)}/${formatBod('2S', taal)} (Ogust)`
+      );
+    }
   }
   const tweeOpeningen =
     tweeDelen.join(' · ') || t('biedsysteem.natuurlijkKort', undefined, taal);
@@ -421,6 +440,11 @@ export interface SysteemkaartPdfData {
   systeemId: string;
   systeemNaam: string;
   beschrijving: string;
+  attributie?: {
+    nl: string;
+    en?: string;
+    fr?: string;
+  };
   isStandaard: boolean;
   eenOpeningenTekst: string;
   eenSaVijfKaartHoogTekst?: string;
@@ -531,19 +555,24 @@ export function bouwSysteemkaartPdfData(
 
   const isActief = (fid: string) =>
     isFamilieActiefVoorSysteem(profiel, fid, alleSysteemFamilies);
-  const eenOpeningenTekst = isActief('opening-1-montreal-4432')
-    ? `Montreal 1♣ (4432) & 1♦ (4+) · ${karakteristiek.hogeKleuren}`
-    : karakteristiek.hogeKleuren;
+  const eenOpeningenTekst = isActief('prec-1c-sterk')
+    ? '1♣ 16+ HCP kunstmatig forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ kaart)'
+    : isActief('opening-1-montreal-4432')
+      ? `Montreal 1♣ (4432) & 1♦ (4+) · ${karakteristiek.hogeKleuren}`
+      : karakteristiek.hogeKleuren;
   const eenSaVijfKaartHoogTekst = isActief('opening-1sa-15-17')
     ? (profiel.familieKeuzes?.['opening-1sa-15-17']?.vijfKaartHoog ?? 'ja') === 'nee'
       ? t('biedsysteem.nietToegestaan', undefined, taal)
       : t('biedsysteem.welToegestaan', undefined, taal)
     : undefined;
 
+  const attributie = profiel.attributie ?? profiel.metadata?.attributie;
+
   return {
     systeemId: profiel.id,
     systeemNaam: profiel.naamI18n ? resolveBiedTekst(profiel.naamI18n, taal) : profiel.naam,
     beschrijving: resolveBiedTekst(profiel.beschrijving, taal),
+    ...(attributie ? { attributie } : {}),
     isStandaard: isStandaardBiedSysteem(profiel),
     eenOpeningenTekst,
     ...(eenSaVijfKaartHoogTekst ? { eenSaVijfKaartHoogTekst } : {}),

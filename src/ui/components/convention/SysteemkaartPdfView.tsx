@@ -406,6 +406,32 @@ export function SysteemkaartPdfView({
           ))}
         </div>
       )}
+
+      {pdf.attributie && (
+        <footer
+          data-testid="systeemkaart-pdf-attributie"
+          className="border-t border-slate-300 pt-3 mt-4 space-y-1 text-[10px] text-slate-600 break-inside-avoid"
+        >
+          <div className="font-bold uppercase tracking-wider text-slate-700">
+            Bronvermelding &amp; Attributie · Attribution · Crédits
+          </div>
+          {pdf.attributie.nl && (
+            <div>
+              <strong className="text-slate-800">NL:</strong> {pdf.attributie.nl}
+            </div>
+          )}
+          {pdf.attributie.en && (
+            <div>
+              <strong className="text-slate-800">EN:</strong> {pdf.attributie.en}
+            </div>
+          )}
+          {pdf.attributie.fr && (
+            <div>
+              <strong className="text-slate-800">FR:</strong> {pdf.attributie.fr}
+            </div>
+          )}
+        </footer>
+      )}
     </section>
   );
 }

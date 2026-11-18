@@ -51,6 +51,8 @@ import {
   type SysteemkaartPdfVariant,
 } from './convention/SysteemkaartPdfView';
 import { ConventieJsonEditor } from './convention/ConventieJsonEditor';
+import precisionVoorbeeldJson from '../../../examples/precision/precision.json';
+import bridgeTvVoorbeeldJson from '../../../examples/bridge-tv/bridge-tv.json';
 
 export {
   SYSTEEMKAART_HOOFDSTUKKEN,
@@ -924,6 +926,27 @@ export function ConventionManagerView({
     reader.readAsText(bestand);
   };
 
+  const handleLaadVoorbeeldSysteem = (voorbeeldData: unknown) => {
+    try {
+      const geimporteerd = userBiddingSystemStore.importeerSysteemUitJson(
+        JSON.stringify(voorbeeldData)
+      );
+      verversEigenSystemen();
+      setJsonSysteem(geimporteerd);
+      setActiefJsonSysteem(geimporteerd);
+      setActiefSysteemIdNZ(geimporteerd.id);
+      setActiefSysteemIdOW(geimporteerd.id);
+      setSysteemIdNZState(getActiefSysteemIdNZ());
+      setSysteemIdOWState(getActiefSysteemIdOW());
+      setImportFout(null);
+      setActieMelding(`Voorbeeldsysteem "${geimporteerd.naam}" geladen en geactiveerd.`);
+    } catch (err) {
+      setImportFout(
+        err instanceof Error ? err.message : 'Voorbeeldsysteem laden mislukt.'
+      );
+    }
+  };
+
   const handleExporteerVolledigProfiel = () => {
     try {
       const jsonStr = exporteerVolledigProfielNaarJson();
@@ -1433,6 +1456,41 @@ export function ConventionManagerView({
           </div>
         </section>
 
+        {/* Voorbeeldsystemen: Modern Standard Precision (C.C. Wei, 1969) & Bridge TV */}
+        <section
+          data-testid="sectie-voorbeeldsystemen"
+          className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 rounded-xl px-4 py-3 print:hidden"
+        >
+          <div className="space-y-0.5 text-xs">
+            <div className="font-bold text-slate-900 dark:text-white">
+              Voorbeeldsystemen (Direct Inladen &amp; Spelen)
+            </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+              Laad een compleet extern voorbeeldsysteem zoals <strong>Modern Standard Precision (Sterke 1♣, C.C. Wei 1969)</strong> of <strong>Bridge TV (v1.12)</strong> met één klik in.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="btn-laad-voorbeeld-precision"
+              onClick={() => handleLaadVoorbeeldSysteem(precisionVoorbeeldJson)}
+              className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Modern Standard Precision (1♣ 16+)</span>
+            </button>
+            <button
+              type="button"
+              data-testid="btn-laad-voorbeeld-bridge-tv"
+              onClick={() => handleLaadVoorbeeldSysteem(bridgeTvVoorbeeldJson)}
+              className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Bridge TV Systeem (v1.12)</span>
+            </button>
+          </div>
+        </section>
+
         {/* Meldingen */}
         {importFout && (
           <div
@@ -1496,6 +1554,7 @@ export function ConventionManagerView({
             const isStandaard = kar.isStandaard;
             const actiefVoorNZ = systeemIdNZ === profiel.id;
             const actiefVoorOW = systeemIdOW === profiel.id;
+            const attributie = profiel.attributie ?? profiel.metadata?.attributie;
 
             return (
               <article
@@ -1533,6 +1592,28 @@ export function ConventionManagerView({
                       <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                         {resolveBiedTekst(profiel.beschrijving, taal)}
                       </p>
+                    )}
+                    {attributie && (
+                      <div
+                        data-testid={`systeem-attributie-${profiel.id}`}
+                        className="text-[11px] text-slate-500 dark:text-slate-400 pt-1 space-y-0.5"
+                      >
+                        {attributie.nl && (
+                          <div>
+                            <strong>NL:</strong> {attributie.nl}
+                          </div>
+                        )}
+                        {attributie.en && (
+                          <div>
+                            <strong>EN:</strong> {attributie.en}
+                          </div>
+                        )}
+                        {attributie.fr && (
+                          <div>
+                            <strong>FR:</strong> {attributie.fr}
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
 

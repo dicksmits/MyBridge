@@ -474,6 +474,26 @@ export default function App(): ReactElement {
                   </div>
                 </div>
 
+                <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/30 space-y-2">
+                  <div className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                    Voorbeeldsysteem &quot;Modern Standard Precision&quot; (Sterke 1♣) — Attributie C.C. Wei (1969)
+                  </div>
+                  <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p>
+                      <strong className="text-slate-800 dark:text-slate-100">NL:</strong>{' '}
+                      Geïnspireerd op het Precision Club-systeem bedacht door <strong>C.C. Wei (1969)</strong>. Zelfstandige moderne standaardimplementatie voor educatief en recreatief gebruik in MyBridge.
+                    </p>
+                    <p>
+                      <strong className="text-slate-800 dark:text-slate-100">EN:</strong>{' '}
+                      Inspired by the Precision Club system invented by <strong>C.C. Wei (1969)</strong>. Independent modern standard implementation for educational and recreational use in MyBridge.
+                    </p>
+                    <p>
+                      <strong className="text-slate-800 dark:text-slate-100">FR:</strong>{' '}
+                      Inspiré du système Trèfle Précision conçu par <strong>C.C. Wei (1969)</strong>. Implémentation standard moderne et indépendante à usage éducatif et récréatif dans MyBridge.
+                    </p>
+                  </div>
+                </div>
+
                 <div className="pt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
                   <span>Status: Engine gereed (1129 tests groen)</span>
                   <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">

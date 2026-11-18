@@ -513,6 +513,12 @@ Status: actief
 Bron: sessie 174
 Besluit: Voor de 4 kleurrijen van Oost en West (`!opEenRij`) wordt bij meer dan 4 kaarten in één kleur een waaier-overlap (`flex-nowrap` met `-space-x-2.5` t/m `-space-x-4.5`) toegepast, met de DDS-badge linksonder (`bottom-0.5 left-0.5`) op de onbedekte linkerstrook.
 Reden: voorkomt dat een 5-, 6-, 7- of 8-kaart naar een tweede regel omslaat, terwijl rang, kleursymbool en DDS-badge van elke kaart direct leesbaar blijven.
+
+### UI-S175-1
+Status: actief
+Bron: sessie 175
+Besluit: Zowel `attributie` als `metadata.attributie` van een `BiedSysteem` zijn meertalige `BiedTekstVeld`-objecten (`nl`, `en`, `fr`) die in de Systeemkaart, de korte/lange PDF-systeemkaart en `ⓘ Over & Spelregels` worden getoond.
+Reden: garandeert dat de 3-talige attributie naar C.C. Wei (1969) overal zichtbaar is.
 <!-- END GENERATED DECISIONS -->
 
 

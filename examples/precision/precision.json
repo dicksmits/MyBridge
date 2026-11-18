@@ -1,0 +1,1652 @@
+{
+  "id": "modern-standard-precision",
+  "naam": "Modern Standard Precision (Sterke 1♣)",
+  "naamI18n": {
+    "nl": "Modern Standard Precision (Sterke 1♣)",
+    "en": "Modern Standard Precision (Strong 1♣)",
+    "fr": "Modern Standard Precision (1♣ Fort)"
+  },
+  "beschrijving": {
+    "nl": "Modern Standard Precision gebaseerd op C.C. Wei (1969): sterke kunstmatige 1♣ (16+ HCP), 1♦ catch-all (11–15 HCP, 2+ ♦), begrensde 5-kaart hoog (11–15 HCP), 1SA (14–16 HCP), 2♣ (6+ ♣) en 2♦ (4-4-1-4 drie-kleurenspel).",
+    "en": "Modern Standard Precision based on C.C. Wei (1969): strong artificial 1♣ (16+ HCP), nebulous 1♦ (11–15 HCP, 2+ ♦), limited 5-card majors (11–15 HCP), 1NT (14–16 HCP), 2♣ (6+ ♣), and 2♦ (4-4-1-4 three-suiter).",
+    "fr": "Modern Standard Precision fondé sur C.C. Wei (1969) : 1♣ fort artificiel (16+ H), 1♦ nébuleux (11–15 H, 2+ ♦), majeures 5èmes limitées (11–15 H), 1SA (14–16 H), 2♣ (6+ ♣) et 2♦ (tricolore 4-4-1-4)."
+  },
+  "attributie": {
+    "nl": "Geïnspireerd op het Precision Club-systeem bedacht door C.C. Wei (1969). Zelfstandige moderne standaardimplementatie voor educatief en recreatief gebruik in MyBridge.",
+    "en": "Inspired by the Precision Club system invented by C.C. Wei (1969). Independent modern standard implementation for educational and recreational use in MyBridge.",
+    "fr": "Inspiré du système Trèfle Précision conçu par C.C. Wei (1969). Implémentation standard moderne et indépendante à usage éducatif et récréatif dans MyBridge."
+  },
+  "metadata": {
+    "grondlegger": "C.C. Wei",
+    "jaar": 1969,
+    "systeemFamilie": "Precision Club",
+    "licentie": "Zelfstandige moderne standaardimplementatie (educatief & recreatief gebruik in MyBridge)",
+    "attributie": {
+      "nl": "Geïnspireerd op het Precision Club-systeem bedacht door C.C. Wei (1969). Zelfstandige moderne standaardimplementatie voor educatief en recreatief gebruik in MyBridge.",
+      "en": "Inspired by the Precision Club system invented by C.C. Wei (1969). Independent modern standard implementation for educational and recreational use in MyBridge.",
+      "fr": "Inspiré du système Trèfle Précision conçu par C.C. Wei (1969). Implémentation standard moderne et indépendante à usage éducatif et récréatif dans MyBridge."
+    }
+  },
+  "categorie": "internationaal",
+  "secundair": false,
+  "versie": "1.0.0",
+  "auteur": "C.C. Wei (1969) — Modern Standard Precision voor MyBridge",
+  "ingebouwd": false,
+  "isStandaard": false,
+  "isReadOnly": false,
+  "schemaVersie": 1,
+  "uitkomenEnSignaleren": {
+    "uitkomstTegenKleur": "1e / 3e / 5e (Aas van A-H; van series hoogste)",
+    "uitkomstTegenSA": "4e van boven (Smith-echo actief)",
+    "aanloopSignaal": "Laag = aan, Hoog = af (UDCA)",
+    "afwerpSignaal": "Laag = aan, Hoog = af (Lavinthal bij aftroever)",
+    "tellenSignaal": "Laag = even, Hoog = oneven (UDCA)",
+    "uitkomstKleurStijl": "1-3-5",
+    "uitkomstSAStijl": "4e-van-boven",
+    "ahTegenKleur": "aas-van-ah",
+    "aanloopStijl": "laag-aan",
+    "afwerpStijl": "laag-aan",
+    "tellenStijl": "laag-even",
+    "lavinthalBijAftroever": true,
+    "smithEcho": true
+  },
+  "actieveFamilies": {
+    "opening-1-vijfkaart-hoog": false,
+    "opening-1-montreal-4432": false,
+    "opening-1-vierkaart-hoog": false,
+    "opening-1sa-15-17": false,
+    "opening-1sa-12-14": false,
+    "stayman-klassiek": true,
+    "puppet-stayman-1sa": false,
+    "opening-2sa": true,
+    "stayman-2sa-klassiek": true,
+    "niemeijer-2sa": false,
+    "jacoby-transfers": true,
+    "texas-transfers": true,
+    "minor-transfers-uit": false,
+    "minor-transfers-2s-3c": false,
+    "minor-transfers-four-suit": true,
+    "zwakke-twee": false,
+    "zwakke-twee-5-6-ogust": false,
+    "muiderberg": false,
+    "sterke-2klaver": false,
+    "minor-raises-natuurlijk": false,
+    "inverted-minors": false,
+    "major-raises-standaard": false,
+    "bergen-raises": false,
+    "checkback-uit": true,
+    "checkback-nmf": false,
+    "xy-sa": false,
+    "gerber": false,
+    "rkcb": true,
+    "klassiek-blackwood": false,
+    "avarelli": false,
+    "volgbieden": true,
+    "zwakke-sprongvolgbiedingen": true,
+    "intermediate-sprongvolgbiedingen": false,
+    "michaels-unusual-2sa": true,
+    "ghestem": false,
+    "informatiedoublet": true,
+    "negatief-doublet": true,
+    "steun-doublet": true,
+    "responsief-doublet": false,
+    "heropenings-doublet": true,
+    "maximaal-doublet": false,
+    "preempts-normaal": true,
+    "preempts-agressief": false,
+    "herbiedingen": false,
+    "reverse": false,
+    "vierde-kleur": true,
+    "lebensohl": true,
+    "multi-landy": true,
+    "dont": false,
+    "strafdoublet-1sa": false,
+    "kwantitatief-4sa": true,
+    "gemengde-cuebids": true,
+    "lightner-doublet": false,
+    "prec-1c-sterk": true,
+    "prec-1d-nebulous": true,
+    "prec-1h-1s-begrensd": true,
+    "prec-1sa-14-16": true,
+    "prec-2c-natuurlijk": true,
+    "prec-2d-driekleuren": true,
+    "prec-zwakke-twee-2h-2s": true
+  },
+  "familieKeuzes": {
+    "rkcb": {
+      "variant": "1430"
+    },
+    "negatief-doublet": {
+      "totEnMetNiveau": "3S"
+    },
+    "prec-2c-natuurlijk": {
+      "vijfKlaverVierHoog": "nee"
+    }
+  },
+  "ruleOverrides": {
+    "opening-2sa": {
+      "naam": "2SA Opening (20–21 HCP Gebalanceerd)",
+      "beschrijving": "Evenwichtige 2SA-opening met 20–21 HCP in Modern Standard Precision (22–23 HCP opent 1♣ gevolgd door 2SA)",
+      "prioriteit": 99,
+      "condities": {
+        "hcp": { "min": 20, "max": 21 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    }
+  },
+  "customFamilies": [
+    {
+      "id": "prec-1c-sterk",
+      "naam": {
+        "nl": "Precision Sterke 1♣ (16+ HCP) & Antwoorden",
+        "en": "Precision Strong 1♣ (16+ HCP) & Responses",
+        "fr": "1♣ Fort Précision (16+ H) & Réponses"
+      },
+      "beschrijving": {
+        "nl": "Kunstmatige sterke 1♣-opening (16+ HCP, elke verdeling, forcing): 1♦ = 0–7 HCP negatief; 1♥/1♠/2♣/2♦ = 8+ HCP (5+ kaart, MF); 1SA = 8–10 of 13+ gebalanceerd (MF); 2♥/2♠ = 4–7 HCP (6-kaart).",
+        "en": "Artificial strong 1♣ opening (16+ HCP, any distribution, forcing): 1♦ = 0–7 HCP negative; 1♥/1♠/2♣/2♦ = 8+ HCP (5+ suit, GF); 1NT = 8–10 or 13+ balanced (GF); 2♥/2♠ = 4–7 HCP (6-card).",
+        "fr": "Ouverture artificielle forte de 1♣ (16+ H, toute distribution, forcing) : 1♦ = 0–7 H négatif ; 1♥/1♠/2♣/2♦ = 8+ H (5+ cartes, FM) ; 1SA = 8–10 ou 13+ régulier (FM) ; 2♥/2♠ = 4–7 H (6 cartes)."
+      },
+      "categorie": "openingen",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-nebulous",
+      "naam": {
+        "nl": "Precision 1♦ Catch-All (11–15 HCP, 2+ ♦)",
+        "en": "Precision Nebulous 1♦ (11–15 HCP, 2+ ♦)",
+        "fr": "1♦ Nébuleux Précision (11–15 H, 2+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "Begrensde 1♦-opening (11–15 HCP, 2+ ♦) voor handen zonder 5-kaart hoog, 6-kaart ♣, 2♦ drie-kleurenverdeling of 14–16 1SA.",
+        "en": "Limited 1♦ opening (11–15 HCP, 2+ ♦) for hands without a 5-card major, 6-card ♣, 2♦ three-suiter, or 14–16 1NT.",
+        "fr": "Ouverture limitée de 1♦ (11–15 H, 2+ ♦) sans majeure 5ème, sans 6+ ♣, sans tricolore 2♦ ni 1SA 14–16."
+      },
+      "categorie": "openingen",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-1s-begrensd",
+      "naam": {
+        "nl": "Precision Begrensde 1♥ / 1♠ (11–15 HCP, 5+ kaart)",
+        "en": "Precision Limited 1♥ / 1♠ (11–15 HCP, 5+ card)",
+        "fr": "Majeures 5èmes Limitées 1♥ / 1♠ (11–15 H)"
+      },
+      "beschrijving": {
+        "nl": "1♥ en 1♠ tonen 11–15 HCP met 5+ kaart. Directe verhoging naar 4♥/4♠ op verdeling of met 13–15 HCP en 4+ steun; 1SA semi-forcing (6–12 HCP); 2♣/2♦ mancheforcing (13+ HCP).",
+        "en": "1♥ and 1♠ show 11–15 HCP with a 5+ card suit. Direct raise to 4♥/4♠ on distribution or 13–15 HCP with 4+ support; 1NT semi-forcing (6–12 HCP); 2♣/2♦ game forcing (13+ HCP).",
+        "fr": "1♥ et 1♠ montrent 11–15 H avec 5+ cartes. Soutien direct à 4♥/4♠ sur distribution ou 13–15 H avec 4+ atouts ; 1SA semi-forcing (6–12 H) ; 2♣/2♦ forcing de manche (13+ H)."
+      },
+      "categorie": "openingen",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1sa-14-16",
+      "naam": {
+        "nl": "Precision 1SA Opening (14–16 HCP)",
+        "en": "Precision 1NT Opening (14–16 HCP)",
+        "fr": "Ouverture 1SA Précision (14–16 H)"
+      },
+      "beschrijving": {
+        "nl": "Gebalanceerde 1SA-opening (14–16 HCP) met Klassiek Stayman 2♣, Jacoby Transfers 2♦/2♥ en Four-Suit Transfers 2♠/2SA.",
+        "en": "Balanced 1NT opening (14–16 HCP) with Stayman 2♣, Jacoby Transfers 2♦/2♥, and Four-Suit Transfers 2♠/2NT.",
+        "fr": "Ouverture 1SA régulière (14–16 H) avec Stayman 2♣, Texas 2♦/2♥ et transferts mineurs 2♠/2SA."
+      },
+      "categorie": "sa-systeem",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2c-natuurlijk",
+      "naam": {
+        "nl": "Precision 2♣ Opening (11–15 HCP, 6+ ♣) & 2♦ Relais",
+        "en": "Precision 2♣ Opening (11–15 HCP, 6+ ♣) & 2♦ Relay",
+        "fr": "Ouverture 2♣ Précision (11–15 H, 6+ ♣) & Relais 2♦"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijke begrensde 2♣-opening (11–15 HCP, 6+ ♣ of optioneel 5+ ♣ met 4-kaart hoog) met kunstmatig 2♦-relais naar 4-kaart hoog en puntsterkte.",
+        "en": "Natural limited 2♣ opening (11–15 HCP, 6+ ♣ or optional 5+ ♣ with 4-card major) with artificial 2♦ relay asking for 4-card major and strength.",
+        "fr": "Ouverture naturelle limitée de 2♣ (11–15 H, 6+ ♣ ou 5+ ♣ avec majeure 4ème) et relais artificiel 2♦."
+      },
+      "categorie": "2-niveau",
+      "standaardActief": true,
+      "opties": {
+        "vijfKlaverVierHoog": {
+          "label": "2♣ ook met 5+ ♣ en 4-kaart hoog",
+          "keuzes": ["nee", "ja"],
+          "standaard": "nee"
+        }
+      }
+    },
+    {
+      "id": "prec-2d-driekleuren",
+      "naam": {
+        "nl": "Precision 2♦ Drie-Kleurenspel (11–15 HCP, 4-4-1-4) & 2SA Relais",
+        "en": "Precision 2♦ Three-Suiter (11–15 HCP, 4-4-1-4) & 2NT Relay",
+        "fr": "Ouverture 2♦ Tricolore Précision (11–15 H, 4-4-1-4) & Relais 2SA"
+      },
+      "beschrijving": {
+        "nl": "Klassiek Precision 2♦ drie-kleurenspel met korte ruiten (11–15 HCP; 4-4-1-4, 4-4-0-5, 4-3-1-5 of 3-4-1-5): 2♥/2♠/3♣ om te spelen; 2SA kunstmatig relais.",
+        "en": "Classic Precision 2♦ three-suiter with short diamond (11–15 HCP; 4-4-1-4, 4-4-0-5, 4-3-1-5, or 3-4-1-5): 2♥/2♠/3♣ to play; 2NT artificial relay.",
+        "fr": "Ouverture classique 2♦ tricolore à carreau court (11–15 H ; 4-4-1-4, 4-4-0-5, 4-3-1-5 ou 3-4-1-5) : 2♥/2♠/3♣ pour jouer ; 2SA relais artificiel."
+      },
+      "categorie": "2-niveau",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-zwakke-twee-2h-2s",
+      "naam": {
+        "nl": "Zwakke 2♥ / 2♠ Openingen (5–10 HCP, 6-kaart)",
+        "en": "Weak 2♥ / 2♠ Openings (5–10 HCP, 6-card)",
+        "fr": "Ouvertures 2♥ / 2♠ Faibles (5–10 H, 6 cartes)"
+      },
+      "beschrijving": {
+        "nl": "Zwakke 2♥ en 2♠ openingen met 5–10 HCP en een goede 6-kaart (terwijl 2♣ en 2♦ gereserveerd zijn voor Precision 11–15 HCP).",
+        "en": "Weak 2♥ and 2♠ openings with 5–10 HCP and a 6-card suit (while 2♣ and 2♦ are reserved for Precision 11–15 HCP).",
+        "fr": "Ouvertures faibles de 2♥ et 2♠ avec 5–10 H et 6 cartes (2♣ et 2♦ étant réservés au Précision 11–15 H)."
+      },
+      "categorie": "2-niveau",
+      "standaardActief": true
+    }
+  ],
+  "customRegels": [
+    {
+      "id": "prec-open-1c-sterk",
+      "naam": {
+        "nl": "Sterke 1♣ Opening (16+ HCP, Kunstmatig & Forcing)",
+        "en": "Strong 1♣ Opening (16+ HCP, Artificial & Forcing)",
+        "fr": "Ouverture 1♣ Forte (16+ H, Artificielle & Forcing)"
+      },
+      "beschrijving": {
+        "nl": "16+ HCP (elke verdeling behalve 2SA 20–21 bal), kunstmatig en 1 ronde forcing",
+        "en": "16+ HCP (any distribution except 2NT 20–21 bal), artificial and forcing 1 round",
+        "fr": "16+ H (toute distribution sauf 2SA 20–21 régulier), artificiel et forcing 1 tour"
+      },
+      "familieId": "prec-1c-sterk",
+      "biedFase": "opening",
+      "prioriteit": 98,
+      "condities": {
+        "hcp": { "min": 16, "max": 37 },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "1C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-1sa-14-16",
+      "naam": {
+        "nl": "1SA Opening (14–16 HCP Gebalanceerd)",
+        "en": "1NT Opening (14–16 HCP Balanced)",
+        "fr": "Ouverture 1SA (14–16 H Régulier)"
+      },
+      "beschrijving": {
+        "nl": "Gebalanceerde hand (4333, 4432, 5332) met 14–16 HCP",
+        "en": "Balanced hand (4333, 4432, 5332) with 14–16 HCP",
+        "fr": "Main régulière (4333, 4432, 5332) de 14–16 H"
+      },
+      "familieId": "prec-1sa-14-16",
+      "biedFase": "opening",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 14, "max": 16 },
+        "verdeling": ["4333", "4432", "5332"],
+        "kleurLengte": {
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-1s-55",
+      "naam": "1♠ Opening met 5♠–5♥ (11–15 HCP)",
+      "beschrijving": "Begrensde 1♠-opening met 11–15 HCP en zowel 5+ schoppen als 5+ harten",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "opening",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": {
+          "schoppen": { "min": 5 },
+          "harten": { "min": 5 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "1S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-1s-begrensd",
+      "naam": {
+        "nl": "1♠ Opening (11–15 HCP, 5+ ♠ Begrensd)",
+        "en": "1♠ Opening (11–15 HCP, 5+ ♠ Limited)",
+        "fr": "Ouverture 1♠ (11–15 H, 5+ ♠ Limitée)"
+      },
+      "beschrijving": "Begrensde 5-kaart hoog opening 1♠ (11–15 HCP)",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "opening",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": {
+          "schoppen": { "min": 5 },
+          "harten": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "1S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-1h-begrensd",
+      "naam": {
+        "nl": "1♥ Opening (11–15 HCP, 5+ ♥ Begrensd)",
+        "en": "1♥ Opening (11–15 HCP, 5+ ♥ Limited)",
+        "fr": "Ouverture 1♥ (11–15 H, 5+ ♥ Limitée)"
+      },
+      "beschrijving": "Begrensde 5-kaart hoog opening 1♥ (11–15 HCP)",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "opening",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": {
+          "harten": { "min": 5 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "1H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-2d-driekleuren",
+      "naam": {
+        "nl": "Precision 2♦ Drie-Kleurenspel (11–15 HCP, 4-4-1-4 / 4-4-0-5)",
+        "en": "Precision 2♦ Three-Suiter (11–15 HCP, 4-4-1-4 / 4-4-0-5)",
+        "fr": "2♦ Tricolore Précision (11–15 H, 4-4-1-4 / 4-4-0-5)"
+      },
+      "beschrijving": "11–15 HCP met korte ruiten (singleton of renonce): 4-4-1-4, 4-4-0-5, 4-3-1-5 of 3-4-1-5",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "opening",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "verdeling": ["4441", "5440", "5431"],
+        "kleurLengte": {
+          "ruiten": { "max": 1 },
+          "klaveren": { "min": 4, "max": 5 },
+          "harten": { "min": 3, "max": 4 },
+          "schoppen": { "min": 3, "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-2c-6krt",
+      "naam": {
+        "nl": "Precision 2♣ Opening (11–15 HCP, 6+ ♣)",
+        "en": "Precision 2♣ Opening (11–15 HCP, 6+ ♣)",
+        "fr": "Ouverture 2♣ Précision (11–15 H, 6+ ♣)"
+      },
+      "beschrijving": "Begrensde natuurlijke 2♣-opening met 11–15 HCP en 6+ kaart klaveren",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "opening",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": {
+          "klaveren": { "min": 6 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-2c-5c-4m",
+      "naam": "Precision 2♣ Opening (11–15 HCP, 5+ ♣ met 4-kaart hoog)",
+      "beschrijving": "Optionele Precision 2♣-variant met 5-kaart klaveren en een 4-kaart ♥ of ♠ (11–15 HCP)",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "opening",
+      "prioriteit": 91,
+      "condities": {
+        "familieOptie": { "vijfKlaverVierHoog": "ja" },
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": {
+          "klaveren": { "min": 5, "max": 5 },
+          "ruiten": { "min": 2 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 4, "max": 4 } } },
+          { "kleurLengte": { "schoppen": { "min": 4, "max": 4 } } }
+        ],
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-1d-catchall",
+      "naam": {
+        "nl": "Precision 1♦ Catch-All Opening (11–15 HCP, 2+ ♦)",
+        "en": "Precision 1♦ Catch-All Opening (11–15 HCP, 2+ ♦)",
+        "fr": "Ouverture 1♦ Nébuleuse Précision (11–15 H, 2+ ♦)"
+      },
+      "beschrijving": "11–15 HCP met 2+ kaart ♦ (geen 5-kaart hoog, geen 6-kaart ♣, geen 14–16 1SA, geen 4-4-1-4 2♦)",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "opening",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": {
+          "ruiten": { "min": 2 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 },
+          "klaveren": { "max": 5 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "1D",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-2s-zwak",
+      "naam": "Zwakke 2♠ Opening (5–10 HCP, 6-kaart ♠)",
+      "beschrijving": "Zwakke twee-opening in schoppen met 5–10 HCP en een 6-kaart ♠",
+      "familieId": "prec-zwakke-twee-2h-2s",
+      "biedFase": "opening",
+      "prioriteit": 86,
+      "condities": {
+        "hcp": { "min": 5, "max": 10 },
+        "kleurLengte": {
+          "schoppen": { "min": 6, "max": 6 },
+          "harten": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-open-2h-zwak",
+      "naam": "Zwakke 2♥ Opening (5–10 HCP, 6-kaart ♥)",
+      "beschrijving": "Zwakke twee-opening in harten met 5–10 HCP en een 6-kaart ♥",
+      "familieId": "prec-zwakke-twee-2h-2s",
+      "biedFase": "opening",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 5, "max": 10 },
+        "kleurLengte": {
+          "harten": { "min": 6, "max": 6 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+
+    {
+      "id": "prec-1c-antw-2s-zwak",
+      "naam": "1♣ – 2♠ Zwakke Sprong (4–7 HCP, 6+ ♠)",
+      "beschrijving": "4–7 HCP met een 6+ kaart schoppen na sterke 1♣",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 4, "max": 7 },
+        "kleurLengte": { "schoppen": { "min": 6 } },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "2S",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-antw-2h-zwak",
+      "naam": "1♣ – 2♥ Zwakke Sprong (4–7 HCP, 6+ ♥)",
+      "beschrijving": "4–7 HCP met een 6+ kaart harten na sterke 1♣",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 4, "max": 7 },
+        "kleurLengte": { "harten": { "min": 6 } },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-antw-1d-negatief",
+      "naam": {
+        "nl": "1♣ – 1♦ Kunstmatig Negatief (0–7 HCP)",
+        "en": "1♣ – 1♦ Artificial Negative (0–7 HCP)",
+        "fr": "1♣ – 1♦ Négatif Artificiel (0–7 H)"
+      },
+      "beschrijving": "0–7 HCP kunstmatig negatief antwoord op sterke 1♣",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "1D",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-antw-1s-gf",
+      "naam": "1♣ – 1♠ Positief (8+ HCP, 5+ ♠, Mancheforcing)",
+      "beschrijving": "8+ HCP met 5+ kaart schoppen, natuurlijk en mancheforcing",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "1S",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-antw-1h-gf",
+      "naam": "1♣ – 1♥ Positief (8+ HCP, 5+ ♥, Mancheforcing)",
+      "beschrijving": "8+ HCP met 5+ kaart harten, natuurlijk en mancheforcing",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "1H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-antw-2d-gf",
+      "naam": "1♣ – 2♦ Positief (8+ HCP, 5+ ♦, Mancheforcing)",
+      "beschrijving": "8+ HCP met 5+ kaart ruiten, natuurlijk en mancheforcing",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": {
+          "ruiten": { "min": 5 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "2D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-antw-2c-gf",
+      "naam": "1♣ – 2♣ Positief (8+ HCP, 5+ ♣, Mancheforcing)",
+      "beschrijving": "8+ HCP met 5+ kaart klaveren, natuurlijk en mancheforcing",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": {
+          "klaveren": { "min": 5 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "2C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-antw-1sa-gf",
+      "naam": "1♣ – 1SA Positief Gebalanceerd (8–10 of 13+ HCP, Mancheforcing)",
+      "beschrijving": "8+ HCP gebalanceerd zonder 5-kaart, mancheforcing",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "antwoord",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": {
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 },
+          "ruiten": { "max": 4 },
+          "klaveren": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+
+    {
+      "id": "prec-1c-1d-rebid-2sa",
+      "naam": "1♣ – 1♦ – 2SA (22–23 HCP Gebalanceerd)",
+      "beschrijving": "Openaar toont 22–23 HCP gebalanceerd na negatief 1♦",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 22, "max": 23 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD](-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-rebid-1s",
+      "naam": "1♣ – 1♦ – 1♠ (16–21 HCP, 5+ ♠)",
+      "beschrijving": "Openaar biedt natuurlijk zijn 5+ kaart schoppen (16–21 HCP) na negatief 1♦",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 16, "max": 21 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD](-PAS)?$"
+      },
+      "bod": "1S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-rebid-1h",
+      "naam": "1♣ – 1♦ – 1♥ (16–21 HCP, 5+ ♥)",
+      "beschrijving": "Openaar biedt natuurlijk zijn 5+ kaart harten (16–21 HCP) na negatief 1♦",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 16, "max": 21 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD](-PAS)?$"
+      },
+      "bod": "1H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-rebid-1sa",
+      "naam": "1♣ – 1♦ – 1SA (17–19 HCP Gebalanceerd)",
+      "beschrijving": "Openaar toont 17–19 HCP gebalanceerd na negatief 1♦",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 17, "max": 19 },
+        "verdeling": ["4333", "4432", "5332"],
+        "kleurLengte": { "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD](-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-rebid-2d",
+      "naam": "1♣ – 1♦ – 2♦ (16–21 HCP, 5+ ♦)",
+      "beschrijving": "Openaar biedt natuurlijk zijn 5+ kaart ruiten (16–21 HCP) na negatief 1♦",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 16, "max": 21 },
+        "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD](-PAS)?$"
+      },
+      "bod": "2D",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-rebid-2c",
+      "naam": "1♣ – 1♦ – 2♣ (16–21 HCP, 5+ ♣)",
+      "beschrijving": "Openaar biedt natuurlijk zijn 5+ kaart klaveren (16–21 HCP) na negatief 1♦",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 16, "max": 21 },
+        "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD](-PAS)?$"
+      },
+      "bod": "2C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-1s-rebid-4s",
+      "naam": "1♣ – 1♦ – 1♠ – 4♠ (5–7 HCP, 4+ ♠ steun)",
+      "beschrijving": "Antwoorder verhoogt met 5–7 HCP en 4+ kaart schoppensteun naar 4♠",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 5, "max": 7 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD]-PAS-1S(-PAS)?$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-1s-rebid-2s",
+      "naam": "1♣ – 1♦ – 1♠ – 2♠ (4–7 HCP, 3-kaart ♠ steun)",
+      "beschrijving": "Antwoorder steunt met 4–7 HCP en 3-kaart schoppen naar 2♠",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 4, "max": 7 },
+        "kleurLengte": { "schoppen": { "min": 3, "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD]-PAS-1S(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-1h-rebid-4h",
+      "naam": "1♣ – 1♦ – 1♥ – 4♥ (5–7 HCP, 4+ ♥ steun)",
+      "beschrijving": "Antwoorder verhoogt met 5–7 HCP en 4+ kaart hartensteun naar 4♥",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": { "min": 5, "max": 7 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD]-PAS-1H(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1d-1h-rebid-2h",
+      "naam": "1♣ – 1♦ – 1♥ – 2♥ (4–7 HCP, 3-kaart ♥ steun)",
+      "beschrijving": "Antwoorder steunt met 4–7 HCP en 3-kaart harten naar 2♥",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 88,
+      "condities": {
+        "hcp": { "min": 4, "max": 7 },
+        "kleurLengte": { "harten": { "min": 3, "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1[RD]-PAS-1H(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1h-rebid-4h",
+      "naam": "1♣ – 1♥ – 4♥ (16–19 HCP, 4+ ♥ steun)",
+      "beschrijving": "Openaar biedt direct 4♥ met 16–19 HCP en 4-kaart hartensteun na mancheforcing 1♥",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 87,
+      "condities": {
+        "hcp": { "min": 16, "max": 19 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1H(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1h-rebid-2h",
+      "naam": "1♣ – 1♥ – 2♥ (16+ HCP, 3+ ♥ steun, Sleminteresse)",
+      "beschrijving": "Openaar bevestigt hartenfit op 2-niveau in mancheforcing situatie",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 86,
+      "condities": {
+        "hcp": { "min": 16, "max": 37 },
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1H(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1h-rebid-1sa",
+      "naam": "1♣ – 1♥ – 1SA (16+ HCP Gebalanceerd zonder ♥-fit)",
+      "beschrijving": "Openaar biedt 1SA met evenwichtige hand zonder 3-kaart hartensteun",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 16, "max": 37 },
+        "verdeling": ["4333", "4432", "5332"],
+        "kleurLengte": { "harten": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1H(-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1s-rebid-4s",
+      "naam": "1♣ – 1♠ – 4♠ (16–19 HCP, 4+ ♠ steun)",
+      "beschrijving": "Openaar biedt direct 4♠ met 16–19 HCP en 4-kaart schoppensteun na mancheforcing 1♠",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 84,
+      "condities": {
+        "hcp": { "min": 16, "max": 19 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1S(-PAS)?$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1s-rebid-2s",
+      "naam": "1♣ – 1♠ – 2♠ (16+ HCP, 3+ ♠ steun, Sleminteresse)",
+      "beschrijving": "Openaar bevestigt schoppenfit op 2-niveau in mancheforcing situatie",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 83,
+      "condities": {
+        "hcp": { "min": 16, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1S(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1c-1s-rebid-1sa",
+      "naam": "1♣ – 1♠ – 1SA (16+ HCP Gebalanceerd zonder ♠-fit)",
+      "beschrijving": "Openaar biedt 1SA met evenwichtige hand zonder 3-kaart schoppensteun",
+      "familieId": "prec-1c-sterk",
+      "biedFase": "herbieding",
+      "prioriteit": 82,
+      "condities": {
+        "hcp": { "min": 16, "max": 37 },
+        "verdeling": ["4333", "4432", "5332"],
+        "kleurLengte": { "schoppen": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1S(-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+
+    {
+      "id": "prec-1d-antw-1s",
+      "naam": "1♦ – 1♠ (6+ HCP, 4+ ♠, Forcing 1 ronde)",
+      "beschrijving": "Natuurlijk 1-over-1 antwoord met 4+ kaart schoppen op begrensde 1♦",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "antwoord",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": { "min": 6, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD](-PAS)?$"
+      },
+      "bod": "1S",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-antw-1h",
+      "naam": "1♦ – 1♥ (6+ HCP, 4+ ♥, Forcing 1 ronde)",
+      "beschrijving": "Natuurlijk 1-over-1 antwoord met 4+ kaart harten op begrensde 1♦",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "antwoord",
+      "prioriteit": 88,
+      "condities": {
+        "hcp": { "min": 6, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD](-PAS)?$"
+      },
+      "bod": "1H",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-antw-3sa",
+      "naam": "1♦ – 3SA (13–15 HCP Gebalanceerd)",
+      "beschrijving": "13–15 HCP gebalanceerd zonder 4-kaart hoog na begrensde 1♦",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "antwoord",
+      "prioriteit": 87,
+      "condities": {
+        "hcp": { "min": 13, "max": 15 },
+        "verdeling": ["4333", "4432", "5332"],
+        "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD](-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-antw-2sa",
+      "naam": "1♦ – 2SA (11–12 HCP Gebalanceerd Inviterend)",
+      "beschrijving": "11–12 HCP gebalanceerd zonder 4-kaart hoog, inviterend voor 3SA",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "antwoord",
+      "prioriteit": 86,
+      "condities": {
+        "hcp": { "min": 11, "max": 12 },
+        "verdeling": ["4333", "4432", "5332"],
+        "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD](-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-antw-2d",
+      "naam": "1♦ – 2♦ (10+ HCP, 5+ ♦)",
+      "beschrijving": "10+ HCP met 5+ kaart ruiten zonder 4-kaart hoog",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "antwoord",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD](-PAS)?$"
+      },
+      "bod": "2D",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-antw-2c",
+      "naam": "1♦ – 2♣ (10+ HCP, 5+ ♣)",
+      "beschrijving": "10+ HCP met 5+ kaart klaveren zonder 4-kaart hoog",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "antwoord",
+      "prioriteit": 84,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD](-PAS)?$"
+      },
+      "bod": "2C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-antw-1sa",
+      "naam": "1♦ – 1SA (6–10 HCP Gebalanceerd)",
+      "beschrijving": "6–10 HCP zonder 4-kaart hoog op begrensde 1♦",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "antwoord",
+      "prioriteit": 83,
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD](-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-1h-rebid-2h",
+      "naam": "1♦ – 1♥ – 2♥ (11–13 HCP, 4-kaart ♥ steun)",
+      "beschrijving": "Openaar steunt met 4-kaart harten en 11–13 HCP naar 2♥",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "herbieding",
+      "prioriteit": 81,
+      "condities": {
+        "hcp": { "min": 11, "max": 13 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD]-PAS-1H(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-1h-rebid-1s",
+      "naam": "1♦ – 1♥ – 1♠ (11–15 HCP, 4-kaart ♠)",
+      "beschrijving": "Openaar toont 4-kaart schoppen na 1♦ – 1♥",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "herbieding",
+      "prioriteit": 80,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD]-PAS-1H(-PAS)?$"
+      },
+      "bod": "1S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-1h-rebid-1sa",
+      "naam": "1♦ – 1♥ – 1SA (11–13 HCP Gebalanceerd)",
+      "beschrijving": "Openaar herbiedt 1SA met 11–13 HCP gebalanceerd zonder 4-kaart ♥/♠",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "herbieding",
+      "prioriteit": 79,
+      "condities": {
+        "hcp": { "min": 11, "max": 13 },
+        "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD]-PAS-1H(-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-1s-rebid-2s",
+      "naam": "1♦ – 1♠ – 2♠ (11–13 HCP, 4-kaart ♠ steun)",
+      "beschrijving": "Openaar steunt met 4-kaart schoppen en 11–13 HCP naar 2♠",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "herbieding",
+      "prioriteit": 78,
+      "condities": {
+        "hcp": { "min": 11, "max": 13 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD]-PAS-1S(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1d-1s-rebid-1sa",
+      "naam": "1♦ – 1♠ – 1SA (11–13 HCP Gebalanceerd)",
+      "beschrijving": "Openaar herbiedt 1SA met 11–13 HCP gebalanceerd zonder 4-kaart ♠",
+      "familieId": "prec-1d-nebulous",
+      "biedFase": "herbieding",
+      "prioriteit": 77,
+      "condities": {
+        "hcp": { "min": 11, "max": 13 },
+        "kleurLengte": { "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1[RD]-PAS-1S(-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+
+    {
+      "id": "prec-1s-antw-4s-kracht",
+      "naam": {
+        "nl": "1♠ – 4♠ Direct Manche (13–15 HCP, 4+ ♠ steun)",
+        "en": "1♠ – 4♠ Direct Game (13–15 HCP, 4+ ♠ support)",
+        "fr": "1♠ – 4♠ Manche Directe (13–15 H, 4+ ♠)"
+      },
+      "beschrijving": "Direct naar 4♠ met 13–15 HCP en 4+ kaart steun (geen slemambitie omdat openaar op 11–15 HCP begrensd is)",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 82,
+      "condities": {
+        "hcp": { "min": 13, "max": 16 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1s-antw-4s-verdeling",
+      "naam": "1♠ – 4♠ Preëmptief/Verdeling (6–12 HCP, 5+ ♠ steun)",
+      "beschrijving": "Direct naar 4♠ op verdeling met 5+ kaart schoppensteun tegenover begrensde 1♠",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 81,
+      "condities": {
+        "hcp": { "min": 6, "max": 12 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1s-antw-3s-invite",
+      "naam": "1♠ – 3♠ Inviterend (10–12 HCP, 3–4 ♠ steun)",
+      "beschrijving": "Inviterende verhoging naar 3♠ met 10–12 HCP en 3+ kaart steun",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 80,
+      "condities": {
+        "hcp": { "min": 10, "max": 12 },
+        "kleurLengte": { "schoppen": { "min": 3, "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "3S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1s-antw-2s-steun",
+      "naam": "1♠ – 2♠ Enkelvoudige Steun (6–10 HCP, 3+ ♠)",
+      "beschrijving": "Natuurlijke steun naar 2♠ met 6–10 HCP en 3+ kaart schoppen",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 79,
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "kleurLengte": { "schoppen": { "min": 3, "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1s-antw-2h-gf",
+      "naam": "1♠ – 2♥ Mancheforcing (13+ HCP, 5+ ♥)",
+      "beschrijving": "2-over-1 mancheforcing met 13+ HCP en 5+ kaart harten",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 78,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1s-antw-2d-gf",
+      "naam": "1♠ – 2♦ Mancheforcing (13+ HCP, 4+ ♦)",
+      "beschrijving": "2-over-1 mancheforcing met 13+ HCP en 4+ kaart ruiten",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 77,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 4 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "2D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1s-antw-2c-gf",
+      "naam": "1♠ – 2♣ Mancheforcing (13+ HCP, 4+ ♣)",
+      "beschrijving": "2-over-1 mancheforcing met 13+ HCP en 4+ kaart klaveren",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 76,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 4 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "2C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1s-antw-1sa-sf",
+      "naam": "1♠ – 1SA Semi-Forcing (6–12 HCP)",
+      "beschrijving": "Semi-forcing 1SA (6–12 HCP, geen 3-kaart ♠)",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 75,
+      "condities": {
+        "hcp": { "min": 6, "max": 12 },
+        "kleurLengte": { "schoppen": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      },
+      "bod": "1SA",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+
+    {
+      "id": "prec-1h-antw-4h-kracht",
+      "naam": {
+        "nl": "1♥ – 4♥ Direct Manche (13–15 HCP, 4+ ♥ steun)",
+        "en": "1♥ – 4♥ Direct Game (13–15 HCP, 4+ ♥ support)",
+        "fr": "1♥ – 4♥ Manche Directe (13–15 H, 4+ ♥)"
+      },
+      "beschrijving": "Direct naar 4♥ met 13–15 HCP en 4+ kaart steun tegenover begrensde 1♥ (11–15 HCP)",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 74,
+      "condities": {
+        "hcp": { "min": 13, "max": 16 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-antw-4h-verdeling",
+      "naam": "1♥ – 4♥ Preëmptief/Verdeling (6–12 HCP, 5+ ♥ steun)",
+      "beschrijving": "Direct naar 4♥ op verdeling met 5+ kaart hartensteun tegenover begrensde 1♥",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 73,
+      "condities": {
+        "hcp": { "min": 6, "max": 12 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-antw-3h-invite",
+      "naam": "1♥ – 3♥ Inviterend (10–12 HCP, 3–4 ♥ steun)",
+      "beschrijving": "Inviterende verhoging naar 3♥ met 10–12 HCP en 3+ kaart steun",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 72,
+      "condities": {
+        "hcp": { "min": 10, "max": 12 },
+        "kleurLengte": { "harten": { "min": 3, "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "3H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-antw-2h-steun",
+      "naam": "1♥ – 2♥ Enkelvoudige Steun (6–10 HCP, 3+ ♥)",
+      "beschrijving": "Natuurlijke steun naar 2♥ met 6–10 HCP en 3+ kaart harten",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 71,
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "kleurLengte": { "harten": { "min": 3, "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-antw-1s",
+      "naam": "1♥ – 1♠ (6+ HCP, 4+ ♠, Forcing 1 ronde)",
+      "beschrijving": "Natuurlijk 1♠-antwoord met 4+ kaart schoppen na 1♥",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 70,
+      "condities": {
+        "hcp": { "min": 6, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "1S",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-antw-2d-gf",
+      "naam": "1♥ – 2♦ Mancheforcing (13+ HCP, 4+ ♦)",
+      "beschrijving": "2-over-1 mancheforcing met 13+ HCP en 4+ kaart ruiten",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 69,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "2D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-antw-2c-gf",
+      "naam": "1♥ – 2♣ Mancheforcing (13+ HCP, 4+ ♣)",
+      "beschrijving": "2-over-1 mancheforcing met 13+ HCP en 4+ kaart klaveren",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 68,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 4 }, "harten": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "2C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-1h-antw-1sa-sf",
+      "naam": "1♥ – 1SA Semi-Forcing (6–12 HCP)",
+      "beschrijving": "Semi-forcing 1SA (6–12 HCP, geen 3-kaart ♥ en geen 4-kaart ♠)",
+      "familieId": "prec-1h-1s-begrensd",
+      "biedFase": "antwoord",
+      "prioriteit": 67,
+      "condities": {
+        "hcp": { "min": 6, "max": 12 },
+        "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      },
+      "bod": "1SA",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+
+    {
+      "id": "prec-2c-antw-2d-relais",
+      "naam": {
+        "nl": "2♣ – 2♦ Kunstmatig Relais (10+ HCP, Vraagt 4-krt Hoog / Handtype)",
+        "en": "2♣ – 2♦ Artificial Relay (10+ HCP, Asks 4-card Major / Hand Type)",
+        "fr": "2♣ – 2♦ Relais Artificiel (10+ H, Demande Majeure 4ème)"
+      },
+      "beschrijving": "Kunstmatig 2♦-relais (10+ HCP) na Precision 2♣: vraagt naar een 4-kaart hoog of puntsterkte",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "antwoord",
+      "prioriteit": 66,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2c-antw-3c-steun",
+      "naam": "2♣ – 3♣ Competitieve Steun (6–9 HCP, 3+ ♣)",
+      "beschrijving": "Niet-forcing verhoging naar 3♣ met 6–9 HCP en 3+ kaart klaveren",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "antwoord",
+      "prioriteit": 65,
+      "condities": {
+        "hcp": { "min": 6, "max": 9 },
+        "kleurLengte": { "klaveren": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2c-2d-rebid-2h",
+      "naam": "2♣ – 2♦ – 2♥ (4-kaart ♥ naast ♣)",
+      "beschrijving": "Openaar toont 4-kaart harten na 2♦-relais",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "herbieding",
+      "prioriteit": 76,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*2C-PAS-2[RD](-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2c-2d-rebid-2s",
+      "naam": "2♣ – 2♦ – 2♠ (4-kaart ♠ naast ♣)",
+      "beschrijving": "Openaar toont 4-kaart schoppen na 2♦-relais",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "herbieding",
+      "prioriteit": 75,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*2C-PAS-2[RD](-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2c-2d-rebid-2sa",
+      "naam": "2♣ – 2♦ – 2SA (14–15 HCP, 6+ ♣ zonder 4M, Maximum)",
+      "beschrijving": "Openaar toont maximum (14–15 HCP) met 6+ ♣ zonder 4-kaart hoog",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "herbieding",
+      "prioriteit": 74,
+      "condities": {
+        "hcp": { "min": 14, "max": 15 },
+        "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*2C-PAS-2[RD](-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2c-2d-rebid-3c",
+      "naam": "2♣ – 2♦ – 3♣ (11–13 HCP, 6+ ♣ Minimum)",
+      "beschrijving": "Openaar toont minimum (11–13 HCP) met een zuiver 1-kleurenspel klaveren",
+      "familieId": "prec-2c-natuurlijk",
+      "biedFase": "herbieding",
+      "prioriteit": 73,
+      "condities": {
+        "hcp": { "min": 11, "max": 13 },
+        "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*2C-PAS-2[RD](-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+
+    {
+      "id": "prec-2d-antw-2sa-relais",
+      "naam": {
+        "nl": "2♦ – 2SA Kunstmatig Relais (12+ HCP, Vraagt Exacte Verdeling & Sterkte)",
+        "en": "2♦ – 2NT Artificial Relay (12+ HCP, Asks Exact Shape & Strength)",
+        "fr": "2♦ – 2SA Relais Artificiel (12+ H, Demande Distribution & Force)"
+      },
+      "beschrijving": "Kunstmatig 2SA-relais (12+ HCP) na Precision 2♦ drie-kleurenspel",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "antwoord",
+      "prioriteit": 64,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*2[RD](-PAS)?$"
+      },
+      "bod": "2SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-antw-2s-to-play",
+      "naam": "2♦ – 2♠ Om te spelen (To Play in ♠)",
+      "beschrijving": "Zwak of deelscore-antwoord om in 2♠ te spelen tegenover 4-kaart ♠ van openaar",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "antwoord",
+      "prioriteit": 63,
+      "condities": {
+        "hcp": { "min": 0, "max": 11 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "max": 3 } } },
+          { "kleurLengte": { "schoppen": { "min": 5 } } }
+        ],
+        "biedverloopPatroon": "^(PAS-)*2[RD](-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-antw-2h-to-play",
+      "naam": {
+        "nl": "2♦ – 2♥ Om te spelen (To Play in ♥)",
+        "en": "2♦ – 2♥ To Play in ♥",
+        "fr": "2♦ – 2♥ Pour jouer à ♥"
+      },
+      "beschrijving": "Zwak of deelscore-antwoord om in 2♥ te spelen tegenover 4-kaart ♥ van openaar",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "antwoord",
+      "prioriteit": 62,
+      "condities": {
+        "hcp": { "min": 0, "max": 11 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*2[RD](-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-antw-3c-to-play",
+      "naam": "2♦ – 3♣ Om te spelen (To Play in ♣)",
+      "beschrijving": "Zwak of deelscore-antwoord om in 3♣ te spelen tegenover 4/5-kaart ♣ van openaar",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "antwoord",
+      "prioriteit": 61,
+      "condities": {
+        "hcp": { "min": 0, "max": 11 },
+        "kleurLengte": {
+          "klaveren": { "min": 4 },
+          "harten": { "max": 3 },
+          "schoppen": { "max": 3 }
+        },
+        "biedverloopPatroon": "^(PAS-)*2[RD](-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-2sa-rebid-3h",
+      "naam": "2♦ – 2SA – 3♥ (4♠–3♥–1♦–5♣)",
+      "beschrijving": "Openaar toont exact 3-kaart harten (4-3-1-5 verdeling) na 2SA-relais",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "herbieding",
+      "prioriteit": 72,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": { "harten": { "min": 3, "max": 3 }, "klaveren": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2[RD]-PAS-2SA(-PAS)?$"
+      },
+      "bod": "3H",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-2sa-rebid-3s",
+      "naam": "2♦ – 2SA – 3♠ (3♠–4♥–1♦–5♣)",
+      "beschrijving": "Openaar toont exact 3-kaart schoppen (3-4-1-5 verdeling) na 2SA-relais",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "herbieding",
+      "prioriteit": 71,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": { "schoppen": { "min": 3, "max": 3 }, "klaveren": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2[RD]-PAS-2SA(-PAS)?$"
+      },
+      "bod": "3S",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-2sa-rebid-3sa",
+      "naam": "2♦ – 2SA – 3SA (4♠–4♥–0♦–5♣ Renonce ♦)",
+      "beschrijving": "Openaar toont exact 4-4-0-5 verdeling met renonce ruiten na 2SA-relais",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "herbieding",
+      "prioriteit": 70,
+      "condities": {
+        "hcp": { "min": 11, "max": 15 },
+        "kleurLengte": { "ruiten": { "max": 0 }, "klaveren": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2[RD]-PAS-2SA(-PAS)?$"
+      },
+      "bod": "3SA",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-2sa-rebid-3d",
+      "naam": "2♦ – 2SA – 3♦ (4–4–1–4 Maximum 14–15 HCP)",
+      "beschrijving": "Openaar toont 4-4-1-4 met maximum (14–15 HCP) na 2SA-relais",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "herbieding",
+      "prioriteit": 69,
+      "condities": {
+        "hcp": { "min": 14, "max": 15 },
+        "verdeling": ["4441"],
+        "biedverloopPatroon": "^(PAS-)*2[RD]-PAS-2SA(-PAS)?$"
+      },
+      "bod": "3D",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "prec-2d-2sa-rebid-3c",
+      "naam": "2♦ – 2SA – 3♣ (4–4–1–4 Minimum 11–13 HCP)",
+      "beschrijving": "Openaar toont 4-4-1-4 met minimum (11–13 HCP) na 2SA-relais",
+      "familieId": "prec-2d-driekleuren",
+      "biedFase": "herbieding",
+      "prioriteit": 68,
+      "condities": {
+        "hcp": { "min": 11, "max": 13 },
+        "verdeling": ["4441"],
+        "biedverloopPatroon": "^(PAS-)*2[RD]-PAS-2SA(-PAS)?$"
+      },
+      "bod": "3C",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    }
+  ]
+}

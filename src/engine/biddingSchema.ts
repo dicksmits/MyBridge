@@ -342,11 +342,30 @@ export function bepaalSignalSystemUitConfig(
   return 'STANDARD_HIGH_LOW';
 }
 
+export interface BiedSysteemMetadata {
+  grondlegger?: string;
+  jaar?: number;
+  systeemFamilie?: string;
+  licentie?: string;
+  attributie?: {
+    nl: string;
+    en?: string;
+    fr?: string;
+  };
+  [key: string]: unknown;
+}
+
 export interface BiedSysteem {
   id: string;
   naam: string;
   naamI18n?: MeertaligeBiedTekst;
   beschrijving?: BiedTekstVeld;
+  attributie?: {
+    nl: string;
+    en?: string;
+    fr?: string;
+  };
+  metadata?: BiedSysteemMetadata;
   versie?: string;
   auteur?: string;
   categorie?: string;
