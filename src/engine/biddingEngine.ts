@@ -30,12 +30,67 @@ import {
   berekenZarPunten,
   berekenKleurlengtes,
 } from './evaluator';
-import {
-  bepaalKwetsbaarheidSituatie,
-  berekenAgressieModifier,
-  bepaalPreemptOpening,
-  wetVanTotaleSlagenNiveau,
-} from './biddingTactics';
+export function bepaalKwetsbaarheidSituatie(
+  kwetsv?: PartijKwetsbaarheid | Vulnerability,
+  speler?: Speler
+): PartijKwetsbaarheid {
+  if (!kwetsv) return { wij: false, zij: false };
+  if (typeof kwetsv === 'object' && 'wij' in kwetsv) return kwetsv;
+  const v = kwetsv as Vulnerability;
+  const isNs = speler === 'north' || speler === 'south';
+  if (v === 'All') return { wij: true, zij: true };
+  if (v === 'None') return { wij: false, zij: false };
+  if (v === 'NS') return { wij: isNs, zij: !isNs };
+  if (v === 'EW') return { wij: !isNs, zij: isNs };
+  return { wij: false, zij: false };
+}
+
+export function berekenAgressieModifier(kwetsbaarheid?: PartijKwetsbaarheid): number {
+  if (!kwetsbaarheid) return 0;
+  if (kwetsbaarheid.wij && !kwetsbaarheid.zij) return 1;
+  if (!kwetsbaarheid.wij && kwetsbaarheid.zij) return -1;
+  return 0;
+}
+
+export function wetVanTotaleSlagenNiveau(totaleTroeven: number): number {
+  if (totaleTroeven <= 7) return 1;
+  if (totaleTroeven <= 9) return 2;
+  if (totaleTroeven <= 11) return 3;
+  return 4;
+}
+
+export function bepaalPreemptOpening(
+  hand: Hand,
+  kwetsbaarheid?: PartijKwetsbaarheid | Vulnerability
+): Bieding | undefined {
+  const hcp = berekenHcp(hand);
+  const parsedKwets = bepaalKwetsbaarheidSituatie(kwetsbaarheid);
+  const minHcp = parsedKwets.wij ? 7 : 5;
+  const maxHcp = 10;
+  if (hcp < minHcp || hcp > maxHcp) return undefined;
+
+  const lengtes = berekenKleurlengtes(hand);
+  const entries: [CardsKleur, BiedKleur, number][] = [
+    [CardsKleur.Schoppen, BiedKleur.Schoppen, 3],
+    [CardsKleur.Harten, BiedKleur.Harten, 3],
+    [CardsKleur.Ruiten, BiedKleur.Ruiten, 3],
+    [CardsKleur.Klaveren, BiedKleur.Klaveren, 3],
+  ];
+
+  for (const [cardsKlr, biedKlr, niveau] of entries) {
+    const l = lengtes[cardsKlr] ?? 0;
+    if (l >= 7) {
+      return {
+        type: BodType.Bod,
+        niveau,
+        kleur: biedKlr,
+      };
+    }
+  }
+
+  return undefined;
+}
+
 
 export interface NatuurlijkBiedOpties {
   minHcpVoorOpening?: number;
@@ -152,12 +207,6 @@ export interface BiedContextOpties {
 
 export type { BiedFase };
 
-const BIED_TO_CARDS_KLEUR: Partial<Record<BiedKleur, CardsKleur>> = {
-  [BiedKleur.Schoppen]: CardsKleur.Schoppen,
-  [BiedKleur.Harten]: CardsKleur.Harten,
-  [BiedKleur.Ruiten]: CardsKleur.Ruiten,
-  [BiedKleur.Klaveren]: CardsKleur.Klaveren,
-};
 
 export const KLEUR_RANG: Record<BiedKleur, number> = {
   [BiedKleur.Klaveren]: 1,
@@ -413,371 +462,6 @@ export function bepaalBiedContext(
   };
 }
 
-/**
- * Bepaalt het eerste respons-bod op een opening van de partner
- * conform de standaard principes van Biedermeijer / SAYC en WBF Law 18A / 18E.
- */
-export function bepaalAntwoordOpOpening(
-  hand: Hand,
-  openingsBod: Bieding,
-  _opties?: NatuurlijkBiedOpties
-): Bieding {
-  if (openingsBod.type !== BodType.Bod) {
-    return { type: BodType.Pas };
-  }
-
-  const openingKleur = openingsBod.kleur;
-  if (!openingKleur) {
-    return { type: BodType.Pas };
-  }
-
-  const hcp = berekenHcp(hand);
-  const lengtes = berekenKleurlengtes(hand);
-
-  if (openingKleur === BiedKleur.SansAtout) {
-    if (hcp < 8) {
-      return { type: BodType.Pas };
-    }
-    if (hcp <= 9) {
-      return {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: BiedKleur.SansAtout,
-      };
-    }
-    return {
-      type: BodType.Bod,
-      niveau: 3,
-      kleur: BiedKleur.SansAtout,
-    };
-  }
-
-  if (hcp < 6) {
-    return { type: BodType.Pas };
-  }
-
-  const cardsKleur = BIED_TO_CARDS_KLEUR[openingKleur];
-  const isMajor =
-    openingKleur === BiedKleur.Schoppen || openingKleur === BiedKleur.Harten;
-
-  if (isMajor && cardsKleur) {
-    const aantalInPartnerKleur = lengtes[cardsKleur] ?? 0;
-    const heeftFit = aantalInPartnerKleur >= 3;
-
-    if (heeftFit) {
-      const evaluatie = evaluerenHand(hand, { fitKleur: cardsKleur });
-      const fitPunten = evaluatie.gorenPunten ?? (hcp + (evaluatie.kortepunten ?? 0));
-
-      if (fitPunten <= 9 || (fitPunten === 10 && hcp < 10)) {
-        return {
-          type: BodType.Bod,
-          niveau: 2,
-          kleur: openingKleur,
-        };
-      }
-      if (fitPunten <= 12) {
-        return {
-          type: BodType.Bod,
-          niveau: 3,
-          kleur: openingKleur,
-        };
-      }
-      return {
-        type: BodType.Bod,
-        niveau: 4,
-        kleur: openingKleur,
-      };
-    }
-
-    if (openingKleur === BiedKleur.Harten && (lengtes[CardsKleur.Schoppen] ?? 0) >= 4) {
-      return {
-        type: BodType.Bod,
-        niveau: 1,
-        kleur: BiedKleur.Schoppen,
-      };
-    }
-
-    if (hcp <= 9) {
-      return {
-        type: BodType.Bod,
-        niveau: 1,
-        kleur: BiedKleur.SansAtout,
-      };
-    }
-    if (hcp <= 12) {
-      return {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: BiedKleur.SansAtout,
-      };
-    }
-    return {
-      type: BodType.Bod,
-      niveau: 3,
-      kleur: BiedKleur.SansAtout,
-    };
-  }
-
-  const schoppenLengte = lengtes[CardsKleur.Schoppen] ?? 0;
-  const hartenLengte = lengtes[CardsKleur.Harten] ?? 0;
-  const heeftVierKaartHoog = schoppenLengte >= 4 || hartenLengte >= 4;
-
-  if (heeftVierKaartHoog) {
-    if (schoppenLengte >= 4 && hartenLengte >= 4) {
-      if (schoppenLengte === 4 && hartenLengte === 4) {
-        return {
-          type: BodType.Bod,
-          niveau: 1,
-          kleur: BiedKleur.Harten,
-        };
-      }
-      if (schoppenLengte >= 5 && hartenLengte >= 5) {
-        return {
-          type: BodType.Bod,
-          niveau: 1,
-          kleur: BiedKleur.Schoppen,
-        };
-      }
-      if (schoppenLengte > hartenLengte) {
-        return {
-          type: BodType.Bod,
-          niveau: 1,
-          kleur: BiedKleur.Schoppen,
-        };
-      }
-      return {
-        type: BodType.Bod,
-        niveau: 1,
-        kleur: BiedKleur.Harten,
-      };
-    }
-
-    if (hartenLengte >= 4) {
-      return {
-        type: BodType.Bod,
-        niveau: 1,
-        kleur: BiedKleur.Harten,
-      };
-    }
-
-    return {
-      type: BodType.Bod,
-      niveau: 1,
-      kleur: BiedKleur.Schoppen,
-    };
-  }
-
-  const minorSteunDrempel = openingKleur === BiedKleur.Klaveren ? 5 : 4;
-  if (cardsKleur && (lengtes[cardsKleur] ?? 0) >= minorSteunDrempel) {
-    const evaluatie = evaluerenHand(hand, { fitKleur: cardsKleur });
-    const fitPunten = evaluatie.gorenPunten ?? (hcp + (evaluatie.kortepunten ?? 0));
-
-    if (fitPunten <= 10) {
-      return {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: openingKleur,
-      };
-    }
-    if (fitPunten <= 12) {
-      return {
-        type: BodType.Bod,
-        niveau: 3,
-        kleur: openingKleur,
-      };
-    }
-  }
-
-  if (openingKleur === BiedKleur.Klaveren && (lengtes[CardsKleur.Ruiten] ?? 0) >= 4) {
-    return {
-      type: BodType.Bod,
-      niveau: 1,
-      kleur: BiedKleur.Ruiten,
-    };
-  }
-
-  if (hcp <= 9) {
-    return {
-      type: BodType.Bod,
-      niveau: 1,
-      kleur: BiedKleur.SansAtout,
-    };
-  }
-  if (hcp <= 12) {
-    return {
-      type: BodType.Bod,
-      niveau: 2,
-      kleur: BiedKleur.SansAtout,
-    };
-  }
-  return {
-    type: BodType.Bod,
-    niveau: 3,
-    kleur: BiedKleur.SansAtout,
-  };
-}
-
-/**
- * Bepaalt een volgbod conform WBF Law 18A / Law 18E (Rank of denominations).
- */
-export function bepaalVolgbod(
-  hand: Hand,
-  context: BiedContext,
-  opties?: NatuurlijkBiedOpties
-): Bieding {
-  const hcp = berekenHcp(hand);
-  const modifier = berekenAgressieModifier(context.kwetsbaarheid);
-  const basisMinHcp = opties?.minHcpVoorOpening ? opties.minHcpVoorOpening - 2 : 10;
-  const minHcp = basisMinHcp + modifier;
-  if (hcp < minHcp) {
-    return { type: BodType.Pas };
-  }
-
-  const oppBod =
-    (context.laatsteBiedingTegenstander?.type === BodType.Bod
-      ? context.laatsteBiedingTegenstander
-      : undefined) ??
-    (context.bodLinkerTegenstander?.type === BodType.Bod
-      ? context.bodLinkerTegenstander
-      : undefined) ??
-    context.biedverloop.filter((b) => b.type === BodType.Bod && b.kleur && b.niveau).pop();
-
-  if (!oppBod || !oppBod.kleur || !oppBod.niveau) {
-    return bepaalNatuurlijkeOpening(hand, opties);
-  }
-
-  const oppKleur = oppBod.kleur;
-  const oppNiveau = oppBod.niveau;
-  const oppRang = KLEUR_RANG[oppKleur] ?? 1;
-
-  const lengtes = berekenKleurlengtes(hand);
-  const kandidaten: { kleur: BiedKleur; lengte: number; rang: number; minNiveau: number }[] = [];
-
-  const checkSuit = (cardsKleur: CardsKleur, biedKleur: BiedKleur) => {
-    const l = lengtes[cardsKleur] ?? 0;
-    if (l >= 5) {
-      const myRang = KLEUR_RANG[biedKleur];
-      const minNiveau = myRang > oppRang ? oppNiveau : oppNiveau + 1;
-      kandidaten.push({ kleur: biedKleur, lengte: l, rang: myRang, minNiveau });
-    }
-  };
-
-  checkSuit(CardsKleur.Schoppen, BiedKleur.Schoppen);
-  checkSuit(CardsKleur.Harten, BiedKleur.Harten);
-  checkSuit(CardsKleur.Ruiten, BiedKleur.Ruiten);
-  checkSuit(CardsKleur.Klaveren, BiedKleur.Klaveren);
-
-  if (kandidaten.length === 0) {
-    return { type: BodType.Pas };
-  }
-
-  kandidaten.sort((a, b) => {
-    if (a.minNiveau !== b.minNiveau) return a.minNiveau - b.minNiveau;
-    if (b.lengte !== a.lengte) return b.lengte - a.lengte;
-    return b.rang - a.rang;
-  });
-
-  const beste = kandidaten[0];
-
-  if (beste.minNiveau > 2) {
-    return { type: BodType.Pas };
-  }
-
-  if (beste.minNiveau === 2) {
-    const isKwetsbaar = context.kwetsbaarheid?.wij;
-    const isTegenstanderKwetsbaar = context.kwetsbaarheid?.zij;
-    if (isKwetsbaar && !isTegenstanderKwetsbaar && hcp < 11) {
-      return { type: BodType.Pas };
-    }
-    if (hcp < 10) {
-      return { type: BodType.Pas };
-    }
-  }
-
-  return {
-    type: BodType.Bod,
-    niveau: beste.minNiveau,
-    kleur: beste.kleur,
-  };
-}
-
-/**
- * Bepaalt een competitieve reactie wanneer de tegenstander intervenieert
- * of wanneer beide partijen zich in de veiling hebben gemengd (Law 18A / Law 18E).
- */
-export function bepaalCompetitiefBod(
-  hand: Hand,
-  context: BiedContext,
-  opties?: NatuurlijkBiedOpties
-): Bieding {
-  const hcp = berekenHcp(hand);
-  const lengtes = berekenKleurlengtes(hand);
-
-  const partnerBod = context.laatsteBiedingPartner;
-  if (partnerBod && partnerBod.type === BodType.Bod && partnerBod.kleur) {
-    const cardsKleur = BIED_TO_CARDS_KLEUR[partnerBod.kleur];
-    if (cardsKleur) {
-      const aantal = lengtes[cardsKleur] ?? 0;
-      if (aantal >= 3) {
-        const evaluatie = evaluerenHand(hand, { fitKleur: cardsKleur });
-        const fitPunten = evaluatie.gorenPunten ?? (hcp + (evaluatie.kortepunten ?? 0));
-
-        if (fitPunten >= 6) {
-          const oppBod =
-            (context.laatsteBiedingTegenstander?.type === BodType.Bod
-              ? context.laatsteBiedingTegenstander
-              : undefined) ??
-            (context.bodLinkerTegenstander?.type === BodType.Bod
-              ? context.bodLinkerTegenstander
-              : undefined);
-
-          let minNiveau = 2;
-          if (oppBod && oppBod.kleur && oppBod.niveau) {
-            const oppRang = KLEUR_RANG[oppBod.kleur] ?? 1;
-            const myRang = KLEUR_RANG[partnerBod.kleur] ?? 1;
-            if (oppBod.niveau >= 2) {
-              minNiveau = myRang > oppRang ? oppBod.niveau : oppBod.niveau + 1;
-            }
-          }
-
-          const partnerLengte = 5;
-          const totaleTroeven = partnerLengte + aantal;
-          const lawNiveau = wetVanTotaleSlagenNiveau(totaleTroeven);
-
-          if (fitPunten <= 10) {
-            const gewenstNiveau = lawNiveau >= 3 ? 3 : 2;
-            return {
-              type: BodType.Bod,
-              niveau: Math.max(gewenstNiveau, minNiveau),
-              kleur: partnerBod.kleur,
-            };
-          }
-          if (fitPunten <= 12) {
-            return {
-              type: BodType.Bod,
-              niveau: Math.max(3, minNiveau),
-              kleur: partnerBod.kleur,
-            };
-          }
-          return {
-            type: BodType.Bod,
-            niveau: Math.max(4, minNiveau),
-            kleur: partnerBod.kleur,
-          };
-        }
-      }
-    }
-  }
-
-  if (hcp >= 10) {
-    const volgbod = bepaalVolgbod(hand, context, opties);
-    if (volgbod.type === BodType.Bod) {
-      return volgbod;
-    }
-  }
-
-  return { type: BodType.Pas };
-}
 
 /**
  * Metadata-definities voor ConventieFamilies (Niveau 2) in het 3-laags biedsysteem (volledig JSON-backed).
@@ -1664,9 +1348,3 @@ export function bepaalBieding(
   };
 }
 
-export {
-  bepaalKwetsbaarheidSituatie,
-  berekenAgressieModifier,
-  bepaalPreemptOpening,
-  wetVanTotaleSlagenNiveau,
-};

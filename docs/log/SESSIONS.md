@@ -181,5 +181,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 161 | Codebase Audit — Afspeel-/Tegenspel-AI, Seinsystemen & Niet-Modulaire Restanten | play-ai-dds | 0 | – |
 | 162 | Modulaire Uitkomst- & Seinafspraken in het Biedsysteem & Verwijderen uit Voorkeuren | play-ai-dds | 6 | – |
 | 163 | Tegenspel-AI en Systeemkaart Integratie - Uitbreiding Seinstijlen (incl. Oneven=Aan) | play-ai-dds | 3 | – |
+| 164 | Codebase Opschoning - Verwijderen Dode Procedurele Biedfuncties uit biddingEngine.ts | bidding-ai | 0 | – |
 <!-- END GENERATED SESSIONS -->
 

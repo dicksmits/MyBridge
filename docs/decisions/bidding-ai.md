@@ -441,5 +441,17 @@ Status: actief
 Bron: sessie 162
 Besluit: `normaliseerUitkomenEnSignaleren` garandeert 100% backwards compatibility voor oudere en externe JSON-bestanden door vrije tekst direct te parsen en omgekeerd gegenereerde tekst paraat te houden voor PDF-export.
 Reden: voorkomt regressies bij import/export en bestaande toernooi-deals.
+
+### BID-S164-1
+Status: actief
+Bron: sessie 164
+Besluit: Alle dode procedurele biedfuncties zijn permanent verwijderd nu de modulaire JSON-biedengine (`bepaalBieding` / `bepaalBiedingMetJSON`) alle openingen, antwoorden en competitieve biedingen volledig dekt.
+Reden: voorkomt dubbele code-paden en garandeert een schone, eenduidige declaratieve architectuur.
+
+### BID-S164-2
+Status: actief
+Bron: sessie 164
+Besluit: Tactische hulpfuncties zijn direct in `biddingEngine.ts` ondergebracht met ondersteuning voor kwetsbaarheid bij preëmpts.
+Reden: behoudt robuuste ondersteuning voor natuurlijke openingen zonder externe legacy afhankelijkheden.
 <!-- END GENERATED DECISIONS -->
 
