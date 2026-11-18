@@ -219,6 +219,10 @@ export function bepaalStandaardUitkomenEnSignaleren(
   const isBridgeTv =
     profiel.id === 'bridge-tv-v1-12' || profiel.bronSysteemId === 'bridge-tv-v1-12';
 
+  const isBlauw =
+    profiel.id === 'nbb-biedermeijer-blauw' ||
+    profiel.bronSysteemId === 'nbb-biedermeijer-blauw';
+
   if (isBridgeTv) {
     return normaliseerUitkomenEnSignaleren({
       uitkomstTegenKleur: '1e / 3e / 5e (AH sec = Heer; van series hoogste)',
@@ -233,6 +237,7 @@ export function bepaalStandaardUitkomenEnSignaleren(
       afwerpStijl: 'laag-aan',
       tellenStijl: 'laag-even',
       lavinthalBijAftroever: true,
+      smithEcho: true,
       ...(profiel.uitkomenEnSignaleren ?? {}),
     });
   }
@@ -252,6 +257,7 @@ export function bepaalStandaardUitkomenEnSignaleren(
         afwerpStijl: 'hoog-aan',
         tellenStijl: 'hoog-even',
         lavinthalBijAftroever: false,
+        smithEcho: false,
       }
     : {
         uitkomstTegenKleur: '4e van boven, 2e van kleintjes (1e/3e/5e optioneel)',
@@ -267,6 +273,7 @@ export function bepaalStandaardUitkomenEnSignaleren(
         afwerpStijl: 'hoog-aan',
         tellenStijl: 'hoog-even',
         lavinthalBijAftroever: true,
+        ...(isBlauw ? { smithEcho: true } : {}),
       };
 
   return normaliseerUitkomenEnSignaleren({

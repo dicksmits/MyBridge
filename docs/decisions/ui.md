@@ -423,6 +423,12 @@ Status: actief
 Bron: sessie 163
 Besluit: Alle dropdowns in de Systeemkaart zijn volledig modulaire keuzes geworden die direct doorwerken in het gedrag van de robotspelers aan tafel.
 Reden: garandeert dat de UI-instellingen exact overeenkomen met het gedrag van de AI-motoren aan de speeltafel.
+
+### UI-S168-1
+Status: actief
+Bron: sessie 168
+Besluit: In `ConventionManagerView.tsx` onder Hoofdstuk 6 ("Uitkomen & Signaleren") een read-only samenvattingsbadge en een bewerkbare checkbox (`data-testid="checkbox-smith-echo"`) voor Smith-echo toegevoegd.
+Reden: maakt Smith-echo per systeemkaart inzichtelijk en instelbaar.
 <!-- END GENERATED DECISIONS -->
 
 

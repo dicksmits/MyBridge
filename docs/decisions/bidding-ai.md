@@ -459,5 +459,11 @@ Status: actief
 Bron: sessie 165
 Besluit: `berekenAgressieModifier` en `bepaalPreemptOpening` teruggebracht naar exact de drempels uit `docs/specs/03_TACTISCHE_HEURISTIEKEN_EN_PREEMPTS.md` (§2 & §3).
 Reden: in Sessie 164 waren bij het inlinen vanuit het verwijderde `biddingTactics.ts` de gunstige `-2`-modifier en 4-kaart-hoog-controle weggevallen.
+
+### BID-S168-1
+Status: actief
+Bron: sessie 168
+Besluit: `smithEcho?: boolean` toegevoegd aan `UitkomenEnSignalerenConfig` (standaard `true` in NBB Biedermeijer Blauw en Bridge TV, `false` in Acol Standaard) en conform B6 de exacte object-assertion op `geimporteerd.uitkomenEnSignaleren` in `test/bridgeTvSystem.test.ts` uitgebreid met `smithEcho: true`.
+Reden: die assertion verifieert de volledige genormaliseerde structuur van `bridge-tv.json`.
 <!-- END GENERATED DECISIONS -->
 

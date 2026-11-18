@@ -433,6 +433,50 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     source: 'Modulaire Tegenspel-AI (Sessie 163)',
     implementedSession: 163,
   },
+  {
+    id: 'DEF_LEAD_THROUGH_STRENGTH',
+    name: 'Tegenspel: Door dummy’s sterkte heen spelen',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel als tegenspeler links van dummy door een kwetsbare honneur of vork (A-V, H-x, V-x-x) in dummy heen zodat partner erachter kan snijden of incasseren.',
+    source: 'NBB Tegenspel / Sessie 168',
+    implementedSession: 168,
+  },
+  {
+    id: 'DEF_LEAD_TO_WEAKNESS',
+    name: 'Tegenspel: Naar dummy’s zwakte toe spelen',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Kies als tegenspeler rechts van dummy een kleur waarin dummy zwak is (geen honneurs) en vermijd het voorspelen in dummy’s vorken (A-V, H-B).',
+    source: 'NBB Tegenspel / Sessie 168',
+    implementedSession: 168,
+  },
+  {
+    id: 'DEF_DEFENSIVE_HOLD_UP',
+    name: 'Tegenspel: Verdedigend ophouden (Aas vasthouden)',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Houd als verdediger het Aas op wanneer dummy een lange nevenkleur zonder zij-entrees heeft, totdat de leider geen verbindingskaart meer heeft.',
+    source: 'NBB Tegenspel / Sessie 168',
+    implementedSession: 168,
+  },
+  {
+    id: 'SIG_SMITH_ECHO',
+    name: 'Signaal (Smith-echo): Attitude op leider’s werkkleur tegen SA',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Geef tegen SA bij het voor het eerst aanspelen van leider’s werkkleur met een hoge spotkaart (7–10) aan dat de uitkomstkleur uit slag 1 aantrekkelijk is, of met een lage spotkaart (2–5) dat een switch gewenst is.',
+    source: 'Smith-Echo Conventie / Sessie 168',
+    implementedSession: 168,
+  },
 
   // =========================================================================
   // 3. DECLARER_PLAY — Leider & Dummy Technieken

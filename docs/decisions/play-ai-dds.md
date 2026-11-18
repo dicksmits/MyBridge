@@ -217,5 +217,17 @@ Status: actief
 Bron: sessie 167
 Besluit: `DEC_FINESSE` uitgebreid met richtingscontrole (eerst via nevenentree oversteken als de vork in de hand aan slag ligt) en `isSnitKansloosVolgensBieding` op basis van `handCounting.ts`.
 Reden: voorkomt dat bots vanuit de verkeerde hand in hun eigen vork spelen of tegen de bekende punten-/lengteverdeling uit het biedverloop in snijden.
+
+### PLAY-S168-1
+Status: actief
+Bron: sessie 168
+Besluit: Nieuwe catalogusregels `DEF_LEAD_THROUGH_STRENGTH`, `DEF_LEAD_TO_WEAKNESS`, `DEF_DEFENSIVE_HOLD_UP` en `SIG_SMITH_ECHO` geregistreerd in `src/engine/play/cardPlayRuleCatalog.ts` (`status: 'implemented'`, `implementedSession: 168`).
+Reden: houdt alle 51 kaartspelregels traceerbaar en 100% conform `verifyCardPlayTraceCatalogIntegrity`.
+
+### PLAY-S168-2
+Status: actief
+Bron: sessie 168
+Besluit: Bij een zichtbare honneurreeks in dummy (`V-B-10`, `H-V-x`, `B-10-9`) wacht de 2e hand met `DEF_COVER_HONOR_WITH_HONOR` tot de laatste honneur uit de reeks wordt gespeeld.
+Reden: te vroeg dekken op de eerste honneur maakt dummy's overige honneurs gratis hoog.
 <!-- END GENERATED DECISIONS -->
 

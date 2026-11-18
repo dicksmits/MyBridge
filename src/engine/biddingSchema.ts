@@ -143,6 +143,7 @@ export interface UitkomenEnSignalerenConfig {
   afwerpStijl?: AfwerpStijl;
   tellenStijl?: TellenStijl;
   lavinthalBijAftroever?: boolean;
+  smithEcho?: boolean;
 }
 
 /**
@@ -237,6 +238,17 @@ export function normaliseerUitkomenEnSignaleren(
       ? c.lavinthalBijAftroever
       : (rawAfwerp.includes('lavinthal') || rawTellen.includes('lavinthal'));
 
+  const rawOpmerkingen = (c.opmerkingen ?? '').toLowerCase();
+  const smithEcho: boolean | undefined =
+    c.smithEcho !== undefined
+      ? c.smithEcho
+      : rawAanloop.includes('smith') ||
+          rawAfwerp.includes('smith') ||
+          rawTellen.includes('smith') ||
+          rawOpmerkingen.includes('smith')
+        ? true
+        : undefined;
+
   const kleurTekstMap: Record<UitkomstKleurStijl, string> = {
     '1-3-5': '1e / 3e / 5e',
     '4e-van-boven': '4e van boven',
@@ -303,6 +315,7 @@ export function normaliseerUitkomenEnSignaleren(
     afwerpStijl,
     tellenStijl,
     lavinthalBijAftroever,
+    ...(smithEcho !== undefined ? { smithEcho } : {}),
   };
 }
 

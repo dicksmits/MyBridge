@@ -277,6 +277,7 @@ function losEffectieveLeadsConfigOp(
     | 'afwerpStijl'
     | 'tellenStijl'
     | 'lavinthalBijAftroever'
+    | 'smithEcho'
   >
 > {
   if (context.uitkomenEnSignaleren) {
@@ -289,6 +290,7 @@ function losEffectieveLeadsConfigOp(
       afwerpStijl: n.afwerpStijl ?? 'hoog-aan',
       tellenStijl: n.tellenStijl ?? 'hoog-even',
       lavinthalBijAftroever: n.lavinthalBijAftroever ?? false,
+      smithEcho: n.smithEcho ?? false,
     };
   }
   const isSchiedams = activeSignalSystem === 'SCHIEDAMS_DISCARD';
@@ -300,6 +302,7 @@ function losEffectieveLeadsConfigOp(
     afwerpStijl: isSchiedams ? 'schiedams' : 'hoog-aan',
     tellenStijl: 'hoog-even',
     lavinthalBijAftroever: false,
+    smithEcho: false,
   };
 }
 
@@ -724,6 +727,27 @@ function interpreteerPartnerSignaal(
           encouragedSuit = kaart.kleur;
         } else if (w <= 5) {
           discouragedSuits.add(kaart.kleur);
+        }
+      }
+      continue;
+    }
+
+    // Smith-echo tegen SA in slag 2 of 3 wanneer leider/dummy zijn eigen werkkleur aanspeelde
+    if (
+      !context.troef &&
+      leadsCfg.smithEcho &&
+      (i === 1 || i === 2) &&
+      uitkomer !== context.positie &&
+      uitkomer !== partner &&
+      kaart.kleur === slag.voorgespeeldeKleur &&
+      w <= 10
+    ) {
+      const uitkomstKleurSlag1 = context.gespeeldeSlagen[0]?.voorgespeeldeKleur;
+      if (uitkomstKleurSlag1 && slag.voorgespeeldeKleur !== uitkomstKleurSlag1) {
+        if (w >= 7 && !encouragedSuit) {
+          encouragedSuit = uitkomstKleurSlag1;
+        } else if (w <= 5) {
+          discouragedSuits.add(uitkomstKleurSlag1);
         }
       }
     }
@@ -1589,6 +1613,84 @@ function evalueerUitkomstOfVoorspelen(
     };
   }
 
+  // 3b. Open dummy lezen bij voorspelen in het tegenspel (DEF_LEAD_THROUGH_STRENGTH / DEF_LEAD_TO_WEAKNESS)
+  if (
+    context.dummy &&
+    context.dummy.length > 0 &&
+    context.positie &&
+    context.trickNumber !== 1
+  ) {
+    const dummySeat =
+      context.dummyPositie ??
+      (context.leiderPositie ? getPartnerSeat(context.leiderPositie) : undefined);
+    if (dummySeat) {
+      const dummyZitLinks = volgendeSpelerKloksgewijs(context.positie) === dummySeat;
+      const dummyZitRechts = volgendeSpelerKloksgewijs(dummySeat) === context.positie;
+      const dummyPerKleur = groepeerPerKleur(context.dummy);
+
+      if (dummyZitLinks) {
+        // Voorspeler zit vóór dummy (speelt door dummy heen): zoek kwetsbare honneur of vork in dummy
+        const kwetsbareKleur = kandidaatKleuren.find((kl) => {
+          const dKaarten = dummyPerKleur[kl];
+          if (dKaarten.length === 0) return false;
+          const dA = dKaarten.some((k) => k.rang === Rang.Aas);
+          const dH = dKaarten.some((k) => k.rang === Rang.Heer);
+          const dV = dKaarten.some((k) => k.rang === Rang.Vrouw);
+          // A-V vork zonder H, of H/V zonder A (kwetsbare honneur)
+          return (dA && dV && !dH) || (!dA && (dH || dV));
+        });
+
+        if (kwetsbareKleur) {
+          const lijst = perKleur[kwetsbareKleur];
+          const gekozen = lijst[0];
+          return {
+            kaart: gekozen,
+            decisionSource: 'HEURISTIC',
+            matchedRuleId: 'DEF_LEAD_THROUGH_STRENGTH',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Speel ${formatCardToTraceString(gekozen)} door dummy's kwetsbare honneurbezetting in ${formatSuitSymbol(kwetsbareKleur)} heen richting partner.`,
+            developerSummary: `Lead through dummy's vulnerable honor in ${kwetsbareKleur} (DEF_LEAD_THROUGH_STRENGTH).`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              gekozen,
+              'DEF_LEAD_THROUGH_STRENGTH',
+              'Door dummy’s kracht voorspelen'
+            ),
+          };
+        }
+      } else if (dummyZitRechts) {
+        // Voorspeler zit achter leider en speelt naar dummy (4e hand) toe: vermijd dummy's tenaces/honneurs en kies dummy's zwakke kleur
+        const dummyHeeftSterkeKleur = kandidaatKleuren.some((kl) =>
+          dummyPerKleur[kl].some((k) => rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw))
+        );
+        const zwakkeDummyKleuren = kandidaatKleuren.filter(
+          (kl) =>
+            dummyPerKleur[kl].length > 0 &&
+            dummyPerKleur[kl].every((k) => rangWaarde(k.rang) <= 10)
+        );
+        if (dummyHeeftSterkeKleur && zwakkeDummyKleuren.length > 0) {
+          const gekozenKleur = zwakkeDummyKleuren[0];
+          const lijst = perKleur[gekozenKleur];
+          const gekozen = lijst[0];
+          return {
+            kaart: gekozen,
+            decisionSource: 'HEURISTIC',
+            matchedRuleId: 'DEF_LEAD_TO_WEAKNESS',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Speel ${formatCardToTraceString(gekozen)} naar dummy's zwakke kleur (${formatSuitSymbol(gekozenKleur)}) en vermijd het voorspelen in dummy's honneurvork.`,
+            developerSummary: `Lead up to dummy's weakness in ${gekozenKleur} (DEF_LEAD_TO_WEAKNESS).`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              gekozen,
+              'DEF_LEAD_TO_WEAKNESS',
+              'Naar dummy’s zwakte voorspelen'
+            ),
+          };
+        }
+      }
+    }
+  }
+
   // 4. Singleton tegen een troefcontract (als meerkleurige hand)
   if (troef && isMeerkleurigeHand) {
     for (const kleur of kandidaatKleuren) {
@@ -1841,6 +1943,228 @@ function evalueerUitkomstOfVoorspelen(
   };
 }
 
+function evalueerVerdedigendOphouden(
+  context: SpeelContext,
+  role: PlayRole,
+  gesorteerdOplopend: Kaart[]
+): InternalPlayDecision | undefined {
+  const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
+  if (
+    !isDefender ||
+    context.huidigeSlag.length === 0 ||
+    !context.dummy ||
+    context.dummy.length === 0
+  ) {
+    return undefined;
+  }
+
+  const voorgespeeld = context.huidigeSlag[0].kleur;
+  if (voorgespeeld === context.troef) {
+    return undefined;
+  }
+
+  const inKleurOplopend = gesorteerdOplopend.filter((k) => k.kleur === voorgespeeld);
+  const heeftAas = inKleurOplopend.some((k) => k.rang === Rang.Aas);
+  if (!heeftAas || inKleurOplopend.length < 2) {
+    return undefined;
+  }
+
+  // Controleer of dummy een lange (4+ kaart) kleur met honneur(s) heeft zonder zij-entrees
+  const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
+  const dummyHeeftHonneurInKleur = dummyInKleur.some(
+    (k) => k.rang === Rang.Heer || k.rang === Rang.Vrouw
+  );
+  if (dummyInKleur.length < 4 || !dummyHeeftHonneurInKleur) {
+    return undefined;
+  }
+
+  const dummyZijKaarten = context.dummy.filter((k) => k.kleur !== voorgespeeld);
+  const dummyHeeftZijEntree = dummyZijKaarten.some(
+    (k) =>
+      rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw) ||
+      (Boolean(context.troef) && k.kleur === context.troef)
+  );
+  if (dummyHeeftZijEntree) {
+    return undefined;
+  }
+
+  // Houd het Aas op in de 1e ronde van deze kleur zodat de leider op de 2e ronde dummy niet meer kan bereiken
+  const eerderGespeeldInKleur = (context.gespeeldeSlagen ?? []).filter(
+    (s) => s.voorgespeeldeKleur === voorgespeeld
+  ).length;
+  if (eerderGespeeldInKleur > 0) {
+    return undefined;
+  }
+
+  const duikKaart = inKleurOplopend[0];
+  return {
+    kaart: duikKaart,
+    decisionSource: 'HEURISTIC',
+    matchedRuleId: 'DEF_DEFENSIVE_HOLD_UP',
+    signalMeaning: 'NONE',
+    trainerExplanation: `Verdedigend ophouden: duik met ${formatCardToTraceString(duikKaart)} en houd het Aas op om dummy's lange ${formatSuitSymbol(voorgespeeld)}-kleur zonder zij-entrees af te snijden.`,
+    developerSummary: `Defensive hold-up with ${formatCardToTraceString(duikKaart)} to isolate dummy's long ${voorgespeeld} suit.`,
+    candidates: bouwKandidaten(
+      context.legaleKaarten,
+      duikKaart,
+      'DEF_DEFENSIVE_HOLD_UP',
+      'Verdedigend ophouden om dummy te blokkeren'
+    ),
+  };
+}
+
+function evalueerSmithEchoOfTellen(
+  context: SpeelContext,
+  role: PlayRole,
+  activeSignalSystem: SignalSystem,
+  voorgespeeld: Kleur,
+  inKleurOplopend: Kaart[],
+  handLabel: string
+): InternalPlayDecision | undefined {
+  const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
+  const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
+  if (
+    context.uitkomenEnSignaleren === undefined ||
+    !isDefender ||
+    voorgespeeld === context.troef ||
+    spotKaarten.length < 2
+  ) {
+    return undefined;
+  }
+
+  const leadsCfg = losEffectieveLeadsConfigOp(context, activeSignalSystem);
+
+  // 1. Smith-echo tegen SA in slag 2 of 3 op leider's eerste werkkleur
+  if (
+    !context.troef &&
+    leadsCfg.smithEcho &&
+    context.gespeeldeSlagen &&
+    (context.gespeeldeSlagen.length === 1 || context.gespeeldeSlagen.length === 2)
+  ) {
+    const uitkomstKleurSlag1 = context.gespeeldeSlagen[0].voorgespeeldeKleur;
+    const eerderGespeeldInDezeKleur = context.gespeeldeSlagen.some(
+      (s) => s.voorgespeeldeKleur === voorgespeeld
+    );
+    if (voorgespeeld !== uitkomstKleurSlag1 && !eerderGespeeldInDezeKleur) {
+      const volledigeHand =
+        context.hand && context.hand.length > 0 ? context.hand : context.legaleKaarten;
+      const heeftNevenKaarten = volledigeHand.some((k) => k.kleur !== voorgespeeld);
+      if (heeftNevenKaarten) {
+        const heeftSteunVoorUitkomst = volledigeHand.some(
+          (k) =>
+            k.kleur === uitkomstKleurSlag1 &&
+            rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw)
+        );
+        const hoogsteSpot = spotKaarten[spotKaarten.length - 1];
+        const laagsteSpot = spotKaarten[0];
+        if (heeftSteunVoorUitkomst && rangWaarde(hoogsteSpot.rang) >= 7) {
+          return {
+            kaart: hoogsteSpot,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'SIG_SMITH_ECHO',
+            signalMeaning: 'ATTITUDE_ENCOURAGE',
+            trainerExplanation: `Smith-echo (hoog = aan): speel hoge ${formatCardToTraceString(hoogsteSpot)} bij op leider's werkkleur om de uitkomstkleur (${formatSuitSymbol(uitkomstKleurSlag1)}) uit slag 1 aan te moedigen.`,
+            developerSummary: `${handLabel} positive Smith echo (${formatCardToTraceString(hoogsteSpot)}) encouraging trick-1 suit ${uitkomstKleurSlag1}.`,
+            candidates: bouwKandidaten(
+              context.legaleKaarten,
+              hoogsteSpot,
+              'SIG_SMITH_ECHO',
+              'Positieve Smith-echo (hoog = aan voor uitkomstkleur)'
+            ),
+          };
+        }
+        if (!heeftSteunVoorUitkomst && rangWaarde(laagsteSpot.rang) <= 5) {
+          return {
+            kaart: laagsteSpot,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'SIG_SMITH_ECHO',
+            signalMeaning: 'ATTITUDE_DISCOURAGE',
+            trainerExplanation: `Smith-echo (laag = af): speel lage ${formatCardToTraceString(laagsteSpot)} bij op leider's werkkleur om de uitkomstkleur (${formatSuitSymbol(uitkomstKleurSlag1)}) uit slag 1 af te raden.`,
+            developerSummary: `${handLabel} negative Smith echo (${formatCardToTraceString(laagsteSpot)}) discouraging trick-1 suit ${uitkomstKleurSlag1}.`,
+            candidates: bouwKandidaten(
+              context.legaleKaarten,
+              laagsteSpot,
+              'SIG_SMITH_ECHO',
+              'Negatieve Smith-echo (laag = af voor uitkomstkleur)'
+            ),
+          };
+        }
+      }
+    }
+  }
+
+  // 2. Telsignaal (tellenStijl: 'laag-even' vs. 'hoog-even')
+  const isEven = inKleurOplopend.length % 2 === 0;
+  if (leadsCfg.tellenStijl === 'laag-even') {
+    if (isEven) {
+      const laag = spotKaarten[0];
+      return {
+        kaart: laag,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'SIG_REV_COUNT_EVEN',
+        signalMeaning: 'COUNT_EVEN',
+        trainerExplanation: `Omgekeerd tellen (laag = even): speel lage ${formatCardToTraceString(laag)} bij voor een even aantal kaarten.`,
+        developerSummary: `${handLabel} reverse count even (low-high).`,
+        candidates: bouwKandidaten(
+          context.legaleKaarten,
+          laag,
+          'SIG_REV_COUNT_EVEN',
+          'Laag = even aantal'
+        ),
+      };
+    }
+    const hoog = spotKaarten[spotKaarten.length - 1];
+    return {
+      kaart: hoog,
+      decisionSource: 'RULE_BASED',
+      matchedRuleId: 'SIG_REV_COUNT_ODD',
+      signalMeaning: 'COUNT_ODD',
+      trainerExplanation: `Omgekeerd tellen (laag = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een oneven aantal kaarten.`,
+      developerSummary: `${handLabel} reverse count odd (high-low).`,
+      candidates: bouwKandidaten(
+        context.legaleKaarten,
+        hoog,
+        'SIG_REV_COUNT_ODD',
+        'Hoog = oneven aantal'
+      ),
+    };
+  }
+
+  // hoog-even
+  if (isEven) {
+    const hoog = spotKaarten[spotKaarten.length - 1];
+    return {
+      kaart: hoog,
+      decisionSource: 'RULE_BASED',
+      matchedRuleId: 'SIG_STD_COUNT_EVEN',
+      signalMeaning: 'COUNT_EVEN',
+      trainerExplanation: `Standaard tellen (hoog = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een even aantal kaarten.`,
+      developerSummary: `${handLabel} standard count even (high-low).`,
+      candidates: bouwKandidaten(
+        context.legaleKaarten,
+        hoog,
+        'SIG_STD_COUNT_EVEN',
+        'Hoog = even aantal'
+      ),
+    };
+  }
+  const laag = spotKaarten[0];
+  return {
+    kaart: laag,
+    decisionSource: 'RULE_BASED',
+    matchedRuleId: 'SIG_STD_COUNT_ODD',
+    signalMeaning: 'COUNT_ODD',
+    trainerExplanation: `Standaard tellen (hoog = even): speel lage ${formatCardToTraceString(laag)} bij voor een oneven aantal kaarten.`,
+    developerSummary: `${handLabel} standard count odd (low-high).`,
+    candidates: bouwKandidaten(
+      context.legaleKaarten,
+      laag,
+      'SIG_STD_COUNT_ODD',
+      'Laag = oneven aantal'
+    ),
+  };
+}
+
 function evalueerLaag2Beslissing(
   context: SpeelContext,
   role: PlayRole,
@@ -1859,6 +2183,15 @@ function evalueerLaag2Beslissing(
   const holdUpBeslissing = evalueerSAHoldUp(context, role, gesorteerdOplopend);
   if (holdUpBeslissing) {
     return holdUpBeslissing;
+  }
+
+  const verdedigendHoldUp = evalueerVerdedigendOphouden(
+    context,
+    role,
+    gesorteerdOplopend
+  );
+  if (verdedigendHoldUp) {
+    return verdedigendHoldUp;
   }
 
   // ------------------------------------------------------------------
@@ -1926,6 +2259,18 @@ function evalueerLaag2Beslissing(
     }
 
     if (inKleurOplopend.length > 0) {
+      const signaal4e = evalueerSmithEchoOfTellen(
+        context,
+        role,
+        activeSignalSystem,
+        voorgespeeld,
+        inKleurOplopend,
+        '4th hand'
+      );
+      if (signaal4e) {
+        return signaal4e;
+      }
+
       const gekozen = inKleurOplopend[0];
       return {
         kaart: gekozen,
@@ -2145,6 +2490,18 @@ function evalueerLaag2Beslissing(
         verslaatKaart(k, opponentKaart, voorgespeeld, troef)
       );
       if (!kanVerslaan) {
+        const signaal3e = evalueerSmithEchoOfTellen(
+          context,
+          role,
+          activeSignalSystem,
+          voorgespeeld,
+          inKleurOplopend,
+          '3rd hand'
+        );
+        if (signaal3e) {
+          return signaal3e;
+        }
+
         const gekozen = inKleurOplopend[0];
         return {
           kaart: gekozen,
@@ -2263,81 +2620,55 @@ function evalueerLaag2Beslissing(
         );
         if (hogereHonneurs.length > 0) {
           const dekKaart = hogereHonneurs[0];
-          return {
-            kaart: dekKaart,
-            decisionSource: 'RULE_BASED',
-            matchedRuleId: 'DEF_COVER_HONOR_WITH_HONOR',
-            signalMeaning: 'NONE',
-            trainerExplanation: `Dek de voorgespeelde honneur (${formatCardToTraceString(ledCard)}) met ${formatCardToTraceString(dekKaart)}.`,
-            developerSummary: `2nd hand cover honor ${formatCardToTraceString(ledCard)} with ${formatCardToTraceString(dekKaart)}.`,
-            candidates: bouwKandidaten(
-              legaleKaarten,
-              dekKaart,
-              'DEF_COVER_HONOR_WITH_HONOR',
-              'Honneur dekken met honneur'
-            ),
-          };
+          // Slim dekken: als dummy zichtbaar een aaneengesloten reeks gelijke honneurs heeft
+          // (bijv. V-B-10 en speelt V voor), wacht dan met dekken tot de laatste honneur uit de reeks!
+          let moetWachtenMetDekken = false;
+          if (context.dummy && context.dummy.length > 0 && dekKaart.rang !== Rang.Aas) {
+            const overigeDummyInKleur = context.dummy.filter(
+              (k) => k.kleur === voorgespeeld && !zijnKaartenGelijk(k, ledCard)
+            );
+            const heeftV = overigeDummyInKleur.some((k) => k.rang === Rang.Vrouw);
+            const heeftB = overigeDummyInKleur.some((k) => k.rang === Rang.Boer);
+            const heeft10 = overigeDummyInKleur.some((k) => k.rang === Rang.Tien);
+            const heeft9 = overigeDummyInKleur.some((k) => k.rang === Rang.Negen);
+            if (ledCard.rang === Rang.Heer && heeftV) {
+              moetWachtenMetDekken = true;
+            } else if (ledCard.rang === Rang.Vrouw && heeftB && (heeft10 || overigeDummyInKleur.length >= 2)) {
+              moetWachtenMetDekken = true;
+            } else if (ledCard.rang === Rang.Boer && heeft10 && heeft9) {
+              moetWachtenMetDekken = true;
+            }
+          }
+
+          if (!moetWachtenMetDekken) {
+            return {
+              kaart: dekKaart,
+              decisionSource: 'RULE_BASED',
+              matchedRuleId: 'DEF_COVER_HONOR_WITH_HONOR',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Dek de voorgespeelde honneur (${formatCardToTraceString(ledCard)}) met ${formatCardToTraceString(dekKaart)}.`,
+              developerSummary: `2nd hand cover honor ${formatCardToTraceString(ledCard)} with ${formatCardToTraceString(dekKaart)}.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                dekKaart,
+                'DEF_COVER_HONOR_WITH_HONOR',
+                'Honneur dekken met honneur'
+              ),
+            };
+          }
         }
       }
 
-      const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
-      const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
-      if (
-        context.uitkomenEnSignaleren !== undefined &&
-        isDefender &&
-        voorgespeeld !== troef &&
-        spotKaarten.length >= 2
-      ) {
-        const leadsCfg = losEffectieveLeadsConfigOp(context, activeSignalSystem);
-        const isEven = inKleurOplopend.length % 2 === 0;
-        if (leadsCfg.tellenStijl === 'laag-even') {
-          if (isEven) {
-            const laag = spotKaarten[0];
-            return {
-              kaart: laag,
-              decisionSource: 'RULE_BASED',
-              matchedRuleId: 'SIG_REV_COUNT_EVEN',
-              signalMeaning: 'COUNT_EVEN',
-              trainerExplanation: `Omgekeerd tellen (laag = even): speel lage ${formatCardToTraceString(laag)} bij voor een even aantal kaarten.`,
-              developerSummary: '2nd hand reverse count even (low-high).',
-              candidates: bouwKandidaten(legaleKaarten, laag, 'SIG_REV_COUNT_EVEN', 'Laag = even aantal'),
-            };
-          }
-          const hoog = spotKaarten[spotKaarten.length - 1];
-          return {
-            kaart: hoog,
-            decisionSource: 'RULE_BASED',
-            matchedRuleId: 'SIG_REV_COUNT_ODD',
-            signalMeaning: 'COUNT_ODD',
-            trainerExplanation: `Omgekeerd tellen (laag = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een oneven aantal kaarten.`,
-            developerSummary: '2nd hand reverse count odd (high-low).',
-            candidates: bouwKandidaten(legaleKaarten, hoog, 'SIG_REV_COUNT_ODD', 'Hoog = oneven aantal'),
-          };
-        }
-
-        // hoog-even
-        if (isEven) {
-          const hoog = spotKaarten[spotKaarten.length - 1];
-          return {
-            kaart: hoog,
-            decisionSource: 'RULE_BASED',
-            matchedRuleId: 'SIG_STD_COUNT_EVEN',
-            signalMeaning: 'COUNT_EVEN',
-            trainerExplanation: `Standaard tellen (hoog = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een even aantal kaarten.`,
-            developerSummary: '2nd hand standard count even (high-low).',
-            candidates: bouwKandidaten(legaleKaarten, hoog, 'SIG_STD_COUNT_EVEN', 'Hoog = even aantal'),
-          };
-        }
-        const laag = spotKaarten[0];
-        return {
-          kaart: laag,
-          decisionSource: 'RULE_BASED',
-          matchedRuleId: 'SIG_STD_COUNT_ODD',
-          signalMeaning: 'COUNT_ODD',
-          trainerExplanation: `Standaard tellen (hoog = even): speel lage ${formatCardToTraceString(laag)} bij voor een oneven aantal kaarten.`,
-          developerSummary: '2nd hand standard count odd (low-high).',
-          candidates: bouwKandidaten(legaleKaarten, laag, 'SIG_STD_COUNT_ODD', 'Laag = oneven aantal'),
-        };
+      const signaal2e = evalueerSmithEchoOfTellen(
+        context,
+        role,
+        activeSignalSystem,
+        voorgespeeld,
+        inKleurOplopend,
+        '2nd hand'
+      );
+      if (signaal2e) {
+        return signaal2e;
       }
 
       const gekozen = inKleurOplopend[0];

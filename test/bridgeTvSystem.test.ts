@@ -101,6 +101,7 @@ describe('Opdracht 152, 153, 154 & 155 — Extern Biedsysteem: Bridge TV (v1.12)
       afwerpStijl: 'laag-aan',
       tellenStijl: 'laag-even',
       lavinthalBijAftroever: true,
+      smithEcho: true,
     });
 
     expect(geimporteerd.actieveFamilies['opening-1sa-15-17']).toBe(true);

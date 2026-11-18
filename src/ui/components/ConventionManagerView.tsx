@@ -2005,6 +2005,17 @@ export function ConventionManagerView({
                         {leadsForm.lavinthalBijAftroever ? 'Kleurpreferentie bij aftroever partner' : 'Geen vaste aftroef-kleurpreferentie'}
                       </dd>
                     </div>
+                    <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-slate-400">Smith-echo tegen SA</span>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.smithEcho ? 'bg-emerald-950/80 border border-emerald-700/40 text-emerald-300' : 'bg-slate-800 border border-slate-700 text-slate-400'}`}>
+                          {leadsForm.smithEcho ? 'Actief' : 'Niet ingesteld'}
+                        </span>
+                      </div>
+                      <dd className="font-semibold text-white">
+                        {leadsForm.smithEcho ? 'Hoog = positief voor uitkomstkleur op leider’s werkkleur' : 'Geen Smith-echo'}
+                      </dd>
+                    </div>
                   </div>
                   <div className="flex justify-end">
                     <button
@@ -2135,7 +2146,7 @@ export function ConventionManagerView({
                       </select>
                     </label>
 
-                    <div className="sm:col-span-2 bg-slate-900/60 border border-slate-800 rounded-lg p-3">
+                    <div className="sm:col-span-2 bg-slate-900/60 border border-slate-800 rounded-lg p-3 space-y-2">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
@@ -2148,6 +2159,20 @@ export function ConventionManagerView({
                         />
                         <span className="text-slate-200 font-medium">
                           Lavinthal bij aftroever (kleurpreferentie bij geven van introever door partner)
+                        </span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          data-testid="checkbox-smith-echo"
+                          checked={leadsForm.smithEcho ?? false}
+                          onChange={(e) =>
+                            updateGestructureerdVeld('smithEcho', e.target.checked)
+                          }
+                          className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-400"
+                        />
+                        <span className="text-slate-200 font-medium">
+                          Smith-echo tegen Sans Atout (hoog op leider’s werkkleur moedigt uitkomstkleur uit slag 1 aan)
                         </span>
                       </label>
                     </div>

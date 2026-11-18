@@ -18,7 +18,8 @@
     "aanloopStijl": "laag-aan",
     "afwerpStijl": "laag-aan",
     "tellenStijl": "laag-even",
-    "lavinthalBijAftroever": true
+    "lavinthalBijAftroever": true,
+    "smithEcho": true
   },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": false,

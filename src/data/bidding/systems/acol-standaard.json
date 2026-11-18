@@ -19,7 +19,8 @@
     "aanloopStijl": "hoog-aan",
     "afwerpStijl": "hoog-aan",
     "tellenStijl": "hoog-even",
-    "lavinthalBijAftroever": false
+    "lavinthalBijAftroever": false,
+    "smithEcho": false
   },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": false,
