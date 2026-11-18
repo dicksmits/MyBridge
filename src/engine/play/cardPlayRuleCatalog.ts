@@ -497,10 +497,11 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     name: 'Leider: Deblokkeren en entreebeheer',
     category: 'DECLARER_PLAY',
     categoryLabel: 'Leider & Dummy',
-    status: 'planned',
+    status: 'implemented',
     description:
       'Speel blokkerende hoge kaarten in de korte hand eerst weg om entrees naar een lange vrijgespeelde kleur te bewaren.',
-    source: 'CARDPLAY_TRACING_ARCHITECTURE §3',
+    source: 'CARDPLAY_TRACING_ARCHITECTURE §3 / Sessie 167',
+    implementedSession: 167,
   },
   {
     id: 'DEC_HOLD_UP',

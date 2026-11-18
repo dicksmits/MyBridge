@@ -183,5 +183,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 163 | Tegenspel-AI en Systeemkaart Integratie - Uitbreiding Seinstijlen (incl. Oneven=Aan) | play-ai-dds | 3 | – |
 | 164 | Codebase Opschoning - Verwijderen Dode Procedurele Biedfuncties uit biddingEngine.ts | bidding-ai | 0 | – |
 | 165 | Herstel Sessies 162, 163 en 164 — Modulaire Uitkomsten, Seinsystemen & Spec 03 Preëmpts | play-ai-dds | 13 | – |
+| 166 | Heruitvoering Codebase Audit (Opdracht 161) na Modulaire Uitkomsten, Seinsystemen & Opschoning | play-ai-dds | 0 | – |
+| 167 | Beter Afspelen (Leider) — Koppeling SA-Speelplan (Hold-up), Deblokkeren & Entreebeheer | play-ai-dds | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

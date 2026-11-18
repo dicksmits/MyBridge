@@ -193,5 +193,29 @@ Status: actief
 Bron: sessie 165
 Besluit: Tweede-hand tellen (`tellenStijl`) wordt alleen actief als `context.uitkomenEnSignaleren` expliciet is meegegeven.
 Reden: behoudt standaard `DEF_SECOND_HAND_LOW`-gedrag voor legacy-aanroepen zonder systeemkaartcontext.
+
+### PLAY-S166-1
+Status: actief
+Bron: sessie 166
+Besluit: Audit vastgelegd als apart Sessie 166-rapport naast het oorspronkelijke Opdracht 161-document zodat de voortgang tussen vóór S162 en ná S165 objectief vergelijkbaar blijft.
+Reden: biedt een traceerbare nulmeting na het herstel van Sessies 162–164.
+
+### PLAY-S167-1
+Status: actief
+Bron: sessie 167
+Besluit: `analyseerSASpeelplan` rechtstreeks gekoppeld aan `evalueerLaag2Beslissing` (`DEC_HOLD_UP`) en `evalueerUitkomstOfVoorspelen` (`DEC_SA_PLAN`) in `src/engine/ai/playPipeline.ts`.
+Reden: dwingt ophouden met een enkele Aas-stopper in slag 1–2 en het ontwikkelen van de werkkleur vóór het incasseren van losse nevenazen actief af.
+
+### PLAY-S167-2
+Status: actief
+Bron: sessie 167
+Besluit: `DEC_UNBLOCK_ENTRIES` op `status: 'implemented'` gezet in `src/engine/play/cardPlayRuleCatalog.ts` en vóór snijden/incasseren geplaatst in `playPipeline.ts`.
+Reden: blokkerende hoge honneurs (`A`, `H`, `V`) in de korte hand moeten eerst worden vrijgespeeld voordat met een lagere kaart naar de lange hand wordt overgestoken.
+
+### PLAY-S167-3
+Status: actief
+Bron: sessie 167
+Besluit: `DEC_FINESSE` uitgebreid met richtingscontrole (eerst via nevenentree oversteken als de vork in de hand aan slag ligt) en `isSnitKansloosVolgensBieding` op basis van `handCounting.ts`.
+Reden: voorkomt dat bots vanuit de verkeerde hand in hun eigen vork spelen of tegen de bekende punten-/lengteverdeling uit het biedverloop in snijden.
 <!-- END GENERATED DECISIONS -->
 
