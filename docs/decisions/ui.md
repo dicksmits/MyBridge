@@ -573,6 +573,12 @@ Status: actief
 Bron: sessie 185
 Besluit: In `PbnModal.tsx` is Scenario 1 (`heeftResultaten === false`) aangevuld met een directe actieknop `Open als Toernooi` (`importeer-nieuw-toernooi-btn`) zonder `import-keuzescherm` te tonen.
 Reden: laat gebruiker een multi-board `.dlm`-set direct als toernooi met `Headline` starten terwijl het enkelvoudige Scenario-1 keuzegedrag intact blijft.
+
+### UI-S186-1
+Status: actief
+Bron: sessie 186
+Besluit: In `TournamentTraining.tsx` toont `butler-spellenlijst-tabel` uitsluitend door de speler gespeelde borden (`r.isPlayedByUser === true`).
+Reden: handhaaft de strikte spoilerbeveiliging op nog onbespeelde toernooispellen.
 <!-- END GENERATED DECISIONS -->
 
 

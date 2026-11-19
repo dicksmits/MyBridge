@@ -168,7 +168,8 @@ export function validateRrsContent(
     }
   }
 
-  const scoringType: 'matchpoints' | 'imp' = tournament.scoringType ?? 'matchpoints';
+  const scoringType: 'matchpoints' | 'imp' =
+    tournament.scoringType === 'imp' ? 'imp' : 'matchpoints';
   const scoringLabel = scoringType === 'imp' ? 'Viertallen' : 'Paren';
 
   return {

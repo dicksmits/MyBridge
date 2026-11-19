@@ -73,5 +73,17 @@ Status: actief
 Bron: sessie 181
 Besluit: In het `.rrs`-overzicht wordt `ParScNS` (met `ParResult`) gebruikt voor `maxResult`, zodat ook bij afwijkende `DateScorNS`-waarden (zoals een 390 vs. 450 par-score op een spel) het echte maximale resultaat zichtbaar wordt naast de zaalvergelijking.
 Reden: historische RRS-bestanden scheiden vaak gemiddeld behaald resultaat (`DateScorNS`) van het par-contract (`ParScNS` / `ParResult`).
+
+### TRN-S186-1
+Status: actief
+Bron: sessie 186
+Besluit: De rekenkundig-gemiddelde Butler-datumscore met standaard trimming bij `>= 6` tafels ondergebracht in `src/engine/butlerScoring.ts`, terwijl de bestaande `berekenButlerPerBord` in `src/engine/team-scoring.ts` ongewijzigd is gelaten en hergeëxporteerd wordt.
+Reden: voorkomt regressie in de 48 bestaande tests van `test/team-scoring.test.ts` terwijl zowel individuele toernooitraining als multi-paar Butler-klassementen volledig worden ondersteund.
+
+### TRN-S186-2
+Status: actief
+Bron: sessie 186
+Besluit: Conform Grondregel B6 en B7 drie fouten in de initiële testopzet van `test/butlerScoring.test.ts` gecorrigeerd: `stelActieveTaalIn` gebruikt in plaats van niet-bestaande export `setTaal`, in test 1 de ongetrimde som `620 + 4*420 - 100 = 2200` (`2200 / 6 -> 370`) gecorrigeerd ten opzichte van rekenfout `1780`, en in test 3 de RRS-frequentieregel gecorrigeerd naar geldige `fr1=4^420^0^50.0^50.0` syntax.
+Reden: de initiële test bevatte een niet-bestaande importnaam, een optelfout in het testcommentaar en een ongeldige `fr0`-kopregel met komma's in plaats van `^`-scheidingstekens.
 <!-- END GENERATED DECISIONS -->
 

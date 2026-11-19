@@ -235,6 +235,31 @@ export const nlVertalingen = {
     uitklappen: 'Uitklappen',
     inklappen: 'Inklappen',
   },
+  toernooiTelling: {
+    telmethodeLabel: 'Telmethode',
+    parenMatchpoints: 'Paren (Matchpoints %)',
+    butlerImp: 'Butler (IMP t.o.v. datumscore)',
+    viertallenImp: 'Viertallen (IMP Open/Gesloten)',
+    butlerBadge: 'Butler IMP-Telling · Datumscore',
+    datumScoreLabel: 'Datumscore',
+    datumPrefix: 'Datum: {score}',
+    impSaldoLabel: 'IMP-saldo',
+    totaalStandImp: 'Totaalstand (IMP)',
+    cumulatiefImpLabel: 'Cumulatief IMP',
+    gemiddeldPerSpel: 'Gem. {gem} IMP / spel',
+    butlerTabelTitel: 'Butler Spellenoverzicht & Klassement (IMP t.o.v. Datumscore)',
+    butlerTabelSubtitel:
+      'Vergelijking van jouw behaalde score met de datumscore van het veld (bij 6 of meer tafels zonder uiterste top- en bodemscore).',
+    kolomSpel: 'Spel',
+    kolomJouwResultaat: 'Jouw resultaat',
+    kolomDatumscore: 'Datumscore',
+    kolomVerschil: 'Puntenverschil',
+    kolomImpSaldo: 'IMP-saldo',
+    kolomCumulatief: 'Cumulatief IMP',
+    nogGeenSpellenVoltooid: 'Nog geen spellen voltooid',
+    speelBordVoorButlerUitleg:
+      'Speel een bord of sla een score op om de datumscore en je IMP-uitslag per spel te bekijken.',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

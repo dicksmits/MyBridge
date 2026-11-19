@@ -88,7 +88,7 @@ export interface HistoricalTournament {
   sourceFormat?: BestandsFormaat;
   heeftResultaten?: boolean;
   totalResultRows?: number;
-  scoringType?: 'matchpoints' | 'imp';
+  scoringType?: 'matchpoints' | 'butler' | 'imp';
   boards: HistoricalBoard[];
 }
 

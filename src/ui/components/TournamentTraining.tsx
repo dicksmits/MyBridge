@@ -58,6 +58,15 @@ import {
   isViertallenTournament,
   berekenTeamsMatchStanding,
 } from '../../engine/tournament/teamsImpTournament';
+import {
+  type ToernooiTelMethode,
+  berekenButlerToernooiStand,
+  berekenButlerVoorSpel,
+  haalZaalScoresUitBord,
+  formatDatumScore,
+  formatButlerImp,
+} from '../../engine/butlerScoring';
+import { t } from '../../i18n';
 
 export interface TournamentTrainingProps {
   tournament: HistoricalTournament;
@@ -66,6 +75,7 @@ export interface TournamentTrainingProps {
   initialBoardCount?: number;
   initialStanding?: RollingTournamentStanding;
   initialShowAllAnalyses?: boolean;
+  initialScoringMethod?: ToernooiTelMethode;
   onSelectBoard?: (boardNumber: number) => void;
   onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
@@ -173,6 +183,7 @@ export function TournamentTraining({
   initialBoardCount,
   initialStanding,
   initialShowAllAnalyses = false,
+  initialScoringMethod,
   onSelectBoard,
   onOpenAtGameTable,
   onOpenAtBoardTable,
@@ -238,6 +249,15 @@ export function TournamentTraining({
   // Uitgeklapt spel in het RRS-overzicht ('collapsed' voorkomt automatische uitklap)
   const [expandedRrsBoardNum, setExpandedRrsBoardNum] = useState<number | 'collapsed' | null>(null);
 
+  const defaultScoringMethod = useMemo<ToernooiTelMethode>(() => {
+    if (initialScoringMethod) return initialScoringMethod;
+    if (tournament.scoringType === 'butler') return 'butler';
+    if (isViertallenTournament(tournament)) return 'viertallen';
+    return 'matchpoints';
+  }, [initialScoringMethod, tournament]);
+
+  const [scoringMethod, setScoringMethod] = useState<ToernooiTelMethode>(defaultScoringMethod);
+
   // Als het toernooi wisselt op een gemounte component, reset alle toernooivoortgang en onthulde borden direct
   if (trackedTournamentId !== tournament.id) {
     const freshCount = Math.min(Math.max(1, initialBoardCount ?? 24), tournament.boards.length);
@@ -252,6 +272,14 @@ export function TournamentTraining({
     setManuallyRevealedBoards({});
     setShowAllAnalyses(initialShowAllAnalyses);
     setExpandedRrsBoardNum(null);
+    setScoringMethod(
+      initialScoringMethod ??
+        (tournament.scoringType === 'butler'
+          ? 'butler'
+          : isViertallenTournament(tournament)
+            ? 'viertallen'
+            : 'matchpoints')
+    );
   }
 
   const activeBoardIdx =
@@ -274,9 +302,14 @@ export function TournamentTraining({
 
   const standing = validStandingProp ?? activeInternalStanding;
 
-  const isViertallen = useMemo(() => isViertallenTournament(tournament), [tournament]);
+  const isViertallen = scoringMethod === 'viertallen';
+  const isButler = scoringMethod === 'butler';
   const teamsStanding = useMemo(
     () => berekenTeamsMatchStanding(tournament, standing.results),
+    [tournament, standing.results]
+  );
+  const butlerStanding = useMemo(
+    () => berekenButlerToernooiStand(tournament, standing.results),
     [tournament, standing.results]
   );
 
@@ -408,6 +441,12 @@ export function TournamentTraining({
     return evaluateScoreAgainstFrequency(currentBoard, scoreInput);
   }, [currentBoard, scoreInput]);
 
+  // Evalueer de huidige score volgens Butler-telling t.o.v. de datumscore van het bord
+  const currentBoardButlerEval = useMemo(() => {
+    const zaalScores = haalZaalScoresUitBord(currentBoard);
+    return berekenButlerVoorSpel(scoreInput, zaalScores);
+  }, [currentBoard, scoreInput]);
+
   // Sla behaalde score op in de rolling standing
   const handleSaveResult = () => {
     setStanding((prev) =>
@@ -458,7 +497,59 @@ export function TournamentTraining({
 
   return (
     <div data-testid="toernooi-trainingsmodus" className="space-y-6">
-      {/* Vaste Live Header Banner: Viertallen Team-Scorebord OF Rolling Percentage */}
+      {/* Telmethode-schakelaar: Paren (Matchpoints %), Butler (IMP t.o.v. datumscore), Viertallen (IMP Open/Gesloten) */}
+      <div
+        data-testid="telmethode-schakelaar"
+        className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs flex flex-wrap items-center justify-between gap-3"
+      >
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+          <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+          <span>{t('toernooiTelling.telmethodeLabel')}:</span>
+        </div>
+
+        <div className="inline-flex flex-wrap rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-800 gap-1">
+          <button
+            type="button"
+            data-testid="telmethode-matchpoints-btn"
+            onClick={() => setScoringMethod('matchpoints')}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+              scoringMethod === 'matchpoints'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {t('toernooiTelling.parenMatchpoints')}
+          </button>
+
+          <button
+            type="button"
+            data-testid="telmethode-butler-btn"
+            onClick={() => setScoringMethod('butler')}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+              scoringMethod === 'butler'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {t('toernooiTelling.butlerImp')}
+          </button>
+
+          <button
+            type="button"
+            data-testid="telmethode-viertallen-btn"
+            onClick={() => setScoringMethod('viertallen')}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+              scoringMethod === 'viertallen'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {t('toernooiTelling.viertallenImp')}
+          </button>
+        </div>
+      </div>
+
+      {/* Vaste Live Header Banner: Viertallen Team-Scorebord OF Butler-Scorebord OF Rolling Percentage */}
       {isViertallen ? (
         <div
           data-testid="viertallen-team-scorebord"
@@ -529,6 +620,122 @@ export function TournamentTraining({
                   </div>
                 </>
               )}
+            </div>
+
+            {/* Actieknoppen: Download & Reset */}
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                data-testid="download-bestand-btn"
+                onClick={() => setDownloadModalOpen(true)}
+                className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Bestand</span>
+              </button>
+
+              {standing.playedBoardsCount > 0 && (
+                <button
+                  type="button"
+                  data-testid="reset-toernooistand-btn"
+                  onClick={handleResetAll}
+                  className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs transition-colors border border-slate-700 flex items-center justify-center gap-1 cursor-pointer"
+                  title="Wist alle gespeelde scores van deze sessie"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset Stand</span>
+                </button>
+              )}
+
+              {onCloseTournament && (
+                <button
+                  type="button"
+                  data-testid="sluit-toernooi-btn"
+                  onClick={() => {
+                    if (vereistVoortijdigAfsluitBevestiging(standing)) {
+                      setCloseModalOpen(true);
+                    } else {
+                      onCloseTournament();
+                    }
+                  }}
+                  className="px-3.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-xl text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center justify-center gap-1.5 cursor-pointer"
+                  title="Sluit dit toernooi (ook voortijdig) om een ander toernooi of voorbeeld te laden"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Toernooi afsluiten</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : isButler ? (
+        <div
+          data-testid="butler-scorebord"
+          className="p-6 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl flex flex-wrap items-center justify-between gap-6"
+        >
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Trophy className="w-3.5 h-3.5 text-emerald-400" />
+              <span>{t('toernooiTelling.butlerBadge')}</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              <span>{tournament.title}</span>
+            </h2>
+            <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                Evenement: <strong className="text-white">{tournament.event}</strong>
+              </span>
+              {tournament.date && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Datum: <strong className="text-white">{tournament.date}</strong>
+                  </span>
+                </>
+              )}
+              <span aria-hidden="true">·</span>
+              <span>
+                Totaal spellen: <strong className="text-white">{tournament.numBoards}</strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Live Butler IMP Scorebord Widget */}
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="p-3.5 bg-slate-800/90 border border-slate-700/80 rounded-xl text-center min-w-44 space-y-1">
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+                {t('toernooiTelling.totaalStandImp')}
+              </span>
+              <div
+                data-testid="butler-totaal-imp"
+                className={`text-2xl font-black font-mono ${
+                  butlerStanding.totaalImps > 0
+                    ? 'text-emerald-400'
+                    : butlerStanding.totaalImps < 0
+                    ? 'text-rose-400'
+                    : 'text-slate-200'
+                }`}
+              >
+                {formatButlerImp(butlerStanding.totaalImps)}
+              </div>
+              <div className="text-[11px] font-mono text-slate-300">
+                {t('toernooiTelling.gemiddeldPerSpel', {
+                  gem:
+                    butlerStanding.gemiddeldImpsPerSpel > 0
+                      ? `+${butlerStanding.gemiddeldImpsPerSpel.toFixed(1).replace('.', ',')}`
+                      : butlerStanding.gemiddeldImpsPerSpel.toFixed(1).replace('.', ','),
+                })}
+              </div>
+            </div>
+
+            <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl text-xs space-y-1 min-w-36">
+              <div className="text-slate-400 text-[10px] font-mono uppercase">Voortgang</div>
+              <div className="font-bold text-white">
+                {standing.playedBoardsCount} / {standing.totalBoards} gespeeld
+              </div>
+              <div className="text-slate-400 text-[11px]">
+                {t('toernooiTelling.cumulatiefImpLabel')}: {formatButlerImp(butlerStanding.totaalImps)}
+              </div>
             </div>
 
             {/* Actieknoppen: Download & Reset */}
@@ -926,6 +1133,10 @@ export function TournamentTraining({
                         ? (teamsStanding.boardComparisons[idx]?.imps ?? 0) >= 0
                           ? 'text-emerald-700 dark:text-emerald-400 font-bold'
                           : 'text-rose-600 dark:text-rose-400 font-bold'
+                        : isButler
+                        ? (butlerStanding.boardResults[idx]?.imps ?? 0) >= 0
+                          ? 'text-emerald-700 dark:text-emerald-400 font-bold'
+                          : 'text-rose-600 dark:text-rose-400 font-bold'
                         : playRes.matchpointPctNs >= 50
                         ? 'text-emerald-700 dark:text-emerald-400 font-bold'
                         : 'text-amber-700 dark:text-amber-400 font-bold'
@@ -935,9 +1146,20 @@ export function TournamentTraining({
                   {isPlayed
                     ? isViertallen
                       ? `${(teamsStanding.boardComparisons[idx]?.imps ?? 0) >= 0 ? '+' : ''}${teamsStanding.boardComparisons[idx]?.imps ?? 0} IMP`
+                      : isButler
+                      ? formatButlerImp(butlerStanding.boardResults[idx]?.imps ?? 0)
                       : `${playRes.matchpointPctNs.toFixed(1).replace('.', ',')}%`
                     : 'Open'}
                 </span>
+                {isPlayed && isButler && (
+                  <span
+                    className={`text-[9px] font-mono ${
+                      isSelected ? 'text-emerald-200' : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {formatDatumScore(butlerStanding.boardResults[idx]?.datumScore ?? 0)}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -1059,6 +1281,130 @@ export function TournamentTraining({
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Jouw uitslag</span>
                             </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Butler Spellenlijst & Datumscore Vergelijkingstabel */}
+      {isButler && (
+        <div
+          data-testid="butler-spellenlijst-tabel"
+          className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <span>{t('toernooiTelling.butlerTabelTitel')}</span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {t('toernooiTelling.butlerTabelSubtitel')}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-mono">
+              <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
+                {t('toernooiTelling.cumulatiefImpLabel')}: {formatButlerImp(butlerStanding.totaalImps)}
+              </span>
+            </div>
+          </div>
+
+          <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 overflow-x-auto">
+            <table className="w-full text-center text-xs border-collapse">
+              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
+                <tr>
+                  <th className="py-2.5 px-3 text-left">{t('toernooiTelling.kolomSpel')}</th>
+                  <th className="py-2.5 px-3">{t('toernooiTelling.kolomJouwResultaat')}</th>
+                  <th className="py-2.5 px-3">{t('toernooiTelling.kolomDatumscore')}</th>
+                  <th className="py-2.5 px-3">{t('toernooiTelling.kolomVerschil')}</th>
+                  <th className="py-2.5 px-3">{t('toernooiTelling.kolomImpSaldo')}</th>
+                  <th className="py-2.5 px-3">{t('toernooiTelling.kolomCumulatief')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+                {butlerStanding.boardResults.filter((r) => r.isPlayedByUser).length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="py-8 px-4 text-center text-slate-500 dark:text-slate-400 font-sans"
+                    >
+                      <div className="flex flex-col items-center justify-center gap-1.5">
+                        <BarChart3 className="w-6 h-6 text-slate-400 dark:text-slate-500 mb-1" />
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                          {t('toernooiTelling.nogGeenSpellenVoltooid')}
+                        </span>
+                        <span className="text-xs">
+                          {t('toernooiTelling.speelBordVoorButlerUitleg')}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  butlerStanding.boardResults
+                    .filter((r) => r.isPlayedByUser)
+                    .map((row) => {
+                      const boardIdx = visibleBoards.findIndex((b) => b.boardNumber === row.boardNumber);
+                      const isSelected = boardIdx === activeBoardIdx;
+                      const isPositive = row.imps > 0;
+                      const isNegative = row.imps < 0;
+                      const impBadgeClass = isPositive
+                        ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 font-bold'
+                        : isNegative
+                        ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-700 font-bold'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 font-medium';
+
+                      return (
+                        <tr
+                          key={row.boardNumber}
+                          data-testid={`butler-bord-rij-${row.boardNumber}`}
+                          onClick={() => {
+                            if (boardIdx >= 0) handleSelectBoard(boardIdx);
+                          }}
+                          className={`hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors ${
+                            isSelected ? 'bg-emerald-50/60 dark:bg-emerald-950/30' : ''
+                          }`}
+                        >
+                          <td className="py-2.5 px-3 text-left font-sans font-bold text-slate-900 dark:text-slate-100">
+                            Bord {row.boardNumber}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="font-semibold text-slate-900 dark:text-slate-100">
+                              <span>{row.contract ?? '-'}</span>
+                              {row.declarer ? <span className="ml-1 text-slate-500">({row.declarer})</span> : null}
+                              <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-1">
+                                ({row.eigenScoreNs !== undefined && row.eigenScoreNs !== null ? (row.eigenScoreNs >= 0 ? `+${row.eigenScoreNs}` : row.eigenScoreNs) : '-'})
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">
+                            {formatDatumScore(row.datumScore)}
+                          </td>
+                          <td className="py-2.5 px-3 font-bold">
+                            <span
+                              className={
+                                row.verschil > 0
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : row.verschil < 0
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-slate-600 dark:text-slate-400'
+                              }
+                            >
+                              {row.verschil > 0 ? `+${row.verschil}` : row.verschil}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className={`inline-block px-2.5 py-1 rounded-lg border text-xs font-mono ${impBadgeClass}`}>
+                              {formatButlerImp(row.imps)}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-200">
+                            {formatButlerImp(row.cumulatiefImps)}
                           </td>
                         </tr>
                       );
@@ -1578,7 +1924,9 @@ export function TournamentTraining({
                       <Award className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                       <div>
                         <div className="text-base font-bold font-mono text-emerald-950 dark:text-emerald-100">
-                          {freqResult.matchpointPctNs.toFixed(1).replace('.', ',')}% NS
+                          {isButler
+                            ? `${formatButlerImp(currentBoardButlerEval.imps)} (${formatDatumScore(currentBoardButlerEval.datumScore)})`
+                            : `${freqResult.matchpointPctNs.toFixed(1).replace('.', ',')}% NS`}
                         </div>
                         <div className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
                           {freqResult.rankSummary}

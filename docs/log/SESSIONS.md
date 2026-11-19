@@ -203,5 +203,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 183 | Opdracht 183 — Developer Trace-Switch & Biedmotor-Inspector (BiddingTrace) | bidding-ai | 4 | – |
 | 184 | Opdracht 184 — Fix DDS-Uitkomer tijdens Afspel & Chronologische Slagvolgorde in PBN-Export | play-ai-dds | 5 | – |
 | 185 | Opdracht 185 — Duplimate .dlm-Parser & Importer Implementeren | import-export | 5 | – |
+| 186 | Opdracht 186 — Butler-Telling (Datumscore & IMP-Uitslag) Herstellen en Zichtbaar Maken in Toernooien | tournaments | 5 | – |
 <!-- END GENERATED SESSIONS -->
 
