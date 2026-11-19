@@ -62,8 +62,10 @@ import { exportCompletedGameNaarPbn } from '../engine/pbn';
 import type { CompletedGame, SpelerWindrichting } from '../types/gameHistory';
 import {
   berekenAnalyseDdsSlagenStatus,
+  controleerDdsVerdedigerInvariant,
   evalueerSpeelbareKaartenMetDds,
   type DdsKaartEvaluatie,
+  type DdsVerdedigerInvariantResultaat,
   type GespeeldeSlagKaart,
 } from '../engine/ddsCardEvaluation';
 import {
@@ -721,6 +723,77 @@ export function BoardTable({
     spelerAanZet,
   ]);
 
+  const ddsInvariantResultaat = useMemo<DdsVerdedigerInvariantResultaat | null>(() => {
+    if (
+      !devBiddingTraceEnabled ||
+      !activeGame ||
+      activeGame.isRondgepast ||
+      !activeGame.contract ||
+      !ddsSlagenStatus ||
+      currentReplayStep <= 0
+    ) {
+      return null;
+    }
+    const vorigeMove = fullReplaySequence[currentReplayStep - 1];
+    if (!vorigeMove) return null;
+
+    try {
+      const prevState = reconstructReplayState({
+        initialDeal: actieveDeal,
+        sequence: fullReplaySequence,
+        step: currentReplayStep - 1,
+        troef: contractMeta.troefDenom,
+        openingLeader,
+        declarer: contractMeta.declarerKey,
+      });
+      const prevDdsStatus = berekenAnalyseDdsSlagenStatus({
+        actieveDeal,
+        displayDeal: prevState.resterendeHanden,
+        troef: contractMeta.troefDenom,
+        declarer: contractMeta.declarerKey,
+        contractLevel: contractMeta.contractLevel,
+        reedsBehaaldLeider: prevState.slagenBehaaldLeider,
+        reedsBehaaldVerdediging: prevState.slagenBehaaldVerdediging,
+        currentTrickCards:
+          prevState.huidigeSlagKaarten.length === 4
+            ? []
+            : prevState.huidigeSlagKaarten,
+        leadKleur: prevState.leadKleurForNextPlay,
+        spelerAanZet: prevState.spelerAanZet,
+      });
+
+      return controleerDdsVerdedigerInvariant({
+        vorigeTotaalLeider: prevDdsStatus.totaalVerwachtLeider,
+        nieuweTotaalLeider: ddsSlagenStatus.totaalVerwachtLeider,
+        gespeeldeSpeler: vorigeMove.speler,
+        declarer: contractMeta.declarerKey,
+        isDevMode: true,
+        throwOnViolation: false,
+      });
+    } catch {
+      return null;
+    }
+  }, [
+    devBiddingTraceEnabled,
+    activeGame,
+    ddsSlagenStatus,
+    currentReplayStep,
+    fullReplaySequence,
+    actieveDeal,
+    contractMeta,
+    openingLeader,
+  ]);
+
+  useEffect(() => {
+    if (
+      ddsInvariantResultaat &&
+      !ddsInvariantResultaat.isGeldig &&
+      ddsInvariantResultaat.foutmelding
+    ) {
+      console.error(`[DDS-Invariant] ${ddsInvariantResultaat.foutmelding}`);
+    }
+  }, [ddsInvariantResultaat]);
+
   const kaartEvaluatiesPerSpeler = useMemo<
     Record<Speler, Record<string, DdsKaartEvaluatie>>
   >(() => {
@@ -1058,6 +1131,17 @@ export function BoardTable({
                       {ddsSlagenStatus.contractResultaatLabel}
                     </span>
                   )}
+                  {devBiddingTraceEnabled &&
+                    ddsInvariantResultaat &&
+                    !ddsInvariantResultaat.isGeldig && (
+                      <span
+                        data-testid="dds-invariant-waarschuwing"
+                        role="alert"
+                        className="w-full font-mono text-xs font-semibold text-rose-700 dark:text-rose-400"
+                      >
+                        {ddsInvariantResultaat.foutmelding}
+                      </span>
+                    )}
                 </div>
               )}
             </div>

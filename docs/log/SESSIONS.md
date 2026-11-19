@@ -201,5 +201,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 181 | Opdracht 181 — RRS-Aanbevelingen (Biedverloop, Uitkomst & Max Resultaat) in Toernooioverzicht | tournaments | 8 | – |
 | 182 | Opdracht 182 — Bescheiden Ko-fi Steunknop & Credits/Bronvermeldingen Toevoegen | ui | 4 | – |
 | 183 | Opdracht 183 — Developer Trace-Switch & Biedmotor-Inspector (BiddingTrace) | bidding-ai | 4 | – |
+| 184 | Opdracht 184 — Fix DDS-Uitkomer tijdens Afspel & Chronologische Slagvolgorde in PBN-Export | play-ai-dds | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

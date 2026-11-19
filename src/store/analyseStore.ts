@@ -494,6 +494,7 @@ export function applyReplayVariantMove(
     reedsBehaaldVerdediging: stateBefore.slagenBehaaldVerdediging,
     currentTrickCards: openTrickBefore,
     leadKleur,
+    spelerAanZet: stateBefore.spelerAanZet,
   });
 
   const ddsEval = evalueerSpeelbareKaartenMetDds({

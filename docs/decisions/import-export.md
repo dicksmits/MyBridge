@@ -93,5 +93,11 @@ Status: actief
 Bron: sessie 180
 Besluit: De persistente `localStorage`-opslag bewaart gecompacteerde biedingen (met behoud van `alert`, `uitleg` en `herkomst`) en slagen zonder zware tussentijdse kandidaat-arrays, begrensd op maximaal 100 spellen (FIFO).
 Reden: voorkomt overschrijding van het browseropslagquotum terwijl volledige replay en PBN-/debug-export behouden blijven.
+
+### IMP-S184-1
+Status: actief
+Bron: sessie 184
+Besluit: `exportCompletedGameNaarPbn` roteert alle slagen met de klok mee vanaf de daadwerkelijke slaguitkomer en leidt `[Play "..."]` af van slag 1.
+Reden: garandeert PBN-standaardconformiteit ook wanneer historische slagrecords in vaste stoelvolgorde (`N/O/Z/W`) zijn opgeslagen.
 <!-- END GENERATED DECISIONS -->
 

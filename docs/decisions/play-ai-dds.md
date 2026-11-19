@@ -229,5 +229,17 @@ Status: actief
 Bron: sessie 168
 Besluit: Bij een zichtbare honneurreeks in dummy (`V-B-10`, `H-V-x`, `B-10-9`) wacht de 2e hand met `DEF_COVER_HONOR_WITH_HONOR` tot de laatste honneur uit de reeks wordt gespeeld.
 Reden: te vroeg dekken op de eerste honneur maakt dummy's overige honneurs gratis hoog.
+
+### PLAY-S184-1
+Status: actief
+Bron: sessie 184
+Besluit: `berekenAnalyseDdsSlagenStatus` rekent altijd het maximum aantal slagen voor de leider en leidt bij `currentTrickCards.length === 4` de nieuwe uitkomer via `bepaalSlagWinnaarVoorDds` (Law 44E/44F/44G) af.
+Reden: voorkomt dat na een voltooide slag de leider of vorige speler per abuis als `nextToPlay` aan de DDS wordt doorgegeven.
+
+### PLAY-S184-2
+Status: actief
+Bron: sessie 184
+Besluit: `controleerDdsVerdedigerInvariant` is als pure engine-functie met `throwOnViolation`-optie gebouwd en rapporteert in `BoardTable.tsx` uitsluitend wanneer `devBiddingTraceEnabled` actief is.
+Reden: biedt strikte regressiebewaking tijdens testen en debuggen zonder de gewone gebruikersinterface te verstoren of te laten crashen.
 <!-- END GENERATED DECISIONS -->
 

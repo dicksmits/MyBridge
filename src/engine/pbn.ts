@@ -1120,15 +1120,84 @@ export function exportCompletedGameNaarPbn(game: CompletedGame): string {
   }
 
   if (game.slagen && game.slagen.length > 0) {
-    const firstTrickLeader = game.slagen[0].kaarten[0]?.speler;
-    const leaderPbn = spelerNaarPbnRichting(firstTrickLeader);
+    // Law 44A: Lead to a Trick (speler links van de leider komt uit op slag 1)
+    // Law 44G: Lead to Next Trick (winnaar van de vorige slag komt uit op de volgende slag)
+    const nlVolgorde = ['Noord', 'Oost', 'Zuid', 'West'] as const;
+    type NlRichting = (typeof nlVolgorde)[number];
+
+    const normaliseerNl = (speler?: string | null): NlRichting | null => {
+      if (!speler) return null;
+      const lower = speler.toLowerCase();
+      if (lower === 'noord' || lower === 'north' || lower === 'n') return 'Noord';
+      if (lower === 'oost' || lower === 'east' || lower === 'e' || lower === 'o') return 'Oost';
+      if (lower === 'zuid' || lower === 'south' || lower === 's' || lower === 'z') return 'Zuid';
+      if (lower === 'west' || lower === 'w') return 'West';
+      return null;
+    };
+
+    const bepaalOpeningsuitkomerNl = (): NlRichting | null => {
+      const leiderNl =
+        normaliseerNl(game.leider) ?? normaliseerNl(game.contract?.declarer);
+      if (leiderNl) {
+        return nlVolgorde[(nlVolgorde.indexOf(leiderNl) + 1) % 4];
+      }
+      return (
+        normaliseerNl(game.slagen[0]?.uitkomst) ??
+        normaliseerNl(game.slagen[0]?.kaarten?.[0]?.speler)
+      );
+    };
+
+    const openingsUitkomer = bepaalOpeningsuitkomerNl();
+    const eersteSlag = game.slagen[0];
+    const firstTrickLeader =
+      normaliseerNl(eersteSlag.uitkomst) ??
+      openingsUitkomer ??
+      normaliseerNl(eersteSlag.kaarten[0]?.speler);
+    const leaderPbn = spelerNaarPbnRichting(firstTrickLeader ?? undefined);
 
     const lines: string[] = [];
-    for (const trick of game.slagen) {
-      if (trick.kaarten && trick.kaarten.length > 0) {
-        const trickCardsFormatted = trick.kaarten.map((c) => formatKaartNaarPbn(c.kaart)).join(' ');
-        lines.push(trickCardsFormatted);
+    for (let tIdx = 0; tIdx < game.slagen.length; tIdx++) {
+      const trick = game.slagen[tIdx];
+      if (!trick.kaarten || trick.kaarten.length === 0) continue;
+
+      const vorigeSlag = tIdx > 0 ? game.slagen[tIdx - 1] : undefined;
+      const trickLeader =
+        normaliseerNl(trick.uitkomst) ??
+        (tIdx === 0 ? openingsUitkomer : normaliseerNl(vorigeSlag?.winnaar)) ??
+        normaliseerNl(trick.kaarten[0]?.speler);
+
+      let geordendeKaarten = trick.kaarten;
+      if (trickLeader) {
+        const startIdx = nlVolgorde.indexOf(trickLeader);
+        const verwachteVolgorde: NlRichting[] = [
+          nlVolgorde[startIdx],
+          nlVolgorde[(startIdx + 1) % 4],
+          nlVolgorde[(startIdx + 2) % 4],
+          nlVolgorde[(startIdx + 3) % 4],
+        ];
+        const gebruikt = new Set<number>();
+        const geroteerd: typeof trick.kaarten = [];
+        for (const richting of verwachteVolgorde) {
+          const matchIdx = trick.kaarten.findIndex(
+            (c, idx) => !gebruikt.has(idx) && normaliseerNl(c.speler) === richting
+          );
+          if (matchIdx >= 0) {
+            gebruikt.add(matchIdx);
+            geroteerd.push(trick.kaarten[matchIdx]);
+          }
+        }
+        for (let i = 0; i < trick.kaarten.length; i++) {
+          if (!gebruikt.has(i)) {
+            geroteerd.push(trick.kaarten[i]);
+          }
+        }
+        geordendeKaarten = geroteerd;
       }
+
+      const trickCardsFormatted = geordendeKaarten
+        .map((c) => formatKaartNaarPbn(c.kaart))
+        .join(' ');
+      lines.push(trickCardsFormatted);
     }
 
     spelState.play = {

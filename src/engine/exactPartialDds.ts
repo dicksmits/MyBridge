@@ -448,7 +448,11 @@ function solveNode(
     }
   }
 
-  let bestVal = isNs ? -1 : 99;
+  if (moveEnd === baseIdx) {
+    return 0;
+  }
+
+  let bestVal = isNs ? -1 : remTricks + 1;
   const nextPlayer = (curPlayer + 1) & 3;
   const nextDepth = depth + 1;
 
@@ -664,13 +668,14 @@ function losOpMetBinarySearch(
       mid
     );
     if (st.aborted) return null;
-    if (val >= mid) {
-      lo = Math.max(mid, val);
+    const clampedVal = Math.max(0, Math.min(remTricks, val));
+    if (clampedVal >= mid) {
+      lo = Math.max(mid, clampedVal);
     } else {
-      hi = Math.min(mid - 1, val);
+      hi = Math.min(mid - 1, clampedVal);
     }
   }
-  return lo;
+  return Math.max(0, Math.min(remTricks, lo));
 }
 
 /**
@@ -695,6 +700,17 @@ export function berekenExactePartieleDds(
   const remTricks = deal[aanZet]?.length ?? 0;
   if (remTricks === 0) {
     return { nsSlagen: 0, ewSlagen: 0, resterendeSlagen: 0, nodesBezocht: 0 };
+  }
+
+  const gespeeldInSlag = new Set(huidigeSlag.map((s) => s.speler));
+  if (gespeeldInSlag.has(aanZet)) {
+    return null;
+  }
+  for (const sp of ['north', 'east', 'south', 'west'] as const) {
+    const verwacht = gespeeldInSlag.has(sp) ? remTricks - 1 : remTricks;
+    if ((deal[sp]?.length ?? 0) !== verwacht) {
+      return null;
+    }
   }
 
   const masks = bouwInitieleMasks(deal);

@@ -700,18 +700,54 @@ function berekenVerdedigersTopSlagenTroef(
   const dummyHand = deal[partnerMap[leider]];
   const defCards = [...deal[lho], ...deal[rho]];
 
-  // 1. Onontkoombare troefverliezers vanaf het Aas
+  // 1. Onontkoombare troefverliezers (tophonneurs vanaf Aas en gedekte troeflengte bij één verdediger)
+  const lhoTrumps = deal[lho].filter((c) => c.kleur === troef);
+  const rhoTrumps = deal[rho].filter((c) => c.kleur === troef);
   const defTrumpRanks = new Set(
     defCards
       .filter((c) => c.kleur === troef)
       .map((c) => normaliseerRangTeken(c.rang))
   );
+  const declDummyTrumpRanks = new Set(
+    [...declHand, ...dummyHand]
+      .filter((c) => c.kleur === troef)
+      .map((c) => normaliseerRangTeken(c.rang))
+  );
+  const maxDeclSideTrumpLen = Math.max(
+    declHand.filter((c) => c.kleur === troef).length,
+    dummyHand.filter((c) => c.kleur === troef).length
+  );
+
   let troefVerliezers = 0;
   for (const rank of ['A', 'K', 'Q']) {
     if (defTrumpRanks.has(rank)) {
       troefVerliezers += 1;
     } else {
       break;
+    }
+  }
+
+  if (troefVerliezers === 0) {
+    if (
+      defTrumpRanks.has('K') &&
+      defTrumpRanks.has('Q') &&
+      Math.max(lhoTrumps.length, rhoTrumps.length) >= 2
+    ) {
+      troefVerliezers = 1;
+    } else if (!declDummyTrumpRanks.has('Q') && !declDummyTrumpRanks.has('J')) {
+      for (const defHandTrumps of [lhoTrumps, rhoTrumps]) {
+        const ranks = new Set(defHandTrumps.map((c) => normaliseerRangTeken(c.rang)));
+        if (
+          ranks.has('Q') &&
+          ranks.has('J') &&
+          defHandTrumps.length >= 5 &&
+          maxDeclSideTrumpLen <= 4
+        ) {
+          troefVerliezers = Math.max(troefVerliezers, 2);
+        } else if (ranks.has('Q') && defHandTrumps.length >= 3) {
+          troefVerliezers = Math.max(troefVerliezers, 1);
+        }
+      }
     }
   }
 
@@ -737,9 +773,11 @@ function berekenVerdedigersTopSlagenTroef(
         .filter((c) => c.kleur === suit)
         .map((c) => normaliseerRangTeken(c.rang))
     );
-    const declDummyRanks = new Set(
-      [...declSuit, ...dummySuit].map((c) => normaliseerRangTeken(c.rang))
-    );
+    const declRanks = new Set(declSuit.map((c) => normaliseerRangTeken(c.rang)));
+    const dummyRanks = new Set(dummySuit.map((c) => normaliseerRangTeken(c.rang)));
+    const declDummyRanks = new Set([...declRanks, ...dummyRanks]);
+    const rhoSuit = deal[rho].filter((c) => c.kleur === suit);
+    const rhoSuitRanks = new Set(rhoSuit.map((c) => normaliseerRangTeken(c.rang)));
 
     if (defSuitRanks.has('A')) {
       bijKleurVerliezers += 1;
@@ -755,6 +793,19 @@ function berekenVerdedigersTopSlagenTroef(
       defSuitRanks.has('Q') &&
       troefVerliezers > 0
     ) {
+      bijKleurVerliezers += 1;
+    } else if (
+      minLen >= 2 &&
+      declDummyRanks.has('A') &&
+      !declDummyRanks.has('K') &&
+      !declDummyRanks.has('J') &&
+      !declRanks.has('Q') &&
+      dummyRanks.has('Q') &&
+      rhoSuitRanks.has('K') &&
+      rhoSuit.length >= 2 &&
+      troefVerliezers > 0
+    ) {
+      // Kx achter dummy's Qxx zonder J bij leider/dummy is onontkoombaar indien verdediging entree heeft
       bijKleurVerliezers += 1;
     }
   }

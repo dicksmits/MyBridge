@@ -163,6 +163,87 @@ function isZelfdeKaart(a: Kaart, b: Kaart): boolean {
 }
 
 /**
+ * Bepaalt de winnaar van een voltooide of lopende slag conform WBF Laws of Duplicate Bridge 2017.
+ */
+// Law 44E (Tricks Containing Trumps) & Law 44F (Tricks Not Containing Trumps) & Law 44G (Lead to Next Trick)
+export function bepaalSlagWinnaarVoorDds(
+  slag: readonly GespeeldeSlagKaart[],
+  troef: Denominatie
+): Speler | undefined {
+  if (slag.length === 0) return undefined;
+  const effLead = slag[0].kaart.kleur;
+  let winnaar = slag[0].speler;
+  let winnendeKaart = slag[0].kaart;
+
+  for (let i = 1; i < slag.length; i++) {
+    if (isKaartHoger(slag[i].kaart, winnendeKaart, effLead, troef)) {
+      winnendeKaart = slag[i].kaart;
+      winnaar = slag[i].speler;
+    }
+  }
+
+  return winnaar;
+}
+
+export interface DdsVerdedigerInvariantCheckOpties {
+  vorigeTotaalLeider: number;
+  nieuweTotaalLeider: number;
+  gespeeldeSpeler: Speler;
+  declarer: Speler;
+  isDevMode?: boolean;
+  throwOnViolation?: boolean;
+}
+
+export interface DdsVerdedigerInvariantResultaat {
+  isGeldig: boolean;
+  isVerdedigerZet: boolean;
+  delta: number;
+  foutmelding: string | null;
+}
+
+/**
+ * Controleert de Double Dummy monotoniciteits-invariant in debug-/developer-modus:
+ * na een zet van een tegenspeler mag het optimale aantal slagen voor de leider nooit dalen
+ * (het kan alleen gelijk blijven of stijgen bij een fout van de tegenspeler).
+ */
+export function controleerDdsVerdedigerInvariant(
+  opties: DdsVerdedigerInvariantCheckOpties
+): DdsVerdedigerInvariantResultaat {
+  const {
+    vorigeTotaalLeider,
+    nieuweTotaalLeider,
+    gespeeldeSpeler,
+    declarer,
+    isDevMode = false,
+    throwOnViolation = false,
+  } = opties;
+
+  const isVerdedigerZet = !isZelfdePartij(gespeeldeSpeler, declarer);
+  const delta = nieuweTotaalLeider - vorigeTotaalLeider;
+
+  if (isVerdedigerZet && delta < 0) {
+    const spelerNl = SPELER_TO_NL[gespeeldeSpeler];
+    const foutmelding = `DDS-invariant geschonden na zet van tegenspeler ${spelerNl}: leider-verwachting daalde van ${vorigeTotaalLeider} naar ${nieuweTotaalLeider} (${delta}).`;
+    if (isDevMode && throwOnViolation) {
+      throw new Error(foutmelding);
+    }
+    return {
+      isGeldig: false,
+      isVerdedigerZet: true,
+      delta,
+      foutmelding,
+    };
+  }
+
+  return {
+    isGeldig: true,
+    isVerdedigerZet,
+    delta,
+    foutmelding: null,
+  };
+}
+
+/**
  * Herstelt de handverdeling aan het begin van de huidige slag door reeds gespeelde
  * kaarten in de lopende slag terug te plaatsen bij hun eigenaar (indien nog niet aanwezig).
  */
@@ -314,6 +395,45 @@ function berekenSlagStartDdsBaseline(
         }
       }
 
+      if (zekereVerdedigingsSlagenOpRest === 0) {
+        const defSpelers = SPELER_VOLGORDE.filter(
+          (sp) => !isZelfdePartij(sp, declarer)
+        );
+        const declDummyTroeven = [
+          ...slagStartDeal[declarer],
+          ...slagStartDeal[partner],
+        ].filter((k) => k.kleur === troef);
+        const declDummyWaarden = new Set(
+          declDummyTroeven.map((k) => getRangWaarde(k.rang))
+        );
+        const maxDeclSideLen = Math.max(
+          slagStartDeal[declarer].filter((k) => k.kleur === troef).length,
+          slagStartDeal[partner].filter((k) => k.kleur === troef).length
+        );
+        if (!declDummyWaarden.has(12) && !declDummyWaarden.has(11)) {
+          for (const defSp of defSpelers) {
+            const defTr = slagStartDeal[defSp].filter((k) => k.kleur === troef);
+            const defWaarden = new Set(defTr.map((k) => getRangWaarde(k.rang)));
+            if (
+              defWaarden.has(12) &&
+              defWaarden.has(11) &&
+              defTr.length >= 5 &&
+              maxDeclSideLen <= 4
+            ) {
+              zekereVerdedigingsSlagenOpRest = Math.max(
+                zekereVerdedigingsSlagenOpRest,
+                2
+              );
+            } else if (defWaarden.has(12) && defTr.length >= 3) {
+              zekereVerdedigingsSlagenOpRest = Math.max(
+                zekereVerdedigingsSlagenOpRest,
+                1
+              );
+            }
+          }
+        }
+      }
+
       // 2. Bijkleuren waarin noch leider noch dummy een renonce heeft:
       // Eerst controleren of de verdediging een onontkoombare entree heeft (toptroef of bijkleur-Aas).
       const heeftBijkleurAasEntree = kleuren.some((kl) => {
@@ -449,13 +569,20 @@ export function berekenAnalyseDdsSlagenStatus(
   if (resterendeSlagen === 0) {
     nogTeGaanDds = 0;
   } else {
+    // Law 44G: Bij een voltooide 4-kaarts slag is altijd de slagwinnaar aan zet voor de volgende slag
+    // Law 44A/44C: Op slag 1 is de openingsuitkomer (links van de leider) aan zet
     const actieveSlag = currentTrickCards.length === 4 ? [] : currentTrickCards;
     const effAanZet: Speler | undefined =
-      actieveSlag.length > 0
-        ? SPELER_VOLGORDE[
-            (SPELER_VOLGORDE.indexOf(actieveSlag[actieveSlag.length - 1].speler) + 1) % 4
-          ]
-        : spelerAanZet;
+      currentTrickCards.length === 4
+        ? bepaalSlagWinnaarVoorDds(currentTrickCards, troef)
+        : actieveSlag.length > 0
+          ? SPELER_VOLGORDE[
+              (SPELER_VOLGORDE.indexOf(actieveSlag[actieveSlag.length - 1].speler) + 1) % 4
+            ]
+          : spelerAanZet ??
+            (completedTricks === 0
+              ? SPELER_VOLGORDE[(SPELER_VOLGORDE.indexOf(declarer) + 1) % 4]
+              : undefined);
 
     let exactGevonden = false;
     if (
@@ -468,7 +595,7 @@ export function berekenAnalyseDdsSlagenStatus(
         troef,
         aanZet: effAanZet,
         huidigeSlag: actieveSlag,
-        maxNodes: resterendeSlagen <= 8 ? 250_000 : 120_000,
+        maxNodes: resterendeSlagen <= 8 ? 250_000 : 180_000,
       });
       if (exactRes !== null) {
         const declarerIsNs = declarer === 'north' || declarer === 'south';
