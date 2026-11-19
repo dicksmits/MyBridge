@@ -14,10 +14,12 @@ import type { BiddingTrace } from '../../engine/bridge/tracing';
 import { kiesBiedingMetTrace } from '../../engine/bridge/tracing';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
 import { BiddingInspector } from './BiddingInspector';
+import { BiddingTracePanel } from './BiddingTracePanel';
 import { HandComposer, type ComposerSessionPayload } from './HandComposer';
 import { HandHistoryView } from './HandHistoryView';
 import { BoardTable } from '../BoardTable';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
+import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 import type { WerkplaatsSpel } from '../../engine/composer/pbnWorkshop';
 import {
   handHistoryRecordToCompletedGame,
@@ -84,6 +86,7 @@ export function AnalyseAndComposerView({
 
   const [geselecteerdeBodIndex, setGeselecteerdeBodIndex] = useState<number>(0);
   const [isInspectorModalOpen, setIsInspectorModalOpen] = useState<boolean>(false);
+  const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
   const [composedInspectie, setComposedInspectie] = useState<ComposedInspectieData | null>(
     initialComposedInspectie
   );
@@ -408,6 +411,15 @@ export function AnalyseAndComposerView({
               Nog geen biedingen geregistreerd. Speel een bord aan tafel of stel een spel samen in de Handwerkplaats &amp; PBN-Editor om het biedverloop te inspecteren.
             </div>
           )}
+
+          {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer devBiddingTraceEnabled aan staat) */}
+          <BiddingTracePanel
+            enabled={devBiddingTraceEnabled}
+            trace={actieveTrace}
+            bids={actieveBiedingen}
+            selectedIndex={geselecteerdeBodIndex}
+            onSelectBidIndex={setGeselecteerdeBodIndex}
+          />
 
           {/* Modal BiddingInspector (indien geopend) */}
           <BiddingInspector

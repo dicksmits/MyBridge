@@ -561,6 +561,12 @@ Status: actief
 Bron: sessie 182
 Besluit: De URL en zichtbaarheid lopen centraal via `KOFI_SUPPORT_URL` en `isSupportLinkEnabled` in `src/config/support.ts`, zodat uitschakelen of wijzigen zonder UI-aanpassing mogelijk is.
 Reden: scheiding van configuratie en presentatie.
+
+### UI-S183-1
+Status: actief
+Bron: sessie 183
+Besluit: `BiddingTracePanel` wordt uitsluitend gerenderd wanneer `devBiddingTraceEnabled` actief is (`localStorage` of `?dev=1`).
+Reden: de gebruikersinterface blijft voor gewone spelers volledig ongewijzigd.
 <!-- END GENERATED DECISIONS -->
 
 

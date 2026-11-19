@@ -388,10 +388,19 @@ export interface BiedSysteem {
 
 export type BiedSysteemProfiel = BiedSysteem;
 
+export interface GecontroleerdeJsonRegel {
+  regel: BiedRegel;
+  status: 'MATCHED' | 'REJECTED';
+  matched: boolean;
+  score: number;
+  rejectionReason?: string;
+}
+
 export interface BiedBeslissingResultaat {
   bod: string;
   gekozenRegel?: BiedRegel;
   kandidaatRegels: Array<{ regel: BiedRegel; score: number }>;
+  gecontroleerdeRegels?: GecontroleerdeJsonRegel[];
   reden: string;
   trace?: unknown;
 }

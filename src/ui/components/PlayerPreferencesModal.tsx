@@ -1,5 +1,9 @@
 import { useState, type ReactElement } from 'react';
-import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search, Radio, Sun, Moon, Monitor } from 'lucide-react';
+import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search, Radio, Sun, Moon, Monitor, Terminal } from 'lucide-react';
+import {
+  isDevBiddingTraceEnabled,
+  setDevBiddingTraceEnabled,
+} from '../../utils/devMode';
 import {
   type PlayerPreferences,
   type SorteerOptie,
@@ -64,8 +68,12 @@ export function PlayerPreferencesModal({
   const [theme, setTheme] = useState<ThemeOptie>(
     preferences.theme ?? 'system'
   );
+  const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() =>
+    isDevBiddingTraceEnabled()
+  );
 
   const handleSave = () => {
+    setDevBiddingTraceEnabled(devTraceEnabled);
     onSave({
       ...preferences,
       sorteervolgorde,
@@ -698,6 +706,42 @@ export function PlayerPreferencesModal({
                 </div>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-1 leading-tight">
                   Volledige rule hierarchy, triggers &amp; afwijzingen
+                </span>
+              </button>
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={devTraceEnabled}
+                data-testid="dev-bidding-trace-toggle"
+                onClick={() => setDevTraceEnabled((prev) => !prev)}
+                className={`w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                  devTraceEnabled
+                    ? 'bg-amber-50/90 dark:bg-amber-950/50 border-amber-500 text-amber-950 dark:text-amber-200 ring-1 ring-amber-500/20'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <Terminal className="w-4 h-4 mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <div>
+                    <div className="text-xs font-bold">
+                      Developer Trace (Biedmotor-Inspector)
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Toont tijdens het bieden en in analyse het gedetailleerde Biedmotor Trace paneel met geëvalueerde en afgewezen regels (ook via ?dev=1).
+                    </div>
+                  </div>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                    devTraceEnabled
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {devTraceEnabled ? 'AAN' : 'UIT'}
                 </span>
               </button>
             </div>

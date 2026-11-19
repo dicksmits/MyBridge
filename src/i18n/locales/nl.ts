@@ -209,6 +209,25 @@ export const nlVertalingen = {
     koVijnRol: 'Bedenker van het .rrs-toernooiformaat en samensteller van het RRS/PBN-toernooiarchief (Roy René / Bridge+).',
     overEnCreditsKnop: 'Over MyBridge & Credits',
   },
+  biddingTrace: {
+    paneelTitel: 'Biedmotor Trace',
+    developerSwitchLabel: 'Developer Trace (Biedmotor-Inspector)',
+    developerSwitchBeschrijving: 'Toon tijdens het bieden en in analyse het gedetailleerde beslispaneel met geëvalueerde en afgewezen biedregels (?dev=1).',
+    developerSwitchAan: 'Developer Trace Aan',
+    developerSwitchUit: 'Developer Trace Uit',
+    kopieerTekstKnop: 'Kopieer Bied-Trace (Tekst)',
+    kopieerJsonKnop: 'Kopieer Bied-Trace (JSON)',
+    gekopieerdMelding: 'Bied-Trace gekopieerd!',
+    geenTraceBeschikbaar: 'Klik op een bod in het biedverloop of plaats een bod om de biedmotor-trace te bekijken.',
+    handEvaluatieTitel: 'Handevaluatie & Context',
+    winnendeRegelTitel: 'Winnende Regel & Metadata',
+    regelsTitel: 'Geëvalueerde Regels & Beslisboom',
+    suggestieMotorTitel: 'Aanbeveling Biedmotor (Suggested Bid)',
+    alleenAfwijzingen: 'Alleen afgewezen',
+    alleRegels: 'Alle regels',
+    uitklappen: 'Uitklappen',
+    inklappen: 'Inklappen',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

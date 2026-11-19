@@ -22,6 +22,7 @@ import {
   formatKaartKortNl,
   type HandHistoryRecord,
 } from '../../utils/handHistory';
+import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 
 export interface HandHistoryViewProps {
   onOpenInAnalysetafel: (record: HandHistoryRecord) => void;
@@ -51,6 +52,7 @@ export function HandHistoryView({
 }: HandHistoryViewProps): ReactElement {
   const persistedRecords = usePersistentHandHistory();
   const records = recordsOverride ?? persistedRecords;
+  const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
 
   const [filterModus, setFilterModus] = useState<'alles' | 'debug'>(initialFilter);
   const [gekopieerdId, setGekopieerdId] = useState<string | null>(null);
@@ -83,7 +85,9 @@ export function HandHistoryView({
   };
 
   const handleKopieerRapport = async (rec: HandHistoryRecord) => {
-    const rapport = formatHandHistoryDebugReport(rec);
+    const rapport = formatHandHistoryDebugReport(rec, {
+      includeBiddingTrace: devBiddingTraceEnabled,
+    });
     setKopieerFoutId(null);
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {

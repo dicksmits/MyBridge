@@ -14,6 +14,8 @@ import {
   type BiedContext,
   type Bieding,
   type BiedSysteemDefinitie,
+  type PartijKwetsbaarheid,
+  type Speler,
 } from '../../types/bidding';
 import {
   Kleur as CardsKleur,
@@ -53,24 +55,38 @@ export type RuleCategory =
   | 'STANDARD'
   | 'CUSTOM_RULE';
 
+export type RuleStatus = 'MATCHED' | 'REJECTED';
+
 export interface ConsideredRule {
   ruleId: string;
   ruleName: string;
   category: RuleCategory;
   matched: boolean;
+  status?: RuleStatus;
   rejectionReason?: string;
   familieId?: string;
   familieNaam?: string;
   isCustomRule?: boolean;
+  priority?: number;
+  bid?: string;
+  alert?: boolean;
+  forcingStatus?: string;
 }
 
 export interface HandEvaluationTrace {
   hcp: number;
+  distributionPoints?: number;
+  totalPoints?: number;
   zarPoints: number;
   distribution: number[]; // [Schoppen, Harten, Ruiten, Klaveren]
   longestSuitLength: number;
   playTricks: number;
   hasStopperInOpponentSuit: boolean;
+}
+
+export interface TraceBiedOpties extends NatuurlijkBiedOpties {
+  dealer?: Speler;
+  kwetsbaarheid?: PartijKwetsbaarheid;
 }
 
 export interface ActiveFamilyTraceInfo {
@@ -79,8 +95,18 @@ export interface ActiveFamilyTraceInfo {
   isCustom: boolean;
 }
 
+export type TraceBiddingPhase =
+  | 'opening'
+  | 'antwoord'
+  | 'herbieding'
+  | 'volgbod'
+  | 'competitief';
+
 export interface BiddingTrace {
   seat: 'North' | 'East' | 'South' | 'West';
+  dealer?: 'North' | 'East' | 'South' | 'West';
+  vulnerability?: 'None' | 'NS' | 'EW' | 'All';
+  biddingPhase?: TraceBiddingPhase;
   systeemId?: string;
   systeemNaam?: string;
   isCustomSysteem?: boolean;
@@ -96,11 +122,16 @@ export interface BiddingTrace {
     familieNaam?: string;
     isCustomRule?: boolean;
     humanExplanation: string;
+    alert?: boolean;
+    forcingStatus?: string;
+    fallbackReason?: string;
   };
   rejectedAlternativeBids: {
     bid: string;
     reason: string;
   }[];
+  isSuggestedBid?: boolean;
+  suggestedBidTrace?: BiddingTrace;
 }
 
 export interface TraceContext {
@@ -357,7 +388,11 @@ export function findOpponentSuit(context: BiedContext): CardsKleur | null {
  * Berekent de hand-evaluatiekenmerken voor de BiddingTrace.
  */
 export function evaluateHandForTrace(hand: Hand, context: BiedContext): HandEvaluationTrace {
-  const hcp = berekenHcp(hand);
+  const beoordeling = evaluerenHand(hand);
+  const hcp = beoordeling.hcp;
+  const distributionPoints =
+    (beoordeling.lengtepunten ?? 0) + (beoordeling.distributiepunten ?? 0);
+  const totalPoints = hcp + distributionPoints;
   const zarPoints = berekenZarPunten(hand);
   const lengtes = berekenKleurlengtes(hand);
   const distribution = [
@@ -384,6 +419,8 @@ export function evaluateHandForTrace(hand: Hand, context: BiedContext): HandEval
 
   return {
     hcp,
+    distributionPoints,
+    totalPoints,
     zarPoints,
     distribution,
     longestSuitLength,
@@ -423,7 +460,7 @@ export function createBiddingTrace(
   hand: Hand,
   context: BiedContext,
   selectedBid: Bieding,
-  opties?: NatuurlijkBiedOpties,
+  opties?: TraceBiedOpties,
   systeem?: string | BiedSysteemDefinitie | BiedSysteem
 ): BiddingTrace {
   const handEval = evaluateHandForTrace(hand, context);
@@ -631,10 +668,12 @@ export function createBiddingTrace(
     });
   }
 
-  // Evalueer ook daadwerkelijke JSON-kandidaatregels uit de samengestelde regelset (basisregels + customRules)
+  // Evalueer ook daadwerkelijke JSON-kandidaatregels én afgewezen regels uit de samengestelde regelset
   const jsonRes =
     hand.length > 0
-      ? bepaalBiedingMetJSON(jsonSysteem, ALLE_BASIS_REGELS, alleFamilies, context, hand)
+      ? bepaalBiedingMetJSON(jsonSysteem, ALLE_BASIS_REGELS, alleFamilies, context, hand, {
+          collectEvaluatedRules: true,
+        })
       : null;
 
   const herkomstRegelId =
@@ -644,25 +683,41 @@ export function createBiddingTrace(
     : null;
   const isTriggeredByCustomRule = Boolean(resolvedHerkomstInfo?.isCustomRule);
 
-  if (jsonRes && jsonRes.kandidaatRegels.length > 0) {
-    for (const kandidaat of jsonRes.kandidaatRegels) {
-      const info = resolveBiddingRuleAndFamilyInfo(kandidaat.regel.id, jsonSysteem);
-      const ruleName =
-        info?.ruleName ??
-        (resolveBiedTekst(kandidaat.regel.naam) || kandidaat.regel.id);
-      const familieNaam = info?.familieNaam ?? kandidaat.regel.familieId;
-      const isCustom = Boolean(info?.isCustomRule);
-      if (!consideredRules.some((r) => r.ruleId === kandidaat.regel.id)) {
-        consideredRules.push({
-          ruleId: kandidaat.regel.id,
-          ruleName,
-          category: isCustom ? 'CUSTOM_RULE' : 'STANDARD',
-          matched: kandidaat.regel.id === herkomstRegelId,
-          familieId: kandidaat.regel.familieId,
-          familieNaam,
-          isCustomRule: isCustom,
-        });
-      }
+  const jsonRegelsVoorTrace =
+    jsonRes?.gecontroleerdeRegels && jsonRes.gecontroleerdeRegels.length > 0
+      ? jsonRes.gecontroleerdeRegels
+      : (jsonRes?.kandidaatRegels ?? []).map((k) => ({
+          regel: k.regel,
+          status: 'MATCHED' as const,
+          matched: true,
+          score: k.score,
+          rejectionReason: undefined,
+        }));
+
+  for (const item of jsonRegelsVoorTrace) {
+    const info = resolveBiddingRuleAndFamilyInfo(item.regel.id, jsonSysteem);
+    const ruleName =
+      info?.ruleName ??
+      (resolveBiedTekst(item.regel.naam) || item.regel.id);
+    const familieNaam = info?.familieNaam ?? item.regel.familieId;
+    const isCustom = Boolean(info?.isCustomRule);
+    const isMatched = item.matched && (item.regel.id === herkomstRegelId || item.status === 'MATCHED');
+    if (!consideredRules.some((r) => r.ruleId === item.regel.id)) {
+      consideredRules.push({
+        ruleId: item.regel.id,
+        ruleName,
+        category: isCustom ? 'CUSTOM_RULE' : 'STANDARD',
+        matched: isMatched,
+        status: isMatched ? 'MATCHED' : 'REJECTED',
+        rejectionReason: item.rejectionReason,
+        familieId: item.regel.familieId,
+        familieNaam,
+        isCustomRule: isCustom,
+        priority: item.score,
+        bid: item.regel.bod,
+        alert: item.regel.alert,
+        forcingStatus: item.regel.forcingStatus,
+      });
     }
   }
 
@@ -672,10 +727,12 @@ export function createBiddingTrace(
     selectedBid.uitleg ??
     resolvedHerkomstInfo?.description ??
     `Bod ${formatBidToString(selectedBid)} gespeeld conform standaardregels.`;
+  let fallbackReason: string | undefined;
 
   if (selectedBid.type === BodType.Pas && !isTriggeredByCustomRule) {
     triggeringRuleId = 'STANDARD_PASS';
     humanExplanation = `Pas: hand bevat onvoldoende punten (${handEval.hcp} HCP) voor een opening of actie.`;
+    fallbackReason = jsonRes?.reden ?? humanExplanation;
     rejectedAlternativeBids.push({
       bid: '1♣ / 1♦',
       reason: `Vereist minimaal 12 HCP (hand heeft ${handEval.hcp} HCP).`,
@@ -713,6 +770,7 @@ export function createBiddingTrace(
       ruleName: 'NBB Biedermeijer Blauw 1 — Reverse Bieden (5-4 tweekleurenspel, 12+ HCP)',
       category: 'NBB_LESSON',
       matched: true,
+      status: 'MATCHED',
     });
   } else if (
     selectedBid.uitleg?.toLowerCase().includes('reversebod') ||
@@ -725,6 +783,7 @@ export function createBiddingTrace(
       ruleName: 'NBB Biedermeijer Blauw 1 — Reverse Bieden Verdelings- en Krachtvereiste',
       category: 'NBB_LESSON',
       matched: true,
+      status: 'MATCHED',
     });
   } else if (selectedBid.uitleg?.includes('NBB Biedermeijer Groen 2')) {
     triggeringRuleId = 'NBB_GROEN_2_RESPONDER_HERBIEDING';
@@ -754,6 +813,7 @@ export function createBiddingTrace(
         ? 'DEFENSIVE_CONVENTION'
         : 'STANDARD',
       matched: true,
+      status: 'MATCHED',
       familieId: resolvedTriggerInfo?.familieId,
       familieNaam: resolvedTriggerInfo?.familieNaam,
       isCustomRule: resolvedTriggerInfo?.isCustomRule,
@@ -763,6 +823,7 @@ export function createBiddingTrace(
     for (const r of consideredRules) {
       if (r.ruleId === triggeringRuleId) {
         r.matched = true;
+        r.status = 'MATCHED';
         if (resolvedTriggerInfo) {
           r.ruleName = resolvedTriggerInfo.ruleName;
           r.familieId = r.familieId ?? resolvedTriggerInfo.familieId;
@@ -773,8 +834,53 @@ export function createBiddingTrace(
     }
   }
 
+  // Normaliseer status op alle consideredRules
+  for (const r of consideredRules) {
+    r.status = r.matched ? 'MATCHED' : 'REJECTED';
+  }
+
+  const dealerKey = opties?.dealer ?? 'north';
+  const dealer = SEAT_MAP[dealerKey] ?? seat;
+  const kw = opties?.kwetsbaarheid ?? context.kwetsbaarheid;
+  const vulnerability: BiddingTrace['vulnerability'] = kw
+    ? kw.wij && kw.zij
+      ? 'All'
+      : kw.wij
+      ? 'NS'
+      : kw.zij
+      ? 'EW'
+      : 'None'
+    : 'None';
+  const biddingPhase: TraceBiddingPhase =
+    ronde === 'eerste_antwoord'
+      ? 'antwoord'
+      : ronde === 'opening' ||
+        ronde === 'herbieding' ||
+        ronde === 'volgbod' ||
+        ronde === 'competitief'
+      ? ronde
+      : 'opening';
+
+  const matchedJsonRule =
+    jsonRes?.gekozenRegel?.id === triggeringRuleId
+      ? jsonRes.gekozenRegel
+      : jsonRegelsVoorTrace.find((r) => r.regel.id === triggeringRuleId)?.regel;
+  const uitlegLower = (selectedBid.uitleg ?? '').toLowerCase();
+  const forcingStatus =
+    matchedJsonRule?.forcingStatus ??
+    (uitlegLower.includes('mancheforcing') || uitlegLower.includes('game forcing')
+      ? 'manche-forcing'
+      : uitlegLower.includes('forcing')
+      ? 'forcing-1-ronde'
+      : uitlegLower.includes('inviterend')
+      ? 'inviterend'
+      : 'non-forcing');
+
   return {
     seat,
+    dealer,
+    vulnerability,
+    biddingPhase,
     systeemId,
     systeemNaam,
     isCustomSysteem,
@@ -797,9 +903,88 @@ export function createBiddingTrace(
         selectedBid.analyse?.herkomst.familieNaam,
       isCustomRule: Boolean(resolvedTriggerInfo?.isCustomRule),
       humanExplanation,
+      alert: Boolean(selectedBid.alert ?? matchedJsonRule?.alert),
+      forcingStatus,
+      ...(fallbackReason ? { fallbackReason } : {}),
     },
     rejectedAlternativeBids,
   };
+}
+
+/**
+ * Bouwt een trace voor een menselijk bod inclusief het door de engine aanbevolen alternatief (`suggestedBidTrace`).
+ */
+export function createSuggestedBidTrace(
+  hand: Hand,
+  context: BiedContext,
+  humanBid: Bieding,
+  opties?: TraceBiedOpties,
+  systeem?: string | BiedSysteemDefinitie | BiedSysteem
+): BiddingTrace {
+  const { bod: suggestedBod } = bepaalBieding(hand, context, systeem, opties);
+  const suggestedTrace = createBiddingTrace(hand, context, suggestedBod, opties, systeem);
+  const humanTrace = createBiddingTrace(hand, context, humanBid, opties, systeem);
+
+  return {
+    ...humanTrace,
+    isSuggestedBid: true,
+    suggestedBidTrace: suggestedTrace,
+  };
+}
+
+/**
+ * Formatteert een BiddingTrace naar leesbare tekst voor klembord-export of debug-rapport.
+ */
+export function formatBiddingTraceText(
+  trace: BiddingTrace,
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string {
+  const [s, h, d, c] = trace.handEvaluation.distribution;
+  const distPoints = trace.handEvaluation.distributionPoints ?? 0;
+  const totalPoints = trace.handEvaluation.totalPoints ?? trace.handEvaluation.hcp + distPoints;
+  const faseLabel = trace.biddingPhase ?? 'opening';
+  const lines: string[] = [
+    `[Biedmotor Trace] Speler: ${trace.seat} | Systeem: ${trace.systeemNaam ?? trace.systeemId ?? '-'} | Fase: ${faseLabel}`,
+    `Gever: ${trace.dealer ?? '-'} | Kwetsbaarheid: ${trace.vulnerability ?? 'None'} | Veiling: ${
+      trace.auctionHistory.length > 0 ? trace.auctionHistory.join(' - ') : '(opening)'
+    }`,
+    `Gekozen Bod: ${trace.selectedBid.bid}${trace.selectedBid.alert ? ' [ALERT]' : ''}${
+      trace.selectedBid.forcingStatus ? ` [${trace.selectedBid.forcingStatus}]` : ''
+    } | Regel: ${trace.selectedBid.triggeringRuleName ?? trace.selectedBid.triggeringRuleId} (${
+      trace.selectedBid.triggeringRuleId
+    })`,
+    `Handevaluatie: ${trace.handEvaluation.hcp} HCP · ${distPoints} Dist · ${totalPoints} Totaal · ${trace.handEvaluation.zarPoints} ZAR | ♠${s} ♥${h} ♦${d} ♣${c} | ${trace.handEvaluation.playTricks} speelslagen | Stopper: ${
+      trace.handEvaluation.hasStopperInOpponentSuit ? (taal === 'en' ? 'Yes' : taal === 'fr' ? 'Oui' : 'Ja') : taal === 'en' ? 'No' : taal === 'fr' ? 'Non' : 'Nee'
+    }`,
+    `Uitleg: ${trace.selectedBid.humanExplanation}`,
+  ];
+
+  if (trace.selectedBid.fallbackReason) {
+    lines.push(`Fallback-reden: ${trace.selectedBid.fallbackReason}`);
+  }
+
+  if (trace.suggestedBidTrace) {
+    lines.push(
+      `Suggestie Biedmotor: ${trace.suggestedBidTrace.selectedBid.bid} (${trace.suggestedBidTrace.selectedBid.triggeringRuleId}) — ${trace.suggestedBidTrace.selectedBid.humanExplanation}`
+    );
+  }
+
+  lines.push('Geëvalueerde Regels:');
+  for (const rule of trace.consideredRules) {
+    const statusTag = rule.status ?? (rule.matched ? 'MATCHED' : 'REJECTED');
+    const bidSuffix = rule.bid ? ` -> ${rule.bid}` : '';
+    const reden = !rule.matched && rule.rejectionReason ? ` | Reden: ${rule.rejectionReason}` : '';
+    lines.push(`  - [${statusTag}] ${rule.ruleId} (${rule.ruleName})${bidSuffix}${reden}`);
+  }
+
+  return lines.join('\n');
+}
+
+/**
+ * Serialiseert een BiddingTrace naar geformatteerde JSON voor developer export.
+ */
+export function formatBiddingTraceJson(trace: BiddingTrace): string {
+  return JSON.stringify(trace, null, 2);
 }
 
 /**
@@ -808,7 +993,7 @@ export function createBiddingTrace(
 export function kiesBiedingMetTrace(
   hand: Hand,
   context: BiedContext,
-  opties?: NatuurlijkBiedOpties,
+  opties?: TraceBiedOpties,
   systeem?: string | BiedSysteemDefinitie | BiedSysteem,
   traceContext?: TraceContext
 ): { bid: Bieding; trace: BiddingTrace } {

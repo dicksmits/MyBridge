@@ -50,9 +50,15 @@ import {
 } from '../../engine/learningModeHelper';
 import { PlayerPreferencesModal } from './PlayerPreferencesModal';
 import { BiddingInspector } from './BiddingInspector';
+import { BiddingTracePanel } from './BiddingTracePanel';
 import { CardPlayInspector } from './CardPlayInspector';
-import { kiesBiedingMetTrace, type BiddingTrace } from '../../engine/bridge/tracing';
+import {
+  kiesBiedingMetTrace,
+  createSuggestedBidTrace,
+  type BiddingTrace,
+} from '../../engine/bridge/tracing';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
+import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 import { bepaalSignalSystemUitConfig } from '../../engine/biddingSchema';
 import { bepaalStandaardUitkomenEnSignaleren } from '../../engine/systemCardHelpers';
 import type { CardPlayTrace } from '../../types/cardPlayTracing';
@@ -472,6 +478,8 @@ export function GameTable({
   const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
   const [isCardPlayInspectorOpen, setIsCardPlayInspectorOpen] = useState<boolean>(false);
   const [inspectorIndex, setInspectorIndex] = useState<number>(0);
+  const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
+  const [devTraceIndex, setDevTraceIndex] = useState<number | null>(null);
 
   const activeInspectorBod = biedingen[inspectorIndex] ?? null;
   const activeInspectorSpeler = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
@@ -490,6 +498,84 @@ export function GameTable({
     }
     return null;
   }, [activeInspectorBod, activeInspectorSpeler, deal, biedingen, inspectorIndex]);
+
+  const effectiefDevTraceIndex =
+    devTraceIndex !== null && devTraceIndex < biedingen.length
+      ? devTraceIndex
+      : biedingen.length > 0
+      ? biedingen.length - 1
+      : 0;
+
+  const activeDevTrace = useMemo<BiddingTrace | null>(() => {
+    if (!devBiddingTraceEnabled) return null;
+    const geverIdx = SPELERS_NL.indexOf(gever);
+    const dealerEn = SPELER_NL_TO_EN[gever];
+    const targetIdx = effectiefDevTraceIndex;
+    const bod = biedingen[targetIdx];
+
+    if (!bod) {
+      // Live preview voor de speler aan de beurt zodra de veiling open staat
+      const spelerNl = SPELERS_NL[geverIdx];
+      const spelerEn = SPELER_NL_TO_EN[spelerNl];
+      const hand = handen[spelerNl] ?? deal[spelerEn];
+      if (!hand || hand.length === 0) return null;
+      const isNz = spelerEn === 'north' || spelerEn === 'south';
+      const kw = {
+        wij: vulnerability === 'All' || (isNz ? vulnerability === 'NS' : vulnerability === 'EW'),
+        zij: vulnerability === 'All' || (isNz ? vulnerability === 'EW' : vulnerability === 'NS'),
+      };
+      const context = bepaalBiedContext([], {
+        speler: spelerEn,
+        dealer: dealerEn,
+        kwetsbaarheid: kw,
+      });
+      const sysId = isNz ? systeemIdNZ : systeemIdOW;
+      return kiesBiedingMetTrace(hand, context, { dealer: dealerEn, kwetsbaarheid: kw }, sysId)
+        .trace;
+    }
+
+    if (bod.trace) return bod.trace as BiddingTrace;
+
+    const spelerNl = bod.speler
+      ? (bod.speler === 'north'
+          ? 'Noord'
+          : bod.speler === 'east'
+          ? 'Oost'
+          : bod.speler === 'south'
+          ? 'Zuid'
+          : 'West')
+      : SPELERS_NL[(geverIdx + targetIdx) % 4];
+    const spelerEn = SPELER_NL_TO_EN[spelerNl];
+    const hand = deal[spelerEn] ?? handen[spelerNl];
+    if (!hand || hand.length === 0) return null;
+
+    const isNz = spelerEn === 'north' || spelerEn === 'south';
+    const kw = {
+      wij: vulnerability === 'All' || (isNz ? vulnerability === 'NS' : vulnerability === 'EW'),
+      zij: vulnerability === 'All' || (isNz ? vulnerability === 'EW' : vulnerability === 'NS'),
+    };
+    const context = bepaalBiedContext(biedingen.slice(0, targetIdx), {
+      speler: spelerEn,
+      dealer: dealerEn,
+      kwetsbaarheid: kw,
+    });
+    const sysId = isNz ? systeemIdNZ : systeemIdOW;
+    if (spelerNl === mensPositie) {
+      return createSuggestedBidTrace(hand, context, bod, { dealer: dealerEn, kwetsbaarheid: kw }, sysId);
+    }
+    return kiesBiedingMetTrace(hand, context, { dealer: dealerEn, kwetsbaarheid: kw }, sysId).trace;
+  }, [
+    devBiddingTraceEnabled,
+    effectiefDevTraceIndex,
+    biedingen,
+    gever,
+    handen,
+    deal,
+    vulnerability,
+    systeemIdNZ,
+    systeemIdOW,
+    mensPositie,
+  ]);
 
   const handleInspectBod = (_bod: Bid, _speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => {
     setInspectorIndex(index);
@@ -1179,16 +1265,49 @@ export function GameTable({
 
   const handleDoeBod = (bod: Bid) => {
     setIsHintOpen(false);
+    setDevTraceIndex(null);
     setUndoStack((prev) =>
       pushBiedUndoSnapshot(prev, {
         biedingen: [...biedingen],
         aanDeBeurt: actieveSpeler,
       })
     );
+
+    let bodMetTrace: Bid = bod;
+    if (devBiddingTraceEnabled && !bod.trace) {
+      const spelerEn = SPELER_NL_TO_EN[actieveSpeler];
+      const dealerEn = SPELER_NL_TO_EN[gever];
+      const hand = handen[actieveSpeler] ?? deal[spelerEn];
+      if (hand && hand.length > 0) {
+        const isNz = spelerEn === 'north' || spelerEn === 'south';
+        const kw = {
+          wij: vulnerability === 'All' || (isNz ? vulnerability === 'NS' : vulnerability === 'EW'),
+          zij: vulnerability === 'All' || (isNz ? vulnerability === 'EW' : vulnerability === 'NS'),
+        };
+        const context = bepaalBiedContext([...biedingen], {
+          speler: spelerEn,
+          dealer: dealerEn,
+          kwetsbaarheid: kw,
+        });
+        const sysId = isNz ? systeemIdNZ : systeemIdOW;
+        bodMetTrace = {
+          ...bod,
+          speler: spelerEn,
+          trace: createSuggestedBidTrace(
+            hand,
+            context,
+            { ...bod, speler: spelerEn },
+            { dealer: dealerEn, kwetsbaarheid: kw },
+            sysId
+          ),
+        };
+      }
+    }
+
     if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
-      mensSpelerRef.current.ontvangBod(bod);
+      mensSpelerRef.current.ontvangBod(bodMetTrace);
     } else {
-      setBiedingen((prev) => [...prev, bod]);
+      setBiedingen((prev) => [...prev, bodMetTrace]);
     }
   };
 
@@ -1988,6 +2107,11 @@ export function GameTable({
             isVergrendeld={isVergrendeld}
             handen={handen}
             deal={deal}
+            onSelectBod={
+              devBiddingTraceEnabled
+                ? (_bod, _speler, index) => setDevTraceIndex(index)
+                : undefined
+            }
             onInspectBod={handleInspectBod}
           />
 
@@ -2301,6 +2425,15 @@ export function GameTable({
           </div>
         </div>
       )}
+
+      {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer devBiddingTraceEnabled actief is) */}
+      <BiddingTracePanel
+        enabled={devBiddingTraceEnabled}
+        trace={activeDevTrace}
+        bids={biedingen}
+        selectedIndex={effectiefDevTraceIndex}
+        onSelectBidIndex={(idx) => setDevTraceIndex(idx)}
+      />
 
       {/* Speler Voorkeuren Modal */}
       {isSettingsOpen && (

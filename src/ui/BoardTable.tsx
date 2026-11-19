@@ -9,10 +9,17 @@ import {
 } from '../engine/shuffle';
 import { HandView } from './HandView';
 import { BiddingBox } from './components/BiddingBox';
+import { BiddingTracePanel } from './components/BiddingTracePanel';
 import { AnalyseSidebar } from './components/AnalyseSidebar';
 import type { TrickPlaySelection } from './components/AnalyseTrickTable';
 import { Card as CardComponent } from './Card';
 import type { Bid } from '../types/bidding';
+import {
+  kiesBiedingMetTrace,
+  type BiddingTrace,
+} from '../engine/bridge/tracing';
+import { bepaalBiedContext } from '../engine/biddingEngine';
+import { useDevBiddingTraceEnabled } from '../utils/devMode';
 import {
   RefreshCw,
   ChevronLeft,
@@ -445,11 +452,78 @@ export function BoardTable({
     setCustomCardPlayTraces(null);
   };
 
+  const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
+  const [boardDevBidIndex, setBoardDevBidIndex] = useState<number | null>(null);
+
+  const actieveBoardBiedingen: readonly Bid[] = useMemo(() => {
+    return activeGame ? activeGame.biedverloop : biedHistorie;
+  }, [activeGame, biedHistorie]);
+
+  const actieveBoardBidIndex = useMemo(() => {
+    if (activeGame) {
+      return isSyncedWithAnalyseStore && analyse.activeBidIndex !== null
+        ? analyse.activeBidIndex
+        : 0;
+    }
+    if (boardDevBidIndex !== null && boardDevBidIndex < biedHistorie.length) {
+      return boardDevBidIndex;
+    }
+    return Math.max(0, biedHistorie.length - 1);
+  }, [activeGame, isSyncedWithAnalyseStore, analyse.activeBidIndex, boardDevBidIndex, biedHistorie.length]);
+
+  const actieveBoardTrace = useMemo<BiddingTrace | null>(() => {
+    if (!devBiddingTraceEnabled) return null;
+    const idx = actieveBoardBidIndex;
+    if (activeGame) {
+      const opgeslagenTraces = isSyncedWithAnalyseStore
+        ? analyse.biddingTraces
+        : activeGame.biddingTraces;
+      if (opgeslagenTraces && opgeslagenTraces[idx]) {
+        return opgeslagenTraces[idx];
+      }
+    }
+    const bod = actieveBoardBiedingen[idx];
+    if (bod?.trace) {
+      return bod.trace as BiddingTrace;
+    }
+    const geverNl = activeGame?.gever ?? dealerVolledig;
+    const volgordeNl: readonly SpelerWindrichting[] = ['Noord', 'Oost', 'Zuid', 'West'];
+    const nlToEn: Record<SpelerWindrichting, Speler> = {
+      Noord: 'north',
+      Oost: 'east',
+      Zuid: 'south',
+      West: 'west',
+    };
+    const geverIdx = volgordeNl.indexOf(geverNl);
+    const biederNl = volgordeNl[(geverIdx + idx) % 4];
+    const spelerEn = bod?.speler ?? nlToEn[biederNl];
+    const hand = actieveDeal[spelerEn];
+    if (!hand || hand.length === 0) return null;
+
+    const dealerEn = nlToEn[geverNl];
+    const context = bepaalBiedContext(actieveBoardBiedingen.slice(0, idx), {
+      speler: spelerEn,
+      dealer: dealerEn,
+    });
+    return kiesBiedingMetTrace(hand, context, { dealer: dealerEn }).trace;
+  }, [
+    devBiddingTraceEnabled,
+    actieveBoardBidIndex,
+    activeGame,
+    isSyncedWithAnalyseStore,
+    analyse.biddingTraces,
+    actieveBoardBiedingen,
+    dealerVolledig,
+    actieveDeal,
+  ]);
+
   const handleDoeBod = (bod: Bid) => {
+    setBoardDevBidIndex(null);
     setBiedHistorie((prev) => [...prev, bod]);
   };
 
   const handleResetVeiling = () => {
+    setBoardDevBidIndex(null);
     setBiedHistorie([]);
   };
 
@@ -1668,9 +1742,29 @@ export function BoardTable({
                 aanDeBeurt={aanDeBeurt}
                 onDoeBod={handleDoeBod}
                 gever={dealerVolledig}
+                onSelectBod={
+                  devBiddingTraceEnabled
+                    ? (_bod, _speler, index) => setBoardDevBidIndex(index)
+                    : undefined
+                }
               />
             </div>
           )}
+
+          {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer devBiddingTraceEnabled actief is) */}
+          <BiddingTracePanel
+            enabled={devBiddingTraceEnabled}
+            trace={actieveBoardTrace}
+            bids={actieveBoardBiedingen}
+            selectedIndex={actieveBoardBidIndex}
+            onSelectBidIndex={(idx) => {
+              if (activeGame) {
+                selecteerBodIndex(idx);
+              } else {
+                setBoardDevBidIndex(idx);
+              }
+            }}
+          />
         </div>
 
         {/* RECHTERKOLOM (vaste 420px): Geïntegreerde Analyse-Sidebar */}

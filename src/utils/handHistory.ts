@@ -30,6 +30,13 @@ import {
   type WerkplaatsSpel,
 } from '../engine/composer/pbnWorkshop';
 import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
+import { bepaalBiedContext } from '../engine/biddingEngine';
+import {
+  createBiddingTrace,
+  formatBiddingTraceText,
+  type BiddingTrace,
+} from '../engine/bridge/tracing';
+import { isDevBiddingTraceEnabled } from './devMode';
 import { KLEUR_SYMBOLEN, RANG_VOLGORDE } from '../ui/bridgeConstants';
 
 export type HandHistoryModus = 'Vrij spel' | 'Paren' | 'Viertallen IMP';
@@ -67,6 +74,7 @@ export interface HandHistoryRecord {
   impResultaat?: number;
   notitie?: string;
   gemarkeerdVoorDebug?: boolean;
+  biddingTraces?: BiddingTrace[];
 }
 
 export const HAND_HISTORY_STORAGE_KEY = 'mybridge_hand_history_v1';
@@ -129,6 +137,10 @@ function compacteerBodVoorOpslag(bod: Bid): Bid {
       alert: bod.analyse.alert,
       uitleg: bod.analyse.uitleg,
     };
+  }
+
+  if (bod.trace && isDevBiddingTraceEnabled()) {
+    compact.trace = bod.trace;
   }
 
   return compact;
@@ -331,6 +343,9 @@ export function createHandHistoryRecordFromCompletedGame(
     ...(impResultaat !== undefined ? { impResultaat } : {}),
     ...(options?.notitie ? { notitie: options.notitie } : {}),
     gemarkeerdVoorDebug: Boolean(options?.gemarkeerdVoorDebug ?? (options?.notitie ? true : false)),
+    ...(game.biddingTraces && game.biddingTraces.length > 0 && isDevBiddingTraceEnabled()
+      ? { biddingTraces: game.biddingTraces }
+      : {}),
   };
 }
 
@@ -365,6 +380,7 @@ export function handHistoryRecordToCompletedGame(record: HandHistoryRecord): Com
     systeemNaamOW: record.systeemOW.naam,
     impResultaat: record.impResultaat,
     toernooiNaam: record.toernooiNaam,
+    ...(record.biddingTraces ? { biddingTraces: record.biddingTraces } : {}),
   };
 }
 
@@ -520,11 +536,19 @@ function sortHandDisplay(hand: readonly Card[]): string {
     .join(' ');
 }
 
+export interface FormatHandHistoryDebugReportOptions {
+  includeBiddingTrace?: boolean;
+}
+
 /**
  * Genereert een strak, leesbaar debug-rapport (met metadata, systeemnamen, notitie,
  * 4 handen, biedverloop met alerts & redenering, slagenverloop en PBN-blok).
+ * Indien developer trace-modus actief is (of expliciet gevraagd), wordt de Biedmotor Trace bijgevoegd.
  */
-export function formatHandHistoryDebugReport(record: HandHistoryRecord): string {
+export function formatHandHistoryDebugReport(
+  record: HandHistoryRecord,
+  options?: FormatHandHistoryDebugReportOptions
+): string {
   const datumStr = new Date(record.timestamp).toISOString().replace('T', ' ').slice(0, 19);
   const geverIdx = Math.max(0, SPELERS_NL_VOLGORDE.indexOf(record.gever));
 
@@ -586,6 +610,65 @@ export function formatHandHistoryDebugReport(record: HandHistoryRecord): string 
       lines.push(
         `${slagPrefix} ${kaartenStr}  -> Winnaar: ${slag.winnaar}`
       );
+    }
+  }
+
+  const includeTrace = options?.includeBiddingTrace ?? isDevBiddingTraceEnabled();
+  if (includeTrace) {
+    const spelerNlToEn: Record<SpelerWindrichting, Speler> = {
+      Noord: 'north',
+      Oost: 'east',
+      Zuid: 'south',
+      West: 'west',
+    };
+    const dealerEn = spelerNlToEn[record.gever] ?? 'north';
+    const tracesVoorRapport: Array<{ idx: number; bod: Bid; trace: BiddingTrace }> = [];
+    record.biedverloop.forEach((bod, idx) => {
+      let t =
+        record.biddingTraces?.[idx] ??
+        (bod.trace && typeof bod.trace === 'object' ? (bod.trace as BiddingTrace) : undefined);
+
+      if (!t) {
+        const zittingNl = bod.speler
+          ? SPELER_EN_NAAR_NL[bod.speler]
+          : SPELERS_NL_VOLGORDE[(geverIdx + idx) % 4];
+        const spelerEn = bod.speler ?? spelerNlToEn[zittingNl];
+        const hand = record.deal[spelerEn];
+        if (hand && hand.length > 0) {
+          const isNz = spelerEn === 'north' || spelerEn === 'south';
+          const kw = {
+            wij:
+              record.vulnerability === 'All' ||
+              (isNz ? record.vulnerability === 'NS' : record.vulnerability === 'EW'),
+            zij:
+              record.vulnerability === 'All' ||
+              (isNz ? record.vulnerability === 'EW' : record.vulnerability === 'NS'),
+          };
+          const ctx = bepaalBiedContext(record.biedverloop.slice(0, idx), {
+            speler: spelerEn,
+            dealer: dealerEn,
+            kwetsbaarheid: kw,
+          });
+          const sysId = isNz ? record.systeemNZ.id : record.systeemOW.id;
+          t = createBiddingTrace(hand, ctx, bod, { dealer: dealerEn, kwetsbaarheid: kw }, sysId);
+        }
+      }
+
+      if (t) {
+        tracesVoorRapport.push({ idx, bod, trace: t });
+      }
+    });
+
+    if (tracesVoorRapport.length > 0) {
+      lines.push('');
+      lines.push('--- Biedmotor Trace (Developer) ---');
+      for (const item of tracesVoorRapport) {
+        const zitting = item.bod.speler
+          ? SPELER_EN_NAAR_NL[item.bod.speler]
+          : SPELERS_NL_VOLGORDE[(geverIdx + item.idx) % 4];
+        lines.push(`# Bod ${item.idx + 1} (${zitting}: ${formatBodLeesbaarNl(item.bod)})`);
+        lines.push(formatBiddingTraceText(item.trace, 'nl'));
+      }
     }
   }
 

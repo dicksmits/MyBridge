@@ -5,11 +5,13 @@
 
 import {
   resolveBiedTekst,
+  type BereikConditie,
   type BiedConditie,
   type BiedRegel,
   type BiedFamilie,
   type BiedSysteem,
   type BiedBeslissingResultaat,
+  type GecontroleerdeJsonRegel,
 } from './biddingSchema';
 import type { BiedContext, Bieding, Speler } from '../types/bidding';
 import { Kleur, Rang, type Hand } from '../types/cards';
@@ -548,88 +550,241 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
   return laatsteSteunEigen ?? (heeftSpelers ? null : laatsteSteunAnder);
 }
 
+export interface ConditieEvaluatieResultaat {
+  matched: boolean;
+  rejectionReason?: string;
+  failedCheck?:
+    | 'hcp'
+    | 'totaalPunten'
+    | 'zarPunten'
+    | 'aantalAzen'
+    | 'aantalHeren'
+    | 'keycards'
+    | 'heeftTroefHeer'
+    | 'heeftTroefVrouw'
+    | 'speelslagen'
+    | 'verliezers'
+    | 'familieOptie'
+    | 'verdeling'
+    | 'kleurLengte'
+    | 'honourKwaliteit'
+    | 'stopperInKleur'
+    | 'biedverloopPatroon'
+    | 'contextFase'
+    | 'nietInFase'
+    | 'kwetsbaarheid'
+    | 'positie'
+    | 'allOf'
+    | 'anyOf'
+    | 'not';
+}
+
+function formatBereikTekst(bereik: BereikConditie): string {
+  if (bereik.min !== undefined && bereik.max !== undefined) {
+    return `[${bereik.min}..${bereik.max}]`;
+  }
+  if (bereik.min !== undefined) {
+    return `>= ${bereik.min}`;
+  }
+  if (bereik.max !== undefined) {
+    return `<= ${bereik.max}`;
+  }
+  return '[-]';
+}
+
+function formatKleurSymbool(kleur: Kleur): string {
+  switch (kleur) {
+    case Kleur.Schoppen:
+      return '♠';
+    case Kleur.Harten:
+      return '♥';
+    case Kleur.Ruiten:
+      return '♦';
+    case Kleur.Klaveren:
+      return '♣';
+  }
+}
+
 /**
- * Evalueert een enkele BiedConditie tegen de gegeven hand, beoordeling en biedcontext.
+ * Evalueert een enkele BiedConditie met concrete Nederlandstalige afwijzingsreden bij falen.
  */
-export function evaluerenConditie(
+export function evalueerConditieMetReden(
   conditie: BiedConditie,
   context: BiedContext,
   hand?: Hand,
   beoordeling?: HandBeoordeling,
   opties?: ConditieEvaluatieOpties
-): boolean {
+): ConditieEvaluatieResultaat {
   const h = hand ?? [];
   const beoord = beoordeling ?? evaluerenHand(h);
 
   // 1. HCP evaluatie
   if (conditie.hcp) {
     const hcp = beoord.hcp;
-    if (conditie.hcp.min !== undefined && hcp < conditie.hcp.min) return false;
-    if (conditie.hcp.max !== undefined && hcp > conditie.hcp.max) return false;
+    if (
+      (conditie.hcp.min !== undefined && hcp < conditie.hcp.min) ||
+      (conditie.hcp.max !== undefined && hcp > conditie.hcp.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'hcp',
+        rejectionReason: `HCP ${hcp} buiten bereik ${formatBereikTekst(conditie.hcp)}`,
+      };
+    }
   }
 
   // 2. TotaalPunten (HCP + lengte/distributiepunten)
   if (conditie.totaalPunten) {
     const totaal = beoord.hcp + (beoord.lengtepunten ?? 0) + (beoord.distributiepunten ?? 0);
-    if (conditie.totaalPunten.min !== undefined && totaal < conditie.totaalPunten.min) return false;
-    if (conditie.totaalPunten.max !== undefined && totaal > conditie.totaalPunten.max) return false;
+    if (
+      (conditie.totaalPunten.min !== undefined && totaal < conditie.totaalPunten.min) ||
+      (conditie.totaalPunten.max !== undefined && totaal > conditie.totaalPunten.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'totaalPunten',
+        rejectionReason: `Totaalpunten ${totaal} buiten bereik ${formatBereikTekst(conditie.totaalPunten)}`,
+      };
+    }
   }
 
   // 2b. ZarPunten
   if (conditie.zarPunten) {
     const zar = beoord.zarPunten;
-    if (conditie.zarPunten.min !== undefined && zar < conditie.zarPunten.min) return false;
-    if (conditie.zarPunten.max !== undefined && zar > conditie.zarPunten.max) return false;
+    if (
+      (conditie.zarPunten.min !== undefined && zar < conditie.zarPunten.min) ||
+      (conditie.zarPunten.max !== undefined && zar > conditie.zarPunten.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'zarPunten',
+        rejectionReason: `ZAR ${zar} buiten bereik ${formatBereikTekst(conditie.zarPunten)}`,
+      };
+    }
   }
 
-  // 2c. Aantal Azen en Heren (voor Blackwood/Gerber/Heren-vraag)
+  // 2c. Aantal Azen en Heren
   if (conditie.aantalAzen) {
     const azen = h.filter((c) => c.rang === Rang.Aas).length;
-    if (conditie.aantalAzen.min !== undefined && azen < conditie.aantalAzen.min) return false;
-    if (conditie.aantalAzen.max !== undefined && azen > conditie.aantalAzen.max) return false;
+    if (
+      (conditie.aantalAzen.min !== undefined && azen < conditie.aantalAzen.min) ||
+      (conditie.aantalAzen.max !== undefined && azen > conditie.aantalAzen.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'aantalAzen',
+        rejectionReason: `Aantal azen ${azen} buiten bereik ${formatBereikTekst(conditie.aantalAzen)}`,
+      };
+    }
   }
 
   if (conditie.aantalHeren) {
     const heren = h.filter((c) => c.rang === Rang.Heer).length;
-    if (conditie.aantalHeren.min !== undefined && heren < conditie.aantalHeren.min) return false;
-    if (conditie.aantalHeren.max !== undefined && heren > conditie.aantalHeren.max) return false;
+    if (
+      (conditie.aantalHeren.min !== undefined && heren < conditie.aantalHeren.min) ||
+      (conditie.aantalHeren.max !== undefined && heren > conditie.aantalHeren.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'aantalHeren',
+        rejectionReason: `Aantal heren ${heren} buiten bereik ${formatBereikTekst(conditie.aantalHeren)}`,
+      };
+    }
   }
 
   // 2d. Keycards, troef-Heer, troef-Vrouw, speelslagen, verliezers en familieOptie
   if (conditie.keycards) {
     const troef = bepaalVastgesteldeTroef(context);
-    if (!troef) return false;
+    if (!troef) {
+      return {
+        matched: false,
+        failedCheck: 'keycards',
+        rejectionReason: 'Geen vastgestelde troefkleur voor keycards',
+      };
+    }
     const azen = h.filter((c) => c.rang === Rang.Aas).length;
     const heeftHeer = h.some((c) => c.kleur === troef && c.rang === Rang.Heer);
     const kc = azen + (heeftHeer ? 1 : 0);
-    if (conditie.keycards.min !== undefined && kc < conditie.keycards.min) return false;
-    if (conditie.keycards.max !== undefined && kc > conditie.keycards.max) return false;
+    if (
+      (conditie.keycards.min !== undefined && kc < conditie.keycards.min) ||
+      (conditie.keycards.max !== undefined && kc > conditie.keycards.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'keycards',
+        rejectionReason: `Keycards ${kc} buiten bereik ${formatBereikTekst(conditie.keycards)}`,
+      };
+    }
   }
 
   if (conditie.heeftTroefHeer !== undefined) {
     const troef = bepaalVastgesteldeTroef(context);
-    if (!troef) return false;
+    if (!troef) {
+      return {
+        matched: false,
+        failedCheck: 'heeftTroefHeer',
+        rejectionReason: 'Geen vastgestelde troefkleur voor troef-Heer',
+      };
+    }
     const heeftHeer = h.some((c) => c.kleur === troef && c.rang === Rang.Heer);
-    if (heeftHeer !== conditie.heeftTroefHeer) return false;
+    if (heeftHeer !== conditie.heeftTroefHeer) {
+      return {
+        matched: false,
+        failedCheck: 'heeftTroefHeer',
+        rejectionReason: conditie.heeftTroefHeer
+          ? `Troef-Heer in ${formatKleurSymbool(troef)} ontbreekt`
+          : `Troef-Heer in ${formatKleurSymbool(troef)} niet toegestaan`,
+      };
+    }
   }
 
   if (conditie.heeftTroefVrouw !== undefined) {
     const troef = bepaalVastgesteldeTroef(context);
-    if (!troef) return false;
+    if (!troef) {
+      return {
+        matched: false,
+        failedCheck: 'heeftTroefVrouw',
+        rejectionReason: 'Geen vastgestelde troefkleur voor troef-Vrouw',
+      };
+    }
     const heeftVrouw = h.some((c) => c.kleur === troef && c.rang === Rang.Vrouw);
-    if (heeftVrouw !== conditie.heeftTroefVrouw) return false;
+    if (heeftVrouw !== conditie.heeftTroefVrouw) {
+      return {
+        matched: false,
+        failedCheck: 'heeftTroefVrouw',
+        rejectionReason: conditie.heeftTroefVrouw
+          ? `Troef-Vrouw in ${formatKleurSymbool(troef)} ontbreekt`
+          : `Troef-Vrouw in ${formatKleurSymbool(troef)} niet toegestaan`,
+      };
+    }
   }
 
   if (conditie.speelslagen) {
     const slagen = berekenSpeelslagen(h);
-    if (conditie.speelslagen.min !== undefined && slagen < conditie.speelslagen.min) return false;
-    if (conditie.speelslagen.max !== undefined && slagen > conditie.speelslagen.max) return false;
+    if (
+      (conditie.speelslagen.min !== undefined && slagen < conditie.speelslagen.min) ||
+      (conditie.speelslagen.max !== undefined && slagen > conditie.speelslagen.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'speelslagen',
+        rejectionReason: `Speelslagen ${slagen} buiten bereik ${formatBereikTekst(conditie.speelslagen)}`,
+      };
+    }
   }
 
   if (conditie.verliezers) {
     const ltc = berekenVerliezers(h);
-    if (conditie.verliezers.min !== undefined && ltc < conditie.verliezers.min) return false;
-    if (conditie.verliezers.max !== undefined && ltc > conditie.verliezers.max) return false;
+    if (
+      (conditie.verliezers.min !== undefined && ltc < conditie.verliezers.min) ||
+      (conditie.verliezers.max !== undefined && ltc > conditie.verliezers.max)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'verliezers',
+        rejectionReason: `Verliezers (LTC) ${ltc} buiten bereik ${formatBereikTekst(conditie.verliezers)}`,
+      };
+    }
   }
 
   if (conditie.familieOptie) {
@@ -643,7 +798,13 @@ export function evaluerenConditie(
       const gekozen =
         (familieId ? opties?.systeem?.familieKeuzes?.[familieId]?.[optieKey] : undefined) ??
         familie?.opties?.[optieKey]?.standaard;
-      if (gekozen !== verwachtWaarde) return false;
+      if (gekozen !== verwachtWaarde) {
+        return {
+          matched: false,
+          failedCheck: 'familieOptie',
+          rejectionReason: `Familie-optie ${optieKey} is '${gekozen ?? '-'}' (vereist '${verwachtWaarde}')`,
+        };
+      }
     }
   }
 
@@ -656,7 +817,13 @@ export function evaluerenConditie(
       if (lower === 'ongebalanceerd') return !beoord.evenwichtig;
       return vorm === v;
     });
-    if (!matchVorm) return false;
+    if (!matchVorm) {
+      return {
+        matched: false,
+        failedCheck: 'verdeling',
+        rejectionReason: `Verdeling ${vorm} voldoet niet aan [${conditie.verdeling.join(', ')}]`,
+      };
+    }
   }
 
   // 4. Kleurlengte
@@ -666,8 +833,21 @@ export function evaluerenConditie(
       if (!bereik) continue;
       const k = normalizeKleur(kleurKey);
       const len = k ? (lengtes[k] ?? 0) : 0;
-      if (bereik.min !== undefined && len < bereik.min) return false;
-      if (bereik.max !== undefined && len > bereik.max) return false;
+      const symbool = k ? formatKleurSymbool(k) : kleurKey;
+      if (bereik.min !== undefined && len < bereik.min) {
+        return {
+          matched: false,
+          failedCheck: 'kleurLengte',
+          rejectionReason: `${symbool}-lengte ${len} < vereist ${bereik.min}`,
+        };
+      }
+      if (bereik.max !== undefined && len > bereik.max) {
+        return {
+          matched: false,
+          failedCheck: 'kleurLengte',
+          rejectionReason: `${symbool}-lengte ${len} > max ${bereik.max}`,
+        };
+      }
     }
   }
 
@@ -677,12 +857,19 @@ export function evaluerenConditie(
       if (!eisen) continue;
       const k = normalizeKleur(kleurKey);
       if (!k) continue;
+      const symbool = formatKleurSymbool(k);
       const kleurKaarten = h.filter((card) => card.kleur === k);
       if (eisen.minHonneurs !== undefined) {
         const honneurs = kleurKaarten.filter(
           (c) => c.rang === Rang.Aas || c.rang === Rang.Heer || c.rang === Rang.Vrouw || c.rang === Rang.Boer
         );
-        if (honneurs.length < eisen.minHonneurs) return false;
+        if (honneurs.length < eisen.minHonneurs) {
+          return {
+            matched: false,
+            failedCheck: 'honourKwaliteit',
+            rejectionReason: `Honneurs in ${symbool} (${honneurs.length}) < vereist ${eisen.minHonneurs}`,
+          };
+        }
       }
       if (eisen.vereistePlaatjes && eisen.vereistePlaatjes.length > 0) {
         const plaatjeMap: Record<string, string> = {
@@ -694,7 +881,13 @@ export function evaluerenConditie(
         for (const plaatje of eisen.vereistePlaatjes) {
           const doelRang = plaatjeMap[plaatje] ?? plaatje;
           const hasCard = kleurKaarten.some((c) => c.rang === doelRang);
-          if (!hasCard) return false;
+          if (!hasCard) {
+            return {
+              matched: false,
+              failedCheck: 'honourKwaliteit',
+              rejectionReason: `Vereist plaatje ${plaatje} ontbreekt in ${symbool}`,
+            };
+          }
         }
       }
     }
@@ -712,9 +905,23 @@ export function evaluerenConditie(
       } else {
         targetKleur = normalizeKleur(kleurKey);
       }
-      if (!targetKleur) return false;
+      if (!targetKleur) {
+        return {
+          matched: false,
+          failedCheck: 'stopperInKleur',
+          rejectionReason: `Geen doelkleur bepaald voor stop (${kleurKey})`,
+        };
+      }
       const heeftStopper = heeftStopperInKleur(h, targetKleur);
-      if (heeftStopper !== verwachtStopper) return false;
+      if (heeftStopper !== verwachtStopper) {
+        return {
+          matched: false,
+          failedCheck: 'stopperInKleur',
+          rejectionReason: verwachtStopper
+            ? `Ontbrekende stop in ${formatKleurSymbool(targetKleur)}`
+            : `Ongewenste stop in ${formatKleurSymbool(targetKleur)}`,
+        };
+      }
     }
   }
 
@@ -722,18 +929,36 @@ export function evaluerenConditie(
   if (conditie.biedverloopPatroon) {
     const verloopStr = formatBiedverloop(context.biedverloop);
     const regex = new RegExp(conditie.biedverloopPatroon, 'i');
-    if (!regex.test(verloopStr)) return false;
+    if (!regex.test(verloopStr)) {
+      return {
+        matched: false,
+        failedCheck: 'biedverloopPatroon',
+        rejectionReason: `Biedverloop '${verloopStr || 'leeg'}' matcht niet met patroon '${conditie.biedverloopPatroon}'`,
+      };
+    }
   }
 
   // 6b. ContextFase / nietInFase
   if (conditie.contextFase && conditie.contextFase.length > 0) {
     const actueleFase = context.ronde ?? context.fase ?? leidFaseAfUitVerloop(context.biedverloop);
-    if (!conditie.contextFase.includes(actueleFase)) return false;
+    if (!conditie.contextFase.includes(actueleFase)) {
+      return {
+        matched: false,
+        failedCheck: 'contextFase',
+        rejectionReason: `Biedfase '${actueleFase}' valt buiten [${conditie.contextFase.join(', ')}]`,
+      };
+    }
   }
 
   if (conditie.nietInFase && conditie.nietInFase.length > 0) {
     const explicieteFase = context.ronde ?? context.fase;
-    if (explicieteFase && conditie.nietInFase.includes(explicieteFase)) return false;
+    if (explicieteFase && conditie.nietInFase.includes(explicieteFase)) {
+      return {
+        matched: false,
+        failedCheck: 'nietInFase',
+        rejectionReason: `Biedfase '${explicieteFase}' uitgesloten`,
+      };
+    }
   }
 
   // 7. Kwetsbaarheid
@@ -746,7 +971,13 @@ export function evaluerenConditie(
       if (k === 'zij') return !kw.wij && kw.zij;
       return false;
     });
-    if (!matchKw) return false;
+    if (!matchKw) {
+      return {
+        matched: false,
+        failedCheck: 'kwetsbaarheid',
+        rejectionReason: `Kwetsbaarheid voldoet niet aan [${conditie.kwetsbaarheid.join(', ')}]`,
+      };
+    }
   }
 
   // 8. Positie (1e, 2e, 3e, 4e)
@@ -754,28 +985,70 @@ export function evaluerenConditie(
     const posIndex = context.biedverloop.length % 4;
     const posMap: Array<'1e' | '2e' | '3e' | '4e'> = ['1e', '2e', '3e', '4e'];
     const currentPos = posMap[posIndex] ?? '1e';
-    if (!conditie.positie.includes(currentPos)) return false;
+    if (!conditie.positie.includes(currentPos)) {
+      return {
+        matched: false,
+        failedCheck: 'positie',
+        rejectionReason: `Positie ${currentPos} valt buiten [${conditie.positie.join(', ')}]`,
+      };
+    }
   }
 
   // 9. Samengestelde operators: allOf, anyOf, not
   if (conditie.allOf && conditie.allOf.length > 0) {
     for (const sub of conditie.allOf) {
-      if (!evaluerenConditie(sub, context, h, beoord, opties)) return false;
+      const subRes = evalueerConditieMetReden(sub, context, h, beoord, opties);
+      if (!subRes.matched) return subRes;
     }
   }
 
   if (conditie.anyOf && conditie.anyOf.length > 0) {
-    const passedAny = conditie.anyOf.some((sub) =>
-      evaluerenConditie(sub, context, h, beoord, opties)
-    );
-    if (!passedAny) return false;
+    const subFouten: string[] = [];
+    let passedAny = false;
+    for (const sub of conditie.anyOf) {
+      const subRes = evalueerConditieMetReden(sub, context, h, beoord, opties);
+      if (subRes.matched) {
+        passedAny = true;
+        break;
+      }
+      if (subRes.rejectionReason) subFouten.push(subRes.rejectionReason);
+    }
+    if (!passedAny) {
+      return {
+        matched: false,
+        failedCheck: 'anyOf',
+        rejectionReason:
+          subFouten.length > 0
+            ? `Geen deelvoorwaarde vervuld: ${subFouten.slice(0, 2).join('; ')}`
+            : 'Geen deelvoorwaarde vervuld',
+      };
+    }
   }
 
   if (conditie.not) {
-    if (evaluerenConditie(conditie.not, context, h, beoord, opties)) return false;
+    if (evalueerConditieMetReden(conditie.not, context, h, beoord, opties).matched) {
+      return {
+        matched: false,
+        failedCheck: 'not',
+        rejectionReason: 'Uitgesloten door NOT-voorwaarde',
+      };
+    }
   }
 
-  return true;
+  return { matched: true };
+}
+
+/**
+ * Evalueert een enkele BiedConditie tegen de gegeven hand, beoordeling en biedcontext.
+ */
+export function evaluerenConditie(
+  conditie: BiedConditie,
+  context: BiedContext,
+  hand?: Hand,
+  beoordeling?: HandBeoordeling,
+  opties?: ConditieEvaluatieOpties
+): boolean {
+  return evalueerConditieMetReden(conditie, context, hand, beoordeling, opties).matched;
 }
 
 /**
@@ -970,6 +1243,26 @@ export function voegSysteemRegelsSamen(
   };
 }
 
+function pastRegelBijActueleBiedfase(
+  regel: BiedRegel,
+  actueleFase: 'opening' | 'eerste_antwoord' | 'herbieding' | 'volgbod' | 'competitief'
+): boolean {
+  if (actueleFase === 'opening') return regel.biedFase === 'opening';
+  if (actueleFase === 'eerste_antwoord') {
+    return regel.biedFase === 'antwoord' || regel.biedFase === 'slem';
+  }
+  if (actueleFase === 'herbieding') {
+    return regel.biedFase === 'herbieding' || regel.biedFase === 'slem';
+  }
+  if (actueleFase === 'volgbod') return regel.biedFase === 'volgbod';
+  return (
+    regel.biedFase === 'competitief' ||
+    regel.biedFase === 'volgbod' ||
+    regel.biedFase === 'antwoord' ||
+    regel.biedFase === 'herbieding'
+  );
+}
+
 /**
  * Bepaalt de biedbeslissing op basis van het JSON-systeem, actieve families, disabled rules, ruleOverrides en custom regels.
  */
@@ -978,14 +1271,18 @@ export function bepaalBiedingMetJSON(
   basisRegels: BiedRegel[],
   _basisFamilies: BiedFamilie[],
   context: BiedContext,
-  hand: Hand
+  hand: Hand,
+  traceOpties?: { collectEvaluatedRules?: boolean }
 ): BiedBeslissingResultaat {
   const beoordeling = evaluerenHand(hand);
 
   const { alleRegels, customIds } = voegSysteemRegelsSamen(systeem, basisRegels);
   const disabledRuleIdsSet = new Set(systeem.disabledRuleIds ?? []);
+  const collectRules = Boolean(traceOpties?.collectEvaluatedRules);
+  const actueleFase = context.ronde ?? context.fase ?? leidFaseAfUitVerloop(context.biedverloop);
 
   const kandidaatRegels: Array<{ regel: BiedRegel; score: number }> = [];
+  const gecontroleerdeRegels: GecontroleerdeJsonRegel[] = [];
 
   for (const regel of alleRegels) {
     if (disabledRuleIdsSet.has(regel.id)) continue;
@@ -999,17 +1296,48 @@ export function bepaalBiedingMetJSON(
 
     if (!controleerPerspectiefRollen(regel, context)) continue;
 
-    const matches = evaluerenConditie(regel.condities, context, hand, beoordeling, {
+    const evalRes = evalueerConditieMetReden(regel.condities, context, hand, beoordeling, {
       systeem,
       regel,
       basisFamilies: _basisFamilies,
     });
-    if (matches) {
+    if (evalRes.matched) {
       kandidaatRegels.push({ regel, score: regel.prioriteit });
+      if (collectRules) {
+        gecontroleerdeRegels.push({
+          regel,
+          status: 'MATCHED',
+          matched: true,
+          score: regel.prioriteit,
+        });
+      }
+    } else if (collectRules) {
+      const isCustom = customIds.has(regel.id);
+      const isZelfdeFase = pastRegelBijActueleBiedfase(regel, actueleFase);
+      const nietContextOfPatroonMismatch =
+        evalRes.failedCheck !== 'biedverloopPatroon' &&
+        evalRes.failedCheck !== 'contextFase' &&
+        evalRes.failedCheck !== 'nietInFase';
+
+      if (isCustom || (isZelfdeFase && nietContextOfPatroonMismatch)) {
+        gecontroleerdeRegels.push({
+          regel,
+          status: 'REJECTED',
+          matched: false,
+          score: regel.prioriteit,
+          rejectionReason: evalRes.rejectionReason ?? 'Voorwaarden niet vervuld',
+        });
+      }
     }
   }
 
   kandidaatRegels.sort((a, b) => b.score - a.score);
+  if (collectRules) {
+    gecontroleerdeRegels.sort((a, b) => {
+      if (a.matched !== b.matched) return a.matched ? -1 : 1;
+      return b.score - a.score;
+    });
+  }
 
   if (kandidaatRegels.length > 0) {
     const beste = kandidaatRegels[0];
@@ -1018,6 +1346,7 @@ export function bepaalBiedingMetJSON(
       bod: beste.regel.bod,
       gekozenRegel: beste.regel,
       kandidaatRegels,
+      ...(collectRules ? { gecontroleerdeRegels: gecontroleerdeRegels.slice(0, 35) } : {}),
       reden: `Regel "${regelNaam}" (${beste.regel.id}) gematcht met prioriteit ${beste.score}.`,
     };
   }
@@ -1025,6 +1354,7 @@ export function bepaalBiedingMetJSON(
   return {
     bod: 'PAS',
     kandidaatRegels: [],
+    ...(collectRules ? { gecontroleerdeRegels: gecontroleerdeRegels.slice(0, 35) } : {}),
     reden: 'Geen actieve biedregel van toepassing op deze hand en context; fallback naar PAS.',
   };
 }

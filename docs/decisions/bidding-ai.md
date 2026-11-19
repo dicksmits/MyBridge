@@ -477,5 +477,17 @@ Status: actief
 Bron: sessie 175
 Besluit: In `test/precisionSystem.test.ts` (Test 3) is `opener18Bal` gecorrigeerd van `♣ HV3` (21 HCP) naar `♣ V73` (exact 18 HCP).
 Reden: rekenfout in de nieuw opgestelde testhand voor een 18 HCP `1♣`-opening (conform Grondregel B6).
+
+### BID-S183-1
+Status: actief
+Bron: sessie 183
+Besluit: `evaluerenConditie` delegeert direct naar `evalueerConditieMetReden(...).matched` zodat beslislogica en afwijzingsdiagnostiek één codepad vormen.
+Reden: voorkomt logische drift tussen evaluatie en trace-uitleg.
+
+### BID-S183-2
+Status: actief
+Bron: sessie 183
+Besluit: `distributionPoints` en `totalPoints` op `HandEvaluationTrace` zijn optioneel op het TypeScript-interface (maar altijd gevuld door `evaluateHandForTrace`).
+Reden: behoudt volledige type-compatibiliteit met bestaande testfixtures.
 <!-- END GENERATED DECISIONS -->
 
