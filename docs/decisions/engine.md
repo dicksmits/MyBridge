@@ -252,5 +252,17 @@ Status: actief
 Bron: sessie 151
 Besluit: `controleerPerspectiefRollen` bewaakt voor `advancer-*`, `intermediate-sprong-antw-*`, `michaels-antw-*` en `ghestem-antw-*` dat het eerste volgbod van `partner` kwam, bij `michaels-rebid-*` van `eigen`, en bij `lebensohl-opener-*` dat `openerRol === 'eigen'`.
 Reden: voorkomt kruislings vuren in competitieve biedverlopen.
+
+### ENG-S187-1
+Status: actief
+Bron: sessie 187
+Besluit: In `converteerDealNaarDdsFormaat`, `normaliseerPartieleDdsInvoer` (`src/engine/exactPartialDds.ts`) en `berekenAnalyseDdsSlagenStatus` (`src/engine/ddsCardEvaluation.ts`) wordt bij `currentTrick.length > 0` altijd `first = currentTrick[0].speler` als uitkomer van de lopende slag aangehouden en `nextToPlay = (first + currentTrick.length) % 4` als actieve speler aan zet afgeleid, terwijl `currentTrick`-kaarten automatisch uit `remainingHands` worden gefilterd.
+Reden: voorkomt conform WBF Law 44C en Law 44D dat de uitkomer van een lopende slag wordt verward met de speler die nu aan zet is of dat reeds op tafel liggende kaarten dubbel in `remainingHands` meetellen.
+
+### ENG-S187-2
+Status: actief
+Bron: sessie 187
+Besluit: `berekenLeiderTopEnGevestigdeSlagenNT` toegevoegd aan `berekenFallbackDoubleDummy` (`src/engine/double-dummy.ts`) wanneer leider en dummy samen ten minste 27 HCP en stoppers in alle vier kleuren bezitten.
+Reden: de zuivere HCP-formule `Math.round((totaalHcp / 40) * 10 + 2)` onderschatte op Board 2 (33 HCP met twee gesloten 5-kaart honneurreeksen `♦AKQJT` en `♣AKQJT` plus `♠AK` en `♥AQT` achter/vóór `♥KJ3`) het aantal slagen op 10 (`-2`) tijdens slag 1 t/m 4, waarna de exacte solver vanaf slag 5 (`resterendeSlagen <= 9`) plotseling naar 12 (`=`) sprong.
 <!-- END GENERATED DECISIONS -->
 

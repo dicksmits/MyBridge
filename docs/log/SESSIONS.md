@@ -204,5 +204,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 184 | Opdracht 184 — Fix DDS-Uitkomer tijdens Afspel & Chronologische Slagvolgorde in PBN-Export | play-ai-dds | 5 | – |
 | 185 | Opdracht 185 — Duplimate .dlm-Parser & Importer Implementeren | import-export | 5 | – |
 | 186 | Opdracht 186 — Butler-Telling (Datumscore & IMP-Uitslag) Herstellen en Zichtbaar Maken in Toernooien | tournaments | 5 | – |
+| 187 | Opdracht 187 — Fix DDS-Berekening tijdens Lopende Slagen (currentTrick & first Seat-Mapping) | engine | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -1,4 +1,4 @@
-import { Kleur, Speler } from './cards';
+import { Kleur, type Kaart, type Speler } from './cards';
 
 export type Denominatie = Kleur | 'sans_atout';
 
@@ -18,6 +18,22 @@ export interface ParScoreResultaat {
   parContracten: readonly ParScoreContract[];
 }
 
+export interface DdsSlagKaartInput {
+  speler: Speler;
+  kaart: Kaart;
+}
+
+export interface DdsConverteerOpties {
+  // De 0, 1, 2 of 3 kaarten die al in de huidige slag op tafel liggen
+  currentTrick?: readonly DdsSlagKaartInput[];
+  // De speler die nu aan zet is (wordt bij currentTrick.length === 0 gebruikt als first)
+  nextToPlay?: Speler;
+  // Uitkomer van de huidige slag (wordt bij currentTrick.length > 0 bepaald door currentTrick[0].speler)
+  first?: Speler;
+  // Sta deelhanden (remainingHands tijdens het afspel) toe
+  allowPartialDeal?: boolean;
+}
+
 /**
  * Gestructureerd solver-formaat voor een bridge-deal conform Bo Haglund DDS standaard.
  */
@@ -32,6 +48,15 @@ export interface DdsDealInput {
   trump: number;
   // Troef-denominatie
   trumpDenominatie: Denominatie;
+  // Uitkomer van de huidige slag (0=North, 1=East, 2=South, 3=West):
+  // Bij 0 kaarten op tafel: nextToPlay; bij 1..3 kaarten op tafel: uitkomer van currentTrick[0]
+  first?: number;
+  // Speler die nu aan zet is (0=North, 1=East, 2=South, 3=West)
+  nextToPlay?: number;
+  // Kleur-indices (0=S, 1=H, 2=D, 3=C) van de 0..3 reeds gespeelde kaarten in de huidige slag (lengte 3)
+  currentTrickSuit?: number[];
+  // Rang-indices (2..14) van de 0..3 reeds gespeelde kaarten in de huidige slag (lengte 3)
+  currentTrickRank?: number[];
 }
 
 /**

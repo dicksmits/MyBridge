@@ -678,6 +678,99 @@ function losOpMetBinarySearch(
   return Math.max(0, Math.min(remTricks, lo));
 }
 
+const IDX_NAAR_SPELER: readonly Speler[] = ['north', 'east', 'south', 'west'];
+
+/**
+ * Normaliseert de invoer voor de partiële Double Dummy Solver conform WBF Law 44C / Law 44D:
+ * - Bij 0 kaarten op tafel (`huidigeSlag.length === 0`): `first` is `aanZet` (`nextToPlay`).
+ * - Bij 1, 2 of 3 kaarten op tafel (`huidigeSlag.length > 0`): `first` is de uitkomer die de eerste kaart
+ *   van deze lopende slag speelde (`huidigeSlag[0].speler`), de 1–3 kaarten staan in exacte klokvolgorde
+ *   vanaf `first`, `effAanZet` (`nextToPlay`) is `(first + huidigeSlag.length) % 4`, en reeds gespeelde
+ *   kaarten van `huidigeSlag` worden uit `remainingHands` verwijderd indien ze daar nog in zaten.
+ */
+function normaliseerPartieleDdsInvoer(
+  deal: Deal,
+  aanZet: Speler,
+  huidigeSlag: PartialSlagKaart[]
+): {
+  remainingHands: Deal;
+  geordendeSlag: PartialSlagKaart[];
+  firstSpeler: Speler;
+  effAanZet: Speler;
+} {
+  if (huidigeSlag.length === 0) {
+    return {
+      remainingHands: deal,
+      geordendeSlag: [],
+      firstSpeler: aanZet,
+      effAanZet: aanZet,
+    };
+  }
+
+  // Law 44C: de eerste kaart van de lopende slag bepaalt de uitkomer (first)
+  const firstSpeler = huidigeSlag[0].speler;
+  const firstIdx = SPELER_NAAR_IDX[firstSpeler];
+
+  const bySeat = new Map<number, PartialSlagKaart>();
+  for (const item of huidigeSlag) {
+    bySeat.set(SPELER_NAAR_IDX[item.speler], item);
+  }
+  const heeftKlokVolgorde = Array.from(
+    { length: huidigeSlag.length },
+    (_, i) => (firstIdx + i) % 4
+  ).every((seatIdx) => bySeat.has(seatIdx));
+
+  const geordendeSlag = heeftKlokVolgorde
+    ? Array.from({ length: huidigeSlag.length }, (_, i) => bySeat.get((firstIdx + i) % 4)!)
+    : huidigeSlag;
+
+  // Law 44D: de speler die nu aan zet is volgt met de klok mee na de 1..3 gespeelde kaarten
+  const effAanZet = heeftKlokVolgorde
+    ? IDX_NAAR_SPELER[(firstIdx + geordendeSlag.length) % 4]
+    : IDX_NAAR_SPELER[
+        (SPELER_NAAR_IDX[geordendeSlag[geordendeSlag.length - 1].speler] + 1) % 4
+      ];
+
+  // Verwijder kaarten uit geordendeSlag uit remainingHands indien de aanroeper deze nog niet had verwijderd
+  const gespeeldInSlagSleutels = new Set(
+    geordendeSlag.map((item) => `${item.kaart.kleur}-${rangNaarBitIdx(item.kaart.rang)}`)
+  );
+  let moetFilteren = false;
+  for (const sp of IDX_NAAR_SPELER) {
+    for (const k of deal[sp] ?? []) {
+      if (gespeeldInSlagSleutels.has(`${k.kleur}-${rangNaarBitIdx(k.rang)}`)) {
+        moetFilteren = true;
+        break;
+      }
+    }
+    if (moetFilteren) break;
+  }
+
+  const remainingHands: Deal = moetFilteren
+    ? {
+        north: (deal.north ?? []).filter(
+          (k) => !gespeeldInSlagSleutels.has(`${k.kleur}-${rangNaarBitIdx(k.rang)}`)
+        ),
+        east: (deal.east ?? []).filter(
+          (k) => !gespeeldInSlagSleutels.has(`${k.kleur}-${rangNaarBitIdx(k.rang)}`)
+        ),
+        south: (deal.south ?? []).filter(
+          (k) => !gespeeldInSlagSleutels.has(`${k.kleur}-${rangNaarBitIdx(k.rang)}`)
+        ),
+        west: (deal.west ?? []).filter(
+          (k) => !gespeeldInSlagSleutels.has(`${k.kleur}-${rangNaarBitIdx(k.rang)}`)
+        ),
+      }
+    : deal;
+
+  return {
+    remainingHands,
+    geordendeSlag,
+    firstSpeler,
+    effAanZet,
+  };
+}
+
 /**
  * Lost exact het aantal resterende NS- en EW-slagen op vanaf het opgegeven moment.
  * Retourneert `null` indien de nodelimiet (`maxNodes`) is overschreden.
@@ -697,26 +790,32 @@ export function berekenExactePartieleDds(
     throw new Error('huidigeSlag mag maximaal 3 kaarten bevatten');
   }
 
-  const remTricks = deal[aanZet]?.length ?? 0;
+  const { remainingHands, geordendeSlag, effAanZet } = normaliseerPartieleDdsInvoer(
+    deal,
+    aanZet,
+    huidigeSlag
+  );
+
+  const remTricks = remainingHands[effAanZet]?.length ?? 0;
   if (remTricks === 0) {
     return { nsSlagen: 0, ewSlagen: 0, resterendeSlagen: 0, nodesBezocht: 0 };
   }
 
-  const gespeeldInSlag = new Set(huidigeSlag.map((s) => s.speler));
-  if (gespeeldInSlag.has(aanZet)) {
+  const gespeeldInSlag = new Set(geordendeSlag.map((s) => s.speler));
+  if (gespeeldInSlag.has(effAanZet)) {
     return null;
   }
   for (const sp of ['north', 'east', 'south', 'west'] as const) {
     const verwacht = gespeeldInSlag.has(sp) ? remTricks - 1 : remTricks;
-    if ((deal[sp]?.length ?? 0) !== verwacht) {
+    if ((remainingHands[sp]?.length ?? 0) !== verwacht) {
       return null;
     }
   }
 
-  const masks = bouwInitieleMasks(deal);
+  const masks = bouwInitieleMasks(remainingHands);
   const trumpIdx = troefNaarIdx(troef);
-  const trickInfo = parseHuidigeSlag(huidigeSlag, trumpIdx);
-  const curPlayer = SPELER_NAAR_IDX[aanZet];
+  const trickInfo = parseHuidigeSlag(geordendeSlag, trumpIdx);
+  const curPlayer = SPELER_NAAR_IDX[effAanZet];
 
   const st: SolverState = {
     masks,
@@ -759,16 +858,22 @@ export function evalueerKaartenMetExacteDds(
     return null;
   }
 
-  const hand = deal[aanZet] ?? [];
+  const { remainingHands, geordendeSlag, effAanZet } = normaliseerPartieleDdsInvoer(
+    deal,
+    aanZet,
+    huidigeSlag
+  );
+
+  const hand = remainingHands[effAanZet] ?? [];
   const remTricks = hand.length;
   if (remTricks === 0) {
     return [];
   }
 
-  const masks = bouwInitieleMasks(deal);
+  const masks = bouwInitieleMasks(remainingHands);
   const trumpIdx = troefNaarIdx(troef);
-  const trickInfo = parseHuidigeSlag(huidigeSlag, trumpIdx);
-  const curPlayer = SPELER_NAAR_IDX[aanZet];
+  const trickInfo = parseHuidigeSlag(geordendeSlag, trumpIdx);
+  const curPlayer = SPELER_NAAR_IDX[effAanZet];
 
   const followSuit = trickInfo.trickLen > 0 ? trickInfo.leadSuit : -1;
   const heeftFollow =

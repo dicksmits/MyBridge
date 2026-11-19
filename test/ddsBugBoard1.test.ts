@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
   berekenDDSSync,
+  converteerDealNaarDdsFormaat,
   parseDealFromPbn,
 } from '../src/engine/double-dummy';
+import { berekenExactePartieleDds } from '../src/engine/exactPartialDds';
 import {
   berekenAnalyseDdsSlagenStatus,
   controleerDdsVerdedigerInvariant,
@@ -472,3 +474,205 @@ describe('BUG-184 — DDS-Uitkomer synchronisatie & Chronologische PBN [Play]-vo
     expect(playLines[1]).toBe('CK CA C6 C2');
   });
 });
+
+const BUG187_BOARD2_PBN =
+  'N:AK72.864.AKQT.AQ Q3.KJ3.87652.974 854.AQT.J43.KJT3 JT96.9752.9.8652';
+
+const BUG187_17_CARDS: ReadonlyArray<{
+  code: string;
+  speler: Speler;
+  kaart: Kaart;
+}> = [
+  // Slag 1 (uitkomst Oost ♦5 -> Noord wint met ♦10)
+  { code: 'D5', speler: 'east', kaart: k(Kleur.Ruiten, '5') },
+  { code: 'D3', speler: 'south', kaart: k(Kleur.Ruiten, '3') },
+  { code: 'D9', speler: 'west', kaart: k(Kleur.Ruiten, '9') },
+  { code: 'DT', speler: 'north', kaart: k(Kleur.Ruiten, 'T') },
+  // Slag 2 (Noord speelt ♣A -> Noord wint)
+  { code: 'CA', speler: 'north', kaart: k(Kleur.Klaveren, 'A') },
+  { code: 'C4', speler: 'east', kaart: k(Kleur.Klaveren, '4') },
+  { code: 'C3', speler: 'south', kaart: k(Kleur.Klaveren, '3') },
+  { code: 'C8', speler: 'west', kaart: k(Kleur.Klaveren, '8') },
+  // Slag 3 (Noord speelt ♣V -> Noord wint)
+  { code: 'CQ', speler: 'north', kaart: k(Kleur.Klaveren, 'Q') },
+  { code: 'C9', speler: 'east', kaart: k(Kleur.Klaveren, '9') },
+  { code: 'CT', speler: 'south', kaart: k(Kleur.Klaveren, 'T') },
+  { code: 'C2', speler: 'west', kaart: k(Kleur.Klaveren, '2') },
+  // Slag 4 (Noord speelt ♥4 -> Zuid wint met ♥V)
+  { code: 'H4', speler: 'north', kaart: k(Kleur.Harten, '4') },
+  { code: 'H3', speler: 'east', kaart: k(Kleur.Harten, '3') },
+  { code: 'HQ', speler: 'south', kaart: k(Kleur.Harten, 'Q') },
+  { code: 'H9', speler: 'west', kaart: k(Kleur.Harten, '9') },
+  // Slag 5, kaart 1 (Zuid speelt ♣B voor)
+  { code: 'CJ', speler: 'south', kaart: k(Kleur.Klaveren, 'J') },
+];
+
+describe('BUG-187 — Fix DDS-Berekening tijdens Lopende Slagen op Board 2 (6NT door Noord)', () => {
+  const board2Deal = parseDealFromPbn(BUG187_BOARD2_PBN);
+
+  it('1) rapporteert voor 6NT door Noord vanaf de start én na élke individuele kaart (D5 t/m CJ, 17 tussenstanden) continu 12 slagen (=) en nooit 10 (-2)', () => {
+    const ddsStart = berekenDDSSync(board2Deal, 'sans_atout');
+    expect(ddsStart.slagen.north).toBe(12);
+
+    let curDeal: Deal = {
+      north: [...board2Deal.north],
+      east: [...board2Deal.east],
+      south: [...board2Deal.south],
+      west: [...board2Deal.west],
+    };
+    let nsWon = 0;
+    let ewWon = 0;
+    let openSlag: GespeeldeSlagKaart[] = [];
+
+    // Vóór de openingsuitkomst D5 (0 kaarten op tafel, Oost aan zet)
+    const statusVooraf = berekenAnalyseDdsSlagenStatus({
+      actieveDeal: board2Deal,
+      displayDeal: curDeal,
+      troef: 'sans_atout',
+      declarer: 'north',
+      contractLevel: 6,
+      reedsBehaaldLeider: 0,
+      reedsBehaaldVerdediging: 0,
+      currentTrickCards: [],
+      leadKleur: null,
+      spelerAanZet: 'east',
+    });
+    expect(statusVooraf.totaalVerwachtLeider).toBe(12);
+    expect(statusVooraf.contractResultaatLabel).toBe('=');
+
+    const volgorde: readonly Speler[] = ['north', 'east', 'south', 'west'];
+
+    for (let idx = 0; idx < BUG187_17_CARDS.length; idx++) {
+      const stap = BUG187_17_CARDS[idx];
+      curDeal = {
+        ...curDeal,
+        [stap.speler]: curDeal[stap.speler].filter(
+          (c) => !kaartenGelijkPure(c, stap.kaart)
+        ),
+      };
+      openSlag.push({ speler: stap.speler, kaart: stap.kaart });
+
+      let nextPlayer: Speler;
+      let nextTrickCards: GespeeldeSlagKaart[];
+      let nextLead: Kleur | null;
+
+      if (openSlag.length === 4) {
+        // Slag 1..3 gewonnen door Noord, slag 4 gewonnen door Zuid
+        const winnaar: Speler = idx === 15 ? 'south' : 'north';
+        nsWon += 1;
+        nextPlayer = winnaar;
+        nextTrickCards = [];
+        nextLead = null;
+        openSlag = [];
+      } else {
+        const firstIdx = volgorde.indexOf(openSlag[0].speler);
+        nextPlayer = volgorde[(firstIdx + openSlag.length) % 4];
+        nextTrickCards = [...openSlag];
+        nextLead = openSlag[0].kaart.kleur;
+      }
+
+      const status = berekenAnalyseDdsSlagenStatus({
+        actieveDeal: board2Deal,
+        displayDeal: curDeal,
+        troef: 'sans_atout',
+        declarer: 'north',
+        contractLevel: 6,
+        reedsBehaaldLeider: nsWon,
+        reedsBehaaldVerdediging: ewWon,
+        currentTrickCards: nextTrickCards,
+        leadKleur: nextLead,
+        spelerAanZet: nextPlayer,
+      });
+
+      expect(
+        status.totaalVerwachtLeider,
+        `Na kaart #${idx + 1} (${stap.code} door ${stap.speler}): verwacht 12 slagen, kreeg ${status.totaalVerwachtLeider} (${status.contractResultaatLabel})`
+      ).toBe(12);
+      expect(
+        status.contractResultaatLabel,
+        `Na kaart #${idx + 1} (${stap.code} door ${stap.speler}): verwacht '=', kreeg '${status.contractResultaatLabel}'`
+      ).toBe('=');
+      expect(status.reedsBehaaldLeider + status.nogTeGaanDds).toBe(12);
+    }
+  });
+
+  it('2) berekent ook met 1, 2 of 3 kaarten op tafel exact 12 slagen wanneer displayDeal de lopende slagkaarten nog bevat of spelerAanZet op first staat', () => {
+    const d5 = k(Kleur.Ruiten, '5');
+    const d3 = k(Kleur.Ruiten, '3');
+    const d9 = k(Kleur.Ruiten, '9');
+
+    // Controleer converteerDealNaarDdsFormaat bij 0 kaarten vs 3 kaarten op tafel:
+    const dds0Cards = converteerDealNaarDdsFormaat(board2Deal, 'sans_atout', {
+      currentTrick: [],
+      nextToPlay: 'east',
+    });
+    expect(dds0Cards.first).toBe(1); // East = 1
+    expect(dds0Cards.nextToPlay).toBe(1);
+    expect(dds0Cards.currentTrickSuit).toEqual([0, 0, 0]);
+    expect(dds0Cards.currentTrickRank).toEqual([0, 0, 0]);
+
+    const dds3Cards = converteerDealNaarDdsFormaat(board2Deal, 'sans_atout', {
+      currentTrick: [
+        { speler: 'east', kaart: d5 },
+        { speler: 'south', kaart: d3 },
+        { speler: 'west', kaart: d9 },
+      ],
+      nextToPlay: 'north',
+    });
+    expect(dds3Cards.first).toBe(1); // East = 1 (uitkomer van de lopende slag, NIET nextToPlay=0)
+    expect(dds3Cards.nextToPlay).toBe(0); // North = 0
+    expect(dds3Cards.currentTrickSuit).toEqual([2, 2, 2]); // Ruiten = 2
+    expect(dds3Cards.currentTrickRank).toEqual([5, 3, 9]);
+    // D5, D3 en D9 moeten uit remainCards verwijderd zijn:
+    expect(dds3Cards.remainCards[1][2] & (1 << 5)).toBe(0);
+    expect(dds3Cards.remainCards[2][2] & (1 << 3)).toBe(0);
+    expect(dds3Cards.remainCards[3][2] & (1 << 9)).toBe(0);
+
+    // Zelfs als displayDeal nog niet gefilterd is voor currentTrickCards en spelerAanZet per abuis 'east' (first) is:
+    const statusMidTrick = berekenAnalyseDdsSlagenStatus({
+      actieveDeal: board2Deal,
+      displayDeal: board2Deal,
+      troef: 'sans_atout',
+      declarer: 'north',
+      contractLevel: 6,
+      reedsBehaaldLeider: 0,
+      reedsBehaaldVerdediging: 0,
+      currentTrickCards: [
+        { speler: 'east', kaart: d5 },
+        { speler: 'south', kaart: d3 },
+        { speler: 'west', kaart: d9 },
+      ],
+      leadKleur: Kleur.Ruiten,
+      spelerAanZet: 'east', // opzettelijk first i.p.v. north meegegeven
+    });
+
+    expect(statusMidTrick.totaalVerwachtLeider).toBe(12);
+    expect(statusMidTrick.contractResultaatLabel).toBe('=');
+
+    // En bij slag 5 (na 16 kaarten, bij 17e kaart CJ door Zuid) waarbij CJ nog in dealStartSlag5 zit
+    // en aanZet per abuis op 'south' (first) i.p.v. 'west' (nextToPlay) staat:
+    let dealStartSlag5: Deal = {
+      north: [...board2Deal.north],
+      east: [...board2Deal.east],
+      south: [...board2Deal.south],
+      west: [...board2Deal.west],
+    };
+    for (let i = 0; i < 16; i++) {
+      const st = BUG187_17_CARDS[i];
+      dealStartSlag5 = {
+        ...dealStartSlag5,
+        [st.speler]: dealStartSlag5[st.speler].filter((c) => !kaartenGelijkPure(c, st.kaart)),
+      };
+    }
+    const cj = k(Kleur.Klaveren, 'J');
+    const exactSlag5Mid = berekenExactePartieleDds({
+      deal: dealStartSlag5, // CJ zit hier nog in dealStartSlag5.south!
+      troef: 'sans_atout',
+      aanZet: 'south', // first i.p.v. nextToPlay ('west')
+      huidigeSlag: [{ speler: 'south', kaart: cj }],
+    });
+    expect(exactSlag5Mid).not.toBeNull();
+    expect(exactSlag5Mid!.nsSlagen).toBe(8); // 4 reeds behaald + 8 nog te gaan = 12 (=)
+  });
+});
+

@@ -1,6 +1,7 @@
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
 import type {
+  DdsConverteerOpties,
   DdsDealInput,
   DdsResultaat,
   Denominatie,
@@ -814,6 +815,101 @@ function berekenVerdedigersTopSlagenTroef(
 }
 
 /**
+ * Berekent het aantal gegarandeerde en via directe snit/vrijspeling incasseerbare
+ * topslagen voor leider + dummy in een sans-atout contract wanneer alle 4 kleuren gestopt zijn.
+ */
+function berekenLeiderTopEnGevestigdeSlagenNT(declarer: Speler, deal: Deal): number {
+  const lhoMap: Record<Speler, Speler> = {
+    north: 'east',
+    east: 'south',
+    south: 'west',
+    west: 'north',
+  };
+  const partnerMap: Record<Speler, Speler> = {
+    north: 'south',
+    south: 'north',
+    east: 'west',
+    west: 'east',
+  };
+
+  const dummy = partnerMap[declarer];
+  const lho = lhoMap[declarer];
+  const rho = partnerMap[lho];
+
+  const decHand = deal[declarer];
+  const dumHand = deal[dummy];
+  const lhoHand = deal[lho];
+  const rhoHand = deal[rho];
+
+  const suits: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+
+  let totalTricks = 0;
+
+  for (const suit of suits) {
+    const decCards = decHand.filter((c) => c.kleur === suit);
+    const dumCards = dumHand.filter((c) => c.kleur === suit);
+    const lhoCards = lhoHand.filter((c) => c.kleur === suit);
+    const rhoCards = rhoHand.filter((c) => c.kleur === suit);
+
+    const maxSideLen = Math.max(decCards.length, dumCards.length);
+    const maxDefLen = Math.max(lhoCards.length, rhoCards.length);
+
+    const decRanks = new Set(decCards.map((c) => normaliseerRangTeken(c.rang)));
+    const dumRanks = new Set(dumCards.map((c) => normaliseerRangTeken(c.rang)));
+    const combRanks = new Set([...decRanks, ...dumRanks]);
+    const lhoRanks = new Set(lhoCards.map((c) => normaliseerRangTeken(c.rang)));
+    const rhoRanks = new Set(rhoCards.map((c) => normaliseerRangTeken(c.rang)));
+
+    const heeftStopper =
+      combRanks.has('A') ||
+      (combRanks.has('K') && maxSideLen >= 2) ||
+      (combRanks.has('Q') && maxSideLen >= 3);
+    if (!heeftStopper) {
+      return 0;
+    }
+
+    let topSeq = 0;
+    for (const r of RANG_VOLGORDE) {
+      if (combRanks.has(r)) {
+        topSeq += 1;
+      } else {
+        break;
+      }
+    }
+
+    let suitTricks: number;
+    if (topSeq >= maxDefLen) {
+      suitTricks = maxSideLen;
+    } else {
+      suitTricks = Math.min(maxSideLen, topSeq);
+      // Gecombineerde A-V-(10/B) vork waarbij de Heer gunstig vóór de Vrouw zit
+      if (
+        topSeq === 1 &&
+        maxSideLen >= 2 &&
+        combRanks.has('A') &&
+        combRanks.has('Q') &&
+        (combRanks.has('T') || combRanks.has('J'))
+      ) {
+        const snitDoorLho = dumRanks.has('Q') && lhoRanks.has('K') && decCards.length >= 1;
+        const snitDoorRho = decRanks.has('Q') && rhoRanks.has('K') && dumCards.length >= 1;
+        if (snitDoorLho || snitDoorRho) {
+          suitTricks = Math.max(suitTricks, Math.min(maxSideLen, 2));
+        }
+      }
+    }
+
+    totalTricks += suitTricks;
+  }
+
+  return Math.min(13, totalTricks);
+}
+
+/**
  * Berekent een robuuste, deterministische schatting van het aantal slagen per speler en speelsoort
  * voor willekeurige deals wanneer geen binaire Wasm of corpus record voorhanden is.
  */
@@ -893,6 +989,10 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
       const asymmetrie = berekenLeiderAsymmetrie(speler, deal, denom);
       let slagen = Math.max(0, Math.min(13, basisSlagen + asymmetrie));
       if (denom === 'sans_atout') {
+        if (totaalHcp >= 27) {
+          const topSlagenNt = berekenLeiderTopEnGevestigdeSlagenNT(speler, deal);
+          slagen = Math.max(slagen, topSlagenNt);
+        }
         const defCashable = berekenVerdedigersTopSlagenNT(speler, deal);
         slagen = Math.max(0, Math.min(13 - defCashable, slagen));
       } else {
@@ -1363,16 +1463,35 @@ export function ddsIndexNaarSpeler(index: number): Speler {
 }
 
 /**
- * Converteert een interne Deal (52 kaarten) en een troef naar het gestructureerde
- * solver-formaat conform de Bo Haglund DDS standaard (remainCards bitmasks + geordende rangen).
+ * Converteert een interne Deal (52 kaarten of deelstand tijdens het afspel) en een troef naar het
+ * gestructureerde solver-formaat conform de Bo Haglund DDS standaard (remainCards bitmasks,
+ * geordende rangen, first seat en currentTrickSuit / currentTrickRank).
+ *
+ * Regels voor `first` en `currentTrick` (Law 44C / Law 44D):
+ * - Bij 0 kaarten op tafel (`currentTrick.length === 0`): `first` is de speler die nu mag uitkomen (`nextToPlay`).
+ * - Bij 1, 2 of 3 kaarten op tafel (`currentTrick.length > 0`): `first` is de speler die de eerste kaart van
+ *   deze lopende slag speelde (`currentTrick[0].speler`, en niet `nextToPlay`), de 1–3 kaarten staan in
+ *   exacte speelvolgorde in `currentTrickSuit` / `currentTrickRank`, en zijn uit `remainCards` verwijderd.
  *
  * Immutabel: muteert de input deal nooit.
  */
 export function converteerDealNaarDdsFormaat(
   deal: Deal,
-  troef: Denominatie = 'sans_atout'
+  troef: Denominatie = 'sans_atout',
+  opties?: DdsConverteerOpties
 ): DdsDealInput {
-  valideerDeal(deal);
+  const rawTrick = opties?.currentTrick ?? [];
+  if (rawTrick.length >= 4) {
+    throw new RangeError(
+      `currentTrick mag maximaal 3 kaarten bevatten in DDS-invoer, gevonden: ${rawTrick.length}`
+    );
+  }
+
+  if (!opties?.allowPartialDeal && rawTrick.length === 0) {
+    valideerDeal(deal);
+  } else if (!deal || typeof deal !== 'object') {
+    throw new Error('Deal moet een niet-null object zijn');
+  }
 
   const spelers: readonly Speler[] = ['north', 'east', 'south', 'west'];
   const kleuren: readonly Kleur[] = [
@@ -1381,6 +1500,48 @@ export function converteerDealNaarDdsFormaat(
     Kleur.Ruiten,
     Kleur.Klaveren,
   ];
+
+  // Bepaal first (uitkomer van de huidige slag), nextToPlay en de 1..3 gespeelde slagkaarten in klokvolgorde
+  let firstIdx: number;
+  let nextToPlayIdx: number;
+  const currentTrickSuit: number[] = [0, 0, 0];
+  const currentTrickRank: number[] = [0, 0, 0];
+  const gespeeldeKaartSleutels = new Set<string>();
+
+  if (rawTrick.length === 0) {
+    const firstSpeler = opties?.nextToPlay ?? opties?.first ?? 'north';
+    firstIdx = spelerNaarDdsIndex(firstSpeler);
+    nextToPlayIdx = firstIdx;
+  } else {
+    // Law 44C: de eerste kaart van de lopende slag bepaalt de uitkomer (first)
+    const firstSpeler = rawTrick[0].speler;
+    firstIdx = spelerNaarDdsIndex(firstSpeler);
+
+    // Roteer/orden indien nodig op exacte klokvolgorde vanaf firstIdx: [firstIdx, (firstIdx+1)%4, ...]
+    const bySeat = new Map<number, (typeof rawTrick)[number]>();
+    for (const item of rawTrick) {
+      bySeat.set(spelerNaarDdsIndex(item.speler), item);
+    }
+    const heeftExacteKlokVolgorde = Array.from(
+      { length: rawTrick.length },
+      (_, i) => (firstIdx + i) % 4
+    ).every((seatIdx) => bySeat.has(seatIdx));
+
+    const geordendeSlag = heeftExacteKlokVolgorde
+      ? Array.from({ length: rawTrick.length }, (_, i) => bySeat.get((firstIdx + i) % 4)!)
+      : rawTrick;
+
+    for (let i = 0; i < geordendeSlag.length; i++) {
+      const item = geordendeSlag[i];
+      const sIdx = kleurNaarDdsIndex(item.kaart.kleur);
+      const rIdx = kaartNaarRangIndex(item.kaart.rang);
+      currentTrickSuit[i] = sIdx;
+      currentTrickRank[i] = rIdx;
+      gespeeldeKaartSleutels.add(`${item.kaart.kleur}-${rIdx}`);
+    }
+
+    nextToPlayIdx = (firstIdx + geordendeSlag.length) % 4;
+  }
 
   // 4 spelers x 4 kleuren bitmasks (N=0, E=1, S=2, W=3 en S=0, H=1, D=2, C=3)
   const remainCards: number[][] = [
@@ -1401,12 +1562,17 @@ export function converteerDealNaarDdsFormaat(
 
   for (let pIdx = 0; pIdx < spelers.length; pIdx++) {
     const speler = spelers[pIdx];
-    const hand = deal[speler];
+    const hand = deal[speler] ?? [];
     const handParts: string[] = [];
 
     for (let kIdx = 0; kIdx < kleuren.length; kIdx++) {
       const kleur = kleuren[kIdx];
-      const kaartenInKleur = hand.filter((k) => k.kleur === kleur);
+      // Verwijder kaarten die reeds in currentTrick op tafel liggen uit remainingHands
+      const kaartenInKleur = hand.filter(
+        (k) =>
+          k.kleur === kleur &&
+          !gespeeldeKaartSleutels.has(`${k.kleur}-${kaartNaarRangIndex(k.rang)}`)
+      );
 
       // Sorteer van hoog naar laag (Aas=14, Heer=13, Vrouw=12, Boer=11, 10..2 conform bridge-jargon)
       const rangen = kaartenInKleur
@@ -1448,6 +1614,10 @@ export function converteerDealNaarDdsFormaat(
     pbn,
     trump,
     trumpDenominatie: troef,
+    first: firstIdx,
+    nextToPlay: nextToPlayIdx,
+    currentTrickSuit,
+    currentTrickRank,
   };
 }
 

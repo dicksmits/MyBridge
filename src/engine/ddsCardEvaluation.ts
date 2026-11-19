@@ -571,27 +571,75 @@ export function berekenAnalyseDdsSlagenStatus(
   } else {
     // Law 44G: Bij een voltooide 4-kaarts slag is altijd de slagwinnaar aan zet voor de volgende slag
     // Law 44A/44C: Op slag 1 is de openingsuitkomer (links van de leider) aan zet
-    const actieveSlag = currentTrickCards.length === 4 ? [] : currentTrickCards;
+    // Law 44D: Bij 1, 2 of 3 kaarten op tafel is first = actieveSlag[0].speler (de uitkomer van de lopende slag)
+    // en is effAanZet (nextToPlay) = (first + actieveSlag.length) % 4.
+    const ruweActieveSlag = currentTrickCards.length === 4 ? [] : currentTrickCards;
+    let actieveSlag: GespeeldeSlagKaart[] = ruweActieveSlag;
+
+    if (ruweActieveSlag.length > 0) {
+      const firstIdx = SPELER_VOLGORDE.indexOf(ruweActieveSlag[0].speler);
+      const bySeat = new Map<number, GespeeldeSlagKaart>();
+      for (const item of ruweActieveSlag) {
+        bySeat.set(SPELER_VOLGORDE.indexOf(item.speler), item);
+      }
+      const heeftKlokVolgorde = Array.from(
+        { length: ruweActieveSlag.length },
+        (_, i) => (firstIdx + i) % 4
+      ).every((seatIdx) => bySeat.has(seatIdx));
+      if (heeftKlokVolgorde) {
+        actieveSlag = Array.from(
+          { length: ruweActieveSlag.length },
+          (_, i) => bySeat.get((firstIdx + i) % 4)!
+        );
+      }
+    }
+
     const effAanZet: Speler | undefined =
       currentTrickCards.length === 4
         ? bepaalSlagWinnaarVoorDds(currentTrickCards, troef)
         : actieveSlag.length > 0
           ? SPELER_VOLGORDE[
-              (SPELER_VOLGORDE.indexOf(actieveSlag[actieveSlag.length - 1].speler) + 1) % 4
+              (SPELER_VOLGORDE.indexOf(actieveSlag[0].speler) + actieveSlag.length) % 4
             ]
           : spelerAanZet ??
             (completedTricks === 0
               ? SPELER_VOLGORDE[(SPELER_VOLGORDE.indexOf(declarer) + 1) % 4]
               : undefined);
 
+    // Zorg dat reeds gespeelde kaarten in actieveSlag (of een net voltooide 4-kaarts slag)
+    // altijd uit remainingHands zijn verwijderd voordat de DDS wordt aangeroepen.
+    const teVerwijderenSlagKaarten =
+      actieveSlag.length > 0
+        ? actieveSlag
+        : currentTrickCards.length === 4
+          ? currentTrickCards
+          : [];
+    const remainingHands: Deal =
+      teVerwijderenSlagKaarten.length > 0
+        ? {
+            north: displayDeal.north.filter(
+              (k) => !teVerwijderenSlagKaarten.some((s) => isZelfdeKaart(s.kaart, k))
+            ),
+            east: displayDeal.east.filter(
+              (k) => !teVerwijderenSlagKaarten.some((s) => isZelfdeKaart(s.kaart, k))
+            ),
+            south: displayDeal.south.filter(
+              (k) => !teVerwijderenSlagKaarten.some((s) => isZelfdeKaart(s.kaart, k))
+            ),
+            west: displayDeal.west.filter(
+              (k) => !teVerwijderenSlagKaarten.some((s) => isZelfdeKaart(s.kaart, k))
+            ),
+          }
+        : displayDeal;
+
     let exactGevonden = false;
     if (
       resterendeSlagen <= 9 &&
       effAanZet !== undefined &&
-      heeftConsistenteEndgameHanden(displayDeal, actieveSlag, effAanZet)
+      heeftConsistenteEndgameHanden(remainingHands, actieveSlag, effAanZet)
     ) {
       const exactRes = berekenExactePartieleDds({
-        deal: displayDeal,
+        deal: remainingHands,
         troef,
         aanZet: effAanZet,
         huidigeSlag: actieveSlag,
@@ -606,7 +654,7 @@ export function berekenAnalyseDdsSlagenStatus(
 
     if (!exactGevonden) {
       // 1. Bepaal de baseline aan het begin van de huidige slag (0 gespeelde kaarten in de slag)
-      const slagStartDeal = herstelSlagStartDeal(displayDeal, currentTrickCards);
+      const slagStartDeal = herstelSlagStartDeal(remainingHands, actieveSlag);
       const slagStartBaseline = berekenSlagStartDdsBaseline(
         actieveDeal,
         slagStartDeal,
