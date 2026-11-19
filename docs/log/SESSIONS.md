@@ -198,5 +198,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 178 | Opdracht 178 — Lokale .rrs-Bestandslader & Parser om Toernooibestanden te Testen | import-export | 5 | – |
 | 179 | Standalone CLI-Lader & Parser-Validator voor Ko Vijn .rrs-Bestanden | import-export | 5 | – |
 | 180 | Opdracht 180 — Spelgeschiedenis (Hand History) & 1-Klik Debug-Export | ui | 6 | – |
+| 181 | Opdracht 181 — RRS-Aanbevelingen (Biedverloop, Uitkomst & Max Resultaat) in Toernooioverzicht | tournaments | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

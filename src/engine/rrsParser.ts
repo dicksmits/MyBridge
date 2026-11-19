@@ -21,7 +21,10 @@ import {
   parseHandNaarKaarten,
   spelerNaarPbnRichting,
 } from './pbn';
-import { opmakenEducatiefCommentaar } from './tournament/historicalTournament';
+import {
+  buildRrsMaxResult,
+  opmakenEducatiefCommentaar,
+} from './tournament/historicalTournament';
 
 /**
  * Decodeert bestandsbytes (ArrayBuffer of Uint8Array) met automatische herkenning
@@ -164,6 +167,11 @@ interface RawRrsBoardData {
   comment?: string;
   commentFr?: string;
   commentNl?: string;
+  recommendedLead?: string;
+  parScoreNs?: number;
+  parResult?: string;
+  parContract?: string;
+  maxResRaw?: string;
   frequencies: RrsFrequencyRow[];
   openContract?: string;
   openDeclarer?: 'N' | 'S' | 'E' | 'W';
@@ -246,18 +254,39 @@ export function parseRrsTournament(
       tableResults = [openRes, closedRes];
     }
 
+    const effectiveContract = currentBoard.contract ?? (tableResults ? tableResults[0].contract : undefined);
+    const effectiveDeclarer = currentBoard.declarer ?? (tableResults ? tableResults[0].declarer : undefined);
+    const effectiveScoreNs = currentBoard.scoreNs ?? (tableResults ? tableResults[0].scoreNs : undefined);
+    const commentary =
+      currentBoard.commentNl ??
+      opmakenEducatiefCommentaar(currentBoard.commentFr ?? currentBoard.comment);
+    const { maxResult, parContract } = buildRrsMaxResult({
+      contract: effectiveContract,
+      declarer: effectiveDeclarer,
+      parScoreNs: currentBoard.parScoreNs,
+      scoreNs: effectiveScoreNs,
+      parResult: currentBoard.parResult,
+      parContract: currentBoard.parContract,
+      maxResRaw: currentBoard.maxResRaw,
+    });
+
     boards.push({
       boardNumber: currentBoardNum,
       deal,
       dealer,
       vulnerability,
       bids,
-      contract: currentBoard.contract ?? (tableResults ? tableResults[0].contract : undefined),
-      declarer: currentBoard.declarer ?? (tableResults ? tableResults[0].declarer : undefined),
+      contract: effectiveContract,
+      declarer: effectiveDeclarer,
       tricksMade: currentBoard.nrTricks ?? (tableResults ? tableResults[0].result : undefined),
-      scoreNs: currentBoard.scoreNs ?? (tableResults ? tableResults[0].scoreNs : undefined),
+      scoreNs: effectiveScoreNs,
       commentFr: currentBoard.commentFr ?? currentBoard.comment,
-      commentNl: currentBoard.commentNl ?? opmakenEducatiefCommentaar(currentBoard.commentFr ?? currentBoard.comment),
+      commentNl: commentary,
+      recommendedBidding: bids,
+      recommendedLead: currentBoard.recommendedLead,
+      maxResult,
+      parContract,
+      commentary,
       frequencies: [...currentFreqs],
       tableResults,
     });
@@ -339,6 +368,17 @@ export function parseRrsTournament(
           currentBoard.commentFr = val;
         } else if (k === 'comment_nl') {
           currentBoard.commentNl = val;
+        } else if (k === 'lead' || k === 'entame') {
+          currentBoard.recommendedLead = val;
+        } else if (k === 'parscns') {
+          const parsedPar = parseInt(val, 10);
+          if (!Number.isNaN(parsedPar)) currentBoard.parScoreNs = parsedPar;
+        } else if (k === 'parresult') {
+          currentBoard.parResult = val;
+        } else if (k === 'parcontract') {
+          currentBoard.parContract = val;
+        } else if (k === 'maxres' || k === 'maxresult' || k === 'max_result') {
+          currentBoard.maxResRaw = val;
         } else if (k === 'open_contract') {
           currentBoard.openContract = val;
         } else if (k === 'open_declarer') {

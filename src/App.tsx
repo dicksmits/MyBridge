@@ -10,7 +10,11 @@ import { PlayerPreferencesModal } from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
 import { BookOpen, Award, CheckCircle, ChevronLeft } from 'lucide-react';
 import type { SpelState } from './types/pbn';
-import type { HistoricalBoard, HistoricalTournament } from './engine/tournament/historicalTournament';
+import {
+  historicalBoardToCompletedGame,
+  type HistoricalBoard,
+  type HistoricalTournament,
+} from './engine/tournament/historicalTournament';
 import type { LoopschemaData } from './utils/importers/loopschemaImporter';
 import {
   createInitialTournamentStanding,
@@ -19,7 +23,7 @@ import {
 } from './engine/tournament/rollingScore';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { getActiefSysteemIdNZ, getActiefSysteemIdOW } from './engine/biddingEngine';
-import { setActiveGameId, useGameHistory } from './store/gameHistoryStore';
+import { addCompletedGame, setActiveGameId, useGameHistory } from './store/gameHistoryStore';
 import { I18nProvider } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
@@ -192,6 +196,18 @@ export default function App(): ReactElement {
   const handleTerugNaarToernooi = () => {
     setActieveTab('spelen');
     setSpeelModus('toernooi');
+  };
+
+  const handleReplayBoardInAnalysetafel = (board: HistoricalBoard, boardIndex?: number) => {
+    if (boardIndex !== undefined) {
+      setActiveTournamentBoardIndex(boardIndex);
+    }
+    const completed = historicalBoardToCompletedGame(board, importedTournament?.title);
+    addCompletedGame(completed);
+    setActiveGameId(completed.id);
+    setActieveTab('analyse');
+    setAnalyseSubTab('kaartentafel');
+    setRefreshKey((prev) => prev + 1);
   };
 
   const handleSpeelComposerDealAanTafel = (payload: ComposerSessionPayload) => {
@@ -394,6 +410,7 @@ export default function App(): ReactElement {
                     onActiveBoardChange={setActiveTournamentBoardIndex}
                     onOpenAtGameTable={handleSpeelHistorischBord}
                     onOpenAtBoardTable={handleSpeelHistorischBord}
+                    onReplayBoardInAnalysetafel={handleReplayBoardInAnalysetafel}
                   />
                 </div>
               )}

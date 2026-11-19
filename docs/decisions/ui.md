@@ -543,6 +543,12 @@ Status: actief
 Bron: sessie 180
 Besluit: De Spelgeschiedenis is ondergebracht als volwaardig subtabblad in `Analyse & Handwerkplaats` met een directe snelkoppeling op de `Start-Hub`.
 Reden: de vier vaste hoofdpijlers in de navigatiebalk blijven behouden terwijl spelers zowel na een sessie als vanaf het startscherm in één klik bij recente spellen en debug-exports kunnen.
+
+### UI-S181-1
+Status: actief
+Bron: sessie 181
+Besluit: De spoilerbeveiliging houdt `showAllAnalyses` standaard op `false` en verbergt zowel het `Max. resultaat (RRS)`-badge als de RRS-uitkomst en het aanbevolen biedverloop totdat een bord zelf is gespeeld of de speler expliciet *Toon alle analyses* inschakelt.
+Reden: voorkomt onbedoelde spoilers tijdens blind trainen terwijl studieboekgebruik met één klik mogelijk blijft.
 <!-- END GENERATED DECISIONS -->
 
 

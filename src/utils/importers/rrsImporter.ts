@@ -27,6 +27,11 @@ export interface RrsBoard {
   scoreNs?: number;
   comment?: string;
   commentFr?: string;
+  recommendedLead?: string;
+  parScoreNs?: number;
+  parResult?: string;
+  parContract?: string;
+  maxResRaw?: string;
   frequencies: RrsFrequencyRow[];
 }
 
@@ -144,6 +149,11 @@ export function parseRRS(rrsText: string): RrsTourData {
       scoreNs: currentBoardData.scoreNs,
       comment: currentBoardData.comment,
       commentFr: currentBoardData.commentFr,
+      recommendedLead: currentBoardData.recommendedLead,
+      parScoreNs: currentBoardData.parScoreNs,
+      parResult: currentBoardData.parResult,
+      parContract: currentBoardData.parContract,
+      maxResRaw: currentBoardData.maxResRaw,
       frequencies: [...currentFreqs],
     });
 
@@ -225,6 +235,19 @@ export function parseRRS(rrsText: string): RrsTourData {
           currentBoardData.comment = val;
         } else if (k === 'comment_fr') {
           currentBoardData.commentFr = val;
+        } else if (k === 'lead' || k === 'entame') {
+          currentBoardData.recommendedLead = val;
+        } else if (k === 'parscns') {
+          const parsedPar = parseInt(val, 10);
+          if (!Number.isNaN(parsedPar)) {
+            currentBoardData.parScoreNs = parsedPar;
+          }
+        } else if (k === 'parresult') {
+          currentBoardData.parResult = val;
+        } else if (k === 'parcontract') {
+          currentBoardData.parContract = val;
+        } else if (k === 'maxres' || k === 'maxresult' || k === 'max_result') {
+          currentBoardData.maxResRaw = val;
         } else if (k.startsWith('fr') && k !== 'fnr' && !k.startsWith('fr0')) {
           const freqRow = parseFrequencyRow(val);
           if (freqRow) currentFreqs.push(freqRow);

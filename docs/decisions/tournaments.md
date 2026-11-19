@@ -67,5 +67,11 @@ Status: actief
 Bron: sessie 179
 Besluit: De validator controleert elk spel op exact 13 kaarten per windrichting (totaal 52 kaarten) en signaleert afwijkingen als waarschuwingen.
 Reden: toernooibestanden kunnen onvolledige of corrupte spellen bevatten; heldere CLI-waarschuwingen maken dit direct inzichtelijk vóórdat een bestand in de UI wordt geladen.
+
+### TRN-S181-1
+Status: actief
+Bron: sessie 181
+Besluit: In het `.rrs`-overzicht wordt `ParScNS` (met `ParResult`) gebruikt voor `maxResult`, zodat ook bij afwijkende `DateScorNS`-waarden (zoals een 390 vs. 450 par-score op een spel) het echte maximale resultaat zichtbaar wordt naast de zaalvergelijking.
+Reden: historische RRS-bestanden scheiden vaak gemiddeld behaald resultaat (`DateScorNS`) van het par-contract (`ParScNS` / `ParResult`).
 <!-- END GENERATED DECISIONS -->
 

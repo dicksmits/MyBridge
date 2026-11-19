@@ -1,5 +1,11 @@
-import type { Deal } from '../../types/cards';
+import { Kleur, Rang, type Card, type Deal, type Speler } from '../../types/cards';
 import type { PbnPlayers, PbnScoreTableRow, SpelState } from '../../types/pbn';
+import type { BodNiveau, FinalContract } from '../../types/bidding';
+import type {
+  CompletedGame,
+  CompletedTrick,
+  SpelerWindrichting,
+} from '../../types/gameHistory';
 import {
   parseRRS,
   importeerVanRrs,
@@ -22,6 +28,7 @@ import {
 } from '../pbn';
 import { berekenMatchpoints } from '../tournament';
 import { bepaalOptimaalContractVanDeal } from '../ddsOptimalContract';
+import { parsePbnBiedreeksNaarBids } from '../composer/pbnWorkshop';
 
 export interface ScoreFrequencyResult {
   scoreNs: number;
@@ -40,6 +47,14 @@ export interface ScoreFrequencyResult {
   ddsOptimumText?: string;
 }
 
+export interface RrsMaxResult {
+  contract?: string;
+  declarer?: 'N' | 'S' | 'E' | 'W';
+  parScoreNs?: number;
+  overtricks?: string;
+  summary: string;
+}
+
 export interface HistoricalBoard {
   boardNumber: number;
   deal: Deal;
@@ -52,6 +67,11 @@ export interface HistoricalBoard {
   scoreNs?: number;
   commentFr?: string;
   commentNl?: string;
+  recommendedBidding?: string[];
+  recommendedLead?: string;
+  maxResult?: RrsMaxResult;
+  parContract?: string;
+  commentary?: string;
   players?: PbnPlayers;
   tableResults?: PbnScoreTableRow[];
   frequencies: RrsFrequencyRow[];
@@ -97,6 +117,359 @@ export function opmakenEducatiefCommentaar(rawComment?: string): string {
     .replace(/\^/g, '\n\n');
 
   return formatted.trim();
+}
+
+/**
+ * Formatteert een PBN/RRS contract- of bodtoken naar Nederlandse notatie met kaartsymbolen (♠, ♥, ♦, ♣, SA).
+ */
+export function formatRrsContractNl(contract?: string): string {
+  if (!contract) return '';
+  const clean = contract.trim().toUpperCase();
+  if (clean === 'PASS' || clean === 'P' || clean === 'PAS') return 'Pas';
+  if (clean === 'X' || clean === 'XX') return clean;
+
+  const m = /^([1-7])(NT|SA|N|S|H|D|C|♠|♥|♦|♣)(X{0,2})$/.exec(clean);
+  if (!m) {
+    return contract
+      .replace(/NT/gi, 'SA')
+      .replace(/([1-7])S/g, '$1♠')
+      .replace(/([1-7])H/g, '$1♥')
+      .replace(/([1-7])D/g, '$1♦')
+      .replace(/([1-7])C/g, '$1♣');
+  }
+  const [, niv, strain, dbl] = m;
+  const suitSym =
+    strain === 'NT' || strain === 'SA' || strain === 'N'
+      ? 'SA'
+      : strain === 'S' || strain === '♠'
+      ? '♠'
+      : strain === 'H' || strain === '♥'
+      ? '♥'
+      : strain === 'D' || strain === '♦'
+      ? '♦'
+      : '♣';
+  return `${niv}${suitSym}${dbl}`;
+}
+
+/**
+ * Formatteert een RRS-biedreeks naar Nederlandse tokens met ♠, ♥, ♦, ♣ en SA.
+ */
+export function formatRrsBiddingTokensNl(bids?: readonly string[]): string[] {
+  if (!bids || bids.length === 0) return [];
+  return bids.map((b) => formatRrsContractNl(b));
+}
+
+/**
+ * Formatteert een RRS uitkomstkaart (bijv. CQ, HA, SK, DJ, HT) naar Nederlandse notatie (♣V, ♥A, ♠H, ♦B, ♥10).
+ */
+export function formatRrsLeadNl(leadCode?: string): string {
+  if (!leadCode) return '-';
+  const raw = leadCode.trim().toUpperCase();
+  if (!raw) return '-';
+
+  let suitChar = raw[0];
+  let rankPart = raw.slice(1);
+
+  // Ondersteun eventuele omgekeerde notatie (Rank+Suit zoals QC)
+  if (!'SHDC♠♥♦♣'.includes(suitChar) && raw.length >= 2) {
+    const last = raw[raw.length - 1];
+    if ('SHDC♠♥♦♣'.includes(last)) {
+      suitChar = last;
+      rankPart = raw.slice(0, -1);
+    }
+  }
+
+  const suitSym =
+    suitChar === 'S' || suitChar === '♠'
+      ? '♠'
+      : suitChar === 'H' || suitChar === '♥'
+      ? '♥'
+      : suitChar === 'D' || suitChar === '♦'
+      ? '♦'
+      : suitChar === 'C' || suitChar === '♣'
+      ? '♣'
+      : suitChar;
+
+  const rankMap: Readonly<Record<string, string>> = {
+    A: 'A',
+    K: 'H',
+    R: 'H',
+    Q: 'V',
+    D: 'V',
+    J: 'B',
+    B: 'B',
+    T: '10',
+    '10': '10',
+  };
+  const rankNl = rankMap[rankPart] ?? rankPart;
+  return `${suitSym}${rankNl}`;
+}
+
+/**
+ * Bouwt gestructureerd maximaal resultaat & parContract uit RRS-velden.
+ */
+export function buildRrsMaxResult(params: {
+  contract?: string;
+  declarer?: 'N' | 'S' | 'E' | 'W';
+  parScoreNs?: number;
+  scoreNs?: number;
+  parResult?: string;
+  parContract?: string;
+  maxResRaw?: string;
+}): { maxResult?: RrsMaxResult; parContract?: string } {
+  const effectiveParContract = params.parContract ?? params.contract;
+  const effectiveParScoreNs = params.parScoreNs ?? params.scoreNs;
+
+  if (!effectiveParContract && !params.maxResRaw && effectiveParScoreNs === undefined) {
+    return {};
+  }
+
+  let summary: string;
+  if (params.maxResRaw && params.maxResRaw.trim().length > 0) {
+    summary = params.maxResRaw.trim();
+  } else if (effectiveParContract) {
+    const contractNl = formatRrsContractNl(effectiveParContract);
+    const overtricksStr =
+      params.parResult && params.parResult.trim() !== '' && params.parResult.trim() !== '--'
+        ? ` (${params.parResult.trim()})`
+        : '';
+    const scoreStr =
+      effectiveParScoreNs !== undefined
+        ? ` · ${effectiveParScoreNs > 0 ? `+${effectiveParScoreNs}` : effectiveParScoreNs}`
+        : '';
+    summary = `${contractNl}${overtricksStr}${scoreStr}`;
+  } else {
+    summary =
+      effectiveParScoreNs !== undefined
+        ? `${effectiveParScoreNs > 0 ? `+${effectiveParScoreNs}` : effectiveParScoreNs}`
+        : '-';
+  }
+
+  return {
+    parContract: effectiveParContract ?? params.maxResRaw,
+    maxResult: {
+      contract: effectiveParContract,
+      declarer: params.declarer,
+      parScoreNs: effectiveParScoreNs,
+      overtricks: params.parResult,
+      summary,
+    },
+  };
+}
+
+function parseRrsCardCode(code?: string): Card | null {
+  if (!code) return null;
+  const raw = code.trim().toUpperCase();
+  if (raw.length < 2) return null;
+
+  let suitChar = raw[0];
+  let rankPart = raw.slice(1);
+  if (!'SHDC♠♥♦♣'.includes(suitChar)) {
+    const last = raw[raw.length - 1];
+    if ('SHDC♠♥♦♣'.includes(last)) {
+      suitChar = last;
+      rankPart = raw.slice(0, -1);
+    }
+  }
+
+  const kleurMap: Readonly<Record<string, Kleur>> = {
+    S: Kleur.Schoppen,
+    '♠': Kleur.Schoppen,
+    H: Kleur.Harten,
+    '♥': Kleur.Harten,
+    D: Kleur.Ruiten,
+    '♦': Kleur.Ruiten,
+    C: Kleur.Klaveren,
+    '♣': Kleur.Klaveren,
+  };
+  const rangMap: Readonly<Record<string, Rang>> = {
+    A: Rang.Aas,
+    K: Rang.Heer,
+    R: Rang.Heer,
+    Q: Rang.Vrouw,
+    D: Rang.Vrouw,
+    J: Rang.Boer,
+    B: Rang.Boer,
+    T: Rang.Tien,
+    '10': Rang.Tien,
+    '9': Rang.Negen,
+    '8': Rang.Acht,
+    '7': Rang.Zeven,
+    '6': Rang.Zes,
+    '5': Rang.Vijf,
+    '4': Rang.Vier,
+    '3': Rang.Drie,
+    '2': Rang.Twee,
+  };
+
+  const kleur = kleurMap[suitChar];
+  const rang = rangMap[rankPart];
+  if (!kleur || !rang) return null;
+  return { kleur, rang };
+}
+
+function parseRrsFinalContract(
+  contractStr?: string,
+  declarer?: 'N' | 'S' | 'E' | 'W'
+): FinalContract | null {
+  if (!contractStr) return null;
+  const clean = contractStr.trim().toUpperCase();
+  if (!clean || clean === 'PASS' || clean === 'AP') return null;
+
+  const m = /^([1-7])(NT|SA|N|S|H|D|C|♠|♥|♦|♣)(X{0,2})/.exec(clean);
+  if (!m) return null;
+  const strain = m[2];
+  const dbl = m[3];
+
+  const suit: FinalContract['suit'] =
+    strain === 'NT' || strain === 'SA' || strain === 'N'
+      ? 'notrump'
+      : strain === 'S' || strain === '♠'
+      ? 'spades'
+      : strain === 'H' || strain === '♥'
+      ? 'hearts'
+      : strain === 'D' || strain === '♦'
+      ? 'diamonds'
+      : 'clubs';
+
+  const declarerMap: Readonly<Record<'N' | 'S' | 'E' | 'W', Speler>> = {
+    N: 'north',
+    E: 'east',
+    S: 'south',
+    W: 'west',
+  };
+
+  const resolvedDeclarer: Speler = declarer ? declarerMap[declarer] : 'south';
+  const resolvedLevel = Number(m[1]) as BodNiveau;
+
+  return {
+    bod: {
+      bieder: resolvedDeclarer,
+      niveau: resolvedLevel,
+      kleur: suit,
+    },
+    level: resolvedLevel,
+    suit,
+    isDouble: dbl === 'X',
+    isRedouble: dbl === 'XX',
+    declarer: resolvedDeclarer,
+  };
+}
+
+/**
+ * Converteert een HistoricalBoard (incl. RRS-aanbevelingen) naar een CompletedGame
+ * zodat deze direct heropend kan worden in de Analysetafel (Kaartentafel / Replay & DDS).
+ */
+export function historicalBoardToCompletedGame(
+  board: HistoricalBoard,
+  tournamentTitle?: string
+): CompletedGame {
+  const pbnToNl: Readonly<Record<'N' | 'E' | 'S' | 'W', SpelerWindrichting>> = {
+    N: 'Noord',
+    E: 'Oost',
+    S: 'Zuid',
+    W: 'West',
+  };
+  const nextDealer: Readonly<Record<'N' | 'E' | 'S' | 'W', 'N' | 'E' | 'S' | 'W'>> = {
+    N: 'E',
+    E: 'S',
+    S: 'W',
+    W: 'N',
+  };
+
+  const biddingTokens =
+    board.recommendedBidding && board.recommendedBidding.length > 0
+      ? board.recommendedBidding
+      : board.bids;
+  const biedverloop =
+    biddingTokens && biddingTokens.length > 0
+      ? parsePbnBiedreeksNaarBids(biddingTokens, board.dealer)
+      : [];
+
+  const contractPbn = board.maxResult?.contract ?? board.parContract ?? board.contract;
+  const declarerPbn = board.maxResult?.declarer ?? board.declarer;
+  const parsedContract = parseRrsFinalContract(contractPbn, declarerPbn);
+  const leider: SpelerWindrichting | null = declarerPbn ? pbnToNl[declarerPbn] : null;
+  const gever = pbnToNl[board.dealer];
+  const isRondgepast = parsedContract === null && biedverloop.length >= 4;
+
+  const contractString = parsedContract
+    ? `${formatRrsContractNl(contractPbn)}${leider ? ` (${leider})` : ''}`
+    : isRondgepast
+    ? 'Rondgepast'
+    : 'Vrij spel';
+
+  // Als de aanbevolen uitkomstkaart geldig is en in de hand van de uitkomer zit,
+  // voegen we slag 1 met alleen die uitkomstkaart toe zodat de Analysetafel ermee kan starten.
+  const slagen: CompletedTrick[] = [];
+  const leadCard = parseRrsCardCode(board.recommendedLead);
+  if (leadCard && declarerPbn) {
+    const openingLeaderPbn = nextDealer[declarerPbn];
+    const openingLeaderNl = pbnToNl[openingLeaderPbn];
+    const leaderKey: Speler =
+      openingLeaderPbn === 'N'
+        ? 'north'
+        : openingLeaderPbn === 'E'
+        ? 'east'
+        : openingLeaderPbn === 'S'
+        ? 'south'
+        : 'west';
+    const hasLeadCard = board.deal[leaderKey]?.some(
+      (c) => c.kleur === leadCard.kleur && String(c.rang) === String(leadCard.rang)
+    );
+    if (hasLeadCard) {
+      const troefKleur: Kleur | null =
+        parsedContract && parsedContract.suit !== 'notrump'
+          ? (parsedContract.suit === 'spades'
+              ? Kleur.Schoppen
+              : parsedContract.suit === 'hearts'
+              ? Kleur.Harten
+              : parsedContract.suit === 'diamonds'
+              ? Kleur.Ruiten
+              : Kleur.Klaveren)
+          : null;
+      slagen.push({
+        slagNummer: 1,
+        leadKleur: leadCard.kleur,
+        troefKleur,
+        winnaar: openingLeaderNl,
+        uitkomst: openingLeaderNl,
+        kaarten: [
+          {
+            speler: openingLeaderNl,
+            kaart: leadCard,
+          },
+        ],
+      });
+    }
+  }
+
+  const tricksMade =
+    board.tricksMade ?? (parsedContract ? parsedContract.level + 6 : 0);
+  const score = board.scoreNs ?? board.maxResult?.parScoreNs ?? 0;
+
+  return {
+    id: `rrs-replay-b${board.boardNumber}-${Date.now()}`,
+    timestamp: Date.now(),
+    boardNumber: board.boardNumber,
+    contract: parsedContract,
+    contractString,
+    leider,
+    tricksMade,
+    score,
+    vulnerability: board.vulnerability,
+    isRondgepast,
+    deal: {
+      north: [...board.deal.north],
+      east: [...board.deal.east],
+      south: [...board.deal.south],
+      west: [...board.deal.west],
+    },
+    biedverloop,
+    slagen,
+    gever,
+    toernooiNaam: tournamentTitle,
+  };
 }
 
 /**
@@ -177,20 +550,37 @@ export function createHistoricalTournamentFromRrs(
 ): HistoricalTournament {
   const tourData = parseRRS(rrsText);
 
-  const boards: HistoricalBoard[] = tourData.boards.map((b) => ({
-    boardNumber: b.boardNumber,
-    deal: b.deal,
-    dealer: b.dealer,
-    vulnerability: b.vulnerability,
-    bids: b.bids,
-    contract: b.contract,
-    declarer: b.declarer,
-    tricksMade: b.nrTricks,
-    scoreNs: b.scoreNs,
-    commentFr: b.commentFr ?? b.comment,
-    commentNl: opmakenEducatiefCommentaar(b.commentFr ?? b.comment),
-    frequencies: b.frequencies,
-  }));
+  const boards: HistoricalBoard[] = tourData.boards.map((b) => {
+    const commentary = opmakenEducatiefCommentaar(b.commentFr ?? b.comment);
+    const { maxResult, parContract } = buildRrsMaxResult({
+      contract: b.contract,
+      declarer: b.declarer,
+      parScoreNs: b.parScoreNs,
+      scoreNs: b.scoreNs,
+      parResult: b.parResult,
+      parContract: b.parContract,
+      maxResRaw: b.maxResRaw,
+    });
+    return {
+      boardNumber: b.boardNumber,
+      deal: b.deal,
+      dealer: b.dealer,
+      vulnerability: b.vulnerability,
+      bids: b.bids,
+      contract: b.contract,
+      declarer: b.declarer,
+      tricksMade: b.nrTricks,
+      scoreNs: b.scoreNs,
+      commentFr: b.commentFr ?? b.comment,
+      commentNl: commentary,
+      recommendedBidding: b.bids,
+      recommendedLead: b.recommendedLead,
+      maxResult,
+      parContract,
+      commentary,
+      frequencies: b.frequencies,
+    };
+  });
 
   const totalResultRows = boards.reduce(
     (sum, b) =>

@@ -4,7 +4,14 @@ import type {
   HistoricalBoard,
   ScoreFrequencyResult,
 } from '../../engine/tournament/historicalTournament';
-import { evaluateScoreAgainstFrequency } from '../../engine/tournament/historicalTournament';
+import {
+  evaluateScoreAgainstFrequency,
+  formatRrsBiddingTokensNl,
+  formatRrsContractNl,
+  formatRrsLeadNl,
+  historicalBoardToCompletedGame,
+} from '../../engine/tournament/historicalTournament';
+import { addCompletedGame, setActiveGameId } from '../../store/gameHistoryStore';
 import {
   type RollingTournamentStanding,
   createInitialTournamentStanding,
@@ -43,6 +50,9 @@ import {
   Eye,
   LogOut,
   Users,
+  ChevronDown,
+  ChevronUp,
+  Search,
 } from 'lucide-react';
 import {
   isViertallenTournament,
@@ -55,9 +65,11 @@ export interface TournamentTrainingProps {
   initialBoardIndex?: number;
   initialBoardCount?: number;
   initialStanding?: RollingTournamentStanding;
+  initialShowAllAnalyses?: boolean;
   onSelectBoard?: (boardNumber: number) => void;
   onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
+  onReplayBoardInAnalysetafel?: (board: HistoricalBoard, boardIndex?: number) => void;
   onCloseTournament?: () => void;
   standing?: RollingTournamentStanding;
   onStandingChange?: (standing: RollingTournamentStanding) => void;
@@ -160,9 +172,11 @@ export function TournamentTraining({
   initialBoardIndex = 0,
   initialBoardCount,
   initialStanding,
+  initialShowAllAnalyses = false,
   onSelectBoard,
   onOpenAtGameTable,
   onOpenAtBoardTable,
+  onReplayBoardInAnalysetafel,
   onCloseTournament,
   standing: standingProp,
   onStandingChange,
@@ -219,6 +233,10 @@ export function TournamentTraining({
 
   // Handmatig onthulde borden (wanneer speler expliciet spoilers onthult vóór spelen)
   const [manuallyRevealedBoards, setManuallyRevealedBoards] = useState<Record<number, boolean>>({});
+  // Studieboek-modus: ontgrendel alle RRS-analyses in het overzicht
+  const [showAllAnalyses, setShowAllAnalyses] = useState<boolean>(initialShowAllAnalyses);
+  // Uitgeklapt spel in het RRS-overzicht ('collapsed' voorkomt automatische uitklap)
+  const [expandedRrsBoardNum, setExpandedRrsBoardNum] = useState<number | 'collapsed' | null>(null);
 
   // Als het toernooi wisselt op een gemounte component, reset alle toernooivoortgang en onthulde borden direct
   if (trackedTournamentId !== tournament.id) {
@@ -232,6 +250,8 @@ export function TournamentTraining({
         : createInitialTournamentStanding(freshCount, tournament.id)
     );
     setManuallyRevealedBoards({});
+    setShowAllAnalyses(initialShowAllAnalyses);
+    setExpandedRrsBoardNum(null);
   }
 
   const activeBoardIdx =
@@ -294,7 +314,35 @@ export function TournamentTraining({
   // Gegevens van het gespeelde resultaat op dit specifieke bord (indien aanwezig)
   const currentBoardResult = standing.results[currentBoard.boardNumber];
   const isCurrentBoardPlayed = currentBoardResult !== undefined;
-  const isCurrentBoardRevealed = isCurrentBoardPlayed || !!manuallyRevealedBoards[currentBoard.boardNumber];
+  const isCurrentBoardRevealed =
+    isCurrentBoardPlayed || !!manuallyRevealedBoards[currentBoard.boardNumber] || showAllAnalyses;
+
+  const isRrsOverviewVisible = useMemo(
+    () =>
+      tournament.sourceFormat === 'rrs' ||
+      visibleBoards.some(
+        (b) =>
+          Boolean(b.recommendedLead) ||
+          Boolean(b.maxResult) ||
+          Boolean(b.recommendedBidding && b.recommendedBidding.length > 0)
+      ),
+    [tournament.sourceFormat, visibleBoards]
+  );
+
+  const isBoardAnalysisUnlocked = (board: HistoricalBoard): boolean =>
+    standing.results[board.boardNumber] !== undefined ||
+    !!manuallyRevealedBoards[board.boardNumber] ||
+    showAllAnalyses;
+
+  const handleReplayInAnalysetafel = (board: HistoricalBoard, boardIdx: number) => {
+    if (onReplayBoardInAnalysetafel) {
+      onReplayBoardInAnalysetafel(board, boardIdx);
+      return;
+    }
+    const completed = historicalBoardToCompletedGame(board, tournament.title);
+    addCompletedGame(completed);
+    setActiveGameId(completed.id);
+  };
 
   // Input state voor de score op dit bord (NOOIT geheime toernooi-uitslagen tonen bij onbespeelde borden)
   const [scoreInput, setScoreInput] = useState<number>(() => {
@@ -381,6 +429,8 @@ export function TournamentTraining({
   // Reset complete toernooisessie
   const handleResetAll = () => {
     setManuallyRevealedBoards({});
+    setShowAllAnalyses(false);
+    setExpandedRrsBoardNum(null);
     setStanding(resetAllResults(tournament.numBoards, tournament.id));
   };
 
@@ -1014,6 +1064,306 @@ export function TournamentTraining({
                       );
                     })
                 )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* RRS Toernooioverzicht & Max. resultaat (RRS) met Spoilerbeveiliging */}
+      {isRrsOverviewVisible && (
+        <div
+          data-testid="rrs-toernooi-overzicht"
+          className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <span>Spelenoverzicht &amp; RRS-Aanbevelingen</span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Bekijk je eigen resultaat naast de zaalvergelijking en het maximale resultaat. Ongespeelde borden blijven verborgen tegen spoilers.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              data-testid="toon-alle-analyses-btn"
+              onClick={() => setShowAllAnalyses((prev) => !prev)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                showAllAnalyses
+                  ? 'bg-emerald-700 text-white border-emerald-800 shadow-xs'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+              }`}
+              title="Schakel alle RRS-analyses open om dit toernooi als studieboek te bekijken"
+            >
+              {showAllAnalyses ? (
+                <>
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Verberg ongespeelde analyses</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Toon alle analyses</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 overflow-x-auto max-h-96 overflow-y-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
+                <tr>
+                  <th className="py-2.5 px-3">Spel</th>
+                  <th className="py-2.5 px-3">Eigen resultaat</th>
+                  <th className="py-2.5 px-3">Zaal / Kamer</th>
+                  <th className="py-2.5 px-3">Max. resultaat (RRS)</th>
+                  <th className="py-2.5 px-3 text-right">RRS-Advies</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {visibleBoards.map((board, idx) => {
+                  const playRes = standing.results[board.boardNumber];
+                  const isPlayed = playRes !== undefined;
+                  const unlocked = isBoardAnalysisUnlocked(board);
+                  const isSelected = idx === activeBoardIdx;
+                  const isExpanded =
+                    expandedRrsBoardNum !== 'collapsed' &&
+                    (expandedRrsBoardNum === board.boardNumber ||
+                      (expandedRrsBoardNum === null && isSelected && unlocked));
+
+                  const directionNl: Record<'N' | 'S' | 'E' | 'W', string> = {
+                    N: 'Noord',
+                    S: 'Zuid',
+                    E: 'Oost',
+                    W: 'West',
+                  };
+                  const biddingNl = formatRrsBiddingTokensNl(
+                    board.recommendedBidding ?? board.bids
+                  );
+                  const leadNl = formatRrsLeadNl(board.recommendedLead);
+                  const maxSummary =
+                    board.maxResult?.summary ??
+                    (board.parContract ? formatRrsContractNl(board.parContract) : '-');
+                  const commentaryText =
+                    board.commentary ??
+                    board.commentNl ??
+                    'Geen toelichting beschikbaar voor dit spel.';
+                  const isFransAdvies =
+                    Boolean(board.commentFr) || tournament.sourceFormat === 'rrs';
+
+                  return [
+                    <tr
+                      key={`rrs-row-${board.boardNumber}`}
+                      data-testid={`rrs-overzicht-rij-${board.boardNumber}`}
+                      onClick={() => {
+                        handleSelectBoard(idx);
+                        if (unlocked) {
+                          setExpandedRrsBoardNum((prev) =>
+                            prev === board.boardNumber ? 'collapsed' : board.boardNumber
+                          );
+                        }
+                      }}
+                      className={`transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-emerald-50/70 dark:bg-emerald-950/30'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      }`}
+                    >
+                      <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        <span>Bord {board.boardNumber}</span>
+                      </td>
+
+                      <td className="py-2.5 px-3 font-mono whitespace-nowrap">
+                        {isPlayed ? (
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              {playRes.contract ? `${formatRrsContractNl(playRes.contract)} ` : ''}
+                              ({playRes.scoreNs >= 0 ? `+${playRes.scoreNs}` : playRes.scoreNs}) ·{' '}
+                              {isViertallen
+                                ? `${(teamsStanding.boardComparisons[idx]?.imps ?? 0) >= 0 ? '+' : ''}${teamsStanding.boardComparisons[idx]?.imps ?? 0} IMP`
+                                : `${playRes.matchpointPctNs.toFixed(1).replace('.', ',')}%`}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 dark:text-slate-500 font-sans">
+                            Nog niet gespeeld
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-2.5 px-3 font-mono whitespace-nowrap">
+                        {unlocked ? (
+                          board.tableResults && board.tableResults.length >= 2 ? (
+                            <span className="text-slate-700 dark:text-slate-300">
+                              Open {board.tableResults[0].scoreNs ?? '-'} / Gesl.{' '}
+                              {board.tableResults[1].scoreNs ?? '-'}
+                            </span>
+                          ) : board.contract || board.scoreNs !== undefined ? (
+                            <span className="text-slate-700 dark:text-slate-300">
+                              {board.contract ? `${formatRrsContractNl(board.contract)} ` : ''}
+                              {board.scoreNs !== undefined
+                                ? `(${board.scoreNs >= 0 ? `+${board.scoreNs}` : board.scoreNs})`
+                                : ''}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )
+                        ) : (
+                          <span className="text-slate-400 dark:text-slate-500 font-sans italic">
+                            Verborgen tot gespeeld
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        {unlocked ? (
+                          <span
+                            data-testid={`max-resultaat-badge-${board.boardNumber}`}
+                            className="inline-flex items-center px-2 py-0.5 rounded-md font-mono font-semibold text-[11px] bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                          >
+                            {maxSummary}
+                          </span>
+                        ) : (
+                          <span
+                            data-testid={`max-resultaat-verborgen-${board.boardNumber}`}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
+                          >
+                            <Lock className="w-3 h-3" />
+                            <span>Verborgen tot gespeeld</span>
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                        {unlocked ? (
+                          <button
+                            type="button"
+                            data-testid={`toggle-rrs-advies-${board.boardNumber}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSelectBoard(idx);
+                              setExpandedRrsBoardNum((prev) =>
+                                prev === board.boardNumber ||
+                                (prev === null && isSelected && unlocked)
+                                  ? 'collapsed'
+                                  : board.boardNumber
+                              );
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+                          >
+                            <span>{isExpanded ? 'Sluiten' : 'Details'}</span>
+                            {isExpanded ? (
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                            Afgeschermd
+                          </span>
+                        )}
+                      </td>
+                    </tr>,
+                    isExpanded && unlocked ? (
+                      <tr
+                        key={`rrs-detail-${board.boardNumber}`}
+                        className="bg-slate-50/90 dark:bg-slate-800/50"
+                      >
+                        <td colSpan={5} className="p-4">
+                          <div
+                            data-testid="rrs-advies-paneel"
+                            className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 space-y-3 shadow-xs"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                  RRS-Advies &amp; Toelichting — Bord {board.boardNumber}
+                                </span>
+                                {isFransAdvies && (
+                                  <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                    Frans standaardsysteem-advies (Roy René / SEF)
+                                  </span>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                data-testid="naspelen-analysetafel-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleReplayInAnalysetafel(board, idx);
+                                }}
+                                className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+                              >
+                                <Search className="w-3.5 h-3.5" />
+                                <span>Naspelen in Analysetafel</span>
+                              </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                  Aanbevolen biedverloop
+                                </div>
+                                {biddingNl.length > 0 ? (
+                                  <div className="flex flex-wrap items-center gap-1 font-mono">
+                                    {biddingNl.map((token, bIdx) => (
+                                      <span
+                                        key={`${board.boardNumber}-bid-${bIdx}`}
+                                        className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-semibold"
+                                      >
+                                        {token}
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <div className="text-slate-500 dark:text-slate-400">
+                                    Geen biedverloop in RRS
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                  Aanbevolen uitkomst
+                                </div>
+                                <div className="text-base font-mono font-bold text-slate-900 dark:text-slate-100">
+                                  {leadNl}
+                                </div>
+                              </div>
+
+                              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                  Maximaal resultaat
+                                </div>
+                                <div className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                                  {maxSummary}
+                                  {board.maxResult?.declarer
+                                    ? ` · leider ${directionNl[board.maxResult.declarer]}`
+                                    : ''}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1 text-xs">
+                              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Toelichting / Commentaar
+                              </div>
+                              <p className="text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+                                {commentaryText}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : null,
+                  ];
+                })}
               </tbody>
             </table>
           </div>

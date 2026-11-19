@@ -73,6 +73,7 @@ export interface TournamentViewProps {
   onCloseTournament?: () => void;
   onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
+  onReplayBoardInAnalysetafel?: (board: HistoricalBoard, boardIndex?: number) => void;
   standing?: RollingTournamentStanding;
   onStandingChange?: (standing: RollingTournamentStanding) => void;
   activeBoardIndex?: number;
@@ -90,6 +91,7 @@ export function TournamentView({
   onCloseTournament,
   onOpenAtGameTable,
   onOpenAtBoardTable,
+  onReplayBoardInAnalysetafel,
   standing,
   onStandingChange,
   activeBoardIndex,
@@ -406,6 +408,7 @@ export function TournamentView({
               initialBoardCount={initialBoardCount}
               onOpenAtGameTable={onOpenAtGameTable ?? onOpenAtBoardTable}
               onOpenAtBoardTable={onOpenAtBoardTable}
+              onReplayBoardInAnalysetafel={onReplayBoardInAnalysetafel}
               onCloseTournament={handleSluitToernooi}
               standing={standing}
               onStandingChange={onStandingChange}
