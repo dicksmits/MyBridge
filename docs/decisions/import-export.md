@@ -99,5 +99,17 @@ Status: actief
 Bron: sessie 184
 Besluit: `exportCompletedGameNaarPbn` roteert alle slagen met de klok mee vanaf de daadwerkelijke slaguitkomer en leidt `[Play "..."]` af van slag 1.
 Reden: garandeert PBN-standaardconformiteit ook wanneer historische slagrecords in vaste stoelvolgorde (`N/O/Z/W`) zijn opgeslagen.
+
+### IMP-S185-1
+Status: actief
+Bron: sessie 185
+Besluit: Duplimate `.dlm`-parsing geïsoleerd in `src/engine/dlm.ts` terwijl `src/utils/importers/dlmImporter.ts` zowel Duplimate (`[Document]`) als Dealmaster Pro (`[Dealmaster Pro File]`) afhandelt.
+Reden: voldoet aan de gevraagde modulaire engine-locatie zonder bestaande Dealmaster Pro tests te breken.
+
+### IMP-S185-2
+Status: actief
+Bron: sessie 185
+Besluit: Bestandslezing in `PbnModal.tsx`, `TournamentView.tsx` en `HandComposer.tsx` verloopt via `ArrayBuffer` + `decodeDlmBytes` (`utf-8` met `windows-1252` fallback) naast tekst-fallback.
+Reden: voorkomt dat accenten in oudere Windows-1252 `.dlm`/`.pbn`-bestanden verminkt raken door standaard UTF-8 bestandslezing.
 <!-- END GENERATED DECISIONS -->
 

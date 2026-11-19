@@ -45,6 +45,9 @@ import {
   wijsKaartToeInDeal,
   type WerkplaatsSpel,
 } from '../../engine/composer/pbnWorkshop';
+import { decodeDlmBytes } from '../../engine/dlm';
+import { analyseerEnParseImportBestand } from '../../engine/tournament/historicalTournament';
+import { detecteerBestandsFormaat } from '../../utils/importers/detectImporter';
 import {
   VOORBEELD_PBN_WERKPLAATS,
   downloadVoorbeeldBestand,
@@ -482,9 +485,34 @@ export function HandComposer({
     setFoutmelding(null);
     setPbnStatusMelding(null);
     try {
-      const geimporteerd = importeerPbnVoorWerkplaats(pbnTekst);
+      const formaat = detecteerBestandsFormaat(pbnTekst);
+      let geimporteerd: WerkplaatsSpel[];
+      if (formaat === 'pbn') {
+        geimporteerd = importeerPbnVoorWerkplaats(pbnTekst);
+      } else {
+        const res = analyseerEnParseImportBestand(pbnTekst, {
+          formaat,
+          bestandsnaam: bronLabel,
+        });
+        geimporteerd = res.alleSpelStates.map((st, idx) => ({
+          id: `werkplaats-${formaat}-${Date.now()}-${idx + 1}`,
+          boardNumber: st.board ?? idx + 1,
+          event: st.event ?? res.tournament.title,
+          site: st.site ?? 'MyBridge App',
+          dealer: st.dealer ?? 'N',
+          vulnerable: st.vulnerable ?? 'None',
+          deal: {
+            north: sorteerWerkplaatsHand(st.deal.north),
+            east: sorteerWerkplaatsHand(st.deal.east),
+            south: sorteerWerkplaatsHand(st.deal.south),
+            west: sorteerWerkplaatsHand(st.deal.west),
+          },
+          bids: st.bids ?? [],
+          comment: st.comment ?? '',
+        }));
+      }
       if (geimporteerd.length === 0) {
-        setFoutmelding('Geen geldige spellen gevonden in het PBN-bestand.');
+        setFoutmelding('Geen geldige spellen gevonden in het bestand.');
         return;
       }
       setWerkplaatsSpellen(geimporteerd);
@@ -497,7 +525,7 @@ export function HandComposer({
       );
     } catch (err) {
       setFoutmelding(
-        err instanceof Error ? err.message : 'PBN-bestand kon niet worden ingelezen.'
+        err instanceof Error ? err.message : 'Bestand kon niet worden ingelezen.'
       );
     }
   };
@@ -506,7 +534,10 @@ export function HandComposer({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const content = await file.text();
+      const content =
+        typeof file.arrayBuffer === 'function'
+          ? decodeDlmBytes(await file.arrayBuffer())
+          : await file.text();
       handleLaadPbnTekst(content, file.name);
     } catch {
       setFoutmelding('Bestand kon niet worden gelezen.');
@@ -723,7 +754,7 @@ export function HandComposer({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pbn,.txt"
+              accept=".pbn,.lin,.rrs,.dlm,.txt"
               data-testid="werkplaats-pbn-file-input"
               onChange={(e) => {
                 void handlePbnFileChange(e);
@@ -737,7 +768,7 @@ export function HandComposer({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Laad .pbn bestand</span>
+              <span>Laad .pbn / .dlm bestand</span>
             </button>
 
             <div className="inline-flex items-center rounded-lg shadow-xs overflow-hidden border border-amber-300 dark:border-amber-800">

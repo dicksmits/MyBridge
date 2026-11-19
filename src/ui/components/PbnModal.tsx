@@ -5,6 +5,7 @@ import {
   type GeimporteerdBestandResultaat,
   type HistoricalTournament,
 } from '../../engine/tournament/historicalTournament';
+import { decodeDlmBytes } from '../../engine/dlm';
 import {
   isLoopschemaBestand,
   parseLoopschema,
@@ -254,7 +255,12 @@ export function PbnModal({
 
     const lezer = new FileReader();
     lezer.onload = (event) => {
-      const inhoud = event.target?.result as string;
+      const rawResult = event.target?.result;
+      if (!rawResult) return;
+      const inhoud =
+        typeof rawResult === 'string'
+          ? rawResult
+          : decodeDlmBytes(rawResult);
       if (!inhoud) return;
       setImportTekst(inhoud);
       try {
@@ -274,7 +280,11 @@ export function PbnModal({
         );
       }
     };
-    lezer.readAsText(bestand);
+    if (typeof lezer.readAsArrayBuffer === 'function') {
+      lezer.readAsArrayBuffer(bestand);
+    } else {
+      lezer.readAsText(bestand);
+    }
   };
 
   return (
@@ -541,13 +551,13 @@ export function PbnModal({
                 </span>
                 <input
                   type="file"
-                  accept=".pbn,.lin,.dlm,.rrs,.txt"
+                  accept=".pbn,.lin,.rrs,.dlm,.txt"
                   onChange={handleBestandUpload}
                   className="sr-only"
                 />
               </label>
               <span className="text-[11px] text-slate-400">
-                Ondersteunt PBN 2.1, BBO LIN, Dealmaster Pro en RRS Simultaan bestanden
+                Ondersteunt PBN 2.1, BBO LIN, Duplimate / Dealmaster Pro DLM en RRS Simultaan bestanden
               </span>
             </div>
 
@@ -580,6 +590,17 @@ export function PbnModal({
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+              {geanalyseerd && !geanalyseerd.heeftResultaten && onImporteerToernooi && (
+                <button
+                  type="button"
+                  data-testid="importeer-nieuw-toernooi-btn"
+                  onClick={handleOpenInToernooischerm}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors bg-slate-800 hover:bg-slate-700 text-white"
+                >
+                  <Trophy className="w-4 h-4 text-amber-300" />
+                  <span>Open als Toernooi</span>
+                </button>
+              )}
               <button
                 type="button"
                 data-testid="importeer-direct-speeltafel-btn"

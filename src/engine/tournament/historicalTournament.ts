@@ -15,7 +15,8 @@ import {
   parseLIN,
   importeerAlleVanLin,
 } from '../../utils/importers/linImporter';
-import { importeerVanDlm } from '../../utils/importers/dlmImporter';
+import { importeerAlleVanDlm, importeerVanDlm } from '../../utils/importers/dlmImporter';
+import { isDuplimateDlm, parseDuplimateDlm } from '../dlm';
 import {
   detecteerBestandsFormaat,
   type BestandsFormaat,
@@ -840,6 +841,63 @@ export function createHistoricalTournamentFromLin(
   };
 }
 
+/**
+ * Converteert een Duplimate of Dealmaster Pro `.dlm` tekst naar een HistoricalTournament model.
+ */
+export function createHistoricalTournamentFromDlm(
+  dlmText: string,
+  id = 'dlm-toernooi',
+  title?: string
+): HistoricalTournament {
+  if (isDuplimateDlm(dlmText)) {
+    const doc = parseDuplimateDlm(dlmText);
+    const boards: HistoricalBoard[] = doc.boards.map((b) => ({
+      boardNumber: b.boardNumber,
+      deal: b.deal,
+      dealer: b.dealer,
+      vulnerability: b.vulnerable,
+      bids: [],
+      commentNl: 'Geen educatief commentaar beschikbaar voor dit bord.',
+      frequencies: [],
+    }));
+
+    return {
+      id,
+      title: title ?? doc.title,
+      event: doc.eventName,
+      numBoards: boards.length,
+      sourceFormat: 'dlm',
+      heeftResultaten: false,
+      totalResultRows: 0,
+      boards,
+    };
+  }
+
+  const eersteSpelState = importeerVanDlm(dlmText);
+  const heeftRes = Boolean(eersteSpelState.contract);
+  return {
+    id,
+    title: title ?? eersteSpelState.event ?? 'Dealmaster Pro Spel',
+    event: eersteSpelState.event ?? 'Dealmaster Pro',
+    numBoards: 1,
+    sourceFormat: 'dlm',
+    heeftResultaten: heeftRes,
+    totalResultRows: heeftRes ? 1 : 0,
+    boards: [
+      {
+        boardNumber: eersteSpelState.board ?? 1,
+        deal: eersteSpelState.deal,
+        dealer: eersteSpelState.dealer ?? 'N',
+        vulnerability: eersteSpelState.vulnerable ?? 'None',
+        bids: eersteSpelState.bids ?? [],
+        contract: eersteSpelState.contract,
+        declarer: eersteSpelState.declarer,
+        frequencies: [],
+      },
+    ],
+  };
+}
+
 function maakImportToernooiId(formaat: BestandsFormaat, tekst: string, bestandsnaam?: string): string {
   let hash = 2166136261;
   for (let i = 0; i < tekst.length; i++) {
@@ -911,37 +969,17 @@ export function analyseerEnParseImportBestand(
   }
 
   if (formaat === 'dlm') {
-    const eersteSpelState = importeerVanDlm(tekst);
-    const heeftRes = Boolean(eersteSpelState.contract);
-    const tournament: HistoricalTournament = {
-      id: uniekId,
-      title: eersteSpelState.event ?? 'Dealmaster Pro Spel',
-      event: eersteSpelState.event ?? 'Dealmaster Pro',
-      numBoards: 1,
-      sourceFormat: 'dlm',
-      heeftResultaten: heeftRes,
-      totalResultRows: heeftRes ? 1 : 0,
-      boards: [
-        {
-          boardNumber: eersteSpelState.board ?? 1,
-          deal: eersteSpelState.deal,
-          dealer: eersteSpelState.dealer ?? 'N',
-          vulnerability: eersteSpelState.vulnerable ?? 'None',
-          bids: eersteSpelState.bids ?? [],
-          contract: eersteSpelState.contract,
-          declarer: eersteSpelState.declarer,
-          frequencies: [],
-        },
-      ],
-    };
+    const tournament = createHistoricalTournamentFromDlm(tekst, uniekId);
+    const alleSpelStates = importeerAlleVanDlm(tekst);
+    const eersteSpelState = alleSpelStates[0];
     return {
       formaat: 'dlm',
       bestandsnaam: opties?.bestandsnaam,
-      heeftResultaten: heeftRes,
-      aantalSpellen: 1,
-      aantalUitslagen: heeftRes ? 1 : 0,
+      heeftResultaten: tournament.heeftResultaten ?? false,
+      aantalSpellen: tournament.boards.length,
+      aantalUitslagen: tournament.totalResultRows ?? 0,
       eersteSpelState,
-      alleSpelStates: [eersteSpelState],
+      alleSpelStates,
       tournament,
     };
   }

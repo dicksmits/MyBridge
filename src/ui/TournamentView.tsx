@@ -30,6 +30,7 @@ import {
 import {
   parseRrsTournament,
 } from '../engine/rrsParser';
+import { decodeDlmBytes } from '../engine/dlm';
 import {
   haalVoorbeeldToernooi,
   downloadVoorbeeldBestand,
@@ -220,7 +221,10 @@ export function TournamentView({
         setLoadedTournament(parsed);
         onLoadTournament?.(parsed);
       } else {
-        const tekst = await file.text();
+        const tekst =
+          typeof file.arrayBuffer === 'function'
+            ? decodeDlmBytes(await file.arrayBuffer())
+            : await file.text();
         const res = analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
         setClosedPropTournamentId(null);
         setLoadedTournament(res.tournament);
@@ -476,7 +480,7 @@ export function TournamentView({
                   className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
                 >
                   <FileUp className="w-4 h-4" />
-                  <span>Toernooibestand laden (.pbn / .lin / .rrs)</span>
+                  <span>Toernooibestand laden (.pbn / .lin / .rrs / .dlm)</span>
                 </button>
 
               <div className="inline-flex items-center rounded-xl shadow-xs overflow-hidden border border-slate-900 dark:border-slate-700">

@@ -185,6 +185,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     importMislukt: 'Import failed: {reden}',
     validatieFout: 'Schema validation failed: {fout}',
     verplichtVeld: 'The field "{veld}" is required.',
+    dlmLeeg: 'Invalid DLM: file is empty.',
+    dlmEncrypted: 'Encrypted Duplimate files (Crypto key ≠ 0) are not supported.',
+    dlmGeenSpellen: 'Invalid Duplimate DLM: no boards found in file.',
+    dlmOngeldigeBoardCode:
+      'Invalid Duplimate code for board {board}: expected 26 letters (a-p) followed by optional 3 checksum digits.',
+    dlmOngeldigeVerdeling:
+      'Invalid card distribution in Duplimate board {board}: each player must hold exactly 13 unique cards (52 cards total).',
   },
   speeltafel: {
     laatsteSlagGespeeld: 'Last trick played',

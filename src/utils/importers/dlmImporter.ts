@@ -1,10 +1,19 @@
 import { type Deal } from '../../types/cards';
 import type { SpelState } from '../../types/pbn';
 import { parseHandNaarKaarten, spelerNaarPbnRichting } from '../../engine/pbn';
+import {
+  importeerAlleVanDuplimateDlm,
+  importeerVanDuplimateDlm,
+  isDuplimateDlm,
+} from '../../engine/dlm';
 
 export function parseDLM(dlmText: string): SpelState {
   if (!dlmText || dlmText.trim().length === 0) {
     throw new Error('Geen geldige DLM: bestand is leeg.');
+  }
+
+  if (isDuplimateDlm(dlmText)) {
+    return importeerVanDuplimateDlm(dlmText, 0);
   }
 
   const lines = dlmText.split(/\r?\n/);
@@ -70,4 +79,14 @@ export function parseDLM(dlmText: string): SpelState {
 
 export function importeerVanDlm(dlmText: string): SpelState {
   return parseDLM(dlmText);
+}
+
+export function importeerAlleVanDlm(dlmText: string): SpelState[] {
+  if (!dlmText || dlmText.trim().length === 0) {
+    throw new Error('Geen geldige DLM: bestand is leeg.');
+  }
+  if (isDuplimateDlm(dlmText)) {
+    return importeerAlleVanDuplimateDlm(dlmText);
+  }
+  return [parseDLM(dlmText)];
 }

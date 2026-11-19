@@ -1,3 +1,5 @@
+import { isDuplimateDlm } from '../../engine/dlm';
+
 export type BestandsFormaat = 'pbn' | 'rrs' | 'lin' | 'dlm';
 
 /**
@@ -26,6 +28,7 @@ export function detecteerBestandsFormaat(tekst: string): BestandsFormaat {
   }
 
   if (
+    isDuplimateDlm(t) ||
     t.includes('[Dealmaster Pro File]') ||
     t.includes('[Dealmaster') ||
     (/North=/i.test(t) && /East=/i.test(t))

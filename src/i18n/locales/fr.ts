@@ -182,6 +182,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     onbekendeFout: 'Une erreur inconnue est survenue.',
     ongeldigBestand: 'Le fichier sélectionné a un format invalide.',
     importMislukt: 'Échec de l\'importation : {reden}',
+    dlmLeeg: 'DLM invalide : le fichier est vide.',
+    dlmEncrypted: 'Les fichiers Duplimate chiffrés (Crypto key ≠ 0) ne sont pas pris en charge.',
+    dlmGeenSpellen: 'DLM Duplimate invalide : aucune donne trouvée dans le fichier.',
+    dlmOngeldigeBoardCode:
+      'Code Duplimate invalide pour la donne {board} : 26 lettres (a-p) suivies éventuellement de 3 chiffres attendues.',
+    dlmOngeldigeVerdeling:
+      'Répartition des cartes invalide pour la donne Duplimate {board} : chaque joueur doit avoir exactement 13 cartes uniques (52 cartes au total).',
   },
   speeltafel: {
     laatsteSlagGespeeld: 'Dernière levée jouée',

@@ -182,6 +182,13 @@ export const nlVertalingen = {
     systeemNietGevonden: 'Biedsysteem "{id}" kon niet worden gevonden.',
     systeemAlleenLezen: 'Ingebouwde standaardsystemen zijn alleen-lezen en kunnen niet worden overschreven.',
     regelNietGevonden: 'Biedregel "{id}" is niet gevonden.',
+    dlmLeeg: 'Geen geldige DLM: bestand is leeg.',
+    dlmEncrypted: 'Versleutelde Duplimate-bestanden (Crypto key ≠ 0) worden niet ondersteund.',
+    dlmGeenSpellen: 'Geen geldige Duplimate DLM: geen spellen gevonden in het bestand.',
+    dlmOngeldigeBoardCode:
+      'Ongeldige Duplimate-code voor spel {board}: verwacht 26 letters (a-p) gevolgd door optioneel 3 controlecijfers.',
+    dlmOngeldigeVerdeling:
+      'Ongeldige kaartverdeling in Duplimate-spel {board}: elke speler moet exact 13 unieke kaarten hebben (52 kaarten totaal).',
   },
   claim: {
     robotClaimTitel: 'Robot {speler} claimt de resterende {aantal} slagen (WBF Law 68)',

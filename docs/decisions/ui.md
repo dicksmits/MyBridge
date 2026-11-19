@@ -567,6 +567,12 @@ Status: actief
 Bron: sessie 183
 Besluit: `BiddingTracePanel` wordt uitsluitend gerenderd wanneer `devBiddingTraceEnabled` actief is (`localStorage` of `?dev=1`).
 Reden: de gebruikersinterface blijft voor gewone spelers volledig ongewijzigd.
+
+### UI-S185-1
+Status: actief
+Bron: sessie 185
+Besluit: In `PbnModal.tsx` is Scenario 1 (`heeftResultaten === false`) aangevuld met een directe actieknop `Open als Toernooi` (`importeer-nieuw-toernooi-btn`) zonder `import-keuzescherm` te tonen.
+Reden: laat gebruiker een multi-board `.dlm`-set direct als toernooi met `Headline` starten terwijl het enkelvoudige Scenario-1 keuzegedrag intact blijft.
 <!-- END GENERATED DECISIONS -->
 
 
