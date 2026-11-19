@@ -87,5 +87,11 @@ Status: actief
 Bron: sessie 179
 Besluit: Bestandsnamen voor `.rrs` downloads worden strikt gevalideerd tegen path-traversal tekens (`..`, `/`, `\`) en niet-toegestane karakters.
 Reden: voorkomt dat kwaadaardige of corrupte bestandsnamen bestanden buiten de doelmap overschrijven.
+
+### IMP-S180-1
+Status: actief
+Bron: sessie 180
+Besluit: De persistente `localStorage`-opslag bewaart gecompacteerde biedingen (met behoud van `alert`, `uitleg` en `herkomst`) en slagen zonder zware tussentijdse kandidaat-arrays, begrensd op maximaal 100 spellen (FIFO).
+Reden: voorkomt overschrijding van het browseropslagquotum terwijl volledige replay en PBN-/debug-export behouden blijven.
 <!-- END GENERATED DECISIONS -->
 

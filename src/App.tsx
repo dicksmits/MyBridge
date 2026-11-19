@@ -24,6 +24,11 @@ import { I18nProvider } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
+import { usePersistentHandHistory } from './utils/handHistory';
+import {
+  isViertallenTournament,
+  haalKamersUitBord,
+} from './engine/tournament/teamsImpTournament';
 
 function maakDefaultSpelState(): SpelState {
   const deck = maakStandaardDeck();
@@ -52,6 +57,7 @@ export default function App(): ReactElement {
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
 
   const { games } = useGameHistory();
+  const persistedHistory = usePersistentHandHistory();
 
   useEffect(() => {
     let actief = true;
@@ -279,6 +285,11 @@ export default function App(): ReactElement {
                     setActieveTab('analyse');
                     setAnalyseSubTab('inspector');
                   }}
+                  onOpenGeschiedenis={() => {
+                    setActieveTab('analyse');
+                    setAnalyseSubTab('geschiedenis');
+                  }}
+                  aantalGeschiedenisSpellen={persistedHistory.length}
                   onHervatTafel={() => {
                     setSpeelModus('tafel');
                   }}
@@ -329,6 +340,24 @@ export default function App(): ReactElement {
                     vulnerability={actueleSpelState.vulnerable}
                     systeemIdNZ={getActiefSysteemIdNZ()}
                     systeemIdOW={getActiefSysteemIdOW()}
+                    boardNumber={actueleSpelState.board ?? 1}
+                    spelModus={
+                      activeTournamentBoard !== null
+                        ? importedTournament && isViertallenTournament(importedTournament)
+                          ? 'Viertallen IMP'
+                          : 'Paren'
+                        : 'Vrij spel'
+                    }
+                    toernooiNaam={
+                      activeTournamentBoard !== null ? importedTournament?.title : undefined
+                    }
+                    closedRoomScoreNs={
+                      activeTournamentBoard !== null &&
+                      importedTournament &&
+                      isViertallenTournament(importedTournament)
+                        ? haalKamersUitBord(activeTournamentBoard).closedRoom.scoreNs
+                        : undefined
+                    }
                     onBekijkAnalyse={handleBekijkAnalyse}
                     onSpelVoltooid={handleSpelVoltooid}
                     isToernooiModus={activeTournamentBoard !== null}

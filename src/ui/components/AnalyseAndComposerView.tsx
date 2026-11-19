@@ -1,9 +1,10 @@
 import { useState, useMemo, type ReactElement } from 'react';
-import { Search, Sliders, Layers, MessageSquare } from 'lucide-react';
+import { Search, Sliders, Layers, MessageSquare, History } from 'lucide-react';
 import {
   useGameHistory,
   getActiveGameId,
   setActiveGameId,
+  addCompletedGame,
 } from '../../store/gameHistoryStore';
 import type { CompletedGame } from '../../types/gameHistory';
 import type { Deal } from '../../types/cards';
@@ -14,10 +15,17 @@ import { kiesBiedingMetTrace } from '../../engine/bridge/tracing';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
 import { BiddingInspector } from './BiddingInspector';
 import { HandComposer, type ComposerSessionPayload } from './HandComposer';
+import { HandHistoryView } from './HandHistoryView';
 import { BoardTable } from '../BoardTable';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
+import type { WerkplaatsSpel } from '../../engine/composer/pbnWorkshop';
+import {
+  handHistoryRecordToCompletedGame,
+  handHistoryRecordToWerkplaatsSpel,
+  type HandHistoryRecord,
+} from '../../utils/handHistory';
 
-export type AnalyseSubTab = 'inspector' | 'composer' | 'kaartentafel';
+export type AnalyseSubTab = 'inspector' | 'composer' | 'kaartentafel' | 'geschiedenis';
 
 export interface ComposedInspectieData {
   deal: Deal;
@@ -79,6 +87,8 @@ export function AnalyseAndComposerView({
   const [composedInspectie, setComposedInspectie] = useState<ComposedInspectieData | null>(
     initialComposedInspectie
   );
+  const [composerSpelOverride, setComposerSpelOverride] = useState<WerkplaatsSpel | null>(null);
+  const [composerRefreshCounter, setComposerRefreshCounter] = useState<number>(0);
 
   const actieveBiedingen: readonly Bid[] = useMemo(() => {
     if (composedInspectie?.bids && composedInspectie.bids.length > 0) {
@@ -148,6 +158,21 @@ export function AnalyseAndComposerView({
     handleKiesSubTab('inspector');
   };
 
+  const handleOpenHistoryInAnalysetafel = (record: HandHistoryRecord) => {
+    const completed = handHistoryRecordToCompletedGame(record);
+    setComposedInspectie(null);
+    setGeselecteerdeBodIndex(0);
+    addCompletedGame(completed);
+    handleKiesSubTab('kaartentafel');
+  };
+
+  const handleOpenHistoryInHandwerkplaats = (record: HandHistoryRecord) => {
+    const werkplaatsSpel = handHistoryRecordToWerkplaatsSpel(record);
+    setComposerSpelOverride(werkplaatsSpel);
+    setComposerRefreshCounter((prev) => prev + 1);
+    handleKiesSubTab('composer');
+  };
+
   const preferences = userPreferencesStore.haalVoorkeurenOp();
 
   return (
@@ -198,6 +223,20 @@ export function AnalyseAndComposerView({
           >
             <Layers className="w-4 h-4" />
             <span>Kaartentafel (Replay &amp; DDS)</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="tab-spelgeschiedenis"
+            onClick={() => handleKiesSubTab('geschiedenis')}
+            className={`inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${
+              effectieveSubTab === 'geschiedenis'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <History className="w-4 h-4" />
+            <span>Spelgeschiedenis</span>
           </button>
         </div>
       </div>
@@ -388,6 +427,8 @@ export function AnalyseAndComposerView({
       {effectieveSubTab === 'composer' && (
         <div data-testid="scenario-composer-tab-container">
           <HandComposer
+            key={composerSpelOverride ? `${composerSpelOverride.id}-${composerRefreshCounter}` : 'default'}
+            initialWerkplaatsSpellen={composerSpelOverride ? [composerSpelOverride] : undefined}
             onSpeelAanTafel={onSpeelAanTafel}
             onStartSessieWithDeal={onSpeelAanTafel}
             onTestBiedverloopInInspector={handleTestComposerDealInInspector}
@@ -399,6 +440,16 @@ export function AnalyseAndComposerView({
       {effectieveSubTab === 'kaartentafel' && (
         <div data-testid="kaartentafel-tab-container">
           <BoardTable />
+        </div>
+      )}
+
+      {/* Tab 4: Spelgeschiedenis (Hand History & 1-Klik Debug-Export) */}
+      {effectieveSubTab === 'geschiedenis' && (
+        <div data-testid="spelgeschiedenis-tab-container">
+          <HandHistoryView
+            onOpenInAnalysetafel={handleOpenHistoryInAnalysetafel}
+            onOpenInHandwerkplaats={handleOpenHistoryInHandwerkplaats}
+          />
         </div>
       )}
     </div>

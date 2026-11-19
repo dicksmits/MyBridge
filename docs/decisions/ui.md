@@ -537,6 +537,12 @@ Status: actief
 Bron: sessie 178
 Besluit: Na het inladen van een `.rrs`-bestand toont het toernooischerm een compacte paarse statusstrook met toernooinaam, aantal spellen en speeltype.
 Reden: de gebruiker krijgt direct duidelijke feedback dat het lokale bestand succesvol is geparseerd en weet meteen welke toernooivorm actief is.
+
+### UI-S180-1
+Status: actief
+Bron: sessie 180
+Besluit: De Spelgeschiedenis is ondergebracht als volwaardig subtabblad in `Analyse & Handwerkplaats` met een directe snelkoppeling op de `Start-Hub`.
+Reden: de vier vaste hoofdpijlers in de navigatiebalk blijven behouden terwijl spelers zowel na een sessie als vanaf het startscherm in één klik bij recente spellen en debug-exports kunnen.
 <!-- END GENERATED DECISIONS -->
 
 

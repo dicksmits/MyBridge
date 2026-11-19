@@ -1,0 +1,597 @@
+import { useSyncExternalStore } from 'react';
+import {
+  Kleur as CardsKleur,
+  Rang,
+  type Card,
+  type Deal,
+} from '../types/cards';
+import {
+  BodType,
+  Kleur as BiedKleur,
+  type Bid,
+  type FinalContract,
+  type Speler,
+} from '../types/bidding';
+import type { Vulnerability } from '../types/dealer';
+import type {
+  CompletedGame,
+  CompletedTrick,
+  SpelerWindrichting,
+} from '../types/gameHistory';
+import {
+  exportCompletedGameNaarPbn,
+  formatHandNaarPbn,
+  formatKaartNaarPbn,
+  spelerNaarPbnRichting,
+} from '../engine/pbn';
+import {
+  bidNaarPbnToken,
+  sorteerWerkplaatsHand,
+  type WerkplaatsSpel,
+} from '../engine/composer/pbnWorkshop';
+import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
+import { KLEUR_SYMBOLEN, RANG_VOLGORDE } from '../ui/bridgeConstants';
+
+export type HandHistoryModus = 'Vrij spel' | 'Paren' | 'Viertallen IMP';
+
+export interface HandHistorySysteemInfo {
+  id: string;
+  naam: string;
+}
+
+export interface HandHistoryRecord {
+  id: string;
+  timestamp: number;
+  modus: HandHistoryModus;
+  toernooiNaam?: string;
+  systeemNZ: HandHistorySysteemInfo;
+  systeemOW: HandHistorySysteemInfo;
+  boardNumber: number;
+  gever: SpelerWindrichting;
+  vulnerability: Vulnerability;
+  deal: {
+    north: Card[];
+    east: Card[];
+    south: Card[];
+    west: Card[];
+  };
+  biedverloop: Bid[];
+  contract: FinalContract | null;
+  contractString: string;
+  leider: SpelerWindrichting | null;
+  isRondgepast: boolean;
+  uitkomstKaart: Card | null;
+  slagen: CompletedTrick[];
+  tricksMade: number;
+  score: number;
+  impResultaat?: number;
+  notitie?: string;
+  gemarkeerdVoorDebug?: boolean;
+}
+
+export const HAND_HISTORY_STORAGE_KEY = 'mybridge_hand_history_v1';
+export const MAX_HAND_HISTORY_RECORDS = 100;
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+let cachedSnapshotRaw: string | null | undefined = undefined;
+let cachedSnapshotRecords: HandHistoryRecord[] = [];
+
+function getDefaultStorage(): Storage | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+    if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis) {
+      return (globalThis as { localStorage?: Storage }).localStorage ?? null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function emitHandHistoryChange(): void {
+  cachedSnapshotRaw = undefined;
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+export function subscribeHandHistory(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function normalizeRang(rang: Rang | string): Rang {
+  return rang === 'T' ? Rang.Tien : (rang as Rang);
+}
+
+function compacteerBodVoorOpslag(bod: Bid): Bid {
+  const compact: Bid = {
+    type: bod.type,
+    ...(bod.niveau !== undefined ? { niveau: bod.niveau } : {}),
+    ...(bod.kleur !== undefined ? { kleur: bod.kleur } : {}),
+    ...(bod.isSansAtout !== undefined ? { isSansAtout: bod.isSansAtout } : {}),
+    ...(bod.speler !== undefined ? { speler: bod.speler } : {}),
+    ...(bod.alert !== undefined ? { alert: bod.alert } : {}),
+    ...(bod.uitleg !== undefined ? { uitleg: bod.uitleg } : {}),
+  };
+
+  if (bod.analyse?.herkomst) {
+    compact.analyse = {
+      speler: bod.analyse.speler,
+      hand: [],
+      beoordeling: bod.analyse.beoordeling,
+      herkomst: { ...bod.analyse.herkomst },
+      alert: bod.analyse.alert,
+      uitleg: bod.analyse.uitleg,
+    };
+  }
+
+  return compact;
+}
+
+function schrijfNaarStorage(records: HandHistoryRecord[], storage?: Storage): void {
+  const targetStorage = storage ?? getDefaultStorage();
+  if (!targetStorage) return;
+
+  const begrensd = records.slice(0, MAX_HAND_HISTORY_RECORDS);
+  try {
+    targetStorage.setItem(HAND_HISTORY_STORAGE_KEY, JSON.stringify(begrensd));
+  } catch {
+    // Bij een volle localStorage-quota: verwijder de oudste helft en probeer opnieuw
+    try {
+      const kleiner = begrensd.slice(0, Math.max(10, Math.floor(begrensd.length / 2)));
+      targetStorage.setItem(HAND_HISTORY_STORAGE_KEY, JSON.stringify(kleiner));
+    } catch {
+      // Negeer opslagfouten in strikte sandboxomgevingen
+    }
+  }
+  emitHandHistoryChange();
+}
+
+export function getHandHistory(storage?: Storage): HandHistoryRecord[] {
+  const targetStorage = storage ?? getDefaultStorage();
+  if (!targetStorage) return [];
+  try {
+    const raw = targetStorage.getItem(HAND_HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed as HandHistoryRecord[];
+  } catch {
+    return [];
+  }
+}
+
+function getHandHistorySnapshot(): HandHistoryRecord[] {
+  const targetStorage = getDefaultStorage();
+  if (!targetStorage) return cachedSnapshotRecords;
+  try {
+    const raw = targetStorage.getItem(HAND_HISTORY_STORAGE_KEY);
+    if (raw === cachedSnapshotRaw) {
+      return cachedSnapshotRecords;
+    }
+    cachedSnapshotRaw = raw;
+    if (!raw) {
+      cachedSnapshotRecords = [];
+      return cachedSnapshotRecords;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    cachedSnapshotRecords = Array.isArray(parsed) ? (parsed as HandHistoryRecord[]) : [];
+    return cachedSnapshotRecords;
+  } catch {
+    return cachedSnapshotRecords;
+  }
+}
+
+export function usePersistentHandHistory(): HandHistoryRecord[] {
+  return useSyncExternalStore(
+    subscribeHandHistory,
+    getHandHistorySnapshot,
+    getHandHistorySnapshot
+  );
+}
+
+/**
+ * Slaat een spelrecord op in localStorage met een FIFO-limiet van MAX_HAND_HISTORY_RECORDS (100).
+ * Het meest recente spel staat altijd vooraan.
+ */
+export function saveHandHistoryRecord(
+  record: HandHistoryRecord,
+  storage?: Storage
+): HandHistoryRecord[] {
+  const bestaand = getHandHistory(storage);
+  const gefilterd = bestaand.filter((r) => r.id !== record.id);
+  const bijgewerkt = [record, ...gefilterd].slice(0, MAX_HAND_HISTORY_RECORDS);
+  schrijfNaarStorage(bijgewerkt, storage);
+  return bijgewerkt;
+}
+
+export function updateHandHistoryNote(
+  id: string,
+  notitie: string,
+  gemarkeerdVoorDebug?: boolean,
+  storage?: Storage
+): HandHistoryRecord[] {
+  const bestaand = getHandHistory(storage);
+  const trimmed = notitie.trim();
+  const bijgewerkt = bestaand.map((r) => {
+    if (r.id !== id) return r;
+    const nextFlag =
+      gemarkeerdVoorDebug !== undefined ? gemarkeerdVoorDebug : trimmed.length > 0 ? true : r.gemarkeerdVoorDebug;
+    return {
+      ...r,
+      notitie: trimmed.length > 0 ? notitie : undefined,
+      gemarkeerdVoorDebug: Boolean(nextFlag),
+    };
+  });
+  schrijfNaarStorage(bijgewerkt, storage);
+  return bijgewerkt;
+}
+
+export function toggleHandHistoryDebugMarkering(
+  id: string,
+  storage?: Storage
+): HandHistoryRecord[] {
+  const bestaand = getHandHistory(storage);
+  const bijgewerkt = bestaand.map((r) =>
+    r.id === id ? { ...r, gemarkeerdVoorDebug: !r.gemarkeerdVoorDebug } : r
+  );
+  schrijfNaarStorage(bijgewerkt, storage);
+  return bijgewerkt;
+}
+
+export function deleteHandHistoryRecord(
+  id: string,
+  storage?: Storage
+): HandHistoryRecord[] {
+  const bestaand = getHandHistory(storage);
+  const bijgewerkt = bestaand.filter((r) => r.id !== id);
+  schrijfNaarStorage(bijgewerkt, storage);
+  return bijgewerkt;
+}
+
+export function clearHandHistoryStorage(storage?: Storage): void {
+  const targetStorage = storage ?? getDefaultStorage();
+  if (targetStorage) {
+    targetStorage.removeItem(HAND_HISTORY_STORAGE_KEY);
+  }
+  emitHandHistoryChange();
+}
+
+export interface CreateHandHistoryOptions {
+  modus?: HandHistoryModus;
+  systeemIdNZ?: string;
+  systeemIdOW?: string;
+  systeemNaamNZ?: string;
+  systeemNaamOW?: string;
+  impResultaat?: number;
+  toernooiNaam?: string;
+  notitie?: string;
+  gemarkeerdVoorDebug?: boolean;
+}
+
+export function createHandHistoryRecordFromCompletedGame(
+  game: CompletedGame,
+  options?: CreateHandHistoryOptions
+): HandHistoryRecord {
+  const sysIdNZ = options?.systeemIdNZ ?? game.systeemIdNZ ?? 'nbb-biedermeijer-groen';
+  const sysIdOW = options?.systeemIdOW ?? game.systeemIdOW ?? sysIdNZ;
+
+  const resolveNaam = (id: string, explicitName?: string): string => {
+    if (explicitName && explicitName.trim().length > 0) return explicitName.trim();
+    try {
+      return resolveSysteemVoorInspector(id).naam;
+    } catch {
+      return id;
+    }
+  };
+
+  const systeemNaamNZ = resolveNaam(sysIdNZ, options?.systeemNaamNZ ?? game.systeemNaamNZ);
+  const systeemNaamOW = resolveNaam(sysIdOW, options?.systeemNaamOW ?? game.systeemNaamOW);
+
+  const eersteKaart = game.slagen?.[0]?.kaarten?.[0]?.kaart ?? null;
+  const modus: HandHistoryModus = options?.modus ?? game.modus ?? 'Vrij spel';
+  const impResultaat = options?.impResultaat ?? game.impResultaat;
+
+  return {
+    id: game.id,
+    timestamp: game.timestamp,
+    modus,
+    ...(options?.toernooiNaam ?? game.toernooiNaam
+      ? { toernooiNaam: options?.toernooiNaam ?? game.toernooiNaam }
+      : {}),
+    systeemNZ: { id: sysIdNZ, naam: systeemNaamNZ },
+    systeemOW: { id: sysIdOW, naam: systeemNaamOW },
+    boardNumber: game.boardNumber ?? 1,
+    gever: game.gever,
+    vulnerability: game.vulnerability,
+    deal: {
+      north: [...(game.deal.north ?? [])],
+      east: [...(game.deal.east ?? [])],
+      south: [...(game.deal.south ?? [])],
+      west: [...(game.deal.west ?? [])],
+    },
+    biedverloop: game.biedverloop.map(compacteerBodVoorOpslag),
+    contract: game.contract,
+    contractString: game.contractString,
+    leider: game.leider,
+    isRondgepast: game.isRondgepast,
+    uitkomstKaart: eersteKaart,
+    slagen: (game.slagen ?? []).map((s) => ({
+      ...s,
+      kaarten: s.kaarten.map((c) => ({ ...c })),
+    })),
+    tricksMade: game.tricksMade,
+    score: game.score,
+    ...(impResultaat !== undefined ? { impResultaat } : {}),
+    ...(options?.notitie ? { notitie: options.notitie } : {}),
+    gemarkeerdVoorDebug: Boolean(options?.gemarkeerdVoorDebug ?? (options?.notitie ? true : false)),
+  };
+}
+
+export function handHistoryRecordToCompletedGame(record: HandHistoryRecord): CompletedGame {
+  return {
+    id: record.id,
+    timestamp: record.timestamp,
+    boardNumber: record.boardNumber,
+    contract: record.contract,
+    contractString: record.contractString,
+    leider: record.leider,
+    tricksMade: record.tricksMade,
+    score: record.score,
+    vulnerability: record.vulnerability,
+    isRondgepast: record.isRondgepast,
+    deal: {
+      north: [...record.deal.north],
+      east: [...record.deal.east],
+      south: [...record.deal.south],
+      west: [...record.deal.west],
+    },
+    biedverloop: record.biedverloop.map((b) => ({ ...b })),
+    slagen: record.slagen.map((s) => ({
+      ...s,
+      kaarten: s.kaarten.map((c) => ({ ...c })),
+    })),
+    gever: record.gever,
+    modus: record.modus,
+    systeemIdNZ: record.systeemNZ.id,
+    systeemIdOW: record.systeemOW.id,
+    systeemNaamNZ: record.systeemNZ.naam,
+    systeemNaamOW: record.systeemOW.naam,
+    impResultaat: record.impResultaat,
+    toernooiNaam: record.toernooiNaam,
+  };
+}
+
+function contractNaarPbnString(record: HandHistoryRecord): string | undefined {
+  if (record.isRondgepast) return 'Pass';
+  if (!record.contract) return undefined;
+  const suitMap: Record<FinalContract['suit'], string> = {
+    spades: 'S',
+    hearts: 'H',
+    diamonds: 'D',
+    clubs: 'C',
+    notrump: 'NT',
+  };
+  let str = `${record.contract.level}${suitMap[record.contract.suit]}`;
+  if (record.contract.isRedouble) str += 'XX';
+  else if (record.contract.isDouble) str += 'X';
+  return str;
+}
+
+export function handHistoryRecordToWerkplaatsSpel(record: HandHistoryRecord): WerkplaatsSpel {
+  const dealerPbn = spelerNaarPbnRichting(record.gever);
+  const declarerPbn = record.isRondgepast || !record.leider ? undefined : spelerNaarPbnRichting(record.leider);
+
+  const deal: Deal = {
+    north: sorteerWerkplaatsHand(record.deal.north),
+    east: sorteerWerkplaatsHand(record.deal.east),
+    south: sorteerWerkplaatsHand(record.deal.south),
+    west: sorteerWerkplaatsHand(record.deal.west),
+  };
+
+  let play: WerkplaatsSpel['play'] | undefined;
+  if (record.slagen.length > 0 && record.slagen[0].kaarten.length > 0) {
+    const firstLeader = spelerNaarPbnRichting(record.slagen[0].kaarten[0].speler);
+    const lines = record.slagen.map((s) =>
+      s.kaarten.map((c) => formatKaartNaarPbn(c.kaart)).join(' ')
+    );
+    play = { leader: firstLeader, lines };
+  }
+
+  return {
+    id: `werkplaats-${record.id}`,
+    boardNumber: record.boardNumber,
+    event: record.toernooiNaam ?? `Spelgeschiedenis (${record.modus})`,
+    site: 'MyBridge App',
+    date: new Date(record.timestamp).toISOString().slice(0, 10).replace(/-/g, '.'),
+    dealer: dealerPbn,
+    vulnerable: record.vulnerability,
+    deal,
+    bids: record.biedverloop.map(bidNaarPbnToken),
+    comment: record.notitie ?? '',
+    contract: contractNaarPbnString(record),
+    declarer: declarerPbn,
+    result: String(record.tricksMade),
+    play,
+  };
+}
+
+const CONTRACT_SUIT_NL: Record<FinalContract['suit'], string> = {
+  spades: '♠',
+  hearts: '♥',
+  diamonds: '♦',
+  clubs: '♣',
+  notrump: 'SA',
+};
+
+export function formatCompactContractResult(record: HandHistoryRecord): string {
+  const scoreTekst = record.score > 0 ? `+${record.score}` : `${record.score}`;
+  const impSuffix =
+    record.impResultaat !== undefined
+      ? ` · ${record.impResultaat > 0 ? `+${record.impResultaat}` : record.impResultaat} IMP`
+      : '';
+
+  if (record.isRondgepast || !record.contract) {
+    return `Rondgepast (0)${impSuffix}`;
+  }
+
+  const { level, suit, isDouble, isRedouble } = record.contract;
+  const dbl = isRedouble ? 'XX' : isDouble ? 'X' : '';
+  const nodig = level + 6;
+  const diff = record.tricksMade - nodig;
+  const resTekst = diff === 0 ? 'C' : diff > 0 ? `+${diff}` : `${diff}`;
+
+  return `${level}${CONTRACT_SUIT_NL[suit]}${dbl} ${resTekst} (${scoreTekst})${impSuffix}`;
+}
+
+const RANG_KORT_NL: Readonly<Record<Rang, string>> = {
+  [Rang.Aas]: 'A',
+  [Rang.Heer]: 'H',
+  [Rang.Vrouw]: 'V',
+  [Rang.Boer]: 'B',
+  [Rang.Tien]: '10',
+  [Rang.Negen]: '9',
+  [Rang.Acht]: '8',
+  [Rang.Zeven]: '7',
+  [Rang.Zes]: '6',
+  [Rang.Vijf]: '5',
+  [Rang.Vier]: '4',
+  [Rang.Drie]: '3',
+  [Rang.Twee]: '2',
+};
+
+export function formatKaartKortNl(kaart: Card): string {
+  const norm = normalizeRang(kaart.rang);
+  return `${KLEUR_SYMBOLEN[kaart.kleur]}${RANG_KORT_NL[norm] ?? norm}`;
+}
+
+export function formatBodLeesbaarNl(bid: Bid): string {
+  if (bid.type === BodType.Pas) return 'Pas';
+  if (bid.type === BodType.Double) return 'X';
+  if (bid.type === BodType.Redouble) return 'XX';
+  const kleurMap: Record<BiedKleur, string> = {
+    [BiedKleur.Klaveren]: '♣',
+    [BiedKleur.Ruiten]: '♦',
+    [BiedKleur.Harten]: '♥',
+    [BiedKleur.Schoppen]: '♠',
+    [BiedKleur.SansAtout]: 'SA',
+  };
+  return `${bid.niveau ?? 1}${bid.kleur ? kleurMap[bid.kleur] : 'SA'}`;
+}
+
+const SPELERS_NL_VOLGORDE: readonly SpelerWindrichting[] = ['Noord', 'Oost', 'Zuid', 'West'];
+const SPELER_EN_NAAR_NL: Record<Speler, SpelerWindrichting> = {
+  north: 'Noord',
+  east: 'Oost',
+  south: 'Zuid',
+  west: 'West',
+};
+
+function sortHandDisplay(hand: readonly Card[]): string {
+  const perKleur: Record<CardsKleur, Card[]> = {
+    [CardsKleur.Schoppen]: [],
+    [CardsKleur.Harten]: [],
+    [CardsKleur.Ruiten]: [],
+    [CardsKleur.Klaveren]: [],
+  };
+  for (const c of hand) {
+    perKleur[c.kleur].push({ kleur: c.kleur, rang: normalizeRang(c.rang) });
+  }
+  const volgorde: CardsKleur[] = [
+    CardsKleur.Schoppen,
+    CardsKleur.Harten,
+    CardsKleur.Ruiten,
+    CardsKleur.Klaveren,
+  ];
+  return volgorde
+    .map((k) => {
+      const kaarten = perKleur[k]
+        .sort((a, b) => (RANG_VOLGORDE[b.rang] ?? 0) - (RANG_VOLGORDE[a.rang] ?? 0))
+        .map((c) => RANG_KORT_NL[c.rang] ?? c.rang)
+        .join('');
+      return `${KLEUR_SYMBOLEN[k]}${kaarten || '-'}`;
+    })
+    .join(' ');
+}
+
+/**
+ * Genereert een strak, leesbaar debug-rapport (met metadata, systeemnamen, notitie,
+ * 4 handen, biedverloop met alerts & redenering, slagenverloop en PBN-blok).
+ */
+export function formatHandHistoryDebugReport(record: HandHistoryRecord): string {
+  const datumStr = new Date(record.timestamp).toISOString().replace('T', ' ').slice(0, 19);
+  const geverIdx = Math.max(0, SPELERS_NL_VOLGORDE.indexOf(record.gever));
+
+  const lines: string[] = [
+    `=== MyBridge Debug-Rapport ===`,
+    `Spel ID: ${record.id} | Bord: ${record.boardNumber} | Datum: ${datumStr} UTC`,
+    `Modus: ${record.modus}${record.toernooiNaam ? ` (${record.toernooiNaam})` : ''}`,
+    `Gever: ${record.gever} | Kwetsbaarheid: ${record.vulnerability}`,
+    `Biedsysteem NZ: ${record.systeemNZ.naam} (${record.systeemNZ.id})`,
+    `Biedsysteem OW: ${record.systeemOW.naam} (${record.systeemOW.id})`,
+    `Resultaat: ${formatCompactContractResult(record)}${record.leider ? ` · Leider: ${record.leider}` : ''}`,
+    `Uitkomstkaart: ${record.uitkomstKaart ? formatKaartKortNl(record.uitkomstKaart) : '-'}`,
+  ];
+
+  if (record.notitie && record.notitie.trim().length > 0) {
+    lines.push(`Notitie: ${record.notitie.trim()}`);
+  } else if (record.gemarkeerdVoorDebug) {
+    lines.push(`Status: Gemarkeerd voor debug`);
+  }
+
+  lines.push('');
+  lines.push('--- Handen ---');
+  lines.push(`Noord: ${sortHandDisplay(record.deal.north)}  (PBN: ${formatHandNaarPbn(record.deal.north)})`);
+  lines.push(`Oost : ${sortHandDisplay(record.deal.east)}  (PBN: ${formatHandNaarPbn(record.deal.east)})`);
+  lines.push(`Zuid : ${sortHandDisplay(record.deal.south)}  (PBN: ${formatHandNaarPbn(record.deal.south)})`);
+  lines.push(`West : ${sortHandDisplay(record.deal.west)}  (PBN: ${formatHandNaarPbn(record.deal.west)})`);
+
+  lines.push('');
+  lines.push('--- Biedverloop (incl. Alerts & Redenering) ---');
+  if (record.biedverloop.length === 0) {
+    lines.push('(geen biedingen)');
+  } else {
+    record.biedverloop.forEach((bod, idx) => {
+      const zitting = bod.speler
+        ? SPELER_EN_NAAR_NL[bod.speler]
+        : SPELERS_NL_VOLGORDE[(geverIdx + idx) % 4];
+      const bodLabel = formatBodLeesbaarNl(bod);
+      const alertTag = bod.alert ? ' [ALERT]' : '';
+      const regelNaam = bod.analyse?.herkomst.regelNaam
+        ? ` [${bod.analyse.herkomst.regelNaam}]`
+        : '';
+      const uitleg = bod.uitleg ?? bod.analyse?.uitleg ?? '';
+      lines.push(
+        `${String(idx + 1).padStart(2, ' ')}. ${zitting.padEnd(5, ' ')}: ${bodLabel}${alertTag}${regelNaam}${uitleg ? ` — ${uitleg}` : ''}`
+      );
+    });
+  }
+
+  lines.push('');
+  lines.push('--- Slagenverloop ---');
+  if (record.slagen.length === 0) {
+    lines.push('(geen slagen gespeeld)');
+  } else {
+    for (const slag of record.slagen) {
+      const kaartenStr = slag.kaarten
+        .map((c) => `${c.speler[0]}:${formatKaartKortNl(c.kaart)}`)
+        .join('  ');
+      const slagPrefix = `Slag ${slag.slagNummer}:`.padEnd(8, ' ');
+      lines.push(
+        `${slagPrefix} ${kaartenStr}  -> Winnaar: ${slag.winnaar}`
+      );
+    }
+  }
+
+  lines.push('');
+  lines.push('--- PBN ---');
+  lines.push(exportCompletedGameNaarPbn(handHistoryRecordToCompletedGame(record)).trim());
+
+  return lines.join('\n');
+}

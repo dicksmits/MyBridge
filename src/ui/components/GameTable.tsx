@@ -76,6 +76,12 @@ import {
 import type { Denominatie } from '../../types/double-dummy';
 import { useTranslation } from '../../i18n';
 import { formatKaart } from '../../i18n/bridgeFormat';
+import {
+  createHandHistoryRecordFromCompletedGame,
+  saveHandHistoryRecord,
+  type HandHistoryModus,
+} from '../../utils/handHistory';
+import { berekenTeamsImpVoorBord } from '../../engine/tournament/teamsImpTournament';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
 
@@ -119,6 +125,10 @@ export interface GameTableProps {
   isToernooiModus?: boolean;
   systeemIdNZ?: string;
   systeemIdOW?: string;
+  boardNumber?: number;
+  spelModus?: HandHistoryModus;
+  toernooiNaam?: string;
+  closedRoomScoreNs?: number;
   initialHuidigeSlag?: { speler: string; kaart: Card }[];
   initialResultaatGeopend?: boolean;
   initialLearningHintOpen?: boolean;
@@ -317,6 +327,10 @@ export function GameTable({
   isToernooiModus,
   systeemIdNZ,
   systeemIdOW,
+  boardNumber = 1,
+  spelModus,
+  toernooiNaam,
+  closedRoomScoreNs,
   initialHuidigeSlag,
   initialResultaatGeopend = false,
   initialLearningHintOpen = false,
@@ -1610,9 +1624,19 @@ export function GameTable({
         return bod;
       });
 
+      const sysNZ = getActiefJsonSysteem('north', { systeemIdNZ, systeemIdOW });
+      const sysOW = getActiefJsonSysteem('east', { systeemIdNZ, systeemIdOW });
+      const effectieveModus: HandHistoryModus =
+        spelModus ?? (isToernooiModus ? 'Paren' : 'Vrij spel');
+      const impResultaat =
+        closedRoomScoreNs !== undefined
+          ? berekenTeamsImpVoorBord(scoreNsWaarde, closedRoomScoreNs).imps
+          : undefined;
+
       const completedGame: CompletedGame = {
         id: spelIdRef.current,
         timestamp: Date.now(),
+        boardNumber,
         contract: effectiefContract,
         contractString: veilingStatus.contractString,
         leider: veilingStatus.status.contract?.leider ?? null,
@@ -1632,8 +1656,26 @@ export function GameTable({
         gever,
         cardPlayTraces: [...getCardPlayTraces()],
         mensPositie,
+        modus: effectieveModus,
+        systeemIdNZ: sysNZ.id,
+        systeemIdOW: sysOW.id,
+        systeemNaamNZ: sysNZ.naam,
+        systeemNaamOW: sysOW.naam,
+        ...(impResultaat !== undefined ? { impResultaat } : {}),
+        ...(toernooiNaam ? { toernooiNaam } : {}),
       };
       addCompletedGame(completedGame);
+      saveHandHistoryRecord(
+        createHandHistoryRecordFromCompletedGame(completedGame, {
+          modus: effectieveModus,
+          systeemIdNZ: sysNZ.id,
+          systeemIdOW: sysOW.id,
+          systeemNaamNZ: sysNZ.naam,
+          systeemNaamOW: sysOW.naam,
+          impResultaat,
+          toernooiNaam,
+        })
+      );
     }
   }, [
     isSpelVoltooid,
@@ -1648,6 +1690,13 @@ export function GameTable({
     biedingen,
     gever,
     mensPositie,
+    boardNumber,
+    spelModus,
+    toernooiNaam,
+    closedRoomScoreNs,
+    isToernooiModus,
+    systeemIdNZ,
+    systeemIdOW,
   ]);
 
   if (dealFout) {

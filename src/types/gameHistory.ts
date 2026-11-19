@@ -52,4 +52,11 @@ export interface CompletedGame {
     west?: string;
   };
   robotPosities?: readonly SpelerWindrichting[];
+  modus?: 'Vrij spel' | 'Paren' | 'Viertallen IMP';
+  systeemIdNZ?: string;
+  systeemIdOW?: string;
+  systeemNaamNZ?: string;
+  systeemNaamOW?: string;
+  impResultaat?: number;
+  toernooiNaam?: string;
 }
