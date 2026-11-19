@@ -549,6 +549,18 @@ Status: actief
 Bron: sessie 181
 Besluit: De spoilerbeveiliging houdt `showAllAnalyses` standaard op `false` en verbergt zowel het `Max. resultaat (RRS)`-badge als de RRS-uitkomst en het aanbevolen biedverloop totdat een bord zelf is gespeeld of de speler expliciet *Toon alle analyses* inschakelt.
 Reden: voorkomt onbedoelde spoilers tijdens blind trainen terwijl studieboekgebruik met één klik mogelijk blijft.
+
+### UI-S182-1
+Status: actief
+Bron: sessie 182
+Besluit: Voor de Ko-fi steunknop is bewust gekozen voor een regulier `<a>`-element met `target="_blank" rel="noopener noreferrer"` zonder externe Ko-fi widgets of `<script>`-embeds.
+Reden: voorkomt derde-partij tracking, cookies en CSP-problemen binnen de applicatie.
+
+### UI-S182-2
+Status: actief
+Bron: sessie 182
+Besluit: De URL en zichtbaarheid lopen centraal via `KOFI_SUPPORT_URL` en `isSupportLinkEnabled` in `src/config/support.ts`, zodat uitschakelen of wijzigen zonder UI-aanpassing mogelijk is.
+Reden: scheiding van configuratie en presentatie.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -189,4 +189,14 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bekijkResultaat: 'Voir le résultat',
     bekijkLaatsteSlag: 'Voir la dernière levée',
   },
+  steunEnCredits: {
+    kofiKnopTekst: 'Soutenir ce projet (Ko-fi)',
+    kofiBeschrijving: 'MyBridge est un projet indépendant et sans publicité. Si l’application vous est utile, un petit soutien est toujours le bienvenu.',
+    creditsTitel: 'Crédits & Sources',
+    ccWeiNaam: 'C.C. Wei',
+    ccWeiRol: 'Créateur du système d’enchères Précision (1969), source d’inspiration du système d’exemple Modern Standard Precision.',
+    koVijnNaam: 'Ko Vijn',
+    koVijnRol: 'Concepteur du format de tournoi .rrs et compilateur des archives de tournois RRS/PBN (Roy René / Bridge+).',
+    overEnCreditsKnop: 'À propos & Crédits',
+  },
 };

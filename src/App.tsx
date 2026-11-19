@@ -9,6 +9,7 @@ import { AnalyseAndComposerView, type AnalyseSubTab } from './ui/components/Anal
 import { PlayerPreferencesModal } from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
 import { BookOpen, Award, CheckCircle, ChevronLeft } from 'lucide-react';
+import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -52,8 +53,12 @@ function maakDefaultSpelState(): SpelState {
   };
 }
 
-export default function App(): ReactElement {
-  const [actieveTab, setActieveTab] = useState<ActieveTab>('spelen');
+export interface AppProps {
+  initieleTab?: ActieveTab;
+}
+
+export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactElement {
+  const [actieveTab, setActieveTab] = useState<ActieveTab>(initieleTab);
   const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>('hub');
   const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>('inspector');
   const [refreshKey, setRefreshKey] = useState<number>(0);
@@ -311,6 +316,7 @@ export default function App(): ReactElement {
                   }}
                   heeftLopendSpel={Boolean(actueleSpelState)}
                   laatsteSpel={games.length > 0 ? games[0] : null}
+                  onOpenOver={() => setActieveTab('over')}
                 />
               )}
 
@@ -551,6 +557,8 @@ export default function App(): ReactElement {
                   </span>
                 </div>
               </div>
+
+              <CreditsSection />
             </div>
           )}
         </main>
@@ -567,7 +575,10 @@ export default function App(): ReactElement {
                 <span className="text-slate-900 dark:text-slate-100">♣</span>
               </span>
             </div>
-            <div>Laws of Duplicate Bridge 2017 compliant</div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <span>Laws of Duplicate Bridge 2017 compliant</span>
+              <KofiSupportLink compact />
+            </div>
           </div>
         </footer>
       </div>

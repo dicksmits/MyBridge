@@ -192,4 +192,14 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     bekijkResultaat: 'View result',
     bekijkLaatsteSlag: 'View last trick',
   },
+  steunEnCredits: {
+    kofiKnopTekst: 'Support this hobby project (Ko-fi)',
+    kofiBeschrijving: 'MyBridge is an independent, ad-free hobby project. If you enjoy using it, a small contribution is warmly appreciated.',
+    creditsTitel: 'Credits & Sources',
+    ccWeiNaam: 'C.C. Wei',
+    ccWeiRol: 'Creator of the Precision bidding system (1969), inspiring the Modern Standard Precision example system.',
+    koVijnNaam: 'Ko Vijn',
+    koVijnRol: 'Creator of the .rrs tournament format and curator of the RRS/PBN tournament archive (Roy René / Bridge+).',
+    overEnCreditsKnop: 'About MyBridge & Credits',
+  },
 };

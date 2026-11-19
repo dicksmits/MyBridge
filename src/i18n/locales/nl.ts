@@ -199,6 +199,16 @@ export const nlVertalingen = {
     bekijkResultaat: 'Bekijk resultaat',
     bekijkLaatsteSlag: 'Bekijk laatste slag',
   },
+  steunEnCredits: {
+    kofiKnopTekst: 'Steun dit hobbyproject (Ko-fi)',
+    kofiBeschrijving: 'MyBridge is een onafhankelijk, advertentievrij hobbyproject. Vind je de app nuttig? Dan wordt een kleine bijdrage zeer gewaardeerd.',
+    creditsTitel: 'Credits & Bronnen',
+    ccWeiNaam: 'C.C. Wei',
+    ccWeiRol: 'Grondlegger van het Precision-biedsysteem (1969), waarop het voorbeeldsysteem Modern Standard Precision is geïnspireerd.',
+    koVijnNaam: 'Ko Vijn',
+    koVijnRol: 'Bedenker van het .rrs-toernooiformaat en samensteller van het RRS/PBN-toernooiarchief (Roy René / Bridge+).',
+    overEnCreditsKnop: 'Over MyBridge & Credits',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

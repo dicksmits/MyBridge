@@ -4,6 +4,8 @@ import type { CompletedGame } from '../../types/gameHistory';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
+import { useTranslation } from '../../i18n';
+import { KofiSupportLink } from './SupportAndCredits';
 
 export interface StartHubProps {
   onStartVrijSpel: () => void;
@@ -15,6 +17,7 @@ export interface StartHubProps {
   heeftLopendSpel?: boolean;
   laatsteSpel?: CompletedGame | null;
   actiefSysteemNaam?: string;
+  onOpenOver?: () => void;
 }
 
 export function StartHub({
@@ -27,7 +30,9 @@ export function StartHub({
   heeftLopendSpel = false,
   laatsteSpel,
   actiefSysteemNaam,
+  onOpenOver,
 }: StartHubProps): ReactElement {
+  const { t } = useTranslation();
   const actiefSysteemId = getActiefSysteemIdNZ();
   const actiefSysteem = resolveSysteemVoorInspector(actiefSysteemId);
   const weergaveSysteemNaam = actiefSysteemNaam ?? actiefSysteem.naam;
@@ -200,6 +205,21 @@ export function StartHub({
             )}
           </div>
         </div>
+      </div>
+
+      {/* Bescheiden steunlink & credits-verwijzing */}
+      <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <KofiSupportLink compact />
+        {onOpenOver && (
+          <button
+            type="button"
+            data-testid="start-hub-over-credits-btn"
+            onClick={onOpenOver}
+            className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 underline underline-offset-4 transition-colors cursor-pointer"
+          >
+            {t('steunEnCredits.overEnCreditsKnop')}
+          </button>
+        )}
       </div>
     </div>
   );
