@@ -220,7 +220,9 @@ export function bepaalStandaardUitkomenEnSignaleren(
     profiel.id === 'bridge-tv-v1-12' || profiel.bronSysteemId === 'bridge-tv-v1-12';
   const isStandaardVijfkaartHoog =
     profiel.id === 'standaard-vijfkaart-hoog' ||
-    profiel.bronSysteemId === 'standaard-vijfkaart-hoog';
+    profiel.bronSysteemId === 'standaard-vijfkaart-hoog' ||
+    profiel.id === 'nbb-standaard-hoog-clubspelers' ||
+    profiel.bronSysteemId === 'nbb-standaard-hoog-clubspelers';
 
   const isBlauw =
     profiel.id === 'nbb-biedermeijer-blauw' ||

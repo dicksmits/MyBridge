@@ -195,5 +195,11 @@ Status: actief
 Bron: sessie 190
 Besluit: Conform Grondregel B6 zijn in `test/claimArbiterLoop.test.ts` twee aanpassingen expliciet doorgevoerd nadat de exacte DDS aantoonde dat Noord-Zuid op Board 4 Moment 1 dubbeldummy zelfs alle 10 slagen kunnen winnen (en op Moment 2 alle 6 slagen, via introeven van `♥J` en inhalen van `♠` om `♦8` op `♥8`/`♥T` weg te gooien): `normaliseerRang` voor PBN `'T'` vs `Rang.Tien`, en `ddsGarandeertSlagen >= 9` / `>= 5` op Moment 1/2 met de te-hoge-claimtest verplaatst naar Moment 2 met Oost aan slag.
 Reden: de oorspronkelijke testveronderstelling dat `♦8` onvermijdelijk verliest bleek dubbeldummy onjuist.
+
+### PRC-S191-1
+Status: actief
+Bron: sessie 191
+Besluit: Conform Grondregel B6 zijn twee fouten in `test/nbbStandaardHoogClubspelers.test.ts` bewust gecorrigeerd zonder de testcriteria te verzwakken: `store.kloonSysteem` -> `store.kloneBiedSysteem` en `openerGeenFit` (`♣V` -> `♣9` voor `12 HCP`).
+Reden: methodebestaansfout en telfout (14 i.p.v. 12–13 HCP) in de nieuw geschreven test zelf.
 <!-- END GENERATED DECISIONS -->
 

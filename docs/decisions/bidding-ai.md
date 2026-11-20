@@ -513,5 +513,23 @@ Status: actief
 Bron: sessie 189
 Besluit: De `2SA`-antwoorden op Zwakke Twee tonen bij 8–10 HCP zowel een Feature (`A`/`K`) als een Singleton (`max: 1`) in een zijkleur; Negatief Doublet geldt t/m `2♠`, `System On` t/m `2♣` na `1SA`, en RKC 1430 geldt op `4SA` en `5SA`.
 Reden: overeenstemming met de `NBB Standaard Hoog` systeemkaart.
+
+### BID-S191-1
+Status: actief
+Bron: sessie 191
+Besluit: Checkback Stayman (`2♣` na `1x – 1♥/1♠ – 1SA`) is ondergebracht in `customFamilie` `club-checkback-stayman` (zonder `exclusieveGroep`), terwijl `checkback-uit`, `checkback-nmf` en `xy-sa` op `false` staan.
+Reden: voorkomt een `exclusieveGroep`-conflict op de systeemkaart.
+
+### BID-S191-2
+Status: actief
+Bron: sessie 191
+Besluit: Landy `2♣` tegen `1SA` zit binnen `strafdoublet-1sa` (`strafdoublet-1sa-2c` uitgeschakeld, `club-landy-*` custom regels).
+Reden: laat strafdoublet (`15+` HCP) en `2♣` (`2♦`-relais) conflictvrij samenwerken en passeert `controleerPerspectiefRollen`.
+
+### BID-S191-3
+Status: actief
+Bron: sessie 191
+Besluit: RKC Blackwood gebruikt `variant: "3041"` (0314), met prioriteit `96–97` voor 3-/4-niveau cuebids boven `rkcb-4sa-vraag` (`95`) en `club-rkcb-4sa-na-cuebid` (`98`).
+Reden: voorkomt dat `4SA` directe cuebids op 3- en 4-niveau overschrijft vóór sleminteresse is uitgewisseld.
 <!-- END GENERATED DECISIONS -->
 

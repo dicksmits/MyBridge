@@ -17,6 +17,7 @@ import type { BiedSysteem, BiedSysteemProfiel } from '../src/engine/biddingSchem
 
 const EXTERNE_SYSTEEM_PADEN = [
   'bidding-systems/standaard-vijfkaart-hoog.json',
+  'bidding-systems/nbb-standaard-hoog-clubspelers.json',
   'examples/precision/precision.json',
   'examples/bridge-tv/bridge-tv.json',
 ];

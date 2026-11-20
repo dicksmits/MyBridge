@@ -70,6 +70,7 @@ import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
 import acolSysData from './systems/acol-standaard.json';
 import standaardHoogSysData from '../../../bidding-systems/standaard-vijfkaart-hoog.json';
+import standaardHoogClubspelersSysData from '../../../bidding-systems/nbb-standaard-hoog-clubspelers.json';
 
 const STANDAARD_LAATST_GEWIJZIGD = '2026-11-14T00:00:00.000Z';
 
@@ -144,6 +145,7 @@ export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
   normaliseerStandaardSysteem(groenSysData as BiedSysteem),
   normaliseerStandaardSysteem(blauwSysData as BiedSysteem),
   normaliseerStandaardSysteem(standaardHoogSysData as unknown as BiedSysteem),
+  normaliseerStandaardSysteem(standaardHoogClubspelersSysData as unknown as BiedSysteem),
   normaliseerStandaardSysteem(acolSysData as BiedSysteem),
 ];
 

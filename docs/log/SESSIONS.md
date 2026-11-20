@@ -208,5 +208,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 188 | Opdracht 188 — UI Opschonen: Geen Trace-UI in Speler/Trainer, Dubbele Developer-Gate, Korte Trainermodus & Alleen Alert-Uitleg aan Tafel | ui | 3 | – |
 | 189 | Opdracht 189 — JSON-Biedsysteem NBB Standaard Hoog als Vast Ingebouwd Biedsysteem | bidding-ai | 22 | – |
 | 190 | Opdracht 190 — Fix Oneindige Loop in DDS Claim-Arbiter & Regressietest Board 4 | play-ai-dds | 4 | – |
+| 191 | Opdracht 191 — JSON-Biedsysteem NBB Standaard Hoog voor clubspelers | bidding-ai | 17 | – |
 <!-- END GENERATED SESSIONS -->
 

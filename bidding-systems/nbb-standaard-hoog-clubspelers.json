@@ -1,0 +1,2131 @@
+{
+  "id": "nbb-standaard-hoog-clubspelers",
+  "naam": "NBB Standaard Hoog voor clubspelers",
+  "naamI18n": {
+    "nl": "NBB Standaard Hoog voor clubspelers",
+    "en": "NBB Standard Five-Card Majors for Club Players",
+    "fr": "NBB Majeures Cinquièmes pour Joueurs de Club"
+  },
+  "beschrijving": {
+    "nl": "Officiële NBB-clubstandaard (BIC/StepBridge): 5-kaart hoog, Better Minor 1♣ (2+), 1SA 15–17 HCP, Jacoby 2SA, Splinters, Checkback Stayman, Steundoublet, Truscott, Unusual 2SA, Landy 2♣ en RKC 0314",
+    "en": "Official NBB club standard (BIC/StepBridge): 5-card majors, Better Minor 1♣ (2+), 1NT 15–17 HCP, Jacoby 2NT, Splinters, Checkback Stayman, Support Double, Truscott, Unusual 2NT, Landy 2♣ and RKC 0314",
+    "fr": "Standard officiel des clubs NBB (BIC/StepBridge) : majeures 5èmes, 1♣ Meilleure Mineure (2+), 1SA 15–17 H, Jacoby 2SA, Splinters, Checkback Stayman, Contre de soutien, Truscott, 2SA Bicolore, Landy 2♣ et RKC 0314"
+  },
+  "categorie": "vijfkaart-hoog",
+  "secundair": false,
+  "versie": "1.0",
+  "auteur": "NBB / MyBridge",
+  "ingebouwd": true,
+  "isStandaard": true,
+  "isReadOnly": true,
+  "schemaVersie": 1,
+  "uitkomenEnSignaleren": {
+    "uitkomstTegenKleur": "Hoogste van een serie, kleintje belooft plaatje, 1 na hoogste (2e van boven) van xxx / xxxx",
+    "uitkomstTegenSA": "Hoogste van een serie, kleintje belooft plaatje, 1 na hoogste (2e van boven) van xxx / xxxx",
+    "aanloopSignaal": "Hoog = aan, laag = af (hoog aan / laag af)",
+    "afwerpSignaal": "Hoog = aan, laag = af (hoog aan / laag af)",
+    "tellenSignaal": "Hoog-laag = even aantal, laag-hoog = oneven",
+    "opmerkingen": "Uitkomen: hoogste van een serie; kleintje belooft plaatje; 1 na hoogste (2e van boven) van xxx / xxxx. Signaleren op uitkomst partner: hoog aan / laag af.",
+    "uitkomstKleurStijl": "hoogste-kleintje-plaatje",
+    "ahTegenKleur": "aas-van-ah",
+    "uitkomstSAStijl": "kleintje-plaatje-2e-slecht",
+    "aanloopStijl": "hoog-aan",
+    "afwerpStijl": "hoog-aan",
+    "tellenStijl": "hoog-even",
+    "lavinthalBijAftroever": true,
+    "smithEcho": false
+  },
+  "actieveFamilies": {
+    "opening-1-vijfkaart-hoog": true,
+    "opening-1-montreal-4432": false,
+    "opening-1-vierkaart-hoog": false,
+    "opening-1sa-15-17": true,
+    "opening-1sa-12-14": false,
+    "stayman-klassiek": true,
+    "puppet-stayman-1sa": false,
+    "opening-2sa": true,
+    "stayman-2sa-klassiek": true,
+    "niemeijer-2sa": false,
+    "jacoby-transfers": true,
+    "texas-transfers": false,
+    "minor-transfers-uit": true,
+    "minor-transfers-2s-3c": false,
+    "minor-transfers-four-suit": false,
+    "svh-smolen": true,
+    "club-checkback-stayman": true,
+    "club-truscott": true,
+    "zwakke-twee": true,
+    "zwakke-twee-5-6-ogust": false,
+    "muiderberg": false,
+    "sterke-2klaver": true,
+    "minor-raises-natuurlijk": true,
+    "inverted-minors": false,
+    "major-raises-standaard": true,
+    "bergen-raises": false,
+    "checkback-uit": false,
+    "checkback-nmf": false,
+    "xy-sa": false,
+    "gerber": false,
+    "rkcb": true,
+    "klassiek-blackwood": false,
+    "avarelli": false,
+    "volgbieden": true,
+    "zwakke-sprongvolgbiedingen": true,
+    "intermediate-sprongvolgbiedingen": false,
+    "michaels-unusual-2sa": true,
+    "ghestem": false,
+    "informatiedoublet": true,
+    "negatief-doublet": true,
+    "steun-doublet": true,
+    "responsief-doublet": true,
+    "heropenings-doublet": true,
+    "maximaal-doublet": false,
+    "preempts-normaal": true,
+    "preempts-agressief": false,
+    "herbiedingen": true,
+    "reverse": true,
+    "vierde-kleur": true,
+    "lebensohl": true,
+    "multi-landy": false,
+    "dont": false,
+    "strafdoublet-1sa": true,
+    "kwantitatief-4sa": true,
+    "gemengde-cuebids": true,
+    "lightner-doublet": false
+  },
+  "familieKeuzes": {
+    "opening-1sa-15-17": {
+      "vijfKaartHoog": "ja"
+    },
+    "rkcb": {
+      "variant": "3041"
+    },
+    "negatief-doublet": {
+      "totEnMetNiveau": "2S"
+    },
+    "steun-doublet": {
+      "totEnMet": "2S"
+    },
+    "responsief-doublet": {
+      "totEnMetNiveau": "3D"
+    }
+  },
+  "disabledRuleIds": [
+    "rebid-opener-1sa-15-17",
+    "strafdoublet-1sa-2c"
+  ],
+  "customFamilies": [
+    {
+      "id": "svh-smolen",
+      "naam": {
+        "nl": "Smolen (3♥/3♠ na 1SA – 2♣ – 2♦)",
+        "en": "Smolen (3♥/3♠ after 1NT – 2♣ – 2♦)",
+        "fr": "Smolen (3♥/3♠ après 1SA – 2♣ – 2♦)"
+      },
+      "beschrijving": {
+        "nl": "Optionele conventiemodule: na 1SA – 2♣ – 2♦ toont 3♥ een 4-kaart ♥ + 5-kaart ♠ (10+ HCP, mancheforcing) en 3♠ een 4-kaart ♠ + 5-kaart ♥ (10+ HCP, mancheforcing), zodat de sterke 1SA-hand leider wordt.",
+        "en": "Optional convention module: after 1NT – 2♣ – 2♦, 3♥ shows 4 hearts + 5 spades (10+ HCP, game forcing) and 3♠ shows 4 spades + 5 hearts (10+ HCP, game forcing), placing the 1NT opener as declarer.",
+        "fr": "Module de convention optionnel : après 1SA – 2♣ – 2♦, 3♥ montre 4 cœurs + 5 piques (10+ H, forcing de manche) et 3♠ montre 4 piques + 5 cœurs (10+ H, forcing de manche)."
+      },
+      "categorie": "sa-systeem",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-stayman",
+      "naam": {
+        "nl": "Checkback Stayman (2♣ na 1SA-herbieding)",
+        "en": "Checkback Stayman (2♣ after 1NT rebid)",
+        "fr": "Checkback Stayman (2♣ après redemande à 1SA)"
+      },
+      "beschrijving": {
+        "nl": "Na 1♣/1♦/1♥ – 1♥/1♠ – 1SA vraagt 2♣ (11+ HCP, forcing, alert) naar 3-kaart steun in antwoorders hoge kleur of een ongeboden 4-kaart hoog.",
+        "en": "After 1♣/1♦/1♥ – 1♥/1♠ – 1NT, 2♣ (11+ HCP, forcing, alert) asks for 3-card support in responder's major or an unbid 4-card major.",
+        "fr": "Après 1♣/1♦/1♥ – 1♥/1♠ – 1SA, 2♣ (11+ H, forcing, alerte) demande un soutien 3e dans la majeure du répondant ou une majeure 4e non nommée."
+      },
+      "categorie": "antwoorden",
+      "standaardActief": true
+    },
+    {
+      "id": "club-truscott",
+      "naam": {
+        "nl": "Truscott 2SA na 1♥/1♠ – (X)",
+        "en": "Truscott / Jordan 2NT after 1♥/1♠ – (X)",
+        "fr": "Truscott 2SA après 1♥/1♠ – (X)"
+      },
+      "beschrijving": {
+        "nl": "Na vijandelijk informatiedoublet op 1♥/1♠ toont 2SA (alert) een inviterende of sterkere hand (10+ HCP) met 4+ kaart troefsteun; 3♥/3♠ is zwak preëmptief (6–9 HCP, 4+ steun).",
+        "en": "After an opponent's takeout double of 1♥/1♠, 2NT (alert) shows an invitational+ hand (10+ HCP) with 4+ card trump support; 3♥/3♠ is weak preemptive (6–9 HCP, 4+ support).",
+        "fr": "Après un contre d'appel adverse sur 1♥/1♠, 2SA (alerte) montre une main invitante+ (10+ H) avec 4+ atouts ; 3♥/3♠ est faible (6–9 H, 4+ atouts)."
+      },
+      "categorie": "antwoorden",
+      "standaardActief": true
+    }
+  ],
+  "ruleOverrides": {
+    "vkh-opening-1h-6plus-over-5s": {
+      "naam": {
+        "nl": "1♥ Opening (6+ ♥ boven 5♠, 12–19 HCP)",
+        "en": "1♥ Opening (6+ ♥ over 5♠, 12–19 HCP)",
+        "fr": "Ouverture 1♥ (6+ ♥ sur 5♠, 12–19 H)"
+      },
+      "beschrijving": {
+        "nl": "Opening 1♥ met 12–19 HCP wanneer harten minstens 6-kaart is en langer dan schoppen",
+        "en": "1♥ opening with 12–19 HCP when hearts is at least 6-card and longer than spades",
+        "fr": "Ouverture 1♥ avec 12–19 H lorsque cœur est au moins 6e et plus long que pique"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 19 },
+        "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 5 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "vkh-opening-1s": {
+      "naam": {
+        "nl": "1♠ Opening (5+ ♠, 12–19 HCP)",
+        "en": "1♠ Opening (5+ ♠, 12–19 HCP)",
+        "fr": "Ouverture 1♠ (5+ ♠, 12–19 H)"
+      },
+      "beschrijving": {
+        "nl": "12–19 HCP, 5+ kaart ♠",
+        "en": "12–19 HCP, 5+ card ♠",
+        "fr": "12–19 H, 5+ cartes à ♠"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 19 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "vkh-opening-1h": {
+      "naam": {
+        "nl": "1♥ Opening (5+ ♥, 12–19 HCP)",
+        "en": "1♥ Opening (5+ ♥, 12–19 HCP)",
+        "fr": "Ouverture 1♥ (5+ ♥, 12–19 H)"
+      },
+      "beschrijving": {
+        "nl": "12–19 HCP, 5+ kaart ♥",
+        "en": "12–19 HCP, 5+ card ♥",
+        "fr": "12–19 H, 5+ cartes à ♥"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 19 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "vkh-opening-1d": {
+      "naam": {
+        "nl": "1♦ Opening (4+ ♦, langer dan ♣)",
+        "en": "1♦ Opening (4+ ♦, longer than ♣)",
+        "fr": "Ouverture 1♦ (4+ ♦, plus long que ♣)"
+      },
+      "beschrijving": {
+        "nl": "12–19 HCP, 4+ kaart ♦ (gebruikt bij 3♣/4♦, langere ♦ en 4-4-4-1 met singleton in ♣; 4-4 ♣/♦ opent 1♣)",
+        "en": "12–19 HCP, 4+ card ♦ (used with 3♣/4♦, longer ♦ and 4-4-4-1 with club singleton; 4-4 minors open 1♣)",
+        "fr": "12–19 H, 4+ cartes à ♦ (utilisé avec 3♣/4♦, ♦ plus longs et 4-4-4-1 avec singleton ♣ ; 4-4 mineures ouvre 1♣)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 19 },
+        "kleurLengte": {
+          "ruiten": { "min": 4 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } } },
+          { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 4 } } },
+          { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } },
+          { "kleurLengte": { "ruiten": { "min": 7 } } }
+        ]
+      }
+    },
+    "vkh-opening-1c": {
+      "naam": {
+        "nl": "1♣ Opening (2+ ♣, Better Minor)",
+        "en": "1♣ Opening (2+ ♣, Better Minor)",
+        "fr": "Ouverture 1♣ (2+ ♣, Meilleure Mineure)"
+      },
+      "beschrijving": {
+        "nl": "12–19 HCP, vanaf 2-kaart ♣ (gebruikt bij 4-4 ♣/♦, 3-3 ♣/♦ en 4-4-4-1 met singleton niet in ♣)",
+        "en": "12–19 HCP, 2+ card ♣ (used with 4-4 minors, 3-3 minors and 4-4-4-1 with singleton not in ♣)",
+        "fr": "12–19 H, 2+ cartes à ♣ (utilisé avec 4-4 mineures, 3-3 mineures et 4-4-4-1 avec singleton hors ♣)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 19 },
+        "kleurLengte": {
+          "klaveren": { "min": 2 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "vkh-antw-1sa-na-1kleur": {
+      "naam": {
+        "nl": "1SA Antwoord op 1-kleuropening (6–10 HCP)",
+        "en": "1NT Response to 1-Suit Opening (6–10 HCP)",
+        "fr": "Réponse 1SA sur Ouverture 1 à la Couleur (6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijk 1SA-antwoord (6–10 HCP, niet forcing, zonder fit of hoger 1-over-1 bod)",
+        "en": "Natural 1NT response (6–10 HCP, non-forcing, without fit or higher 1-over-1 bid)",
+        "fr": "Réponse naturelle 1SA (6–10 H, non forcing, sans fit ni enchère 1-sur-1)"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
+      }
+    },
+    "vkh-antw-2sa-na-1kleur": {
+      "naam": {
+        "nl": "2SA Inviterend Antwoord op 1♣/1♦ (11–12 HCP)",
+        "en": "2NT Invitational Response to 1♣/1♦ (11–12 HCP)",
+        "fr": "Réponse 2SA Invitante sur 1♣/1♦ (11–12 H)"
+      },
+      "beschrijving": {
+        "nl": "Inviterend 2SA op 1♣/1♦ (11–12 HCP, evenwichtig zonder 4-kaart hoog; op 1♥/1♠ met 4+ steun geldt Jacoby 2SA)",
+        "en": "Invitational 2NT over 1♣/1♦ (11–12 HCP, balanced without 4-card major; over 1♥/1♠ with 4+ support, Jacoby 2NT applies)",
+        "fr": "2SA invitant sur 1♣/1♦ (11–12 H, régulier sans majeure 4e)"
+      },
+      "condities": {
+        "hcp": { "min": 11, "max": 12 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-(PAS|X))?$"
+      }
+    },
+    "vkh-antw-2c-na-1dhs": {
+      "naam": {
+        "nl": "2♣ Antwoord (2-over-1, 11+ HCP of 10+ met 5+ ♣)",
+        "en": "2♣ Response (2-over-1, 11+ HCP or 10+ with 5+ ♣)",
+        "fr": "Réponse 2♣ (2-sur-1, 11+ H ou 10+ avec 5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "2-over-1 antwoord 2♣ (11+ HCP met 4+ ♣ of 10+ HCP met 5+ ♣; 10 HCP balanced kiest 1SA)",
+        "en": "2-over-1 2♣ response (11+ HCP with 4+ ♣ or 10+ HCP with 5+ ♣; 10 HCP balanced bids 1NT)",
+        "fr": "Réponse 2-sur-1 à 2♣ (11+ H avec 4+ ♣ ou 10+ H avec 5+ ♣)"
+      },
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$",
+        "anyOf": [
+          { "kleurLengte": { "klaveren": { "min": 5 } } },
+          { "hcp": { "min": 11, "max": 37 } }
+        ]
+      }
+    },
+    "vkh-antw-2d-na-1hs": {
+      "naam": {
+        "nl": "2♦ Antwoord (2-over-1, 11+ HCP of 10+ met 5+ ♦)",
+        "en": "2♦ Response (2-over-1, 11+ HCP or 10+ with 5+ ♦)",
+        "fr": "Réponse 2♦ (2-sur-1, 11+ H ou 10+ avec 5+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "2-over-1 antwoord 2♦ na 1♥/1♠ (11+ HCP met 4+ ♦ of 10+ HCP met 5+ ♦; 10 HCP balanced kiest 1SA)",
+        "en": "2-over-1 2♦ response over 1♥/1♠ (11+ HCP with 4+ ♦ or 10+ HCP with 5+ ♦; 10 HCP balanced bids 1NT)",
+        "fr": "Réponse 2-sur-1 à 2♦ sur 1♥/1♠ (11+ H avec 4+ ♦ ou 10+ H avec 5+ ♦)"
+      },
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?$",
+        "anyOf": [
+          { "kleurLengte": { "ruiten": { "min": 5 } } },
+          { "hcp": { "min": 11, "max": 37 } }
+        ]
+      }
+    },
+    "antw-2c-steun-1c": {
+      "naam": {
+        "nl": "2♣ Enkele Steun op 1♣ (6–9 HCP, 4+ ♣)",
+        "en": "2♣ Single Raise on 1♣ (6–9 HCP, 4+ ♣)",
+        "fr": "2♣ Soutien Simple sur 1♣ (6–9 H, 4+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "6–9 HCP, 4+ kaart ♣-steun zonder 4-kaart hoog of ♦",
+        "en": "6–9 HCP, 4+ card ♣ support without 4-card major or ♦",
+        "fr": "6–9 H, soutien 4+ cartes à ♣ sans majeure 4e ni 4 cartes à ♦"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 9 },
+        "kleurLengte": {
+          "klaveren": { "min": 4 },
+          "ruiten": { "max": 3 },
+          "harten": { "max": 3 },
+          "schoppen": { "max": 3 }
+        },
+        "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+      }
+    },
+    "antw-3c-inv-1c": {
+      "naam": {
+        "nl": "3♣ Inviterende Steun op 1♣ (10–11 HCP, 4+ ♣)",
+        "en": "3♣ Invitational Raise on 1♣ (10–11 HCP, 4+ ♣)",
+        "fr": "3♣ Soutien Invitant sur 1♣ (10–11 H, 4+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "10–11 HCP, limiet-sprong met 4+ kaart ♣-steun (inviterend)",
+        "en": "10–11 HCP, limit jump raise with 4+ card ♣ support (invitational)",
+        "fr": "10–11 H, saut limit avec 4+ cartes à ♣ (invitant)"
+      },
+      "prioriteit": 78,
+      "condities": {
+        "hcp": { "min": 10, "max": 11 },
+        "kleurLengte": {
+          "klaveren": { "min": 4 },
+          "ruiten": { "max": 3 },
+          "harten": { "max": 3 },
+          "schoppen": { "max": 3 }
+        },
+        "biedverloopPatroon": "^(PAS-)*1C(-(PAS|X))?$"
+      }
+    },
+    "antw-3d-inv-1d": {
+      "naam": {
+        "nl": "3♦ Inviterende Steun op 1♦ (10–11 HCP, 4+ ♦)",
+        "en": "3♦ Invitational Raise on 1♦ (10–11 HCP, 4+ ♦)",
+        "fr": "3♦ Soutien Invitant sur 1♦ (10–11 H, 4+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "10–11 HCP, limiet-sprong met 4+ kaart ♦-steun (inviterend)",
+        "en": "10–11 HCP, limit jump raise with 4+ card ♦ support (invitational)",
+        "fr": "10–11 H, saut limit avec 4+ cartes à ♦ (invitant)"
+      },
+      "prioriteit": 78,
+      "condities": {
+        "hcp": { "min": 10, "max": 11 },
+        "kleurLengte": {
+          "ruiten": { "min": 4 },
+          "harten": { "max": 3 },
+          "schoppen": { "max": 3 }
+        },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)(-(PAS|X))?$"
+      }
+    },
+    "antw-2h-steun": {
+      "naam": {
+        "nl": "2♥ Enkelvoudige Steun op 1♥ (6–9 HCP, 3+ ♥)",
+        "en": "2♥ Single Raise on 1♥ (6–9 HCP, 3+ ♥)",
+        "fr": "2♥ Soutien Simple sur 1♥ (6–9 H, 3+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "6–9 HCP, enkelvoudige verhoging naar 2♥ met 3+ ♥",
+        "en": "6–9 HCP, single raise to 2♥ with 3+ ♥",
+        "fr": "6–9 H, soutien simple à 2♥ avec 3+ ♥"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 9 },
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      }
+    },
+    "antw-2s-steun": {
+      "naam": {
+        "nl": "2♠ Enkelvoudige Steun op 1♠ (6–9 HCP, 3+ ♠)",
+        "en": "2♠ Single Raise on 1♠ (6–9 HCP, 3+ ♠)",
+        "fr": "2♠ Soutien Simple sur 1♠ (6–9 H, 3+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "6–9 HCP, enkelvoudige verhoging naar 2♠ met 3+ ♠",
+        "en": "6–9 HCP, single raise to 2♠ with 3+ ♠",
+        "fr": "6–9 H, soutien simple à 2♠ avec 3+ ♠"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 9 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      }
+    },
+    "antw-3h-limit": {
+      "naam": {
+        "nl": "3♥ Inviterende Steun op 1♥ (10–11 HCP, 3+ ♥)",
+        "en": "3♥ Invitational Raise on 1♥ (10–11 HCP, 3+ ♥)",
+        "fr": "3♥ Soutien Invitant sur 1♥ (10–11 H, 3+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "10–11 HCP, limiet-sprong met 3+ kaart ♥-steun (inviterend)",
+        "en": "10–11 HCP, limit jump raise with 3+ card ♥ support (invitational)",
+        "fr": "10–11 H, saut limit avec 3+ cartes à ♥ (invitant)"
+      },
+      "condities": {
+        "hcp": { "min": 10, "max": 11 },
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      }
+    },
+    "antw-3s-limit": {
+      "naam": {
+        "nl": "3♠ Inviterende Steun op 1♠ (10–11 HCP, 3+ ♠)",
+        "en": "3♠ Invitational Raise on 1♠ (10–11 HCP, 3+ ♠)",
+        "fr": "3♠ Soutien Invitant sur 1♠ (10–11 H, 3+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "10–11 HCP, limiet-sprong met 3+ kaart ♠-steun (inviterend)",
+        "en": "10–11 HCP, limit jump raise with 3+ card ♠ support (invitational)",
+        "fr": "10–11 H, saut limit avec 3+ cartes à ♠ (invitant)"
+      },
+      "condities": {
+        "hcp": { "min": 10, "max": 11 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      }
+    },
+    "antw-4h-fit": {
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      }
+    },
+    "antw-4s-fit": {
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      }
+    },
+    "jacoby-2sa-na-1h": {
+      "naam": {
+        "nl": "Jacoby 2SA na 1♥ (12+ HCP, 4+ ♥, mancheforcing)",
+        "en": "Jacoby 2NT over 1♥ (12+ HCP, 4+ ♥, game forcing)",
+        "fr": "Jacoby 2SA sur 1♥ (12+ H, 4+ ♥, forcing de manche)"
+      },
+      "beschrijving": {
+        "nl": "Jacoby 2SA na 1♥: 12+ HCP, 4+ kaart ♥-steun, vraagt naar singleton/renonce of kracht van openaar (alert)",
+        "en": "Jacoby 2NT over 1♥: 12+ HCP, 4+ card ♥ support, asks for opener's shortness or strength (alert)",
+        "fr": "Jacoby 2SA sur 1♥ : 12+ H, soutien 4+ cartes à ♥, demande courte ou force (alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      }
+    },
+    "jacoby-2sa-na-1s": {
+      "naam": {
+        "nl": "Jacoby 2SA na 1♠ (12+ HCP, 4+ ♠, mancheforcing)",
+        "en": "Jacoby 2NT over 1♠ (12+ HCP, 4+ ♠, game forcing)",
+        "fr": "Jacoby 2SA sur 1♠ (12+ H, 4+ ♠, forcing de manche)"
+      },
+      "beschrijving": {
+        "nl": "Jacoby 2SA na 1♠: 12+ HCP, 4+ kaart ♠-steun, vraagt naar singleton/renonce of kracht van openaar (alert)",
+        "en": "Jacoby 2NT over 1♠: 12+ HCP, 4+ card ♠ support, asks for opener's shortness or strength (alert)",
+        "fr": "Jacoby 2SA sur 1♠ : 12+ H, soutien 4+ cartes à ♠, demande courte ou force (alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      }
+    },
+    "major-splinter-4c-na-1h": {
+      "naam": {
+        "nl": "Splinter 4♣ na 1♥ (12+ HCP, 4+ ♥, singleton/renonce ♣)",
+        "en": "Splinter 4♣ over 1♥ (12+ HCP, 4+ ♥, singleton/void ♣)",
+        "fr": "Splinter 4♣ sur 1♥ (12+ H, 4+ ♥, singleton/chicane ♣)"
+      },
+      "beschrijving": {
+        "nl": "Dubbele sprong 4♣ na 1♥: 12+ HCP, 4+ ♥-steun en singleton of renonce in ♣ (mancheforcing, alert)",
+        "en": "Double jump 4♣ over 1♥: 12+ HCP, 4+ ♥ support and singleton or void in ♣ (game forcing, alert)",
+        "fr": "Double saut 4♣ sur 1♥ : 12+ H, soutien 4+ ♥ et singleton/chicane à ♣ (forcing de manche, alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 }, "klaveren": { "max": 1 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      }
+    },
+    "major-splinter-4d-na-1h": {
+      "naam": {
+        "nl": "Splinter 4♦ na 1♥ (12+ HCP, 4+ ♥, singleton/renonce ♦)",
+        "en": "Splinter 4♦ over 1♥ (12+ HCP, 4+ ♥, singleton/void ♦)",
+        "fr": "Splinter 4♦ sur 1♥ (12+ H, 4+ ♥, singleton/chicane ♦)"
+      },
+      "beschrijving": {
+        "nl": "Dubbele sprong 4♦ na 1♥: 12+ HCP, 4+ ♥-steun en singleton of renonce in ♦ (mancheforcing, alert)",
+        "en": "Double jump 4♦ over 1♥: 12+ HCP, 4+ ♥ support and singleton or void in ♦ (game forcing, alert)",
+        "fr": "Double saut 4♦ sur 1♥ : 12+ H, soutien 4+ ♥ et singleton/chicane à ♦ (forcing de manche, alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 }, "ruiten": { "max": 1 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      }
+    },
+    "major-splinter-3s-na-1h": {
+      "naam": {
+        "nl": "Splinter 3♠ na 1♥ (12+ HCP, 4+ ♥, singleton/renonce ♠)",
+        "en": "Splinter 3♠ over 1♥ (12+ HCP, 4+ ♥, singleton/void ♠)",
+        "fr": "Splinter 3♠ sur 1♥ (12+ H, 4+ ♥, singleton/chicane ♠)"
+      },
+      "beschrijving": {
+        "nl": "Dubbele sprong 3♠ na 1♥: 12+ HCP, 4+ ♥-steun en singleton of renonce in ♠ (mancheforcing, alert)",
+        "en": "Double jump 3♠ over 1♥: 12+ HCP, 4+ ♥ support and singleton or void in ♠ (game forcing, alert)",
+        "fr": "Double saut 3♠ sur 1♥ : 12+ H, soutien 4+ ♥ et singleton/chicane à ♠ (forcing de manche, alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 1 } },
+        "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+      }
+    },
+    "major-splinter-4c-na-1s": {
+      "naam": {
+        "nl": "Splinter 4♣ na 1♠ (12+ HCP, 4+ ♠, singleton/renonce ♣)",
+        "en": "Splinter 4♣ over 1♠ (12+ HCP, 4+ ♠, singleton/void ♣)",
+        "fr": "Splinter 4♣ sur 1♠ (12+ H, 4+ ♠, singleton/chicane ♣)"
+      },
+      "beschrijving": {
+        "nl": "Dubbele sprong 4♣ na 1♠: 12+ HCP, 4+ ♠-steun en singleton of renonce in ♣ (mancheforcing, alert)",
+        "en": "Double jump 4♣ over 1♠: 12+ HCP, 4+ ♠ support and singleton or void in ♣ (game forcing, alert)",
+        "fr": "Double saut 4♣ sur 1♠ : 12+ H, soutien 4+ ♠ et singleton/chicane à ♣ (forcing de manche, alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 }, "klaveren": { "max": 1 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      }
+    },
+    "major-splinter-4d-na-1s": {
+      "naam": {
+        "nl": "Splinter 4♦ na 1♠ (12+ HCP, 4+ ♠, singleton/renonce ♦)",
+        "en": "Splinter 4♦ over 1♠ (12+ HCP, 4+ ♠, singleton/void ♦)",
+        "fr": "Splinter 4♦ sur 1♠ (12+ H, 4+ ♠, singleton/chicane ♦)"
+      },
+      "beschrijving": {
+        "nl": "Dubbele sprong 4♦ na 1♠: 12+ HCP, 4+ ♠-steun en singleton of renonce in ♦ (mancheforcing, alert)",
+        "en": "Double jump 4♦ over 1♠: 12+ HCP, 4+ ♠ support and singleton or void in ♦ (game forcing, alert)",
+        "fr": "Double saut 4♦ sur 1♠ : 12+ H, soutien 4+ ♠ et singleton/chicane à ♦ (forcing de manche, alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 }, "ruiten": { "max": 1 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      }
+    },
+    "major-splinter-4h-na-1s": {
+      "naam": {
+        "nl": "Splinter 4♥ na 1♠ (12+ HCP, 4+ ♠, singleton/renonce ♥)",
+        "en": "Splinter 4♥ over 1♠ (12+ HCP, 4+ ♠, singleton/void ♥)",
+        "fr": "Splinter 4♥ sur 1♠ (12+ H, 4+ ♠, singleton/chicane ♥)"
+      },
+      "beschrijving": {
+        "nl": "Dubbele sprong 4♥ na 1♠: 12+ HCP, 4+ ♠-steun en singleton of renonce in ♥ (mancheforcing, alert)",
+        "en": "Double jump 4♥ over 1♠: 12+ HCP, 4+ ♠ support and singleton or void in ♥ (game forcing, alert)",
+        "fr": "Double saut 4♥ sur 1♠ : 12+ H, soutien 4+ ♠ et singleton/chicane à ♥ (forcing de manche, alerte)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 1 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+      }
+    },
+    "rebid-opener-2sa-18-19": {
+      "naam": {
+        "nl": "Opener 2SA Sprongherbieding (18–19 HCP)",
+        "en": "Opener 2NT Jump Rebid (18–19 HCP)",
+        "fr": "Redemande à Saut 2SA de l'Ouvreur (18–19 H)"
+      },
+      "beschrijving": {
+        "nl": "18–19 HCP, gebalanceerde sprongherbieding door openaar",
+        "en": "18–19 HCP, balanced jump rebid by opener",
+        "fr": "18–19 H, redemande à saut régulière de l'ouvreur"
+      },
+      "condities": {
+        "hcp": { "min": 18, "max": 19 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA)(-PAS)?$"
+      }
+    },
+    "opening-2c-sterk": {
+      "naam": {
+        "nl": "Sterke 2♣ Opening (20+ kleur / 23+ SA)",
+        "en": "Strong 2♣ Opening (20+ suit / 23+ NT)",
+        "fr": "Ouverture 2♣ Forte (20+ couleur / 23+ SA)"
+      },
+      "beschrijving": {
+        "nl": "20+ HCP kleurhand of 23+ HCP SA-hand, sterk en kunstmatig (mancheforcing)",
+        "en": "20+ HCP suit hand or 23+ HCP NT hand, strong and artificial (game forcing)",
+        "fr": "20+ H main à couleur ou 23+ H régulier, fort et artificiel (forcing de manche)"
+      },
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 20, "max": 37 },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "zwakke-twee-resp-2sa": {
+      "naam": {
+        "nl": "2SA Vraagbod naar Feature of Singleton",
+        "en": "2NT Inquiry for Feature or Singleton",
+        "fr": "Relais 2SA Honneur ou Singleton"
+      },
+      "beschrijving": {
+        "nl": "14+ HCP, 2SA vraagbod naar Feature (A/H) of Singleton bij maximum (8–10 HCP)",
+        "en": "14+ HCP, 2NT inquiry for Feature (A/K) or Singleton with maximum (8–10 HCP)",
+        "fr": "14+ H, relais 2SA demandant un Honneur (A/R) ou un Singleton avec maximum (8–10 H)"
+      },
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-2s-nieuwe-kleur": {
+      "naam": {
+        "nl": "2♠ Nieuwe Kleur na Zwakke 2♦/2♥ (niet-forcing)",
+        "en": "2♠ New Suit after Weak 2♦/2♥ (non-forcing)",
+        "fr": "2♠ Nouvelle Couleur après 2♦/2♥ Faible (non forcing)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijke 5+-kaart schoppen na Zwakke Twee (niet-forcing; voor forcing onderzoek geldt 2SA)",
+        "en": "Natural 5+ card spades over Weak Two (non-forcing; use 2NT to force)",
+        "fr": "5+ cartes à pique naturelles après un 2 faible (non forcing ; utiliser 2SA pour forcer)"
+      },
+      "forcingStatus": "non-forcing"
+    },
+    "zwakke-twee-resp-2h-nieuwe-kleur": {
+      "naam": {
+        "nl": "2♥ Nieuwe Kleur na Zwakke 2♦ (niet-forcing)",
+        "en": "2♥ New Suit after Weak 2♦ (non-forcing)",
+        "fr": "2♥ Nouvelle Couleur après 2♦ Faible (non forcing)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijke 5+-kaart harten na Zwakke 2♦ (niet-forcing)",
+        "en": "Natural 5+ card hearts over Weak 2♦ (non-forcing)",
+        "fr": "5+ cartes à cœur naturelles après 2♦ faible (non forcing)"
+      },
+      "forcingStatus": "non-forcing"
+    },
+    "zwakke-twee-resp-3h-nieuwe-kleur": {
+      "naam": {
+        "nl": "3♥ Nieuwe Kleur na Zwakke 2♠ (niet-forcing)",
+        "en": "3♥ New Suit after Weak 2♠ (non-forcing)",
+        "fr": "3♥ Nouvelle Couleur après 2♠ Faible (non forcing)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijke 5+-kaart harten op 3-niveau na Zwakke 2♠ (niet-forcing)",
+        "en": "Natural 5+ card hearts at 3-level over Weak 2♠ (non-forcing)",
+        "fr": "5+ cartes à cœur naturelles au palier de 3 après 2♠ faible (non forcing)"
+      },
+      "forcingStatus": "non-forcing"
+    },
+    "zwakke-twee-resp-3d-nieuwe-kleur": {
+      "naam": {
+        "nl": "3♦ Nieuwe Kleur na Zwakke 2♥/2♠ (niet-forcing)",
+        "en": "3♦ New Suit after Weak 2♥/2♠ (non-forcing)",
+        "fr": "3♦ Nouvelle Couleur après 2♥/2♠ Faible (non forcing)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijke 5+-kaart ruiten na Zwakke 2♥/2♠ (niet-forcing)",
+        "en": "Natural 5+ card diamonds over Weak 2♥/2♠ (non-forcing)",
+        "fr": "5+ cartes à carreau naturelles après 2♥/2♠ faible (non forcing)"
+      },
+      "forcingStatus": "non-forcing"
+    },
+    "zwakke-twee-resp-3c-nieuwe-kleur": {
+      "naam": {
+        "nl": "3♣ Nieuwe Kleur na Zwakke Twee (niet-forcing)",
+        "en": "3♣ New Suit after Weak Two (non-forcing)",
+        "fr": "3♣ Nouvelle Couleur après Deux Faible (non forcing)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijke 5+-kaart klaveren na Zwakke Twee (niet-forcing)",
+        "en": "Natural 5+ card clubs over Weak Two (non-forcing)",
+        "fr": "5+ cartes à trèfle naturelles après un 2 faible (non forcing)"
+      },
+      "forcingStatus": "non-forcing"
+    },
+    "zwakke-twee-rebid-max-feature-3c": {
+      "naam": {
+        "nl": "2SA Antwoord: 3♣ (Feature of Singleton in ♣, 8–10 HCP)",
+        "en": "2NT Response: 3♣ (Feature or Singleton in ♣, 8–10 HCP)",
+        "fr": "Réponse à 2SA : 3♣ (Honneur ou Singleton à ♣, 8–10 H)"
+      },
+      "beschrijving": {
+        "nl": "8–10 HCP (maximum), toont Feature (♣A/♣H) of Singleton in ♣",
+        "en": "8–10 HCP (maximum), shows Feature (♣A/♣K) or Singleton in ♣",
+        "fr": "8–10 H (maximum), montre un Honneur (♣A/♣R) ou un Singleton à ♣"
+      },
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-PAS-2SA(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "klaveren": { "max": 1 } } }
+        ]
+      }
+    },
+    "zwakke-twee-rebid-max-feature-3d": {
+      "naam": {
+        "nl": "2SA Antwoord: 3♦ (Feature of Singleton in ♦, 8–10 HCP)",
+        "en": "2NT Response: 3♦ (Feature or Singleton in ♦, 8–10 HCP)",
+        "fr": "Réponse à 2SA : 3♦ (Honneur ou Singleton à ♦, 8–10 H)"
+      },
+      "beschrijving": {
+        "nl": "8–10 HCP (maximum), toont Feature (♦A/♦H) of Singleton in ♦",
+        "en": "8–10 HCP (maximum), shows Feature (♦A/♦K) or Singleton in ♦",
+        "fr": "8–10 H (maximum), montre un Honneur (♦A/♦R) ou un Singleton à ♦"
+      },
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "ruiten": { "max": 1 } } }
+        ]
+      }
+    },
+    "zwakke-twee-rebid-max-feature-3h": {
+      "naam": {
+        "nl": "2SA Antwoord: 3♥ (Feature of Singleton in ♥, 8–10 HCP)",
+        "en": "2NT Response: 3♥ (Feature or Singleton in ♥, 8–10 HCP)",
+        "fr": "Réponse à 2SA : 3♥ (Honneur ou Singleton à ♥, 8–10 H)"
+      },
+      "beschrijving": {
+        "nl": "8–10 HCP (maximum), toont Feature (♥A/♥H) of Singleton in ♥",
+        "en": "8–10 HCP (maximum), shows Feature (♥A/♥K) or Singleton in ♥",
+        "fr": "8–10 H (maximum), montre un Honneur (♥A/♥R) ou un Singleton à ♥"
+      },
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-PAS-2SA(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "harten": { "max": 1 } } }
+        ]
+      }
+    },
+    "zwakke-twee-rebid-max-feature-3s": {
+      "naam": {
+        "nl": "2SA Antwoord: 3♠ (Feature of Singleton in ♠, 8–10 HCP)",
+        "en": "2NT Response: 3♠ (Feature or Singleton in ♠, 8–10 HCP)",
+        "fr": "Réponse à 2SA : 3♠ (Honneur ou Singleton à ♠, 8–10 H)"
+      },
+      "beschrijving": {
+        "nl": "8–10 HCP (maximum), toont Feature (♠A/♠H) of Singleton in ♠",
+        "en": "8–10 HCP (maximum), shows Feature (♠A/♠K) or Singleton in ♠",
+        "fr": "8–10 H (maximum), montre un Honneur (♠A/♠R) ou un Singleton à ♠"
+      },
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-PAS-2SA(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "schoppen": { "max": 1 } } }
+        ]
+      }
+    },
+    "cuebid-4c-na-major-fit": {
+      "naam": {
+        "nl": "Controle-Cuebid 4♣ na hoge troef-fit",
+        "en": "Control Cuebid 4♣ after Major Fit",
+        "fr": "Contrôle 4♣ après Fit Majeur"
+      },
+      "beschrijving": {
+        "nl": "Controle-cuebid in ♣ (Aas, Heer, singleton of renonce) bij sleminteresse (15+ HCP)",
+        "en": "Control cuebid in ♣ (Ace, King, singleton or void) with slam interest (15+ HCP)",
+        "fr": "Contrôle à ♣ (As, Roi, singleton ou chicane) avec intérêt de chelem (15+ H)"
+      },
+      "prioriteit": 96
+    },
+    "cuebid-4d-na-major-fit": {
+      "naam": {
+        "nl": "Controle-Cuebid 4♦ na hoge troef-fit",
+        "en": "Control Cuebid 4♦ after Major Fit",
+        "fr": "Contrôle 4♦ après Fit Majeur"
+      },
+      "beschrijving": {
+        "nl": "Controle-cuebid in ♦ (Aas, Heer, singleton of renonce) bij sleminteresse (15+ HCP)",
+        "en": "Control cuebid in ♦ (Ace, King, singleton or void) with slam interest (15+ HCP)",
+        "fr": "Contrôle à ♦ (As, Roi, singleton ou chicane) avec intérêt de chelem (15+ H)"
+      },
+      "prioriteit": 96
+    },
+    "cuebid-4h-na-schoppen-fit": {
+      "naam": {
+        "nl": "Controle-Cuebid 4♥ na ♠-fit",
+        "en": "Control Cuebid 4♥ after ♠ Fit",
+        "fr": "Contrôle 4♥ après Fit à ♠"
+      },
+      "beschrijving": {
+        "nl": "Controle-cuebid in ♥ (Aas, Heer, singleton of renonce) na ♠-fit (15+ HCP)",
+        "en": "Control cuebid in ♥ (Ace, King, singleton or void) after ♠ fit (15+ HCP)",
+        "fr": "Contrôle à ♥ (As, Roi, singleton ou chicane) après fit à ♠ (15+ H)"
+      },
+      "prioriteit": 96
+    }
+  },
+  "customRegels": [
+    {
+      "id": "svh-stayman-2c-zwak-54-hoog",
+      "naam": {
+        "nl": "Zwakke Stayman 2♣ met 5-4 Hoog (0–7 HCP)",
+        "en": "Weak Stayman 2♣ with 5-4 Majors (0–7 HCP)",
+        "fr": "Stayman Faible 2♣ avec 5-4 Majeures (0–7 H)"
+      },
+      "beschrijving": {
+        "nl": "Stayman met zwakke 5-4 in de hoge kleuren (om na 2♦ op 2♥/2♠ af te zwaaien)",
+        "en": "Stayman with weak 5-4 in the majors (to sign off in 2♥/2♠ after 2♦)",
+        "fr": "Stayman avec 5-4 faible dans les majeures (pour s'arrêter à 2♥/2♠ sur 2♦)"
+      },
+      "familieId": "stayman-klassiek",
+      "biedFase": "antwoord",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$",
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } },
+          { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } }
+        ]
+      },
+      "bod": "2C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-stayman-zwak-2h",
+      "naam": {
+        "nl": "Zwak Vervolg 2♥ na 1SA – 2♣ – 2♦ (5♥-4♠, 0–7 HCP)",
+        "en": "Weak Continuation 2♥ after 1NT – 2♣ – 2♦ (5♥-4♠, 0–7 HCP)",
+        "fr": "Suite Faible 2♥ après 1SA – 2♣ – 2♦ (5♥-4♠, 0–7 H)"
+      },
+      "beschrijving": {
+        "nl": "0–7 HCP, zwak vervolg met 5-kaart ♥ en 4-kaart ♠ (afzwaaier / om te spelen)",
+        "en": "0–7 HCP, weak continuation with 5-card ♥ and 4-card ♠ (sign-off / to play)",
+        "fr": "0–7 H, suite faible avec 5 cartes à ♥ et 4 cartes à ♠ (arrêt / pour jouer)"
+      },
+      "familieId": "stayman-klassiek",
+      "biedFase": "herbieding",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-stayman-zwak-2s",
+      "naam": {
+        "nl": "Zwak Vervolg 2♠ na 1SA – 2♣ – 2♦ (5♠-4♥, 0–7 HCP)",
+        "en": "Weak Continuation 2♠ after 1NT – 2♣ – 2♦ (5♠-4♥, 0–7 HCP)",
+        "fr": "Suite Faible 2♠ après 1SA – 2♣ – 2♦ (5♠-4♥, 0–7 H)"
+      },
+      "beschrijving": {
+        "nl": "0–7 HCP, zwak vervolg met 5-kaart ♠ en 4-kaart ♥ (afzwaaier / om te spelen)",
+        "en": "0–7 HCP, weak continuation with 5-card ♠ and 4-card ♥ (sign-off / to play)",
+        "fr": "0–7 H, suite faible avec 5 cartes à ♠ et 4 cartes à ♥ (arrêt / pour jouer)"
+      },
+      "familieId": "stayman-klassiek",
+      "biedFase": "herbieding",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-smolen-stayman-start",
+      "naam": {
+        "nl": "Stayman 2♣ voorbereiding op Smolen (10+ HCP, 5-4 Hoog)",
+        "en": "Stayman 2♣ preparing Smolen (10+ HCP, 5-4 Majors)",
+        "fr": "Stayman 2♣ préparant Smolen (10+ H, 5-4 Majeures)"
+      },
+      "beschrijving": {
+        "nl": "10+ HCP, Stayman voorbereiding op Smolen met 5-4 in de hoge kleuren",
+        "en": "10+ HCP, Stayman preparing Smolen with 5-4 in the majors",
+        "fr": "10+ H, Stayman préparant un saut Smolen avec 5-4 dans les majeures"
+      },
+      "familieId": "svh-smolen",
+      "biedFase": "antwoord",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$",
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } },
+          { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } }
+        ]
+      },
+      "bod": "2C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-smolen-3h-na-2d",
+      "naam": {
+        "nl": "Smolen 3♥ na 1SA – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ HCP)",
+        "en": "Smolen 3♥ after 1NT – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ HCP)",
+        "fr": "Smolen 3♥ après 1SA – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ H)"
+      },
+      "beschrijving": {
+        "nl": "10+ HCP, Smolen: 4-kaart ♥ en 5+ kaart ♠ (mancheforcing, 1SA-openaar wordt leider)",
+        "en": "10+ HCP, Smolen: 4-card ♥ and 5+ card ♠ (game forcing, 1NT opener becomes declarer)",
+        "fr": "10+ H, Smolen : 4 cartes à ♥ et 5+ cartes à ♠ (forcing de manche)"
+      },
+      "familieId": "svh-smolen",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "3H",
+      "alert": true,
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-smolen-3s-na-2d",
+      "naam": {
+        "nl": "Smolen 3♠ na 1SA – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ HCP)",
+        "en": "Smolen 3♠ after 1NT – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ HCP)",
+        "fr": "Smolen 3♠ après 1SA – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ H)"
+      },
+      "beschrijving": {
+        "nl": "10+ HCP, Smolen: 4-kaart ♠ en 5+ kaart ♥ (mancheforcing, 1SA-openaar wordt leider)",
+        "en": "10+ HCP, Smolen: 4-card ♠ and 5+ card ♥ (game forcing, 1NT opener becomes declarer)",
+        "fr": "10+ H, Smolen : 4 cartes à ♠ et 5+ cartes à ♥ (forcing de manche)"
+      },
+      "familieId": "svh-smolen",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "3S",
+      "alert": true,
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-smolen-opener-4s",
+      "naam": {
+        "nl": "Opener 4♠ na Smolen 3♥ (3-kaart ♠-steun)",
+        "en": "Opener 4♠ after Smolen 3♥ (3-card ♠ support)",
+        "fr": "Ouvreur 4♠ après Smolen 3♥ (soutien 3 cartes à ♠)"
+      },
+      "beschrijving": {
+        "nl": "3-kaart ♠-steun tegenover 5-kaart ♠ van partner na Smolen 3♥",
+        "en": "3-card ♠ support opposite partner's 5-card ♠ after Smolen 3♥",
+        "fr": "Soutien de 3 cartes à ♠ face aux 5 piques du partenaire après Smolen 3♥"
+      },
+      "familieId": "svh-smolen",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-smolen-opener-3sa-na-3h",
+      "naam": {
+        "nl": "Opener 3SA na Smolen 3♥ (doubleton ♠)",
+        "en": "Opener 3NT after Smolen 3♥ (doubleton ♠)",
+        "fr": "Ouvreur 3SA après Smolen 3♥ (doubleton ♠)"
+      },
+      "beschrijving": {
+        "nl": "Doubleton ♠ na Smolen 3♥: eindcontract 3SA",
+        "en": "Doubleton ♠ after Smolen 3♥: 3NT final contract",
+        "fr": "Doubleton ♠ après Smolen 3♥ : contrat final 3SA"
+      },
+      "familieId": "svh-smolen",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "schoppen": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-smolen-opener-4h",
+      "naam": {
+        "nl": "Opener 4♥ na Smolen 3♠ (3-kaart ♥-steun)",
+        "en": "Opener 4♥ after Smolen 3♠ (3-card ♥ support)",
+        "fr": "Ouvreur 4♥ après Smolen 3♠ (soutien 3 cartes à ♥)"
+      },
+      "beschrijving": {
+        "nl": "3-kaart ♥-steun tegenover 5-kaart ♥ van partner na Smolen 3♠",
+        "en": "3-card ♥ support opposite partner's 5-card ♥ after Smolen 3♠",
+        "fr": "Soutien de 3 cartes à ♥ face aux 5 cœurs du partenaire après Smolen 3♠"
+      },
+      "familieId": "svh-smolen",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3S(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-smolen-opener-3sa-na-3s",
+      "naam": {
+        "nl": "Opener 3SA na Smolen 3♠ (doubleton ♥)",
+        "en": "Opener 3NT after Smolen 3♠ (doubleton ♥)",
+        "fr": "Ouvreur 3SA après Smolen 3♠ (doubleton ♥)"
+      },
+      "beschrijving": {
+        "nl": "Doubleton ♥ na Smolen 3♠: eindcontract 3SA",
+        "en": "Doubleton ♥ after Smolen 3♠: 3NT final contract",
+        "fr": "Doubleton ♥ après Smolen 3♠ : contrat final 3SA"
+      },
+      "familieId": "svh-smolen",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "harten": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3S(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-2c-na-1h",
+      "naam": {
+        "nl": "Checkback Stayman 2♣ na 1♣/1♦ – 1♥ – 1SA (11+ HCP)",
+        "en": "Checkback Stayman 2♣ after 1♣/1♦ – 1♥ – 1NT (11+ HCP)",
+        "fr": "Checkback Stayman 2♣ après 1♣/1♦ – 1♥ – 1SA (11+ H)"
+      },
+      "beschrijving": {
+        "nl": "Kunstmatig vraagbod 2♣ (11+ HCP, alert) op zoek naar 3-kaart ♥-steun of ongeboden 4-kaart ♠",
+        "en": "Artificial 2♣ inquiry (11+ HCP, alert) asking for 3-card ♥ support or an unbid 4-card ♠",
+        "fr": "Relais artificiel 2♣ (11+ H, alerte) demandant un soutien 3e à ♥ ou 4 cartes à ♠"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 11, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$",
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 5 } } },
+          { "kleurLengte": { "schoppen": { "min": 4 } } }
+        ]
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-2c-na-1s",
+      "naam": {
+        "nl": "Checkback Stayman 2♣ na 1♣/1♦/1♥ – 1♠ – 1SA (11+ HCP)",
+        "en": "Checkback Stayman 2♣ after 1♣/1♦/1♥ – 1♠ – 1NT (11+ HCP)",
+        "fr": "Checkback Stayman 2♣ après 1♣/1♦/1♥ – 1♠ – 1SA (11+ H)"
+      },
+      "beschrijving": {
+        "nl": "Kunstmatig vraagbod 2♣ (11+ HCP, alert) op zoek naar 3-kaart ♠-steun of ongeboden 4-kaart ♥",
+        "en": "Artificial 2♣ inquiry (11+ HCP, alert) asking for 3-card ♠ support or an unbid 4-card ♥",
+        "fr": "Relais artificiel 2♣ (11+ H, alerte) demandant un soutien 3e à ♠ ou 4 cartes à ♥"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 11, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$",
+        "anyOf": [
+          { "kleurLengte": { "schoppen": { "min": 5 } } },
+          { "kleurLengte": { "harten": { "min": 4 } } }
+        ]
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2h-steun",
+      "naam": {
+        "nl": "Opener 2♥ na Checkback 2♣ (3-kaart ♥-steun)",
+        "en": "Opener 2♥ after Checkback 2♣ (3-card ♥ support)",
+        "fr": "Ouvreur 2♥ après Checkback 2♣ (soutien 3 cartes à ♥)"
+      },
+      "beschrijving": {
+        "nl": "Openaar toont 3-kaart ♥-steun na 1♣/1♦ – 1♥ – 1SA – 2♣",
+        "en": "Opener shows 3-card ♥ support after 1♣/1♦ – 1♥ – 1NT – 2♣",
+        "fr": "L'ouvreur montre un soutien de 3 cartes à ♥ après 1♣/1♦ – 1♥ – 1SA – 2♣"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2s-steun",
+      "naam": {
+        "nl": "Opener 2♠ na Checkback 2♣ (3-kaart ♠-steun)",
+        "en": "Opener 2♠ after Checkback 2♣ (3-card ♠ support)",
+        "fr": "Ouvreur 2♠ après Checkback 2♣ (soutien 3 cartes à ♠)"
+      },
+      "beschrijving": {
+        "nl": "Openaar toont 3-kaart ♠-steun na 1♣/1♦/1♥ – 1♠ – 1SA – 2♣",
+        "en": "Opener shows 3-card ♠ support after 1♣/1♦/1♥ – 1♠ – 1NT – 2♣",
+        "fr": "L'ouvreur montre un soutien de 3 cartes à ♠ après 1♣/1♦/1♥ – 1♠ – 1SA – 2♣"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2s-4krt-na-1h",
+      "naam": {
+        "nl": "Opener 2♠ na Checkback 2♣ (4-kaart ♠, geen 3♥)",
+        "en": "Opener 2♠ after Checkback 2♣ (4-card ♠, no 3♥)",
+        "fr": "Ouvreur 2♠ après Checkback 2♣ (4 cartes à ♠, sans 3♥)"
+      },
+      "beschrijving": {
+        "nl": "Openaar toont ongeboden 4-kaart ♠ zonder 3-kaart ♥-steun na Checkback 2♣",
+        "en": "Opener shows unbid 4-card ♠ without 3-card ♥ support after Checkback 2♣",
+        "fr": "L'ouvreur montre 4 cartes à ♠ sans soutien 3e à ♥ après Checkback 2♣"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2h-4krt-na-1s",
+      "naam": {
+        "nl": "Opener 2♥ na Checkback 2♣ (4-kaart ♥, geen 3♠)",
+        "en": "Opener 2♥ after Checkback 2♣ (4-card ♥, no 3♠)",
+        "fr": "Ouvreur 2♥ après Checkback 2♣ (4 cartes à ♥, sans 3♠)"
+      },
+      "beschrijving": {
+        "nl": "Openaar toont ongeboden 4-kaart ♥ zonder 3-kaart ♠-steun na Checkback 2♣",
+        "en": "Opener shows unbid 4-card ♥ without 3-card ♠ support after Checkback 2♣",
+        "fr": "L'ouvreur montre 4 cartes à ♥ sans soutien 3e à ♠ après Checkback 2♣"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2sa-max",
+      "naam": {
+        "nl": "Opener 2SA na Checkback 2♣ (maximum 14 HCP zonder fit/4M)",
+        "en": "Opener 2NT after Checkback 2♣ (maximum 14 HCP without fit/4M)",
+        "fr": "Ouvreur 2SA après Checkback 2♣ (maximum 14 H sans fit/M4)"
+      },
+      "beschrijving": {
+        "nl": "Maximum 1SA-herbieding (14 HCP) zonder 3-kaart steun of ongeboden 4-kaart hoog",
+        "en": "Maximum 1NT rebid (14 HCP) without 3-card support or unbid 4-card major",
+        "fr": "Redemande 1SA maximum (14 H) sans soutien 3e ni majeure 4e"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": { "min": 14, "max": 17 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2d-min",
+      "naam": {
+        "nl": "Opener 2♦ na Checkback 2♣ (minimum zonder fit/4M)",
+        "en": "Opener 2♦ after Checkback 2♣ (minimum without fit/4M)",
+        "fr": "Ouvreur 2♦ après Checkback 2♣ (minimum sans fit/M4)"
+      },
+      "beschrijving": {
+        "nl": "Minimum 1SA-herbieding (12–13 HCP) zonder 3-kaart steun of ongeboden 4-kaart hoog (alert)",
+        "en": "Minimum 1NT rebid (12–13 HCP) without 3-card support or unbid 4-card major (alert)",
+        "fr": "Redemande 1SA minimum (12–13 H) sans soutien 3e ni majeure 4e (alerte)"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 88,
+      "condities": {
+        "hcp": { "min": 8, "max": 13 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-resp-3h-inv",
+      "naam": {
+        "nl": "Inviterend 3♥ (6+ ♥, 10 HCP) na 1x – 1♥ – 1SA",
+        "en": "Invitational 3♥ (6+ ♥, 10 HCP) after 1x – 1♥ – 1NT",
+        "fr": "3♥ Invitant (6+ ♥, 10 H) après 1x – 1♥ – 1SA"
+      },
+      "beschrijving": {
+        "nl": "Inviterend 3♥ met 6+ ♥ en 10 HCP na 1SA-herbieding",
+        "en": "Invitational 3♥ with 6+ ♥ and 10 HCP after 1NT rebid",
+        "fr": "3♥ invitant avec 6+ ♥ et 10 H après redemande 1SA"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 83,
+      "condities": {
+        "hcp": { "min": 10, "max": 10 },
+        "kleurLengte": { "harten": { "min": 6 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$"
+      },
+      "bod": "3H",
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-resp-3s-inv",
+      "naam": {
+        "nl": "Inviterend 3♠ (6+ ♠, 10 HCP) na 1x – 1♠ – 1SA",
+        "en": "Invitational 3♠ (6+ ♠, 10 HCP) after 1x – 1♠ – 1NT",
+        "fr": "3♠ Invitant (6+ ♠, 10 H) après 1x – 1♠ – 1SA"
+      },
+      "beschrijving": {
+        "nl": "Inviterend 3♠ met 6+ ♠ en 10 HCP na 1SA-herbieding",
+        "en": "Invitational 3♠ with 6+ ♠ and 10 HCP after 1NT rebid",
+        "fr": "3♠ invitant avec 6+ ♠ et 10 H après redemande 1SA"
+      },
+      "familieId": "club-checkback-stayman",
+      "biedFase": "herbieding",
+      "prioriteit": 83,
+      "condities": {
+        "hcp": { "min": 10, "max": 10 },
+        "kleurLengte": { "schoppen": { "min": 6 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$"
+      },
+      "bod": "3S",
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-antw-2c-sterk-2h",
+      "naam": {
+        "nl": "2♥ Positief Antwoord op Sterke 2♣ (8+ HCP, 5+ ♥)",
+        "en": "2♥ Positive Response to Strong 2♣ (8+ HCP, 5+ ♥)",
+        "fr": "Réponse Positive 2♥ sur 2♣ Fort (8+ H, 5+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, 5+ kaart ♥ (positief natuurlijk antwoord op sterke 2♣)",
+        "en": "8+ HCP, 5+ card ♥ (positive natural response to strong 2♣)",
+        "fr": "8+ H, 5+ cartes à ♥ (réponse naturelle positive sur 2♣ fort)"
+      },
+      "familieId": "sterke-2klaver",
+      "biedFase": "antwoord",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-antw-2c-sterk-2s",
+      "naam": {
+        "nl": "2♠ Positief Antwoord op Sterke 2♣ (8+ HCP, 5+ ♠)",
+        "en": "2♠ Positive Response to Strong 2♣ (8+ HCP, 5+ ♠)",
+        "fr": "Réponse Positive 2♠ sur 2♣ Fort (8+ H, 5+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, 5+ kaart ♠ (positief natuurlijk antwoord op sterke 2♣)",
+        "en": "8+ HCP, 5+ card ♠ (positive natural response to strong 2♣)",
+        "fr": "8+ H, 5+ cartes à ♠ (réponse naturelle positive sur 2♣ fort)"
+      },
+      "familieId": "sterke-2klaver",
+      "biedFase": "antwoord",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-antw-2c-sterk-3c",
+      "naam": {
+        "nl": "3♣ Positief Antwoord op Sterke 2♣ (8+ HCP, 5+ ♣)",
+        "en": "3♣ Positive Response to Strong 2♣ (8+ HCP, 5+ ♣)",
+        "fr": "Réponse Positive 3♣ sur 2♣ Fort (8+ H, 5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, 5+ kaart ♣ (positief natuurlijk antwoord op sterke 2♣)",
+        "en": "8+ HCP, 5+ card ♣ (positive natural response to strong 2♣)",
+        "fr": "8+ H, 5+ cartes à ♣ (réponse naturelle positive sur 2♣ fort)"
+      },
+      "familieId": "sterke-2klaver",
+      "biedFase": "antwoord",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": {
+          "klaveren": { "min": 5 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-antw-2c-sterk-3d",
+      "naam": {
+        "nl": "3♦ Positief Antwoord op Sterke 2♣ (8+ HCP, 5+ ♦)",
+        "en": "3♦ Positive Response to Strong 2♣ (8+ HCP, 5+ ♦)",
+        "fr": "Réponse Positive 3♦ sur 2♣ Fort (8+ H, 5+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, 5+ kaart ♦ (positief natuurlijk antwoord op sterke 2♣)",
+        "en": "8+ HCP, 5+ card ♦ (positive natural response to strong 2♣)",
+        "fr": "8+ H, 5+ cartes à ♦ (réponse naturelle positive sur 2♣ fort)"
+      },
+      "familieId": "sterke-2klaver",
+      "biedFase": "antwoord",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": {
+          "ruiten": { "min": 5 },
+          "klaveren": { "max": 4 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "3D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-truscott-2sa-na-1h-x",
+      "naam": {
+        "nl": "Truscott 2SA na 1♥ – (X) (10+ HCP, 4+ ♥)",
+        "en": "Truscott 2NT after 1♥ – (X) (10+ HCP, 4+ ♥)",
+        "fr": "Truscott 2SA après 1♥ – (X) (10+ H, 4+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "10+ HCP, 4+ kaart ♥-steun na vijandelijk doublet op 1♥ (inviterend of sterker, alert)",
+        "en": "10+ HCP, 4+ card ♥ support after opponent's double of 1♥ (invitational+, alert)",
+        "fr": "10+ H, soutien 4+ cartes à ♥ après contre adverse sur 1♥ (invitant+, alerte)"
+      },
+      "familieId": "club-truscott",
+      "biedFase": "antwoord",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H-X$"
+      },
+      "bod": "2SA",
+      "alert": true,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "club-truscott-2sa-na-1s-x",
+      "naam": {
+        "nl": "Truscott 2SA na 1♠ – (X) (10+ HCP, 4+ ♠)",
+        "en": "Truscott 2NT after 1♠ – (X) (10+ HCP, 4+ ♠)",
+        "fr": "Truscott 2SA après 1♠ – (X) (10+ H, 4+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "10+ HCP, 4+ kaart ♠-steun na vijandelijk doublet op 1♠ (inviterend of sterker, alert)",
+        "en": "10+ HCP, 4+ card ♠ support after opponent's double of 1♠ (invitational+, alert)",
+        "fr": "10+ H, soutien 4+ cartes à ♠ après contre adverse sur 1♠ (invitant+, alerte)"
+      },
+      "familieId": "club-truscott",
+      "biedFase": "antwoord",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 10, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S-X$"
+      },
+      "bod": "2SA",
+      "alert": true,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "club-truscott-3h-zwak-na-1h-x",
+      "naam": {
+        "nl": "Zwakke 3♥ na 1♥ – (X) (6–9 HCP, 4+ ♥)",
+        "en": "Weak 3♥ after 1♥ – (X) (6–9 HCP, 4+ ♥)",
+        "fr": "3♥ Faible après 1♥ – (X) (6–9 H, 4+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "6–9 HCP, 4+ kaart ♥-steun preëmptief na vijandelijk doublet op 1♥",
+        "en": "6–9 HCP, 4+ card ♥ support preemptive after opponent's double of 1♥",
+        "fr": "6–9 H, soutien préemptif 4+ cartes à ♥ après contre adverse sur 1♥"
+      },
+      "familieId": "club-truscott",
+      "biedFase": "antwoord",
+      "prioriteit": 86,
+      "condities": {
+        "hcp": { "min": 6, "max": 9 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H-X$"
+      },
+      "bod": "3H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-truscott-3s-zwak-na-1s-x",
+      "naam": {
+        "nl": "Zwakke 3♠ na 1♠ – (X) (6–9 HCP, 4+ ♠)",
+        "en": "Weak 3♠ after 1♠ – (X) (6–9 HCP, 4+ ♠)",
+        "fr": "3♠ Faible après 1♠ – (X) (6–9 H, 4+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "6–9 HCP, 4+ kaart ♠-steun preëmptief na vijandelijk doublet op 1♠",
+        "en": "6–9 HCP, 4+ card ♠ support preemptive after opponent's double of 1♠",
+        "fr": "6–9 H, soutien préemptif 4+ cartes à ♠ après contre adverse sur 1♠"
+      },
+      "familieId": "club-truscott",
+      "biedFase": "antwoord",
+      "prioriteit": 86,
+      "condities": {
+        "hcp": { "min": 6, "max": 9 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S-X$"
+      },
+      "bod": "3S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-overcall-2sa-19-20",
+      "naam": {
+        "nl": "2SA Volgbod (19–20 HCP Gebalanceerd met Stopper)",
+        "en": "2NT Overcall (19–20 HCP Balanced with Stopper)",
+        "fr": "Intervention 2SA (19–20 H Régulier avec Arrêt)"
+      },
+      "beschrijving": {
+        "nl": "19–20 HCP, gebalanceerd 2SA-volgbod met dekking in de openingskleur",
+        "en": "19–20 HCP, balanced 2NT overcall with stopper in opener's suit",
+        "fr": "19–20 H, intervention régulière à 2SA avec arrêt dans la couleur d'ouverture"
+      },
+      "familieId": "volgbieden",
+      "biedFase": "volgbod",
+      "prioriteit": 88,
+      "condities": {
+        "hcp": { "min": 19, "max": 20 },
+        "verdeling": ["4333", "4432", "5332"],
+        "stopperInKleur": { "laatsteTegenstanderKleur": true },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-neg-double-1c-2d",
+      "naam": {
+        "nl": "Negatief Doublet na 1♣ – (2♦) (4-4 Hoog, 8+ HCP)",
+        "en": "Negative Double after 1♣ – (2♦) (4-4 Majors, 8+ HCP)",
+        "fr": "Contre Négatif après 1♣ – (2♦) (4-4 Majeures, 8+ H)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, negatief doublet na 1♣ – (2♦) (belooft 4-4 in de hoge kleuren)",
+        "en": "8+ HCP, negative double after 1♣ – (2♦) (promises 4-4 in the majors)",
+        "fr": "8+ H, contre négatif après 1♣ – (2♦) (promet 4-4 dans les majeures)"
+      },
+      "familieId": "negatief-doublet",
+      "biedFase": "competitief",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-(2R|2D)$"
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-neg-double-1m-2h",
+      "naam": {
+        "nl": "Negatief Doublet na 1♣/1♦ – (2♥) (4+ ♠, 8+ HCP)",
+        "en": "Negative Double after 1♣/1♦ – (2♥) (4+ ♠, 8+ HCP)",
+        "fr": "Contre Négatif après 1♣/1♦ – (2♥) (4+ ♠, 8+ H)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, negatief doublet na 1♣/1♦ – (2♥) (belooft 4-kaart ♠)",
+        "en": "8+ HCP, negative double after 1♣/1♦ – (2♥) (promises 4-card ♠)",
+        "fr": "8+ H, contre négatif après 1♣/1♦ – (2♥) (promet 4 cartes à ♠)"
+      },
+      "familieId": "negatief-doublet",
+      "biedFase": "competitief",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-2H$"
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-neg-double-1m-2s",
+      "naam": {
+        "nl": "Negatief Doublet t/m 2♠ na 1♣/1♦ – (2♠) (4+ ♥, 8+ HCP)",
+        "en": "Negative Double up to 2♠ after 1♣/1♦ – (2♠) (4+ ♥, 8+ HCP)",
+        "fr": "Contre Négatif jusqu'à 2♠ après 1♣/1♦ – (2♠) (4+ ♥, 8+ H)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, negatief doublet t/m 2♠ na 1♣/1♦ – (2♠) (belooft 4-kaart ♥)",
+        "en": "8+ HCP, negative double up to 2♠ after 1♣/1♦ – (2♠) (promises 4-card ♥)",
+        "fr": "8+ H, contre négatif jusqu'à 2♠ après 1♣/1♦ – (2♠) (promet 4 cartes à ♥)"
+      },
+      "familieId": "negatief-doublet",
+      "biedFase": "competitief",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-2S$"
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-neg-double-1h-2s",
+      "naam": {
+        "nl": "Negatief Doublet t/m 2♠ na 1♥ – (2♠) (8+ HCP)",
+        "en": "Negative Double up to 2♠ after 1♥ – (2♠) (8+ HCP)",
+        "fr": "Contre Négatif jusqu'à 2♠ après 1♥ – (2♠) (8+ H)"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, negatief doublet t/m 2♠ na 1♥ – (2♠) met lage kleuren",
+        "en": "8+ HCP, negative double up to 2♠ after 1♥ – (2♠) with minors",
+        "fr": "8+ H, contre négatif jusqu'à 2♠ après 1♥ – (2♠) avec les mineures"
+      },
+      "familieId": "negatief-doublet",
+      "biedFase": "competitief",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "harten": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1H-2S$"
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-comp-double-na-steun",
+      "naam": {
+        "nl": "Competitief Doublet na tegenbieden (14+ HCP)",
+        "en": "Competitive Double after Opponents Compete (14+ HCP)",
+        "fr": "Contre Compétitif après Enchères Adverses (14+ H)"
+      },
+      "beschrijving": {
+        "nl": "Extra speelkracht (14+ HCP) nadat beide partijen een kleur hebben geboden en tegenstander doorbiedt",
+        "en": "Extra values (14+ HCP) after both sides bid and opponents compete further",
+        "fr": "Force supplémentaire (14+ H) après enchères des deux camps"
+      },
+      "familieId": "herbiedingen",
+      "biedFase": "competitief",
+      "prioriteit": 84,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1H-1S-2H-2S|1S-2C-2S-3C|1S-(2R|2D)-2S-(3R|3D)|1H-2C-2H-3C|1H-(2R|2D)-2H-(3R|3D))$"
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-2c",
+      "naam": {
+        "nl": "Landy 2♣ tegen 1SA (beide hoge kleuren)",
+        "en": "Landy 2♣ against 1NT (both majors)",
+        "fr": "Landy 2♣ sur 1SA (les deux majeures)"
+      },
+      "beschrijving": {
+        "nl": "Landy 2♣ na vijandelijke 1SA: belooft minstens 5-4 of 4-4 in ♥ en ♠ (8–16 HCP, alert)",
+        "en": "Landy 2♣ over opponent's 1NT: promises at least 5-4 or 4-4 in ♥ and ♠ (8–16 HCP, alert)",
+        "fr": "Landy 2♣ sur 1SA adverse : promet au moins 5-4 ou 4-4 à ♥ et ♠ (8–16 H, alerte)"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "volgbod",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 16 },
+        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      },
+      "bod": "2C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-antw-4s",
+      "naam": {
+        "nl": "Landy Antwoord 4♠ (13+ HCP, 3+ ♠)",
+        "en": "Landy Response 4♠ (13+ HCP, 3+ ♠)",
+        "fr": "Réponse Landy 4♠ (13+ H, 3+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Manchebod 4♠ na partners Landy 2♣ (13+ HCP, 3+ ♠)",
+        "en": "Game bid 4♠ after partner's Landy 2♣ (13+ HCP, 3+ ♠)",
+        "fr": "Enchère de manche 4♠ après Landy 2♣ du partenaire (13+ H, 3+ ♠)"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "competitief",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-antw-4h",
+      "naam": {
+        "nl": "Landy Antwoord 4♥ (13+ HCP, 3+ ♥)",
+        "en": "Landy Response 4♥ (13+ HCP, 3+ ♥)",
+        "fr": "Réponse Landy 4♥ (13+ H, 3+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Manchebod 4♥ na partners Landy 2♣ (13+ HCP, 3+ ♥)",
+        "en": "Game bid 4♥ after partner's Landy 2♣ (13+ HCP, 3+ ♥)",
+        "fr": "Enchère de manche 4♥ après Landy 2♣ du partenaire (13+ H, 3+ ♥)"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-antw-2d-relais",
+      "naam": {
+        "nl": "Landy 2♦ Relais (vraagt langste hoge kleur)",
+        "en": "Landy 2♦ Relay (asks longest major)",
+        "fr": "Relais Landy 2♦ (demande la majeure la plus longue)"
+      },
+      "beschrijving": {
+        "nl": "Kunstmatig relais 2♦ na Landy 2♣ bij gelijke lengte of zonder duidelijke voorkeur in ♥/♠ (alert)",
+        "en": "Artificial 2♦ relay after Landy 2♣ with equal length or no clear preference in ♥/♠ (alert)",
+        "fr": "Relais artificiel 2♦ après Landy 2♣ avec longueur égale dans les majeures (alerte)"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS$",
+        "anyOf": [
+          { "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } } },
+          { "kleurLengte": { "harten": { "min": 4, "max": 4 }, "schoppen": { "min": 4, "max": 4 } } }
+        ]
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-antw-2h",
+      "naam": {
+        "nl": "Landy Voorkeur 2♥ (0–12 HCP, 4+ ♥)",
+        "en": "Landy Preference 2♥ (0–12 HCP, 4+ ♥)",
+        "fr": "Préférence Landy 2♥ (0–12 H, 4+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Voorkeur 2♥ na partners Landy 2♣ met duidelijke ♥-lengte",
+        "en": "Preference 2♥ after partner's Landy 2♣ with clear ♥ length",
+        "fr": "Préférence 2♥ après Landy 2♣ du partenaire avec longueur à ♥"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 0, "max": 12 },
+        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-antw-2s",
+      "naam": {
+        "nl": "Landy Voorkeur 2♠ (0–12 HCP, 4+ ♠)",
+        "en": "Landy Preference 2♠ (0–12 HCP, 4+ ♠)",
+        "fr": "Préférence Landy 2♠ (0–12 H, 4+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Voorkeur 2♠ na partners Landy 2♣ met duidelijke ♠-lengte",
+        "en": "Preference 2♠ after partner's Landy 2♣ with clear ♠ length",
+        "fr": "Préférence 2♠ après Landy 2♣ du partenaire avec longueur à ♠"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 0, "max": 12 },
+        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-rebid-2s",
+      "naam": {
+        "nl": "Landy Herbieding 2♠ na 2♦-relais (5+ ♠)",
+        "en": "Landy Rebid 2♠ after 2♦ Relay (5+ ♠)",
+        "fr": "Redemande Landy 2♠ après Relais 2♦ (5+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Landy-bieder toont 5+ kaart ♠ na partners 2♦-relais",
+        "en": "Landy bidder shows 5+ card ♠ after partner's 2♦ relay",
+        "fr": "Le joueur de Landy montre 5+ cartes à ♠ après le relais 2♦"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS-(2R|2D)-PAS$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-landy-rebid-2h",
+      "naam": {
+        "nl": "Landy Herbieding 2♥ na 2♦-relais",
+        "en": "Landy Rebid 2♥ after 2♦ Relay",
+        "fr": "Redemande Landy 2♥ après Relais 2♦"
+      },
+      "beschrijving": {
+        "nl": "Landy-bieder kiest 2♥ (5+ ♥ of 4-4 ♥/♠) na partners 2♦-relais",
+        "en": "Landy bidder bids 2♥ (5+ ♥ or 4-4 ♥/♠) after partner's 2♦ relay",
+        "fr": "Le joueur de Landy choisit 2♥ (5+ ♥ ou 4-4 ♥/♠) après le relais 2♦"
+      },
+      "familieId": "strafdoublet-1sa",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C-PAS-(2R|2D)-PAS$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-sys-on-1sa-x-stayman",
+      "naam": {
+        "nl": "System On na 1SA – (X): 2♣ Stayman",
+        "en": "System On after 1NT – (X): 2♣ Stayman",
+        "fr": "System On après 1SA – (X) : 2♣ Stayman"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, System On na 1SA – (X): 2♣ blijft Stayman",
+        "en": "8+ HCP, System On after 1NT – (X): 2♣ remains Stayman",
+        "fr": "8+ H, System On après 1SA – (X) : 2♣ reste Stayman"
+      },
+      "familieId": "stayman-klassiek",
+      "biedFase": "competitief",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*1SA-X$",
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 4 } } },
+          { "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 4 } } }
+        ]
+      },
+      "bod": "2C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-sys-on-1sa-x-jacoby-2d",
+      "naam": {
+        "nl": "System On na 1SA – (X): 2♦ Jacoby Transfer naar ♥",
+        "en": "System On after 1NT – (X): 2♦ Jacoby Transfer to ♥",
+        "fr": "System On après 1SA – (X) : 2♦ Texas pour les ♥"
+      },
+      "beschrijving": {
+        "nl": "System On na 1SA – (X): 2♦ is Jacoby Transfer naar ♥ (5+ kaart ♥)",
+        "en": "System On after 1NT – (X): 2♦ is Jacoby Transfer to ♥ (5+ card ♥)",
+        "fr": "System On après 1SA – (X) : 2♦ est Texas pour les ♥ (5+ cartes à ♥)"
+      },
+      "familieId": "jacoby-transfers",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-X$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-sys-on-1sa-x-jacoby-2h",
+      "naam": {
+        "nl": "System On na 1SA – (X): 2♥ Jacoby Transfer naar ♠",
+        "en": "System On after 1NT – (X): 2♥ Jacoby Transfer to ♠",
+        "fr": "System On après 1SA – (X) : 2♥ Texas pour les ♠"
+      },
+      "beschrijving": {
+        "nl": "System On na 1SA – (X): 2♥ is Jacoby Transfer naar ♠ (5+ kaart ♠)",
+        "en": "System On after 1NT – (X): 2♥ is Jacoby Transfer to ♠ (5+ card ♠)",
+        "fr": "System On après 1SA – (X) : 2♥ est Texas pour les ♠ (5+ cartes à ♠)"
+      },
+      "familieId": "jacoby-transfers",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-X$"
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-sys-on-1sa-2c-double-stayman",
+      "naam": {
+        "nl": "System On t/m 2♣ na 1SA – (2♣): Doublet = Stayman",
+        "en": "System On up to 2♣ after 1NT – (2♣): Double = Stayman",
+        "fr": "System On jusqu'à 2♣ après 1SA – (2♣) : Contre = Stayman"
+      },
+      "beschrijving": {
+        "nl": "8+ HCP, System On t/m 2♣ na 1SA – (2♣): Doublet is Stayman",
+        "en": "8+ HCP, System On up to 2♣ after 1NT – (2♣): Double is Stayman",
+        "fr": "8+ H, System On jusqu'à 2♣ après 1SA – (2♣) : Contre est Stayman"
+      },
+      "familieId": "stayman-klassiek",
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C$",
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 4 } } },
+          { "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 4 } } }
+        ]
+      },
+      "bod": "X",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-sys-on-1sa-2c-jacoby-2d",
+      "naam": {
+        "nl": "System On t/m 2♣ na 1SA – (2♣): 2♦ Jacoby Transfer naar ♥",
+        "en": "System On up to 2♣ after 1NT – (2♣): 2♦ Jacoby Transfer to ♥",
+        "fr": "System On jusqu'à 2♣ après 1SA – (2♣) : 2♦ Texas pour les ♥"
+      },
+      "beschrijving": {
+        "nl": "System On t/m 2♣ na 1SA – (2♣): 2♦ is Jacoby Transfer naar ♥ (5+ kaart ♥)",
+        "en": "System On up to 2♣ after 1NT – (2♣): 2♦ is Jacoby Transfer to ♥ (5+ card ♥)",
+        "fr": "System On jusqu'à 2♣ après 1SA – (2♣) : 2♦ est Texas pour les ♥ (5+ cartes à ♥)"
+      },
+      "familieId": "jacoby-transfers",
+      "biedFase": "competitief",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "svh-sys-on-1sa-2c-jacoby-2h",
+      "naam": {
+        "nl": "System On t/m 2♣ na 1SA – (2♣): 2♥ Jacoby Transfer naar ♠",
+        "en": "System On up to 2♣ after 1NT – (2♣): 2♥ Jacoby Transfer to ♠",
+        "fr": "System On jusqu'à 2♣ après 1SA – (2♣) : 2♥ Texas pour les ♠"
+      },
+      "beschrijving": {
+        "nl": "System On t/m 2♣ na 1SA – (2♣): 2♥ is Jacoby Transfer naar ♠ (5+ kaart ♠)",
+        "en": "System On up to 2♣ after 1NT – (2♣): 2♥ is Jacoby Transfer to ♠ (5+ card ♠)",
+        "fr": "System On jusqu'à 2♣ après 1SA – (2♣) : 2♥ est Texas pour les ♠ (5+ cartes à ♠)"
+      },
+      "familieId": "jacoby-transfers",
+      "biedFase": "competitief",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1SA-2C$"
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-cuebid-3s-na-1h-3h",
+      "naam": {
+        "nl": "Controle-Cuebid 3♠ na 1♥ – 3♥",
+        "en": "Control Cuebid 3♠ after 1♥ – 3♥",
+        "fr": "Contrôle 3♠ après 1♥ – 3♥"
+      },
+      "beschrijving": {
+        "nl": "Controle-cuebid 3♠ op 3-niveau (Aas, Heer, singleton of renonce in ♠) bij sleminteresse na 1♥ – 3♥ (alert)",
+        "en": "3-level control cuebid 3♠ (Ace, King, singleton or void in ♠) with slam interest after 1♥ – 3♥ (alert)",
+        "fr": "Contrôle 3♠ au palier de 3 (As, Roi, singleton ou chicane à ♠) avec intérêt de chelem après 1♥ – 3♥ (alerte)"
+      },
+      "familieId": "gemengde-cuebids",
+      "biedFase": "slem",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|(1C|1R|1D)(-PAS)?-1H(-PAS)?-3H)(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "schoppen": { "max": 1 } } }
+        ]
+      },
+      "bod": "3S",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-cuebid-3h-na-1m-1s-3s",
+      "naam": {
+        "nl": "Controle-Cuebid 3♥ na 1♣/1♦ – 1♠ – 3♠",
+        "en": "Control Cuebid 3♥ after 1♣/1♦ – 1♠ – 3♠",
+        "fr": "Contrôle 3♥ après 1♣/1♦ – 1♠ – 3♠"
+      },
+      "beschrijving": {
+        "nl": "Controle-cuebid 3♥ op 3-niveau (Aas, Heer, singleton of renonce in ♥) na 1♣/1♦ – 1♠ – 3♠ (alert)",
+        "en": "3-level control cuebid 3♥ (Ace, King, singleton or void in ♥) after 1♣/1♦ – 1♠ – 3♠ (alert)",
+        "fr": "Contrôle 3♥ au palier de 3 (As, Roi, singleton ou chicane à ♥) après 1♣/1♦ – 1♠ – 3♠ (alerte)"
+      },
+      "familieId": "gemengde-cuebids",
+      "biedFase": "slem",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1S(-PAS)?-3S(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+          { "kleurLengte": { "harten": { "max": 1 } } }
+        ]
+      },
+      "bod": "3H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "club-rkcb-4sa-na-cuebid",
+      "naam": {
+        "nl": "4SA RKCB 0314 na Controle-Cuebid",
+        "en": "4NT RKCB 0314 after Control Cuebid",
+        "fr": "4SA RKCB 0314 après Contrôle"
+      },
+      "beschrijving": {
+        "nl": "4SA keycard-vraag (0314) nadat controle-cuebids zijn uitgewisseld bij bewezen hoge fit (15+ HCP, alert)",
+        "en": "4NT keycard ask (0314) after control cuebids with an agreed major fit (15+ HCP, alert)",
+        "fr": "4SA demande de clés (0314) après échange de contrôles sur fit majeur (15+ H, alerte)"
+      },
+      "familieId": "rkcb",
+      "biedFase": "slem",
+      "prioriteit": 98,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H(-PAS)?-(3S|4C|4R|4D)|1S(-PAS)?-3S(-PAS)?-(4C|4R|4D|4H)|1H(-PAS)?-2SA(-PAS)?-3(C|R|D|S)|1S(-PAS)?-2SA(-PAS)?-3(C|R|D|H))(-PAS)?$"
+      },
+      "bod": "4SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    }
+  ]
+}
