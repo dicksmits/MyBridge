@@ -37,7 +37,14 @@ import {
   Undo2,
   Sparkles,
   Palette,
+  Terminal,
 } from 'lucide-react';
+import { useTranslation } from '../i18n';
+import {
+  berekenSpeelplanTraceOverzicht,
+  type SpeelplanTraceOverzicht,
+} from '../engine/ai/planVanAanpak';
+import type { GespeeldeSlagInfo } from '../engine/ai/playPipeline';
 import { useGameHistory } from '../store/gameHistoryStore';
 import {
   useAnalyse,
@@ -122,6 +129,7 @@ export function BoardTable({
   initialBoard,
   initialAnalyseModus,
 }: BoardTableProps = {}): ReactElement {
+  const { t } = useTranslation();
   const { games, activeGameId, activeGame, setActiveGameId } = useGameHistory();
   const analyse = useAnalyse();
 
@@ -456,6 +464,7 @@ export function BoardTable({
 
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
   const [boardDevBidIndex, setBoardDevBidIndex] = useState<number | null>(null);
+  const [isTracePanelOpen, setIsTracePanelOpen] = useState<boolean>(true);
   const isDeveloperTraceZichtbaar =
     devBiddingTraceEnabled &&
     (analyseModus === 'developer' ||
@@ -533,6 +542,86 @@ export function BoardTable({
     actieveBoardBiedingen,
     dealerVolledig,
     actieveDeal,
+  ]);
+
+  const speelplanOverzicht = useMemo<SpeelplanTraceOverzicht | null>(() => {
+    if (
+      !isDeveloperTraceZichtbaar ||
+      !activeGame ||
+      activeGame.isRondgepast ||
+      contractMeta.contractLevel === null
+    ) {
+      return null;
+    }
+
+    const nlToEnSeat: Readonly<Record<SpelerWindrichting, Speler>> = {
+      Noord: 'north',
+      Oost: 'east',
+      Zuid: 'south',
+      West: 'west',
+    };
+    const leiderEn = contractMeta.declarerKey;
+    const dummyEn: Speler =
+      leiderEn === 'north'
+        ? 'south'
+        : leiderEn === 'south'
+          ? 'north'
+          : leiderEn === 'east'
+            ? 'west'
+            : 'east';
+    const isSansAtout = contractMeta.troefDenom === 'sans_atout';
+    const troef = isSansAtout
+      ? undefined
+      : (contractMeta.troefDenom as Kleur);
+
+    const gespeeldeSlagen: GespeeldeSlagInfo[] = replayState.voltooideSlagen.map(
+      (slag) => {
+        const winnendeKaart =
+          slag.kaarten.find((c) => c.speler === slag.winnaar)?.kaart ??
+          slag.kaarten[0]?.kaart;
+        return {
+          winnaar: nlToEnSeat[slag.winnaar],
+          winnendeKaart,
+          voorgespeeldeKleur: slag.leadKleur,
+          troef: slag.troefKleur ?? undefined,
+          uitkomer: slag.uitkomst ? nlToEnSeat[slag.uitkomst] : undefined,
+          kaarten: slag.kaarten.map((c) => ({
+            speler: nlToEnSeat[c.speler],
+            kaart: c.kaart,
+          })),
+        };
+      }
+    );
+
+    return berekenSpeelplanTraceOverzicht({
+      contract: {
+        niveau: contractMeta.contractLevel,
+        kleur: troef,
+        isSansAtout,
+        leider: leiderEn,
+        gedoubleerd:
+          Boolean(activeGame.contract?.isDouble) ||
+          Boolean(activeGame.contract?.isRedouble),
+      },
+      leiderHand: replayState.resterendeHanden[leiderEn] ?? [],
+      dummyHand: replayState.resterendeHanden[dummyEn] ?? [],
+      dummyPositie: dummyEn,
+      gespeeldeSlagen,
+      gespeeldeKaarten: replayState.huidigeSlagKaarten.map((x) => x.kaart),
+      reedsBehaaldeSlagen: replayState.slagenBehaaldLeider,
+      uitkomstKleur: fullReplaySequence[0]?.kaart.kleur,
+    });
+  }, [
+    isDeveloperTraceZichtbaar,
+    activeGame,
+    contractMeta.contractLevel,
+    contractMeta.declarerKey,
+    contractMeta.troefDenom,
+    replayState.voltooideSlagen,
+    replayState.resterendeHanden,
+    replayState.huidigeSlagKaarten,
+    replayState.slagenBehaaldLeider,
+    fullReplaySequence,
   ]);
 
   const handleDoeBod = (bod: Bid) => {
@@ -1019,6 +1108,35 @@ export function BoardTable({
             <Palette className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
             <span>{fourColorActive ? '4-kleuren' : '2-kleuren'}</span>
           </button>
+
+          {isDeveloperTraceZichtbaar && (
+            <button
+              type="button"
+              data-testid="bidding-and-playplan-trace-btn"
+              aria-pressed={isTracePanelOpen}
+              onClick={() => {
+                setIsTracePanelOpen((prev) => {
+                  const next = !prev;
+                  if (next && typeof document !== 'undefined') {
+                    setTimeout(() => {
+                      document
+                        .getElementById('boardtable-trace-panel')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 50);
+                  }
+                  return next;
+                });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap border ${
+                isTracePanelOpen
+                  ? 'bg-amber-500 text-slate-950 border-amber-600'
+                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60'
+              }`}
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>{t('biddingTrace.biedEnSpeelplanKnop')}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -1851,9 +1969,10 @@ export function BoardTable({
             </div>
           )}
 
-          {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
+          {/* Developer Bied- & Speelplan Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
           <BiddingTracePanel
-            enabled={isDeveloperTraceZichtbaar}
+            enabled={isDeveloperTraceZichtbaar && isTracePanelOpen}
+            panelId="boardtable-trace-panel"
             trace={actieveBoardTrace}
             bids={actieveBoardBiedingen}
             selectedIndex={actieveBoardBidIndex}
@@ -1864,6 +1983,7 @@ export function BoardTable({
                 setBoardDevBidIndex(idx);
               }
             }}
+            speelplan={speelplanOverzicht}
           />
         </div>
 

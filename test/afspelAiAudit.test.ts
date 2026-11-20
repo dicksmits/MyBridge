@@ -652,3 +652,143 @@ describe('Opdracht 193 — Afspel-AI Vervolgstap: Dynamische Kaarttelling & Verd
   });
 });
 
+describe('Opdracht 195 — Afspel-AI Stap 3: Slim Stoppen met Troeftrekken bij Enkele Hogere Meestertroef', () => {
+  const kaart = (kleur: Kleur, rang: Rang): Kaart => ({ kleur, rang });
+
+  it('stopt met troeftrekken wanneer tegenpartij alleen nog ♠A bezit en leider ♠9-8 heeft, en schakelt over naar nevenkleur', async () => {
+    // Contract: 4♠ door Zuid.
+    // Bij aanvang 8 troeven bij NZ: Zuid (♠H,V,9,8) + Noord (♠B,10,7,6); tegenpartij had ♠A,5,4,3,2 (5 troeven).
+    // In slag 1 & 2 zijn 8 andere troeven gevallen (alleen ♠A staat nog uit bij OW, alle andere 12 troeven zijn verklaard).
+    const initieleLeiderHand: Kaart[] = [
+      kaart(Kleur.Schoppen, Rang.Heer),
+      kaart(Kleur.Schoppen, Rang.Vrouw),
+      kaart(Kleur.Schoppen, Rang.Negen),
+      kaart(Kleur.Schoppen, Rang.Acht),
+      kaart(Kleur.Ruiten, Rang.Aas),
+      kaart(Kleur.Ruiten, Rang.Heer),
+      kaart(Kleur.Ruiten, Rang.Vrouw),
+      kaart(Kleur.Klaveren, Rang.Aas),
+    ];
+    const initieleDummyHand: Kaart[] = [
+      kaart(Kleur.Schoppen, Rang.Boer),
+      kaart(Kleur.Schoppen, Rang.Tien),
+      kaart(Kleur.Schoppen, Rang.Zeven),
+      kaart(Kleur.Schoppen, Rang.Zes),
+      kaart(Kleur.Ruiten, Rang.Vier),
+      kaart(Kleur.Ruiten, Rang.Drie),
+      kaart(Kleur.Klaveren, Rang.Drie),
+      kaart(Kleur.Klaveren, Rang.Twee),
+    ];
+
+    const planBijStart = await genereerPlanVanAanpak({
+      contract: {
+        niveau: 4,
+        kleur: Kleur.Schoppen,
+        isSansAtout: false,
+        leider: 'south',
+      },
+      leiderHand: initieleLeiderHand,
+      dummyHand: initieleDummyHand,
+      dummyPositie: 'north',
+    });
+    expect(planBijStart.troefTrekkenNodig).toBe(true);
+
+    // Slag 1 & 2: 8 troeven gespeeld (Z: ♠H,V; N: ♠B,10; W: ♠2,4; O: ♠3,5) -> ♠A is nog als enige troef bij OW!
+    const gespeeldeSlagen: GespeeldeSlagInfo[] = [
+      {
+        winnaar: 'south',
+        winnendeKaart: kaart(Kleur.Schoppen, Rang.Heer),
+        voorgespeeldeKleur: Kleur.Schoppen,
+        troef: Kleur.Schoppen,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Schoppen, Rang.Heer) },
+          { speler: 'west', kaart: kaart(Kleur.Schoppen, Rang.Twee) },
+          { speler: 'north', kaart: kaart(Kleur.Schoppen, Rang.Boer) },
+          { speler: 'east', kaart: kaart(Kleur.Schoppen, Rang.Drie) },
+        ],
+      },
+      {
+        winnaar: 'south',
+        winnendeKaart: kaart(Kleur.Schoppen, Rang.Vrouw),
+        voorgespeeldeKleur: Kleur.Schoppen,
+        troef: Kleur.Schoppen,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Schoppen, Rang.Vrouw) },
+          { speler: 'west', kaart: kaart(Kleur.Schoppen, Rang.Vier) },
+          { speler: 'north', kaart: kaart(Kleur.Schoppen, Rang.Tien) },
+          { speler: 'east', kaart: kaart(Kleur.Schoppen, Rang.Vijf) },
+        ],
+      },
+    ];
+
+    const leiderHandSlag3: Kaart[] = [
+      kaart(Kleur.Schoppen, Rang.Negen),
+      kaart(Kleur.Schoppen, Rang.Acht),
+      kaart(Kleur.Ruiten, Rang.Aas),
+      kaart(Kleur.Ruiten, Rang.Heer),
+      kaart(Kleur.Ruiten, Rang.Vrouw),
+      kaart(Kleur.Klaveren, Rang.Aas),
+    ];
+    const dummyHandSlag3: Kaart[] = [
+      kaart(Kleur.Schoppen, Rang.Zeven),
+      kaart(Kleur.Schoppen, Rang.Zes),
+      kaart(Kleur.Ruiten, Rang.Vier),
+      kaart(Kleur.Ruiten, Rang.Drie),
+      kaart(Kleur.Klaveren, Rang.Drie),
+      kaart(Kleur.Klaveren, Rang.Twee),
+    ];
+
+    const res = await evalueerSpeelKaartMetTrace({
+      positie: 'south',
+      leiderPositie: 'south',
+      dummyPositie: 'north',
+      contract: '4♠',
+      troef: Kleur.Schoppen,
+      trickNumber: 3,
+      huidigeSlag: [],
+      legaleKaarten: leiderHandSlag3,
+      hand: leiderHandSlag3,
+      dummy: dummyHandSlag3,
+      gespeeldeSlagen,
+      planVanAanpak: planBijStart,
+    });
+
+    // Tegenpartij heeft alleen ♠A over (hoger dan ♠9-8-7-6) -> leider trekt GEEN troef maar speelt nevenkleur (♦A)
+    expect(res.trace.context.remainingTrumpsEstimate).toBe(1);
+    expect(res.trace.matchedRuleId).not.toBe('DEC_DRAW_TRUMPS');
+    expect(res.kaart.kleur).not.toBe(Kleur.Schoppen);
+    expect(res.kaart).toEqual(kaart(Kleur.Ruiten, Rang.Aas));
+    expect(verifyCardPlayTraceCatalogIntegrity(res.trace)).toBe(true);
+
+    // Ook zonder directe aas-winnaar in nevenkleur kiest leider (fallback DEC_DEVELOP_LONG_SUIT) een nevenkleur i.p.v. in ♠A te lopen
+    const leiderHandZonderAas: Kaart[] = [
+      kaart(Kleur.Schoppen, Rang.Negen),
+      kaart(Kleur.Schoppen, Rang.Acht),
+      kaart(Kleur.Ruiten, Rang.Heer),
+      kaart(Kleur.Ruiten, Rang.Vrouw),
+      kaart(Kleur.Ruiten, Rang.Boer),
+    ];
+    const resZonderAas = await evalueerSpeelKaartMetTrace({
+      positie: 'south',
+      leiderPositie: 'south',
+      dummyPositie: 'north',
+      contract: '4♠',
+      troef: Kleur.Schoppen,
+      trickNumber: 3,
+      huidigeSlag: [],
+      legaleKaarten: leiderHandZonderAas,
+      hand: leiderHandZonderAas,
+      dummy: dummyHandSlag3,
+      gespeeldeSlagen,
+      planVanAanpak: planBijStart,
+    });
+
+    expect(resZonderAas.trace.matchedRuleId).not.toBe('DEC_DRAW_TRUMPS');
+    expect(resZonderAas.kaart.kleur).toBe(Kleur.Ruiten);
+    expect(verifyCardPlayTraceCatalogIntegrity(resZonderAas.trace)).toBe(true);
+  });
+});
+
+

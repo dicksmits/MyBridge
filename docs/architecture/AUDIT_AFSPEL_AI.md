@@ -16,11 +16,11 @@ Bij elke kaartkeuze ontvangt `evalueerSpeelKaartMetTrace(context: SpeelContext)`
 - `dummy` & `dummyPositie` (zodra dummy na de openingsuitkomst open ligt conform WBF Law 41D),
 - `biedverloop`, `contract`, `troef`, `planVanAanpak` en `uitkomenEnSignaleren`.
 
-### Samenvattende Matrix (Status na S192 Basisreparatie, S193 Stap 1 & 2, en S194 Stap 4)
+### Samenvattende Matrix (Status na S192 Basisreparatie, S193 Stap 1–2, S194 Stap 4 en S195 Stap 3)
 
-| Auditpunt | Beschikbaar in `SpeelContext`? | Gebruikt vóór S192 (Red-fase)? | Status na S192 (`playPipeline.ts`) | Status na S194 (Stap 1, 2 & 4 afgerond) | Waar nog blind in bredere pipeline? |
+| Auditpunt | Beschikbaar in `SpeelContext`? | Gebruikt vóór S192 (Red-fase)? | Status na S192 (`playPipeline.ts`) | Status na S195 (Stap 1 t/m 4 afgerond) | Waar nog blind in bredere pipeline? |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Troef-telling** | Ja (`gespeeldeSlagen`, `hand`, `dummy`, `planVanAanpak`) | **Nee** (`planVanAanpak.troefTrekkenNodig` bleef statisch `true` na slag 1; `remainingTrumpsEstimate` werd nooit gevuld) | **Basis hersteld** (`schatResterendeVijandelijkeTroeven` stopt `DEC_DRAW_TRUMPS` zodra `0` vijandelijke troeven resteren en vult `remainingTrumpsEstimate`) | **Dynamisch in `PlanVanAanpak` (Stap 4)** (`RobotSpeler` herberekent `planVanAanpak` per slag met actuele troeftelling en renonces in `genereerPlanVanAanpak`) | Geen automatische herkenning van een *enkele hoge meestertroef* bij tegenpartij (Stap 3). |
+| **1. Troef-telling** | Ja (`gespeeldeSlagen`, `hand`, `dummy`, `planVanAanpak`) | **Nee** (`planVanAanpak.troefTrekkenNodig` bleef statisch `true` na slag 1; `remainingTrumpsEstimate` werd nooit gevuld) | **Basis hersteld** (`schatResterendeVijandelijkeTroeven` stopt `DEC_DRAW_TRUMPS` zodra `0` vijandelijke troeven resteren en vult `remainingTrumpsEstimate`) | **Volledig dynamisch (Stap 3 & Stap 4)** (`RobotSpeler` herberekent `planVanAanpak` per slag én `isEnigeVijandelijkeTroefHogerDanEigen` stopt `DEC_DRAW_TRUMPS` bij enkele hogere meestertroef bij OW) | — |
 | **2. Kleur-telling & Vrije kaarten** | Ja (`gespeeldeSlagen[].kaarten`) | **Nee** (`DEC_CASH_WINNING_HONORS` keek uitsluitend naar `k.rang === Rang.Aas`) | **Basis hersteld** voor leider (`isHoogsteResterendeKaartInKleur` in `DEC_CASH_WINNING_HONORS`) | **Volledig dynamisch (Stap 2 & Stap 4)** (verdediging/3e hand via `isHoogsteResterendeKaartInKleur`, én `telVasteSlagenInKleur`/`analyseerSASpeelplan`/`analyseerKleurSlagen` tellen vrijgespeelde series en lengtewinnaars) | — |
 | **3. Renonces & Distributie-inferences** | Ja (`gespeeldeSlagen[].kaarten` vs. `voorgespeeldeKleur`) | **Alleen voor partner-aftroever** (`vindPartnerRenonceAftroever`), **niet** voor leider/snitten (`isSnitKansloosVolgensBieding` eiste niet-leeg `biedverloop` en negeerde `gespeeldeSlagen`) | **Basis hersteld** (`heeftSpelerRenonceGetoondInKleur` blokkeert `DEC_FINESSE` zodra `voorVorkSpeler` in een eerdere slag niet heeft bekend) | **Volledig in `handCounting.ts` & `planVanAanpak.ts` (Stap 1 & 4)** (`berekenWaarschijnlijkhedenOnbekendeKaarten` verwerkt renonces/HCP en `analyseerKleurSlagen` negeert snitten op al gespeelde honneurs) | — |
 | **4. Signalen van partner** | Ja (`gespeeldeSlagen[].kaarten`, `uitkomenEnSignaleren`) | **Ja** (`interpreteerPartnerSignaal` → `DEF_FOLLOW_PARTNER_SIGNAL` en `vindPartnerRenonceAftroever` → `SIG_LAVINTHAL_SUIT_PREFERENCE`) | **Werkend** (geslaagd in Red én Green) | **Bewaakt tegen partner-renonce (Stap 2)** (`DEF_FOLLOW_PARTNER_SIGNAL` controleert of partner inmiddels renonce is in de aangemoedigde kleur en blokkeert tegen SA of als partner geen troef meer heeft) | — |
@@ -81,9 +81,12 @@ Om regressies te voorkomen en conform **Grondregel B2/B3** (één module per ses
   - Controleert in `DEF_FOLLOW_PARTNER_SIGNAL` dat partner nog niet renonce is gebleken in de aangemoedigde kleur (tenzij bewust een aftroever in een troefcontract wordt gegeven).
 - **Toetsing:** Gedekt in `test/afspelAiAudit.test.ts` (Opdracht 193 — Tests 2, 3 en 4).
 
-### Stap 3 — Slim Stoppen met Troeftrekken bij Enkele Hogere Meestertroef (`playPipeline.ts`) *(Prioriteit 3 — Middel)*
+### Stap 3 — Slim Stoppen met Troeftrekken bij Enkele Hogere Meestertroef (`playPipeline.ts` & `planVanAanpak.ts`) *(✅ Afgerond in Sessie 195)*
 - **Doel:** Verfijn `DEC_DRAW_TRUMPS` zodat de leider stopt met troeftrekken wanneer `resterendeVijandelijkeTroeven === 1` én die enige uitstaande troef hoger is dan alle troeven van leider en dummy samen.
-- **Toetsing:** Scenario-test waarin tegenpartij alleen nog `♠A` bezit en leider overschakelt op zijn nevenkleur.
+- **Gedrag (geïmplementeerd):**
+  - `isEnigeVijandelijkeTroefHogerDanEigen` (`src/engine/ai/playPipeline.ts`) en de overeenkomstige troefanalyse in `berekenSpeelplanTraceOverzicht` (`src/engine/ai/planVanAanpak.ts`) herkennen wanneer alle 12 overige troeven bekend zijn en de enige overgebleven vijandelijke troef hoger is dan de hoogste troef in leider + dummy samen (`stopWegensHogereMeesterTroef = true`).
+  - `DEC_DRAW_TRUMPS` wordt in dat geval overgeslagen en `DEC_DEVELOP_LONG_SUIT` kiest een nevenkleur i.p.v. blind in de meestertroef te lopen.
+- **Toetsing:** Gedekt in `test/afspelAiAudit.test.ts` (Opdracht 195 — scenario waarin OW alleen nog `♠A` bezit tegen leider `♠9-8` + dummy `♠7-6`).
 
 ### Stap 4 — Dynamische Vaste-Slagentelling in `saSpeelplan.ts` & `planVanAanpak.ts` *(✅ Afgerond in Sessie 194)*
 - **Doel:** Geef `gespeeldeKaarten` en `gespeeldeSlagen` mee aan `analyseerSASpeelplan`, `telVasteSlagenInKleur`, `analyseerKleurSlagen` en `genereerPlanVanAanpak`, en actualiseer `RobotSpeler.planVanAanpak` dynamisch tijdens het afspel.

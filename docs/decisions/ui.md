@@ -597,6 +597,18 @@ Status: actief
 Bron: sessie 188
 Besluit: In `GameTable.tsx` en `AnalyseSidebar.tsx` worden trainer-toelichtingen buiten Trainermodus (`speler` / `off`) verborgen en in Trainermodus beperkt tot 1–2 korte zinnen zonder regel-ID's, afgewezen kandidaten of regelbomen.
 Reden: scheidt de standaard spelersmodus strikt van de Trainermodus en voorkomt technische overload.
+
+### UI-S195-1
+Status: actief
+Bron: sessie 195
+Besluit: `berekenSpeelplanTraceOverzicht` bewust synchroon geïmplementeerd (zonder async DDS-aanroep in renderpad).
+Reden: Zo actualiseert het speelplan bij elke slag op Speeltafel en replay-stap op Kaartentafel direct in `useMemo`, inclusief onder `renderToStaticMarkup`.
+
+### UI-S195-2
+Status: actief
+Bron: sessie 195
+Besluit: In `BiddingTracePanel` blijven zowel `Bied- & Speelplan Trace` als de sectietitel `Biedmotor Trace` en filtertabs (`Alles` / `Speelplan` / `Biedmotor Trace`) standaard in `Alles`-modus zichtbaar.
+Reden: Beide traces zijn in één oogopslag controleerbaar zonder bestaande trace-tests te breken.
 <!-- END GENERATED DECISIONS -->
 
 

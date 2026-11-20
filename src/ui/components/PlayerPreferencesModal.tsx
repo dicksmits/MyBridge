@@ -25,6 +25,7 @@ import {
   KAART_RUG_NAMES,
 } from '../../utils/cardAssets';
 import { Kleur, Rang } from '../../types/cards';
+import { useTranslation } from '../../i18n';
 
 export interface PlayerPreferencesModalProps {
   preferences?: PlayerPreferences;
@@ -37,6 +38,7 @@ export function PlayerPreferencesModal({
   onSave,
   onClose,
 }: PlayerPreferencesModalProps): ReactElement {
+  const { t } = useTranslation();
   const [sorteervolgorde, setSorteervolgorde] = useState<SorteerOptie>(
     preferences.sorteervolgorde
   );
@@ -727,10 +729,10 @@ export function PlayerPreferencesModal({
                   <Terminal className="w-4 h-4 mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" />
                   <div>
                     <div className="text-xs font-bold">
-                      Developer Trace (Biedmotor-Inspector)
+                      {t('biddingTrace.developerSwitchLabel')}
                     </div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Toont tijdens het bieden en in analyse het gedetailleerde Biedmotor Trace paneel met geëvalueerde en afgewezen regels (ook via ?dev=1).
+                      {t('biddingTrace.developerSwitchBeschrijving')}
                     </div>
                   </div>
                 </div>

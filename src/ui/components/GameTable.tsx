@@ -27,7 +27,7 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check } from 'lucide-react';
+import { RotateCcw, Settings, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -62,6 +62,11 @@ import {
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
 import { bepaalSignalSystemUitConfig } from '../../engine/biddingSchema';
 import { bepaalStandaardUitkomenEnSignaleren } from '../../engine/systemCardHelpers';
+import {
+  berekenSpeelplanTraceOverzicht,
+  type SpeelplanTraceOverzicht,
+} from '../../engine/ai/planVanAanpak';
+import type { GespeeldeSlagInfo } from '../../engine/ai/playPipeline';
 import type { CardPlayTrace } from '../../types/cardPlayTracing';
 import {
   clearCardPlayTraces,
@@ -140,6 +145,7 @@ export interface GameTableProps {
   initialResultaatGeopend?: boolean;
   initialLearningHintOpen?: boolean;
   autoStartMetInitialBiedingen?: boolean;
+  initialGespeeldeSlagen?: readonly GespeeldeSlagInfo[];
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -316,6 +322,27 @@ export function moetResultaatSchermTonen({
   return true;
 }
 
+function mapCompletedTricksNaarGespeeldeSlagenInfo(
+  slagen: readonly CompletedTrick[]
+): GespeeldeSlagInfo[] {
+  return slagen.map((slag) => {
+    const winnendeKaart =
+      slag.kaarten.find((c) => c.speler === slag.winnaar)?.kaart ??
+      slag.kaarten[0]?.kaart;
+    return {
+      winnaar: SPELER_NL_TO_EN[slag.winnaar] ?? 'north',
+      winnendeKaart,
+      voorgespeeldeKleur: slag.leadKleur,
+      troef: slag.troefKleur ?? undefined,
+      uitkomer: slag.uitkomst ? SPELER_NL_TO_EN[slag.uitkomst] : undefined,
+      kaarten: slag.kaarten.map((c) => ({
+        speler: SPELER_NL_TO_EN[c.speler] ?? 'north',
+        kaart: c.kaart,
+      })),
+    };
+  });
+}
+
 export function GameTable({
   initialHanden,
   initialBiedingen = DEFAULT_BIEDINGEN,
@@ -342,6 +369,7 @@ export function GameTable({
   initialResultaatGeopend = false,
   initialLearningHintOpen = false,
   autoStartMetInitialBiedingen = false,
+  initialGespeeldeSlagen,
 }: GameTableProps): ReactElement {
   const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
@@ -516,6 +544,10 @@ export function GameTable({
 
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
   const [devTraceIndex, setDevTraceIndex] = useState<number | null>(null);
+  const [isTracePanelOpen, setIsTracePanelOpen] = useState<boolean>(true);
+  const [gespeeldeSlagenVoorPlan, setGespeeldeSlagenVoorPlan] = useState<
+    readonly GespeeldeSlagInfo[]
+  >(initialGespeeldeSlagen ?? []);
   const isDeveloperTraceZichtbaar =
     devBiddingTraceEnabled &&
     (preferences.inspectieModus === 'developer' ||
@@ -733,6 +765,9 @@ export function GameTable({
               kaarten: kaartenInSlag,
             };
             voltooideSlagenRef.current.push(completedTrick);
+            setGespeeldeSlagenVoorPlan(
+              mapCompletedTricksNaarGespeeldeSlagenInfo(voltooideSlagenRef.current)
+            );
 
             // Slag 13: houd alle 4 kaarten zichtbaar op tafel totdat de speler het resultaat opent
             if (voltooideSlagenRef.current.length >= 13) {
@@ -1067,6 +1102,55 @@ export function GameTable({
     systeemIdOW,
     actieveSpeler,
   ]);
+
+  const speelplanOverzicht = useMemo<SpeelplanTraceOverzicht | null>(() => {
+    if (
+      !isDeveloperTraceZichtbaar ||
+      veilingStatus.status.fase !== 'playing' ||
+      !veilingStatus.finalContract
+    ) {
+      return null;
+    }
+    const contract = veilingStatus.finalContract;
+    const leiderEn = contract.declarer;
+    const dummyEn: Speler =
+      leiderEn === 'north'
+        ? 'south'
+        : leiderEn === 'south'
+          ? 'north'
+          : leiderEn === 'east'
+            ? 'west'
+            : 'east';
+    const leiderNl = SPELER_EN_TO_NL[leiderEn];
+    const dummyNl = SPELER_EN_TO_NL[dummyEn];
+    const huidigeSlagKaarten = huidigeSlag.map((item) => item.kaart);
+
+    return berekenSpeelplanTraceOverzicht({
+      contract: {
+        niveau: contract.level,
+        kleur: veilingStatus.troef ?? undefined,
+        isSansAtout: contract.suit === 'notrump',
+        leider: leiderEn,
+        gedoubleerd: contract.isDouble || contract.isRedouble,
+      },
+      leiderHand: handen[leiderNl] ?? [],
+      dummyHand: handen[dummyNl] ?? [],
+      dummyPositie: dummyEn,
+      gespeeldeSlagen: gespeeldeSlagenVoorPlan,
+      gespeeldeKaarten: huidigeSlagKaarten,
+      uitkomstKleur:
+        gespeeldeSlagenVoorPlan[0]?.voorgespeeldeKleur ??
+        huidigeSlag[0]?.kaart.kleur,
+    });
+  }, [
+    isDeveloperTraceZichtbaar,
+    veilingStatus.status.fase,
+    veilingStatus.finalContract,
+    veilingStatus.troef,
+    handen,
+    gespeeldeSlagenVoorPlan,
+    huidigeSlag,
+  ]);
   const leiderNl = veilingStatus.status.contract?.leider;
   const isNzContract = leiderNl === 'Noord' || leiderNl === 'Zuid';
   const isMensAanDeBeurt =
@@ -1232,6 +1316,9 @@ export function GameTable({
     setIsClaimVoltooid(false);
     setClaimMelding(null);
     voltooideSlagenRef.current = [...snapshot.voltooideSlagen];
+    setGespeeldeSlagenVoorPlan(
+      mapCompletedTricksNaarGespeeldeSlagenInfo(voltooideSlagenRef.current)
+    );
     engineSlagenRef.current = engineSlagenRef.current.slice(
       0,
       snapshot.voltooideSlagen.length
@@ -1347,6 +1434,7 @@ export function GameTable({
     setEngineResumeState(null);
     setDealNummer((prev) => prev + 1);
     voltooideSlagenRef.current = [];
+    setGespeeldeSlagenVoorPlan([]);
     engineSlagenRef.current = [];
     actieveSlagKaartenRef.current = [];
     clearCardPlayTraces();
@@ -1458,6 +1546,9 @@ export function GameTable({
         })),
       };
       voltooideSlagenRef.current.push(completedTrick);
+      setGespeeldeSlagenVoorPlan(
+        mapCompletedTricksNaarGespeeldeSlagenInfo(voltooideSlagenRef.current)
+      );
 
       setHanden((prev) => ({
         ...prev,
@@ -1908,6 +1999,35 @@ export function GameTable({
             </button>
           )}
 
+          {isDeveloperTraceZichtbaar && (
+            <button
+              type="button"
+              data-testid="bidding-and-playplan-trace-btn"
+              aria-pressed={isTracePanelOpen}
+              onClick={() => {
+                setIsTracePanelOpen((prev) => {
+                  const next = !prev;
+                  if (next && typeof document !== 'undefined') {
+                    setTimeout(() => {
+                      document
+                        .getElementById('gametable-trace-panel')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 50);
+                  }
+                  return next;
+                });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
+                isTracePanelOpen
+                  ? 'bg-amber-500 text-slate-950 border-amber-600'
+                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60'
+              }`}
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>{t('biddingTrace.biedEnSpeelplanKnop')}</span>
+            </button>
+          )}
+
           <button
             type="button"
             data-testid="open-settings-btn"
@@ -2335,13 +2455,15 @@ export function GameTable({
         </div>
       )}
 
-      {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
+      {/* Developer Bied- & Speelplan Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
       <BiddingTracePanel
-        enabled={isDeveloperTraceZichtbaar}
+        enabled={isDeveloperTraceZichtbaar && isTracePanelOpen}
+        panelId="gametable-trace-panel"
         trace={activeDevTrace}
         bids={biedingen}
         selectedIndex={activeDevTraceIndex}
         onSelectBidIndex={(idx) => setDevTraceIndex(idx)}
+        speelplan={speelplanOverzicht}
       />
 
       {/* Speler Voorkeuren Modal */}

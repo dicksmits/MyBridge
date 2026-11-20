@@ -212,5 +212,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 192 | Opdracht 192 — Audit Afspel-AI: Kaarttelling, Troefgeheugen & Gespeelde Sleutelkaarten | play-ai-dds | 4 | – |
 | 193 | Opdracht 193 — Afspel-AI Vervolgstap: Dynamische Kaarttelling & Verdedigende Meesterkaarten | play-ai-dds | 4 | – |
 | 194 | Opdracht 194 — Afspel-AI Afronding Audit: Dynamische Vaste-Slagentelling in saSpeelplan & planVanAanpak | play-ai-dds | 3 | – |
+| 195 | Opdracht 195 — Afronding Afspel-AI (Stap 3) & Speelplan-Inspectie in Developer-Modus | play-ai-dds | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

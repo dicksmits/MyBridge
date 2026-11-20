@@ -1058,6 +1058,45 @@ function isHoogsteResterendeKaartInKleur(
   return true;
 }
 
+function isEnigeVijandelijkeTroefHogerDanEigen(
+  context: SpeelContext,
+  eigenHand: readonly Kaart[],
+  overkantHand: readonly Kaart[],
+  resterendeVijandelijkeTroeven: number | undefined
+): boolean {
+  const troef = context.troef;
+  if (!troef || resterendeVijandelijkeTroeven !== 1) return false;
+
+  const gecombineerdeTroeven = [
+    ...eigenHand.filter((k) => k.kleur === troef),
+    ...overkantHand.filter((k) => k.kleur === troef),
+  ];
+  if (gecombineerdeTroeven.length === 0) return false;
+
+  const maxEigenTroef = Math.max(
+    ...gecombineerdeTroeven.map((k) => rangWaarde(k.rang))
+  );
+
+  const bekendeWaarden = new Set<number>(
+    gecombineerdeTroeven.map((k) => rangWaarde(k.rang))
+  );
+  for (const k of verzamelGespeeldeKaarten(context)) {
+    if (k.kleur === troef) {
+      bekendeWaarden.add(rangWaarde(k.rang));
+    }
+  }
+
+  if (bekendeWaarden.size === 12) {
+    for (let w = 14; w >= 2; w--) {
+      if (!bekendeWaarden.has(w)) {
+        return w > maxEigenTroef;
+      }
+    }
+  }
+
+  return false;
+}
+
 function isSnitKansloosVolgensBieding(
   context: SpeelContext,
   kleur: Kleur,
@@ -1239,14 +1278,22 @@ function evalueerUitkomstOfVoorspelen(
     } = losLeiderEnDummyHandenOp(context, role);
 
     // 1. Troef trekken indien Plan van Aanpak dat voorschrijft én de tegenpartij nog troeven heeft
+    //    (maar stop wanneer tegenpartij nog slechts één troef heeft die hoger is dan alle troeven van leider + dummy).
     const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
       context,
       eigenHand,
       overkantHand
     );
+    const stopWegensHogereMeesterTroef = isEnigeVijandelijkeTroefHogerDanEigen(
+      context,
+      eigenHand,
+      overkantHand,
+      resterendeVijandelijkeTroeven
+    );
     if (
       planVanAanpak?.troefTrekkenNodig &&
       troef &&
+      !stopWegensHogereMeesterTroef &&
       (resterendeVijandelijkeTroeven === undefined ||
         resterendeVijandelijkeTroeven > 0)
     ) {
@@ -1670,8 +1717,14 @@ function evalueerUitkomstOfVoorspelen(
       };
     }
 
-    // 5. Lengte vrijspelen uit langste kleur
-    const gekozen = gesorteerdOplopend[0];
+    // 5. Lengte vrijspelen uit langste kleur (vermijd troef indien uitgespeeld of slechts één hogere meestertroef uitstaat)
+    const vermijdTroefInFallback =
+      troef !== undefined &&
+      (resterendeVijandelijkeTroeven === 0 || stopWegensHogereMeesterTroef);
+    const gekozen =
+      (vermijdTroefInFallback
+        ? gesorteerdOplopend.find((k) => k.kleur !== troef)
+        : undefined) ?? gesorteerdOplopend[0];
     return {
       kaart: gekozen,
       decisionSource: 'HEURISTIC',

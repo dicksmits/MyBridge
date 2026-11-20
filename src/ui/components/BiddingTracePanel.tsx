@@ -9,15 +9,25 @@ import {
   XCircle,
   AlertTriangle,
   Sparkles,
+  Target,
 } from 'lucide-react';
 import {
   formatBiddingTraceText,
   formatBiddingTraceJson,
   type BiddingTrace,
 } from '../../engine/bridge/tracing';
+import type { SpeelplanTraceOverzicht } from '../../engine/ai/planVanAanpak';
+import { Kleur } from '../../types/cards';
 import type { Bid } from '../../types/bidding';
 import { useTranslation } from '../../i18n';
 import { formatBod, formatWindrichting } from '../../i18n/bridgeFormat';
+
+const KLEUR_SYMBOOL_TRACE: Readonly<Record<Kleur, string>> = {
+  [Kleur.Schoppen]: '♠',
+  [Kleur.Harten]: '♥',
+  [Kleur.Ruiten]: '♦',
+  [Kleur.Klaveren]: '♣',
+};
 
 export interface BiddingTracePanelProps {
   enabled: boolean;
@@ -26,6 +36,8 @@ export interface BiddingTracePanelProps {
   selectedIndex?: number;
   onSelectBidIndex?: (index: number) => void;
   defaultExpanded?: boolean;
+  speelplan?: SpeelplanTraceOverzicht | null;
+  panelId?: string;
 }
 
 const TRACE_SEAT_TO_EN: Record<BiddingTrace['seat'], 'north' | 'east' | 'south' | 'west'> = {
@@ -42,9 +54,12 @@ export function BiddingTracePanel({
   selectedIndex,
   onSelectBidIndex,
   defaultExpanded = true,
+  speelplan,
+  panelId = 'bidding-and-playplan-trace-panel',
 }: BiddingTracePanelProps): ReactElement | null {
   const { t, taal } = useTranslation();
   const [isExpanded, setIsExpanded] = useState<boolean>(defaultExpanded);
+  const [viewFilter, setViewFilter] = useState<'all' | 'bidding' | 'speelplan'>('all');
   const [showRejectedOnly, setShowRejectedOnly] = useState<boolean>(false);
   const [copiedMode, setCopiedMode] = useState<'text' | 'json' | null>(null);
   const [copyFallbackText, setCopyFallbackText] = useState<string | null>(null);
@@ -85,9 +100,12 @@ export function BiddingTracePanel({
   };
 
   const [s, h, d, c] = trace?.handEvaluation.distribution ?? [0, 0, 0, 0];
+  const toonSpeelplanSectie = Boolean(speelplan) && viewFilter !== 'bidding';
+  const toonBiedTraceSectie = viewFilter !== 'speelplan';
 
   return (
     <section
+      id={panelId}
       data-testid="bidding-trace-panel"
       className="rounded-2xl border-2 border-amber-300/90 dark:border-amber-700/80 bg-slate-950 text-slate-100 shadow-lg overflow-hidden"
     >
@@ -99,7 +117,9 @@ export function BiddingTracePanel({
             <span>DEV</span>
           </span>
           <h3 className="text-sm font-bold tracking-tight text-white">
-            {t('biddingTrace.paneelTitel')}
+            {speelplan
+              ? t('biddingTrace.biedEnSpeelplanTitel')
+              : t('biddingTrace.paneelTitel')}
           </h3>
           {trace && (
             <div className="flex items-center gap-1.5 text-[11px] font-mono">
@@ -119,58 +139,224 @@ export function BiddingTracePanel({
           )}
         </div>
 
-        <button
-          type="button"
-          data-testid="bidding-trace-toggle-btn"
-          onClick={() => setIsExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer transition-colors"
-        >
-          {isExpanded ? (
-            <>
-              <ChevronUp className="w-3.5 h-3.5" />
-              <span>{t('biddingTrace.inklappen')}</span>
-            </>
-          ) : (
-            <>
-              <ChevronDown className="w-3.5 h-3.5" />
-              <span>{t('biddingTrace.uitklappen')}</span>
-            </>
-          )}
-        </button>
-      </div>
-
-      {isExpanded && (
-        <div className="p-4 space-y-4 text-xs">
-          {/* Optionele snelle bod-kiezer */}
-          {bids && bids.length > 0 && onSelectBidIndex && (
-            <div className="flex items-center gap-1.5 flex-wrap pb-2 border-b border-slate-800">
-              {bids.map((bod, idx) => {
-                const actief = idx === selectedIndex;
+        <div className="flex items-center gap-2 flex-wrap">
+          {speelplan && (
+            <div className="inline-flex rounded-lg bg-slate-800/90 border border-slate-700 p-0.5 text-[11px]">
+              {(['all', 'speelplan', 'bidding'] as const).map((modus) => {
+                const actief = viewFilter === modus;
+                const label =
+                  modus === 'all'
+                    ? t('biddingTrace.tabAlle')
+                    : modus === 'speelplan'
+                      ? t('biddingTrace.tabSpeelplan')
+                      : t('biddingTrace.tabBieden');
                 return (
                   <button
-                    key={`trace-bid-pill-${idx}`}
+                    key={modus}
                     type="button"
-                    data-testid={`bidding-trace-bid-chip-${idx}`}
-                    onClick={() => onSelectBidIndex(idx)}
-                    className={`px-2 py-1 rounded font-mono font-bold text-[11px] border cursor-pointer transition-colors ${
+                    data-testid={`trace-view-tab-${modus}`}
+                    onClick={() => setViewFilter(modus)}
+                    className={`px-2 py-0.5 rounded-md font-semibold cursor-pointer transition-colors ${
                       actief
-                        ? 'bg-amber-500 text-slate-950 border-amber-400'
-                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'text-slate-300 hover:text-white'
                     }`}
                   >
-                    #{idx + 1} {formatBod(bod, taal)}
+                    {label}
                   </button>
                 );
               })}
             </div>
           )}
 
-          {!trace ? (
-            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-400">
-              {t('biddingTrace.geenTraceBeschikbaar')}
+          <button
+            type="button"
+            data-testid="bidding-trace-toggle-btn"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer transition-colors"
+          >
+            {isExpanded ? (
+              <>
+                <ChevronUp className="w-3.5 h-3.5" />
+                <span>{t('biddingTrace.inklappen')}</span>
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-3.5 h-3.5" />
+                <span>{t('biddingTrace.uitklappen')}</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isExpanded && (
+        <div className="p-4 space-y-4 text-xs">
+          {/* Actueel Dynamisch Speelplan (alleen wanneer contract/spelen actief is) */}
+          {toonSpeelplanSectie && speelplan && (
+            <div
+              data-testid="speelplan-trace-overzicht"
+              className="p-3.5 rounded-xl bg-slate-900/95 border border-emerald-700/70 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                    {t('speelplanTrace.titel')}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-200 border border-emerald-700/70 font-mono font-bold">
+                    {speelplan.contractOmschrijving}
+                  </span>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold text-[11px]">
+                  {t(`speelplanTrace.doelen.${speelplan.doelCode}`)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                {/* Doel & Strategie */}
+                <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 space-y-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {t('speelplanTrace.doelEnStrategie')}
+                  </div>
+                  <p className="text-slate-200 leading-relaxed">
+                    {speelplan.strategieSamenvatting}
+                  </p>
+                </div>
+
+                {/* Slagentelling */}
+                <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {t('speelplanTrace.slagentelling')}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 font-mono">
+                    <div className="px-2 py-1 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+                      <span className="text-slate-400">{t('speelplanTrace.benodigd')}</span>
+                      <strong className="text-slate-100">{speelplan.benodigdeSlagen}</strong>
+                    </div>
+                    <div className="px-2 py-1 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+                      <span className="text-slate-400">{t('speelplanTrace.behaald')}</span>
+                      <strong data-testid="speelplan-behaalde-slagen" className="text-sky-300">{speelplan.reedsBehaaldeSlagen}</strong>
+                    </div>
+                    <div className="px-2 py-1 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+                      <span className="text-slate-400">{t('speelplanTrace.vasteSlagen')}</span>
+                      <strong data-testid="speelplan-vaste-slagen" className="text-emerald-300">{speelplan.vasteSlagen}</strong>
+                    </div>
+                    <div className="px-2 py-1 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+                      <span className="text-slate-400">{t('speelplanTrace.tekort')}</span>
+                      <strong data-testid="speelplan-tekort" className={speelplan.tekort === 0 ? 'text-emerald-300' : 'text-amber-300'}>{speelplan.tekort}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Troefstatus & Actiepunten */}
+                <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {t('speelplanTrace.troefstatus')}
+                  </div>
+                  {speelplan.isSansAtout ? (
+                    <div className="text-slate-300">{t('speelplanTrace.geenTroefSa')}</div>
+                  ) : (
+                    <div className="space-y-1 text-slate-200">
+                      <div className="flex items-center justify-between font-mono">
+                        <span className="text-slate-400">{t('speelplanTrace.uitstaandeTroeven')}</span>
+                        <strong>{speelplan.remainingTrumpsEstimate ?? 0}</strong>
+                      </div>
+                      <div className="flex items-center justify-between font-mono">
+                        <span className="text-slate-400">{t('speelplanTrace.troefTrekkenNodig')}</span>
+                        <strong className={speelplan.troefTrekkenNodig ? 'text-amber-300' : 'text-emerald-300'}>
+                          {speelplan.troefTrekkenNodig ? t('speelplanTrace.ja') : t('speelplanTrace.nee')}
+                        </strong>
+                      </div>
+                      {speelplan.stopWegensMeesterTroef && (
+                        <div className="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-700/70 text-amber-200 text-[11px]">
+                          {t('speelplanTrace.gestoptMeesterTroef')}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="pt-1 border-t border-slate-800 space-y-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      {t('speelplanTrace.actiepunten')}
+                    </div>
+                    {speelplan.teOntwikkelenKleuren.length === 0 &&
+                    speelplan.snitKansen.length === 0 &&
+                    speelplan.holdUpKleuren.length === 0 ? (
+                      <div className="text-emerald-300/90 text-[11px]">
+                        {t('speelplanTrace.geenActiepunten')}
+                      </div>
+                    ) : (
+                      <div className="space-y-1 text-[11px] text-slate-200">
+                        {speelplan.teOntwikkelenKleuren.length > 0 && (
+                          <div>
+                            <span className="text-slate-400">{t('speelplanTrace.teOntwikkelenKleuren')}: </span>
+                            <strong className="font-mono">
+                              {speelplan.teOntwikkelenKleuren.map((k) => KLEUR_SYMBOOL_TRACE[k]).join(', ')}
+                            </strong>
+                          </div>
+                        )}
+                        {speelplan.snitKansen.length > 0 && (
+                          <div>
+                            <span className="text-slate-400">{t('speelplanTrace.snitKansen')}: </span>
+                            <span>
+                              {speelplan.snitKansen.map((sk) => `${KLEUR_SYMBOOL_TRACE[sk.kleur]} (${sk.omschrijving})`).join('; ')}
+                            </span>
+                          </div>
+                        )}
+                        {speelplan.holdUpKleuren.length > 0 && (
+                          <div>
+                            <span className="text-slate-400">{t('speelplanTrace.holdUpAdvies')}: </span>
+                            <strong className="font-mono text-amber-300">
+                              {speelplan.holdUpKleuren.map((k) => KLEUR_SYMBOOL_TRACE[k]).join(', ')}
+                            </strong>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
-          ) : (
+          )}
+
+          {toonBiedTraceSectie && (
             <>
+              {speelplan && (
+                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 pt-1">
+                  {t('biddingTrace.paneelTitel')}
+                </div>
+              )}
+              {/* Optionele snelle bod-kiezer */}
+              {bids && bids.length > 0 && onSelectBidIndex && (
+                <div className="flex items-center gap-1.5 flex-wrap pb-2 border-b border-slate-800">
+                  {bids.map((bod, idx) => {
+                    const actief = idx === selectedIndex;
+                    return (
+                      <button
+                        key={`trace-bid-pill-${idx}`}
+                        type="button"
+                        data-testid={`bidding-trace-bid-chip-${idx}`}
+                        onClick={() => onSelectBidIndex(idx)}
+                        className={`px-2 py-1 rounded font-mono font-bold text-[11px] border cursor-pointer transition-colors ${
+                          actief
+                            ? 'bg-amber-500 text-slate-950 border-amber-400'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                        }`}
+                      >
+                        #{idx + 1} {formatBod(bod, taal)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {!trace ? (
+                <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-400">
+                  {t('biddingTrace.geenTraceBeschikbaar')}
+                </div>
+              ) : (
+                <>
               {/* Handevaluatie & Winnende Regel */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {/* Handevaluatie */}
@@ -381,6 +567,8 @@ export function BiddingTracePanel({
                   })}
                 </div>
               </div>
+                </>
+              )}
             </>
           )}
         </div>

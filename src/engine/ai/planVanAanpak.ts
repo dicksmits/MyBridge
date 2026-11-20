@@ -14,6 +14,7 @@ import { Kleur, Rang, Speler, type Deal, type Kaart } from '../../types/cards';
 import { Denominatie } from '../../types/double-dummy';
 import { berekenDDS } from '../double-dummy';
 import {
+  analyseerSASpeelplan,
   telVasteSlagenInKleur,
   verzamelGespeeldeKaartenUitInput,
 } from '../saSpeelplan';
@@ -56,6 +57,47 @@ export interface DummyAnalyseInput {
   gespeeldeKaarten?: readonly Kaart[];
 }
 
+export type SpeelplanDoelCode =
+  | 'troef_trekken'
+  | 'werkkleur_ontwikkelen'
+  | 'snit_nemen'
+  | 'vaste_slagen_incasseren'
+  | 'lengte_ontwikkelen';
+
+export interface SpeelplanSnitKans {
+  kleur: Kleur;
+  omschrijving: string;
+}
+
+export interface SpeelplanOverzichtInput extends DummyAnalyseInput {
+  uitkomstKleur?: Kleur;
+  reedsBehaaldeSlagen?: number;
+}
+
+export interface SpeelplanTraceOverzicht {
+  contractNiveau: number;
+  contractOmschrijving: string;
+  leider: Speler;
+  isSansAtout: boolean;
+  troef?: Kleur;
+  doelCode: SpeelplanDoelCode;
+  strategieSamenvatting: string;
+  benodigdeSlagen: number;
+  reedsBehaaldeSlagen: number;
+  vasteSlagen: number;
+  tekort: number;
+  totalePotentieleSlagen: number;
+  remainingTrumpsEstimate: number | null;
+  troefTrekkenNodig: boolean;
+  stopWegensMeesterTroef: boolean;
+  primaireKleur: Kleur;
+  teOntwikkelenKleuren: Kleur[];
+  snitKansen: SpeelplanSnitKans[];
+  holdUpKleuren: Kleur[];
+  kleurPlannen: Record<Kleur, KleurPlan>;
+  stapVoorStapDoelen: string[];
+}
+
 export interface PlanVanAanpak {
   contractNiveau: number;
   troef?: Kleur;
@@ -84,6 +126,22 @@ const KLEUR_SYMBOOL: Record<Kleur, string> = {
   [Kleur.Harten]: '♥',
   [Kleur.Ruiten]: '♦',
   [Kleur.Klaveren]: '♣',
+};
+
+const RANG_WAARDE: Record<Rang, number> = {
+  [Rang.Twee]: 2,
+  [Rang.Drie]: 3,
+  [Rang.Vier]: 4,
+  [Rang.Vijf]: 5,
+  [Rang.Zes]: 6,
+  [Rang.Zeven]: 7,
+  [Rang.Acht]: 8,
+  [Rang.Negen]: 9,
+  [Rang.Tien]: 10,
+  [Rang.Boer]: 11,
+  [Rang.Vrouw]: 12,
+  [Rang.Heer]: 13,
+  [Rang.Aas]: 14,
 };
 
 
@@ -226,20 +284,24 @@ export function analyseerKleurSlagen(
 }
 
 /**
- * Berekent het complete Plan van Aanpak voor de leider bij het openen van de dummy.
+ * Berekent synchroon het actuele Speelplan-overzicht (slagentelling, troefstatus,
+ * doel en actiepunten) voor AI-evaluatie en de developer-trace UI.
  */
-export async function genereerPlanVanAanpak(
-  input: DummyAnalyseInput
-): Promise<PlanVanAanpak> {
+export function berekenSpeelplanTraceOverzicht(
+  input: SpeelplanOverzichtInput
+): SpeelplanTraceOverzicht {
   const {
     contract,
     leiderHand,
     dummyHand,
-    dummyPositie = 'north',
+    dummyPositie,
     gespeeldeSlagen = [],
     gespeeldeKaarten = [],
+    uitkomstKleur,
+    reedsBehaaldeSlagen: behaaldOverride,
   } = input;
 
+  const effectieveDummyPos = dummyPositie ?? partnerVanPositie(contract.leider);
   const benodigdeSlagen = contract.niveau + 6;
   const isSansAtout = contract.isSansAtout;
   const troef = contract.kleur;
@@ -248,7 +310,6 @@ export async function genereerPlanVanAanpak(
     gespeeldeSlagen
   );
 
-  // Groepeer kaarten per kleur
   const kleurPlannen: Record<Kleur, KleurPlan> = {
     [Kleur.Schoppen]: analyseerKleurSlagen(
       Kleur.Schoppen,
@@ -284,7 +345,7 @@ export async function genereerPlanVanAanpak(
     ),
   };
 
-  const totaleDirecteSlagen =
+  const vasteSlagen =
     kleurPlannen[Kleur.Schoppen].directeSlagen +
     kleurPlannen[Kleur.Harten].directeSlagen +
     kleurPlannen[Kleur.Ruiten].directeSlagen +
@@ -296,27 +357,43 @@ export async function genereerPlanVanAanpak(
     kleurPlannen[Kleur.Ruiten].potentieleSlagen +
     kleurPlannen[Kleur.Klaveren].potentieleSlagen;
 
-  // Troef trekken nodig (rekening houdend met reeds gespeelde troeven en renonces)?
+  const reedsBehaaldeSlagen =
+    behaaldOverride ??
+    gespeeldeSlagen.filter(
+      (s) => s.winnaar === contract.leider || s.winnaar === effectieveDummyPos
+    ).length;
+
+  const tekort = Math.max(0, benodigdeSlagen - reedsBehaaldeSlagen - vasteSlagen);
+
+  // Troefstatus & Stap 3 controle op enkele hogere vijandelijke meestertroef
+  let remainingTrumpsEstimate: number | null = null;
   let troefTrekkenNodig = false;
-  let resterendeVijandelijkeTroeven = 0;
+  let stopWegensMeesterTroef = false;
+
   if (!isSansAtout && troef) {
-    const eigenTroeven = kleurPlannen[troef].totaleLengte;
-    const uniekeGespeeldeTroeven = new Set<string>();
+    const eigenTroeven = [
+      ...leiderHand.filter((k) => k.kleur === troef),
+      ...dummyHand.filter((k) => k.kleur === troef),
+    ];
+    const uniekeTroefWaarden = new Set<number>(
+      eigenTroeven.map((k) => RANG_WAARDE[k.rang])
+    );
+    const gespeeldeVijandelijkeTroeven = new Set<number>();
     for (const k of alleGespeeldeKaarten) {
-      if (
-        k.kleur === troef &&
-        !leiderHand.some((lk) => lk.kleur === troef && lk.rang === k.rang) &&
-        !dummyHand.some((dk) => dk.kleur === troef && dk.rang === k.rang)
-      ) {
-        uniekeGespeeldeTroeven.add(`${k.kleur}:${k.rang}`);
+      if (k.kleur === troef) {
+        const w = RANG_WAARDE[k.rang];
+        if (!eigenTroeven.some((ek) => RANG_WAARDE[ek.rang] === w)) {
+          gespeeldeVijandelijkeTroeven.add(w);
+        }
+        uniekeTroefWaarden.add(w);
       }
     }
+
     const overigeTroeven = Math.max(
       0,
-      13 - eigenTroeven - uniekeGespeeldeTroeven.size
+      13 - eigenTroeven.length - gespeeldeVijandelijkeTroeven.size
     );
 
-    const effectieveDummyPos = dummyPositie ?? partnerVanPositie(contract.leider);
     const tegenspelers = (['north', 'east', 'south', 'west'] as const).filter(
       (s) => s !== contract.leider && s !== effectieveDummyPos
     );
@@ -332,28 +409,211 @@ export async function genereerPlanVanAanpak(
         )
       );
 
-    resterendeVijandelijkeTroeven = beideTegenspelersRenonceInTroef
-      ? 0
-      : overigeTroeven;
-    troefTrekkenNodig = resterendeVijandelijkeTroeven > 0;
+    remainingTrumpsEstimate = beideTegenspelersRenonceInTroef ? 0 : overigeTroeven;
+
+    if (
+      remainingTrumpsEstimate === 1 &&
+      eigenTroeven.length > 0 &&
+      uniekeTroefWaarden.size === 12
+    ) {
+      const maxEigenTroef = Math.max(
+        ...eigenTroeven.map((k) => RANG_WAARDE[k.rang])
+      );
+      for (let w = 14; w >= 2; w--) {
+        if (!uniekeTroefWaarden.has(w)) {
+          stopWegensMeesterTroef = w > maxEigenTroef;
+          break;
+        }
+      }
+    }
+
+    troefTrekkenNodig =
+      remainingTrumpsEstimate > 0 && !stopWegensMeesterTroef;
   }
+
+  // SA-analyse voor werkkleur en hold-up advies
+  const effectieveUitkomstKleur =
+    uitkomstKleur ?? gespeeldeSlagen[0]?.voorgespeeldeKleur;
+  const saPlan = isSansAtout
+    ? analyseerSASpeelplan({
+        leiderHand,
+        dummyHand,
+        contractNiveau: contract.niveau,
+        uitkomstKleur: effectieveUitkomstKleur,
+        gespeeldeSlagenAantal: gespeeldeSlagen.length,
+        gespeeldeKaarten: alleGespeeldeKaarten,
+        gespeeldeSlagen,
+        leiderPositie: contract.leider,
+        dummyPositie: effectieveDummyPos,
+      })
+    : null;
 
   // Primaire kleur bepalen
   let primaireKleur: Kleur = Kleur.Schoppen;
   if (!isSansAtout && troef && troefTrekkenNodig) {
     primaireKleur = troef;
+  } else if (saPlan && tekort > 0) {
+    primaireKleur = saPlan.werkkleur;
   } else {
-    // Zoek de kleur met de grootste ontwikkelingspotentie
     let maxWinst = -1;
     for (const k of ALLE_KLEUREN) {
-      const plan = kleurPlannen[k];
-      const winst = plan.potentieleSlagen;
+      const winst = kleurPlannen[k].potentieleSlagen;
       if (winst > maxWinst) {
         maxWinst = winst;
         primaireKleur = k;
       }
     }
   }
+
+  // Actiepunten: te ontwikkelen kleuren, snitkansen, hold-up
+  const teOntwikkelenSet = new Set<Kleur>();
+  const snitKansen: SpeelplanSnitKans[] = [];
+  const holdUpKleuren: Kleur[] = [];
+
+  if (saPlan && tekort > 0) {
+    teOntwikkelenSet.add(saPlan.werkkleur);
+    if (saPlan.moetOphouden && effectieveUitkomstKleur) {
+      holdUpKleuren.push(effectieveUitkomstKleur);
+    }
+  }
+
+  for (const k of ALLE_KLEUREN) {
+    if (!isSansAtout && k === troef) continue;
+    const plan = kleurPlannen[k];
+    if (plan.snitMogelijkheden.length > 0) {
+      teOntwikkelenSet.add(k);
+      for (const s of plan.snitMogelijkheden) {
+        snitKansen.push({ kleur: k, omschrijving: s });
+      }
+    } else if (plan.ontwikkelingsMogelijkheid === 'lengte') {
+      teOntwikkelenSet.add(k);
+    }
+  }
+
+  const teOntwikkelenKleuren = Array.from(teOntwikkelenSet);
+
+  // Doelcode bepalen
+  let doelCode: SpeelplanDoelCode = 'vaste_slagen_incasseren';
+  if (tekort === 0 && !troefTrekkenNodig) {
+    doelCode = 'vaste_slagen_incasseren';
+  } else if (!isSansAtout && troefTrekkenNodig) {
+    doelCode = 'troef_trekken';
+  } else if (isSansAtout && tekort > 0) {
+    doelCode = 'werkkleur_ontwikkelen';
+  } else if (snitKansen.length > 0) {
+    doelCode = 'snit_nemen';
+  } else if (teOntwikkelenKleuren.length > 0) {
+    doelCode = 'lengte_ontwikkelen';
+  }
+
+  const stapVoorStapDoelen: string[] = [];
+  const contractOmschrijving = isSansAtout
+    ? `${contract.niveau}SA`
+    : `${contract.niveau}${troef ? KLEUR_SYMBOOL[troef] : ''}`;
+
+  if (!isSansAtout && troef && troefTrekkenNodig && remainingTrumpsEstimate !== null) {
+    stapVoorStapDoelen.push(
+      `1. Trek vijandelijke troeven in ${KLEUR_SYMBOOL[troef]} (${remainingTrumpsEstimate} troeven uitstaand).`
+    );
+  } else if (stopWegensMeesterTroef && troef) {
+    stapVoorStapDoelen.push(
+      `• Stop met troef trekken in ${KLEUR_SYMBOOL[troef]}: tegenpartij houdt nog één hogere meestertroef.`
+    );
+  }
+
+  if (holdUpKleuren.length > 0) {
+    stapVoorStapDoelen.push(
+      `• Ophouden (hold-up) in ${holdUpKleuren.map((k) => KLEUR_SYMBOOL[k]).join(', ')} om verbinding te verbreken.`
+    );
+  }
+
+  for (const snit of snitKansen) {
+    stapVoorStapDoelen.push(
+      `• Benut snit in ${KLEUR_SYMBOOL[snit.kleur]}: ${snit.omschrijving}.`
+    );
+  }
+
+  for (const k of teOntwikkelenKleuren) {
+    if (kleurPlannen[k].ontwikkelingsMogelijkheid === 'lengte' || (saPlan?.werkkleur === k && tekort > 0)) {
+      stapVoorStapDoelen.push(
+        `• Ontwikkel ${KLEUR_SYMBOOL[k]} (${kleurPlannen[k].totaleLengte} kaarten gecombineerd).`
+      );
+    }
+  }
+
+  stapVoorStapDoelen.push(
+    `• Vaste slagen: ${vasteSlagen} zeker (${reedsBehaaldeSlagen} reeds behaald, tekort: ${tekort}).`
+  );
+
+  let strategieSamenvatting = `Doel: ${benodigdeSlagen} slagen in ${contractOmschrijving}. Behaald: ${reedsBehaaldeSlagen}, vaste slagen: ${vasteSlagen}, tekort: ${tekort}.`;
+  if (!isSansAtout && troef && troefTrekkenNodig) {
+    strategieSamenvatting += ` Speel eerst ${KLEUR_SYMBOOL[troef]} om vijandelijke troeven te ontwapenen.`;
+  } else if (stopWegensMeesterTroef && troef) {
+    strategieSamenvatting += ` Laatste hogere meestertroef in ${KLEUR_SYMBOOL[troef]} niet voortrekken; schakel over naar nevenkleuren.`;
+  } else if (tekort === 0) {
+    strategieSamenvatting += ' Voldoende vaste slagen beschikbaar om het contract direct binnen te halen.';
+  } else if (saPlan) {
+    strategieSamenvatting += ` Ontwikkel werkkleur ${KLEUR_SYMBOOL[saPlan.werkkleur]}.`;
+  }
+
+  return {
+    contractNiveau: contract.niveau,
+    contractOmschrijving,
+    leider: contract.leider,
+    isSansAtout,
+    troef,
+    doelCode,
+    strategieSamenvatting,
+    benodigdeSlagen,
+    reedsBehaaldeSlagen,
+    vasteSlagen,
+    tekort,
+    totalePotentieleSlagen,
+    remainingTrumpsEstimate,
+    troefTrekkenNodig,
+    stopWegensMeesterTroef,
+    primaireKleur,
+    teOntwikkelenKleuren,
+    snitKansen,
+    holdUpKleuren,
+    kleurPlannen,
+    stapVoorStapDoelen,
+  };
+}
+
+/**
+ * Berekent het complete Plan van Aanpak voor de leider bij het openen van de dummy.
+ */
+export async function genereerPlanVanAanpak(
+  input: DummyAnalyseInput
+): Promise<PlanVanAanpak> {
+  const {
+    contract,
+    leiderHand,
+    dummyHand,
+    dummyPositie = 'north',
+    gespeeldeSlagen = [],
+    gespeeldeKaarten = [],
+  } = input;
+
+  const overzicht = berekenSpeelplanTraceOverzicht(input);
+  const {
+    benodigdeSlagen,
+    isSansAtout,
+    troef,
+    kleurPlannen,
+    vasteSlagen: totaleDirecteSlagen,
+    totalePotentieleSlagen,
+    primaireKleur,
+    troefTrekkenNodig,
+    stapVoorStapDoelen,
+    contractOmschrijving,
+  } = overzicht;
+
+  const alleGespeeldeKaarten = verzamelGespeeldeKaartenUitInput(
+    gespeeldeKaarten,
+    gespeeldeSlagen
+  );
 
   // Double Dummy Solver evaluatie
   let ddsVerwachteSlagen = Math.max(benodigdeSlagen, totaleDirecteSlagen);
@@ -395,35 +655,6 @@ export async function genereerPlanVanAanpak(
     // Bij fallback DDS
     ddsVerwachteSlagen = Math.max(totaleDirecteSlagen, benodigdeSlagen);
   }
-
-  // Stap-voor-stap doelen en strategie-samenvatting formuleren
-  const stapVoorStapDoelen: string[] = [];
-  const contractOmschrijving = isSansAtout
-    ? `${contract.niveau}SA`
-    : `${contract.niveau}${troef ? KLEUR_SYMBOOL[troef] : ''}`;
-
-  if (!isSansAtout && troef && troefTrekkenNodig) {
-    stapVoorStapDoelen.push(
-      `1. Trek vijandelijke troeven in ${KLEUR_SYMBOOL[troef]} (${resterendeVijandelijkeTroeven} troeven uitstaand).`
-    );
-  }
-
-  // Snitten en lengte toevoegen
-  for (const k of ALLE_KLEUREN) {
-    if (!isSansAtout && k === troef) continue;
-    const plan = kleurPlannen[k];
-    if (plan.snitMogelijkheden.length > 0) {
-      stapVoorStapDoelen.push(
-        `• Benut snit in ${KLEUR_SYMBOOL[k]}: ${plan.snitMogelijkheden.join(', ')}.`
-      );
-    } else if (plan.ontwikkelingsMogelijkheid === 'lengte') {
-      stapVoorStapDoelen.push(
-        `• Speel lengte vrij in ${KLEUR_SYMBOOL[k]} (${plan.totaleLengte} kaarten gecombineerd).`
-      );
-    }
-  }
-
-  stapVoorStapDoelen.push(`• Incasseer zekere directe tophonleurs (${totaleDirecteSlagen} directe slagen).`);
 
   let strategieSamenvatting = '';
   if (isSansAtout) {

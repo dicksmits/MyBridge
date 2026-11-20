@@ -295,5 +295,11 @@ Status: actief
 Bron: sessie 194
 Besluit: `RobotSpeler.kiesSpeelKaart` filtert kaarten uit `gespeeldeSlagen` en `huidigeSlag` uit `this.hand` wanneer `context.hand` niet expliciet wordt meegegeven.
 Reden: `GameTable` werkt intern met eigen handarrays zonder `robot.setHand(...)` bij te werken; zonder filtering zou een herberekend `PlanVanAanpak` steeds op 13 startkaarten blijven rekenen.
+
+### PLAY-S195-1
+Status: actief
+Bron: sessie 195
+Besluit: `isEnigeVijandelijkeTroefHogerDanEigen` eist 12 verklaarde troeven (`eigen + dummy + gespeeld`) alvorens `DEC_DRAW_TRUMPS` te stoppen.
+Reden: Alleen dan staat wiskundig vast dat die ene overgebleven troef hoger is dan alle eigen troeven (zoals `♠A` tegen `♠9-8`), terwijl bij een resterende lage vijandelijke troef (`♠2` tegen `♠K-8`) nog wél doorgetrokken wordt.
 <!-- END GENERATED DECISIONS -->
 
