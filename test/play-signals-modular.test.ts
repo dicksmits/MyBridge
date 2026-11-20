@@ -368,15 +368,17 @@ describe('Opdracht 163 — Tegenspel-AI: Modulaire Uitkomst- & Seinstijlen + Par
       expect(verifyCardPlayTraceCatalogIntegrity(afwerpRes.trace)).toBe(true);
     });
 
-    it('onderscheidt tellenStijl ("hoog-even" vs "laag-even") bij het tellen in 2e hand', async () => {
+    it('onderscheidt tellenStijl ("hoog-even" vs "laag-even") bij het tellen in 3e hand op partners uitkomst', async () => {
+      // West (partner) kwam uit met ♥2; dummy (Noord) speelde onverslaanbare ♥A; Oost (3e hand) heeft ♥8 en ♥3
       const baseCtx: SpeelContext = {
-        huidigeSlag: [c(Kleur.Harten, Rang.Aas)],
+        huidigeSlag: [c(Kleur.Harten, Rang.Twee), c(Kleur.Harten, Rang.Aas)],
         legaleKaarten: [
           c(Kleur.Harten, Rang.Acht),
           c(Kleur.Harten, Rang.Drie),
         ],
-        positie: 'west',
+        positie: 'east',
         leiderPositie: 'south',
+        dummyPositie: 'north',
         contract: '3SA',
       };
 

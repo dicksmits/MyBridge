@@ -2335,13 +2335,51 @@ function evalueerVerdedigendOphouden(
   };
 }
 
+/**
+ * Selecteert een veilige hogere spotkaart voor het geven van een hoog-laag telsignaal.
+ * // Law 44 (Manner of Play) & NBB Standaard Hoog:
+ * Sluit kaarten uit met potentiële slag- of dekkingswaarde (Rang >= 9, of kaarten hoger
+ * dan resterende kaarten in dummy) zodat tussenkaarten (9, 10, B) nooit onnodig worden
+ * opgeofferd. Kiest een veilige lagere spotkaart (bijv. 6 of 3 en daarna 2, nooit de 9).
+ */
+function selecteerVeiligeHogeTelsignaalKaart(
+  inKleurOplopend: readonly Kaart[],
+  context: SpeelContext,
+  voorgespeeld: Kleur
+): Kaart | undefined {
+  if (inKleurOplopend.length < 2) return undefined;
+  const laagste = inKleurOplopend[0];
+
+  const dummyInKleur = context.dummy
+    ? context.dummy.filter((k) => k.kleur === voorgespeeld)
+    : [];
+
+  const veiligeKandidaten = inKleurOplopend.filter((k) => {
+    const w = rangWaarde(k.rang);
+    if (w <= rangWaarde(laagste.rang)) return false;
+    // Sluit altijd rang >= 9 uit (9, 10, Boer, Vrouw, Heer, Aas)
+    if (w >= 9) return false;
+    // Bescherming tegen dummy: spaar kaart als dummy nog een lagere tussenkaart heeft (vanaf 7)
+    const dektDummyTussenkaart = dummyInKleur.some(
+      (dk) => w > rangWaarde(dk.rang) && rangWaarde(dk.rang) >= 7
+    );
+    if (dektDummyTussenkaart) return false;
+
+    return true;
+  });
+
+  if (veiligeKandidaten.length === 0) return undefined;
+  return veiligeKandidaten[veiligeKandidaten.length - 1];
+}
+
 function evalueerSmithEchoOfTellen(
   context: SpeelContext,
   role: PlayRole,
   activeSignalSystem: SignalSystem,
   voorgespeeld: Kleur,
   inKleurOplopend: Kaart[],
-  handLabel: string
+  handLabel: string,
+  options?: { alleenSmithEcho?: boolean }
 ): InternalPlayDecision | undefined {
   const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
   const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
@@ -2415,37 +2453,52 @@ function evalueerSmithEchoOfTellen(
     }
   }
 
+  // Wanneer alleen Smith-echo is toegestaan (bijv. in 2e hand op voorspel van de leider/dummy conform NBB Standaard Hoog),
+  // wordt hier geen regulier hoog-laag lengtesignaal afgegeven.
+  if (options?.alleenSmithEcho) {
+    return undefined;
+  }
+
   // 2. Telsignaal (tellenStijl: 'laag-even' vs. 'hoog-even')
+  // Bescherming van potentiële dekkingen / middenkaarten (9, 10, B): sluit rang >= 9 uit als hoge signaalkaart
   const isEven = inKleurOplopend.length % 2 === 0;
+  const veiligeHoog = selecteerVeiligeHogeTelsignaalKaart(
+    inKleurOplopend,
+    context,
+    voorgespeeld
+  );
+  const laagste = spotKaarten[0];
+
   if (leadsCfg.tellenStijl === 'laag-even') {
     if (isEven) {
-      const laag = spotKaarten[0];
       return {
-        kaart: laag,
+        kaart: laagste,
         decisionSource: 'RULE_BASED',
         matchedRuleId: 'SIG_REV_COUNT_EVEN',
         signalMeaning: 'COUNT_EVEN',
-        trainerExplanation: `Omgekeerd tellen (laag = even): speel lage ${formatCardToTraceString(laag)} bij voor een even aantal kaarten.`,
+        trainerExplanation: `Omgekeerd tellen (laag = even): speel lage ${formatCardToTraceString(laagste)} bij voor een even aantal kaarten.`,
         developerSummary: `${handLabel} reverse count even (low-high).`,
         candidates: bouwKandidaten(
           context.legaleKaarten,
-          laag,
+          laagste,
           'SIG_REV_COUNT_EVEN',
           'Laag = even aantal'
         ),
       };
     }
-    const hoog = spotKaarten[spotKaarten.length - 1];
+    const gekozenHoog = veiligeHoog ?? laagste;
     return {
-      kaart: hoog,
+      kaart: gekozenHoog,
       decisionSource: 'RULE_BASED',
       matchedRuleId: 'SIG_REV_COUNT_ODD',
       signalMeaning: 'COUNT_ODD',
-      trainerExplanation: `Omgekeerd tellen (laag = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een oneven aantal kaarten.`,
+      trainerExplanation: veiligeHoog
+        ? `Omgekeerd tellen (laag = even): speel veilige ${formatCardToTraceString(gekozenHoog)} bij voor een oneven aantal kaarten.`
+        : `Omgekeerd tellen: bescherm tussenkaarten en leg laagste kaart ${formatCardToTraceString(laagste)} bij.`,
       developerSummary: `${handLabel} reverse count odd (high-low).`,
       candidates: bouwKandidaten(
         context.legaleKaarten,
-        hoog,
+        gekozenHoog,
         'SIG_REV_COUNT_ODD',
         'Hoog = oneven aantal'
       ),
@@ -2454,33 +2507,34 @@ function evalueerSmithEchoOfTellen(
 
   // hoog-even
   if (isEven) {
-    const hoog = spotKaarten[spotKaarten.length - 1];
+    const gekozenHoog = veiligeHoog ?? laagste;
     return {
-      kaart: hoog,
+      kaart: gekozenHoog,
       decisionSource: 'RULE_BASED',
       matchedRuleId: 'SIG_STD_COUNT_EVEN',
       signalMeaning: 'COUNT_EVEN',
-      trainerExplanation: `Standaard tellen (hoog = even): speel hoge ${formatCardToTraceString(hoog)} bij voor een even aantal kaarten.`,
+      trainerExplanation: veiligeHoog
+        ? `Standaard tellen (hoog = even): speel veilige ${formatCardToTraceString(gekozenHoog)} bij voor een even aantal kaarten.`
+        : `Standaard tellen: bescherm tussenkaarten en leg laagste kaart ${formatCardToTraceString(laagste)} bij.`,
       developerSummary: `${handLabel} standard count even (high-low).`,
       candidates: bouwKandidaten(
         context.legaleKaarten,
-        hoog,
+        gekozenHoog,
         'SIG_STD_COUNT_EVEN',
         'Hoog = even aantal'
       ),
     };
   }
-  const laag = spotKaarten[0];
   return {
-    kaart: laag,
+    kaart: laagste,
     decisionSource: 'RULE_BASED',
     matchedRuleId: 'SIG_STD_COUNT_ODD',
     signalMeaning: 'COUNT_ODD',
-    trainerExplanation: `Standaard tellen (hoog = even): speel lage ${formatCardToTraceString(laag)} bij voor een oneven aantal kaarten.`,
+    trainerExplanation: `Standaard tellen (hoog = even): speel lage ${formatCardToTraceString(laagste)} bij voor een oneven aantal kaarten.`,
     developerSummary: `${handLabel} standard count odd (low-high).`,
     candidates: bouwKandidaten(
       context.legaleKaarten,
-      laag,
+      laagste,
       'SIG_STD_COUNT_ODD',
       'Laag = oneven aantal'
     ),
@@ -3005,7 +3059,8 @@ function evalueerLaag2Beslissing(
         activeSignalSystem,
         voorgespeeld,
         inKleurOplopend,
-        '2nd hand'
+        '2nd hand',
+        { alleenSmithEcho: true }
       );
       if (signaal2e) {
         return signaal2e;
@@ -3017,9 +3072,14 @@ function evalueerLaag2Beslissing(
         decisionSource: 'RULE_BASED',
         matchedRuleId: 'DEF_SECOND_HAND_LOW',
         signalMeaning: 'NONE',
-        trainerExplanation: `Tweede man laag: speel ${formatCardToTraceString(gekozen)} op de voorgespeelde ${formatCardToTraceString(ledCard)}.`,
-        developerSummary: '2nd hand low in led suit.',
-        candidates: bouwKandidaten(legaleKaarten, gekozen, 'DEF_SECOND_HAND_LOW', 'Tweede man laag'),
+        trainerExplanation: `Tweede man laag: leg de kleine ${formatCardToTraceString(gekozen)} bij op het voorspel van de leider/dummy om geen kaartkracht of informatie aan de leider prijs te geven.`,
+        developerSummary: '2nd hand low on declarer/dummy lead without giving away strength or information.',
+        candidates: bouwKandidaten(
+          legaleKaarten,
+          gekozen,
+          'DEF_SECOND_HAND_LOW',
+          'Tweede man laag (geen informatie prijsgeven)'
+        ),
       };
     }
 

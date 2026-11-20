@@ -301,5 +301,23 @@ Status: actief
 Bron: sessie 195
 Besluit: `isEnigeVijandelijkeTroefHogerDanEigen` eist 12 verklaarde troeven (`eigen + dummy + gespeeld`) alvorens `DEC_DRAW_TRUMPS` te stoppen.
 Reden: Alleen dan staat wiskundig vast dat die ene overgebleven troef hoger is dan alle eigen troeven (zoals `♠A` tegen `♠9-8`), terwijl bij een resterende lage vijandelijke troef (`♠2` tegen `♠K-8`) nog wél doorgetrokken wordt.
+
+### PLAY-S200-1
+Status: actief
+Bron: sessie 200
+Besluit: In 2e hand op voorspel van de leider of dummy wordt nooit een hoog-laag lengtesignaal afgegeven (`evalueerSmithEchoOfTellen` met `alleenSmithEcho: true`).
+Reden: NBB Standaard Hoog schrijft voor dat bij voorspelen van de leider niet wordt gesignaleerd, om te voorkomen dat de leider gratis verdelingsinformatie krijgt of verdedigende tussenkaarten worden verspild.
+
+### PLAY-S200-2
+Status: actief
+Bron: sessie 200
+Besluit: Kaarten met `Rang >= 9` worden principieel uitgesloten als hoge signaalkaart bij telsignalen via `selecteerVeiligeHogeTelsignaalKaart`.
+Reden: Tussenkaarten (`9`, `10`, `B`) bezitten vaak vitale dekkings- of stopkracht en mogen nooit als signaal worden opgeofferd.
+
+### PLAY-S200-3
+Status: actief
+Bron: sessie 200
+Besluit: Conform Grondregel B6 zijn de oude assertions in Stap A (`test/defensePlayImprovements.test.ts:187`) en `test/play-signals-modular.test.ts:371` bewust aangepast.
+Reden: De oude tests verwachtten ten onrechte dat 2e hand een telsignaal gaf op het voorspel van de leider; Stap A test nu correct `DEF_SECOND_HAND_LOW` (`♦2`), terwijl `tellenStijl` nu wordt getest in 3e hand op partners uitkomst waar tellen reglementair hoort.
 <!-- END GENERATED DECISIONS -->
 

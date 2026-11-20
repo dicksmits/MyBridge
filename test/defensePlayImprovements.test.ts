@@ -170,7 +170,7 @@ describe('Opdracht 168 — Beter Tegenspelen (Verdediging): Dummy-Inzicht, Telle
         tellenStijl: 'hoog-even',
       });
 
-      // Stap A: West (2e hand) met ♦8-2 geeft telsignaal ♦8 (even aantal)
+      // Stap A: West (2e hand) met ♦8-2 legt conform NBB Standaard Hoog zuinig ♦2 bij (DEF_SECOND_HAND_LOW, niet signaleren op voorspel van leider)
       const westRes = await evalueerSpeelKaartMetTrace({
         positie: 'west',
         leiderPositie: 'south',
@@ -184,8 +184,8 @@ describe('Opdracht 168 — Beter Tegenspelen (Verdediging): Dummy-Inzicht, Telle
         ],
         dummy: dummyRonde1,
       });
-      expect(westRes.kaart).toEqual(kaart(Kleur.Ruiten, Rang.Acht));
-      expect(westRes.trace.matchedRuleId).toBe('SIG_STD_COUNT_EVEN');
+      expect(westRes.kaart).toEqual(kaart(Kleur.Ruiten, Rang.Twee));
+      expect(westRes.trace.matchedRuleId).toBe('DEF_SECOND_HAND_LOW');
 
       // Stap B: Dummy speelt ♦H, Oost (4e hand) met ♦A-7-4 houdt het Aas op (DEF_DEFENSIVE_HOLD_UP)
       const oostHandRonde1: Kaart[] = [
@@ -355,4 +355,83 @@ describe('Opdracht 168 — Beter Tegenspelen (Verdediging): Dummy-Inzicht, Telle
       expect(westSlag3.trace.matchedRuleId).toBe('DEF_FOLLOW_PARTNER_SIGNAL');
     });
   });
+
+  describe('5. Fix 2e hand: niet signaleren op voorspel van dummy/leider & bescherming middenkaarten (Opdracht 200)', () => {
+    it('speelt in 2e hand rustig ♦2 bij uit ♦9 6 3 2 op voorspel van dummy (♦4) naar leider (♦A) en verspilt geen ♦9 als lengtesignaal', async () => {
+      // SA-contract: Noord (dummy) speelt ♦4 voor.
+      // Oost zit in 2e hand met ♦9-6-3-2.
+      // Zuid (leider in 4e hand) heeft ♦A.
+      // Oost mag conform NBB Standaard Hoog GEEN hoog-laag lengtesignaal geven op voorspel van dummy/leider,
+      // maar legt zuinig ♦2 bij (DEF_SECOND_HAND_LOW) om kaartkracht en informatie te beschermen.
+      const cfg = normaliseerUitkomenEnSignaleren({
+        tellenStijl: 'hoog-even',
+      });
+
+      const oostHand: Kaart[] = [
+        kaart(Kleur.Ruiten, Rang.Negen),
+        kaart(Kleur.Ruiten, Rang.Zes),
+        kaart(Kleur.Ruiten, Rang.Drie),
+        kaart(Kleur.Ruiten, Rang.Twee),
+      ];
+
+      const dummyHand: Kaart[] = [
+        kaart(Kleur.Ruiten, Rang.Vier),
+      ];
+
+      const res = await evalueerSpeelKaartMetTrace({
+        positie: 'east',
+        leiderPositie: 'south',
+        dummyPositie: 'north',
+        contract: '3SA',
+        uitkomenEnSignaleren: cfg,
+        huidigeSlag: [kaart(Kleur.Ruiten, Rang.Vier)],
+        legaleKaarten: oostHand,
+        hand: oostHand,
+        dummy: dummyHand,
+      });
+
+      expect(res.kaart).toEqual(kaart(Kleur.Ruiten, Rang.Twee));
+      expect(res.trace.matchedRuleId).toBe('DEF_SECOND_HAND_LOW');
+      expect(res.trace.signalMeaning).toBe('NONE');
+      expect(res.trace.trainerExplanation).toContain('geen kaartkracht of informatie');
+      expect(verifyCardPlayTraceCatalogIntegrity(res.trace)).toBe(true);
+    });
+
+    it('beschermt middenkaarten (♥9 uit ♥9 6 3 2) bij een legitiem telsignaal in 3e hand en kiest veilige lagere spotkaart ♥6', async () => {
+      // West (partner) kwam uit met ♥5; dummy (Noord) speelt onverslaanbare ♥Aas;
+      // Oost (3e hand) heeft 4-kaart ♥9-6-3-2 en kan niet winnen -> telt even aantal.
+      // Conform eis 2 sluit Oost Rang >= 9 (de ♥9) uit en kiest veilige lagere spotkaart ♥6 (nooit de ♥9!).
+      const cfg = normaliseerUitkomenEnSignaleren({
+        tellenStijl: 'hoog-even',
+      });
+
+      const oostHand: Kaart[] = [
+        kaart(Kleur.Harten, Rang.Negen),
+        kaart(Kleur.Harten, Rang.Zes),
+        kaart(Kleur.Harten, Rang.Drie),
+        kaart(Kleur.Harten, Rang.Twee),
+      ];
+
+      const res = await evalueerSpeelKaartMetTrace({
+        positie: 'east',
+        leiderPositie: 'south',
+        dummyPositie: 'north',
+        contract: '3SA',
+        uitkomenEnSignaleren: cfg,
+        huidigeSlag: [
+          kaart(Kleur.Harten, Rang.Vijf),
+          kaart(Kleur.Harten, Rang.Aas),
+        ],
+        legaleKaarten: oostHand,
+        hand: oostHand,
+        dummy: [kaart(Kleur.Harten, Rang.Aas)],
+      });
+
+      expect(res.kaart).toEqual(kaart(Kleur.Harten, Rang.Zes));
+      expect(res.trace.matchedRuleId).toBe('SIG_STD_COUNT_EVEN');
+      expect(res.trace.signalMeaning).toBe('COUNT_EVEN');
+      expect(verifyCardPlayTraceCatalogIntegrity(res.trace)).toBe(true);
+    });
+  });
 });
+

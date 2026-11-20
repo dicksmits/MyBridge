@@ -217,5 +217,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 197 | Opdracht 197 — Audit & Modernisering Muiderberg-Conventie (2♥ / 2♠) | bidding-ai | 11 | – |
 | 198 | Opdracht 198 — Competitieve Conventie Verdediging tegen Multi & Muiderberg (Biedermeijer Rood 3) | bidding-ai | 11 | – |
 | 199 | Opdracht 199 — Regressietests NBB Lesbrieven (Rood 2 & 3) + Nieuwe Conventie-Catalogus | bidding-ai | 15 | – |
+| 200 | Opdracht 200 — Fix Verdedigende 2e Hand (Niet Signaleren op Voorspel Leider & Bescherming Middenkaarten) | play-ai-dds | 2 | – |
 <!-- END GENERATED SESSIONS -->
 
