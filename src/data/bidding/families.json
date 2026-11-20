@@ -148,6 +148,69 @@
     "standaardActief": false
   },
   {
+    "id": "multi-2d",
+    "naam": {
+      "nl": "Multi 2♦",
+      "en": "Multi 2♦",
+      "fr": "2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "Multi 2♦-opening (NBB Biedermeijer Rood): standaard zwakke twee in ♥ of ♠ (6-kaart, 6–10 HCP). Optioneel uit te breiden met sterke SA (23–24 HCP) en/of semiforcing in een lage kleur (♣/♦). Sluit natuurlijke zwakke 2♦/2♥/2♠ en Muiderberg uit.",
+      "en": "Multi 2♦ opening: standard weak two in ♥ or ♠ (6-card, 6–10 HCP). Optionally extensible with strong NT (23–24 HCP) and/or semiforcing minor (♣/♦). Excludes natural weak twos and Muiderberg.",
+      "fr": "Ouverture 2♦ Multi : deux faible en ♥ ou ♠ (6 cartes, 6–10 H). Extensible en option avec SA fort (23–24 H) et/ou mineure semi-forcing (♣/♦). Exclut les deux faibles naturels et Muiderberg."
+    },
+    "categorie": "openings",
+    "exclusieveGroep": "twee-openingen",
+    "standaardActief": false,
+    "opties": {
+      "alleenZwakkeTweeHoog": {
+        "label": {
+          "nl": "Alleen zwakke twee hoog (hoofdvariant)",
+          "en": "Weak two in a major only (main variant)",
+          "fr": "Deux faible majeur uniquement (variante principale)"
+        },
+        "keuzes": ["ja", "nee"],
+        "standaard": "ja"
+      },
+      "inclusiefSterkeSA": {
+        "label": {
+          "nl": "Sterke SA-variant (23–24 HCP balanced) meenemen in 2♦",
+          "en": "Include strong NT (23–24 HCP balanced) in 2♦",
+          "fr": "Inclure SA fort (23–24 H régulier) dans 2♦"
+        },
+        "keuzes": ["nee", "ja"],
+        "standaard": "nee"
+      },
+      "inclusiefSemiforcingLaag": {
+        "label": {
+          "nl": "Semiforcing in een lage kleur (♣ of ♦) meenemen in 2♦",
+          "en": "Include semiforcing minor (♣ or ♦) in 2♦",
+          "fr": "Inclure mineure semi-forcing (♣ ou ♦) dans 2♦"
+        },
+        "keuzes": ["nee", "ja"],
+        "standaard": "nee"
+      },
+      "relais2saSchema": {
+        "label": {
+          "nl": "2SA F-relay schema",
+          "en": "2NT F-relay scheme",
+          "fr": "Schéma du relais 2SA forcing"
+        },
+        "keuzes": ["standaard", "omgedraaid"],
+        "standaard": "standaard"
+      },
+      "vierKlaverRuitenAntwoord": {
+        "label": {
+          "nl": "4♣/4♦-antwoorden",
+          "en": "4♣/4♦ responses",
+          "fr": "Réponses 4♣/4♦"
+        },
+        "keuzes": ["converteerbaar", "direct-eindbod"],
+        "standaard": "converteerbaar"
+      }
+    }
+  },
+  {
     "id": "sterke-2klaver",
     "naam": "Sterke 2 Klaveren Opening",
     "beschrijving": "Kunstmatige sterke opening (22+ HCP of speelsterkte)",

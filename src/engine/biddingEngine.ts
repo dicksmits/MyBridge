@@ -821,7 +821,11 @@ function bridgeBiedSysteemDefinitieNaarJson(
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id === 'tweekleuren' || fam.id === 'muiderberg') {
       actieveFamilies['muiderberg'] = fam.ingeschakeld;
-    } else if (fam.id === 'zwakke-twee' || fam.id === 'zwakke-twee-5-6-ogust') {
+    } else if (
+      fam.id === 'zwakke-twee' ||
+      fam.id === 'zwakke-twee-5-6-ogust' ||
+      fam.id === 'multi-2d'
+    ) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id === 'dont') {
       actieveFamilies['dont'] = fam.ingeschakeld;
@@ -836,7 +840,8 @@ function bridgeBiedSysteemDefinitieNaarJson(
       }
       if (
         !actieveFamilies['muiderberg'] &&
-        !actieveFamilies['zwakke-twee-5-6-ogust']
+        !actieveFamilies['zwakke-twee-5-6-ogust'] &&
+        !actieveFamilies['multi-2d']
       ) {
         actieveFamilies['zwakke-twee'] = fam.ingeschakeld;
       }

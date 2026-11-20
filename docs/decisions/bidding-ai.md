@@ -531,5 +531,17 @@ Status: actief
 Bron: sessie 191
 Besluit: RKC Blackwood gebruikt `variant: "3041"` (0314), met prioriteit `96–97` voor 3-/4-niveau cuebids boven `rkcb-4sa-vraag` (`95`) en `club-rkcb-4sa-na-cuebid` (`98`).
 Reden: voorkomt dat `4SA` directe cuebids op 3- en 4-niveau overschrijft vóór sleminteresse is uitgewisseld.
+
+### BID-S196-1
+Status: actief
+Bron: sessie 196
+Besluit: `multi2d-opening-sterke-sa` kreeg prioriteit `97` (boven `opening-2c-sterk` `95`) en `multi2d-opening-semiforcing-d`/`c` prioriteit `93`/`92`, alle geconditioneerd op `familieOptie`.
+Reden: Alleen wanneer een gebruiker de optionele uitbreiding inschakelt opent 23–24 SA of semiforcing `♣`/`♦` als `2♦`; anders valt de engine automatisch terug op `2♣` sterk of een natuurlijke 1-opening.
+
+### BID-S196-2
+Status: actief
+Bron: sessie 196
+Besluit: `multi2d-resp-3h-converteerbaar` eist minstens 4-3 in `♥`/`♠` in plaats van 3-3.
+Reden: Vlakke 4-3-3-3 handen met 0–10 HCP moeten via `2♥` (pass-or-correct) op het 2-niveau blijven en niet naar het 3-niveau springen.
 <!-- END GENERATED DECISIONS -->
 

@@ -183,6 +183,7 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'heropenings-doublet',
       'maximaal-doublet',
       'muiderberg',
+      'multi-2d',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
       'preempts-normaal',
@@ -279,6 +280,29 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
         .join(', ')}). Schakel één eenduidige afspraak voor 2♦/2♥/2♠ in.`,
       betrokkenFamilies: actieveTweeFamilies.map((f) => f.id),
     });
+  }
+
+  if (isActief('multi-2d')) {
+    const disabledSet = new Set(profiel.disabledRuleIds ?? []);
+    const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
+    const custom2dOpeningen = customRegels.filter((r) => {
+      if (disabledSet.has(r.id) || r.familieId === 'multi-2d') return false;
+      if (r.biedFase !== 'opening') return false;
+      const bodNorm = r.bod.trim().toUpperCase();
+      return bodNorm === '2D' || bodNorm === '2R';
+    });
+    if (custom2dOpeningen.length > 0) {
+      const betrokken = Array.from(
+        new Set(['multi-2d', ...custom2dOpeningen.map((r) => r.familieId)])
+      );
+      conflicten.push({
+        id: 'conflict-custom-zwakke-2d-multi',
+        titel: 'Conflict bij 2♦-opening: eigen 2♦-regel én Multi 2♦ tegelijk actief',
+        uitleg:
+          'Multi 2♦ gebruikt het 2♦-openingsbod kunstmatig (zwakke 2♥/2♠ en optionele varianten) en botst met een eigen natuurlijke of zwakke 2♦-openingsregel. Schakel een van beide uit.',
+        betrokkenFamilies: betrokken,
+      });
+    }
   }
 
   const actieve1saRangeFamilies = alleFamilies.filter(

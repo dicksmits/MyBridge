@@ -1,0 +1,1316 @@
+[
+  {
+    "id": "multi2d-opening-sterke-sa",
+    "naam": {
+      "nl": "Multi 2♦ Opening (Sterke SA 23–24 HCP)",
+      "en": "Multi 2♦ Opening (Strong NT 23–24 HCP)",
+      "fr": "Ouverture 2♦ Multi (SA fort 23–24 H)"
+    },
+    "beschrijving": {
+      "nl": "Multi 2♦ met optionele sterke gebalanceerde hand (23–24 HCP)",
+      "en": "Multi 2♦ with optional strong balanced hand (23–24 HCP)",
+      "fr": "2♦ Multi avec main régulière forte optionnelle (23–24 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "opening",
+    "prioriteit": 97,
+    "condities": {
+      "familieOptie": { "inclusiefSterkeSA": "ja" },
+      "hcp": { "min": 23, "max": 24 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-opening-semiforcing-d",
+    "naam": {
+      "nl": "Multi 2♦ Opening (Semiforcing ♦)",
+      "en": "Multi 2♦ Opening (Semiforcing ♦)",
+      "fr": "Ouverture 2♦ Multi (♦ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Multi 2♦ met optionele semiforcing 6+-kaart ruiten (8–9 speelslagen)",
+      "en": "Multi 2♦ with optional semiforcing 6+ card diamonds (8–9 playing tricks)",
+      "fr": "2♦ Multi avec 6+ carreaux semi-forcing optionnel (8–9 levées de jeu)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "opening",
+    "prioriteit": 93,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "speelslagen": { "min": 8, "max": 9 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-opening-semiforcing-c",
+    "naam": {
+      "nl": "Multi 2♦ Opening (Semiforcing ♣)",
+      "en": "Multi 2♦ Opening (Semiforcing ♣)",
+      "fr": "Ouverture 2♦ Multi (♣ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Multi 2♦ met optionele semiforcing 6+-kaart klaveren (8–9 speelslagen)",
+      "en": "Multi 2♦ with optional semiforcing 6+ card clubs (8–9 playing tricks)",
+      "fr": "2♦ Multi avec 6+ trèfles semi-forcing optionnel (8–9 levées de jeu)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "opening",
+    "prioriteit": 92,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "speelslagen": { "min": 8, "max": 9 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-opening-zwakke-2s",
+    "naam": {
+      "nl": "Multi 2♦ Opening (Zwakke 6-kaart ♠, 6–10 HCP)",
+      "en": "Multi 2♦ Opening (Weak 6-card ♠, 6–10 HCP)",
+      "fr": "Ouverture 2♦ Multi (6 cartes à ♠ faible, 6–10 H)"
+    },
+    "beschrijving": {
+      "nl": "Multi 2♦ met zwakke 6-kaart schoppen (6–10 HCP, Zar ≤ 25)",
+      "en": "Multi 2♦ with weak 6-card spades (6–10 HCP, Zar ≤ 25)",
+      "fr": "2♦ Multi avec 6 cartes à pique faible (6–10 H, Zar ≤ 25)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "opening",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-opening-zwakke-2h",
+    "naam": {
+      "nl": "Multi 2♦ Opening (Zwakke 6-kaart ♥, 6–10 HCP)",
+      "en": "Multi 2♦ Opening (Weak 6-card ♥, 6–10 HCP)",
+      "fr": "Ouverture 2♦ Multi (6 cartes à ♥ faible, 6–10 H)"
+    },
+    "beschrijving": {
+      "nl": "Multi 2♦ met zwakke 6-kaart harten (6–10 HCP, Zar ≤ 25)",
+      "en": "Multi 2♦ with weak 6-card hearts (6–10 HCP, Zar ≤ 25)",
+      "fr": "2♦ Multi avec 6 cartes à cœur faible (6–10 H, Zar ≤ 25)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "opening",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-3c",
+    "naam": {
+      "nl": "3♣ Natuurlijk Forcing na Multi 2♦",
+      "en": "3♣ Natural Forcing after Multi 2♦",
+      "fr": "3♣ Naturel Forcing après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "3♣: Natuurlijke goede 6+-kaart klaveren (12+ HCP, forcing 1 ronde)",
+      "en": "3♣: Natural good 6+ card clubs (12+ HCP, forcing 1 round)",
+      "fr": "3♣ : Beaux 6+ trèfles naturels (12+ H, forcing 1 tour)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 2 }, "schoppen": { "max": 2 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-3d",
+    "naam": {
+      "nl": "3♦ Natuurlijk Forcing na Multi 2♦",
+      "en": "3♦ Natural Forcing after Multi 2♦",
+      "fr": "3♦ Naturel Forcing après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "3♦: Natuurlijke goede 6+-kaart ruiten (12+ HCP, forcing 1 ronde)",
+      "en": "3♦: Natural good 6+ card diamonds (12+ HCP, forcing 1 round)",
+      "fr": "3♦ : Beaux 6+ carreaux naturels (12+ H, forcing 1 tour)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "max": 2 }, "schoppen": { "max": 2 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-3sa",
+    "naam": {
+      "nl": "3SA Om te Spelen na Multi 2♦",
+      "en": "3NT To Play after Multi 2♦",
+      "fr": "3SA Pour Jouer après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "3SA: Gebalanceerde 16–19 HCP zonder fit in de hoge kleuren om te spelen",
+      "en": "3NT: Balanced 16–19 HCP without major fit, to play",
+      "fr": "3SA : 16–19 H réguliers sans fit majeur, pour jouer"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 16, "max": 19 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-2sa-relais",
+    "naam": {
+      "nl": "2SA F-Relais na Multi 2♦",
+      "en": "2NT F-Relay after Multi 2♦",
+      "fr": "2SA Relais Forcing après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "2SA (Alert): Forcing vraagbod (14+ HCP) naar openaars hoge kleur en sterkte (min/max)",
+      "en": "2NT (Alert): Forcing relay (14+ HCP) asking opener's major and strength (min/max)",
+      "fr": "2SA (Alerte) : Relais forcing (14+ H) demandant la majeure et la force (min/max)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-4c-converteerbaar",
+    "naam": {
+      "nl": "4♣ Converteerbaar Manchebod na Multi 2♦",
+      "en": "4♣ Convertible Game Bid after Multi 2♦",
+      "fr": "4♣ Enchère de Manche Convertible après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "4♣ (Alert): Transfer naar openaars kleur; openaar corrigeert naar 4♥ of 4♠ (10–13 HCP, fit in beide hoge kleuren)",
+      "en": "4♣ (Alert): Transfer to opener's major; opener corrects to 4♥ or 4♠ (10–13 HCP, fit in both majors)",
+      "fr": "4♣ (Alerte) : Transfert vers la majeure de l'ouvreur (4♥/4♠, 10–13 H, fit dans les deux majeures)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "familieOptie": { "vierKlaverRuitenAntwoord": "converteerbaar" },
+      "hcp": { "min": 10, "max": 13 },
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-4h-direct",
+    "naam": {
+      "nl": "4♥ Direct Eindbod na Multi 2♦",
+      "en": "4♥ Direct To Play after Multi 2♦",
+      "fr": "4♥ Direct Pour Jouer après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "4♥: Direct eindbod om te spelen (10–13 HCP met 4+ ♥ of eigen 6+ ♥)",
+      "en": "4♥: Direct bid to play (10–13 HCP with 4+ ♥ or own 6+ ♥)",
+      "fr": "4♥ : Enchère directe pour jouer (10–13 H avec 4+ ♥ ou 6+ ♥)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "familieOptie": { "vierKlaverRuitenAntwoord": "direct-eindbod" },
+      "hcp": { "min": 10, "max": 13 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 3 } } },
+        { "kleurLengte": { "harten": { "min": 6 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-4s-direct",
+    "naam": {
+      "nl": "4♠ Direct Eindbod na Multi 2♦",
+      "en": "4♠ Direct To Play after Multi 2♦",
+      "fr": "4♠ Direct Pour Jouer après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "4♠: Direct eindbod om te spelen (10–13 HCP met eigen 6+ ♠)",
+      "en": "4♠: Direct bid to play (10–13 HCP with own 6+ ♠)",
+      "fr": "4♠ : Enchère directe pour jouer (10–13 H avec 6+ ♠)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "familieOptie": { "vierKlaverRuitenAntwoord": "direct-eindbod" },
+      "hcp": { "min": 10, "max": 13 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-3s-converteerbaar",
+    "naam": {
+      "nl": "3♠ Converteerbaar Preëmptief na Multi 2♦",
+      "en": "3♠ Convertible Preempt after Multi 2♦",
+      "fr": "3♠ Barrage Convertible après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "3♠ (Alert): Converteerbaar preëmptief bod met 4-4 in ♥/♠ (7–10 HCP); openaar past met ♠ of biedt 4♥ met ♥",
+      "en": "3♠ (Alert): Convertible preempt with 4-4 in ♥/♠ (7–10 HCP); opener passes with ♠ or bids 4♥ with ♥",
+      "fr": "3♠ (Alerte) : Barrage convertible avec 4-4 en ♥/♠ (7–10 H) ; passe avec ♠ ou 4♥ avec ♥"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 7, "max": 10 },
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-3h-converteerbaar",
+    "naam": {
+      "nl": "3♥ Converteerbaar Preëmptief na Multi 2♦",
+      "en": "3♥ Convertible Preempt after Multi 2♦",
+      "fr": "3♥ Barrage Convertible après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "3♥ (Alert): Converteerbaar preëmptief bod (0–10 HCP, 3+ ♥ en 3+ ♠); openaar past met ♥ of corrigeert naar 3♠",
+      "en": "3♥ (Alert): Convertible preempt (0–10 HCP, 3+ ♥ and 3+ ♠); opener passes with ♥ or corrects to 3♠",
+      "fr": "3♥ (Alerte) : Barrage convertible (0–10 H, 3+ ♥ et 3+ ♠) ; passe avec ♥ ou corrige à 3♠"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 3 } } },
+        { "kleurLengte": { "harten": { "min": 3 }, "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-2s-pass-or-correct",
+    "naam": {
+      "nl": "2♠ Pass-or-Correct / Invite op ♥ na Multi 2♦",
+      "en": "2♠ Pass-or-Correct / Invite in ♥ after Multi 2♦",
+      "fr": "2♠ Passe-ou-Corrige / Proposition ♥ après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "2♠ (Alert): Pass-or-correct met ♠, maar toont manche-invite (10–13 HCP, 3+ ♥) als openaar harten heeft",
+      "en": "2♠ (Alert): Pass-or-correct with ♠, shows game invite (10–13 HCP, 3+ ♥) opposite hearts",
+      "fr": "2♠ (Alerte) : Passe-ou-corrige à ♠, montre une proposition de manche (10–13 H, 3+ ♥) en face des cœurs"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 13 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-resp-2h-pass-or-correct",
+    "naam": {
+      "nl": "2♥ Pass-or-Correct Relais na Multi 2♦",
+      "en": "2♥ Pass-or-Correct Relay after Multi 2♦",
+      "fr": "2♥ Relais Passe-ou-Corrige après 2♦ Multi"
+    },
+    "beschrijving": {
+      "nl": "2♥ (Alert): Verplicht pass-or-correct bod (0–13 HCP); openaar past met ♥ of biedt 2♠ met ♠",
+      "en": "2♥ (Alert): Obligatory pass-or-correct relay (0–13 HCP); opener passes with ♥ or bids 2♠ with ♠",
+      "fr": "2♥ (Alerte) : Relais passe-ou-corrige (0–13 H) ; passe avec ♥ ou 2♠ avec ♠"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 0, "max": 13 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2h-2sa",
+    "naam": {
+      "nl": "2SA Herbieding na Multi 2♦ – 2♥ (23–24 SA)",
+      "en": "2NT Rebid after Multi 2♦ – 2♥ (23–24 NT)",
+      "fr": "Redemande 2SA après 2♦ Multi – 2♥ (23–24 H)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ toont 2SA de sterke gebalanceerde variant (23–24 HCP)",
+      "en": "After 2♦ – 2♥, 2NT shows the strong balanced variant (23–24 HCP)",
+      "fr": "Après 2♦ – 2♥, 2SA montre la main régulière forte (23–24 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "inclusiefSterkeSA": "ja" },
+      "hcp": { "min": 23, "max": 24 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2h-3d",
+    "naam": {
+      "nl": "3♦ Herbieding na Multi 2♦ – 2♥ (Semiforcing ♦)",
+      "en": "3♦ Rebid after Multi 2♦ – 2♥ (Semiforcing ♦)",
+      "fr": "Redemande 3♦ après 2♦ Multi – 2♥ (♦ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ toont 3♦ een semiforcing 6+-kaart ruiten",
+      "en": "After 2♦ – 2♥, 3♦ shows a semiforcing 6+ card diamond hand",
+      "fr": "Après 2♦ – 2♥, 3♦ montre 6+ carreaux semi-forcing"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2h-3c",
+    "naam": {
+      "nl": "3♣ Herbieding na Multi 2♦ – 2♥ (Semiforcing ♣)",
+      "en": "3♣ Rebid after Multi 2♦ – 2♥ (Semiforcing ♣)",
+      "fr": "Redemande 3♣ après 2♦ Multi – 2♥ (♣ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ toont 3♣ een semiforcing 6+-kaart klaveren",
+      "en": "After 2♦ – 2♥, 3♣ shows a semiforcing 6+ card club hand",
+      "fr": "Après 2♦ – 2♥, 3♣ montre 6+ trèfles semi-forcing"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2h-pas",
+    "naam": {
+      "nl": "Pas op 2♥ met Zwakke 2♥ (Multi 2♦)",
+      "en": "Pass over 2♥ with Weak 2♥ (Multi 2♦)",
+      "fr": "Passe sur 2♥ avec 2♥ faible (2♦ Multi)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ past openaar met zwakke 6-kaart harten",
+      "en": "After 2♦ – 2♥, opener passes with weak 6-card hearts",
+      "fr": "Après 2♦ – 2♥, l'ouvreur passe avec 6 cœurs faibles"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2h-2s",
+    "naam": {
+      "nl": "2♠ Correctie na Multi 2♦ – 2♥ (Zwakke 2♠)",
+      "en": "2♠ Correction after Multi 2♦ – 2♥ (Weak 2♠)",
+      "fr": "Rectification 2♠ après 2♦ Multi – 2♥ (2♠ faible)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ corrigeert openaar naar 2♠ met zwakke 6-kaart schoppen",
+      "en": "After 2♦ – 2♥, opener corrects to 2♠ with weak 6-card spades",
+      "fr": "Après 2♦ – 2♥, l'ouvreur rectifie à 2♠ avec 6 piques faibles"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2s-2sa",
+    "naam": {
+      "nl": "2SA Herbieding na Multi 2♦ – 2♠ (23–24 SA)",
+      "en": "2NT Rebid after Multi 2♦ – 2♠ (23–24 NT)",
+      "fr": "Redemande 2SA après 2♦ Multi – 2♠ (23–24 H)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♠ toont 2SA de sterke gebalanceerde variant (23–24 HCP)",
+      "en": "After 2♦ – 2♠, 2NT shows the strong balanced variant (23–24 HCP)",
+      "fr": "Après 2♦ – 2♠, 2SA montre la main régulière forte (23–24 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "inclusiefSterkeSA": "ja" },
+      "hcp": { "min": 23, "max": 24 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2s-3d",
+    "naam": {
+      "nl": "3♦ Herbieding na Multi 2♦ – 2♠ (Semiforcing ♦)",
+      "en": "3♦ Rebid after Multi 2♦ – 2♠ (Semiforcing ♦)",
+      "fr": "Redemande 3♦ après 2♦ Multi – 2♠ (♦ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♠ toont 3♦ een semiforcing 6+-kaart ruiten",
+      "en": "After 2♦ – 2♠, 3♦ shows a semiforcing 6+ card diamond hand",
+      "fr": "Après 2♦ – 2♠, 3♦ montre 6+ carreaux semi-forcing"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2s-3c",
+    "naam": {
+      "nl": "3♣ Herbieding na Multi 2♦ – 2♠ (Semiforcing ♣)",
+      "en": "3♣ Rebid after Multi 2♦ – 2♠ (Semiforcing ♣)",
+      "fr": "Redemande 3♣ après 2♦ Multi – 2♠ (♣ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♠ toont 3♣ een semiforcing 6+-kaart klaveren",
+      "en": "After 2♦ – 2♠, 3♣ shows a semiforcing 6+ card club hand",
+      "fr": "Après 2♦ – 2♠, 3♣ montre 6+ trèfles semi-forcing"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2s-4h",
+    "naam": {
+      "nl": "4♥ Acceptatie na Multi 2♦ – 2♠ (Max ♥)",
+      "en": "4♥ Acceptance after Multi 2♦ – 2♠ (Max ♥)",
+      "fr": "Acceptation 4♥ après 2♦ Multi – 2♠ (♥ Max)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♠ springt openaar naar 4♥ met een maximum zwakke 2♥ (8–10 HCP)",
+      "en": "After 2♦ – 2♠, opener jumps to 4♥ with maximum weak 2♥ (8–10 HCP)",
+      "fr": "Après 2♦ – 2♠, l'ouvreur saute à 4♥ avec un 2♥ faible maximum (8–10 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2s-3h",
+    "naam": {
+      "nl": "3♥ Correctie na Multi 2♦ – 2♠ (Min ♥)",
+      "en": "3♥ Correction after Multi 2♦ – 2♠ (Min ♥)",
+      "fr": "Rectification 3♥ après 2♦ Multi – 2♠ (♥ Min)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♠ corrigeert openaar naar 3♥ met een minimum zwakke 2♥ (6–7 HCP)",
+      "en": "After 2♦ – 2♠, opener corrects to 3♥ with minimum weak 2♥ (6–7 HCP)",
+      "fr": "Après 2♦ – 2♠, l'ouvreur rectifie à 3♥ avec un 2♥ faible minimum (6–7 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2s-pas",
+    "naam": {
+      "nl": "Pas op 2♠ met Zwakke 2♠ (Multi 2♦)",
+      "en": "Pass over 2♠ with Weak 2♠ (Multi 2♦)",
+      "fr": "Passe sur 2♠ avec 2♠ faible (2♦ Multi)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♠ past openaar met zwakke 6-kaart schoppen",
+      "en": "After 2♦ – 2♠, opener passes with weak 6-card spades",
+      "fr": "Après 2♦ – 2♠, l'ouvreur passe avec 6 piques faibles"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-3sa",
+    "naam": {
+      "nl": "3SA na Multi 2♦ – 2SA (23–24 SA)",
+      "en": "3NT after Multi 2♦ – 2NT (23–24 NT)",
+      "fr": "3SA après 2♦ Multi – 2SA (23–24 H)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2SA F-relais toont 3SA (Alert) de sterke gebalanceerde variant (23–24 HCP)",
+      "en": "After 2♦ – 2NT F-relay, 3NT (Alert) shows the strong balanced variant (23–24 HCP)",
+      "fr": "Après 2♦ – 2SA relais, 3SA (Alerte) montre la main régulière forte (23–24 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 99,
+    "condities": {
+      "familieOptie": { "inclusiefSterkeSA": "ja" },
+      "hcp": { "min": 23, "max": 24 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-4d",
+    "naam": {
+      "nl": "4♦ na Multi 2♦ – 2SA (Semiforcing ♦)",
+      "en": "4♦ after Multi 2♦ – 2NT (Semiforcing ♦)",
+      "fr": "4♦ après 2♦ Multi – 2SA (♦ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2SA F-relais toont 4♦ (Alert) een semiforcing 6+-kaart ruiten",
+      "en": "After 2♦ – 2NT F-relay, 4♦ (Alert) shows a semiforcing 6+ card diamond hand",
+      "fr": "Après 2♦ – 2SA relais, 4♦ (Alerte) montre 6+ carreaux semi-forcing"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-4c",
+    "naam": {
+      "nl": "4♣ na Multi 2♦ – 2SA (Semiforcing ♣)",
+      "en": "4♣ after Multi 2♦ – 2NT (Semiforcing ♣)",
+      "fr": "4♣ après 2♦ Multi – 2SA (♣ semi-forcing)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2SA F-relais toont 4♣ (Alert) een semiforcing 6+-kaart klaveren",
+      "en": "After 2♦ – 2NT F-relay, 4♣ (Alert) shows a semiforcing 6+ card club hand",
+      "fr": "Après 2♦ – 2SA relais, 4♣ (Alerte) montre 6+ trèfles semi-forcing"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "familieOptie": { "inclusiefSemiforcingLaag": "ja" },
+      "hcp": { "min": 11, "max": 21 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-standaard-3d",
+    "naam": {
+      "nl": "3♦ Antwoord op 2SA (Standaard: Max ♠)",
+      "en": "3♦ Response to 2NT (Standard: Max ♠)",
+      "fr": "Réponse 3♦ sur 2SA (Standard : ♠ Max)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Standaard): 3♦ toont een maximum zwakke 2♠ (8–10 HCP)",
+      "en": "2NT relay (Standard): 3♦ shows maximum weak 2♠ (8–10 HCP)",
+      "fr": "Relais 2SA (Standard) : 3♦ montre un 2♠ faible maximum (8–10 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "standaard" },
+      "hcp": { "min": 8, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-standaard-3c",
+    "naam": {
+      "nl": "3♣ Antwoord op 2SA (Standaard: Max ♥)",
+      "en": "3♣ Response to 2NT (Standard: Max ♥)",
+      "fr": "Réponse 3♣ sur 2SA (Standard : ♥ Max)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Standaard): 3♣ toont een maximum zwakke 2♥ (8–10 HCP)",
+      "en": "2NT relay (Standard): 3♣ shows maximum weak 2♥ (8–10 HCP)",
+      "fr": "Relais 2SA (Standard) : 3♣ montre un 2♥ faible maximum (8–10 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "standaard" },
+      "hcp": { "min": 8, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-standaard-3s",
+    "naam": {
+      "nl": "3♠ Antwoord op 2SA (Standaard: Min ♠)",
+      "en": "3♠ Response to 2NT (Standard: Min ♠)",
+      "fr": "Réponse 3♠ sur 2SA (Standard : ♠ Min)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Standaard): 3♠ toont een minimum zwakke 2♠ (6–7 HCP)",
+      "en": "2NT relay (Standard): 3♠ shows minimum weak 2♠ (6–7 HCP)",
+      "fr": "Relais 2SA (Standard) : 3♠ montre un 2♠ faible minimum (6–7 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "standaard" },
+      "hcp": { "min": 6, "max": 7 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-standaard-3h",
+    "naam": {
+      "nl": "3♥ Antwoord op 2SA (Standaard: Min ♥)",
+      "en": "3♥ Response to 2NT (Standard: Min ♥)",
+      "fr": "Réponse 3♥ sur 2SA (Standard : ♥ Min)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Standaard): 3♥ toont een minimum zwakke 2♥ (6–7 HCP)",
+      "en": "2NT relay (Standard): 3♥ shows minimum weak 2♥ (6–7 HCP)",
+      "fr": "Relais 2SA (Standard) : 3♥ montre un 2♥ faible minimum (6–7 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "standaard" },
+      "hcp": { "min": 6, "max": 7 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-omgedraaid-3s",
+    "naam": {
+      "nl": "3♠ Antwoord op 2SA (Omgedraaid: Max ♠)",
+      "en": "3♠ Response to 2NT (Reversed: Max ♠)",
+      "fr": "Réponse 3♠ sur 2SA (Inversé : ♠ Max)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Omgedraaid): 3♠ toont een maximum zwakke 2♠ (8–10 HCP)",
+      "en": "2NT relay (Reversed): 3♠ shows maximum weak 2♠ (8–10 HCP)",
+      "fr": "Relais 2SA (Inversé) : 3♠ montre un 2♠ faible maximum (8–10 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "omgedraaid" },
+      "hcp": { "min": 8, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-omgedraaid-3h",
+    "naam": {
+      "nl": "3♥ Antwoord op 2SA (Omgedraaid: Max ♥)",
+      "en": "3♥ Response to 2NT (Reversed: Max ♥)",
+      "fr": "Réponse 3♥ sur 2SA (Inversé : ♥ Max)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Omgedraaid): 3♥ toont een maximum zwakke 2♥ (8–10 HCP)",
+      "en": "2NT relay (Reversed): 3♥ shows maximum weak 2♥ (8–10 HCP)",
+      "fr": "Relais 2SA (Inversé) : 3♥ montre un 2♥ faible maximum (8–10 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "omgedraaid" },
+      "hcp": { "min": 8, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-omgedraaid-3d",
+    "naam": {
+      "nl": "3♦ Antwoord op 2SA (Omgedraaid: Min ♠)",
+      "en": "3♦ Response to 2NT (Reversed: Min ♠)",
+      "fr": "Réponse 3♦ sur 2SA (Inversé : ♠ Min)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Omgedraaid): 3♦ toont een minimum zwakke 2♠ (6–7 HCP)",
+      "en": "2NT relay (Reversed): 3♦ shows minimum weak 2♠ (6–7 HCP)",
+      "fr": "Relais 2SA (Inversé) : 3♦ montre un 2♠ faible minimum (6–7 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "omgedraaid" },
+      "hcp": { "min": 6, "max": 7 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-2sa-omgedraaid-3c",
+    "naam": {
+      "nl": "3♣ Antwoord op 2SA (Omgedraaid: Min ♥)",
+      "en": "3♣ Response to 2NT (Reversed: Min ♥)",
+      "fr": "Réponse 3♣ sur 2SA (Inversé : ♥ Min)"
+    },
+    "beschrijving": {
+      "nl": "2SA-relais (Omgedraaid): 3♣ toont een minimum zwakke 2♥ (6–7 HCP)",
+      "en": "2NT relay (Reversed): 3♣ shows minimum weak 2♥ (6–7 HCP)",
+      "fr": "Relais 2SA (Inversé) : 3♣ montre un 2♥ faible minimum (6–7 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "omgedraaid" },
+      "hcp": { "min": 6, "max": 7 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-3h-3s",
+    "naam": {
+      "nl": "3♠ Correctie na Multi 2♦ – 3♥",
+      "en": "3♠ Correction after Multi 2♦ – 3♥",
+      "fr": "Rectification 3♠ après 2♦ Multi – 3♥"
+    },
+    "beschrijving": {
+      "nl": "Na converteerbaar 3♥ corrigeert openaar naar 3♠ met 6-kaart schoppen",
+      "en": "After convertible 3♥, opener corrects to 3♠ with 6-card spades",
+      "fr": "Après 3♥ convertible, l'ouvreur rectifie à 3♠ avec 6 piques"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-3H(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-3h-pas",
+    "naam": {
+      "nl": "Pas op converteerbaar 3♥ met 6-kaart ♥",
+      "en": "Pass over convertible 3♥ with 6-card ♥",
+      "fr": "Passe sur 3♥ convertible avec 6 cartes à ♥"
+    },
+    "beschrijving": {
+      "nl": "Na converteerbaar 3♥ past openaar met 6-kaart harten",
+      "en": "After convertible 3♥, opener passes with 6-card hearts",
+      "fr": "Après 3♥ convertible, l'ouvreur passe avec 6 cœurs"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-3H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-3s-4h",
+    "naam": {
+      "nl": "4♥ Correctie na Multi 2♦ – 3♠",
+      "en": "4♥ Correction after Multi 2♦ – 3♠",
+      "fr": "Rectification 4♥ après 2♦ Multi – 3♠"
+    },
+    "beschrijving": {
+      "nl": "Na converteerbaar 3♠ corrigeert openaar naar 4♥ met 6-kaart harten",
+      "en": "After convertible 3♠, opener corrects to 4♥ with 6-card hearts",
+      "fr": "Après 3♠ convertible, l'ouvreur rectifie à 4♥ avec 6 cœurs"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-3S(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-3s-pas",
+    "naam": {
+      "nl": "Pas op converteerbaar 3♠ met 6-kaart ♠",
+      "en": "Pass over convertible 3♠ with 6-card ♠",
+      "fr": "Passe sur 3♠ convertible avec 6 cartes à ♠"
+    },
+    "beschrijving": {
+      "nl": "Na converteerbaar 3♠ past openaar met 6-kaart schoppen",
+      "en": "After convertible 3♠, opener passes with 6-card spades",
+      "fr": "Après 3♠ convertible, l'ouvreur passe avec 6 piques"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-3S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-4cd-4s",
+    "naam": {
+      "nl": "4♠ Correctie na Multi 2♦ – 4♣/4♦",
+      "en": "4♠ Correction after Multi 2♦ – 4♣/4♦",
+      "fr": "Rectification 4♠ après 2♦ Multi – 4♣/4♦"
+    },
+    "beschrijving": {
+      "nl": "Na converteerbaar 4♣/4♦ biedt openaar 4♠ met 6-kaart schoppen",
+      "en": "After convertible 4♣/4♦, opener bids 4♠ with 6-card spades",
+      "fr": "Après 4♣/4♦ convertible, l'ouvreur déclare 4♠ avec 6 piques"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "familieOptie": { "vierKlaverRuitenAntwoord": "converteerbaar" },
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-4[CRD](-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-4cd-4h",
+    "naam": {
+      "nl": "4♥ Correctie na Multi 2♦ – 4♣/4♦",
+      "en": "4♥ Correction after Multi 2♦ – 4♣/4♦",
+      "fr": "Rectification 4♥ après 2♦ Multi – 4♣/4♦"
+    },
+    "beschrijving": {
+      "nl": "Na converteerbaar 4♣/4♦ biedt openaar 4♥ met 6-kaart harten",
+      "en": "After convertible 4♣/4♦, opener bids 4♥ with 6-card hearts",
+      "fr": "Après 4♣/4♦ convertible, l'ouvreur déclare 4♥ avec 6 cœurs"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "familieOptie": { "vierKlaverRuitenAntwoord": "converteerbaar" },
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-4[CRD](-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-3cd-3sa",
+    "naam": {
+      "nl": "3SA na Multi 2♦ – 3♣/3♦ (23–24 SA)",
+      "en": "3NT after Multi 2♦ – 3♣/3♦ (23–24 NT)",
+      "fr": "3SA après 2♦ Multi – 3♣/3♦ (23–24 H)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 3♣/3♦ toont 3SA de sterke gebalanceerde variant (23–24 HCP)",
+      "en": "After 2♦ – 3♣/3♦, 3NT shows the strong balanced variant (23–24 HCP)",
+      "fr": "Après 2♦ – 3♣/3♦, 3SA montre la main régulière forte (23–24 H)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "familieOptie": { "inclusiefSterkeSA": "ja" },
+      "hcp": { "min": 23, "max": 24 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-3[CRD](-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-3cd-3s",
+    "naam": {
+      "nl": "3♠ Herbieding na Multi 2♦ – 3♣/3♦",
+      "en": "3♠ Rebid after Multi 2♦ – 3♣/3♦",
+      "fr": "Redemande 3♠ après 2♦ Multi – 3♣/3♦"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 3♣/3♦ (forcing) toont openaar zijn 6-kaart schoppen",
+      "en": "After 2♦ – 3♣/3♦ (forcing), opener shows 6-card spades",
+      "fr": "Après 2♦ – 3♣/3♦ (forcing), l'ouvreur montre 6 cartes à pique"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-3[CRD](-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-rebid-na-3cd-3h",
+    "naam": {
+      "nl": "3♥ Herbieding na Multi 2♦ – 3♣/3♦",
+      "en": "3♥ Rebid after Multi 2♦ – 3♣/3♦",
+      "fr": "Redemande 3♥ après 2♦ Multi – 3♣/3♦"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 3♣/3♦ (forcing) toont openaar zijn 6-kaart harten",
+      "en": "After 2♦ – 3♣/3♦ (forcing), opener shows 6-card hearts",
+      "fr": "Après 2♦ – 3♣/3♦ (forcing), l'ouvreur montre 6 cartes à cœur"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6, "max": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-3[CRD](-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-vervolg-standaard-3c-4h",
+    "naam": {
+      "nl": "4♥ na Multi 2♦ – 2SA – 3♣ (Standaard Max ♥)",
+      "en": "4♥ after Multi 2♦ – 2NT – 3♣ (Standard Max ♥)",
+      "fr": "4♥ après 2♦ Multi – 2SA – 3♣ (Standard ♥ Max)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 4♥ met 3+ ♥ tegenover openaars maximum zwakke 2♥",
+      "en": "Responder bids 4♥ with 3+ ♥ opposite opener's maximum weak 2♥",
+      "fr": "Le répondant déclare 4♥ avec 3+ ♥ en face d'un 2♥ faible maximum"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "standaard" },
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-vervolg-standaard-3d-4s",
+    "naam": {
+      "nl": "4♠ na Multi 2♦ – 2SA – 3♦ (Standaard Max ♠)",
+      "en": "4♠ after Multi 2♦ – 2NT – 3♦ (Standard Max ♠)",
+      "fr": "4♠ après 2♦ Multi – 2SA – 3♦ (Standard ♠ Max)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 4♠ met 3+ ♠ tegenover openaars maximum zwakke 2♠",
+      "en": "Responder bids 4♠ with 3+ ♠ opposite opener's maximum weak 2♠",
+      "fr": "Le répondant déclare 4♠ avec 3+ ♠ en face d'un 2♠ faible maximum"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "standaard" },
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA-PAS-3[RD](-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-vervolg-omgedraaid-3h-4h",
+    "naam": {
+      "nl": "4♥ na Multi 2♦ – 2SA – 3♥ (Omgedraaid Max ♥)",
+      "en": "4♥ after Multi 2♦ – 2NT – 3♥ (Reversed Max ♥)",
+      "fr": "4♥ après 2♦ Multi – 2SA – 3♥ (Inversé ♥ Max)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 4♥ met 3+ ♥ tegenover openaars maximum zwakke 2♥ (Omgedraaid)",
+      "en": "Responder bids 4♥ with 3+ ♥ opposite opener's maximum weak 2♥ (Reversed)",
+      "fr": "Le répondant déclare 4♥ avec 3+ ♥ en face d'un 2♥ faible maximum (Inversé)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "omgedraaid" },
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-vervolg-omgedraaid-3s-4s",
+    "naam": {
+      "nl": "4♠ na Multi 2♦ – 2SA – 3♠ (Omgedraaid Max ♠)",
+      "en": "4♠ after Multi 2♦ – 2NT – 3♠ (Reversed Max ♠)",
+      "fr": "4♠ après 2♦ Multi – 2SA – 3♠ (Inversé ♠ Max)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 4♠ met 3+ ♠ tegenover openaars maximum zwakke 2♠ (Omgedraaid)",
+      "en": "Responder bids 4♠ with 3+ ♠ opposite opener's maximum weak 2♠ (Reversed)",
+      "fr": "Le répondant déclare 4♠ avec 3+ ♠ en face d'un 2♠ faible maximum (Inversé)"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "familieOptie": { "relais2saSchema": "omgedraaid" },
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "multi2d-vervolg-na-2sa-3sa",
+    "naam": {
+      "nl": "3SA Afronding na Multi 2♦ – 2SA – 3x",
+      "en": "3NT Sign-off after Multi 2♦ – 2NT – 3x",
+      "fr": "3SA Conclusion après 2♦ Multi – 2SA – 3x"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 3SA (16+ HCP) na openaars 2SA-relaisantwoord zonder 3-kaart fit",
+      "en": "Responder bids 3NT (16+ HCP) after opener's 2NT relay response without 3-card fit",
+      "fr": "Le répondant déclare 3SA (16+ H) après la réponse au relais 2SA sans fit 3ème"
+    },
+    "familieId": "multi-2d",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-2SA-PAS-3[CRDHS](-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

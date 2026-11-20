@@ -609,6 +609,12 @@ Status: actief
 Bron: sessie 195
 Besluit: In `BiddingTracePanel` blijven zowel `Bied- & Speelplan Trace` als de sectietitel `Biedmotor Trace` en filtertabs (`Alles` / `Speelplan` / `Biedmotor Trace`) standaard in `Alles`-modus zichtbaar.
 Reden: Beide traces zijn in één oogopslag controleerbaar zonder bestaande trace-tests te breken.
+
+### UI-S196-1
+Status: actief
+Bron: sessie 196
+Besluit: De wederzijdse koppeling tussen `alleenZwakkeTweeHoog` en de uitbreidingen (`inclusiefSterkeSA`, `inclusiefSemiforcingLaag`) zit centraal in `wisselFamilieOptieInProfiel` via `pasMulti2dSubOptieKoppelingToe`.
+Reden: Zowel de UI-selects in `ConventionManagerView` als directe engine-calls gedragen zich daardoor identiek zonder gedupliceerde state-logica.
 <!-- END GENERATED DECISIONS -->
 
 

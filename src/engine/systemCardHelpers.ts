@@ -89,6 +89,7 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
       'muiderberg',
+      'multi-2d',
       'preempts-normaal',
       'preempts-agressief',
     ],
@@ -372,6 +373,13 @@ export function berekenSysteemKarakteristiek(
       tweeDelen.push(
         `Semiforcing ${formatBod('2D', taal)} · ${t('biedsysteem.zwakkeKort', undefined, taal)} 5/6 ${formatBod('2H', taal)}/${formatBod('2S', taal)} (Ogust)`
       );
+    }
+    if (isActief('multi-2d')) {
+      const multiKeuzes = profiel.familieKeuzes?.['multi-2d'];
+      const extra: string[] = ['zwakke 2♥/2♠'];
+      if (multiKeuzes?.inclusiefSterkeSA === 'ja') extra.push('23–24 SA');
+      if (multiKeuzes?.inclusiefSemiforcingLaag === 'ja') extra.push('semiforcing ♣/♦');
+      tweeDelen.push(`Multi ${formatBod('2D', taal)} (${extra.join(' + ')})`);
     }
   }
   const tweeOpeningen =
@@ -856,6 +864,39 @@ export function verwijderEigenSysteemVeilig(
 }
 
 /**
+ * Past de wederzijdse schakellogica voor Multi 2♦-subopties toe:
+ * - Activeren van `inclusiefSterkeSA` of `inclusiefSemiforcingLaag` zet `alleenZwakkeTweeHoog` op `'nee'`.
+ * - Uitschakelen van beide uitgebreide varianten zet `alleenZwakkeTweeHoog` terug op `'ja'`.
+ * - Activeren van `alleenZwakkeTweeHoog` ('ja') schakelt beide uitgebreide varianten uit ('nee').
+ */
+export function pasMulti2dSubOptieKoppelingToe(
+  huidig: Record<string, string> | undefined,
+  optieKey: string,
+  waarde: string
+): Record<string, string> {
+  const nieuw: Record<string, string> = {
+    alleenZwakkeTweeHoog: 'ja',
+    inclusiefSterkeSA: 'nee',
+    inclusiefSemiforcingLaag: 'nee',
+    relais2saSchema: 'standaard',
+    vierKlaverRuitenAntwoord: 'converteerbaar',
+    ...(huidig ?? {}),
+    [optieKey]: waarde,
+  };
+
+  if (optieKey === 'alleenZwakkeTweeHoog' && waarde === 'ja') {
+    nieuw.inclusiefSterkeSA = 'nee';
+    nieuw.inclusiefSemiforcingLaag = 'nee';
+  } else if (optieKey === 'inclusiefSterkeSA' || optieKey === 'inclusiefSemiforcingLaag') {
+    const heeftUitbreiding =
+      nieuw.inclusiefSterkeSA === 'ja' || nieuw.inclusiefSemiforcingLaag === 'ja';
+    nieuw.alleenZwakkeTweeHoog = heeftUitbreiding ? 'nee' : 'ja';
+  }
+
+  return nieuw;
+}
+
+/**
  * Werkt een familie-optiekeuze (zoals `variant`: "1430" | "3041") bij in `profiel.familieKeuzes`.
  * Slaat bij een eigen systeemprofiel het resultaat op in UserBiddingSystemStore.
  */
@@ -866,14 +907,19 @@ export function wisselFamilieOptieInProfiel(
   waarde: string,
   store: UserBiddingSystemStore = userBiddingSystemStore
 ): BiedSysteemProfiel {
+  const familieKeuzesVoorFamilie =
+    familieId === 'multi-2d'
+      ? pasMulti2dSubOptieKoppelingToe(profiel.familieKeuzes?.[familieId], optieKey, waarde)
+      : {
+          ...(profiel.familieKeuzes?.[familieId] ?? {}),
+          [optieKey]: waarde,
+        };
+
   const bijgewerkt: BiedSysteemProfiel = {
     ...profiel,
     familieKeuzes: {
       ...(profiel.familieKeuzes ?? {}),
-      [familieId]: {
-        ...(profiel.familieKeuzes?.[familieId] ?? {}),
-        [optieKey]: waarde,
-      },
+      [familieId]: familieKeuzesVoorFamilie,
     },
   };
 
