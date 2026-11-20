@@ -443,13 +443,17 @@ for (let i = 1; i < boardParts.length; i += 2) {
   });
 }
 
-if (boards.length === 0) {
-  console.error('Geen spellen gevonden op deze pagina. Controleer het toernooi-ID.');
-  process.exit(1);
+const geldigeBorden = boards.filter(
+  (b) => b.deal && b.deal !== 'N:... ... ... ...' && /[AKQJT2-9]/.test(b.deal)
+);
+const maxPairs = Math.max(...boards.map((b) => b.played), 0);
+
+if (geldigeBorden.length === 0 || maxPairs === 0) {
+  console.log(`⏭️  Toernooi ${tournooiId} is leeg (geen gespeelde spellen/kaarten) — geen .rrs aangemaakt.`);
+  process.exit(0);
 }
 
 // --- Bouw het .rrs-bestand op ---
-const maxPairs = Math.max(...boards.map((b) => b.played), 0);
 const outName = process.argv[3] || `${tournooiId}.rrs`;
 const lines = [];
 
