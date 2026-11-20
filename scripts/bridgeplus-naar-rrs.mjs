@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // scripts/bridgeplus-naar-rrs.mjs
-// Gebruik: node scripts/bridgeplus-naar-rrs.mjs S202725 [uitvoerbestand.rrs]
+// Gebruik: node scripts/bridgeplus-naar-rrs.mjs S202725 [uitvoerbestand.rrs] [YYYY.MM.DD]
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 const tournooiId = (process.argv[2] || '').trim();
 if (!tournooiId) {
-  console.error('Gebruik: node scripts/bridgeplus-naar-rrs.mjs <TOERNOOI_ID> [uitvoer.rrs]');
+  console.error('Gebruik: node scripts/bridgeplus-naar-rrs.mjs <TOERNOOI_ID> [uitvoer.rrs] [YYYY.MM.DD]');
   console.error('Voorbeeld: node scripts/bridgeplus-naar-rrs.mjs S202725');
   process.exit(1);
 }
@@ -43,6 +43,7 @@ function decodeEntities(str) {
     .replace(/&ucirc;/g, 'û')
     .replace(/&ccedil;/g, 'ç')
     .replace(/&oelig;/g, 'œ')
+    .replace(/&deg;/gi, '°')
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 }
 
@@ -138,7 +139,6 @@ function scoreDiffToImp(diff) {
 }
 
 function berekenDatumScoreNS(freqRows) {
-  // Gebruikelijke Butler: verwijder top/bottom ~10% als er >= 10 paren zijn
   const allScores = [];
   for (const r of freqRows) {
     for (let i = 0; i < r.nb; i++) allScores.push(r.scoreNS);
@@ -152,12 +152,10 @@ function berekenDatumScoreNS(freqRows) {
 }
 
 function berekenContractScoreNS(level, suit, dbl, declarer, vulnab, resultStr) {
-  // Bereken NS-score van aanbevolen contract als benadering voor ParScNS
   let over = 0;
   if (resultStr && resultStr !== '=') {
     over = parseInt(resultStr, 10) || 0;
   }
-  const tricks = 6 + level + over;
   const declNS = declarer === 'N' || declarer === 'S';
   const vul =
     vulnab === 'All' ||
@@ -171,7 +169,7 @@ function berekenContractScoreNS(level, suit, dbl, declarer, vulnab, resultStr) {
     const mult = dbl === 'XX' ? 4 : dbl === 'X' ? 2 : 1;
     const trickPts = base * mult;
     pts += trickPts;
-    pts += trickPts >= 100 ? (vul ? 500 : 300) : 50; // manche / deelscore
+    pts += trickPts >= 100 ? (vul ? 500 : 300) : 50;
     if (level === 6) pts += vul ? 750 : 500;
     if (level === 7) pts += vul ? 1500 : 1000;
     if (dbl === 'X') pts += 50;
@@ -205,17 +203,15 @@ function bepaalLeiderUitBieding(dealer, bids, contractSuit) {
   let declarerSide = null;
   let lastBidderIdx = startIdx;
 
-  // Zoek laatste niet-pas/dbl/rdbl bod om winnende partij te vinden
   bids.forEach((b, idx) => {
     const seatIdx = (startIdx + idx) % 4;
     if (/^[1-7](C|D|H|S|NT)$/.test(b)) {
-      declarerSide = seatIdx % 2; // 0 = NS, 1 = EW
+      declarerSide = seatIdx % 2;
       lastBidderIdx = seatIdx;
     }
   });
   if (declarerSide === null) return order[lastBidderIdx];
 
-  // Eerste speler van winnende partij die de contractkleur noemde
   for (let idx = 0; idx < bids.length; idx++) {
     const seatIdx = (startIdx + idx) % 4;
     if (seatIdx % 2 !== declarerSide) continue;
@@ -227,18 +223,51 @@ function bepaalLeiderUitBieding(dealer, bids, contractSuit) {
   return order[lastBidderIdx];
 }
 
-// --- Metadata van toernooi uit pagina halen ---
-const titleMatch = html.match(/<(h[1-4])\b[^>]*>(?:(?!<\/\1>)[\s\S])*?Simultan(?:(?!<\/\1>)[\s\S])*?<\/\1>/i);
-const eventName = titleMatch
-  ? decodeEntities(titleMatch[0].replace(/<[^>]+>/g, ''))
-      .replace(/\s+/g, ' ')
-      .trim()
+// --- Metadata van toernooi uit pagina en uitslagenoverzicht halen ---
+const titleBeforeSelect = html.match(/-->\s*(?:&nbsp;|\s)*([^<]+?)\s*<select[^>]+id=["']donneSelect["']/i);
+let eventName = titleBeforeSelect
+  ? decodeEntities(titleBeforeSelect[1]).trim()
   : `BridgePlus Simultané ${tournooiId}`;
 
-const dateMatch = html.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-const eventDate = dateMatch
-  ? `${dateMatch[3]}.${dateMatch[2]}.${dateMatch[1]}`
-  : new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+const frMonths = {
+  janvier: '01', février: '02', fevrier: '02', mars: '03', avril: '04',
+  mai: '05', juin: '06', juillet: '07', août: '08', aout: '08',
+  septembre: '09', octobre: '10', novembre: '11', décembre: '12', decembre: '12',
+};
+
+  let eventDate = process.argv[4] || '';
+if (!eventDate) {
+  const indexUrls = [
+    'https://www.bridgeplus.com/nos-simultanes/resultats/?res=sim',
+    'https://www.bridgeplus.com/nos-simultanes/ecole-de-bridge-du-roy-rene/',
+  ];
+  for (const idxUrl of indexUrls) {
+    if (eventDate) break;
+    try {
+      const idxRes = await fetch(idxUrl);
+      if (!idxRes.ok) continue;
+      const idxHtml = await idxRes.text();
+      const idPos = idxHtml.indexOf(tournooiId);
+      if (idPos !== -1) {
+        const snippet = decodeEntities(idxHtml.slice(Math.max(0, idPos - 250), idPos + 150));
+        const dm = snippet.match(
+          /(\d{1,2})(?:er)?\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})/i
+        );
+        if (dm) {
+          const day = dm[1].padStart(2, '0');
+          const month = frMonths[dm[2].toLowerCase()];
+          eventDate = `${dm[3]}.${month}.${day}`;
+        }
+        const simM = snippet.match(/((?:Simultané|Tournoi|École)[^<\n]+)/i);
+        if (simM && eventName.startsWith('BridgePlus Simultané')) {
+          eventName = simM[1].trim();
+        }
+      }
+    } catch {
+      // Ga door naar volgende bron of fallback
+    }
+  }
+}
 
 // --- Splits alle bord-secties op ---
 const boardParts = html.split(/<div[^>]+id=["']board-donne-(\d+)["'][^>]*>/i);
@@ -271,10 +300,7 @@ for (let i = 1; i < boardParts.length; i += 2) {
   const south = handBlocks[3] ? parseHand(handBlocks[3][1]) : '...';
   const deal = `N:${north} ${east} ${south} ${west}`;
 
-  // Entame, Contrat, Résultat
-  const entameM = chunk.match(/Entame\s*:\s*<\/span>\s*<span[^>]*>([^<]+)<\/span>\s*&nbsp;\s*<strong>([^<]+)<\/strong>/i);
-  const lead = entameM ? `${frSuitToEn(entameM[2])}${frRankToEn(entameM[1])}` : '';
-
+  // Contrat & Résultat
   const contratM = chunk.match(
     /Contrat\s*:\s*([1-7])\s*<\/span>\s*<span[^>]*>([\s\S]*?)<\/span>([\s\S]*?)R(?:&eacute;|é)sultat\s*:\s*([^<]+)/i
   );
@@ -319,29 +345,46 @@ for (let i = 1; i < boardParts.length; i += 2) {
       const imgM = cellContent.match(/alt="([^"]+)"/i);
       if (imgM) {
         rawBids.push(frBidToRrs(imgM[1]));
-      } else if (cellContent !== '&nbsp;' && cellContent !== '') {
-        const txt = decodeEntities(cellContent.replace(/<[^>]+>/g, '')).trim();
-        if (txt) rawBids.push(frBidToRrs(txt));
-        else rawBids.push('p');
       } else {
-        rawBids.push(null); // lege cel vóór gever of na laatste bod
+        const txt = decodeEntities(cellContent.replace(/<[^>]+>/g, '')).trim();
+        rawBids.push(txt ? frBidToRrs(txt) : 'p');
       }
     }
   }
 
-  // Filter leidende lege cellen (vóór gever) en afsluitende lege cellen
-  let firstNonNull = rawBids.findIndex((b) => b !== null);
-  let lastNonNull = rawBids.length - 1;
-  while (lastNonNull >= 0 && rawBids[lastNonNull] === null) lastNonNull--;
-  const cleanBids =
-    firstNonNull !== -1
-      ? rawBids.slice(firstNonNull, lastNonNull + 1).map((b) => b ?? 'p')
-      : [];
+  // Start exact bij de kolom van de gever (0=Sud, 1=Ouest, 2=Nord, 3=Est)
+  const startCol = { S: 0, W: 1, N: 2, E: 3 }[dealer] ?? 0;
+  let lastActionIdx = rawBids.length - 1;
+  while (lastActionIdx >= startCol && rawBids[lastActionIdx] === 'p') lastActionIdx--;
 
-  // Bepaal lead-in carets in .rrs (N=0, E=1, S=2, W=3)
+  // Neem alle biedingen vanaf de gever t/m het laatste echte bod + de 3 afsluitende passen
+  // (of 4 passen bij een rondpas)
+  const cleanBids =
+    lastActionIdx >= startCol
+      ? rawBids.slice(startCol, Math.min(rawBids.length, lastActionIdx + 4))
+      : ['p', 'p', 'p', 'p'];
+
+  // Bepaal lead-in carets in .rrs (N=^^, E=^^^, S='', W=^)
   const caretPrefix = { N: '^^', E: '^^^', S: '', W: '^' }[dealer] ?? '';
   const biddingRrs = `${caretPrefix}${cleanBids.join('^')}`;
   const declarer = level > 0 ? bepaalLeiderUitBieding(dealer, cleanBids, contractSuit) : dealer;
+
+  // Entame: vertaal 'x' (kleine kaart) automatisch naar de laagste kaart in die kleur van de uitkomer
+  const entameM = chunk.match(/Entame\s*:\s*<\/span>\s*<span[^>]*>([^<]+)<\/span>\s*&nbsp;\s*<strong>([^<]+)<\/strong>/i);
+  let lead = '';
+  if (entameM) {
+    const suit = frSuitToEn(entameM[2]);
+    const rank = frRankToEn(entameM[1]);
+    if (rank === 'X') {
+      const seatOrder = ['N', 'E', 'S', 'W'];
+      const leaderSeat = seatOrder[(seatOrder.indexOf(declarer) + 1) % 4];
+      const handStr = { N: north, E: east, S: south, W: west }[leaderSeat] || '';
+      const suitCards = handStr.split('.')[['S', 'H', 'D', 'C'].indexOf(suit)] || '';
+      lead = suitCards ? `${suit}${suitCards[suitCards.length - 1]}` : `${suit}2`;
+    } else {
+      lead = `${suit}${rank}`;
+    }
+  }
 
   // Commentaar
   const commM = chunk.match(/<div class="row py-1 text-left">\s*<div class="col">([\s\S]*?)<\/div>\s*<\/div>/i);
