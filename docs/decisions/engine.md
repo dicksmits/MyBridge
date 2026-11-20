@@ -264,5 +264,11 @@ Status: actief
 Bron: sessie 187
 Besluit: `berekenLeiderTopEnGevestigdeSlagenNT` toegevoegd aan `berekenFallbackDoubleDummy` (`src/engine/double-dummy.ts`) wanneer leider en dummy samen ten minste 27 HCP en stoppers in alle vier kleuren bezitten.
 Reden: de zuivere HCP-formule `Math.round((totaalHcp / 40) * 10 + 2)` onderschatte op Board 2 (33 HCP met twee gesloten 5-kaart honneurreeksen `♦AKQJT` en `♣AKQJT` plus `♠AK` en `♥AQT` achter/vóór `♥KJ3`) het aantal slagen op 10 (`-2`) tijdens slag 1 t/m 4, waarna de exacte solver vanaf slag 5 (`resterendeSlagen <= 9`) plotseling naar 12 (`=`) sprong.
+
+### ENG-S190-1
+Status: actief
+Bron: sessie 190
+Besluit: `berekenExacteDoubleDummyStatus` en `solveMetGuardrails` hanteren harde `maxSteps` (`40_000`) en `maxDurationMs` (`80 ms`) limieten met een `visited`-transpositietabel (`remainingHands` + `currentTrick` + `nextToPlay`); bij afbreken keert `berekenGarandeerdeSlagen` veilig `0` terug en keurt `evalueerClaim` nooit onterecht goed.
+Reden: garandeert dat de claim-arbiter nooit de UI kan bevriezen en bij `EW`-claims nooit foutief `R - 0` goedkeurt.
 <!-- END GENERATED DECISIONS -->
 

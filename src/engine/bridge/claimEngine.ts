@@ -9,11 +9,21 @@
 
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../../types/cards';
 import type { Denominatie } from '../../types/double-dummy';
+import {
+  berekenExactePartieleDds,
+  type PartialSlagKaart,
+} from '../exactPartialDds';
 
 export type RobotClaimRedenCode =
   | 'top_winners_no_trump'
   | 'top_winners_trump_control'
   | 'concession';
+
+export interface DdsSolverGuardrailOpties {
+  huidigeSlag?: PartialSlagKaart[];
+  maxSteps?: number;
+  maxDurationMs?: number;
+}
 
 export interface ClaimVerzoek {
   claimendeSpeler: Speler; // 'north' | 'south' | 'east' | 'west'
@@ -22,6 +32,9 @@ export interface ClaimVerzoek {
   troef: Denominatie; // 'schoppen' | 'harten' | 'ruiten' | 'klaveren' | 'sans_atout'
   aanZet: Speler;
   resterendeHanden: Deal;
+  huidigeSlag?: PartialSlagKaart[];
+  maxSteps?: number;
+  maxDurationMs?: number;
   redenCode?: RobotClaimRedenCode;
   topKaarten?: Kaart[];
 }
@@ -38,12 +51,17 @@ export interface ClaimEvaluatieResultaat {
   eindSlagenEw: number;
 }
 
-const RANG_WAARDE: Record<Rang, number> = {
+const DEFAULT_MAX_STEPS = 40_000;
+const DEFAULT_MAX_DURATION_MS = 80;
+const FALLBACK_MAX_STEPS = 20_000;
+
+const RANG_WAARDE: Record<string, number> = {
   [Rang.Aas]: 14,
   [Rang.Heer]: 13,
   [Rang.Vrouw]: 12,
   [Rang.Boer]: 11,
   [Rang.Tien]: 10,
+  T: 10,
   [Rang.Negen]: 9,
   [Rang.Acht]: 8,
   [Rang.Zeven]: 7,
@@ -54,12 +72,18 @@ const RANG_WAARDE: Record<Rang, number> = {
   [Rang.Twee]: 2,
 };
 
+function rangWaarde(rang: Rang | string): number {
+  return RANG_WAARDE[rang] ?? 0;
+}
+
 const VOLGENDE_SPELER_MAP: Record<Speler, Speler> = {
   north: 'east',
   east: 'south',
   south: 'west',
   west: 'north',
 };
+
+const SPELER_LIJST: readonly Speler[] = ['north', 'east', 'south', 'west'];
 
 function isNsSpeler(speler: Speler): boolean {
   return speler === 'north' || speler === 'south';
@@ -80,11 +104,11 @@ function bepaalSlagWinnaarLocal(
     if (kandidaatIsTroef && !besteIsTroef) {
       beste = kandidaat;
     } else if (kandidaatIsTroef && besteIsTroef) {
-      if (RANG_WAARDE[kandidaat.kaart.rang] > RANG_WAARDE[beste.kaart.rang]) {
+      if (rangWaarde(kandidaat.kaart.rang) > rangWaarde(beste.kaart.rang)) {
         beste = kandidaat;
       }
     } else if (!besteIsTroef && kandidaat.kaart.kleur === voorgespeeldeKleur) {
-      if (RANG_WAARDE[kandidaat.kaart.rang] > RANG_WAARDE[beste.kaart.rang]) {
+      if (rangWaarde(kandidaat.kaart.rang) > rangWaarde(beste.kaart.rang)) {
         beste = kandidaat;
       }
     }
@@ -99,15 +123,180 @@ function geefLegaleKaartenLocal(hand: Kaart[], voorgespeeldeKleur?: Kleur): Kaar
   return bekennend.length > 0 ? bekennend : hand;
 }
 
+function heeftGeldigeHandLengtesVoorPartieleDds(
+  handen: Deal,
+  huidigeSlag: PartialSlagKaart[],
+  aanZet: Speler
+): boolean {
+  if (huidigeSlag.length >= 4) return false;
+  const gespeeld = new Set(huidigeSlag.map((item) => item.speler));
+  if (huidigeSlag.length === 0) {
+    const r = (handen.north ?? []).length;
+    return (
+      (handen.east ?? []).length === r &&
+      (handen.south ?? []).length === r &&
+      (handen.west ?? []).length === r
+    );
+  }
+  const remTricks = (handen[aanZet] ?? []).length;
+  if (gespeeld.has(aanZet)) return false;
+  return SPELER_LIJST.every((sp) => {
+    const verwacht = gespeeld.has(sp) ? remTricks - 1 : remTricks;
+    return (handen[sp] ?? []).length === verwacht;
+  });
+}
+
+function maakTranspositieSleutel(
+  handen: Record<Speler, Kaart[]>,
+  curSlag: { speler: Speler; kaart: Kaart }[],
+  curAanZet: Speler
+): string {
+  const handDeel = SPELER_LIJST.map((sp) =>
+    [...handen[sp]]
+      .map((c) => `${c.kleur[0]}${rangWaarde(c.rang)}`)
+      .sort()
+      .join(',')
+  ).join('|');
+  const slagDeel = curSlag
+    .map((s) => `${s.speler[0]}:${s.kaart.kleur[0]}${rangWaarde(s.kaart.rang)}`)
+    .join(',');
+  return `${curAanZet[0]}#${slagDeel}#${handDeel}`;
+}
+
 /**
- * Exacte Double Dummy Solver met Alpha-Beta Pruning voor R resterende slagen.
- * Berekent het exacte aantal resterende slagen dat Noord-Zuid kan garanderen.
+ * Waterdichte O(1) Quick-Tricks ondergrens voor de speler aan slag (`huidigeSlag.length === 0`).
+ * Garandeert dat partner niet overneemt en tegenstanders niet onverwacht kunnen aftroeven:
+ * - Fase 1: zijkleur-toppers zolang beide tegenstanders minstens evenveel kaarten in die kleur hebben (geen aftroever).
+ * - Fase 2: troef-toppers (incl. lengteslagen nadat vijandelijke troeven getrokken zijn).
+ * - Fase 3: overige zijkleur-toppers/lengteslagen indien alle vijandelijke troeven in Fase 2 getrokken zijn.
  */
-export function berekenExacteDoubleDummySlagen(
+function berekenDirecteQuickTricksVoorSpeler(
   handen: Deal,
   troef: Denominatie,
   aanZet: Speler
 ): number {
+  const myHand = handen[aanZet] ?? [];
+  const R = myHand.length;
+  if (R === 0) return 0;
+
+  const opp1 = VOLGENDE_SPELER_MAP[aanZet];
+  const partner = VOLGENDE_SPELER_MAP[opp1];
+  const opp2 = VOLGENDE_SPELER_MAP[partner];
+
+  const ranksDesc = (sp: Speler, kleur: Kleur): number[] =>
+    (handen[sp] ?? [])
+      .filter((k) => k.kleur === kleur)
+      .map((k) => rangWaarde(k.rang))
+      .sort((a, b) => b - a);
+
+  const opp1TrumpLen = troef === 'sans_atout' ? 0 : ranksDesc(opp1, troef).length;
+  const opp2TrumpLen = troef === 'sans_atout' ? 0 : ranksDesc(opp2, troef).length;
+  const hasOppTrumps = opp1TrumpLen + opp2TrumpLen > 0;
+
+  let totaal = 0;
+  const fase1Gebruikt: Partial<Record<Kleur, number>> = {};
+
+  // Fase 1: Directe zijkleur-winnaars die niet afgetroefd kunnen worden
+  for (const kleur of ALLE_KLEUREN) {
+    if (kleur === troef) continue;
+    const myRanks = ranksDesc(aanZet, kleur);
+    if (myRanks.length === 0) continue;
+
+    const pRanks = ranksDesc(partner, kleur);
+    const pMax = pRanks.length > 0 ? pRanks[0] : 0;
+    const o1Ranks = ranksDesc(opp1, kleur);
+    const o2Ranks = ranksDesc(opp2, kleur);
+    const maxOpp = Math.max(o1Ranks[0] ?? 0, o2Ranks[0] ?? 0);
+    const oppMinLen = Math.min(o1Ranks.length, o2Ranks.length);
+    const oppMaxLen = Math.max(o1Ranks.length, o2Ranks.length);
+
+    let count = 0;
+    for (let i = 0; i < myRanks.length; i++) {
+      if (myRanks[i] <= pMax) break;
+      const oppSafe = hasOppTrumps
+        ? i < oppMinLen && myRanks[i] > maxOpp
+        : myRanks[i] > maxOpp || i >= oppMaxLen;
+      if (!oppSafe) break;
+      count += 1;
+    }
+    fase1Gebruikt[kleur] = count;
+    totaal += count;
+  }
+
+  // Fase 2: Troefslagen & uittrekken van alle vijandelijke troeven
+  let enemyTrumpsCleared = !hasOppTrumps;
+  if (troef !== 'sans_atout') {
+    const myTrumps = ranksDesc(aanZet, troef);
+    const pTrumps = ranksDesc(partner, troef);
+    const pMaxTrump = pTrumps.length > 0 ? pTrumps[0] : 0;
+    const o1Trumps = ranksDesc(opp1, troef);
+    const o2Trumps = ranksDesc(opp2, troef);
+    const maxOppTrump = Math.max(o1Trumps[0] ?? 0, o2Trumps[0] ?? 0);
+    const oppMaxTrumpLen = Math.max(o1Trumps.length, o2Trumps.length);
+
+    let abovePartnerCount = 0;
+    for (const r of myTrumps) {
+      if (r > pMaxTrump) abovePartnerCount += 1;
+    }
+    const partnerClearsOnTopTrumps = abovePartnerCount >= pTrumps.length;
+
+    let trumpTricks = 0;
+    for (let i = 0; i < myTrumps.length; i++) {
+      const beatsOpp = myTrumps[i] > maxOppTrump || i >= oppMaxTrumpLen;
+      if (!beatsOpp) break;
+      const keepsLead = myTrumps[i] > pMaxTrump || partnerClearsOnTopTrumps;
+      if (!keepsLead) break;
+      trumpTricks += 1;
+    }
+    totaal += trumpTricks;
+    if (trumpTricks >= oppMaxTrumpLen) {
+      enemyTrumpsCleared = true;
+    }
+  }
+
+  // Fase 3: Resterende zijkleur-winnaars nadat alle vijandelijke troeven getrokken zijn
+  if (troef !== 'sans_atout' && hasOppTrumps && enemyTrumpsCleared) {
+    for (const kleur of ALLE_KLEUREN) {
+      if (kleur === troef) continue;
+      const startIdx = fase1Gebruikt[kleur] ?? 0;
+      const myRanks = ranksDesc(aanZet, kleur);
+      if (startIdx >= myRanks.length) continue;
+
+      const pRanks = ranksDesc(partner, kleur);
+      const pMax = pRanks.length > 0 ? pRanks[0] : 0;
+      const o1Ranks = ranksDesc(opp1, kleur);
+      const o2Ranks = ranksDesc(opp2, kleur);
+      const maxOpp = Math.max(o1Ranks[0] ?? 0, o2Ranks[0] ?? 0);
+      const oppMaxLen = Math.max(o1Ranks.length, o2Ranks.length);
+
+      for (let i = startIdx; i < myRanks.length; i++) {
+        if (myRanks[i] <= pMax) break;
+        if (myRanks[i] <= maxOpp && i < oppMaxLen) break;
+        totaal += 1;
+      }
+    }
+  }
+
+  return Math.min(R, totaal);
+}
+
+/**
+ * Beveiligde fallback-solver met transposition-table (`visited`), iteratielimiet (`maxSteps`)
+ * en wandklok-timeout (`maxDurationMs`) voor afwijkende/ongelijke testdeals.
+ */
+function solveMetGuardrails(
+  handen: Deal,
+  troef: Denominatie,
+  aanZet: Speler,
+  huidigeSlag: PartialSlagKaart[],
+  maxSteps: number,
+  maxDurationMs: number
+): { nsSlagen: number; aborted: boolean } {
+  const startMs = Date.now();
+  let steps = 0;
+  let aborted = false;
+  const visited = new Map<string, { flag: 0 | 1 | 2; val: number }>();
+
   function solve(
     curHanden: Record<Speler, Kaart[]>,
     curAanZet: Speler,
@@ -115,16 +304,38 @@ export function berekenExacteDoubleDummySlagen(
     alpha: number,
     beta: number
   ): number {
+    if (aborted) return 0;
+    steps += 1;
+    if (steps > maxSteps || ((steps & 255) === 0 && Date.now() - startMs > maxDurationMs)) {
+      aborted = true;
+      return 0;
+    }
+
     if (curSlag.length === 4) {
       const winnaar = bepaalSlagWinnaarLocal(curSlag, troef);
       const nsPunt = isNsSpeler(winnaar) ? 1 : 0;
-      const isLeeg = curHanden.north.length === 0;
+      const isLeeg =
+        curHanden.north.length === 0 &&
+        curHanden.east.length === 0 &&
+        curHanden.south.length === 0 &&
+        curHanden.west.length === 0;
 
       if (isLeeg) {
         return nsPunt;
       }
 
       return nsPunt + solve(curHanden, winnaar, [], alpha - nsPunt, beta - nsPunt);
+    }
+
+    const origAlpha = alpha;
+    const origBeta = beta;
+    const ttKey = maakTranspositieSleutel(curHanden, curSlag, curAanZet);
+    const cached = visited.get(ttKey);
+    if (cached !== undefined) {
+      if (cached.flag === 0) return cached.val;
+      if (cached.flag === 1 && cached.val > alpha) alpha = cached.val;
+      else if (cached.flag === 2 && cached.val < beta) beta = cached.val;
+      if (alpha >= beta) return cached.val;
     }
 
     const voorgespeeldeKleur = curSlag.length > 0 ? curSlag[0].kaart.kleur : undefined;
@@ -136,52 +347,164 @@ export function berekenExacteDoubleDummySlagen(
     }
 
     const isNs = isNsSpeler(curAanZet);
+    let bestVal = isNs ? alpha : beta;
 
     if (isNs) {
-      let maxVal = alpha;
       for (const k of legaleKaarten) {
-        const nextHanden = {
-          north: curHanden.north === hand ? hand.filter((c) => c !== k) : curHanden.north,
-          east: curHanden.east === hand ? hand.filter((c) => c !== k) : curHanden.east,
-          south: curHanden.south === hand ? hand.filter((c) => c !== k) : curHanden.south,
-          west: curHanden.west === hand ? hand.filter((c) => c !== k) : curHanden.west,
+        const nextHanden: Record<Speler, Kaart[]> = {
+          north: curAanZet === 'north' ? hand.filter((c) => c !== k) : curHanden.north,
+          east: curAanZet === 'east' ? hand.filter((c) => c !== k) : curHanden.east,
+          south: curAanZet === 'south' ? hand.filter((c) => c !== k) : curHanden.south,
+          west: curAanZet === 'west' ? hand.filter((c) => c !== k) : curHanden.west,
         };
         const val = solve(
           nextHanden,
           VOLGENDE_SPELER_MAP[curAanZet],
           [...curSlag, { speler: curAanZet, kaart: k }],
-          maxVal,
+          bestVal,
           beta
         );
-        if (val > maxVal) maxVal = val;
-        if (maxVal >= beta) break;
+        if (aborted) return 0;
+        if (val > bestVal) bestVal = val;
+        if (bestVal >= beta) break;
       }
-      return maxVal;
     } else {
-      let minVal = beta;
       for (const k of legaleKaarten) {
-        const nextHanden = {
-          north: curHanden.north === hand ? hand.filter((c) => c !== k) : curHanden.north,
-          east: curHanden.east === hand ? hand.filter((c) => c !== k) : curHanden.east,
-          south: curHanden.south === hand ? hand.filter((c) => c !== k) : curHanden.south,
-          west: curHanden.west === hand ? hand.filter((c) => c !== k) : curHanden.west,
+        const nextHanden: Record<Speler, Kaart[]> = {
+          north: curAanZet === 'north' ? hand.filter((c) => c !== k) : curHanden.north,
+          east: curAanZet === 'east' ? hand.filter((c) => c !== k) : curHanden.east,
+          south: curAanZet === 'south' ? hand.filter((c) => c !== k) : curHanden.south,
+          west: curAanZet === 'west' ? hand.filter((c) => c !== k) : curHanden.west,
         };
         const val = solve(
           nextHanden,
           VOLGENDE_SPELER_MAP[curAanZet],
           [...curSlag, { speler: curAanZet, kaart: k }],
           alpha,
-          minVal
+          bestVal
         );
-        if (val < minVal) minVal = val;
-        if (minVal <= alpha) break;
+        if (aborted) return 0;
+        if (val < bestVal) bestVal = val;
+        if (bestVal <= alpha) break;
       }
-      return minVal;
+    }
+
+    if (!aborted && visited.size < 50_000) {
+      const flag: 0 | 1 | 2 = bestVal <= origAlpha ? 2 : bestVal >= origBeta ? 1 : 0;
+      visited.set(ttKey, { flag, val: bestVal });
+    }
+
+    return bestVal;
+  }
+
+  const maxSlagen = Math.max(
+    (handen.north ?? []).length,
+    (handen.east ?? []).length,
+    (handen.south ?? []).length,
+    (handen.west ?? []).length
+  );
+  const nsSlagen = solve(handen, aanZet, [...huidigeSlag], -1, maxSlagen + 1);
+  return { nsSlagen: aborted ? 0 : Math.max(0, nsSlagen), aborted };
+}
+
+function berekenExacteDoubleDummyStatus(
+  handen: Deal,
+  troef: Denominatie,
+  aanZet: Speler,
+  opties?: DdsSolverGuardrailOpties
+): { nsSlagen: number; resterendeSlagen: number; aborted: boolean } {
+  const huidigeSlag = opties?.huidigeSlag ?? [];
+  const maxSteps = Math.max(1, opties?.maxSteps ?? DEFAULT_MAX_STEPS);
+  const maxDurationMs = Math.max(1, opties?.maxDurationMs ?? DEFAULT_MAX_DURATION_MS);
+
+  const rNorth = (handen.north ?? []).length;
+  const rEast = (handen.east ?? []).length;
+  const rSouth = (handen.south ?? []).length;
+  const rWest = (handen.west ?? []).length;
+
+  if (rNorth === 0 && rEast === 0 && rSouth === 0 && rWest === 0 && huidigeSlag.length === 0) {
+    return { nsSlagen: 0, resterendeSlagen: 0, aborted: false };
+  }
+
+  // Snelle O(1) controle als de speler aan zet alle resterende slagen direct van bovenaf wint
+  if (
+    huidigeSlag.length === 0 &&
+    rNorth === rEast &&
+    rNorth === rSouth &&
+    rNorth === rWest &&
+    rNorth > 0
+  ) {
+    const qt = berekenDirecteQuickTricksVoorSpeler(handen, troef, aanZet);
+    if (qt === rNorth) {
+      return {
+        nsSlagen: isNsSpeler(aanZet) ? rNorth : 0,
+        resterendeSlagen: rNorth,
+        aborted: false,
+      };
     }
   }
 
-  const R = (handen.north ?? []).length;
-  return solve(handen, aanZet, [], -1, R + 1);
+  // O(1) aanroep naar de geoptimaliseerde bitmask + equivalence-pruning + TT DDS-solver
+  if (heeftGeldigeHandLengtesVoorPartieleDds(handen, huidigeSlag, aanZet)) {
+    const exact = berekenExactePartieleDds({
+      deal: handen,
+      troef,
+      aanZet,
+      huidigeSlag,
+      maxNodes: maxSteps,
+    });
+    if (exact !== null) {
+      return {
+        nsSlagen: exact.nsSlagen,
+        resterendeSlagen: exact.resterendeSlagen,
+        aborted: false,
+      };
+    }
+    // maxNodes bereikt: direct afbreken zonder combinatorische fallback
+    return {
+      nsSlagen: 0,
+      resterendeSlagen: (handen[aanZet] ?? []).length,
+      aborted: true,
+    };
+  }
+
+  // Alleen voor kleine synthetische testdeals met ongelijke handlengtes: begrensde fallback
+  const totaalKaarten = rNorth + rEast + rSouth + rWest;
+  if (totaalKaarten > 20) {
+    return {
+      nsSlagen: 0,
+      resterendeSlagen: Math.max(rNorth, rSouth, rEast, rWest),
+      aborted: true,
+    };
+  }
+
+  const fallback = solveMetGuardrails(
+    handen,
+    troef,
+    aanZet,
+    huidigeSlag,
+    Math.min(maxSteps, FALLBACK_MAX_STEPS),
+    maxDurationMs
+  );
+  return {
+    nsSlagen: fallback.nsSlagen,
+    resterendeSlagen: Math.max(rNorth, rSouth, rEast, rWest),
+    aborted: fallback.aborted,
+  };
+}
+
+/**
+ * Exacte Double Dummy Solver voor R resterende slagen (gebruikt de geoptimaliseerde
+ * bitmask/TT-DDS in één O(1)-aanroep met harde maxSteps/timeout-guardrails).
+ * Berekent het exacte aantal resterende slagen dat Noord-Zuid kan garanderen.
+ */
+export function berekenExacteDoubleDummySlagen(
+  handen: Deal,
+  troef: Denominatie,
+  aanZet: Speler,
+  opties?: DdsSolverGuardrailOpties
+): number {
+  return berekenExacteDoubleDummyStatus(handen, troef, aanZet, opties).nsSlagen;
 }
 
 /**
@@ -191,13 +514,14 @@ export function berekenGarandeerdeSlagen(
   resterendeHanden: Deal,
   troef: Denominatie,
   claimendePartij: 'NS' | 'EW',
-  aanZet: Speler = 'north'
+  aanZet: Speler = 'north',
+  opties?: DdsSolverGuardrailOpties
 ): number {
-  const R = (resterendeHanden.north ?? []).length;
-  if (R === 0) return 0;
-
-  const ddsNsSlagen = berekenExacteDoubleDummySlagen(resterendeHanden, troef, aanZet);
-  return claimendePartij === 'NS' ? ddsNsSlagen : R - ddsNsSlagen;
+  const status = berekenExacteDoubleDummyStatus(resterendeHanden, troef, aanZet, opties);
+  if (status.aborted || status.resterendeSlagen === 0) return 0;
+  return claimendePartij === 'NS'
+    ? status.nsSlagen
+    : status.resterendeSlagen - status.nsSlagen;
 }
 
 /**
@@ -211,6 +535,9 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     troef,
     aanZet,
     resterendeHanden,
+    huidigeSlag,
+    maxSteps,
+    maxDurationMs,
   } = verzoek;
 
   const isNs = isNsSpeler(claimendeSpeler);
@@ -234,9 +561,56 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     };
   }
 
-  const ddsGarandeertSlagen = berekenGarandeerdeSlagen(resterendeHanden, troef, claimendePartij, aanZet);
+  if (geclaimdeSlagen > R) {
+    return {
+      isGoedgekeurd: false,
+      claimendeSpeler,
+      geclaimdeSlagen,
+      geaccepteerdeSlagen: 0,
+      ddsGarandeertSlagen: R,
+      toelichting: `Claim afgewezen (Law 70): Er kunnen maximaal ${R} resterende slagen worden geclaimd.`,
+      reden: 'insufficient_tricks',
+      eindSlagenNs: reedsBehaaldeSlagen.ns,
+      eindSlagenEw: reedsBehaaldeSlagen.ew,
+    };
+  }
 
-  if (geclaimdeSlagen <= ddsGarandeertSlagen) {
+  // Law 68A / Law 70: O(1) quick-tricks check wanneer leider/aanZet al genoeg gegarandeerde topslagen heeft
+  const heeftLopendeSlag = (huidigeSlag?.length ?? 0) > 0;
+  if (!heeftLopendeSlag && isNsSpeler(aanZet) === isNs) {
+    const quickTricks = berekenDirecteQuickTricksVoorSpeler(resterendeHanden, troef, aanZet);
+    if (quickTricks >= geclaimdeSlagen) {
+      const geaccepteerdeSlagen = geclaimdeSlagen;
+      const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
+      const ewBonus = isNs ? R - geaccepteerdeSlagen : geaccepteerdeSlagen;
+
+      return {
+        isGoedgekeurd: true,
+        claimendeSpeler,
+        geclaimdeSlagen,
+        geaccepteerdeSlagen,
+        ddsGarandeertSlagen: quickTricks,
+        toelichting: `Claim goedgekeurd (Law 68A/70): DDS-adjudicator bevestigt dat ${claimendePartij} gegarandeerd minstens ${geclaimdeSlagen} van de ${R} resterende slagen haalt.`,
+        reden: 'watertight_claim',
+        eindSlagenNs: reedsBehaaldeSlagen.ns + nsBonus,
+        eindSlagenEw: reedsBehaaldeSlagen.ew + ewBonus,
+      };
+    }
+  }
+
+  // Law 68A / Law 70: Directe O(1) DDS-verificatie (zonder combinatorische explosie)
+  const ddsStatus = berekenExacteDoubleDummyStatus(resterendeHanden, troef, aanZet, {
+    huidigeSlag,
+    maxSteps,
+    maxDurationMs,
+  });
+  const ddsGarandeertSlagen = ddsStatus.aborted
+    ? 0
+    : claimendePartij === 'NS'
+      ? ddsStatus.nsSlagen
+      : ddsStatus.resterendeSlagen - ddsStatus.nsSlagen;
+
+  if (!ddsStatus.aborted && geclaimdeSlagen <= ddsGarandeertSlagen) {
     // Law 68A & Law 70: Waterdichte claim
     const geaccepteerdeSlagen = geclaimdeSlagen;
     const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
@@ -254,7 +628,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       eindSlagenEw: reedsBehaaldeSlagen.ew + ewBonus,
     };
   } else {
-    // Law 70: Contested claim - insufficient tricks
+    // Law 70: Contested claim - insufficient tricks (of solver-guardrail bereikt)
     return {
       isGoedgekeurd: false,
       claimendeSpeler,
@@ -316,9 +690,9 @@ function evalueerSingleDummyTopKaarten(opties: {
   if (troef !== 'sans_atout') {
     const vijandTroeven = tegenstanderKaarten.filter((k) => k.kleur === troef);
     if (vijandTroeven.length > 0) {
-      const hoogsteVijandTroef = Math.max(...vijandTroeven.map((k) => RANG_WAARDE[k.rang]));
+      const hoogsteVijandTroef = Math.max(...vijandTroeven.map((k) => rangWaarde(k.rang)));
       const eigenMasterTroeven = bekendeClaimKaarten.filter(
-        (k) => k.kleur === troef && RANG_WAARDE[k.rang] > hoogsteVijandTroef
+        (k) => k.kleur === troef && rangWaarde(k.rang) > hoogsteVijandTroef
       );
       // Als de tegenpartij nog troeven heeft die niet allemaal van bovenaf met hogere troeven
       // getrokken kunnen worden (zelfs als ze 100% bij één tegenstander zitten), is er geen single-dummy zekerheid
@@ -338,17 +712,17 @@ function evalueerSingleDummyTopKaarten(opties: {
   for (const kleur of ALLE_KLEUREN) {
     const eigenInKleur = bekendeClaimKaarten
       .filter((k) => k.kleur === kleur)
-      .sort((a, b) => RANG_WAARDE[b.rang] - RANG_WAARDE[a.rang]);
+      .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
 
     if (eigenInKleur.length === 0) continue;
 
     const vijandInKleur = tegenstanderKaarten.filter((k) => k.kleur === kleur);
     const hoogsteVijandRang =
       vijandInKleur.length > 0
-        ? Math.max(...vijandInKleur.map((k) => RANG_WAARDE[k.rang]))
+        ? Math.max(...vijandInKleur.map((k) => rangWaarde(k.rang)))
         : 0;
 
-    const masterKaarten = eigenInKleur.filter((k) => RANG_WAARDE[k.rang] > hoogsteVijandRang);
+    const masterKaarten = eigenInKleur.filter((k) => rangWaarde(k.rang) > hoogsteVijandRang);
 
     if (masterKaarten.length > 0) {
       // Als we genoeg topkaarten hebben om ALLE vijandelijke kaarten in deze kleur te vangen

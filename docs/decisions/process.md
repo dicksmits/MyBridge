@@ -189,5 +189,11 @@ Status: actief
 Bron: sessie 188
 Besluit: Conform Grondregel B6 zijn verouderde UI-assertions in `test/biddingTrace.test.ts`, `test/json-bidding-phase4.test.tsx`, `test/analyse-screen-ui.test.tsx` en `test/analyse-ux-dds.test.tsx` bewust bijgewerkt naar Opdracht 188.
 Reden: deze oudere tests controleerden op `laatste-bod-regel-badge` op een niet-gealerteerd bod en trace-weergave zonder de dubbele developer-gate.
+
+### PRC-S190-1
+Status: actief
+Bron: sessie 190
+Besluit: Conform Grondregel B6 zijn in `test/claimArbiterLoop.test.ts` twee aanpassingen expliciet doorgevoerd nadat de exacte DDS aantoonde dat Noord-Zuid op Board 4 Moment 1 dubbeldummy zelfs alle 10 slagen kunnen winnen (en op Moment 2 alle 6 slagen, via introeven van `♥J` en inhalen van `♠` om `♦8` op `♥8`/`♥T` weg te gooien): `normaliseerRang` voor PBN `'T'` vs `Rang.Tien`, en `ddsGarandeertSlagen >= 9` / `>= 5` op Moment 1/2 met de te-hoge-claimtest verplaatst naar Moment 2 met Oost aan slag.
+Reden: de oorspronkelijke testveronderstelling dat `♦8` onvermijdelijk verliest bleek dubbeldummy onjuist.
 <!-- END GENERATED DECISIONS -->
 

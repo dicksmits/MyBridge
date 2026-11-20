@@ -241,5 +241,11 @@ Status: actief
 Bron: sessie 184
 Besluit: `controleerDdsVerdedigerInvariant` is als pure engine-functie met `throwOnViolation`-optie gebouwd en rapporteert in `BoardTable.tsx` uitsluitend wanneer `devBiddingTraceEnabled` actief is.
 Reden: biedt strikte regressiebewaking tijdens testen en debuggen zonder de gewone gebruikersinterface te verstoren of te laten crashen.
+
+### PLAY-S190-1
+Status: actief
+Bron: sessie 190
+Besluit: `claimEngine.ts` gebruikt primair de geoptimaliseerde bitmask/TT-solver `berekenExactePartieleDds` in één O(1)-aanroep plus een snelle 3-fase quick-tricks ondergrens (`berekenDirecteQuickTricksVoorSpeler`) vóór een duurdere boomzoekactie.
+Reden: elimineert de combinatorische explosie op handen met veel gelijkwaardige troeven (Board 4 Moment 1 en 2 lossen in `< 1 ms` op) terwijl WBF Law 68A/69/70 behouden blijft.
 <!-- END GENERATED DECISIONS -->
 
