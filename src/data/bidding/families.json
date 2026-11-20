@@ -516,5 +516,20 @@
     "beschrijving": "Doublet tegen een vrijwillig bereikt 6- of 7-slem vraagt partner om een ongebruikelijke uitkomst (zijkleur-renonce of sterke A-H kleur)",
     "categorie": "slam",
     "standaardActief": false
+  },
+  {
+    "id": "verdediging-multi-muiderberg",
+    "naam": {
+      "nl": "Verdediging tegen Multi & Muiderberg",
+      "en": "Defense against Multi & Muiderberg",
+      "fr": "Défense contre Multi & Muiderberg"
+    },
+    "beschrijving": {
+      "nl": "Officiële NBB-verdediging (Biedermeijer Rood 3) tegen Multi 2♦ (dubbelzinnig doublet 13–15 bal of 19+, 2SA MF relay, 2♥/2♠ goede 5+ kaart, 3-niveau invites, 4e hand & uitpasdoublet) en Muiderberg 2♥/2♠ (informatiedoublet, 2SA/3SA met stop, 3-niveau volgbod en MF cue-bod)",
+      "en": "Official NBB defense (Biedermeijer Red 3) against Multi 2♦ (two-way double 13–15 bal or 19+, 2NT GF relay, 2♥/2♠ good 5+ card, 3-level invites, 4th-seat & reopening double) and Muiderberg 2♥/2♠ (takeout double, 2NT/3NT with stopper, 3-level overcall and GF cue-bid)",
+      "fr": "Défense officielle NBB (Biedermeijer Rouge 3) contre 2♦ Multi (contre ambigu 13–15 rég ou 19+, relais 2SA FM, 2♥/2♠ bonne 5e+, propositions au palier de 3, contre en 4e et réveil) et 2♥/2♠ Muiderberg (contre d'appel, 2SA/3SA avec arrêt, intervention au palier de 3 et cue-bid FM)"
+    },
+    "categorie": "overcalls",
+    "standaardActief": false
   }
 ]

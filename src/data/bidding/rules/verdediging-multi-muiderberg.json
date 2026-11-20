@@ -1,0 +1,1730 @@
+[
+  {
+    "id": "vmm-multi-direct-3sa",
+    "naam": {
+      "nl": "3SA over Multi 2♦ (Dichte lage kleur + stops)",
+      "en": "3NT over Multi 2♦ (Solid minor + stoppers)",
+      "fr": "3SA sur 2♦ Multi (Mineure affranchie + arrêts)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 13, "max": 21 },
+      "anyOf": [
+        {
+          "kleurLengte": { "klaveren": { "min": 6 } },
+          "honourKwaliteit": { "klaveren": { "minHonneurs": 3 } },
+          "stopperInKleur": { "harten": true, "schoppen": true }
+        },
+        {
+          "kleurLengte": { "klaveren": { "min": 6 } },
+          "honourKwaliteit": { "klaveren": { "minHonneurs": 3 } },
+          "stopperInKleur": { "ruiten": true, "schoppen": true }
+        },
+        {
+          "kleurLengte": { "klaveren": { "min": 6 } },
+          "honourKwaliteit": { "klaveren": { "minHonneurs": 3 } },
+          "stopperInKleur": { "ruiten": true, "harten": true }
+        },
+        {
+          "kleurLengte": { "ruiten": { "min": 6 } },
+          "honourKwaliteit": { "ruiten": { "minHonneurs": 3 } },
+          "stopperInKleur": { "harten": true, "schoppen": true }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Om te spelen tegen Multi 2♦: 6+ dichte lage kleur (♣ of ♦) met minstens twee zijkleuren gestopt",
+      "en": "To play over Multi 2♦: 6+ solid minor suit (♣ or ♦) with at least two side suits stopped",
+      "fr": "Pour jouer sur 2♦ Multi : 6+ cartes en mineure solide (♣ ou ♦) avec au moins deux couleurs secondaires arrêtées"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-2sa",
+    "naam": {
+      "nl": "2SA over Multi 2♦ (16–18 HCP gebalanceerd)",
+      "en": "2NT over Multi 2♦ (16–18 HCP balanced)",
+      "fr": "2SA sur 2♦ Multi (16–18 H régulier)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "16–18 HCP, (semi-)gebalanceerde hand direct over Multi 2♦ (met Niemeijer/Stayman 3♣-vervolg)",
+      "en": "16–18 HCP, (semi-)balanced hand directly over Multi 2♦ (with Niemeijer/Stayman 3♣ continuation)",
+      "fr": "16–18 H, main (semi-)régulière directement sur 2♦ Multi (avec suite Stayman/Niemeijer à 3♣)"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-3h",
+    "naam": {
+      "nl": "3♥ over Multi 2♦ (6+ ♥, 15–18 HCP invite manche)",
+      "en": "3♥ over Multi 2♦ (6+ ♥, 15–18 HCP game invite)",
+      "fr": "3♥ sur 2♦ Multi (6+ ♥, 15–18 H proposition de manche)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 15, "max": 18 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Goede 6-kaart ♥ en 15–18 HCP direct over Multi 2♦: inviterend voor de manche (4♥)",
+      "en": "Good 6-card ♥ suit and 15–18 HCP directly over Multi 2♦: invitational to game (4♥)",
+      "fr": "Bonne couleur 6e à ♥ et 15–18 H directement sur 2♦ Multi : propositionnel pour la manche (4♥)"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-3s",
+    "naam": {
+      "nl": "3♠ over Multi 2♦ (6+ ♠, 15–18 HCP invite manche)",
+      "en": "3♠ over Multi 2♦ (6+ ♠, 15–18 HCP game invite)",
+      "fr": "3♠ sur 2♦ Multi (6+ ♠, 15–18 H proposition de manche)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 15, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Goede 6-kaart ♠ en 15–18 HCP direct over Multi 2♦: inviterend voor de manche (4♠)",
+      "en": "Good 6-card ♠ suit and 15–18 HCP directly over Multi 2♦: invitational to game (4♠)",
+      "fr": "Bonne couleur 6e à ♠ et 15–18 H directement sur 2♦ Multi : propositionnel pour la manche (4♠)"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-3c",
+    "naam": {
+      "nl": "3♣ over Multi 2♦ (6+ ♣, 15–18 HCP invite 3SA)",
+      "en": "3♣ over Multi 2♦ (6+ ♣, 15–18 HCP 3NT invite)",
+      "fr": "3♣ sur 2♦ Multi (6+ ♣, 15–18 H proposition de 3SA)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 15, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "3C",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Goede 6-kaart ♣ en 15–18 HCP direct over Multi 2♦: inviterend voor 3SA",
+      "en": "Good 6-card ♣ suit and 15–18 HCP directly over Multi 2♦: invitational to 3NT",
+      "fr": "Bonne couleur 6e à ♣ et 15–18 H directement sur 2♦ Multi : propositionnel pour 3SA"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-3d",
+    "naam": {
+      "nl": "3♦ over Multi 2♦ (6+ ♦, 15–18 HCP invite 3SA)",
+      "en": "3♦ over Multi 2♦ (6+ ♦, 15–18 HCP 3NT invite)",
+      "fr": "3♦ sur 2♦ Multi (6+ ♦, 15–18 H proposition de 3SA)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 15, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Natuurlijke 6-kaart ♦ en 15–18 HCP direct over Multi 2♦: inviterend voor 3SA",
+      "en": "Natural 6-card ♦ suit and 15–18 HCP directly over Multi 2♦: invitational to 3NT",
+      "fr": "Couleur naturelle 6e à ♦ et 15–18 H directement sur 2♦ Multi : propositionnel pour 3SA"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-2h",
+    "naam": {
+      "nl": "2♥ over Multi 2♦ (Goede 5+ ♥, 12–15 HCP)",
+      "en": "2♥ over Multi 2♦ (Good 5+ ♥, 12–15 HCP)",
+      "fr": "2♥ sur 2♦ Multi (Bonne 5+ ♥, 12–15 H)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Goede 5+ kaart ♥ (minstens 2 honneurs) en 12–15 HCP direct over Multi 2♦ (geen mottige 5-kaart)",
+      "en": "Good 5+ card ♥ suit (at least 2 honours) and 12–15 HCP directly over Multi 2♦ (no ragged 5-card suit)",
+      "fr": "Bonne couleur 5e+ à ♥ (au moins 2 honneurs) et 12–15 H directement sur 2♦ Multi (pas de 5e médiocre)"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-2s",
+    "naam": {
+      "nl": "2♠ over Multi 2♦ (Goede 5+ ♠, 12–15 HCP)",
+      "en": "2♠ over Multi 2♦ (Good 5+ ♠, 12–15 HCP)",
+      "fr": "2♠ sur 2♦ Multi (Bonne 5+ ♠, 12–15 H)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Goede 5+ kaart ♠ (minstens 2 honneurs) en 12–15 HCP direct over Multi 2♦ (geen mottige 5-kaart)",
+      "en": "Good 5+ card ♠ suit (at least 2 honours) and 12–15 HCP directly over Multi 2♦ (no ragged 5-card suit)",
+      "fr": "Bonne couleur 5e+ à ♠ (au moins 2 honneurs) et 12–15 H directement sur 2♦ Multi (pas de 5e médiocre)"
+    }
+  },
+  {
+    "id": "vmm-multi-direct-x",
+    "naam": {
+      "nl": "Doublet op Multi 2♦ (13–15 gebalanceerd of 19+ sterk)",
+      "en": "Double of Multi 2♦ (13–15 balanced or 19+ strong)",
+      "fr": "Contre sur 2♦ Multi (13–15 régulier ou 19+ fort)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "anyOf": [
+        {
+          "hcp": { "min": 13, "max": 15 },
+          "verdeling": ["4333", "4432", "5332"]
+        },
+        {
+          "hcp": { "min": 13, "max": 15 },
+          "kleurLengte": { "ruiten": { "max": 2 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } }
+        },
+        {
+          "hcp": { "min": 19, "max": 37 }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)$"
+    },
+    "bod": "X",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "Dubbelzinnig doublet op Multi 2♦ (Alert): (a) 13–15 HCP (meestal) gebalanceerd (past na enkelvoudig antwoord) of (b) 19+ HCP elke verdeling (herbiedt na antwoord)",
+      "en": "Two-way double of Multi 2♦ (Alert): (a) 13–15 HCP (mostly) balanced (passes simple suit response) or (b) 19+ HCP any distribution (rebids over response)",
+      "fr": "Contre bicolore/ambigu sur 2♦ Multi (Alerte) : (a) 13–15 H (souvent) régulier (passe sur réponse simple) ou (b) 19+ H toute distribution (reparle sur la réponse)"
+    }
+  },
+  {
+    "id": "vmm-multi-antw-x-2sa-relay",
+    "naam": {
+      "nl": "2SA Relay op Doublet tegen Multi 2♦ (12+ HCP MF)",
+      "en": "2NT Relay over Double of Multi 2♦ (12+ HCP GF)",
+      "fr": "Relais 2SA sur Contre de 2♦ Multi (12+ H FM)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Mancheforcing relay (12+ HCP, Alert) na doublet op Multi 2♦: vraagt doubleerder zijn 4-kaarten van onderaf te bieden",
+      "en": "Game-forcing relay (12+ HCP, Alert) after double of Multi 2♦: asks doubler to bid 4-card suits up the line",
+      "fr": "Relais forcing de manche (12+ H, Alerte) après contre sur 2♦ Multi : demande au contreur de nommer ses couleurs 4e en économique"
+    }
+  },
+  {
+    "id": "vmm-multi-antw-x-3h-inv",
+    "naam": {
+      "nl": "3♥ Inviterend op Doublet tegen Multi 2♦ (9–11 HCP, 4+ ♥)",
+      "en": "3♥ Invitational over Double of Multi 2♦ (9–11 HCP, 4+ ♥)",
+      "fr": "3♥ Propositionnel sur Contre de 2♦ Multi (9–11 H, 4+ ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Inviterend antwoord (9–11 HCP, 4+ kaart ♥) op het doublet tegen Multi 2♦",
+      "en": "Invitational response (9–11 HCP, 4+ card ♥) to the double of Multi 2♦",
+      "fr": "Réponse propositionnelle (9–11 H, 4+ cartes à ♥) sur le contre de 2♦ Multi"
+    }
+  },
+  {
+    "id": "vmm-multi-antw-x-3s-inv",
+    "naam": {
+      "nl": "3♠ Inviterend op Doublet tegen Multi 2♦ (9–11 HCP, 4+ ♠)",
+      "en": "3♠ Invitational over Double of Multi 2♦ (9–11 HCP, 4+ ♠)",
+      "fr": "3♠ Propositionnel sur Contre de 2♦ Multi (9–11 H, 4+ ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Inviterend antwoord (9–11 HCP, 4+ kaart ♠) op het doublet tegen Multi 2♦",
+      "en": "Invitational response (9–11 HCP, 4+ card ♠) to the double of Multi 2♦",
+      "fr": "Réponse propositionnelle (9–11 H, 4+ cartes à ♠) sur le contre de 2♦ Multi"
+    }
+  },
+  {
+    "id": "vmm-multi-antw-x-2h",
+    "naam": {
+      "nl": "2♥ Natuurlijk op Doublet tegen Multi 2♦ (0–8 HCP, 4+ ♥)",
+      "en": "2♥ Natural over Double of Multi 2♦ (0–8 HCP, 4+ ♥)",
+      "fr": "2♥ Naturel sur Contre de 2♦ Multi (0–8 H, 4+ ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk antwoord (0–8 HCP, 4+ kaart ♥) op het doublet tegen Multi 2♦; doubleerder met 13–15 HCP past",
+      "en": "Natural response (0–8 HCP, 4+ card ♥) to the double of Multi 2♦; doubler with 13–15 HCP passes",
+      "fr": "Réponse naturelle (0–8 H, 4+ cartes à ♥) sur le contre de 2♦ Multi ; le contreur de 13–15 H passe"
+    }
+  },
+  {
+    "id": "vmm-multi-antw-x-2s",
+    "naam": {
+      "nl": "2♠ Natuurlijk op Doublet tegen Multi 2♦ (0–8 HCP, 4+ ♠)",
+      "en": "2♠ Natural over Double of Multi 2♦ (0–8 HCP, 4+ ♠)",
+      "fr": "2♠ Naturel sur Contre de 2♦ Multi (0–8 H, 4+ ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk antwoord (0–8 HCP, 4+ kaart ♠) op het doublet tegen Multi 2♦; doubleerder met 13–15 HCP past",
+      "en": "Natural response (0–8 HCP, 4+ card ♠) to the double of Multi 2♦; doubler with 13–15 HCP passes",
+      "fr": "Réponse naturelle (0–8 H, 4+ cartes à ♠) sur le contre de 2♦ Multi ; le contreur de 13–15 H passe"
+    }
+  },
+  {
+    "id": "vmm-multi-antw-x-3c",
+    "naam": {
+      "nl": "3♣ Natuurlijk op Doublet tegen Multi 2♦ (0–11 HCP, 4+ ♣)",
+      "en": "3♣ Natural over Double of Multi 2♦ (0–11 HCP, 4+ ♣)",
+      "fr": "3♣ Naturel sur Contre de 2♦ Multi (0–11 H, 4+ ♣)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♣-antwoord (0–11 HCP, geen 4-kaart hoog) op het doublet tegen Multi 2♦",
+      "en": "Natural 3♣ response (0–11 HCP, no 4-card major) to the double of Multi 2♦",
+      "fr": "Réponse naturelle à 3♣ (0–11 H, sans majeure 4e) sur le contre de 2♦ Multi"
+    }
+  },
+  {
+    "id": "vmm-multi-antw-x-3d",
+    "naam": {
+      "nl": "3♦ Natuurlijk op Doublet tegen Multi 2♦ (0–11 HCP, 4+ ♦)",
+      "en": "3♦ Natural over Double of Multi 2♦ (0–11 HCP, 4+ ♦)",
+      "fr": "3♦ Naturel sur Contre de 2♦ Multi (0–11 H, 4+ ♦)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 111,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": {
+        "ruiten": { "min": 4 },
+        "klaveren": { "max": 3 },
+        "harten": { "max": 3 },
+        "schoppen": { "max": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♦-antwoord (0–11 HCP, 4+ ♦ zonder andere 4-kaart) op het doublet tegen Multi 2♦",
+      "en": "Natural 3♦ response (0–11 HCP, 4+ ♦ without another 4-card suit) to the double of Multi 2♦",
+      "fr": "Réponse naturelle à 3♦ (0–11 H, 4+ ♦ sans autre couleur 4e) sur le contre de 2♦ Multi"
+    }
+  },
+  {
+    "id": "vmm-multi-x-2sa-rebid-3c",
+    "naam": {
+      "nl": "3♣ op 2SA-relay (4+ ♣ van onderaf)",
+      "en": "3♣ over 2NT relay (4+ ♣ up the line)",
+      "fr": "3♣ sur relais 2SA (4+ ♣ en économique)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2SA-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Doubleerder toont na 2SA-relay zijn laagste 4-kaart van onderaf: 4+ kaart ♣",
+      "en": "Doubler bids lowest 4-card suit up the line after 2NT relay: 4+ card ♣",
+      "fr": "Le contreur nomme sa couleur 4e la plus économique après le relais 2SA : 4+ cartes à ♣"
+    }
+  },
+  {
+    "id": "vmm-multi-x-2sa-rebid-3d",
+    "naam": {
+      "nl": "3♦ op 2SA-relay (4+ ♦ van onderaf, geen 4♣)",
+      "en": "3♦ over 2NT relay (4+ ♦ up the line, no 4♣)",
+      "fr": "3♦ sur relais 2SA (4+ ♦ en économique, sans 4♣)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2SA-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Doubleerder toont na 2SA-relay zijn laagste 4-kaart van onderaf: 4+ kaart ♦ (geen 4-kaart ♣)",
+      "en": "Doubler bids lowest 4-card suit up the line after 2NT relay: 4+ card ♦ (no 4-card ♣)",
+      "fr": "Le contreur nomme sa couleur 4e la plus économique après le relais 2SA : 4+ cartes à ♦ (sans 4♣)"
+    }
+  },
+  {
+    "id": "vmm-multi-x-2sa-rebid-3h",
+    "naam": {
+      "nl": "3♥ op 2SA-relay (4+ ♥ van onderaf, geen 4♣/4♦)",
+      "en": "3♥ over 2NT relay (4+ ♥ up the line, no 4♣/4♦)",
+      "fr": "3♥ sur relais 2SA (4+ ♥ en économique, sans 4♣/4♦)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 }, "klaveren": { "max": 3 }, "ruiten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2SA-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Doubleerder toont na 2SA-relay zijn laagste 4-kaart van onderaf: 4+ kaart ♥ (geen 4-kaart ♣/♦)",
+      "en": "Doubler bids lowest 4-card suit up the line after 2NT relay: 4+ card ♥ (no 4-card ♣/♦)",
+      "fr": "Le contreur nomme sa couleur 4e la plus économique après le relais 2SA : 4+ cartes à ♥ (sans 4♣/4♦)"
+    }
+  },
+  {
+    "id": "vmm-multi-x-2sa-rebid-3s",
+    "naam": {
+      "nl": "3♠ op 2SA-relay (4+ ♠ van onderaf, geen 4♣/4♦/4♥)",
+      "en": "3♠ over 2NT relay (4+ ♠ up the line, no 4♣/4♦/4♥)",
+      "fr": "3♠ sur relais 2SA (4+ ♠ en économique, sans 4♣/4♦/4♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": {
+        "schoppen": { "min": 4 },
+        "klaveren": { "max": 3 },
+        "ruiten": { "max": 3 },
+        "harten": { "max": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2SA-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Doubleerder toont na 2SA-relay zijn enige 4-kaart van onderaf: 4+ kaart ♠",
+      "en": "Doubler bids only 4-card suit up the line after 2NT relay: 4+ card ♠",
+      "fr": "Le contreur nomme sa seule couleur 4e après le relais 2SA : 4+ cartes à ♠"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-pas-13-15",
+    "naam": {
+      "nl": "Pas van Doubleerder (Variant a: 13–15 HCP gebalanceerd)",
+      "en": "Pass by Doubler (Variant a: 13–15 HCP balanced)",
+      "fr": "Passe du Contreur (Variante a : 13–15 H régulier)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 13, "max": 15 },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-(2H|2S|3C|3R|3D)-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Doubleerder met 13–15 HCP (Variant a) past op het enkelvoudige kleurantwoord van partner",
+      "en": "Doubler with 13–15 HCP (Variant a) passes partner's simple suit response",
+      "fr": "Le contreur avec 13–15 H (Variante a) passe sur la réponse simple à la couleur du partenaire"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-steun-h",
+    "naam": {
+      "nl": "4♥ Herbieding Doubleerder (Variant b: 19+ HCP met ♥-fit)",
+      "en": "4♥ Rebid by Doubler (Variant b: 19+ HCP with ♥ fit)",
+      "fr": "Redemande 4♥ du Contreur (Variante b : 19+ H avec fit ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2H-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Doubleerder met 19+ HCP (Variant b) en 4+ kaart ♥-steun verhoogt partners 2♥ naar 4♥",
+      "en": "Doubler with 19+ HCP (Variant b) and 4+ card ♥ support raises partner's 2♥ to 4♥",
+      "fr": "Le contreur avec 19+ H (Variante b) et 4+ cartes de soutien ♥ soutient 2♥ à 4♥"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-steun-s",
+    "naam": {
+      "nl": "4♠ Herbieding Doubleerder (Variant b: 19+ HCP met ♠-fit)",
+      "en": "4♠ Rebid by Doubler (Variant b: 19+ HCP with ♠ fit)",
+      "fr": "Redemande 4♠ du Contreur (Variante b : 19+ H avec fit ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2S-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Doubleerder met 19+ HCP (Variant b) en 4+ kaart ♠-steun verhoogt partners 2♠ naar 4♠",
+      "en": "Doubler with 19+ HCP (Variant b) and 4+ card ♠ support raises partner's 2♠ to 4♠",
+      "fr": "Le contreur avec 19+ H (Variante b) et 4+ cartes de soutien ♠ soutient 2♠ à 4♠"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-eigen-3h",
+    "naam": {
+      "nl": "3♥ Herbieding Doubleerder (Variant b: 19+ HCP met 5+ ♥)",
+      "en": "3♥ Rebid by Doubler (Variant b: 19+ HCP with 5+ ♥)",
+      "fr": "Redemande 3♥ du Contreur (Variante b : 19+ H avec 5+ ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2S-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "Doubleerder herbiedt eigen 5+ kaart ♥ om 19+ HCP (Variant b) te tonen na partners 2♠",
+      "en": "Doubler rebids own 5+ card ♥ suit to show 19+ HCP (Variant b) over partner's 2♠",
+      "fr": "Le contreur nomme sa propre couleur 5e+ à ♥ pour montrer 19+ H (Variante b) sur 2♠ du partenaire"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-eigen-3s",
+    "naam": {
+      "nl": "3♠ Herbieding Doubleerder (Variant b: 19+ HCP met 5+ ♠)",
+      "en": "3♠ Rebid by Doubler (Variant b: 19+ HCP with 5+ ♠)",
+      "fr": "Redemande 3♠ du Contreur (Variante b : 19+ H avec 5+ ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-2H-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "Doubleerder herbiedt eigen 5+ kaart ♠ om 19+ HCP (Variant b) te tonen na partners 2♥",
+      "en": "Doubler rebids own 5+ card ♠ suit to show 19+ HCP (Variant b) over partner's 2♥",
+      "fr": "Le contreur nomme sa propre couleur 5e+ à ♠ pour montrer 19+ H (Variante b) sur 2♥ du partenaire"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-eigen-3c",
+    "naam": {
+      "nl": "3♣ Herbieding Doubleerder (Variant b: 19+ HCP met 5+ ♣)",
+      "en": "3♣ Rebid by Doubler (Variant b: 19+ HCP with 5+ ♣)",
+      "fr": "Redemande 3♣ du Contreur (Variante b : 19+ H avec 5+ ♣)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-(2H|2S)-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "Doubleerder herbiedt eigen 5+ kaart ♣ om 19+ HCP (Variant b) te tonen",
+      "en": "Doubler rebids own 5+ card ♣ suit to show 19+ HCP (Variant b)",
+      "fr": "Le contreur nomme sa propre couleur 5e+ à ♣ pour montrer 19+ H (Variante b)"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-eigen-3d",
+    "naam": {
+      "nl": "3♦ Herbieding Doubleerder (Variant b: 19+ HCP met 5+ ♦)",
+      "en": "3♦ Rebid by Doubler (Variant b: 19+ HCP with 5+ ♦)",
+      "fr": "Redemande 3♦ du Contreur (Variante b : 19+ H avec 5+ ♦)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-(2H|2S)-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "Doubleerder herbiedt eigen 5+ kaart ♦ om 19+ HCP (Variant b) te tonen",
+      "en": "Doubler rebids own 5+ card ♦ suit to show 19+ HCP (Variant b)",
+      "fr": "Le contreur nomme sa propre couleur 5e+ à ♦ pour montrer 19+ H (Variante b)"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-2sa",
+    "naam": {
+      "nl": "2SA Herbieding Doubleerder (Variant b: 19–21 HCP gebalanceerd)",
+      "en": "2NT Rebid by Doubler (Variant b: 19–21 HCP balanced)",
+      "fr": "Redemande 2SA du Contreur (Variante b : 19–21 H régulier)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 111,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 19, "max": 21 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-(2H|2S)-PAS$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Doubleerder herbiedt 2SA met 19–21 HCP gebalanceerd na partners 2♥/2♠",
+      "en": "Doubler rebids 2NT with 19–21 HCP balanced over partner's 2♥/2♠",
+      "fr": "Le contreur redemande 2SA avec 19–21 H régulier sur 2♥/2♠ du partenaire"
+    }
+  },
+  {
+    "id": "vmm-multi-rebid-x-19plus-3sa",
+    "naam": {
+      "nl": "3SA Herbieding Doubleerder (Variant b: 22+ HCP gebalanceerd)",
+      "en": "3NT Rebid by Doubler (Variant b: 22+ HCP balanced)",
+      "fr": "Redemande 3SA du Contreur (Variante b : 22+ H régulier)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 111,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 22, "max": 37 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-X-PAS-(2H|2S|3C|3R|3D)-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Doubleerder herbiedt 3SA met 22+ HCP gebalanceerd na partners enkelvoudig antwoord",
+      "en": "Doubler rebids 3NT with 22+ HCP balanced over partner's simple response",
+      "fr": "Le contreur redemande 3SA avec 22+ H régulier sur la réponse simple du partenaire"
+    }
+  },
+  {
+    "id": "vmm-multi-4e-hand-x-na-2h",
+    "naam": {
+      "nl": "Informatiedoublet in 4e hand na 2♦ – pas – 2♥ (korte ♥)",
+      "en": "Takeout Double in 4th seat after 2♦ – pass – 2♥ (short ♥)",
+      "fr": "Contre d'appel en 4e position après 2♦ – passe – 2♥ (court à ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2H$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Informatiedoublet in 4e hand na 2♦ (Multi) – pas – 2♥: korte ♥ en steun voor de overige kleuren (uitgaande van zwakke 2♥ bij openaar)",
+      "en": "Takeout double in 4th seat after 2♦ (Multi) – pass – 2♥: short ♥ and support for the other suits (assuming weak 2♥ with opener)",
+      "fr": "Contre d'appel en 4e position après 2♦ (Multi) – passe – 2♥ : court à ♥ et soutien pour les autres couleurs (supposant un 2♥ faible chez l'ouvreur)"
+    }
+  },
+  {
+    "id": "vmm-multi-4e-hand-x-na-2s",
+    "naam": {
+      "nl": "Informatiedoublet in 4e hand na 2♦ – pas – 2♠ (korte ♠)",
+      "en": "Takeout Double in 4th seat after 2♦ – pass – 2♠ (short ♠)",
+      "fr": "Contre d'appel en 4e position après 2♦ – passe – 2♠ (court à ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 18 },
+      "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2S$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Informatiedoublet in 4e hand na 2♦ (Multi) – pas – 2♠: korte ♠ en steun voor de overige kleuren",
+      "en": "Takeout double in 4th seat after 2♦ (Multi) – pass – 2♠: short ♠ and support for the other suits",
+      "fr": "Contre d'appel en 4e position après 2♦ (Multi) – passe – 2♠ : court à ♠ et soutien pour les autres couleurs"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-x-na-2h",
+    "naam": {
+      "nl": "Heropeningsdoublet in uitpaspositie na 2♦ – pas – 2♥ – pas – pas",
+      "en": "Reopening Double in pass-out seat after 2♦ – pass – 2♥ – pass – pass",
+      "fr": "Contre de réveil après 2♦ – passe – 2♥ – passe – passe"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2H-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Heropeningsdoublet in uitpaspositie (vanaf 10–12 HCP met korte ♥) na 2♦ – pas – 2♥ – pas – pas; partner kan met ♥-lengte passen voor straf",
+      "en": "Reopening double in balancing seat (from 10–12 HCP with short ♥) after 2♦ – pass – 2♥ – pass – pass; partner may pass for penalty with ♥ length",
+      "fr": "Contre de réveil (dès 10–12 H avec courte à ♥) après 2♦ – passe – 2♥ – passe – passe ; le partenaire peut passer punitif avec du ♥"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-x-na-2s",
+    "naam": {
+      "nl": "Heropeningsdoublet in uitpaspositie na 2♦ – pas – 2♠ – pas – pas",
+      "en": "Reopening Double in pass-out seat after 2♦ – pass – 2♠ – pass – pass",
+      "fr": "Contre de réveil après 2♦ – passe – 2♠ – passe – passe"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2S-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Heropeningsdoublet in uitpaspositie (vanaf 10–12 HCP met korte ♠) na 2♦ – pas – 2♠ – pas – pas; partner kan met ♠-lengte passen voor straf",
+      "en": "Reopening double in balancing seat (from 10–12 HCP with short ♠) after 2♦ – pass – 2♠ – pass – pass; partner may pass for penalty with ♠ length",
+      "fr": "Contre de réveil (dès 10–12 H avec courte à ♠) après 2♦ – passe – 2♠ – passe – passe ; le partenaire peut passer punitif avec du ♠"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-strafpas-2h",
+    "naam": {
+      "nl": "Strafpas op Heropeningsdoublet na 2♦ – pas – 2♥",
+      "en": "Penalty Pass of Reopening Double after 2♦ – pass – 2♥",
+      "fr": "Passe punitif sur Contre de réveil après 2♦ – passe – 2♥"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2H-PAS-PAS-X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Partner zet het heropeningsdoublet op 2♥ om in straf door te passen met sterke eigen ♥-lengte",
+      "en": "Partner converts the reopening double of 2♥ into penalty by passing with strong ♥ length",
+      "fr": "Le partenaire transforme le contre de réveil sur 2♥ en contre punitif en passant avec une forte longueur à ♥"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-strafpas-2s",
+    "naam": {
+      "nl": "Strafpas op Heropeningsdoublet na 2♦ – pas – 2♠",
+      "en": "Penalty Pass of Reopening Double after 2♦ – pass – 2♠",
+      "fr": "Passe punitif sur Contre de réveil après 2♦ – passe – 2♠"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2S-PAS-PAS-X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Partner zet het heropeningsdoublet op 2♠ om in straf door te passen met sterke eigen ♠-lengte",
+      "en": "Partner converts the reopening double of 2♠ into penalty by passing with strong ♠ length",
+      "fr": "Le partenaire transforme le contre de réveil sur 2♠ en contre punitif en passant avec une forte longueur à ♠"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-antw-2s-na-2h",
+    "naam": {
+      "nl": "2♠ op 4e-hand/Uitpas-Doublet na 2♦ – pas – 2♥",
+      "en": "2♠ over 4th-seat/Reopening Double after 2♦ – pass – 2♥",
+      "fr": "2♠ sur Contre en 4e/réveil après 2♦ – passe – 2♥"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2H(-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 2♠-antwoord (4+ kaart ♠, 0–10 HCP) op het informatiedoublet na 2♦ – pas – 2♥",
+      "en": "Natural 2♠ response (4+ card ♠, 0–10 HCP) to the takeout double after 2♦ – pass – 2♥",
+      "fr": "Réponse naturelle à 2♠ (4+ cartes à ♠, 0–10 H) sur le contre d'appel après 2♦ – passe – 2♥"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-antw-2h-na-2s",
+    "naam": {
+      "nl": "3♥ op 4e-hand/Uitpas-Doublet na 2♦ – pas – 2♠",
+      "en": "3♥ over 4th-seat/Reopening Double after 2♦ – pass – 2♠",
+      "fr": "3♥ sur Contre en 4e/réveil après 2♦ – passe – 2♠"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2S(-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♥-antwoord (4+ kaart ♥, 0–10 HCP) op het informatiedoublet na 2♦ – pas – 2♠",
+      "en": "Natural 3♥ response (4+ card ♥, 0–10 HCP) to the takeout double after 2♦ – pass – 2♠",
+      "fr": "Réponse naturelle à 3♥ (4+ cartes à ♥, 0–10 H) sur le contre d'appel après 2♦ – passe – 2♠"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-antw-3c",
+    "naam": {
+      "nl": "3♣ op 4e-hand/Uitpas-Doublet na Multi 2♦",
+      "en": "3♣ over 4th-seat/Reopening Double after Multi 2♦",
+      "fr": "3♣ sur Contre en 4e/réveil après 2♦ Multi"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2[HS](-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♣-antwoord (4+ kaart ♣, 0–10 HCP) op het informatiedoublet in 4e hand of uitpaspositie",
+      "en": "Natural 3♣ response (4+ card ♣, 0–10 HCP) to the takeout double in 4th or balancing seat",
+      "fr": "Réponse naturelle à 3♣ (4+ cartes à ♣, 0–10 H) sur le contre d'appel en 4e position ou en réveil"
+    }
+  },
+  {
+    "id": "vmm-multi-uitpas-antw-3d",
+    "naam": {
+      "nl": "3♦ op 4e-hand/Uitpas-Doublet na Multi 2♦",
+      "en": "3♦ over 4th-seat/Reopening Double after Multi 2♦",
+      "fr": "3♦ sur Contre en 4e/réveil après 2♦ Multi"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 111,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D)-PAS-2[HS](-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♦-antwoord (4+ kaart ♦, 0–10 HCP) op het informatiedoublet in 4e hand of uitpaspositie",
+      "en": "Natural 3♦ response (4+ card ♦, 0–10 HCP) to the takeout double in 4th or balancing seat",
+      "fr": "Réponse naturelle à 3♦ (4+ cartes à ♦, 0–10 H) sur le contre d'appel en 4e position ou en réveil"
+    }
+  },
+  {
+    "id": "vmm-muid-3sa-na-2h",
+    "naam": {
+      "nl": "3SA over Muiderberg 2♥ (Lange dichte kleur + ♥-stop)",
+      "en": "3NT over Muiderberg 2♥ (Long solid suit + ♥ stopper)",
+      "fr": "3SA sur 2♥ Muiderberg (Longue couleur solide + arrêt ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 13, "max": 21 },
+      "stopperInKleur": { "harten": true },
+      "anyOf": [
+        {
+          "kleurLengte": { "klaveren": { "min": 6 } },
+          "honourKwaliteit": { "klaveren": { "minHonneurs": 3 } }
+        },
+        {
+          "kleurLengte": { "ruiten": { "min": 6 } },
+          "honourKwaliteit": { "ruiten": { "minHonneurs": 3 } }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Om te spelen tegen Muiderberg 2♥: lange dichte lage kleur (6+ ♣/♦) met stop in de geopende ♥-kleur",
+      "en": "To play over Muiderberg 2♥: long solid minor suit (6+ ♣/♦) with a stopper in the opened ♥ suit",
+      "fr": "Pour jouer sur 2♥ Muiderberg : longue mineure solide (6+ ♣/♦) avec arrêt dans la couleur ♥ ouverte"
+    }
+  },
+  {
+    "id": "vmm-muid-3sa-na-2s",
+    "naam": {
+      "nl": "3SA over Muiderberg 2♠ (Lange dichte kleur + ♠-stop)",
+      "en": "3NT over Muiderberg 2♠ (Long solid suit + ♠ stopper)",
+      "fr": "3SA sur 2♠ Muiderberg (Longue couleur solide + arrêt ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 13, "max": 21 },
+      "stopperInKleur": { "schoppen": true },
+      "anyOf": [
+        {
+          "kleurLengte": { "klaveren": { "min": 6 } },
+          "honourKwaliteit": { "klaveren": { "minHonneurs": 3 } }
+        },
+        {
+          "kleurLengte": { "ruiten": { "min": 6 } },
+          "honourKwaliteit": { "ruiten": { "minHonneurs": 3 } }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS-){0,3}2S(-PAS-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Om te spelen tegen Muiderberg 2♠: lange dichte lage kleur (6+ ♣/♦) met stop in de geopende ♠-kleur",
+      "en": "To play over Muiderberg 2♠: long solid minor suit (6+ ♣/♦) with a stopper in the opened ♠ suit",
+      "fr": "Pour jouer sur 2♠ Muiderberg : longue mineure solide (6+ ♣/♦) avec arrêt dans la couleur ♠ ouverte"
+    }
+  },
+  {
+    "id": "vmm-muid-2sa-na-2h",
+    "naam": {
+      "nl": "2SA over Muiderberg 2♥ (16–18 HCP gebalanceerd met ♥-stop)",
+      "en": "2NT over Muiderberg 2♥ (16–18 HCP balanced with ♥ stopper)",
+      "fr": "2SA sur 2♥ Muiderberg (16–18 H régulier avec arrêt ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "verdeling": ["4333", "4432", "5332"],
+      "stopperInKleur": { "harten": true },
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "16–18 HCP (semi-)gebalanceerd met een stop in ♥ tegen Muiderberg 2♥ (met Niemeijer/Stayman 3♣-vervolg)",
+      "en": "16–18 HCP (semi-)balanced with a ♥ stopper over Muiderberg 2♥ (with Niemeijer/Stayman 3♣ continuation)",
+      "fr": "16–18 H (semi-)régulier avec arrêt ♥ sur 2♥ Muiderberg (avec suite Stayman/Niemeijer à 3♣)"
+    }
+  },
+  {
+    "id": "vmm-muid-2sa-na-2s",
+    "naam": {
+      "nl": "2SA over Muiderberg 2♠ (16–18 HCP gebalanceerd met ♠-stop)",
+      "en": "2NT over Muiderberg 2♠ (16–18 HCP balanced with ♠ stopper)",
+      "fr": "2SA sur 2♠ Muiderberg (16–18 H régulier avec arrêt ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "verdeling": ["4333", "4432", "5332"],
+      "stopperInKleur": { "schoppen": true },
+      "biedverloopPatroon": "^(PAS-){0,3}2S(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "16–18 HCP (semi-)gebalanceerd met een stop in ♠ tegen Muiderberg 2♠ (met Niemeijer/Stayman 3♣-vervolg)",
+      "en": "16–18 HCP (semi-)balanced with a ♠ stopper over Muiderberg 2♠ (with Niemeijer/Stayman 3♣ continuation)",
+      "fr": "16–18 H (semi-)régulier avec arrêt ♠ sur 2♠ Muiderberg (avec suite Stayman/Niemeijer à 3♣)"
+    }
+  },
+  {
+    "id": "vmm-muid-cue-3h-na-2h",
+    "naam": {
+      "nl": "Cue-bod 3♥ over Muiderberg 2♥ (17+ HCP MF, geen 4♠)",
+      "en": "Cue-bid 3♥ over Muiderberg 2♥ (17+ HCP GF, no 4♠)",
+      "fr": "Cue-bid 3♥ sur 2♥ Muiderberg (17+ H FM, sans 4♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Cue-bod 3♥ over Muiderberg 2♥ (Alert): zeer sterke hand (17+ HCP), mancheforcing, zonder 4-kaart ♠ (vraagt o.a. naar ♥-stop voor 3SA)",
+      "en": "Cue-bid 3♥ over Muiderberg 2♥ (Alert): very strong hand (17+ HCP), game-forcing, without 4-card ♠ (asks for ♥ stopper for 3NT)",
+      "fr": "Cue-bid 3♥ sur 2♥ Muiderberg (Alerte) : main très forte (17+ H), forcing de manche, sans 4 cartes à ♠ (demande un arrêt ♥ pour 3SA)"
+    }
+  },
+  {
+    "id": "vmm-muid-cue-3s-na-2s",
+    "naam": {
+      "nl": "Cue-bod 3♠ over Muiderberg 2♠ (17+ HCP MF, geen 4♥)",
+      "en": "Cue-bid 3♠ over Muiderberg 2♠ (17+ HCP GF, no 4♥)",
+      "fr": "Cue-bid 3♠ sur 2♠ Muiderberg (17+ H FM, sans 4♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2S(-PAS-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Cue-bod 3♠ over Muiderberg 2♠ (Alert): zeer sterke hand (17+ HCP), mancheforcing, zonder 4-kaart ♥ (vraagt o.a. naar ♠-stop voor 3SA)",
+      "en": "Cue-bid 3♠ over Muiderberg 2♠ (Alert): very strong hand (17+ HCP), game-forcing, without 4-card ♥ (asks for ♠ stopper for 3NT)",
+      "fr": "Cue-bid 3♠ sur 2♠ Muiderberg (Alerte) : main très forte (17+ H), forcing de manche, sans 4 cartes à ♥ (demande un arrêt ♠ pour 3SA)"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-cue-3sa-na-3h",
+    "naam": {
+      "nl": "3SA op Cue-bod 3♥ (Met ♥-stop)",
+      "en": "3NT over Cue-bid 3♥ (With ♥ stopper)",
+      "fr": "3SA sur Cue-bid 3♥ (Avec arrêt ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "stopperInKleur": { "harten": true },
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?-3H-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Partner biedt 3SA met een stop in ♥ na het mancheforcing cue-bod 3♥ over Muiderberg 2♥",
+      "en": "Partner bids 3NT with a ♥ stopper over the game-forcing 3♥ cue-bid over Muiderberg 2♥",
+      "fr": "Le partenaire annonce 3SA avec un arrêt ♥ sur le cue-bid forcing de manche à 3♥"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-cue-3sa-na-3s",
+    "naam": {
+      "nl": "3SA op Cue-bod 3♠ (Met ♠-stop)",
+      "en": "3NT over Cue-bid 3♠ (With ♠ stopper)",
+      "fr": "3SA sur Cue-bid 3♠ (Avec arrêt ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "stopperInKleur": { "schoppen": true },
+      "biedverloopPatroon": "^(PAS-){0,3}2S(-PAS-PAS)?-3S-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Partner biedt 3SA met een stop in ♠ na het mancheforcing cue-bod 3♠ over Muiderberg 2♠",
+      "en": "Partner bids 3NT with a ♠ stopper over the game-forcing 3♠ cue-bid over Muiderberg 2♠",
+      "fr": "Le partenaire annonce 3SA avec un arrêt ♠ sur le cue-bid forcing de manche à 3♠"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-cue-4c",
+    "naam": {
+      "nl": "4♣ op Cue-bod 3♥/3♠ (Geen stop, 4+ ♣)",
+      "en": "4♣ over Cue-bid 3♥/3♠ (No stopper, 4+ ♣)",
+      "fr": "4♣ sur Cue-bid 3♥/3♠ (Sans arrêt, 4+ ♣)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2H(-PAS-PAS)?-3H|2S(-PAS-PAS)?-3S)-PAS$"
+    },
+    "bod": "4C",
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Partner toont 4+ kaart ♣ op 4-niveau zonder stop voor 3SA na het mancheforcing cue-bod",
+      "en": "Partner shows 4+ card ♣ at the 4-level without a stopper for 3NT after the game-forcing cue-bid",
+      "fr": "Le partenaire montre 4+ cartes à ♣ au palier de 4 sans arrêt pour 3SA après le cue-bid FM"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-cue-4d",
+    "naam": {
+      "nl": "4♦ op Cue-bod 3♥/3♠ (Geen stop, 4+ ♦)",
+      "en": "4♦ over Cue-bid 3♥/3♠ (No stopper, 4+ ♦)",
+      "fr": "4♦ sur Cue-bid 3♥/3♠ (Sans arrêt, 4+ ♦)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 111,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2H(-PAS-PAS)?-3H|2S(-PAS-PAS)?-3S)-PAS$"
+    },
+    "bod": "4D",
+    "forcingStatus": "manche-forcing",
+    "beschrijving": {
+      "nl": "Partner toont 4+ kaart ♦ op 4-niveau zonder stop voor 3SA na het mancheforcing cue-bod",
+      "en": "Partner shows 4+ card ♦ at the 4-level without a stopper for 3NT after the game-forcing cue-bid",
+      "fr": "Le partenaire montre 4+ cartes à ♦ au palier de 4 sans arrêt pour 3SA après le cue-bid FM"
+    }
+  },
+  {
+    "id": "vmm-muid-volgbod-3s-na-2h",
+    "naam": {
+      "nl": "3♠ Volgbod over Muiderberg 2♥ (Goede 6+ ♠, 12–16 HCP NF)",
+      "en": "3♠ Overcall over Muiderberg 2♥ (Good 6+ ♠, 12–16 HCP NF)",
+      "fr": "Intervention 3♠ sur 2♥ Muiderberg (Bonne 6+ ♠, 12–16 H NF)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Gezonde hand (12–16 HCP) met een goede 6+ kaart ♠ over Muiderberg 2♥, niet forcing",
+      "en": "Sound hand (12–16 HCP) with a good 6+ card ♠ suit over Muiderberg 2♥, non-forcing",
+      "fr": "Main saine (12–16 H) avec une bonne couleur 6e+ à ♠ sur 2♥ Muiderberg, non forcing"
+    }
+  },
+  {
+    "id": "vmm-muid-volgbod-3h-na-2s",
+    "naam": {
+      "nl": "3♥ Volgbod over Muiderberg 2♠ (Goede 6+ ♥, 12–16 HCP NF)",
+      "en": "3♥ Overcall over Muiderberg 2♠ (Good 6+ ♥, 12–16 HCP NF)",
+      "fr": "Intervention 3♥ sur 2♠ Muiderberg (Bonne 6+ ♥, 12–16 H NF)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2S(-PAS-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Gezonde hand (12–16 HCP) met een goede 6+ kaart ♥ over Muiderberg 2♠, niet forcing",
+      "en": "Sound hand (12–16 HCP) with a good 6+ card ♥ suit over Muiderberg 2♠, non-forcing",
+      "fr": "Main saine (12–16 H) avec une bonne couleur 6e+ à ♥ sur 2♠ Muiderberg, non forcing"
+    }
+  },
+  {
+    "id": "vmm-muid-volgbod-3c",
+    "naam": {
+      "nl": "3♣ Volgbod over Muiderberg 2♥/2♠ (Goede 6+ ♣, 12–16 HCP NF)",
+      "en": "3♣ Overcall over Muiderberg 2♥/2♠ (Good 6+ ♣, 12–16 HCP NF)",
+      "fr": "Intervention 3♣ sur 2♥/2♠ Muiderberg (Bonne 6+ ♣, 12–16 H NF)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2[HS](-PAS-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Gezonde hand (12–16 HCP) met een goede 6+ kaart ♣ over Muiderberg 2♥/2♠, niet forcing",
+      "en": "Sound hand (12–16 HCP) with a good 6+ card ♣ suit over Muiderberg 2♥/2♠, non-forcing",
+      "fr": "Main saine (12–16 H) avec une bonne couleur 6e+ à ♣ sur 2♥/2♠ Muiderberg, non forcing"
+    }
+  },
+  {
+    "id": "vmm-muid-volgbod-3d",
+    "naam": {
+      "nl": "3♦ Volgbod over Muiderberg 2♥/2♠ (Goede 6+ ♦, 12–16 HCP NF)",
+      "en": "3♦ Overcall over Muiderberg 2♥/2♠ (Good 6+ ♦, 12–16 HCP NF)",
+      "fr": "Intervention 3♦ sur 2♥/2♠ Muiderberg (Bonne 6+ ♦, 12–16 H NF)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2[HS](-PAS-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Gezonde hand (12–16 HCP) met een goede 6+ kaart ♦ over Muiderberg 2♥/2♠, niet forcing",
+      "en": "Sound hand (12–16 HCP) with a good 6+ card ♦ suit over Muiderberg 2♥/2♠, non-forcing",
+      "fr": "Main saine (12–16 H) avec une bonne couleur 6e+ à ♦ sur 2♥/2♠ Muiderberg, non forcing"
+    }
+  },
+  {
+    "id": "vmm-muid-direct-x-2h",
+    "naam": {
+      "nl": "Informatiedoublet op Muiderberg 2♥ (Direct, 13–15 HCP)",
+      "en": "Takeout Double of Muiderberg 2♥ (Direct, 13–15 HCP)",
+      "fr": "Contre d'appel sur 2♥ Muiderberg (Direct, 13–15 H)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 13, "max": 15 },
+      "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2H$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Informatiedoublet op de hoge kleur (♥) in directe positie tegen Muiderberg 2♥: 13–15 HCP met korte ♥ en steun voor o.a. ♠",
+      "en": "Takeout double of the major suit (♥) in direct seat over Muiderberg 2♥: 13–15 HCP with short ♥ and support for ♠",
+      "fr": "Contre d'appel sur la majeure (♥) en position directe contre 2♥ Muiderberg : 13–15 H avec courte à ♥ et tolérance pour ♠"
+    }
+  },
+  {
+    "id": "vmm-muid-direct-x-2s",
+    "naam": {
+      "nl": "Informatiedoublet op Muiderberg 2♠ (Direct, 13–15 HCP)",
+      "en": "Takeout Double of Muiderberg 2♠ (Direct, 13–15 HCP)",
+      "fr": "Contre d'appel sur 2♠ Muiderberg (Direct, 13–15 H)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 13, "max": 15 },
+      "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2S$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Informatiedoublet op de hoge kleur (♠) in directe positie tegen Muiderberg 2♠: 13–15 HCP met korte ♠ en steun voor o.a. ♥",
+      "en": "Takeout double of the major suit (♠) in direct seat over Muiderberg 2♠: 13–15 HCP with short ♠ and support for ♥",
+      "fr": "Contre d'appel sur la majeure (♠) en position directe contre 2♠ Muiderberg : 13–15 H avec courte à ♠ et tolérance pour ♥"
+    }
+  },
+  {
+    "id": "vmm-muid-4e-hand-x-2h",
+    "naam": {
+      "nl": "Informatiedoublet op Muiderberg 2♥ (4e hand, 10–15 HCP)",
+      "en": "Takeout Double of Muiderberg 2♥ (4th seat, 10–15 HCP)",
+      "fr": "Contre d'appel sur 2♥ Muiderberg (4e position, 10–15 H)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2H-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Informatiedoublet op de hoge kleur (♥) in 4e hand na Muiderberg 2♥ – pas – pas: vanaf 10–15 HCP met korte ♥",
+      "en": "Takeout double of the major suit (♥) in 4th seat after Muiderberg 2♥ – pass – pass: from 10–15 HCP with short ♥",
+      "fr": "Contre d'appel sur la majeure (♥) en 4e position après 2♥ Muiderberg – passe – passe : dès 10–15 H avec courte à ♥"
+    }
+  },
+  {
+    "id": "vmm-muid-4e-hand-x-2s",
+    "naam": {
+      "nl": "Informatiedoublet op Muiderberg 2♠ (4e hand, 10–15 HCP)",
+      "en": "Takeout Double of Muiderberg 2♠ (4th seat, 10–15 HCP)",
+      "fr": "Contre d'appel sur 2♠ Muiderberg (4e position, 10–15 H)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "volgbod",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2S-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Informatiedoublet op de hoge kleur (♠) in 4e hand na Muiderberg 2♠ – pas – pas: vanaf 10–15 HCP met korte ♠",
+      "en": "Takeout double of the major suit (♠) in 4th seat after Muiderberg 2♠ – pass – pass: from 10–15 HCP with short ♠",
+      "fr": "Contre d'appel sur la majeure (♠) en 4e position après 2♠ Muiderberg – passe – passe : dès 10–15 H avec courte à ♠"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-x-4s-na-2h",
+    "naam": {
+      "nl": "4♠ op Doublet tegen Muiderberg 2♥ (11+ HCP, 4+ ♠)",
+      "en": "4♠ over Double of Muiderberg 2♥ (11+ HCP, 4+ ♠)",
+      "fr": "4♠ sur Contre de 2♥ Muiderberg (11+ H, 4+ ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Manchebod 4♠ (11+ HCP met 4+ kaart ♠) op het informatiedoublet tegen Muiderberg 2♥",
+      "en": "Game bid 4♠ (11+ HCP with 4+ card ♠) over the takeout double of Muiderberg 2♥",
+      "fr": "Enchère de manche à 4♠ (11+ H avec 4+ cartes à ♠) sur le contre d'appel de 2♥ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-x-3s-inv-na-2h",
+    "naam": {
+      "nl": "3♠ Inviterend op Doublet tegen Muiderberg 2♥ (9–10 HCP, 4+ ♠)",
+      "en": "3♠ Invitational over Double of Muiderberg 2♥ (9–10 HCP, 4+ ♠)",
+      "fr": "3♠ Propositionnel sur Contre de 2♥ Muiderberg (9–10 H, 4+ ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 9, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "beschrijving": {
+      "nl": "Inviterend 3♠-antwoord (9–10 HCP met 4+ kaart ♠) op het informatiedoublet tegen Muiderberg 2♥",
+      "en": "Invitational 3♠ response (9–10 HCP with 4+ card ♠) to the takeout double of Muiderberg 2♥",
+      "fr": "Réponse propositionnelle à 3♠ (9–10 H avec 4+ cartes à ♠) sur le contre d'appel de 2♥ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-x-2s-na-2h",
+    "naam": {
+      "nl": "2♠ op Doublet tegen Muiderberg 2♥ (0–8 HCP, 4+ ♠)",
+      "en": "2♠ over Double of Muiderberg 2♥ (0–8 HCP, 4+ ♠)",
+      "fr": "2♠ sur Contre de 2♥ Muiderberg (0–8 H, 4+ ♠)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2H(-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 2♠-antwoord (0–8 HCP met 4+ kaart ♠) op het informatiedoublet tegen Muiderberg 2♥",
+      "en": "Natural 2♠ response (0–8 HCP with 4+ card ♠) to the takeout double of Muiderberg 2♥",
+      "fr": "Réponse naturelle à 2♠ (0–8 H avec 4+ cartes à ♠) sur le contre d'appel de 2♥ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-x-4h-na-2s",
+    "naam": {
+      "nl": "4♥ op Doublet tegen Muiderberg 2♠ (11+ HCP, 4+ ♥)",
+      "en": "4♥ over Double of Muiderberg 2♠ (11+ HCP, 4+ ♥)",
+      "fr": "4♥ sur Contre de 2♠ Muiderberg (11+ H, 4+ ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2S(-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Manchebod 4♥ (11+ HCP met 4+ kaart ♥) op het informatiedoublet tegen Muiderberg 2♠",
+      "en": "Game bid 4♥ (11+ HCP with 4+ card ♥) over the takeout double of Muiderberg 2♠",
+      "fr": "Enchère de manche à 4♥ (11+ H avec 4+ cartes à ♥) sur le contre d'appel de 2♠ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-x-3h-na-2s",
+    "naam": {
+      "nl": "3♥ op Doublet tegen Muiderberg 2♠ (0–10 HCP, 4+ ♥)",
+      "en": "3♥ over Double of Muiderberg 2♠ (0–10 HCP, 4+ ♥)",
+      "fr": "3♥ sur Contre de 2♠ Muiderberg (0–10 H, 4+ ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 112,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2S(-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♥-antwoord (0–10 HCP met 4+ kaart ♥) op het informatiedoublet tegen Muiderberg 2♠",
+      "en": "Natural 3♥ response (0–10 HCP with 4+ card ♥) to the takeout double of Muiderberg 2♠",
+      "fr": "Réponse naturelle à 3♥ (0–10 H avec 4+ cartes à ♥) sur le contre d'appel de 2♠ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-x-3c",
+    "naam": {
+      "nl": "3♣ op Doublet tegen Muiderberg 2♥/2♠ (0–10 HCP, 4+ ♣)",
+      "en": "3♣ over Double of Muiderberg 2♥/2♠ (0–10 HCP, 4+ ♣)",
+      "fr": "3♣ sur Contre de 2♥/2♠ Muiderberg (0–10 H, 4+ ♣)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 111,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2[HS](-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♣-antwoord (0–10 HCP met 4+ kaart ♣) op het informatiedoublet tegen Muiderberg 2♥/2♠",
+      "en": "Natural 3♣ response (0–10 HCP with 4+ card ♣) to the takeout double of Muiderberg 2♥/2♠",
+      "fr": "Réponse naturelle à 3♣ (0–10 H avec 4+ cartes à ♣) sur le contre d'appel de 2♥/2♠ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-muid-antw-x-3d",
+    "naam": {
+      "nl": "3♦ op Doublet tegen Muiderberg 2♥/2♠ (0–10 HCP, 4+ ♦)",
+      "en": "3♦ over Double of Muiderberg 2♥/2♠ (0–10 HCP, 4+ ♦)",
+      "fr": "3♦ sur Contre de 2♥/2♠ Muiderberg (0–10 H, 4+ ♦)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 110,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}2[HS](-PAS-PAS)?-X-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "beschrijving": {
+      "nl": "Natuurlijk 3♦-antwoord (0–10 HCP met 4+ kaart ♦) op het informatiedoublet tegen Muiderberg 2♥/2♠",
+      "en": "Natural 3♦ response (0–10 HCP with 4+ card ♦) to the takeout double of Muiderberg 2♥/2♠",
+      "fr": "Réponse naturelle à 3♦ (0–10 H avec 4+ cartes à ♦) sur le contre d'appel de 2♥/2♠ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-2sa-antw-3c-niemeijer",
+    "naam": {
+      "nl": "3♣ Niemeijer/Stayman na 2SA-volgbod op Multi/Muiderberg",
+      "en": "3♣ Niemeijer/Stayman over 2NT overcall of Multi/Muiderberg",
+      "fr": "3♣ Stayman/Niemeijer après intervention 2SA sur Multi/Muiderberg"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D|2H|2S)(-PAS-PAS)?-2SA-PAS$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "Niemeijer/Stayman 3♣ (Alert, 8+ HCP met 4-kaart hoog) na 2SA-volgbod op Multi 2♦ of Muiderberg 2♥/2♠",
+      "en": "Niemeijer/Stayman 3♣ (Alert, 8+ HCP with 4-card major) over 2NT overcall of Multi 2♦ or Muiderberg 2♥/2♠",
+      "fr": "Stayman/Niemeijer à 3♣ (Alerte, 8+ H avec majeure 4e) après intervention à 2SA sur 2♦ Multi ou 2♥/2♠ Muiderberg"
+    }
+  },
+  {
+    "id": "vmm-2sa-antw-3sa",
+    "naam": {
+      "nl": "3SA op 2SA-volgbod tegen Multi/Muiderberg (8–14 HCP)",
+      "en": "3NT over 2NT overcall of Multi/Muiderberg (8–14 HCP)",
+      "fr": "3SA après intervention 2SA sur Multi/Muiderberg (8–14 H)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D|2H|2S)(-PAS-PAS)?-2SA-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "sign-off",
+    "beschrijving": {
+      "nl": "Verhoogt 2SA-volgbod naar 3SA met 8–14 HCP zonder 4-kaart hoog",
+      "en": "Raises 2NT overcall to 3NT with 8–14 HCP without a 4-card major",
+      "fr": "Soutient l'intervention à 2SA à 3SA avec 8–14 H sans majeure 4e"
+    }
+  },
+  {
+    "id": "vmm-2sa-rebid-3h",
+    "naam": {
+      "nl": "3♥ op 3♣ Niemeijer/Stayman na 2SA-volgbod (4+ ♥)",
+      "en": "3♥ over 3♣ Niemeijer/Stayman after 2NT overcall (4+ ♥)",
+      "fr": "3♥ sur 3♣ Stayman/Niemeijer après 2SA (4+ ♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 115,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D|2H|2S)(-PAS-PAS)?-2SA-PAS-3C-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "2SA-volgbieder toont een 4-kaart ♥ op partners 3♣ Niemeijer/Stayman",
+      "en": "2NT overcaller shows a 4-card ♥ suit over partner's 3♣ Niemeijer/Stayman",
+      "fr": "L'intervenant à 2SA montre 4 cartes à ♥ sur le 3♣ Stayman/Niemeijer du partenaire"
+    }
+  },
+  {
+    "id": "vmm-2sa-rebid-3s",
+    "naam": {
+      "nl": "3♠ op 3♣ Niemeijer/Stayman na 2SA-volgbod (4+ ♠, geen 4♥)",
+      "en": "3♠ over 3♣ Niemeijer/Stayman after 2NT overcall (4+ ♠, no 4♥)",
+      "fr": "3♠ sur 3♣ Stayman/Niemeijer après 2SA (4+ ♠, sans 4♥)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 114,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D|2H|2S)(-PAS-PAS)?-2SA-PAS-3C-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "2SA-volgbieder toont een 4-kaart ♠ (zonder 4-kaart ♥) op partners 3♣ Niemeijer/Stayman",
+      "en": "2NT overcaller shows a 4-card ♠ suit (without 4-card ♥) over partner's 3♣ Niemeijer/Stayman",
+      "fr": "L'intervenant à 2SA montre 4 cartes à ♠ (sans 4♥) sur le 3♣ Stayman/Niemeijer du partenaire"
+    }
+  },
+  {
+    "id": "vmm-2sa-rebid-3d",
+    "naam": {
+      "nl": "3♦ op 3♣ Niemeijer/Stayman na 2SA-volgbod (Geen 4-kaart hoog)",
+      "en": "3♦ over 3♣ Niemeijer/Stayman after 2NT overcall (No 4-card major)",
+      "fr": "3♦ sur 3♣ Stayman/Niemeijer après 2SA (Pas de majeure 4e)"
+    },
+    "familieId": "verdediging-multi-muiderberg",
+    "biedFase": "competitief",
+    "prioriteit": 113,
+    "standaardActief": true,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-){0,3}(2R|2D|2H|2S)(-PAS-PAS)?-2SA-PAS-3C-PAS$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "beschrijving": {
+      "nl": "2SA-volgbieder ontkent met 3♦ (Alert) een 4-kaart ♥ of ♠ op partners 3♣ Niemeijer/Stayman",
+      "en": "2NT overcaller denies a 4-card ♥ or ♠ suit with 3♦ (Alert) over partner's 3♣ Niemeijer/Stayman",
+      "fr": "L'intervenant à 2SA dénie une majeure 4e (♥ ou ♠) par 3♦ (Alerte) sur le 3♣ Stayman/Niemeijer"
+    }
+  }
+]

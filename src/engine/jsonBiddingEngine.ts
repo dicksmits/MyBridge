@@ -104,7 +104,7 @@ export function controleerPerspectiefRollen(
     return openerRol === 'partner';
   }
 
-  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT, Strafdoublet 1SA, Zwakke Sprongvolgbiedingen, Michaels, Ghestem)
+  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT, Strafdoublet 1SA, Zwakke Sprongvolgbiedingen, Michaels, Ghestem, Verdediging Multi & Muiderberg)
   if (
     regel.biedFase === 'volgbod' ||
     regel.familieId === 'informatiedoublet' ||
@@ -115,15 +115,20 @@ export function controleerPerspectiefRollen(
     regel.familieId === 'ghestem' ||
     regel.familieId === 'multi-landy' ||
     regel.familieId === 'dont' ||
-    regel.familieId === 'strafdoublet-1sa'
+    regel.familieId === 'strafdoublet-1sa' ||
+    regel.familieId === 'verdediging-multi-muiderberg'
   ) {
     if (!isTegenstanderOpening) return false;
 
-    // Antwoord op partners informatiedoublet, DONT-doublet of Strafdoublet tegen 1SA: de X moet van partner zijn
+    // Antwoord op partners informatiedoublet, DONT-doublet, Strafdoublet tegen 1SA of Doublet tegen Multi/Muiderberg: de X moet van partner zijn
     if (
       regel.id.startsWith('info-double-antwoord-') ||
       regel.id === 'dont-resp-x-relais-2c' ||
-      regel.id.startsWith('strafdoublet-1sa-antw-')
+      regel.id.startsWith('strafdoublet-1sa-antw-') ||
+      regel.id.startsWith('vmm-multi-antw-x-') ||
+      regel.id.startsWith('vmm-multi-uitpas-strafpas-') ||
+      regel.id.startsWith('vmm-multi-uitpas-antw-') ||
+      regel.id.startsWith('vmm-muid-antw-x-')
     ) {
       let laatsteDoubleIndex = -1;
       for (let i = verloop.length - 1; i > openIndex; i--) {
@@ -137,12 +142,31 @@ export function controleerPerspectiefRollen(
       if (doubleRol !== 'partner') return false;
     }
 
-    // Antwoord op partners volgbod (advancer, Michaels, Ghestem, DONT): het volgbod moet van partner zijn
+    // Herbieding door de doubleerder zelf na doublet tegen Multi 2♦: de X moet van 'eigen' zijn
+    if (
+      regel.id.startsWith('vmm-multi-rebid-x-') ||
+      regel.id.startsWith('vmm-multi-x-2sa-rebid-')
+    ) {
+      let laatsteDoubleIndex = -1;
+      for (let i = verloop.length - 1; i > openIndex; i--) {
+        if (verloop[i].type === 'double') {
+          laatsteDoubleIndex = i;
+          break;
+        }
+      }
+      if (laatsteDoubleIndex === -1) return false;
+      const doubleRol = bepaalBiederRol(verloop, laatsteDoubleIndex, context.speler);
+      if (doubleRol !== 'eigen') return false;
+    }
+
+    // Antwoord op partners volgbod (advancer, Michaels, Ghestem, DONT, Verdediging Multi/Muiderberg 2SA/cue): het volgbod moet van partner zijn
     if (
       regel.id.startsWith('advancer-') ||
       regel.id.startsWith('intermediate-sprong-antw-') ||
       regel.id.startsWith('michaels-antw-') ||
       regel.id.startsWith('ghestem-antw-') ||
+      regel.id.startsWith('vmm-2sa-antw-') ||
+      regel.id.startsWith('vmm-muid-antw-cue-') ||
       (regel.id.startsWith('dont-resp-') && regel.id !== 'dont-resp-x-relais-2c')
     ) {
       let volgbodIndex = -1;
@@ -157,8 +181,11 @@ export function controleerPerspectiefRollen(
       if (volgbodRol !== 'partner') return false;
     }
 
-    // Herbieding na eigen Michaels 2♥/2♠ + partner's 2SA-relais: het oorspronkelijke volgbod moet van 'eigen' zijn
-    if (regel.id.startsWith('michaels-rebid-')) {
+    // Herbieding na eigen Michaels 2♥/2♠ of 2SA-volgbod tegen Multi/Muiderberg: het oorspronkelijke volgbod moet van 'eigen' zijn
+    if (
+      regel.id.startsWith('michaels-rebid-') ||
+      regel.id.startsWith('vmm-2sa-rebid-')
+    ) {
       let volgbodIndex = -1;
       for (let i = openIndex + 1; i < verloop.length; i++) {
         if (verloop[i].type === 'bod') {

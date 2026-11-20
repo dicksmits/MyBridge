@@ -215,5 +215,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 195 | Opdracht 195 — Afronding Afspel-AI (Stap 3) & Speelplan-Inspectie in Developer-Modus | play-ai-dds | 4 | – |
 | 196 | Opdracht 196 — Modulaire Conventie Multi 2♦ & Instelbare Sub-Opties (Biedermeijer Rood 2) | bidding-ai | 10 | – |
 | 197 | Opdracht 197 — Audit & Modernisering Muiderberg-Conventie (2♥ / 2♠) | bidding-ai | 11 | – |
+| 198 | Opdracht 198 — Competitieve Conventie Verdediging tegen Multi & Muiderberg (Biedermeijer Rood 3) | bidding-ai | 11 | – |
 <!-- END GENERATED SESSIONS -->
 

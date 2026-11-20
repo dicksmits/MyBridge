@@ -135,6 +135,32 @@ Onderstaande inventarisatielijst geeft een exact overzicht van alle geregistreer
 
 ---
 
+### 2.8 Verdediging tegen Multi & Muiderberg (`verdediging-multi-muiderberg`)
+
+* **ID / Naam:** `verdediging-multi-muiderberg` | Verdediging tegen Multi & Muiderberg (NBB Biedermeijer Rood 3)
+* **Categorie:** `overcalls` (`standaardActief: false`)
+* **Status:** Actief als vrij inschakelbare JSON-conventiefamilie (`src/data/bidding/rules/verdediging-multi-muiderberg.json`, meertalig `nl`/`en`/`fr`)
+* **Wettelijke basis:** WBF Law 40 (Partnership Understandings), NBB Biedermeijer Rood lesbrief 3
+* **Response Tree (`src/data/bidding/rules/verdediging-multi-muiderberg.json`):**
+  1. **Tegen Multi `2♦` (Direct):**
+     - `Doublet` (`vmm-multi-direct-x`, Alert): Dubbelzinnig — Variant (a) `13–15 HCP` gebalanceerd (doubleerder past na enkelvoudig kleurantwoord: `vmm-multi-rebid-x-pas-13-15`) of Variant (b) `19+ HCP` elke verdeling (herbiedt na antwoord). Partner kan **`2SA` (Alert, mancheforcing relay 12+ HCP)** bieden (`vmm-multi-antw-x-2sa-relay`), waarna doubleerder zijn 4-kaarten van onderaf toont (`3♣` → `3♦` → `3♥` → `3♠`).
+     - `2♥`/`2♠` (`vmm-multi-direct-2h`/`-2s`): Goede `5+` kaart (`minHonneurs: 2`), `12–15 HCP`, niet forcing.
+     - `2SA` (`vmm-multi-direct-2sa`): `16–18 HCP` `(semi-)gebalanceerd` (met Niemeijer/Stayman `3♣`-vervolg).
+     - `3♣`/`3♦` (`vmm-multi-direct-3c`/`-3d`): `6+` kaart (`minHonneurs: 2`), `15–18 HCP`, invite voor `3SA`.
+     - `3♥`/`3♠` (`vmm-multi-direct-3h`/`-3s`): `6+` kaart (`minHonneurs: 2`), `15–18 HCP`, invite voor manche.
+     - `3SA` (`vmm-multi-direct-3sa`): Om te spelen (`6+` dichte lage kleur + twee zijkleuren gestopt).
+  2. **Tegen Multi `2♦` (4e Hand & Uitpaspositie):**
+     - Na `2♦ – pas – 2♥ – ?` (`vmm-multi-4e-hand-x-na-2h`) / `2♦ – pas – 2♠ – ?` (`vmm-multi-4e-hand-x-na-2s`): Informatiedoublet met korte `♥` resp. korte `♠`.
+     - In uitpaspositie (`2♦ – pas – 2♥/2♠ – pas – pas – ?`, `vmm-multi-uitpas-x-na-2h`/`-2s`): Heropeningsdoublet (`10–15 HCP` met korte `♥`/`♠`), door partner om te zetten in straf door te passen (`vmm-multi-uitpas-strafpas-2h`/`-2s`).
+  3. **Tegen Muiderberg `2♥` / `2♠` (Direct & 4e Hand):**
+     - `Doublet`: Informatiedoublet op de hoge kleur, `13–15 HCP` direct (`vmm-muid-direct-x-2h`/`-2s`) en `10–15 HCP` in 4e hand (`vmm-muid-4e-hand-x-2h`/`-2s`).
+     - `2SA` (`vmm-muid-2sa-na-2h`/`-2s`): `16–18 HCP` `(semi-)gebalanceerd` met stop in de geopende hoge kleur (+ Niemeijer/Stayman `3♣`).
+     - `3SA` (`vmm-muid-3sa-na-2h`/`-2s`): Om te spelen (lange dichte lage kleur + stop in de geopende hoge kleur).
+     - `3♣`/`3♦`/`3♥`/`3♠` volgbod (`vmm-muid-volgbod-*`): Gezonde hand (`12–16 HCP`) met goede `6+` kaart (`minHonneurs: 2`), niet forcing.
+     - `Cue-bod` `3♥` over `2♥` / `3♠` over `2♠` (`vmm-muid-cue-3h-na-2h`/`-3s-na-2s`, Alert): Zeer sterke hand (`17+ HCP`), mancheforcing, zonder 4-kaart in de andere hoge kleur.
+
+---
+
 ## 3. Integratie in de Biedmotor (`src/engine/biddingEngine.ts`)
 
 De evaluatievolgorde in `kiesBieding(hand, context, opties, systeem)` is gestroomlijnd:

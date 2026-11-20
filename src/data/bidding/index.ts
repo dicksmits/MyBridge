@@ -66,6 +66,7 @@ import zwakkeSprongvolgbiedingenData from './rules/zwakke-sprongvolgbiedingen.js
 import intermediateSprongvolgbiedingenData from './rules/intermediate-sprongvolgbiedingen.json';
 import michaelsUnusual2saData from './rules/michaels-unusual-2sa.json';
 import ghestemData from './rules/ghestem.json';
+import verdedigingMultiMuiderbergData from './rules/verdediging-multi-muiderberg.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -141,6 +142,7 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(intermediateSprongvolgbiedingenData as BiedRegel[]),
   ...(michaelsUnusual2saData as BiedRegel[]),
   ...(ghestemData as BiedRegel[]),
+  ...(verdedigingMultiMuiderbergData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

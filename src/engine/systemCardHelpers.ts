@@ -140,6 +140,7 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'dont',
       'strafdoublet-1sa',
       'lebensohl',
+      'verdediging-multi-muiderberg',
     ],
     customCategorieen: ['conventies', 'tussenbieden', 'volgboden', 'verdediging'],
   },
@@ -414,6 +415,7 @@ export function berekenSysteemKarakteristiek(
   if (isActief('heropenings-doublet')) conventies.push('Heropeningsdoublet');
   if (isActief('maximaal-doublet')) conventies.push('Maximaal Doublet');
   if (isActief('lebensohl')) conventies.push('Lebensohl');
+  if (isActief('verdediging-multi-muiderberg')) conventies.push('Verdediging Multi & Muiderberg');
   if (isActief('rkcb')) {
     const rkcbVariant = profiel.familieKeuzes?.['rkcb']?.variant ?? '1430';
     conventies.push(`RKCB ${rkcbVariant}`);

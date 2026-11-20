@@ -573,5 +573,17 @@ Status: actief
 Bron: sessie 197
 Besluit: Twee nieuwe testasserties in `test/muiderbergConventie.test.ts` zijn hersteld: taalvariatie getest op `regel.beschrijving` i.p.v. eigennaam `"Muiderberg 2♥"`, en test-family `'eigen-twee'` geregistreerd in `customFamilies`.
 Reden: Testopzet-correctie zonder domeineisen te verzwakken (B6).
+
+### BID-S198-1
+Status: actief
+Bron: sessie 198
+Besluit: `verdediging-multi-muiderberg` is geregistreerd met `standaardActief: false` en prioriteiten `110–115`.
+Reden: Bestaande systeemprofielen blijven ongewijzigd totdat de speler de module activeert, en bij activatie krijgen de specifieke Multi/Muiderberg-verdedigingsregels voorrang boven generieke volgbiedingen.
+
+### BID-S198-2
+Status: actief
+Bron: sessie 198
+Besluit: Directe `2♥`/`2♠`-volgbiedingen op Multi `2♦` vereisen `honourKwaliteit: { minHonneurs: 2 }` (`prioriteit: 113`) vóór `vmm-multi-direct-x` (`prioriteit: 112`).
+Reden: Conform Biedermeijer Rood 3 wordt een mottige 5-kaart hoog geweigerd voor `2♥`/`2♠`, terwijl een gebalanceerde `5332` hand (`13–15 HCP`) met een mottige 5-kaart hoog terugvalt op het dubbelzinnige doublet.
 <!-- END GENERATED DECISIONS -->
 

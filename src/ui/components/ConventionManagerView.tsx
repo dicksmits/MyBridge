@@ -188,6 +188,7 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'zwakke-twee-5-6-ogust',
       'preempts-normaal',
       'preempts-agressief',
+      'verdediging-multi-muiderberg',
     ],
   },
   {
