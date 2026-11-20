@@ -265,5 +265,23 @@ Status: actief
 Bron: sessie 192
 Besluit: Bij `DEC_FINESSE` wordt een snit over een speler die in `context.gespeeldeSlagen` al een renonce in die kleur toonde direct geblokkeerd.
 Reden: Een speler met een bewezen renonce kan de gezochte ontbrekende honneur (`H` of `V`) onmogelijk bezitten, waardoor de snit 0% kans van slagen heeft.
+
+### PLAY-S193-1
+Status: actief
+Bron: sessie 193
+Besluit: `gespeeldeSlagen` is zowel in `HandtellingOpties` als via een optionele tweede parameter ondersteund in `berekenWaarschijnlijkhedenOnbekendeKaarten`.
+Reden: Bestaande aanroepen met één optie-object blijven volledig compatibel terwijl nieuwe aanroepen naar keuze één of twee argumenten kunnen doorgeven.
+
+### PLAY-S193-2
+Status: actief
+Bron: sessie 193
+Besluit: In Test 2 van `test/afspelAiAudit.test.ts` (Opdracht 193) de uitkomer van slag 1 gecorrigeerd van `west` naar `south` (Grondregel B6).
+Reden: Met `uitkomer: 'west'` werd `♣5` van partner Oost onder `hoog-aan` formeel geïnterpreteerd als een af-signaal (`discouragedSuits`), waardoor de nieuwe regel terecht `♣` meed conform de eis dat de kleur niet door partner is afgeseind.
+
+### PLAY-S193-3
+Status: actief
+Bron: sessie 193
+Besluit: Vrijgespeelde verdedigende meesterkaarten (`k.rang !== Rang.Aas`) worden in vervolgslagen (`gespeeldeSlagen.length > 0`) direct ná `DEF_FOLLOW_PARTNER_SIGNAL` gecontroleerd.
+Reden: Zo blijven openingsuitkomsten in slag 1 (zoals 4e van boven of singleton) ongemoeid, terwijl in vervolgslagen zekere vrijgespeelde slagen vóór 4e-van-boven worden geïncasseerd.
 <!-- END GENERATED DECISIONS -->
 

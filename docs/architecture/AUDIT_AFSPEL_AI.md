@@ -16,14 +16,14 @@ Bij elke kaartkeuze ontvangt `evalueerSpeelKaartMetTrace(context: SpeelContext)`
 - `dummy` & `dummyPositie` (zodra dummy na de openingsuitkomst open ligt conform WBF Law 41D),
 - `biedverloop`, `contract`, `troef`, `planVanAanpak` en `uitkomenEnSignaleren`.
 
-### Samenvattende Matrix (Status bij Start Audit vs. Na Diagnostische Basisreparatie S192)
+### Samenvattende Matrix (Status na S192 Basisreparatie en S193 Vervolgstap 1 & 2)
 
-| Auditpunt | Beschikbaar in `SpeelContext`? | Gebruikt vóór S192 (Red-fase)? | Status na S192 (`playPipeline.ts`) | Waar nog blind in bredere pipeline? |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Troef-telling** | Ja (`gespeeldeSlagen`, `hand`, `dummy`, `planVanAanpak`) | **Nee** (`planVanAanpak.troefTrekkenNodig` bleef statisch `true` na slag 1; `remainingTrumpsEstimate` werd nooit gevuld) | **Basis hersteld** (`schatResterendeVijandelijkeTroeven` stopt `DEC_DRAW_TRUMPS` zodra `0` vijandelijke troeven resteren en vult `remainingTrumpsEstimate`) | `PlanVanAanpak` zelf wordt in `RobotSpeler` slechts éénmalig in slag 1 aangemaakt; geen herkenning van een *enkele hoge meestertroef* bij tegenpartij (bijv. `♠A` laten zitten en zijkleur spelen). |
-| **2. Kleur-telling & Vrije kaarten** | Ja (`gespeeldeSlagen[].kaarten`) | **Nee** (`DEC_CASH_WINNING_HONORS` keek uitsluitend naar `k.rang === Rang.Aas`) | **Basis hersteld** (`isHoogsteResterendeKaartInKleur` herkent `H`, `V`, `B` of spotkaart als hoogste resterende kaart zodra alle hogere rangen in `gespeeldeSlagen` zijn gevallen) | Verdedigers (1e/2e/3e hand), `analyseerSASpeelplan` (`saSpeelplan.ts`) en `analyseerKleurSlagen` (`planVanAanpak.ts`) tellen vrijgespeelde lengteslagen nog niet dynamisch mee. |
-| **3. Renonces & Distributie-inferences** | Ja (`gespeeldeSlagen[].kaarten` vs. `voorgespeeldeKleur`) | **Alleen voor partner-aftroever** (`vindPartnerRenonceAftroever`), **niet** voor leider/snitten (`isSnitKansloosVolgensBieding` eiste niet-leeg `biedverloop` en negeerde `gespeeldeSlagen`) | **Basis hersteld** (`heeftSpelerRenonceGetoondInKleur` blokkeert `DEC_FINESSE` zodra `voorVorkSpeler` in een eerdere slag niet heeft bekend) | `handCounting.ts` (`berekenWaarschijnlijkhedenOnbekendeKaarten`) verwerkt `gespeeldeSlagen` en getoonde renonces nog niet in de bayesiaanse kleurlengte-verdeling. |
-| **4. Signalen van partner** | Ja (`gespeeldeSlagen[].kaarten`, `uitkomenEnSignaleren`) | **Ja** (`interpreteerPartnerSignaal` → `DEF_FOLLOW_PARTNER_SIGNAL` en `vindPartnerRenonceAftroever` → `SIG_LAVINTHAL_SUIT_PREFERENCE`) | **Werkend** (geslaagd in Red én Green) | Verdediger controleert bij `DEF_FOLLOW_PARTNER_SIGNAL` nog niet of partner inmiddels renonce is in de aangemoedigde kleur of dat dummy de kleur volledig beheerst. |
+| Auditpunt | Beschikbaar in `SpeelContext`? | Gebruikt vóór S192 (Red-fase)? | Status na S192 (`playPipeline.ts`) | Status na S193 (Stap 1 & 2 geïmplementeerd) | Waar nog blind in bredere pipeline? |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1. Troef-telling** | Ja (`gespeeldeSlagen`, `hand`, `dummy`, `planVanAanpak`) | **Nee** (`planVanAanpak.troefTrekkenNodig` bleef statisch `true` na slag 1; `remainingTrumpsEstimate` werd nooit gevuld) | **Basis hersteld** (`schatResterendeVijandelijkeTroeven` stopt `DEC_DRAW_TRUMPS` zodra `0` vijandelijke troeven resteren en vult `remainingTrumpsEstimate`) | **Ongewijzigd (actief)** | `PlanVanAanpak` zelf wordt in `RobotSpeler` slechts éénmalig in slag 1 aangemaakt; geen herkenning van een *enkele hoge meestertroef* bij tegenpartij (Stap 3). |
+| **2. Kleur-telling & Vrije kaarten** | Ja (`gespeeldeSlagen[].kaarten`) | **Nee** (`DEC_CASH_WINNING_HONORS` keek uitsluitend naar `k.rang === Rang.Aas`) | **Basis hersteld** voor leider (`isHoogsteResterendeKaartInKleur` in `DEC_CASH_WINNING_HONORS`) | **Uitgebreid naar Verdediging (Stap 2)** (`evalueerUitkomstOfVoorspelen` incasseert vrijgespeelde meesterkaarten `H`/`V`/`B`/lengtekaarten wanneer niet afgeseind; `partnerZekerWinnend` in 3e hand herkent partners vrijgespeelde `V`/`B`) | `analyseerSASpeelplan` (`saSpeelplan.ts`) en `analyseerKleurSlagen` (`planVanAanpak.ts`) tellen vrijgespeelde lengteslagen nog niet dynamisch mee (Stap 4). |
+| **3. Renonces & Distributie-inferences** | Ja (`gespeeldeSlagen[].kaarten` vs. `voorgespeeldeKleur`) | **Alleen voor partner-aftroever** (`vindPartnerRenonceAftroever`), **niet** voor leider/snitten (`isSnitKansloosVolgensBieding` eiste niet-leeg `biedverloop` en negeerde `gespeeldeSlagen`) | **Basis hersteld** (`heeftSpelerRenonceGetoondInKleur` blokkeert `DEC_FINESSE` zodra `voorVorkSpeler` in een eerdere slag niet heeft bekend) | **Volledig in `handCounting.ts` (Stap 1)** (`berekenWaarschijnlijkhedenOnbekendeKaarten` verwerkt `gespeeldeSlagen`, zet `verwachteKleurLengtes[speler][kleur] = 0` bij renonce, wijst rest 100% toe aan de niet-renoncerende tegenspeler en trekt getoonde HCP af) | — (gekoppeld vanuit `isSnitKansloosVolgensBieding` in `playPipeline.ts`). |
+| **4. Signalen van partner** | Ja (`gespeeldeSlagen[].kaarten`, `uitkomenEnSignaleren`) | **Ja** (`interpreteerPartnerSignaal` → `DEF_FOLLOW_PARTNER_SIGNAL` en `vindPartnerRenonceAftroever` → `SIG_LAVINTHAL_SUIT_PREFERENCE`) | **Werkend** (geslaagd in Red én Green) | **Bewaakt tegen partner-renonce (Stap 2)** (`DEF_FOLLOW_PARTNER_SIGNAL` controleert of partner inmiddels renonce is in de aangemoedigde kleur en blokkeert tegen SA of als partner geen troef meer heeft) | — |
 
 ---
 
@@ -67,19 +67,19 @@ Bij elke kaartkeuze ontvangt `evalueerSpeelKaartMetTrace(context: SpeelContext)`
 
 Om regressies te voorkomen en conform **Grondregel B2/B3** (één module per sessie, test-first) te werken, wordt onderstaand stappenplan aanbevolen:
 
-### Stap 1 — Dynamische Speelstaat-Tracker (`CardMemory` helper in `handCounting.ts`) *(Prioriteit 1 — Hoog)*
+### Stap 1 — Dynamische Speelstaat-Tracker (`handCounting.ts`) *(✅ Afgerond in Sessie 193)*
 - **Doel:** Breid `berekenWaarschijnlijkhedenOnbekendeKaarten` in `src/engine/ai/handCounting.ts` uit met een optionele parameter `gespeeldeSlagen?: readonly GespeeldeSlagInfo[]`.
-- **Gedrag:**
-  - Zet `verwachteKleurLengtes[speler][kleur] = 0` zodra `speler` in `gespeeldeSlagen` niet heeft bekend op `voorgespeeldeKleur`, en wijs alle resterende onbekende kaarten in die kleur voor 100% toe aan de andere onbekende speler.
-  - Trek reeds door `speler` getoonde honneurpunten (`A=4, H=3, V=2, B=1`) af van het resterende onbekende HCP-budget van die speler.
-- **Toetsing:** Unit-tests in `test/play-ai-planning.test.ts` met 2-zijdige snitbeslissingen en telling van de 13e kaart.
+- **Gedrag (geïmplementeerd):**
+  - Zet `verwachteKleurLengtes[speler][kleur] = 0` zodra `speler` in `gespeeldeSlagen` niet heeft bekend op `voorgespeeldeKleur`, en wijst alle resterende onbekende kaarten in die kleur voor 100% toe aan de andere niet-renoncerende speler.
+  - Trekt reeds door `speler` getoonde honneurpunten (`A=4, H=3, V=2, B=1`) af van het resterende onbekende HCP-budget (`min`, `max`, `geschat`) van die speler.
+- **Toetsing:** Gedekt in `test/afspelAiAudit.test.ts` (Opdracht 193 — Test 1).
 
-### Stap 2 — Meesterkaart-herkenning voor Verdedigers & 3e Hand (`playPipeline.ts`) *(Prioriteit 2 — Hoog)*
+### Stap 2 — Meesterkaart-herkenning voor Verdedigers & 3e Hand (`playPipeline.ts`) *(✅ Afgerond in Sessie 193)*
 - **Doel:** Gebruik `isHoogsteResterendeKaartInKleur` ook in het verdedigende deel van `playPipeline.ts`:
   - Laat verdedigers aan slag hun vrijgespeelde meesterkaarten (`H`, `V`, `B`, lengtekaarten) incasseren wanneer die niet door partner zijn afgeseind.
-  - Laat de 3e hand (`partnerZekerWinnend`) herkennen dat partners voorgespeelde `V` of `B` al de hoogste resterende kaart in het spel is, zodat 3e hand niet onnodig met een eigen hogere kaart of troef overneemt.
-  - Controleer in `DEF_FOLLOW_PARTNER_SIGNAL` dat partner nog niet renonce is gebleken in de aangemoedigde kleur.
-- **Toetsing:** Uitbreiding van `test/defensePlayImprovements.test.ts`.
+  - Laat de 3e hand (`partnerZekerWinnend`) herkennen dat partners voorgespeelde `V` of `B` al de hoogste resterende kaart in het spel is (of alle hogere rangen al gevallen zijn dan wel in eigen hand zitten), zodat 3e hand niet onnodig met een eigen hogere kaart of troef overneemt.
+  - Controleert in `DEF_FOLLOW_PARTNER_SIGNAL` dat partner nog niet renonce is gebleken in de aangemoedigde kleur (tenzij bewust een aftroever in een troefcontract wordt gegeven).
+- **Toetsing:** Gedekt in `test/afspelAiAudit.test.ts` (Opdracht 193 — Tests 2, 3 en 4).
 
 ### Stap 3 — Slim Stoppen met Troeftrekken bij Enkele Hogere Meestertroef (`playPipeline.ts`) *(Prioriteit 3 — Middel)*
 - **Doel:** Verfijn `DEC_DRAW_TRUMPS` zodat de leider stopt met troeftrekken wanneer `resterendeVijandelijkeTroeven === 1` én die enige uitstaande troef hoger is dan alle troeven van leider en dummy samen.

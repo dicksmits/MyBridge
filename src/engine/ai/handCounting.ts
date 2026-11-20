@@ -8,6 +8,7 @@
 
 import { Kleur, Rang, Speler, type Kaart } from '../../types/cards';
 import { BodType, type Bid } from '../../types/bidding';
+import type { GespeeldeSlagInfo } from './playPipeline';
 
 export interface BiedProfiel {
   speler: Speler;
@@ -23,6 +24,7 @@ export interface HandtellingOpties {
   bekendeKaarten: readonly Kaart[];
   bekendeSpelers: readonly Speler[];
   biedverloop?: readonly Bid[];
+  gespeeldeSlagen?: readonly GespeeldeSlagInfo[];
 }
 
 export interface HandtellingResultaat {
@@ -209,16 +211,78 @@ export function leidProfielenAfUitBiedverloop(
   return profielen;
 }
 
+function kaartHcpWaarde(rang: Rang): number {
+  switch (rang) {
+    case Rang.Aas:
+      return 4;
+    case Rang.Heer:
+      return 3;
+    case Rang.Vrouw:
+      return 2;
+    case Rang.Boer:
+      return 1;
+    default:
+      return 0;
+  }
+}
+
 /**
  * Berekent de statistisch verwachte kleurlengtes en HCP voor de onbekende spelers
- * gegeven de kaarten die bekend zijn (bijv. eigen hand + dummy) en het biedverloop.
+ * gegeven de kaarten die bekend zijn (bijv. eigen hand + dummy), het biedverloop
+ * en optioneel de reeds gespeelde slagen (voor renonce- en HCP-aftrek).
  */
 export function berekenWaarschijnlijkhedenOnbekendeKaarten(
-  opties: HandtellingOpties
+  opties: HandtellingOpties,
+  gespeeldeSlagenArg?: readonly GespeeldeSlagInfo[]
 ): HandtellingResultaat {
   const { bekendeKaarten, bekendeSpelers, biedverloop = [] } = opties;
+  const effectieveSlagen = gespeeldeSlagenArg ?? opties.gespeeldeSlagen ?? [];
 
   const profielen = leidProfielenAfUitBiedverloop(biedverloop);
+
+  const gespeeldeKaartSleutels = new Set<string>();
+  const verwerkteSpelerKaarten = new Set<string>();
+  const renonces: Record<Speler, Record<Kleur, boolean>> = {
+    north: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+    east: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+    south: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+    west: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+  };
+  const gespeeldInKleurDoorSpeler: Record<Speler, Record<Kleur, number>> = {
+    north: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    east: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    south: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    west: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+  };
+  const getoondeHcp: Record<Speler, number> = {
+    north: 0,
+    east: 0,
+    south: 0,
+    west: 0,
+  };
+
+  for (const slag of effectieveSlagen) {
+    if (slag.kaarten && slag.kaarten.length > 0) {
+      for (const item of slag.kaarten) {
+        const sleutel = `${item.kaart.kleur}:${item.kaart.rang}`;
+        gespeeldeKaartSleutels.add(sleutel);
+
+        if (slag.voorgespeeldeKleur && item.kaart.kleur !== slag.voorgespeeldeKleur) {
+          renonces[item.speler][slag.voorgespeeldeKleur] = true;
+          profielen[item.speler].maxKleurlengtes[slag.voorgespeeldeKleur] = 0;
+        }
+
+        const spelerKaartSleutel = `${item.speler}:${sleutel}`;
+        if (!verwerkteSpelerKaarten.has(spelerKaartSleutel)) {
+          verwerkteSpelerKaarten.add(spelerKaartSleutel);
+          gespeeldInKleurDoorSpeler[item.speler][item.kaart.kleur] += 1;
+          getoondeHcp[item.speler] += kaartHcpWaarde(item.kaart.rang);
+        }
+      }
+    } else if (slag.winnendeKaart) {
+      gespeeldeKaartSleutels.add(`${slag.winnendeKaart.kleur}:${slag.winnendeKaart.rang}`);
+    }
+  }
 
   // Bouw een compleet spel van 52 kaarten
   const compleetSpel: Kaart[] = [];
@@ -228,9 +292,10 @@ export function berekenWaarschijnlijkhedenOnbekendeKaarten(
     }
   }
 
-  // Filter kaarten die reeds bekend zijn
+  // Filter kaarten die reeds bekend of al gespeeld zijn
   const onbekendeKaarten = compleetSpel.filter(
     (k) =>
+      !gespeeldeKaartSleutels.has(`${k.kleur}:${k.rang}`) &&
       !bekendeKaarten.some(
         (bk) => bk.kleur === k.kleur && bk.rang === k.rang
       )
@@ -275,34 +340,38 @@ export function berekenWaarschijnlijkhedenOnbekendeKaarten(
     };
   }
 
-  // Verdeel de kaarten per kleur over de onbekende spelers op basis van de minimumlengtes
+  // Verdeel de kaarten per kleur over de niet-renoncerende onbekende spelers
   for (const kleur of ALLE_KLEUREN) {
     const totaalInKleur = restInKleur[kleur];
     if (totaalInKleur === 0) continue;
 
-    if (onbekendeSpelers.length === 1) {
-      verwachteKleurLengtes[onbekendeSpelers[0]][kleur] = totaalInKleur;
+    const mogelijkeSpelers = onbekendeSpelers.filter((sp) => !renonces[sp][kleur]);
+    if (mogelijkeSpelers.length === 0) continue;
+
+    if (mogelijkeSpelers.length === 1) {
+      verwachteKleurLengtes[mogelijkeSpelers[0]][kleur] = totaalInKleur;
       continue;
     }
 
-    // Voor 2 onbekende tegenspelers (bijv. East en West)
-    const somMinimum = onbekendeSpelers.reduce(
-      (sum, sp) => sum + (profielen[sp].minKleurlengtes[kleur] || 0),
+    const resterendMinVoorSpeler = (sp: Speler) =>
+      Math.max(0, (profielen[sp].minKleurlengtes[kleur] || 0) - gespeeldInKleurDoorSpeler[sp][kleur]);
+
+    // Voor meerdere niet-renoncerende onbekende spelers (bijv. East en West)
+    const somMinimum = mogelijkeSpelers.reduce(
+      (sum, sp) => sum + resterendMinVoorSpeler(sp),
       0
     );
 
-    for (const speler of onbekendeSpelers) {
-      const minLengte = profielen[speler].minKleurlengtes[kleur] || 0;
+    for (const speler of mogelijkeSpelers) {
+      const minLengte = resterendMinVoorSpeler(speler);
       if (somMinimum > 0) {
-        // Indien een speler een minimum heeft beloofd (bijv. 5-kaart schoppen)
         if (minLengte > 0) {
           const residu = Math.max(0, totaalInKleur - somMinimum);
           const aandeel = minLengte + residu * (minLengte / Math.max(1, somMinimum));
           verwachteKleurLengtes[speler][kleur] = Math.min(totaalInKleur, Number(aandeel.toFixed(1)));
         } else {
-          // De andere speler krijgt het restant
-          const andereSpeler = onbekendeSpelers.find((s) => s !== speler)!;
-          const andereMin = profielen[andereSpeler].minKleurlengtes[kleur] || 0;
+          const andereSpeler = mogelijkeSpelers.find((s) => s !== speler)!;
+          const andereMin = resterendMinVoorSpeler(andereSpeler);
           const toebedeeldAanAnder = Math.min(
             totaalInKleur,
             Math.max(andereMin, andereMin + Math.max(0, totaalInKleur - andereMin) * 0.5)
@@ -312,24 +381,27 @@ export function berekenWaarschijnlijkhedenOnbekendeKaarten(
           );
         }
       } else {
-        // Geen biedinformatie in deze kleur: gelijkmatige a-priori kansverdeling
         verwachteKleurLengtes[speler][kleur] = Number(
-          (totaalInKleur / onbekendeSpelers.length).toFixed(1)
+          (totaalInKleur / mogelijkeSpelers.length).toFixed(1)
         );
       }
     }
   }
 
-  // HCP schatting per onbekende speler
+  // HCP schatting per onbekende speler (met aftrek van reeds getoonde honneurs)
   for (const speler of onbekendeSpelers) {
     const profiel = profielen[speler];
-    let geschat = Math.round((profiel.minHcp + Math.min(profiel.maxHcp, 20)) / 2);
-    if (profiel.minHcp === 0 && profiel.maxHcp <= 11) {
-      geschat = 6;
-    }
+    const basisGeschat =
+      profiel.minHcp === 0 && profiel.maxHcp <= 11
+        ? 6
+        : Math.round((profiel.minHcp + Math.min(profiel.maxHcp, 20)) / 2);
+    const getoond = getoondeHcp[speler] ?? 0;
+    const max = Math.max(0, profiel.maxHcp - getoond);
+    const min = Math.min(max, Math.max(0, profiel.minHcp - getoond));
+    const geschat = Math.max(min, Math.min(max, Math.max(0, basisGeschat - getoond)));
     verwachteHcp[speler] = {
-      min: profiel.minHcp,
-      max: profiel.maxHcp,
+      min,
+      max,
       geschat,
     };
   }

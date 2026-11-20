@@ -331,3 +331,324 @@ describe('Opdracht 192 — Audit Afspel-AI: Kaarttelling, Troefgeheugen & Gespee
     expect(verifyCardPlayTraceCatalogIntegrity(res.trace)).toBe(true);
   });
 });
+
+import { berekenWaarschijnlijkhedenOnbekendeKaarten } from '../src/engine/ai/handCounting';
+import { Bid, BodType } from '../src/types/bidding';
+
+describe('Opdracht 193 — Afspel-AI Vervolgstap: Dynamische Kaarttelling & Verdedigende Meesterkaarten', () => {
+  const kaart = (kleur: Kleur, rang: Rang): Kaart => ({ kleur, rang });
+
+  it('1. handCounting.ts: renonce in gespeeldeSlagen zet resterende kleurlengte van die speler op 0, wijst rest toe aan partner en trekt getoonde HCP af', () => {
+    // Zuid (leider) en Noord (dummy) zijn bekend (resterende 11 kaarten elk na 2 slagen).
+    // Oost opende 1♠ (min 12 HCP); West paste (max 11 HCP).
+    const biedverloop: Bid[] = [
+      { type: BodType.Pas, speler: 'north' },
+      { type: BodType.Bod, niveau: 1, kleur: Kleur.Schoppen, speler: 'east' },
+      { type: BodType.Bod, niveau: 4, kleur: Kleur.Harten, speler: 'south' },
+      { type: BodType.Pas, speler: 'west' },
+      { type: BodType.Pas, speler: 'north' },
+      { type: BodType.Pas, speler: 'east' },
+    ];
+
+    // Zuid heeft na 2 slagen nog 11 kaarten (4 ♥, 3 ♠, 2 ♦, 2 ♣)
+    const zuidRest: Kaart[] = [
+      kaart(Kleur.Harten, Rang.Aas),
+      kaart(Kleur.Harten, Rang.Heer),
+      kaart(Kleur.Harten, Rang.Vrouw),
+      kaart(Kleur.Harten, Rang.Boer),
+      kaart(Kleur.Schoppen, Rang.Heer),
+      kaart(Kleur.Schoppen, Rang.Vrouw),
+      kaart(Kleur.Schoppen, Rang.Drie),
+      kaart(Kleur.Ruiten, Rang.Vijf),
+      kaart(Kleur.Ruiten, Rang.Drie),
+      kaart(Kleur.Klaveren, Rang.Aas),
+      kaart(Kleur.Klaveren, Rang.Twee),
+    ];
+
+    // Noord (dummy) heeft na 2 slagen nog 11 kaarten (3 ♥, 2 ♠, 3 ♦, 3 ♣)
+    const noordRest: Kaart[] = [
+      kaart(Kleur.Harten, Rang.Tien),
+      kaart(Kleur.Harten, Rang.Negen),
+      kaart(Kleur.Harten, Rang.Twee),
+      kaart(Kleur.Schoppen, Rang.Tien),
+      kaart(Kleur.Schoppen, Rang.Vijf),
+      kaart(Kleur.Ruiten, Rang.Heer),
+      kaart(Kleur.Ruiten, Rang.Zeven),
+      kaart(Kleur.Ruiten, Rang.Vier),
+      kaart(Kleur.Klaveren, Rang.Heer),
+      kaart(Kleur.Klaveren, Rang.Vrouw),
+      kaart(Kleur.Klaveren, Rang.Drie),
+    ];
+
+    // Slag 1: ♦A door Zuid, West ♦6, Noord ♦2, Oost gooit ♣4 af (renonce in ♦!)
+    // Slag 2: ♠4 door Zuid, West ♠7, Noord ♠2, Oost wint met ♠A (4 HCP getoond!)
+    const gespeeldeSlagen: GespeeldeSlagInfo[] = [
+      {
+        winnaar: 'south',
+        winnendeKaart: kaart(Kleur.Ruiten, Rang.Aas),
+        voorgespeeldeKleur: Kleur.Ruiten,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Ruiten, Rang.Aas) },
+          { speler: 'west', kaart: kaart(Kleur.Ruiten, Rang.Zes) },
+          { speler: 'north', kaart: kaart(Kleur.Ruiten, Rang.Twee) },
+          { speler: 'east', kaart: kaart(Kleur.Klaveren, Rang.Vier) },
+        ],
+      },
+      {
+        winnaar: 'east',
+        winnendeKaart: kaart(Kleur.Schoppen, Rang.Aas),
+        voorgespeeldeKleur: Kleur.Schoppen,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Schoppen, Rang.Vier) },
+          { speler: 'west', kaart: kaart(Kleur.Schoppen, Rang.Zeven) },
+          { speler: 'north', kaart: kaart(Kleur.Schoppen, Rang.Twee) },
+          { speler: 'east', kaart: kaart(Kleur.Schoppen, Rang.Aas) },
+        ],
+      },
+    ];
+
+    const resultaat = berekenWaarschijnlijkhedenOnbekendeKaarten({
+      bekendeKaarten: [...zuidRest, ...noordRest],
+      bekendeSpelers: ['south', 'north'],
+      biedverloop,
+      gespeeldeSlagen,
+    });
+
+    // Ruiten: 13 totaal - 2 (Z) - 3 (N) - 3 gespeeld in slag 1 (♦A, ♦6, ♦2) = 5 onbekende ♦ resterend.
+    // Omdat Oost in slag 1 renonce in ♦ toonde, moet Oost exact 0 ♦ hebben en West alle 5 resterende ♦!
+    expect(resultaat.verwachteKleurLengtes.east[Kleur.Ruiten]).toBe(0);
+    expect(resultaat.verwachteKleurLengtes.west[Kleur.Ruiten]).toBe(5);
+
+    // HCP-aftrek: Oost opende 1♠ (min 12 HCP, basis geschat 16) en speelde al ♠A (4 HCP).
+    // Resterend HCP-budget voor Oost: min = 8, geschat = 12.
+    expect(resultaat.verwachteHcp.east.min).toBe(8);
+    expect(resultaat.verwachteHcp.east.geschat).toBe(12);
+  });
+
+  it('2. Verdediger aan slag incasseert een vrijgespeelde ♣V nadat ♣A en ♣H in eerdere slagen zijn gevallen', async () => {
+    const gespeeldeSlagen: GespeeldeSlagInfo[] = [
+      {
+        winnaar: 'south',
+        winnendeKaart: kaart(Kleur.Klaveren, Rang.Aas),
+        voorgespeeldeKleur: Kleur.Klaveren,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Klaveren, Rang.Aas) },
+          { speler: 'west', kaart: kaart(Kleur.Klaveren, Rang.Zeven) },
+          { speler: 'north', kaart: kaart(Kleur.Klaveren, Rang.Drie) },
+          { speler: 'east', kaart: kaart(Kleur.Klaveren, Rang.Vijf) },
+        ],
+      },
+      {
+        winnaar: 'west',
+        winnendeKaart: kaart(Kleur.Klaveren, Rang.Heer),
+        voorgespeeldeKleur: Kleur.Klaveren,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Klaveren, Rang.Twee) },
+          { speler: 'west', kaart: kaart(Kleur.Klaveren, Rang.Heer) },
+          { speler: 'north', kaart: kaart(Kleur.Klaveren, Rang.Zes) },
+          { speler: 'east', kaart: kaart(Kleur.Klaveren, Rang.Acht) },
+        ],
+      },
+    ];
+
+    // West heeft nu nog ♣V, ♣4 en een 4-kaart ♥9-6-3-2 (zonder meesterkaart-herkenning zou ♥2 4e van boven worden voorgespeeld)
+    const westHand: Kaart[] = [
+      kaart(Kleur.Klaveren, Rang.Vrouw),
+      kaart(Kleur.Klaveren, Rang.Vier),
+      kaart(Kleur.Harten, Rang.Negen),
+      kaart(Kleur.Harten, Rang.Zes),
+      kaart(Kleur.Harten, Rang.Drie),
+      kaart(Kleur.Harten, Rang.Twee),
+    ];
+
+    const res = await evalueerSpeelKaartMetTrace({
+      positie: 'west',
+      leiderPositie: 'south',
+      dummyPositie: 'north',
+      contract: '3SA',
+      trickNumber: 3,
+      huidigeSlag: [],
+      legaleKaarten: westHand,
+      hand: westHand,
+      gespeeldeSlagen,
+    });
+
+    expect(res.kaart).toEqual(kaart(Kleur.Klaveren, Rang.Vrouw));
+    expect(verifyCardPlayTraceCatalogIntegrity(res.trace)).toBe(true);
+  });
+
+  it('3. Derde hand laat partners vrijgespeelde ♦V lopen (nadat ♦A en ♦H al uit zijn) zonder onnodig over te nemen met ♦H/hogere kaart of troef', async () => {
+    const gespeeldeSlagen: GespeeldeSlagInfo[] = [
+      {
+        winnaar: 'south',
+        winnendeKaart: kaart(Kleur.Ruiten, Rang.Aas),
+        voorgespeeldeKleur: Kleur.Ruiten,
+        uitkomer: 'west',
+        kaarten: [
+          { speler: 'west', kaart: kaart(Kleur.Ruiten, Rang.Drie) },
+          { speler: 'north', kaart: kaart(Kleur.Ruiten, Rang.Twee) },
+          { speler: 'east', kaart: kaart(Kleur.Ruiten, Rang.Zes) },
+          { speler: 'south', kaart: kaart(Kleur.Ruiten, Rang.Aas) },
+        ],
+      },
+      {
+        winnaar: 'west',
+        winnendeKaart: kaart(Kleur.Ruiten, Rang.Heer),
+        voorgespeeldeKleur: Kleur.Ruiten,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Ruiten, Rang.Vijf) },
+          { speler: 'west', kaart: kaart(Kleur.Ruiten, Rang.Heer) },
+          { speler: 'north', kaart: kaart(Kleur.Ruiten, Rang.Zeven) },
+          { speler: 'east', kaart: kaart(Kleur.Ruiten, Rang.Tien) },
+        ],
+      },
+    ];
+
+    // Geval A: 3e hand (Oost) moet bekennen met ♦8 of ♦2 onder partners vrijgespeelde ♦V -> kiest zuinig ♦2 (DEF_THIRD_HAND_ECONOMICAL)
+    const oostMetRuiten: Kaart[] = [
+      kaart(Kleur.Ruiten, Rang.Acht),
+      kaart(Kleur.Ruiten, Rang.Twee),
+    ];
+
+    const resBekennen = await evalueerSpeelKaartMetTrace({
+      positie: 'east',
+      leiderPositie: 'south',
+      dummyPositie: 'north',
+      contract: '4♥',
+      troef: Kleur.Harten,
+      trickNumber: 3,
+      huidigeSlag: [
+        kaart(Kleur.Ruiten, Rang.Vrouw),
+        kaart(Kleur.Ruiten, Rang.Vier),
+      ],
+      legaleKaarten: oostMetRuiten,
+      hand: oostMetRuiten,
+      gespeeldeSlagen,
+    });
+
+    expect(resBekennen.kaart).toEqual(kaart(Kleur.Ruiten, Rang.Twee));
+    expect(resBekennen.trace.matchedRuleId).toBe('DEF_THIRD_HAND_ECONOMICAL');
+    expect(verifyCardPlayTraceCatalogIntegrity(resBekennen.trace)).toBe(true);
+
+    // Geval B: ♦A is al uit en Oost zelf heeft ♦H-2 onder partners ♦V -> ♦V wint zeker, Oost neemt NIET over met ♦H
+    const gespeeldeAlleenAas: GespeeldeSlagInfo[] = [gespeeldeSlagen[0]];
+    const oostMetHeer: Kaart[] = [
+      kaart(Kleur.Ruiten, Rang.Heer),
+      kaart(Kleur.Ruiten, Rang.Twee),
+    ];
+
+    const resMetHeer = await evalueerSpeelKaartMetTrace({
+      positie: 'east',
+      leiderPositie: 'south',
+      dummyPositie: 'north',
+      contract: '4♥',
+      troef: Kleur.Harten,
+      trickNumber: 2,
+      huidigeSlag: [
+        kaart(Kleur.Ruiten, Rang.Vrouw),
+        kaart(Kleur.Ruiten, Rang.Vier),
+      ],
+      legaleKaarten: oostMetHeer,
+      hand: oostMetHeer,
+      gespeeldeSlagen: gespeeldeAlleenAas,
+    });
+
+    expect(resMetHeer.kaart).toEqual(kaart(Kleur.Ruiten, Rang.Twee));
+    expect(resMetHeer.trace.matchedRuleId).toBe('DEF_THIRD_HAND_ECONOMICAL');
+
+    // Geval C: Oost is renonce in ♦ met troef ♥7 en ♣3 -> troeft partners vrijgespeelde ♦V NIET af
+    const oostRenonceMetTroef: Kaart[] = [
+      kaart(Kleur.Harten, Rang.Zeven),
+      kaart(Kleur.Klaveren, Rang.Vijf),
+      kaart(Kleur.Klaveren, Rang.Drie),
+    ];
+
+    const resRenonce = await evalueerSpeelKaartMetTrace({
+      positie: 'east',
+      leiderPositie: 'south',
+      dummyPositie: 'north',
+      contract: '4♥',
+      troef: Kleur.Harten,
+      trickNumber: 3,
+      huidigeSlag: [
+        kaart(Kleur.Ruiten, Rang.Vrouw),
+        kaart(Kleur.Ruiten, Rang.Vier),
+      ],
+      legaleKaarten: oostRenonceMetTroef,
+      hand: oostRenonceMetTroef,
+      gespeeldeSlagen,
+    });
+
+    expect(resRenonce.kaart.kleur).not.toBe(Kleur.Harten);
+    expect(verifyCardPlayTraceCatalogIntegrity(resRenonce.trace)).toBe(true);
+  });
+
+  it('4. DEF_FOLLOW_PARTNER_SIGNAL: verdediger speelt aangemoedigde kleur niet blind door tegen SA zodra partner renonce blijkt', async () => {
+    const cfg = normaliseerUitkomenEnSignaleren({
+      aanloopStijl: 'hoog-aan',
+      afwerpStijl: 'hoog-aan',
+      tellenStijl: 'hoog-even',
+    });
+
+    // Slag 1: West speelt ♦A, Oost seint aan met ♦9
+    // Slag 2: Zuid speelt ♦H, Oost gooit ♣4 af -> Oost is nu renonce in ♦!
+    const gespeeldeSlagen: GespeeldeSlagInfo[] = [
+      {
+        winnaar: 'west',
+        winnendeKaart: kaart(Kleur.Ruiten, Rang.Aas),
+        voorgespeeldeKleur: Kleur.Ruiten,
+        uitkomer: 'west',
+        kaarten: [
+          { speler: 'west', kaart: kaart(Kleur.Ruiten, Rang.Aas) },
+          { speler: 'north', kaart: kaart(Kleur.Ruiten, Rang.Twee) },
+          { speler: 'east', kaart: kaart(Kleur.Ruiten, Rang.Negen) },
+          { speler: 'south', kaart: kaart(Kleur.Ruiten, Rang.Vier) },
+        ],
+      },
+      {
+        winnaar: 'south',
+        winnendeKaart: kaart(Kleur.Ruiten, Rang.Heer),
+        voorgespeeldeKleur: Kleur.Ruiten,
+        uitkomer: 'south',
+        kaarten: [
+          { speler: 'south', kaart: kaart(Kleur.Ruiten, Rang.Heer) },
+          { speler: 'west', kaart: kaart(Kleur.Ruiten, Rang.Drie) },
+          { speler: 'north', kaart: kaart(Kleur.Ruiten, Rang.Zes) },
+          { speler: 'east', kaart: kaart(Kleur.Klaveren, Rang.Vier) },
+        ],
+      },
+    ];
+
+    const westHand: Kaart[] = [
+      kaart(Kleur.Ruiten, Rang.Zeven),
+      kaart(Kleur.Ruiten, Rang.Vijf),
+      kaart(Kleur.Schoppen, Rang.Vrouw),
+      kaart(Kleur.Schoppen, Rang.Boer),
+      kaart(Kleur.Schoppen, Rang.Tien),
+      kaart(Kleur.Schoppen, Rang.Acht),
+    ];
+
+    const res = await evalueerSpeelKaartMetTrace({
+      positie: 'west',
+      leiderPositie: 'south',
+      dummyPositie: 'north',
+      contract: '3SA',
+      trickNumber: 3,
+      uitkomenEnSignaleren: cfg,
+      huidigeSlag: [],
+      legaleKaarten: westHand,
+      hand: westHand,
+      gespeeldeSlagen,
+    });
+
+    expect(res.trace.matchedRuleId).not.toBe('DEF_FOLLOW_PARTNER_SIGNAL');
+    expect(res.kaart).toEqual(kaart(Kleur.Schoppen, Rang.Vrouw));
+    expect(verifyCardPlayTraceCatalogIntegrity(res.trace)).toBe(true);
+  });
+});
+

@@ -1103,6 +1103,7 @@ function isSnitKansloosVolgensBieding(
     bekendeKaarten: [...eigenHand, ...overkantHand],
     bekendeSpelers,
     biedverloop: context.biedverloop,
+    gespeeldeSlagen: context.gespeeldeSlagen,
   });
 
   if (kansen.verwachteKleurLengtes[voorVorkSpeler][kleur] <= 0) {
@@ -1707,15 +1708,24 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
-  // 0b. Partners signaal uit eerdere slagen uitlezen
+  // 0b. Partners signaal uit eerdere slagen uitlezen (bewaak tegen inmiddels gebleken renonce van partner)
   const { encouragedSuit, discouragedSuits } = interpreteerPartnerSignaal(
     context,
     leadsCfg
   );
+  const partnerSeat = context.positie ? getPartnerSeat(context.positie) : undefined;
+  const partnerRenonceInEncouraged =
+    encouragedSuit !== undefined &&
+    heeftSpelerRenonceGetoondInKleur(context, partnerSeat, encouragedSuit);
+  const kanPartnerAftroeven =
+    Boolean(troef) &&
+    !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, troef!);
+
   if (
     encouragedSuit &&
     encouragedSuit !== troef &&
-    perKleur[encouragedSuit].length > 0
+    perKleur[encouragedSuit].length > 0 &&
+    (!partnerRenonceInEncouraged || kanPartnerAftroeven)
   ) {
     const lijst = perKleur[encouragedSuit];
     const gekozen =
@@ -1725,15 +1735,47 @@ function evalueerUitkomstOfVoorspelen(
       decisionSource: 'RULE_BASED',
       matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
       signalMeaning: 'NONE',
-      trainerExplanation: `Volg partners aan-signaal uit de vorige slag en speel ${formatCardToTraceString(gekozen)} in ${formatSuitSymbol(encouragedSuit)} door.`,
-      developerSummary: `Defense follows partner's positive signal in ${encouragedSuit} (style ${leadsCfg.aanloopStijl}/${leadsCfg.afwerpStijl}).`,
+      trainerExplanation: partnerRenonceInEncouraged
+        ? `Partner is renonce in ${formatSuitSymbol(encouragedSuit)}; speel ${formatCardToTraceString(gekozen)} voor een aftroever.`
+        : `Volg partners aan-signaal uit de vorige slag en speel ${formatCardToTraceString(gekozen)} in ${formatSuitSymbol(encouragedSuit)} door.`,
+      developerSummary: partnerRenonceInEncouraged
+        ? `Defense leads ${encouragedSuit} for partner ruff despite earlier signal.`
+        : `Defense follows partner's positive signal in ${encouragedSuit} (style ${leadsCfg.aanloopStijl}/${leadsCfg.afwerpStijl}).`,
       candidates: bouwKandidaten(
         legaleKaarten,
         gekozen,
         'DEF_FOLLOW_PARTNER_SIGNAL',
-        'Partners signaal volgen'
+        partnerRenonceInEncouraged ? 'Aftroever geven aan partner' : 'Partners signaal volgen'
       ),
     };
+  }
+
+  // 0c. Vrijgespeelde meesterkaart (Heer/Vrouw/Boer/lengtekaart) in een vervolgslag direct incasseren
+  if ((context.gespeeldeSlagen?.length ?? 0) > 0) {
+    const vrijgespeeldeWinnaars = gesorteerdAflopend.filter(
+      (k) =>
+        k.rang !== Rang.Aas &&
+        (!troef || k.kleur !== troef) &&
+        !discouragedSuits.has(k.kleur) &&
+        isHoogsteResterendeKaartInKleur(k, context)
+    );
+    if (vrijgespeeldeWinnaars.length > 0) {
+      const winnaar = vrijgespeeldeWinnaars[0];
+      return {
+        kaart: winnaar,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'LEAD_ACE_FROM_AK',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Incasseer vrijgespeelde meesterkaart ${formatCardToTraceString(winnaar)} in ${formatSuitSymbol(winnaar.kleur)}.`,
+        developerSummary: `Cash promoted master card ${formatCardToTraceString(winnaar)} (all higher cards played).`,
+        candidates: bouwKandidaten(
+          legaleKaarten,
+          winnaar,
+          'LEAD_ACE_FROM_AK',
+          'Vrijgespeelde meesterkaart incasseren'
+        ),
+      };
+    }
   }
 
   const voorkeursKleuren = ALLE_KLEUREN.filter(
@@ -2101,18 +2143,34 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
-  // 8. Directe winstkaart (Aas) incasseren indien beschikbaar (behoudt Sessie 40 compatibiliteit)
-  const azen = legaleKaarten.filter((k) => k.rang === Rang.Aas && !discouragedSuits.has(k.kleur));
-  if (azen.length > 0) {
-    const aas = azen[0];
+  // 8. Directe winstkaart (Aas of vrijgespeelde meesterkaart) incasseren indien beschikbaar (behoudt Sessie 40 compatibiliteit)
+  const directeWinnaars = gesorteerdAflopend.filter(
+    (k) =>
+      !discouragedSuits.has(k.kleur) &&
+      (!troef || k.kleur !== troef || k.rang === Rang.Aas) &&
+      isHoogsteResterendeKaartInKleur(k, context)
+  );
+  if (directeWinnaars.length > 0) {
+    const winnaar = directeWinnaars[0];
     return {
-      kaart: aas,
+      kaart: winnaar,
       decisionSource: 'RULE_BASED',
       matchedRuleId: 'LEAD_ACE_FROM_AK',
       signalMeaning: 'NONE',
-      trainerExplanation: `Incasseer directe winstkaart ${formatCardToTraceString(aas)}.`,
-      developerSummary: 'Cash Ace on lead.',
-      candidates: bouwKandidaten(legaleKaarten, aas, 'LEAD_ACE_FROM_AK', 'Directe winstkaart Aas'),
+      trainerExplanation:
+        winnaar.rang === Rang.Aas
+          ? `Incasseer directe winstkaart ${formatCardToTraceString(winnaar)}.`
+          : `Incasseer vrijgespeelde meesterkaart ${formatCardToTraceString(winnaar)}.`,
+      developerSummary:
+        winnaar.rang === Rang.Aas
+          ? 'Cash Ace on lead.'
+          : `Cash master card ${formatCardToTraceString(winnaar)} on lead.`,
+      candidates: bouwKandidaten(
+        legaleKaarten,
+        winnaar,
+        'LEAD_ACE_FROM_AK',
+        winnaar.rang === Rang.Aas ? 'Directe winstkaart Aas' : 'Vrijgespeelde meesterkaart'
+      ),
     };
   }
 
@@ -2522,13 +2580,31 @@ function evalueerLaag2Beslissing(
       let partnerZekerWinnend = false;
       if (partnerKaart.rang === Rang.Aas || partnerKaart.rang === Rang.Heer) {
         partnerZekerWinnend = true;
-      } else if (context.dummy && context.dummy.length > 0) {
-        const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
-        const dummyKanVerslaan = dummyInKleur.some((k) =>
-          verslaatKaart(k, partnerKaart, voorgespeeld, troef)
+      } else if (isHoogsteResterendeKaartInKleur(partnerKaart, context)) {
+        partnerZekerWinnend = true;
+      } else {
+        const gespeeldInKleur = verzamelGespeeldeKaarten(context).filter(
+          (k) => k.kleur === voorgespeeld
         );
-        if (!dummyKanVerslaan && rangWaarde(partnerKaart.rang) >= rangWaarde(Rang.Tien)) {
+        const partnerWaarde = rangWaarde(partnerKaart.rang);
+        let alleHogereBekendBijOnsOfGevallen = partnerWaarde >= rangWaarde(Rang.Boer);
+        for (let w = partnerWaarde + 1; w <= 14 && alleHogereBekendBijOnsOfGevallen; w++) {
+          const gevallen = gespeeldInKleur.some((k) => rangWaarde(k.rang) === w);
+          const inEigenHand = inKleurAflopend.some((k) => rangWaarde(k.rang) === w);
+          if (!gevallen && !inEigenHand) {
+            alleHogereBekendBijOnsOfGevallen = false;
+          }
+        }
+        if (alleHogereBekendBijOnsOfGevallen) {
           partnerZekerWinnend = true;
+        } else if (context.dummy && context.dummy.length > 0) {
+          const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
+          const dummyKanVerslaan = dummyInKleur.some((k) =>
+            verslaatKaart(k, partnerKaart, voorgespeeld, troef)
+          );
+          if (!dummyKanVerslaan && partnerWaarde >= rangWaarde(Rang.Tien)) {
+            partnerZekerWinnend = true;
+          }
         }
       }
 
