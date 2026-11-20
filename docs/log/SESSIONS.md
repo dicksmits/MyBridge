@@ -206,5 +206,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 186 | Opdracht 186 — Butler-Telling (Datumscore & IMP-Uitslag) Herstellen en Zichtbaar Maken in Toernooien | tournaments | 5 | – |
 | 187 | Opdracht 187 — Fix DDS-Berekening tijdens Lopende Slagen (currentTrick & first Seat-Mapping) | engine | 2 | – |
 | 188 | Opdracht 188 — UI Opschonen: Geen Trace-UI in Speler/Trainer, Dubbele Developer-Gate, Korte Trainermodus & Alleen Alert-Uitleg aan Tafel | ui | 3 | – |
+| 189 | Opdracht 189 — JSON-Biedsysteem NBB Standaard Hoog als Vast Ingebouwd Biedsysteem | bidding-ai | 22 | – |
 <!-- END GENERATED SESSIONS -->
 

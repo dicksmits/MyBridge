@@ -489,5 +489,29 @@ Status: actief
 Bron: sessie 183
 Besluit: `distributionPoints` en `totalPoints` op `HandEvaluationTrace` zijn optioneel op het TypeScript-interface (maar altijd gevuld door `evaluateHandForTrace`).
 Reden: behoudt volledige type-compatibiliteit met bestaande testfixtures.
+
+### BID-S189-1
+Status: actief
+Bron: sessie 189
+Besluit: Het systeem heet **`NBB Standaard Hoog`** (`naam: "NBB Standaard Hoog"`, subtekst: `"Systeem met 5-kaart hoog openingen en 15-17 HCP SA"`, zonder extra attributieblok) en is onderdeel van `INGEBOUWDE_JSON_SYSTEMEN` in `src/data/bidding/index.ts` (en verwijderd uit `VOORBEELD_BIEDSYSTEMEN`).
+Reden: de naam Standaard Hoog is copyright NBB en het systeem hoort als vast ingebouwd standaardsysteem op exact hetzelfde niveau en in dezelfde opmaak als `NBB Biedermeijer Groen` en `NBB Biedermeijer Blauw`.
+
+### BID-S189-2
+Status: actief
+Bron: sessie 189
+Besluit: In `bidding-systems/standaard-vijfkaart-hoog.json` openen 4-4 en 3-3 in `♣/♦` met `1♣` en opent `1♦` uitsluitend wanneer `♦ >= 4` én `♦ > ♣`.
+Reden: conform het NBB systeemvoorschrift voor `NBB Standaard Hoog` opent zowel 3-3 als 4-4 in de lage kleuren (en 4-4-4-1 met singleton niet in `♣`) met `1♣`.
+
+### BID-S189-3
+Status: actief
+Bron: sessie 189
+Besluit: Smolen (`3♥`/`3♠` na `1SA – 2♣ – 2♦`) is ondergebracht als optionele conventiemodule `svh-smolen` in `customFamilies`.
+Reden: maakt Smolen modulair in- en uitschakelbaar via `actieveFamilies["svh-smolen"]`.
+
+### BID-S189-4
+Status: actief
+Bron: sessie 189
+Besluit: De `2SA`-antwoorden op Zwakke Twee tonen bij 8–10 HCP zowel een Feature (`A`/`K`) als een Singleton (`max: 1`) in een zijkleur; Negatief Doublet geldt t/m `2♠`, `System On` t/m `2♣` na `1SA`, en RKC 1430 geldt op `4SA` en `5SA`.
+Reden: overeenstemming met de `NBB Standaard Hoog` systeemkaart.
 <!-- END GENERATED DECISIONS -->
 

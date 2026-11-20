@@ -9,7 +9,7 @@ import bridgeTvJsonRaw from '../../examples/bridge-tv/bridge-tv.json';
 import precisionJsonRaw from '../../examples/precision/precision.json';
 import parenVoorbeeldPbnRaw from '../../examples/tournaments/voorbeeld-paren-clubavond.pbn?raw';
 import viertallenVoorbeeldPbnRaw from '../../examples/tournaments/voorbeeld-viertallen-imp.pbn?raw';
-import type { BiedSysteem, BiedTekstVeld } from '../engine/biddingSchema';
+import { resolveBiedTekst, type BiedSysteem, type BiedTekstVeld } from '../engine/biddingSchema';
 
 export interface ExampleBiedSysteemInfo {
   readonly id: string;
@@ -47,7 +47,9 @@ const precisionSysteem = precisionJsonRaw as unknown as BiedSysteem;
 export const VOORBEELD_BIEDSYSTEMEN: readonly ExampleBiedSysteemInfo[] = [
   {
     id: 'modern-standard-precision',
-    naam: precisionSysteem.naam ?? 'Modern Standard Precision (Sterke 1♣)',
+    naam:
+      resolveBiedTekst(precisionSysteem.naam, 'nl') ||
+      'Modern Standard Precision (Sterke 1♣)',
     titel: 'Modern Standard Precision (Sterke 1♣, C.C. Wei 1969)',
     korteBeschrijving:
       'Sterke 1♣ (16+), begrensde 1-openingen (11–15), 1SA (14–16), 2♦ 4-4-1-4 drie-kleurenspel en 3-talige C.C. Wei attributie.',
@@ -59,7 +61,9 @@ export const VOORBEELD_BIEDSYSTEMEN: readonly ExampleBiedSysteemInfo[] = [
   },
   {
     id: 'bridge-tv-v1-12',
-    naam: bridgeTvSysteem.naam ?? 'BridgeTV Standaard Hoog',
+    naam:
+      resolveBiedTekst(bridgeTvSysteem.naam, 'nl') ||
+      'BridgeTV Standaard Hoog',
     titel: 'BridgeTV Standaard Hoog (v1.12)',
     korteBeschrijving:
       '5-kaart hoog, 1SA (15–17), 2♣ sterk, Muiderberg 2♥/2♠ en 1e/3e/5e + laag-aan tegenspelafspraken.',

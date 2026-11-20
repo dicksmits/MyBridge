@@ -69,6 +69,7 @@ import ghestemData from './rules/ghestem.json';
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
 import acolSysData from './systems/acol-standaard.json';
+import standaardHoogSysData from '../../../bidding-systems/standaard-vijfkaart-hoog.json';
 
 const STANDAARD_LAATST_GEWIJZIGD = '2026-11-14T00:00:00.000Z';
 
@@ -142,6 +143,7 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
   normaliseerStandaardSysteem(groenSysData as BiedSysteem),
   normaliseerStandaardSysteem(blauwSysData as BiedSysteem),
+  normaliseerStandaardSysteem(standaardHoogSysData as unknown as BiedSysteem),
   normaliseerStandaardSysteem(acolSysData as BiedSysteem),
 ];
 

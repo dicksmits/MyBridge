@@ -218,10 +218,36 @@ export function bepaalStandaardUitkomenEnSignaleren(
     profiel.id === 'acol-standaard' || profiel.bronSysteemId === 'acol-standaard';
   const isBridgeTv =
     profiel.id === 'bridge-tv-v1-12' || profiel.bronSysteemId === 'bridge-tv-v1-12';
+  const isStandaardVijfkaartHoog =
+    profiel.id === 'standaard-vijfkaart-hoog' ||
+    profiel.bronSysteemId === 'standaard-vijfkaart-hoog';
 
   const isBlauw =
     profiel.id === 'nbb-biedermeijer-blauw' ||
     profiel.bronSysteemId === 'nbb-biedermeijer-blauw';
+
+  if (isStandaardVijfkaartHoog) {
+    return normaliseerUitkomenEnSignaleren({
+      uitkomstTegenKleur:
+        'Hoogste van een serie, kleintje belooft plaatje, 1 na hoogste (2e van boven) van xxx / xxxx',
+      uitkomstTegenSA:
+        'Hoogste van een serie, kleintje belooft plaatje, 1 na hoogste (2e van boven) van xxx / xxxx',
+      aanloopSignaal: 'Hoog = aan, laag = af (hoog aan / laag af)',
+      afwerpSignaal: 'Hoog = aan, laag = af (hoog aan / laag af)',
+      tellenSignaal: 'Hoog-laag = even aantal, laag-hoog = oneven',
+      opmerkingen:
+        'Uitkomen: hoogste van een serie; kleintje belooft plaatje; 1 na hoogste (2e van boven) van xxx / xxxx. Signaleren op uitkomst partner: hoog aan / laag af.',
+      uitkomstKleurStijl: 'hoogste-kleintje-plaatje',
+      ahTegenKleur: 'aas-van-ah',
+      uitkomstSAStijl: 'kleintje-plaatje-2e-slecht',
+      aanloopStijl: 'hoog-aan',
+      afwerpStijl: 'hoog-aan',
+      tellenStijl: 'hoog-even',
+      lavinthalBijAftroever: true,
+      smithEcho: false,
+      ...(profiel.uitkomenEnSignaleren ?? {}),
+    });
+  }
 
   if (isBridgeTv) {
     return normaliseerUitkomenEnSignaleren({
