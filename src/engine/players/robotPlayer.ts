@@ -75,6 +75,7 @@ export class RobotSpeler implements SpelerInterface {
   hand?: Hand;
   private opties?: RobotOpties;
   private planVanAanpak?: PlanVanAanpak;
+  private laatstGeplandeSlagenAantal?: number;
   private laatsteSpeelTrace?: CardPlayTrace;
 
   constructor(id: string, naam: string, positie?: Speler, opties?: RobotOpties) {
@@ -251,25 +252,61 @@ export class RobotSpeler implements SpelerInterface {
         ? (ctx) => ddsAnalytischeKiezer(ctx, this.opties?.ddsOpties)
         : undefined);
 
-    // Initialiseer Plan van Aanpak indien deze robot de leider is en dummy beschikbaar is
+    // Initialiseer of actualiseer Plan van Aanpak indien deze robot de leider is en dummy beschikbaar is
     const isLeider =
       this.positie && context?.leiderPositie
         ? this.positie === context.leiderPositie
         : true;
 
-    if (isLeider && context?.dummy && context.dummy.length > 0 && !this.planVanAanpak) {
+    const gespeeldeSlagenAantal =
+      context?.gespeeldeSlagen?.length ??
+      (context?.trickNumber !== undefined
+        ? Math.max(0, context.trickNumber - 1)
+        : 0);
+
+    const actieveHand = context?.hand
+      ? context.hand
+      : this.hand && this.hand.length > 0
+        ? this.hand.filter(
+            (k) =>
+              !huidigeSlag.some((hs) => zijnKaartenGelijk(hs, k)) &&
+              !(context?.gespeeldeSlagen ?? []).some(
+                (slag) =>
+                  slag.kaarten?.some((item) =>
+                    zijnKaartenGelijk(item.kaart, k)
+                  ) ||
+                  (slag.winnendeKaart
+                    ? zijnKaartenGelijk(slag.winnendeKaart, k)
+                    : false)
+              )
+          )
+        : [];
+
+    if (
+      isLeider &&
+      context?.dummy &&
+      context.dummy.length > 0 &&
+      !context.planVanAanpak &&
+      (!this.planVanAanpak ||
+        this.laatstGeplandeSlagenAantal !== gespeeldeSlagenAantal)
+    ) {
       const troef = context.troef ?? this.opties?.troef;
+      const contractMatch = context.contract?.match(/^([1-7])/);
+      const contractNiveau = contractMatch ? Number(contractMatch[1]) : 4;
       this.planVanAanpak = await genereerPlanVanAanpak({
         contract: {
-          niveau: 4,
+          niveau: contractNiveau,
           kleur: troef,
           isSansAtout: !troef,
-          leider: this.positie ?? 'south',
+          leider: context.leiderPositie ?? this.positie ?? 'south',
         },
-        leiderHand: this.hand && this.hand.length > 0 ? this.hand : legaleKaarten,
+        leiderHand: actieveHand.length > 0 ? actieveHand : legaleKaarten,
         dummyHand: context.dummy,
         dummyPositie: context.dummyPositie ?? 'north',
+        gespeeldeSlagen: context.gespeeldeSlagen,
+        gespeeldeKaarten: huidigeSlag,
       });
+      this.laatstGeplandeSlagenAantal = gespeeldeSlagenAantal;
     }
 
     const effectiveLeads =
@@ -288,6 +325,11 @@ export class RobotSpeler implements SpelerInterface {
       huidigeSlag,
       huidigeSlagSpelers: context?.huidigeSlagSpelers,
       legaleKaarten,
+      hand:
+        context?.hand ??
+        (context?.gespeeldeSlagen !== undefined && actieveHand.length > 0
+          ? actieveHand
+          : undefined),
       troef: context?.troef ?? this.opties?.troef,
       positie: context?.positie ?? this.positie,
       deal: context?.deal,

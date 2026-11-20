@@ -283,5 +283,17 @@ Status: actief
 Bron: sessie 193
 Besluit: Vrijgespeelde verdedigende meesterkaarten (`k.rang !== Rang.Aas`) worden in vervolgslagen (`gespeeldeSlagen.length > 0`) direct ná `DEF_FOLLOW_PARTNER_SIGNAL` gecontroleerd.
 Reden: Zo blijven openingsuitkomsten in slag 1 (zoals 4e van boven of singleton) ongemoeid, terwijl in vervolgslagen zekere vrijgespeelde slagen vóór 4e-van-boven worden geïncasseerd.
+
+### PLAY-S194-1
+Status: actief
+Bron: sessie 194
+Besluit: `telVasteSlagenInKleur` gedeeld tussen `src/engine/saSpeelplan.ts` en `src/engine/ai/planVanAanpak.ts` (met type-only import van `GespeeldeSlagInfo`).
+Reden: Voorkomt dubbele tel-logica en circulaire runtime-imports terwijl SA- en troefplannen exact dezelfde promotie- en lengtewinnaarsregels volgen.
+
+### PLAY-S194-2
+Status: actief
+Bron: sessie 194
+Besluit: `RobotSpeler.kiesSpeelKaart` filtert kaarten uit `gespeeldeSlagen` en `huidigeSlag` uit `this.hand` wanneer `context.hand` niet expliciet wordt meegegeven.
+Reden: `GameTable` werkt intern met eigen handarrays zonder `robot.setHand(...)` bij te werken; zonder filtering zou een herberekend `PlanVanAanpak` steeds op 13 startkaarten blijven rekenen.
 <!-- END GENERATED DECISIONS -->
 

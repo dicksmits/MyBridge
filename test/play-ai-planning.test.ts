@@ -244,6 +244,128 @@ describe('Sessie 66 — AI-Afspel: Handentelling (Veiling-prior) & Plan van Aanp
       // Als de leider aan slag is en troef moet trekken, kiest de robot voor de troefkleur
       expect(gekozenKaart.kleur).toBe(Kleur.Schoppen);
     });
+
+    it('actualiseert RobotSpeler het PlanVanAanpak dynamisch tijdens het afspel op basis van gespeeldeSlagen (Opdracht 194)', async () => {
+      const k = (kleur: Kleur, rang: Rang): Kaart => ({ kleur, rang });
+      const initieleLeiderHand: Kaart[] = [
+        k(Kleur.Schoppen, Rang.Aas),
+        k(Kleur.Schoppen, Rang.Heer),
+        k(Kleur.Schoppen, Rang.Vrouw),
+        k(Kleur.Schoppen, Rang.Acht),
+        k(Kleur.Schoppen, Rang.Vier),
+        k(Kleur.Ruiten, Rang.Aas),
+        k(Kleur.Ruiten, Rang.Heer),
+        k(Kleur.Klaveren, Rang.Heer),
+        k(Kleur.Klaveren, Rang.Vrouw),
+        k(Kleur.Klaveren, Rang.Vier),
+        k(Kleur.Harten, Rang.Aas),
+        k(Kleur.Harten, Rang.Drie),
+        k(Kleur.Harten, Rang.Twee),
+      ];
+      const initieleDummyHand: Kaart[] = [
+        k(Kleur.Schoppen, Rang.Boer),
+        k(Kleur.Schoppen, Rang.Tien),
+        k(Kleur.Schoppen, Rang.Drie),
+        k(Kleur.Schoppen, Rang.Twee),
+        k(Kleur.Ruiten, Rang.Vier),
+        k(Kleur.Ruiten, Rang.Drie),
+        k(Kleur.Klaveren, Rang.Vijf),
+        k(Kleur.Klaveren, Rang.Twee),
+        k(Kleur.Harten, Rang.Acht),
+        k(Kleur.Harten, Rang.Zeven),
+        k(Kleur.Harten, Rang.Zes),
+        k(Kleur.Harten, Rang.Vijf),
+        k(Kleur.Harten, Rang.Vier),
+      ];
+
+      const robot = new RobotSpeler('bot-zuid-dyn', 'Robot Zuid', 'south', {
+        hand: initieleLeiderHand,
+        troef: Kleur.Schoppen,
+      });
+
+      // Slag 1: Robot maakt initieel plan -> troefTrekkenNodig === true
+      await robot.kiesSpeelKaart([], initieleLeiderHand, {
+        dummy: initieleDummyHand,
+        dummyPositie: 'north',
+        leiderPositie: 'south',
+        troef: Kleur.Schoppen,
+        contract: '4♠',
+        gespeeldeSlagen: [],
+      });
+      const planSlag1 = robot.getPlanVanAanpak();
+      expect(planSlag1?.troefTrekkenNodig).toBe(true);
+
+      // Slag 1 & 2 (alle 4 vijandelijke troeven gevallen) + Slag 3 (♣A gevallen zodat ♣H-V vrij zijn)
+      const gespeeldeSlagen = [
+        {
+          winnaar: 'south' as const,
+          winnendeKaart: k(Kleur.Schoppen, Rang.Aas),
+          voorgespeeldeKleur: Kleur.Schoppen,
+          troef: Kleur.Schoppen,
+          uitkomer: 'south' as const,
+          kaarten: [
+            { speler: 'south' as const, kaart: k(Kleur.Schoppen, Rang.Aas) },
+            { speler: 'west' as const, kaart: k(Kleur.Schoppen, Rang.Zeven) },
+            { speler: 'north' as const, kaart: k(Kleur.Schoppen, Rang.Twee) },
+            { speler: 'east' as const, kaart: k(Kleur.Schoppen, Rang.Vijf) },
+          ],
+        },
+        {
+          winnaar: 'south' as const,
+          winnendeKaart: k(Kleur.Schoppen, Rang.Heer),
+          voorgespeeldeKleur: Kleur.Schoppen,
+          troef: Kleur.Schoppen,
+          uitkomer: 'south' as const,
+          kaarten: [
+            { speler: 'south' as const, kaart: k(Kleur.Schoppen, Rang.Heer) },
+            { speler: 'west' as const, kaart: k(Kleur.Schoppen, Rang.Negen) },
+            { speler: 'north' as const, kaart: k(Kleur.Schoppen, Rang.Drie) },
+            { speler: 'east' as const, kaart: k(Kleur.Schoppen, Rang.Zes) },
+          ],
+        },
+        {
+          winnaar: 'west' as const,
+          winnendeKaart: k(Kleur.Klaveren, Rang.Aas),
+          voorgespeeldeKleur: Kleur.Klaveren,
+          troef: Kleur.Schoppen,
+          uitkomer: 'south' as const,
+          kaarten: [
+            { speler: 'south' as const, kaart: k(Kleur.Klaveren, Rang.Vier) },
+            { speler: 'west' as const, kaart: k(Kleur.Klaveren, Rang.Aas) },
+            { speler: 'north' as const, kaart: k(Kleur.Klaveren, Rang.Twee) },
+            { speler: 'east' as const, kaart: k(Kleur.Klaveren, Rang.Drie) },
+          ],
+        },
+      ];
+
+      const resterendeLeiderHand = initieleLeiderHand.filter(
+        (c) =>
+          !(c.kleur === Kleur.Schoppen && (c.rang === Rang.Aas || c.rang === Rang.Heer)) &&
+          !(c.kleur === Kleur.Klaveren && c.rang === Rang.Vier)
+      );
+      const resterendeDummyHand = initieleDummyHand.filter(
+        (c) =>
+          !(c.kleur === Kleur.Schoppen && (c.rang === Rang.Twee || c.rang === Rang.Drie)) &&
+          !(c.kleur === Kleur.Klaveren && c.rang === Rang.Twee)
+      );
+
+      await robot.kiesSpeelKaart([], resterendeLeiderHand, {
+        hand: resterendeLeiderHand,
+        dummy: resterendeDummyHand,
+        dummyPositie: 'north',
+        leiderPositie: 'south',
+        troef: Kleur.Schoppen,
+        contract: '4♠',
+        gespeeldeSlagen,
+      });
+
+      const planSlag4 = robot.getPlanVanAanpak();
+      expect(planSlag4).toBeDefined();
+      expect(planSlag4).not.toBe(planSlag1);
+      expect(planSlag4?.troefTrekkenNodig).toBe(false);
+      // ♣H-V is na ♣A vrijgespeeld als 2 directe slagen!
+      expect(planSlag4?.kleurPlannen[Kleur.Klaveren].directeSlagen).toBe(2);
+    });
   });
 });
 

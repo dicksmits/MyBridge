@@ -1188,6 +1188,10 @@ function evalueerSAHoldUp(
     contractNiveau: extraheerContractNiveau(context),
     uitkomstKleur: voorgespeeld,
     gespeeldeSlagenAantal,
+    gespeeldeKaarten: verzamelGespeeldeKaarten(context),
+    gespeeldeSlagen: context.gespeeldeSlagen,
+    leiderPositie: context.leiderPositie,
+    dummyPositie: context.dummyPositie,
   });
 
   if (!saPlan.moetOphouden && saPlan.tekort <= 0) {
@@ -1577,6 +1581,10 @@ function evalueerUitkomstOfVoorspelen(
         dummyHand: [...dummyHand],
         contractNiveau: extraheerContractNiveau(context),
         gespeeldeSlagenAantal: context.gespeeldeSlagen?.length ?? 0,
+        gespeeldeKaarten: verzamelGespeeldeKaarten(context),
+        gespeeldeSlagen: context.gespeeldeSlagen,
+        leiderPositie: context.leiderPositie,
+        dummyPositie: context.dummyPositie,
       });
 
       if (saPlan.werkkleur && saPlan.tekort > 0) {
