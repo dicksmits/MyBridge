@@ -11,6 +11,8 @@ import { genereerBiedAnalyse } from '../../engine/biddingAnalysis';
 import { BiddingAnalysisModal } from './BiddingAnalysisModal';
 import type { KaartSetOptie } from '../../utils/playerPreferences';
 import { getSuitColorClass } from '../../utils/suitColors';
+import { useTranslation } from '../../i18n';
+import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface BiddingHistoryProps {
   biedingen: readonly Bid[];
@@ -96,8 +98,8 @@ export function BiddingHistory({
   inlineSelectionMode = false,
   selectedBidIndex = null,
   onSelectBod,
-  onInspectBod,
 }: BiddingHistoryProps): ReactElement {
+  const { t, taal } = useTranslation();
   const [geselecteerdBod, setGeselecteerdBod] = useState<{
     bod: Bid;
     speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
@@ -133,7 +135,7 @@ export function BiddingHistory({
     return rijen;
   }, [biedingen, gever]);
 
-  // Verzamel alle gealerteerde biedingen met hun bieder (berekend via gever offset)
+  // Law 40 (Partnership Understandings): toon alleen uitleg bij daadwerkelijk gealerteerde biedingen (alert === true)
   const gealerteerdeBiedingen = useMemo(() => {
     const startIdx = WINDRICHTINGEN.indexOf(gever);
     return biedingen
@@ -141,7 +143,7 @@ export function BiddingHistory({
         const speler = WINDRICHTINGEN[(startIdx + idx) % 4];
         return { bod, speler, index: idx };
       })
-      .filter((item) => item.bod.alert || Boolean(item.bod.uitleg));
+      .filter((item) => Boolean(item.bod.alert));
   }, [biedingen, gever]);
 
   const handleBodClick = (
@@ -250,11 +252,6 @@ export function BiddingHistory({
                             data-testid="bod-analyse-trigger"
                             onClick={() => handleBodClick(slot)}
                             className="inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer"
-                            title={
-                              slot.bod.analyse?.herkomst.regelId
-                                ? `Klik voor bied-analyse van ${slot.speler} (${slot.bod.analyse.herkomst.regelNaam ?? ''} · ${slot.bod.analyse.herkomst.regelId})`
-                                : `Klik voor bied-analyse van ${slot.speler}`
-                            }
                           >
                             <span className="underline-offset-2 group-hover/btn:underline">
                               {info.tekst}
@@ -264,27 +261,13 @@ export function BiddingHistory({
                                 className="inline-flex items-center justify-center w-3.5 h-3.5 text-[10px] font-bold bg-amber-500 text-white rounded-full shadow-xs"
                                 title={
                                   slot.bod.uitleg ??
-                                  'Conventioneel bod (Alert conform WBF Law 40)'
+                                  t('tafelUi.alertStandaardTitel')
                                 }
                               >
                                 !
                               </span>
                             )}
                           </button>
-                          {onInspectBod && (
-                            <button
-                              type="button"
-                              data-testid={`inspect-trace-btn-${slot.index}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onInspectBod(slot.bod, slot.speler, slot.index);
-                              }}
-                              className="w-3.5 h-3.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center justify-center text-[9px] font-bold cursor-pointer transition-colors"
-                              title="Biedinspector"
-                            >
-                              🔍
-                            </button>
-                          )}
                         </div>
                       </td>
                     );
@@ -296,14 +279,17 @@ export function BiddingHistory({
         </table>
       </div>
 
-      {/* Alerts & Uitleg Tray (WBF Law 40) */}
+      {/* Alerts & Uitleg Tray (WBF Law 40) — uitsluitend voor gealerteerde biedingen */}
       {gealerteerdeBiedingen.length > 0 && (
-        <div className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1.5 text-xs">
+        <div
+          data-testid="bidding-alerts-tray"
+          className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1.5 text-xs"
+        >
           <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
             <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
               !
             </span>
-            <span>Alerts &amp; Conventies (WBF Law 40)</span>
+            <span>{t('tafelUi.alertsEnConventiesTitel')}</span>
           </div>
           <ul className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-28 overflow-y-auto">
             {gealerteerdeBiedingen.map((item, idx) => (
@@ -311,13 +297,14 @@ export function BiddingHistory({
                 key={idx}
                 className="py-1 flex flex-col gap-0.5 hover:bg-amber-100/50 dark:hover:bg-amber-900/40 rounded-md px-1 cursor-pointer transition-colors"
                 onClick={() => handleBodClick(item)}
-                title="Klik voor bied-analyse"
               >
                 <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
                   <span className="font-mono">
                     {formatteerBod(item.bod, kaartSet).tekst}
                   </span>
-                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">{item.speler}</span>
+                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">
+                    {formatWindrichting(spelerNaarEngels(item.speler), taal, { volledig: true })}
+                  </span>
                 </div>
                 {item.bod.uitleg && (
                   <div className="text-amber-900 dark:text-amber-200 text-[11px] italic">

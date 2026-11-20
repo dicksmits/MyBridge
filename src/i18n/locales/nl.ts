@@ -260,6 +260,14 @@ export const nlVertalingen = {
     speelBordVoorButlerUitleg:
       'Speel een bord of sla een score op om de datumscore en je IMP-uitslag per spel te bekijken.',
   },
+  tafelUi: {
+    alertsEnConventiesTitel: 'Alerts & Conventies (WBF Law 40)',
+    alertStandaardTitel: 'Conventioneel bod (Alert conform WBF Law 40)',
+    trainerBeslissingLabel: 'Trainertoelichting',
+    trainerBiedBeslissing: '{bod} ({speler}): {uitleg}',
+    trainerAfspelBeslissing: '{kaart} ({speler}): {uitleg}',
+    trainerKorteHandSamenvatting: '{hcp} HCP, {vorm}',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

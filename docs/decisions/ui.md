@@ -579,6 +579,24 @@ Status: actief
 Bron: sessie 186
 Besluit: In `TournamentTraining.tsx` toont `butler-spellenlijst-tabel` uitsluitend door de speler gespeelde borden (`r.isPlayedByUser === true`).
 Reden: handhaaft de strikte spoilerbeveiliging op nog onbespeelde toernooispellen.
+
+### UI-S188-1
+Status: actief
+Bron: sessie 188
+Besluit: Trace-modals en trace-knoppen verwijderd en `BiddingTracePanel` plus de developer-trace in `AnalyseSidebar` achter een dubbele poort geplaatst (`developer`-modus én `devBiddingTraceEnabled` beiden actief).
+Reden: houdt de speeltafel en analyseschermen vrij van technische trace-UI in Speler- en Trainermodus, terwijl de developer trace zichtbaar is zodra zowel Developer-modus als Developer Trace aan staan.
+
+### UI-S188-2
+Status: actief
+Bron: sessie 188
+Besluit: In `BiddingHistory.tsx` en `BiddingBox.tsx` wordt uitlegtekst bij een bod uitsluitend gerenderd wanneer `bod.alert === true` en is `laatste-bod-regel-badge` verwijderd.
+Reden: conform Opdracht 188 en WBF Law 20F tonen alleen gealerteerde biedingen een zichtbare alert-uitleg aan tafel en tonen niet-gealerteerde biedingen uitsluitend het bod zelf.
+
+### UI-S188-3
+Status: actief
+Bron: sessie 188
+Besluit: In `GameTable.tsx` en `AnalyseSidebar.tsx` worden trainer-toelichtingen buiten Trainermodus (`speler` / `off`) verborgen en in Trainermodus beperkt tot 1–2 korte zinnen zonder regel-ID's, afgewezen kandidaten of regelbomen.
+Reden: scheidt de standaard spelersmodus strikt van de Trainermodus en voorkomt technische overload.
 <!-- END GENERATED DECISIONS -->
 
 

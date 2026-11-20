@@ -183,5 +183,11 @@ Status: actief
 Bron: sessie 170
 Besluit: Grondregel B6 bewuste testaanpassing in `test/convention-manager-ux.test.tsx` (r. 302) en `test/slam-conventions.test.tsx` (r. 629).
 Reden: beide faalden na Opdracht 169 doordat ze nog de oude 7-tab `detail`-boom (`detail-tab-editor` en op Blauw uitgeschakelde `avarelli`) op vaste systemen verwachtten; omgezet naar samenvatting/kloon-knop resp. RKCB in `detail` + `avarelli` in `volledig`.
+
+### PRC-S188-1
+Status: actief
+Bron: sessie 188
+Besluit: Conform Grondregel B6 zijn verouderde UI-assertions in `test/biddingTrace.test.ts`, `test/json-bidding-phase4.test.tsx`, `test/analyse-screen-ui.test.tsx` en `test/analyse-ux-dds.test.tsx` bewust bijgewerkt naar Opdracht 188.
+Reden: deze oudere tests controleerden op `laatste-bod-regel-badge` op een niet-gealerteerd bod en trace-weergave zonder de dubbele developer-gate.
 <!-- END GENERATED DECISIONS -->
 

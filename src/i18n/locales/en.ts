@@ -253,4 +253,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     speelBordVoorButlerUitleg:
       'Play a board or save a score to view the datum score and your IMP result per board.',
   },
+  tafelUi: {
+    alertsEnConventiesTitel: 'Alerts & Conventions (WBF Law 40)',
+    alertStandaardTitel: 'Conventional call (Alert per WBF Law 40)',
+    trainerBeslissingLabel: 'Trainer note',
+    trainerBiedBeslissing: '{bod} ({speler}): {uitleg}',
+    trainerAfspelBeslissing: '{kaart} ({speler}): {uitleg}',
+    trainerKorteHandSamenvatting: '{hcp} HCP, {vorm}',
+  },
 };

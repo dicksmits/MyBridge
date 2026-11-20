@@ -456,6 +456,11 @@ export function BoardTable({
 
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
   const [boardDevBidIndex, setBoardDevBidIndex] = useState<number | null>(null);
+  const isDeveloperTraceZichtbaar =
+    devBiddingTraceEnabled &&
+    (analyseModus === 'developer' ||
+      preferences.inspectieModus === 'developer' ||
+      preferences.analyseModus === 'developer');
 
   const actieveBoardBiedingen: readonly Bid[] = useMemo(() => {
     return activeGame ? activeGame.biedverloop : biedHistorie;
@@ -471,10 +476,16 @@ export function BoardTable({
       return boardDevBidIndex;
     }
     return Math.max(0, biedHistorie.length - 1);
-  }, [activeGame, isSyncedWithAnalyseStore, analyse.activeBidIndex, boardDevBidIndex, biedHistorie.length]);
+  }, [
+    activeGame,
+    isSyncedWithAnalyseStore,
+    analyse.activeBidIndex,
+    boardDevBidIndex,
+    biedHistorie.length,
+  ]);
 
   const actieveBoardTrace = useMemo<BiddingTrace | null>(() => {
-    if (!devBiddingTraceEnabled) return null;
+    if (!isDeveloperTraceZichtbaar) return null;
     const idx = actieveBoardBidIndex;
     if (activeGame) {
       const opgeslagenTraces = isSyncedWithAnalyseStore
@@ -489,7 +500,12 @@ export function BoardTable({
       return bod.trace as BiddingTrace;
     }
     const geverNl = activeGame?.gever ?? dealerVolledig;
-    const volgordeNl: readonly SpelerWindrichting[] = ['Noord', 'Oost', 'Zuid', 'West'];
+    const volgordeNl: readonly SpelerWindrichting[] = [
+      'Noord',
+      'Oost',
+      'Zuid',
+      'West',
+    ];
     const nlToEn: Record<SpelerWindrichting, Speler> = {
       Noord: 'north',
       Oost: 'east',
@@ -509,7 +525,7 @@ export function BoardTable({
     });
     return kiesBiedingMetTrace(hand, context, { dealer: dealerEn }).trace;
   }, [
-    devBiddingTraceEnabled,
+    isDeveloperTraceZichtbaar,
     actieveBoardBidIndex,
     activeGame,
     isSyncedWithAnalyseStore,
@@ -1827,7 +1843,7 @@ export function BoardTable({
                 onDoeBod={handleDoeBod}
                 gever={dealerVolledig}
                 onSelectBod={
-                  devBiddingTraceEnabled
+                  isDeveloperTraceZichtbaar
                     ? (_bod, _speler, index) => setBoardDevBidIndex(index)
                     : undefined
                 }
@@ -1835,9 +1851,9 @@ export function BoardTable({
             </div>
           )}
 
-          {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer devBiddingTraceEnabled actief is) */}
+          {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
           <BiddingTracePanel
-            enabled={devBiddingTraceEnabled}
+            enabled={isDeveloperTraceZichtbaar}
             trace={actieveBoardTrace}
             bids={actieveBoardBiedingen}
             selectedIndex={actieveBoardBidIndex}

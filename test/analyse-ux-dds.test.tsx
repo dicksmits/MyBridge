@@ -182,41 +182,30 @@ describe('Sessie 115 — Analyse-scherm UX Overhaul: Stabiele Speeltafel, Speler
     expect(html).toContain('data-testid="slag-arena-slot-south"');
   });
 
-  it('2) AnalyseSidebar start standaard in Speler-modus zonder technische regel-IDs, met Speler/Trainer/Developer-schakelaar', () => {
+  it('2) AnalyseSidebar verbergt trainer-uitleg in Speler-modus en toont in Trainer-modus alleen de korte beslissing zonder technische regel-IDs of alternatieven (Opdracht 188)', () => {
     const game = maakTestGame(2);
 
-    // Standaard (Speler-modus)
+    // Standaard (Speler-modus): trainer-uitleg verborgen
     const spelerHtml = renderToStaticMarkup(<AnalyseSidebar game={game} />);
     expect(spelerHtml).toContain('data-testid="sidebar-mode-speler"');
     expect(spelerHtml).toContain('data-testid="sidebar-mode-trainer"');
-    expect(spelerHtml).toContain('data-testid="sidebar-mode-developer"');
-    expect(spelerHtml).toContain('Waarom deze kaart?');
-    expect(spelerHtml).toContain('Start met ♥A om eerst te kijken hoe de kaarten in dummy liggen.');
-    expect(spelerHtml).toContain('Partner aanmoedigen');
-    // Geen technische IDs / enums / dev-scores in Speler-modus
+    expect(spelerHtml).not.toContain('data-testid="inline-cardplay-trace"');
+    expect(spelerHtml).not.toContain('Start met ♥A om eerst te kijken hoe de kaarten in dummy liggen.');
     expect(spelerHtml).not.toContain('LEAD_ACE_FROM_AK');
     expect(spelerHtml).not.toContain('ATTITUDE_ENCOURAGE');
     expect(spelerHtml).not.toContain('score 95');
     expect(spelerHtml).not.toContain('RULE_BASED');
 
-    // Trainer-modus: wel conventienaam, signaleersysteem & alternatieven, nog geen ruwe score/ruleId
+    // Trainer-modus: alleen de korte kernbeslissing, zonder regel-IDs, afgewezen kandidaten of ruwe scores
     const trainerHtml = renderToStaticMarkup(
       <AnalyseSidebar game={game} mode="trainer" />
     );
-    expect(trainerHtml).toContain('Schiedams seinen');
-    expect(trainerHtml).toContain('Alternatieve');
-    expect(trainerHtml).toContain('♠V');
+    expect(trainerHtml).toContain('data-testid="inline-cardplay-trace"');
+    expect(trainerHtml).toContain('Start met ♥A om eerst te kijken hoe de kaarten in dummy liggen.');
+    expect(trainerHtml).not.toContain('Alternatieve');
     expect(trainerHtml).not.toContain('LEAD_ACE_FROM_AK');
     expect(trainerHtml).not.toContain('score 95');
-
-    // Developer-modus: volledige technische trace zichtbaar
-    const devHtml = renderToStaticMarkup(
-      <AnalyseSidebar game={game} mode="developer" />
-    );
-    expect(devHtml).toContain('LEAD_ACE_FROM_AK');
-    expect(devHtml).toContain('ATTITUDE_ENCOURAGE');
-    expect(devHtml).toContain('score 95');
-    expect(devHtml).toContain('RULE_BASED');
+    expect(trainerHtml).not.toContain('RULE_BASED');
   });
 
   it('3) DDS-slagentelling rekent zuiver (Behaald + Nog te gaan = Totaal) bij start, halverwege en na slag 13', () => {

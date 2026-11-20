@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 export const DEV_BIDDING_TRACE_STORAGE_KEY = 'mybridge_dev_bidding_trace_enabled';
 
 const listeners = new Set<() => void>();
+let memoryDevBiddingTraceEnabled = false;
 
 function resolveDefaultStorage(): Storage | null {
   try {
@@ -63,7 +64,7 @@ export function resolveDevBiddingTraceFromLocation(
 
 /**
  * Controleert of Developer BiddingTrace-modus actief is (standaard `false`).
- * Volgorde: expliciete URL-parameter (`?dev=1` / `?dev=0`) -> `localStorage` -> `false`.
+ * Volgorde: expliciete URL-parameter (`?dev=1` / `?dev=0`) -> `localStorage` -> in-memory fallback -> `false`.
  */
 export function isDevBiddingTraceEnabled(
   storage: Storage | null = resolveDefaultStorage(),
@@ -74,11 +75,14 @@ export function isDevBiddingTraceEnabled(
     return fromUrl;
   }
 
-  if (!storage) return false;
+  if (!storage) return memoryDevBiddingTraceEnabled;
   try {
-    return storage.getItem(DEV_BIDDING_TRACE_STORAGE_KEY) === 'true';
-  } catch {
+    const raw = storage.getItem(DEV_BIDDING_TRACE_STORAGE_KEY);
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
     return false;
+  } catch {
+    return memoryDevBiddingTraceEnabled;
   }
 }
 
@@ -89,6 +93,7 @@ export function setDevBiddingTraceEnabled(
   enabled: boolean,
   storage: Storage | null = resolveDefaultStorage()
 ): boolean {
+  memoryDevBiddingTraceEnabled = enabled;
   if (storage) {
     try {
       storage.setItem(DEV_BIDDING_TRACE_STORAGE_KEY, enabled ? 'true' : 'false');

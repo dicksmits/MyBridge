@@ -13,12 +13,11 @@ import type { Vulnerability } from '../../types/dealer';
 import type { BiddingTrace } from '../../engine/bridge/tracing';
 import { kiesBiedingMetTrace } from '../../engine/bridge/tracing';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
-import { BiddingInspector } from './BiddingInspector';
 import { BiddingTracePanel } from './BiddingTracePanel';
 import { HandComposer, type ComposerSessionPayload } from './HandComposer';
 import { HandHistoryView } from './HandHistoryView';
 import { BoardTable } from '../BoardTable';
-import { userPreferencesStore } from '../../stores/userPreferencesStore';
+import { getStoredPreferences } from '../../utils/playerPreferences';
 import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 import type { WerkplaatsSpel } from '../../engine/composer/pbnWorkshop';
 import {
@@ -85,8 +84,12 @@ export function AnalyseAndComposerView({
   }, [games, actieveId]);
 
   const [geselecteerdeBodIndex, setGeselecteerdeBodIndex] = useState<number>(0);
-  const [isInspectorModalOpen, setIsInspectorModalOpen] = useState<boolean>(false);
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
+  const preferences = getStoredPreferences();
+  const isDeveloperTraceZichtbaar =
+    devBiddingTraceEnabled &&
+    (preferences.inspectieModus === 'developer' ||
+      preferences.analyseModus === 'developer');
   const [composedInspectie, setComposedInspectie] = useState<ComposedInspectieData | null>(
     initialComposedInspectie
   );
@@ -175,8 +178,6 @@ export function AnalyseAndComposerView({
     setComposerRefreshCounter((prev) => prev + 1);
     handleKiesSubTab('composer');
   };
-
-  const preferences = userPreferencesStore.haalVoorkeurenOp();
 
   return (
     <div
@@ -303,16 +304,6 @@ export function AnalyseAndComposerView({
                   ))}
                 </select>
               )}
-
-              <button
-                type="button"
-                data-testid="open-full-inspector-btn"
-                onClick={() => setIsInspectorModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-800 rounded-xl transition-colors shadow-xs cursor-pointer"
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>Open Volledige Inspectie</span>
-              </button>
             </div>
           </div>
 
@@ -377,13 +368,11 @@ export function AnalyseAndComposerView({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">Triggering Regel:</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">Biedafspraak:</span>
                       <p className="text-slate-900 dark:text-slate-100 font-medium">
                         {actieveTrace.selectedBid.triggeringRuleName ??
-                          actieveTrace.selectedBid.triggeringRuleId}
-                      </p>
-                      <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">
-                        Familie: {actieveTrace.selectedBid.familieNaam ?? 'Algemeen'}
+                          actieveTrace.selectedBid.familieNaam ??
+                          'Algemeen'}
                       </p>
                     </div>
 
@@ -412,25 +401,13 @@ export function AnalyseAndComposerView({
             </div>
           )}
 
-          {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer devBiddingTraceEnabled aan staat) */}
+          {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
           <BiddingTracePanel
-            enabled={devBiddingTraceEnabled}
+            enabled={isDeveloperTraceZichtbaar}
             trace={actieveTrace}
             bids={actieveBiedingen}
             selectedIndex={geselecteerdeBodIndex}
             onSelectBidIndex={setGeselecteerdeBodIndex}
-          />
-
-          {/* Modal BiddingInspector (indien geopend) */}
-          <BiddingInspector
-            isOpen={isInspectorModalOpen}
-            onClose={() => setIsInspectorModalOpen(false)}
-            trace={actieveTrace}
-            bod={actieveBiedingen[geselecteerdeBodIndex]}
-            biedingen={actieveBiedingen}
-            actieveIndex={geselecteerdeBodIndex}
-            onSelectIndex={setGeselecteerdeBodIndex}
-            mode={preferences.inspectieModus ?? 'trainer'}
           />
         </div>
       )}

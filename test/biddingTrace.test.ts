@@ -316,7 +316,8 @@ describe('Opdracht 183 — Developer Trace-Switch & Biedmotor-Inspector (Bidding
         autoStartVeiling: false,
       })
     );
-    expect(gameTableOnHtml).toContain('data-testid="bidding-trace-panel"');
+    // Conform Opdracht 188: geen zichtbare trace-panels op Speeltafel en Analyseschermen
+    expect(gameTableOnHtml).not.toContain('data-testid="bidding-trace-panel"');
 
     const analyseOnHtml = renderToStaticMarkup(
       React.createElement(AnalyseAndComposerView, {
@@ -328,7 +329,7 @@ describe('Opdracht 183 — Developer Trace-Switch & Biedmotor-Inspector (Bidding
         },
       })
     );
-    expect(analyseOnHtml).toContain('data-testid="bidding-trace-panel"');
+    expect(analyseOnHtml).not.toContain('data-testid="bidding-trace-panel"');
   });
 
   it('Scenario 4: formatBiddingTraceText / JSON en formatHandHistoryDebugReport integreren met developer trace', () => {

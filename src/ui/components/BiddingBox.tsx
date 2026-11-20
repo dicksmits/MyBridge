@@ -90,16 +90,6 @@ export function BiddingBox({
   const isRdblLegaal = !isVergrendeld && checkBiedLegaliteit(rdblBod, context) === 'legaal';
   const actiefJsonSysteem = getActiefJsonSysteem(spelerEn);
 
-  const laatsteBodMetRegel = useMemo(() => {
-    for (let i = huidigeBiedingHistorie.length - 1; i >= 0; i--) {
-      const b = huidigeBiedingHistorie[i];
-      if (b.analyse?.herkomst?.regelId || b.analyse?.herkomst?.regelNaam) {
-        return b;
-      }
-    }
-    return undefined;
-  }, [huidigeBiedingHistorie]);
-
   return (
     <div
       data-testid="bidding-box-compact"
@@ -131,22 +121,6 @@ export function BiddingBox({
             Systeem: {actiefJsonSysteem.naam}
           </span>
         </div>
-
-        {laatsteBodMetRegel?.analyse && (
-          <div
-            data-testid="laatste-bod-regel-badge"
-            className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800 text-[11px] text-emerald-950 dark:text-emerald-200"
-          >
-            <span className="truncate">
-              Laatste regel: <strong>{laatsteBodMetRegel.analyse.herkomst.regelNaam ?? 'Biedregel'}</strong>
-            </span>
-            {laatsteBodMetRegel.analyse.herkomst.regelId && (
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 shrink-0">
-                {laatsteBodMetRegel.analyse.herkomst.regelId}
-              </span>
-            )}
-          </div>
-        )}
 
         {/* Actieknoppen: Pas, X (Double), XX (Redouble) */}
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">

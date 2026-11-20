@@ -108,17 +108,17 @@ function getLocalStorage(): Storage | null {
  */
 export function getStoredPreferences(): PlayerPreferences {
   const storage = getLocalStorage();
-  if (!storage) {
-    return { ...DEFAULT_PREFERENCES };
-  }
   try {
-    const json = storage.getItem(STORAGE_KEY);
-    if (!json) {
+    const json = storage ? storage.getItem(STORAGE_KEY) : null;
+    const parsed: (Partial<PlayerPreferences> & { learningMode?: boolean }) | undefined =
+      json
+        ? (JSON.parse(json) as Partial<PlayerPreferences> & { learningMode?: boolean })
+        : persistentStorage.leesItemSynchroon<
+            Partial<PlayerPreferences> & { learningMode?: boolean }
+          >(STORAGE_KEY);
+    if (!parsed) {
       return { ...DEFAULT_PREFERENCES };
     }
-    const parsed = JSON.parse(json) as Partial<PlayerPreferences> & {
-      learningMode?: boolean;
-    };
     const wedstrijdregels =
       typeof parsed.wedstrijdregels === 'boolean'
         ? parsed.wedstrijdregels

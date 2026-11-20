@@ -361,7 +361,7 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
     expect(html4Color).toContain('text-emerald-700');
   });
 
-  it('3) Selecteren van een slag/kaart in de slagentabel toont de bijbehorende CardPlayTrace in de AnalyseSidebar (Speler zonder technische IDs, Developer met volledige trace)', () => {
+  it('3) Selecteren van een slag/kaart in de slagentabel houdt uitleg verborgen in Speler-modus en toont korte beslissingsuitleg in Trainermodus zonder regel-IDs (Opdracht 188)', () => {
     const game = maakCompletedGame();
     addCompletedGame(game);
     setActiveGameId(game.id);
@@ -369,33 +369,41 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
     // Navigeer naar slag 1, 1e kaart (uitkomst van West -> trace-s1-w)
     gaNaarSlag(1, 1);
     const spelerHtml = renderToStaticMarkup(<BoardTable />);
-    expect(spelerHtml).toContain('data-testid="inline-cardplay-trace"');
-    expect(spelerHtml).toContain('Uitkomst vierde van boven uit langste kleur tegen Sans Atout.');
-    expect(spelerHtml).toContain('DDS bevestigt ♦B');
+    expect(spelerHtml).not.toContain('data-testid="inline-cardplay-trace"');
     expect(spelerHtml).not.toContain('LEAD_FOURTH_HIGHEST_NT');
 
-    // In Developer-modus zijn technische regel-IDs, signaleersysteem en signaal-enums zichtbaar
-    let devHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="developer" />);
-    expect(devHtml).toContain('data-testid="inline-cardplay-trace"');
-    expect(devHtml).toContain('LEAD_FOURTH_HIGHEST_NT');
-    expect(devHtml).toContain('Schiedams seinen');
-    expect(devHtml).toContain('ATTITUDE_ENCOURAGE');
-    expect(devHtml).toContain('DDS bevestigt ♦B');
+    // In Trainer-modus is alleen de korte afspeelbeslissing zichtbaar zonder regel-IDs of kandidatenbomen
+    let trainerHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
+    expect(trainerHtml).toContain('data-testid="inline-cardplay-trace"');
+    expect(trainerHtml).toContain('Uitkomst vierde van boven uit langste kleur tegen Sans Atout.');
+    expect(trainerHtml).not.toContain('LEAD_FOURTH_HIGHEST_NT');
+    expect(trainerHtml).not.toContain('ATTITUDE_ENCOURAGE');
 
     // Klik/selecteer andere trace-ID -> Zuid's ♦A
     selecteerTraceOpId('trace-s1-z');
-    devHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="developer" />);
-    expect(devHtml).toContain('FOURTH_HAND_WIN_CHEAPEST');
-    expect(devHtml).toContain('9 sl.');
+    trainerHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
+    expect(trainerHtml).toContain('Leider wint de slag zo goedkoop mogelijk.');
+    expect(trainerHtml).not.toContain('FOURTH_HAND_WIN_CHEAPEST');
   });
 
-  it('4) Selecteren van een bod toont de gekoppelde BiddingTrace inline in het tabblad Bieden & Trace', () => {
+  it('4) Selecteren van een bod toont in Trainermodus uitsluitend de korte biedbeslissing zonder technische ruleIds of afgewezen alternatieven (Opdracht 188)', () => {
     const game = maakCompletedGame();
     addCompletedGame(game);
     setActiveGameId(game.id);
     selecteerBodIndex(0);
 
-    // Trainer toont leesbare biedafspraak + uitleg + alternatieven, zonder technische ruleId
+    // Speler-modus verbergt de trainer-toelichting
+    const spelerHtml = renderToStaticMarkup(
+      <AnalyseSidebar
+        game={game}
+        initialTab="bidding"
+        mode="speler"
+        kaartSet="set2-4color"
+      />
+    );
+    expect(spelerHtml).not.toContain('data-testid="inline-bidding-trace"');
+
+    // Trainer toont alleen korte uitleg + HCP/verdeling, zonder technische ruleId of afgewezen alternatieven
     const trainerHtml = renderToStaticMarkup(
       <AnalyseSidebar
         game={game}
@@ -405,25 +413,11 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
       />
     );
     expect(trainerHtml).toContain('data-testid="inline-bidding-trace"');
-    expect(trainerHtml).toContain('1SA Opening (15-17 HCP)');
     expect(trainerHtml).toContain('Evenwichtige hand met 16 HCP');
+    expect(trainerHtml).toContain('16 HCP');
     expect(trainerHtml).not.toContain('OPENING_1SA_BALANCED');
-
-    // Developer toont volledige technische ruleIds en hand-evaluatie
-    const devHtml = renderToStaticMarkup(
-      <AnalyseSidebar
-        game={game}
-        initialTab="bidding"
-        mode="developer"
-        kaartSet="set2-4color"
-      />
-    );
-
-    expect(devHtml).toContain('data-testid="inline-bidding-trace"');
-    expect(devHtml).toContain('OPENING_1SA_BALANCED');
-    expect(devHtml).toContain('Evenwichtige hand met 16 HCP');
-    expect(devHtml).toContain('16');
-    expect(devHtml).toContain('29');
+    expect(trainerHtml).not.toContain('Afgewezen alternatieven');
+    expect(trainerHtml).not.toContain('Geëvalueerde regels');
   });
 
   it('5) GameTable toont na slag 13 naast ScoreScreen ook direct de geïntegreerde AnalyseSidebar met traces', () => {

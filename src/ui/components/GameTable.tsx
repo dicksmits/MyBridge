@@ -27,7 +27,7 @@ import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings, Eye, Flag, Search, Lightbulb, Undo2, ShieldCheck, Check } from 'lucide-react';
+import { RotateCcw, Settings, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -49,16 +49,17 @@ import {
   type LearningUndoSnapshot,
 } from '../../engine/learningModeHelper';
 import { PlayerPreferencesModal } from './PlayerPreferencesModal';
-import { BiddingInspector } from './BiddingInspector';
 import { BiddingTracePanel } from './BiddingTracePanel';
-import { CardPlayInspector } from './CardPlayInspector';
 import {
   kiesBiedingMetTrace,
   createSuggestedBidTrace,
   type BiddingTrace,
 } from '../../engine/bridge/tracing';
+import {
+  isDevBiddingTraceEnabled,
+  useDevBiddingTraceEnabled,
+} from '../../utils/devMode';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
-import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 import { bepaalSignalSystemUitConfig } from '../../engine/biddingSchema';
 import { bepaalStandaardUitkomenEnSignaleren } from '../../engine/systemCardHelpers';
 import type { CardPlayTrace } from '../../types/cardPlayTracing';
@@ -81,7 +82,7 @@ import {
 } from '../../engine/bridge/claimEngine';
 import type { Denominatie } from '../../types/double-dummy';
 import { useTranslation } from '../../i18n';
-import { formatKaart } from '../../i18n/bridgeFormat';
+import { formatBod, formatKaart, formatWindrichting } from '../../i18n/bridgeFormat';
 import {
   createHandHistoryRecordFromCompletedGame,
   saveHandHistoryRecord,
@@ -419,11 +420,10 @@ export function GameTable({
 
   const { t, taal } = useTranslation();
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
-  const [claimMelding, setClaimMelding] = useState<ClaimEvaluatieResultaat | null>(null);
+  const [ claimMelding, setClaimMelding ] = useState<ClaimEvaluatieResultaat | null>(null);
   const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(false);
   const [isRobotClaimAfgewezen, setIsRobotClaimAfgewezen] = useState<boolean>(false);
   const robotClaimAfgewezenRef = useRef<boolean>(false);
-  const [isBiddingPauseConfirmed, setIsBiddingPauseConfirmed] = useState<boolean>(false);
 
   const cardPlayTracing = useCardPlayTracing();
   const robotsRef = useRef<Partial<Record<Speler, RobotSpeler>>>({});
@@ -475,112 +475,51 @@ export function GameTable({
     });
   };
 
-  const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
-  const [isCardPlayInspectorOpen, setIsCardPlayInspectorOpen] = useState<boolean>(false);
-  const [inspectorIndex, setInspectorIndex] = useState<number>(0);
+  const isTrainerModus =
+    preferences.inspectieModus === 'trainer' || preferences.analyseModus === 'trainer';
+
+  const korteTrainerSamenvatting = useMemo<string | null>(() => {
+    if (!isTrainerModus) return null;
+
+    if (cardPlayTracing.traces.length > 0 && biedingen.length >= 4) {
+      const laatstePlay = cardPlayTracing.traces[cardPlayTracing.traces.length - 1];
+      if (laatstePlay?.trainerExplanation) {
+        return t('tafelUi.trainerAfspelBeslissing', {
+          kaart: laatstePlay.chosenCard,
+          speler: laatstePlay.context.seat,
+          uitleg: laatstePlay.trainerExplanation,
+        });
+      }
+    }
+
+    if (biedingen.length > 0) {
+      const targetIdx = biedingen.length - 1;
+      const bod = biedingen[targetIdx];
+      const geverIdx = SPELERS_NL.indexOf(gever);
+      const spelerNl = bod.speler
+        ? SPELER_EN_TO_NL[bod.speler]
+        : SPELERS_NL[(geverIdx + targetIdx) % 4];
+      const spelerEn = SPELER_NL_TO_EN[spelerNl];
+      const trace = bod.trace as BiddingTrace | undefined;
+      const korteReden = trace?.selectedBid.humanExplanation ?? bod.uitleg ?? null;
+      if (korteReden) {
+        return t('tafelUi.trainerBiedBeslissing', {
+          bod: formatBod(bod, taal),
+          speler: formatWindrichting(spelerEn, taal, { volledig: true }),
+          uitleg: korteReden,
+        });
+      }
+    }
+
+    return null;
+  }, [isTrainerModus, cardPlayTracing.traces, biedingen, gever, t, taal]);
+
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
   const [devTraceIndex, setDevTraceIndex] = useState<number | null>(null);
-
-  const activeInspectorBod = biedingen[inspectorIndex] ?? null;
-  const activeInspectorSpeler = useMemo<'Noord' | 'Oost' | 'Zuid' | 'West'>(() => {
-    const geverIdx = SPELERS_NL.indexOf(gever);
-    return SPELERS_NL[(geverIdx + inspectorIndex) % 4];
-  }, [gever, inspectorIndex]);
-
-  const activeInspectorTrace = useMemo<BiddingTrace | null>(() => {
-    if (!activeInspectorBod) return null;
-    if (activeInspectorBod.trace) return activeInspectorBod.trace as BiddingTrace;
-    const spelerEn = SPELER_NL_TO_EN[activeInspectorSpeler];
-    const hand = deal[spelerEn];
-    if (hand && hand.length > 0) {
-      const context = bepaalBiedContext(biedingen.slice(0, inspectorIndex), { speler: spelerEn });
-      return kiesBiedingMetTrace(hand, context).trace;
-    }
-    return null;
-  }, [activeInspectorBod, activeInspectorSpeler, deal, biedingen, inspectorIndex]);
-
-  const effectiefDevTraceIndex =
-    devTraceIndex !== null && devTraceIndex < biedingen.length
-      ? devTraceIndex
-      : biedingen.length > 0
-      ? biedingen.length - 1
-      : 0;
-
-  const activeDevTrace = useMemo<BiddingTrace | null>(() => {
-    if (!devBiddingTraceEnabled) return null;
-    const geverIdx = SPELERS_NL.indexOf(gever);
-    const dealerEn = SPELER_NL_TO_EN[gever];
-    const targetIdx = effectiefDevTraceIndex;
-    const bod = biedingen[targetIdx];
-
-    if (!bod) {
-      // Live preview voor de speler aan de beurt zodra de veiling open staat
-      const spelerNl = SPELERS_NL[geverIdx];
-      const spelerEn = SPELER_NL_TO_EN[spelerNl];
-      const hand = handen[spelerNl] ?? deal[spelerEn];
-      if (!hand || hand.length === 0) return null;
-      const isNz = spelerEn === 'north' || spelerEn === 'south';
-      const kw = {
-        wij: vulnerability === 'All' || (isNz ? vulnerability === 'NS' : vulnerability === 'EW'),
-        zij: vulnerability === 'All' || (isNz ? vulnerability === 'EW' : vulnerability === 'NS'),
-      };
-      const context = bepaalBiedContext([], {
-        speler: spelerEn,
-        dealer: dealerEn,
-        kwetsbaarheid: kw,
-      });
-      const sysId = isNz ? systeemIdNZ : systeemIdOW;
-      return kiesBiedingMetTrace(hand, context, { dealer: dealerEn, kwetsbaarheid: kw }, sysId)
-        .trace;
-    }
-
-    if (bod.trace) return bod.trace as BiddingTrace;
-
-    const spelerNl = bod.speler
-      ? (bod.speler === 'north'
-          ? 'Noord'
-          : bod.speler === 'east'
-          ? 'Oost'
-          : bod.speler === 'south'
-          ? 'Zuid'
-          : 'West')
-      : SPELERS_NL[(geverIdx + targetIdx) % 4];
-    const spelerEn = SPELER_NL_TO_EN[spelerNl];
-    const hand = deal[spelerEn] ?? handen[spelerNl];
-    if (!hand || hand.length === 0) return null;
-
-    const isNz = spelerEn === 'north' || spelerEn === 'south';
-    const kw = {
-      wij: vulnerability === 'All' || (isNz ? vulnerability === 'NS' : vulnerability === 'EW'),
-      zij: vulnerability === 'All' || (isNz ? vulnerability === 'EW' : vulnerability === 'NS'),
-    };
-    const context = bepaalBiedContext(biedingen.slice(0, targetIdx), {
-      speler: spelerEn,
-      dealer: dealerEn,
-      kwetsbaarheid: kw,
-    });
-    const sysId = isNz ? systeemIdNZ : systeemIdOW;
-    if (spelerNl === mensPositie) {
-      return createSuggestedBidTrace(hand, context, bod, { dealer: dealerEn, kwetsbaarheid: kw }, sysId);
-    }
-    return kiesBiedingMetTrace(hand, context, { dealer: dealerEn, kwetsbaarheid: kw }, sysId).trace;
-  }, [
-    devBiddingTraceEnabled,
-    effectiefDevTraceIndex,
-    biedingen,
-    gever,
-    handen,
-    deal,
-    vulnerability,
-    systeemIdNZ,
-    systeemIdOW,
-    mensPositie,
-  ]);
-
-  const handleInspectBod = (_bod: Bid, _speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => {
-    setInspectorIndex(index);
-    setIsInspectorOpen(true);
-  };
+  const isDeveloperTraceZichtbaar =
+    devBiddingTraceEnabled &&
+    (preferences.inspectieModus === 'developer' ||
+      preferences.analyseModus === 'developer');
 
   const mensSpelerRef = useRef<MensSpeler | null>(null);
   const engineTafelRef = useRef<EngineGameTable | null>(engineTable ?? null);
@@ -1061,6 +1000,73 @@ export function GameTable({
       : veilingStatus.aanDeBeurt;
 
   const actieveSpeler = overrideAanDeBeurt ?? afgeleideSpelerInSlag;
+
+  const activeDevTraceIndex = useMemo(() => {
+    if (devTraceIndex !== null && devTraceIndex < biedingen.length) {
+      return devTraceIndex;
+    }
+    return Math.max(0, biedingen.length - 1);
+  }, [devTraceIndex, biedingen.length]);
+
+  const activeDevTrace = useMemo<BiddingTrace | null>(() => {
+    if (!isDeveloperTraceZichtbaar) return null;
+    if (biedingen.length > 0) {
+      const targetIdx =
+        devTraceIndex !== null && devTraceIndex < biedingen.length
+          ? devTraceIndex
+          : biedingen.length - 1;
+      const bod = biedingen[targetIdx];
+      if (bod.trace) {
+        return bod.trace as BiddingTrace;
+      }
+      const geverIdx = SPELERS_NL.indexOf(gever);
+      const biederNl = SPELERS_NL[(geverIdx + targetIdx) % 4];
+      const spelerEn = bod.speler ?? SPELER_NL_TO_EN[biederNl];
+      const dealerEn = SPELER_NL_TO_EN[gever];
+      const hand = handen[biederNl] ?? deal[spelerEn];
+      if (!hand || hand.length === 0) return null;
+      const isNz = spelerEn === 'north' || spelerEn === 'south';
+      const kw = {
+        wij: vulnerability === 'All' || (isNz ? vulnerability === 'NS' : vulnerability === 'EW'),
+        zij: vulnerability === 'All' || (isNz ? vulnerability === 'EW' : vulnerability === 'NS'),
+      };
+      const context = bepaalBiedContext(biedingen.slice(0, targetIdx), {
+        speler: spelerEn,
+        dealer: dealerEn,
+        kwetsbaarheid: kw,
+      });
+      const sysId = isNz ? systeemIdNZ : systeemIdOW;
+      return kiesBiedingMetTrace(hand, context, { dealer: dealerEn }, sysId).trace;
+    }
+
+    const spelerEn = SPELER_NL_TO_EN[actieveSpeler];
+    const dealerEn = SPELER_NL_TO_EN[gever];
+    const hand = handen[actieveSpeler] ?? deal[spelerEn];
+    if (!hand || hand.length === 0) return null;
+    const isNz = spelerEn === 'north' || spelerEn === 'south';
+    const kw = {
+      wij: vulnerability === 'All' || (isNz ? vulnerability === 'NS' : vulnerability === 'EW'),
+      zij: vulnerability === 'All' || (isNz ? vulnerability === 'EW' : vulnerability === 'NS'),
+    };
+    const context = bepaalBiedContext([...biedingen], {
+      speler: spelerEn,
+      dealer: dealerEn,
+      kwetsbaarheid: kw,
+    });
+    const sysId = isNz ? systeemIdNZ : systeemIdOW;
+    return kiesBiedingMetTrace(hand, context, { dealer: dealerEn }, sysId).trace;
+  }, [
+    isDeveloperTraceZichtbaar,
+    biedingen,
+    devTraceIndex,
+    gever,
+    handen,
+    deal,
+    vulnerability,
+    systeemIdNZ,
+    systeemIdOW,
+    actieveSpeler,
+  ]);
   const leiderNl = veilingStatus.status.contract?.leider;
   const isNzContract = leiderNl === 'Noord' || leiderNl === 'Zuid';
   const isMensAanDeBeurt =
@@ -1199,7 +1205,6 @@ export function GameTable({
     if (snapshot.type === 'bidding') {
       setBiedingen(snapshot.biedingen);
       setOverrideAanDeBeurt(null);
-      setIsBiddingPauseConfirmed(false);
       setIsResultaatGeopend(false);
       setIsClaimVoltooid(false);
       if (autoStartVeiling && !engineTable) {
@@ -1265,7 +1270,6 @@ export function GameTable({
 
   const handleDoeBod = (bod: Bid) => {
     setIsHintOpen(false);
-    setDevTraceIndex(null);
     setUndoStack((prev) =>
       pushBiedUndoSnapshot(prev, {
         biedingen: [...biedingen],
@@ -1274,7 +1278,7 @@ export function GameTable({
     );
 
     let bodMetTrace: Bid = bod;
-    if (devBiddingTraceEnabled && !bod.trace) {
+    if (isDevBiddingTraceEnabled() && !bod.trace) {
       const spelerEn = SPELER_NL_TO_EN[actieveSpeler];
       const dealerEn = SPELER_NL_TO_EN[gever];
       const hand = handen[actieveSpeler] ?? deal[spelerEn];
@@ -1336,7 +1340,6 @@ export function GameTable({
     setIsClaimVoltooid(false);
     setIsRobotClaimAfgewezen(false);
     robotClaimAfgewezenRef.current = false;
-    setIsBiddingPauseConfirmed(false);
     setClaimMelding(null);
     setIsClaimModalOpen(false);
     setIsHintOpen(false);
@@ -1348,7 +1351,6 @@ export function GameTable({
     actieveSlagKaartenRef.current = [];
     clearCardPlayTraces();
     resetAnalyse();
-    setIsCardPlayInspectorOpen(false);
     heeftSpelOpgeslagenRef.current = false;
     spelIdRef.current = `game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   };
@@ -1906,52 +1908,6 @@ export function GameTable({
             </button>
           )}
 
-          {preferences.inspectieModus !== 'off' && (
-            <>
-              <button
-                type="button"
-                data-testid="open-inspector-btn"
-                onClick={() => {
-                  const targetIdx =
-                    biedingen.length > 0 ? biedingen.length - 1 : 0;
-                  setInspectorIndex(targetIdx);
-                  setIsInspectorOpen(true);
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border ${
-                  preferences.inspectieModus === 'developer'
-                    ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700 hover:bg-amber-500/20'
-                    : 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-700 hover:bg-sky-500/20'
-                }`}
-                title="Biedinspector openen"
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>
-                  Biedinspector (
-                  {preferences.inspectieModus === 'developer'
-                    ? 'Dev'
-                    : 'Trainer'}
-                  )
-                </span>
-              </button>
-
-              {veilingStatus.status.fase !== 'bidding' && (
-                <button
-                  type="button"
-                  data-testid="open-cardplay-inspector-btn"
-                  onClick={() => setIsCardPlayInspectorOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer border bg-emerald-500/10 text-emerald-900 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-500/20"
-                  title="Afspel Inspector openen"
-                >
-                  <Search className="w-3.5 h-3.5" />
-                  <span>
-                    Afspel Inspector
-                    {cardPlayTracing.traces.length > 0 ? ` (${cardPlayTracing.traces.length})` : ''}
-                  </span>
-                </button>
-              )}
-            </>
-          )}
-
           <button
             type="button"
             data-testid="open-settings-btn"
@@ -1985,47 +1941,18 @@ export function GameTable({
         </div>
       </div>
 
-      {/* Biedpauze na gesloten veiling (Law 22) wanneer inspectiemodus actief is */}
-      {!isSpelVoltooid &&
-        veilingStatus.status.fase === 'playing' &&
-        !isBiddingPauseConfirmed &&
-        preferences.inspectieModus !== 'off' && (
-          <div className="space-y-4">
-            <div
-              data-testid="bidding-pause-banner"
-              className="p-4 rounded-xl bg-emerald-900/90 text-white border border-emerald-600 shadow-xl flex items-center justify-between gap-4"
-            >
-              <div>
-                <h4 className="font-bold text-sm tracking-tight flex items-center gap-2">
-                  <span>Veiling Gesloten: {veilingStatus.contractString}</span>
-                </h4>
-                <p className="text-xs text-emerald-200 mt-0.5">
-                  Klik op de biedingen hieronder of de Biedinspector om alle traces te inspecteren alvorens het afspel te starten.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                data-testid="start-afspel-btn"
-                onClick={() => setIsBiddingPauseConfirmed(true)}
-                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs tracking-wider uppercase cursor-pointer shadow-md transition-colors shrink-0"
-              >
-                Naar afspel / Start spel ➔
-              </button>
-            </div>
-
-            <BiddingBox
-              huidigeBiedingHistorie={biedingen}
-              aanDeBeurt={veilingStatus.aanDeBeurt}
-              gever={gever}
-              onDoeBod={() => {}}
-              isVergrendeld={true}
-              handen={handen}
-              deal={deal}
-              onInspectBod={handleInspectBod}
-            />
-          </div>
-        )}
+      {/* Trainermodus: Korte bied- of afspeelbeslissing (1 à 2 zinnen, verborgen buiten Trainermodus) */}
+      {isTrainerModus && korteTrainerSamenvatting && (
+        <div
+          data-testid="trainer-beslissing-uitleg"
+          className="px-3.5 py-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-xs text-sky-950 dark:text-sky-100 flex items-center gap-2 shadow-2xs"
+        >
+          <span className="font-bold text-sky-800 dark:text-sky-300 shrink-0">
+            {t('tafelUi.trainerBeslissingLabel')}:
+          </span>
+          <span className="leading-relaxed">{korteTrainerSamenvatting}</span>
+        </div>
+      )}
 
       {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
       {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
@@ -2107,12 +2034,6 @@ export function GameTable({
             isVergrendeld={isVergrendeld}
             handen={handen}
             deal={deal}
-            onSelectBod={
-              devBiddingTraceEnabled
-                ? (_bod, _speler, index) => setDevTraceIndex(index)
-                : undefined
-            }
-            onInspectBod={handleInspectBod}
           />
 
           {/* Kaarten van de menselijke speler tijdens de veiling conform Law 16 */}
@@ -2197,8 +2118,7 @@ export function GameTable({
       {/* Fase 2: Slagenspel (PlayTable) + Optionele Robot-Claim Banner (WBF Law 68C) */}
       {!toonResultaatScherm &&
         !veilingStatus.isRondgepast &&
-        veilingStatus.status.fase === 'playing' &&
-        (isSpelVoltooid || isBiddingPauseConfirmed || preferences.inspectieModus === 'off') && (
+        veilingStatus.status.fase === 'playing' && (
         <div className="space-y-4">
           {actieveRobotClaim && (
             <div
@@ -2277,7 +2197,7 @@ export function GameTable({
                 </span>
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-indigo-200">
-                    Aanbevolen speelkaart ({actieveSpeelHint.rolLabel} · {actieveSpeelHint.regelId})
+                    Aanbevolen speelkaart ({actieveSpeelHint.rolLabel})
                   </div>
                   <div className="text-sm font-bold text-white">
                     {actieveSpeelHint.tactischeToelichting}
@@ -2328,17 +2248,6 @@ export function GameTable({
             onSlagDelayModusChange={(modus) => handleSavePreferences({ ...preferences, slagDelayModus: modus })}
             toonDds={false}
             onClaimClick={() => setIsClaimModalOpen(true)}
-            onOpenBiedverloop={() => {
-              const targetIdx = biedingen.length > 0 ? biedingen.length - 1 : 0;
-              setInspectorIndex(targetIdx);
-              setIsInspectorOpen(true);
-            }}
-            onOpenAfspelInspector={
-              preferences.inspectieModus !== 'off'
-                ? () => setIsCardPlayInspectorOpen(true)
-                : undefined
-            }
-            afspelTraceCount={cardPlayTracing.traces.length}
             alleHandenOpen={Boolean(actieveRobotClaim)}
             isLaatsteSlagVoltooid={isSpelVoltooid && getoondeSlag.length === 4}
             onBekijkResultaat={
@@ -2426,12 +2335,12 @@ export function GameTable({
         </div>
       )}
 
-      {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer devBiddingTraceEnabled actief is) */}
+      {/* Developer Biedmotor Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
       <BiddingTracePanel
-        enabled={devBiddingTraceEnabled}
+        enabled={isDeveloperTraceZichtbaar}
         trace={activeDevTrace}
         bids={biedingen}
-        selectedIndex={effectiefDevTraceIndex}
+        selectedIndex={activeDevTraceIndex}
         onSelectBidIndex={(idx) => setDevTraceIndex(idx)}
       />
 
@@ -2441,42 +2350,6 @@ export function GameTable({
           preferences={preferences}
           onSave={handleSavePreferences}
           onClose={() => setIsSettingsOpen(false)}
-        />
-      )}
-
-      {/* Biedinspector Modal (Sessie 103) */}
-      {isInspectorOpen && activeInspectorTrace && (
-        <BiddingInspector
-          trace={activeInspectorTrace}
-          bod={activeInspectorBod}
-          speler={activeInspectorSpeler}
-          biedingen={biedingen}
-          actieveIndex={inspectorIndex}
-          onSelectIndex={(idx) => setInspectorIndex(idx)}
-          isOpen={isInspectorOpen}
-          onClose={() => setIsInspectorOpen(false)}
-          mode={preferences.inspectieModus ?? 'off'}
-          onToggleMode={(newMode) =>
-            handleSavePreferences({ ...preferences, inspectieModus: newMode })
-          }
-        />
-      )}
-
-      {/* Afspel Inspector Modal (Sessie 112) */}
-      {isCardPlayInspectorOpen && (
-        <CardPlayInspector
-          traces={cardPlayTracing.traces}
-          activeTrickNumber={cardPlayTracing.activeTrickNumber}
-          onSelectTrick={cardPlayTracing.setActiveTrickNumber}
-          activeTraceId={cardPlayTracing.activeTraceId}
-          onSelectTraceId={cardPlayTracing.setActiveTraceId}
-          isOpen={isCardPlayInspectorOpen}
-          onClose={() => setIsCardPlayInspectorOpen(false)}
-          mode={preferences.inspectieModus ?? 'off'}
-          onToggleMode={(newMode) =>
-            handleSavePreferences({ ...preferences, inspectieModus: newMode })
-          }
-          signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
         />
       )}
     </div>
