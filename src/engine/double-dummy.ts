@@ -604,11 +604,140 @@ function berekenLeiderAsymmetrie(speler: Speler, deal: Deal, denom: Denominatie)
   return Math.max(-2, Math.min(2, bonus));
 }
 
+function rangTekenNaarNummer(teken: string): number {
+  switch (teken) {
+    case 'A':
+      return 14;
+    case 'K':
+      return 13;
+    case 'Q':
+      return 12;
+    case 'J':
+      return 11;
+    case 'T':
+    case '10':
+      return 10;
+    default:
+      return parseInt(teken, 10) || 0;
+  }
+}
+
+function simuleerHandCashing(
+  activeDefCards: Kaart[],
+  partnerCards: Kaart[],
+  dummyCards: Kaart[],
+  declCards: Kaart[]
+): number {
+  const active = [...activeDefCards].sort(
+    (a, b) =>
+      rangTekenNaarNummer(normaliseerRangTeken(b.rang)) -
+      rangTekenNaarNummer(normaliseerRangTeken(a.rang))
+  );
+  const dummy = [...dummyCards].sort(
+    (a, b) =>
+      rangTekenNaarNummer(normaliseerRangTeken(b.rang)) -
+      rangTekenNaarNummer(normaliseerRangTeken(a.rang))
+  );
+  const decl = [...declCards].sort(
+    (a, b) =>
+      rangTekenNaarNummer(normaliseerRangTeken(b.rang)) -
+      rangTekenNaarNummer(normaliseerRangTeken(a.rang))
+  );
+  const partner = [...partnerCards].sort(
+    (a, b) =>
+      rangTekenNaarNummer(normaliseerRangTeken(b.rang)) -
+      rangTekenNaarNummer(normaliseerRangTeken(a.rang))
+  );
+
+  let cashed = 0;
+  while (active.length > 0) {
+    const leadVal = rangTekenNaarNummer(normaliseerRangTeken(active[0].rang));
+    const maxDummy =
+      dummy.length > 0
+        ? rangTekenNaarNummer(normaliseerRangTeken(dummy[0].rang))
+        : 0;
+    const maxDecl =
+      decl.length > 0
+        ? rangTekenNaarNummer(normaliseerRangTeken(decl[0].rang))
+        : 0;
+
+    if (leadVal < maxDummy || leadVal < maxDecl) {
+      break;
+    }
+    cashed++;
+    active.shift();
+    if (dummy.length > 0) dummy.pop();
+    if (decl.length > 0) decl.pop();
+    if (partner.length > 0) partner.pop();
+  }
+  return cashed;
+}
+
+function berekenTenaceFinesse(
+  leaderCards: Kaart[],
+  tenaceCards: Kaart[],
+  secondHandCards: Kaart[],
+  fourthHandCards: Kaart[]
+): number {
+  const tenaceRanks = new Set(
+    tenaceCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+  );
+  const secondRanks = new Set(
+    secondHandCards.map((c) =>
+      rangTekenNaarNummer(normaliseerRangTeken(c.rang))
+    )
+  );
+  const fourthRanks = new Set(
+    fourthHandCards.map((c) =>
+      rangTekenNaarNummer(normaliseerRangTeken(c.rang))
+    )
+  );
+  const leaderRanks = new Set(
+    leaderCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+  );
+
+  // Case 1: Tenace bezit Aas (14) + Vrouw (12); tweede hand bezit Heer (13) zonder Aas (14);
+  // vierde hand bezit geen Aas, Heer of Vrouw; en de voorspeler heeft Boer (11) of 10 (10)
+  // om door de tweede hand heen te spelen. De Heer in de tweede hand is ingesloten.
+  if (
+    tenaceRanks.has(14) &&
+    tenaceRanks.has(12) &&
+    secondRanks.has(13) &&
+    !secondRanks.has(14) &&
+    !fourthRanks.has(14) &&
+    !fourthRanks.has(13) &&
+    !fourthRanks.has(12) &&
+    (leaderRanks.has(11) || leaderRanks.has(10))
+  ) {
+    const maxDefLen = Math.max(leaderCards.length, tenaceCards.length);
+    const totalOpp = secondHandCards.length + fourthHandCards.length;
+    return Math.min(4, maxDefLen, totalOpp);
+  }
+
+  // Case 2: Tenace bezit Aas (14) + Heer (13); noch tweede noch vierde hand bezit Aas
+  if (
+    tenaceRanks.has(14) &&
+    tenaceRanks.has(13) &&
+    !secondRanks.has(14) &&
+    !fourthRanks.has(14)
+  ) {
+    const maxDefLen = Math.max(leaderCards.length, tenaceCards.length);
+    const totalOpp = secondHandCards.length + fourthHandCards.length;
+    return Math.min(2, maxDefLen, totalOpp);
+  }
+
+  return 0;
+}
+
 /**
  * Berekent het aantal direct incasseerbare tophonleurslagen van de verdediging
- * tegen een sans-atout contract vanaf de openingsuitkomst door LHO.
+ * tegen een sans-atout contract vanaf de openingsuitkomst door LHO (inclusief
+ * solide reeksen en ingesloten tophonneurs door de dummy/leider).
  */
-function berekenVerdedigersTopSlagenNT(declarer: Speler, deal: Deal): number {
+export function berekenVerdedigersTopSlagenNT(
+  declarer: Speler,
+  deal: Deal
+): number {
   const lhoMap: Record<Speler, Speler> = {
     north: 'east',
     east: 'south',
@@ -624,8 +753,11 @@ function berekenVerdedigersTopSlagenNT(declarer: Speler, deal: Deal): number {
 
   const lho = lhoMap[declarer];
   const rho = partnerMap[lho];
+  const dummy = partnerMap[declarer];
   const lhoHand = deal[lho];
   const rhoHand = deal[rho];
+  const dummyHand = deal[dummy];
+  const declHand = deal[declarer];
 
   const suits: readonly Kleur[] = [
     Kleur.Schoppen,
@@ -639,36 +771,73 @@ function berekenVerdedigersTopSlagenNT(declarer: Speler, deal: Deal): number {
   for (const suit of suits) {
     const lhoSuitCards = lhoHand.filter((c) => c.kleur === suit);
     const rhoSuitCards = rhoHand.filter((c) => c.kleur === suit);
+    const dummySuitCards = dummyHand.filter((c) => c.kleur === suit);
+    const declSuitCards = declHand.filter((c) => c.kleur === suit);
     const defSuitCount = lhoSuitCards.length + rhoSuitCards.length;
     if (defSuitCount === 0) continue;
 
+    // 1. Direct incasseren vanaf één hand (solide reeks vanaf openingsuitkomst LHO of RHO)
+    const lhoCash = simuleerHandCashing(
+      lhoSuitCards,
+      rhoSuitCards,
+      dummySuitCards,
+      declSuitCards
+    );
+    const rhoCash = simuleerHandCashing(
+      rhoSuitCards,
+      lhoSuitCards,
+      dummySuitCards,
+      declSuitCards
+    );
+    let suitCashable = Math.max(lhoCash, rhoCash);
+
+    // 2. Tenace / ingesloten tophonneur door tweede hand (LHO door dummy naar RHO, of RHO door leider naar LHO)
+    const finesseCash =
+      berekenTenaceFinesse(
+        lhoSuitCards,
+        rhoSuitCards,
+        dummySuitCards,
+        declSuitCards
+      ) ||
+      berekenTenaceFinesse(
+        rhoSuitCards,
+        lhoSuitCards,
+        declSuitCards,
+        dummySuitCards
+      );
+    suitCashable = Math.max(suitCashable, finesseCash);
+
+    // 3. Aaneengesloten tophonneurs vanaf Aas over beide verdedigershanden samen
     const defRanks = new Set([
       ...lhoSuitCards.map((c) => normaliseerRangTeken(c.rang)),
       ...rhoSuitCards.map((c) => normaliseerRangTeken(c.rang)),
     ]);
 
-    if (!defRanks.has('A')) continue;
-
-    const topSequence = ['A', 'K', 'Q', 'J', 'T'];
-    let consecutiveHonours = 0;
-    for (const rank of topSequence) {
-      if (defRanks.has(rank)) {
-        consecutiveHonours++;
-      } else {
-        break;
+    if (defRanks.has('A')) {
+      const topSequence = ['A', 'K', 'Q', 'J', 'T'];
+      let consecutiveHonours = 0;
+      for (const rank of topSequence) {
+        if (defRanks.has(rank)) {
+          consecutiveHonours++;
+        } else {
+          break;
+        }
       }
+
+      const maxSuitCashable = Math.min(
+        consecutiveHonours,
+        Math.max(lhoSuitCards.length, rhoSuitCards.length)
+      );
+
+      suitCashable = Math.max(suitCashable, maxSuitCashable);
     }
 
-    const maxSuitCashable = Math.min(
-      consecutiveHonours,
-      Math.max(lhoSuitCards.length, rhoSuitCards.length)
-    );
-
-    totalCashable += maxSuitCashable;
+    totalCashable += suitCashable;
   }
 
   return totalCashable;
 }
+
 
 /**
  * Berekent het minimale aantal onontkoombare slagen voor de verdediging in een troefcontract:

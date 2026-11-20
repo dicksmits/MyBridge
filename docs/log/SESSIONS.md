@@ -218,5 +218,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 198 | Opdracht 198 — Competitieve Conventie Verdediging tegen Multi & Muiderberg (Biedermeijer Rood 3) | bidding-ai | 11 | – |
 | 199 | Opdracht 199 — Regressietests NBB Lesbrieven (Rood 2 & 3) + Nieuwe Conventie-Catalogus | bidding-ai | 15 | – |
 | 200 | Opdracht 200 — Fix Verdedigende 2e Hand (Niet Signaleren op Voorspel Leider & Bescherming Middenkaarten) | play-ai-dds | 2 | – |
+| 201 | Opdracht 201 — Fix DDS-evaluatie Slag 1 t/m 4 (1SA door Zuid op Uitkomst ♣A) | play-ai-dds | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

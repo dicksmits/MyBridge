@@ -319,5 +319,23 @@ Status: actief
 Bron: sessie 200
 Besluit: Conform Grondregel B6 zijn de oude assertions in Stap A (`test/defensePlayImprovements.test.ts:187`) en `test/play-signals-modular.test.ts:371` bewust aangepast.
 Reden: De oude tests verwachtten ten onrechte dat 2e hand een telsignaal gaf op het voorspel van de leider; Stap A test nu correct `DEF_SECOND_HAND_LOW` (`♦2`), terwijl `tellenStijl` nu wordt getest in 3e hand op partners uitkomst waar tellen reglementair hoort.
+
+### PLAY-S201-1
+Status: actief
+Bron: sessie 201
+Besluit: In `berekenVerdedigersTopSlagenNT` wordt het incasseren van lopende kleuren en het vallen van honneurs dynamisch gesimuleerd (`simuleerHandCashing`).
+Reden: Een statische check op opeenvolgende tophonneurs in `defRanks` stopte bij ontbrekende honneurs zoals een Boer, zelfs wanneer de tegenstanders in 3 rondes al hun kaarten moeten bekennen en de Boer gegarandeerd valt.
+
+### PLAY-S201-2
+Status: actief
+Bron: sessie 201
+Besluit: Tenaces en snitten door de dummy (`berekenTenaceFinesse`) worden meegenomen in de defensieve topslagen in SA.
+Reden: Een ingesloten Heer in dummy kan tegen een `AQ`-vork met een doorspelende tussenhonneur (`J`/`10`) in LHO nooit een slag maken, ongeacht of de dummy dekt of duikt.
+
+### PLAY-S201-3
+Status: actief
+Bron: sessie 201
+Besluit: `berekenSlagStartDdsBaseline` begrenst resterende SA-slagen via `zekereVerdedigingsSlagenOpRest = berekenVerdedigersTopSlagenNT(declarer, slagStartDeal)`.
+Reden: Hierdoor blijft de DDS-teller tijdens slag 1 t/m 4 (`resterendeSlagen > 9`) te allen tijde accuraat en continu verankerd op de daadwerkelijk haalbare slagen, ook wanneer de browseromgeving (iframe zonder COOP/COEP) geen WASM ondersteunt en de pure-TS engine actief is.
 <!-- END GENERATED DECISIONS -->
 

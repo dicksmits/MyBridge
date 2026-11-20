@@ -676,3 +676,145 @@ describe('BUG-187 — Fix DDS-Berekening tijdens Lopende Slagen op Board 2 (6NT 
   });
 });
 
+const BUG201_PBN_DEAL =
+  'N:AQ93.A5.K542.J82 J86.9862.AQ96.93 K54.KQT73.8.7654 T72.J4.JT73.AKQT';
+
+describe('BUG-201 — DDS-evaluatie tijdens slag 1 t/m 4 bij 1SA door Zuid op uitkomst ♣A (reproductie-case PBN)', () => {
+  const deal = parseDealFromPbn(BUG201_PBN_DEAL);
+
+  it('1) berekenDDSSync kent Zuid in 1SA op uitgangsdeal exact 5 slagen (-2) toe i.p.v. 9 (+2) gezien 8 verdedigers-topslagen (4♣ + 4♦)', () => {
+    const ddsStart = berekenDDSSync(deal, 'sans_atout');
+    expect(ddsStart.slagen.south).toBe(5);
+    expect(ddsStart.slagen.north).toBe(5);
+  });
+
+  it('2) berekenAnalyseDdsSlagenStatus toont vanaf slag 1 (vóór én na openingsuitkomst ♣A door West) continu 5 slagen (-2) en nooit +2', () => {
+    const curDeal: Deal = {
+      north: [...deal.north],
+      east: [...deal.east],
+      south: [...deal.south],
+      west: [...deal.west],
+    };
+
+    // Vóór de openingsuitkomst (West aan zet)
+    const statusVooraf = berekenAnalyseDdsSlagenStatus({
+      actieveDeal: deal,
+      displayDeal: curDeal,
+      troef: 'sans_atout',
+      declarer: 'south',
+      contractLevel: 1,
+      reedsBehaaldLeider: 0,
+      reedsBehaaldVerdediging: 0,
+      currentTrickCards: [],
+      leadKleur: null,
+      spelerAanZet: 'west',
+    });
+    expect(statusVooraf.totaalVerwachtLeider).toBe(5);
+    expect(statusVooraf.contractResultaatLabel).toBe('-2');
+
+    // Na uitkomst ♣A door West
+    const ca = k(Kleur.Klaveren, 'A');
+    const statusNaCa = berekenAnalyseDdsSlagenStatus({
+      actieveDeal: deal,
+      displayDeal: {
+        ...curDeal,
+        west: curDeal.west.filter((c) => !kaartenGelijkPure(c, ca)),
+      },
+      troef: 'sans_atout',
+      declarer: 'south',
+      contractLevel: 1,
+      reedsBehaaldLeider: 0,
+      reedsBehaaldVerdediging: 0,
+      currentTrickCards: [{ speler: 'west', kaart: ca }],
+      leadKleur: Kleur.Klaveren,
+      spelerAanZet: 'north',
+    });
+    expect(statusNaCa.totaalVerwachtLeider).toBe(5);
+    expect(statusNaCa.contractResultaatLabel).toBe('-2');
+  });
+
+  it('3) berekenAnalyseDdsSlagenStatus blijft tijdens slag 1 t/m 4 op optimaal tegenspel van OW (4x klaveren) stabiel op 5 slagen (-2)', () => {
+    const optimalTrickPlay: Array<[Speler, Kaart]> = [
+      // Slag 1: ♣A, ♣2, ♣3, ♣4 (West wint)
+      ['west', k(Kleur.Klaveren, 'A')],
+      ['north', k(Kleur.Klaveren, '2')],
+      ['east', k(Kleur.Klaveren, '3')],
+      ['south', k(Kleur.Klaveren, '4')],
+      // Slag 2: ♣K, ♣8, ♣9, ♣5 (West wint)
+      ['west', k(Kleur.Klaveren, 'K')],
+      ['north', k(Kleur.Klaveren, '8')],
+      ['east', k(Kleur.Klaveren, '9')],
+      ['south', k(Kleur.Klaveren, '5')],
+      // Slag 3: ♣V, ♣B, ♥2, ♣6 (West wint)
+      ['west', k(Kleur.Klaveren, 'Q')],
+      ['north', k(Kleur.Klaveren, 'J')],
+      ['east', k(Kleur.Harten, '2')],
+      ['south', k(Kleur.Klaveren, '6')],
+      // Slag 4: ♣10, ♠3, ♥6, ♣7 (West wint)
+      ['west', k(Kleur.Klaveren, 'T')],
+      ['north', k(Kleur.Schoppen, '3')],
+      ['east', k(Kleur.Harten, '6')],
+      ['south', k(Kleur.Klaveren, '7')],
+    ];
+
+    let curDeal: Deal = {
+      north: [...deal.north],
+      east: [...deal.east],
+      south: [...deal.south],
+      west: [...deal.west],
+    };
+    let openSlag: GespeeldeSlagKaart[] = [];
+    let ewWon = 0;
+
+    for (let i = 0; i < optimalTrickPlay.length; i++) {
+      const [sp, card] = optimalTrickPlay[i];
+      curDeal = {
+        ...curDeal,
+        [sp]: curDeal[sp].filter((c) => !kaartenGelijkPure(c, card)),
+      };
+      openSlag.push({ speler: sp, kaart: card });
+
+      let nextPlayer: Speler;
+      let nextTrickCards: GespeeldeSlagKaart[];
+      let nextLead: Kleur | null;
+
+      if (openSlag.length === 4) {
+        ewWon += 1;
+        nextPlayer = 'west';
+        nextTrickCards = [];
+        nextLead = null;
+        openSlag = [];
+      } else {
+        const volgorde: readonly Speler[] = ['west', 'north', 'east', 'south'];
+        const firstIdx = volgorde.indexOf(openSlag[0].speler);
+        nextPlayer = volgorde[(firstIdx + openSlag.length) % 4];
+        nextTrickCards = [...openSlag];
+        nextLead = openSlag[0].kaart.kleur;
+      }
+
+      const status = berekenAnalyseDdsSlagenStatus({
+        actieveDeal: deal,
+        displayDeal: curDeal,
+        troef: 'sans_atout',
+        declarer: 'south',
+        contractLevel: 1,
+        reedsBehaaldLeider: 0,
+        reedsBehaaldVerdediging: ewWon,
+        currentTrickCards: nextTrickCards,
+        leadKleur: nextLead,
+        spelerAanZet: nextPlayer,
+      });
+
+      expect(
+        status.totaalVerwachtLeider,
+        `Na kaart #${i + 1} (${card.kleur} ${card.rang} door ${sp}): verwacht 5 slagen, kreeg ${status.totaalVerwachtLeider} (${status.contractResultaatLabel})`
+      ).toBe(5);
+      expect(
+        status.contractResultaatLabel,
+        `Na kaart #${i + 1} (${card.kleur} ${card.rang} door ${sp}): verwacht '-2', kreeg '${status.contractResultaatLabel}'`
+      ).toBe('-2');
+    }
+  });
+});
+
+

@@ -14,7 +14,7 @@
 
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../types/cards';
 import type { Denominatie } from '../types/double-dummy';
-import { berekenDDSSync } from './double-dummy';
+import { berekenDDSSync, berekenVerdedigersTopSlagenNT } from './double-dummy';
 import {
   berekenExactePartieleDds,
   evalueerKaartenMetExacteDds,
@@ -477,6 +477,11 @@ function berekenSlagStartDdsBaseline(
         }
         zekereVerdedigingsSlagenOpRest += Math.min(minLen, defTopInKleur);
       }
+    } else {
+      zekereVerdedigingsSlagenOpRest = berekenVerdedigersTopSlagenNT(
+        declarer,
+        slagStartDeal
+      );
     }
 
     const maxHaalbaarOpRest = Math.max(
