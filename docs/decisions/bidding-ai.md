@@ -585,5 +585,17 @@ Status: actief
 Bron: sessie 198
 Besluit: Directe `2♥`/`2♠`-volgbiedingen op Multi `2♦` vereisen `honourKwaliteit: { minHonneurs: 2 }` (`prioriteit: 113`) vóór `vmm-multi-direct-x` (`prioriteit: 112`).
 Reden: Conform Biedermeijer Rood 3 wordt een mottige 5-kaart hoog geweigerd voor `2♥`/`2♠`, terwijl een gebalanceerde `5332` hand (`13–15 HCP`) met een mottige 5-kaart hoog terugvalt op het dubbelzinnige doublet.
+
+### BID-S199-1
+Status: actief
+Bron: sessie 199
+Besluit: De conflictmatrix (`CONVENTIE_CONFLICT_MATRIX`) en catalogusopbouw (`bouwConventieCatalogus`) zijn gecentraliseerd in `src/engine/systemCardHelpers.ts`.
+Reden: Zowel het Conventiescherm als `docs/bidding/CONVENTIE_CATALOGUS.md` gebruiken exact dezelfde conflictmatrix en groepering.
+
+### BID-S199-2
+Status: actief
+Bron: sessie 199
+Besluit: Een regressietest in `test/nbbRoodMultiMuiderbergSpellen.test.ts` verifieert dat `docs/bidding/CONVENTIE_CATALOGUS.md` identiek is aan `genereerConventieCatalogusMarkdown('nl')`.
+Reden: Documentatie en JSON-regelset blijven gegarandeerd 100% synchroon zonder handmatig onderhoud.
 <!-- END GENERATED DECISIONS -->
 

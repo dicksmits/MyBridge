@@ -19,6 +19,7 @@ import {
 import {
   ALLE_BASIS_FAMILIES,
   ALLE_BASIS_REGELS,
+  INGEBOUWDE_JSON_SYSTEMEN,
   resolveBiedSysteemRegels,
 } from '../data/bidding';
 import { voegSysteemRegelsSamen, isFamilieActiefVoorSysteem } from './jsonBiddingEngine';
@@ -930,3 +931,689 @@ export function wisselFamilieOptieInProfiel(
   }
   return bijgewerkt;
 }
+
+export type ConventieCatalogusCategorieId =
+  | 'openingen'
+  | 'antwoorden-herbiedingen'
+  | 'competitief-verdediging'
+  | 'slem';
+
+export interface ConventieCatalogusCategorieDefinitie {
+  nummer: 1 | 2 | 3 | 4;
+  id: ConventieCatalogusCategorieId;
+  titel: 'Openingen' | 'Antwoorden & Herbiedingen' | 'Competitief & Verdediging' | 'Slem';
+  subtitel: string;
+  familieIds: readonly string[];
+}
+
+export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategorieDefinitie[] = [
+  {
+    nummer: 1,
+    id: 'openingen',
+    titel: 'Openingen',
+    subtitel:
+      '1-niveau kleur- en SA-openingen, 2SA, sterke 2♣, zwakke twee, Ogust, Muiderberg 2♥/2♠, Multi 2♦ en 3/4-niveau preëmpts',
+    familieIds: [
+      'opening-1-vijfkaart-hoog',
+      'opening-1-montreal-4432',
+      'opening-1-vierkaart-hoog',
+      'opening-1sa-15-17',
+      'opening-1sa-12-14',
+      'opening-2sa',
+      'sterke-2klaver',
+      'zwakke-twee',
+      'zwakke-twee-5-6-ogust',
+      'muiderberg',
+      'multi-2d',
+      'preempts-normaal',
+      'preempts-agressief',
+    ],
+  },
+  {
+    nummer: 2,
+    id: 'antwoorden-herbiedingen',
+    titel: 'Antwoorden & Herbiedingen',
+    subtitel:
+      'Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Raises (Inverted Minors, Bergen, Jacoby 2SA & Splinters), Checkback NMF / XY-SA, Herbiedingen, Reverse, Vierde Kleur Forcing en Lebensohl',
+    familieIds: [
+      'stayman-klassiek',
+      'puppet-stayman-1sa',
+      'stayman-2sa-klassiek',
+      'niemeijer-2sa',
+      'jacoby-transfers',
+      'texas-transfers',
+      'minor-transfers-uit',
+      'minor-transfers-2s-3c',
+      'minor-transfers-four-suit',
+      'minor-raises-natuurlijk',
+      'inverted-minors',
+      'major-raises-standaard',
+      'bergen-raises',
+      'checkback-uit',
+      'checkback-nmf',
+      'xy-sa',
+      'herbiedingen',
+      'reverse',
+      'vierde-kleur',
+      'lebensohl',
+    ],
+  },
+  {
+    nummer: 3,
+    id: 'competitief-verdediging',
+    titel: 'Competitief & Verdediging',
+    subtitel:
+      'Kleur- en sprongvolgbiedingen, Michaels & Unusual 2SA, Ghestem, Informatie-/Negatief-/Steun-/Responsief-/Heropenings-/Maximaal Doublet, Multi-Landy, DONT, Strafdoublet 1SA en Verdediging tegen Multi & Muiderberg',
+    familieIds: [
+      'volgbieden',
+      'zwakke-sprongvolgbiedingen',
+      'intermediate-sprongvolgbiedingen',
+      'michaels-unusual-2sa',
+      'ghestem',
+      'informatiedoublet',
+      'negatief-doublet',
+      'steun-doublet',
+      'responsief-doublet',
+      'heropenings-doublet',
+      'maximaal-doublet',
+      'multi-landy',
+      'dont',
+      'strafdoublet-1sa',
+      'verdediging-multi-muiderberg',
+    ],
+  },
+  {
+    nummer: 4,
+    id: 'slem',
+    titel: 'Slem',
+    subtitel:
+      'RKCB 1430 / 3041, Klassiek Blackwood, Avarelli 3041 / 1430, Gerber 4♣, Kwantitatieve 4SA, Gemengde Cuebids en Lightner Doublet',
+    familieIds: [
+      'rkcb',
+      'klassiek-blackwood',
+      'avarelli',
+      'gerber',
+      'kwantitatief-4sa',
+      'gemengde-cuebids',
+      'lightner-doublet',
+    ],
+  },
+] as const;
+
+export interface ConventieConflictGroepDefinitie {
+  exclusieveGroep: string;
+  conflictId: string;
+  titel: string;
+  uitlegSjabloon: (namenTekst: string) => string;
+  familieIds: readonly string[];
+}
+
+export const CONVENTIE_CONFLICT_MATRIX: readonly ConventieConflictGroepDefinitie[] = [
+  {
+    exclusieveGroep: 'verdediging-1sa',
+    conflictId: 'conflict-1sa-verdediging',
+    titel: 'Conflict bij verdediging tegen 1SA: meerdere verdedigingsconventies tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve 1SA-verdedigingen staan tegelijk actief (${namen}). Deze kennen verschillende betekenissen toe aan X en 2♣/2♦/2♥/2♠ na 1SA. Kies één eenduidige verdediging.`,
+    familieIds: ['multi-landy', 'dont', 'strafdoublet-1sa'],
+  },
+  {
+    exclusieveGroep: 'twee-openingen',
+    conflictId: 'conflict-2-openingen',
+    titel: 'Overlap op 2-niveau: meerdere 2-openingconventies tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve 2-openingconventies staan actief (${namen}). Schakel één eenduidige afspraak voor 2♦/2♥/2♠ in.`,
+    familieIds: ['zwakke-twee', 'zwakke-twee-5-6-ogust', 'muiderberg', 'multi-2d'],
+  },
+  {
+    exclusieveGroep: 'opening-1sa-range',
+    conflictId: 'conflict-1sa-ranges',
+    titel: 'Dubbele 1SA-openingsrange actief (12–14 én 15–17 HCP)',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve 1SA-ranges staan tegelijk actief (${namen}). Kies één eenduidige 1SA-puntenrange.`,
+    familieIds: ['opening-1sa-15-17', 'opening-1sa-12-14'],
+  },
+  {
+    exclusieveGroep: 'stayman-1sa',
+    conflictId: 'conflict-stayman-1sa',
+    titel: 'Conflict bij 2♣ na 1SA: Klassiek Stayman én Puppet Stayman tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve 1SA-Staymanvarianten staan tegelijk actief (${namen}). Kies één eenduidige afspraak voor 2♣ na 1SA.`,
+    familieIds: ['stayman-klassiek', 'puppet-stayman-1sa'],
+  },
+  {
+    exclusieveGroep: 'stayman-2sa',
+    conflictId: 'conflict-stayman-2sa',
+    titel: 'Conflict bij 3♣ na 2SA: Klassiek 2SA Stayman én Niemeijer tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve 2SA-Staymanvarianten staan tegelijk actief (${namen}). Kies één eenduidige afspraak voor 3♣ na 2SA.`,
+    familieIds: ['stayman-2sa-klassiek', 'niemeijer-2sa'],
+  },
+  {
+    exclusieveGroep: 'minor-transfers-1sa',
+    conflictId: 'conflict-minor-transfers-1sa',
+    titel: 'Conflict bij lage-kleur-transfers na 1SA: meerdere varianten tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve minor-transfervarianten na 1SA staan tegelijk actief (${namen}). Kies één eenduidige afspraak voor 2♠/2SA/3♣ na 1SA.`,
+    familieIds: [
+      'minor-transfers-uit',
+      'minor-transfers-2s-3c',
+      'minor-transfers-four-suit',
+    ],
+  },
+  {
+    exclusieveGroep: 'azen-vragen',
+    conflictId: 'conflict-azen-vragen',
+    titel: 'Conflict bij slem-azenvraag: meerdere 4SA-conventies tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve azenvraag-conventies staan actief (${namen}). Schakel er één aan voor eenduidige 4SA/5SA-antwoorden.`,
+    familieIds: ['rkcb', 'klassiek-blackwood', 'avarelli'],
+  },
+  {
+    exclusieveGroep: 'preempts',
+    conflictId: 'conflict-preempts',
+    titel: 'Conflict bij preëmpts: Normale én Agressieve Preëmpts tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve preëmpt-stijlen staan actief (${namen}). Kies één eenduidige preëmptstijl.`,
+    familieIds: ['preempts-normaal', 'preempts-agressief'],
+  },
+  {
+    exclusieveGroep: 'opening-1-stijl',
+    conflictId: 'conflict-1-openingsstijl',
+    titel: 'Conflict bij 1-openingsstijl: meerdere 1-openingsvarianten tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve 1-openingsstijlen staan actief (${namen}). Kies één eenduidige 1-openingsstijl.`,
+    familieIds: [
+      'opening-1-vijfkaart-hoog',
+      'opening-1-montreal-4432',
+      'opening-1-vierkaart-hoog',
+    ],
+  },
+  {
+    exclusieveGroep: 'minor-raises',
+    conflictId: 'conflict-minor-raises',
+    titel: 'Conflict bij steun op lage kleur: Natuurlijk én Inverted Minors tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve minor-raise-afspraken staan actief (${namen}). Kies één eenduidige afspraak voor 1♣/1♦-steun.`,
+    familieIds: ['minor-raises-natuurlijk', 'inverted-minors'],
+  },
+  {
+    exclusieveGroep: 'major-raises',
+    conflictId: 'conflict-major-raises',
+    titel: 'Conflict bij steun op hoge kleur: Standaard én Bergen Raises tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve major-raise-afspraken staan actief (${namen}). Kies één eenduidige afspraak voor 1♥/1♠-steun.`,
+    familieIds: ['major-raises-standaard', 'bergen-raises'],
+  },
+  {
+    exclusieveGroep: 'checkback-1sa',
+    conflictId: 'conflict-checkback-1sa',
+    titel: 'Conflict bij Checkback na 1SA-herbieding: meerdere varianten tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve Checkback-afspraken na 1SA-herbieding staan actief (${namen}). Kies één eenduidige Checkback-variant.`,
+    familieIds: ['checkback-uit', 'checkback-nmf', 'xy-sa'],
+  },
+  {
+    exclusieveGroep: 'tweekleuren-volgbiedingen',
+    conflictId: 'conflict-tweekleuren-volgbiedingen',
+    titel:
+      'Conflict bij tweekleuren-volgbiedingen: Michaels/Unusual 2SA én Ghestem tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve tweekleuren-volgbodconventies staan actief (${namen}). Kies één eenduidige tweekleuren-afspraak.`,
+    familieIds: ['michaels-unusual-2sa', 'ghestem'],
+  },
+  {
+    exclusieveGroep: 'sprongvolgbiedingen',
+    conflictId: 'conflict-sprongvolgbiedingen',
+    titel: 'Conflict bij sprongvolgbiedingen: Zwak én Intermediate tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve sprongvolgbod-afspraken staan actief (${namen}). Kies één eenduidige krachtrange voor directe sprongvolgbiedingen.`,
+    familieIds: ['zwakke-sprongvolgbiedingen', 'intermediate-sprongvolgbiedingen'],
+  },
+] as const;
+
+export interface SysteemConflict {
+  id: string;
+  titel: string;
+  uitleg: string;
+  betrokkenFamilies: string[];
+}
+
+/**
+ * Detecteert inhoudelijke bridge-conflicten tussen tegelijk ingeschakelde conventiefamilies
+ * aan de hand van de gedeelde CONVENTIE_CONFLICT_MATRIX en custom regelcontroles.
+ */
+export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): SysteemConflict[] {
+  const conflicten: SysteemConflict[] = [];
+  const alleFamilies = haalAlleSysteemFamiliesOp(profiel);
+  const isActief = (famId: string): boolean =>
+    isFamilieActiefVoorSysteem(profiel, famId, alleFamilies);
+
+  for (const groep of CONVENTIE_CONFLICT_MATRIX) {
+    const actieveInGroep = alleFamilies.filter(
+      (f) => f.exclusieveGroep === groep.exclusieveGroep && isActief(f.id)
+    );
+    if (actieveInGroep.length > 1) {
+      const namen = actieveInGroep.map((f) => resolveBiedTekst(f.naam)).join(', ');
+      conflicten.push({
+        id: groep.conflictId,
+        titel: groep.titel,
+        uitleg: groep.uitlegSjabloon(namen),
+        betrokkenFamilies: actieveInGroep.map((f) => f.id),
+      });
+    }
+
+    if (groep.exclusieveGroep === 'verdediging-1sa' && isActief('dont')) {
+      const disabledSet = new Set(profiel.disabledRuleIds ?? []);
+      const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
+      const customStraf1sa = customRegels.filter((r) => {
+        if (disabledSet.has(r.id) || r.familieId === 'dont') return false;
+        if (!isActief(r.familieId)) return false;
+        const isDoublet = r.bod.trim().toUpperCase() === 'X';
+        const patroon = r.condities?.biedverloopPatroon ?? '';
+        return isDoublet && /1sa/i.test(patroon);
+      });
+      if (customStraf1sa.length > 0) {
+        const betrokken = Array.from(
+          new Set(['dont', ...customStraf1sa.map((r) => r.familieId)])
+        );
+        conflicten.push({
+          id: 'conflict-custom-strafdoublet-dont',
+          titel: 'Conflict bij verdediging tegen 1SA: eigen Strafdoublet én DONT actief',
+          uitleg:
+            'DONT gebruikt het Doublet na 1SA kunstmatig voor een onbekend 1-kleurenspel (6+ kaart), waardoor een eigen strafdoublet tegen 1SA hiermee botst. Schakel DONT uit of pas uw eigen regel aan.',
+          betrokkenFamilies: betrokken,
+        });
+      }
+    }
+
+    if (groep.exclusieveGroep === 'twee-openingen') {
+      if (isActief('multi-2d')) {
+        const disabledSet = new Set(profiel.disabledRuleIds ?? []);
+        const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
+        const custom2dOpeningen = customRegels.filter((r) => {
+          if (disabledSet.has(r.id) || r.familieId === 'multi-2d') return false;
+          if (r.biedFase !== 'opening') return false;
+          const bodNorm = r.bod.trim().toUpperCase();
+          return bodNorm === '2D' || bodNorm === '2R';
+        });
+        if (custom2dOpeningen.length > 0) {
+          const betrokken = Array.from(
+            new Set(['multi-2d', ...custom2dOpeningen.map((r) => r.familieId)])
+          );
+          conflicten.push({
+            id: 'conflict-custom-zwakke-2d-multi',
+            titel: 'Conflict bij 2♦-opening: eigen 2♦-regel én Multi 2♦ tegelijk actief',
+            uitleg:
+              'Multi 2♦ gebruikt het 2♦-openingsbod kunstmatig (zwakke 2♥/2♠ en optionele varianten) en botst met een eigen natuurlijke of zwakke 2♦-openingsregel. Schakel een van beide uit.',
+            betrokkenFamilies: betrokken,
+          });
+        }
+      }
+
+      if (isActief('muiderberg')) {
+        const disabledSet = new Set(profiel.disabledRuleIds ?? []);
+        const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
+        const custom2hsOpeningen = customRegels.filter((r) => {
+          if (disabledSet.has(r.id) || r.familieId === 'muiderberg') return false;
+          if (r.biedFase !== 'opening') return false;
+          const bodNorm = r.bod.trim().toUpperCase();
+          return bodNorm === '2H' || bodNorm === '2S';
+        });
+        if (custom2hsOpeningen.length > 0) {
+          const betrokken = Array.from(
+            new Set(['muiderberg', ...custom2hsOpeningen.map((r) => r.familieId)])
+          );
+          conflicten.push({
+            id: 'conflict-custom-zwakke-2hs-muiderberg',
+            titel: 'Conflict bij 2♥/2♠-opening: eigen 2♥/2♠-regel én Muiderberg tegelijk actief',
+            uitleg:
+              'Muiderberg gebruikt 2♥/2♠ als tweekleurenopening (5-kaart hoog + 4+ lage kleur) en botst met een eigen zwakke 2♥- of 2♠-openingsregel. Schakel een van beide uit.',
+            betrokkenFamilies: betrokken,
+          });
+        }
+      }
+    }
+  }
+
+  return conflicten;
+}
+
+const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
+  'opening-1-vijfkaart-hoog': 'NBB Biedermeijer Groen & Blauw (5-kaart hoog, Beter Minor 1♣/1♦)',
+  'opening-1-montreal-4432': 'Montreal / Frans Standaard (1♦ = 4+, 1♣ = 2+ inclusief 4-4-3-2)',
+  'opening-1-vierkaart-hoog': 'Acol Standaard / NBB Vierkaart Hoog',
+  'opening-1sa-15-17': 'NBB Biedermeijer Groen & Blauw (Sterke 1SA 15–17 HCP)',
+  'opening-1sa-12-14': 'Acol Standaard (Zwakke 1SA 12–14 HCP)',
+  'opening-2sa': 'NBB Biedermeijer Groen & Blauw (2SA 20–22 HCP)',
+  'sterke-2klaver': 'NBB Biedermeijer Blauw (Sterke 2♣ 22+ HCP / 8,5+ speelslagen)',
+  'zwakke-twee': 'NBB Biedermeijer Blauw (Zwakke Twee 2♦/2♥/2♠, 6-kaart 6–10 HCP + 2SA feature)',
+  'zwakke-twee-5-6-ogust': 'NBB / Acol Variant (Semiforcing 2♦ + Zwakke 5/6-kaart 2♥/2♠ met 2SA Ogust)',
+  muiderberg: 'NBB Biedermeijer Rood 2 (Muiderberg 2♥/2♠: 5-kaart hoog + 4+ lage kleur, 6–10 HCP)',
+  'multi-2d': 'NBB Biedermeijer Rood 2 (Multi 2♦ met instelbare sub-opties)',
+  'preempts-normaal': 'NBB Biedermeijer Groen & Blauw (Standaard 3- en 4-niveau preëmpts)',
+  'preempts-agressief': 'Moderne Wedstrijdvariant (Agressieve 3-niveau preëmpts 5–9 HCP)',
+  'stayman-klassiek': 'NBB Biedermeijer Groen & Blauw (Klassiek 2♣ Stayman na 1SA)',
+  'puppet-stayman-1sa': 'NBB Biedermeijer Rood / Wedstrijdbridge (2♣ Puppet Stayman na 1SA)',
+  'stayman-2sa-klassiek': 'NBB Biedermeijer Groen (Klassiek 3♣ Stayman na 2SA)',
+  'niemeijer-2sa': 'NBB Biedermeijer Blauw & Rood (3♣ Niemeijer Puppet Stayman na 2SA)',
+  'jacoby-transfers': 'NBB Biedermeijer Groen & Blauw (Jacoby Transfers 2♦→2♥ / 2♥→2♠)',
+  'texas-transfers': 'NBB Biedermeijer Blauw & Rood (Texas Transfers 4♦→4♥ / 4♥→4♠)',
+  'minor-transfers-uit': 'NBB Biedermeijer Groen (2♠ na 1SA = manche-invite voor 3SA)',
+  'minor-transfers-2s-3c': 'NBB Biedermeijer Blauw (2♠→3♣ en 3♣→3♦ lage-kleur-transfers na 1SA)',
+  'minor-transfers-four-suit': 'NBB / Internationaal (Four-Suit Transfers 2♠→3♣ en 2SA→3♦)',
+  'minor-raises-natuurlijk': 'NBB Biedermeijer Groen & Blauw (Natuurlijke steun op 1♣/1♦)',
+  'inverted-minors': 'NBB Biedermeijer Rood / Wedstrijdbridge (Inverted Minors op 1♣/1♦)',
+  'major-raises-standaard':
+    'NBB Biedermeijer Groen & Blauw (Enkelvoudige & Inviterende Steun + Jacoby 2SA & Splinters)',
+  'bergen-raises': 'Wedstrijdbridge (Bergen Raises 3♣/3♦ + 3M preëmptief + Jacoby 2SA)',
+  'checkback-uit': 'NBB Biedermeijer Groen (Natuurlijk vervolg na 1SA-herbieding)',
+  'checkback-nmf': 'NBB Biedermeijer Blauw (Checkback Stayman / New Minor Forcing 2♣)',
+  'xy-sa': 'NBB Biedermeijer Rood / Wedstrijdbridge (XY-SA / Two-Way Checkback 2♣ & 2♦)',
+  herbiedingen: 'NBB Biedermeijer Groen & Blauw (Standaard herbiedingen openaar & antwoorder)',
+  reverse: 'NBB Biedermeijer Blauw (Reverse 17+ HCP door openaar)',
+  'vierde-kleur': 'NBB Biedermeijer Blauw (Vierde Kleur Forcing)',
+  lebensohl: 'NBB Biedermeijer Blauw & Rood (Lebensohl 2SA-relais na tussenbod op 1SA)',
+  volgbieden: 'NBB Biedermeijer Groen & Blauw (1- en 2-niveau kleurvolgbod + 1SA-volgbod)',
+  'zwakke-sprongvolgbiedingen':
+    'NBB Biedermeijer Blauw (Zwakke sprongvolgbiedingen 6–10 HCP, 6+ kaart)',
+  'intermediate-sprongvolgbiedingen':
+    'Klassiek / Acol (Intermediate sprongvolgbiedingen 11–14 HCP, 6+ kaart)',
+  'michaels-unusual-2sa': 'NBB Biedermeijer Blauw & Rood (Michaels Cuebid & Unusual 2SA 5-5)',
+  ghestem: 'NBB / Frans Wedstrijdsysteem (Ghestem Cuebid, 2SA & 3♣ voor alle drie 5-5 combinaties)',
+  informatiedoublet: 'NBB Biedermeijer Groen & Blauw (Take-out / Informatiedoublet + antwoorden)',
+  'negatief-doublet': 'NBB Biedermeijer Blauw (Negatief Doublet door antwoorder na tussenbod)',
+  'steun-doublet': 'NBB Biedermeijer Rood (Support Doublet door openaar voor exact 3-kaart steun)',
+  'responsief-doublet': 'Wedstrijdbridge (Responsief Doublet na informatiedoublet en steun)',
+  'heropenings-doublet': 'NBB Biedermeijer Blauw (Heropeningsdoublet in uitpaspositie vanaf 10 HCP)',
+  'maximaal-doublet': 'Wedstrijdbridge (Maximaal / Game-try Doublet bij ruimtegebrek)',
+  'multi-landy': 'NBB Biedermeijer Blauw & Rood (Multi-Landy / Woolsey verdediging tegen 1SA)',
+  dont: 'Internationaal / Clubbridge (DONT verdediging tegen 1SA)',
+  'strafdoublet-1sa': 'NBB Biedermeijer Groen (Klassiek Strafdoublet 16+ HCP tegen 1SA)',
+  'verdediging-multi-muiderberg':
+    'NBB Biedermeijer Rood 3 (Officiële NBB-verdediging tegen Multi 2♦ & Muiderberg 2♥/2♠)',
+  rkcb: 'NBB Biedermeijer Blauw & Rood (Roman Keycard Blackwood 4SA — 1430 / 3041 + 5♦ Troefvrouw)',
+  'klassiek-blackwood': 'NBB Biedermeijer Groen (Klassiek Blackwood 4SA = azen, 5SA = heren)',
+  avarelli: 'NBB / Clubvariant (Avarelli 4SA sleminvite + azenvraag 3041 / 1430)',
+  gerber: 'NBB Biedermeijer Blauw (Gerber 4♣ azenvraag en 5♣ herenvraag direct na 1SA/2SA)',
+  'kwantitatief-4sa': 'NBB Biedermeijer Blauw (Kwantitatieve 4SA sleminvite na 1SA/2SA)',
+  'gemengde-cuebids': 'NBB Biedermeijer Rood (1e- en 2e-ronde controlebiedingen / cuebids op 4-niveau)',
+  'lightner-doublet': 'Wedstrijdbridge (Lightner Doublet op slemcontract vraagt ongebruikelijke uitkomst)',
+};
+
+export interface ConventieCatalogusSubOptie {
+  sleutel: string;
+  label: string;
+  keuzes: string[];
+  standaard: string;
+}
+
+export interface ConventieCatalogusRegelOverzicht {
+  id: string;
+  bodLabel: string;
+  naam: string;
+  beschrijving: string;
+  hcpBereik: string;
+  kleurEisen: string;
+  alert: boolean;
+  forcingStatus: string;
+  vereisteOptie?: string;
+}
+
+export interface ConventieCatalogusFamilieItem {
+  id: string;
+  naam: string;
+  beschrijving: string;
+  categorieId: ConventieCatalogusCategorieId;
+  categorieTitel: ConventieCatalogusCategorieDefinitie['titel'];
+  nbbHerkomst: string;
+  standaardActief: boolean;
+  exclusieveGroep?: string;
+  conflicteertMet: string[];
+  subOpties: ConventieCatalogusSubOptie[];
+  regels: ConventieCatalogusRegelOverzicht[];
+}
+
+export interface ConventieCatalogusBiedsysteemOverzicht {
+  id: string;
+  naam: string;
+  beschrijving: string;
+  karakteristiek: SysteemKarakteristiek;
+  actieveFamilieIds: string[];
+}
+
+export interface ConventieCatalogusCategorieGroep {
+  nummer: 1 | 2 | 3 | 4;
+  id: ConventieCatalogusCategorieId;
+  titel: ConventieCatalogusCategorieDefinitie['titel'];
+  subtitel: string;
+  families: ConventieCatalogusFamilieItem[];
+}
+
+export interface ConventieCatalogusData {
+  biedsystemen: ConventieCatalogusBiedsysteemOverzicht[];
+  conflictMatrix: readonly ConventieConflictGroepDefinitie[];
+  categorieen: ConventieCatalogusCategorieGroep[];
+}
+
+/**
+ * Bouwt de complete, gestructureerde Conventie-Catalogus voor zowel de UI/export
+ * als het markdown-document `docs/bidding/CONVENTIE_CATALOGUS.md`.
+ */
+export function bouwConventieCatalogus(
+  taal: OndersteundeTaal = 'nl'
+): ConventieCatalogusData {
+  const biedsystemen: ConventieCatalogusBiedsysteemOverzicht[] = INGEBOUWDE_JSON_SYSTEMEN.map(
+    (sys) => {
+      const actieveFamilieIds = ALLE_BASIS_FAMILIES.filter((fam) =>
+        isFamilieActiefVoorSysteem(sys, fam.id, ALLE_BASIS_FAMILIES)
+      ).map((fam) => fam.id);
+      return {
+        id: sys.id,
+        naam: sys.naamI18n ? resolveBiedTekst(sys.naamI18n, taal) : sys.naam,
+        beschrijving: resolveBiedTekst(sys.beschrijving, taal),
+        karakteristiek: berekenSysteemKarakteristiek(sys, taal),
+        actieveFamilieIds,
+      };
+    }
+  );
+
+  const categorieen: ConventieCatalogusCategorieGroep[] = CONVENTIE_CATALOGUS_CATEGORIEEN.map(
+    (cat) => {
+      const families: ConventieCatalogusFamilieItem[] = cat.familieIds
+        .map((fid) => ALLE_BASIS_FAMILIES.find((f) => f.id === fid))
+        .filter((f): f is BiedFamilie => Boolean(f))
+        .map((fam) => {
+          const subOpties: ConventieCatalogusSubOptie[] = fam.opties
+            ? Object.entries(fam.opties).map(([sleutel, optDef]) => ({
+                sleutel,
+                label: resolveBiedTekst(optDef.label, taal),
+                keuzes: [...optDef.keuzes],
+                standaard: optDef.standaard,
+              }))
+            : [];
+
+          const conflicteertMet = fam.exclusieveGroep
+            ? ALLE_BASIS_FAMILIES.filter(
+                (andere) =>
+                  andere.exclusieveGroep === fam.exclusieveGroep && andere.id !== fam.id
+              ).map((andere) => andere.id)
+            : [];
+
+          const famRegels: ConventieCatalogusRegelOverzicht[] = ALLE_BASIS_REGELS.filter(
+            (r) => r.familieId === fam.id
+          ).map((r) => {
+            const hcpBereik = formatBereikHcp(r.condities) ?? '—';
+            const kleurEisen = formatKleurLengtes(r.condities) ?? '—';
+            const vereisteOptie = r.condities.familieOptie
+              ? Object.entries(r.condities.familieOptie)
+                  .map(([k, v]) => `${k}=${v}`)
+                  .join(', ')
+              : undefined;
+            return {
+              id: r.id,
+              bodLabel: formatBod(r.bod, taal),
+              naam: resolveBiedTekst(r.naam, taal),
+              beschrijving: resolveBiedTekst(r.beschrijving, taal),
+              hcpBereik,
+              kleurEisen,
+              alert: Boolean(r.alert),
+              forcingStatus: r.forcingStatus ?? 'non-forcing',
+              ...(vereisteOptie ? { vereisteOptie } : {}),
+            };
+          });
+
+          return {
+            id: fam.id,
+            naam: resolveBiedTekst(fam.naam, taal),
+            beschrijving: resolveBiedTekst(fam.beschrijving, taal),
+            categorieId: cat.id,
+            categorieTitel: cat.titel,
+            nbbHerkomst:
+              NBB_HERKOMST_PER_FAMILIE[fam.id] ?? 'NBB Standaard / Modulaire Conventie',
+            standaardActief: fam.standaardActief,
+            ...(fam.exclusieveGroep ? { exclusieveGroep: fam.exclusieveGroep } : {}),
+            conflicteertMet,
+            subOpties,
+            regels: famRegels,
+          };
+        });
+
+      return {
+        nummer: cat.nummer,
+        id: cat.id,
+        titel: cat.titel,
+        subtitel: cat.subtitel,
+        families,
+      };
+    }
+  );
+
+  return {
+    biedsystemen,
+    conflictMatrix: CONVENTIE_CONFLICT_MATRIX,
+    categorieen,
+  };
+}
+
+/**
+ * Genereert het volledige markdown-document voor `docs/bidding/CONVENTIE_CATALOGUS.md`
+ * op basis van dezelfde catalogus- en conflictmatrix-structuur als het Conventiescherm.
+ */
+export function genereerConventieCatalogusMarkdown(taal: OndersteundeTaal = 'nl'): string {
+  const catalogus = bouwConventieCatalogus(taal);
+  const totaalFamilies = catalogus.categorieen.reduce((s, c) => s + c.families.length, 0);
+  const totaalRegels = catalogus.categorieen.reduce(
+    (s, c) => s + c.families.reduce((rs, f) => rs + f.regels.length, 0),
+    0
+  );
+
+  const lijnen: string[] = [
+    '# MyBridge Conventie-Catalogus',
+    '',
+    '> **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**',
+    `> Totaal geïnventariseerd: **${catalogus.biedsystemen.length} ingebouwde biedsystemen**, **${totaalFamilies} modulaire conventiefamilies** en **${totaalRegels} biedregels** in de \`responseTree\`-engine.`,
+    '',
+    '---',
+    '',
+    '## 1. Ingebouwde Biedsystemen',
+    '',
+    '| Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |',
+    '| :--- | :--- | :--- | :--- | :--- | ---: | ---: |',
+  ];
+
+  for (const sys of catalogus.biedsystemen) {
+    lijnen.push(
+      `| \`${sys.id}\` | **${sys.naam}** | ${sys.karakteristiek.saBereik} | ${sys.karakteristiek.hogeKleuren} | ${sys.karakteristiek.tweeOpeningen} | ${sys.actieveFamilieIds.length} | ${sys.karakteristiek.actieveRegelsAantal} |`
+    );
+  }
+
+  lijnen.push(
+    '',
+    '### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)',
+    '',
+    '- **`modern-standard-precision`** (*Modern Standard Precision — Sterke 1♣, C.C. Wei 1969*): `1♣` 16+ HCP kunstmatig forcing, `1♦` 11–15 (2+ `♦`), `1♥`/`1♠` 11–15 (5+ kaart), `1SA` 14–16 HCP, `2♣` 6+ `♣` (11–15), `2♦` 4-4-1-4 drie-kleurenspel.',
+    '- **`bridge-tv-v1-12`** (*BridgeTV Standaard Hoog v1.12 — Simon de Wijs & Tim Verbeek*): 5-kaart hoog, `1SA` 15–17 HCP, `2♣` sterk, Muiderberg `2♥`/`2♠`, en 1e/3e/5e + laag-aan tegenspelafspraken.',
+    '',
+    '---',
+    '',
+    '## 2. Wederzijdse Uitsluitingen & Conflictmatrix',
+    '',
+    'Onderstaande conflictgroepen worden gedeeld tussen deze catalogus en `detecteerSysteemConflicten()` in het Biedsystemen-/Conventiescherm:',
+    '',
+    '| Exclusieve groep | Conflict-ID | Wederzijds uitsluitende families | Omschrijving |',
+    '| :--- | :--- | :--- | :--- |'
+  );
+
+  for (const groep of catalogus.conflictMatrix) {
+    const fams = groep.familieIds.map((f) => `\`${f}\``).join(', ');
+    lijnen.push(`| \`${groep.exclusieveGroep}\` | \`${groep.conflictId}\` | ${fams} | ${groep.titel} |`);
+  }
+
+  lijnen.push(
+    '',
+    'Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customRules`) regels:',
+    '- `conflict-custom-strafdoublet-dont`: Eigen Strafdoublet tegen `1SA` terwijl `dont` actief staat.',
+    '- `conflict-custom-zwakke-2d-multi`: Eigen `2♦`-openingsregel terwijl `multi-2d` actief staat.',
+    '- `conflict-custom-zwakke-2hs-muiderberg`: Eigen `2♥`/`2♠`-openingsregel terwijl `muiderberg` actief staat.',
+    '',
+    '---',
+    '',
+    '## 3. Volledige Conventie-Inventarisatie per Categorie',
+    ''
+  );
+
+  for (const cat of catalogus.categorieen) {
+    lijnen.push(
+      `### Categorie ${cat.nummer}: ${cat.titel}`,
+      '',
+      `*${cat.subtitel}*`,
+      ''
+    );
+
+    for (const fam of cat.families) {
+      lijnen.push(
+        `#### \`${fam.id}\` — ${fam.naam}`,
+        '',
+        `- **NBB-herkomst / Kader:** ${fam.nbbHerkomst}`,
+        `- **Categorie:** ${fam.categorieTitel}`,
+        `- **Standaard actief in basisprofiel:** ${fam.standaardActief ? 'Ja' : 'Nee (optioneel inschakelbaar)'}`,
+        `- **Exclusieve groep:** ${fam.exclusieveGroep ? `\`${fam.exclusieveGroep}\`` : 'Geen (vrij combineerbaar)'}`,
+        `- **Wederzijds conflict met:** ${
+          fam.conflicteertMet.length > 0
+            ? fam.conflicteertMet.map((c) => `\`${c}\``).join(', ')
+            : 'Geen'
+        }`,
+        `- **Beschrijving:** ${fam.beschrijving}`
+      );
+
+      if (fam.subOpties.length > 0) {
+        lijnen.push('- **Instelbare sub-opties:**');
+        for (const opt of fam.subOpties) {
+          lijnen.push(
+            `  - \`${opt.sleutel}\` (*${opt.label}*): keuzes \`[${opt.keuzes.join(', ')}]\`, standaard = \`"${opt.standaard}"\``
+          );
+        }
+      }
+
+      lijnen.push(
+        '',
+        '| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |',
+        '| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |'
+      );
+
+      for (const r of fam.regels) {
+        lijnen.push(
+          `| \`${r.id}\` | **${r.bodLabel}** | ${r.naam} | ${r.hcpBereik} | ${r.kleurEisen} | ${
+            r.alert ? 'Ja (`[A]`)' : 'Nee'
+          } | \`${r.forcingStatus}\` | ${r.vereisteOptie ? `\`${r.vereisteOptie}\`` : '—'} |`
+        );
+      }
+
+      lijnen.push('');
+    }
+  }
+
+  return lijnen.join('\n');
+}
+

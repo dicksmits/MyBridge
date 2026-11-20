@@ -30,8 +30,13 @@ import {
 } from '../../engine/biddingSchema';
 import {
   SYSTEEMKAART_HOOFDSTUKKEN,
+  CONVENTIE_CATALOGUS_CATEGORIEEN,
+  CONVENTIE_CONFLICT_MATRIX,
   berekenSysteemKarakteristiek,
   bouwSysteemkaartPdfData,
+  bouwConventieCatalogus,
+  genereerConventieCatalogusMarkdown,
+  detecteerSysteemConflicten,
   bepaalStandaardUitkomenEnSignaleren,
   haalAlleSysteemFamiliesOp,
   haalFamiliesVoorHoofdstuk,
@@ -43,6 +48,7 @@ import {
   verwijderEigenSysteemVeilig,
   wisselFamilieOptieInProfiel,
   type DetailTabId,
+  type SysteemConflict,
 } from '../../engine/systemCardHelpers';
 import { useTranslation } from '../../i18n';
 import { formatBod } from '../../i18n/bridgeFormat';
@@ -58,8 +64,13 @@ import {
 
 export {
   SYSTEEMKAART_HOOFDSTUKKEN,
+  CONVENTIE_CATALOGUS_CATEGORIEEN,
+  CONVENTIE_CONFLICT_MATRIX,
   berekenSysteemKarakteristiek,
   bouwSysteemkaartPdfData,
+  bouwConventieCatalogus,
+  genereerConventieCatalogusMarkdown,
+  detecteerSysteemConflicten,
   maakOfBewerkCustomFamilieInProfiel,
   verwijderCustomFamilieUitProfiel,
   maakOfBewerkCustomRegelInProfiel,
@@ -67,6 +78,7 @@ export {
   werkSysteemMetadataBijInProfiel,
   verwijderEigenSysteemVeilig,
   wisselFamilieOptieInProfiel,
+  type SysteemConflict,
 };
 
 export type KleurNaam = 'klaveren' | 'ruiten' | 'harten' | 'schoppen';
@@ -214,291 +226,6 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     ],
   },
 ] as const;
-
-export interface SysteemConflict {
-  id: string;
-  titel: string;
-  uitleg: string;
-  betrokkenFamilies: string[];
-}
-
-/**
- * Detecteert inhoudelijke bridge-conflicten tussen tegelijk ingeschakelde conventiefamilies.
- */
-export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): SysteemConflict[] {
-  const conflicten: SysteemConflict[] = [];
-  const alleFamilies = haalAlleSysteemFamiliesOp(profiel);
-  const isActief = (famId: string): boolean =>
-    isFamilieActiefVoorSysteem(profiel, famId, alleFamilies);
-
-  const actieve1saVerdedigingFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'verdediging-1sa' && isActief(f.id)
-  );
-  if (actieve1saVerdedigingFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-1sa-verdediging',
-      titel: 'Conflict bij verdediging tegen 1SA: meerdere verdedigingsconventies tegelijk actief',
-      uitleg: `Meerdere exclusieve 1SA-verdedigingen staan tegelijk actief (${actieve1saVerdedigingFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Deze kennen verschillende betekenissen toe aan X en 2♣/2♦/2♥/2♠ na 1SA. Kies één eenduidige verdediging.`,
-      betrokkenFamilies: actieve1saVerdedigingFamilies.map((f) => f.id),
-    });
-  }
-
-  if (isActief('dont')) {
-    const disabledSet = new Set(profiel.disabledRuleIds ?? []);
-    const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
-    const customStraf1sa = customRegels.filter((r) => {
-      if (disabledSet.has(r.id) || r.familieId === 'dont') return false;
-      if (!isActief(r.familieId)) return false;
-      const isDoublet = r.bod.trim().toUpperCase() === 'X';
-      const patroon = r.condities?.biedverloopPatroon ?? '';
-      return isDoublet && /1sa/i.test(patroon);
-    });
-    if (customStraf1sa.length > 0) {
-      const betrokken = Array.from(
-        new Set(['dont', ...customStraf1sa.map((r) => r.familieId)])
-      );
-      conflicten.push({
-        id: 'conflict-custom-strafdoublet-dont',
-        titel: 'Conflict bij verdediging tegen 1SA: eigen Strafdoublet én DONT actief',
-        uitleg:
-          'DONT gebruikt het Doublet na 1SA kunstmatig voor een onbekend 1-kleurenspel (6+ kaart), waardoor een eigen strafdoublet tegen 1SA hiermee botst. Schakel DONT uit of pas uw eigen regel aan.',
-        betrokkenFamilies: betrokken,
-      });
-    }
-  }
-
-  const actieveTweeFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'twee-openingen' && isActief(f.id)
-  );
-  if (actieveTweeFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-2-openingen',
-      titel: 'Overlap op 2-niveau: meerdere 2-openingconventies tegelijk actief',
-      uitleg: `Meerdere exclusieve 2-openingconventies staan actief (${actieveTweeFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Schakel één eenduidige afspraak voor 2♦/2♥/2♠ in.`,
-      betrokkenFamilies: actieveTweeFamilies.map((f) => f.id),
-    });
-  }
-
-  if (isActief('multi-2d')) {
-    const disabledSet = new Set(profiel.disabledRuleIds ?? []);
-    const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
-    const custom2dOpeningen = customRegels.filter((r) => {
-      if (disabledSet.has(r.id) || r.familieId === 'multi-2d') return false;
-      if (r.biedFase !== 'opening') return false;
-      const bodNorm = r.bod.trim().toUpperCase();
-      return bodNorm === '2D' || bodNorm === '2R';
-    });
-    if (custom2dOpeningen.length > 0) {
-      const betrokken = Array.from(
-        new Set(['multi-2d', ...custom2dOpeningen.map((r) => r.familieId)])
-      );
-      conflicten.push({
-        id: 'conflict-custom-zwakke-2d-multi',
-        titel: 'Conflict bij 2♦-opening: eigen 2♦-regel én Multi 2♦ tegelijk actief',
-        uitleg:
-          'Multi 2♦ gebruikt het 2♦-openingsbod kunstmatig (zwakke 2♥/2♠ en optionele varianten) en botst met een eigen natuurlijke of zwakke 2♦-openingsregel. Schakel een van beide uit.',
-        betrokkenFamilies: betrokken,
-      });
-    }
-  }
-
-  if (isActief('muiderberg')) {
-    const disabledSet = new Set(profiel.disabledRuleIds ?? []);
-    const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
-    const custom2hsOpeningen = customRegels.filter((r) => {
-      if (disabledSet.has(r.id) || r.familieId === 'muiderberg') return false;
-      if (r.biedFase !== 'opening') return false;
-      const bodNorm = r.bod.trim().toUpperCase();
-      return bodNorm === '2H' || bodNorm === '2S';
-    });
-    if (custom2hsOpeningen.length > 0) {
-      const betrokken = Array.from(
-        new Set(['muiderberg', ...custom2hsOpeningen.map((r) => r.familieId)])
-      );
-      conflicten.push({
-        id: 'conflict-custom-zwakke-2hs-muiderberg',
-        titel: 'Conflict bij 2♥/2♠-opening: eigen 2♥/2♠-regel én Muiderberg tegelijk actief',
-        uitleg:
-          'Muiderberg gebruikt 2♥/2♠ als tweekleurenopening (5-kaart hoog + 4+ lage kleur) en botst met een eigen zwakke 2♥- of 2♠-openingsregel. Schakel een van beide uit.',
-        betrokkenFamilies: betrokken,
-      });
-    }
-  }
-
-  const actieve1saRangeFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'opening-1sa-range' && isActief(f.id)
-  );
-  if (actieve1saRangeFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-1sa-ranges',
-      titel: 'Dubbele 1SA-openingsrange actief (12–14 én 15–17 HCP)',
-      uitleg: `Meerdere exclusieve 1SA-ranges staan tegelijk actief (${actieve1saRangeFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige 1SA-puntenrange.`,
-      betrokkenFamilies: actieve1saRangeFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveStayman1saFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'stayman-1sa' && isActief(f.id)
-  );
-  if (actieveStayman1saFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-stayman-1sa',
-      titel: 'Conflict bij 2♣ na 1SA: Klassiek Stayman én Puppet Stayman tegelijk actief',
-      uitleg: `Meerdere exclusieve 1SA-Staymanvarianten staan tegelijk actief (${actieveStayman1saFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige afspraak voor 2♣ na 1SA.`,
-      betrokkenFamilies: actieveStayman1saFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveStayman2saFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'stayman-2sa' && isActief(f.id)
-  );
-  if (actieveStayman2saFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-stayman-2sa',
-      titel: 'Conflict bij 3♣ na 2SA: Klassiek 2SA Stayman én Niemeijer tegelijk actief',
-      uitleg: `Meerdere exclusieve 2SA-Staymanvarianten staan tegelijk actief (${actieveStayman2saFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige afspraak voor 3♣ na 2SA.`,
-      betrokkenFamilies: actieveStayman2saFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveMinorTransferFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'minor-transfers-1sa' && isActief(f.id)
-  );
-  if (actieveMinorTransferFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-minor-transfers-1sa',
-      titel: 'Conflict bij lage-kleur-transfers na 1SA: meerdere varianten tegelijk actief',
-      uitleg: `Meerdere exclusieve minor-transfervarianten na 1SA staan tegelijk actief (${actieveMinorTransferFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige afspraak voor 2♠/2SA/3♣ na 1SA.`,
-      betrokkenFamilies: actieveMinorTransferFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveAzenFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'azen-vragen' && isActief(f.id)
-  );
-  if (actieveAzenFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-azen-vragen',
-      titel: 'Conflict bij slem-azenvraag: meerdere 4SA-conventies tegelijk actief',
-      uitleg: `Meerdere exclusieve azenvraag-conventies staan actief (${actieveAzenFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Schakel er één aan voor eenduidige 4SA/5SA-antwoorden.`,
-      betrokkenFamilies: actieveAzenFamilies.map((f) => f.id),
-    });
-  }
-
-  const actievePreemptFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'preempts' && isActief(f.id)
-  );
-  if (actievePreemptFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-preempts',
-      titel: 'Conflict bij preëmpts: Normale én Agressieve Preëmpts tegelijk actief',
-      uitleg: `Meerdere exclusieve preëmpt-stijlen staan actief (${actievePreemptFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige preëmptstijl.`,
-      betrokkenFamilies: actievePreemptFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieve1StijlFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'opening-1-stijl' && isActief(f.id)
-  );
-  if (actieve1StijlFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-1-openingsstijl',
-      titel: 'Conflict bij 1-openingsstijl: meerdere 1-openingsvarianten tegelijk actief',
-      uitleg: `Meerdere exclusieve 1-openingsstijlen staan actief (${actieve1StijlFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige 1-openingsstijl.`,
-      betrokkenFamilies: actieve1StijlFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveMinorRaiseFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'minor-raises' && isActief(f.id)
-  );
-  if (actieveMinorRaiseFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-minor-raises',
-      titel: 'Conflict bij steun op lage kleur: Natuurlijk én Inverted Minors tegelijk actief',
-      uitleg: `Meerdere exclusieve minor-raise-afspraken staan actief (${actieveMinorRaiseFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige afspraak voor 1♣/1♦-steun.`,
-      betrokkenFamilies: actieveMinorRaiseFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveMajorRaiseFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'major-raises' && isActief(f.id)
-  );
-  if (actieveMajorRaiseFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-major-raises',
-      titel: 'Conflict bij steun op hoge kleur: Standaard én Bergen Raises tegelijk actief',
-      uitleg: `Meerdere exclusieve major-raise-afspraken staan actief (${actieveMajorRaiseFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige afspraak voor 1♥/1♠-steun.`,
-      betrokkenFamilies: actieveMajorRaiseFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveCheckbackFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'checkback-1sa' && isActief(f.id)
-  );
-  if (actieveCheckbackFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-checkback-1sa',
-      titel: 'Conflict bij Checkback na 1SA-herbieding: meerdere varianten tegelijk actief',
-      uitleg: `Meerdere exclusieve Checkback-afspraken na 1SA-herbieding staan actief (${actieveCheckbackFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige Checkback-variant.`,
-      betrokkenFamilies: actieveCheckbackFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveTweekleurenFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'tweekleuren-volgbiedingen' && isActief(f.id)
-  );
-  if (actieveTweekleurenFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-tweekleuren-volgbiedingen',
-      titel: 'Conflict bij tweekleuren-volgbiedingen: Michaels/Unusual 2SA én Ghestem tegelijk actief',
-      uitleg: `Meerdere exclusieve tweekleuren-volgbodconventies staan actief (${actieveTweekleurenFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige tweekleuren-afspraak.`,
-      betrokkenFamilies: actieveTweekleurenFamilies.map((f) => f.id),
-    });
-  }
-
-  const actieveSprongvolgbodFamilies = alleFamilies.filter(
-    (f) => f.exclusieveGroep === 'sprongvolgbiedingen' && isActief(f.id)
-  );
-  if (actieveSprongvolgbodFamilies.length > 1) {
-    conflicten.push({
-      id: 'conflict-sprongvolgbiedingen',
-      titel: 'Conflict bij sprongvolgbiedingen: Zwak én Intermediate tegelijk actief',
-      uitleg: `Meerdere exclusieve sprongvolgbod-afspraken staan actief (${actieveSprongvolgbodFamilies
-        .map((f) => resolveBiedTekst(f.naam))
-        .join(', ')}). Kies één eenduidige krachtrange voor directe sprongvolgbiedingen.`,
-      betrokkenFamilies: actieveSprongvolgbodFamilies.map((f) => f.id),
-    });
-  }
-
-  return conflicten;
-}
 
 export interface RegelParameterWijziging {
   minHcp?: number;

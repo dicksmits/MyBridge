@@ -216,5 +216,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 196 | Opdracht 196 — Modulaire Conventie Multi 2♦ & Instelbare Sub-Opties (Biedermeijer Rood 2) | bidding-ai | 10 | – |
 | 197 | Opdracht 197 — Audit & Modernisering Muiderberg-Conventie (2♥ / 2♠) | bidding-ai | 11 | – |
 | 198 | Opdracht 198 — Competitieve Conventie Verdediging tegen Multi & Muiderberg (Biedermeijer Rood 3) | bidding-ai | 11 | – |
+| 199 | Opdracht 199 — Regressietests NBB Lesbrieven (Rood 2 & 3) + Nieuwe Conventie-Catalogus | bidding-ai | 15 | – |
 <!-- END GENERATED SESSIONS -->
 
