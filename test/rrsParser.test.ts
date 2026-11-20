@@ -127,12 +127,11 @@ Closed_ScoreNS=650
     expect(() => parseRrsTournament('willekeurige tekst zonder boards')).toThrow(/geen spellen gevonden/i);
   });
 
-  it('5. Toont knop "Laad .rrs-bestand van schijf" en bestandsinput op het Toernooischerm', () => {
+  it('5. Toont algemene toernooi-importeur met .rrs ondersteuning op het Toernooischerm', () => {
     const html = renderToStaticMarkup(createElement(TournamentView, {}));
 
-    expect(html).toContain('data-testid="btn-laad-rrs-bestand"');
-    expect(html).toContain('Laad .rrs-bestand van schijf');
-    expect(html).toContain('data-testid="rrs-file-input"');
-    expect(html).toContain('accept=".rrs,.txt"');
+    expect(html).toContain('data-testid="btn-laad-toernooibestand"');
+    expect(html).toContain('Toernooibestand laden');
+    expect(html).toContain('accept=".pbn,.lin,.rrs,.dlm,.txt"');
   });
 });

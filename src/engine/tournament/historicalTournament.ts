@@ -66,8 +66,10 @@ export interface HistoricalBoard {
   declarer?: 'N' | 'S' | 'E' | 'W';
   tricksMade?: number;
   scoreNs?: number;
+  comment?: string;
   commentFr?: string;
   commentNl?: string;
+  commentEn?: string;
   recommendedBidding?: string[];
   recommendedLead?: string;
   maxResult?: RrsMaxResult;
@@ -115,9 +117,35 @@ export function opmakenEducatiefCommentaar(rawComment?: string): string {
     .replace(/#/g, '♥')
     .replace(/@/g, '♦')
     .replace(/!/g, '♣')
-    .replace(/\^/g, '\n\n');
+    .replace(/\^\^/g, '\n\n')
+    .replace(/\^/g, '\n');
 
   return formatted.trim();
+}
+
+/**
+ * Bepaalt het educatieve commentaar in de juiste taal op basis van de ingestelde app-taal (nl, en, fr)
+ * met automatische fallbacks conform specificatie.
+ */
+export function bepaalEducatiefCommentaarVoorTaal(
+  board: {
+    comment?: string;
+    commentFr?: string;
+    commentNl?: string;
+    commentEn?: string;
+    commentary?: string;
+  },
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string {
+  let raw = '';
+  if (taal === 'nl') {
+    raw = board.commentNl ?? board.comment ?? board.commentFr ?? board.commentEn ?? board.commentary ?? '';
+  } else if (taal === 'en') {
+    raw = board.commentEn ?? board.comment ?? board.commentNl ?? board.commentFr ?? board.commentary ?? '';
+  } else {
+    raw = board.commentFr ?? board.comment ?? board.commentNl ?? board.commentEn ?? board.commentary ?? '';
+  }
+  return opmakenEducatiefCommentaar(raw);
 }
 
 /**
@@ -552,7 +580,7 @@ export function createHistoricalTournamentFromRrs(
   const tourData = parseRRS(rrsText);
 
   const boards: HistoricalBoard[] = tourData.boards.map((b) => {
-    const commentary = opmakenEducatiefCommentaar(b.commentFr ?? b.comment);
+    const commentary = opmakenEducatiefCommentaar(b.commentNl ?? b.commentFr ?? b.comment);
     const { maxResult, parContract } = buildRrsMaxResult({
       contract: b.contract,
       declarer: b.declarer,
@@ -572,8 +600,10 @@ export function createHistoricalTournamentFromRrs(
       declarer: b.declarer,
       tricksMade: b.nrTricks,
       scoreNs: b.scoreNs,
+      comment: b.comment,
       commentFr: b.commentFr ?? b.comment,
-      commentNl: commentary,
+      commentNl: b.commentNl ?? commentary,
+      commentEn: b.commentEn,
       recommendedBidding: b.bids,
       recommendedLead: b.recommendedLead,
       maxResult,

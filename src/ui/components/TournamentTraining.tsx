@@ -10,8 +10,10 @@ import {
   formatRrsContractNl,
   formatRrsLeadNl,
   historicalBoardToCompletedGame,
+  bepaalEducatiefCommentaarVoorTaal,
 } from '../../engine/tournament/historicalTournament';
 import { addCompletedGame, setActiveGameId } from '../../store/gameHistoryStore';
+import { useTranslation } from '../../i18n';
 import {
   type RollingTournamentStanding,
   createInitialTournamentStanding,
@@ -194,6 +196,7 @@ export function TournamentTraining({
   activeBoardIndex: activeBoardIndexProp,
   onActiveBoardChange,
 }: TournamentTrainingProps): ReactElement {
+  const { taal } = useTranslation();
   // Standaard 24 borden laden, tenzij anders geconfigureerd
   const [trackedTournamentId, setTrackedTournamentId] = useState<string>(tournament.id);
   const [boardCount, setBoardCount] = useState<number>(() => {
@@ -1493,10 +1496,7 @@ export function TournamentTraining({
                   const maxSummary =
                     board.maxResult?.summary ??
                     (board.parContract ? formatRrsContractNl(board.parContract) : '-');
-                  const commentaryText =
-                    board.commentary ??
-                    board.commentNl ??
-                    'Geen toelichting beschikbaar voor dit spel.';
+                  const commentaryText = bepaalEducatiefCommentaarVoorTaal(board, taal);
                   const isFransAdvies =
                     Boolean(board.commentFr) || tournament.sourceFormat === 'rrs';
 
@@ -2177,7 +2177,7 @@ export function TournamentTraining({
                 </div>
 
                 <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-sans whitespace-pre-line">
-                  {currentBoard.commentNl}
+                  {bepaalEducatiefCommentaarVoorTaal(currentBoard, taal)}
                 </div>
               </div>
             </>

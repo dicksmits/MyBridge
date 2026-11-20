@@ -167,6 +167,7 @@ interface RawRrsBoardData {
   comment?: string;
   commentFr?: string;
   commentNl?: string;
+  commentEn?: string;
   recommendedLead?: string;
   parScoreNs?: number;
   parResult?: string;
@@ -280,8 +281,10 @@ export function parseRrsTournament(
       declarer: effectiveDeclarer,
       tricksMade: currentBoard.nrTricks ?? (tableResults ? tableResults[0].result : undefined),
       scoreNs: effectiveScoreNs,
+      comment: currentBoard.comment,
       commentFr: currentBoard.commentFr ?? currentBoard.comment,
-      commentNl: commentary,
+      commentNl: currentBoard.commentNl ?? commentary,
+      commentEn: currentBoard.commentEn,
       recommendedBidding: bids,
       recommendedLead: currentBoard.recommendedLead,
       maxResult,
@@ -368,6 +371,8 @@ export function parseRrsTournament(
           currentBoard.commentFr = val;
         } else if (k === 'comment_nl') {
           currentBoard.commentNl = val;
+        } else if (k === 'comment_en') {
+          currentBoard.commentEn = val;
         } else if (k === 'lead' || k === 'entame') {
           currentBoard.recommendedLead = val;
         } else if (k === 'parscns') {

@@ -27,6 +27,8 @@ export interface RrsBoard {
   scoreNs?: number;
   comment?: string;
   commentFr?: string;
+  commentNl?: string;
+  commentEn?: string;
   recommendedLead?: string;
   parScoreNs?: number;
   parResult?: string;
@@ -149,6 +151,8 @@ export function parseRRS(rrsText: string): RrsTourData {
       scoreNs: currentBoardData.scoreNs,
       comment: currentBoardData.comment,
       commentFr: currentBoardData.commentFr,
+      commentNl: currentBoardData.commentNl,
+      commentEn: currentBoardData.commentEn,
       recommendedLead: currentBoardData.recommendedLead,
       parScoreNs: currentBoardData.parScoreNs,
       parResult: currentBoardData.parResult,
@@ -235,6 +239,10 @@ export function parseRRS(rrsText: string): RrsTourData {
           currentBoardData.comment = val;
         } else if (k === 'comment_fr') {
           currentBoardData.commentFr = val;
+        } else if (k === 'comment_nl') {
+          currentBoardData.commentNl = val;
+        } else if (k === 'comment_en') {
+          currentBoardData.commentEn = val;
         } else if (k === 'lead' || k === 'entame') {
           currentBoardData.recommendedLead = val;
         } else if (k === 'parscns') {
@@ -289,5 +297,9 @@ export function importeerVanRrs(rrsText: string, boardIndex = 0): SpelState {
     contract: board.contract,
     declarer: board.declarer,
     bids: board.bids,
+    comment: board.comment,
+    commentFr: board.commentFr,
+    commentNl: board.commentNl,
+    commentEn: board.commentEn,
   };
 }

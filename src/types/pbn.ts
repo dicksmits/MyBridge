@@ -69,6 +69,9 @@ export interface PbnDeal {
   scoreTableColumns?: string[];
   scoreTable?: PbnScoreTableRow[];
   comment?: string;
+  commentFr?: string;
+  commentNl?: string;
+  commentEn?: string;
   notes?: string[];
 }
 
@@ -97,6 +100,9 @@ export interface SpelState {
   play?: PbnPlayState;
   scoreTable?: PbnScoreTableRow[];
   comment?: string;
+  commentFr?: string;
+  commentNl?: string;
+  commentEn?: string;
   notes?: string[];
 }
 

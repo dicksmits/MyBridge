@@ -111,5 +111,17 @@ Status: actief
 Bron: sessie 185
 Besluit: Bestandslezing in `PbnModal.tsx`, `TournamentView.tsx` en `HandComposer.tsx` verloopt via `ArrayBuffer` + `decodeDlmBytes` (`utf-8` met `windows-1252` fallback) naast tekst-fallback.
 Reden: voorkomt dat accenten in oudere Windows-1252 `.dlm`/`.pbn`-bestanden verminkt raken door standaard UTF-8 bestandslezing.
+
+### IMP-S202-1
+Status: actief
+Bron: sessie 202
+Besluit: `.rrs` bestanden ondersteunen vanaf heden expliciet meertalige instructies (`comment_NL`, `comment_EN`, `comment_FR`) naast de algemene `comment`.
+Reden: Ondersteuning voor meertalige bridge-educatie en internationale toernooien.
+
+### IMP-S202-2
+Status: actief
+Bron: sessie 202
+Besluit: De afzonderlijke `.rrs`-laadknop is uit de UI verwijderd ten gunste van één generieke toernooi-importeur.
+Reden: Voorkomt UI-duplicatie en biedt een consistente gebruikerservaring voor alle toernooiformaten (`.rrs`, `.pbn`, `.lin`, etc.).
 <!-- END GENERATED DECISIONS -->
 

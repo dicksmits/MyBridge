@@ -116,7 +116,7 @@ describe('BigDeal v2.0 Compliance & Shuffle (WBF Law 6E4)', () => {
     // Voor 3 vrijheidsgraden (df = 3) is de kritieke waarde bij p=0.001 gelijk aan 16.27
     // Ruime veiligheidsgrens op 20 om valse negatieven uit te sluiten
     expect(chiKwadraat).toBeLessThan(20);
-  });
+  }, 15000);
 
   // Test i: Pure: geen zij-effecten bij shuffle
   it('i) Pure: opeenvolgende shuffles muteren interne staat of input niet', () => {

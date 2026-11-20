@@ -13,7 +13,9 @@ export function detecteerBestandsFormaat(tekst: string): BestandsFormaat {
     t.includes('[Tour]') ||
     t.includes('[FDR]') ||
     /DateScorNS=/i.test(t) ||
-    /comment_FR=/i.test(t)
+    /comment_FR=/i.test(t) ||
+    /comment_NL=/i.test(t) ||
+    /comment_EN=/i.test(t)
   ) {
     return 'rrs';
   }

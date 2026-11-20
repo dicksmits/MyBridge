@@ -16,19 +16,17 @@ import {
   Download,
   AlertCircle,
   FileUp,
-  FileText,
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
 import { TournamentTraining } from './components/TournamentTraining';
 import {
   analyseerEnParseImportBestand,
-  createHistoricalTournamentFromPbn,
   type HistoricalBoard,
   type HistoricalTournament,
 } from '../engine/tournament/historicalTournament';
 import {
-  parseRrsTournament,
+  decodeRrsBytes,
 } from '../engine/rrsParser';
 import { decodeDlmBytes } from '../engine/dlm';
 import {
@@ -144,8 +142,6 @@ export function TournamentView({
     tellingLabel: string;
   } | null>(null);
 
-  const rrsFileInputRef = useRef<HTMLInputElement>(null);
-
   const handleSluitToernooi = () => {
     setLoadedTournament(null);
     if (tournament) {
@@ -163,39 +159,13 @@ export function TournamentView({
       if (!voorbeeld) {
         throw new Error(`Voorbeeldtoernooi voor '${type}' niet gevonden.`);
       }
-      const parsed = createHistoricalTournamentFromPbn(voorbeeld.pbnRaw, voorbeeld.id);
+      const res = analyseerEnParseImportBestand(voorbeeld.pbnRaw, { bestandsnaam: voorbeeld.bestandsnaam });
       setClosedPropTournamentId(null);
-      setLoadedTournament(parsed);
-      onLoadTournament?.(parsed);
+      setLoadedTournament(res.tournament);
+      onLoadTournament?.(res.tournament);
     } catch (err) {
       setImportFout(
         err instanceof Error ? err.message : 'Voorbeeldtoernooi kon niet worden geladen.'
-      );
-    }
-  };
-
-  const handleRrsBestandSelectie = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    setImportFout(null);
-    try {
-      const buffer = await file.arrayBuffer();
-      const parsed = parseRrsTournament(buffer, {
-        id: `rrs-${Date.now()}`,
-        title: file.name.replace(/\.[^/.]+$/, ''),
-      });
-      setClosedPropTournamentId(null);
-      setRrsBevestiging({
-        titel: parsed.title,
-        numBoards: parsed.boards.length,
-        tellingLabel: parsed.scoringType === 'imp' ? 'Viertallen IMP' : 'Paren (Matchpoints)',
-      });
-      setLoadedTournament(parsed);
-      onLoadTournament?.(parsed);
-    } catch (err) {
-      setImportFout(
-        err instanceof Error ? err.message : 'Het gekozen .rrs-bestand kon niet worden ingelezen.'
       );
     }
   };
@@ -206,30 +176,30 @@ export function TournamentView({
     if (!file) return;
     setImportFout(null);
     try {
-      if (file.name.toLowerCase().endsWith('.rrs')) {
+      const fileName = file.name.toLowerCase();
+      let tekst: string;
+      if (fileName.endsWith('.rrs') || fileName.endsWith('.txt')) {
         const buffer = await file.arrayBuffer();
-        const parsed = parseRrsTournament(buffer, {
-          id: `rrs-${Date.now()}`,
-          title: file.name.replace(/\.[^/.]+$/, ''),
-        });
-        setClosedPropTournamentId(null);
-        setRrsBevestiging({
-          titel: parsed.title,
-          numBoards: parsed.boards.length,
-          tellingLabel: parsed.scoringType === 'imp' ? 'Viertallen IMP' : 'Paren (Matchpoints)',
-        });
-        setLoadedTournament(parsed);
-        onLoadTournament?.(parsed);
+        tekst = decodeRrsBytes(buffer);
       } else {
-        const tekst =
+        tekst =
           typeof file.arrayBuffer === 'function'
             ? decodeDlmBytes(await file.arrayBuffer())
             : await file.text();
-        const res = analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
-        setClosedPropTournamentId(null);
-        setLoadedTournament(res.tournament);
-        onLoadTournament?.(res.tournament);
       }
+      const res = analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
+      setClosedPropTournamentId(null);
+      if (res.formaat === 'rrs') {
+        setRrsBevestiging({
+          titel: res.tournament.title,
+          numBoards: res.tournament.boards.length,
+          tellingLabel: res.tournament.scoringType === 'imp' ? 'Viertallen IMP' : 'Paren (Matchpoints)',
+        });
+      } else {
+        setRrsBevestiging(null);
+      }
+      setLoadedTournament(res.tournament);
+      onLoadTournament?.(res.tournament);
     } catch (err) {
       setImportFout(
         err instanceof Error ? err.message : 'Het gekozen toernooibestand kon niet worden ingelezen.'
@@ -445,15 +415,6 @@ export function TournamentView({
               )}
 
               <input
-                ref={rrsFileInputRef}
-                type="file"
-                accept=".rrs,.txt"
-                data-testid="rrs-file-input"
-                onChange={handleRrsBestandSelectie}
-                className="hidden"
-              />
-
-              <input
                 ref={bestandInputRef}
                 type="file"
                 accept=".pbn,.lin,.rrs,.dlm,.txt"
@@ -462,17 +423,6 @@ export function TournamentView({
               />
 
               <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  data-testid="btn-laad-rrs-bestand"
-                  onClick={() => rrsFileInputRef.current?.click()}
-                  className="px-4 py-2.5 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
-                  title="Laad een lokaal .rrs bestand van schijf (automatische UTF-8/Windows-1252 herkenning)"
-                >
-                  <FileText className="w-4 h-4" />
-                  <span>Laad .rrs-bestand van schijf</span>
-                </button>
-
                 <button
                   type="button"
                   data-testid="btn-laad-toernooibestand"
