@@ -900,6 +900,164 @@ function losLeiderEnDummyHandenOp(
   };
 }
 
+function verzamelGespeeldeKaarten(context: SpeelContext): Kaart[] {
+  const gezien = new Map<string, Kaart>();
+  for (const slag of context.gespeeldeSlagen ?? []) {
+    if (slag.kaarten && slag.kaarten.length > 0) {
+      for (const item of slag.kaarten) {
+        gezien.set(`${item.kaart.kleur}:${item.kaart.rang}`, item.kaart);
+      }
+    } else if (slag.winnendeKaart) {
+      gezien.set(
+        `${slag.winnendeKaart.kleur}:${slag.winnendeKaart.rang}`,
+        slag.winnendeKaart
+      );
+    }
+  }
+  for (const kaart of context.huidigeSlag ?? []) {
+    gezien.set(`${kaart.kleur}:${kaart.rang}`, kaart);
+  }
+  return Array.from(gezien.values());
+}
+
+function isKaartReedsGespeeld(
+  context: SpeelContext,
+  kleur: Kleur,
+  rang: Rang
+): boolean {
+  return verzamelGespeeldeKaarten(context).some(
+    (k) => k.kleur === kleur && k.rang === rang
+  );
+}
+
+function heeftSpelerRenonceGetoondInKleur(
+  context: SpeelContext,
+  speler: Speler | undefined,
+  kleur: Kleur
+): boolean {
+  if (!speler) return false;
+  for (const slag of context.gespeeldeSlagen ?? []) {
+    if (slag.voorgespeeldeKleur !== kleur || !slag.kaarten) continue;
+    const gespeeldDoorSpeler = slag.kaarten.find((item) => item.speler === speler);
+    if (gespeeldDoorSpeler && gespeeldDoorSpeler.kaart.kleur !== kleur) {
+      return true;
+    }
+  }
+  if (
+    context.huidigeSlag.length > 0 &&
+    context.huidigeSlag[0].kleur === kleur &&
+    context.huidigeSlagSpelers
+  ) {
+    const inHuidigeSlag = context.huidigeSlagSpelers.find(
+      (item) => item.speler === speler
+    );
+    if (inHuidigeSlag && inHuidigeSlag.kaart.kleur !== kleur) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function schatResterendeVijandelijkeTroeven(
+  context: SpeelContext,
+  eigenHand?: readonly Kaart[],
+  overkantHand?: readonly Kaart[]
+): number | undefined {
+  const troef = context.troef;
+  if (!troef) return undefined;
+
+  const leiderSeat = context.leiderPositie;
+  const dummySeat =
+    context.dummyPositie ??
+    (leiderSeat ? getPartnerSeat(leiderSeat) : undefined);
+
+  if (leiderSeat && dummySeat) {
+    const tegenstanders = (['north', 'east', 'south', 'west'] as const).filter(
+      (s) => s !== leiderSeat && s !== dummySeat
+    );
+    if (
+      tegenstanders.length === 2 &&
+      tegenstanders.every((s) => heeftSpelerRenonceGetoondInKleur(context, s, troef))
+    ) {
+      return 0;
+    }
+  }
+
+  const schattingen: number[] = [];
+
+  if (context.planVanAanpak?.kleurPlannen?.[troef]) {
+    const startEigenEnDummy =
+      context.planVanAanpak.kleurPlannen[troef].totaleLengte;
+    const startVijand = Math.max(0, 13 - startEigenEnDummy);
+    let vijandGespeeld = 0;
+    for (const slag of context.gespeeldeSlagen ?? []) {
+      for (const item of slag.kaarten ?? []) {
+        const isEigenPartij =
+          (leiderSeat && item.speler === leiderSeat) ||
+          (dummySeat && item.speler === dummySeat);
+        if (!isEigenPartij && item.kaart.kleur === troef) {
+          vijandGespeeld += 1;
+        }
+      }
+    }
+    schattingen.push(Math.max(0, startVijand - vijandGespeeld));
+  }
+
+  const actieveEigen =
+    eigenHand ??
+    (context.hand && context.hand.length > 0
+      ? context.hand
+      : context.legaleKaarten);
+  const actieveOverkant = overkantHand ?? context.dummy ?? [];
+
+  if (
+    (actieveOverkant.length > 0 || (context.gespeeldeSlagen?.length ?? 0) > 0) &&
+    actieveEigen.length > 0
+  ) {
+    const uniekeTroeven = new Set<string>();
+    for (const k of actieveEigen) {
+      if (k.kleur === troef) uniekeTroeven.add(k.rang);
+    }
+    for (const k of actieveOverkant) {
+      if (k.kleur === troef) uniekeTroeven.add(k.rang);
+    }
+    for (const k of verzamelGespeeldeKaarten(context)) {
+      if (k.kleur === troef) uniekeTroeven.add(k.rang);
+    }
+    if (actieveOverkant.length > 0 && uniekeTroeven.size <= 13) {
+      schattingen.push(Math.max(0, 13 - uniekeTroeven.size));
+    }
+  }
+
+  if (schattingen.length === 0) return undefined;
+  return Math.min(...schattingen);
+}
+
+function isHoogsteResterendeKaartInKleur(
+  kaart: Kaart,
+  context: SpeelContext
+): boolean {
+  if (kaart.rang === Rang.Aas) return true;
+  if (!context.gespeeldeSlagen || context.gespeeldeSlagen.length === 0) {
+    return false;
+  }
+  const w = rangWaarde(kaart.rang);
+  const gespeeldInKleur = verzamelGespeeldeKaarten(context).filter(
+    (k) => k.kleur === kaart.kleur
+  );
+  if (gespeeldInKleur.length === 0) return false;
+
+  for (let hogereWaarde = w + 1; hogereWaarde <= 14; hogereWaarde++) {
+    const alGevallen = gespeeldInKleur.some(
+      (k) => rangWaarde(k.rang) === hogereWaarde
+    );
+    if (!alGevallen) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function isSnitKansloosVolgensBieding(
   context: SpeelContext,
   kleur: Kleur,
@@ -908,6 +1066,10 @@ function isSnitKansloosVolgensBieding(
   voorVorkSpeler?: Speler,
   achterVorkSpeler?: Speler
 ): boolean {
+  if (heeftSpelerRenonceGetoondInKleur(context, voorVorkSpeler, kleur)) {
+    return true;
+  }
+
   if (
     !context.biedverloop ||
     context.biedverloop.length === 0 ||
@@ -1071,8 +1233,18 @@ function evalueerUitkomstOfVoorspelen(
       overkantPositie,
     } = losLeiderEnDummyHandenOp(context, role);
 
-    // 1. Troef trekken indien Plan van Aanpak dat voorschrijft
-    if (planVanAanpak?.troefTrekkenNodig && troef) {
+    // 1. Troef trekken indien Plan van Aanpak dat voorschrijft én de tegenpartij nog troeven heeft
+    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
+      context,
+      eigenHand,
+      overkantHand
+    );
+    if (
+      planVanAanpak?.troefTrekkenNodig &&
+      troef &&
+      (resterendeVijandelijkeTroeven === undefined ||
+        resterendeVijandelijkeTroeven > 0)
+    ) {
       const troeven = gesorteerdAflopend.filter((k) => k.kleur === troef);
       if (troeven.length > 0) {
         const gekozen = troeven[0];
@@ -1195,8 +1367,14 @@ function evalueerUitkomstOfVoorspelen(
         const handHeeftK = handInKleur.some((k) => k.rang === Rang.Heer);
         const handHeeftQ = handInKleur.some((k) => k.rang === Rang.Vrouw);
 
-        // Snit op de Heer naar A-V tenace aan de overkant
-        if (overkantA && overkantQ && !overkantK && !handHeeftK) {
+        // Snit op de Heer naar A-V tenace aan de overkant (mits de Heer nog niet gevallen is)
+        if (
+          overkantA &&
+          overkantQ &&
+          !overkantK &&
+          !handHeeftK &&
+          !isKaartReedsGespeeld(context, kleur, Rang.Heer)
+        ) {
           if (
             isSnitKansloosVolgensBieding(
               context,
@@ -1229,8 +1407,15 @@ function evalueerUitkomstOfVoorspelen(
           }
         }
 
-        // Snit op de Vrouw naar H-B tenace aan de overkant
-        if (overkantK && overkantJ && !overkantQ && !handHeeftQ && !handHeeftA) {
+        // Snit op de Vrouw naar H-B tenace aan de overkant (mits Vrouw/Aas nog niet gevallen zijn)
+        if (
+          overkantK &&
+          overkantJ &&
+          !overkantQ &&
+          !handHeeftQ &&
+          !handHeeftA &&
+          !isKaartReedsGespeeld(context, kleur, Rang.Vrouw)
+        ) {
           if (
             isSnitKansloosVolgensBieding(
               context,
@@ -1443,18 +1628,36 @@ function evalueerUitkomstOfVoorspelen(
       }
     }
 
-    // 4. Directe winstkaart (Aas) incasseren
-    const azen = legaleKaarten.filter((k) => k.rang === Rang.Aas);
-    if (azen.length > 0) {
-      const gekozen = azen[0];
+    // 4. Directe winstkaart (Aas of vrijgespeelde hoogste kaart in kleur) incasseren
+    const winnendeTopKaarten = gesorteerdAflopend.filter(
+      (k) =>
+        (!troef ||
+          k.kleur !== troef ||
+          resterendeVijandelijkeTroeven === undefined ||
+          resterendeVijandelijkeTroeven > 0) &&
+        isHoogsteResterendeKaartInKleur(k, context)
+    );
+    if (winnendeTopKaarten.length > 0) {
+      const gekozen = winnendeTopKaarten[0];
       return {
         kaart: gekozen,
         decisionSource: 'RULE_BASED',
         matchedRuleId: 'DEC_CASH_WINNING_HONORS',
         signalMeaning: 'NONE',
-        trainerExplanation: `Incasseer het Aas (${formatCardToTraceString(gekozen)}) als zekere slag.`,
-        developerSummary: 'Declarer cash winning honor: Aas beschikbaar.',
-        candidates: bouwKandidaten(legaleKaarten, gekozen, 'DEC_CASH_WINNING_HONORS', 'Directe slag incasseren'),
+        trainerExplanation:
+          gekozen.rang === Rang.Aas
+            ? `Incasseer het Aas (${formatCardToTraceString(gekozen)}) als zekere slag.`
+            : `Incasseer ${formatCardToTraceString(gekozen)} als hoogste resterende kaart in ${formatSuitSymbol(gekozen.kleur)}.`,
+        developerSummary:
+          gekozen.rang === Rang.Aas
+            ? 'Declarer cash winning honor: Aas beschikbaar.'
+            : `Declarer cash master card ${formatCardToTraceString(gekozen)} (higher honors already played).`,
+        candidates: bouwKandidaten(
+          legaleKaarten,
+          gekozen,
+          'DEC_CASH_WINNING_HONORS',
+          'Directe slag incasseren'
+        ),
       };
     }
 
@@ -2743,6 +2946,7 @@ function bouwContextSnapshot(context: SpeelContext): PlayContextSnapshot {
     : (context.signalSystem ?? 'STANDARD_HIGH_LOW');
   const contract =
     context.contract ?? (trumpSuit ? `Troef ${trumpSuit}` : 'SA');
+  const remainingTrumpsEstimate = schatResterendeVijandelijkeTroeven(context);
 
   return {
     trickNumber,
@@ -2753,6 +2957,9 @@ function bouwContextSnapshot(context: SpeelContext): PlayContextSnapshot {
     contract,
     trumpSuit,
     ledSuit,
+    ...(remainingTrumpsEstimate !== undefined
+      ? { remainingTrumpsEstimate }
+      : {}),
     activeSignalSystem,
   };
 }

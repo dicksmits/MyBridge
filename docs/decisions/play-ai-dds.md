@@ -247,5 +247,23 @@ Status: actief
 Bron: sessie 190
 Besluit: `claimEngine.ts` gebruikt primair de geoptimaliseerde bitmask/TT-solver `berekenExactePartieleDds` in één O(1)-aanroep plus een snelle 3-fase quick-tricks ondergrens (`berekenDirecteQuickTricksVoorSpeler`) vóór een duurdere boomzoekactie.
 Reden: elimineert de combinatorische explosie op handen met veel gelijkwaardige troeven (Board 4 Moment 1 en 2 lossen in `< 1 ms` op) terwijl WBF Law 68A/69/70 behouden blijft.
+
+### PLAY-S192-1
+Status: actief
+Bron: sessie 192
+Besluit: Pure geheugenhelpers rechtstreeks op `context.gespeeldeSlagen` in `src/engine/ai/playPipeline.ts` geïmplementeerd zonder extra mutable state in `RobotSpeler`.
+Reden: Hiermee blijft de afspel-pipeline 100% puur en deterministisch (Grondregel B3 en B10) en werken zowel `kiesKaartMetPipeline` als `CardPlayTrace` automatisch met exacte kaart- en troeftelling.
+
+### PLAY-S192-2
+Status: actief
+Bron: sessie 192
+Besluit: Bij `DEC_DRAW_TRUMPS` wordt nu ook gecontroleerd op een door de tegenpartij getoonde troefrenonce wanneer er nog slechts 1 vijandelijke troef resteert én die troef een natuurlijke meestertroef (`isMeesterTroefBijTegenpartij`) is.
+Reden: De leider voorkomt zo dat hij twee eigen troeven verspilt om één onvermijdelijke vijandelijke meestertroef (zoals `♠A` of `♠H`) te trekken.
+
+### PLAY-S192-3
+Status: actief
+Bron: sessie 192
+Besluit: Bij `DEC_FINESSE` wordt een snit over een speler die in `context.gespeeldeSlagen` al een renonce in die kleur toonde direct geblokkeerd.
+Reden: Een speler met een bewezen renonce kan de gezochte ontbrekende honneur (`H` of `V`) onmogelijk bezitten, waardoor de snit 0% kans van slagen heeft.
 <!-- END GENERATED DECISIONS -->
 

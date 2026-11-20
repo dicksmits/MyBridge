@@ -209,5 +209,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 189 | Opdracht 189 — JSON-Biedsysteem NBB Standaard Hoog als Vast Ingebouwd Biedsysteem | bidding-ai | 22 | – |
 | 190 | Opdracht 190 — Fix Oneindige Loop in DDS Claim-Arbiter & Regressietest Board 4 | play-ai-dds | 4 | – |
 | 191 | Opdracht 191 — JSON-Biedsysteem NBB Standaard Hoog voor clubspelers | bidding-ai | 17 | – |
+| 192 | Opdracht 192 — Audit Afspel-AI: Kaarttelling, Troefgeheugen & Gespeelde Sleutelkaarten | play-ai-dds | 4 | – |
 <!-- END GENERATED SESSIONS -->
 
