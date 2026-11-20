@@ -520,52 +520,7 @@ export const FAMILIE_TWEEKLEUREN: ConventieFamilie = {
   beschrijving: 'Muiderberg 2-openingen (5-kaart hoog + 4+ minor, 6-10 HCP)',
   categorie: 'tweekleuren',
   ingeschakeld: true,
-  regels: [
-    {
-      id: 'muiderberg_2h',
-      naam: 'Muiderberg 2♥',
-      beschrijving: '5-kaart Harten en een 4+ minor met 6-10 HCP',
-      prioriteit: 80,
-      voorwaarden: {
-        ronde: 'opening',
-        minHcp: 6,
-        maxHcp: 10,
-        minKleurlengtes: { [CardsKleur.Harten]: 5 },
-        minVierkaartenMinor: 1,
-      },
-      bod: {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: BiedKleur.Harten,
-        alert: true,
-        uitleg: 'Muiderberg 2♥: 5♥ en een 4+ minor, 6-10 HCP',
-      },
-      alert: true,
-      uitleg: 'Muiderberg 2♥: 5♥ en een 4+ minor, 6-10 HCP',
-    },
-    {
-      id: 'muiderberg_2s',
-      naam: 'Muiderberg 2♠',
-      beschrijving: '5-kaart Schoppen en een 4+ minor met 6-10 HCP',
-      prioriteit: 80,
-      voorwaarden: {
-        ronde: 'opening',
-        minHcp: 6,
-        maxHcp: 10,
-        minKleurlengtes: { [CardsKleur.Schoppen]: 5 },
-        minVierkaartenMinor: 1,
-      },
-      bod: {
-        type: BodType.Bod,
-        niveau: 2,
-        kleur: BiedKleur.Schoppen,
-        alert: true,
-        uitleg: 'Muiderberg 2♠: 5♠ en een 4+ minor, 6-10 HCP',
-      },
-      alert: true,
-      uitleg: 'Muiderberg 2♠: 5♠ en een 4+ minor, 6-10 HCP',
-    },
-  ],
+  regels: [],
 };
 
 export const FAMILIE_DONT: ConventieFamilie = {

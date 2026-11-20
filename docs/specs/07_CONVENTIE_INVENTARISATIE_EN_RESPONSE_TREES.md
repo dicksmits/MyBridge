@@ -65,26 +65,21 @@ Onderstaande inventarisatielijst geeft een exact overzicht van alle geregistreer
 
 ---
 
-### 2.4 Tweekleurenpakket / Muiderberg (`tweekleuren`)
+### 2.4 Tweekleurenpakket / Muiderberg (`muiderberg`, legacy bridge `tweekleuren`)
 
-* **ID / Naam:** `tweekleuren` | Tweekleurenpakket (Muiderberg)
-* **Categorie:** `tweekleuren`
-* **Status:** Actief (ingeschakeld in Biedermeijer Rood)
-* **Wettelijke basis:** WBF Law 40B (Special Partnership Understandings) & NBB Biedermeijer Rood Lesbrief 1
-* **Trigger (`appliesTo`):**
-  - *Openingsfase:* Geen eerdere biedingen (behalve eventuele passen).
-  - *Antwoordfase responder:* Partner opende 2♥ of 2♠ Muiderberg, tegenstander paste.
-  - *Opener herbieding:* Opener opende 2♥/2♠ en partner antwoordde 2SA of 3♣.
-* **Response Tree (`responseTree`):**
-  1. `muiderberg_2h` (Opener): Biedt **2♥** (alert: true) met exact 5-kaart harten + 4+ minor (♣/♦) en 6–10 HCP (prioriteit: 80).
-  2. `muiderberg_2s` (Opener): Biedt **2♠** (alert: true) met exact 5-kaart schoppen + 4+ minor (♣/♦) en 6–10 HCP (prioriteit: 80).
-  3. `muiderberg_resp_2sa` (Responder): Biedt **2SA** (alert: true, mancheforcing vraagbod) naar de lage kleur van opener met $\ge 15$ HCP (prioriteit: 110).
-  4. `muiderberg_resp_4hoog` (Responder): Biedt direct **4♥/4♠** (eindbod) met 3+ troeven en 11–14+ HCP (prioriteit: 105).
-  5. `muiderberg_resp_3hoog` (Responder): Biedt **3♥/3♠** (barrage / preëmptief) met 3+ troeven en $< 10$ HCP om tegenstanders te blokkeren (prioriteit: 100).
-  6. `muiderberg_resp_3c` (Responder): Biedt **3♣** (alert: true, converterend bod / pass-of-corrigeer) met $\ge 3$-3 in de lage kleuren en $\le 2$ in de geopende hoge kleur (prioriteit: 95).
-  7. `muiderberg_opener_rebid_minor` (Opener):
-     - Na 2SA: toont verplicht zijn 4+-kaart minor met **3♣** of **3♦** (prioriteit: 115).
-     - Na 3♣: past met klaveren of corrigeert naar **3♦** met ruiten (prioriteit: 115).
+* **ID / Naam:** `muiderberg` | Muiderberg Conventie (`2♥` / `2♠`) (legacy-export `FAMILIE_TWEEKLEUREN` metadata-only brug naar `muiderberg`)
+* **Categorie / Exclusieve groep:** `openings` | `exclusieveGroep: "twee-openingen"` (sluit `zwakke-twee`, `zwakke-twee-5-6-ogust` en `multi-2d` wederzijds uit)
+* **Status:** Vrij inschakelbare conventie-module (`standaardActief: false`); meertalig (`nl`, `en`, `fr`)
+* **Wettelijke basis:** WBF Law 40B (Special Partnership Understandings) & NBB-standaard Muiderberg
+* **Volledige specificatie:** Zie `docs/specs/22_MUIDERBERG_CONVENTIE.md`
+* **Response Tree (`src/data/bidding/rules/muiderberg.json`):**
+  1. `muiderberg_2h` / `muiderberg_2s` (Opener): Biedt **2♥** / **2♠** (`alert: true`) met exact 5-kaart `♥`/`♠` (andere hoge kleur ≤ 4), 4+ minor (`♣`/`♦`), `6–10 HCP` en `Zar ≤ 25` (prioriteit: 86).
+  2. `muiderberg_resp_2sa` (Responder): Biedt **2SA** (`alert: true`, mancheforcing vraagbod) met `15+ HCP` (prioriteit: 110).
+     - Herbieding opener (Schema A): `3♣` (`alert: true`, forcing 1 ronde) = minimum (`6–7 HCP`), onbekende lage kleur (`3♦` vraagt alsnog de kleur; `3♥`/`3♠` is NF sign-off bij 15–16 HCP); `3♦` (`alert: true`) = maximum (`8–10 HCP`) met `4+ ♦`; `3♥` (`alert: true`) = maximum (`8–10 HCP`) met `4+ ♣` (zowel na `2♥` als `2♠`). Bij `4-4` `♣/♦`: `sterksteLageKleur` kiest sterkste vierkaart, bij gelijke HCP `♦` boven `♣`.
+  3. `muiderberg_resp_4h` / `muiderberg_resp_4s` (Responder): Direct eindbod **4♥**/**4♠** (`non-forcing`) met `11–14 HCP` (`3+` steun) of distributionele fit (`7–10 HCP` met `4+`, `0–14 HCP` met `5+`) (prioriteit: 105).
+  4. `muiderberg_resp_3h` / `muiderberg_resp_3s` (Responder): Preëmptieve verhoging **3♥**/**3♠** (`non-forcing`) met `0–10 HCP` en `3+` troeven (prioriteit: 100).
+  5. `muiderberg_resp_3s_na_2h` / `muiderberg_resp_3h_na_2s` / `muiderberg_resp_3d_na_2h` / `muiderberg_resp_3d_na_2s` (Responder): Natuurlijk op 3-niveau (`non-forcing`) met goede `6+`-kaart (`minHonneurs: 2`) en `6–14 HCP` (prioriteit: 96–97).
+  6. `muiderberg_resp_3c_na_2h` / `muiderberg_resp_3c_na_2s` (Responder): Biedt **3♣** (`alert: true`, pass-of-corrigeer) met `0–10 HCP`, ≤ 2 in openaars hoge kleur en ≥ `3-3` in `♣/♦` (prioriteit: 95). Openaar past met `♣` (`sterksteLageKleur: "klaveren"`) of corrigeert naar `3♦` met `♦` (`sterksteLageKleur: "ruiten"`).
 
 ---
 

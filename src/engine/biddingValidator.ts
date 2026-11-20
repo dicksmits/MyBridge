@@ -198,6 +198,17 @@ function valideerConditie(conditie: BiedConditie | undefined, regelId: string, f
     }
   }
 
+  // Valideer sterksteLageKleur
+  if (
+    conditie.sterksteLageKleur !== undefined &&
+    conditie.sterksteLageKleur !== 'klaveren' &&
+    conditie.sterksteLageKleur !== 'ruiten'
+  ) {
+    fouten.push(
+      `Regel "${regelId}": Ongeldige sterksteLageKleur "${String(conditie.sterksteLageKleur)}" (gebruik "klaveren" of "ruiten").`
+    );
+  }
+
   // Recurse sub-condities
   if (conditie.allOf) {
     for (const sub of conditie.allOf) valideerConditie(sub, regelId, fouten, waarschuwingen);

@@ -214,5 +214,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 194 | Opdracht 194 — Afspel-AI Afronding Audit: Dynamische Vaste-Slagentelling in saSpeelplan & planVanAanpak | play-ai-dds | 3 | – |
 | 195 | Opdracht 195 — Afronding Afspel-AI (Stap 3) & Speelplan-Inspectie in Developer-Modus | play-ai-dds | 4 | – |
 | 196 | Opdracht 196 — Modulaire Conventie Multi 2♦ & Instelbare Sub-Opties (Biedermeijer Rood 2) | bidding-ai | 10 | – |
+| 197 | Opdracht 197 — Audit & Modernisering Muiderberg-Conventie (2♥ / 2♠) | bidding-ai | 11 | – |
 <!-- END GENERATED SESSIONS -->
 

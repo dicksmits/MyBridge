@@ -1,13 +1,22 @@
 [
   {
     "id": "muiderberg_2h",
-    "naam": "Muiderberg 2♥",
-    "beschrijving": "Muiderberg 2♥: 5♥ en een 4+ minor, 6-10 HCP",
+    "naam": {
+      "nl": "Muiderberg 2♥",
+      "en": "Muiderberg 2♥",
+      "fr": "Muiderberg 2♥"
+    },
+    "beschrijving": {
+      "nl": "Muiderberg 2♥: exact 5-kaart ♥ + 4+-kaart ♣ of ♦, 6–10 HCP (Zar ≤ 25)",
+      "en": "Muiderberg 2♥: exact 5-card ♥ + 4+ card ♣ or ♦, 6–10 HCP (Zar ≤ 25)",
+      "fr": "Muiderberg 2♥ : exactement 5 ♥ + 4+ ♣ ou ♦, 6–10 H (Zar ≤ 25)"
+    },
     "familieId": "muiderberg",
     "biedFase": "opening",
     "prioriteit": 86,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": {
         "harten": { "min": 5, "max": 5 },
         "schoppen": { "max": 4 }
@@ -25,13 +34,22 @@
   },
   {
     "id": "muiderberg_2s",
-    "naam": "Muiderberg 2♠",
-    "beschrijving": "Muiderberg 2♠: 5♠ en een 4+ minor, 6-10 HCP",
+    "naam": {
+      "nl": "Muiderberg 2♠",
+      "en": "Muiderberg 2♠",
+      "fr": "Muiderberg 2♠"
+    },
+    "beschrijving": {
+      "nl": "Muiderberg 2♠: exact 5-kaart ♠ + 4+-kaart ♣ of ♦, 6–10 HCP (Zar ≤ 25)",
+      "en": "Muiderberg 2♠: exact 5-card ♠ + 4+ card ♣ or ♦, 6–10 HCP (Zar ≤ 25)",
+      "fr": "Muiderberg 2♠ : exactement 5 ♠ + 4+ ♣ ou ♦, 6–10 H (Zar ≤ 25)"
+    },
     "familieId": "muiderberg",
     "biedFase": "opening",
     "prioriteit": 86,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "zarPunten": { "max": 25 },
       "kleurLengte": {
         "schoppen": { "min": 5, "max": 5 },
         "harten": { "max": 4 }
@@ -49,8 +67,16 @@
   },
   {
     "id": "muiderberg_resp_2sa",
-    "naam": "Muiderberg 2SA Vraagbod",
-    "beschrijving": "2SA: Mancheforcing vraagbod naar de lage kleur van Muiderberg opener (15+ HCP)",
+    "naam": {
+      "nl": "2SA Forcing Vraagbod (kleur & sterkte)",
+      "en": "2NT Forcing Inquiry (minor & strength)",
+      "fr": "2SA Relais forcing (mineure & force)"
+    },
+    "beschrijving": {
+      "nl": "2SA: Mancheforcing vraagbod naar de lage kleur en handsterkte van de Muiderberg-openaar (15+ HCP)",
+      "en": "2NT: Game-forcing inquiry asking for opener's minor suit and hand strength (15+ HCP)",
+      "fr": "2SA : Relais forcing de manche demandant la mineure et la force de l'ouvreur (15+ H)"
+    },
     "familieId": "muiderberg",
     "biedFase": "antwoord",
     "prioriteit": 110,
@@ -64,46 +90,122 @@
     "standaardActief": true
   },
   {
-    "id": "muiderberg_resp_4h",
-    "naam": "Muiderberg 4♥ Manchebod",
-    "beschrijving": "4♥: Direct manchebod (eindbod) na Muiderberg (11+ HCP, 3+ ♥)",
-    "familieId": "muiderberg",
-    "biedFase": "antwoord",
-    "prioriteit": 105,
-    "condities": {
-      "hcp": { "min": 11, "max": 14 },
-      "kleurLengte": { "harten": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+    "id": "muiderberg_rebid_2sa_3c",
+    "naam": {
+      "nl": "3♣ Minimum (6–7 HCP, onbekende minor)",
+      "en": "3♣ Minimum (6–7 HCP, unknown minor)",
+      "fr": "3♣ Minimum (6–7 H, mineure inconnue)"
     },
-    "bod": "4H",
+    "beschrijving": {
+      "nl": "3♣ na 2SA: Minimum (6–7 HCP) met onbekende lage kleur (3♦ vraagt lage kleur; 3♥/3♠ is sign-off)",
+      "en": "3♣ after 2NT: Minimum (6–7 HCP) with unknown minor (3♦ asks minor; 3♥/3♠ is sign-off)",
+      "fr": "3♣ après 2SA : Minimum (6–7 H) mineure inconnue (3♦ demande la mineure ; 3♥/3♠ arrêt)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_rebid_2sa_3d",
+    "naam": {
+      "nl": "3♦ Maximum (8–10 HCP) met 4+ ♦",
+      "en": "3♦ Maximum (8–10 HCP) with 4+ ♦",
+      "fr": "3♦ Maximum (8–10 H) avec 4+ ♦"
+    },
+    "beschrijving": {
+      "nl": "3♦ na 2SA: Maximum (8–10 HCP) met 4+-kaart ruiten (bij 4-4 sterkste kleur, gelijk = ♦)",
+      "en": "3♦ after 2NT: Maximum (8–10 HCP) with 4+ diamonds (with 4-4 strongest minor, tie = ♦)",
+      "fr": "3♦ après 2SA : Maximum (8–10 H) avec 4+ carreaux (à 4-4 la plus forte, égalité = ♦)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 115,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
-    "id": "muiderberg_resp_4s",
-    "naam": "Muiderberg 4♠ Manchebod",
-    "beschrijving": "4♠: Direct manchebod (eindbod) na Muiderberg (11+ HCP, 3+ ♠)",
+    "id": "muiderberg_rebid_2sa_3h",
+    "naam": {
+      "nl": "3♥ Maximum (8–10 HCP) met 4+ ♣",
+      "en": "3♥ Maximum (8–10 HCP) with 4+ ♣",
+      "fr": "3♥ Maximum (8–10 H) avec 4+ ♣"
+    },
+    "beschrijving": {
+      "nl": "3♥ na 2SA: Maximum (8–10 HCP) met 4+-kaart klaveren (geldt zowel na 2♥ als na 2♠)",
+      "en": "3♥ after 2NT: Maximum (8–10 HCP) with 4+ clubs (applies after both 2♥ and 2♠)",
+      "fr": "3♥ après 2SA : Maximum (8–10 H) avec 4+ trèfles (après 2♥ comme après 2♠)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 115,
+    "condities": {
+      "hcp": { "min": 8, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "sterksteLageKleur": "klaveren",
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3d_vraag",
+    "naam": {
+      "nl": "3♦ Vraag naar lage kleur (na 2SA–3♣)",
+      "en": "3♦ Minor-suit ask (after 2NT–3♣)",
+      "fr": "3♦ Demande de mineure (après 2SA–3♣)"
+    },
+    "beschrijving": {
+      "nl": "3♦ na 2SA–3♣: Vraagt alsnog de lage kleur van openaar voor 3SA of lagekleurcontract",
+      "en": "3♦ after 2NT–3♣: Asks opener's minor suit for 3NT or minor-suit game",
+      "fr": "3♦ après 2SA–3♣ : Demande la mineure de l'ouvreur pour 3SA ou manche mineure"
+    },
     "familieId": "muiderberg",
     "biedFase": "antwoord",
-    "prioriteit": 105,
+    "prioriteit": 114,
     "condities": {
-      "hcp": { "min": 11, "max": 14 },
-      "kleurLengte": { "schoppen": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3C(-PAS)?$"
     },
-    "bod": "4S",
-    "forcingStatus": "non-forcing",
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
     "standaardActief": true
   },
   {
     "id": "muiderberg_resp_3h",
-    "naam": "Muiderberg 3♥ Barragebod",
-    "beschrijving": "3♥: Barrage/preëmptieve verhoging na Muiderberg (< 10 HCP, 3+ ♥)",
+    "naam": {
+      "nl": "3♥ Preëmptieve steun (0–10 HCP)",
+      "en": "3♥ Preemptive raise (0–10 HCP)",
+      "fr": "3♥ Soutien barrage (0–10 H)"
+    },
+    "beschrijving": {
+      "nl": "3♥: Niet-forcing preëmptieve verhoging met 3+ ♥ en 0–10 HCP",
+      "en": "3♥: Non-forcing preemptive raise with 3+ ♥ and 0–10 HCP",
+      "fr": "3♥ : Soutien barrage non forcing avec 3+ ♥ et 0–10 H"
+    },
     "familieId": "muiderberg",
     "biedFase": "antwoord",
     "prioriteit": 100,
     "condities": {
-      "hcp": { "min": 0, "max": 9 },
+      "hcp": { "min": 0, "max": 10 },
       "kleurLengte": { "harten": { "min": 3 } },
       "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
     },
@@ -113,13 +215,21 @@
   },
   {
     "id": "muiderberg_resp_3s",
-    "naam": "Muiderberg 3♠ Barragebod",
-    "beschrijving": "3♠: Barrage/preëmptieve verhoging na Muiderberg (< 10 HCP, 3+ ♠)",
+    "naam": {
+      "nl": "3♠ Preëmptieve steun (0–10 HCP)",
+      "en": "3♠ Preemptive raise (0–10 HCP)",
+      "fr": "3♠ Soutien barrage (0–10 H)"
+    },
+    "beschrijving": {
+      "nl": "3♠: Niet-forcing preëmptieve verhoging met 3+ ♠ en 0–10 HCP",
+      "en": "3♠: Non-forcing preemptive raise with 3+ ♠ and 0–10 HCP",
+      "fr": "3♠ : Soutien barrage non forcing avec 3+ ♠ et 0–10 H"
+    },
     "familieId": "muiderberg",
     "biedFase": "antwoord",
     "prioriteit": 100,
     "condities": {
-      "hcp": { "min": 0, "max": 9 },
+      "hcp": { "min": 0, "max": 10 },
       "kleurLengte": { "schoppen": { "min": 3 } },
       "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
     },
@@ -128,9 +238,71 @@
     "standaardActief": true
   },
   {
+    "id": "muiderberg_resp_4h",
+    "naam": {
+      "nl": "4♥ Manchebod (om te spelen)",
+      "en": "4♥ To-play game bid",
+      "fr": "4♥ Manche (pour jouer)"
+    },
+    "beschrijving": {
+      "nl": "4♥: Direct eindbod met 11–14 HCP (3+ ♥) of distributionele fit (7–10 HCP met 4+ ♥ / 5+ ♥)",
+      "en": "4♥: Direct to-play game with 11–14 HCP (3+ ♥) or distributional fit (7–10 HCP with 4+ ♥ / 5+ ♥)",
+      "fr": "4♥ : Manche directe pour jouer avec 11–14 H (3+ ♥) ou fit distributionnel (7–10 H à 4+ ♥ / 5+ ♥)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 105,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 }, "kleurLengte": { "harten": { "min": 3 } } },
+        { "hcp": { "min": 7, "max": 10 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "hcp": { "min": 0, "max": 14 }, "kleurLengte": { "harten": { "min": 5 } } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_4s",
+    "naam": {
+      "nl": "4♠ Manchebod (om te spelen)",
+      "en": "4♠ To-play game bid",
+      "fr": "4♠ Manche (pour jouer)"
+    },
+    "beschrijving": {
+      "nl": "4♠: Direct eindbod met 11–14 HCP (3+ ♠) of distributionele fit (7–10 HCP met 4+ ♠ / 5+ ♠)",
+      "en": "4♠: Direct to-play game with 11–14 HCP (3+ ♠) or distributional fit (7–10 HCP with 4+ ♠ / 5+ ♠)",
+      "fr": "4♠ : Manche directe pour jouer avec 11–14 H (3+ ♠) ou fit distributionnel (7–10 H à 4+ ♠ / 5+ ♠)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 105,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 14 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "hcp": { "min": 7, "max": 10 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "hcp": { "min": 0, "max": 14 }, "kleurLengte": { "schoppen": { "min": 5 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "muiderberg_resp_3c_na_2h",
-    "naam": "Muiderberg 3♣ Pass of corrigeer (na 2♥)",
-    "beschrijving": "3♣: Pass of corrigeer (steun voor de lage kleuren, geen ♥-fit)",
+    "naam": {
+      "nl": "3♣ Pass of corrigeer (na 2♥)",
+      "en": "3♣ Pass or correct (after 2♥)",
+      "fr": "3♣ Passe ou corrige (après 2♥)"
+    },
+    "beschrijving": {
+      "nl": "3♣: Pass-of-corrigeer naar openaars lage kleur (0–10 HCP, ≤ 2 ♥, minstens 3-3 in ♣/♦)",
+      "en": "3♣: Pass-or-correct to opener's minor (0–10 HCP, ≤ 2 ♥, at least 3-3 in ♣/♦)",
+      "fr": "3♣ : Passe ou corrige vers la mineure (0–10 H, ≤ 2 ♥, au moins 3-3 en ♣/♦)"
+    },
     "familieId": "muiderberg",
     "biedFase": "antwoord",
     "prioriteit": 95,
@@ -150,8 +322,16 @@
   },
   {
     "id": "muiderberg_resp_3c_na_2s",
-    "naam": "Muiderberg 3♣ Pass of corrigeer (na 2♠)",
-    "beschrijving": "3♣: Pass of corrigeer (steun voor de lage kleuren, geen ♠-fit)",
+    "naam": {
+      "nl": "3♣ Pass of corrigeer (na 2♠)",
+      "en": "3♣ Pass or correct (after 2♠)",
+      "fr": "3♣ Passe ou corrige (après 2♠)"
+    },
+    "beschrijving": {
+      "nl": "3♣: Pass-of-corrigeer naar openaars lage kleur (0–10 HCP, ≤ 2 ♠, minstens 3-3 in ♣/♦)",
+      "en": "3♣: Pass-or-correct to opener's minor (0–10 HCP, ≤ 2 ♠, at least 3-3 in ♣/♦)",
+      "fr": "3♣ : Passe ou corrige vers la mineure (0–10 H, ≤ 2 ♠, au moins 3-3 en ♣/♦)"
+    },
     "familieId": "muiderberg",
     "biedFase": "antwoord",
     "prioriteit": 95,
@@ -170,53 +350,147 @@
     "standaardActief": true
   },
   {
-    "id": "muiderberg_rebid_2sa_3d",
-    "naam": "Muiderberg Opener 3♦ na 2SA",
-    "beschrijving": "3♦: Toont 4+-kaart ruiten als tweede kleur na 2SA",
+    "id": "muiderberg_resp_3s_na_2h",
+    "naam": {
+      "nl": "3♠ Natuurlijk (goede 6+ ♠, niet forcing)",
+      "en": "3♠ Natural (good 6+ ♠, non-forcing)",
+      "fr": "3♠ Naturel (beaux 6+ ♠, non forcing)"
+    },
+    "beschrijving": {
+      "nl": "3♠ na 2♥: Natuurlijke goede 6+-kaart schoppen, niet forcing (6–14 HCP)",
+      "en": "3♠ after 2♥: Natural good 6+ card spades, non-forcing (6–14 HCP)",
+      "fr": "3♠ après 2♥ : Beaux 6+ piques naturels, non forcing (6–14 H)"
+    },
     "familieId": "muiderberg",
-    "biedFase": "herbieding",
-    "prioriteit": 115,
+    "biedFase": "antwoord",
+    "prioriteit": 97,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$",
-      "anyOf": [
-        { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } } },
-        { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 4 } } },
-        { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } }
-      ]
+      "hcp": { "min": 6, "max": 14 },
+      "kleurLengte": { "schoppen": { "min": 6 }, "harten": { "max": 2 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_3h_na_2s",
+    "naam": {
+      "nl": "3♥ Natuurlijk (goede 6+ ♥, niet forcing)",
+      "en": "3♥ Natural (good 6+ ♥, non-forcing)",
+      "fr": "3♥ Naturel (beaux 6+ ♥, non forcing)"
+    },
+    "beschrijving": {
+      "nl": "3♥ na 2♠: Natuurlijke goede 6+-kaart harten, niet forcing (6–14 HCP)",
+      "en": "3♥ after 2♠: Natural good 6+ card hearts, non-forcing (6–14 HCP)",
+      "fr": "3♥ après 2♠ : Beaux 6+ cœurs naturels, non forcing (6–14 H)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 6, "max": 14 },
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 2 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_3d_na_2h",
+    "naam": {
+      "nl": "3♦ Natuurlijk (goede 6+ ♦ na 2♥)",
+      "en": "3♦ Natural (good 6+ ♦ after 2♥)",
+      "fr": "3♦ Naturel (beaux 6+ ♦ après 2♥)"
+    },
+    "beschrijving": {
+      "nl": "3♦ na 2♥: Natuurlijke goede 6+-kaart ruiten, niet forcing (6–14 HCP)",
+      "en": "3♦ after 2♥: Natural good 6+ card diamonds, non-forcing (6–14 HCP)",
+      "fr": "3♦ après 2♥ : Beaux 6+ carreaux naturels, non forcing (6–14 H)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 6, "max": 14 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "max": 2 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
     },
     "bod": "3D",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
-    "id": "muiderberg_rebid_2sa_3c",
-    "naam": "Muiderberg Opener 3♣ na 2SA",
-    "beschrijving": "3♣: Toont 4+-kaart klaveren als tweede kleur na 2SA",
-    "familieId": "muiderberg",
-    "biedFase": "herbieding",
-    "prioriteit": 114,
-    "condities": {
-      "kleurLengte": { "klaveren": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$"
+    "id": "muiderberg_resp_3d_na_2s",
+    "naam": {
+      "nl": "3♦ Natuurlijk (goede 6+ ♦ na 2♠)",
+      "en": "3♦ Natural (good 6+ ♦ after 2♠)",
+      "fr": "3♦ Naturel (beaux 6+ ♦ après 2♠)"
     },
-    "bod": "3C",
+    "beschrijving": {
+      "nl": "3♦ na 2♠: Natuurlijke goede 6+-kaart ruiten, niet forcing (6–14 HCP)",
+      "en": "3♦ after 2♠: Natural good 6+ card diamonds, non-forcing (6–14 HCP)",
+      "fr": "3♦ après 2♠ : Beaux 6+ carreaux naturels, non forcing (6–14 H)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 6, "max": 14 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "schoppen": { "max": 2 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_resp_pas",
+    "naam": {
+      "nl": "Pas na Muiderberg",
+      "en": "Pass after Muiderberg",
+      "fr": "Passe après Muiderberg"
+    },
+    "beschrijving": {
+      "nl": "Pas op Muiderberg 2♥/2♠ zonder fit, zonder eigen speelkleur en < 15 HCP",
+      "en": "Pass over Muiderberg 2♥/2♠ without fit, own long suit, and < 15 HCP",
+      "fr": "Passe sur Muiderberg 2♥/2♠ sans fit, sans longue propre et < 15 H"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 0, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS)?$"
+    },
+    "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
     "id": "muiderberg_rebid_3c_pas",
-    "naam": "Muiderberg Opener Pas op 3♣",
-    "beschrijving": "Pas op 3♣ (klaveren is tweede kleur)",
+    "naam": {
+      "nl": "Pas op 3♣ (klaveren als lage kleur)",
+      "en": "Pass over 3♣ (clubs as minor)",
+      "fr": "Passe sur 3♣ (trèfle comme mineure)"
+    },
+    "beschrijving": {
+      "nl": "Openaar past op 3♣ wanneer klaveren de primaire lage kleur is (bij 4-4: ♣ strikt sterker)",
+      "en": "Opener passes 3♣ when clubs is the primary minor (with 4-4: ♣ strictly stronger)",
+      "fr": "L'ouvreur passe sur 3♣ si trèfle est la mineure principale (à 4-4 : ♣ strictement plus fort)"
+    },
     "familieId": "muiderberg",
     "biedFase": "herbieding",
     "prioriteit": 115,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-3C(-PAS)?$",
-      "anyOf": [
-        { "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "max": 3 } } },
-        { "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "min": 4, "max": 4 } } },
-        { "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "max": 5 } } }
-      ]
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "sterksteLageKleur": "klaveren",
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-3C(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -224,16 +498,582 @@
   },
   {
     "id": "muiderberg_rebid_3c_3d",
-    "naam": "Muiderberg Opener 3♦ correctie na 3♣",
-    "beschrijving": "3♦: Correctie naar ruiten (tweede kleur van opener)",
+    "naam": {
+      "nl": "3♦ Correctie na 3♣ (ruiten als lage kleur)",
+      "en": "3♦ Correction after 3♣ (diamonds as minor)",
+      "fr": "3♦ Correction après 3♣ (carreau comme mineure)"
+    },
+    "beschrijving": {
+      "nl": "Openaar corrigeert naar 3♦ wanneer ruiten de primaire lage kleur is (bij 4-4 gelijk = ♦)",
+      "en": "Opener corrects to 3♦ when diamonds is the primary minor (with equal 4-4: ♦)",
+      "fr": "L'ouvreur corrige à 3♦ si carreau est la mineure principale (à 4-4 égal : ♦)"
+    },
     "familieId": "muiderberg",
     "biedFase": "herbieding",
     "prioriteit": 114,
     "condities": {
       "kleurLengte": { "ruiten": { "min": 4 } },
+      "sterksteLageKleur": "ruiten",
       "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-3C(-PAS)?$"
     },
     "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_4h_eindbod",
+    "naam": {
+      "nl": "4♥ Eindbod na 2SA–3♣ (17+ HCP)",
+      "en": "4♥ To-play after 2NT–3♣ (17+ HCP)",
+      "fr": "4♥ Contrat final après 2SA–3♣ (17+ H)"
+    },
+    "beschrijving": {
+      "nl": "4♥ eindbod met 17+ HCP en 3+ ♥ ondanks minimum van openaar",
+      "en": "4♥ to-play with 17+ HCP and 3+ ♥ despite opener's minimum",
+      "fr": "4♥ final avec 17+ H et 3+ ♥ malgré le minimum de l'ouvreur"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_4s_eindbod",
+    "naam": {
+      "nl": "4♠ Eindbod na 2SA–3♣ (17+ HCP)",
+      "en": "4♠ To-play after 2NT–3♣ (17+ HCP)",
+      "fr": "4♠ Contrat final après 2SA–3♣ (17+ H)"
+    },
+    "beschrijving": {
+      "nl": "4♠ eindbod met 17+ HCP en 3+ ♠ ondanks minimum van openaar",
+      "en": "4♠ to-play with 17+ HCP and 3+ ♠ despite opener's minimum",
+      "fr": "4♠ final avec 17+ H et 3+ ♠ malgré le minimum de l'ouvreur"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3h_signoff",
+    "naam": {
+      "nl": "3♥ Sign-off na 2SA–3♣ (niet forcing)",
+      "en": "3♥ Sign-off after 2NT–3♣ (non-forcing)",
+      "fr": "3♥ Arrêt après 2SA–3♣ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "3♥ niet-forcing sign-off na minimum 3♣ (15–16 HCP, 3+ ♥)",
+      "en": "3♥ non-forcing sign-off after minimum 3♣ (15–16 HCP, 3+ ♥)",
+      "fr": "3♥ arrêt non forcing après minimum 3♣ (15–16 H, 3+ ♥)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3s_signoff",
+    "naam": {
+      "nl": "3♠ Sign-off na 2SA–3♣ (niet forcing)",
+      "en": "3♠ Sign-off after 2NT–3♣ (non-forcing)",
+      "fr": "3♠ Arrêt après 2SA–3♣ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "3♠ niet-forcing sign-off na minimum 3♣ (15–16 HCP, 3+ ♠)",
+      "en": "3♠ non-forcing sign-off after minimum 3♣ (15–16 HCP, 3+ ♠)",
+      "fr": "3♠ arrêt non forcing après minimum 3♣ (15–16 H, 3+ ♠)"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3C(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3d_rebid_3h",
+    "naam": {
+      "nl": "3♥ Toont ♣ (min 6–7 HCP na 3♦-vraag)",
+      "en": "3♥ Shows ♣ (min 6–7 HCP after 3♦ ask)",
+      "fr": "3♥ Montre ♣ (min 6–7 H après relais 3♦)"
+    },
+    "beschrijving": {
+      "nl": "3♥ na 2SA–3♣–3♦: Minimum (6–7 HCP) met 4+-kaart klaveren",
+      "en": "3♥ after 2NT–3♣–3♦: Minimum (6–7 HCP) with 4+ clubs",
+      "fr": "3♥ après 2SA–3♣–3♦ : Minimum (6–7 H) avec 4+ trèfles"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 116,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "sterksteLageKleur": "klaveren",
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3d_rebid_3s",
+    "naam": {
+      "nl": "3♠ Toont ♦ (min 6–7 HCP na 3♦-vraag)",
+      "en": "3♠ Shows ♦ (min 6–7 HCP after 3♦ ask)",
+      "fr": "3♠ Montre ♦ (min 6–7 H après relais 3♦)"
+    },
+    "beschrijving": {
+      "nl": "3♠ na 2SA–3♣–3♦: Minimum (6–7 HCP) met 4+-kaart ruiten",
+      "en": "3♠ after 2NT–3♣–3♦: Minimum (6–7 HCP) with 4+ diamonds",
+      "fr": "3♠ après 2SA–3♣–3♦ : Minimum (6–7 H) avec 4+ carreaux"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "herbieding",
+    "prioriteit": 116,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3d_antw_4h",
+    "naam": {
+      "nl": "4♥ Eindbod na 2SA–3♣–3♦–3x",
+      "en": "4♥ To-play after 2NT–3♣–3♦–3x",
+      "fr": "4♥ Final après 2SA–3♣–3♦–3x"
+    },
+    "beschrijving": {
+      "nl": "4♥ eindbod met 3+ ♥ na minorverduidelijking",
+      "en": "4♥ to-play with 3+ ♥ after minor clarification",
+      "fr": "4♥ final avec 3+ ♥ après précision de la mineure"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3C-PAS-(3R|3D)-PAS-(3H|3S)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3d_antw_4s",
+    "naam": {
+      "nl": "4♠ Eindbod na 2SA–3♣–3♦–3x",
+      "en": "4♠ To-play after 2NT–3♣–3♦–3x",
+      "fr": "4♠ Final après 2SA–3♣–3♦–3x"
+    },
+    "beschrijving": {
+      "nl": "4♠ eindbod met 3+ ♠ na minorverduidelijking",
+      "en": "4♠ to-play with 3+ ♠ after minor clarification",
+      "fr": "4♠ final avec 3+ ♠ après précision de la mineure"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3C-PAS-(3R|3D)-PAS-(3H|3S)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3c_3d_antw_3sa",
+    "naam": {
+      "nl": "3SA Eindbod na 2SA–3♣–3♦–3x",
+      "en": "3NT To-play after 2NT–3♣–3♦–3x",
+      "fr": "3SA Final après 2SA–3♣–3♦–3x"
+    },
+    "beschrijving": {
+      "nl": "3SA eindbod na verduidelijking van de lage kleur",
+      "en": "3NT to-play after opener clarified the minor suit",
+      "fr": "3SA final après précision de la mineure par l'ouvreur"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 114,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3C-PAS-(3R|3D)-PAS-(3H|3S)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_4h",
+    "naam": {
+      "nl": "4♥ Eindbod na 2SA–3♦ (max ♦)",
+      "en": "4♥ To-play after 2NT–3♦ (max ♦)",
+      "fr": "4♥ Final après 2SA–3♦ (max ♦)"
+    },
+    "beschrijving": {
+      "nl": "4♥ eindbod met 3+ ♥ tegenover 8–10 HCP met ♦",
+      "en": "4♥ to-play with 3+ ♥ opposite 8–10 HCP with ♦",
+      "fr": "4♥ final avec 3+ ♥ face à 8–10 H avec ♦"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_4s",
+    "naam": {
+      "nl": "4♠ Eindbod na 2SA–3♦ (max ♦)",
+      "en": "4♠ To-play after 2NT–3♦ (max ♦)",
+      "fr": "4♠ Final après 2SA–3♦ (max ♦)"
+    },
+    "beschrijving": {
+      "nl": "4♠ eindbod met 3+ ♠ tegenover 8–10 HCP met ♦",
+      "en": "4♠ to-play with 3+ ♠ opposite 8–10 HCP with ♦",
+      "fr": "4♠ final avec 3+ ♠ face à 8–10 H avec ♦"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_3sa_na_2h",
+    "naam": {
+      "nl": "3SA Eindbod na 2♥–2SA–3♦",
+      "en": "3NT To-play after 2♥–2NT–3♦",
+      "fr": "3SA Final après 2♥–2SA–3♦"
+    },
+    "beschrijving": {
+      "nl": "3SA eindbod zonder ♥-fit en met stoppers in ♠ en ♣",
+      "en": "3NT to-play without ♥ fit and with stoppers in ♠ and ♣",
+      "fr": "3SA final sans fit ♥ et avec arrêts en ♠ et ♣"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 115,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "max": 2 } },
+      "stopperInKleur": { "schoppen": true, "klaveren": true },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_3sa_na_2s",
+    "naam": {
+      "nl": "3SA Eindbod na 2♠–2SA–3♦",
+      "en": "3NT To-play after 2♠–2NT–3♦",
+      "fr": "3SA Final après 2♠–2SA–3♦"
+    },
+    "beschrijving": {
+      "nl": "3SA eindbod zonder ♠-fit en met stoppers in ♥ en ♣",
+      "en": "3NT to-play without ♠ fit and with stoppers in ♥ and ♣",
+      "fr": "3SA final sans fit ♠ et avec arrêts en ♥ et ♣"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 115,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "stopperInKleur": { "harten": true, "klaveren": true },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_3h_signoff",
+    "naam": {
+      "nl": "3♥ Terug naar ♥ na 3♦ (niet forcing)",
+      "en": "3♥ Return to ♥ after 3♦ (non-forcing)",
+      "fr": "3♥ Retour à ♥ après 3♦ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "3♥ niet-forcing voorkeur terug naar openaars ♥-kleur zonder 3SA-stoppers",
+      "en": "3♥ non-forcing preference back to opener's ♥ suit without 3NT stoppers",
+      "fr": "3♥ préférence non forcing à ♥ sans arrêts pour 3SA"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 113,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "kleurLengte": { "harten": { "min": 2, "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_3s_signoff",
+    "naam": {
+      "nl": "3♠ Terug naar ♠ na 3♦ (niet forcing)",
+      "en": "3♠ Return to ♠ after 3♦ (non-forcing)",
+      "fr": "3♠ Retour à ♠ après 3♦ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "3♠ niet-forcing voorkeur terug naar openaars ♠-kleur zonder 3SA-stoppers",
+      "en": "3♠ non-forcing preference back to opener's ♠ suit without 3NT stoppers",
+      "fr": "3♠ préférence non forcing à ♠ sans arrêts pour 3SA"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 113,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 2, "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_4d_steun",
+    "naam": {
+      "nl": "4♦ Steun naar getoonde ♦ (niet forcing)",
+      "en": "4♦ Raise of shown ♦ (non-forcing)",
+      "fr": "4♦ Soutien à ♦ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "4♦ niet-forcing steun in de getoonde ruitenkleur zonder ♥/♠-fit of 3SA",
+      "en": "4♦ non-forcing raise in the shown diamond suit without major fit or 3NT",
+      "fr": "4♦ soutien non forcing à carreau sans fit majeur ni 3SA"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 112,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3d_pas",
+    "naam": {
+      "nl": "Pas op 3♦ (niet forcing)",
+      "en": "Pass over 3♦ (non-forcing)",
+      "fr": "Passe sur 3♦ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "Pas op 3♦ (15 HCP) met steun voor de getoonde ♦ zonder mancheperspectief",
+      "en": "Pass over 3♦ (15 HCP) supporting shown ♦ without game interest",
+      "fr": "Passe sur 3♦ (15 H) avec soutien à ♦ sans espoir de manche"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 110,
+    "condities": {
+      "hcp": { "min": 15, "max": 15 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3h_4h",
+    "naam": {
+      "nl": "4♥ Eindbod na 2SA–3♥ (max ♣)",
+      "en": "4♥ To-play after 2NT–3♥ (max ♣)",
+      "fr": "4♥ Final après 2SA–3♥ (max ♣)"
+    },
+    "beschrijving": {
+      "nl": "4♥ eindbod met 3+ ♥ tegenover 8–10 HCP met ♣",
+      "en": "4♥ to-play with 3+ ♥ opposite 8–10 HCP with ♣",
+      "fr": "4♥ final avec 3+ ♥ face à 8–10 H avec ♣"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3h_4s",
+    "naam": {
+      "nl": "4♠ Eindbod na 2SA–3♥ (max ♣)",
+      "en": "4♠ To-play after 2NT–3♥ (max ♣)",
+      "fr": "4♠ Final après 2SA–3♥ (max ♣)"
+    },
+    "beschrijving": {
+      "nl": "4♠ eindbod met 3+ ♠ tegenover 8–10 HCP met ♣",
+      "en": "4♠ to-play with 3+ ♠ opposite 8–10 HCP with ♣",
+      "fr": "4♠ final avec 3+ ♠ face à 8–10 H avec ♣"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 116,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3h_3sa_na_2h",
+    "naam": {
+      "nl": "3SA Eindbod na 2♥–2SA–3♥",
+      "en": "3NT To-play after 2♥–2NT–3♥",
+      "fr": "3SA Final après 2♥–2SA–3♥"
+    },
+    "beschrijving": {
+      "nl": "3SA eindbod zonder ♥-fit en met stoppers in ♠ en ♦",
+      "en": "3NT to-play without ♥ fit and with stoppers in ♠ and ♦",
+      "fr": "3SA final sans fit ♥ et avec arrêts en ♠ et ♦"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 115,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "max": 2 } },
+      "stopperInKleur": { "schoppen": true, "ruiten": true },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3h_3sa_na_2s",
+    "naam": {
+      "nl": "3SA Eindbod na 2♠–2SA–3♥",
+      "en": "3NT To-play after 2♠–2NT–3♥",
+      "fr": "3SA Final après 2♠–2SA–3♥"
+    },
+    "beschrijving": {
+      "nl": "3SA eindbod zonder ♠-fit en met stoppers in ♥ en ♦",
+      "en": "3NT to-play without ♠ fit and with stoppers in ♥ and ♦",
+      "fr": "3SA final sans fit ♠ et avec arrêts en ♥ et ♦"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 115,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "stopperInKleur": { "harten": true, "ruiten": true },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3h_3s_signoff",
+    "naam": {
+      "nl": "3♠ Terug naar ♠ na 3♥ (niet forcing)",
+      "en": "3♠ Return to ♠ after 3♥ (non-forcing)",
+      "fr": "3♠ Retour à ♠ après 3♥ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "3♠ niet-forcing voorkeur terug naar openaars ♠-kleur zonder 3SA-stoppers",
+      "en": "3♠ non-forcing preference back to opener's ♠ suit without 3NT stoppers",
+      "fr": "3♠ préférence non forcing à ♠ sans arrêts pour 3SA"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 113,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 2, "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "muiderberg_2sa_3h_4c_steun",
+    "naam": {
+      "nl": "4♣ Steun naar getoonde ♣ (niet forcing)",
+      "en": "4♣ Raise of shown ♣ (non-forcing)",
+      "fr": "4♣ Soutien à ♣ (non forcing)"
+    },
+    "beschrijving": {
+      "nl": "4♣ niet-forcing steun in de getoonde klaverenkleur zonder ♥/♠-fit of 3SA",
+      "en": "4♣ non-forcing raise in the shown club suit without major fit or 3NT",
+      "fr": "4♣ soutien non forcing à trèfle sans fit majeur ni 3SA"
+    },
+    "familieId": "muiderberg",
+    "biedFase": "antwoord",
+    "prioriteit": 112,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "4C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

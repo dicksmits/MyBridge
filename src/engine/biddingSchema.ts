@@ -79,6 +79,7 @@ export interface BiedConditie {
   familieOptie?: Record<string, string>;
   verdeling?: string[]; // Bijv. ["4333", "4432", "5332"] of "gebalanceerd" / "ongebalanceerd"
   kleurLengte?: Partial<Record<Kleur | string, BereikConditie>>;
+  sterksteLageKleur?: 'klaveren' | 'ruiten';
   honourKwaliteit?: Partial<Record<Kleur | string, { minHonneurs?: number; vereistePlaatjes?: string[] }>>;
   stopperInKleur?: Partial<Record<Kleur | 'laatsteTegenstanderKleur' | 'vierdeKleur' | string, boolean>>;
   biedverloopPatroon?: string; // Regex of biedingreeks patroon

@@ -305,6 +305,29 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
     }
   }
 
+  if (isActief('muiderberg')) {
+    const disabledSet = new Set(profiel.disabledRuleIds ?? []);
+    const customRegels = [...(profiel.customRegels ?? []), ...(profiel.customRules ?? [])];
+    const custom2hsOpeningen = customRegels.filter((r) => {
+      if (disabledSet.has(r.id) || r.familieId === 'muiderberg') return false;
+      if (r.biedFase !== 'opening') return false;
+      const bodNorm = r.bod.trim().toUpperCase();
+      return bodNorm === '2H' || bodNorm === '2S';
+    });
+    if (custom2hsOpeningen.length > 0) {
+      const betrokken = Array.from(
+        new Set(['muiderberg', ...custom2hsOpeningen.map((r) => r.familieId)])
+      );
+      conflicten.push({
+        id: 'conflict-custom-zwakke-2hs-muiderberg',
+        titel: 'Conflict bij 2♥/2♠-opening: eigen 2♥/2♠-regel én Muiderberg tegelijk actief',
+        uitleg:
+          'Muiderberg gebruikt 2♥/2♠ als tweekleurenopening (5-kaart hoog + 4+ lage kleur) en botst met een eigen zwakke 2♥- of 2♠-openingsregel. Schakel een van beide uit.',
+        betrokkenFamilies: betrokken,
+      });
+    }
+  }
+
   const actieve1saRangeFamilies = alleFamilies.filter(
     (f) => f.exclusieveGroep === 'opening-1sa-range' && isActief(f.id)
   );

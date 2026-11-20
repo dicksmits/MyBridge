@@ -141,8 +141,16 @@
   },
   {
     "id": "muiderberg",
-    "naam": "Muiderberg Conventie",
-    "beschrijving": "Tweekleurenopening op 2-hoog (5-kaart hoog + 4+ ruiten/klaveren, zwak)",
+    "naam": {
+      "nl": "Muiderberg Conventie (2♥ / 2♠)",
+      "en": "Muiderberg Two-Suiter (2♥ / 2♠)",
+      "fr": "Convention Muiderberg (2♥ / 2♠)"
+    },
+    "beschrijving": {
+      "nl": "Officiële NBB-tweekleurenopening: 2♥/2♠ (Alert) toont exact 5-kaart ♥/♠ + 4+ kaart ♣/♦ (6–10 HCP, Zar ≤ 25). 2SA = forcing vraagbod (3♣ min / 3♦ max ♦ / 3♥ max ♣); 3♣ = pass-of-corrigeer; 3♥/3♠ = preëmptief.",
+      "en": "Dutch two-suited opening: 2♥/2♠ (Alert) shows an exact 5-card ♥/♠ + 4+ card ♣/♦ (6–10 HCP, Zar ≤ 25). 2NT = forcing inquiry (3♣ min / 3♦ max ♦ / 3♥ max ♣); 3♣ = pass-or-correct; 3♥/3♠ = preemptive.",
+      "fr": "Ouverture bicolore néerlandaise : 2♥/2♠ (Alerte) montre 5 cartes à ♥/♠ + 4+ cartes à ♣/♦ (6–10 H, Zar ≤ 25). 2SA = relais forcing (3♣ min / 3♦ max ♦ / 3♥ max ♣) ; 3♣ = passe-ou-corrige ; 3♥/3♠ = barrage."
+    },
     "categorie": "openings",
     "exclusieveGroep": "twee-openingen",
     "standaardActief": false

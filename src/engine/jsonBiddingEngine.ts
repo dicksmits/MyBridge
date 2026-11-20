@@ -15,7 +15,13 @@ import {
 } from './biddingSchema';
 import type { BiedContext, Bieding, Speler } from '../types/bidding';
 import { Kleur, Rang, type Hand } from '../types/cards';
-import { evaluerenHand, berekenKleurlengtes, berekenSpeelslagen, berekenVerliezers } from './evaluator';
+import {
+  evaluerenHand,
+  berekenKleurlengtes,
+  berekenHcp,
+  berekenSpeelslagen,
+  berekenVerliezers,
+} from './evaluator';
 import type { HandBeoordeling } from '../types/cards';
 
 export type BiederRol = 'eigen' | 'partner' | 'lho' | 'rho' | 'onbekend';
@@ -567,6 +573,7 @@ export interface ConditieEvaluatieResultaat {
     | 'familieOptie'
     | 'verdeling'
     | 'kleurLengte'
+    | 'sterksteLageKleur'
     | 'honourKwaliteit'
     | 'stopperInKleur'
     | 'biedverloopPatroon'
@@ -848,6 +855,28 @@ export function evalueerConditieMetReden(
           rejectionReason: `${symbool}-lengte ${len} > max ${bereik.max}`,
         };
       }
+    }
+  }
+
+  // 4b. Sterkste lage kleur (langste minor; bij gelijke lengte hoogste HCP, bij gelijke kracht ♦ boven ♣)
+  if (conditie.sterksteLageKleur) {
+    const lengtes = berekenKleurlengtes(h);
+    const lenC = lengtes[Kleur.Klaveren] ?? 0;
+    const lenD = lengtes[Kleur.Ruiten] ?? 0;
+    let primaireMinor: 'klaveren' | 'ruiten';
+    if (lenC !== lenD) {
+      primaireMinor = lenD > lenC ? 'ruiten' : 'klaveren';
+    } else {
+      const hcpC = berekenHcp(h.filter((c) => c.kleur === Kleur.Klaveren));
+      const hcpD = berekenHcp(h.filter((c) => c.kleur === Kleur.Ruiten));
+      primaireMinor = hcpC > hcpD ? 'klaveren' : 'ruiten';
+    }
+    if (primaireMinor !== conditie.sterksteLageKleur) {
+      return {
+        matched: false,
+        failedCheck: 'sterksteLageKleur',
+        rejectionReason: `Primaire lage kleur is ${primaireMinor === 'klaveren' ? '♣' : '♦'} (vereist ${conditie.sterksteLageKleur === 'klaveren' ? '♣' : '♦'})`,
+      };
     }
   }
 

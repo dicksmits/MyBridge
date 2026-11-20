@@ -543,5 +543,35 @@ Status: actief
 Bron: sessie 196
 Besluit: `multi2d-resp-3h-converteerbaar` eist minstens 4-3 in `♥`/`♠` in plaats van 3-3.
 Reden: Vlakke 4-3-3-3 handen met 0–10 HCP moeten via `2♥` (pass-or-correct) op het 2-niveau blijven en niet naar het 3-niveau springen.
+
+### BID-S197-1
+Status: actief
+Bron: sessie 197
+Besluit: Na `2♥`/`2♠` – `2SA` geldt het Nederlandse **Schema A**: `3♣` = minimum (`6–7 HCP`, onbekende minor; `3♦` vraagt minor, `3♥`/`3♠` NF sign-off), `3♦` = max (`8–10 HCP`) met `4+ ♦`, `3♥` = max (`8–10 HCP`) met `4+ ♣` (zowel na `2♥` als `2♠`).
+Reden: Bevestigd door de domeinexpert conform Nederlandse clubstandaard.
+
+### BID-S197-2
+Status: actief
+Bron: sessie 197
+Besluit: Voor `4-4` in `♣/♦` is `sterksteLageKleur` als declaratieve `BiedConditie` toegevoegd (langste minor wint; bij `4-4` hoogste HCP; gelijk = `♦`).
+Reden: Herbruikbaar in JSON-regels zonder code-workarounds.
+
+### BID-S197-3
+Status: actief
+Bron: sessie 197
+Besluit: Het `10 HCP`-gat is gedicht via `3♥`/`3♠` (`0–10 HCP`), `4♥`/`4♠` (`11–14 HCP` `3+` of distributioneel) en natuurlijke 6+-kaart `3♦`/`3♥`/`3♠` (`6–14 HCP`, NF).
+Reden: Bevestigd door de domeinexpert (B15).
+
+### BID-S197-4
+Status: actief
+Bron: sessie 197
+Besluit: `FAMILIE_TWEEKLEUREN` blijft metadata-only (`regels: []`) en kernregels staan bovenaan `muiderberg.json`.
+Reden: Backwards-compatibiliteit met `STANDAARD_BIEDERMEIJER_ROOD` en volledige weergave op de PDF-systeemkaart.
+
+### BID-S197-5
+Status: actief
+Bron: sessie 197
+Besluit: Twee nieuwe testasserties in `test/muiderbergConventie.test.ts` zijn hersteld: taalvariatie getest op `regel.beschrijving` i.p.v. eigennaam `"Muiderberg 2♥"`, en test-family `'eigen-twee'` geregistreerd in `customFamilies`.
+Reden: Testopzet-correctie zonder domeineisen te verzwakken (B6).
 <!-- END GENERATED DECISIONS -->
 
