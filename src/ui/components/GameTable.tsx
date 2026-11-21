@@ -25,9 +25,9 @@ import type { SpelerInterface } from '../../engine/players/player';
 import { sorteerKaarten } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
-import { PlayTable } from './PlayTable';
+import { PlayTable, SpelKwetsbaarheidBadge } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Settings, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal } from 'lucide-react';
+import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -48,7 +48,6 @@ import {
   pushSpeelUndoSnapshot,
   type LearningUndoSnapshot,
 } from '../../engine/learningModeHelper';
-import { PlayerPreferencesModal } from './PlayerPreferencesModal';
 import { BiddingTracePanel } from './BiddingTracePanel';
 import {
   kiesBiedingMetTrace,
@@ -280,12 +279,12 @@ function generateNewDeal(): {
   };
 }
 
-function valideerDealVoorTafel(deal: Deal): string | null {
+function valideerDealVoorTafel(deal: Deal): { pos: Speler; aantal: number } | null {
   const posities: readonly Speler[] = ['north', 'east', 'south', 'west'];
   for (const pos of posities) {
     const hand = deal[pos];
     if (!hand || !Array.isArray(hand) || hand.length !== 13) {
-      return `Ongeldige deal: hand voor ${pos} heeft ${hand?.length ?? 0} kaarten, verwacht exact 13 conform Law 2.`;
+      return { pos, aantal: hand?.length ?? 0 };
     }
   }
   return null;
@@ -427,7 +426,6 @@ export function GameTable({
   );
   const preferencesRef = useRef<PlayerPreferences>(preferences);
   preferencesRef.current = preferences;
-  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isHintOpen, setIsHintOpen] = useState<boolean>(() => initialLearningHintOpen);
   const [undoStack, setUndoStack] = useState<LearningUndoSnapshot[]>(() => maakLegeUndoStack());
   const [engineResumeState, setEngineResumeState] = useState<
@@ -472,6 +470,12 @@ export function GameTable({
     robotsRef.current.east?.setSignalSystem(activeSignalOW);
     robotsRef.current.west?.setSignalSystem(activeSignalOW);
   }, [leadsNZ, leadsOW, preferences.signalSystem]);
+
+  useEffect(() => {
+    return userPreferencesStore.abonneer(() => {
+      setPreferences(getStoredPreferences());
+    });
+  }, []);
 
   const handleSavePreferences = (newPrefs: PlayerPreferences) => {
     savePreferences(newPrefs);
@@ -935,7 +939,7 @@ export function GameTable({
       };
       return {
         status,
-        contractString: 'Rondgepast (4x Pas conform WBF Law 22)',
+        contractString: t('speeltafel.rondgepastKort'),
         troef: null as CardsKleur | null,
         aanDeBeurt: gever,
         isRondgepast: true,
@@ -964,7 +968,7 @@ export function GameTable({
         hearts: '♥',
         diamonds: '♦',
         clubs: '♣',
-        notrump: 'SA',
+        notrump: taal === 'en' ? 'NT' : 'SA',
       };
 
       const BIED_KLEUR_MAP: Record<BodKleur, BiedKleur | 'NT'> = {
@@ -977,7 +981,12 @@ export function GameTable({
 
       const troef = SUIT_TO_CARDS_KLEUR[finalContract.suit];
       const dubbelStr = finalContract.isRedouble ? ' XX' : finalContract.isDouble ? ' X' : '';
-      const contractString = `${finalContract.level}${SUIT_SYMBOLEN[finalContract.suit]}${dubbelStr} door ${leiderNl}`;
+      const contractBase = `${finalContract.level}${SUIT_SYMBOLEN[finalContract.suit]}${dubbelStr}`;
+      const leiderLabel = formatWindrichting(finalContract.declarer, taal, { volledig: true });
+      const contractString = t('speeltafel.contractDoor', {
+        contract: contractBase,
+        leider: leiderLabel,
+      });
 
       const status: SpelStatus = {
         fase: 'playing',
@@ -1011,13 +1020,13 @@ export function GameTable({
 
     return {
       status,
-      contractString: 'Veiling gaande...',
+      contractString: t('speeltafel.faseVeiling'),
       troef: null as CardsKleur | null,
       aanDeBeurt,
       isRondgepast: false,
       finalContract: null,
     };
-  }, [biedingen, gever, initialFinalContract]);
+  }, [biedingen, gever, initialFinalContract, t, taal]);
 
   // Breng optionele ouder-componenten op de hoogte van statuswijzigingen
   useEffect(() => {
@@ -1914,15 +1923,22 @@ export function GameTable({
   if (dealFout) {
     return (
       <div className="p-6 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl space-y-3" role="alert">
-        <h3 className="text-sm font-bold text-red-900 dark:text-red-200">Ongeldige kaartverdeling</h3>
-        <p className="text-xs text-red-700 dark:text-red-300">{dealFout}</p>
+        <h3 className="text-sm font-bold text-red-900 dark:text-red-200">
+          {t('speeltafel.ongeldigeKaartverdelingTitel')}
+        </h3>
+        <p className="text-xs text-red-700 dark:text-red-300">
+          {t('speeltafel.ongeldigAantalKaarten', {
+            speler: formatWindrichting(dealFout.pos, taal, { volledig: true }),
+            aantal: dealFout.aantal,
+          })}
+        </p>
         <button
           type="button"
           onClick={handleNieuwSpel}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Nieuw spel starten</span>
+          <span>{t('speeltafel.nieuwSpelStarten')}</span>
         </button>
       </div>
     );
@@ -1934,10 +1950,10 @@ export function GameTable({
       <div className="flex items-center justify-between flex-wrap gap-2">
         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
           {isSpelVoltooid && !veilingStatus.isRondgepast
-            ? 'Spel Voltooid (WBF Law 77/78)'
+            ? t('speeltafel.faseVoltooid')
             : veilingStatus.status.fase === 'bidding'
-            ? 'Veilingfase (WBF Law 17-22)'
-            : 'Slagenspel Simulator (WBF Law 44)'}
+            ? t('speeltafel.faseVeiling')
+            : t('speeltafel.faseSpelen')}
         </span>
         <div className="flex flex-wrap items-center gap-2">
           {/* Prominente Switch voor Wedstrijdregels (Aan = officieel zonder Hints/Undo, Uit = oefenmodus) */}
@@ -1953,12 +1969,16 @@ export function GameTable({
             }`}
             title={
               isWedstrijdregels
-                ? 'Officiële speelwijze: Hint en Actie terugdraaien zijn verborgen. Klik om te oefenen.'
-                : 'Oefen- en trainingsmodus: Hint en Actie terugdraaien zijn beschikbaar. Klik voor Wedstrijdregels.'
+                ? t('speeltafel.wedstrijdregelsAanTooltip')
+                : t('speeltafel.wedstrijdregelsUitTooltip')
             }
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Wedstrijdregels: {isWedstrijdregels ? 'Aan' : 'Uit'}</span>
+            <span>
+              {isWedstrijdregels
+                ? t('speeltafel.wedstrijdregelsAan')
+                : t('speeltafel.wedstrijdregelsUit')}
+            </span>
           </button>
 
           {/* Hint-knop wanneer Wedstrijdregels uit staan en de speler aan de beurt is */}
@@ -1972,10 +1992,10 @@ export function GameTable({
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
                   : 'bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-200 dark:hover:bg-amber-900/80'
               }`}
-              title="Vraag een onderbouwde hint voor het huidige bod of de te spelen kaart"
+              title={t('speeltafel.hintTooltip')}
             >
               <Lightbulb className="w-3.5 h-3.5" />
-              <span>Hint</span>
+              <span>{t('speeltafel.hintKnop')}</span>
             </button>
           )}
 
@@ -1992,10 +2012,10 @@ export function GameTable({
                   ? 'bg-white dark:bg-slate-800 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 cursor-pointer'
                   : 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-60'
               }`}
-              title="Draai je laatste bod of gespeelde kaart terug (inclusief tussenliggende AI-acties)"
+              title={t('speeltafel.undoTooltip')}
             >
               <Undo2 className="w-3.5 h-3.5" />
-              <span>Actie terugdraaien</span>
+              <span>{t('speeltafel.undoKnop')}</span>
             </button>
           )}
 
@@ -2028,17 +2048,6 @@ export function GameTable({
             </button>
           )}
 
-          <button
-            type="button"
-            data-testid="open-settings-btn"
-            onClick={() => setIsSettingsOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
-            title="Speler Voorkeuren & Sorteervolgorde"
-          >
-            <Settings className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Voorkeuren</span>
-          </button>
-
           {!toonResultaatScherm && kanTerugNaarToernooi && (
             <button
               type="button"
@@ -2046,7 +2055,7 @@ export function GameTable({
               onClick={onTerugNaarToernooi}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors shadow-xs cursor-pointer"
             >
-              <span>Terug naar toernooi</span>
+              <span>{t('speeltafel.terugNaarToernooi')}</span>
             </button>
           )}
 
@@ -2056,7 +2065,7 @@ export function GameTable({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Nieuw Spel Herstarten</span>
+            <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
           </button>
         </div>
       </div>
@@ -2077,6 +2086,10 @@ export function GameTable({
       {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
       {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
         <div className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <SpelKwetsbaarheidBadge boardNumber={boardNumber} vulnerability={vulnerability} />
+          </div>
+
           {actieveBiedHint && (
             <div
               data-testid="learning-bidding-hint-card"
@@ -2089,7 +2102,7 @@ export function GameTable({
                   </span>
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-indigo-200">
-                      Aanbevolen bod ({actieveBiedHint.systeemNaam})
+                      {t('speeltafel.aanbevolenBod', { systeem: actieveBiedHint.systeemNaam })}
                     </div>
                     <div className="text-sm font-bold text-white">
                       {actieveBiedHint.uitleg}
@@ -2105,14 +2118,14 @@ export function GameTable({
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg shadow-sm cursor-pointer transition-colors"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Speel suggestie ({actieveBiedHint.bodLabel})</span>
+                    <span>{t('speeltafel.speelSuggestie', { label: actieveBiedHint.bodLabel })}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsHintOpen(false)}
                     className="px-2.5 py-1.5 bg-indigo-900 hover:bg-indigo-800 text-indigo-200 text-xs font-semibold rounded-lg border border-indigo-700 cursor-pointer"
                   >
-                    Sluiten
+                    {t('speeltafel.sluit')}
                   </button>
                 </div>
               </div>
@@ -2120,7 +2133,7 @@ export function GameTable({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-indigo-800/80 text-xs">
                 <div className="bg-indigo-900/60 px-3 py-1.5 rounded-lg border border-indigo-800">
                   <span className="text-indigo-300 block text-[10px] uppercase font-semibold">
-                    Regel &amp; Familie
+                    {t('speeltafel.regelEnFamilie')}
                   </span>
                   <span className="font-semibold text-white">
                     {actieveBiedHint.regelNaam} · {actieveBiedHint.familieNaam}
@@ -2128,7 +2141,7 @@ export function GameTable({
                 </div>
                 <div className="bg-indigo-900/60 px-3 py-1.5 rounded-lg border border-indigo-800">
                   <span className="text-indigo-300 block text-[10px] uppercase font-semibold">
-                    Forcing-status
+                    {t('speeltafel.forcingStatus')}
                   </span>
                   <span className="font-semibold text-amber-300">
                     {actieveBiedHint.forcingStatus}
@@ -2136,7 +2149,7 @@ export function GameTable({
                 </div>
                 <div className="bg-indigo-900/60 px-3 py-1.5 rounded-lg border border-indigo-800">
                   <span className="text-indigo-300 block text-[10px] uppercase font-semibold">
-                    Handevaluatie &amp; Fit
+                    {t('speeltafel.handevaluatieEnFit')}
                   </span>
                   <span className="font-mono text-emerald-300">
                     {actieveBiedHint.handSamenvatting}
@@ -2156,12 +2169,14 @@ export function GameTable({
             deal={deal}
           />
 
-          {/* Kaarten van de menselijke speler tijdens de veiling conform Law 16 */}
+          {/* Kaarten van de menselijke speler tijdens de veiling */}
           {(() => {
             const isVergroteBiedHand =
               veilingStatus.status.fase === 'bidding' &&
               getoondeSlag.length === 0 &&
               slagenStand.nz + slagenStand.ow === 0;
+            const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
+            const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
             return (
               <div
                 data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
@@ -2169,13 +2184,13 @@ export function GameTable({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
-                    Hand van {mensPositie}{' '}
+                    {t('speeltafel.handVan', { speler: mensNaam })}{' '}
                     {actieveSpeler === mensPositie
-                      ? '(Jouw beurt voor bod)'
-                      : `(Wachten op bod van ${actieveSpeler})`}
+                      ? t('speeltafel.jouwBeurtBod')
+                      : t('speeltafel.wachtenOpBod', { speler: actieveNaam })}
                   </span>
                   <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
-                    <span>{handen[mensPositie]?.length ?? 0} kaarten</span>
+                    <span>{t('speeltafel.aantalKaarten', { aantal: handen[mensPositie]?.length ?? 0 })}</span>
                     <span className="text-[10px] text-emerald-300/60 uppercase">
                       ({preferences.sorteervolgorde})
                     </span>
@@ -2235,7 +2250,7 @@ export function GameTable({
         </div>
       )}
 
-      {/* Fase 2: Slagenspel (PlayTable) + Optionele Robot-Claim Banner (WBF Law 68C) */}
+      {/* Fase 2: Slagenspel (PlayTable) + Optionele Robot-Claim Banner */}
       {!toonResultaatScherm &&
         !veilingStatus.isRondgepast &&
         veilingStatus.status.fase === 'playing' && (
@@ -2250,7 +2265,7 @@ export function GameTable({
                   <Flag className="w-4 h-4 text-amber-400 shrink-0" />
                   <h4 className="font-bold text-sm tracking-tight text-white">
                     {t('claim.robotClaimTitel', {
-                      speler: SPELER_EN_TO_NL[actieveRobotClaim.claimendeSpeler],
+                      speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
                       aantal: actieveRobotClaim.geclaimdeSlagen,
                     })}
                   </h4>
@@ -2261,7 +2276,7 @@ export function GameTable({
                       ? 'claim.uitlegMetTroef'
                       : 'claim.uitlegZonderTroef',
                     {
-                      speler: SPELER_EN_TO_NL[actieveRobotClaim.claimendeSpeler],
+                      speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
                       aantal: actieveRobotClaim.geclaimdeSlagen,
                       kaarten: (actieveRobotClaim.topKaarten ?? [])
                         .map((kaart) => formatKaart(kaart, taal))
@@ -2317,7 +2332,7 @@ export function GameTable({
                 </span>
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-indigo-200">
-                    Aanbevolen speelkaart ({actieveSpeelHint.rolLabel})
+                    {t('speeltafel.aanbevolenSpeelkaart', { rol: actieveSpeelHint.rolLabel })}
                   </div>
                   <div className="text-sm font-bold text-white">
                     {actieveSpeelHint.tactischeToelichting}
@@ -2333,14 +2348,14 @@ export function GameTable({
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg shadow-sm cursor-pointer transition-colors"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  <span>Speel suggestie ({actieveSpeelHint.kaartLabel})</span>
+                  <span>{t('speeltafel.speelSuggestie', { label: actieveSpeelHint.kaartLabel })}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsHintOpen(false)}
                   className="px-2.5 py-1.5 bg-indigo-900 hover:bg-indigo-800 text-indigo-200 text-xs font-semibold rounded-lg border border-indigo-700 cursor-pointer"
                 >
-                  Sluiten
+                  {t('speeltafel.sluit')}
                 </button>
               </div>
             </div>
@@ -2376,6 +2391,8 @@ export function GameTable({
                 : undefined
             }
             hintedKaart={actieveSpeelHint?.aanbevolenKaart ?? null}
+            boardNumber={boardNumber}
+            vulnerability={vulnerability}
           />
         </div>
       )}
@@ -2394,9 +2411,11 @@ export function GameTable({
             <Flag className={`w-5 h-5 shrink-0 ${claimMelding.isGoedgekeurd ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`} />
             <div>
               <strong className="block text-sm font-bold">
-                {claimMelding.isGoedgekeurd ? 'Claim Goedgekeurd' : 'Claim Afgewezen'}
+                {claimMelding.isGoedgekeurd
+                  ? t('speeltafel.claimGoedgekeurd')
+                  : t('speeltafel.claimAfgewezen')}
               </strong>
-              <span>{claimMelding.toelichting}</span>
+              <span>{claimMelding.toelichting.replace(/\s*\((?:WBF\s+)?Law\s+[^)]+\)/gi, '')}</span>
             </div>
           </div>
 
@@ -2405,7 +2424,7 @@ export function GameTable({
             onClick={() => setClaimMelding(null)}
             className="px-3 py-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer shadow-2xs"
           >
-            Sluit
+            {t('speeltafel.sluit')}
           </button>
         </div>
       )}
@@ -2416,21 +2435,25 @@ export function GameTable({
         onClose={() => setIsClaimModalOpen(false)}
         resterendeSlagenAantal={berekenResterendeSlagen(slagenStand)}
         onSubmitClaim={handleUserSubmitClaim}
-        claimendeSpelerNaam={`${mensPositie} (Jij)`}
+        claimendeSpelerNaam={
+          mensPositie === 'Zuid'
+            ? t('claimModal.standaardClaimer')
+            : `${formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true })} (${taal === 'en' ? 'You' : taal === 'fr' ? 'Vous' : 'Jij'})`
+        }
         contract={veilingStatus.contractString}
       />
 
-      {/* Rondgepast Status (Pass Out conform Law 22) */}
+      {/* Rondgepast Status */}
       {veilingStatus.isRondgepast && (
         <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-4 shadow-xs">
           <div className="inline-block px-3 py-1 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-xs font-semibold uppercase tracking-wider">
-            WBF Law 22: Passed Out
+            {t('speeltafel.rondgepastBadge')}
           </div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-            Rondgepast (4x achtereenvolgens Pas)
+            {t('speeltafel.rondgepastTitel')}
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
-            Er is in deze veiling geen contract tot stand gekomen. Het spel is zonder score beëindigd.
+            {t('speeltafel.rondgepastUitleg')}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
@@ -2438,7 +2461,7 @@ export function GameTable({
               onClick={handleNieuwSpel}
               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
             >
-              Deel Nieuw Spel
+              {t('speeltafel.deelNieuwSpel')}
             </button>
             {onBekijkAnalyse && (
               <button
@@ -2448,7 +2471,7 @@ export function GameTable({
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
               >
                 <Eye className="w-4 h-4 text-emerald-400" />
-                <span>Bekijk Analyse</span>
+                <span>{t('speeltafel.bekijkAnalyse')}</span>
               </button>
             )}
           </div>
@@ -2465,15 +2488,6 @@ export function GameTable({
         onSelectBidIndex={(idx) => setDevTraceIndex(idx)}
         speelplan={speelplanOverzicht}
       />
-
-      {/* Speler Voorkeuren Modal */}
-      {isSettingsOpen && (
-        <PlayerPreferencesModal
-          preferences={preferences}
-          onSave={handleSavePreferences}
-          onClose={() => setIsSettingsOpen(false)}
-        />
-      )}
     </div>
   );
 }

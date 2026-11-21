@@ -86,8 +86,8 @@ describe('Sessie 58 — Gecomprimeerde Biedbox & Biedoverzicht', () => {
       expect(html).toContain('2♥');
       expect(html).toContain('Pas');
 
-      // Alert tray met Law 40 en Stayman uitleg
-      expect(html).toContain('Alerts &amp; Conventies (WBF Law 40)');
+      // Alert tray met Stayman uitleg (zonder WBF Law-tekst op de tafel)
+      expect(html).toContain('Alerts &amp; Conventies');
       expect(html).toContain('Stayman 2♣: vraagt 4-kaart hoog');
     });
 

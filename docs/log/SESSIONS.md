@@ -224,5 +224,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 204 | Rustiger Biedsystemen-overzicht + 3e Tabblad Conventies | ui | 4 | – |
 | 205 | Herontwerp Voorkeuren-scherm met 4 Tabbladen & Verbeterde Kaartvoorbeelden | ui | 4 | – |
 | 206 | Meertalige UI (NL / EN / FR) voor algemene header en Voorkeuren-scherm | ui | 4 | – |
+| 207 | Opschoning en verbetering van de Speeltafel & Bidding Box (NL / EN / FR) | ui | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

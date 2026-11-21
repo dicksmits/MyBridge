@@ -36,7 +36,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     );
 
     // Biedbox is zichtbaar
-    expect(html).toContain('Biedbox (WBF Law 18)');
+    expect(html).toContain('Biedbox');
     expect(html).toContain('Aan de beurt:');
     expect(html).toContain('Noord');
 
@@ -62,7 +62,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     );
 
     // Biedbox is verdwenen
-    expect(html).not.toContain('Biedbox (WBF Law 18)');
+    expect(html).not.toContain('data-testid="bidding-box-compact"');
 
     // PlayTable is automatisch verschenen
     expect(html).toContain('Actieve Slag (0/4)');

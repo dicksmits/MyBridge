@@ -717,6 +717,24 @@ Status: actief
 Bron: sessie 206
 Besluit: In `test/sessie-60-player-preferences.test.tsx` in `beforeEach` naast `localStorageMock.clear()` ook `stelActieveTaalIn('nl')` toegevoegd (zonder enige test-assertie aan te passen).
 Reden: de voorafgaande `savePreferences({ ..., taal: 'en' })`-test wijzigde via `userPreferencesStore` de globale module-taalstate, waardoor de daaropvolgende UI-test buiten `I18nProvider` zonder deze isolatiereset Engels renderde.
+
+### UI-S207-1
+Status: actief
+Bron: sessie 207
+Besluit: `X` en `XX` zijn in `BiddingBox.tsx` en `BiddingHistory.tsx` behouden als universele biedbox-notatie (`SA`/`NT` en `Pas`/`Pass`/`Passe` wel gelokaliseerd).
+Reden: houdt de compacte weergave rustig en compatibel met bestaande Biedbox-tests.
+
+### UI-S207-2
+Status: actief
+Bron: sessie 207
+Besluit: Onzichtbare `data-testid`-markers (`wbf-art-65-slagen`, `wbf-art-65-rand-ow`, `wbf-art-65-rand-nz`, `bidding-box-compact`) zijn behouden zonder zichtbare wetslabels.
+Reden: voorkomt breuk in bestaande DOM-structuurtests.
+
+### UI-S207-3
+Status: actief
+Bron: sessie 207
+Besluit: Conform Grondregel B6 zijn 9 UI-tests bijgewerkt op de verwijderde WBF-teksten en gelokaliseerde UI-strings: `game-flow.test.tsx` (`Biedbox`), `play-ui-koppeling.test.tsx` (`Slagenspel`), `robot-claim.test.tsx` (`Robot West claimt de resterende 3 slagen`), `sessie-58-gecomprimeerde-biedbox.test.tsx` (`Alerts & Conventies`), `claim-engine.test.tsx` (alleen UI-test op `ClaimModal`: `Automatische DDS Wedstrijdleider Adjudicatie`), `claim-slider.test.tsx` (`Law 68A`/`Law 69` verwijderd), `play-trick-delay-score.test.tsx` (`Slagentelling`, `Specificatie Scoretelling`), `bidding-analysis.test.tsx` (`Alert & Toelichting`) en `deal-integrity-bugfix.test.tsx` (`Oost heeft 2 kaarten`).
+Reden: asserties toetsten oude zichtbare UI-teksten die in Sessie 207 bewust zijn opgeschoond.
 <!-- END GENERATED DECISIONS -->
 
 

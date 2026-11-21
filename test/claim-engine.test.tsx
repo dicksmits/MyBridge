@@ -179,7 +179,7 @@ describe('Sessie 88 — Claim-Engine & DDS-Adjudicatie (WBF Law 68-71)', () => {
         />
       );
 
-      expect(html).toContain('WBF Law 68–71');
+      expect(html).toContain('Automatische DDS Wedstrijdleider Adjudicatie');
       expect(html).toContain('Claim of Concedeer Slagen');
       expect(html).toContain('data-testid="dien-claim-in-btn"');
     });

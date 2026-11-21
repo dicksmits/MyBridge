@@ -1,5 +1,6 @@
 import { useState, useEffect, type ReactElement } from 'react';
 import { Flag, ShieldCheck, X, Award } from 'lucide-react';
+import { useTranslation } from '../../i18n';
 
 /**
  * // Law 68A (Claim of Tricks): A claim is a statement that a player will win a set number of remaining tricks.
@@ -31,9 +32,11 @@ export function ClaimModal({
   onClose,
   resterendeSlagenAantal,
   onSubmitClaim,
-  claimendeSpelerNaam = 'Zuid (Jij)',
+  claimendeSpelerNaam,
   contract,
 }: ClaimModalProps): ReactElement | null {
+  const { t, taal } = useTranslation();
+  const effectieveClaimer = claimendeSpelerNaam ?? t('claimModal.standaardClaimer');
   const veiligeResterendeSlagen = Math.max(0, Math.min(13, resterendeSlagenAantal));
   const [geclaimdeSlagen, setGeclaimdeSlagen] = useState<number>(veiligeResterendeSlagen);
 
@@ -72,14 +75,14 @@ export function ClaimModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 id="claim-modal-title" className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  Claim of Concedeer Slagen
+                  {t('claimModal.titel')}
                 </h2>
                 <span className="text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full">
-                  Kaartentafel · claimscherm
+                  {t('claimModal.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                WBF Law 68–71 · DDS Wedstrijdleider Adjudicatie
+                {t('claimModal.subtitel')}
               </p>
             </div>
           </div>
@@ -87,7 +90,7 @@ export function ClaimModal({
             type="button"
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Sluit venster"
+            aria-label={t('claimModal.sluitVenster')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -97,36 +100,42 @@ export function ClaimModal({
         <div className="p-6 space-y-5">
           {/* Bridge Jargon & Symbolen Indicatie */}
           <div className="flex items-center justify-between px-3 py-1.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 rounded-lg text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">Bridge-symbolen:</span>
+            <span className="font-semibold text-slate-600 dark:text-slate-300">
+              {t('claimModal.bridgeSymbolen')}
+            </span>
             <div className="flex items-center gap-2 font-mono text-sm">
-              <span className="text-slate-900 dark:text-slate-100 font-bold" title="Schoppen">♠</span>
-              <span className="text-rose-600 dark:text-rose-400 font-bold" title="Harten">♥</span>
-              <span className="text-amber-600 dark:text-amber-400 font-bold" title="Ruiten">♦</span>
-              <span className="text-emerald-700 dark:text-emerald-400 font-bold" title="Klaveren">♣</span>
-              <span className="text-slate-800 dark:text-slate-200 font-bold text-xs" title="Sans Atout">SA</span>
+              <span className="text-slate-900 dark:text-slate-100 font-bold" title={t('biddingBox.kleurSchoppen')}>♠</span>
+              <span className="text-rose-600 dark:text-rose-400 font-bold" title={t('biddingBox.kleurHarten')}>♥</span>
+              <span className="text-amber-600 dark:text-amber-400 font-bold" title={t('biddingBox.kleurRuiten')}>♦</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold" title={t('biddingBox.kleurKlaveren')}>♣</span>
+              <span className="text-slate-800 dark:text-slate-200 font-bold text-xs" title={t('biddingBox.kleurSansAtout')}>
+                {taal === 'en' ? 'NT' : 'SA'}
+              </span>
             </div>
             {contract ? (
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Contract: {contract}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                {t('claimModal.contractPrefix', { contract })}
+              </span>
             ) : null}
           </div>
 
           <div className="p-3 bg-amber-50/60 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/70 rounded-xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
             <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold block mb-0.5">DDS-adjudicatie actief</span>
-              <span>
-                De Double Dummy Solver beoordeelt de claim op waterdichtheid. Bij betwisting of onzekerheid
-                wordt de claim door de adjudicatie afgewezen en speel je regulier verder aan de Kaartentafel.
-              </span>
+              <span className="font-semibold block mb-0.5">{t('claimModal.ddsActiefTitel')}</span>
+              <span>{t('claimModal.ddsActiefUitleg')}</span>
             </div>
           </div>
 
           {/* Slider sectie */}
           <div className="space-y-2">
             <label htmlFor="claim-range" className="text-xs font-bold text-slate-700 dark:text-slate-300 flex justify-between">
-              <span>Hoeveel van de resterende {veiligeResterendeSlagen} slagen claimt u?</span>
+              <span>{t('claimModal.vraagAantal', { aantal: veiligeResterendeSlagen })}</span>
               <span className="text-amber-700 dark:text-amber-400 font-mono text-sm">
-                {actueleGeclaimdeSlagen} van de {veiligeResterendeSlagen}
+                {t('claimModal.aantalVan', {
+                  geclaimd: actueleGeclaimdeSlagen,
+                  totaal: veiligeResterendeSlagen,
+                })}
               </span>
             </label>
 
@@ -143,29 +152,36 @@ export function ClaimModal({
                 )
               }
               className="w-full accent-amber-600 cursor-pointer"
-              aria-label={`Interactieve slider voor ${veiligeResterendeSlagen} resterende slagen`}
+              aria-label={t('claimModal.sliderAria', { aantal: veiligeResterendeSlagen })}
             />
 
             <div className="flex justify-between text-[11px] text-slate-400 font-mono">
-              <span>0 (Concessie - Law 69)</span>
-              <span className="text-[10px] text-slate-400 italic">slider: 0 t/m {veiligeResterendeSlagen}</span>
-              <span>{veiligeResterendeSlagen} (Alles - Law 68A)</span>
+              <span>0 ({t('claimModal.concessie')})</span>
+              <span className="text-[10px] text-slate-400 italic">
+                {t('claimModal.sliderBereik', { totaal: veiligeResterendeSlagen })}
+              </span>
+              <span>
+                {veiligeResterendeSlagen} ({t('claimModal.alles')})
+              </span>
             </div>
           </div>
 
           <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1 text-xs text-slate-700 dark:text-slate-300 font-sans">
             <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
               <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span>Samenvatting voor {claimendeSpelerNaam}:</span>
+              <span>{t('claimModal.samenvattingVoor', { speler: effectieveClaimer })}</span>
             </div>
             {actueleGeclaimdeSlagen === 0 ? (
               <p className="text-slate-600 dark:text-slate-400 italic">
-                Concessie: Je staat alle {veiligeResterendeSlagen} resterende slagen af aan de tegenpartij.
+                {t('claimModal.concessieTekst', { aantal: veiligeResterendeSlagen })}
               </p>
             ) : (
               <p className="text-slate-600 dark:text-slate-300">
-                Je claimt <strong>{actueleGeclaimdeSlagen}</strong> van de {veiligeResterendeSlagen} resterende slagen. De tegenpartij krijgt{' '}
-                <strong>{veiligeResterendeSlagen - actueleGeclaimdeSlagen}</strong> slagen.
+                {t('claimModal.claimTekstPre')}
+                <strong>{actueleGeclaimdeSlagen}</strong>
+                {t('claimModal.claimTekstMid', { totaal: veiligeResterendeSlagen })}
+                <strong>{veiligeResterendeSlagen - actueleGeclaimdeSlagen}</strong>
+                {t('claimModal.claimTekstPost')}
               </p>
             )}
           </div>
@@ -177,7 +193,7 @@ export function ClaimModal({
               onClick={onClose}
               className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
             >
-              Annuleren
+              {t('claimModal.annuleren')}
             </button>
             <button
               type="button"
@@ -186,7 +202,7 @@ export function ClaimModal({
               className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold cursor-pointer shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Flag className="w-4 h-4" />
-              <span>Dien Claim In</span>
+              <span>{t('claimModal.dienClaimIn')}</span>
             </button>
           </div>
         </div>

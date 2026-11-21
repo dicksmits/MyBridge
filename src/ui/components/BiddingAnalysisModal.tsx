@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { X, AlertCircle, Award, Shield, Compass, BookOpen } from 'lucide-react';
+import { X, AlertCircle, Award, Shield, Compass } from 'lucide-react';
 import {
   BodType,
   Kleur as BiedKleur,
@@ -120,7 +120,7 @@ export function BiddingAnalysisModal({
                 {alert && (
                   <span
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500 text-white shadow-xs"
-                    title="Alert conform WBF Law 40"
+                    title="Alert"
                   >
                     <span>!</span>
                     <span>Alert</span>
@@ -323,12 +323,12 @@ export function BiddingAnalysisModal({
             </div>
           </div>
 
-          {/* Sectie 4: WBF Reglement & Alerts */}
+          {/* Sectie 4: Alerts */}
           {(alert || uitleg) && (
             <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1.5 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
                 <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span>Alert &amp; Toelichting (WBF Law 40)</span>
+                <span>Alert &amp; Toelichting</span>
               </div>
               {uitleg && (
                 <p className="text-amber-800 dark:text-amber-200 italic pl-5">
@@ -337,14 +337,6 @@ export function BiddingAnalysisModal({
               )}
             </div>
           )}
-
-          {/* Wetreferentie */}
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>
-              Conform WBF Laws of Duplicate Bridge 2017 (Law 18, Law 18E, Law 40).
-            </span>
-          </div>
         </div>
 
         {/* Footer */}

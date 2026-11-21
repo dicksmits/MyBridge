@@ -286,7 +286,7 @@ describe('Sessie 134 — Eerlijke Robot-Claims (WBF Law 68) & Single-Dummy Bewij
     expect(html).toContain('data-testid="robot-claim-banner"');
     expect(html).toContain('data-testid="accepteer-robot-claim-btn"');
     expect(html).toContain('data-testid="weiger-robot-claim-btn"');
-    expect(html).toContain('WBF Law 68');
+    expect(html).toContain('Robot West claimt de resterende 3 slagen');
     // Geformatteerde kaarten via formatKaart (♠A, ♠H, ♠V)
     expect(html).toContain('♠A');
     expect(html).toContain('♠H');

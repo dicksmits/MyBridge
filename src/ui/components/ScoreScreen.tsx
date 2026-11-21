@@ -5,6 +5,7 @@ import type { ContractScore } from '../../types/scoring';
 import { calculateScore } from '../../engine/scoring';
 import { Trophy, RotateCcw, AlertTriangle, CheckCircle2, Eye } from 'lucide-react';
 import { useTranslation } from '../../i18n';
+import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface ScoreScreenProps {
   contract: FinalContract;
@@ -17,28 +18,6 @@ export interface ScoreScreenProps {
   isToernooiModus?: boolean;
   onBekijkLaatsteSlag?: () => void;
 }
-
-const SUIT_SYMBOLEN: Record<BodKleur, string> = {
-  spades: '♠',
-  hearts: '♥',
-  diamonds: '♦',
-  clubs: '♣',
-  notrump: 'SA',
-};
-
-const SPELER_EN_TO_NL: Record<string, 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
-  north: 'Noord',
-  east: 'Oost',
-  south: 'Zuid',
-  west: 'West',
-};
-
-const VULNERABILITY_NL: Record<Vulnerability, string> = {
-  None: 'Niemand kwetsbaar',
-  NS: 'NZ kwetsbaar',
-  EW: 'OW kwetsbaar',
-  All: 'Allen kwetsbaar',
-};
 
 /**
  * ScoreScreen — Eindscherm & Scoretelling conform WBF Laws of Duplicate Bridge 2017:
@@ -56,17 +35,36 @@ export function ScoreScreen({
   isToernooiModus,
   onBekijkLaatsteSlag,
 }: ScoreScreenProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
   // Pure berekening van score via de bridge-engine indien niet vooraf meegegeven
   const berekend = scoreResultaat ?? calculateScore(contract, tricksMade, vulnerability);
-  const leiderNl = SPELER_EN_TO_NL[contract.declarer] ?? contract.declarer;
+  const leiderLabel = formatWindrichting(contract.declarer, taal, { volledig: true });
   const benodigdeSlagen = contract.level + 6;
   const isGemaakt = berekend.contractMade;
   const verschil = berekend.tricksDifference;
-  const suitSymbool = SUIT_SYMBOLEN[contract.suit];
+
+  const suitSymbolen: Record<BodKleur, string> = {
+    spades: '♠',
+    hearts: '♥',
+    diamonds: '♦',
+    clubs: '♣',
+    notrump: taal === 'en' ? 'NT' : 'SA',
+  };
+  const suitSymbool = suitSymbolen[contract.suit];
 
   const dubbelTeken = contract.isRedouble ? ' XX' : contract.isDouble ? ' X' : '';
   const contractTitel = `${contract.level}${suitSymbool}${dubbelTeken}`;
+
+  const kwetsbaarheidLabel =
+    vulnerability === 'NS'
+      ? t('speeltafel.kwetsbaarheidNS')
+      : vulnerability === 'EW'
+      ? t('speeltafel.kwetsbaarheidEW')
+      : vulnerability === 'All'
+      ? t('speeltafel.kwetsbaarheidAll')
+      : t('speeltafel.kwetsbaarheidNone');
+
+  const geformatteerdeScore = berekend.score >= 0 ? `+${berekend.score}` : String(berekend.score);
 
   return (
     <div
@@ -77,13 +75,14 @@ export function ScoreScreen({
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
           <div className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            Einduitslag & Scoretelling · WBF Law 77/78
+            {t('scoreScreen.einduitslagBadge')}
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
-            Contract: {contractTitel} door {leiderNl}
+            {t('scoreScreen.contractKop', { contract: contractTitel, leider: leiderLabel })}
           </h2>
           <p className="text-xs text-slate-400">
-            Kwetsbaarheid: <strong className="text-slate-300">{VULNERABILITY_NL[vulnerability]}</strong>
+            {t('scoreScreen.kwetsbaarheidPrefix')}{' '}
+            <strong className="text-slate-300">{kwetsbaarheidLabel}</strong>
           </p>
         </div>
 
@@ -98,12 +97,12 @@ export function ScoreScreen({
           {isGemaakt ? (
             <>
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-              <span>Contract Gemaakt ({berekend.score >= 0 ? `+${berekend.score}` : berekend.score})</span>
+              <span>{t('scoreScreen.contractGemaakt', { score: geformatteerdeScore })}</span>
             </>
           ) : (
             <>
               <AlertTriangle className="w-5 h-5 text-rose-400" />
-              <span>Contract Down ({berekend.score})</span>
+              <span>{t('scoreScreen.contractDown', { score: berekend.score })}</span>
             </>
           )}
         </div>
@@ -114,20 +113,27 @@ export function ScoreScreen({
         {/* Slagen Resultaat */}
         <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-center space-y-1">
           <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Behaalde Slagen
+            {t('scoreScreen.behaaldeSlagen')}
           </span>
           <div className="text-2xl font-mono font-bold text-white">
-            {tricksMade} / {benodigdeSlagen} slagen
+            {t('scoreScreen.slagenVerhouding', { behaald: tricksMade, benodigd: benodigdeSlagen })}
           </div>
           <div className="text-xs font-medium">
             {verschil > 0 && (
-              <span className="text-emerald-400">+{verschil} overslag{verschil > 1 ? 'en' : ''}</span>
+              <span className="text-emerald-400">
+                {t(
+                  verschil > 1 ? 'scoreScreen.overslagMeervoud' : 'scoreScreen.overslagEnkel',
+                  { aantal: verschil }
+                )}
+              </span>
             )}
             {verschil === 0 && (
-              <span className="text-emerald-400">Precies contract gemaakt</span>
+              <span className="text-emerald-400">{t('scoreScreen.preciesGemaakt')}</span>
             )}
             {verschil < 0 && (
-              <span className="text-rose-400">{Math.abs(verschil)} down</span>
+              <span className="text-rose-400">
+                {t('scoreScreen.aantalDown', { aantal: Math.abs(verschil) })}
+              </span>
             )}
           </div>
         </div>
@@ -135,7 +141,7 @@ export function ScoreScreen({
         {/* Totaalscore Leider */}
         <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-center space-y-1">
           <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Score Leider ({leiderNl})
+            {t('scoreScreen.scoreLeider', { leider: leiderLabel })}
           </span>
           <div
             className={`text-2xl font-mono font-bold ${
@@ -145,39 +151,39 @@ export function ScoreScreen({
             {berekend.score > 0 ? `+${berekend.score}` : berekend.score}
           </div>
           <div className="text-[11px] text-slate-400">
-            {berekend.isVulnerable ? 'Kwetsbaar' : 'Niet kwetsbaar'}
+            {berekend.isVulnerable ? t('scoreScreen.kwetsbaar') : t('scoreScreen.nietKwetsbaar')}
           </div>
         </div>
 
         {/* Duplicate Bridge Matchpoint Stand */}
         <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-center space-y-1">
           <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Duplicate Uitslag
+            {t('scoreScreen.duplicateUitslag')}
           </span>
           <div className="text-xs font-mono pt-1 space-y-1">
             <div className="flex justify-between px-2 text-emerald-300">
-              <span>Noord-Zuid:</span>
+              <span>{t('scoreScreen.noordZuid')}</span>
               <strong>{berekend.nsScore > 0 ? `+${berekend.nsScore}` : berekend.nsScore}</strong>
             </div>
             <div className="flex justify-between px-2 text-amber-300">
-              <span>Oost-West:</span>
+              <span>{t('scoreScreen.oostWest')}</span>
               <strong>{berekend.ewScore > 0 ? `+${berekend.ewScore}` : berekend.ewScore}</strong>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Law 77 Score Breakdown Details */}
+      {/* Score Breakdown Details */}
       <div className="p-4 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-3">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
           <Trophy className="w-4 h-4 text-amber-400" />
-          <span>Specificatie Scoretelling (WBF Law 77 Duplicate Bridge Scoring Table)</span>
+          <span>{t('scoreScreen.specificatieTitel')}</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
           {/* Slagenscore */}
           <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div className="text-slate-400 text-[11px]">Slagenscore</div>
+            <div className="text-slate-400 text-[11px]">{t('scoreScreen.slagenscore')}</div>
             <div className="text-white font-mono font-bold text-sm">
               {berekend.breakdown.trickScore}
             </div>
@@ -186,7 +192,7 @@ export function ScoreScreen({
           {/* Overslagenscore */}
           {berekend.breakdown.overtrickScore > 0 && (
             <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-              <div className="text-slate-400 text-[11px]">Overslagen</div>
+              <div className="text-slate-400 text-[11px]">{t('scoreScreen.overslagen')}</div>
               <div className="text-emerald-400 font-mono font-bold text-sm">
                 +{berekend.breakdown.overtrickScore}
               </div>
@@ -196,7 +202,7 @@ export function ScoreScreen({
           {/* Manchebonus */}
           {berekend.breakdown.gameBonus > 0 && (
             <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-              <div className="text-slate-400 text-[11px]">Manchebonus</div>
+              <div className="text-slate-400 text-[11px]">{t('scoreScreen.manchebonus')}</div>
               <div className="text-emerald-400 font-mono font-bold text-sm">
                 +{berekend.breakdown.gameBonus}
               </div>
@@ -206,7 +212,7 @@ export function ScoreScreen({
           {/* Deelscorebonus */}
           {berekend.breakdown.partscoreBonus > 0 && (
             <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-              <div className="text-slate-400 text-[11px]">Deelscorebonus</div>
+              <div className="text-slate-400 text-[11px]">{t('scoreScreen.deelscorebonus')}</div>
               <div className="text-emerald-400 font-mono font-bold text-sm">
                 +{berekend.breakdown.partscoreBonus}
               </div>
@@ -216,7 +222,7 @@ export function ScoreScreen({
           {/* Slembonus */}
           {berekend.breakdown.slamBonus > 0 && (
             <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-              <div className="text-slate-400 text-[11px]">Slembonus</div>
+              <div className="text-slate-400 text-[11px]">{t('scoreScreen.slembonus')}</div>
               <div className="text-amber-400 font-mono font-bold text-sm">
                 +{berekend.breakdown.slamBonus}
               </div>
@@ -226,7 +232,7 @@ export function ScoreScreen({
           {/* Insultbonus */}
           {berekend.breakdown.insultBonus > 0 && (
             <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-              <div className="text-slate-400 text-[11px]">Gedoubleerd Bonus</div>
+              <div className="text-slate-400 text-[11px]">{t('scoreScreen.gedoubleerdBonus')}</div>
               <div className="text-emerald-400 font-mono font-bold text-sm">
                 +{berekend.breakdown.insultBonus}
               </div>
@@ -236,7 +242,7 @@ export function ScoreScreen({
           {/* Strafpunten voor down */}
           {berekend.breakdown.penaltyScore > 0 && (
             <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-              <div className="text-rose-400 text-[11px]">Strafpunten (down)</div>
+              <div className="text-rose-400 text-[11px]">{t('scoreScreen.strafpuntenDown')}</div>
               <div className="text-rose-400 font-mono font-bold text-sm">
                 -{berekend.breakdown.penaltyScore}
               </div>
@@ -253,7 +259,7 @@ export function ScoreScreen({
           className="inline-flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
-          <span>Nieuw Spel / Opnieuw Delen</span>
+          <span>{t('scoreScreen.nieuwSpelKnop')}</span>
         </button>
 
         {onTerugNaarToernooi && isToernooiModus !== false && (
@@ -264,7 +270,7 @@ export function ScoreScreen({
             className="inline-flex items-center gap-2 px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-amber-900/40 cursor-pointer"
           >
             <Trophy className="w-4 h-4" />
-            <span>Terug naar Toernooioverzicht</span>
+            <span>{t('scoreScreen.terugNaarToernooiKnop')}</span>
           </button>
         )}
 
@@ -289,8 +295,8 @@ export function ScoreScreen({
           >
             <span data-testid="bekijk-analyse-btn" className="inline-flex items-center gap-2">
               <Eye className="w-4 h-4" />
-              <span>Bekijk biedverloop &amp; analyse</span>
-              <span className="sr-only">Bekijk Analyse</span>
+              <span>{t('scoreScreen.bekijkBiedverloopAnalyseKnop')}</span>
+              <span className="sr-only">{t('scoreScreen.bekijkAnalyseSr')}</span>
             </span>
           </button>
         )}

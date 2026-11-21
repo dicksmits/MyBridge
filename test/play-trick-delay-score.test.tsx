@@ -53,7 +53,7 @@ describe('Sessie 47 — Configureerbare Slag-pauze (WBF Art. 65) & Eindscherm Sc
       );
 
       expect(html).toContain('data-testid="wbf-art-65-slagen"');
-      expect(html).toContain('WBF Art. 65');
+      expect(html).toContain('Slagentelling');
       expect(html).toContain('NZ: 6');
       expect(html).toContain('OW: 2');
     });
@@ -182,7 +182,7 @@ describe('Sessie 47 — Configureerbare Slag-pauze (WBF Art. 65) & Eindscherm Sc
       // ScoreScreen moet gerenderd worden bij 13 slagen
       expect(html).toContain('Einduitslag');
       expect(html).toContain('Scoretelling');
-      expect(html).toContain('WBF Law 77/78');
+      expect(html).toContain('Specificatie Scoretelling');
     });
   });
 });

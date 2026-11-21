@@ -11,7 +11,7 @@ import { genereerBiedAnalyse } from '../../engine/biddingAnalysis';
 import { BiddingAnalysisModal } from './BiddingAnalysisModal';
 import type { KaartSetOptie } from '../../utils/playerPreferences';
 import { getSuitColorClass } from '../../utils/suitColors';
-import { useTranslation } from '../../i18n';
+import { STANDAARD_TAAL, useTranslation, type OndersteundeTaal } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface BiddingHistoryProps {
@@ -60,10 +60,12 @@ function spelerNaarEngels(
 
 export function formatteerBod(
   bod: Bid,
-  kaartSet?: KaartSetOptie
+  kaartSet?: KaartSetOptie,
+  taal: OndersteundeTaal = STANDAARD_TAAL
 ): { tekst: string; isRood: boolean; kleurCode?: string } {
   if (bod.type === BodType.Pas) {
-    return { tekst: 'Pas', isRood: false, kleurCode: 'text-emerald-700 dark:text-emerald-400' };
+    const pasTekst = taal === 'en' ? 'Pass' : taal === 'fr' ? 'Passe' : 'Pas';
+    return { tekst: pasTekst, isRood: false, kleurCode: 'text-emerald-700 dark:text-emerald-400' };
   }
   if (bod.type === BodType.Double) {
     return { tekst: 'X', isRood: true, kleurCode: 'text-red-600 dark:text-red-400 font-bold' };
@@ -72,7 +74,14 @@ export function formatteerBod(
     return { tekst: 'XX', isRood: false, kleurCode: 'text-blue-600 dark:text-blue-400 font-bold' };
   }
   const denom = DENOMINATIES.find((d) => d.kleur === bod.kleur);
-  const symbool = denom ? denom.symbool : '';
+  const symbool =
+    bod.kleur === Kleur.SansAtout
+      ? taal === 'en'
+        ? 'NT'
+        : 'SA'
+      : denom
+      ? denom.symbool
+      : '';
   const isRood = denom ? denom.isRood : false;
   return {
     tekst: `${bod.niveau}${symbool}`,
@@ -186,10 +195,12 @@ export function BiddingHistory({
     >
       <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
         <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Veilinghistorie
+          {t('biddingHistory.titel')}
         </span>
         <span className="text-[11px] text-slate-400 font-mono">
-          Gever: {gever}
+          {t('biddingHistory.geverPrefix', {
+            gever: formatWindrichting(spelerNaarEngels(gever), taal, { volledig: true }),
+          })}
         </span>
       </div>
 
@@ -207,7 +218,7 @@ export function BiddingHistory({
                       : ''
                   }`}
                 >
-                  {w}
+                  {formatWindrichting(spelerNaarEngels(w), taal, { volledig: true })}
                 </th>
               ))}
             </tr>
@@ -219,7 +230,7 @@ export function BiddingHistory({
                   colSpan={4}
                   className="py-5 text-slate-400 italic text-xs font-sans"
                 >
-                  Nog geen biedingen geplaatst
+                  {t('biddingHistory.geenBiedingen')}
                 </td>
               </tr>
             ) : (
@@ -236,7 +247,7 @@ export function BiddingHistory({
                         </td>
                       );
                     }
-                    const info = formatteerBod(slot.bod, kaartSet);
+                    const info = formatteerBod(slot.bod, kaartSet, taal);
                     const isActiveSlot =
                       inlineSelectionMode && selectedBidIndex === slot.index;
                     return (
@@ -300,7 +311,7 @@ export function BiddingHistory({
               >
                 <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
                   <span className="font-mono">
-                    {formatteerBod(item.bod, kaartSet).tekst}
+                    {formatteerBod(item.bod, kaartSet, taal).tekst}
                   </span>
                   <span className="text-slate-500 dark:text-slate-400 text-[11px]">
                     {formatWindrichting(spelerNaarEngels(item.speler), taal, { volledig: true })}

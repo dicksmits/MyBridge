@@ -65,8 +65,8 @@ describe('Sessie 97 — Dynamische Claim-Slider & Restrictie aan de Kaartentafel
       // Verifieer dynamische UI-tekst
       expect(html).toContain('Hoeveel van de resterende 4 slagen claimt u?');
       expect(html).toContain('4 van de 4');
-      expect(html).toContain('4 (Alles - Law 68A)');
-      expect(html).toContain('0 (Concessie - Law 69)');
+      expect(html).toContain('4 (Alles)');
+      expect(html).toContain('0 (Concessie)');
 
       // Verifieer bridge-jargonvereisten
       expect(html).toContain('Kaartentafel');
@@ -96,7 +96,7 @@ describe('Sessie 97 — Dynamische Claim-Slider & Restrictie aan de Kaartentafel
       expect(html).toContain('max="13"');
       expect(html).toContain('Hoeveel van de resterende 13 slagen claimt u?');
       expect(html).toContain('13 van de 13');
-      expect(html).toContain('13 (Alles - Law 68A)');
+      expect(html).toContain('13 (Alles)');
     });
 
     it('stelt slider in op max 1 bij slag 13 (nog 1 slag te gaan)', () => {
@@ -112,7 +112,7 @@ describe('Sessie 97 — Dynamische Claim-Slider & Restrictie aan de Kaartentafel
       expect(html).toContain('max="1"');
       expect(html).toContain('Hoeveel van de resterende 1 slagen claimt u?');
       expect(html).toContain('1 van de 1');
-      expect(html).toContain('1 (Alles - Law 68A)');
+      expect(html).toContain('1 (Alles)');
     });
   });
 });

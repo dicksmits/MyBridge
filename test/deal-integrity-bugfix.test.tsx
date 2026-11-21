@@ -110,7 +110,7 @@ mb|1N|mb|P|mb|3N|mb|P|mb|P|mb|P|
     );
 
     expect(html).toContain('Ongeldige deal');
-    expect(html).toContain('east heeft 2 kaarten');
+    expect(html).toContain('Oost heeft 2 kaarten');
     expect(html).toContain('Nieuw spel');
   });
 });

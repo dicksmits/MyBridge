@@ -172,10 +172,10 @@ describe('Sessie 59 — Het Bied-Analyse Scherm (Bied-Analyse Data & Popup)', ()
       expect(html).toContain('8');
       expect(html).toContain('Zar-score');
       expect(html).toContain('Controles');
-      // 3-laags herkomst en WBF Law
+      // 3-laags herkomst en alert-sectie (zonder WBF Law-tekst op de tafel)
       expect(html).toContain('1SA-Behandeling');
       expect(html).toContain('Stayman');
-      expect(html).toContain('WBF Law 40');
+      expect(html).toContain('Alert &amp; Toelichting');
       // Sluitknop
       expect(html).toContain('data-testid="close-analysis-modal"');
     });

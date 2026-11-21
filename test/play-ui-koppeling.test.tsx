@@ -245,7 +245,7 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
       );
 
       // Contract 1♠ door Noord is voltooid -> weergave moet in de speelfase staan
-      expect(html).toContain('Slagenspel Simulator (WBF Law 44)');
+      expect(html).toContain('Slagenspel');
       expect(html).toContain('1♠ door Noord');
       expect(html).toContain('Dummy');
       expect(html).toContain('Leider');

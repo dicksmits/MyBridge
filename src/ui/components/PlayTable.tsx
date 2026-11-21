@@ -17,7 +17,9 @@ import { getCardBackPath } from '../../utils/cardAssets';
 import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
 
 import { Flag, Search, Trophy } from 'lucide-react';
+import type { Vulnerability } from '../../types/dealer';
 import { useTranslation } from '../../i18n';
+import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface PlayTableProps {
   huidigeSlag: readonly { speler: string; kaart: Card }[];
@@ -60,6 +62,103 @@ export interface PlayTableProps {
   isLaatsteSlagVoltooid?: boolean;
   onBekijkResultaat?: () => void;
   hintedKaart?: Card | null;
+  boardNumber?: number;
+  vulnerability?: Vulnerability;
+}
+
+export function SpelKwetsbaarheidBadge({
+  boardNumber = 1,
+  vulnerability = 'None',
+}: {
+  boardNumber?: number;
+  vulnerability?: Vulnerability;
+}): ReactElement {
+  const { t, taal } = useTranslation();
+  const isNsVul = vulnerability === 'NS' || vulnerability === 'All';
+  const isEwVul = vulnerability === 'EW' || vulnerability === 'All';
+
+  const kwetsbaarheidTekst =
+    vulnerability === 'NS'
+      ? t('speeltafel.kwetsbaarheidNS')
+      : vulnerability === 'EW'
+        ? t('speeltafel.kwetsbaarheidEW')
+        : vulnerability === 'All'
+          ? t('speeltafel.kwetsbaarheidAll')
+          : t('speeltafel.kwetsbaarheidNone');
+
+  const nLabel = formatWindrichting('north', taal);
+  const eLabel = formatWindrichting('east', taal);
+  const sLabel = formatWindrichting('south', taal);
+  const wLabel = formatWindrichting('west', taal);
+
+  return (
+    <div
+      data-testid="speeltafel-spel-kwetsbaarheid"
+      className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#143820]/95 border border-[#388e53]/70 shadow-md text-xs text-emerald-50 select-none"
+    >
+      {/* Mini windroos met kleuraccenten per kwetsbaarheid */}
+      <div
+        className="grid grid-cols-3 grid-rows-3 gap-0.5 w-8 h-8 items-center justify-items-center shrink-0"
+        aria-hidden="true"
+      >
+        <span
+          className={`col-start-2 row-start-1 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
+            isNsVul
+              ? 'bg-red-600 text-white border-red-400'
+              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
+          }`}
+        >
+          {nLabel}
+        </span>
+        <span
+          className={`col-start-1 row-start-2 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
+            isEwVul
+              ? 'bg-red-600 text-white border-red-400'
+              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
+          }`}
+        >
+          {wLabel}
+        </span>
+        <span className="col-start-2 row-start-2 w-1.5 h-1.5 rounded-full bg-emerald-200/70" />
+        <span
+          className={`col-start-3 row-start-2 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
+            isEwVul
+              ? 'bg-red-600 text-white border-red-400'
+              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
+          }`}
+        >
+          {eLabel}
+        </span>
+        <span
+          className={`col-start-2 row-start-3 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
+            isNsVul
+              ? 'bg-red-600 text-white border-red-400'
+              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
+          }`}
+        >
+          {sLabel}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 leading-tight">
+        <span className="font-bold text-white whitespace-nowrap">
+          {t('speeltafel.spelNummer', { nummer: boardNumber })}
+        </span>
+        <span className="text-emerald-300/60" aria-hidden="true">
+          ·
+        </span>
+        <span
+          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap ${
+            vulnerability === 'None'
+              ? 'bg-emerald-700/90 text-emerald-100'
+              : 'bg-red-600 text-white'
+          }`}
+        >
+          {kwetsbaarheidTekst}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function OwDummyHand({
@@ -184,19 +283,20 @@ const PARTNER_NL_MAP: Record<
 function getSpelerTypeBadge(
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
   mensPos: 'Noord' | 'Oost' | 'Zuid' | 'West' = 'Zuid',
-  types?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', 'mens' | 'robot'>>
+  types?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', 'mens' | 'robot'>>,
+  labels?: { mens: string; robot: string }
 ): ReactElement {
   const isMens = types?.[speler] === 'mens' || (!types?.[speler] && speler === mensPos);
   if (isMens) {
     return (
       <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-emerald-700 text-emerald-100 font-medium tracking-wide shadow-xs">
-        Speler (Jij)
+        {labels?.mens ?? 'Speler (Jij)'}
       </span>
     );
   }
   return (
     <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-[#143820] text-emerald-300 font-medium tracking-wide border border-[#2d6a42]/40 shadow-xs">
-      Robot
+      {labels?.robot ?? 'Robot'}
     </span>
   );
 }
@@ -205,19 +305,20 @@ function renderRolBadge(
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
   effLeider?: 'Noord' | 'Oost' | 'Zuid' | 'West',
   effDummy?: 'Noord' | 'Oost' | 'Zuid' | 'West',
-  isDummyGeopend: boolean = false
+  isDummyGeopend: boolean = false,
+  labels?: { leider: string; dummyOpen: string; dummy: string }
 ): ReactElement | null {
   if (speler === effLeider) {
     return (
       <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-amber-400 text-slate-950 font-bold uppercase tracking-wider shadow-xs">
-        Leider
+        {labels?.leider ?? 'Leider'}
       </span>
     );
   }
   if (speler === effDummy) {
     return (
       <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-sky-400 text-slate-950 font-bold uppercase tracking-wider shadow-xs">
-        {isDummyGeopend ? 'Dummy (Open tafel)' : 'Dummy'}
+        {isDummyGeopend ? (labels?.dummyOpen ?? 'Dummy (Open tafel)') : (labels?.dummy ?? 'Dummy')}
       </span>
     );
   }
@@ -301,22 +402,24 @@ export function DichteKaart({
   size?: 'sm' | 'md' | 'lg';
   kaartRug?: KaartRugOptie;
 }): ReactElement {
+  const { t } = useTranslation();
   const rug = kaartRug ?? getStoredPreferences().kaartRug ?? 'blauw_grijs';
   const sizeClasses = {
     sm: 'w-7 h-10 rounded',
     md: 'w-10 h-14 rounded-md',
     lg: 'w-14 h-20 rounded-lg',
   }[size];
+  const geslotenLabel = t('speeltafel.geslotenKaart');
 
   return (
     <div
       data-testid="dichte-kaart"
-      aria-label="Gesloten kaart"
+      aria-label={geslotenLabel}
       className={`relative inline-flex items-center justify-center bg-slate-900 border border-slate-700 shadow-xs select-none overflow-hidden ${sizeClasses}`}
     >
       <img
         src={getCardBackPath(rug)}
-        alt="Gesloten kaart"
+        alt={geslotenLabel}
         className="w-full h-full object-cover rounded"
         onError={(e) => {
           e.currentTarget.style.display = 'none';
@@ -334,7 +437,7 @@ export function PlayTable({
   troef = null,
   alleHanden,
   slagenStand = { nz: 0, ow: 0 },
-  contract = 'Geen contract ingesteld',
+  contract,
   onVolgendeSlag,
   deal,
   initialDdsOpen,
@@ -359,8 +462,24 @@ export function PlayTable({
   isLaatsteSlagVoltooid = false,
   onBekijkResultaat,
   hintedKaart = null,
+  boardNumber = 1,
+  vulnerability = 'None',
 }: PlayTableProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
+  const displayContract = contract ?? t('speeltafel.geenContractIngesteld');
+  const formatSpelerNaam = (speler: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
+    formatWindrichting(SPELER_NL_TO_EN[speler], taal, { volledig: true });
+  const formatSpelerKort = (speler: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
+    formatWindrichting(SPELER_NL_TO_EN[speler], taal);
+  const spelerTypeLabels = {
+    mens: t('speeltafel.spelerJijBadge'),
+    robot: t('speeltafel.robotBadge'),
+  };
+  const rolLabels = {
+    leider: t('speeltafel.leiderBadge'),
+    dummyOpen: t('speeltafel.dummyOpenBadge'),
+    dummy: t('speeltafel.dummyBadge'),
+  };
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
     slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
@@ -485,12 +604,16 @@ export function PlayTable({
   // Deduceer leider en dummy als ze niet expliciet zijn meegegeven
   const gedetecteerdeLeider = useMemo(() => {
     if (leider) return leider;
-    const match = contract.match(/door\s+(Noord|Oost|Zuid|West)/i);
+    const match = displayContract.match(/(?:door|by|par)\s+(Noord|Oost|Zuid|West|North|East|South|West|Nord|Est|Sud|Ouest)/i);
     if (match) {
-      return match[1] as 'Noord' | 'Oost' | 'Zuid' | 'West';
+      const raw = match[1].toLowerCase();
+      if (raw === 'noord' || raw === 'north' || raw === 'nord') return 'Noord';
+      if (raw === 'oost' || raw === 'east' || raw === 'est') return 'Oost';
+      if (raw === 'zuid' || raw === 'south' || raw === 'sud') return 'Zuid';
+      if (raw === 'west' || raw === 'ouest') return 'West';
     }
     return undefined;
-  }, [leider, contract]);
+  }, [leider, displayContract]);
 
   const effectieveLeider = gedetecteerdeLeider;
   const effectieveDummy = dummy ?? (gedetecteerdeLeider ? PARTNER_NL_MAP[gedetecteerdeLeider] : undefined);
@@ -663,15 +786,16 @@ export function PlayTable({
 
     const toelichting =
       uitslag.reden === 'hoogste_troef'
-        ? 'introeven (hoogste troef)'
-        : 'hoogste voorgespeelde kleur';
+        ? t('speeltafel.redenTroef')
+        : t('speeltafel.redenHoogsteKleur');
 
     return {
       winnaar: winnaarNl,
+      winnaarLabel: formatWindrichting(uitslag.winnaar, taal, { volledig: true }),
       reden: toelichting,
       winnendeKaart: uitslag.winnendeKaart,
     };
-  }, [huidigeSlag, troef]);
+  }, [huidigeSlag, troef, t, taal]);
 
   const handleKaartKlik = (kaart: Card, speler?: 'Noord' | 'Oost' | 'Zuid' | 'West' | string) => {
     const targetSpeler = speler ?? (aanDeBeurt === 'Noord' ? 'Noord' : 'Zuid');
@@ -687,12 +811,12 @@ export function PlayTable({
       <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
         <div className="flex flex-wrap items-center gap-3">
           <div className="text-xs text-slate-700">
-            <span className="font-semibold text-slate-900">Contract:</span>{' '}
-            <span className="font-mono font-bold text-emerald-800">{contract}</span>
+            <span className="font-semibold text-slate-900">{t('speeltafel.contractLabel')}</span>{' '}
+            <span className="font-mono font-bold text-emerald-800">{displayContract}</span>
           </div>
           {troef && (
             <div className="flex items-center gap-1 text-xs">
-              <span className="text-slate-500">Troef:</span>
+              <span className="text-slate-500">{t('speeltafel.troefLabel')}</span>
               <span
                 className={`font-bold text-sm ${
                   isRodeKleur(troef) ? 'text-red-600' : 'text-slate-900'
@@ -706,10 +830,13 @@ export function PlayTable({
           {effectieveLeider && (
             <div className="flex items-center gap-2 text-xs font-mono">
               <span className="text-slate-300">|</span>
-              <span className="text-amber-700 font-semibold">Leider: {effectieveLeider}</span>
+              <span className="text-amber-700 font-semibold">
+                {t('speeltafel.leiderLabel', { speler: formatSpelerNaam(effectieveLeider) })}
+              </span>
               {effectieveDummy && (
                 <span className="text-sky-700 font-semibold">
-                  · Dummy: {effectieveDummy} {dummyIsGeopend ? '(Open tafel)' : ''}
+                  · {t('speeltafel.dummyLabel', { speler: formatSpelerNaam(effectieveDummy) })}
+                  {dummyIsGeopend ? ` ${t('speeltafel.dummyOpenTafel')}` : ''}
                 </span>
               )}
             </div>
@@ -720,10 +847,10 @@ export function PlayTable({
               data-testid="open-biedverloop-hud-btn"
               onClick={onOpenBiedverloop}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs ml-auto sm:ml-2 whitespace-nowrap shrink-0"
-              title="Bekijk de volledige veilinghistorie en biedtraces"
+              title={t('speeltafel.biedverloopEnTracesTooltip')}
             >
               <Search className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Biedverloop &amp; Traces</span>
+              <span>{t('speeltafel.biedverloopEnTraces')}</span>
             </button>
           )}
           {onOpenAfspelInspector && (
@@ -732,10 +859,10 @@ export function PlayTable({
               data-testid="open-afspel-inspector-hud-btn"
               onClick={onOpenAfspelInspector}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
-              title="Open de Afspel Inspector (slagen, signalen en regelcatalogus)"
+              title={t('speeltafel.afspelInspectorTooltip')}
             >
               <Search className="w-3.5 h-3.5 text-sky-600" />
-              <span>Afspel Inspector{afspelTraceCount > 0 ? ` (${afspelTraceCount})` : ''}</span>
+              <span>{t('speeltafel.afspelInspector')}{afspelTraceCount > 0 ? ` (${afspelTraceCount})` : ''}</span>
             </button>
           )}
         </div>
@@ -746,7 +873,7 @@ export function PlayTable({
             data-testid="slag-pauze-control"
             className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200"
           >
-            <span className="font-semibold text-slate-700 font-sans">Slag-pauze:</span>
+            <span className="font-semibold text-slate-700 font-sans">{t('speeltafel.slagPauzeLabel')}</span>
             <div className="inline-flex rounded bg-slate-200/80 p-0.5">
               <button
                 type="button"
@@ -758,7 +885,7 @@ export function PlayTable({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Auto
+                {t('speeltafel.slagPauzeAuto')}
               </button>
               <button
                 type="button"
@@ -770,7 +897,7 @@ export function PlayTable({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Handmatig
+                {t('speeltafel.slagPauzeHandmatig')}
               </button>
             </div>
 
@@ -801,9 +928,9 @@ export function PlayTable({
           </div>
 
           <div className="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-            <span className="font-semibold text-slate-900">Slagenteller:</span>{' '}
-            <span className="text-emerald-700 font-bold">NZ: {slagenStand.nz}</span> ·{' '}
-            <span className="text-amber-700 font-bold">OW: {slagenStand.ow}</span>
+            <span className="font-semibold text-slate-900">{t('speeltafel.slagentellerLabel')}</span>{' '}
+            <span className="text-emerald-700 font-bold">{t('speeltafel.paarNZ')}: {slagenStand.nz}</span> ·{' '}
+            <span className="text-amber-700 font-bold">{t('speeltafel.paarOW')}: {slagenStand.ow}</span>
           </div>
 
           {onClaimClick && slagenStand.nz + slagenStand.ow < 13 && (
@@ -812,20 +939,20 @@ export function PlayTable({
               data-testid="claim-btn"
               onClick={onClaimClick}
               className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
-              title="Claim of concedeer resterende slagen (WBF Law 68-71)"
+              title={t('speeltafel.claimTooltip')}
             >
               <Flag className="w-3.5 h-3.5" />
-              <span>Claim</span>
+              <span>{t('speeltafel.claimKnop')}</span>
             </button>
           )}
 
           <div className="bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-lg font-sans font-medium">
-            Aan de beurt: <strong>{aanDeBeurt}</strong>
+            {t('speeltafel.aanDeBeurtBadge')} <strong>{formatSpelerNaam(aanDeBeurt)}</strong>
           </div>
         </div>
       </div>
 
-      {/* WBF Art. 65 Verwerking & Registratie van Voltooide Slagen */}
+      {/* Verwerking & Registratie van Voltooide Slagen */}
       <div
         data-testid="wbf-art-65-slagen"
         className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs shadow-xs text-slate-300"
@@ -833,18 +960,18 @@ export function PlayTable({
         <div className="flex items-center gap-2">
           <span className="font-semibold text-slate-100 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-            WBF Art. 65 Slagentelling
+            {t('speeltafel.slagentellingTitel')}
           </span>
           <span className="text-slate-500 text-[11px] font-mono hidden sm:inline">
-            (Totaal: {slagenStand.nz + slagenStand.ow}/13 slagen)
+            {t('speeltafel.slagenTotaal', { totaal: slagenStand.nz + slagenStand.ow })}
           </span>
         </div>
 
         <div className="flex items-center gap-4 font-mono text-xs">
           {/* Noord / Zuid partij */}
           <div className="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700/80">
-            <span className="text-emerald-400 font-bold">NZ: {slagenStand.nz}</span>
-            <div className="flex items-center gap-0.5 ml-1" title="Gewonnen slagen door NZ (verticaal conform WBF Art. 65)">
+            <span className="text-emerald-400 font-bold">{t('speeltafel.paarNZ')}: {slagenStand.nz}</span>
+            <div className="flex items-center gap-0.5 ml-1" title={t('speeltafel.slagenGewonnenNZTooltip')}>
               {Array.from({ length: 13 }).map((_, i) => (
                 <div
                   key={`nz-trick-${i}`}
@@ -860,8 +987,8 @@ export function PlayTable({
 
           {/* Oost / West partij */}
           <div className="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700/80">
-            <span className="text-amber-400 font-bold">OW: {slagenStand.ow}</span>
-            <div className="flex items-center gap-0.5 ml-1" title="Gewonnen slagen door OW (horizontaal conform WBF Art. 65)">
+            <span className="text-amber-400 font-bold">{t('speeltafel.paarOW')}: {slagenStand.ow}</span>
+            <div className="flex items-center gap-0.5 ml-1" title={t('speeltafel.slagenGewonnenOWTooltip')}>
               {Array.from({ length: 13 }).map((_, i) => (
                 <div
                   key={`ow-trick-${i}`}
@@ -1029,29 +1156,34 @@ export function PlayTable({
       >
         <div className="absolute inset-0 bg-radial from-[#318549]/70 via-[#246637]/80 to-[#184524]/90 pointer-events-none" />
 
+        {/* Spelnummer en Kwetsbaarheid op rustige plek linksboven */}
+        <div className="relative z-20 mb-3 sm:mb-0 sm:absolute sm:top-4 sm:left-4">
+          <SpelKwetsbaarheidBadge boardNumber={boardNumber} vulnerability={vulnerability} />
+        </div>
+
         {/* Slagentellers aan de randen (Oost-West links, Noord-Zuid rechts) */}
         <div
           data-testid="wbf-art-65-rand-ow"
           className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]"
-          title="Slagen Oost-West"
+          title={t('speeltafel.slagenRandOWTooltip')}
         >
-          <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">OW</span>
+          <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">{t('speeltafel.paarOW')}</span>
           <span className="text-xl sm:text-2xl font-black text-amber-300 font-mono leading-none my-0.5">
             {slagenStand.ow}
           </span>
-          <span className="text-[9px] text-emerald-300/70 uppercase tracking-tighter">slagen</span>
+          <span className="text-[9px] text-emerald-300/70 uppercase tracking-tighter">{t('speeltafel.slagenEenheid')}</span>
         </div>
 
         <div
           data-testid="wbf-art-65-rand-nz"
           className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]"
-          title="Slagen Noord-Zuid"
+          title={t('speeltafel.slagenRandNZTooltip')}
         >
-          <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">NZ</span>
+          <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">{t('speeltafel.paarNZ')}</span>
           <span className="text-xl sm:text-2xl font-black text-emerald-300 font-mono leading-none my-0.5">
             {slagenStand.nz}
           </span>
-          <span className="text-[9px] text-emerald-300/70 uppercase tracking-tighter">slagen</span>
+          <span className="text-[9px] text-emerald-300/70 uppercase tracking-tighter">{t('speeltafel.slagenEenheid')}</span>
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto flex flex-col justify-between items-center gap-6">
@@ -1065,13 +1197,13 @@ export function PlayTable({
                     : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                 }`}
               >
-                Noord{aanDeBeurt === 'Noord' ? ' (Aan de beurt)' : ''}
+                {formatSpelerNaam('Noord')}{aanDeBeurt === 'Noord' ? t('speeltafel.spelerAanDeBeurtSuffix') : ''}
               </div>
-              {getSpelerTypeBadge('Noord', effectieveMensPositie, spelerTypes)}
-              {renderRolBadge('Noord', effectieveLeider, effectieveDummy, dummyIsGeopend)}
+              {getSpelerTypeBadge('Noord', effectieveMensPositie, spelerTypes, spelerTypeLabels)}
+              {renderRolBadge('Noord', effectieveLeider, effectieveDummy, dummyIsGeopend, rolLabels)}
               {isMensLeiderNoord && (
                 <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-amber-400 text-slate-950 font-bold shadow-xs">
-                  Hand van Noord — Bediening door jou
+                  {t('speeltafel.handVanBedieningJij', { speler: formatSpelerNaam('Noord') })}
                 </span>
               )}
             </div>
@@ -1091,7 +1223,7 @@ export function PlayTable({
                   <div className="p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
                     {gefilterdeAlleHanden.Noord.length === 0 ? (
                       <div className="text-xs text-emerald-300/60 italic py-2">
-                        Geen kaarten meer in hand
+                        {t('speeltafel.geenKaartenMeer')}
                       </div>
                     ) : (
                       gefilterdeAlleHanden.Noord.map((k) => {
@@ -1113,7 +1245,7 @@ export function PlayTable({
                           >
                             {isHinted && (
                               <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
-                                Hint
+                                {t('speeltafel.hintLabel')}
                               </span>
                             )}
                             <CardComponent
@@ -1152,10 +1284,10 @@ export function PlayTable({
                       : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                   }`}
                 >
-                  West{aanDeBeurt === 'West' ? ' (Aan de beurt)' : ''}
+                  {formatSpelerNaam('West')}{aanDeBeurt === 'West' ? t('speeltafel.spelerAanDeBeurtSuffix') : ''}
                 </div>
-                {getSpelerTypeBadge('West', effectieveMensPositie, spelerTypes)}
-                {renderRolBadge('West', effectieveLeider, effectieveDummy, dummyIsGeopend)}
+                {getSpelerTypeBadge('West', effectieveMensPositie, spelerTypes, spelerTypeLabels)}
+                {renderRolBadge('West', effectieveLeider, effectieveDummy, dummyIsGeopend, rolLabels)}
               </div>
               {gefilterdeAlleHanden?.West && (
                 <div className="flex items-center gap-1 flex-wrap max-w-xs">
@@ -1211,7 +1343,7 @@ export function PlayTable({
               className="flex flex-col items-center justify-between p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 shadow-inner backdrop-blur-xs h-[320px] min-h-[320px] max-h-[320px] w-full"
             >
               <div className="text-[11px] font-mono text-emerald-200/80 uppercase tracking-wider h-5 flex items-center justify-center">
-                Actieve Slag ({huidigeSlag.length}/4)
+                {t('speeltafel.actieveSlag', { aantal: huidigeSlag.length })}
               </div>
 
               {/* Altijd gerenderde Windroos: voorkomt inzakken of verspringen van de Zuid-hand */}
@@ -1227,7 +1359,7 @@ export function PlayTable({
                     slagResultaat?.winnaar === 'Noord' ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
                   }`}
                 >
-                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">N</span>
+                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort('Noord')}</span>
                   {uniekeHuidigeSlag.find((s) => s.speler === 'Noord') ? (
                     <CardComponent
                       kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Noord')!.kaart}
@@ -1236,7 +1368,7 @@ export function PlayTable({
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      N
+                      {formatSpelerKort('Noord')}
                     </div>
                   )}
                 </div>
@@ -1249,7 +1381,7 @@ export function PlayTable({
                     slagResultaat?.winnaar === 'West' ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
                   }`}
                 >
-                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">W</span>
+                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort('West')}</span>
                   {uniekeHuidigeSlag.find((s) => s.speler === 'West') ? (
                     <CardComponent
                       kaart={uniekeHuidigeSlag.find((s) => s.speler === 'West')!.kaart}
@@ -1258,7 +1390,7 @@ export function PlayTable({
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      W
+                      {formatSpelerKort('West')}
                     </div>
                   )}
                 </div>
@@ -1279,7 +1411,7 @@ export function PlayTable({
                     slagResultaat?.winnaar === 'Oost' ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
                   }`}
                 >
-                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">O</span>
+                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort('Oost')}</span>
                   {uniekeHuidigeSlag.find((s) => s.speler === 'Oost') ? (
                     <CardComponent
                       kaart={uniekeHuidigeSlag.find((s) => s.speler === 'Oost')!.kaart}
@@ -1288,7 +1420,7 @@ export function PlayTable({
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      O
+                      {formatSpelerKort('Oost')}
                     </div>
                   )}
                 </div>
@@ -1309,10 +1441,10 @@ export function PlayTable({
                     />
                   ) : (
                     <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      Z
+                      {formatSpelerKort('Zuid')}
                     </div>
                   )}
-                  <span className="text-[10px] text-emerald-300/80 font-bold mt-0.5">Z</span>
+                  <span className="text-[10px] text-emerald-300/80 font-bold mt-0.5">{formatSpelerKort('Zuid')}</span>
                 </div>
               </div>
 
@@ -1320,7 +1452,12 @@ export function PlayTable({
               <div className="h-8 flex items-center justify-center w-full">
                 {slagResultaat ? (
                   <div className="text-xs text-amber-300 font-semibold flex items-center gap-2">
-                    <span>{slagResultaat.winnaar} wint de slag ({slagResultaat.reden})</span>
+                    <span>
+                      {t('speeltafel.wintDeSlag', {
+                        winnaar: slagResultaat.winnaarLabel,
+                        reden: slagResultaat.reden,
+                      })}
+                    </span>
                     {isLaatsteSlag && onBekijkResultaat ? (
                       <button
                         type="button"
@@ -1341,7 +1478,7 @@ export function PlayTable({
                           onClick={onVolgendeSlag}
                           className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
                         >
-                          Volgende Slag
+                          {t('speeltafel.volgendeSlag')}
                         </button>
                       )
                     )}
@@ -1349,8 +1486,8 @@ export function PlayTable({
                 ) : (
                   <div className="text-[11px] text-emerald-200/60 font-mono">
                     {huidigeSlag.length === 0
-                      ? `Uitkomst door ${aanDeBeurt}`
-                      : `${aanDeBeurt} aan beurt`}
+                      ? t('speeltafel.uitkomstDoor', { speler: formatSpelerNaam(aanDeBeurt) })
+                      : t('speeltafel.spelerAanBeurt', { speler: formatSpelerNaam(aanDeBeurt) })}
                   </div>
                 )}
               </div>
@@ -1359,8 +1496,8 @@ export function PlayTable({
             {/* Oost Seat */}
             <div className="text-center md:text-right space-y-1">
               <div className="flex items-center md:justify-end justify-center gap-1.5 flex-wrap">
-                {renderRolBadge('Oost', effectieveLeider, effectieveDummy, dummyIsGeopend)}
-                {getSpelerTypeBadge('Oost', effectieveMensPositie, spelerTypes)}
+                {renderRolBadge('Oost', effectieveLeider, effectieveDummy, dummyIsGeopend, rolLabels)}
+                {getSpelerTypeBadge('Oost', effectieveMensPositie, spelerTypes, spelerTypeLabels)}
                 <div
                   className={`inline-block px-3 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${
                     aanDeBeurt === 'Oost'
@@ -1368,7 +1505,7 @@ export function PlayTable({
                       : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                   }`}
                 >
-                  Oost{aanDeBeurt === 'Oost' ? ' (Aan de beurt)' : ''}
+                  {formatSpelerNaam('Oost')}{aanDeBeurt === 'Oost' ? t('speeltafel.spelerAanDeBeurtSuffix') : ''}
                 </div>
               </div>
               {gefilterdeAlleHanden?.Oost && (
@@ -1430,10 +1567,10 @@ export function PlayTable({
                     : 'bg-[#143820] text-emerald-200 border border-[#2d6a42]/50'
                 }`}
               >
-                Zuid{aanDeBeurt === 'Zuid' ? ' (Aan de beurt)' : ''}
+                {formatSpelerNaam('Zuid')}{aanDeBeurt === 'Zuid' ? t('speeltafel.spelerAanDeBeurtSuffix') : ''}
               </div>
-              {getSpelerTypeBadge('Zuid', effectieveMensPositie, spelerTypes)}
-              {renderRolBadge('Zuid', effectieveLeider, effectieveDummy, dummyIsGeopend)}
+              {getSpelerTypeBadge('Zuid', effectieveMensPositie, spelerTypes, spelerTypeLabels)}
+              {renderRolBadge('Zuid', effectieveLeider, effectieveDummy, dummyIsGeopend, rolLabels)}
             </div>
 
             {/* Speelbare hand van Zuid */}
@@ -1441,7 +1578,7 @@ export function PlayTable({
               <div className="p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
                 {gesorteerdeZuidHand.length === 0 ? (
                   <div className="text-xs text-emerald-300/60 italic py-2">
-                    Geen kaarten meer in hand
+                    {t('speeltafel.geenKaartenMeer')}
                   </div>
                 ) : (
                   gesorteerdeZuidHand.map((k) => {
@@ -1463,7 +1600,7 @@ export function PlayTable({
                       >
                         {isHinted && (
                           <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
-                            Hint
+                            {t('speeltafel.hintLabel')}
                           </span>
                         )}
                         <CardComponent

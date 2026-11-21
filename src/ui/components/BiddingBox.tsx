@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import { useMemo, useState, useEffect, type ReactElement } from 'react';
 import {
   BodType,
   Kleur,
@@ -8,6 +8,8 @@ import {
 import { checkBiedLegaliteit } from '../../engine/bidding';
 import { getActiefJsonSysteem } from '../../engine/biddingEngine';
 import { BiddingHistory } from './BiddingHistory';
+import { useTranslation } from '../../i18n';
+import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 import type { Hand, Deal } from '../../types/cards';
 
@@ -21,15 +23,16 @@ export interface BiddingBoxProps {
   deal?: Deal;
   onSelectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
   onInspectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
+  initialWeergave?: 'standaard' | 'compact';
 }
 
-const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
-  { kleur: Kleur.Klaveren, label: 'Klaveren', symbool: '♣', isRood: false },
-  { kleur: Kleur.Ruiten, label: 'Ruiten', symbool: '♦', isRood: true },
-  { kleur: Kleur.Harten, label: 'Harten', symbool: '♥', isRood: true },
-  { kleur: Kleur.Schoppen, label: 'Schoppen', symbool: '♠', isRood: false },
-  { kleur: Kleur.SansAtout, label: 'Sans Atout', symbool: 'SA', isRood: false },
-];
+const COMPACT_SUIT_TEST_IDS: Record<Kleur, string> = {
+  [Kleur.Klaveren]: 'compact-suit-clubs',
+  [Kleur.Ruiten]: 'compact-suit-diamonds',
+  [Kleur.Harten]: 'compact-suit-hearts',
+  [Kleur.Schoppen]: 'compact-suit-spades',
+  [Kleur.SansAtout]: 'compact-suit-notrump',
+};
 
 export function BiddingBox({
   huidigeBiedingHistorie,
@@ -41,7 +44,39 @@ export function BiddingBox({
   deal,
   onSelectBod,
   onInspectBod,
+  initialWeergave,
 }: BiddingBoxProps): ReactElement {
+  const { t, taal } = useTranslation();
+  const [weergaveModus, setWeergaveModus] = useState<'standaard' | 'compact'>(
+    initialWeergave ?? 'standaard'
+  );
+  const [heeftHandmatigGekozen, setHeeftHandmatigGekozen] = useState<boolean>(
+    initialWeergave !== undefined
+  );
+  const [geselecteerdNiveau, setGeselecteerdNiveau] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!heeftHandmatigGekozen && typeof window !== 'undefined' && window.innerWidth < 640) {
+      setWeergaveModus('compact');
+    }
+  }, [heeftHandmatigGekozen]);
+
+  const denominaties = useMemo(
+    () => [
+      { kleur: Kleur.Klaveren, label: t('biddingBox.kleurKlaveren'), symbool: '♣', isRood: false },
+      { kleur: Kleur.Ruiten, label: t('biddingBox.kleurRuiten'), symbool: '♦', isRood: true },
+      { kleur: Kleur.Harten, label: t('biddingBox.kleurHarten'), symbool: '♥', isRood: true },
+      { kleur: Kleur.Schoppen, label: t('biddingBox.kleurSchoppen'), symbool: '♠', isRood: false },
+      {
+        kleur: Kleur.SansAtout,
+        label: t('biddingBox.kleurSansAtout'),
+        symbool: taal === 'en' ? 'NT' : 'SA',
+        isRood: false,
+      },
+    ],
+    [t, taal]
+  );
+
   // Construeer de BiedContext op basis van het verloop (exclusief voor engine-validatie)
   const context = useMemo<BiedContext>(() => {
     let isGedoubleerd = false;
@@ -89,110 +124,276 @@ export function BiddingBox({
   const isDblLegaal = !isVergrendeld && checkBiedLegaliteit(dblBod, context) === 'legaal';
   const isRdblLegaal = !isVergrendeld && checkBiedLegaliteit(rdblBod, context) === 'legaal';
   const actiefJsonSysteem = getActiefJsonSysteem(spelerEn);
+  const aanDeBeurtLabel = formatWindrichting(spelerEn, taal, { volledig: true });
+
+  const niveauLegaliteit = useMemo(() => {
+    const map: Record<number, boolean> = {};
+    for (let n = 1; n <= 7; n++) {
+      map[n] =
+        !isVergrendeld &&
+        denominaties.some(
+          (denom) =>
+            checkBiedLegaliteit({ type: BodType.Bod, niveau: n, kleur: denom.kleur }, context) ===
+            'legaal'
+        );
+    }
+    return map;
+  }, [denominaties, context, isVergrendeld]);
+
+  const laagsteLegaleNiveau = useMemo(() => {
+    for (let n = 1; n <= 7; n++) {
+      if (niveauLegaliteit[n]) return n;
+    }
+    return 1;
+  }, [niveauLegaliteit]);
+
+  const actiefCompactNiveau =
+    geselecteerdNiveau !== null && niveauLegaliteit[geselecteerdNiveau]
+      ? geselecteerdNiveau
+      : laagsteLegaleNiveau;
 
   return (
     <div
       data-testid="bidding-box-compact"
-      className="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs"
+      className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs"
     >
-      {/* Linker kolom: Biedbox Matrix (Niveaus 1 t/m 7 x 5 kleuren + Actieknoppen) */}
-      <div className="lg:col-span-7 space-y-3">
+      {/* Linker kolom: Biedbox Matrix (Standaard of 3-rijen Compact) */}
+      <div className="lg:col-span-7 space-y-2.5">
         <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800 gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Biedbox (WBF Law 18)
+              {t('biddingBox.titel')}
             </span>
             <span className="text-xs text-slate-400">·</span>
             <span className="text-xs text-slate-600 dark:text-slate-300">
-              Aan de beurt:{' '}
-              <strong className="text-emerald-700 dark:text-emerald-400 font-semibold">{aanDeBeurt}</strong>
+              {t('biddingBox.aanDeBeurt')}{' '}
+              <strong className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                {aanDeBeurtLabel}
+              </strong>
             </span>
             {isVergrendeld && (
               <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
-                Biedbox vergrendeld (robot aan de beurt)
+                {t('biddingBox.vergrendeld')}
               </span>
             )}
           </div>
-          <span
-            data-testid="actief-biedsysteem-badge"
-            className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
-            title={`Actief biedsysteem (${actiefJsonSysteem.id})`}
-          >
-            Systeem: {actiefJsonSysteem.naam}
-          </span>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <div
+              data-testid="bidding-box-mode-toggle"
+              className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700"
+            >
+              <button
+                type="button"
+                data-testid="bidding-mode-standaard"
+                aria-pressed={weergaveModus === 'standaard'}
+                onClick={() => {
+                  setHeeftHandmatigGekozen(true);
+                  setWeergaveModus('standaard');
+                }}
+                className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                  weergaveModus === 'standaard'
+                    ? 'bg-emerald-600 text-white shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {t('biddingBox.weergaveStandaard')}
+              </button>
+              <button
+                type="button"
+                data-testid="bidding-mode-compact"
+                aria-pressed={weergaveModus === 'compact'}
+                onClick={() => {
+                  setHeeftHandmatigGekozen(true);
+                  setWeergaveModus('compact');
+                }}
+                className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                  weergaveModus === 'compact'
+                    ? 'bg-emerald-600 text-white shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {t('biddingBox.weergaveCompact')}
+              </button>
+            </div>
+
+            <span
+              data-testid="actief-biedsysteem-badge"
+              className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+              title={t('biddingBox.actiefSysteemTooltip', { id: actiefJsonSysteem.id })}
+            >
+              {t('biddingBox.systeemPrefix')} {actiefJsonSysteem.naam}
+            </span>
+          </div>
         </div>
 
-        {/* Actieknoppen: Pas, X (Double), XX (Redouble) */}
-        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => onDoeBod(pasBod)}
-            disabled={!isPasLegaal}
-            className="h-8 sm:h-9 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
-          >
-            Pas
-          </button>
-          <button
-            type="button"
-            onClick={() => onDoeBod(dblBod)}
-            disabled={!isDblLegaal}
-            className="h-8 sm:h-9 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
-          >
-            X
-          </button>
-          <button
-            type="button"
-            onClick={() => onDoeBod(rdblBod)}
-            disabled={!isRdblLegaal}
-            className="h-8 sm:h-9 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
-          >
-            XX
-          </button>
-        </div>
-
-        {/* Biedmatrix: 7 rijen (niveaus 1 t/m 7) over 5 kolommen (♣, ♦, ♥, ♠, SA) */}
-        <div className="space-y-1 font-mono">
-          {[1, 2, 3, 4, 5, 6, 7].map((niveau) => (
-            <div key={niveau} className="grid grid-cols-5 gap-1">
-              {DENOMINATIES.map((denom) => {
-                const kandidaatBod: Bid = {
-                  type: BodType.Bod,
-                  niveau,
-                  kleur: denom.kleur,
-                };
-
-                // Legaliteitscheck via pure engine functie
-                const isLegaal = !isVergrendeld && checkBiedLegaliteit(kandidaatBod, context) === 'legaal';
-                const bodLabel = `${niveau}${denom.symbool}`;
-
+        {weergaveModus === 'compact' ? (
+          <div data-testid="bidding-box-compact-rows" className="space-y-2">
+            {/* Rij 1: Niveau 1 t/m 7 */}
+            <div className="grid grid-cols-7 gap-1 font-mono">
+              {[1, 2, 3, 4, 5, 6, 7].map((niveau) => {
+                const isLegaal = niveauLegaliteit[niveau];
+                const isGeselecteerd = isLegaal && actiefCompactNiveau === niveau;
                 return (
                   <button
-                    key={`${niveau}-${denom.kleur}`}
+                    key={`compact-lvl-${niveau}`}
                     type="button"
-                    onClick={() => onDoeBod(kandidaatBod)}
+                    data-testid={`compact-level-${niveau}`}
+                    aria-pressed={isGeselecteerd}
                     disabled={!isLegaal}
-                    title={`${niveau} ${denom.label}`}
-                    className={`h-7 sm:h-8 px-1 text-center font-bold text-xs sm:text-sm rounded-md border transition-all ${
+                    onClick={() => setGeselecteerdNiveau(niveau)}
+                    className={`h-8 rounded-md font-bold text-xs sm:text-sm border transition-all ${
+                      isGeselecteerd
+                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-300/60 cursor-pointer'
+                        : isLegaal
+                        ? 'bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:border-slate-400 cursor-pointer'
+                        : 'bg-slate-100/50 dark:bg-slate-800/30 text-slate-400 border-slate-200/50 dark:border-slate-800 opacity-30 cursor-not-allowed'
+                    }`}
+                  >
+                    {niveau}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Rij 2: Kleur / SA (♣, ♦, ♥, ♠, SA/NT) */}
+            <div className="grid grid-cols-5 gap-1 font-mono">
+              {denominaties.map((denom) => {
+                const kandidaatBod: Bid = {
+                  type: BodType.Bod,
+                  niveau: actiefCompactNiveau,
+                  kleur: denom.kleur,
+                };
+                const isLegaal =
+                  !isVergrendeld && checkBiedLegaliteit(kandidaatBod, context) === 'legaal';
+                return (
+                  <button
+                    key={`compact-suit-${denom.kleur}`}
+                    type="button"
+                    data-testid={COMPACT_SUIT_TEST_IDS[denom.kleur]}
+                    disabled={!isLegaal}
+                    onClick={() => onDoeBod(kandidaatBod)}
+                    title={`${actiefCompactNiveau} ${denom.label}`}
+                    className={`h-9 px-1 text-center font-bold text-sm rounded-md border transition-all ${
                       denom.isRood
                         ? 'text-red-600 dark:text-red-400'
                         : 'text-slate-900 dark:text-slate-100'
                     } ${
                       isLegaal
-                        ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-xs active:translate-y-0 cursor-pointer'
+                        ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-xs cursor-pointer'
                         : 'bg-slate-100/50 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-800 opacity-30 cursor-not-allowed'
                     }`}
                   >
-                    {bodLabel}
+                    {denom.symbool}
                   </button>
                 );
               })}
             </div>
-          ))}
-        </div>
+
+            {/* Rij 3: Speciale biedingen (Pas, X, XX) */}
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => onDoeBod(pasBod)}
+                disabled={!isPasLegaal}
+                className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+              >
+                {t('biddingBox.pas')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onDoeBod(dblBod)}
+                disabled={!isDblLegaal}
+                className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+              >
+                X
+              </button>
+              <button
+                type="button"
+                onClick={() => onDoeBod(rdblBod)}
+                disabled={!isRdblLegaal}
+                className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+              >
+                XX
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Actieknoppen: Pas, X (Double), XX (Redouble) */}
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => onDoeBod(pasBod)}
+                disabled={!isPasLegaal}
+                className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+              >
+                {t('biddingBox.pas')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onDoeBod(dblBod)}
+                disabled={!isDblLegaal}
+                className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+              >
+                X
+              </button>
+              <button
+                type="button"
+                onClick={() => onDoeBod(rdblBod)}
+                disabled={!isRdblLegaal}
+                className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+              >
+                XX
+              </button>
+            </div>
+
+            {/* Biedmatrix: 7 rijen (niveaus 1 t/m 7) over 5 kolommen (♣, ♦, ♥, ♠, SA/NT) */}
+            <div className="space-y-1 font-mono">
+              {[1, 2, 3, 4, 5, 6, 7].map((niveau) => (
+                <div key={niveau} className="grid grid-cols-5 gap-1">
+                  {denominaties.map((denom) => {
+                    const kandidaatBod: Bid = {
+                      type: BodType.Bod,
+                      niveau,
+                      kleur: denom.kleur,
+                    };
+
+                    // Legaliteitscheck via pure engine functie
+                    const isLegaal =
+                      !isVergrendeld && checkBiedLegaliteit(kandidaatBod, context) === 'legaal';
+                    const bodLabel = `${niveau}${denom.symbool}`;
+
+                    return (
+                      <button
+                        key={`${niveau}-${denom.kleur}`}
+                        type="button"
+                        onClick={() => onDoeBod(kandidaatBod)}
+                        disabled={!isLegaal}
+                        title={`${niveau} ${denom.label}`}
+                        className={`h-7 px-1 text-center font-bold text-xs sm:text-sm rounded-md border transition-all ${
+                          denom.isRood
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-slate-900 dark:text-slate-100'
+                        } ${
+                          isLegaal
+                            ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-xs active:translate-y-0 cursor-pointer'
+                            : 'bg-slate-100/50 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-800 opacity-30 cursor-not-allowed'
+                        }`}
+                      >
+                        {bodLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Rechter kolom: Biedhistorie (Veilingverloop per Windrichting via BiddingHistory) */}
-      <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-5">
+      <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
         <BiddingHistory
           biedingen={huidigeBiedingHistorie}
           gever={gever}
