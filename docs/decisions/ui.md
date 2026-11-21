@@ -645,6 +645,30 @@ Status: actief
 Bron: sessie 203
 Besluit: Rechterbovenhoek met NZ/OW-systeemnamen en herhaalde `1SA-bereik · Hoge kleuren`-omschrijving verwijderd uit `SysteemkaartPdfView` en legacy printweergave.
 Reden: systeemkaart-PDF beschrijft één systeem zonder ruis of dubbele samenvatting.
+
+### UI-S204-1
+Status: actief
+Bron: sessie 204
+Besluit: Secundaire systeemacties (PDF kort/uitgebreid, Kloon, Exporteer JSON, Hernoem, Verwijder) gebundeld in een per-kaart `⋮`-menu en Actief-NZ-systeem getoond als statusbadge `Actief (NZ)` i.p.v. `Kies & Speel`.
+Reden: voorkomt visuele herhaling van 6–8 knoppen per systeemkaart.
+
+### UI-S204-2
+Status: actief
+Bron: sessie 204
+Besluit: Pure helpermodule `src/engine/conventieBibliotheekHelpers.ts` toegevoegd voor categorie-indeling en het strippen van regex-ankers (`^(PAS-)*`) naar leesbare Nederlandse/Engelse/Franse biedsequenties.
+Reden: houdt bieddefinitie-opmaak I/O-vrij en zelfstandig testbaar.
+
+### UI-S204-3
+Status: actief
+Bron: sessie 204
+Besluit: Bestaande UI-tests bijgewerkt per Grondregel B6: `test/navigationAndSystemSelection.test.ts` controleert `badge-actief-nz-nbb-biedermeijer-groen` voor het actieve NZ-systeem; `test/opdracht169UiOpschoning.test.tsx`, `test/sessie203BiedsystemenUi.test.tsx` en `test/convention-manager-ux.test.tsx` openen `initieelOpenActiesMenuId` om PDF-/hernoem-/verwijderacties in het `⋮`-menu te verifiëren.
+Reden: deze acties en statusindicatoren verhuisden bewust door het Sessie 204-ontwerp.
+
+### UI-S204-4
+Status: actief
+Bron: sessie 204
+Besluit: `test/sessie204BiedsystemenUi.test.tsx` stript HTML-tags bij titelcontroles met kleursymbolen (`2♣`, `2♥ / 2♠`).
+Reden: `ConventieBibliotheekView` rendert kleursymbolen voor WCAG-contrast in afzonderlijke gekleurde `<span>`-elementen.
 <!-- END GENERATED DECISIONS -->
 
 

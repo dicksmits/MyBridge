@@ -146,13 +146,28 @@ describe('Sessie 203 — Herontwerp & Opschoning Biedsystemen-scherm + Backup na
     expect(html).toContain(`data-testid="badge-systeem-geimporteerd-${geimporteerd.id}"`);
     expect(html).toContain('data-testid="badge-systeem-standaard-nbb-biedermeijer-groen"');
 
-    // Hernoemen & verwijderen beschikbaar op eigen/geïmporteerde systemen, niet op standaardsystemen
-    expect(html).toContain(`data-testid="btn-hernoem-systeem-${gekloond.id}"`);
-    expect(html).toContain(`data-testid="btn-hernoem-systeem-${geimporteerd.id}"`);
-    expect(html).toContain(`data-testid="btn-verwijder-systeem-${gekloond.id}"`);
-    expect(html).toContain(`data-testid="btn-verwijder-systeem-${geimporteerd.id}"`);
-    expect(html).not.toContain('data-testid="btn-hernoem-systeem-nbb-biedermeijer-groen"');
-    expect(html).not.toContain('data-testid="btn-verwijder-systeem-nbb-biedermeijer-groen"');
+    // Hernoemen & verwijderen beschikbaar in het ⋮-menu voor eigen/geïmporteerde systemen, niet voor standaardsystemen
+    const htmlMenuGekloond = renderToStaticMarkup(
+      <ConventionManagerView initieleWeergave="overzicht" initieelOpenActiesMenuId={gekloond.id} />
+    );
+    const htmlMenuGeimporteerd = renderToStaticMarkup(
+      <ConventionManagerView
+        initieleWeergave="overzicht"
+        initieelOpenActiesMenuId={geimporteerd.id}
+      />
+    );
+    const htmlMenuStandaard = renderToStaticMarkup(
+      <ConventionManagerView
+        initieleWeergave="overzicht"
+        initieelOpenActiesMenuId="nbb-biedermeijer-groen"
+      />
+    );
+    expect(htmlMenuGekloond).toContain(`data-testid="btn-hernoem-systeem-${gekloond.id}"`);
+    expect(htmlMenuGekloond).toContain(`data-testid="btn-verwijder-systeem-${gekloond.id}"`);
+    expect(htmlMenuGeimporteerd).toContain(`data-testid="btn-hernoem-systeem-${geimporteerd.id}"`);
+    expect(htmlMenuGeimporteerd).toContain(`data-testid="btn-verwijder-systeem-${geimporteerd.id}"`);
+    expect(htmlMenuStandaard).not.toContain('data-testid="btn-hernoem-systeem-nbb-biedermeijer-groen"');
+    expect(htmlMenuStandaard).not.toContain('data-testid="btn-verwijder-systeem-nbb-biedermeijer-groen"');
   });
 
   it('4. vervangt lange meerregelige uitlegteksten door compacte ? tooltips op overzicht en detail/bewerkingscherm', () => {

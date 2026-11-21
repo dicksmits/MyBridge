@@ -221,5 +221,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 201 | Opdracht 201 — Fix DDS-evaluatie Slag 1 t/m 4 (1SA door Zuid op Uitkomst ♣A) | play-ai-dds | 3 | – |
 | 202 | RRS Meertalige Commentaren (NL, EN, FR) & Opschonen Losse .rrs Laadknop | import-export | 4 | – |
 | 203 | Herontwerp en Opschoning Biedsystemen-scherm & Backup naar Voorkeuren | ui | 5 | – |
+| 204 | Rustiger Biedsystemen-overzicht + 3e Tabblad Conventies | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

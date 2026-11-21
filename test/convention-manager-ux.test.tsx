@@ -100,11 +100,23 @@ describe('Sessie 137: Biedsystemen UX Overzicht, 6-Hoofdstukken Systeemkaart, PD
       expect(html).not.toContain('data-testid="json-familie-stayman"');
       expect(html).not.toContain('data-testid="systeemkaart-fase-1"');
 
-      // Verwijderknop alleen bij eigen systeem, NIET op ingebouwd standaardsysteem
-      expect(html).not.toContain('data-testid="btn-verwijder-systeem-nbb-biedermeijer-groen"');
+      // Verwijderknop alleen in het ⋮-menu bij eigen systeem, NIET op ingebouwd standaardsysteem
+      const htmlMenuStandaard = renderToStaticMarkup(
+        <ConventionManagerView
+          initieleWeergave="overzicht"
+          initieelOpenActiesMenuId="nbb-biedermeijer-groen"
+        />
+      );
+      const htmlMenuKloon = renderToStaticMarkup(
+        <ConventionManagerView
+          initieleWeergave="overzicht"
+          initieelOpenActiesMenuId={kloon.id}
+        />
+      );
+      expect(htmlMenuStandaard).not.toContain('data-testid="btn-verwijder-systeem-nbb-biedermeijer-groen"');
       expect(html).not.toContain('data-testid="btn-verwijder-systeem-nbb-biedermeijer-blauw"');
       expect(html).not.toContain('data-testid="btn-verwijder-systeem-acol-standaard"');
-      expect(html).toContain(`data-testid="btn-verwijder-systeem-${kloon.id}"`);
+      expect(htmlMenuKloon).toContain(`data-testid="btn-verwijder-systeem-${kloon.id}"`);
     });
 
     it('verwijdert een actief gekloond systeem en valt voor NZ en OW veilig terug op het standaardsysteem', () => {

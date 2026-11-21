@@ -222,9 +222,12 @@ describe('Opdracht 169 — Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte
   });
 
   describe('3. Systeemkaart PDF-Export: Korte Versie & Uitgebreide Versie', () => {
-    it('biedt op systeemoverzicht en detailscherm aparte knoppen voor Korte systeemkaart (PDF) en Uitgebreide systeemkaart (PDF)', () => {
+    it('biedt op systeemoverzicht (via ⋮-menu) en detailscherm aparte knoppen voor Korte systeemkaart (PDF) en Uitgebreide systeemkaart (PDF)', () => {
       const overviewHtml = renderToStaticMarkup(
-        <ConventionManagerView initieleWeergave="overzicht" />
+        <ConventionManagerView
+          initieleWeergave="overzicht"
+          initieelOpenActiesMenuId="nbb-biedermeijer-groen"
+        />
       );
       expect(overviewHtml).toContain('data-testid="btn-pdf-kort-nbb-biedermeijer-groen"');
       expect(overviewHtml).toContain('Korte systeemkaart (PDF)');
@@ -277,9 +280,12 @@ describe('Opdracht 169 — Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte
       expect(langHtml).toContain('RKCB');
     });
 
-    it('houdt de overzichtskaart van standaard biedsystemen compact door tekstkolom (flex-1) en secundaire actieknoppenbalk te scheiden', () => {
+    it('houdt de overzichtskaart van standaard biedsystemen compact met éénregelige samenvatting, maximaal 2 primaire acties en gebundeld ⋮-menu', () => {
       const overviewHtml = renderToStaticMarkup(
-        <ConventionManagerView initieleWeergave="overzicht" />
+        <ConventionManagerView
+          initieleWeergave="overzicht"
+          initieelOpenActiesMenuId="nbb-biedermeijer-groen"
+        />
       );
 
       const kaartMatch = overviewHtml.match(
@@ -288,16 +294,18 @@ describe('Opdracht 169 — Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte
       expect(kaartMatch).toBeTruthy();
 
       expect(kaartMatch).toContain('data-testid="systeem-kaart-kop-nbb-biedermeijer-groen"');
-      expect(kaartMatch).toContain('data-testid="systeem-kaart-actiebalk-nbb-biedermeijer-groen"');
+      expect(kaartMatch).toContain('data-testid="systeem-kaart-samenvatting-nbb-biedermeijer-groen"');
+      expect(kaartMatch).toContain('data-testid="systeem-acties-menu-nbb-biedermeijer-groen"');
 
-      // In de bovenste koprij staan uitsluitend de primaire actieknoppen naast de tekstkolom (niet alle 6+ knoppen in één shrink-0 blok)
+      // In de bovenste koprij staan uitsluitend de primaire acties naast de tekstkolom (secundaire acties zitten in het ⋮-menu)
       const kopBlok = kaartMatch!.match(
-        /<div[^>]*data-testid="systeem-kaart-kop-nbb-biedermeijer-groen"[\s\S]*?(?=<div[^>]*class="grid)/
+        /<div[^>]*data-testid="systeem-kaart-kop-nbb-biedermeijer-groen"[\s\S]*?(?=data-testid="systeem-acties-menu-nbb-biedermeijer-groen")/
       )?.[0];
       expect(kopBlok).toBeTruthy();
       expect(kopBlok).toContain('flex-1');
-      expect(kopBlok).toContain('btn-kies-en-speel-nbb-biedermeijer-groen');
+      expect(kopBlok).toContain('badge-actief-nz-nbb-biedermeijer-groen');
       expect(kopBlok).toContain('btn-open-systeem-nbb-biedermeijer-groen');
+      expect(kopBlok).toContain('btn-meer-acties-nbb-biedermeijer-groen');
       expect(kopBlok).not.toContain('btn-pdf-kort-nbb-biedermeijer-groen');
       expect(kopBlok).not.toContain('btn-exporteer-systeem-nbb-biedermeijer-groen');
     });

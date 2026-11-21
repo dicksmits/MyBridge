@@ -57,6 +57,7 @@ import {
   type SysteemkaartPdfVariant,
 } from './convention/SysteemkaartPdfView';
 import { ConventieJsonEditor } from './convention/ConventieJsonEditor';
+import { ConventieBibliotheekView } from './convention/ConventieBibliotheekView';
 import {
   VOORBEELD_BIEDSYSTEMEN,
   downloadVoorbeeldBiedSysteem,
@@ -119,6 +120,7 @@ import {
   FolderOpen,
   Code2,
   Pencil,
+  MoreVertical,
 } from 'lucide-react';
 
 export interface InfoTooltipProps {
@@ -559,7 +561,10 @@ export interface ConventionManagerViewProps {
   actiefSysteem?: BiedSysteemDefinitie;
   geselecteerdJsonSysteemId?: string;
   initieleWeergave?: 'overzicht' | 'detail' | 'volledig';
-  initieleOverzichtTab?: 'systemen' | 'voorbeeldsystemen';
+  initieleOverzichtTab?: 'systemen' | 'conventies' | 'voorbeeldsystemen';
+  initieelOpenActiesMenuId?: string;
+  initieleConventieId?: string;
+  initieelConventieJsonOpen?: boolean;
   initieelDetailTab?: DetailTabId;
   toonRegelDetailsStandaard?: boolean;
   toonPrintWeergaveStandaard?: boolean;
@@ -575,6 +580,9 @@ export function ConventionManagerView({
   geselecteerdJsonSysteemId,
   initieleWeergave = 'volledig',
   initieleOverzichtTab = 'systemen',
+  initieelOpenActiesMenuId,
+  initieleConventieId,
+  initieelConventieJsonOpen = false,
   initieelDetailTab = '1-niveau-antwoorden',
   toonRegelDetailsStandaard = false,
   toonPrintWeergaveStandaard = false,
@@ -618,9 +626,13 @@ export function ConventionManagerView({
   });
 
   const [weergave, setWeergave] = useState<'overzicht' | 'detail' | 'volledig'>(initieleWeergave);
-  const [actieveOverzichtTab, setActieveOverzichtTab] = useState<'systemen' | 'voorbeeldsystemen'>(
-    initieleOverzichtTab
+  const [actieveOverzichtTab, setActieveOverzichtTab] = useState<
+    'systemen' | 'conventies' | 'voorbeeldsystemen'
+  >(initieleOverzichtTab);
+  const [openActiesMenuId, setOpenActiesMenuId] = useState<string | null>(
+    initieelOpenActiesMenuId ?? null
   );
+  const openMenuContainerRef = useRef<HTMLDivElement | null>(null);
   const [actieveDetailTab, setActieveDetailTab] = useState<DetailTabId>(initieelDetailTab);
   const [bevestigVerwijderId, setBevestigVerwijderId] = useState<string | null>(null);
   const [kloonDoelId, setKloonDoelId] = useState<string | null>(null);
@@ -630,6 +642,31 @@ export function ConventionManagerView({
   const [leadsForm, setLeadsForm] = useState<UitkomenEnSignalerenConfig>(() =>
     bepaalStandaardUitkomenEnSignaleren(jsonSysteem)
   );
+
+  useEffect(() => {
+    if (!openActiesMenuId || typeof document === 'undefined') return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (
+        openMenuContainerRef.current &&
+        !openMenuContainerRef.current.contains(e.target as Node)
+      ) {
+        setOpenActiesMenuId(null);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenActiesMenuId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [openActiesMenuId]);
 
   const [systeemIdNZ, setSysteemIdNZState] = useState<string>(() => getActiefSysteemIdNZ());
   const [systeemIdOW, setSysteemIdOWState] = useState<string>(() => getActiefSysteemIdOW());
@@ -1169,73 +1206,102 @@ export function ConventionManagerView({
         : '';
       const tooltipTekst = [beschrijvingTekst, attributieRegels].filter(Boolean).join('\n\n');
 
+      const isMenuOpen = openActiesMenuId === profiel.id;
+      const saKort = `${kar.saBereik.replace(/\s*HCP$/i, '').trim()} SA`;
+      const aantalConventiesTekst = `${kar.belangrijksteConventies.length} ${t('biedsysteem.conventiesLabel').toLowerCase()}`;
+
       return (
         <article
           key={profiel.id}
           data-testid={`systeem-overzicht-kaart-${profiel.id}`}
-          className="bg-slate-50 dark:bg-slate-800/55 border border-slate-200 dark:border-slate-700/70 rounded-xl p-3 space-y-2"
+          className="bg-slate-50 dark:bg-slate-800/55 border border-slate-200 dark:border-slate-700/70 rounded-xl px-3.5 py-2.5 space-y-2"
         >
           <div
             data-testid={`systeem-kaart-kop-${profiel.id}`}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
           >
-            <div className="min-w-0 flex-1 flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-                {profiel.naam}
-              </h3>
-              {tooltipTekst && (
-                <InfoTooltip
-                  titel={profiel.naam}
-                  tekst={tooltipTekst}
-                  testId={`info-tooltip-systeem-${profiel.id}`}
-                />
-              )}
-              <span
-                data-testid={
-                  isStandaard
-                    ? `badge-systeem-standaard-${profiel.id}`
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+                  {profiel.naam}
+                </h3>
+                {tooltipTekst && (
+                  <InfoTooltip
+                    titel={profiel.naam}
+                    tekst={tooltipTekst}
+                    testId={`info-tooltip-systeem-${profiel.id}`}
+                  />
+                )}
+                <span
+                  data-testid={
+                    isStandaard
+                      ? `badge-systeem-standaard-${profiel.id}`
+                      : isGeimporteerd
+                        ? `badge-systeem-geimporteerd-${profiel.id}`
+                        : `badge-systeem-eigen-${profiel.id}`
+                  }
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${
+                    isStandaard
+                      ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      : isGeimporteerd
+                        ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-700/60'
+                        : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/60'
+                  }`}
+                >
+                  {isStandaard
+                    ? t('biedsysteem.standaardBadge')
                     : isGeimporteerd
-                      ? `badge-systeem-geimporteerd-${profiel.id}`
-                      : `badge-systeem-eigen-${profiel.id}`
-                }
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${
-                  isStandaard
-                    ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                    : isGeimporteerd
-                      ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-700/60'
-                      : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/60'
-                }`}
-              >
-                {isStandaard
-                  ? t('biedsysteem.standaardBadge')
-                  : isGeimporteerd
-                    ? t('biedsysteem.geimporteerdBadge')
-                    : t('biedsysteem.eigenBadgeKort')}
-              </span>
-              {(actiefVoorNZ || actiefVoorOW) && (
-                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
-                  ·{' '}
-                  {[
-                    actiefVoorNZ ? t('biedsysteem.kortNZ') : null,
-                    actiefVoorOW ? t('biedsysteem.kortOW') : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' & ')}
+                      ? t('biedsysteem.geimporteerdBadge')
+                      : t('biedsysteem.eigenBadgeKort')}
                 </span>
-              )}
+                {actiefVoorOW && (
+                  <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                    · {t('biedsysteem.kortOW')}
+                  </span>
+                )}
+              </div>
+
+              {/* Compacte samenvatting op één regel */}
+              <div
+                data-testid={`systeem-kaart-samenvatting-${profiel.id}`}
+                className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-300 tabular-nums"
+              >
+                <span className="font-semibold text-slate-800 dark:text-slate-100">{saKort}</span>
+                <span aria-hidden="true">·</span>
+                <span>{kar.hogeKleuren}</span>
+                <span aria-hidden="true">·</span>
+                <span>{kar.tweeOpeningen}</span>
+                <span aria-hidden="true">·</span>
+                <span
+                  title={kar.belangrijksteConventies.join(' · ')}
+                  className="text-slate-500 dark:text-slate-400"
+                >
+                  {aantalConventiesTekst}
+                </span>
+              </div>
             </div>
 
-            {/* Primaire actieknoppen */}
+            {/* Maximaal 2 zichtbare actieknoppen/status + ⋮-actiemenu */}
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                data-testid={`btn-kies-en-speel-${profiel.id}`}
-                onClick={() => handleKiesEnSpeelSysteem(profiel.id)}
-                className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Kies &amp; Speel</span>
-              </button>
+              {actiefVoorNZ ? (
+                <span
+                  data-testid={`badge-actief-nz-${profiel.id}`}
+                  className="px-2.5 py-1 text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700/70 rounded-lg flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{t('biedsysteem.actiefNZBadge')}</span>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  data-testid={`btn-kies-en-speel-${profiel.id}`}
+                  onClick={() => handleKiesEnSpeelSysteem(profiel.id)}
+                  className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Kies &amp; Speel</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1244,121 +1310,128 @@ export function ConventionManagerView({
                 className="px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <FolderOpen className="w-3.5 h-3.5" />
-                {t('biedsysteem.openSysteemKnop')}
+                <span>{t('biedsysteem.openenKnop')}</span>
               </button>
-            </div>
-          </div>
 
-          {/* Hoofdkarakteristiek-strook */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1 pt-2 border-t border-slate-200 dark:border-slate-700/50 text-[11px] tabular-nums">
-            <div className="flex items-baseline gap-1.5 sm:block">
-              <span className="text-slate-500 dark:text-slate-400 sm:block">
-                {t('biedsysteem.saBereik')}
-              </span>
-              <span className="font-semibold text-slate-900 dark:text-white">{kar.saBereik}</span>
-            </div>
-            <div className="flex items-baseline gap-1.5 sm:block">
-              <span className="text-slate-500 dark:text-slate-400 sm:block">
-                {t('biedsysteem.hogeKleuren')}
-              </span>
-              <span className="font-semibold text-slate-900 dark:text-white">
-                {kar.hogeKleuren}
-              </span>
-            </div>
-            <div className="flex items-baseline gap-1.5 sm:block">
-              <span className="text-slate-500 dark:text-slate-400 sm:block">
-                {t('biedsysteem.tweeOpeningen')}
-              </span>
-              <span className="font-semibold text-slate-900 dark:text-white">
-                {kar.tweeOpeningen}
-              </span>
-            </div>
-            <div className="flex items-baseline gap-1.5 sm:block min-w-0">
-              <span className="text-slate-500 dark:text-slate-400 sm:block">
-                {t('biedsysteem.conventiesLabel')}
-              </span>
-              <span className="font-semibold text-slate-700 dark:text-slate-200 truncate block">
-                {kar.belangrijksteConventies.slice(0, 4).join(' · ') || '—'}
-              </span>
-            </div>
-          </div>
-
-          {/* Secundaire actieknoppen (PDF, Kloon, JSON, Hernoem, Verwijder) */}
-          <div
-            data-testid={`systeem-kaart-actiebalk-${profiel.id}`}
-            className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-700/40"
-          >
-            <button
-              type="button"
-              data-testid={`btn-pdf-kort-${profiel.id}`}
-              onClick={() => handleOpenPdfVoorSysteem(profiel, 'kort')}
-              className="px-2 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
-            >
-              <FileText className="w-3 h-3" />
-              {t('biedsysteem.korteSysteemkaartPdfKnop')}
-            </button>
-
-            <button
-              type="button"
-              data-testid={`btn-pdf-systeem-${profiel.id}`}
-              onClick={() => handleOpenPdfVoorSysteem(profiel, 'uitgebreid')}
-              className="px-2 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
-            >
-              <FileText className="w-3 h-3" />
-              {t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}
-            </button>
-
-            <button
-              type="button"
-              data-testid={`btn-kloon-systeem-${profiel.id}`}
-              onClick={() => {
-                setKloonNaam(`${profiel.naam} (Kopie)`);
-                setKloonDoelId((prev) => (prev === profiel.id ? null : profiel.id));
-              }}
-              className="px-2 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
-            >
-              <Copy className="w-3 h-3" />
-              {t('biedsysteem.kloonKnop')}
-            </button>
-
-            <button
-              type="button"
-              data-testid={`btn-exporteer-systeem-${profiel.id}`}
-              onClick={() => handleExporteerVoorId(profiel.id, profiel.naam)}
-              className="px-2 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
-            >
-              <Download className="w-3 h-3" />
-              {t('biedsysteem.exporteerJsonKnop')}
-            </button>
-
-            {/* Hernoem & Verwijder uitsluitend voor eigen/geïmporteerde systemen */}
-            {!isStandaard && (
-              <>
+              <div
+                ref={isMenuOpen ? openMenuContainerRef : undefined}
+                className="relative"
+              >
                 <button
                   type="button"
-                  data-testid={`btn-hernoem-systeem-${profiel.id}`}
-                  onClick={() => {
-                    setHernoemWaarde(profiel.naam);
-                    setHernoemDoelId((prev) => (prev === profiel.id ? null : profiel.id));
-                  }}
-                  className="px-2 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  data-testid={`btn-meer-acties-${profiel.id}`}
+                  aria-haspopup="menu"
+                  aria-expanded={isMenuOpen}
+                  aria-label={`${t('biedsysteem.meerActiesLabel')} ${profiel.naam}`}
+                  onClick={() =>
+                    setOpenActiesMenuId((prev) => (prev === profiel.id ? null : profiel.id))
+                  }
+                  className="p-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
-                  <Pencil className="w-3 h-3" />
-                  {t('biedsysteem.hernoemKnop')}
+                  <MoreVertical className="w-4 h-4" />
                 </button>
 
-                <button
-                  type="button"
-                  data-testid={`btn-verwijder-systeem-${profiel.id}`}
-                  onClick={() => setBevestigVerwijderId(profiel.id)}
-                  className="px-2 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/70 text-red-600 dark:text-red-300 border border-slate-300 dark:border-slate-700 rounded-md transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  aria-label={`${t('biedsysteem.verwijderSysteemKnop')} ${profiel.naam}`}
-                >
-                  <Trash2 className="w-3 h-3" />
-                  {t('biedsysteem.verwijderSysteemKnop')}
-                </button>
-              </>
-            )}
+                {isMenuOpen && (
+                  <div
+                    role="menu"
+                    data-testid={`systeem-acties-menu-${profiel.id}`}
+                    className="absolute right-0 top-full mt-1.5 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1 z-30"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid={`btn-pdf-kort-${profiel.id}`}
+                      onClick={() => {
+                        setOpenActiesMenuId(null);
+                        handleOpenPdfVoorSysteem(profiel, 'kort');
+                      }}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                      <span>{t('biedsysteem.korteSysteemkaartPdfKnop')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid={`btn-pdf-systeem-${profiel.id}`}
+                      onClick={() => {
+                        setOpenActiesMenuId(null);
+                        handleOpenPdfVoorSysteem(profiel, 'uitgebreid');
+                      }}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                      <span>{t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid={`btn-kloon-systeem-${profiel.id}`}
+                      onClick={() => {
+                        setOpenActiesMenuId(null);
+                        setKloonNaam(`${profiel.naam} (Kopie)`);
+                        setKloonDoelId((prev) => (prev === profiel.id ? null : profiel.id));
+                      }}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                      <span>{t('biedsysteem.kloonKnop')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid={`btn-exporteer-systeem-${profiel.id}`}
+                      onClick={() => {
+                        setOpenActiesMenuId(null);
+                        handleExporteerVoorId(profiel.id, profiel.naam);
+                      }}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                      <span>{t('biedsysteem.exporteerJsonKnop')}</span>
+                    </button>
+
+                    {!isStandaard && (
+                      <>
+                        <div className="my-1 border-t border-slate-200 dark:border-slate-800" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          data-testid={`btn-hernoem-systeem-${profiel.id}`}
+                          onClick={() => {
+                            setOpenActiesMenuId(null);
+                            setHernoemWaarde(profiel.naam);
+                            setHernoemDoelId((prev) => (prev === profiel.id ? null : profiel.id));
+                          }}
+                          className="w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                          <span>{t('biedsysteem.hernoemKnop')}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          data-testid={`btn-verwijder-systeem-${profiel.id}`}
+                          onClick={() => {
+                            setOpenActiesMenuId(null);
+                            setBevestigVerwijderId(profiel.id);
+                          }}
+                          aria-label={`${t('biedsysteem.verwijderSysteemKnop')} ${profiel.naam}`}
+                          className="w-full px-3 py-2 text-left text-xs text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/60 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                          <span>{t('biedsysteem.verwijderSysteemKnop')}</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Inline hernoemen */}
@@ -1483,7 +1556,7 @@ export function ConventionManagerView({
           )}
         </header>
 
-        {/* Pill-tab navigatie (Biedsystemen vs Voorbeeldsystemen) */}
+        {/* Pill-tab navigatie (Biedsystemen, Conventies, Voorbeeldsystemen) */}
         <nav
           role="tablist"
           aria-label={t('biedsysteem.overzichtTitel')}
@@ -1502,6 +1575,20 @@ export function ConventionManagerView({
             }`}
           >
             {t('biedsysteem.overzichtTitel')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={actieveOverzichtTab === 'conventies'}
+            data-testid="overzicht-tab-conventies"
+            onClick={() => setActieveOverzichtTab('conventies')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              actieveOverzichtTab === 'conventies'
+                ? 'bg-emerald-600 text-white font-semibold'
+                : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
+            }`}
+          >
+            {t('biedsysteem.conventiesTab')}
           </button>
           <button
             type="button"
@@ -1570,8 +1657,14 @@ export function ConventionManagerView({
           />
         )}
 
-        {actieveOverzichtTab === 'voorbeeldsystemen' ? (
-          /* Tab 2: Voorbeeldsystemen inladen */
+        {actieveOverzichtTab === 'conventies' ? (
+          /* Tab 2: Conventiebibliotheek & Bieddefinities */
+          <ConventieBibliotheekView
+            initieleConventieId={initieleConventieId}
+            initieelJsonOpen={initieelConventieJsonOpen}
+          />
+        ) : actieveOverzichtTab === 'voorbeeldsystemen' ? (
+          /* Tab 3: Voorbeeldsystemen inladen */
           <section
             data-testid="sectie-voorbeeldsystemen"
             className="space-y-3 print:hidden"

@@ -74,11 +74,11 @@ describe('Opdracht 157 — Extern Biedsysteem naar Speeltafel & "Terug naar toer
     const geimporteerd = userBiddingSystemStore.importeerSysteemUitJson(bridgeTvJson);
     expect(geimporteerd.id).toBe('bridge-tv-v1-12');
 
-    // Controleer dat zowel de 3 standaardsystemen als het externe systeem een "Kies & Speel"-actieknop in ConventionManagerView hebben
+    // Controleer dat het actieve NZ-systeem de statusbadge Actief (NZ) toont en de overige systemen een "Kies & Speel"-actieknop in ConventionManagerView hebben
     const overzichtHtml = renderToStaticMarkup(
       React.createElement(ConventionManagerView, { initieleWeergave: 'overzicht' })
     );
-    expect(overzichtHtml).toContain('data-testid="btn-kies-en-speel-nbb-biedermeijer-groen"');
+    expect(overzichtHtml).toContain('data-testid="badge-actief-nz-nbb-biedermeijer-groen"');
     expect(overzichtHtml).toContain('data-testid="btn-kies-en-speel-nbb-biedermeijer-blauw"');
     expect(overzichtHtml).toContain('data-testid="btn-kies-en-speel-acol-standaard"');
     expect(overzichtHtml).toContain('data-testid="btn-kies-en-speel-bridge-tv-v1-12"');
