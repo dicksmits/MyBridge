@@ -85,5 +85,11 @@ Status: actief
 Bron: sessie 186
 Besluit: Conform Grondregel B6 en B7 drie fouten in de initiële testopzet van `test/butlerScoring.test.ts` gecorrigeerd: `stelActieveTaalIn` gebruikt in plaats van niet-bestaande export `setTaal`, in test 1 de ongetrimde som `620 + 4*420 - 100 = 2200` (`2200 / 6 -> 370`) gecorrigeerd ten opzichte van rekenfout `1780`, en in test 3 de RRS-frequentieregel gecorrigeerd naar geldige `fr1=4^420^0^50.0^50.0` syntax.
 Reden: de initiële test bevatte een niet-bestaande importnaam, een optelfout in het testcommentaar en een ongeldige `fr0`-kopregel met komma's in plaats van `^`-scheidingstekens.
+
+### TRN-S211-1
+Status: actief
+Bron: sessie 211
+Besluit: Sectie 2 van `test/rrsTournamentDetails.test.ts` is conform Grondregel B6 bewust bijgewerkt naar de Sessie 211-specificatie (geen 24-rijige `rrs-toernooi-overzicht` tabel vóór het spelen, maar onthulling van het enkelvoudige `rrs-advies-paneel` met `rrs-4koloms-biedtabel` na spelen).
+Reden: Sessie 211 vervangt de in Opdracht 181 geïntroduceerde 24-rijige RRS-tabel expliciet door één compact RRS-infoblok met 4-koloms biedverloop.
 <!-- END GENERATED DECISIONS -->
 

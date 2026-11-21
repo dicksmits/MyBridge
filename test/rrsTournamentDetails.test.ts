@@ -104,10 +104,10 @@ comment_FR=Entame du Roi de $.
     });
   });
 
-  describe('2. Spoiler-Vrije Weergave & Detailpaneel in TournamentTraining / TournamentView', () => {
+  describe('2. Spoiler-Vrije Weergave & Detailpaneel in TournamentTraining / TournamentView (Sessie 211)', () => {
     const tournament = parseRrsTournament(rrsContent, { id: 'rrs-ui-181' });
 
-    it('verbergt Max. resultaat (RRS), uitkomst en biedverloop voor ongespeelde borden', () => {
+    it('verbergt het RRS-infoblok volledig voor ongespeelde borden (geen spoilers of dubbele overzichtstabel)', () => {
       const html = renderToStaticMarkup(
         createElement(TournamentTraining, {
           tournament,
@@ -115,20 +115,15 @@ comment_FR=Entame du Roi de $.
         })
       );
 
-      expect(html).toContain('data-testid="rrs-toernooi-overzicht"');
-      expect(html).toContain('Max. resultaat (RRS)');
-      expect(html).toContain('Verborgen tot gespeeld');
-      expect(html).toContain('data-testid="toon-alle-analyses-btn"');
-      expect(html).toContain('Toon alle analyses');
-
-      // Geen spoilers van Bord 1 in het overzicht of detailpaneel zolang niet gespeeld
+      // Geen oude 24-rijige RRS-overzichtstabel of spoilers zolang het bord niet gespeeld is
+      expect(html).not.toContain('data-testid="rrs-toernooi-overzicht"');
       expect(html).not.toContain('data-testid="rrs-advies-paneel"');
       expect(html).not.toContain('♣V');
       expect(html).not.toContain('-430');
-      expect(html).not.toContain('3SA (+1)');
+      expect(html).not.toContain('3SA +1');
     });
 
-    it('ontgrendelt RRS-Advies & Toelichting inclusief Naspelen in Analysetafel zodra het spel gespeeld is', () => {
+    it('ontgrendelt RRS-Advies & Toelichting met 4-koloms biedtabel inclusief Naspelen in Analysetafel zodra het spel gespeeld is', () => {
       const standing = recordBoardResult(
         createInitialTournamentStanding(tournament.numBoards, tournament.id),
         tournament.boards[0],
@@ -144,28 +139,28 @@ comment_FR=Entame du Roi de $.
         })
       );
 
-      // Bord 1 is gespeeld -> detailpaneel is ontgrendeld voor Bord 1
+      // Bord 1 is gespeeld -> RRS-infoblok is ontgrendeld voor Bord 1
       expect(html).toContain('data-testid="rrs-advies-paneel"');
       expect(html).toContain('RRS-Advies &amp; Toelichting');
       expect(html).toContain('Aanbevolen biedverloop');
+      expect(html).toContain('data-testid="rrs-4koloms-biedtabel"');
       expect(html).toContain('1SA');
       expect(html).toContain('2♣');
       expect(html).toContain('2♠');
       expect(html).toContain('3SA');
       expect(html).toContain('Aanbevolen uitkomst');
       expect(html).toContain('♣V');
-      expect(html).toContain('Maximaal resultaat');
+      expect(html).toContain('Waarschijnlijke / verwachte score &amp; contract');
       expect(html).toContain('-430');
       expect(html).toContain('Frans standaardsysteem-advies');
       expect(html).toContain('data-testid="naspelen-analysetafel-btn"');
       expect(html).toContain('Naspelen in Analysetafel');
 
-      // Bord 2 is nog niet gespeeld -> blijft verborgen in de overzichtslijst!
-      expect(html).toContain('Verborgen tot gespeeld');
-      expect(html).not.toContain('4♠ (+1) · -450');
+      // Bord 2 is niet het actieve bord -> geen gegevens van Bord 2 zichtbaar
+      expect(html).not.toContain('-450');
     });
 
-    it('ontgrendelt alle borden in het overzicht wanneer "Toon alle analyses" (studieboek-modus) actief is', () => {
+    it('ontgrendelt het actieve bord in het RRS-infoblok wanneer initialShowAllAnalyses actief is', () => {
       const html = renderToStaticMarkup(
         createElement(TournamentTraining, {
           tournament,
@@ -174,22 +169,20 @@ comment_FR=Entame du Roi de $.
         })
       );
 
-      expect(html).not.toContain('Verborgen tot gespeeld');
-      expect(html).toContain('3SA (+1) · -430');
-      expect(html).toContain('4♠ (+1) · -450');
       expect(html).toContain('data-testid="rrs-advies-paneel"');
+      expect(html).toContain('data-testid="rrs-4koloms-biedtabel"');
+      expect(html).toContain('4♠ +1 (-450)');
       expect(html).toContain('♥A');
     });
 
-    it('rendert het RRS-overzicht ook via TournamentView met behoud van spoilerbeveiliging', () => {
+    it('verbergt het RRS-infoblok bij een ongespeeld bord ook via TournamentView met behoud van spoilerbeveiliging', () => {
       const html = renderToStaticMarkup(
         createElement<TournamentViewProps>(TournamentView, {
           tournament,
         })
       );
 
-      expect(html).toContain('data-testid="rrs-toernooi-overzicht"');
-      expect(html).toContain('Verborgen tot gespeeld');
+      expect(html).toContain('data-testid="bord-stepper-balk"');
       expect(html).not.toContain('data-testid="rrs-advies-paneel"');
     });
   });

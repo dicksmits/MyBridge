@@ -149,18 +149,24 @@ export function bepaalEducatiefCommentaarVoorTaal(
 }
 
 /**
- * Formatteert een PBN/RRS contract- of bodtoken naar Nederlandse notatie met kaartsymbolen (♠, ♥, ♦, ♣, SA).
+ * Formatteert een PBN/RRS contract- of bodtoken naar gelokaliseerde notatie (NL: SA/Pas, EN: NT/Pass, FR: SA/Passe) met kaartsymbolen (♠, ♥, ♦, ♣).
  */
-export function formatRrsContractNl(contract?: string): string {
+export function formatRrsContractVoorTaal(
+  contract?: string,
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string {
   if (!contract) return '';
   const clean = contract.trim().toUpperCase();
-  if (clean === 'PASS' || clean === 'P' || clean === 'PAS') return 'Pas';
+  if (clean === 'PASS' || clean === 'P' || clean === 'PAS' || clean === 'PASSE') {
+    return taal === 'en' ? 'Pass' : taal === 'fr' ? 'Passe' : 'Pas';
+  }
   if (clean === 'X' || clean === 'XX') return clean;
 
+  const ntLabel = taal === 'en' ? 'NT' : 'SA';
   const m = /^([1-7])(NT|SA|N|S|H|D|C|♠|♥|♦|♣)(X{0,2})$/.exec(clean);
   if (!m) {
     return contract
-      .replace(/NT/gi, 'SA')
+      .replace(/NT|SA/gi, ntLabel)
       .replace(/([1-7])S/g, '$1♠')
       .replace(/([1-7])H/g, '$1♥')
       .replace(/([1-7])D/g, '$1♦')
@@ -169,7 +175,7 @@ export function formatRrsContractNl(contract?: string): string {
   const [, niv, strain, dbl] = m;
   const suitSym =
     strain === 'NT' || strain === 'SA' || strain === 'N'
-      ? 'SA'
+      ? ntLabel
       : strain === 'S' || strain === '♠'
       ? '♠'
       : strain === 'H' || strain === '♥'
@@ -181,17 +187,69 @@ export function formatRrsContractNl(contract?: string): string {
 }
 
 /**
- * Formatteert een RRS-biedreeks naar Nederlandse tokens met ♠, ♥, ♦, ♣ en SA.
+ * Formatteert een PBN/RRS contract- of bodtoken naar Nederlandse notatie met kaartsymbolen (♠, ♥, ♦, ♣, SA).
  */
-export function formatRrsBiddingTokensNl(bids?: readonly string[]): string[] {
-  if (!bids || bids.length === 0) return [];
-  return bids.map((b) => formatRrsContractNl(b));
+export function formatRrsContractNl(contract?: string): string {
+  return formatRrsContractVoorTaal(contract, 'nl');
 }
 
 /**
- * Formatteert een RRS uitkomstkaart (bijv. CQ, HA, SK, DJ, HT) naar Nederlandse notatie (♣V, ♥A, ♠H, ♦B, ♥10).
+ * Formatteert een RRS-biedreeks naar gelokaliseerde tokens.
  */
-export function formatRrsLeadNl(leadCode?: string): string {
+export function formatRrsBiddingTokensVoorTaal(
+  bids?: readonly string[],
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string[] {
+  if (!bids || bids.length === 0) return [];
+  return bids.map((b) => formatRrsContractVoorTaal(b, taal));
+}
+
+/**
+ * Formatteert een RRS-biedreeks naar Nederlandse tokens met ♠, ♥, ♦, ♣ en SA.
+ */
+export function formatRrsBiddingTokensNl(bids?: readonly string[]): string[] {
+  return formatRrsBiddingTokensVoorTaal(bids, 'nl');
+}
+
+/**
+ * Bouwt een klassieke 4-koloms bridge-biedtabel ([N, E, S, W]) met '—' voor lege posities vóór de gever.
+ */
+export function bouwVierKolomsBiedTabel(
+  bids?: readonly string[],
+  dealer: 'N' | 'E' | 'S' | 'W' = 'N',
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string[][] {
+  if (!bids || bids.length === 0) return [];
+  const dealerOffset = dealer === 'N' ? 0 : dealer === 'E' ? 1 : dealer === 'S' ? 2 : 3;
+  const cells: string[] = [];
+  for (let i = 0; i < dealerOffset; i++) {
+    cells.push('—');
+  }
+  for (const bid of bids) {
+    cells.push(formatRrsContractVoorTaal(bid, taal));
+  }
+  const rows: string[][] = [];
+  for (let i = 0; i < cells.length; i += 4) {
+    rows.push([
+      cells[i] ?? '',
+      cells[i + 1] ?? '',
+      cells[i + 2] ?? '',
+      cells[i + 3] ?? '',
+    ]);
+  }
+  return rows;
+}
+
+/**
+ * Formatteert een RRS uitkomstkaart (bijv. CQ, HA, SK, DJ, HT) naar gelokaliseerde notatie:
+ * - NL: A, H, V, B, 10
+ * - EN: A, K, Q, J, 10
+ * - FR: A, R, D, V, 10
+ */
+export function formatRrsLeadVoorTaal(
+  leadCode?: string,
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string {
   if (!leadCode) return '-';
   const raw = leadCode.trim().toUpperCase();
   if (!raw) return '-';
@@ -219,7 +277,7 @@ export function formatRrsLeadNl(leadCode?: string): string {
       ? '♣'
       : suitChar;
 
-  const rankMap: Readonly<Record<string, string>> = {
+  const rankMapNl: Readonly<Record<string, string>> = {
     A: 'A',
     K: 'H',
     R: 'H',
@@ -230,8 +288,38 @@ export function formatRrsLeadNl(leadCode?: string): string {
     T: '10',
     '10': '10',
   };
-  const rankNl = rankMap[rankPart] ?? rankPart;
-  return `${suitSym}${rankNl}`;
+  const rankMapEn: Readonly<Record<string, string>> = {
+    A: 'A',
+    K: 'K',
+    R: 'K',
+    Q: 'Q',
+    D: 'Q',
+    J: 'J',
+    B: 'J',
+    T: '10',
+    '10': '10',
+  };
+  const rankMapFr: Readonly<Record<string, string>> = {
+    A: 'A',
+    K: 'R',
+    R: 'R',
+    Q: 'D',
+    D: 'D',
+    J: 'V',
+    B: 'V',
+    T: '10',
+    '10': '10',
+  };
+  const map = taal === 'en' ? rankMapEn : taal === 'fr' ? rankMapFr : rankMapNl;
+  const rankFormatted = map[rankPart] ?? rankPart;
+  return `${suitSym}${rankFormatted}`;
+}
+
+/**
+ * Formatteert een RRS uitkomstkaart (bijv. CQ, HA, SK, DJ, HT) naar Nederlandse notatie (♣V, ♥A, ♠H, ♦B, ♥10).
+ */
+export function formatRrsLeadNl(leadCode?: string): string {
+  return formatRrsLeadVoorTaal(leadCode, 'nl');
 }
 
 /**

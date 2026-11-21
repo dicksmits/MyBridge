@@ -777,6 +777,18 @@ Status: actief
 Bron: sessie 210
 Besluit: De subtiele resetknop (`data-testid="reset-spelnummer-btn"`) in `SpelKwetsbaarheidBadge` wordt uitsluitend getoond bij `boardNumber > 1` buiten toernooimodus, met volledige NL/EN/FR tooltips (`speeltafel.resetSpelNummerTooltip`).
 Reden: houdt de speeltafel op Spel 1 en tijdens toernooien rustig en biedt vanaf Spel 2 een onopvallende terugkeer naar Spel 1.
+
+### UI-S211-1
+Status: actief
+Bron: sessie 211
+Besluit: Modus-keuze en telmethode staan in `TournamentView` samen op één horizontale regel (`data-testid="toernooi-compacte-bovenbalk"`), waarbij `TournamentTraining` `hideTopScoringBar` ondersteunt.
+Reden: bespaart verticale ruimte terwijl losse componenttests van `TournamentTraining` blijven werken.
+
+### UI-S211-2
+Status: actief
+Bron: sessie 211
+Besluit: Het RRS-infoblok (`data-testid="rrs-advies-paneel"`) wordt alleen getoond bij `isRrsTournament && isCurrentBoardRevealed` (en nooit bij `tournament.sourceFormat === 'pbn'`), en vervangt zowel de oude 24-rijige RRS-tabel als het losse commentaarblok in kolom 3 bij `.rrs`-toernooien.
+Reden: voorkomt spoilers, sluit PBN-bestanden uit van het RRS-blok en elimineert dubbele weergave van commentaar.
 <!-- END GENERATED DECISIONS -->
 
 
