@@ -615,6 +615,36 @@ Status: actief
 Bron: sessie 196
 Besluit: De wederzijdse koppeling tussen `alleenZwakkeTweeHoog` en de uitbreidingen (`inclusiefSterkeSA`, `inclusiefSemiforcingLaag`) zit centraal in `wisselFamilieOptieInProfiel` via `pasMulti2dSubOptieKoppelingToe`.
 Reden: Zowel de UI-selects in `ConventionManagerView` als directe engine-calls gedragen zich daardoor identiek zonder gedupliceerde state-logica.
+
+### UI-S203-1
+Status: actief
+Bron: sessie 203
+Besluit: Backup & Restore verplaatst van `ConventionManagerView` naar `PlayerPreferencesModal`.
+Reden: profielbeheer hoort bij app-brede voorkeuren.
+
+### UI-S203-2
+Status: actief
+Bron: sessie 203
+Besluit: Overzicht gesplitst in pill-tabs `Biedsystemen` en `Voorbeeldsystemen` en secties `Eigen & Geïmporteerde systemen` (boven) vs. `Standaardsystemen` (onder).
+Reden: snellere toegang en rustigere hiërarchie.
+
+### UI-S203-3
+Status: actief
+Bron: sessie 203
+Besluit: `Eigen` vs. `Geïmporteerd` afgeleid uit profiel-ID (`gebruiker-` vs. `import-`/voorbeeld/extern) en `bronSysteemId` zonder JSON-schemawijziging.
+Reden: compatibiliteit met bestaande opgeslagen systemen.
+
+### UI-S203-4
+Status: actief
+Bron: sessie 203
+Besluit: Bestaande tests bijgewerkt per Grondregel B6 voor verplaatste UI (`test/persistentStorage.test.ts` #4 verplaatst naar `PlayerPreferencesModal`; `test/examplesRegistry.test.ts` en `test/precisionSystem.test.ts` gebruiken `initieleOverzichtTab: 'voorbeeldsystemen'`).
+Reden: geteste UI verhuisde bewust naar Voorkeuren en Tab 2.
+
+### UI-S203-5
+Status: actief
+Bron: sessie 203
+Besluit: Rechterbovenhoek met NZ/OW-systeemnamen en herhaalde `1SA-bereik · Hoge kleuren`-omschrijving verwijderd uit `SysteemkaartPdfView` en legacy printweergave.
+Reden: systeemkaart-PDF beschrijft één systeem zonder ruis of dubbele samenvatting.
 <!-- END GENERATED DECISIONS -->
 
 

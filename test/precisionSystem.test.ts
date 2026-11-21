@@ -503,9 +503,12 @@ describe('Opdracht 175 — Voorbeeldsysteem "Modern Standard Precision" (Sterke 
     expect(pdfUitgebreidHtml).toContain('EN');
     expect(pdfUitgebreidHtml).toContain('FR');
 
-    // Overzicht in ConventionManagerView bevat directe voorbeeldlader voor Modern Standard Precision
+    // Overzicht (Tab 2: Voorbeeldsystemen) in ConventionManagerView bevat directe voorbeeldlader voor Modern Standard Precision
     const overzichtHtml = renderToStaticMarkup(
-      createElement(ConventionManagerView, { initieleWeergave: 'overzicht' })
+      createElement(ConventionManagerView, {
+        initieleWeergave: 'overzicht',
+        initieleOverzichtTab: 'voorbeeldsystemen',
+      })
     );
     expect(overzichtHtml).toContain('data-testid="btn-laad-voorbeeld-precision"');
     expect(overzichtHtml).toContain('Modern Standard Precision');

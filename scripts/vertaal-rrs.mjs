@@ -191,9 +191,10 @@ async function processRrsFile(filePath, { force = false } = {}) {
   const rawContent = fs.readFileSync(filePath, 'utf8');
   const lines = rawContent.split(/\r?\n/);
 
-  // Controleer of het bestand vůbec spellen bevat
-  if (/^Pairs=0$/m.test(rawContent)) {
-    console.log(`⏭️  ${path.basename(filePath)}: leeg toernooi (Pairs=0), overgeslagen.`);
+  // Controleer of het bestand minstens één geldige kaartverdeling (deal=) bevat
+  const hasValidDeal = /^deal=[NESW]:.*[AKQJT2-9]/im.test(rawContent);
+  if (!hasValidDeal) {
+    console.log(`⏭️  ${path.basename(filePath)}: geen geldige kaartverdelingen gevonden, overgeslagen.`);
     return;
   }
 

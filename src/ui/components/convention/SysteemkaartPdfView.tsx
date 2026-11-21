@@ -43,8 +43,6 @@ function renderTekstMetKleurSymbolen(tekst: string): ReactElement {
 
 export function SysteemkaartPdfView({
   profiel,
-  systeemNaamNZ,
-  systeemNaamOW,
   initieleVariant = 'uitgebreid',
   variant: gecontroleerdeVariant,
   onVariantWissel,
@@ -67,8 +65,6 @@ export function SysteemkaartPdfView({
 
   const pdf = bouwSysteemkaartPdfData(profiel, {
     taal,
-    systeemNaamNZ,
-    systeemNaamOW,
   });
 
   return (
@@ -149,7 +145,7 @@ export function SysteemkaartPdfView({
       </div>
 
       {/* A4 Kopblok */}
-      <header className="border-b-2 border-slate-900 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <header className="border-b-2 border-slate-900 pb-3">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
             {t('systeemkaart.pdfTitel')} ·{' '}
@@ -165,22 +161,6 @@ export function SysteemkaartPdfView({
               {renderTekstMetKleurSymbolen(pdf.beschrijving)}
             </p>
           )}
-        </div>
-        <div className="text-xs text-slate-700 space-y-0.5 tabular-nums sm:text-right">
-          {pdf.systeemNaamNZ && (
-            <div>
-              <strong>{t('biedsysteem.onsSysteemNZ')}:</strong> {pdf.systeemNaamNZ}
-            </div>
-          )}
-          {pdf.systeemNaamOW && (
-            <div>
-              <strong>{t('biedsysteem.tegenpartijOW')}:</strong> {pdf.systeemNaamOW}
-            </div>
-          )}
-          <div>
-            <strong>{t('biedsysteem.saBereik')}:</strong> {pdf.karakteristiek.saBereik} ·{' '}
-            <strong>{t('biedsysteem.hogeKleuren')}:</strong> {pdf.karakteristiek.hogeKleuren}
-          </div>
         </div>
       </header>
 

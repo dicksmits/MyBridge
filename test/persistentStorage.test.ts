@@ -22,6 +22,7 @@ import {
   userBiddingSystemStore,
 } from '../src/storage/userBiddingSystemStore';
 import {
+  DEFAULT_PREFERENCES,
   getStoredPreferences,
   savePreferences,
 } from '../src/utils/playerPreferences';
@@ -35,6 +36,7 @@ import {
 } from '../src/engine/biddingEngine';
 import { haalActieveTaalOp, stelActieveTaalIn } from '../src/i18n';
 import { ConventionManagerView } from '../src/ui/components/ConventionManagerView';
+import { PlayerPreferencesModal } from '../src/ui/components/PlayerPreferencesModal';
 
 function maakMemoryLocalStorage(): Storage {
   let opslag: Record<string, string> = {};
@@ -314,9 +316,19 @@ describe('Opdracht 156 — Browser- en Platform-Agnostische Profiel- & Voorkeure
     expect(userBiddingSystemStore.haalSysteemOp('bridge-tv-v1-12')).toBeDefined();
   });
 
-  it('4. rendert in ConventionManagerView de universele acties voor Volledig profiel exporteren en herstellen', () => {
-    const html = renderToStaticMarkup(
+  it('4. rendert in PlayerPreferencesModal (en niet langer in ConventionManagerView) de acties voor Backup & Restore', () => {
+    const overviewHtml = renderToStaticMarkup(
       React.createElement(ConventionManagerView, { initieleWeergave: 'overzicht' })
+    );
+    expect(overviewHtml).not.toContain('data-testid="btn-exporteer-volledig-profiel"');
+    expect(overviewHtml).not.toContain('data-testid="btn-herstel-volledig-profiel"');
+
+    const html = renderToStaticMarkup(
+      React.createElement(PlayerPreferencesModal, {
+        preferences: DEFAULT_PREFERENCES,
+        onSave: () => {},
+        onClose: () => {},
+      })
     );
     expect(html).toContain('data-testid="btn-exporteer-volledig-profiel"');
     expect(html).toContain('data-testid="btn-herstel-volledig-profiel"');

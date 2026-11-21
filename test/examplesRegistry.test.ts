@@ -110,9 +110,17 @@ describe('Opdracht 176 — Examples Registry (HTTPS / Bundled)', () => {
     const { TournamentView } = await import('../src/ui/TournamentView');
     const { HandComposer } = await import('../src/ui/components/HandComposer');
 
-    // 1. ConventionManagerView
-    const conventionHtml = renderToStaticMarkup(
+    // 1. ConventionManagerView (Tab 2: Voorbeeldsystemen)
+    const defaultConventionHtml = renderToStaticMarkup(
       createElement(ConventionManagerView, { initieleWeergave: 'overzicht' })
+    );
+    expect(defaultConventionHtml).toContain('data-testid="overzicht-tab-voorbeeldsystemen"');
+
+    const conventionHtml = renderToStaticMarkup(
+      createElement(ConventionManagerView, {
+        initieleWeergave: 'overzicht',
+        initieleOverzichtTab: 'voorbeeldsystemen',
+      })
     );
     expect(conventionHtml).toContain('data-testid="sectie-voorbeeldsystemen"');
     expect(conventionHtml).toContain('Voorbeeldsystemen inladen');

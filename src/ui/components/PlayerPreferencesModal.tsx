@@ -1,5 +1,5 @@
-import { useState, type ReactElement } from 'react';
-import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search, Radio, Sun, Moon, Monitor, Terminal } from 'lucide-react';
+import { useState, useRef, type ReactElement, type ChangeEvent } from 'react';
+import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search, Radio, Sun, Moon, Monitor, Terminal, Database, Download, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import {
   isDevBiddingTraceEnabled,
   setDevBiddingTraceEnabled,
@@ -26,6 +26,11 @@ import {
 } from '../../utils/cardAssets';
 import { Kleur, Rang } from '../../types/cards';
 import { useTranslation } from '../../i18n';
+import {
+  exporteerVolledigProfielNaarJson,
+  herstelVolledigProfielUitJson,
+  type ProfielHerstelModus,
+} from '../../stores/userPreferencesStore';
 
 export interface PlayerPreferencesModalProps {
   preferences?: PlayerPreferences;
@@ -73,6 +78,79 @@ export function PlayerPreferencesModal({
   const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() =>
     isDevBiddingTraceEnabled()
   );
+  const profielFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [herstelModus, setHerstelModus] = useState<ProfielHerstelModus>('samenvoegen');
+  const [backupMelding, setBackupMelding] = useState<string | null>(null);
+  const [backupFout, setBackupFout] = useState<string | null>(null);
+
+  const handleExporteerVolledigProfiel = () => {
+    try {
+      const jsonStr = exporteerVolledigProfielNaarJson();
+      if (
+        typeof window !== 'undefined' &&
+        typeof Blob !== 'undefined' &&
+        typeof URL.createObjectURL === 'function'
+      ) {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'mybridge-profiel.json';
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+      setBackupFout(null);
+      setBackupMelding(t('biedsysteem.profielGeexporteerdMelding'));
+    } catch (err) {
+      setBackupMelding(null);
+      setBackupFout(err instanceof Error ? err.message : 'Profiel exporteren mislukt.');
+    }
+  };
+
+  const handleHerstelVolledigProfielBestand = (e: ChangeEvent<HTMLInputElement>) => {
+    const bestand = e.target.files?.[0];
+    e.target.value = '';
+    if (!bestand) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const inhoud = typeof reader.result === 'string' ? reader.result : '';
+      void herstelVolledigProfielUitJson(inhoud, herstelModus)
+        .then((hersteld) => {
+          const p = hersteld.voorkeuren;
+          setSorteervolgorde(p.sorteervolgorde);
+          setKleurVolgorde(p.kleurVolgorde ?? 'shrk');
+          setKaartRichting(p.kaartRichting ?? 'hoog_naar_laag');
+          setTaal(p.taal);
+          setKaartSet(p.kaartSet ?? 'set1-2color');
+          setKaartRug(p.kaartRug ?? 'blauw_grijs');
+          setSlagDelayModus(p.slagDelayModus ?? 'automatisch');
+          setInspectieModus(p.inspectieModus ?? 'off');
+          setSignalSystem(p.signalSystem ?? 'STANDARD_HIGH_LOW');
+          setWedstrijdregels(Boolean(p.wedstrijdregels));
+          setTheme(p.theme ?? 'system');
+          onSave(p);
+          setBackupFout(null);
+          setBackupMelding(
+            t('biedsysteem.profielHersteldMelding', {
+              aantal: hersteld.systemen.length,
+              modus:
+                herstelModus === 'overschrijven'
+                  ? 'huidige systemen vervangen'
+                  : 'toegevoegd aan huidige systemen',
+            })
+          );
+        })
+        .catch((err: unknown) => {
+          setBackupMelding(null);
+          setBackupFout(
+            err instanceof Error
+              ? err.message
+              : 'Ongeldig JSON-bestand bij herstellen van profiel.'
+          );
+        });
+    };
+    reader.readAsText(bestand);
+  };
 
   const handleSave = () => {
     setDevBiddingTraceEnabled(devTraceEnabled);
@@ -839,6 +917,108 @@ export function PlayerPreferencesModal({
               </button>
             </div>
           </div>
+
+          {/* Sectie 9: Backup & Herstel (mybridge-profiel.json) */}
+          <section
+            data-testid="sectie-profiel-backup"
+            className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800"
+          >
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              {t('biedsysteem.profielBackupTitel')} (mybridge-profiel.json)
+            </label>
+
+            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-3.5 space-y-3">
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                {t('biedsysteem.profielBackupUitleg')}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="btn-exporteer-volledig-profiel"
+                  onClick={handleExporteerVolledigProfiel}
+                  className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  {t('biedsysteem.exporteerVolledigProfielKnop')}
+                </button>
+
+                <select
+                  data-testid="select-herstel-modus"
+                  aria-label="Herstelmodus bij terugzetten van backup"
+                  value={herstelModus}
+                  onChange={(e) =>
+                    setHerstelModus(
+                      e.target.value === 'overschrijven' ? 'overschrijven' : 'samenvoegen'
+                    )
+                  }
+                  className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                >
+                  <option value="samenvoegen">{t('biedsysteem.herstelModusSamenvoegen')}</option>
+                  <option value="overschrijven">{t('biedsysteem.herstelModusOverschrijven')}</option>
+                </select>
+
+                <input
+                  ref={profielFileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleHerstelVolledigProfielBestand}
+                  className="hidden"
+                  data-testid="input-herstel-volledig-profiel"
+                />
+                <button
+                  type="button"
+                  data-testid="btn-herstel-volledig-profiel"
+                  onClick={() => profielFileInputRef.current?.click()}
+                  className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {t('biedsysteem.herstelVolledigProfielKnop')}
+                </button>
+              </div>
+
+              {backupFout && (
+                <div
+                  role="alert"
+                  className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-700/60 text-red-800 dark:text-red-200 text-xs flex items-center justify-between gap-2"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    {backupFout}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBackupFout(null)}
+                    className="cursor-pointer"
+                    aria-label={t('algemeen.sluiten')}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {backupMelding && (
+                <div
+                  data-testid="backup-actie-melding"
+                  className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between gap-2"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    {backupMelding}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBackupMelding(null)}
+                    className="cursor-pointer"
+                    aria-label={t('algemeen.sluiten')}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
 
         {/* Footer */}
