@@ -8,7 +8,7 @@ import { StartHub } from './ui/components/StartHub';
 import { AnalyseAndComposerView, type AnalyseSubTab } from './ui/components/AnalyseAndComposerView';
 import { PlayerPreferencesModal } from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
-import { BookOpen, Award, CheckCircle, ChevronLeft } from 'lucide-react';
+import { BookOpen, CheckCircle, ChevronLeft } from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
 import type { SpelState } from './types/pbn';
 import {
@@ -28,6 +28,7 @@ import { addCompletedGame, setActiveGameId, useGameHistory } from './store/gameH
 import {
   I18nProvider,
   useTranslation,
+  haalActieveTaalOp,
   type OndersteundeTaal,
 } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
@@ -74,6 +75,102 @@ function I18nPreferencesSync(): null {
   }, [setTaal]);
 
   return null;
+}
+
+function OverMyBridgeView(): ReactElement {
+  const { t } = useTranslation();
+
+  const sterkePunten = [
+    {
+      titel: t('overScherm.punt1Titel'),
+      tekst: t('overScherm.punt1Tekst'),
+    },
+    {
+      titel: t('overScherm.punt2Titel'),
+      tekst: t('overScherm.punt2Tekst'),
+    },
+    {
+      titel: t('overScherm.punt3Titel'),
+      tekst: t('overScherm.punt3Tekst'),
+    },
+    {
+      titel: t('overScherm.punt4Titel'),
+      tekst: t('overScherm.punt4Tekst'),
+    },
+  ];
+
+  return (
+    <div
+      data-testid="over-mybridge-container"
+      className="max-w-3xl mx-auto space-y-6"
+    >
+      <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            {t('overScherm.titel')}
+          </h2>
+        </div>
+
+        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          {t('overScherm.introductie')}
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          {sterkePunten.map((punt, idx) => (
+            <div
+              key={idx}
+              className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1.5"
+            >
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span>{punt.titel}</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {punt.tekst}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/30 space-y-1.5">
+          <div className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+            {t('overScherm.precisionTitel')}
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {t('overScherm.precisionTekst')}
+          </p>
+        </div>
+      </div>
+
+      <CreditsSection />
+    </div>
+  );
+}
+
+function AppFooterContent(): ReactElement {
+  const { t } = useTranslation();
+
+  return (
+    <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-6 text-xs text-slate-500 dark:text-slate-400 transition-colors">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span>MyBridge</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono text-slate-400">
+            <span className="text-slate-900 dark:text-slate-100">♠</span>{' '}
+            <span className="text-red-600 dark:text-red-400">♥</span>{' '}
+            <span className="text-red-600 dark:text-red-400">♦</span>{' '}
+            <span className="text-slate-900 dark:text-slate-100">♣</span>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <span>{t('overScherm.footerSubtitel')}</span>
+          <KofiSupportLink compact />
+        </div>
+      </div>
+    </footer>
+  );
 }
 
 export interface AppProps {
@@ -293,7 +390,10 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
     }[actueleSpelState.dealer ?? 'N'];
   }, [actueleSpelState.dealer]);
 
-  const initieleAppTaal = naOndersteundeTaal(getStoredPreferences().taal);
+  const opgeslagenTaal = getStoredPreferences().taal;
+  const initieleAppTaal = naOndersteundeTaal(
+    opgeslagenTaal !== 'nl' ? opgeslagenTaal : haalActieveTaalOp()
+  );
 
   return (
     <I18nProvider initieleTaal={initieleAppTaal}>
@@ -498,122 +598,11 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
             </div>
           )}
 
-          {/* Secundair: Over & Spelregels */}
-          {actieveTab === 'over' && (
-            <div className="max-w-3xl mx-auto space-y-6">
-              <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
-                  <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                    WBF Laws of Duplicate Bridge 2017 &amp; Architectuur
-                  </h2>
-                </div>
-
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>MyBridge</strong> is gebouwd met een strikte scheiding tussen
-                  een 100% pure TypeScript engine en een moderne React frontend. Alle
-                  berekeningen, schudprocedures, en toernooischema&apos;s zijn wiskundig
-                  gegrondvest in de officiële internationale bridge-reglementen.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>WBF Law 2 &amp; 6E4</span>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      16-board duplicate cyclus voor gever &amp; kwetsbaarheid. Fisher-Yates CSPRNG
-                      shuffle met volledige audit trail (BigDeal v2.0 compliant).
-                    </p>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>WBF Law 44 &amp; DDS</span>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Slagenspel en strikte bekentoets. Double Dummy Solver met alpha-beta
-                      pruning voor optimaal tegenspel en contractevaluatie.
-                    </p>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>WBF Law 78A &amp; 78B</span>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Matchpoint scoring per bord (2 MP verslagen, 1 MP gelijk), frequentiestaten
-                      en officiële WBF 24-drempel IMP-schaal.
-                    </p>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>WBF Law 80 &amp; Bewegingen</span>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Berger-tabellen (Round Robin), Zwitsers systeem (VP-indeling),
-                      Mitchell- en Howell-bewegingsschema&apos;s met end-to-end orkestratie.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/30 space-y-2">
-                  <div className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
-                    Voorbeeldsysteem &quot;Modern Standard Precision&quot; (Sterke 1♣) — Attributie C.C. Wei (1969)
-                  </div>
-                  <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <p>
-                      <strong className="text-slate-800 dark:text-slate-100">NL:</strong>{' '}
-                      Geïnspireerd op het Precision Club-systeem bedacht door <strong>C.C. Wei (1969)</strong>. Zelfstandige moderne standaardimplementatie voor educatief en recreatief gebruik in MyBridge.
-                    </p>
-                    <p>
-                      <strong className="text-slate-800 dark:text-slate-100">EN:</strong>{' '}
-                      Inspired by the Precision Club system invented by <strong>C.C. Wei (1969)</strong>. Independent modern standard implementation for educational and recreational use in MyBridge.
-                    </p>
-                    <p>
-                      <strong className="text-slate-800 dark:text-slate-100">FR:</strong>{' '}
-                      Inspiré du système Trèfle Précision conçu par <strong>C.C. Wei (1969)</strong>. Implémentation standard moderne et indépendante à usage éducatif et récréatif dans MyBridge.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                  <span>Status: Engine gereed (1129 tests groen)</span>
-                  <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                    <Award className="w-4 h-4" />
-                    Gecertificeerde spelregelmotoren
-                  </span>
-                </div>
-              </div>
-
-              <CreditsSection />
-            </div>
-          )}
+          {/* Secundair: Over MyBridge & Credits */}
+          {actieveTab === 'over' && <OverMyBridgeView />}
         </main>
 
-        <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-6 text-xs text-slate-500 dark:text-slate-400 transition-colors">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span>MyBridge Engine &amp; Platform</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono text-slate-400">
-                <span className="text-slate-900 dark:text-slate-100">♠</span>{' '}
-                <span className="text-red-600 dark:text-red-400">♥</span>{' '}
-                <span className="text-red-600 dark:text-red-400">♦</span>{' '}
-                <span className="text-slate-900 dark:text-slate-100">♣</span>
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <span>Laws of Duplicate Bridge 2017 compliant</span>
-              <KofiSupportLink compact />
-            </div>
-          </div>
-        </footer>
+        <AppFooterContent />
       </div>
     </I18nProvider>
   );

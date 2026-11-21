@@ -144,6 +144,7 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
 
   it('2. toont in de Start-Hub 3 duidelijke keuzekaarten en opent na afloop van een spel via "Bekijk biedverloop & analyse" direct de Bidding Inspector met het gespeelde spel voorgeladen', () => {
     // 2a. Start-Hub keuzekaarten
+    userPreferencesStore.werkVoorkeurenBij({ inspectieModus: 'developer' });
     const startHubHtml = renderToStaticMarkup(
       React.createElement(StartHub, {
         onStartVrijSpel: () => {},
@@ -158,7 +159,7 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(startHubHtml).toContain('Vrij Spel / Oefenen');
 
     expect(startHubHtml).toContain('data-testid="start-hub-toernooi-btn"');
-    expect(startHubHtml).toContain('Individueel Toernooi / Competitie');
+    expect(startHubHtml).toContain('Toernooien &amp; Competitie');
 
     expect(startHubHtml).toContain('data-testid="start-hub-verder-btn"');
 

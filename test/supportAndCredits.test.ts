@@ -47,7 +47,7 @@ describe('Opdracht 182 — Bescheiden Ko-fi Steunknop & Credits/Bronvermeldingen
         createElement(KofiSupportLink)
       )
     );
-    expect(htmlFr).toContain('Soutenir ce projet (Ko-fi)');
+    expect(htmlFr).toContain('Soutenir ce projet passion (Ko-fi)');
     expect(htmlFr).toContain('rel="noopener noreferrer"');
   });
 

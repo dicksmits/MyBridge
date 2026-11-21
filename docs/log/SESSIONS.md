@@ -226,5 +226,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 206 | Meertalige UI (NL / EN / FR) voor algemene header en Voorkeuren-scherm | ui | 4 | – |
 | 207 | Opschoning en verbetering van de Speeltafel & Bidding Box (NL / EN / FR) | ui | 7 | – |
 | 208 | Herontwerp Analyse & Handwerkplaats, PBN-Editor en DDS Par-resultaat (NL / EN / FR) | ui | 6 | – |
+| 209 | Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credits" (NL / EN / FR) | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

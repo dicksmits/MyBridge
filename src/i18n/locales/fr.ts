@@ -388,14 +388,18 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bekijkAnalyseSr: 'Voir l\'analyse',
   },
   steunEnCredits: {
-    kofiKnopTekst: 'Soutenir ce projet (Ko-fi)',
-    kofiBeschrijving: 'MyBridge est un projet indépendant et sans publicité. Si l’application vous est utile, un petit soutien est toujours le bienvenu.',
+    kofiKnopTekst: 'Soutenir ce projet passion (Ko-fi)',
+    kofiBeschrijving:
+      'MyBridge est un projet personnel et sans publicité, réalisé par un passionné de bridge. Vous trouvez l\'application utile ? Une petite contribution est très appréciée.',
     creditsTitel: 'Crédits & Sources',
     ccWeiNaam: 'C.C. Wei',
     ccWeiRol: 'Créateur du système d’enchères Précision (1969), source d’inspiration du système d’exemple Modern Standard Precision.',
     koVijnNaam: 'Ko Vijn',
     koVijnRol: 'Concepteur du format de tournoi .rrs et compilateur des archives de tournois RRS/PBN (Roy René / Bridge+).',
-    overEnCreditsKnop: 'À propos & Crédits',
+    dickSmitsNaam: 'Développement & Conception - Dick Smits',
+    dickSmitsRol:
+      'MyBridge a été conçu et développé comme un projet personnel par passion pour le bridge — pour tous ceux qui souhaitent s\'entraîner à leur rythme, jouer des tournois et approfondir leurs enchères et leur jeu de la carte.',
+    overEnCreditsKnop: 'À propos de MyBridge & Crédits',
   },
   biddingTrace: {
     paneelTitel: 'Trace Moteur d’Enchères',
@@ -907,5 +911,57 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     opslaan: 'Enregistrer',
     klembordFallback:
       'Copie automatique bloquée par le navigateur — sélectionnez et copiez manuellement :',
+  },
+  startHub: {
+    welkomTitel: 'Bienvenue sur MyBridge',
+    welkomSubtitel:
+      'Votre table de bridge personnelle pour vous entraîner, jouer des tournois et analyser chaque donne.',
+    welkomToelichting:
+      'Choisissez comment commencer ci-dessous : lancez directement une donne libre avec votre système d\'enchères, participez à un tournoi complet ou reprenez votre dernière donne.',
+    actiefBiedsysteemLabel: 'Système d\'enchères actif :',
+    wedstrijdregelsLabel: 'Règles de compétition :',
+    wedstrijdregelsAan: 'Activées (Mode officiel)',
+    wedstrijdregelsUit: 'Désactivées (avec Indices & Annuler)',
+    kaart1Titel: 'Donne libre / Entraînement',
+    kaart1Tekst:
+      'Jouez directement à la table une donne aléatoire selon le système d\'enchères que vous avez choisi ({systeem}).',
+    kaart1Knop: 'Jouer directement à la table',
+    kaart2Titel: 'Tournois & Compétition',
+    kaart2Tekst:
+      'Jouez des séances sur plusieurs tours et des schémas de tournoi (Mitchell, Howell, Simultané) avec score duplicate (MP/IMP) et feuilles de route.',
+    kaart2Knop: 'Tournois & Compétition',
+    kaart3Titel: 'Reprendre votre partie',
+    kaart3TekstLopend:
+      'Une donne est en cours à la table de jeu. Retournez-y directement pour continuer.',
+    kaart3TekstLaatste:
+      'Consultez votre dernière donne terminée ({contract}) ou parcourez l\'historique de vos donnes.',
+    kaart3TekstStandaard:
+      'Reprenez là où vous vous êtes arrêté ou consultez vos donnes précédentes dans l\'historique.',
+    hervatSpelKnop: 'Reprendre la donne en cours',
+    geschiedenisKnop: 'Historique des donnes ({count})',
+    bekijkInInspectorKnop: 'Examiner {contract} dans l\'Inspector',
+    openInspectorKnop: 'Open Bidding Inspector',
+  },
+  overScherm: {
+    titel: 'À propos de MyBridge & Crédits',
+    introductie:
+      'MyBridge est un environnement de bridge gratuit et sans publicité permettant de s\'entraîner en toute autonomie, de rejouer des tournois et d\'analyser pas à pas vos enchères et vos plans de jeu.',
+    punt1Titel: 'Systèmes d\'enchères & Conventions flexibles',
+    punt1Tekst:
+      'Jouez avec les systèmes standards NBB, des systèmes internationaux ou composez votre propre système et vos conventions — avec feuille de conventions PDF instantanée.',
+    punt2Titel: 'Analyse intelligente & Meilleur résultat (DDS)',
+    punt2Tekst:
+      'Consultez après chaque donne le plan de jeu optimal, le meilleur contrat réalisable et les défenses rentables pour chaque orientation.',
+    punt3Titel: 'Expérience de tournoi & Vos propres fichiers',
+    punt3Tekst:
+      'Jouez des tournois sur plusieurs tours avec calcul officiel des points MP et IMP, ou importez facilement vos propres fichiers .pbn, .rrs et .lin.',
+    punt4Titel: 'Respectueux de la vie privée & Indépendant',
+    punt4Tekst:
+      'Fonctionne entièrement en local dans votre navigateur sans compte obligatoire, pistage ni publicité, avec prise en charge du néerlandais, de l\'anglais et du français.',
+    precisionTitel:
+      'Système d\'exemple « Modern Standard Precision » (1♣ fort) — C.C. Wei (1969)',
+    precisionTekst:
+      'Inspiré du système Trèfle Précision conçu par C.C. Wei (1969). Implémentation standard moderne et indépendante à usage éducatif et récréatif dans MyBridge.',
+    footerSubtitel: 'Table personnelle d\'entraînement, d\'analyse et de tournoi',
   },
 };

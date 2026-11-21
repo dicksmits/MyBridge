@@ -70,6 +70,18 @@ export function CreditsSection(): ReactElement {
             {t('steunEnCredits.koVijnRol')}
           </p>
         </div>
+
+        <div
+          data-testid="credits-kaart-maker"
+          className="sm:col-span-2 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1.5"
+        >
+          <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            {t('steunEnCredits.dickSmitsNaam')}
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {t('steunEnCredits.dickSmitsRol')}
+          </p>
+        </div>
       </div>
 
       {isSupportLinkEnabled(KOFI_SUPPORT_URL) && (

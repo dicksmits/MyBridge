@@ -392,12 +392,16 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
   },
   steunEnCredits: {
     kofiKnopTekst: 'Support this hobby project (Ko-fi)',
-    kofiBeschrijving: 'MyBridge is an independent, ad-free hobby project. If you enjoy using it, a small contribution is warmly appreciated.',
+    kofiBeschrijving:
+      'MyBridge is an independent, ad-free hobby project by an enthusiastic bridge player. Find the app useful? A small contribution is greatly appreciated.',
     creditsTitel: 'Credits & Sources',
     ccWeiNaam: 'C.C. Wei',
     ccWeiRol: 'Creator of the Precision bidding system (1969), inspiring the Modern Standard Precision example system.',
     koVijnNaam: 'Ko Vijn',
     koVijnRol: 'Creator of the .rrs tournament format and curator of the RRS/PBN tournament archive (Roy René / Bridge+).',
+    dickSmitsNaam: 'Development & Concept - Dick Smits',
+    dickSmitsRol:
+      'MyBridge was designed and built as a personal hobby project out of a passion for bridge — for anyone who wants to practice at their own pace, play tournaments, and deepen their bidding and card play.',
     overEnCreditsKnop: 'About MyBridge & Credits',
   },
   biddingTrace: {
@@ -906,5 +910,57 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     opslaan: 'Save',
     klembordFallback:
       'Automatic copy blocked by browser — select and copy manually:',
+  },
+  startHub: {
+    welkomTitel: 'Welcome to MyBridge',
+    welkomSubtitel:
+      'Your personal bridge table to practice, play tournaments, and analyze every deal.',
+    welkomToelichting:
+      'Choose how you want to start below: jump straight into a free deal with your own bidding system, play a full duplicate tournament, or resume your latest board.',
+    actiefBiedsysteemLabel: 'Active Bidding System:',
+    wedstrijdregelsLabel: 'Tournament Rules:',
+    wedstrijdregelsAan: 'On (Official play mode)',
+    wedstrijdregelsUit: 'Off (with Hints & Undo)',
+    kaart1Titel: 'Free Play / Practice',
+    kaart1Tekst:
+      'Play right away at the table with a random deal using your chosen bidding system ({systeem}).',
+    kaart1Knop: 'Start at the Table',
+    kaart2Titel: 'Tournaments & Club Play',
+    kaart2Tekst:
+      'Play multi-round sessions and movement schedules (Mitchell, Howell, Simultaneous) with duplicate scoring (MP/IMP) and traveller sheets.',
+    kaart2Knop: 'Tournaments & Club Play',
+    kaart3Titel: 'Resume Your Game',
+    kaart3TekstLopend:
+      'An active board is waiting at the table. Jump straight back in to continue playing.',
+    kaart3TekstLaatste:
+      'Revisit your latest completed board ({contract}) or browse your played hand history.',
+    kaart3TekstStandaard:
+      'Pick up where you left off or review your previously played boards in the hand history.',
+    hervatSpelKnop: 'Resume Current Game',
+    geschiedenisKnop: 'Hand History ({count})',
+    bekijkInInspectorKnop: 'Inspect {contract} in Inspector',
+    openInspectorKnop: 'Open Bidding Inspector',
+  },
+  overScherm: {
+    titel: 'About MyBridge & Credits',
+    introductie:
+      'MyBridge is a free, ad-free bridge environment where you can practice independently, replay tournaments, and analyze both auctions and play plans step by step.',
+    punt1Titel: 'Flexible Bidding Systems & Conventions',
+    punt1Tekst:
+      'Play with standard NBB systems, international systems, or customize your own bidding system and conventions — including an instant PDF convention card.',
+    punt2Titel: 'Smart Analysis & Best Result (DDS)',
+    punt2Tekst:
+      'Review the optimal play plan, highest makeable contract, and profitable sacrifices for every seat after each deal.',
+    punt3Titel: 'True Tournament Experience & Own Files',
+    punt3Tekst:
+      'Play multi-round tournaments with official MP and IMP scoring, or easily import your own .pbn, .rrs, and .lin files.',
+    punt4Titel: 'Privacy-Friendly & Independent',
+    punt4Tekst:
+      'Runs entirely locally in your browser without mandatory accounts, tracking, or ads, with full support for Dutch, English, and French.',
+    precisionTitel:
+      'Example System "Modern Standard Precision" (Strong 1♣) — C.C. Wei (1969)',
+    precisionTekst:
+      'Inspired by the Precision Club system invented by C.C. Wei (1969). Independent modern standard implementation for educational and recreational use in MyBridge.',
+    footerSubtitel: 'Personal practice, analysis, and tournament table',
   },
 };

@@ -1,5 +1,5 @@
-import { type ReactElement } from 'react';
-import { Play, Trophy, RotateCcw, Search, Compass, History } from 'lucide-react';
+import { useState, useEffect, type ReactElement } from 'react';
+import { Play, Trophy, RotateCcw, Search, History } from 'lucide-react';
 import type { CompletedGame } from '../../types/gameHistory';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
@@ -33,48 +33,86 @@ export function StartHub({
   onOpenOver,
 }: StartHubProps): ReactElement {
   const { t } = useTranslation();
+  const [userPrefs, setUserPrefs] = useState(() =>
+    userPreferencesStore.haalVoorkeurenOp()
+  );
+
+  useEffect(() => {
+    return userPreferencesStore.abonneer(() => {
+      setUserPrefs(userPreferencesStore.haalVoorkeurenOp());
+    });
+  }, []);
+
   const actiefSysteemId = getActiefSysteemIdNZ();
   const actiefSysteem = resolveSysteemVoorInspector(actiefSysteemId);
   const weergaveSysteemNaam = actiefSysteemNaam ?? actiefSysteem.naam;
-  const isWedstrijdregels = userPreferencesStore.isWedstrijdregelsActief();
+  const isWedstrijdregels = userPrefs.wedstrijdregels;
+  const isDeveloperModus =
+    userPrefs.inspectieModus === 'developer' ||
+    userPrefs.analyseModus === 'developer';
 
   return (
     <div
       data-testid="start-hub-container"
       className="max-w-5xl mx-auto space-y-8 py-4 sm:py-6"
     >
-      {/* Welkom & Status Overzicht */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-4">
+      {/* Welkom & Status Overzicht (met gereserveerd logo-slot & CSS-variabelen voor toekomstige achtergrond/laken-textuur) */}
+      <div
+        data-testid="start-hub-hero-banner"
+        className="start-hub-hero-banner relative overflow-hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-4 bg-[image:var(--mybridge-hero-bg-image,none)] bg-cover bg-center"
+      >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400 font-semibold text-xs uppercase tracking-wider">
-              <Compass className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-              <span>Individuele Bridge Hub</span>
+          <div className="flex items-start sm:items-center gap-4">
+            {/* Gereserveerd logo-slot links naast de titel */}
+            <div
+              data-testid="start-hub-logo-slot"
+              aria-hidden="true"
+              className="start-hub-logo-slot shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-800 dark:bg-emerald-900/90 border border-emerald-700/60 dark:border-emerald-700/80 shadow-xs flex items-center justify-center select-none"
+            >
+              <div className="grid grid-cols-2 gap-0.5 text-xs sm:text-sm font-bold leading-none">
+                <span className="text-white">♠</span>
+                <span className="text-red-300">♥</span>
+                <span className="text-red-300">♦</span>
+                <span className="text-white">♣</span>
+              </div>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Welkom bij MyBridge
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Oefen gericht, speel toernooien en analyseer je biedingen en speelplannen.
-            </p>
+
+            <div className="space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                {t('startHub.welkomTitel')}
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {t('startHub.welkomSubtitel')}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-col sm:items-end gap-1 text-xs">
             <div className="text-slate-500 dark:text-slate-400">
-              Actief Biedsysteem:{' '}
-              <strong className="text-slate-900 dark:text-slate-100">{weergaveSysteemNaam}</strong>
+              {t('startHub.actiefBiedsysteemLabel')}{' '}
+              <strong className="text-slate-900 dark:text-slate-100">
+                {weergaveSysteemNaam}
+              </strong>
             </div>
             <div className="text-slate-500 dark:text-slate-400">
-              Wedstrijdregels:{' '}
-              <strong className={isWedstrijdregels ? 'text-emerald-700 dark:text-emerald-400' : 'text-indigo-700 dark:text-indigo-400'}>
-                {isWedstrijdregels ? 'Aan (Officiële speelwijze)' : 'Uit (met Hints & Undo)'}
+              {t('startHub.wedstrijdregelsLabel')}{' '}
+              <strong
+                className={
+                  isWedstrijdregels
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-indigo-700 dark:text-indigo-400'
+                }
+              >
+                {isWedstrijdregels
+                  ? t('startHub.wedstrijdregelsAan')
+                  : t('startHub.wedstrijdregelsUit')}
               </strong>
             </div>
           </div>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Kies hieronder hoe je wilt spelen. Je kunt direct een losse deal oefenen met je geconfigureerde biedsysteem, deelnemen aan een officieel toernooischema, of een eerder spel in detail doorlichten.
+          {t('startHub.welkomToelichting')}
         </p>
       </div>
 
@@ -91,10 +129,10 @@ export function StartHub({
             </div>
             <div className="space-y-1">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Vrij Spel / Oefenen
+                {t('startHub.kaart1Titel')}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Start direct aan de speeltafel met een verse, willekeurige deal onder het actieve systeem <strong>{weergaveSysteemNaam}</strong>.
+                {t('startHub.kaart1Tekst', { systeem: weergaveSysteemNaam })}
               </p>
             </div>
           </div>
@@ -106,11 +144,11 @@ export function StartHub({
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition-colors cursor-pointer shadow-xs"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
-            <span>Start Direct aan Tafel</span>
+            <span>{t('startHub.kaart1Knop')}</span>
           </button>
         </div>
 
-        {/* Kaart 2: Individueel Toernooi / Competitie */}
+        {/* Kaart 2: Toernooien & Competitie */}
         <div
           data-testid="start-hub-card-toernooi"
           className="flex flex-col justify-between p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-amber-600/60 dark:hover:border-amber-500/70 hover:shadow-md transition-all space-y-4"
@@ -121,10 +159,10 @@ export function StartHub({
             </div>
             <div className="space-y-1">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Individueel Toernooi / Competitie
+                {t('startHub.kaart2Titel')}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Speel een meerrondige zitting of een officieel toernooischema (Mitchell, Howell, Simultaan) met duplicate scoring en frequentiestaten.
+                {t('startHub.kaart2Tekst')}
               </p>
             </div>
           </div>
@@ -136,11 +174,11 @@ export function StartHub({
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl transition-colors cursor-pointer shadow-xs"
           >
             <Trophy className="w-3.5 h-3.5" />
-            <span>Toernooien &amp; Competitie</span>
+            <span>{t('startHub.kaart2Knop')}</span>
           </button>
         </div>
 
-        {/* Kaart 3: Verder waar je gebleven was / Laatste Spel */}
+        {/* Kaart 3: Verder waar je gebleven was */}
         <div
           data-testid="start-hub-card-verder"
           className="flex flex-col justify-between p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-indigo-600/60 dark:hover:border-indigo-500/70 hover:shadow-md transition-all space-y-4"
@@ -151,55 +189,63 @@ export function StartHub({
             </div>
             <div className="space-y-1">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Verder waar je gebleven was
+                {t('startHub.kaart3Titel')}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 {heeftLopendSpel
-                  ? 'Er staat een actief spel klaar aan de speeltafel. Keer direct terug om verder te spelen.'
+                  ? t('startHub.kaart3TekstLopend')
                   : laatsteSpel
-                  ? `Heropen het recent voltooide spel (${laatsteSpel.contractString}) in de Bidding Inspector.`
-                  : 'Open de Bidding Inspector om het biedverloop van recente spellen en regels te analyseren.'}
+                    ? t('startHub.kaart3TekstLaatste', {
+                        contract: laatsteSpel.contractString,
+                      })
+                    : t('startHub.kaart3TekstStandaard')}
               </p>
             </div>
           </div>
 
           <div className="space-y-2">
-            {heeftLopendSpel && onHervatTafel && (
+            {(heeftLopendSpel || onHervatTafel) && (
               <button
                 type="button"
                 data-testid="start-hub-hervat-spel-btn"
-                onClick={onHervatTafel}
+                onClick={onHervatTafel ?? onStartVrijSpel}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-white bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 border dark:border-slate-700 rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 <Play className="w-3.5 h-3.5" />
-                <span>Hervat Lopend Spel</span>
+                <span>{t('startHub.hervatSpelKnop')}</span>
               </button>
             )}
-
-            <button
-              type="button"
-              data-testid="start-hub-verder-btn"
-              onClick={() => onOpenInspectorMetSpel(laatsteSpel?.id)}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-indigo-900 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800 rounded-xl transition-colors cursor-pointer shadow-xs"
-            >
-              <Search className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />
-              <span>
-                {laatsteSpel
-                  ? `Bekijk ${laatsteSpel.contractString} in Inspector`
-                  : 'Open Bidding Inspector'}
-              </span>
-            </button>
 
             {onOpenGeschiedenis && (
               <button
                 type="button"
                 data-testid="start-hub-geschiedenis-btn"
                 onClick={onOpenGeschiedenis}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer"
               >
                 <History className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>
-                  Spelgeschiedenis &amp; Debug ({aantalGeschiedenisSpellen})
+                  {t('startHub.geschiedenisKnop', {
+                    count: aantalGeschiedenisSpellen,
+                  })}
+                </span>
+              </button>
+            )}
+
+            {isDeveloperModus && (
+              <button
+                type="button"
+                data-testid="start-hub-verder-btn"
+                onClick={() => onOpenInspectorMetSpel(laatsteSpel?.id)}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-indigo-900 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800 rounded-xl transition-colors cursor-pointer shadow-xs"
+              >
+                <Search className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />
+                <span>
+                  {laatsteSpel
+                    ? t('startHub.bekijkInInspectorKnop', {
+                        contract: laatsteSpel.contractString,
+                      })
+                    : t('startHub.openInspectorKnop')}
                 </span>
               </button>
             )}

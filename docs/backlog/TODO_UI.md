@@ -6,19 +6,20 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 | Datum      | Wens | Prio |
 | ---------- | ---- | :--: |
-| 2026-11-20 | speeltafel "verspringt" regelmatig doordatknoppen some getoond worden en dan weer niet. Opschonen | 2 |
+| 2026-11-20 | speeltafel "verspringt" regelmatig doordatknoppen soms getoond worden en dan weer niet. Opschonen | 2 |
 | 2026-11-10 | Toevoegen realistische schema's en toernooiervaring. Toevoegen schema's en uitbreiden Howell- en Mitchell-schema's voor toernooiorkestratie. Zie ook [ROADMAP](ROADMAP.md), Fase 4. | 3 |
 | 2026-11-20 | RRS toernooipaginais nu te druk en te onoverzichtelijk. Opschonen | 3 |
-| 2026-11-20 | Tekst Clain scherm naar normale taal | 3 |
+| 2026-11-20 | Tekst Claim scherm naar normale taal | 3 |
 | 2026-11-21 | Kaarten groter op kaart- en analysetafel. Wel rekenng houden met tablets en smartphones. Wellicht een tweede compacter formaat voor kleinere schermen | 3 |
+| 2026-11-21 | Kaarten op Speeltafel groter, wellicht net iets anders presenteren | 3 |
 | 2026-11-20 | het "over" scherm kritisch bekijken en de tekst (nl/en/fr) actualiseren en aanpassen | 4 |
-| 2026-11-20 | keuze tussen 2/4 kleuren kaarten op analysetafel weg, dat zit in voorkeuren | 4 |
 | 2026-11-21 | PBN/  RRS naar PDF voorvolledoge toernooien | 4 |
 
 ## Klaar ✅
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-11-21 | keuze tussen 2/4 kleuren kaarten op analysetafel weg, dat zit in voorkeuren |
 | 2026-11-21 | Analyse tafel: DDS moet beste resultaat laten zien, n.kw. 5Rx -3 is beter dan kw. 4S= |
 | 2026-11-21 | Biedsystemen scherm moet duidelijker en rustiger |
 | 2026-11-21 | Voorkeuren scherm helemaal opnieuw ontwerpen en implementeren |

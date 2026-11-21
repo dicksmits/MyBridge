@@ -389,12 +389,16 @@ export const nlVertalingen = {
   },
   steunEnCredits: {
     kofiKnopTekst: 'Steun dit hobbyproject (Ko-fi)',
-    kofiBeschrijving: 'MyBridge is een onafhankelijk, advertentievrij hobbyproject. Vind je de app nuttig? Dan wordt een kleine bijdrage zeer gewaardeerd.',
+    kofiBeschrijving:
+      'MyBridge is een onafhankelijk, advertentievrij hobbyproject van een enthousiaste bridger. Vind je de app nuttig? Dan wordt een kleine bijdrage zeer gewaardeerd.',
     creditsTitel: 'Credits & Bronnen',
     ccWeiNaam: 'C.C. Wei',
     ccWeiRol: 'Grondlegger van het Precision-biedsysteem (1969), waarop het voorbeeldsysteem Modern Standard Precision is geïnspireerd.',
     koVijnNaam: 'Ko Vijn',
     koVijnRol: 'Bedenker van het .rrs-toernooiformaat en samensteller van het RRS/PBN-toernooiarchief (Roy René / Bridge+).',
+    dickSmitsNaam: 'Ontwikkeling & Idee - Dick Smits',
+    dickSmitsRol:
+      'MyBridge is ontworpen en gebouwd als persoonlijk hobbyproject uit passie voor het bridgespel — voor iedereen die rustig wil oefenen, toernooien wil spelen en zijn bied- en speelplan wil verdiepen.',
     overEnCreditsKnop: 'Over MyBridge & Credits',
   },
   biddingTrace: {
@@ -903,6 +907,58 @@ export const nlVertalingen = {
     opslaan: 'Opslaan',
     klembordFallback:
       'Automatisch kopiëren geblokkeerd door browser — selecteer en kopieer handmatig:',
+  },
+  startHub: {
+    welkomTitel: 'Welkom bij MyBridge',
+    welkomSubtitel:
+      'Jouw persoonlijke bridgetafel om te oefenen, toernooien te spelen en elk spel te doorgronden.',
+    welkomToelichting:
+      'Kies hieronder hoe je wilt beginnen: speel direct een vrij spel met jouw eigen biedsysteem, stap in een volledig toernooi met krachtenvergelijking, of pak je laatste spel weer op.',
+    actiefBiedsysteemLabel: 'Actief Biedsysteem:',
+    wedstrijdregelsLabel: 'Wedstrijdregels:',
+    wedstrijdregelsAan: 'Aan (Officiële speelwijze)',
+    wedstrijdregelsUit: 'Uit (met Hints & Undo)',
+    kaart1Titel: 'Vrij Spel / Oefenen',
+    kaart1Tekst:
+      'Speel direct aan de speeltafel met een willekeurig spel volgens jouw gekozen biedsysteem ({systeem}).',
+    kaart1Knop: 'Start Direct aan Tafel',
+    kaart2Titel: 'Toernooien & Competitie',
+    kaart2Tekst:
+      'Speel meer-rondige zittingen en toernooischema’s (Mitchell, Howell, Simultaan) met officiële MP- en IMP-puntentelling en frequentiestaten.',
+    kaart2Knop: 'Toernooien & Competitie',
+    kaart3Titel: 'Verder waar je gebleven was',
+    kaart3TekstLopend:
+      'Er staat een actief spel klaar aan de speeltafel. Keer direct terug om verder te spelen.',
+    kaart3TekstLaatste:
+      'Bekijk je laatst gespeelde spel ({contract}) opnieuw of blader door je eerdere spellen.',
+    kaart3TekstStandaard:
+      'Pak je laatste spel weer op of bekijk eerder gespeelde spellen in de spelgeschiedenis.',
+    hervatSpelKnop: 'Hervat Lopend Spel',
+    geschiedenisKnop: 'Spelgeschiedenis ({count})',
+    bekijkInInspectorKnop: 'Bekijk {contract} in Inspector',
+    openInspectorKnop: 'Open Bidding Inspector',
+  },
+  overScherm: {
+    titel: 'Over MyBridge & Credits',
+    introductie:
+      'MyBridge is een gratis, advertentievrije bridge-omgeving waarmee je zelfstandig kunt oefenen, toernooien kunt naspelen en zowel biedingen als speelplannen stap voor stap kunt analyseren.',
+    punt1Titel: 'Flexibele Biedsystemen & Conventies',
+    punt1Tekst:
+      'Speel met standaard NBB-systemen, internationale systemen of stel je eigen biedsysteem en conventies samen — inclusief directe PDF-systeemkaart.',
+    punt2Titel: 'Slimme Analyse & Beste Resultaat (DDS)',
+    punt2Tekst:
+      'Bekijk na afloop het optimale speelplan, het hoogst haalbare contract en winstgevende offers voor elke windrichting.',
+    punt3Titel: 'Echte Toernooi-ervaring & Eigen Bestanden',
+    punt3Tekst:
+      'Speel meer-rondige toernooien met officiële MP- en IMP-puntentelling, of importeer eenvoudig je eigen .pbn-, .rrs- en .lin-bestanden.',
+    punt4Titel: 'Privacyvriendelijk & Onafhankelijk',
+    punt4Tekst:
+      'Draait volledig lokaal in je eigen browser zonder verplichte accounts, tracking of advertenties, met ondersteuning voor Nederlands, Engels en Frans.',
+    precisionTitel:
+      'Voorbeeldsysteem "Modern Standard Precision" (Sterke 1♣) — C.C. Wei (1969)',
+    precisionTekst:
+      'Geïnspireerd op het Precision Club-systeem bedacht door C.C. Wei (1969). Zelfstandige moderne standaardimplementatie voor educatief en recreatief gebruik in MyBridge.',
+    footerSubtitel: 'Persoonlijke oefen-, analyse- en toernooitafel',
   },
 } as const;
 

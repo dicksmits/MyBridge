@@ -747,6 +747,24 @@ Status: actief
 Bron: sessie 208
 Besluit: Conform Grondregel B6 zijn 2 bestaande tests bijgewerkt: `appNavigationArchitecture.test.ts` (zet `inspectieModus: 'developer'` vóór het renderen van `actieveSubTab="inspector"`) en `opdracht172ThemaEnHandwerkplaats.test.tsx` (zet `inspectieModus: 'developer'` voor de Inspector-test en controleert de nieuwe tabnaam `'Handen & PBN-editor'`).
 Reden: beide tests toetsten de oude tabnaam en standaard-zichtbaarheid van `Bidding Inspector` die in Sessie 208 expliciet zijn gewijzigd.
+
+### UI-S209-1
+Status: actief
+Bron: sessie 209
+Besluit: Op het welkomstscherm (`StartHub.tsx`) is de knop `Open Bidding Inspector` gekoppeld aan de `Developer`-modus en zijn een gereserveerd logo-slot (`start-hub-logo-slot`) en CSS-variabele `--mybridge-hero-bg-image` toegevoegd.
+Reden: houdt het hoofdscherm rustig voor spelers en trainers en bereidt de hero-banner voor op toekomstige branding zonder het huidige kleurenschema te verstoren.
+
+### UI-S209-2
+Status: actief
+Bron: sessie 209
+Besluit: Het scherm `Over MyBridge & Credits` (`OverMyBridgeView` in `App.tsx`) toont de 4 sterke punten, de C.C. Wei Precision-attributie en de Credits uitsluitend in de actief gekozen taal (`NL`, `EN` of `FR`) zonder WBF Law-nummers of technische architectuurtermen.
+Reden: vervangt technisch jargon en drietalige tekstherhaling door heldere, toegankelijke spelerstaal.
+
+### UI-S209-3
+Status: actief
+Bron: sessie 209
+Besluit: Conform Grondregel B6 zijn 2 bestaande tests bijgewerkt op de nieuwe teksten en Developer-zichtbaarheid van Sessie 209: `appNavigationArchitecture.test.ts` (controleert de nieuwe kaarttitel `'Toernooien & Competitie'` en zet `inspectieModus: 'developer'` voor de `start-hub-verder-btn` check) en `supportAndCredits.test.ts` (controleert de bijgewerkte Franse Ko-fi tekst `'Soutenir ce projet passion (Ko-fi)'`).
+Reden: beide tests toetsten de oude UI-labels die in Sessie 209 expliciet zijn herzien.
 <!-- END GENERATED DECISIONS -->
 
 
