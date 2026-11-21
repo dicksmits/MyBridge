@@ -16,7 +16,7 @@ import {
 import { getCardBackPath } from '../../utils/cardAssets';
 import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
 
-import { Flag, Search, Trophy } from 'lucide-react';
+import { Flag, RotateCcw, Search, Trophy } from 'lucide-react';
 import type { Vulnerability } from '../../types/dealer';
 import { useTranslation } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
@@ -64,14 +64,17 @@ export interface PlayTableProps {
   hintedKaart?: Card | null;
   boardNumber?: number;
   vulnerability?: Vulnerability;
+  onResetSpelNummer?: () => void;
 }
 
 export function SpelKwetsbaarheidBadge({
   boardNumber = 1,
   vulnerability = 'None',
+  onResetSpelNummer,
 }: {
   boardNumber?: number;
   vulnerability?: Vulnerability;
+  onResetSpelNummer?: () => void;
 }): ReactElement {
   const { t, taal } = useTranslation();
   const isNsVul = vulnerability === 'NS' || vulnerability === 'All';
@@ -156,6 +159,21 @@ export function SpelKwetsbaarheidBadge({
         >
           {kwetsbaarheidTekst}
         </span>
+        {boardNumber > 1 && onResetSpelNummer && (
+          <button
+            type="button"
+            data-testid="reset-spelnummer-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onResetSpelNummer();
+            }}
+            title={t('speeltafel.resetSpelNummerTooltip')}
+            aria-label={t('speeltafel.resetSpelNummerTooltip')}
+            className="ml-0.5 p-1 rounded-md text-emerald-200/75 hover:text-white hover:bg-emerald-700/70 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -464,6 +482,7 @@ export function PlayTable({
   hintedKaart = null,
   boardNumber = 1,
   vulnerability = 'None',
+  onResetSpelNummer,
 }: PlayTableProps): ReactElement {
   const { t, taal } = useTranslation();
   const displayContract = contract ?? t('speeltafel.geenContractIngesteld');
@@ -1158,7 +1177,11 @@ export function PlayTable({
 
         {/* Spelnummer en Kwetsbaarheid op rustige plek linksboven */}
         <div className="relative z-20 mb-3 sm:mb-0 sm:absolute sm:top-4 sm:left-4">
-          <SpelKwetsbaarheidBadge boardNumber={boardNumber} vulnerability={vulnerability} />
+          <SpelKwetsbaarheidBadge
+            boardNumber={boardNumber}
+            vulnerability={vulnerability}
+            onResetSpelNummer={onResetSpelNummer}
+          />
         </div>
 
         {/* Slagentellers aan de randen (Oost-West links, Noord-Zuid rechts) */}

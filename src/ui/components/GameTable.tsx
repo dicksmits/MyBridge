@@ -9,7 +9,7 @@ import {
   type Speler,
   type FinalContract,
 } from '../../types/bidding';
-import type { Vulnerability } from '../../types/dealer';
+import type { Dealer, Vulnerability } from '../../types/dealer';
 import { Kleur as CardsKleur, type Card, type Deal } from '../../types/cards';
 import type { Kaart as PlayKaart, Kleur as PlayKleur, Rang as PlayRang } from '../../types/play';
 import {
@@ -36,6 +36,10 @@ import {
   getStoredPreferences,
   savePreferences,
   sorteerHand,
+  getFreePlayBoardNumber,
+  incrementFreePlayBoardNumber,
+  resetFreePlayBoardNumber,
+  bepaalVrijSpelBordConfiguratie,
 } from '../../utils/playerPreferences';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
 import {
@@ -145,6 +149,11 @@ export interface GameTableProps {
   initialLearningHintOpen?: boolean;
   autoStartMetInitialBiedingen?: boolean;
   initialGespeeldeSlagen?: readonly GespeeldeSlagInfo[];
+  onBoardNumberChange?: (
+    boardNumber: number,
+    dealer: Dealer,
+    vulnerability: Vulnerability
+  ) => void;
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -345,7 +354,7 @@ function mapCompletedTricksNaarGespeeldeSlagenInfo(
 export function GameTable({
   initialHanden,
   initialBiedingen = DEFAULT_BIEDINGEN,
-  gever = 'Noord',
+  gever: geverProp,
   onStatusChange,
   engineTable,
   mensPositie = 'Zuid',
@@ -353,14 +362,14 @@ export function GameTable({
   initialSlagenStand,
   initialFinalContract,
   trickDelayMs = 1500,
-  vulnerability = 'None',
+  vulnerability: vulnerabilityProp,
   onBekijkAnalyse,
   onSpelVoltooid,
   onTerugNaarToernooi,
   isToernooiModus,
   systeemIdNZ,
   systeemIdOW,
-  boardNumber = 1,
+  boardNumber: boardNumberProp,
   spelModus,
   toernooiNaam,
   closedRoomScoreNs,
@@ -369,8 +378,42 @@ export function GameTable({
   initialLearningHintOpen = false,
   autoStartMetInitialBiedingen = false,
   initialGespeeldeSlagen,
+  onBoardNumberChange,
 }: GameTableProps): ReactElement {
   const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
+  const initieelBord =
+    boardNumberProp ?? (isToernooiModus ? 1 : getFreePlayBoardNumber());
+  const initieleConfig = bepaalVrijSpelBordConfiguratie(initieelBord);
+  const [actiefBordNummer, setActiefBordNummer] = useState<number>(initieelBord);
+  const [actieveGever, setActieveGever] = useState<'Noord' | 'Oost' | 'Zuid' | 'West'>(
+    geverProp ?? initieleConfig.geverNl
+  );
+  const [actieveVulnerability, setActieveVulnerability] = useState<Vulnerability>(
+    vulnerabilityProp ?? initieleConfig.vulnerability
+  );
+
+  useEffect(() => {
+    if (boardNumberProp !== undefined) {
+      setActiefBordNummer(boardNumberProp);
+    }
+  }, [boardNumberProp]);
+
+  useEffect(() => {
+    if (geverProp !== undefined) {
+      setActieveGever(geverProp);
+    }
+  }, [geverProp]);
+
+  useEffect(() => {
+    if (vulnerabilityProp !== undefined) {
+      setActieveVulnerability(vulnerabilityProp);
+    }
+  }, [vulnerabilityProp]);
+
+  const boardNumber = actiefBordNummer;
+  const gever = actieveGever;
+  const vulnerability = actieveVulnerability;
+
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
   const engineSlagenRef = useRef<SlagVoltooid[]>([]);
@@ -1411,13 +1454,20 @@ export function GameTable({
     }
   };
 
-  const handleNieuwSpel = () => {
+  const startNieuweDealOpTafel = (doelBordNummer: number) => {
     if (volgendeSlagResolverRef.current) {
       volgendeSlagResolverRef.current();
       volgendeSlagResolverRef.current = null;
     }
     if (mensSpelerRef.current && mensSpelerRef.current.isAanDeBeurt) {
       mensSpelerRef.current.annuleerBeurt('Nieuw spel gestart');
+    }
+    if (!isToernooiModus) {
+      const config = bepaalVrijSpelBordConfiguratie(doelBordNummer);
+      setActiefBordNummer(config.boardNumber);
+      setActieveGever(config.geverNl);
+      setActieveVulnerability(config.vulnerability);
+      onBoardNumberChange?.(config.boardNumber, config.dealer, config.vulnerability);
     }
     const nieuw = generateNewDeal();
     setHanden(nieuw);
@@ -1450,6 +1500,18 @@ export function GameTable({
     resetAnalyse();
     heeftSpelOpgeslagenRef.current = false;
     spelIdRef.current = `game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  };
+
+  const handleNieuwSpel = () => {
+    const volgendBord = isToernooiModus
+      ? actiefBordNummer
+      : incrementFreePlayBoardNumber(actiefBordNummer);
+    startNieuweDealOpTafel(volgendBord);
+  };
+
+  const handleResetSpelNummer = () => {
+    const eersteBord = resetFreePlayBoardNumber();
+    startNieuweDealOpTafel(eersteBord);
   };
 
   const handleSpeelKaart = (kaart: Card) => {
@@ -2087,7 +2149,11 @@ export function GameTable({
       {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <SpelKwetsbaarheidBadge boardNumber={boardNumber} vulnerability={vulnerability} />
+            <SpelKwetsbaarheidBadge
+              boardNumber={boardNumber}
+              vulnerability={vulnerability}
+              onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+            />
           </div>
 
           {actieveBiedHint && (
@@ -2393,6 +2459,7 @@ export function GameTable({
             hintedKaart={actieveSpeelHint?.aanbevolenKaart ?? null}
             boardNumber={boardNumber}
             vulnerability={vulnerability}
+            onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
           />
         </div>
       )}

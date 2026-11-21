@@ -765,6 +765,18 @@ Status: actief
 Bron: sessie 209
 Besluit: Conform Grondregel B6 zijn 2 bestaande tests bijgewerkt op de nieuwe teksten en Developer-zichtbaarheid van Sessie 209: `appNavigationArchitecture.test.ts` (controleert de nieuwe kaarttitel `'Toernooien & Competitie'` en zet `inspectieModus: 'developer'` voor de `start-hub-verder-btn` check) en `supportAndCredits.test.ts` (controleert de bijgewerkte Franse Ko-fi tekst `'Soutenir ce projet passion (Ko-fi)'`).
 Reden: beide tests toetsten de oude UI-labels die in Sessie 209 expliciet zijn herzien.
+
+### UI-S210-1
+Status: actief
+Bron: sessie 210
+Besluit: De doorlopende spelteller voor Vrij Spel wordt onder `mybridge_free_play_board_number` opgeslagen via `src/utils/playerPreferences.ts`.
+Reden: houdt de engine-module `src/engine/dealer.ts` volledig puur en vrij van browser-I/O conform Grondregel B10.
+
+### UI-S210-2
+Status: actief
+Bron: sessie 210
+Besluit: De subtiele resetknop (`data-testid="reset-spelnummer-btn"`) in `SpelKwetsbaarheidBadge` wordt uitsluitend getoond bij `boardNumber > 1` buiten toernooimodus, met volledige NL/EN/FR tooltips (`speeltafel.resetSpelNummerTooltip`).
+Reden: houdt de speeltafel op Spel 1 en tijdens toernooien rustig en biedt vanaf Spel 2 een onopvallende terugkeer naar Spel 1.
 <!-- END GENERATED DECISIONS -->
 
 

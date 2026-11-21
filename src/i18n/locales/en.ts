@@ -225,6 +225,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     bekijkResultaat: 'View result',
     bekijkLaatsteSlag: 'View last trick',
     spelNummer: 'Board {nummer}',
+    resetSpelNummerTooltip: 'Reset to Board 1',
     kwetsbaarheidNone: 'None Vul',
     kwetsbaarheidNS: 'NS Vul',
     kwetsbaarheidEW: 'EW Vul',

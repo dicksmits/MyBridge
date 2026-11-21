@@ -222,6 +222,7 @@ export const nlVertalingen = {
     bekijkResultaat: 'Bekijk resultaat',
     bekijkLaatsteSlag: 'Bekijk laatste slag',
     spelNummer: 'Spel {nummer}',
+    resetSpelNummerTooltip: 'Terug naar Spel 1',
     kwetsbaarheidNone: 'Niemand kwetsbaar',
     kwetsbaarheidNS: 'NZ kwetsbaar',
     kwetsbaarheidEW: 'OW kwetsbaar',

@@ -270,5 +270,11 @@ Status: actief
 Bron: sessie 190
 Besluit: `berekenExacteDoubleDummyStatus` en `solveMetGuardrails` hanteren harde `maxSteps` (`40_000`) en `maxDurationMs` (`80 ms`) limieten met een `visited`-transpositietabel (`remainingHands` + `currentTrick` + `nextToPlay`); bij afbreken keert `berekenGarandeerdeSlagen` veilig `0` terug en keurt `evalueerClaim` nooit onterecht goed.
 Reden: garandeert dat de claim-arbiter nooit de UI kan bevriezen en bij `EW`-claims nooit foutief `R - 0` goedkeurt.
+
+### ENG-S210-1
+Status: actief
+Bron: sessie 210
+Besluit: Elk spelnummer in Vrij Spel volgt de officiële 16-spellen-cyclus voor gever en kwetsbaarheid (`bepaalGeverEnKwetsbaarheidVoorBord`, Law 2: The duplicate boards).
+Reden: zorgt ervoor dat gever en kwetsbaarheid bij elk volgend vrij spel authentiek meelopen met het spelnummer.
 <!-- END GENERATED DECISIONS -->
 

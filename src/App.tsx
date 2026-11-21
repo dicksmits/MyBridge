@@ -32,7 +32,12 @@ import {
   type OndersteundeTaal,
 } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
-import { getStoredPreferences } from './utils/playerPreferences';
+import {
+  getStoredPreferences,
+  getFreePlayBoardNumber,
+  incrementFreePlayBoardNumber,
+  bepaalVrijSpelBordConfiguratie,
+} from './utils/playerPreferences';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
 import { usePersistentHandHistory } from './utils/handHistory';
@@ -41,15 +46,16 @@ import {
   haalKamersUitBord,
 } from './engine/tournament/teamsImpTournament';
 
-function maakDefaultSpelState(): SpelState {
+function maakDefaultSpelState(bordNummer?: number): SpelState {
   const deck = maakStandaardDeck();
   const { deal } = createDealWithAudit(deck);
+  const config = bepaalVrijSpelBordConfiguratie(bordNummer);
   return {
     event: 'MyBridge Spel',
     site: 'MyBridge App',
-    board: 1,
-    dealer: 'N',
-    vulnerable: 'None',
+    board: config.boardNumber,
+    dealer: config.dealer,
+    vulnerable: config.vulnerability,
     deal: {
       north: deal.slice(0, 13),
       east: deal.slice(13, 26),
@@ -226,8 +232,12 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
   const [activeTournamentBoard, setActiveTournamentBoard] = useState<HistoricalBoard | null>(null);
 
   const handleNieuwSpel = () => {
+    const volgendBord =
+      speelModus === 'tafel' && activeTournamentBoard === null
+        ? incrementFreePlayBoardNumber(actueleSpelState.board)
+        : getFreePlayBoardNumber();
     setActiveTournamentBoard(null);
-    setActueleSpelState(maakDefaultSpelState());
+    setActueleSpelState(maakDefaultSpelState(volgendBord));
     setSpeelModus('tafel');
     setActieveTab('spelen');
     setRefreshKey((prev) => prev + 1);
@@ -517,6 +527,14 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
                     onSpelVoltooid={handleSpelVoltooid}
                     isToernooiModus={activeTournamentBoard !== null}
                     onTerugNaarToernooi={activeTournamentBoard !== null ? handleTerugNaarToernooi : undefined}
+                    onBoardNumberChange={(nieuwBord, nieuweDealer, nieuweVul) => {
+                      setActueleSpelState((prev) => ({
+                        ...prev,
+                        board: nieuwBord,
+                        dealer: nieuweDealer,
+                        vulnerable: nieuweVul,
+                      }));
+                    }}
                   />
                 </div>
               )}

@@ -222,6 +222,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bekijkResultaat: 'Voir le résultat',
     bekijkLaatsteSlag: 'Voir la dernière levée',
     spelNummer: 'Donne {nummer}',
+    resetSpelNummerTooltip: 'Réinitialiser à la donne 1',
     kwetsbaarheidNone: 'Personne vulnérable',
     kwetsbaarheidNS: 'NS vulnérables',
     kwetsbaarheidEW: 'EO vulnérables',

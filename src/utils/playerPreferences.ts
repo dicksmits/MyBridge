@@ -1,5 +1,7 @@
 import { Kleur, Rang, type Hand, type Kaart } from '../types/cards';
 import type { SignalSystem } from '../types/cardPlayTracing';
+import type { Dealer, Vulnerability } from '../types/dealer';
+import { bepaalGeverEnKwetsbaarheidVoorBord } from '../engine/dealer';
 import { persistentStorage } from '../services/persistentStorage';
 
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
@@ -314,3 +316,82 @@ export function sorteerHand(
 
   return kopiie;
 }
+
+export const FREE_PLAY_BOARD_NUMBER_KEY = 'mybridge_free_play_board_number';
+
+const DEALER_EN_NAAR_NL: Readonly<Record<Dealer, 'Noord' | 'Oost' | 'Zuid' | 'West'>> = {
+  N: 'Noord',
+  E: 'Oost',
+  S: 'Zuid',
+  W: 'West',
+};
+
+export interface VrijSpelBordConfiguratie {
+  boardNumber: number;
+  dealer: Dealer;
+  geverNl: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  vulnerability: Vulnerability;
+}
+
+export function getFreePlayBoardNumber(): number {
+  const storage = getLocalStorage();
+  try {
+    const raw = storage ? storage.getItem(FREE_PLAY_BOARD_NUMBER_KEY) : null;
+    if (raw !== null) {
+      const parsed = Number.parseInt(raw, 10);
+      if (Number.isInteger(parsed) && parsed >= 1) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Fallback op bord 1
+  }
+  return 1;
+}
+
+export function setFreePlayBoardNumber(boardNumber: number): number {
+  const genormaliseerd =
+    Number.isFinite(boardNumber) && Math.floor(boardNumber) >= 1
+      ? Math.floor(boardNumber)
+      : 1;
+  const storage = getLocalStorage();
+  if (storage) {
+    try {
+      storage.setItem(FREE_PLAY_BOARD_NUMBER_KEY, String(genormaliseerd));
+    } catch {
+      // Negeer opslagfouten
+    }
+  }
+  return genormaliseerd;
+}
+
+export function incrementFreePlayBoardNumber(currentBoardNumber?: number): number {
+  const basis =
+    typeof currentBoardNumber === 'number' &&
+    Number.isInteger(currentBoardNumber) &&
+    currentBoardNumber >= 1
+      ? currentBoardNumber
+      : getFreePlayBoardNumber();
+  return setFreePlayBoardNumber(basis + 1);
+}
+
+export function resetFreePlayBoardNumber(): number {
+  return setFreePlayBoardNumber(1);
+}
+
+export function bepaalVrijSpelBordConfiguratie(
+  boardNumber?: number
+): VrijSpelBordConfiguratie {
+  const actiefBord =
+    typeof boardNumber === 'number' && Number.isInteger(boardNumber) && boardNumber >= 1
+      ? boardNumber
+      : getFreePlayBoardNumber();
+  const { dealer, vulnerability } = bepaalGeverEnKwetsbaarheidVoorBord(actiefBord);
+  return {
+    boardNumber: actiefBord,
+    dealer,
+    geverNl: DEALER_EN_NAAR_NL[dealer],
+    vulnerability,
+  };
+}
+
