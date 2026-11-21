@@ -48,11 +48,10 @@ import {
 import {
   getCardAssetPath,
   getCardBackPath,
-  KAART_SET_NAMES,
-  KAART_RUG_NAMES,
 } from '../../utils/cardAssets';
 import { Kleur, Rang, type Kaart } from '../../types/cards';
 import { useTranslation } from '../../i18n';
+import { formatKaart } from '../../i18n/bridgeFormat';
 import {
   exporteerVolledigProfielNaarJson,
   herstelVolledigProfielUitJson,
@@ -119,6 +118,7 @@ function VoorkeurInfoTooltip({
   titel,
   testId,
 }: VoorkeurInfoTooltipProps): ReactElement {
+  const { t } = useTranslation();
   const [gepind, setGepind] = useState<boolean>(false);
   const [zweeft, setZweeft] = useState<boolean>(false);
   const containerRef = useRef<HTMLSpanElement | null>(null);
@@ -157,7 +157,7 @@ function VoorkeurInfoTooltip({
       <button
         type="button"
         data-testid={testId}
-        aria-label={`Uitleg: ${titel}`}
+        aria-label={t('voorkeuren.uitlegAriaLabel', { titel })}
         aria-expanded={open}
         onFocus={() => setZweeft(true)}
         onBlur={() => setZweeft(false)}
@@ -200,7 +200,7 @@ export function PlayerPreferencesModal({
   initieleTab = 'presentatie',
   initieelDevTraceBevestigingOpen = false,
 }: PlayerPreferencesModalProps): ReactElement {
-  const { t, setTaal: setActieveAppTaal } = useTranslation();
+  const { t, taal: appTaal, setTaal: setActieveAppTaal } = useTranslation();
 
   const [actieveTab, setActieveTab] = useState<VoorkeurenTabId>(initieleTab);
   const [sorteervolgorde, setSorteervolgorde] = useState<SorteerOptie>(
@@ -263,7 +263,9 @@ export function PlayerPreferencesModal({
       setBackupMelding(t('biedsysteem.profielGeexporteerdMelding'));
     } catch (err) {
       setBackupMelding(null);
-      setBackupFout(err instanceof Error ? err.message : 'Profiel exporteren mislukt.');
+      setBackupFout(
+        err instanceof Error ? err.message : t('voorkeuren.backup.exportMislukt')
+      );
     }
   };
 
@@ -297,8 +299,8 @@ export function PlayerPreferencesModal({
               aantal: hersteld.systemen.length,
               modus:
                 herstelModus === 'overschrijven'
-                  ? 'huidige systemen vervangen'
-                  : 'toegevoegd aan huidige systemen',
+                  ? t('voorkeuren.backup.modusOverschreven')
+                  : t('voorkeuren.backup.modusSamengevoegd'),
             })
           );
         })
@@ -307,7 +309,7 @@ export function PlayerPreferencesModal({
           setBackupFout(
             err instanceof Error
               ? err.message
-              : 'Ongeldig JSON-bestand bij herstellen van profiel.'
+              : t('voorkeuren.backup.ongeldigJson')
           );
         });
     };
@@ -335,6 +337,18 @@ export function PlayerPreferencesModal({
     onClose();
   };
 
+  const handleSelectTaal = (nieuweTaal: 'nl' | 'en' | 'fr') => {
+    setTaal(nieuweTaal);
+    setActieveAppTaal(nieuweTaal);
+  };
+
+  const handleAnnuleer = () => {
+    const oorspronkelijkeTaal =
+      preferences.taal === 'en' || preferences.taal === 'fr' ? preferences.taal : 'nl';
+    setActieveAppTaal(oorspronkelijkeTaal);
+    onClose();
+  };
+
   const handleKlikDevTraceToggle = () => {
     const resultaat = verwerkDevTraceToggleKlik(devTraceEnabled, inspectieModus);
     setDevTraceEnabled(resultaat.volgendeAan);
@@ -344,38 +358,38 @@ export function PlayerPreferencesModal({
   const kaartSetOpties: { key: KaartSetOptie; label: string; desc: string }[] = [
     {
       key: 'set1-2color',
-      label: KAART_SET_NAMES['set1-2color'],
-      desc: 'Zwart / rood, strak standaardbeeld',
+      label: t('voorkeuren.presentatie.kaartsetSet1Label'),
+      desc: t('voorkeuren.presentatie.kaartsetSet1Desc'),
     },
     {
       key: 'set2-4color',
-      label: KAART_SET_NAMES['set2-4color'],
-      desc: '4 kleuren (♠ zwart · ♥ rood · ♦ blauw · ♣ groen)',
+      label: t('voorkeuren.presentatie.kaartsetSet2Label'),
+      desc: t('voorkeuren.presentatie.kaartsetSet2Desc'),
     },
     {
       key: 'set3-2color',
-      label: KAART_SET_NAMES['set3-2color'],
-      desc: 'Klassieke plaatjes, 2 kleuren',
+      label: t('voorkeuren.presentatie.kaartsetSet3Label'),
+      desc: t('voorkeuren.presentatie.kaartsetSet3Desc'),
     },
     {
       key: 'set4-4color',
-      label: KAART_SET_NAMES['set4-4color'],
-      desc: 'Klassieke plaatjes, 4 kleuren',
+      label: t('voorkeuren.presentatie.kaartsetSet4Label'),
+      desc: t('voorkeuren.presentatie.kaartsetSet4Desc'),
     },
   ];
 
-  const kaartRugOpties: KaartRugOptie[] = [
-    'blauw_grijs',
-    'groen_salie',
-    'lila_pastel',
-    'terracotta_perzik',
+  const kaartRugOpties: { key: KaartRugOptie; label: string }[] = [
+    { key: 'blauw_grijs', label: t('voorkeuren.presentatie.kaartrugBlauwGrijs') },
+    { key: 'groen_salie', label: t('voorkeuren.presentatie.kaartrugGroenSalie') },
+    { key: 'lila_pastel', label: t('voorkeuren.presentatie.kaartrugLilaPastel') },
+    { key: 'terracotta_perzik', label: t('voorkeuren.presentatie.kaartrugTerracottaPerzik') },
   ];
 
   const tabs: { id: VoorkeurenTabId; label: string }[] = [
-    { id: 'presentatie', label: 'Presentatie & Kaarten' },
-    { id: 'sortering', label: 'Sortering & Spelverloop' },
-    { id: 'niveau', label: 'Niveau & Analyse' },
-    { id: 'backup', label: 'Backup & Profiel' },
+    { id: 'presentatie', label: t('voorkeuren.tabs.presentatie') },
+    { id: 'sortering', label: t('voorkeuren.tabs.sortering') },
+    { id: 'niveau', label: t('voorkeuren.tabs.niveau') },
+    { id: 'backup', label: t('voorkeuren.tabs.backup') },
   ];
 
   const previewKaartTaal: TaalOptie =
@@ -388,7 +402,7 @@ export function PlayerPreferencesModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
-          onClose();
+          handleAnnuleer();
         }
       }}
     >
@@ -401,10 +415,10 @@ export function PlayerPreferencesModal({
             </span>
             <div className="min-w-0">
               <h3 className="text-base font-bold tracking-tight truncate">
-                Speler Voorkeuren &amp; Kaartsets
+                {t('voorkeuren.titel')}
               </h3>
               <p className="text-xs text-slate-400 mt-0.5 truncate">
-                Personaliseer weergave, kaartstijl, hand-sortering, niveau en profielbackup
+                {t('voorkeuren.subtitel')}
               </p>
             </div>
           </div>
@@ -412,9 +426,10 @@ export function PlayerPreferencesModal({
           <button
             type="button"
             data-testid="close-preferences-btn"
-            onClick={onClose}
+            onClick={handleAnnuleer}
             className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            title="Sluiten"
+            title={t('algemeen.sluiten')}
+            aria-label={t('algemeen.sluiten')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -423,7 +438,7 @@ export function PlayerPreferencesModal({
         {/* Pill-tab navigatie (zelfde stijl als Biedsystemen) */}
         <nav
           role="tablist"
-          aria-label="Voorkeuren categorieën"
+          aria-label={t('voorkeuren.categorieenAriaLabel')}
           className="px-6 pt-3 pb-3 bg-slate-50/80 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-1.5 shrink-0"
         >
           {tabs.map((tab) => {
@@ -452,18 +467,18 @@ export function PlayerPreferencesModal({
         <div className="p-5 sm:p-6 space-y-5 font-sans overflow-y-auto flex-1">
           {actieveTab === 'presentatie' && (
             <div data-testid="voorkeuren-paneel-presentatie" className="space-y-5">
-              {/* 1. Taal (NL / EN / FR naast elkaar) */}
+              {/* 1. Taal (NL / EN / FR altijd in eigen taal / endoniem) */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Languages className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Taal
+                  {t('voorkeuren.presentatie.taalLabel')}
                 </label>
 
                 <div className="grid grid-cols-3 gap-2.5">
                   <button
                     type="button"
                     data-testid="taal-option-nl"
-                    onClick={() => setTaal('nl')}
+                    onClick={() => handleSelectTaal('nl')}
                     className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs whitespace-nowrap ${
                       taal === 'nl'
                         ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
@@ -479,7 +494,7 @@ export function PlayerPreferencesModal({
                   <button
                     type="button"
                     data-testid="taal-option-en"
-                    onClick={() => setTaal('en')}
+                    onClick={() => handleSelectTaal('en')}
                     className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs whitespace-nowrap ${
                       taal === 'en'
                         ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
@@ -495,7 +510,7 @@ export function PlayerPreferencesModal({
                   <button
                     type="button"
                     data-testid="taal-option-fr"
-                    onClick={() => setTaal('fr')}
+                    onClick={() => handleSelectTaal('fr')}
                     className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs whitespace-nowrap ${
                       taal === 'fr'
                         ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
@@ -514,7 +529,7 @@ export function PlayerPreferencesModal({
               <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Sun className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Weergave-thema
+                  {t('voorkeuren.presentatie.themaLabel')}
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -530,7 +545,7 @@ export function PlayerPreferencesModal({
                   >
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
                       <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      Licht
+                      {t('voorkeuren.presentatie.themaLicht')}
                     </span>
                     {theme === 'light' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -549,7 +564,7 @@ export function PlayerPreferencesModal({
                   >
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
                       <Moon className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
-                      Donker
+                      {t('voorkeuren.presentatie.themaDonker')}
                     </span>
                     {theme === 'dark' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -568,7 +583,7 @@ export function PlayerPreferencesModal({
                   >
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
                       <Monitor className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      Volg systeem
+                      {t('voorkeuren.presentatie.themaSysteem')}
                     </span>
                     {theme === 'system' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -581,7 +596,7 @@ export function PlayerPreferencesModal({
               <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Palette className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Kaartset (Visuele Stijl &amp; Kleuren)
+                  {t('voorkeuren.presentatie.kaartsetLabel')}
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -633,7 +648,7 @@ export function PlayerPreferencesModal({
                                 >
                                   <img
                                     src={pad}
-                                    alt={`${opt.label} ${kaart.kleur} ${kaart.rang}`}
+                                    alt={`${opt.label} ${formatKaart(kaart, appTaal)}`}
                                     className="w-full h-full object-contain pointer-events-none"
                                   />
                                 </div>
@@ -651,20 +666,20 @@ export function PlayerPreferencesModal({
               <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Kaartrug (Achterzijde van Dichte Kaarten)
+                  {t('voorkeuren.presentatie.kaartrugLabel')}
                 </label>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {kaartRugOpties.map((rugKey) => {
-                    const isSelected = kaartRug === rugKey;
-                    const backPath = getCardBackPath(rugKey);
-                    const accentRing = KAARTRUG_ACCENT_RINGS[rugKey];
+                  {kaartRugOpties.map((rugOpt) => {
+                    const isSelected = kaartRug === rugOpt.key;
+                    const backPath = getCardBackPath(rugOpt.key);
+                    const accentRing = KAARTRUG_ACCENT_RINGS[rugOpt.key];
                     return (
                       <button
-                        key={rugKey}
+                        key={rugOpt.key}
                         type="button"
-                        data-testid={`kaartrug-option-${rugKey}`}
-                        onClick={() => setKaartRug(rugKey)}
+                        data-testid={`kaartrug-option-${rugOpt.key}`}
+                        onClick={() => setKaartRug(rugOpt.key)}
                         className={`p-2.5 rounded-xl border text-center flex flex-col items-center gap-2 transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 ring-1 ring-emerald-500/20'
@@ -672,7 +687,7 @@ export function PlayerPreferencesModal({
                         }`}
                       >
                         <div
-                          data-testid={`kaartrug-preview-${rugKey}`}
+                          data-testid={`kaartrug-preview-${rugOpt.key}`}
                           className="relative w-16 sm:w-[4.5rem] aspect-[5/7] p-1 bg-white rounded-lg border border-slate-300 dark:border-slate-500 shadow-sm"
                         >
                           <div
@@ -680,7 +695,7 @@ export function PlayerPreferencesModal({
                           >
                             <img
                               src={backPath}
-                              alt={KAART_RUG_NAMES[rugKey]}
+                              alt={rugOpt.label}
                               className="w-full h-full object-cover"
                             />
                             <div className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-white/50" />
@@ -693,7 +708,7 @@ export function PlayerPreferencesModal({
                         </div>
 
                         <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 leading-tight whitespace-nowrap">
-                          {KAART_RUG_NAMES[rugKey]}
+                          {rugOpt.label}
                         </span>
                       </button>
                     );
@@ -709,7 +724,7 @@ export function PlayerPreferencesModal({
               <div className="space-y-2.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <ArrowUpDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Sorteervolgorde van je Hand
+                  {t('voorkeuren.sortering.sorteervolgordeLabel')}
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -725,10 +740,10 @@ export function PlayerPreferencesModal({
                   >
                     <div className="space-y-0.5">
                       <div className="font-semibold text-xs text-slate-900 dark:text-slate-100">
-                        Standaard (♠ ♥ ♦ ♣)
+                        {t('voorkeuren.sortering.standaardTitel')}
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Groepering volgens de gekozen kleurvolgorde.
+                        {t('voorkeuren.sortering.standaardDesc')}
                       </p>
                     </div>
                     {sorteervolgorde === 'standaard' && (
@@ -751,10 +766,10 @@ export function PlayerPreferencesModal({
                     <div className="space-y-0.5">
                       <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                         <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>Op Kleurlengte</span>
+                        <span>{t('voorkeuren.sortering.kleurlengteTitel')}</span>
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Langste kleur voorop om verdeling direct te zien.
+                        {t('voorkeuren.sortering.kleurlengteDesc')}
                       </p>
                     </div>
                     {sorteervolgorde === 'kleurlengte' && (
@@ -770,7 +785,7 @@ export function PlayerPreferencesModal({
               <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Kleurvolgorde (van links naar rechts)
+                  {t('voorkeuren.sortering.kleurvolgordeLabel')}
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -789,7 +804,7 @@ export function PlayerPreferencesModal({
                         ♠ ♥ ♦ ♣
                       </div>
                       <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                        Standaard
+                        {t('voorkeuren.sortering.kleurvolgordeStandaard')}
                       </div>
                     </div>
                     {kleurVolgorde === 'shrk' && (
@@ -812,7 +827,7 @@ export function PlayerPreferencesModal({
                         ♠ ♥ ♣ ♦
                       </div>
                       <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                        Afwisselend
+                        {t('voorkeuren.sortering.kleurvolgordeAfwisselend')}
                       </div>
                     </div>
                     {kleurVolgorde === 'shkr' && (
@@ -835,7 +850,7 @@ export function PlayerPreferencesModal({
                         ♣ ♥ ♠ ♦
                       </div>
                       <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                        Klaveren eerst
+                        {t('voorkeuren.sortering.kleurvolgordeKlaverenEerst')}
                       </div>
                     </div>
                     {kleurVolgorde === 'khsr' && (
@@ -849,7 +864,7 @@ export function PlayerPreferencesModal({
               <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <ArrowUpDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Binnen kleur (van links naar rechts)
+                  {t('voorkeuren.sortering.binnenKleurLabel')}
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -862,7 +877,7 @@ export function PlayerPreferencesModal({
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span>Hoog naar Laag (Aas ➔ 2)</span>
+                    <span>{t('voorkeuren.sortering.hoogNaarLaag')}</span>
                     {kaartRichting === 'hoog_naar_laag' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
@@ -877,7 +892,7 @@ export function PlayerPreferencesModal({
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span>Laag naar Hoog (2 ➔ Aas)</span>
+                    <span>{t('voorkeuren.sortering.laagNaarHoog')}</span>
                     {kaartRichting === 'laag_naar_hoog' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
@@ -890,14 +905,12 @@ export function PlayerPreferencesModal({
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Slag-afhandeling (Slagdelay modus)
+                    {t('voorkeuren.sortering.slagDelayLabel')}
                   </span>
                   <VoorkeurInfoTooltip
                     testId="info-tooltip-slagdelay"
-                    titel="Slag-afhandeling"
-                    tekst={
-                      'Automatisch: een voltooide slag verdwijnt automatisch na de ingestelde pauze.\nHandmatig: kaarten blijven liggen totdat u op "Volgende slag" klikt.'
-                    }
+                    titel={t('voorkeuren.sortering.slagDelayTooltipTitel')}
+                    tekst={t('voorkeuren.sortering.slagDelayTooltipTekst')}
                   />
                 </div>
 
@@ -912,7 +925,7 @@ export function PlayerPreferencesModal({
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span>Automatisch (Timer)</span>
+                    <span>{t('voorkeuren.sortering.slagDelayAutomatisch')}</span>
                     {slagDelayModus === 'automatisch' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
@@ -928,7 +941,7 @@ export function PlayerPreferencesModal({
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span>Handmatig (Klik op knop)</span>
+                    <span>{t('voorkeuren.sortering.slagDelayHandmatig')}</span>
                     {slagDelayModus === 'handmatig' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
@@ -941,14 +954,12 @@ export function PlayerPreferencesModal({
                 <div className="flex items-center gap-1.5">
                   <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Wedstrijdregels (Hints &amp; Actie terugdraaien)
+                    {t('voorkeuren.sortering.wedstrijdregelsLabel')}
                   </span>
                   <VoorkeurInfoTooltip
                     testId="info-tooltip-wedstrijdregels"
-                    titel="Wedstrijdregels"
-                    tekst={
-                      'Uit (Oefenmodus): toont de Hint-knop (bieden & afspelen) en "Actie terugdraaien" (Undo).\nAan (Officiële speelwijze): schakelt hints en terugdraaien volledig uit.'
-                    }
+                    titel={t('voorkeuren.sortering.wedstrijdregelsTooltipTitel')}
+                    tekst={t('voorkeuren.sortering.wedstrijdregelsTooltipTekst')}
                   />
                 </div>
 
@@ -963,7 +974,9 @@ export function PlayerPreferencesModal({
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span className="font-bold">Wedstrijdregels: Uit (Oefenmodus)</span>
+                    <span className="font-bold">
+                      {t('voorkeuren.sortering.wedstrijdregelsUitOptie')}
+                    </span>
                     {!wedstrijdregels && (
                       <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                     )}
@@ -979,7 +992,9 @@ export function PlayerPreferencesModal({
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span className="font-bold">Wedstrijdregels: Aan (Officiële speelwijze)</span>
+                    <span className="font-bold">
+                      {t('voorkeuren.sortering.wedstrijdregelsAanOptie')}
+                    </span>
                     {wedstrijdregels && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
@@ -996,14 +1011,12 @@ export function PlayerPreferencesModal({
                 <div className="flex items-center gap-1.5">
                   <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Bied- &amp; Speelniveau
+                    {t('voorkeuren.niveau.titel')}
                   </span>
                   <VoorkeurInfoTooltip
                     testId="info-tooltip-niveau"
-                    titel="Bied- & Speelniveau"
-                    tekst={
-                      'Speler (Standaard): normale spelervaring zonder inspectiepanelen.\nTrainer: educatieve toelichting en hand-evaluatie tijdens bieden en spelen.\nDeveloper: toont volledige rule-hierarchy, triggers en afwijkingen.'
-                    }
+                    titel={t('voorkeuren.niveau.tooltipTitel')}
+                    tekst={t('voorkeuren.niveau.tooltipTekst')}
                   />
                 </div>
 
@@ -1023,9 +1036,9 @@ export function PlayerPreferencesModal({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold">
-                        Speler{' '}
+                        {t('voorkeuren.niveau.spelerTitel')}{' '}
                         <span className="font-normal text-[10px] text-slate-500 dark:text-slate-400">
-                          (Standaard)
+                          {t('voorkeuren.niveau.spelerStandaard')}
                         </span>
                       </span>
                       {inspectieModus === 'off' && (
@@ -1033,7 +1046,7 @@ export function PlayerPreferencesModal({
                       )}
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                      Normale spelervaring zonder inspectie- of analysepanelen
+                      {t('voorkeuren.niveau.spelerDesc')}
                     </span>
                   </button>
 
@@ -1052,14 +1065,14 @@ export function PlayerPreferencesModal({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-sky-900 dark:text-sky-300">
-                        Trainer
+                        {t('voorkeuren.niveau.trainerTitel')}
                       </span>
                       {inspectieModus === 'trainer' && (
                         <Check className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
                       )}
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                      Educatieve toelichting en hand-evaluatie tijdens het bieden en spelen
+                      {t('voorkeuren.niveau.trainerDesc')}
                     </span>
                   </button>
 
@@ -1075,14 +1088,14 @@ export function PlayerPreferencesModal({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
-                        Developer
+                        {t('voorkeuren.niveau.developerTitel')}
                       </span>
                       {inspectieModus === 'developer' && (
                         <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                       )}
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                      Volledige rule-hierarchy, triggers en afwijkingen
+                      {t('voorkeuren.niveau.developerDesc')}
                     </span>
                   </button>
                 </div>
@@ -1125,10 +1138,10 @@ export function PlayerPreferencesModal({
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         {!kanDevTraceBedienen
-                          ? 'Kies eerst niveau Developer hierboven om Developer Trace te kunnen inschakelen.'
+                          ? t('voorkeuren.niveau.devTraceVergrendeld')
                           : devTraceEnabled
-                            ? 'Ingeschakeld — klik om weer uit te schakelen.'
-                            : 'Uitgeschakeld — vereist extra bevestiging bij inschakelen.'}
+                            ? t('voorkeuren.niveau.devTraceIngeschakeld')
+                            : t('voorkeuren.niveau.devTraceUitgeschakeld')}
                       </div>
                     </div>
                   </div>
@@ -1139,7 +1152,9 @@ export function PlayerPreferencesModal({
                         : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    {devTraceEnabled ? 'AAN' : 'UIT'}
+                    {devTraceEnabled
+                      ? t('voorkeuren.niveau.badgeAan')
+                      : t('voorkeuren.niveau.badgeUit')}
                   </span>
                 </button>
 
@@ -1153,8 +1168,7 @@ export function PlayerPreferencesModal({
                     <div className="flex items-start gap-2.5">
                       <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <p id="dev-trace-bevestig-titel" className="text-xs leading-relaxed">
-                        Weet u zeker dat u de gedetailleerde Biedmotor- &amp; Speelplan-trace wilt
-                        inschakelen? Dit toont technische debug-informatie tijdens het spel.
+                        {t('voorkeuren.niveau.devTraceBevestigVraag')}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1164,7 +1178,7 @@ export function PlayerPreferencesModal({
                         onClick={() => setBevestigDevTraceOpen(false)}
                         className="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                       >
-                        Annuleren
+                        {t('algemeen.annuleren')}
                       </button>
                       <button
                         type="button"
@@ -1175,7 +1189,7 @@ export function PlayerPreferencesModal({
                         }}
                         className="px-3 py-1.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
                       >
-                        Ja, schakel trace in
+                        {t('voorkeuren.niveau.devTraceBevestigKnop')}
                       </button>
                     </div>
                   </div>
@@ -1215,7 +1229,7 @@ export function PlayerPreferencesModal({
 
                   <select
                     data-testid="select-herstel-modus"
-                    aria-label="Herstelmodus bij terugzetten van backup"
+                    aria-label={t('voorkeuren.backup.herstelModusAriaLabel')}
                     value={herstelModus}
                     onChange={(e) =>
                       setHerstelModus(
@@ -1295,10 +1309,10 @@ export function PlayerPreferencesModal({
         <div className="px-6 py-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleAnnuleer}
             className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
           >
-            Annuleren
+            {t('algemeen.annuleren')}
           </button>
           <button
             type="button"
@@ -1306,7 +1320,7 @@ export function PlayerPreferencesModal({
             onClick={handleSave}
             className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
           >
-            Voorkeuren Opslaan
+            {t('voorkeuren.opslaanKnop')}
           </button>
         </div>
       </div>

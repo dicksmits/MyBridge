@@ -693,6 +693,30 @@ Status: actief
 Bron: sessie 205
 Besluit: Bestaande UI-tests bijgewerkt per Grondregel B6: `test/sessie-60-player-preferences.test.tsx`, `test/sessie-63-trick-delay-ow.test.tsx`, `test/opdracht169UiOpschoning.test.tsx` en `test/learningMode.test.ts` openen `initieleTab: 'sortering'` (zonder `Op HCP-waarde`); `test/bidding-inspector.test.tsx` en `test/biddingTrace.test.ts` openen `initieleTab: 'niveau'` (met `Speler` i.p.v. `Uitgeschakeld`); `test/persistentStorage.test.ts` en `test/sessie203BiedsystemenUi.test.tsx` openen `initieleTab: 'backup'`; `test/cardplay-inspector.test.tsx` controleert dat het oude Signaleersysteem-blok uit `PlayerPreferencesModal` is verdwenen en op `ConventionManagerView` (`uitkomen-signaleren`) staat.
 Reden: deze secties en labels zijn bewust verplaatst of opgeschoond in Sessie 205.
+
+### UI-S206-1
+Status: actief
+Bron: sessie 206
+Besluit: Nieuwe namespaces `header` en `voorkeuren` ondergebracht in `nl.ts`, `en.ts` en `fr.ts` zodat de bestaande `navigatie`-sleutels voor tests in Sessie 133 ongewijzigd blijven.
+Reden: voorkomt regressies in `test/i18n-foundation.test.ts`.
+
+### UI-S206-2
+Status: actief
+Bron: sessie 206
+Besluit: Taalkeuzeknoppen in `PlayerPreferencesModal` gebruiken vaste endoniemen (`Nederlands`, `English`, `Français`) i.p.v. vertaalsleutels.
+Reden: gebruikers kunnen ongeacht de huidige taal altijd hun eigen taal herkennen en terugschakelen.
+
+### UI-S206-3
+Status: actief
+Bron: sessie 206
+Besluit: Klikken op een taal in `PlayerPreferencesModal` werkt de actieve UI-taal direct live bij (`setActieveAppTaal`), terwijl `Annuleren` terugkeert naar de opgeslagen voorkeurstaal en `Voorkeuren Opslaan` naar `localStorage` persisteert.
+Reden: combineert directe visuele feedback met veilig annuleergedrag.
+
+### UI-S206-4
+Status: actief
+Bron: sessie 206
+Besluit: In `test/sessie-60-player-preferences.test.tsx` in `beforeEach` naast `localStorageMock.clear()` ook `stelActieveTaalIn('nl')` toegevoegd (zonder enige test-assertie aan te passen).
+Reden: de voorafgaande `savePreferences({ ..., taal: 'en' })`-test wijzigde via `userPreferencesStore` de globale module-taalstate, waardoor de daaropvolgende UI-test buiten `I18nProvider` zonder deze isolatiereset Engels renderde.
 <!-- END GENERATED DECISIONS -->
 
 

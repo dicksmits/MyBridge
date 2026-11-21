@@ -25,8 +25,13 @@ import {
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { getActiefSysteemIdNZ, getActiefSysteemIdOW } from './engine/biddingEngine';
 import { addCompletedGame, setActiveGameId, useGameHistory } from './store/gameHistoryStore';
-import { I18nProvider } from './i18n';
+import {
+  I18nProvider,
+  useTranslation,
+  type OndersteundeTaal,
+} from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
+import { getStoredPreferences } from './utils/playerPreferences';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
 import { usePersistentHandHistory } from './utils/handHistory';
@@ -51,6 +56,24 @@ function maakDefaultSpelState(): SpelState {
       west: deal.slice(39, 52),
     },
   };
+}
+
+function naOndersteundeTaal(taal: string | undefined): OndersteundeTaal {
+  return taal === 'en' || taal === 'fr' ? taal : 'nl';
+}
+
+function I18nPreferencesSync(): null {
+  const { setTaal } = useTranslation();
+
+  useEffect(() => {
+    const syncVanStore = () => {
+      const storeTaal = naOndersteundeTaal(userPreferencesStore.haalVoorkeurenOp().taal);
+      setTaal(storeTaal);
+    };
+    return userPreferencesStore.abonneer(syncVanStore);
+  }, [setTaal]);
+
+  return null;
 }
 
 export interface AppProps {
@@ -267,8 +290,11 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
     }[actueleSpelState.dealer ?? 'N'];
   }, [actueleSpelState.dealer]);
 
+  const initieleAppTaal = naOndersteundeTaal(getStoredPreferences().taal);
+
   return (
-    <I18nProvider>
+    <I18nProvider initieleTaal={initieleAppTaal}>
+      <I18nPreferencesSync />
       <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
         <Header
           actieveTab={actieveTab}

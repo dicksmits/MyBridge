@@ -9,6 +9,7 @@ import {
   sorteerHand,
 } from '../src/utils/playerPreferences';
 import { PlayerPreferencesModal } from '../src/ui/components/PlayerPreferencesModal';
+import { stelActieveTaalIn } from '../src/i18n';
 
 describe('Sessie 60 — Voorkeuren, Taal & Sorteervolgorde (Player Preferences)', () => {
   // Mock localStorage
@@ -33,6 +34,7 @@ describe('Sessie 60 — Voorkeuren, Taal & Sorteervolgorde (Player Preferences)'
       configurable: true,
     });
     localStorageMock.clear();
+    stelActieveTaalIn('nl');
   });
 
   // Voorbeeldhand: 13 kaarten met diverse lengtes

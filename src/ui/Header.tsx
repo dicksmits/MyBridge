@@ -3,6 +3,7 @@ import { FolderInput, Info, ShieldCheck } from 'lucide-react';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { userBiddingSystemStore } from '../storage/userBiddingSystemStore';
 import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
+import { useTranslation } from '../i18n';
 
 export type HoofdNavigatiePijler =
   | 'spelen'
@@ -37,6 +38,7 @@ export function Header({
   wedstrijdregels: propWedstrijdregels,
   onToggleWedstrijdregels,
 }: HeaderProps): ReactElement {
+  const { t } = useTranslation();
   const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
   const [storeSysteemId, setStoreSysteemId] = useState(() => userPreferencesStore.haalActiefSysteemIdOp());
 
@@ -104,7 +106,7 @@ export function Header({
               : ''
           }`}
         >
-          Spelen
+          {t('header.spelen')}
         </button>
 
         {/* Pijler 2: Analyse & Handwerkplaats */}
@@ -118,7 +120,7 @@ export function Header({
               : ''
           }`}
         >
-          Analyse &amp; Handwerkplaats
+          {t('header.analyseWerkplaats')}
         </button>
 
         {/* Pijler 3: Biedsysteem */}
@@ -132,7 +134,7 @@ export function Header({
               : ''
           }`}
         >
-          Biedsysteem
+          {t('header.biedsysteem')}
         </button>
 
         {/* Pijler 4: Voorkeuren */}
@@ -146,7 +148,7 @@ export function Header({
               : ''
           }`}
         >
-          Voorkeuren
+          {t('header.voorkeuren')}
         </button>
       </nav>
 
@@ -157,11 +159,11 @@ export function Header({
           type="button"
           data-testid="nav-active-system-pill"
           onClick={() => onTabWissel('biedsystemen')}
-          title="Klik om biedsysteem of conventies te wijzigen"
+          title={t('header.systeemPilTooltip')}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer shadow-2xs whitespace-nowrap max-w-[220px] truncate"
         >
           <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
-          <span className="truncate">Systeem: {effectieveSysteemNaam}</span>
+          <span className="truncate">{t('header.systeemPrefix')} {effectieveSysteemNaam}</span>
         </button>
 
         {/* Snelle Wedstrijdregels Toggle / Badge */}
@@ -172,8 +174,8 @@ export function Header({
           onClick={handleToggleWedstrijdregels}
           title={
             isWedstrijdregels
-              ? 'Officiële speelwijze actief (Hints & Undo uitgeschakeld) — klik om te oefenen'
-              : 'Oefen- en trainingsmodus actief (met Hints & Undo) — klik voor Wedstrijdregels'
+              ? t('header.wedstrijdregelsAanTooltip')
+              : t('header.wedstrijdregelsUitTooltip')
           }
           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer shadow-2xs whitespace-nowrap ${
             isWedstrijdregels
@@ -184,7 +186,11 @@ export function Header({
           <ShieldCheck
             className={`w-3.5 h-3.5 ${isWedstrijdregels ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}`}
           />
-          <span>Wedstrijdregels: {isWedstrijdregels ? 'Aan' : 'Uit'}</span>
+          <span>
+            {isWedstrijdregels
+              ? t('header.wedstrijdregelsAan')
+              : t('header.wedstrijdregelsUit')}
+          </span>
         </button>
 
         {/* Subtiel Info-icoon Over & Spelregels */}
@@ -192,7 +198,7 @@ export function Header({
           type="button"
           data-testid="nav-info-over-btn"
           onClick={() => onTabWissel('over')}
-          title="Over MyBridge, WBF Regels 2017 & Credits"
+          title={t('header.overEnSpelregelsTooltip')}
           className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             actieveTab === 'over'
               ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-bold'
@@ -200,7 +206,7 @@ export function Header({
           }`}
         >
           <Info className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Over &amp; Spelregels</span>
+          <span className="hidden sm:inline">{t('header.overEnSpelregels')}</span>
         </button>
 
         {/* Optionele Import-knop */}
@@ -210,10 +216,10 @@ export function Header({
             data-testid="global-import-btn"
             onClick={onOpenPbn}
             className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shadow-xs cursor-pointer"
-            title="Importeer PBN/DLM/LIN spellen"
+            title={t('header.importeerSpelTooltip')}
           >
             <FolderInput className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-            <span>Importeer Spel</span>
+            <span>{t('header.importeerSpel')}</span>
           </button>
         )}
 
@@ -224,7 +230,7 @@ export function Header({
             onClick={onNieuwSpel}
             className="px-3.5 py-1.5 text-xs font-bold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer"
           >
-            Nieuwe Deal
+            {t('header.nieuweDeal')}
           </button>
         )}
       </div>
