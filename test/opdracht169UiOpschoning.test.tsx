@@ -146,6 +146,7 @@ describe('Opdracht 169 — Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte
           preferences={{ ...getStoredPreferences(), wedstrijdregels: true }}
           onSave={() => {}}
           onClose={() => {}}
+          initieleTab="sortering"
         />
       );
       expect(modalHtml).toContain('data-testid="wedstrijdregels-option-on"');

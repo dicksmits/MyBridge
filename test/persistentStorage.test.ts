@@ -328,6 +328,7 @@ describe('Opdracht 156 — Browser- en Platform-Agnostische Profiel- & Voorkeure
         preferences: DEFAULT_PREFERENCES,
         onSave: () => {},
         onClose: () => {},
+        initieleTab: 'backup',
       })
     );
     expect(html).toContain('data-testid="btn-exporteer-volledig-profiel"');

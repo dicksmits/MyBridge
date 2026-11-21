@@ -167,10 +167,13 @@ describe('Sessie 103 — Inspection & Traceability Suite (Fase 2: Bidding Inspec
       <PlayerPreferencesModal
         onSave={() => {}}
         onClose={() => {}}
+        initieleTab="niveau"
       />
     );
 
-    expect(html).toContain('Biedinspector &amp; Traceer Modus');
+    expect(html).toContain('Bied- &amp; Speelniveau');
+    expect(html).toContain('Speler');
+    expect(html).not.toContain('Uitgeschakeld');
     expect(html).toContain('data-testid="inspectiemodus-option-off"');
     expect(html).toContain('data-testid="inspectiemodus-option-trainer"');
     expect(html).toContain('data-testid="inspectiemodus-option-developer"');

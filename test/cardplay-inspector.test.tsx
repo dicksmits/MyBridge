@@ -19,6 +19,7 @@ import { verifyCardPlayTraceCatalogIntegrity } from '../src/engine/bridge/playTr
 import { CardPlayInspector } from '../src/ui/components/CardPlayInspector';
 import { BiddingInspector } from '../src/ui/components/BiddingInspector';
 import { PlayerPreferencesModal } from '../src/ui/components/PlayerPreferencesModal';
+import { ConventionManagerView } from '../src/ui/components/ConventionManagerView';
 import { Kleur, Rang, type Kaart } from '../src/types/cards';
 import type { CardPlayTrace } from '../src/types/cardPlayTracing';
 import type { BiddingTrace } from '../src/engine/bridge/tracing';
@@ -205,8 +206,8 @@ describe('Sessie 112 — Fase 3 (Stap 3B): Store, Signaleer-instelling & Card Pl
       expect(trace?.signalMeaning).toBe('ATTITUDE_ENCOURAGE');
     });
 
-    it('rendert de signaleer-keuze (Standaard Hoog-Laag vs Schiedams seinen) in PlayerPreferencesModal', () => {
-      const html = renderToStaticMarkup(
+    it('verbergt het oude Signaleersysteem-blok in PlayerPreferencesModal en toont Uitkomen & Signaleren op de Systeemkaart', () => {
+      const prefsHtml = renderToStaticMarkup(
         <PlayerPreferencesModal
           preferences={{ ...DEFAULT_PREFERENCES, signalSystem: 'SCHIEDAMS_DISCARD' }}
           onSave={() => {}}
@@ -214,11 +215,19 @@ describe('Sessie 112 — Fase 3 (Stap 3B): Store, Signaleer-instelling & Card Pl
         />
       );
 
-      expect(html).toContain('Signaleersysteem');
-      expect(html).toContain('data-testid="signalsystem-option-STANDARD_HIGH_LOW"');
-      expect(html).toContain('data-testid="signalsystem-option-SCHIEDAMS_DISCARD"');
-      expect(html).toContain('Standaard Hoog-Laag');
-      expect(html).toContain('Schiedams seinen');
+      expect(prefsHtml).not.toContain('Signaleersysteem');
+      expect(prefsHtml).not.toContain('data-testid="signalsystem-option-STANDARD_HIGH_LOW"');
+      expect(prefsHtml).not.toContain('data-testid="signalsystem-option-SCHIEDAMS_DISCARD"');
+
+      const systeemkaartHtml = renderToStaticMarkup(
+        <ConventionManagerView
+          initieleWeergave="detail"
+          geselecteerdJsonSysteemId="nbb-biedermeijer-groen"
+          initieelDetailTab="uitkomen-signaleren"
+        />
+      );
+      expect(systeemkaartHtml).toContain('Uitkomen &amp; Signaleren');
+      expect(systeemkaartHtml).toContain('Aanloopsignaal');
     });
   });
 

@@ -79,6 +79,7 @@ describe('Sessie 203 — Herontwerp & Opschoning Biedsystemen-scherm + Backup na
         preferences={DEFAULT_PREFERENCES}
         onSave={() => {}}
         onClose={() => {}}
+        initieleTab="backup"
       />
     );
     expect(prefsHtml).toContain('data-testid="sectie-profiel-backup"');

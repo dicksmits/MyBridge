@@ -669,6 +669,30 @@ Status: actief
 Bron: sessie 204
 Besluit: `test/sessie204BiedsystemenUi.test.tsx` stript HTML-tags bij titelcontroles met kleursymbolen (`2♣`, `2♥ / 2♠`).
 Reden: `ConventieBibliotheekView` rendert kleursymbolen voor WCAG-contrast in afzonderlijke gekleurde `<span>`-elementen.
+
+### UI-S205-1
+Status: actief
+Bron: sessie 205
+Besluit: `PlayerPreferencesModal` opgedeeld in 4 pill-tabs (`presentatie`, `sortering`, `niveau`, `backup`) met `initieleTab` en `initieelDevTraceBevestigingOpen` props voor SSR-testbaarheid.
+Reden: voorkomt een lange scrolllijst en sluit aan bij de navigatiestijl van `ConventionManagerView`.
+
+### UI-S205-2
+Status: actief
+Bron: sessie 205
+Besluit: Pure helper `verwerkDevTraceToggleKlik` geëxporteerd vanuit `PlayerPreferencesModal.tsx` om de tweestaps-bevestiging voor Developer Trace deterministisch zonder DOM-event-mocking te testen.
+Reden: houdt statische UI-logica verifieerbaar onder Vitest zonder `jsdom`.
+
+### UI-S205-3
+Status: actief
+Bron: sessie 205
+Besluit: *"Op HCP-waarde"* verwijderd uit de UI van Tab 2 terwijl `'hcp'` in `sorteerHand` (`src/utils/playerPreferences.ts`) behouden blijft.
+Reden: oudere opslag en pure sorteer-unit-tests blijven backwards-compatibel.
+
+### UI-S205-4
+Status: actief
+Bron: sessie 205
+Besluit: Bestaande UI-tests bijgewerkt per Grondregel B6: `test/sessie-60-player-preferences.test.tsx`, `test/sessie-63-trick-delay-ow.test.tsx`, `test/opdracht169UiOpschoning.test.tsx` en `test/learningMode.test.ts` openen `initieleTab: 'sortering'` (zonder `Op HCP-waarde`); `test/bidding-inspector.test.tsx` en `test/biddingTrace.test.ts` openen `initieleTab: 'niveau'` (met `Speler` i.p.v. `Uitgeschakeld`); `test/persistentStorage.test.ts` en `test/sessie203BiedsystemenUi.test.tsx` openen `initieleTab: 'backup'`; `test/cardplay-inspector.test.tsx` controleert dat het oude Signaleersysteem-blok uit `PlayerPreferencesModal` is verdwenen en op `ConventionManagerView` (`uitkomen-signaleren`) staat.
+Reden: deze secties en labels zijn bewust verplaatst of opgeschoond in Sessie 205.
 <!-- END GENERATED DECISIONS -->
 
 

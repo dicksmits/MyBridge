@@ -180,11 +180,11 @@ describe('Sessie 60 — Voorkeuren, Taal & Sorteervolgorde (Player Preferences)'
   });
 
   describe('3. UI Component (PlayerPreferencesModal)', () => {
-    it('rendert het instellingenmenu met keuzes voor sorteervolgorde en taal', () => {
+    it('rendert het instellingenmenu met keuzes voor taal (Tab 1) en sorteervolgorde zonder HCP (Tab 2)', () => {
       const dummyOnSave = vi.fn();
       const dummyOnClose = vi.fn();
 
-      const html = renderToStaticMarkup(
+      const tab1Html = renderToStaticMarkup(
         <PlayerPreferencesModal
           preferences={DEFAULT_PREFERENCES}
           onSave={dummyOnSave}
@@ -192,22 +192,30 @@ describe('Sessie 60 — Voorkeuren, Taal & Sorteervolgorde (Player Preferences)'
         />
       );
 
-      // Container marker
-      expect(html).toContain('data-testid="player-preferences-modal"');
+      // Container marker & Tab 1 (Taal)
+      expect(tab1Html).toContain('data-testid="player-preferences-modal"');
+      expect(tab1Html).toContain('Taal');
+      expect(tab1Html).toContain('Nederlands');
+      expect(tab1Html).toContain('English');
+      expect(tab1Html).toContain('Français');
 
-      // Opties zichtbaar
-      expect(html).toContain('Sorteervolgorde');
-      expect(html).toContain('Standaard (♠ ♥ ♦ ♣)');
-      expect(html).toContain('Op Kleurlengte');
-      expect(html).toContain('Op HCP-waarde');
-
-      expect(html).toContain('Taal');
-      expect(html).toContain('Nederlands');
-      expect(html).toContain('English');
+      // Tab 2 (Sortering & Spelverloop)
+      const tab2Html = renderToStaticMarkup(
+        <PlayerPreferencesModal
+          preferences={DEFAULT_PREFERENCES}
+          onSave={dummyOnSave}
+          onClose={dummyOnClose}
+          initieleTab="sortering"
+        />
+      );
+      expect(tab2Html).toContain('Sorteervolgorde');
+      expect(tab2Html).toContain('Standaard (♠ ♥ ♦ ♣)');
+      expect(tab2Html).toContain('Op Kleurlengte');
+      expect(tab2Html).not.toContain('Op HCP-waarde');
 
       // Knoppen
-      expect(html).toContain('data-testid="save-preferences-btn"');
-      expect(html).toContain('data-testid="close-preferences-btn"');
+      expect(tab1Html).toContain('data-testid="save-preferences-btn"');
+      expect(tab1Html).toContain('data-testid="close-preferences-btn"');
     });
   });
 });

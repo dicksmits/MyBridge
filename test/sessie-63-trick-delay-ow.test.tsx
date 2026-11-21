@@ -45,6 +45,7 @@ describe('Sessie 63 — Ergonomie: Slagdelay & OW-spel Weergave', () => {
           preferences={DEFAULT_PREFERENCES}
           onSave={() => {}}
           onClose={() => {}}
+          initieleTab="sortering"
         />
       );
 

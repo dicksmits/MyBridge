@@ -1,5 +1,33 @@
-import { useState, useRef, type ReactElement, type ChangeEvent } from 'react';
-import { Settings, X, Layers, Languages, ArrowUpDown, Check, Sliders, Palette, Image as ImageIcon, Clock, Search, Radio, Sun, Moon, Monitor, Terminal, Database, Download, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  useState,
+  useRef,
+  useEffect,
+  type ReactElement,
+  type ChangeEvent,
+} from 'react';
+import {
+  Settings,
+  X,
+  Layers,
+  Languages,
+  ArrowUpDown,
+  Check,
+  Sliders,
+  Palette,
+  Image as ImageIcon,
+  Clock,
+  Search,
+  Sun,
+  Moon,
+  Monitor,
+  Terminal,
+  Database,
+  Download,
+  RotateCcw,
+  AlertTriangle,
+  CheckCircle2,
+  ShieldAlert,
+} from 'lucide-react';
 import {
   isDevBiddingTraceEnabled,
   setDevBiddingTraceEnabled,
@@ -17,14 +45,13 @@ import {
   type ThemeOptie,
   DEFAULT_PREFERENCES,
 } from '../../utils/playerPreferences';
-import type { SignalSystem } from '../../types/cardPlayTracing';
 import {
   getCardAssetPath,
   getCardBackPath,
   KAART_SET_NAMES,
   KAART_RUG_NAMES,
 } from '../../utils/cardAssets';
-import { Kleur, Rang } from '../../types/cards';
+import { Kleur, Rang, type Kaart } from '../../types/cards';
 import { useTranslation } from '../../i18n';
 import {
   exporteerVolledigProfielNaarJson,
@@ -32,20 +59,152 @@ import {
   type ProfielHerstelModus,
 } from '../../stores/userPreferencesStore';
 
+export type VoorkeurenTabId = 'presentatie' | 'sortering' | 'niveau' | 'backup';
+
 export interface PlayerPreferencesModalProps {
   preferences?: PlayerPreferences;
   onSave: (preferences: PlayerPreferences) => void;
   onClose: () => void;
+  initieleTab?: VoorkeurenTabId;
+  initieelDevTraceBevestigingOpen?: boolean;
+}
+
+export interface DevTraceKlikResultaat {
+  volgendeAan: boolean;
+  bevestigingOpen: boolean;
+}
+
+export function verwerkDevTraceToggleKlik(
+  huidigAan: boolean,
+  inspectieModus: InspectieModus
+): DevTraceKlikResultaat {
+  if (huidigAan) {
+    return { volgendeAan: false, bevestigingOpen: false };
+  }
+  if (inspectieModus !== 'developer') {
+    return { volgendeAan: false, bevestigingOpen: false };
+  }
+  return { volgendeAan: false, bevestigingOpen: true };
+}
+
+const WAAIER_KAARTEN: readonly Kaart[] = [
+  { kleur: Kleur.Schoppen, rang: Rang.Heer },
+  { kleur: Kleur.Harten, rang: Rang.Vrouw },
+  { kleur: Kleur.Ruiten, rang: Rang.Boer },
+  { kleur: Kleur.Klaveren, rang: Rang.Aas },
+] as const;
+
+const WAAIER_TRANSFORMS: readonly string[] = [
+  '-rotate-12 translate-y-1',
+  '-rotate-4 translate-y-0',
+  'rotate-4 translate-y-0',
+  'rotate-12 translate-y-1',
+] as const;
+
+const KAARTRUG_ACCENT_RINGS: Record<KaartRugOptie, string> = {
+  blauw_grijs: 'border-sky-800/35',
+  groen_salie: 'border-emerald-800/35',
+  lila_pastel: 'border-violet-800/35',
+  terracotta_perzik: 'border-amber-900/35',
+};
+
+interface VoorkeurInfoTooltipProps {
+  tekst: string;
+  titel: string;
+  testId: string;
+}
+
+function VoorkeurInfoTooltip({
+  tekst,
+  titel,
+  testId,
+}: VoorkeurInfoTooltipProps): ReactElement {
+  const [gepind, setGepind] = useState<boolean>(false);
+  const [zweeft, setZweeft] = useState<boolean>(false);
+  const containerRef = useRef<HTMLSpanElement | null>(null);
+  const open = gepind || zweeft;
+
+  useEffect(() => {
+    if (!gepind || typeof document === 'undefined') return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setGepind(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setGepind(false);
+        setZweeft(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [gepind]);
+
+  return (
+    <span
+      ref={containerRef}
+      className="relative inline-flex items-center align-middle shrink-0"
+      onMouseEnter={() => setZweeft(true)}
+      onMouseLeave={() => setZweeft(false)}
+    >
+      <button
+        type="button"
+        data-testid={testId}
+        aria-label={`Uitleg: ${titel}`}
+        aria-expanded={open}
+        onFocus={() => setZweeft(true)}
+        onBlur={() => setZweeft(false)}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setGepind((prev) => !prev);
+        }}
+        className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+          open
+            ? 'bg-emerald-600 text-white border border-emerald-600'
+            : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 hover:text-emerald-800 dark:hover:text-emerald-200'
+        }`}
+      >
+        ?
+      </button>
+      {open && (
+        <span
+          role="tooltip"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          className="absolute left-0 top-full mt-1.5 w-64 sm:w-72 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl text-[11px] font-normal normal-case tracking-normal text-slate-700 dark:text-slate-200 leading-relaxed z-40 text-left whitespace-pre-line"
+        >
+          <span className="block font-semibold text-slate-900 dark:text-white mb-0.5">
+            {titel}
+          </span>
+          {tekst}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export function PlayerPreferencesModal({
   preferences = DEFAULT_PREFERENCES,
   onSave,
   onClose,
+  initieleTab = 'presentatie',
+  initieelDevTraceBevestigingOpen = false,
 }: PlayerPreferencesModalProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, setTaal: setActieveAppTaal } = useTranslation();
+
+  const [actieveTab, setActieveTab] = useState<VoorkeurenTabId>(initieleTab);
   const [sorteervolgorde, setSorteervolgorde] = useState<SorteerOptie>(
-    preferences.sorteervolgorde
+    preferences.sorteervolgorde === 'kleurlengte' ? 'kleurlengte' : 'standaard'
   );
   const [kleurVolgorde, setKleurVolgorde] = useState<KleurVolgordeOptie>(
     preferences.kleurVolgorde ?? 'shrk'
@@ -66,9 +225,6 @@ export function PlayerPreferencesModal({
   const [inspectieModus, setInspectieModus] = useState<InspectieModus>(
     preferences.inspectieModus ?? 'off'
   );
-  const [signalSystem, setSignalSystem] = useState<SignalSystem>(
-    preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
-  );
   const [wedstrijdregels, setWedstrijdregels] = useState<boolean>(
     Boolean(preferences.wedstrijdregels)
   );
@@ -78,6 +234,10 @@ export function PlayerPreferencesModal({
   const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() =>
     isDevBiddingTraceEnabled()
   );
+  const [bevestigDevTraceOpen, setBevestigDevTraceOpen] = useState<boolean>(
+    initieelDevTraceBevestigingOpen
+  );
+
   const profielFileInputRef = useRef<HTMLInputElement | null>(null);
   const [herstelModus, setHerstelModus] = useState<ProfielHerstelModus>('samenvoegen');
   const [backupMelding, setBackupMelding] = useState<string | null>(null);
@@ -117,7 +277,7 @@ export function PlayerPreferencesModal({
       void herstelVolledigProfielUitJson(inhoud, herstelModus)
         .then((hersteld) => {
           const p = hersteld.voorkeuren;
-          setSorteervolgorde(p.sorteervolgorde);
+          setSorteervolgorde(p.sorteervolgorde === 'kleurlengte' ? 'kleurlengte' : 'standaard');
           setKleurVolgorde(p.kleurVolgorde ?? 'shrk');
           setKaartRichting(p.kaartRichting ?? 'hoog_naar_laag');
           setTaal(p.taal);
@@ -125,9 +285,11 @@ export function PlayerPreferencesModal({
           setKaartRug(p.kaartRug ?? 'blauw_grijs');
           setSlagDelayModus(p.slagDelayModus ?? 'automatisch');
           setInspectieModus(p.inspectieModus ?? 'off');
-          setSignalSystem(p.signalSystem ?? 'STANDARD_HIGH_LOW');
           setWedstrijdregels(Boolean(p.wedstrijdregels));
           setTheme(p.theme ?? 'system');
+          if (p.taal === 'nl' || p.taal === 'en' || p.taal === 'fr') {
+            setActieveAppTaal(p.taal);
+          }
           onSave(p);
           setBackupFout(null);
           setBackupMelding(
@@ -154,6 +316,9 @@ export function PlayerPreferencesModal({
 
   const handleSave = () => {
     setDevBiddingTraceEnabled(devTraceEnabled);
+    if (taal === 'nl' || taal === 'en' || taal === 'fr') {
+      setActieveAppTaal(taal);
+    }
     onSave({
       ...preferences,
       sorteervolgorde,
@@ -164,35 +329,38 @@ export function PlayerPreferencesModal({
       kaartRug,
       slagDelayModus,
       inspectieModus,
-      signalSystem,
       wedstrijdregels,
       theme,
     });
     onClose();
   };
 
-  const representatieveKaart = { kleur: Kleur.Schoppen, rang: Rang.Aas };
+  const handleKlikDevTraceToggle = () => {
+    const resultaat = verwerkDevTraceToggleKlik(devTraceEnabled, inspectieModus);
+    setDevTraceEnabled(resultaat.volgendeAan);
+    setBevestigDevTraceOpen(resultaat.bevestigingOpen);
+  };
 
   const kaartSetOpties: { key: KaartSetOptie; label: string; desc: string }[] = [
     {
       key: 'set1-2color',
       label: KAART_SET_NAMES['set1-2color'],
-      desc: 'Klassiek zwart/rood, standaard weergave',
+      desc: 'Zwart / rood, strak standaardbeeld',
     },
     {
       key: 'set2-4color',
       label: KAART_SET_NAMES['set2-4color'],
-      desc: '4-kleuren set (Schoppen/Harten/Ruiten/Klaveren)',
+      desc: '4 kleuren (♠ zwart · ♥ rood · ♦ blauw · ♣ groen)',
     },
     {
       key: 'set3-2color',
       label: KAART_SET_NAMES['set3-2color'],
-      desc: 'Klassiek stijlvoorbeeld, 2-kleuren',
+      desc: 'Klassieke plaatjes, 2 kleuren',
     },
     {
       key: 'set4-4color',
       label: KAART_SET_NAMES['set4-4color'],
-      desc: 'Klassiek stijlvoorbeeld, 4-kleuren',
+      desc: 'Klassieke plaatjes, 4 kleuren',
     },
   ];
 
@@ -202,6 +370,17 @@ export function PlayerPreferencesModal({
     'lila_pastel',
     'terracotta_perzik',
   ];
+
+  const tabs: { id: VoorkeurenTabId; label: string }[] = [
+    { id: 'presentatie', label: 'Presentatie & Kaarten' },
+    { id: 'sortering', label: 'Sortering & Spelverloop' },
+    { id: 'niveau', label: 'Niveau & Analyse' },
+    { id: 'backup', label: 'Backup & Profiel' },
+  ];
+
+  const previewKaartTaal: TaalOptie =
+    taal === 'en' || taal === 'fr' || taal === 'de' ? taal : 'nl';
+  const kanDevTraceBedienen = inspectieModus === 'developer' || devTraceEnabled;
 
   return (
     <div
@@ -213,19 +392,19 @@ export function PlayerPreferencesModal({
         }
       }}
     >
-      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-900 dark:bg-slate-950 text-white shrink-0 border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <span className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 shrink-0">
               <Settings className="w-5 h-5" />
             </span>
-            <div>
-              <h3 className="text-base font-bold tracking-tight">
+            <div className="min-w-0">
+              <h3 className="text-base font-bold tracking-tight truncate">
                 Speler Voorkeuren &amp; Kaartsets
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Personaliseer thema, kaartstijl, kaartrug, hand-sortering en taalweergave
+              <p className="text-xs text-slate-400 mt-0.5 truncate">
+                Personaliseer weergave, kaartstijl, hand-sortering, niveau en profielbackup
               </p>
             </div>
           </div>
@@ -234,791 +413,882 @@ export function PlayerPreferencesModal({
             type="button"
             data-testid="close-preferences-btn"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             title="Sluiten"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-6 font-sans overflow-y-auto">
-          {/* Sectie 0: Thema (Licht / Donker / Volg systeem) */}
-          <div className="space-y-3">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Sun className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Weergave-thema (Licht / Donker / Systeem)
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {/* Pill-tab navigatie (zelfde stijl als Biedsystemen) */}
+        <nav
+          role="tablist"
+          aria-label="Voorkeuren categorieën"
+          className="px-6 pt-3 pb-3 bg-slate-50/80 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-1.5 shrink-0"
+        >
+          {tabs.map((tab) => {
+            const isActief = actieveTab === tab.id;
+            return (
               <button
+                key={tab.id}
                 type="button"
-                data-testid="theme-option-light"
-                onClick={() => setTheme('light')}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${
-                  theme === 'light'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-100 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                role="tab"
+                aria-selected={isActief}
+                data-testid={`voorkeuren-tab-${tab.id}`}
+                onClick={() => setActieveTab(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  isActief
+                    ? 'bg-emerald-600 text-white font-semibold'
+                    : 'bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                    <Sun className="w-3.5 h-3.5 text-amber-500" />
-                    Licht
-                  </span>
-                  {theme === 'light' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal leading-tight">
-                  Helder hoog-contrast dagpalet
-                </span>
+                {tab.label}
               </button>
+            );
+          })}
+        </nav>
 
-              <button
-                type="button"
-                data-testid="theme-option-dark"
-                onClick={() => setTheme('dark')}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${
-                  theme === 'dark'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-100 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                    <Moon className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
-                    Donker
-                  </span>
-                  {theme === 'dark' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal leading-tight">
-                  Rustig donker palet met groen laken
-                </span>
-              </button>
+        {/* Content per actief tabblad */}
+        <div className="p-5 sm:p-6 space-y-5 font-sans overflow-y-auto flex-1">
+          {actieveTab === 'presentatie' && (
+            <div data-testid="voorkeuren-paneel-presentatie" className="space-y-5">
+              {/* 1. Taal (NL / EN / FR naast elkaar) */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Languages className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Taal
+                </label>
 
-              <button
-                type="button"
-                data-testid="theme-option-system"
-                onClick={() => setTheme('system')}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${
-                  theme === 'system'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-100 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                    <Monitor className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    Volg systeem
-                  </span>
-                  {theme === 'system' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal leading-tight">
-                  Past zich automatisch aan OS-instelling aan
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie A: Kaartset Kiezen */}
-          <div className="space-y-3">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Palette className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Kaartset (Visuele Stijl &amp; Kleuren)
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {kaartSetOpties.map((opt) => {
-                const isSelected = kaartSet === opt.key;
-                const samplePath = getCardAssetPath(
-                  representatieveKaart,
-                  opt.key,
-                  taal
-                );
-                return (
+                <div className="grid grid-cols-3 gap-2.5">
                   <button
-                    key={opt.key}
                     type="button"
-                    data-testid={`kaartset-option-${opt.key}`}
-                    onClick={() => setKaartSet(opt.key)}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20'
+                    data-testid="taal-option-nl"
+                    onClick={() => setTaal('nl')}
+                    className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs whitespace-nowrap ${
+                      taal === 'nl'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>🇳🇱 Nederlands</span>
+                    {taal === 'nl' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="taal-option-en"
+                    onClick={() => setTaal('en')}
+                    className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs whitespace-nowrap ${
+                      taal === 'en'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>🇬🇧 English</span>
+                    {taal === 'en' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="taal-option-fr"
+                    onClick={() => setTaal('fr')}
+                    className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs whitespace-nowrap ${
+                      taal === 'fr'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>🇫🇷 Français</span>
+                    {taal === 'fr' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 2. Weergave-thema */}
+              <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Sun className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Weergave-thema
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="theme-option-light"
+                    onClick={() => setTheme('light')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                      theme === 'light'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
+                      <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      Licht
+                    </span>
+                    {theme === 'light' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="theme-option-dark"
+                    onClick={() => setTheme('dark')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                      theme === 'dark'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
+                      <Moon className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+                      Donker
+                    </span>
+                    {theme === 'dark' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="theme-option-system"
+                    onClick={() => setTheme('system')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                      theme === 'system'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap">
+                      <Monitor className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      Volg systeem
+                    </span>
+                    {theme === 'system' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 3. Kaartset (4-kaarten mini-waaier per stijl) */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Palette className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Kaartset (Visuele Stijl &amp; Kleuren)
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {kaartSetOpties.map((opt) => {
+                    const isSelected = kaartSet === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        data-testid={`kaartset-option-${opt.key}`}
+                        onClick={() => setKaartSet(opt.key)}
+                        className={`p-3 rounded-xl border text-left flex flex-col gap-2.5 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 ring-1 ring-emerald-500/20'
+                            : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">
+                              {opt.label}
+                            </div>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+                              {opt.desc}
+                            </p>
+                          </div>
+                          {isSelected && (
+                            <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                              <Check className="w-3 h-3" />
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Mini-waaier van 4 kaarten (♠ Heer, ♥ Vrouw, ♦ Boer, ♣ Aas) */}
+                        <div
+                          data-testid={`kaartset-waaier-${opt.key}`}
+                          className="flex items-center justify-center py-2 px-3 rounded-lg bg-[#1d542d] dark:bg-[#174223] border border-emerald-900/40"
+                        >
+                          <div className="flex items-center justify-center">
+                            {WAAIER_KAARTEN.map((kaart, idx) => {
+                              const pad = getCardAssetPath(kaart, opt.key, previewKaartTaal);
+                              const transformClass = WAAIER_TRANSFORMS[idx] ?? '';
+                              return (
+                                <div
+                                  key={`${opt.key}-${kaart.kleur}-${kaart.rang}`}
+                                  className={`w-10 aspect-[5/7] bg-white rounded-md border border-slate-300 shadow-md overflow-hidden shrink-0 transition-transform ${
+                                    idx > 0 ? '-ml-3.5' : ''
+                                  } ${transformClass}`}
+                                >
+                                  <img
+                                    src={pad}
+                                    alt={`${opt.label} ${kaart.kleur} ${kaart.rang}`}
+                                    className="w-full h-full object-contain pointer-events-none"
+                                  />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4. Kaartrug (Vergrote kaartverhouding + witte speelkaartrand + patroonlijst) */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Kaartrug (Achterzijde van Dichte Kaarten)
+                </label>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {kaartRugOpties.map((rugKey) => {
+                    const isSelected = kaartRug === rugKey;
+                    const backPath = getCardBackPath(rugKey);
+                    const accentRing = KAARTRUG_ACCENT_RINGS[rugKey];
+                    return (
+                      <button
+                        key={rugKey}
+                        type="button"
+                        data-testid={`kaartrug-option-${rugKey}`}
+                        onClick={() => setKaartRug(rugKey)}
+                        className={`p-2.5 rounded-xl border text-center flex flex-col items-center gap-2 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 ring-1 ring-emerald-500/20'
+                            : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <div
+                          data-testid={`kaartrug-preview-${rugKey}`}
+                          className="relative w-16 sm:w-[4.5rem] aspect-[5/7] p-1 bg-white rounded-lg border border-slate-300 dark:border-slate-500 shadow-sm"
+                        >
+                          <div
+                            className={`relative w-full h-full rounded-[4px] border ${accentRing} overflow-hidden bg-slate-900`}
+                          >
+                            <img
+                              src={backPath}
+                              alt={KAART_RUG_NAMES[rugKey]}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-white/50" />
+                          </div>
+                          {isSelected && (
+                            <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md border-2 border-white dark:border-slate-900">
+                              <Check className="w-3 h-3" />
+                            </span>
+                          )}
+                        </div>
+
+                        <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 leading-tight whitespace-nowrap">
+                          {KAART_RUG_NAMES[rugKey]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {actieveTab === 'sortering' && (
+            <div data-testid="voorkeuren-paneel-sortering" className="space-y-4">
+              {/* 1. Sorteervolgorde van je hand (alleen Standaard en Op Kleurlengte) */}
+              <div className="space-y-2.5">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <ArrowUpDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Sorteervolgorde van je Hand
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="sorteer-option-standaard"
+                    onClick={() => setSorteervolgorde('standaard')}
+                    className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      sorteervolgorde === 'standaard'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 ring-1 ring-emerald-500/20'
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {/* Visual Card Preview */}
-                    <div className="w-10 h-14 rounded-md shadow-xs overflow-hidden shrink-0 flex items-center justify-center bg-white border border-slate-200 dark:border-slate-600">
-                      <img
-                        src={samplePath}
-                        alt={`Preview ${opt.label}`}
-                        className="w-full h-full object-cover pointer-events-none rounded-md"
-                      />
-                    </div>
-
-                    <div className="space-y-0.5 min-w-0 flex-1">
-                      <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 flex items-center justify-between gap-1">
-                        <span className="truncate">{opt.label}</span>
-                        {isSelected && (
-                          <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shrink-0">
-                            <Check className="w-3 h-3" />
-                          </span>
-                        )}
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                        Standaard (♠ ♥ ♦ ♣)
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                        {opt.desc}
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Groepering volgens de gekozen kleurvolgorde.
                       </p>
                     </div>
+                    {sorteervolgorde === 'standaard' && (
+                      <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <Check className="w-3.5 h-3.5" />
+                      </span>
+                    )}
                   </button>
-                );
-              })}
-            </div>
-          </div>
 
-          {/* Sectie B: Kaartrug Kiezen */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Kaartrug (Achterzijde van Dichte Kaarten)
-            </label>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {kaartRugOpties.map((rugKey) => {
-                const isSelected = kaartRug === rugKey;
-                const backPath = getCardBackPath(rugKey);
-                return (
                   <button
-                    key={rugKey}
                     type="button"
-                    data-testid={`kaartrug-option-${rugKey}`}
-                    onClick={() => setKaartRug(rugKey)}
-                    className={`p-2.5 rounded-xl border text-center flex flex-col items-center gap-2 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20'
+                    data-testid="sorteer-option-kleurlengte"
+                    onClick={() => setSorteervolgorde('kleurlengte')}
+                    className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      sorteervolgorde === 'kleurlengte'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 ring-1 ring-emerald-500/20'
                         : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {/* Visual Card Back Swatch */}
-                    <div className="relative w-12 h-16 rounded-md border border-slate-300 dark:border-slate-600 shadow-xs overflow-hidden bg-slate-900">
-                      <img
-                        src={backPath}
-                        alt={KAART_RUG_NAMES[rugKey]}
-                        className="w-full h-full object-cover"
-                      />
-                      {isSelected && (
-                        <div className="absolute inset-0 bg-emerald-900/30 flex items-center justify-center">
-                          <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shadow-md">
-                            <Check className="w-3.5 h-3.5" />
-                          </span>
-                        </div>
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span>Op Kleurlengte</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Langste kleur voorop om verdeling direct te zien.
+                      </p>
+                    </div>
+                    {sorteervolgorde === 'kleurlengte' && (
+                      <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <Check className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 2. Kleurvolgorde */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Kleurvolgorde (van links naar rechts)
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="kleurvolgorde-option-shrk"
+                    onClick={() => setKleurVolgorde('shrk')}
+                    className={`p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      kleurVolgorde === 'shrk'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-medium ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        ♠ ♥ ♦ ♣
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        Standaard
+                      </div>
+                    </div>
+                    {kleurVolgorde === 'shrk' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="kleurvolgorde-option-shkr"
+                    onClick={() => setKleurVolgorde('shkr')}
+                    className={`p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      kleurVolgorde === 'shkr'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-medium ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        ♠ ♥ ♣ ♦
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        Afwisselend
+                      </div>
+                    </div>
+                    {kleurVolgorde === 'shkr' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="kleurvolgorde-option-khsr"
+                    onClick={() => setKleurVolgorde('khsr')}
+                    className={`p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      kleurVolgorde === 'khsr'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-medium ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        ♣ ♥ ♠ ♦
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        Klaveren eerst
+                      </div>
+                    </div>
+                    {kleurVolgorde === 'khsr' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 3. Binnen kleur */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <ArrowUpDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Binnen kleur (van links naar rechts)
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setKaartRichting('hoog_naar_laag')}
+                    className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-2 text-xs whitespace-nowrap ${
+                      kaartRichting === 'hoog_naar_laag'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>Hoog naar Laag (Aas ➔ 2)</span>
+                    {kaartRichting === 'hoog_naar_laag' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setKaartRichting('laag_naar_hoog')}
+                    className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-2 text-xs whitespace-nowrap ${
+                      kaartRichting === 'laag_naar_hoog'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>Laag naar Hoog (2 ➔ Aas)</span>
+                    {kaartRichting === 'laag_naar_hoog' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 4. Slag-afhandeling (met compact ?-tooltip) */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Slag-afhandeling (Slagdelay modus)
+                  </span>
+                  <VoorkeurInfoTooltip
+                    testId="info-tooltip-slagdelay"
+                    titel="Slag-afhandeling"
+                    tekst={
+                      'Automatisch: een voltooide slag verdwijnt automatisch na de ingestelde pauze.\nHandmatig: kaarten blijven liggen totdat u op "Volgende slag" klikt.'
+                    }
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="slagdelay-option-automatisch"
+                    onClick={() => setSlagDelayModus('automatisch')}
+                    className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-2 text-xs whitespace-nowrap ${
+                      slagDelayModus === 'automatisch'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>Automatisch (Timer)</span>
+                    {slagDelayModus === 'automatisch' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="slagdelay-option-handmatig"
+                    onClick={() => setSlagDelayModus('handmatig')}
+                    className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex items-center justify-center gap-2 text-xs whitespace-nowrap ${
+                      slagDelayModus === 'handmatig'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>Handmatig (Klik op knop)</span>
+                    {slagDelayModus === 'handmatig' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 5. Wedstrijdregels (met compact ?-tooltip) */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5">
+                  <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Wedstrijdregels (Hints &amp; Actie terugdraaien)
+                  </span>
+                  <VoorkeurInfoTooltip
+                    testId="info-tooltip-wedstrijdregels"
+                    titel="Wedstrijdregels"
+                    tekst={
+                      'Uit (Oefenmodus): toont de Hint-knop (bieden & afspelen) en "Actie terugdraaien" (Undo).\nAan (Officiële speelwijze): schakelt hints en terugdraaien volledig uit.'
+                    }
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="wedstrijdregels-option-off"
+                    onClick={() => setWedstrijdregels(false)}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                      !wedstrijdregels
+                        ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 font-bold text-indigo-950 dark:text-indigo-200 ring-1 ring-indigo-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-bold">Wedstrijdregels: Uit (Oefenmodus)</span>
+                    {!wedstrijdregels && (
+                      <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="wedstrijdregels-option-on"
+                    onClick={() => setWedstrijdregels(true)}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                      wedstrijdregels
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-bold">Wedstrijdregels: Aan (Officiële speelwijze)</span>
+                    {wedstrijdregels && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {actieveTab === 'niveau' && (
+            <div data-testid="voorkeuren-paneel-niveau" className="space-y-5">
+              {/* 1. Bied- & Speelniveau */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-1.5">
+                  <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Bied- &amp; Speelniveau
+                  </span>
+                  <VoorkeurInfoTooltip
+                    testId="info-tooltip-niveau"
+                    titel="Bied- & Speelniveau"
+                    tekst={
+                      'Speler (Standaard): normale spelervaring zonder inspectiepanelen.\nTrainer: educatieve toelichting en hand-evaluatie tijdens bieden en spelen.\nDeveloper: toont volledige rule-hierarchy, triggers en afwijkingen.'
+                    }
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="inspectiemodus-option-off"
+                    onClick={() => {
+                      setInspectieModus('off');
+                      setBevestigDevTraceOpen(false);
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
+                      inspectieModus === 'off'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold">
+                        Speler{' '}
+                        <span className="font-normal text-[10px] text-slate-500 dark:text-slate-400">
+                          (Standaard)
+                        </span>
+                      </span>
+                      {inspectieModus === 'off' && (
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       )}
                     </div>
-
-                    <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 leading-tight">
-                      {KAART_RUG_NAMES[rugKey]}
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                      Normale spelervaring zonder inspectie- of analysepanelen
                     </span>
                   </button>
-                );
-              })}
-            </div>
-          </div>
 
-          {/* Sectie 1: Hoofdmodus Hand-sortering */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <ArrowUpDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Sorteervolgorde van je Hand
-            </label>
-
-            <div className="grid grid-cols-1 gap-2">
-              {/* Option 1: Standaard (per kleur) */}
-              <button
-                type="button"
-                onClick={() => setSorteervolgorde('standaard')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                  sorteervolgorde === 'standaard'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="space-y-0.5">
-                  <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <span>Standaard (♠ ♥ ♦ ♣)</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Traditionele groepering per kleur volgens de gekozen kleurvolgorde.
-                  </p>
-                </div>
-                {sorteervolgorde === 'standaard' && (
-                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">
-                    <Check className="w-3.5 h-3.5" />
-                  </span>
-                )}
-              </button>
-
-              {/* Option 2: Op Kleurlengte */}
-              <button
-                type="button"
-                onClick={() => setSorteervolgorde('kleurlengte')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                  sorteervolgorde === 'kleurlengte'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="space-y-0.5">
-                  <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>Op Kleurlengte</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Langste kleur voorop. Handig om direct verdeling te zien.
-                  </p>
-                </div>
-                {sorteervolgorde === 'kleurlengte' && (
-                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">
-                    <Check className="w-3.5 h-3.5" />
-                  </span>
-                )}
-              </button>
-
-              {/* Option 3: Op HCP-waarde */}
-              <button
-                type="button"
-                onClick={() => setSorteervolgorde('hcp')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                  sorteervolgorde === 'hcp'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="space-y-0.5">
-                  <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <span>Op HCP-waarde</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Plaatst de hoogste honneurs (Azen, Heren) voorop over de hele hand.
-                  </p>
-                </div>
-                {sorteervolgorde === 'hcp' && (
-                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">
-                    <Check className="w-3.5 h-3.5" />
-                  </span>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie 2: Kleurvolgorde */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Kleurvolgorde (van links naar rechts)
-            </label>
-
-            <div className="grid grid-cols-1 gap-2">
-              <button
-                type="button"
-                onClick={() => setKleurVolgorde('shrk')}
-                className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                  kleurVolgorde === 'shrk'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-medium ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="text-xs text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <span className="font-bold">♠ ♥ ♦ ♣</span>
-                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                    (Schoppen, Harten, Ruiten, Klaveren)
-                  </span>
-                </div>
-                {kleurVolgorde === 'shrk' && (
-                  <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
-                    <Check className="w-3 h-3" />
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setKleurVolgorde('shkr')}
-                className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                  kleurVolgorde === 'shkr'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-medium ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="text-xs text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <span className="font-bold">♠ ♥ ♣ ♦</span>
-                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                    (Schoppen, Harten, Klaveren, Ruiten - afwisselend)
-                  </span>
-                </div>
-                {kleurVolgorde === 'shkr' && (
-                  <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
-                    <Check className="w-3 h-3" />
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setKleurVolgorde('khsr')}
-                className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                  kleurVolgorde === 'khsr'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-medium ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="text-xs text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <span className="font-bold">♣ ♥ ♠ ♦</span>
-                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                    (Klaveren, Harten, Schoppen, Ruiten - afwisselend)
-                  </span>
-                </div>
-                {kleurVolgorde === 'khsr' && (
-                  <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
-                    <Check className="w-3 h-3" />
-                  </span>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie 3: Kaartvolgorde binnen een kleur */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <ArrowUpDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Binnen kleur (van links naar rechts)
-            </label>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setKaartRichting('hoog_naar_laag')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-2 text-xs ${
-                  kaartRichting === 'hoog_naar_laag'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <span>Hoog naar Laag (Aas ➔ 2)</span>
-                {kaartRichting === 'hoog_naar_laag' && (
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setKaartRichting('laag_naar_hoog')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-2 text-xs ${
-                  kaartRichting === 'laag_naar_hoog'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <span>Laag naar Hoog (2 ➔ Aas)</span>
-                {kaartRichting === 'laag_naar_hoog' && (
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie 4: Taalvoorkeur */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Languages className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Taal
-            </label>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setTaal('nl')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-2 text-xs ${
-                  taal === 'nl'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <span>🇳🇱 Nederlands</span>
-                {taal === 'nl' && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setTaal('en')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-2 text-xs ${
-                  taal === 'en'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <span>🇬🇧 English</span>
-                {taal === 'en' && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie 5: Slag-afhandeling (Slagdelay Modus) */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Slag-afhandeling (Slagdelay Modus)
-            </label>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                data-testid="slagdelay-option-automatisch"
-                onClick={() => setSlagDelayModus('automatisch')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 text-xs ${
-                  slagDelayModus === 'automatisch'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span>Automatisch (Timer)</span>
-                  {slagDelayModus === 'automatisch' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
-                  Slag verdwijnt na ingestelde pauze
-                </span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="slagdelay-option-handmatig"
-                onClick={() => setSlagDelayModus('handmatig')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 text-xs ${
-                  slagDelayModus === 'handmatig'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span>Handmatig (Klik op knop)</span>
-                  {slagDelayModus === 'handmatig' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
-                  Bevestig met &quot;Volgende slag&quot;-knop
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie 6: Biedinspector & Developer/Trainer Modus */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Biedinspector &amp; Traceer Modus
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button
-                type="button"
-                data-testid="inspectiemodus-option-off"
-                onClick={() => setInspectieModus('off')}
-                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                  inspectieModus === 'off'
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold">Uitgeschakeld</span>
-                  {inspectieModus === 'off' && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-1 leading-tight">
-                  Standaard veiling zonder inspectiepaneel
-                </span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="inspectiemodus-option-trainer"
-                onClick={() => setInspectieModus('trainer')}
-                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                  inspectieModus === 'trainer'
-                    ? 'bg-sky-50 dark:bg-sky-950/50 border-sky-500 font-bold text-sky-950 dark:text-sky-200 shadow-xs ring-1 ring-sky-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-sky-900 dark:text-sky-300">Trainer Modus</span>
-                  {inspectieModus === 'trainer' && (
-                    <Check className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-1 leading-tight">
-                  Educatieve toelichting en hand-evaluatie
-                </span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="inspectiemodus-option-developer"
-                onClick={() => setInspectieModus('developer')}
-                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                  inspectieModus === 'developer'
-                    ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-500 font-bold text-amber-950 dark:text-amber-200 shadow-xs ring-1 ring-amber-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-900 dark:text-amber-300">Developer Mode</span>
-                  {inspectieModus === 'developer' && (
-                    <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-1 leading-tight">
-                  Volledige rule hierarchy, triggers &amp; afwijzingen
-                </span>
-              </button>
-            </div>
-
-            <div className="pt-1">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={devTraceEnabled}
-                data-testid="dev-bidding-trace-toggle"
-                onClick={() => setDevTraceEnabled((prev) => !prev)}
-                className={`w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                  devTraceEnabled
-                    ? 'bg-amber-50/90 dark:bg-amber-950/50 border-amber-500 text-amber-950 dark:text-amber-200 ring-1 ring-amber-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-start gap-2.5">
-                  <Terminal className="w-4 h-4 mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <div>
-                    <div className="text-xs font-bold">
-                      {t('biddingTrace.developerSwitchLabel')}
+                  <button
+                    type="button"
+                    data-testid="inspectiemodus-option-trainer"
+                    onClick={() => {
+                      setInspectieModus('trainer');
+                      setBevestigDevTraceOpen(false);
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
+                      inspectieModus === 'trainer'
+                        ? 'bg-sky-50 dark:bg-sky-950/50 border-sky-500 text-sky-950 dark:text-sky-200 ring-1 ring-sky-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-sky-900 dark:text-sky-300">
+                        Trainer
+                      </span>
+                      {inspectieModus === 'trainer' && (
+                        <Check className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                      )}
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      {t('biddingTrace.developerSwitchBeschrijving')}
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                      Educatieve toelichting en hand-evaluatie tijdens het bieden en spelen
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="inspectiemodus-option-developer"
+                    onClick={() => setInspectieModus('developer')}
+                    className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
+                      inspectieModus === 'developer'
+                        ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-500 text-amber-950 dark:text-amber-200 ring-1 ring-amber-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+                        Developer
+                      </span>
+                      {inspectieModus === 'developer' && (
+                        <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      )}
                     </div>
-                  </div>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                      Volledige rule-hierarchy, triggers en afwijkingen
+                    </span>
+                  </button>
                 </div>
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                    devTraceEnabled
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+              </div>
+
+              {/* 2. Developer Trace schakelaar met tweestaps-bevestiging */}
+              <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5">
+                  <Terminal className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {t('biddingTrace.developerSwitchLabel')}
+                  </span>
+                  <VoorkeurInfoTooltip
+                    testId="info-tooltip-dev-trace"
+                    titel={t('biddingTrace.developerSwitchLabel')}
+                    tekst={t('biddingTrace.developerSwitchBeschrijving')}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={devTraceEnabled}
+                  disabled={!kanDevTraceBedienen}
+                  data-testid="dev-bidding-trace-toggle"
+                  onClick={handleKlikDevTraceToggle}
+                  className={`w-full p-3.5 rounded-xl border text-left transition-colors flex items-center justify-between gap-3 ${
+                    !kanDevTraceBedienen
+                      ? 'bg-slate-100/70 dark:bg-slate-800/30 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-75'
+                      : devTraceEnabled
+                        ? 'bg-amber-50/90 dark:bg-amber-950/50 border-amber-500 text-amber-950 dark:text-amber-200 ring-1 ring-amber-500/20 cursor-pointer'
+                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800 cursor-pointer'
                   }`}
                 >
-                  {devTraceEnabled ? 'AAN' : 'UIT'}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie 7: Signaleersysteem & Uitkomsten (gekoppeld aan Biedsysteem / Systeemkaart) */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Radio className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Signaleersysteem &amp; Uitkomsten
-            </label>
-
-            <div className="bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3.5 text-xs text-slate-700 dark:text-slate-300 space-y-2">
-              <div className="flex items-start gap-2.5">
-                <span className="text-emerald-700 dark:text-emerald-400 text-base">ℹ️</span>
-                <p className="leading-relaxed">
-                  Uitkomsten en seinsystemen (zoals <strong>Standaard Hoog-Laag</strong> of <strong>Schiedams seinen</strong> / omgekeerd) zijn nu integraal onderdeel van het actieve biedsysteem op de <strong>Systeemkaart</strong>. U kunt deze per biedsysteem instellen in het menu <em>Biedsysteem → Systeemkaart → 6. Uitkomen &amp; Signaleren</em>.
-                </p>
-              </div>
-
-              {/* Backwards-compatibele elementen voor geautomatiseerde tests */}
-              <div className="hidden" aria-hidden="true">
-                <button
-                  type="button"
-                  data-testid="signalsystem-option-STANDARD_HIGH_LOW"
-                  onClick={() => setSignalSystem('STANDARD_HIGH_LOW')}
-                >
-                  Standaard Hoog-Laag
-                </button>
-                <button
-                  type="button"
-                  data-testid="signalsystem-option-SCHIEDAMS_DISCARD"
-                  onClick={() => setSignalSystem('SCHIEDAMS_DISCARD')}
-                >
-                  Schiedams seinen
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Sectie 8: Wedstrijdregels aan/uit (Hints & Actie Terugdraaien) */}
-          <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Wedstrijdregels (Hints &amp; Actie Terugdraaien)
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                data-testid="wedstrijdregels-option-off"
-                onClick={() => setWedstrijdregels(false)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                  !wedstrijdregels
-                    ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 font-bold text-indigo-950 dark:text-indigo-200 shadow-xs ring-1 ring-indigo-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
-                    Wedstrijdregels: Uit (Oefenmodus)
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <Terminal className="w-4 h-4 mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold">
+                        {t('biddingTrace.developerSwitchLabel')}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        {!kanDevTraceBedienen
+                          ? 'Kies eerst niveau Developer hierboven om Developer Trace te kunnen inschakelen.'
+                          : devTraceEnabled
+                            ? 'Ingeschakeld — klik om weer uit te schakelen.'
+                            : 'Uitgeschakeld — vereist extra bevestiging bij inschakelen.'}
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                      devTraceEnabled
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {devTraceEnabled ? 'AAN' : 'UIT'}
                   </span>
-                  {!wedstrijdregels && (
-                    <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-1 leading-tight">
-                  Toont de Hint-knop (bieden &amp; afspelen) en de knop &quot;Actie terugdraaien&quot; (Undo).
-                </span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="wedstrijdregels-option-on"
-                onClick={() => setWedstrijdregels(true)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                  wedstrijdregels
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-200 shadow-xs ring-1 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                    Wedstrijdregels: Aan (Officiële speelwijze)
-                  </span>
-                  {wedstrijdregels && (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-1 leading-tight">
-                  Geen hints of terugdraaien van acties tijdens het bieden en afspelen.
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Sectie 9: Backup & Herstel (mybridge-profiel.json) */}
-          <section
-            data-testid="sectie-profiel-backup"
-            className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800"
-          >
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              {t('biedsysteem.profielBackupTitel')} (mybridge-profiel.json)
-            </label>
-
-            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-3.5 space-y-3">
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t('biedsysteem.profielBackupUitleg')}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="btn-exporteer-volledig-profiel"
-                  onClick={handleExporteerVolledigProfiel}
-                  className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  {t('biedsysteem.exporteerVolledigProfielKnop')}
                 </button>
 
-                <select
-                  data-testid="select-herstel-modus"
-                  aria-label="Herstelmodus bij terugzetten van backup"
-                  value={herstelModus}
-                  onChange={(e) =>
-                    setHerstelModus(
-                      e.target.value === 'overschrijven' ? 'overschrijven' : 'samenvoegen'
-                    )
-                  }
-                  className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
-                >
-                  <option value="samenvoegen">{t('biedsysteem.herstelModusSamenvoegen')}</option>
-                  <option value="overschrijven">{t('biedsysteem.herstelModusOverschrijven')}</option>
-                </select>
+                {bevestigDevTraceOpen && !devTraceEnabled && (
+                  <div
+                    role="alertdialog"
+                    aria-labelledby="dev-trace-bevestig-titel"
+                    data-testid="dev-trace-bevestig-dialoog"
+                    className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700/70 text-amber-950 dark:text-amber-100 space-y-3"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                      <p id="dev-trace-bevestig-titel" className="text-xs leading-relaxed">
+                        Weet u zeker dat u de gedetailleerde Biedmotor- &amp; Speelplan-trace wilt
+                        inschakelen? Dit toont technische debug-informatie tijdens het spel.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        data-testid="btn-annuleer-dev-trace"
+                        onClick={() => setBevestigDevTraceOpen(false)}
+                        className="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        Annuleren
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="btn-bevestig-dev-trace"
+                        onClick={() => {
+                          setDevTraceEnabled(true);
+                          setBevestigDevTraceOpen(false);
+                        }}
+                        className="px-3 py-1.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        Ja, schakel trace in
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
-                <input
-                  ref={profielFileInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleHerstelVolledigProfielBestand}
-                  className="hidden"
-                  data-testid="input-herstel-volledig-profiel"
+          {actieveTab === 'backup' && (
+            <section
+              data-testid="sectie-profiel-backup"
+              className="space-y-3"
+            >
+              <div className="flex items-center gap-1.5">
+                <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('biedsysteem.profielBackupTitel')} (mybridge-profiel.json)
+                </span>
+                <VoorkeurInfoTooltip
+                  testId="info-tooltip-backup"
+                  titel={t('biedsysteem.profielBackupTitel')}
+                  tekst={t('biedsysteem.profielBackupUitleg')}
                 />
-                <button
-                  type="button"
-                  data-testid="btn-herstel-volledig-profiel"
-                  onClick={() => profielFileInputRef.current?.click()}
-                  className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  {t('biedsysteem.herstelVolledigProfielKnop')}
-                </button>
               </div>
 
-              {backupFout && (
-                <div
-                  role="alert"
-                  className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-700/60 text-red-800 dark:text-red-200 text-xs flex items-center justify-between gap-2"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                    {backupFout}
-                  </span>
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setBackupFout(null)}
-                    className="cursor-pointer"
-                    aria-label={t('algemeen.sluiten')}
+                    data-testid="btn-exporteer-volledig-profiel"
+                    onClick={handleExporteerVolledigProfiel}
+                    className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <Download className="w-3.5 h-3.5" />
+                    {t('biedsysteem.exporteerVolledigProfielKnop')}
                   </button>
-                </div>
-              )}
 
-              {backupMelding && (
-                <div
-                  data-testid="backup-actie-melding"
-                  className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between gap-2"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    {backupMelding}
-                  </span>
+                  <select
+                    data-testid="select-herstel-modus"
+                    aria-label="Herstelmodus bij terugzetten van backup"
+                    value={herstelModus}
+                    onChange={(e) =>
+                      setHerstelModus(
+                        e.target.value === 'overschrijven' ? 'overschrijven' : 'samenvoegen'
+                      )
+                    }
+                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                  >
+                    <option value="samenvoegen">{t('biedsysteem.herstelModusSamenvoegen')}</option>
+                    <option value="overschrijven">{t('biedsysteem.herstelModusOverschrijven')}</option>
+                  </select>
+
+                  <input
+                    ref={profielFileInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleHerstelVolledigProfielBestand}
+                    className="hidden"
+                    data-testid="input-herstel-volledig-profiel"
+                  />
                   <button
                     type="button"
-                    onClick={() => setBackupMelding(null)}
-                    className="cursor-pointer"
-                    aria-label={t('algemeen.sluiten')}
+                    data-testid="btn-herstel-volledig-profiel"
+                    onClick={() => profielFileInputRef.current?.click()}
+                    className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {t('biedsysteem.herstelVolledigProfielKnop')}
                   </button>
                 </div>
-              )}
-            </div>
-          </section>
+
+                {backupFout && (
+                  <div
+                    role="alert"
+                    className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-700/60 text-red-800 dark:text-red-200 text-xs flex items-center justify-between gap-2"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      {backupFout}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setBackupFout(null)}
+                      className="cursor-pointer"
+                      aria-label={t('algemeen.sluiten')}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                {backupMelding && (
+                  <div
+                    data-testid="backup-actie-melding"
+                    className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between gap-2"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      {backupMelding}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setBackupMelding(null)}
+                      className="cursor-pointer"
+                      aria-label={t('algemeen.sluiten')}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Footer */}
@@ -1026,7 +1296,7 @@ export function PlayerPreferencesModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
           >
             Annuleren
           </button>
@@ -1034,7 +1304,7 @@ export function PlayerPreferencesModal({
             type="button"
             data-testid="save-preferences-btn"
             onClick={handleSave}
-            className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
+            className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
           >
             Voorkeuren Opslaan
           </button>

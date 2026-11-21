@@ -306,6 +306,7 @@ describe('Opdracht 183 — Developer Trace-Switch & Biedmotor-Inspector (Bidding
       React.createElement(PlayerPreferencesModal, {
         onSave: () => {},
         onClose: () => {},
+        initieleTab: 'niveau',
       })
     );
     expect(prefsHtml).toContain('data-testid="dev-bidding-trace-toggle"');

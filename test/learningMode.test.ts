@@ -166,6 +166,7 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
         preferences: store2.haalVoorkeurenOp(),
         onSave: () => {},
         onClose: () => {},
+        initieleTab: 'sortering',
       })
     );
     expect(modalHtml).toContain('data-testid="wedstrijdregels-option-on"');
