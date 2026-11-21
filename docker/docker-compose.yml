@@ -1,0 +1,9 @@
+services:
+  mybridge:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: mybridge-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
