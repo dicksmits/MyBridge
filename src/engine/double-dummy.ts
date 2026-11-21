@@ -1237,17 +1237,34 @@ export function berekenDoubleDummySlagen(deal: Deal): DoubleDummyResultaat {
   return berekenFallbackDoubleDummy(deal);
 }
 
-/**
- * Bereken de Par-score en par-contracten voor een gegeven deal en kwetsbaarheid conform
- * Double Dummy minimax equilibrium (Law 77 scoretabel).
- */
-export function berekenParScore(
-  deal: Deal,
-  vulnerability: Vulnerability
-): ParScoreResultaat {
-  valideerDeal(deal);
-  const dd = berekenDoubleDummySlagen(deal);
+export interface ParContractDetail {
+  contractString: string;
+  level: number;
+  denom: Denominatie;
+  declarer: Speler;
+  partij: 'NS' | 'EW';
+  isDouble: boolean;
+  tricksMade: number;
+  tricksDiff: number;
+  scoreNs: number;
+}
 
+export interface GedetailleerdParResultaat {
+  parScoreWaarde: number;
+  parScoreNs: string;
+  parContracten: ParScoreContract[];
+  details: ParContractDetail[];
+  isRondgepast: boolean;
+}
+
+/**
+ * Berekent gedetailleerde Par-score en minimax-evenwichtscontracten op basis van
+ * een reeds berekende Double Dummy matrix (Law 77 scoretabel).
+ */
+export function berekenGedetailleerdeParVanMatrix(
+  dd: DoubleDummyResultaat,
+  vulnerability: Vulnerability
+): GedetailleerdParResultaat {
   // Bouw alle 35 mogelijke contracten op in stijgende volgorde
   interface BiedOptie {
     level: number;
@@ -1269,12 +1286,8 @@ export function berekenParScore(
   }
 
   // Voor elk contract en voor elke partij (NS en EW) bepalen we het double dummy resultaat en de score
-  interface ContractUitkomst {
+  interface ContractUitkomst extends ParContractDetail {
     contractString: string;
-    scoreNs: number; // score vanuit perspectief Noord-Zuid
-    declarer: Speler;
-    isDouble: boolean;
-    tricksDifference: number;
   }
 
   function evalueerOptieVoorPartij(
@@ -1326,10 +1339,14 @@ export function berekenParScore(
 
     return {
       contractString: contractStr,
-      scoreNs: scoreResultaat.nsScore,
+      level: optie.level,
+      denom: optie.denom,
       declarer: besteLeider,
+      partij,
       isDouble,
-      tricksDifference: diff,
+      tricksMade: maxSlagen,
+      tricksDiff: diff,
+      scoreNs: scoreResultaat.nsScore,
     };
   }
 
@@ -1361,7 +1378,6 @@ export function berekenParScore(
       };
 
       for (let next = currentIdx + 1; next < 35; next++) {
-        // NS overweegt contract 'next' te bieden
         const nextContinuation = minimax(next, 'EW');
         if (nextContinuation.score > besteKeuze.score) {
           besteKeuze = { score: nextContinuation.score, contractIdx: next, side: 'NS' };
@@ -1380,7 +1396,6 @@ export function berekenParScore(
       };
 
       for (let next = currentIdx + 1; next < 35; next++) {
-        // EW overweegt contract 'next' te bieden
         const nextContinuation = minimax(next, 'NS');
         if (nextContinuation.score < besteKeuze.score) {
           besteKeuze = { score: nextContinuation.score, contractIdx: next, side: 'EW' };
@@ -1393,15 +1408,10 @@ export function berekenParScore(
   }
 
   // Bepaal de minimax start vanuit Pass (score 0)
-  // NS kan openen of passen; EW kan reageren
   const optieStartNs = minimax(-1, 'NS');
   const optieStartEw = minimax(-1, 'EW');
 
-  // Als NS kan openen met een positief resultaat (of EW kan overbieden):
-  // De uiteindelijke par score is de evenwichtsscore
   let parScoreWaarde: number;
-  let finaleContracten: ParScoreContract[] = [];
-
   if (optieStartNs.score > 0) {
     parScoreWaarde = optieStartNs.score;
   } else if (optieStartEw.score < 0) {
@@ -1410,27 +1420,49 @@ export function berekenParScore(
     parScoreWaarde = 0;
   }
 
-  // Vind alle contracten die exact deze par-score realiseren
-  // Zowel contracten gemaakt door de winnende partij als optimale offers
+  // Verzamel alleen realiseerbare minimax-evenwichtscontracten (waar de tegenpartij past)
+  let finaleContracten: ParScoreContract[] = [];
+  const details: ParContractDetail[] = [];
+
   for (let i = 0; i < 35; i++) {
     const ns = nsUitkomsten[i];
-    if (ns.scoreNs === parScoreWaarde) {
+    const isGeldigNsOffer =
+      !ns.isDouble ||
+      !ewUitkomsten.some(
+        (ew, j) => j > i && !ew.isDouble && ew.scoreNs < parScoreWaarde
+      );
+    if (
+      isGeldigNsOffer &&
+      ns.scoreNs === parScoreWaarde &&
+      minimax(i, 'EW').score === parScoreWaarde
+    ) {
       finaleContracten.push({
         contract: ns.contractString,
         score: ns.scoreNs,
       });
+      details.push(ns);
     }
 
     const ew = ewUitkomsten[i];
-    if (ew.scoreNs === parScoreWaarde) {
+    const isGeldigEwOffer =
+      !ew.isDouble ||
+      !nsUitkomsten.some(
+        (nsOpt, j) => j > i && !nsOpt.isDouble && nsOpt.scoreNs > parScoreWaarde
+      );
+    if (
+      isGeldigEwOffer &&
+      ew.scoreNs === parScoreWaarde &&
+      minimax(i, 'NS').score === parScoreWaarde
+    ) {
       finaleContracten.push({
         contract: ew.contractString,
         score: ew.scoreNs,
       });
+      details.push(ew);
     }
   }
 
-  // Indien geen enkel contract exact de score haalt (bijv. alle passen = 0):
+  const isRondgepast = finaleContracten.length === 0 || parScoreWaarde === 0;
   if (finaleContracten.length === 0) {
     finaleContracten = [
       {
@@ -1448,9 +1480,39 @@ export function berekenParScore(
         : '0';
 
   return {
+    parScoreWaarde,
     parScoreNs: parScoreNsStr,
     parContracten: finaleContracten,
+    details,
+    isRondgepast,
   };
+}
+
+/**
+ * Bereken de Par-score en par-contracten op basis van een reeds berekende DDS-matrix.
+ */
+export function berekenParScoreVanMatrix(
+  dd: DoubleDummyResultaat,
+  vulnerability: Vulnerability
+): ParScoreResultaat {
+  const res = berekenGedetailleerdeParVanMatrix(dd, vulnerability);
+  return {
+    parScoreNs: res.parScoreNs,
+    parContracten: res.parContracten,
+  };
+}
+
+/**
+ * Bereken de Par-score en par-contracten voor een gegeven deal en kwetsbaarheid conform
+ * Double Dummy minimax equilibrium (Law 77 scoretabel).
+ */
+export function berekenParScore(
+  deal: Deal,
+  vulnerability: Vulnerability
+): ParScoreResultaat {
+  valideerDeal(deal);
+  const dd = berekenDoubleDummySlagen(deal);
+  return berekenParScoreVanMatrix(dd, vulnerability);
 }
 
 // ============================================================================

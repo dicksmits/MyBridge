@@ -337,5 +337,11 @@ Status: actief
 Bron: sessie 201
 Besluit: `berekenSlagStartDdsBaseline` begrenst resterende SA-slagen via `zekereVerdedigingsSlagenOpRest = berekenVerdedigersTopSlagenNT(declarer, slagStartDeal)`.
 Reden: Hierdoor blijft de DDS-teller tijdens slag 1 t/m 4 (`resterendeSlagen > 9`) te allen tijde accuraat en continu verankerd op de daadwerkelijk haalbare slagen, ook wanneer de browseromgeving (iframe zonder COOP/COEP) geen WASM ondersteunt en de pure-TS engine actief is.
+
+### PLAY-S208-1
+Status: actief
+Bron: sessie 208
+Besluit: `bepaalOptimaalContract` gebruikt Minimax backward induction (`berekenGedetailleerdeParVanMatrix`) met een rationaliteitsfilter dat gedoubleerde deelcontracten onder het maakbare contract van de tegenpartij uitsluit.
+Reden: berekent het echte Par-evenwicht (inclusief winstgevende offers en kwetsbaarheid) conform Law 77 zonder irreële lage gedoubleerde contracten.
 <!-- END GENERATED DECISIONS -->
 

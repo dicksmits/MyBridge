@@ -735,6 +735,18 @@ Status: actief
 Bron: sessie 207
 Besluit: Conform Grondregel B6 zijn 9 UI-tests bijgewerkt op de verwijderde WBF-teksten en gelokaliseerde UI-strings: `game-flow.test.tsx` (`Biedbox`), `play-ui-koppeling.test.tsx` (`Slagenspel`), `robot-claim.test.tsx` (`Robot West claimt de resterende 3 slagen`), `sessie-58-gecomprimeerde-biedbox.test.tsx` (`Alerts & Conventies`), `claim-engine.test.tsx` (alleen UI-test op `ClaimModal`: `Automatische DDS Wedstrijdleider Adjudicatie`), `claim-slider.test.tsx` (`Law 68A`/`Law 69` verwijderd), `play-trick-delay-score.test.tsx` (`Slagentelling`, `Specificatie Scoretelling`), `bidding-analysis.test.tsx` (`Alert & Toelichting`) en `deal-integrity-bugfix.test.tsx` (`Oost heeft 2 kaarten`).
 Reden: asserties toetsten oude zichtbare UI-teksten die in Sessie 207 bewust zijn opgeschoond.
+
+### UI-S208-1
+Status: actief
+Bron: sessie 208
+Besluit: De tab `Bidding Inspector` is uitsluitend zichtbaar in `Developer`-modus en de dubbele kaartkleurenknop (`toggle-kaartkleuren-btn`) is verwijderd van `BoardTable`.
+Reden: houdt de Analyse-omgeving voor spelers en trainers rustig en laat kaartkleuren centraal via Voorkeuren lopen.
+
+### UI-S208-2
+Status: actief
+Bron: sessie 208
+Besluit: Conform Grondregel B6 zijn 2 bestaande tests bijgewerkt: `appNavigationArchitecture.test.ts` (zet `inspectieModus: 'developer'` vóór het renderen van `actieveSubTab="inspector"`) en `opdracht172ThemaEnHandwerkplaats.test.tsx` (zet `inspectieModus: 'developer'` voor de Inspector-test en controleert de nieuwe tabnaam `'Handen & PBN-editor'`).
+Reden: beide tests toetsten de oude tabnaam en standaard-zichtbaarheid van `Bidding Inspector` die in Sessie 208 expliciet zijn gewijzigd.
 <!-- END GENERATED DECISIONS -->
 
 

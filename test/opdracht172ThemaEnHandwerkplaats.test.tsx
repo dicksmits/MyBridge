@@ -3,10 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   UserPreferencesStore,
   DEFAULT_USER_PREFERENCES,
+  userPreferencesStore,
 } from '../src/stores/userPreferencesStore';
 import {
   DEFAULT_PREFERENCES,
   getStoredPreferences,
+  savePreferences,
 } from '../src/utils/playerPreferences';
 import {
   maakInMemoryIndexedDB,
@@ -375,6 +377,9 @@ describe('Opdracht 172 — Licht/Donker/Systeem Thema & Handwerkplaats / PBN-Edi
       expect(html).toContain('Analyseer in Bidding Inspector');
       expect(html).toContain('Standaard verhoging naar de 4-kaart fit');
 
+      savePreferences({ ...DEFAULT_PREFERENCES, inspectieModus: 'developer' });
+      userPreferencesStore.werkVoorkeurenBij({ inspectieModus: 'developer' });
+
       const inspectHtml = renderToStaticMarkup(
         <AnalyseAndComposerView
           actieveSubTab="inspector"
@@ -389,7 +394,7 @@ describe('Opdracht 172 — Licht/Donker/Systeem Thema & Handwerkplaats / PBN-Edi
         />
       );
 
-      expect(inspectHtml).toContain('Handwerkplaats &amp; PBN-Editor');
+      expect(inspectHtml).toContain('Handen &amp; PBN-editor');
       expect(inspectHtml).toContain('Biedreeks (8 biedingen)');
       expect(inspectHtml).toContain('Standaard verhoging naar de 4-kaart fit');
     });

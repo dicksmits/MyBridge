@@ -36,10 +36,10 @@ import {
   SkipForward,
   Undo2,
   Sparkles,
-  Palette,
   Terminal,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
+import { formatKaart, formatWindrichting } from '../i18n/bridgeFormat';
 import {
   berekenSpeelplanTraceOverzicht,
   type SpeelplanTraceOverzicht,
@@ -59,12 +59,15 @@ import {
   cardKeyPure,
   type AnalyseMoment,
 } from '../store/analyseStore';
-import { KLEUR_SYMBOLEN } from './bridgeConstants';
 import type { CardPlayTrace } from '../types/cardPlayTracing';
 import type { Vulnerability } from '../types/dealer';
 import type { Denominatie } from '../types/double-dummy';
 import { berekenDoubleDummySlagen } from '../engine/double-dummy';
-import { bepaalOptimaalContract } from '../engine/ddsOptimalContract';
+import {
+  bepaalOptimaalContract,
+  formatParOptimumSamenvatting,
+  formatPartijOptimumSamenvatting,
+} from '../engine/ddsOptimalContract';
 import { exportCompletedGameNaarPbn } from '../engine/pbn';
 import type { CompletedGame, SpelerWindrichting } from '../types/gameHistory';
 import {
@@ -76,11 +79,10 @@ import {
   type GespeeldeSlagKaart,
 } from '../engine/ddsCardEvaluation';
 import {
-  getStoredPreferences,
-  savePreferences,
   type AnalyseSidebarModus,
   type KaartSetOptie,
 } from '../utils/playerPreferences';
+import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { isFourColorDeck } from '../utils/suitColors';
 
 interface DealState {
@@ -129,16 +131,28 @@ export function BoardTable({
   initialBoard,
   initialAnalyseModus,
 }: BoardTableProps = {}): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
   const { games, activeGameId, activeGame, setActiveGameId } = useGameHistory();
   const analyse = useAnalyse();
 
   const [preferences, setPreferences] = useState(() => {
-    const stored = getStoredPreferences();
+    const stored = userPreferencesStore.haalVoorkeurenOp();
     return initialAnalyseModus
       ? { ...stored, analyseModus: initialAnalyseModus }
       : stored;
   });
+
+  useEffect(() => {
+    return userPreferencesStore.abonneer(() => {
+      const stored = userPreferencesStore.haalVoorkeurenOp();
+      setPreferences(
+        initialAnalyseModus
+          ? { ...stored, analyseModus: initialAnalyseModus }
+          : stored
+      );
+    });
+  }, [initialAnalyseModus]);
+
   const kaartSet: KaartSetOptie = preferences.kaartSet ?? 'set1-2color';
   const fourColorActive = isFourColorDeck(kaartSet);
 
@@ -195,22 +209,14 @@ export function BoardTable({
     }
   };
 
-  const handleToggleColorMode = () => {
-    const nextKaartSet: KaartSetOptie = fourColorActive ? 'set1-2color' : 'set2-4color';
-    const nextPrefs = { ...preferences, kaartSet: nextKaartSet };
-    setPreferences(nextPrefs);
-    savePreferences(nextPrefs);
-  };
-
   const analyseModus: AnalyseSidebarModus = preferences.analyseModus ?? 'speler';
 
   const handleToggleSidebarMode = (newMode: AnalyseSidebarModus) => {
     const nextPrefs = { ...preferences, analyseModus: newMode };
     setPreferences(nextPrefs);
-    savePreferences(nextPrefs);
+    userPreferencesStore.werkVoorkeurenBij({ analyseModus: newMode });
   };
 
-  // WBF Law 2 bord-informatie
   const boardInfo = useMemo(() => getBoardInfo(boardNumber), [boardNumber]);
 
   const dealerVolledig = useMemo<SpelerWindrichting>(() => {
@@ -222,12 +228,9 @@ export function BoardTable({
     }[boardInfo.dealer];
   }, [boardInfo.dealer]);
 
-  const kwetsbaarheidTekst = {
-    None: 'Niemand kwetsbaar',
-    NS: 'Noord-Zuid kwetsbaar',
-    EW: 'Oost-West kwetsbaar',
-    All: 'Allen kwetsbaar',
-  }[boardInfo.vulnerability];
+  const kwetsbaarheidTekst = t(
+    `speeltafel.kwetsbaarheid${boardInfo.vulnerability}`
+  );
 
   const isNsKwetsbaar =
     boardInfo.vulnerability === 'NS' || boardInfo.vulnerability === 'All';
@@ -1031,11 +1034,11 @@ export function BoardTable({
 
   return (
     <div className="space-y-5">
-      {/* Compacte Topbalk voor Scherm "Analyse" */}
+      {/* Compacte Topbalk voor Scherm "Analysetafel" */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Analyse
+            {t('analysetafel.titel')}
           </h1>
 
           {games.length > 0 && (
@@ -1045,7 +1048,7 @@ export function BoardTable({
                 htmlFor="spelhistorie-select"
                 className="sr-only"
               >
-                Spelhistorie
+                {t('analysetafel.spelhistorieLabel')}
               </label>
               <select
                 id="spelhistorie-select"
@@ -1061,11 +1064,16 @@ export function BoardTable({
                 }}
                 className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-600 cursor-pointer"
               >
-                <option value="vrij">Vrij Bord (Analyse) (Bord {boardNumber})</option>
+                <option value="vrij">
+                  {t('analysetafel.vrijBordOptie', { board: boardNumber })}
+                </option>
                 {games.map((g, idx) => (
                   <option key={g.id} value={g.id}>
-                    Spel {games.length - idx}: {g.contractString} (
-                    {g.score >= 0 ? `+${g.score}` : g.score})
+                    {t('analysetafel.spelOptie', {
+                      nr: games.length - idx,
+                      contract: g.contractString,
+                      score: g.score >= 0 ? `+${g.score}` : g.score,
+                    })}
                   </option>
                 ))}
               </select>
@@ -1077,18 +1085,18 @@ export function BoardTable({
               <button
                 type="button"
                 onClick={handleVorigBoard}
-                aria-label="Vorig board"
+                aria-label={t('analysetafel.vorigBordAria')}
                 className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <span className="px-3 py-1 text-xs font-semibold font-mono text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border-x border-slate-300 dark:border-slate-700 tabular-nums">
-                Bord {boardNumber}
+                {t('analysetafel.bordNummer', { board: boardNumber })}
               </span>
               <button
                 type="button"
                 onClick={handleVolgendBoard}
-                aria-label="Volgend board"
+                aria-label={t('analysetafel.volgendBordAria')}
                 className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -1098,17 +1106,6 @@ export function BoardTable({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            data-testid="toggle-kaartkleuren-btn"
-            onClick={handleToggleColorMode}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-            title="Schakel tussen 2-kleuren en 4-kleuren kaartweergave"
-          >
-            <Palette className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-            <span>{fourColorActive ? '4-kleuren' : '2-kleuren'}</span>
-          </button>
-
           {isDeveloperTraceZichtbaar && (
             <button
               type="button"
@@ -1143,10 +1140,10 @@ export function BoardTable({
             data-testid={activeGame ? 'export-pbn-btn' : 'export-pbn-btn-free'}
             onClick={handleExporteerPbn}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-            title="Exporteer dit bord naar PBN 2.1"
+            title={t('analysetafel.exporteerPbnTitle')}
           >
             <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-            <span>Exporteer PBN</span>
+            <span>{t('analysetafel.exporteerPbn')}</span>
           </button>
 
           {activeGame ? (
@@ -1161,7 +1158,7 @@ export function BoardTable({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Terug naar Vrij Bord</span>
+              <span>{t('analysetafel.terugNaarVrijBord')}</span>
             </button>
           ) : (
             <button
@@ -1170,7 +1167,7 @@ export function BoardTable({
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Deel Nieuwe Kaarten</span>
+              <span>{t('analysetafel.deelNieuweKaarten')}</span>
             </button>
           )}
         </div>
@@ -1189,18 +1186,24 @@ export function BoardTable({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
                   <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                    Analyse Spel: {activeGame.contractString}
+                    {t('analysetafel.analyseSpel', {
+                      contract: activeGame.contractString,
+                    })}
                   </span>
                   <span>
-                    Leider:{' '}
+                    {t('analysetafel.leiderLabel')}{' '}
                     <strong className="text-slate-900 dark:text-slate-100">
-                      {leiderNl ?? '—'}
+                      {leiderNl
+                        ? formatWindrichting(leiderNl, taal, { volledig: true })
+                        : '—'}
                     </strong>
                   </span>
                   {dummyNl && (
                     <span>
-                      Dummy:{' '}
-                      <strong className="text-slate-900 dark:text-slate-100">{dummyNl}</strong>
+                      {t('analysetafel.dummyLabel')}{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">
+                        {formatWindrichting(dummyNl, taal, { volledig: true })}
+                      </strong>
                     </span>
                   )}
                 </div>
@@ -1212,7 +1215,7 @@ export function BoardTable({
                       : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
                   }`}
                 >
-                  Score:{' '}
+                  {t('analysetafel.scoreLabel')}{' '}
                   {activeGame.score >= 0
                     ? `+${activeGame.score}`
                     : activeGame.score}
@@ -1226,7 +1229,7 @@ export function BoardTable({
                 >
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700 dark:text-slate-300 font-mono">
                     <span>
-                      Behaald:{' '}
+                      {t('analysetafel.behaaldLabel')}{' '}
                       <strong className="text-slate-900 dark:text-slate-100">
                         {ddsSlagenStatus.reedsBehaaldLeider}
                       </strong>
@@ -1235,7 +1238,7 @@ export function BoardTable({
                       |
                     </span>
                     <span>
-                      Nog te gaan (DDS):{' '}
+                      {t('analysetafel.nogTeGaanDds')}{' '}
                       <strong className="text-slate-900 dark:text-slate-100">
                         {ddsSlagenStatus.nogTeGaanDds}
                       </strong>
@@ -1244,7 +1247,7 @@ export function BoardTable({
                       |
                     </span>
                     <span>
-                      Totaal:{' '}
+                      {t('analysetafel.totaalLabel')}{' '}
                       <strong className="text-slate-900 dark:text-slate-100">
                         {ddsSlagenStatus.totaalVerwachtLeider}
                       </strong>
@@ -1261,7 +1264,9 @@ export function BoardTable({
                             : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
-                      Contract {activeGame.contractString}:{' '}
+                      {t('analysetafel.contractLabel', {
+                        contract: activeGame.contractString,
+                      })}{' '}
                       {ddsSlagenStatus.contractResultaatLabel}
                     </span>
                   )}
@@ -1331,14 +1336,21 @@ export function BoardTable({
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200 border-b border-emerald-800/80 pb-1.5">
                       <span className="font-bold text-white">
-                        {activeGame ? activeGame.contractString : `Bord #${boardNumber}`}
+                        {activeGame
+                          ? activeGame.contractString
+                          : t('analysetafel.bordHash', { board: boardNumber })}
                       </span>
                       <span>
-                        G: {activeGame ? activeGame.gever[0] : boardInfo.dealer}
+                        {t('analysetafel.geverKort', {
+                          gever: formatWindrichting(
+                            activeGame ? activeGame.gever : boardInfo.dealer,
+                            taal
+                          ),
+                        })}
                       </span>
                     </div>
 
-                    {/* Altijd 4 ruimtelijke slots (N boven, W links, O rechts, Z onder) */}
+                    {/* Altijd 4 ruimtelijke slots (N boven, W links, O/E rechts, Z/S onder) */}
                     <div className="grid grid-cols-3 gap-1.5 items-center justify-items-center my-auto py-1">
                       <div />
                       {/* Noord */}
@@ -1353,7 +1365,7 @@ export function BoardTable({
                               : 'text-emerald-200'
                           }`}
                         >
-                          N
+                          {formatWindrichting('north', taal)}
                         </span>
                         {trickCardForSeat('north') ? (
                           <CardComponent kaart={trickCardForSeat('north')!.kaart} size="sm" />
@@ -1375,7 +1387,7 @@ export function BoardTable({
                               : 'text-emerald-200'
                           }`}
                         >
-                          W
+                          {formatWindrichting('west', taal)}
                         </span>
                         {trickCardForSeat('west') ? (
                           <CardComponent kaart={trickCardForSeat('west')!.kaart} size="sm" />
@@ -1401,7 +1413,7 @@ export function BoardTable({
                               : 'text-emerald-200'
                           }`}
                         >
-                          O
+                          {formatWindrichting('east', taal)}
                         </span>
                         {trickCardForSeat('east') ? (
                           <CardComponent kaart={trickCardForSeat('east')!.kaart} size="sm" />
@@ -1428,7 +1440,7 @@ export function BoardTable({
                               : 'text-emerald-200'
                           }`}
                         >
-                          Z
+                          {formatWindrichting('south', taal)}
                         </span>
                       </div>
                       <div />
@@ -1436,7 +1448,11 @@ export function BoardTable({
 
                     <div className="text-[10px] text-emerald-100/90 font-medium pt-1 border-t border-emerald-800/80 truncate">
                       {activeGame
-                        ? `Aan zet: ${SPELER_EN_NAAR_NL[spelerAanZet]}`
+                        ? t('analysetafel.aanZet', {
+                            speler: formatWindrichting(spelerAanZet, taal, {
+                              volledig: true,
+                            }),
+                          })
                         : kwetsbaarheidTekst}
                     </div>
                   </div>
@@ -1490,15 +1506,19 @@ export function BoardTable({
                 >
                   <div className="flex items-center gap-2 min-w-0 truncate">
                     <span className="font-bold text-sm text-emerald-400 font-mono shrink-0">
-                      {actieveInspectieEvaluatie.evaluatie.kaart.rang}
-                      {
-                        KLEUR_SYMBOLEN[
-                          actieveInspectieEvaluatie.evaluatie.kaart.kleur
-                        ]
-                      }
+                      {formatKaart(
+                        actieveInspectieEvaluatie.evaluatie.kaart,
+                        taal
+                      )}
                     </span>
                     <span className="text-slate-300 shrink-0">
-                      ({actieveInspectieEvaluatie.speler})
+                      (
+                      {formatWindrichting(
+                        actieveInspectieEvaluatie.speler,
+                        taal,
+                        { volledig: true }
+                      )}
+                      )
                     </span>
                     <span aria-hidden="true" className="text-slate-600 shrink-0">
                       ·
@@ -1518,22 +1538,20 @@ export function BoardTable({
                       }`}
                     >
                       {actieveInspectieEvaluatie.evaluatie.isOptimaal
-                        ? 'Optimaal'
+                        ? t('analysetafel.optimaal')
                         : actieveInspectieEvaluatie.evaluatie.isUitschot
-                          ? `Uitschot (${actieveInspectieEvaluatie.evaluatie.slagenVerschil} slag)`
-                          : 'Speelbaar'}
+                          ? t('analysetafel.uitschot', {
+                              verschil:
+                                actieveInspectieEvaluatie.evaluatie
+                                  .slagenVerschil,
+                            })
+                          : t('analysetafel.speelbaar')}
                     </span>
                   </div>
                 </div>
               ) : (
                 <div className="h-full px-3 bg-[#0b3d26]/80 border border-emerald-800/50 rounded-xl text-emerald-100/80 text-[11px] flex items-center justify-between gap-2">
-                  <span className="truncate">
-                    Beweeg over of klik op een kaart aan zet om het effect op
-                    het resultaat te zien.
-                  </span>
-                  <span className="font-mono text-emerald-300/80 shrink-0 whitespace-nowrap">
-                    WBF Law 44 &amp; 45
-                  </span>
+                  <span className="truncate">{t('analysetafel.hoverTip')}</span>
                 </div>
               )}
             </div>
@@ -1553,8 +1571,8 @@ export function BoardTable({
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     <span>
-                      <strong>Alternatieve speellijn:</strong> je verkent een
-                      andere variant.
+                      <strong>{t('analysetafel.alternatieveLijnTitel')}</strong>{' '}
+                      {t('analysetafel.alternatieveLijnDesc')}
                     </span>
                   </div>
                   <button
@@ -1564,17 +1582,16 @@ export function BoardTable({
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-700 hover:bg-amber-800 text-white rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
-                    <span>Herstel Origineel</span>
+                    <span>{t('analysetafel.herstelOrigineel')}</span>
                   </button>
                 </div>
               ) : (
                 <div className="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2">
                   <span className="truncate">
-                    Klik op een kaart van de speler aan zet om zelf een
-                    alternatieve speellijn te proberen.
+                    {t('analysetafel.origineleLijnTip')}
                   </span>
                   <span className="font-mono text-slate-400 shrink-0 whitespace-nowrap">
-                    Originele lijn
+                    {t('analysetafel.origineleLijnBadge')}
                   </span>
                 </div>
               )}
@@ -1587,15 +1604,22 @@ export function BoardTable({
                   data-testid="replay-counter"
                   className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                 >
-                  Slag {Math.min(13, Math.floor(Math.max(0, currentReplayStep - 1) / 4) + 1)} van 13 · Kaart {currentReplayStep}/{maxReplaySteps}
+                  {t('analysetafel.slagTeller', {
+                    slag: Math.min(
+                      13,
+                      Math.floor(Math.max(0, currentReplayStep - 1) / 4) + 1
+                    ),
+                    stap: currentReplayStep,
+                    max: maxReplaySteps,
+                  })}
                 </span>
                 <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                   ·
                 </span>
                 <span>
-                  Aan slag / Aan zet:{' '}
+                  {t('analysetafel.aanSlagLabel')}{' '}
                   <strong className="text-slate-900 dark:text-slate-100">
-                    {SPELER_EN_NAAR_NL[spelerAanZet]}
+                    {formatWindrichting(spelerAanZet, taal, { volledig: true })}
                   </strong>
                 </span>
               </div>
@@ -1609,11 +1633,11 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Eerste slag (Begin van het spel, zet 0)"
+                  title={t('analysetafel.eersteSlagTitle')}
                 >
                   <SkipBack className="w-3.5 h-3.5" />
-                  <span>Eerste slag</span>
-                  <span className="sr-only">Begin</span>
+                  <span>{t('analysetafel.eersteSlag')}</span>
+                  <span className="sr-only">{t('analysetafel.beginSr')}</span>
                 </button>
 
                 <button
@@ -1624,10 +1648,10 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Vorige slag (-4 kaarten)"
+                  title={t('analysetafel.vorigeSlagTitle')}
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Slag</span>
+                  <span className="hidden sm:inline">{t('analysetafel.slagKnop')}</span>
                 </button>
 
                 <button
@@ -1638,10 +1662,10 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Vorige kaart (←)"
+                  title={t('analysetafel.vorigeKaartTitle')}
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Vorige</span>
+                  <span>{t('analysetafel.vorige')}</span>
                 </button>
 
                 <button
@@ -1653,7 +1677,11 @@ export function BoardTable({
                       ? 'bg-amber-600 hover:bg-amber-700'
                       : 'bg-emerald-700 hover:bg-emerald-800'
                   }`}
-                  title={isAutoPlaying ? 'Pauzeer naspelen' : 'Automatisch naspelen'}
+                  title={
+                    isAutoPlaying
+                      ? t('analysetafel.pauzeerNaspelen')
+                      : t('analysetafel.automatischNaspelen')
+                  }
                 >
                   {isAutoPlaying ? (
                     <Pause className="w-4 h-4" />
@@ -1670,9 +1698,9 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Volgende kaart (→)"
+                  title={t('analysetafel.volgendeKaartTitle')}
                 >
-                  <span>Volgende</span>
+                  <span>{t('analysetafel.volgende')}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
 
@@ -1684,9 +1712,9 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Volgende slag (+4 kaarten)"
+                  title={t('analysetafel.volgendeSlagTitle')}
                 >
-                  <span className="hidden sm:inline">Slag</span>
+                  <span className="hidden sm:inline">{t('analysetafel.slagKnop')}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
 
@@ -1698,10 +1726,10 @@ export function BoardTable({
                     setIsAutoPlaying(false);
                   }}
                   className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                  title="Laatste slag (Einde van het spel)"
+                  title={t('analysetafel.laatsteSlagTitle')}
                 >
-                  <span>Laatste slag</span>
-                  <span className="sr-only">Einde</span>
+                  <span>{t('analysetafel.laatsteSlag')}</span>
+                  <span className="sr-only">{t('analysetafel.eindeSr')}</span>
                   <SkipForward className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -1734,35 +1762,47 @@ export function BoardTable({
                   <div className="flex items-center gap-2">
                     <BarChart2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                     <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                      Double Dummy Solver (DDS) &amp; Optimaal Contract
+                      {t('analysetafel.ddsTitel')}
                     </h3>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Te behalen slagen en haalbaar contractniveau per speelsoort (♠ ♥ ♦ ♣ SA) bij foutloos spel met open kaarten
+                    {t('analysetafel.ddsSubtitel')}
                   </p>
                 </div>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  WBF Law 44 &amp; Law 77/78
-                </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 space-y-0.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
-                    Optimaal contract (Par-contract)
-                  </span>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                      {t('analysetafel.parHeader')}
+                    </span>
+                    {optimaalResultaat.algemeenOptimum.isOffer && (
+                      <span
+                        data-testid="dds-par-offer-badge"
+                        className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[9px] font-bold uppercase tracking-wider whitespace-nowrap"
+                      >
+                        {t('analysetafel.parOfferBadge')}
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs font-bold truncate">
-                    {optimaalResultaat.algemeenOptimum.samenvatting}
+                    {formatParOptimumSamenvatting(
+                      optimaalResultaat.algemeenOptimum,
+                      taal
+                    )}
                   </div>
                   <p className="text-[10px] text-slate-400">
-                    Beste eindcontract als beide paren optimaal bieden
+                    {optimaalResultaat.algemeenOptimum.isOffer
+                      ? t('analysetafel.parSubtitelOffer')
+                      : t('analysetafel.parSubtitelNormaal')}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-0.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">
-                      Noord-Zuid optimum:
+                      {t('analysetafel.nzOptimumKop')}
                     </span>
                     {optimaalResultaat.noordZuid.besteContract && (
                       <span className="text-[10px] font-mono font-bold text-emerald-800 dark:text-emerald-300">
@@ -1771,17 +1811,20 @@ export function BoardTable({
                     )}
                   </div>
                   <div className="text-xs font-bold text-emerald-950 dark:text-emerald-100">
-                    {optimaalResultaat.noordZuid.samenvatting}
+                    {formatPartijOptimumSamenvatting(
+                      optimaalResultaat.noordZuid,
+                      taal
+                    )}
                   </div>
                   <p className="text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
-                    Hoogst maakbare contract voor Noord-Zuid
+                    {t('analysetafel.hoogstMaakbaarNz')}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-0.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
-                      Oost-West optimum:
+                      {t('analysetafel.owOptimumKop')}
                     </span>
                     {optimaalResultaat.oostWest.besteContract && (
                       <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-300">
@@ -1790,10 +1833,13 @@ export function BoardTable({
                     )}
                   </div>
                   <div className="text-xs font-bold text-amber-950 dark:text-amber-100">
-                    {optimaalResultaat.oostWest.samenvatting}
+                    {formatPartijOptimumSamenvatting(
+                      optimaalResultaat.oostWest,
+                      taal
+                    )}
                   </div>
                   <p className="text-[10px] text-amber-800/80 dark:text-amber-300/80">
-                    Hoogst maakbare contract voor Oost-West
+                    {t('analysetafel.hoogstMaakbaarOw')}
                   </p>
                 </div>
               </div>
@@ -1801,27 +1847,27 @@ export function BoardTable({
               <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900">
                 <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
                   <span className="font-semibold">
-                    Te behalen slagen &amp; Contractniveau per Speelsoort
+                    {t('analysetafel.slagenTabelKop')}
                   </span>
                   <span className="text-slate-500 dark:text-slate-400">
-                    Vanaf 7 slagen is een contract maakbaar (7 slagen = niveau 1, 10 slagen = niveau 4)
+                    {t('analysetafel.slagenTabelUitleg')}
                   </span>
                 </div>
                 <table className="w-full text-center border-collapse">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs">
                       <th className="py-1.5 px-3 text-left font-semibold">
-                        Leider (Speler)
+                        {t('analysetafel.leiderSpelerKolom')}
                       </th>
                       <th
                         className="py-1.5 px-3 font-bold text-slate-900 dark:text-slate-100 text-sm"
-                        title="Speelsoort Schoppen (♠)"
+                        title={t('analysetafel.speelsoortTitles.schoppen')}
                       >
                         ♠
                       </th>
                       <th
                         className="py-1.5 px-3 font-bold text-red-600 dark:text-red-400 text-sm"
-                        title="Speelsoort Harten (♥)"
+                        title={t('analysetafel.speelsoortTitles.harten')}
                       >
                         ♥
                       </th>
@@ -1831,7 +1877,7 @@ export function BoardTable({
                             ? 'text-amber-600 dark:text-amber-400'
                             : 'text-red-600 dark:text-red-400'
                         }`}
-                        title="Speelsoort Ruiten (♦)"
+                        title={t('analysetafel.speelsoortTitles.ruiten')}
                       >
                         ♦
                       </th>
@@ -1841,26 +1887,43 @@ export function BoardTable({
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : 'text-slate-900 dark:text-slate-100'
                         }`}
-                        title="Speelsoort Klaveren (♣)"
+                        title={t('analysetafel.speelsoortTitles.klaveren')}
                       >
                         ♣
                       </th>
                       <th
                         className="py-1.5 px-3 font-bold text-slate-700 dark:text-slate-200 text-sm"
-                        title="Speelsoort Sans Atout (SA — zonder troef)"
+                        title={t('analysetafel.speelsoortTitles.sa')}
                       >
-                        SA
+                        {taal === 'en' ? 'NT' : 'SA'}
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-xs tabular-nums">
                     {[
-                      { key: 'north' as const, label: 'Noord', partij: 'Noord-Zuid' },
-                      { key: 'south' as const, label: 'Zuid', partij: 'Noord-Zuid' },
-                      { key: 'east' as const, label: 'Oost', partij: 'Oost-West' },
-                      { key: 'west' as const, label: 'West', partij: 'Oost-West' },
+                      {
+                        key: 'north' as const,
+                        label: formatWindrichting('north', taal, { volledig: true }),
+                        partij: t('analysetafel.noordZuidNaam'),
+                      },
+                      {
+                        key: 'south' as const,
+                        label: formatWindrichting('south', taal, { volledig: true }),
+                        partij: t('analysetafel.noordZuidNaam'),
+                      },
+                      {
+                        key: 'east' as const,
+                        label: formatWindrichting('east', taal, { volledig: true }),
+                        partij: t('analysetafel.oostWestNaam'),
+                      },
+                      {
+                        key: 'west' as const,
+                        label: formatWindrichting('west', taal, { volledig: true }),
+                        partij: t('analysetafel.oostWestNaam'),
+                      },
                     ].map(({ key, label, partij }) => {
                       const row = ddsMatrix.slagen[key];
+                      const saSymbool = taal === 'en' ? 'NT' : 'SA';
                       const renderCell = (slagen: number, symbool: string) => {
                         const niveau = slagen >= 7 ? slagen - 6 : null;
                         return (
@@ -1925,7 +1988,7 @@ export function BoardTable({
                                 : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
-                            {renderCell(row['sans_atout'], 'SA')}
+                            {renderCell(row['sans_atout'], saSymbool)}
                           </td>
                         </tr>
                       );
@@ -1941,7 +2004,7 @@ export function BoardTable({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
-                  Oefenveiling &amp; Biedbox
+                  {t('analysetafel.oefenveilingLabel')}
                 </span>
                 {biedHistorie.length > 0 && (
                   <button
@@ -1950,7 +2013,7 @@ export function BoardTable({
                     className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer shadow-xs"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset Veiling</span>
+                    <span>{t('analysetafel.resetVeiling')}</span>
                   </button>
                 )}
               </div>
@@ -2028,21 +2091,39 @@ export function BoardTable({
             }}
             onExportPbn={handleExporteerPbn}
             optimaalSamenvatting={
-              optimaalResultaat?.algemeenOptimum.samenvatting ?? null
+              optimaalResultaat
+                ? formatParOptimumSamenvatting(
+                    optimaalResultaat.algemeenOptimum,
+                    taal
+                  )
+                : null
             }
-            nzOptimum={optimaalResultaat?.noordZuid.samenvatting ?? null}
-            owOptimum={optimaalResultaat?.oostWest.samenvatting ?? null}
+            nzOptimum={
+              optimaalResultaat
+                ? formatPartijOptimumSamenvatting(
+                    optimaalResultaat.noordZuid,
+                    taal
+                  )
+                : null
+            }
+            owOptimum={
+              optimaalResultaat
+                ? formatPartijOptimumSamenvatting(
+                    optimaalResultaat.oostWest,
+                    taal
+                  )
+                : null
+            }
           />
         </div>
       </div>
 
-      {/* Audit & Compliance Footer */}
+      {/* Audit Footer (zonder zichtbare WBF Law teksten) */}
       <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
           <span>
-            Gevalideerd conform <strong className="text-slate-700 dark:text-slate-200">{dealState.audit.legalReference}</strong> (
-            {dealState.audit.algorithm})
+            {t('analysetafel.auditGevalideerd')} ({dealState.audit.algorithm})
           </span>
         </div>
         <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400">

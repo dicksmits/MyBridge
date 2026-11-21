@@ -446,7 +446,10 @@ const CONTRACT_SUIT_NL: Record<FinalContract['suit'], string> = {
   notrump: 'SA',
 };
 
-export function formatCompactContractResult(record: HandHistoryRecord): string {
+export function formatCompactContractResult(
+  record: HandHistoryRecord,
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string {
   const scoreTekst = record.score > 0 ? `+${record.score}` : `${record.score}`;
   const impSuffix =
     record.impResultaat !== undefined
@@ -454,7 +457,9 @@ export function formatCompactContractResult(record: HandHistoryRecord): string {
       : '';
 
   if (record.isRondgepast || !record.contract) {
-    return `Rondgepast (0)${impSuffix}`;
+    const rondgepastTekst =
+      taal === 'en' ? 'Passed out' : taal === 'fr' ? 'Passe général' : 'Rondgepast';
+    return `${rondgepastTekst} (0)${impSuffix}`;
   }
 
   const { level, suit, isDouble, isRedouble } = record.contract;
@@ -462,8 +467,10 @@ export function formatCompactContractResult(record: HandHistoryRecord): string {
   const nodig = level + 6;
   const diff = record.tricksMade - nodig;
   const resTekst = diff === 0 ? 'C' : diff > 0 ? `+${diff}` : `${diff}`;
+  const suitSym =
+    suit === 'notrump' ? (taal === 'en' ? 'NT' : 'SA') : CONTRACT_SUIT_NL[suit];
 
-  return `${level}${CONTRACT_SUIT_NL[suit]}${dbl} ${resTekst} (${scoreTekst})${impSuffix}`;
+  return `${level}${suitSym}${dbl} ${resTekst} (${scoreTekst})${impSuffix}`;
 }
 
 const RANG_KORT_NL: Readonly<Record<Rang, string>> = {

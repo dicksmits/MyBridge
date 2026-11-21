@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, type ReactElement } from 'react';
 import { Search, Sliders, Layers, MessageSquare, History } from 'lucide-react';
 import {
   useGameHistory,
@@ -7,7 +7,7 @@ import {
   addCompletedGame,
 } from '../../store/gameHistoryStore';
 import type { CompletedGame } from '../../types/gameHistory';
-import type { Deal } from '../../types/cards';
+import type { Deal, Speler } from '../../types/cards';
 import type { Bid } from '../../types/bidding';
 import type { Vulnerability } from '../../types/dealer';
 import type { BiddingTrace } from '../../engine/bridge/tracing';
@@ -18,6 +18,7 @@ import { HandComposer, type ComposerSessionPayload } from './HandComposer';
 import { HandHistoryView } from './HandHistoryView';
 import { BoardTable } from '../BoardTable';
 import { getStoredPreferences } from '../../utils/playerPreferences';
+import { userPreferencesStore } from '../../stores/userPreferencesStore';
 import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 import type { WerkplaatsSpel } from '../../engine/composer/pbnWorkshop';
 import {
@@ -25,6 +26,8 @@ import {
   handHistoryRecordToWerkplaatsSpel,
   type HandHistoryRecord,
 } from '../../utils/handHistory';
+import { useTranslation } from '../../i18n';
+import { formatBod, formatWindrichting } from '../../i18n/bridgeFormat';
 
 export type AnalyseSubTab = 'inspector' | 'composer' | 'kaartentafel' | 'geschiedenis';
 
@@ -55,18 +58,46 @@ const PBN_RICHTING_NAAR_NL: Record<'N' | 'E' | 'S' | 'W', 'Noord' | 'Oost' | 'Zu
   W: 'West',
 };
 
+const SPELER_NL_NAAR_EN: Record<'Noord' | 'Oost' | 'Zuid' | 'West', Speler> = {
+  Noord: 'north',
+  Oost: 'east',
+  Zuid: 'south',
+  West: 'west',
+};
+
+const BIEDTABEL_SPELERS: readonly Speler[] = ['north', 'east', 'south', 'west'];
+
 export function AnalyseAndComposerView({
-  actieveSubTab = 'inspector',
+  actieveSubTab = 'kaartentafel',
   onSubTabWissel,
   onSpeelAanTafel,
   geselecteerdSpelId,
   huidigeDealFallback,
   initialComposedInspectie = null,
 }: AnalyseAndComposerViewProps): ReactElement {
+  const { t, taal } = useTranslation();
+  const [preferences, setPreferences] = useState(() => getStoredPreferences());
+
+  useEffect(() => {
+    setPreferences(userPreferencesStore.haalVoorkeurenOp());
+    return userPreferencesStore.abonneer(() => {
+      setPreferences(userPreferencesStore.haalVoorkeurenOp());
+    });
+  }, []);
+
+  const isDeveloperModusActief =
+    preferences.inspectieModus === 'developer' ||
+    preferences.analyseModus === 'developer';
+
   const [interneSubTab, setInterneSubTab] = useState<AnalyseSubTab>(actieveSubTab);
-  const effectieveSubTab = onSubTabWissel ? actieveSubTab : interneSubTab;
+  const gewensteSubTab = onSubTabWissel ? actieveSubTab : interneSubTab;
+  const effectieveSubTab: AnalyseSubTab =
+    gewensteSubTab === 'inspector' && !isDeveloperModusActief
+      ? 'kaartentafel'
+      : gewensteSubTab;
 
   const handleKiesSubTab = (tab: AnalyseSubTab) => {
+    if (tab === 'inspector' && !isDeveloperModusActief) return;
     setInterneSubTab(tab);
     onSubTabWissel?.(tab);
   };
@@ -85,11 +116,8 @@ export function AnalyseAndComposerView({
 
   const [geselecteerdeBodIndex, setGeselecteerdeBodIndex] = useState<number>(0);
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
-  const preferences = getStoredPreferences();
   const isDeveloperTraceZichtbaar =
-    devBiddingTraceEnabled &&
-    (preferences.inspectieModus === 'developer' ||
-      preferences.analyseModus === 'developer');
+    devBiddingTraceEnabled && isDeveloperModusActief;
   const [composedInspectie, setComposedInspectie] = useState<ComposedInspectieData | null>(
     initialComposedInspectie
   );
@@ -113,6 +141,16 @@ export function AnalyseAndComposerView({
     return actieveGame?.gever ?? 'Noord';
   }, [composedInspectie, actieveGame]);
 
+  const actieveGeverEn: Speler = SPELER_NL_NAAR_EN[actieveGeverNl];
+  const leadingEmptyCells = BIEDTABEL_SPELERS.indexOf(actieveGeverEn);
+
+  const formatKwetsbaarheid = (v: Vulnerability | undefined): string => {
+    if (v === 'NS') return t('speeltafel.kwetsbaarheid.nz');
+    if (v === 'EW') return t('speeltafel.kwetsbaarheid.ow');
+    if (v === 'All') return t('speeltafel.kwetsbaarheid.allen');
+    return t('speeltafel.kwetsbaarheid.niemand');
+  };
+
   const actieveTrace: BiddingTrace | null = useMemo(() => {
     if (
       !composedInspectie &&
@@ -126,9 +164,8 @@ export function AnalyseAndComposerView({
       const volgorde: ('Noord' | 'Oost' | 'Zuid' | 'West')[] = ['Noord', 'Oost', 'Zuid', 'West'];
       const geverIdx = volgorde.indexOf(actieveGeverNl);
       const biederNl = volgorde[(geverIdx + geselecteerdeBodIndex) % 4];
-      const spelerEnMap = { Noord: 'north', Oost: 'east', Zuid: 'south', West: 'west' } as const;
-      const spelerEn = spelerEnMap[biederNl];
-      const dealerEn = spelerEnMap[actieveGeverNl];
+      const spelerEn = SPELER_NL_NAAR_EN[biederNl];
+      const dealerEn = SPELER_NL_NAAR_EN[actieveGeverNl];
       const hand = doelDeal[spelerEn];
       if (hand && hand.length > 0) {
         const context = bepaalBiedContext(actieveBiedingen.slice(0, geselecteerdeBodIndex), {
@@ -161,7 +198,7 @@ export function AnalyseAndComposerView({
       declarer: payload.declarer,
     });
     setGeselecteerdeBodIndex(0);
-    handleKiesSubTab('inspector');
+    handleKiesSubTab(isDeveloperModusActief ? 'inspector' : 'kaartentafel');
   };
 
   const handleOpenHistoryInAnalysetafel = (record: HandHistoryRecord) => {
@@ -182,23 +219,23 @@ export function AnalyseAndComposerView({
   return (
     <div
       data-testid="analyse-and-composer-view"
-      className="space-y-6 max-w-7xl mx-auto py-2 sm:py-4"
+      className="space-y-4 max-w-7xl mx-auto py-2 sm:py-3"
     >
       {/* Sub-navigatie Tabs */}
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
-            data-testid="tab-bidding-inspector"
-            onClick={() => handleKiesSubTab('inspector')}
+            data-testid="tab-kaartentafel-replay"
+            onClick={() => handleKiesSubTab('kaartentafel')}
             className={`inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${
-              effectieveSubTab === 'inspector'
+              effectieveSubTab === 'kaartentafel'
                 ? 'bg-emerald-700 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'
             }`}
           >
-            <Search className="w-4 h-4" />
-            <span>Bidding Inspector (Traceability)</span>
+            <Layers className="w-4 h-4" />
+            <span>{t('analyseView.tabs.analysetafel')}</span>
           </button>
 
           <button
@@ -212,21 +249,7 @@ export function AnalyseAndComposerView({
             }`}
           >
             <Sliders className="w-4 h-4" />
-            <span>Handwerkplaats &amp; PBN-Editor</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="tab-kaartentafel-replay"
-            onClick={() => handleKiesSubTab('kaartentafel')}
-            className={`inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${
-              effectieveSubTab === 'kaartentafel'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Kaartentafel (Replay &amp; DDS)</span>
+            <span>{t('analyseView.tabs.composer')}</span>
           </button>
 
           <button
@@ -240,39 +263,67 @@ export function AnalyseAndComposerView({
             }`}
           >
             <History className="w-4 h-4" />
-            <span>Spelgeschiedenis</span>
+            <span>{t('analyseView.tabs.geschiedenis')}</span>
           </button>
+
+          {isDeveloperModusActief && (
+            <button
+              type="button"
+              data-testid="tab-bidding-inspector"
+              onClick={() => handleKiesSubTab('inspector')}
+              className={`inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${
+                effectieveSubTab === 'inspector'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              <Search className="w-4 h-4" />
+              <span>{t('analyseView.tabs.inspector')}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Tab 1: Bidding Inspector */}
-      {effectieveSubTab === 'inspector' && (
+      {/* Tab: Bidding Inspector (alleen in Developer-modus) */}
+      {effectieveSubTab === 'inspector' && isDeveloperModusActief && (
         <div
           data-testid="bidding-inspector-container"
-          className="space-y-6"
+          className="space-y-5"
         >
           {/* Spelkiezer & Samenvatting */}
-          <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
                 <Search className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                <span>Biedings- &amp; Regelinspectie</span>
+                <span>{t('analyseView.inspector.badge')}</span>
               </div>
               <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 {composedInspectie
-                  ? `Handwerkplaats Bord ${composedInspectie.boardNumber ?? 1}${
-                      composedInspectie.contract ? ` · ${composedInspectie.contract}` : ''
-                    }`
+                  ? `${t('analyseView.inspector.handwerkplaatsBord', {
+                      board: composedInspectie.boardNumber ?? 1,
+                    })}${composedInspectie.contract ? ` · ${composedInspectie.contract}` : ''}`
                   : actieveGame
-                  ? actieveGame.contractString
-                  : 'Voorgeladen Biedingsanalyse'}
+                    ? actieveGame.contractString
+                    : t('analyseView.inspector.voorgeladenTitel')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {composedInspectie
-                  ? `Bord ${composedInspectie.boardNumber ?? 1} · Gever: ${actieveGeverNl} · Kwetsbaarheid: ${composedInspectie.vulnerable ?? 'None'}`
+                  ? t('analyseView.inspector.compositiesubtitel', {
+                      board: composedInspectie.boardNumber ?? 1,
+                      gever: formatWindrichting(actieveGeverEn, taal, { volledig: true }),
+                      kwetsbaarheid: formatKwetsbaarheid(composedInspectie.vulnerable),
+                    })
                   : actieveGame
-                  ? `Gespeeld op bord ${actieveGame.boardNumber ?? 1} · Gever: ${actieveGame.gever} · Kwetsbaarheid: ${actieveGame.vulnerability} · Score: ${actieveGame.score > 0 ? `+${actieveGame.score}` : actieveGame.score}`
-                  : 'Geen eerder spel gevonden; voorgeladen met de huidige actieve tafel of compositie.'}
+                    ? t('analyseView.inspector.spelSubtitel', {
+                        board: actieveGame.boardNumber ?? 1,
+                        gever: formatWindrichting(actieveGame.gever, taal, { volledig: true }),
+                        kwetsbaarheid: formatKwetsbaarheid(actieveGame.vulnerability),
+                        score:
+                          actieveGame.score > 0
+                            ? `+${actieveGame.score}`
+                            : String(actieveGame.score),
+                      })
+                    : t('analyseView.inspector.geenEerderSpel')}
               </p>
               {composedInspectie?.comment && (
                 <div className="mt-2 inline-flex items-start gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200">
@@ -296,10 +347,16 @@ export function AnalyseAndComposerView({
                   }}
                   className="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 shadow-2xs"
                 >
-                  {composedInspectie && <option value="">Handwerkplaats-compositie</option>}
+                  {composedInspectie && (
+                    <option value="">{t('analyseView.inspector.compositieOptie')}</option>
+                  )}
                   {games.map((g, idx) => (
                     <option key={g.id} value={g.id}>
-                      Spel #{idx + 1}: {g.contractString} ({g.score > 0 ? `+${g.score}` : g.score})
+                      {t('analyseView.inspector.spelOptie', {
+                        nr: idx + 1,
+                        contract: g.contractString,
+                        score: g.score > 0 ? `+${g.score}` : String(g.score),
+                      })}
                     </option>
                   ))}
                 </select>
@@ -307,45 +364,76 @@ export function AnalyseAndComposerView({
             </div>
           </div>
 
-          {/* Biedverloop & Trace Overzicht */}
+          {/* 4-Koloms Biedschema & Trace Overzicht */}
           {actieveBiedingen.length > 0 ? (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Biedreeks ({actieveBiedingen.length} biedingen) — Klik op een bod om de regeltrace te inspecteren:
+                  {t('analyseView.inspector.biedreeksKop', {
+                    aantal: actieveBiedingen.length,
+                  })}
                 </span>
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  Geselecteerd bod: #{geselecteerdeBodIndex + 1}
+                  {t('analyseView.inspector.geselecteerdBod', {
+                    nr: geselecteerdeBodIndex + 1,
+                  })}
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap">
-                {actieveBiedingen.map((bod, idx) => {
-                  const isGeselecteerd = idx === geselecteerdeBodIndex;
-                  const label =
-                    bod.type === 'pas'
-                      ? 'Pas'
-                      : bod.type === 'double'
-                      ? 'X'
-                      : bod.type === 'redouble'
-                      ? 'XX'
-                      : `${bod.niveau}${bod.kleur ? (bod.kleur === 'sans_atout' ? 'SA' : bod.kleur[0].toUpperCase()) : 'SA'}`;
-                  return (
-                    <button
-                      key={`bod-${idx}`}
-                      type="button"
-                      data-testid={`inspector-bid-btn-${idx}`}
-                      onClick={() => setGeselecteerdeBodIndex(idx)}
-                      className={`px-3 py-1.5 text-xs font-mono font-bold rounded-lg border transition-all cursor-pointer ${
-                        isGeselecteerd
-                          ? 'bg-emerald-700 text-white border-emerald-800 shadow-sm ring-2 ring-emerald-300'
-                          : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                      }`}
+              <div
+                data-testid="inspector-bidding-table"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden text-xs max-w-md"
+              >
+                <div className="grid grid-cols-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-center py-1.5 border-b border-slate-200 dark:border-slate-700">
+                  {BIEDTABEL_SPELERS.map((spelerKey) => {
+                    const isGever = spelerKey === actieveGeverEn;
+                    return (
+                      <span
+                        key={spelerKey}
+                        className={
+                          isGever
+                            ? 'text-emerald-700 dark:text-emerald-400 underline'
+                            : ''
+                        }
+                      >
+                        {formatWindrichting(spelerKey, taal)}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-4 bg-white dark:bg-slate-900">
+                  {Array.from({ length: leadingEmptyCells }).map((_, idx) => (
+                    <span
+                      key={`inspector-leeg-${idx}`}
+                      className="py-2 text-center text-slate-300 dark:text-slate-600 font-mono border-t border-slate-100 dark:border-slate-800"
                     >
-                      {label}
-                    </button>
-                  );
-                })}
+                      —
+                    </span>
+                  ))}
+                  {actieveBiedingen.map((bod, idx) => {
+                    const isGeselecteerd = idx === geselecteerdeBodIndex;
+                    const label = formatBod(bod, taal);
+                    return (
+                      <div
+                        key={`bod-${idx}`}
+                        className="p-1 flex items-center justify-center border-t border-slate-100 dark:border-slate-800"
+                      >
+                        <button
+                          type="button"
+                          data-testid={`inspector-bid-btn-${idx}`}
+                          onClick={() => setGeselecteerdeBodIndex(idx)}
+                          className={`w-full py-1 px-2 text-xs font-mono font-bold rounded-md border transition-all cursor-pointer ${
+                            isGeselecteerd
+                              ? 'bg-emerald-700 text-white border-emerald-800 shadow-xs ring-2 ring-emerald-300'
+                              : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               {actieveTrace && (
@@ -355,39 +443,52 @@ export function AnalyseAndComposerView({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-700 pb-2">
                     <div className="font-bold text-slate-800 dark:text-slate-100">
-                      Gekozen Bod:{' '}
+                      {t('analyseView.inspector.gekozenBod')}{' '}
                       <span className="text-emerald-700 dark:text-emerald-400 font-mono text-sm">
-                        {actieveTrace.selectedBid.bid}
+                        {formatBod(actieveTrace.selectedBid.bid, taal)}
                       </span>{' '}
-                      door {actieveTrace.seat}
+                      {t('analyseView.inspector.doorSpeler')}{' '}
+                      {formatWindrichting(actieveTrace.seat, taal, { volledig: true })}
                     </div>
                     <div className="text-slate-600 dark:text-slate-300">
-                      Systeem: <strong>{actieveTrace.systeemNaam ?? 'Biedsysteem'}</strong>
+                      {t('analyseView.inspector.systeemLabel')}{' '}
+                      <strong>
+                        {actieveTrace.systeemNaam ??
+                          t('analyseView.inspector.biedsysteemFallback')}
+                      </strong>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">Biedafspraak:</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                        {t('analyseView.inspector.biedafspraak')}
+                      </span>
                       <p className="text-slate-900 dark:text-slate-100 font-medium">
                         {actieveTrace.selectedBid.triggeringRuleName ??
                           actieveTrace.selectedBid.familieNaam ??
-                          'Algemeen'}
+                          t('analyseView.inspector.algemeen')}
                       </p>
                     </div>
 
                     <div>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">Handevaluatie:</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                        {t('analyseView.inspector.handevaluatie')}
+                      </span>
                       <p className="text-slate-900 dark:text-slate-100 font-mono">
-                        {actieveTrace.handEvaluation.hcp} HCP · Verdeling{' '}
+                        {actieveTrace.handEvaluation.hcp} HCP ·{' '}
+                        {t('analyseView.inspector.verdeling')}{' '}
                         {actieveTrace.handEvaluation.distribution.join('-')} ·{' '}
-                        {actieveTrace.handEvaluation.playTricks} speelslagen
+                        {actieveTrace.handEvaluation.playTricks}{' '}
+                        {t('analyseView.inspector.speelslagen')}
                       </p>
                     </div>
                   </div>
 
                   <div>
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">Toelichting:</span>
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('analyseView.inspector.toelichting')}
+                    </span>
                     <p className="text-slate-800 dark:text-slate-200 italic mt-0.5">
                       {actieveTrace.selectedBid.humanExplanation}
                     </p>
@@ -397,7 +498,7 @@ export function AnalyseAndComposerView({
             </div>
           ) : (
             <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-              Nog geen biedingen geregistreerd. Speel een bord aan tafel of stel een spel samen in de Handwerkplaats &amp; PBN-Editor om het biedverloop te inspecteren.
+              {t('analyseView.inspector.leeg')}
             </div>
           )}
 
@@ -412,7 +513,7 @@ export function AnalyseAndComposerView({
         </div>
       )}
 
-      {/* Tab 2: Handwerkplaats & PBN-Editor */}
+      {/* Tab: Handen & PBN-editor */}
       {effectieveSubTab === 'composer' && (
         <div data-testid="scenario-composer-tab-container">
           <HandComposer
@@ -425,14 +526,14 @@ export function AnalyseAndComposerView({
         </div>
       )}
 
-      {/* Tab 3: Kaartentafel (Replay & DDS) */}
+      {/* Tab: Analysetafel */}
       {effectieveSubTab === 'kaartentafel' && (
         <div data-testid="kaartentafel-tab-container">
           <BoardTable />
         </div>
       )}
 
-      {/* Tab 4: Spelgeschiedenis (Hand History & 1-Klik Debug-Export) */}
+      {/* Tab: Spelgeschiedenis */}
       {effectieveSubTab === 'geschiedenis' && (
         <div data-testid="spelgeschiedenis-tab-container">
           <HandHistoryView

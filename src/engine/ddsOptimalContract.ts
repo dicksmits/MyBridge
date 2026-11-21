@@ -7,8 +7,13 @@ import { Kleur, type Deal, type Speler } from '../types/cards';
 import type { BodKleur, FinalContract } from '../types/bidding';
 import type { Vulnerability } from '../types/dealer';
 import type { Denominatie, DoubleDummyResultaat } from '../types/double-dummy';
-import { berekenDoubleDummySlagen } from './double-dummy';
+import {
+  berekenDoubleDummySlagen,
+  berekenGedetailleerdeParVanMatrix,
+} from './double-dummy';
 import { calculateScore } from './scoring';
+import { formatWindrichting } from '../i18n/bridgeFormat';
+import type { OndersteundeTaal } from '../i18n';
 
 export type Partij = 'Noord-Zuid' | 'Oost-West';
 export type SpelerWindrichting = 'Noord' | 'Oost' | 'Zuid' | 'West';
@@ -60,10 +65,26 @@ export interface PartijOptimaalContract {
   contractenPerKleur: Record<Denominatie, MaakbaarContract>;
 }
 
+export interface ParOptimumContractInfo {
+  niveau: number;
+  denominatie: Denominatie;
+  leiderEn: Speler;
+  partij: 'NS' | 'EW';
+  isDouble: boolean;
+  slagen: number;
+  tricksDiff: number;
+  scoreNs: number;
+  contractTekst: string;
+}
+
 export interface AlgemeenOptimum {
   partij: Partij | 'Niemand';
   contractTekst: string;
-  score: number;
+  score: number; // Positief getal vanuit winnende partij (of NZ bij >= 0); zie parScoreNs voor exact NZ-teken
+  parScoreNs: number; // Exacte Par-score vanuit NZ-perspectief (+ of -)
+  isOffer: boolean;
+  isRondgepast: boolean;
+  parContracten: readonly ParOptimumContractInfo[];
   samenvatting: string;
 }
 
@@ -71,6 +92,79 @@ export interface DealOptimaalResultaat {
   noordZuid: PartijOptimaalContract;
   oostWest: PartijOptimaalContract;
   algemeenOptimum: AlgemeenOptimum;
+}
+
+function getDenomSymboolPerTaal(denom: Denominatie, taal: OndersteundeTaal): string {
+  if (denom === 'sans_atout') {
+    return taal === 'en' ? 'NT' : 'SA';
+  }
+  return DENOMINATIE_INFO[denom].symbool;
+}
+
+function getDoorWoordPerTaal(taal: OndersteundeTaal): string {
+  if (taal === 'en') return 'by';
+  if (taal === 'fr') return 'par';
+  return 'door';
+}
+
+export function formatMaakbaarContractTekst(
+  mc: MaakbaarContract,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  if (!mc.isMaakbaar || mc.niveau < 1) return '-';
+  const sym = getDenomSymboolPerTaal(mc.denominatie, taal);
+  const door = getDoorWoordPerTaal(taal);
+  const leiderNaam = formatWindrichting(mc.leiderEn, taal, { volledig: true });
+  return `${mc.niveau}${sym} ${door} ${leiderNaam}`;
+}
+
+export function formatPartijOptimumSamenvatting(
+  partijOpt: PartijOptimaalContract,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  const c = partijOpt.besteContract;
+  if (!c) {
+    if (taal === 'en') return 'No makeable contract (< 7 tricks)';
+    if (taal === 'fr') return 'Aucun contrat faisable (< 7 levées)';
+    return 'Geen contract maakbaar (< 7 slagen)';
+  }
+  const tekst = formatMaakbaarContractTekst(c, taal);
+  const slagenWoord =
+    taal === 'en' ? 'tricks' : taal === 'fr' ? 'levées' : 'slagen';
+  return `${tekst} (${c.slagen} ${slagenWoord}, +${c.score})`;
+}
+
+export function formatParContractKort(
+  info: ParOptimumContractInfo,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  const sym = getDenomSymboolPerTaal(info.denominatie, taal);
+  const dbl = info.isDouble ? 'X' : '';
+  const door = getDoorWoordPerTaal(taal);
+  const leider = formatWindrichting(info.leiderEn, taal, { volledig: true });
+  const diffStr =
+    info.tricksDiff > 0
+      ? ` +${info.tricksDiff}`
+      : info.tricksDiff < 0
+        ? ` ${info.tricksDiff}`
+        : '';
+  return `${info.niveau}${sym}${dbl}${diffStr} ${door} ${leider}`;
+}
+
+export function formatParOptimumSamenvatting(
+  opt: AlgemeenOptimum,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  if (opt.isRondgepast || opt.parContracten.length === 0) {
+    if (taal === 'en') return 'Passed out / No makeable contract (0)';
+    if (taal === 'fr') return 'Passe général / Aucun contrat faisable (0)';
+    return 'Rondgepast / Geen contract maakbaar (0)';
+  }
+  const primair = opt.parContracten[0];
+  const contractStr = formatParContractKort(primair, taal);
+  const scoreStr = opt.parScoreNs > 0 ? `+${opt.parScoreNs}` : `${opt.parScoreNs}`;
+  const partijKort = taal === 'fr' ? 'NS' : taal === 'en' ? 'NS' : 'NZ';
+  return `${contractStr} (${scoreStr} ${partijKort})`;
 }
 
 /**
@@ -187,8 +281,8 @@ function evalueerPartijContracten(
 }
 
 /**
- * Berekent het optimale contract voor zowel Noord-Zuid als Oost-West en
- * het algemene optimum van de deal op basis van een Double Dummy Solver matrix.
+ * Berekent het optimale contract voor Noord-Zuid, Oost-West en het echte
+ * Minimax Par-resultaat (inclusief offers en kwetsbaarheid) van de deal.
  */
 export function bepaalOptimaalContract(
   dd: DoubleDummyResultaat,
@@ -196,50 +290,66 @@ export function bepaalOptimaalContract(
 ): DealOptimaalResultaat {
   const noordZuid = evalueerPartijContracten(dd, 'Noord-Zuid', kwetsbaarheid);
   const oostWest = evalueerPartijContracten(dd, 'Oost-West', kwetsbaarheid);
+  const par = berekenGedetailleerdeParVanMatrix(dd, kwetsbaarheid);
+
+  const parContracten: ParOptimumContractInfo[] = par.details.map((d) => {
+    const sym = getDenomSymboolPerTaal(d.denom, 'nl');
+    const dbl = d.isDouble ? 'X' : '';
+    const diffStr =
+      d.tricksDiff > 0
+        ? ` +${d.tricksDiff}`
+        : d.tricksDiff < 0
+          ? ` ${d.tricksDiff}`
+          : '';
+    return {
+      niveau: d.level,
+      denominatie: d.denom,
+      leiderEn: d.declarer,
+      partij: d.partij,
+      isDouble: d.isDouble,
+      slagen: d.tricksMade,
+      tricksDiff: d.tricksDiff,
+      scoreNs: d.scoreNs,
+      contractTekst: `${d.level}${sym}${dbl}${diffStr} door ${SPELER_EN_TO_NL[d.declarer]}`,
+    };
+  });
 
   let algemeenOptimum: AlgemeenOptimum;
 
-  if (!noordZuid.besteContract && !oostWest.besteContract) {
+  if (par.isRondgepast || parContracten.length === 0) {
     algemeenOptimum = {
       partij: 'Niemand',
       contractTekst: 'Rondgepast',
       score: 0,
+      parScoreNs: 0,
+      isOffer: false,
+      isRondgepast: true,
+      parContracten: [],
       samenvatting: 'Rondgepast / Geen contract maakbaar',
     };
-  } else if (!oostWest.besteContract && noordZuid.besteContract) {
-    algemeenOptimum = {
-      partij: 'Noord-Zuid',
-      contractTekst: noordZuid.besteContract.contractTekst,
-      score: noordZuid.besteContract.score,
-      samenvatting: `Optimaal contract: ${noordZuid.samenvatting}`,
-    };
-  } else if (!noordZuid.besteContract && oostWest.besteContract) {
-    algemeenOptimum = {
-      partij: 'Oost-West',
-      contractTekst: oostWest.besteContract.contractTekst,
-      score: oostWest.besteContract.score,
-      samenvatting: `Optimaal contract: ${oostWest.samenvatting}`,
-    };
   } else {
-    // Beide partijen hebben maakbare opties: vergelijk de duplicate score
-    const nzScore = noordZuid.besteContract!.score;
-    const owScore = oostWest.besteContract!.score;
+    const primair = parContracten[0];
+    const winnendePartij: Partij =
+      par.parScoreWaarde >= 0 ? 'Noord-Zuid' : 'Oost-West';
+    const absScore = Math.abs(par.parScoreWaarde);
+    const isOffer = primair.isDouble;
+    const scoreNsLabel =
+      par.parScoreWaarde > 0
+        ? `+${par.parScoreWaarde}`
+        : `${par.parScoreWaarde}`;
 
-    if (nzScore >= owScore) {
-      algemeenOptimum = {
-        partij: 'Noord-Zuid',
-        contractTekst: noordZuid.besteContract!.contractTekst,
-        score: nzScore,
-        samenvatting: `Optimaal contract: ${noordZuid.samenvatting}`,
-      };
-    } else {
-      algemeenOptimum = {
-        partij: 'Oost-West',
-        contractTekst: oostWest.besteContract!.contractTekst,
-        score: owScore,
-        samenvatting: `Optimaal contract: ${oostWest.samenvatting}`,
-      };
-    }
+    algemeenOptimum = {
+      partij: winnendePartij,
+      contractTekst: primair.contractTekst,
+      score: absScore,
+      parScoreNs: par.parScoreWaarde,
+      isOffer,
+      isRondgepast: false,
+      parContracten,
+      samenvatting: isOffer
+        ? `Par-contract (Offer): ${primair.contractTekst} (${scoreNsLabel} NZ)`
+        : `Optimaal contract: ${primair.contractTekst} (${scoreNsLabel} NZ)`,
+    };
   }
 
   return {

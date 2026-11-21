@@ -83,7 +83,7 @@ export interface AppProps {
 export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactElement {
   const [actieveTab, setActieveTab] = useState<ActieveTab>(initieleTab);
   const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>('hub');
-  const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>('inspector');
+  const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>('kaartentafel');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
@@ -171,9 +171,12 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
   };
 
   const handleBekijkAnalyse = (gameId: string) => {
+    const prefs = userPreferencesStore.haalVoorkeurenOp();
+    const isDev =
+      prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer';
     setActiveGameId(gameId);
     setActieveTab('analyse');
-    setAnalyseSubTab('inspector');
+    setAnalyseSubTab(isDev ? 'inspector' : 'kaartentafel');
   };
 
   const handleSpeelHistorischBord = (board: HistoricalBoard, boardIndex?: number) => {
@@ -328,9 +331,13 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
                     setSpeelModus('toernooi');
                   }}
                   onOpenInspectorMetSpel={(gameId) => {
+                    const prefs = userPreferencesStore.haalVoorkeurenOp();
+                    const isDev =
+                      prefs.inspectieModus === 'developer' ||
+                      prefs.analyseModus === 'developer';
                     if (gameId) setActiveGameId(gameId);
                     setActieveTab('analyse');
-                    setAnalyseSubTab('inspector');
+                    setAnalyseSubTab(isDev ? 'inspector' : 'kaartentafel');
                   }}
                   onOpenGeschiedenis={() => {
                     setActieveTab('analyse');

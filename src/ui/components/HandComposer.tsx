@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, type ChangeEvent, type ReactElement } from 'react';
 import {
   Kleur,
+  KLEUR_VERTALINGEN,
   Rang,
   Speler,
   type Deal,
@@ -33,7 +34,6 @@ import {
   bepaalContractEnLeiderUitWerkplaatsSpel,
   bidNaarPbnToken,
   exporteerWerkplaatsSpellenNaarPbn,
-  formatPbnBodLeesbaar,
   importeerPbnVoorWerkplaats,
   maakLeegWerkplaatsSpel,
   parsePbnBiedreeksNaarBids,
@@ -59,6 +59,8 @@ import {
   RANG_NEDERLANDS,
   isRodeKleur,
 } from '../bridgeConstants';
+import { useTranslation } from '../../i18n';
+import { formatBod, formatHonneur, formatWindrichting } from '../../i18n/bridgeFormat';
 import {
   Sliders,
   Sparkles,
@@ -114,12 +116,7 @@ export interface HandComposerProps {
   onTestBiedverloopInInspector?: (payload: ComposerSessionPayload) => void;
 }
 
-const SPELERS: { key: Speler; label: string; initial: string }[] = [
-  { key: 'south', label: 'Zuid (Jij)', initial: 'Z' },
-  { key: 'north', label: 'Noord (Partner)', initial: 'N' },
-  { key: 'east', label: 'Oost (Tegenstander)', initial: 'O' },
-  { key: 'west', label: 'West (Tegenstander)', initial: 'W' },
-];
+const SPELER_SLEUTELS: readonly Speler[] = ['south', 'north', 'east', 'west'];
 
 const KLEUREN: Kleur[] = [
   Kleur.Schoppen,
@@ -146,25 +143,8 @@ const ALL_RANKS: Rang[] = [
 
 const BIED_NIVEAUS = [1, 2, 3, 4, 5, 6, 7] as const;
 
-const BIED_DENOMINATIES: {
-  kleur: BiedKleur;
-  symbool: string;
-  isRood: boolean;
-}[] = [
-  { kleur: BiedKleur.Klaveren, symbool: '♣', isRood: false },
-  { kleur: BiedKleur.Ruiten, symbool: '♦', isRood: true },
-  { kleur: BiedKleur.Harten, symbool: '♥', isRood: true },
-  { kleur: BiedKleur.Schoppen, symbool: '♠', isRood: false },
-  { kleur: BiedKleur.SansAtout, symbool: 'SA', isRood: false },
-];
-
 const TAFEL_VOLGORDE_PBN: readonly ('W' | 'N' | 'E' | 'S')[] = ['W', 'N', 'E', 'S'];
-const SPELER_SHORT_NL: Record<Speler, string> = {
-  north: 'N',
-  east: 'O',
-  south: 'Z',
-  west: 'W',
-};
+const TAFEL_VOLGORDE_SPELER: readonly Speler[] = ['west', 'north', 'east', 'south'];
 
 function maakStandaardConstraints(): Record<Speler, PlayerConstraints> {
   return {
@@ -200,7 +180,32 @@ export function HandComposer({
   onSpeelAanTafel,
   onTestBiedverloopInInspector,
 }: HandComposerProps): ReactElement {
+  const { t, taal } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const spelerRollen = useMemo(
+    () =>
+      SPELER_SLEUTELS.map((key) => ({
+        key,
+        label: t(`handWerkplaats.spelerRollen.${key}`),
+      })),
+    [t]
+  );
+
+  const biedDenominaties = useMemo(
+    () => [
+      { kleur: BiedKleur.Klaveren, symbool: '♣', isRood: false },
+      { kleur: BiedKleur.Ruiten, symbool: '♦', isRood: true },
+      { kleur: BiedKleur.Harten, symbool: '♥', isRood: true },
+      { kleur: BiedKleur.Schoppen, symbool: '♠', isRood: false },
+      {
+        kleur: BiedKleur.SansAtout,
+        symbool: taal === 'en' ? 'NT' : 'SA',
+        isRood: false,
+      },
+    ],
+    [taal]
+  );
 
   const [werkplaatsSpellen, setWerkplaatsSpellen] = useState<WerkplaatsSpel[]>(() => {
     if (initialWerkplaatsSpellen && initialWerkplaatsSpellen.length > 0) {
@@ -396,7 +401,11 @@ export function HandComposer({
 
       if (volgendeEigenaar !== null && actieveDeal[volgendeEigenaar].length >= 13) {
         setFoutmelding(
-          `Hand ${SPELERS.find((s) => s.key === volgendeEigenaar)?.label ?? volgendeEigenaar} heeft al 13 kaarten.`
+          t('handWerkplaats.status.handVol', {
+            speler:
+              spelerRollen.find((s) => s.key === volgendeEigenaar)?.label ??
+              volgendeEigenaar,
+          })
         );
         return;
       }
@@ -433,10 +442,12 @@ export function HandComposer({
     try {
       const voltooideDeal = verdeelResterendeKaartenInDeal(actieveDeal);
       werkActiefSpelBij((s) => ({ ...s, deal: voltooideDeal }));
-      setPbnStatusMelding('Resterende kaarten willekeurig aangevuld tot 4×13 kaarten.');
+      setPbnStatusMelding(t('handWerkplaats.status.resterendeAangevuld'));
     } catch (err) {
       setFoutmelding(
-        err instanceof Error ? err.message : 'Kon resterende kaarten niet verdelen.'
+        err instanceof Error
+          ? err.message
+          : t('handWerkplaats.status.resterendeFout')
       );
     }
   };
@@ -464,7 +475,7 @@ export function HandComposer({
       const message =
         err instanceof Error
           ? err.message
-          : 'Kon geen valide spel genereren met de huidige criteria.';
+          : t('handWerkplaats.status.genereerFout');
       setFoutmelding(message);
     }
   };
@@ -512,7 +523,7 @@ export function HandComposer({
         }));
       }
       if (geimporteerd.length === 0) {
-        setFoutmelding('Geen geldige spellen gevonden in het bestand.');
+        setFoutmelding(t('handWerkplaats.status.geenSpellenInBestand'));
         return;
       }
       setWerkplaatsSpellen(geimporteerd);
@@ -521,11 +532,16 @@ export function HandComposer({
       setIsPbnPasteOpen(false);
       setPbnPasteText('');
       setPbnStatusMelding(
-        `${geimporteerd.length} spel(len) geladen uit ${bronLabel}.`
+        t('handWerkplaats.status.spellenGeladen', {
+          count: geimporteerd.length,
+          bron: bronLabel,
+        })
       );
     } catch (err) {
       setFoutmelding(
-        err instanceof Error ? err.message : 'Bestand kon niet worden ingelezen.'
+        err instanceof Error
+          ? err.message
+          : t('handWerkplaats.status.bestandOnleesbaar')
       );
     }
   };
@@ -540,7 +556,7 @@ export function HandComposer({
           : await file.text();
       handleLaadPbnTekst(content, file.name);
     } catch {
-      setFoutmelding('Bestand kon niet worden gelezen.');
+      setFoutmelding(t('handWerkplaats.status.bestandOnleesbaar'));
     }
     e.target.value = '';
   };
@@ -563,7 +579,9 @@ export function HandComposer({
     };
     setWerkplaatsSpellen((prev) => [...prev, nieuwSpel]);
     setActiefSpelIndex(werkplaatsSpellen.length);
-    setPbnStatusMelding(`Nieuw bord ${nieuwNummer} toegevoegd aan de werkplaats.`);
+    setPbnStatusMelding(
+      t('handWerkplaats.status.nieuwBordToegevoegd', { nr: nieuwNummer })
+    );
   };
 
   const handleVerwijderActiefSpel = () => {
@@ -572,7 +590,9 @@ export function HandComposer({
     const volgendeLijst = werkplaatsSpellen.filter((_, idx) => idx !== veiligSpelIndex);
     setWerkplaatsSpellen(volgendeLijst);
     setActiefSpelIndex(Math.max(0, veiligSpelIndex - 1));
-    setPbnStatusMelding(`Bord ${verwijderdBord} verwijderd uit de werkplaats.`);
+    setPbnStatusMelding(
+      t('handWerkplaats.status.bordVerwijderd', { nr: verwijderdBord })
+    );
   };
 
   const handleExporteerAlleAlsPbn = () => {
@@ -593,7 +613,13 @@ export function HandComposer({
       }
     }
     setPbnStatusMelding(
-      `PBN-export gereed (${werkplaatsSpellen.length} ${werkplaatsSpellen.length === 1 ? 'spel' : 'spellen'}).`
+      t('handWerkplaats.status.pbnExportGereed', {
+        count: werkplaatsSpellen.length,
+        label:
+          werkplaatsSpellen.length === 1
+            ? t('handWerkplaats.status.spelEnkel')
+            : t('handWerkplaats.status.spellenMeervoud'),
+      })
     );
   };
 
@@ -700,41 +726,41 @@ export function HandComposer({
   return (
     <div
       data-testid="composer-container"
-      className="space-y-6 max-w-7xl mx-auto p-4 sm:p-6"
+      className="space-y-4 max-w-7xl mx-auto p-3 sm:p-4"
     >
-      {/* Header Banner */}
-      <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-sm">
-            <Sliders className="w-4 h-4" />
-            <span>Handwerkplaats &amp; PBN-Editor</span>
+      {/* Compacte Header Banner */}
+      <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+            <Sliders className="w-3.5 h-3.5" />
+            <span>{t('handWerkplaats.badge')}</span>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Ontwerp Bridgehanden, Bewerk PBN-Spellen &amp; Train Scenario&apos;s
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            {t('handWerkplaats.titel')}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
-            Importeer en bewerk multi-spel PBN-bestanden, verdeel kaarten handmatig of via constraints, leg het biedverloop en spelcommentaar vast en exporteer of speel direct aan tafel.
+            {t('handWerkplaats.subtitel')}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             data-testid="composer-reset-btn"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            <span>Reset Criteria</span>
+            <span>{t('handWerkplaats.resetCriteria')}</span>
           </button>
           <button
             type="button"
             data-testid="composer-generate-btn"
             onClick={handleGenereerSpel}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors shadow-xs cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
-            <span>Genereer Spel</span>
+            <span>{t('handWerkplaats.genereerSpel')}</span>
           </button>
         </div>
       </div>
@@ -742,15 +768,17 @@ export function HandComposer({
       {/* Multi-game PBN Werkplaats Toolbar & Spellenlijst */}
       <div
         data-testid="werkplaats-pbn-toolbar"
-        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3"
+        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 sm:p-3.5 shadow-xs space-y-2.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
             <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>PBN Spellenbeheer ({werkplaatsSpellen.length})</span>
+            <span>
+              {t('handWerkplaats.pbnBeheer', { count: werkplaatsSpellen.length })}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -765,10 +793,10 @@ export function HandComposer({
               type="button"
               data-testid="werkplaats-pbn-upload-btn"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Laad .pbn / .dlm bestand</span>
+              <span>{t('handWerkplaats.laadBestand')}</span>
             </button>
 
             <div className="inline-flex items-center rounded-lg shadow-xs overflow-hidden border border-amber-300 dark:border-amber-800">
@@ -779,11 +807,11 @@ export function HandComposer({
                   const vb = VOORBEELD_PBN_WERKPLAATS[0];
                   if (vb) handleLaadPbnTekst(vb.pbnRaw, vb.naam);
                 }}
-                title="Laad 24 clubavond-voorbeeldspellen direct in over HTTPS"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer"
+                title={t('handWerkplaats.voorbeeldLadenTitle')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>Voorbeeldspellen laden</span>
+                <span>{t('handWerkplaats.voorbeeldLaden')}</span>
               </button>
               <button
                 type="button"
@@ -792,7 +820,7 @@ export function HandComposer({
                   const vb = VOORBEELD_PBN_WERKPLAATS[0];
                   if (vb) downloadVoorbeeldBestand(vb.pbnRaw, vb.bestandsnaam, 'text/plain;charset=utf-8');
                 }}
-                title="Download voorbeeld-paren-clubavond.pbn"
+                title={t('handWerkplaats.voorbeeldDownloadTitle')}
                 className="px-2 py-1.5 text-xs border-l border-amber-300 dark:border-amber-800 bg-amber-100/70 dark:bg-amber-950/70 hover:bg-amber-200 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-200 transition-colors cursor-pointer flex items-center"
               >
                 <Download className="w-3 h-3" />
@@ -803,20 +831,20 @@ export function HandComposer({
               type="button"
               data-testid="werkplaats-pbn-paste-toggle"
               onClick={() => setIsPbnPasteOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Plak PBN tekst</span>
+              <span>{t('handWerkplaats.plakPbn')}</span>
             </button>
 
             <button
               type="button"
               data-testid="werkplaats-add-game-btn"
               onClick={handleVoegNieuwSpelToe}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Nieuw spel</span>
+              <span>{t('handWerkplaats.nieuwSpel')}</span>
             </button>
 
             <button
@@ -824,20 +852,20 @@ export function HandComposer({
               data-testid="werkplaats-delete-game-btn"
               onClick={handleVerwijderActiefSpel}
               disabled={werkplaatsSpellen.length <= 1}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg hover:bg-red-100 dark:hover:bg-red-950/70 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg hover:bg-red-100 dark:hover:bg-red-950/70 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Verwijder spel</span>
+              <span>{t('handWerkplaats.verwijderSpel')}</span>
             </button>
 
             <button
               type="button"
               data-testid="werkplaats-export-pbn-btn"
               onClick={handleExporteerAlleAlsPbn}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-700 hover:bg-indigo-800 rounded-lg transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-indigo-700 hover:bg-indigo-800 rounded-lg transition-colors shadow-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Exporteer als PBN (.pbn)</span>
+              <span>{t('handWerkplaats.exporteerPbn')}</span>
             </button>
           </div>
         </div>
@@ -845,7 +873,7 @@ export function HandComposer({
         {/* Spellenlijst */}
         <div
           data-testid="werkplaats-spellen-lijst"
-          className="flex flex-wrap items-center gap-2 pt-1"
+          className="flex flex-wrap items-center gap-1.5 pt-0.5"
         >
           {werkplaatsSpellen.map((spel, idx) => {
             const isActief = idx === veiligSpelIndex;
@@ -859,15 +887,18 @@ export function HandComposer({
                   setActiefSpelIndex(idx);
                   setFoutmelding(null);
                 }}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                   isActief
                     ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
                     : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
               >
-                <span className="font-mono font-bold">Bord {spel.boardNumber}</span>
+                <span className="font-mono font-bold">
+                  {t('handWerkplaats.bordLabel', { nr: spel.boardNumber })}
+                </span>
                 <span className="opacity-80 text-[11px]">
-                  {spel.dealer} · {spel.vulnerable}
+                  {formatWindrichting(spel.dealer, taal)} ·{' '}
+                  {t(`handWerkplaats.kwetsbaarheidOpties.${spel.vulnerable}`)}
                   {spelContract.contract ? ` · ${spelContract.contract}` : ''}
                 </span>
               </button>
@@ -881,8 +912,8 @@ export function HandComposer({
               data-testid="werkplaats-pbn-paste-input"
               value={pbnPasteText}
               onChange={(e) => setPbnPasteText(e.target.value)}
-              rows={5}
-              placeholder='Plak hier een of meer PBN-spellen (inclusief [Deal "..."], [Auction "..."] en { commentaar })...'
+              rows={4}
+              placeholder={t('handWerkplaats.pbnPlakPlaceholder')}
               className="w-full p-2.5 text-xs font-mono bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
             <div className="flex items-center justify-end gap-2">
@@ -891,16 +922,16 @@ export function HandComposer({
                 onClick={() => setIsPbnPasteOpen(false)}
                 className="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
-                Annuleren
+                {t('handWerkplaats.annuleren')}
               </button>
               <button
                 type="button"
                 data-testid="werkplaats-pbn-paste-submit"
-                onClick={() => handleLaadPbnTekst(pbnPasteText, 'geplakte PBN')}
+                onClick={() => handleLaadPbnTekst(pbnPasteText, 'PBN')}
                 disabled={!pbnPasteText.trim()}
                 className="px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 rounded-lg cursor-pointer"
               >
-                Importeer spellen
+                {t('handWerkplaats.importeerSpellen')}
               </button>
             </div>
           </div>
@@ -914,17 +945,17 @@ export function HandComposer({
               onClick={() => setPbnStatusMelding(null)}
               className="text-[11px] font-semibold underline cursor-pointer"
             >
-              Sluit
+              {t('handWerkplaats.sluit')}
             </button>
           </div>
         )}
       </div>
 
       {/* Bordnummer, Gever & Kwetsbaarheid instellingen */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs flex flex-wrap items-center gap-4 justify-between">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 sm:p-3.5 shadow-xs flex flex-wrap items-center gap-3 justify-between">
         <div className="flex items-center gap-3">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-            <span>Bordnummer:</span>
+            <span>{t('handWerkplaats.bordnummerLabel')}</span>
             <input
               type="number"
               min={1}
@@ -945,9 +976,9 @@ export function HandComposer({
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-            <span>Gever:</span>
+            <span>{t('handWerkplaats.geverLabel')}</span>
             <select
               data-testid="composer-dealer-select"
               value={dealer}
@@ -958,15 +989,27 @@ export function HandComposer({
               }}
               className="px-2.5 py-1 text-xs font-bold border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
-              <option value="N">Noord (N)</option>
-              <option value="E">Oost (E)</option>
-              <option value="S">Zuid (S)</option>
-              <option value="W">West (W)</option>
+              <option value="N">
+                {formatWindrichting('north', taal, { volledig: true })} (
+                {formatWindrichting('north', taal)})
+              </option>
+              <option value="E">
+                {formatWindrichting('east', taal, { volledig: true })} (
+                {formatWindrichting('east', taal)})
+              </option>
+              <option value="S">
+                {formatWindrichting('south', taal, { volledig: true })} (
+                {formatWindrichting('south', taal)})
+              </option>
+              <option value="W">
+                {formatWindrichting('west', taal, { volledig: true })} (
+                {formatWindrichting('west', taal)})
+              </option>
             </select>
           </label>
 
           <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-            <span>Kwetsbaarheid:</span>
+            <span>{t('handWerkplaats.kwetsbaarheidLabel')}</span>
             <select
               data-testid="composer-vulnerability-select"
               value={vulnerable}
@@ -977,10 +1020,10 @@ export function HandComposer({
               }}
               className="px-2.5 py-1 text-xs font-bold border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
-              <option value="None">Niemand (None)</option>
-              <option value="NS">Noord-Zuid (NS)</option>
-              <option value="EW">Oost-West (EW)</option>
-              <option value="All">Allen (All)</option>
+              <option value="None">{t('handWerkplaats.kwetsbaarheidOpties.None')}</option>
+              <option value="NS">{t('handWerkplaats.kwetsbaarheidOpties.NS')}</option>
+              <option value="EW">{t('handWerkplaats.kwetsbaarheidOpties.EW')}</option>
+              <option value="All">{t('handWerkplaats.kwetsbaarheidOpties.All')}</option>
             </select>
           </label>
         </div>
@@ -990,33 +1033,33 @@ export function HandComposer({
       {foutmelding && (
         <div
           data-testid="composer-error-banner"
-          className="p-4 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 rounded-xl text-amber-900 dark:text-amber-200 text-xs flex items-start gap-3 shadow-xs"
+          className="p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 rounded-xl text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5 shadow-xs"
         >
-          <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <span className="font-bold">Melding:</span>
+          <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <span className="font-bold">{t('handWerkplaats.meldingLabel')}</span>
             <p className="text-amber-800 dark:text-amber-200">{foutmelding}</p>
           </div>
         </div>
       )}
 
       {/* Hoofdraster: Links Criteria & 52-kaarten Matrix + Biedverloop, Rechts Vierhanden Preview + Commentaar */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Kolom 1: Criteria & Kaartmatrix (5/12) */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 space-y-4">
           {/* Speler Selector Tabs + Generator Criteria */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs space-y-3">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider block">
-              1. Selecteer Windrichting
+              {t('handWerkplaats.stap1Windrichting')}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {SPELERS.map((s) => (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {spelerRollen.map((s) => (
                 <button
                   key={s.key}
                   type="button"
                   data-testid={`speler-tab-${s.key}`}
                   onClick={() => setActieveSpeler(s.key)}
-                  className={`px-2.5 py-2 text-xs font-semibold rounded-lg border transition-all text-center cursor-pointer ${
+                  className={`px-2 py-1.5 text-xs font-semibold rounded-lg border transition-all text-center cursor-pointer ${
                     actieveSpeler === s.key
                       ? 'bg-slate-900 dark:bg-emerald-700 text-white border-slate-900 dark:border-emerald-700 shadow-xs'
                       : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
@@ -1028,19 +1071,23 @@ export function HandComposer({
             </div>
 
             {/* HCP Invoervelden */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  HCP Marges ({SPELERS.find((s) => s.key === actieveSpeler)?.label})
+                  {t('handWerkplaats.hcpMarges', {
+                    speler:
+                      spelerRollen.find((s) => s.key === actieveSpeler)?.label ??
+                      '',
+                  })}
                 </span>
                 <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold">
                   {huidigeConstraints?.hcpRange?.min ?? 0} – {huidigeConstraints?.hcpRange?.max ?? 37} HCP
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mb-1">
-                    Minimum HCP
+                    {t('handWerkplaats.minHcp')}
                   </label>
                   <input
                     type="number"
@@ -1051,13 +1098,13 @@ export function HandComposer({
                     onChange={(e) =>
                       handleUpdateHcpMin(e.target.value === '' ? 0 : Number(e.target.value))
                     }
-                    className="w-full px-3 py-1.5 text-xs font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-2.5 py-1 text-xs font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                     placeholder="0"
                   />
                 </div>
                 <div>
                   <label className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mb-1">
-                    Maximum HCP
+                    {t('handWerkplaats.maxHcp')}
                   </label>
                   <input
                     type="number"
@@ -1068,7 +1115,7 @@ export function HandComposer({
                     onChange={(e) =>
                       handleUpdateHcpMax(e.target.value === '' ? 37 : Number(e.target.value))
                     }
-                    className="w-full px-3 py-1.5 text-xs font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-2.5 py-1 text-xs font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                     placeholder="37"
                   />
                 </div>
@@ -1076,22 +1123,24 @@ export function HandComposer({
             </div>
 
             {/* Kleurlengten Invoervelden */}
-            <div data-testid="suit-length-inputs" className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div data-testid="suit-length-inputs" className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                Kleurlengtes per kleur
+                {t('handWerkplaats.kleurlengtes')}
               </span>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {KLEUREN.map((kleur) => {
                   const isRood = isRodeKleur(kleur);
                   const minVal = huidigeConstraints?.suitLength?.[kleur]?.min;
                   const maxVal = huidigeConstraints?.suitLength?.[kleur]?.max;
+                  const kleurNaam =
+                    KLEUR_VERTALINGEN[taal]?.[kleur]?.naam ?? KLEUR_NAMEN[kleur];
 
                   return (
                     <div
                       key={kleur}
-                      className="flex items-center justify-between gap-3 p-2 bg-slate-50/70 dark:bg-slate-800/70 rounded-lg border border-slate-200/80 dark:border-slate-700 text-xs"
+                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-slate-50/70 dark:bg-slate-800/70 rounded-lg border border-slate-200/80 dark:border-slate-700 text-xs"
                     >
-                      <div className="flex items-center gap-1.5 min-w-[100px]">
+                      <div className="flex items-center gap-1.5 min-w-[90px]">
                         <span
                           className={`font-bold text-sm ${
                             isRood ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
@@ -1100,7 +1149,7 @@ export function HandComposer({
                           {KLEUR_SYMBOLEN[kleur]}
                         </span>
                         <span className="font-medium text-slate-700 dark:text-slate-200">
-                          {KLEUR_NAMEN[kleur]}
+                          {kleurNaam}
                         </span>
                       </div>
 
@@ -1118,7 +1167,7 @@ export function HandComposer({
                                 e.target.value === '' ? undefined : Number(e.target.value)
                               )
                             }
-                            className="w-12 px-1.5 py-1 text-xs font-mono border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+                            className="w-11 px-1.5 py-0.5 text-xs font-mono border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                             placeholder="0"
                           />
                         </div>
@@ -1135,7 +1184,7 @@ export function HandComposer({
                                 e.target.value === '' ? undefined : Number(e.target.value)
                               )
                             }
-                            className="w-12 px-1.5 py-1 text-xs font-mono border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+                            className="w-11 px-1.5 py-0.5 text-xs font-mono border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                             placeholder="13"
                           />
                         </div>
@@ -1150,11 +1199,11 @@ export function HandComposer({
           {/* 52-Kaarten Matrix (Criteria-fixatie én Directe Handbewerking) */}
           <div
             data-testid="kaartfixatie-matrix"
-            className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                2. Kaartenmatrix (52 Kaarten)
+                {t('handWerkplaats.stap2Kaartenmatrix')}
               </span>
               <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden text-[11px] font-semibold">
                 <button
@@ -1167,7 +1216,7 @@ export function HandComposer({
                       : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  Fixeren (Generator)
+                  {t('handWerkplaats.fixerenModus')}
                 </button>
                 <button
                   type="button"
@@ -1179,16 +1228,16 @@ export function HandComposer({
                       : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  Direct Toewijzen
+                  {t('handWerkplaats.directModus')}
                 </button>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
               <span>
-                Klik een kaart voor{' '}
+                {t('handWerkplaats.klikKaartVoor')}{' '}
                 <strong className="text-slate-900 dark:text-slate-100">
-                  {SPELERS.find((s) => s.key === actieveSpeler)?.label}
+                  {spelerRollen.find((s) => s.key === actieveSpeler)?.label}
                 </strong>
               </span>
               <div className="flex items-center gap-1.5">
@@ -1199,7 +1248,7 @@ export function HandComposer({
                   className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
                 >
                   <Eraser className="w-3 h-3" />
-                  <span>Wis handen</span>
+                  <span>{t('handWerkplaats.wisHanden')}</span>
                 </button>
                 <button
                   type="button"
@@ -1209,14 +1258,16 @@ export function HandComposer({
                   className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed rounded cursor-pointer"
                 >
                   <Shuffle className="w-3 h-3" />
-                  <span>Verdeel resterende kaarten</span>
+                  <span>{t('handWerkplaats.verdeelResterende')}</span>
                 </button>
               </div>
             </div>
 
-            <div className="space-y-1.5 overflow-x-auto py-1">
+            <div className="space-y-1.5 overflow-x-auto py-0.5">
               {KLEUREN.map((kleur) => {
                 const isRood = isRodeKleur(kleur);
+                const kleurNaam =
+                  KLEUR_VERTALINGEN[taal]?.[kleur]?.naam ?? KLEUR_NAMEN[kleur];
                 return (
                   <div key={kleur} className="flex items-center gap-1.5 min-w-max">
                     <span
@@ -1234,7 +1285,13 @@ export function HandComposer({
                             ? vindKaartEigenaarInDeal(actieveDeal, { kleur, rang })
                             : fixedCardsMap.get(key) ?? null;
                         const isSelectedForActive = toegewezen === actieveSpeler;
-                        const rangLabel = RANG_NEDERLANDS[rang].letter;
+                        const rangTestIdSuffix = RANG_NEDERLANDS[rang].letter;
+                        const rangDisplay = formatHonneur(rang, taal);
+                        const rangVolledig =
+                          taal === 'nl' ? RANG_NEDERLANDS[rang].naam : rangDisplay;
+                        const spelerShort = toegewezen
+                          ? formatWindrichting(toegewezen, taal)
+                          : '';
 
                         return (
                           <button
@@ -1248,7 +1305,7 @@ export function HandComposer({
                                 : kleur === Kleur.Ruiten
                                 ? 'ruiten'
                                 : 'klaveren'
-                            }-${rangLabel}`}
+                            }-${rangTestIdSuffix}`}
                             onClick={() => handleToggleCard(kleur, rang)}
                             className={`w-7 h-7 text-[11px] font-mono font-bold rounded flex items-center justify-center transition-all cursor-pointer ${
                               isSelectedForActive
@@ -1259,14 +1316,15 @@ export function HandComposer({
                                 ? 'bg-red-50/80 dark:bg-red-950/50 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/60'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
-                            title={`${RANG_NEDERLANDS[rang].naam} van ${KLEUR_NAMEN[kleur]}${
-                              toegewezen ? ` (${SPELER_SHORT_NL[toegewezen]})` : ''
-                            }`}
+                            title={`${t('handWerkplaats.handView.rangVanKleur', {
+                              rang: rangVolledig,
+                              kleur: kleurNaam,
+                            })}${spelerShort ? ` (${spelerShort})` : ''}`}
                           >
-                            <span>{rangLabel}</span>
-                            {toegewezen && (
+                            <span>{rangDisplay}</span>
+                            {spelerShort && (
                               <span className="text-[8px] font-mono leading-none ml-0.5 opacity-85">
-                                {SPELER_SHORT_NL[toegewezen]}
+                                {spelerShort}
                               </span>
                             )}
                           </button>
@@ -1282,17 +1340,29 @@ export function HandComposer({
           {/* Interactieve Biedverloop ([Auction]) Editor */}
           <div
             data-testid="werkplaats-auction-editor"
-            className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider block">
-                  3. Biedverloop ([Auction])
+                  {t('handWerkplaats.stap3Biedverloop')}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   {afgeleidContract.contract
-                    ? `Eindcontract: ${afgeleidContract.contract}${afgeleidContract.declarer ? ` door ${afgeleidContract.declarer}` : ''}`
-                    : 'Optioneel: bouw of bewerk het biedverloop vanaf de gever'}
+                    ? `${t('handWerkplaats.eindcontractLabel', {
+                        contract: afgeleidContract.contract,
+                      })}${
+                        afgeleidContract.declarer
+                          ? ` ${t('handWerkplaats.doorSpeler', {
+                              speler: formatWindrichting(
+                                afgeleidContract.declarer,
+                                taal,
+                                { volledig: true }
+                              ),
+                            })}`
+                          : ''
+                      }`
+                    : t('handWerkplaats.veilingOptioneelTip')}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -1303,7 +1373,7 @@ export function HandComposer({
                   disabled={bidsTokens.length === 0}
                   className="px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
                 >
-                  Laatste weg
+                  {t('handWerkplaats.laatsteWeg')}
                 </button>
                 <button
                   type="button"
@@ -1312,28 +1382,28 @@ export function HandComposer({
                   disabled={bidsTokens.length === 0}
                   className="px-2.5 py-1 text-[11px] font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 disabled:opacity-40 rounded border border-red-200 dark:border-red-900 cursor-pointer"
                 >
-                  Wis veiling
+                  {t('handWerkplaats.wisVeiling')}
                 </button>
               </div>
             </div>
 
-            {/* 4-Koloms Biedtabel (W - N - O - Z) */}
+            {/* 4-Koloms Biedtabel (W - N - E - S) */}
             <div className="rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden text-xs">
               <div className="grid grid-cols-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-center py-1.5 border-b border-slate-200 dark:border-slate-700">
-                {(['West', 'Noord', 'Oost', 'Zuid'] as const).map((kolom, i) => (
+                {TAFEL_VOLGORDE_SPELER.map((spelerKey, i) => (
                   <span
-                    key={kolom}
+                    key={spelerKey}
                     className={
                       TAFEL_VOLGORDE_PBN[i] === dealer
                         ? 'text-emerald-700 dark:text-emerald-400 underline'
                         : ''
                     }
                   >
-                    {kolom}
+                    {formatWindrichting(spelerKey, taal, { volledig: true })}
                   </span>
                 ))}
               </div>
-              <div className="grid grid-cols-4 text-center bg-white dark:bg-slate-900 min-h-[36px]">
+              <div className="grid grid-cols-4 text-center bg-white dark:bg-slate-900 min-h-[34px]">
                 {Array.from({ length: leadingEmptyCells }).map((_, idx) => (
                   <span key={`leeg-${idx}`} className="py-1.5 text-slate-300 dark:text-slate-700 font-mono">
                     —
@@ -1341,7 +1411,7 @@ export function HandComposer({
                 ))}
                 {bidsTokens.length === 0 ? (
                   <span className="col-span-4 py-2 text-[11px] text-slate-400 dark:text-slate-500 italic">
-                    Geen biedingen ingesteld (aan tafel begint de reguliere veiling).
+                    {t('handWerkplaats.geenBiedingen')}
                   </span>
                 ) : (
                   bidsTokens.map((tok, idx) => (
@@ -1349,7 +1419,7 @@ export function HandComposer({
                       key={`bod-tok-${idx}`}
                       className="py-1.5 font-mono font-bold text-slate-800 dark:text-slate-100 border-t border-slate-100 dark:border-slate-800"
                     >
-                      {formatPbnBodLeesbaar(tok)}
+                      {formatBod(tok, taal)}
                     </span>
                   ))
                 )}
@@ -1366,7 +1436,7 @@ export function HandComposer({
                   disabled={veilingVoltooid}
                   className="py-1.5 text-xs font-bold rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 disabled:opacity-40 cursor-pointer"
                 >
-                  Pas
+                  {t('biddingBox.pas')}
                 </button>
                 <button
                   type="button"
@@ -1378,7 +1448,7 @@ export function HandComposer({
                   }
                   className="py-1.5 text-xs font-bold rounded bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 disabled:opacity-40 cursor-pointer"
                 >
-                  X (Doublet)
+                  {t('handWerkplaats.doubletKnop')}
                 </button>
                 <button
                   type="button"
@@ -1390,14 +1460,14 @@ export function HandComposer({
                   }
                   className="py-1.5 text-xs font-bold rounded bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 disabled:opacity-40 cursor-pointer"
                 >
-                  XX (Redub.)
+                  {t('handWerkplaats.redoubletKnop')}
                 </button>
               </div>
 
               <div className="space-y-1">
                 {BIED_NIVEAUS.map((niveau) => (
                   <div key={niveau} className="grid grid-cols-5 gap-1">
-                    {BIED_DENOMINATIES.map((denom) => {
+                    {biedDenominaties.map((denom) => {
                       const bod: Bid = {
                         type: BodType.Bod,
                         niveau,
@@ -1432,15 +1502,15 @@ export function HandComposer({
         </div>
 
         {/* Kolom 2: Vierhanden Preview Layout + Commentaar (7/12) */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-4">
           <div
             data-testid="composer-preview-container"
-            className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-4"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs space-y-3"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
-                  Vierhanden Preview — Bord {boardNumber}
+                  {t('handWerkplaats.previewTitel', { nr: boardNumber })}
                 </span>
                 <span
                   data-testid="werkplaats-deal-validatie"
@@ -1453,32 +1523,35 @@ export function HandComposer({
                   {dealValidatie.isValid ? (
                     <>
                       <CheckCircle2 className="w-3 h-3" />
-                      <span>52 Unieke Kaarten</span>
+                      <span>{t('handWerkplaats.uniekeKaarten')}</span>
                     </>
                   ) : (
                     <>
                       <AlertTriangle className="w-3 h-3" />
                       <span>
-                        {dealValidatie.totalAssigned}/52 verdeeld ({dealValidatie.missingCount} open)
+                        {t('handWerkplaats.verdeeldStatus', {
+                          count: dealValidatie.totalAssigned,
+                          missing: dealValidatie.missingCount,
+                        })}
                       </span>
                     </>
                   )}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   data-testid="composer-speel-aan-tafel-btn"
                   onClick={handleStartSessie}
                   disabled={!actieveDeal || !dealValidatie.isValid}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 transition-colors cursor-pointer shadow-xs rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 transition-colors cursor-pointer shadow-xs rounded-lg"
                 >
                   <Zap className="w-3.5 h-3.5 text-emerald-200 fill-emerald-200" />
-                  <span>Speel dit spel aan tafel</span>
-                  <span className="sr-only">Speel deze deal aan tafel</span>
+                  <span>{t('handWerkplaats.speelAanTafel')}</span>
+                  <span className="sr-only">{t('handWerkplaats.speelAanTafelSr')}</span>
                   <span data-testid="composer-start-session-btn" className="sr-only">
-                    Start Speel-/Biedsessie met dit bord
+                    {t('handWerkplaats.startSessieSr')}
                   </span>
                 </button>
 
@@ -1487,11 +1560,11 @@ export function HandComposer({
                   data-testid="composer-test-inspector-btn"
                   onClick={handleTestInspector}
                   disabled={!actieveDeal}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs rounded-lg"
                 >
                   <Search className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />
-                  <span>Analyseer in Bidding Inspector</span>
-                  <span className="sr-only">Test biedverloop in Inspector</span>
+                  <span>{t('handWerkplaats.analyseerInspector')}</span>
+                  <span className="sr-only">{t('handWerkplaats.analyseerInspectorSr')}</span>
                 </button>
 
                 {onOpenOpKaartentafel && (
@@ -1500,19 +1573,21 @@ export function HandComposer({
                     data-testid="composer-analyse-btn"
                     onClick={handleOpenKaartentafel}
                     disabled={!actieveDeal || !dealValidatie.isValid}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs rounded-lg"
                   >
                     <BarChart2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                    <span>Bekijk in Analyse</span>
+                    <span>{t('handWerkplaats.bekijkInAnalyse')}</span>
                   </button>
                 )}
               </div>
             </div>
 
             {!dealValidatie.isValid && (
-              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+              <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  Verdeling is nog niet compleet (N:{dealValidatie.handCounts.north}, O:{dealValidatie.handCounts.east}, Z:{dealValidatie.handCounts.south}, W:{dealValidatie.handCounts.west}).
+                  {t('handWerkplaats.verdelingIncompleet', {
+                    counts: `${formatWindrichting('north', taal)}:${dealValidatie.handCounts.north}, ${formatWindrichting('east', taal)}:${dealValidatie.handCounts.east}, ${formatWindrichting('south', taal)}:${dealValidatie.handCounts.south}, ${formatWindrichting('west', taal)}:${dealValidatie.handCounts.west}`,
+                  })}
                 </span>
                 <button
                   type="button"
@@ -1520,7 +1595,7 @@ export function HandComposer({
                   disabled={dealValidatie.duplicates.length > 0}
                   className="px-2.5 py-1 text-[11px] font-bold text-white bg-amber-700 hover:bg-amber-800 rounded cursor-pointer"
                 >
-                  Vul automatisch aan
+                  {t('handWerkplaats.vulAutomatischAan')}
                 </button>
               </div>
             )}
@@ -1528,53 +1603,53 @@ export function HandComposer({
             {/* Rotatie Toolbar */}
             <div
               data-testid="composer-rotation-toolbar"
-              className="flex flex-wrap items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-lg border border-slate-200 dark:border-slate-700"
+              className="flex flex-wrap items-center gap-2 p-2 bg-slate-50 dark:bg-slate-800/80 rounded-lg border border-slate-200 dark:border-slate-700"
             >
               <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                Handen Draaien:
+                {t('handWerkplaats.handenDraaien')}
               </span>
               <button
                 type="button"
                 data-testid="composer-rotate-cw-btn"
                 onClick={handleRotateCw}
                 disabled={!actieveDeal}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
               >
                 <RotateCw className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                <span>Draai 90° rechtsom</span>
+                <span>{t('handWerkplaats.draai90Rechts')}</span>
               </button>
               <button
                 type="button"
                 data-testid="composer-rotate-ccw-btn"
                 onClick={handleRotateCcw}
                 disabled={!actieveDeal}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                <span>Draai 90° linksom</span>
+                <span>{t('handWerkplaats.draai90Links')}</span>
               </button>
               <button
                 type="button"
                 data-testid="composer-rotate-180-btn"
                 onClick={handleRotate180}
                 disabled={!actieveDeal}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                <span>Draai 180° (NZ ↔ OW)</span>
+                <span>{t('handWerkplaats.draai180')}</span>
               </button>
             </div>
 
             {/* Vierhanden Grid Layout (Noord top, West/Oost mid, Zuid bottom) */}
             {actieveDeal ? (
-              <div className="space-y-3 bg-emerald-900/10 dark:bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/20 dark:border-emerald-800/40">
+              <div className="space-y-2.5 bg-emerald-900/10 dark:bg-emerald-950/30 p-3 rounded-xl border border-emerald-900/20 dark:border-emerald-800/40">
                 {/* Noord */}
                 <div className="max-w-md mx-auto">
                   <HandView hand={actieveDeal.north} windrichting="Noord" />
                 </div>
 
                 {/* West & Oost */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   <HandView hand={actieveDeal.west} windrichting="West" />
                   <HandView hand={actieveDeal.east} windrichting="Oost" />
                 </div>
@@ -1585,31 +1660,31 @@ export function HandComposer({
                 </div>
               </div>
             ) : (
-              <div className="p-12 text-center text-slate-400 text-xs italic bg-slate-50 dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-                Nog geen spel gegenereerd. Klik op &quot;Genereer Spel&quot; om een hand met de gekozen criteria op te bouwen.
+              <div className="p-8 text-center text-slate-400 text-xs italic bg-slate-50 dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                {t('handWerkplaats.geenSpelGegenereerd')}
               </div>
             )}
 
             {/* Spelcommentaar & Toelichting */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
               <label
                 htmlFor="werkplaats-comment-input"
                 className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Spelcommentaar / Lesnotitie (PBN {'{ ... }'})</span>
+                <span>{t('handWerkplaats.commentaarLabel')}</span>
               </label>
               <textarea
                 id="werkplaats-comment-input"
                 data-testid="werkplaats-comment-input"
-                rows={3}
+                rows={2}
                 value={comment}
                 onChange={(e) => {
                   const nieuweTekst = e.target.value;
                   werkActiefSpelBij((s) => ({ ...s, comment: nieuweTekst }));
                 }}
-                placeholder="Voeg een uitleg over het biedverloop, speelplan of conventies toe voor dit bord..."
-                className="w-full p-2.5 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                placeholder={t('handWerkplaats.commentaarPlaceholder')}
+                className="w-full p-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
           </div>

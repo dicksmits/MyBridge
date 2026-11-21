@@ -19,10 +19,11 @@ import {
   clearHandHistoryStorage,
   formatCompactContractResult,
   formatHandHistoryDebugReport,
-  formatKaartKortNl,
   type HandHistoryRecord,
 } from '../../utils/handHistory';
 import { useDevBiddingTraceEnabled } from '../../utils/devMode';
+import { useTranslation } from '../../i18n';
+import { formatKaart } from '../../i18n/bridgeFormat';
 
 export interface HandHistoryViewProps {
   onOpenInAnalysetafel: (record: HandHistoryRecord) => void;
@@ -50,6 +51,7 @@ export function HandHistoryView({
   recordsOverride,
   initialFilter = 'alles',
 }: HandHistoryViewProps): ReactElement {
+  const { t, taal } = useTranslation();
   const persistedRecords = usePersistentHandHistory();
   const records = recordsOverride ?? persistedRecords;
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
@@ -111,13 +113,13 @@ export function HandHistoryView({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
             <History className="w-4 h-4" />
-            <span>Spelgeschiedenis &amp; 1-Klik Debug-Export</span>
+            <span>{t('spelgeschiedenis.badge')}</span>
           </div>
           <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Gespeelde Spellen ({records.length} / 100)
+            {t('spelgeschiedenis.titel', { count: records.length })}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Elk voltooid spel wordt lokaal bewaard. Markeer opvallende biedingen of uitkomsten en heropen ze direct in de Analysetafel of Handwerkplaats.
+            {t('spelgeschiedenis.subtitel')}
           </p>
         </div>
 
@@ -135,7 +137,7 @@ export function HandHistoryView({
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
-              <span>Alles ({records.length})</span>
+              <span>{t('spelgeschiedenis.filterAlles', { count: records.length })}</span>
             </button>
             <button
               type="button"
@@ -148,7 +150,9 @@ export function HandHistoryView({
               }`}
             >
               <Flag className="w-3.5 h-3.5" />
-              <span>Gemarkeerd voor debug ({aantalGemarkeerd})</span>
+              <span>
+                {t('spelgeschiedenis.filterDebug', { count: aantalGemarkeerd })}
+              </span>
             </button>
           </div>
 
@@ -161,7 +165,7 @@ export function HandHistoryView({
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 rounded-xl transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Geschiedenis wissen</span>
+              <span>{t('spelgeschiedenis.geschiedenisWissen')}</span>
             </button>
           )}
 
@@ -169,7 +173,7 @@ export function HandHistoryView({
             <div className="inline-flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 rounded-xl px-2.5 py-1">
               <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
               <span className="text-xs font-semibold text-rose-800 dark:text-rose-200">
-                Alles wissen?
+                {t('spelgeschiedenis.allesWissen')}
               </span>
               <button
                 type="button"
@@ -180,14 +184,14 @@ export function HandHistoryView({
                 }}
                 className="px-2 py-1 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer"
               >
-                Ja, wis
+                {t('spelgeschiedenis.jaWis')}
               </button>
               <button
                 type="button"
                 onClick={() => setBevestigWissen(false)}
                 className="px-2 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
               >
-                Annuleer
+                {t('spelgeschiedenis.annuleer')}
               </button>
             </div>
           )}
@@ -202,20 +206,20 @@ export function HandHistoryView({
         >
           <p className="font-semibold text-slate-700 dark:text-slate-300">
             {filterModus === 'debug'
-              ? 'Nog geen spellen gemarkeerd voor debug.'
-              : 'Nog geen gespeelde spellen in de geschiedenis.'}
+              ? t('spelgeschiedenis.leegDebugTitel')
+              : t('spelgeschiedenis.leegAllesTitel')}
           </p>
           <p>
             {filterModus === 'debug'
-              ? 'Klik op het vlaggetje of voeg een notitie toe om spellen hier terug te vinden.'
-              : 'Speel een spel aan de Speeltafel of in een Toernooi; na afloop verschijnt het hier automatisch.'}
+              ? t('spelgeschiedenis.leegDebugSub')
+              : t('spelgeschiedenis.leegAllesSub')}
           </p>
         </div>
       ) : (
         <div className="space-y-2.5">
           {gefilterdeRecords.map((rec) => {
             const isDebug = Boolean(rec.gemarkeerdVoorDebug) || Boolean(rec.notitie?.trim());
-            const resultaatTekst = formatCompactContractResult(rec);
+            const resultaatTekst = formatCompactContractResult(rec, taal);
 
             return (
               <div
@@ -234,18 +238,20 @@ export function HandHistoryView({
                       {formatDatumKort(rec.timestamp)}
                     </span>
                     <span className="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                      {rec.modus} · Bord #{rec.boardNumber}
+                      {rec.modus} · {t('spelgeschiedenis.bordKort', { nr: rec.boardNumber })}
                     </span>
                     <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
                       {resultaatTekst}
                     </span>
                     {rec.uitkomstKaart && (
                       <span className="text-slate-600 dark:text-slate-300">
-                        Uitkomst: <strong>{formatKaartKortNl(rec.uitkomstKaart)}</strong>
+                        {t('spelgeschiedenis.uitkomstLabel')}{' '}
+                        <strong>{formatKaart(rec.uitkomstKaart, taal)}</strong>
                       </span>
                     )}
                     <span className="text-slate-600 dark:text-slate-300">
-                      Systeem: <strong>{rec.systeemNZ.naam}</strong>
+                      {t('spelgeschiedenis.systeemLabel')}{' '}
+                      <strong>{rec.systeemNZ.naam}</strong>
                       {rec.systeemOW.id !== rec.systeemNZ.id ? ` / ${rec.systeemOW.naam}` : ''}
                     </span>
                     {rec.notitie && (
@@ -262,7 +268,11 @@ export function HandHistoryView({
                       type="button"
                       data-testid={`history-flag-btn-${rec.id}`}
                       onClick={() => toggleHandHistoryDebugMarkering(rec.id)}
-                      title={isDebug ? 'Debug-markering verwijderen' : 'Markeer voor debug'}
+                      title={
+                        isDebug
+                          ? t('spelgeschiedenis.debugVlagVerwijderen')
+                          : t('spelgeschiedenis.debugVlagToevoegen')
+                      }
                       className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                         isDebug
                           ? 'bg-amber-100 dark:bg-amber-900/60 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200'
@@ -276,11 +286,11 @@ export function HandHistoryView({
                       type="button"
                       data-testid={`history-note-btn-${rec.id}`}
                       onClick={() => handleStartBewerkNotitie(rec)}
-                      title="Voeg notitie of debug-tag toe"
+                      title={t('spelgeschiedenis.notitieTitle')}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                     >
                       <MessageSquarePlus className="w-3.5 h-3.5" />
-                      <span>Notitie</span>
+                      <span>{t('spelgeschiedenis.notitieKnop')}</span>
                     </button>
 
                     <button
@@ -290,7 +300,7 @@ export function HandHistoryView({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors cursor-pointer shadow-2xs"
                     >
                       <Layers className="w-3.5 h-3.5" />
-                      <span>Open in Analysetafel</span>
+                      <span>{t('spelgeschiedenis.openInAnalysetafel')}</span>
                     </button>
 
                     <button
@@ -300,7 +310,7 @@ export function HandHistoryView({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
                     >
                       <Sliders className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                      <span>Open in Handwerkplaats</span>
+                      <span>{t('spelgeschiedenis.openInHandwerkplaats')}</span>
                     </button>
 
                     <button
@@ -318,12 +328,12 @@ export function HandHistoryView({
                       {gekopieerdId === rec.id ? (
                         <>
                           <Check className="w-3.5 h-3.5" />
-                          <span>Gekopieerd!</span>
+                          <span>{t('spelgeschiedenis.gekopieerd')}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Kopieer Debug-Rapport</span>
+                          <span>{t('spelgeschiedenis.kopieerDebugRapport')}</span>
                         </>
                       )}
                     </button>
@@ -332,7 +342,7 @@ export function HandHistoryView({
                       type="button"
                       data-testid={`history-delete-btn-${rec.id}`}
                       onClick={() => deleteHandHistoryRecord(rec.id)}
-                      title="Verwijder dit spel uit geschiedenis"
+                      title={t('spelgeschiedenis.verwijderSpelTitle')}
                       className="inline-flex items-center p-1.5 text-xs text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -348,7 +358,7 @@ export function HandHistoryView({
                       data-testid={`history-note-input-${rec.id}`}
                       value={notitieInvoer}
                       onChange={(e) => setNotitieInvoer(e.target.value)}
-                      placeholder='Bijv. "vreemd bod Noord", "slechte uitkomst"...'
+                      placeholder={t('spelgeschiedenis.notitiePlaceholder')}
                       className="flex-1 min-w-[220px] px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                     <button
@@ -357,14 +367,14 @@ export function HandHistoryView({
                       onClick={() => handleOpslaanNotitie(rec.id)}
                       className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer"
                     >
-                      Opslaan
+                      {t('spelgeschiedenis.opslaan')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setBewerkNotitieId(null)}
                       className="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
                     >
-                      Annuleer
+                      {t('spelgeschiedenis.annuleer')}
                     </button>
                   </div>
                 )}
@@ -373,12 +383,14 @@ export function HandHistoryView({
                 {kopieerFoutId === rec.id && (
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
                     <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                      Automatisch kopiëren geblokkeerd door browser — selecteer en kopieer handmatig:
+                      {t('spelgeschiedenis.klembordFallback')}
                     </p>
                     <textarea
                       readOnly
                       rows={5}
-                      value={formatHandHistoryDebugReport(rec)}
+                      value={formatHandHistoryDebugReport(rec, {
+                        includeBiddingTrace: devBiddingTraceEnabled,
+                      })}
                       className="w-full p-2 text-[11px] font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200"
                     />
                   </div>

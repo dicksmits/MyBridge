@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import { Kleur, Rang, type Hand, type Kaart } from '../types/cards';
+import { useEffect, useState, type ReactElement } from 'react';
+import { Kleur, KLEUR_VERTALINGEN, Rang, type Hand, type Kaart } from '../types/cards';
 import { evaluerenHand } from '../engine/evaluator';
 import type { DdsKaartEvaluatie } from '../engine/ddsCardEvaluation';
 import {
@@ -10,10 +10,11 @@ import {
   RANG_VOLGORDE,
 } from './bridgeConstants';
 import {
-  getStoredPreferences,
   type KaartSetOptie,
-  type TaalOptie,
 } from '../utils/playerPreferences';
+import { userPreferencesStore } from '../stores/userPreferencesStore';
+import { useTranslation } from '../i18n';
+import { formatHonneur, formatWindrichting } from '../i18n/bridgeFormat';
 import { getSuitColorClass } from '../utils/suitColors';
 import { getCardAssetPath } from '../utils/cardAssets';
 
@@ -50,10 +51,21 @@ export function HandView({
   rolLabel = null,
   opEenRij = false,
 }: HandViewProps): ReactElement {
-  const storedPrefs = getStoredPreferences();
+  const { t, taal } = useTranslation();
+  const [storedPrefs, setStoredPrefs] = useState(() =>
+    userPreferencesStore.haalVoorkeurenOp()
+  );
+
+  useEffect(() => {
+    setStoredPrefs(userPreferencesStore.haalVoorkeurenOp());
+    return userPreferencesStore.abonneer(() => {
+      setStoredPrefs(userPreferencesStore.haalVoorkeurenOp());
+    });
+  }, []);
+
   const activeKaartSet: KaartSetOptie =
     kaartSet ?? storedPrefs.kaartSet ?? 'set1-2color';
-  const activeTaal: TaalOptie = storedPrefs.taal ?? 'nl';
+  const activeTaal = taal;
 
   // Normaliseer PBN 'T' naar Rang.Tien vóór evaluatie (voorkomt NaN op HCP/ZAR)
   const genormaliseerdeHand = hand.map((k) => ({
@@ -92,6 +104,15 @@ export function HandView({
   const renderKaartKnop = (k: Kaart, isOverlappedRight = false) => {
     const normRang = normalizeRang(k.rang);
     const rangInfo = RANG_NEDERLANDS[normRang];
+    const gelokaliseerdeRangLetter = formatHonneur(normRang, activeTaal);
+    const kleurNaam =
+      KLEUR_VERTALINGEN[activeTaal]?.[k.kleur]?.naam ?? KLEUR_NAMEN[k.kleur];
+    const rangNaam =
+      activeTaal === 'nl' ? rangInfo.naam : gelokaliseerdeRangLetter;
+    const kaartNaam = t('handWerkplaats.handView.rangVanKleur', {
+      rang: rangNaam,
+      kleur: kleurNaam,
+    });
     const suitColorClass = getSuitColorClass(k.kleur, activeKaartSet);
     const symbool = KLEUR_SYMBOLEN[k.kleur];
     const genormaliseerdeKaart: Kaart = {
@@ -117,9 +138,7 @@ export function HandView({
 
     const isNietLegaal = Boolean(actief && ddsEval && !ddsEval.isLegaal);
 
-    const knopTitel = ddsEval
-      ? `${rangInfo.naam} van ${KLEUR_NAMEN[k.kleur]} — ${ddsEval.tooltip}`
-      : `${rangInfo.naam} van ${KLEUR_NAMEN[k.kleur]}`;
+    const knopTitel = ddsEval ? `${kaartNaam} — ${ddsEval.tooltip}` : kaartNaam;
 
     const badgeColorClass = !ddsEval
       ? ''
@@ -162,13 +181,13 @@ export function HandView({
         <span
           className={`absolute top-0.5 left-1 z-0 flex flex-col items-center leading-none font-bold text-[10px] ${suitColorClass}`}
         >
-          <span>{rangInfo.letter}</span>
+          <span>{gelokaliseerdeRangLetter}</span>
           <span>{symbool}</span>
         </span>
 
         <img
           src={assetPath}
-          alt={`${rangInfo.naam} van ${KLEUR_NAMEN[k.kleur]}`}
+          alt={kaartNaam}
           className="w-full h-full object-cover pointer-events-none block relative z-10"
         />
 
@@ -195,6 +214,18 @@ export function HandView({
     return '-space-x-4.5';
   };
 
+  const gelokaliseerdeWindrichting = formatWindrichting(
+    windrichting,
+    activeTaal,
+    { volledig: true }
+  );
+  const gelokaliseerdeRolLabel =
+    rolLabel === 'Leider'
+      ? t('handWerkplaats.handView.leider')
+      : rolLabel === 'Dummy'
+        ? t('handWerkplaats.handView.dummy')
+        : null;
+
   return (
     <div
       className={`rounded-xl border p-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs transition-colors ${
@@ -210,9 +241,9 @@ export function HandView({
         <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm tracking-tight">
-              {windrichting}
+              {gelokaliseerdeWindrichting}
             </span>
-            {rolLabel && (
+            {gelokaliseerdeRolLabel && (
               <span
                 className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${
                   rolLabel === 'Leider'
@@ -220,11 +251,11 @@ export function HandView({
                     : 'bg-sky-100 dark:bg-sky-950/70 text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800'
                 }`}
               >
-                {rolLabel}
+                {gelokaliseerdeRolLabel}
               </span>
             )}
             <span className="text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
-              ({hand.length} kaarten)
+              {t('handWerkplaats.handView.kaartenCount', { count: hand.length })}
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap">
@@ -260,6 +291,9 @@ export function HandView({
               const kaarten = kaartenPerKleur[kleur];
               const suitColorClass = getSuitColorClass(kleur, activeKaartSet);
               const symbool = KLEUR_SYMBOLEN[kleur];
+              const kleurNaam =
+                KLEUR_VERTALINGEN[activeTaal]?.[kleur]?.naam ??
+                KLEUR_NAMEN[kleur];
               const isWaaier = kaarten.length > 4;
               const overlapClass = bepaalKleurRijOverlapClass(kaarten.length);
 
@@ -270,8 +304,8 @@ export function HandView({
                 >
                   <span
                     className={`w-4 shrink-0 text-center font-bold text-sm leading-none select-none ${suitColorClass}`}
-                    title={KLEUR_NAMEN[kleur]}
-                    aria-label={KLEUR_NAMEN[kleur]}
+                    title={kleurNaam}
+                    aria-label={kleurNaam}
                   >
                     {symbool}
                   </span>
@@ -299,11 +333,14 @@ export function HandView({
       <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 gap-2">
         <span className="truncate">
           {beoordeling.evenwichtig
-            ? 'Evenwichtige verdeling'
-            : 'Onregelmatige verdeling'}
+            ? t('handWerkplaats.handView.evenwichtig')
+            : t('handWerkplaats.handView.onregelmatig')}
         </span>
         <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-          Lengte: +{beoordeling.lengtepunten} · ZAR: {beoordeling.zarPunten}
+          {t('handWerkplaats.handView.lengteZar', {
+            lengte: beoordeling.lengtepunten,
+            zar: beoordeling.zarPunten,
+          })}
         </span>
       </div>
     </div>

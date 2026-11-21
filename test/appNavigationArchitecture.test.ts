@@ -185,10 +185,11 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(scoreHtml).toContain('data-testid="bekijk-biedverloop-analyse-btn"');
     expect(scoreHtml).toContain('Bekijk biedverloop &amp; analyse');
 
-    // 2c. Bidding Inspector preloaded met recent gespeeld spel
+    // 2c. Bidding Inspector preloaded met recent gespeeld spel (zichtbaar in Developer-modus conform Sessie 208)
     const testGame = maakTestCompletedGame('game-test-160');
     addCompletedGame(testGame);
     expect(getCompletedGames()).toHaveLength(1);
+    userPreferencesStore.werkVoorkeurenBij({ inspectieModus: 'developer' });
 
     const analyseViewHtml = renderToStaticMarkup(
       React.createElement(AnalyseAndComposerView, {
