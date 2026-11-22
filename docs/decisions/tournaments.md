@@ -115,5 +115,11 @@ Status: actief
 Bron: sessie 216
 Besluit: Elke zitting in de Clubcompetitie gebruikt het gecertificeerde NBB '93 12-paren Multiplex-schema waarbij alle 6 tafels per lijn bij aanvang van de zitting deterministisch worden vastgelegd.
 Reden: voorkomt verspringende tussenstanden bij herladen en maakt elk gespeeld bord direct naspeelbaar op de Analysetafel.
+
+### TRN-S217-1
+Status: actief
+Bron: sessie 217
+Besluit: De 6 ontmoetingen die binnen een lijn hetzelfde bord spelen worden in de frequentiestaat op rondevolgorde genummerd als `T1` t/m `T6`.
+Reden: in een Multiplex-schema ligt elke spelset fysiek op één tafelnummer over 6 ronden, waardoor zonder hernummering alle 6 rijen `T1` toonden.
 <!-- END GENERATED DECISIONS -->
 

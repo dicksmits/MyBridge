@@ -7,7 +7,6 @@ const ROOT = process.cwd();
 const BUGS_PATH = path.join(ROOT, 'docs', 'backlog', 'BUGS.md');
 const BUGS_ARCHIVE_PATH = path.join(ROOT, 'docs', 'archive', 'BUGS_ARCHIVE.md');
 const TODO_UI_PATH = path.join(ROOT, 'docs', 'backlog', 'TODO_UI.md');
-const TODO_CONV_PATH = path.join(ROOT, 'docs', 'backlog', 'TODO_CONVENTIES.md');
 const PORT = 4321;
 
 function vandaag() {
@@ -225,94 +224,6 @@ function saveTodoUi({ open, klaar }) {
   fs.writeFileSync(TODO_UI_PATH, lines.join('\n'), 'utf8');
 }
 
-// --- TODO_CONVENTIES.md PARSER & WRITER ---
-
-function parseTodoConventies() {
-  if (!fs.existsSync(TODO_CONV_PATH)) return { open: [], klaar: [] };
-  const content = fs.readFileSync(TODO_CONV_PATH, 'utf8');
-  const lines = content.split(/\r?\n/);
-  const open = [];
-  const klaar = [];
-  let sectie = null;
-  let sawHeader = false;
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (/^##\s+Open/i.test(trimmed)) {
-      sectie = 'open';
-      sawHeader = false;
-      continue;
-    }
-    if (/^##\s+Klaar/i.test(trimmed)) {
-      sectie = 'klaar';
-      sawHeader = false;
-      continue;
-    }
-    const cells = splitMarkdownRow(line);
-    if (!sectie || !cells) continue;
-    if (!sawHeader) {
-      sawHeader = true;
-      continue;
-    }
-    if (isSeparatorRow(cells)) continue;
-
-    if (sectie === 'open' && cells.length >= 5) {
-      open.push({
-        id: open.length,
-        datum: unescapeCell(cells[0]),
-        conventie: unescapeCell(cells[1]),
-        categorie: unescapeCell(cells[2]),
-        specificatie: unescapeCell(cells[3]),
-        prio: Math.min(5, Math.max(1, parseInt(cells[4], 10) || 3)),
-      });
-    } else if (sectie === 'klaar' && cells.length >= 4) {
-      klaar.push({
-        id: klaar.length,
-        datum: unescapeCell(cells[0]),
-        conventie: unescapeCell(cells[1]),
-        categorie: unescapeCell(cells[2]),
-        specificatie: unescapeCell(cells[3]),
-      });
-    }
-  }
-  return { open, klaar };
-}
-
-function saveTodoConventies({ open, klaar }) {
-  const gesorteerdOpen = [...open].sort((a, b) => {
-    if (a.prio !== b.prio) return a.prio - b.prio;
-    return a.datum.localeCompare(b.datum);
-  });
-
-  const lines = [
-    '# Backlog: Biedsysteem & Conventies (`TODO_CONVENTIES.md`)',
-    '',
-    'Prio 1 = hoog, prio 5 = laag. Open conventies staan gesorteerd op prioriteit en daarbinnen op datum. Elke nieuw toegevoegde conventie wordt opgeleverd met bied-engine logica, systeemkaart-toggle, volledige meertaligheid (`NL` / `EN` / `FR` — Grondregel B16) en unit-tests.',
-    '',
-    '## Open',
-    '',
-    '| Datum      | Conventie | Categorie | Specificatie & Bridge-regels | Prio |',
-    '| ---------- | --------- | --------- | ---------------------------- | :--: |',
-    ...gesorteerdOpen.map(
-      (item) =>
-        `| ${escapeCell(item.datum)} | ${escapeCell(item.conventie)} | ${escapeCell(item.categorie)} | ${escapeCell(item.specificatie)} | ${item.prio} |`
-    ),
-    '',
-    '## Klaar ✅',
-    '',
-    '| Datum      | Conventie | Categorie | Specificatie & Bridge-regels |',
-    '| ---------- | --------- | --------- | ---------------------------- |',
-    ...klaar.map(
-      (item) =>
-        `| ${escapeCell(item.datum)} | ${escapeCell(item.conventie)} | ${escapeCell(item.categorie)} | ${escapeCell(item.specificatie)} |`
-    ),
-    '',
-  ];
-
-  fs.mkdirSync(path.dirname(TODO_CONV_PATH), { recursive: true });
-  fs.writeFileSync(TODO_CONV_PATH, lines.join('\n'), 'utf8');
-}
-
 // --- HTTP SERVER & WEB UI ---
 
 const HTML = `<!DOCTYPE html>
@@ -341,7 +252,7 @@ const HTML = `<!DOCTYPE html>
       padding: 24px;
       line-height: 1.45;
     }
-    .container { max-width: 1180px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
@@ -351,7 +262,7 @@ const HTML = `<!DOCTYPE html>
       gap: 12px;
     }
     h1 { margin: 0; font-size: 1.45rem; color: var(--accent); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; }
     .tab {
       padding: 8px 16px;
       border-radius: 8px;
@@ -380,7 +291,6 @@ const HTML = `<!DOCTYPE html>
       align-items: end;
     }
     .row-form.todo-form { grid-template-columns: 1fr 110px auto; }
-    .row-form.conv-form { grid-template-columns: 220px 160px 1fr 110px auto; }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, textarea, select {
       width: 100%;
@@ -421,7 +331,6 @@ const HTML = `<!DOCTYPE html>
     }
     .badge.open { background: #fef3c7; color: #92400e; }
     .badge.done { background: #d1fae5; color: #065f46; }
-    .badge.cat { background: #e0f2fe; color: #075985; }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -438,8 +347,8 @@ const HTML = `<!DOCTYPE html>
     .toast.show { opacity: 1; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
     .text-pre { white-space: pre-wrap; }
-    @media (max-width: 900px) {
-      .row-form, .row-form.todo-form, .row-form.conv-form { grid-template-columns: 1fr; }
+    @media (max-width: 760px) {
+      .row-form, .row-form.todo-form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -450,7 +359,6 @@ const HTML = `<!DOCTYPE html>
       <div class="tabs">
         <button class="tab active" id="tab-bugs" onclick="switchTab('bugs')">BUGS.md</button>
         <button class="tab" id="tab-todo" onclick="switchTab('todo')">TODO_UI.md</button>
-        <button class="tab" id="tab-conv" onclick="switchTab('conv')">TODO_CONVENTIES.md</button>
       </div>
     </header>
 
@@ -561,83 +469,11 @@ const HTML = `<!DOCTYPE html>
         </table>
       </div>
     </div>
-
-    <div id="view-conv" style="display:none;">
-      <div class="card">
-        <h3 style="margin-top:0">Nieuwe conventie toevoegen aan <code>docs/backlog/TODO_CONVENTIES.md</code></h3>
-        <div class="row-form conv-form">
-          <div>
-            <label>Naam conventie</label>
-            <input type="text" id="conv-naam" placeholder="Bijv. Gambling 3SA" />
-          </div>
-          <div>
-            <label>Categorie</label>
-            <select id="conv-cat">
-              <option value="Opening">Opening</option>
-              <option value="Antwoord">Antwoord</option>
-              <option value="Competitief">Competitief</option>
-              <option value="Verdediging 1SA">Verdediging 1SA</option>
-              <option value="Vervolgbieden">Vervolgbieden</option>
-              <option value="Slem">Slem</option>
-            </select>
-          </div>
-          <div>
-            <label>Specificatie & Bridge-regels</label>
-            <textarea id="conv-spec" placeholder="Doel, voorwaarden (HCP/kaartlengte), antwoorden en vervolgbiedingen..."></textarea>
-          </div>
-          <div>
-            <label>Prio (1=hoog, 5=laag)</label>
-            <select id="conv-prio">
-              <option value="1">1 (Hoogst)</option>
-              <option value="2" selected>2 (Hoog)</option>
-              <option value="3">3 (Middel)</option>
-              <option value="4">4 (Laag)</option>
-              <option value="5">5 (Laagst)</option>
-            </select>
-          </div>
-          <div>
-            <button class="primary" onclick="addConv()">+ Toevoegen</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0">Open conventies (gesorteerd op prio & datum)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:105px;">Datum</th>
-              <th style="width:190px;">Conventie</th>
-              <th style="width:130px;">Categorie</th>
-              <th>Specificatie & Bridge-regels</th>
-              <th style="width:85px;">Prio</th>
-              <th style="width:115px;">Actie</th>
-            </tr>
-          </thead>
-          <tbody id="conv-open-body"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0">Klaar ✅ (<span id="conv-klaar-count">0</span>)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:105px;">Datum</th>
-              <th style="width:190px;">Conventie</th>
-              <th style="width:130px;">Categorie</th>
-              <th>Specificatie & Bridge-regels</th>
-            </tr>
-          </thead>
-          <tbody id="conv-klaar-body"></tbody>
-        </table>
-      </div>
-    </div>
   </div>
   <div class="toast" id="toast"></div>
 
   <script>
-    let state = { bugs: [], todo: { open: [], klaar: [] }, conv: { open: [], klaar: [] } };
+    let state = { bugs: [], todo: { open: [], klaar: [] } };
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -649,10 +485,8 @@ const HTML = `<!DOCTYPE html>
     function switchTab(tab) {
       document.getElementById('view-bugs').style.display = tab === 'bugs' ? 'block' : 'none';
       document.getElementById('view-todo').style.display = tab === 'todo' ? 'block' : 'none';
-      document.getElementById('view-conv').style.display = tab === 'conv' ? 'block' : 'none';
       document.getElementById('tab-bugs').classList.toggle('active', tab === 'bugs');
       document.getElementById('tab-todo').classList.toggle('active', tab === 'todo');
-      document.getElementById('tab-conv').classList.toggle('active', tab === 'conv');
     }
 
     async function api(url, body) {
@@ -671,7 +505,6 @@ const HTML = `<!DOCTYPE html>
       state = data;
       renderBugs();
       renderTodo();
-      renderConv();
     }
 
     function escHtml(s) {
@@ -775,54 +608,6 @@ const HTML = `<!DOCTYPE html>
       toast('TODO_UI.md bijgewerkt');
     }
 
-    function renderConv() {
-      document.getElementById('conv-open-body').innerHTML = state.conv.open.map(c => \`
-        <tr>
-          <td>\${escHtml(c.datum)}</td>
-          <td class="text-pre"><strong>\${escHtml(c.conventie)}</strong></td>
-          <td><span class="badge cat">\${escHtml(c.categorie)}</span></td>
-          <td class="text-pre">\${escHtml(c.specificatie)}</td>
-          <td>
-            <select onchange="updateConv(\${c.id}, { prio: Number(this.value) })">
-              \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${c.prio===n?'selected':''}>\${n}</option>\`).join('')}
-            </select>
-          </td>
-          <td>
-            <button class="primary" onclick="updateConv(\${c.id}, { klaar: true })">✅ Klaar</button>
-          </td>
-        </tr>
-      \`).join('');
-
-      document.getElementById('conv-klaar-count').textContent = state.conv.klaar.length;
-      document.getElementById('conv-klaar-body').innerHTML = state.conv.klaar.map(c => \`
-        <tr>
-          <td>\${escHtml(c.datum)}</td>
-          <td class="text-pre"><strong>\${escHtml(c.conventie)}</strong></td>
-          <td><span class="badge cat">\${escHtml(c.categorie)}</span></td>
-          <td class="text-pre">\${escHtml(c.specificatie)}</td>
-        </tr>
-      \`).join('');
-    }
-
-    async function addConv() {
-      const conventie = document.getElementById('conv-naam').value.trim();
-      const categorie = document.getElementById('conv-cat').value;
-      const specificatie = document.getElementById('conv-spec').value.trim();
-      const prio = Number(document.getElementById('conv-prio').value);
-      if (!conventie) return toast('Vul eerst de naam van de conventie in.');
-      await api('/api/conv/add', { conventie, categorie, specificatie: specificatie || '-', prio });
-      document.getElementById('conv-naam').value = '';
-      document.getElementById('conv-spec').value = '';
-      await loadAll();
-      toast('Conventie toegevoegd aan docs/backlog/TODO_CONVENTIES.md');
-    }
-
-    async function updateConv(id, patch) {
-      await api('/api/conv/update', { id, ...patch });
-      await loadAll();
-      toast('TODO_CONVENTIES.md bijgewerkt');
-    }
-
     loadAll();
   </script>
 </body>
@@ -853,13 +638,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && req.url === '/api/state') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(
-        JSON.stringify({
-          bugs: parseBugs(),
-          todo: parseTodoUi(),
-          conv: parseTodoConventies(),
-        })
-      );
+      res.end(JSON.stringify({ bugs: parseBugs(), todo: parseTodoUi() }));
       return;
     }
 
@@ -936,47 +715,6 @@ const server = http.createServer(async (req, res) => {
           todo.klaar.unshift({ datum: vandaag(), wens: item.wens });
         }
         saveTodoUi(todo);
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true }));
-      return;
-    }
-
-    if (req.method === 'POST' && req.url === '/api/conv/add') {
-      const { conventie, categorie, specificatie, prio } = await readBody(req);
-      const conv = parseTodoConventies();
-      conv.open.push({
-        id: conv.open.length,
-        datum: vandaag(),
-        conventie,
-        categorie: categorie || 'Opening',
-        specificatie: specificatie || '-',
-        prio: Math.min(5, Math.max(1, Number(prio) || 3)),
-      });
-      saveTodoConventies(conv);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true }));
-      return;
-    }
-
-    if (req.method === 'POST' && req.url === '/api/conv/update') {
-      const { id, prio, klaar } = await readBody(req);
-      const conv = parseTodoConventies();
-      const idx = conv.open.findIndex((c) => c.id === id);
-      if (idx !== -1) {
-        if (typeof prio === 'number') {
-          conv.open[idx].prio = Math.min(5, Math.max(1, prio));
-        }
-        if (klaar === true) {
-          const [item] = conv.open.splice(idx, 1);
-          conv.klaar.unshift({
-            datum: vandaag(),
-            conventie: item.conventie,
-            categorie: item.categorie,
-            specificatie: item.specificatie,
-          });
-        }
-        saveTodoConventies(conv);
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true }));

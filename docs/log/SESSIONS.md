@@ -234,5 +234,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 214 | Grondregel B16 & Volledige i18n-inventarisatie en NL / EN / FR vertaling | ui | 7 | – |
 | 215 | Engine-regelcatalogi & Claim-uitleg meertalig (NL / EN / FR) | engine | 10 | – |
 | 216 | Clubcompetitie met 3–5 Lijnen, Promotie/Degradatie & Volledige Voortgangsopslag (NL / EN / FR) | tournaments | 6 | – |
+| 217 | Clubcompetitie Frequentiestaat — Bridge-realistische Contracten, Tafelnummers & Kolomopmaak (NL / EN / FR) | tournaments | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

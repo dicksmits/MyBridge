@@ -843,6 +843,12 @@ Status: actief
 Bron: sessie 216
 Besluit: Alle UI-teksten, lijnlabels (`X-lijn` / `Division X`), contracten (`SA`/`NT`), windrichtingen (`N/O/Z/W` · `N/E/S/W` · `N/E/S/O`) en uitkomstkaarten worden reactief geformatteerd in NL, EN en FR.
 Reden: voldoet volledig aan Grondregel B16.
+
+### UI-S217-1
+Status: actief
+Bron: sessie 217
+Besluit: `normaliseerClubContractKort` en `formatClubContractVoorTaal` zorgen ervoor dat zowel de spelerrij als de 5 fictieve tafels in de kolom Contract uitsluitend het compacte contracttoken (`3♥`, `3SA` / `3NT`, `4♠X`) tonen in NL, EN en FR.
+Reden: de leider staat al in de aangrenzende kolom Leider (Grondregel B16).
 <!-- END GENERATED DECISIONS -->
 
 

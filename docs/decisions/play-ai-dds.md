@@ -349,5 +349,11 @@ Status: actief
 Bron: sessie 216
 Besluit: De 5 overige tafels in de lijn van de speler en de 6 tafels in de andere lijnen worden gesimuleerd vanuit de DDS-slagentabel en het DDS Par-contract met lijn-afhankelijke spreiding (`A` compact rond Par, `C/D/E` ruimere spreiding) en gescoord via `calculateScore` (Law 77) en `berekenMatchpoints` (Law 78A).
 Reden: garandeert 100% geldige duplicate bridge scores en een realistische sterkteopbouw van E-lijn naar A-lijn.
+
+### PLAY-S217-1
+Status: actief
+Bron: sessie 217
+Besluit: De veldgenerator in `clubChampionship.ts` selecteert uitsluitend kleurcontracten waarin de spelende lijn minimaal 7 troeven bezit (7-kaart fit zonder 6+-kaart kleur maximaal op 2-niveau; 3+-niveau vereist een 8+-kaart fit) en beperkt `4SA`/`5SA` strikt tot 29+ HCP (`3SA` vanaf 23 HCP of 20+ HCP met 6+-kaart kleur).
+Reden: voorkomt onrealistische 3-3 fits en onlogische `4SA`/`5SA`-contracten bij manchekracht (24–28 HCP).
 <!-- END GENERATED DECISIONS -->
 

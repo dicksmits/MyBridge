@@ -34,6 +34,7 @@ import {
   exporteerClubCompetitieJson,
   importeerClubCompetitieJson,
   clubBordNaarHistoricalBoard,
+  normaliseerClubContractKort,
 } from '../../engine/tournament/clubChampionship';
 import {
   formatSpelerLijnTekst,
@@ -303,6 +304,15 @@ const CLUB_TEKSTEN = {
     } as const,
   },
 } as const;
+
+function formatClubContractVoorTaal(
+  rawContract: string | null | undefined,
+  taal: 'nl' | 'en' | 'fr'
+): string {
+  if (!rawContract) return '—';
+  const { contractKort } = normaliseerClubContractKort(rawContract);
+  return formatRrsContractVoorTaal(contractKort, taal) || '—';
+}
 
 function formatLeadVoorTaal(lead: string | null | undefined, taal: 'nl' | 'en' | 'fr'): string {
   if (!lead) return '—';
@@ -954,7 +964,7 @@ export function ClubCompetitieView({
               <span>
                 {txt.jouwResultaatLabel}{' '}
                 <strong className="text-emerald-700 dark:text-emerald-400">
-                  {formatRrsContractVoorTaal(actiefBord.spelerResultaat.contract, taal)}
+                  {formatClubContractVoorTaal(actiefBord.spelerResultaat.contract, taal)}
                 </strong>{' '}
                 ({actiefBord.spelerResultaat.scoreNs > 0 ? `+${actiefBord.spelerResultaat.scoreNs}` : actiefBord.spelerResultaat.scoreNs} ·{' '}
                 <strong>{formatPct(actiefBord.spelerResultaat.matchpointPct)}%</strong>)
@@ -963,7 +973,7 @@ export function ClubCompetitieView({
               <span className="text-slate-600 dark:text-slate-300">
                 {txt.ddsParLabel}{' '}
                 <strong>
-                  {formatRrsContractVoorTaal(actiefBord.ddsParContractTekst, taal)} (
+                  {formatClubContractVoorTaal(actiefBord.ddsParContractTekst, taal)} (
                   {actiefBord.ddsParScoreNs > 0 ? `+${actiefBord.ddsParScoreNs}` : actiefBord.ddsParScoreNs})
                 </strong>
               </span>
@@ -987,7 +997,10 @@ export function ClubCompetitieView({
                 </tr>
               </thead>
               <tbody>
-                {tafelsVoorActiefBord.map((tafel) => (
+                {tafelsVoorActiefBord.map((tafel) => {
+                  const leiderCode =
+                    tafel.declarer ?? normaliseerClubContractKort(tafel.contract).afgeleideLeider;
+                  return (
                   <tr
                     key={tafel.tafelNummer}
                     className={`border-b border-slate-100 dark:border-slate-800 ${
@@ -1022,10 +1035,10 @@ export function ClubCompetitieView({
                       </div>
                     </td>
                     <td className="py-1.5 px-2 font-bold">
-                      {formatRrsContractVoorTaal(tafel.contract ?? undefined, taal) || '—'}
+                      {formatClubContractVoorTaal(tafel.contract, taal)}
                     </td>
                     <td className="py-1.5 px-2">
-                      {tafel.declarer ? txt.windMap[tafel.declarer] : '—'}
+                      {leiderCode ? txt.windMap[leiderCode] : '—'}
                     </td>
                     <td className="py-1.5 px-2 font-mono">
                       {formatLeadVoorTaal(tafel.openingLead, taal)}
@@ -1045,7 +1058,8 @@ export function ClubCompetitieView({
                       {formatPct(tafel.matchpointPctEw)}%
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

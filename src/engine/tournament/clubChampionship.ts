@@ -15,7 +15,6 @@ import type { BodKleur, FinalContract } from '../../types/bidding';
 import type { Denominatie, DoubleDummyResultaat } from '../../types/double-dummy';
 import { genereerMultiplexNbb93Schema } from '../multiplex-nbb93-movements';
 import { berekenDoubleDummySlagen } from '../double-dummy';
-import { bepaalOptimaalContract } from '../ddsOptimalContract';
 import { calculateScore } from '../scoring';
 import { berekenMatchpoints } from '../tournament';
 import { bepaalClubRotatieSchema, type SpelerLijn } from './multiplexClubRotation';
@@ -426,17 +425,434 @@ function formatKaartKortNl(kaart: Kaart): string {
 }
 
 /**
- * Simuleert één tafeluitslag op basis van de DDS-slagentabel, het DDS Par-contract,
- * de lijnsterkte (A..E) en de sterkte-rating + systeemkaart van beide paren.
+ * Normaliseert een contracttekst (zoals "3♥ door Oost", "3NT by East", "4♠X par Nord", "Rondgepast")
+ * naar het compacte contracttoken ("3♥", "3SA", "4♠X", "Pas") en leidt indien aanwezig de leider af.
+ */
+export function normaliseerClubContractKort(
+  rawContract: string | null | undefined
+): {
+  contractKort: string;
+  afgeleideLeider?: 'N' | 'S' | 'E' | 'W';
+} {
+  if (!rawContract) {
+    return { contractKort: 'Pas' };
+  }
+  const s = rawContract.trim();
+  if (!s || /^(pas|pass|passe|rondgepast|passed\s+out|passe\s+g[eé]n[eé]ral)$/i.test(s)) {
+    return { contractKort: 'Pas' };
+  }
+
+  let afgeleideLeider: 'N' | 'S' | 'E' | 'W' | undefined;
+  const leiderMatch = s.match(
+    /\b(?:door|by|par)\s+(Noord|Oost|Zuid|West|North|East|South|West|Nord|Est|Sud|Ouest|N|O|Z|W|E|S)\b/i
+  );
+  if (leiderMatch) {
+    const lToken = leiderMatch[1].toUpperCase();
+    if (lToken === 'NOORD' || lToken === 'NORTH' || lToken === 'NORD' || lToken === 'N') {
+      afgeleideLeider = 'N';
+    } else if (lToken === 'OOST' || lToken === 'EAST' || lToken === 'EST' || lToken === 'O' || lToken === 'E') {
+      afgeleideLeider = 'E';
+    } else if (lToken === 'ZUID' || lToken === 'SOUTH' || lToken === 'SUD' || lToken === 'Z' || lToken === 'S') {
+      afgeleideLeider = 'S';
+    } else if (lToken === 'WEST' || lToken === 'OUEST' || lToken === 'W') {
+      afgeleideLeider = 'W';
+    }
+  }
+
+  // Strip leider-toevoeging ("door Oost", "by East", "par Est") en resultaat-achtervoegsel ("=", "+1", "-2")
+  const zonderLeider = s
+    .replace(/\s+\b(?:door|by|par)\s+[A-Za-zÀ-ÿ]+\b.*$/i, '')
+    .replace(/\s*(?:=|[+-]\d+)\s*$/, '')
+    .trim();
+
+  const tokenMatch = zonderLeider.match(
+    /^([1-7])\s*(SA|NT|N|♠|♥|♦|♣|S|H|D|C|R|K|P|T)\s*(XX|X{0,2})$/i
+  );
+  if (!tokenMatch) {
+    return { contractKort: zonderLeider, afgeleideLeider };
+  }
+
+  const level = tokenMatch[1];
+  const rawDenom = tokenMatch[2].toUpperCase();
+  const dbl = tokenMatch[3].toUpperCase();
+
+  let canoniekeDenom = rawDenom;
+  if (rawDenom === 'NT' || rawDenom === 'SA' || rawDenom === 'N') {
+    canoniekeDenom = 'SA';
+  } else if (rawDenom === 'S' || rawDenom === '♠' || rawDenom === 'P') {
+    canoniekeDenom = '♠';
+  } else if (rawDenom === 'H' || rawDenom === '♥') {
+    canoniekeDenom = '♥';
+  } else if (rawDenom === 'D' || rawDenom === '♦' || rawDenom === 'R') {
+    canoniekeDenom = '♦';
+  } else if (rawDenom === 'C' || rawDenom === '♣' || rawDenom === 'K' || rawDenom === 'T') {
+    canoniekeDenom = '♣';
+  }
+
+  return {
+    contractKort: `${level}${canoniekeDenom}${dbl}`,
+    afgeleideLeider,
+  };
+}
+
+function berekenHandHcp(hand: readonly Kaart[]): number {
+  let hcp = 0;
+  for (const k of hand) {
+    if (k.rang === Rang.Aas) hcp += 4;
+    else if (k.rang === Rang.Heer) hcp += 3;
+    else if (k.rang === Rang.Vrouw) hcp += 2;
+    else if (k.rang === Rang.Boer) hcp += 1;
+  }
+  return hcp;
+}
+
+interface LijnKleurInfo {
+  readonly totaal: number;
+  readonly maxHand: number;
+  readonly besteLeider: Speler;
+}
+
+interface LijnHandAnalyse {
+  readonly hcp: number;
+  readonly maxEnkeleKleur: number;
+  readonly besteSaLeider: Speler;
+  readonly kleuren: Record<Kleur, LijnKleurInfo>;
+}
+
+function analyseerLijnHanden(
+  deal: Deal,
+  dd: DoubleDummyResultaat,
+  partij: 'NS' | 'EW'
+): LijnHandAnalyse {
+  const speler1: Speler = partij === 'NS' ? 'north' : 'east';
+  const speler2: Speler = partij === 'NS' ? 'south' : 'west';
+  const hand1 = deal[speler1];
+  const hand2 = deal[speler2];
+
+  const hcp1 = berekenHandHcp(hand1);
+  const hcp2 = berekenHandHcp(hand2);
+  const hcp = hcp1 + hcp2;
+
+  const saSlagen1 = dd.slagen[speler1].sans_atout;
+  const saSlagen2 = dd.slagen[speler2].sans_atout;
+  const besteSaLeider: Speler =
+    saSlagen1 > saSlagen2
+      ? speler1
+      : saSlagen2 > saSlagen1
+        ? speler2
+        : hcp1 >= hcp2
+          ? speler1
+          : speler2;
+
+  const alleKleuren: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+  const kleuren = {} as Record<Kleur, LijnKleurInfo>;
+  let maxEnkeleKleur = 0;
+
+  for (const kl of alleKleuren) {
+    const len1 = hand1.filter((k) => k.kleur === kl).length;
+    const len2 = hand2.filter((k) => k.kleur === kl).length;
+    const totaal = len1 + len2;
+    const maxHand = Math.max(len1, len2);
+    if (maxHand > maxEnkeleKleur) {
+      maxEnkeleKleur = maxHand;
+    }
+    const slagen1 = dd.slagen[speler1][kl];
+    const slagen2 = dd.slagen[speler2][kl];
+    const besteLeider: Speler =
+      len1 > len2
+        ? speler1
+        : len2 > len1
+          ? speler2
+          : slagen1 >= slagen2
+            ? speler1
+            : speler2;
+    kleuren[kl] = { totaal, maxHand, besteLeider };
+  }
+
+  return {
+    hcp,
+    maxEnkeleKleur,
+    besteSaLeider,
+    kleuren,
+  };
+}
+
+interface RealistischKandidaatContract {
+  readonly partij: 'NS' | 'EW';
+  readonly denom: Denominatie;
+  readonly level: number;
+  readonly declarer: Speler;
+  readonly isDouble: boolean;
+  readonly ddsSlagen: number;
+  readonly scoreNs: number;
+  readonly eigenScore: number;
+  readonly contractTekst: string;
+  readonly prioriteit: number;
+}
+
+/**
+ * Genereert voor een gegeven spel een gerangschikte lijst van bridge-realistische kandidaatcontracten:
+ * - Kleurcontracten (♣, ♦, ♥, ♠) vereisen minimaal 7 troeven in de spelende lijn (nooit 3-3 of korter).
+ * - Een 7-kaart fit (4-3 of 5-2, maxHand < 6) wordt uitsluitend voor deelscores op 1- of 2-niveau gebruikt.
+ * - 3SA vereist minimaal 23 HCP (of 20+ HCP met een 6+-kaart kleur).
+ * - 4SA en 5SA zijn strikt voorbehouden aan 29+ HCP (gestrand slemonderzoek).
+ * // Law 77 (Duplicate Bridge Scoring Table)
+ */
+function bepaalRealistischeKandidaatContracten(
+  deal: Deal,
+  vulnerability: Vulnerability,
+  dd: DoubleDummyResultaat
+): readonly RealistischKandidaatContract[] {
+  const nsAnalyse = analyseerLijnHanden(deal, dd, 'NS');
+  const ewAnalyse = analyseerLijnHanden(deal, dd, 'EW');
+
+  const kandidaten: RealistischKandidaatContract[] = [];
+  const gezien = new Set<string>();
+
+  const voegKandidaatToe = (
+    partij: 'NS' | 'EW',
+    denom: Denominatie,
+    level: number,
+    declarer: Speler,
+    isDouble: boolean,
+    bonusPrioriteit: number
+  ) => {
+    if (level < 1 || level > 7) return;
+    const analyse = partij === 'NS' ? nsAnalyse : ewAnalyse;
+
+    if (denom !== 'sans_atout') {
+      const klInfo = analyse.kleuren[denom];
+      // Eis 1a: minimaal 7 troeven vereist voor elk kleurcontract (geen 3-3 of 4-2 fits)
+      if (klInfo.totaal < 7) return;
+      // Eis 1b: 7-kaart fit zonder 6+-kaart in één hand alleen op 1- of 2-niveau
+      if (klInfo.totaal === 7 && klInfo.maxHand < 6 && level > 2) return;
+      // Slem op 6- of 7-niveau alleen bij 27+ HCP (of 25+ HCP met 9+ kaart fit en 12+ slagen)
+      if (level >= 6 && analyse.hcp < 27 && !(analyse.hcp >= 25 && klInfo.totaal >= 9)) return;
+    } else {
+      // Eis 1c: 4SA en 5SA uitsluitend bij 29+ HCP
+      if ((level === 4 || level === 5) && analyse.hcp < 29) return;
+      // Eis 1d: 3SA alleen bij >= 23 HCP of (>= 20 HCP met een 6+-kaart kleur)
+      if (level === 3 && !(analyse.hcp >= 23 || (analyse.hcp >= 20 && analyse.maxEnkeleKleur >= 6))) {
+        return;
+      }
+      // 6SA / 7SA alleen bij >= 29 HCP
+      if (level >= 6 && analyse.hcp < 29) return;
+    }
+
+    const key = `${partij}-${denom}-${level}-${isDouble ? 'X' : ''}`;
+    if (gezien.has(key)) return;
+    gezien.add(key);
+
+    const ddsSlagen = dd.slagen[declarer][denom];
+    const bodKleur = DENOM_NAAR_BODKLEUR[denom];
+    const finalContract: FinalContract = {
+      bod: {
+        bieder: declarer,
+        niveau: level as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+        kleur: bodKleur,
+      },
+      declarer,
+      level,
+      suit: bodKleur,
+      isDouble,
+      isRedouble: false,
+    };
+    const scoreRes = calculateScore(finalContract, ddsSlagen, vulnerability);
+    const scoreNs = scoreRes.nsScore;
+    const eigenScore = partij === 'NS' ? scoreNs : -scoreNs;
+    const symbool = DENOM_NAAR_SYMBOOL[denom];
+    const contractTekst = `${level}${symbool}${isDouble ? 'X' : ''}`;
+
+    kandidaten.push({
+      partij,
+      denom,
+      level,
+      declarer,
+      isDouble,
+      ddsSlagen,
+      scoreNs,
+      eigenScore,
+      contractTekst,
+      prioriteit: eigenScore + bonusPrioriteit,
+    });
+  };
+
+  const evalueerPartij = (partij: 'NS' | 'EW', isDominanteLijn: boolean) => {
+    const analyse = partij === 'NS' ? nsAnalyse : ewAnalyse;
+    const hcp = analyse.hcp;
+    if (!isDominanteLijn && hcp < 14) return;
+
+    const alleKleuren: readonly Kleur[] = [
+      Kleur.Schoppen,
+      Kleur.Harten,
+      Kleur.Ruiten,
+      Kleur.Klaveren,
+    ];
+
+    for (const kl of alleKleuren) {
+      const info = analyse.kleuren[kl];
+      if (info.totaal < 7) continue;
+
+      const isHoog = kl === Kleur.Schoppen || kl === Kleur.Harten;
+      const maxToegestaanLevel = info.totaal === 7 && info.maxHand < 6 ? 2 : 7;
+      const fitPunten = hcp + Math.max(0, info.totaal - 7) * 2;
+      const ddsSlagen = dd.slagen[info.besteLeider][kl];
+      const maakbaarLevel = Math.max(1, Math.min(maxToegestaanLevel, ddsSlagen - 6));
+
+      // Natuurlijke biedniveaus op basis van gezamenlijke kracht en troeflengte
+      const kandidaatLevels = new Set<number>();
+
+      if (info.totaal === 7 && info.maxHand < 6) {
+        // 7-kaart fit (4-3 of 5-2): enkel deelscore op 1- of 2-niveau
+        if (hcp >= 18) {
+          kandidaatLevels.add(2);
+          kandidaatLevels.add(1);
+        } else {
+          kandidaatLevels.add(1);
+          if (ddsSlagen >= 8) kandidaatLevels.add(2);
+        }
+      } else {
+        // 8+-kaart fit (of 6+-kaart kleur met steun)
+        if (fitPunten >= 31 && ddsSlagen >= 12) {
+          kandidaatLevels.add(6);
+        }
+        if (isHoog) {
+          if (fitPunten >= 24) {
+            kandidaatLevels.add(4); // Manche 4H / 4S
+            kandidaatLevels.add(3); // Gemiste manche / invite 3H / 3S
+            kandidaatLevels.add(2); // Voorzichtige deelscore
+          } else if (fitPunten >= 20) {
+            kandidaatLevels.add(2);
+            kandidaatLevels.add(3);
+            if (ddsSlagen >= 10) kandidaatLevels.add(4);
+          } else {
+            kandidaatLevels.add(2);
+            if (info.totaal >= 9) kandidaatLevels.add(3);
+          }
+        } else {
+          // Lage kleur (♣ / ♦)
+          if (fitPunten >= 26) {
+            kandidaatLevels.add(5); // Manche 5K / 5R
+            kandidaatLevels.add(3);
+            kandidaatLevels.add(4);
+          } else if (fitPunten >= 21) {
+            kandidaatLevels.add(3);
+            kandidaatLevels.add(2);
+            kandidaatLevels.add(4);
+          } else {
+            kandidaatLevels.add(2);
+            if (info.totaal >= 9) kandidaatLevels.add(3);
+          }
+        }
+        kandidaatLevels.add(Math.min(maxToegestaanLevel, maakbaarLevel));
+      }
+
+      for (const lvl of kandidaatLevels) {
+        if (lvl < 1 || lvl > maxToegestaanLevel) continue;
+        // Voorkom onrealistisch hoge biedingen die 4+ down gaan zonder fit-rechtvaardiging
+        const verwachtVerschil = ddsSlagen - (lvl + 6);
+        if (verwachtVerschil < -3 && info.totaal < 9) continue;
+
+        let bonus = 0;
+        if (info.totaal >= 8) bonus += 90;
+        if (isHoog && info.totaal >= 8) bonus += 75;
+        if (isHoog && lvl === 4 && fitPunten >= 24) bonus += 140;
+        if (!isHoog && lvl === 5 && fitPunten >= 26) bonus += 80;
+        if (info.totaal === 7 && info.maxHand < 6) bonus -= 80;
+        if (!isDominanteLijn) bonus -= 120;
+
+        const isRedelijkeUitneemDouble =
+          !isDominanteLijn && info.totaal >= 8 && verwachtVerschil <= -1 && verwachtVerschil >= -3;
+
+        voegKandidaatToe(
+          partij,
+          kl,
+          lvl,
+          info.besteLeider,
+          isRedelijkeUitneemDouble,
+          bonus
+        );
+      }
+    }
+
+    // Sans Atout (SA) kandidaten voor deze lijn
+    if (isDominanteLijn || hcp >= 19) {
+      const saLeider = analyse.besteSaLeider;
+      const saSlagen = dd.slagen[saLeider].sans_atout;
+
+      if (hcp >= 32 && saSlagen >= 12) {
+        voegKandidaatToe(partij, 'sans_atout', 6, saLeider, false, 180);
+      }
+      if (hcp >= 29) {
+        // Bij 29+ HCP zijn 3SA, 4SA (kwantitatief), 5SA en 6SA toegestaan
+        voegKandidaatToe(partij, 'sans_atout', 3, saLeider, false, 150);
+        voegKandidaatToe(partij, 'sans_atout', 4, saLeider, false, 70);
+        if (saSlagen >= 11) {
+          voegKandidaatToe(partij, 'sans_atout', 5, saLeider, false, 40);
+        }
+        if (saSlagen >= 12) {
+          voegKandidaatToe(partij, 'sans_atout', 6, saLeider, false, 170);
+        }
+      } else if (hcp >= 23 || (hcp >= 20 && analyse.maxEnkeleKleur >= 6)) {
+        // Manche-kracht (23–28 HCP of 20+ met 6+-kaart): 3SA of invite 2SA / 1SA (GEEN 4SA of 5SA!)
+        const heeft8KaartHoog =
+          analyse.kleuren[Kleur.Schoppen].totaal >= 8 ||
+          analyse.kleuren[Kleur.Harten].totaal >= 8;
+        const saBonus = heeft8KaartHoog ? 65 : 155;
+        voegKandidaatToe(partij, 'sans_atout', 3, saLeider, false, saBonus);
+        voegKandidaatToe(partij, 'sans_atout', 2, saLeider, false, 30);
+        voegKandidaatToe(partij, 'sans_atout', 1, saLeider, false, -10);
+      } else if (hcp >= 18) {
+        // Deelscore kracht (18–22 HCP zonder 6-kaart): 1SA of 2SA
+        voegKandidaatToe(partij, 'sans_atout', 1, saLeider, false, 50);
+        voegKandidaatToe(partij, 'sans_atout', 2, saLeider, false, 35);
+      }
+    }
+  };
+
+  const nsDominant =
+    nsAnalyse.hcp > ewAnalyse.hcp ||
+    (nsAnalyse.hcp === ewAnalyse.hcp &&
+      dd.slagen[nsAnalyse.besteSaLeider].sans_atout >=
+        dd.slagen[ewAnalyse.besteSaLeider].sans_atout);
+
+  const dominantePartij: 'NS' | 'EW' = nsDominant ? 'NS' : 'EW';
+  const anderePartij: 'NS' | 'EW' = nsDominant ? 'EW' : 'NS';
+
+  evalueerPartij(dominantePartij, true);
+  evalueerPartij(anderePartij, false);
+
+  // Vangnet indien een 20-20 spel zonder 7-kaart fit nog weinig kandidaten heeft: 1SA door dominante partij
+  if (kandidaten.length === 0) {
+    const domAnalyse = dominantePartij === 'NS' ? nsAnalyse : ewAnalyse;
+    voegKandidaatToe(dominantePartij, 'sans_atout', 1, domAnalyse.besteSaLeider, false, 0);
+    voegKandidaatToe(dominantePartij, 'sans_atout', 2, domAnalyse.besteSaLeider, false, -20);
+  }
+
+  kandidaten.sort((a, b) => b.prioriteit - a.prioriteit);
+  return kandidaten;
+}
+
+/**
+ * Simuleert één tafeluitslag op basis van bridge-realistische kandidaatcontracten (7+/8+ troeffit,
+ * HCP-verantwoorde SA-niveaus), de DDS-slagentabel, de lijnsterkte (A..E) en de sterkte-rating
+ * van beide paren.
  *
- * Hogere lijnen (A, B) liggen veel compacter rond het DDS-parresultaat;
- * lagere lijnen (C, D, E) vertonen meer spreiding (gemiste manches, te hoog bieden of slagenverschil).
+ * Hogere lijnen (A, B) liggen veel compacter rond het primaire bridge-optimale contract;
+ * lagere lijnen (C, D, E) vertonen meer spreiding over secundaire kandidaatcontracten
+ * (gemiste manches, 3SA vs 4H/4S op 5-3 fit, deelscores of slagenverschil).
  * // Law 77 (Duplicate Bridge Scoring Table)
  */
 function simuleerTafelUitslagMetDds(params: {
   deal: Deal;
   vulnerability: Vulnerability;
   dd: DoubleDummyResultaat;
+  kandidaten: readonly RealistischKandidaatContract[];
   lijn: LijnLetter;
   nsPaar: ClubPaarProfiel;
   ewPaar: ClubPaarProfiel;
@@ -448,65 +864,44 @@ function simuleerTafelUitslagMetDds(params: {
   tricksMade: number;
   scoreNs: number;
 } {
-  const { deal, vulnerability, dd, lijn, nsPaar, ewPaar, rng } = params;
-  const opt = bepaalOptimaalContract(dd, vulnerability);
-  const primairPar = opt.algemeenOptimum.parContracten[0];
+  const { deal, vulnerability, dd, kandidaten, lijn, nsPaar, ewPaar, rng } = params;
+  const primair = kandidaten[0];
 
   const lijnIndex = ALLE_LIJNEN.indexOf(lijn); // A=0, B=1, C=2, D=3, E=4
   const gemRating = (nsPaar.sterkteRating + ewPaar.sterkteRating) / 2;
 
-  // Kans dat het exacte DDS-parcontract (of beste maakbare contract) wordt bereikt:
+  // Kans dat het primaire bridge-optimale contract wordt gekozen:
   // Lijn A (~85%), Lijn B (~70%), Lijn C (~52%), Lijn D (~35%), Lijn E (~20%)
-  const parKans = Math.max(0.15, Math.min(0.9, 0.86 - lijnIndex * 0.16 + (gemRating - 75) * 0.003));
+  const parKans = Math.max(
+    0.15,
+    Math.min(0.9, 0.86 - lijnIndex * 0.16 + (gemRating - 75) * 0.003)
+  );
 
-  let gekozenLevel = primairPar?.niveau ?? 2;
-  let gekozenDenom: Denominatie = primairPar?.denominatie ?? 'sans_atout';
-  let gekozenDeclarerSpeler: Speler = primairPar?.leiderEn ?? 'south';
-  let isDouble = primairPar?.isDouble ?? false;
-
+  let gekozen = primair;
   const rContract = rng();
-  if (!primairPar || rContract > parKans) {
-    // Lagere lijn of afwijkende biedbeslissing: kies een alternatief contract uit de DDS-slagentabel
-    const alleDenoms: readonly Denominatie[] = [
-      'sans_atout',
-      Kleur.Schoppen,
-      Kleur.Harten,
-      Kleur.Ruiten,
-      Kleur.Klaveren,
-    ];
-    // Systeemkaart-invloed: Precision / 5-kaart Hoog heeft lichte voorkeur voor hoge kleuren / SA
-    const voorkeurIdx = Math.floor(rng() * alleDenoms.length);
-    gekozenDenom = alleDenoms[voorkeurIdx];
-
-    const besteVoorNs =
-      dd.slagen.north[gekozenDenom] >= dd.slagen.south[gekozenDenom] ? 'north' : 'south';
-    const besteVoorEw =
-      dd.slagen.east[gekozenDenom] >= dd.slagen.west[gekozenDenom] ? 'east' : 'west';
-
-    const nsMax = dd.slagen[besteVoorNs][gekozenDenom];
-    const ewMax = dd.slagen[besteVoorEw][gekozenDenom];
-
-    gekozenDeclarerSpeler = nsMax >= ewMax ? besteVoorNs : besteVoorEw;
-    const ddsSlagen = dd.slagen[gekozenDeclarerSpeler][gekozenDenom];
-    const maakbaarLevel = Math.max(1, Math.min(7, ddsSlagen - 6));
-
-    // In lagere lijnen (C, D, E) wordt vaker een manche gemist (-1 of -2 niveau) of te hoog geboden (+1 of +2 niveau)
-    const niveauSpreiding = lijnIndex >= 3 ? 2 : 1;
-    const deltaLevel =
-      rng() < 0.55
-        ? -Math.min(maakbaarLevel - 1, Math.floor(rng() * niveauSpreiding) + 1)
-        : Math.min(7 - maakbaarLevel, Math.floor(rng() * niveauSpreiding) + 1);
-    gekozenLevel = Math.max(1, Math.min(7, maakbaarLevel + deltaLevel));
-    isDouble = gekozenLevel + 6 - ddsSlagen >= 2 && rng() < 0.45;
+  if (kandidaten.length > 1 && rContract > parKans) {
+    // Kies een realistisch alternatief contract op hetzelfde spel (bijv. 2SA i.p.v. 3SA,
+    // 3H i.p.v. 4H, 3SA i.p.v. 4M bij 5-3 fit, of een competitieve deelscore).
+    const maxAlternatiefIndex =
+      lijnIndex <= 1
+        ? Math.min(kandidaten.length - 1, 2)
+        : Math.min(kandidaten.length - 1, 5);
+    const altIdx = 1 + Math.floor(rng() * maxAlternatiefIndex);
+    gekozen = kandidaten[altIdx] ?? primair;
   }
+
+  const gekozenLevel = gekozen.level;
+  const gekozenDenom = gekozen.denom;
+  const gekozenDeclarerSpeler = gekozen.declarer;
+  const isDouble = gekozen.isDouble;
 
   const ddsExacteSlagen = dd.slagen[gekozenDeclarerSpeler][gekozenDenom];
   let slagenDelta = 0;
   const rSlagen = rng();
   if (lijnIndex === 0) {
-    // A-lijn: 82% exact DDS, 18% ±1 slag
-    if (rSlagen > 0.91) slagenDelta = 1;
-    else if (rSlagen > 0.82) slagenDelta = -1;
+    // A-lijn: 84% exact DDS, 16% ±1 slag
+    if (rSlagen > 0.92) slagenDelta = 1;
+    else if (rSlagen > 0.84) slagenDelta = -1;
   } else if (lijnIndex === 1) {
     // B-lijn: 68% exact DDS, 32% ±1 slag
     if (rSlagen > 0.84) slagenDelta = 1;
@@ -611,7 +1006,8 @@ function genereerClubZittingBorden(params: {
     const { dealer, vulnerability } = bepaalBordGeverEnKwetsbaarheid(boardNumber);
     const deal = genereerDealMetRng(rng);
     const dd = berekenDoubleDummySlagen(deal);
-    const opt = bepaalOptimaalContract(dd, vulnerability);
+    const kandidaten = bepaalRealistischeKandidaatContracten(deal, vulnerability, dd);
+    const primairKandidaat = kandidaten[0];
     const spelerOpdracht = spelerRotatie[i];
     const spelSetNummer = spelerOpdracht.spelSetNummer;
 
@@ -639,7 +1035,7 @@ function genereerClubZittingBorden(params: {
 
           if (isSpelerTafel) {
             rauweTafels.push({
-              tafelNummer: t.tafelNummer,
+              tafelNummer: ronde.rondeNummer,
               rondeNummer: ronde.rondeNummer,
               serieLetter: t.serieLetter ?? 'A',
               nsPaarId: nsPaar.id,
@@ -666,13 +1062,14 @@ function genereerClubZittingBorden(params: {
               deal,
               vulnerability,
               dd,
+              kandidaten,
               lijn,
               nsPaar,
               ewPaar,
               rng,
             });
             rauweTafels.push({
-              tafelNummer: t.tafelNummer,
+              tafelNummer: ronde.rondeNummer,
               rondeNummer: ronde.rondeNummer,
               serieLetter: t.serieLetter ?? 'A',
               nsPaarId: nsPaar.id,
@@ -698,8 +1095,13 @@ function genereerClubZittingBorden(params: {
         }
       }
 
-      rauweTafels.sort((a, b) => a.tafelNummer - b.tafelNummer);
-      tafelResultatenPerLijn[lijn] = herrekenBordTafelMatchpoints(rauweTafels);
+      // Sorteer de 6 ontmoetingen op dit bord en nummer de tafels uniek T1 t/m T6 (1..6)
+      rauweTafels.sort((a, b) => a.rondeNummer - b.rondeNummer);
+      const genummerdeTafels = rauweTafels.map((tafel, idx) => ({
+        ...tafel,
+        tafelNummer: idx + 1,
+      }));
+      tafelResultatenPerLijn[lijn] = herrekenBordTafelMatchpoints(genummerdeTafels);
     }
 
     const spelerLijnParen = paren.filter((p) => p.huidigeLijn === spelerLijn);
@@ -720,8 +1122,8 @@ function genereerClubZittingBorden(params: {
       tegenstanderPaarNummer: spelerOpdracht.tegenstanderPaar,
       tegenstanderPaarNaam: tegenstanderProfiel?.naam ?? `Paar ${spelerOpdracht.tegenstanderPaar}`,
       tegenstanderSysteemKaart: tegenstanderProfiel?.systeemKaart ?? 'NBB Standaard Hoog',
-      ddsParScoreNs: opt.algemeenOptimum.parScoreNs,
-      ddsParContractTekst: opt.algemeenOptimum.contractTekst,
+      ddsParScoreNs: primairKandidaat.scoreNs,
+      ddsParContractTekst: primairKandidaat.contractTekst,
       spelerResultaat: null,
       tafelResultatenPerLijn,
     });
@@ -877,6 +1279,8 @@ export function registreerClubSpelResultaat(
 ): ClubCompetitieState {
   const timestamp = input.timestamp ?? Date.now();
   const spelerLijn = state.spelerLijn;
+  const { contractKort, afgeleideLeider } = normaliseerClubContractKort(input.contract);
+  const genormaliseerdeLeider = input.declarer ?? afgeleideLeider;
 
   const nieuweBorden = state.huidigeZitting.borden.map((bord) => {
     if (bord.boardNumber !== input.boardNumber) return bord;
@@ -886,8 +1290,8 @@ export function registreerClubSpelResultaat(
       if (!t.isSpelerTafel) return t;
       return {
         ...t,
-        contract: input.contract,
-        declarer: input.declarer ?? null,
+        contract: contractKort,
+        declarer: genormaliseerdeLeider ?? null,
         openingLead: input.openingLead ?? null,
         tricksMade: input.tricksMade ?? null,
         scoreNs: input.scoreNs,
@@ -904,8 +1308,8 @@ export function registreerClubSpelResultaat(
     return {
       ...bord,
       spelerResultaat: {
-        contract: input.contract,
-        declarer: input.declarer,
+        contract: contractKort,
+        declarer: genormaliseerdeLeider,
         openingLead: input.openingLead,
         tricksMade: input.tricksMade,
         scoreNs: input.scoreNs,
