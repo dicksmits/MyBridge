@@ -229,5 +229,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 209 | Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credits" (NL / EN / FR) | ui | 4 | – |
 | 210 | Doorlopende spelteller bij Vrij Spel + subtiele Reset & BUGS.md bijwerken (NL / EN / FR) | ui | 3 | – |
 | 211 | Rustig Toernooidashboard, Compacte Bord-navigatie & Strak RRS-blok (NL / EN / FR) | ui | 4 | – |
+| 212 | Uniforme Toernooi-lay-out over alle Telmethodes (Paren %, Butler IMP, Viertallen IMP) + NL / EN / FR | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

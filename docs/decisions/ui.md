@@ -795,6 +795,18 @@ Status: actief
 Bron: sessie 211
 Besluit: Alle overgebleven Nederlandse teksten op het toernooidashboard zijn via `TRAINING_UI_TEKSTEN` meertalig (NL/EN/FR).
 Reden: voorkomt taalmix.
+
+### UI-S212-1
+Status: actief
+Bron: sessie 212
+Besluit: Overzichtstabellen (`viertallen-vergelijking-tabel`, `butler-spellenlijst-tabel`, `paren-spellenlijst-tabel`) staan onderaan onder `actief-bord-arena`.
+Reden: houdt de volgorde stepper -> 1-regelig bordresultaat -> handendiagram/frequentiestaat identiek bij elke telmethode terwijl bestaande test-IDs behouden blijven.
+
+### UI-S212-2
+Status: actief
+Bron: sessie 212
+Besluit: De frequentiestaat berekent per rij het IMP-verschil t.o.v. de datumscore (Paren/Butler) of de Gesloten Kamer (Viertallen) met `impVerschil`.
+Reden: maakt in één oogopslag zichtbaar hoe elke zaalscore zich in IMPs vertaalt.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -91,5 +91,11 @@ Status: actief
 Bron: sessie 211
 Besluit: Sectie 2 van `test/rrsTournamentDetails.test.ts` is conform B6 bijgewerkt naar de Sessie 211-spec (geen 24-rijige tabel vóór het spelen, maar 4-koloms biedtabel in RRS-infoblok na spelen).
 Reden: Sessie 211 vervangt de oude 24-rijige tabel.
+
+### TRN-S212-1
+Status: actief
+Bron: sessie 212
+Besluit: In de donkere toernooiheader wordt uitsluitend `tournament.title` getoond en niet langer `tournament.event` in de subregel.
+Reden: voorkomt dubbele weergave bij gelijke event- en titelnamen.
 <!-- END GENERATED DECISIONS -->
 

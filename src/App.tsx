@@ -179,13 +179,65 @@ function AppFooterContent(): ReactElement {
   );
 }
 
-export interface AppProps {
-  initieleTab?: ActieveTab;
+const TOP_TERUG_BALK_TEKSTEN = {
+  nl: {
+    terugNaarStartscherm: 'Terug naar Startscherm',
+    toernooimodus: 'Toernooimodus',
+    speeltafelActief: 'Speeltafel Actief',
+  },
+  en: {
+    terugNaarStartscherm: 'Back to Home',
+    toernooimodus: 'Tournament Mode',
+    speeltafelActief: 'Play Table Active',
+  },
+  fr: {
+    terugNaarStartscherm: "Retour à l'accueil",
+    toernooimodus: 'Mode Tournoi',
+    speeltafelActief: 'Table de jeu active',
+  },
+} as const;
+
+export function TopTerugBalk({
+  modus,
+  onTerug,
+}: {
+  modus: 'tafel' | 'toernooi';
+  onTerug: () => void;
+}): ReactElement {
+  const { taal } = useTranslation();
+  const txt = TOP_TERUG_BALK_TEKSTEN[taal] ?? TOP_TERUG_BALK_TEKSTEN.nl;
+  const label = modus === 'toernooi' ? txt.toernooimodus : txt.speeltafelActief;
+
+  return (
+    <div
+      data-testid="top-terug-balk"
+      className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800"
+    >
+      <button
+        type="button"
+        data-testid="terug-naar-start-hub-btn"
+        onClick={onTerug}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
+      >
+        <ChevronLeft className="w-3.5 h-3.5" />
+        <span>{txt.terugNaarStartscherm}</span>
+      </button>
+      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{label}</span>
+    </div>
+  );
 }
 
-export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactElement {
+export interface AppProps {
+  initieleTab?: ActieveTab;
+  initieleSpeelModus?: 'hub' | 'tafel' | 'toernooi';
+}
+
+export default function App({
+  initieleTab = 'spelen',
+  initieleSpeelModus = 'hub',
+}: AppProps = {}): ReactElement {
   const [actieveTab, setActieveTab] = useState<ActieveTab>(initieleTab);
-  const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>('hub');
+  const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>(initieleSpeelModus);
   const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>('kaartentafel');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
@@ -465,18 +517,7 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
 
               {speelModus === 'tafel' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-                    <button
-                      type="button"
-                      data-testid="terug-naar-start-hub-btn"
-                      onClick={() => setSpeelModus('hub')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      <span>Terug naar Start-Hub</span>
-                    </button>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Speeltafel Actief</span>
-                  </div>
+                  <TopTerugBalk modus="tafel" onTerug={() => setSpeelModus('hub')} />
 
                   <GameTable
                     key={refreshKey}
@@ -541,18 +582,7 @@ export default function App({ initieleTab = 'spelen' }: AppProps = {}): ReactEle
 
               {speelModus === 'toernooi' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-                    <button
-                      type="button"
-                      data-testid="terug-naar-start-hub-btn"
-                      onClick={() => setSpeelModus('hub')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      <span>Terug naar Start-Hub</span>
-                    </button>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Toernooimodus</span>
-                  </div>
+                  <TopTerugBalk modus="toernooi" onTerug={() => setSpeelModus('hub')} />
 
                   <TournamentView
                     key={`tour-${importedTournament?.id ?? 'default'}-${importedLoopschema?.id ?? 'std'}-${tournamentSessionKey}`}
