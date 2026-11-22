@@ -12,6 +12,7 @@ import type { SpelResultaat } from '../types/pair-scoring';
 import { impVerschil } from './tournament';
 import { bepaalOptimaalContractVanDeal } from './ddsOptimalContract';
 import { berekenButlerPerBord, berekenCrossImpPerBord } from './team-scoring';
+import { haalSpelerPositieVoorBord, type SpelerLijn } from './tournament/multiplexClubRotation';
 import { t } from '../i18n';
 
 export { berekenButlerPerBord, berekenCrossImpPerBord };
@@ -29,6 +30,10 @@ export interface ButlerOpties {
    * Standaard: true.
    */
   readonly roundToTen?: boolean;
+  /**
+   * Optioneel paarnummer (1..12) voor NBB Multiplex clubrotatie (NZ vs OW per ronde).
+   */
+  readonly spelerPaarNummer?: number;
 }
 
 export interface ButlerSpelEvaluatie {
@@ -43,10 +48,12 @@ export interface ButlerSpelEvaluatie {
 export interface ButlerBoardComparison {
   readonly boardNumber: number;
   readonly isPlayedByUser: boolean;
+  readonly playedLine?: SpelerLijn;
   readonly contract?: string;
   readonly declarer?: 'N' | 'S' | 'E' | 'W';
   readonly tricks?: number;
   readonly eigenScoreNs?: number;
+  readonly eigenScoreVoorSpeler?: number;
   readonly datumScore: number;
   readonly verschil: number;
   readonly imps: number;
@@ -211,24 +218,36 @@ export function berekenButlerToernooiStand(
     const zaalScores = haalZaalScoresUitBord(board);
     const trimExtremes = opties?.trimExtremes ?? true;
     const aantalGetrimd = trimExtremes && zaalScores.length >= 6 ? 1 : 0;
-    const datumScore = berekenDatumScore(zaalScores, opties);
+    const datumScoreNs = berekenDatumScore(zaalScores, opties);
 
     const userRes = results[board.boardNumber];
+    const bordLijn: SpelerLijn =
+      userRes?.playedLine ??
+      (opties?.spelerPaarNummer !== undefined
+        ? haalSpelerPositieVoorBord(opties.spelerPaarNummer, board.boardNumber).lijn
+        : 'NS');
+    const isEw = bordLijn === 'EW';
+
     if (userRes !== undefined) {
       playedBoardsCount++;
       const evalSpel = berekenButlerVoorSpel(userRes.scoreNs, zaalScores, opties);
-      totaalImps = normalizeZero(totaalImps + evalSpel.imps);
+      const datumVoorLijn = isEw ? normalizeZero(-evalSpel.datumScore) : evalSpel.datumScore;
+      const verschilVoorLijn = isEw ? normalizeZero(-evalSpel.verschil) : evalSpel.verschil;
+      const impsVoorLijn = isEw ? normalizeZero(-evalSpel.imps) : evalSpel.imps;
+      totaalImps = normalizeZero(totaalImps + impsVoorLijn);
 
       return {
         boardNumber: board.boardNumber,
         isPlayedByUser: true,
+        playedLine: bordLijn,
         contract: userRes.contract ?? board.contract,
         declarer: userRes.declarer ?? board.declarer,
         tricks: userRes.tricks,
         eigenScoreNs: userRes.scoreNs,
-        datumScore: evalSpel.datumScore,
-        verschil: evalSpel.verschil,
-        imps: evalSpel.imps,
+        eigenScoreVoorSpeler: isEw ? normalizeZero(-userRes.scoreNs) : userRes.scoreNs,
+        datumScore: datumVoorLijn,
+        verschil: verschilVoorLijn,
+        imps: impsVoorLijn,
         cumulatiefImps: totaalImps,
         aantalZaalScores: evalSpel.aantalZaalScores,
         aantalGetrimd: evalSpel.aantalGetrimd,
@@ -238,7 +257,8 @@ export function berekenButlerToernooiStand(
     return {
       boardNumber: board.boardNumber,
       isPlayedByUser: false,
-      datumScore,
+      playedLine: bordLijn,
+      datumScore: isEw ? normalizeZero(-datumScoreNs) : datumScoreNs,
       verschil: 0,
       imps: 0,
       cumulatiefImps: totaalImps,

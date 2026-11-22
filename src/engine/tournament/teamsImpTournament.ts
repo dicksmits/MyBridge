@@ -17,6 +17,7 @@ import type {
 import type { BoardPlayResult } from './rollingScore';
 import { impVerschil } from '../tournament';
 import { convertImpsToVp } from '../wedstrijd-scoring';
+import { haalSpelerPositieVoorBord, type SpelerLijn } from './multiplexClubRotation';
 
 export interface TeamsBoardRoomResult {
   contract?: string;
@@ -31,6 +32,7 @@ export interface TeamsBoardRoomResult {
 export interface TeamsBoardComparison {
   boardNumber: number;
   isPlayedByUser: boolean;
+  playedLine?: SpelerLijn;
   userOpen?: TeamsBoardRoomResult;
   origOpen?: TeamsBoardRoomResult;
   closedRoom?: TeamsBoardRoomResult;
@@ -149,7 +151,8 @@ export function haalKamersUitBord(board: HistoricalBoard): {
  */
 export function berekenTeamsMatchStanding(
   tournament: HistoricalTournament,
-  results: Record<number, BoardPlayResult> = {}
+  results: Record<number, BoardPlayResult> = {},
+  opties?: { spelerPaarNummer?: number }
 ): TeamsMatchStanding {
   const isViertallen = isViertallenTournament(tournament);
   const totalBoards = tournament.boards.length;
@@ -166,13 +169,22 @@ export function berekenTeamsMatchStanding(
     const { origOpen, closedRoom } = haalKamersUitBord(board);
     const userResult = results[board.boardNumber];
     const isPlayedByUser = userResult !== undefined;
+    const bordLijn: SpelerLijn =
+      userResult?.playedLine ??
+      (opties?.spelerPaarNummer !== undefined
+        ? haalSpelerPositieVoorBord(opties.spelerPaarNummer, board.boardNumber).lijn
+        : 'NS');
+    const isEw = bordLijn === 'EW';
 
     if (isPlayedByUser) {
       playedBoardsCount++;
       const origOpenScore = origOpen.scoreNs ?? 0;
       const closedScore = closedRoom.scoreNs ?? 0;
       const userScore = userResult.scoreNs;
-      const userCalc = berekenTeamsImpVoorBord(userScore, closedScore);
+      // Bij EW vergelijken we Open Kamer EW (-scoreNs) met Gesloten Kamer EW (-closedScore)
+      const userCalc = isEw
+        ? berekenTeamsImpVoorBord(-userScore, -closedScore)
+        : berekenTeamsImpVoorBord(userScore, closedScore);
 
       if (userCalc.imps > 0) {
         jouwTeamImps += userCalc.imps;
@@ -181,7 +193,9 @@ export function berekenTeamsMatchStanding(
       }
 
       // Originele referentie op ditzelfde gespeelde bord (Law 78B / 78D)
-      const origCalc = berekenTeamsImpVoorBord(origOpenScore, closedScore);
+      const origCalc = isEw
+        ? berekenTeamsImpVoorBord(-origOpenScore, -closedScore)
+        : berekenTeamsImpVoorBord(origOpenScore, closedScore);
       if (origCalc.imps > 0) {
         origOpenImps += origCalc.imps;
       } else if (origCalc.imps < 0) {
@@ -200,6 +214,7 @@ export function berekenTeamsMatchStanding(
       return {
         boardNumber: board.boardNumber,
         isPlayedByUser: true,
+        playedLine: bordLijn,
         userOpen,
         origOpen,
         closedRoom,
@@ -215,6 +230,7 @@ export function berekenTeamsMatchStanding(
     return {
       boardNumber: board.boardNumber,
       isPlayedByUser: false,
+      playedLine: bordLijn,
       effectieveScoreNs: undefined,
       geslotenScoreNs: undefined,
       puntenVerschil: 0,

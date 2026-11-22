@@ -807,6 +807,12 @@ Status: actief
 Bron: sessie 212
 Besluit: De frequentiestaat berekent per rij het IMP-verschil t.o.v. de datumscore (Paren/Butler) of de Gesloten Kamer (Viertallen) met `impVerschil`.
 Reden: maakt in één oogopslag zichtbaar hoe elke zaalscore zich in IMPs vertaalt.
+
+### UI-S213-1
+Status: actief
+Bron: sessie 213
+Besluit: Alleen de presentatielaag (`PlayTable.tsx`, `GameTable.tsx`) roteert 90° met de klok mee; interne deal-data en 4-koloms biedtabellen (`N O Z W`) blijven ongewijzigd.
+Reden: voorkomt dat bied- en DDS-logica moeten worden herschreven en sluit aan bij standaard bridgetoernooitafels.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -1,6 +1,7 @@
 import type { HistoricalBoard, HistoricalTournament } from './historicalTournament';
 import { evaluateScoreAgainstFrequency } from './historicalTournament';
 import { formatHandNaarPbn } from '../pbn';
+import { haalSpelerPositieVoorBord, type SpelerLijn } from './multiplexClubRotation';
 
 export interface BoardPlayResult {
   boardNumber: number;
@@ -8,6 +9,7 @@ export interface BoardPlayResult {
   scoreEw: number;
   matchpointPctNs: number;
   matchpointPctEw: number;
+  playedLine?: SpelerLijn;
   contract?: string;
   declarer?: 'N' | 'S' | 'E' | 'W';
   tricks?: number;
@@ -17,6 +19,7 @@ export interface BoardPlayResult {
 
 export interface RollingTournamentStanding {
   tournamentId?: string;
+  spelerPaarNummer?: number;
   totalBoards: number;
   playedBoardsCount: number;
   unplayedBoardsCount: number;
@@ -24,6 +27,27 @@ export interface RollingTournamentStanding {
   totalMatchpointsPctSum: number;
   results: Record<number, BoardPlayResult>;
   performanceRating: string;
+}
+
+function bepaalResultaatLijn(
+  result: Pick<BoardPlayResult, 'boardNumber' | 'playedLine'>,
+  spelerPaarNummer?: number
+): SpelerLijn {
+  if (result.playedLine) return result.playedLine;
+  if (spelerPaarNummer !== undefined) {
+    return haalSpelerPositieVoorBord(spelerPaarNummer, result.boardNumber).lijn;
+  }
+  return 'NS';
+}
+
+function berekenMatchpointSomVoorStand(
+  playedBoards: readonly BoardPlayResult[],
+  spelerPaarNummer?: number
+): number {
+  return playedBoards.reduce((acc, r) => {
+    const lijn = bepaalResultaatLijn(r, spelerPaarNummer);
+    return acc + (lijn === 'EW' ? r.matchpointPctEw : r.matchpointPctNs);
+  }, 0);
 }
 
 function calculatePerformanceRating(playedCount: number, percentage: number): string {
@@ -50,10 +74,14 @@ function calculatePerformanceRating(playedCount: number, percentage: number): st
  */
 export function createInitialTournamentStanding(
   totalBoards: number,
-  tournamentId?: string
+  tournamentId?: string,
+  options?: { spelerPaarNummer?: number }
 ): RollingTournamentStanding {
   return {
     ...(tournamentId ? { tournamentId } : {}),
+    ...(options?.spelerPaarNummer !== undefined
+      ? { spelerPaarNummer: options.spelerPaarNummer }
+      : {}),
     totalBoards,
     playedBoardsCount: 0,
     unplayedBoardsCount: totalBoards,
@@ -75,9 +103,15 @@ export function recordBoardResult(
     contract?: string;
     declarer?: 'N' | 'S' | 'E' | 'W';
     tricks?: number;
+    playedLine?: SpelerLijn;
   }
 ): RollingTournamentStanding {
   const evalResult = evaluateScoreAgainstFrequency(board, scoreNs);
+  const resolvedLine =
+    details?.playedLine ??
+    (standing.spelerPaarNummer !== undefined
+      ? haalSpelerPositieVoorBord(standing.spelerPaarNummer, board.boardNumber).lijn
+      : undefined);
 
   const newResult: BoardPlayResult = {
     boardNumber: board.boardNumber,
@@ -85,6 +119,7 @@ export function recordBoardResult(
     scoreEw: -scoreNs,
     matchpointPctNs: evalResult.matchpointPctNs,
     matchpointPctEw: evalResult.matchpointPctEw,
+    ...(resolvedLine ? { playedLine: resolvedLine } : {}),
     contract: details?.contract ?? board.contract,
     declarer: details?.declarer ?? board.declarer,
     tricks: details?.tricks,
@@ -99,7 +134,7 @@ export function recordBoardResult(
 
   const playedBoards = Object.values(updatedResults);
   const playedCount = playedBoards.length;
-  const sumPct = playedBoards.reduce((acc, r) => acc + r.matchpointPctNs, 0);
+  const sumPct = berekenMatchpointSomVoorStand(playedBoards, standing.spelerPaarNummer);
 
   const rollingPct =
     playedCount > 0
@@ -108,6 +143,9 @@ export function recordBoardResult(
 
   return {
     ...(standing.tournamentId ? { tournamentId: standing.tournamentId } : {}),
+    ...(standing.spelerPaarNummer !== undefined
+      ? { spelerPaarNummer: standing.spelerPaarNummer }
+      : {}),
     totalBoards: standing.totalBoards,
     playedBoardsCount: playedCount,
     unplayedBoardsCount: Math.max(0, standing.totalBoards - playedCount),
@@ -134,7 +172,7 @@ export function resetBoardResult(
 
   const playedBoards = Object.values(updatedResults);
   const playedCount = playedBoards.length;
-  const sumPct = playedBoards.reduce((acc, r) => acc + r.matchpointPctNs, 0);
+  const sumPct = berekenMatchpointSomVoorStand(playedBoards, standing.spelerPaarNummer);
 
   const rollingPct =
     playedCount > 0
@@ -143,6 +181,9 @@ export function resetBoardResult(
 
   return {
     ...(standing.tournamentId ? { tournamentId: standing.tournamentId } : {}),
+    ...(standing.spelerPaarNummer !== undefined
+      ? { spelerPaarNummer: standing.spelerPaarNummer }
+      : {}),
     totalBoards: standing.totalBoards,
     playedBoardsCount: playedCount,
     unplayedBoardsCount: Math.max(0, standing.totalBoards - playedCount),
@@ -158,9 +199,10 @@ export function resetBoardResult(
  */
 export function resetAllResults(
   totalBoards: number,
-  tournamentId?: string
+  tournamentId?: string,
+  options?: { spelerPaarNummer?: number }
 ): RollingTournamentStanding {
-  return createInitialTournamentStanding(totalBoards, tournamentId);
+  return createInitialTournamentStanding(totalBoards, tournamentId, options);
 }
 
 /**
@@ -175,6 +217,9 @@ export function exportTournamentResultsAsJson(
     title: tournament.title,
     event: tournament.event,
     date: tournament.date,
+    ...(standing.spelerPaarNummer !== undefined
+      ? { spelerPaarNummer: standing.spelerPaarNummer }
+      : {}),
     totalBoards: tournament.numBoards,
     pairsCount: tournament.pairsCount,
     playedBoardsCount: standing.playedBoardsCount,
@@ -201,6 +246,11 @@ export function exportTournamentResultsAsPbn(
     const contract = playResult?.contract ?? board.contract ?? '';
     const declarer = playResult?.declarer ?? board.declarer ?? '';
     const scoreNs = playResult?.scoreNs ?? board.scoreNs;
+    const lijn = playResult
+      ? bepaalResultaatLijn(playResult, standing.spelerPaarNummer)
+      : standing.spelerPaarNummer !== undefined
+      ? haalSpelerPositieVoorBord(standing.spelerPaarNummer, board.boardNumber).lijn
+      : 'NS';
 
     const dealTag = `N:${formatHandNaarPbn(board.deal.north)} ${formatHandNaarPbn(
       board.deal.east
@@ -211,10 +261,10 @@ export function exportTournamentResultsAsPbn(
       `[Site "MyBridge"]`,
       `[Date "${tournament.date ?? ''}"]`,
       `[Board "${board.boardNumber}"]`,
-      `[West "Robot"]`,
+      `[West "${lijn === 'EW' ? 'Mens (West)' : 'Robot'}"]`,
       `[North "Robot"]`,
       `[East "Robot"]`,
-      `[South "Mens (Zuid)"]`,
+      `[South "${lijn === 'NS' ? 'Mens (Zuid)' : 'Robot'}"]`,
       `[Dealer "${board.dealer}"]`,
       `[Vulnerable "${board.vulnerability}"]`,
       `[Deal "${dealTag}"]`,

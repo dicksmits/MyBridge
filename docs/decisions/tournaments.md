@@ -97,5 +97,17 @@ Status: actief
 Bron: sessie 212
 Besluit: In de donkere toernooiheader wordt uitsluitend `tournament.title` getoond en niet langer `tournament.event` in de subregel.
 Reden: voorkomt dubbele weergave bij gelijke event- en titelnamen.
+
+### TRN-S213-1
+Status: actief
+Bron: sessie 213
+Besluit: Het vaste NBB '93 12-paren Multiplex-schema (`genereerMultiplexNbb93Schema(12)`) blijft de enige bron voor alle zittingslengtes; kortere sessies (`8, 12, 16, 20`) nemen het voorvoegsel `1..N` zonder alternatief loopschema.
+Reden: borgt consistente afwisseling tussen NZ en OW per 4-spellenblok.
+
+### TRN-S213-2
+Status: actief
+Bron: sessie 213
+Besluit: Wanneer geen `spelerPaarNummer` is gezet, valt `haalSpelerPositieVoorBord` terug op `NS` (`Zuid`).
+Reden: behoudt deterministisch gedrag voor bestaande unit- en integratietests die zonder expliciet paarnummer draaien.
 <!-- END GENERATED DECISIONS -->
 

@@ -22,6 +22,10 @@ import {
   recordBoardResult,
   type RollingTournamentStanding,
 } from './engine/tournament/rollingScore';
+import {
+  kiesWillekeurigPaarNummer,
+  haalSpelerPositieVoorBord,
+} from './engine/tournament/multiplexClubRotation';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
 import { getActiefSysteemIdNZ, getActiefSysteemIdOW } from './engine/biddingEngine';
 import { addCompletedGame, setActiveGameId, useGameHistory } from './store/gameHistoryStore';
@@ -306,7 +310,11 @@ export default function App({
   const handleImporteerToernooi = (tournament: HistoricalTournament) => {
     const initialCount = Math.min(24, Math.max(1, tournament.boards.length));
     setImportedTournament(tournament);
-    setTournamentStanding(createInitialTournamentStanding(initialCount, tournament.id));
+    setTournamentStanding(
+      createInitialTournamentStanding(initialCount, tournament.id, {
+        spelerPaarNummer: kiesWillekeurigPaarNummer(),
+      })
+    );
     setActiveTournamentBoardIndex(0);
     setActiveTournamentBoard(null);
     setTournamentSessionKey((prev) => prev + 1);
@@ -373,11 +381,18 @@ export default function App({
         const baseStanding =
           prev && (!prev.tournamentId || prev.tournamentId === activeTourId)
             ? prev
-            : createInitialTournamentStanding(defaultCount, activeTourId);
+            : createInitialTournamentStanding(defaultCount, activeTourId, {
+                spelerPaarNummer: kiesWillekeurigPaarNummer(),
+              });
+        const bordPos = haalSpelerPositieVoorBord(
+          baseStanding.spelerPaarNummer,
+          activeTournamentBoard.boardNumber
+        );
         return recordBoardResult(baseStanding, activeTournamentBoard, result.scoreNs, {
           contract: result.contract,
           declarer: result.declarer,
           tricks: result.tricks,
+          playedLine: bordPos.lijn,
         });
       });
     }
@@ -567,6 +582,19 @@ export default function App({
                     onBekijkAnalyse={handleBekijkAnalyse}
                     onSpelVoltooid={handleSpelVoltooid}
                     isToernooiModus={activeTournamentBoard !== null}
+                    spelerPaarNummer={
+                      activeTournamentBoard !== null
+                        ? tournamentStanding?.spelerPaarNummer
+                        : undefined
+                    }
+                    mensPositie={
+                      activeTournamentBoard !== null
+                        ? haalSpelerPositieVoorBord(
+                            tournamentStanding?.spelerPaarNummer,
+                            activeTournamentBoard.boardNumber
+                          ).spelerPositieNl
+                        : 'Zuid'
+                    }
                     onTerugNaarToernooi={activeTournamentBoard !== null ? handleTerugNaarToernooi : undefined}
                     onBoardNumberChange={(nieuwBord, nieuweDealer, nieuweVul) => {
                       setActueleSpelState((prev) => ({

@@ -97,6 +97,10 @@ import {
   type HandHistoryModus,
 } from '../../utils/handHistory';
 import { berekenTeamsImpVoorBord } from '../../engine/tournament/teamsImpTournament';
+import {
+  formatSpelerLijnTekst,
+  formatSpelerPaarTekst,
+} from '../../engine/tournament/multiplexClubRotation';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
 
@@ -138,6 +142,7 @@ export interface GameTableProps {
   }) => void;
   onTerugNaarToernooi?: () => void;
   isToernooiModus?: boolean;
+  spelerPaarNummer?: number;
   systeemIdNZ?: string;
   systeemIdOW?: string;
   boardNumber?: number;
@@ -367,6 +372,7 @@ export function GameTable({
   onSpelVoltooid,
   onTerugNaarToernooi,
   isToernooiModus,
+  spelerPaarNummer,
   systeemIdNZ,
   systeemIdOW,
   boardNumber: boardNumberProp,
@@ -855,10 +861,16 @@ export function GameTable({
           if (isGeannuleerd || robotClaimAfgewezenRef.current) {
             return;
           }
-          const isNzLeider = tafel.leider === 'north' || tafel.leider === 'south';
-          const isMensBestuurd =
-            mensPositieEn === 'south' && isNzLeider
-              ? aanBeurt === 'north' || aanBeurt === 'south'
+          const isNzMensEnLeider =
+            (mensPositieEn === 'north' || mensPositieEn === 'south') &&
+            (tafel.leider === 'north' || tafel.leider === 'south');
+          const isOwMensEnLeider =
+            (mensPositieEn === 'east' || mensPositieEn === 'west') &&
+            (tafel.leider === 'east' || tafel.leider === 'west');
+          const isMensBestuurd = isNzMensEnLeider
+            ? aanBeurt === 'north' || aanBeurt === 'south'
+            : isOwMensEnLeider
+              ? aanBeurt === 'east' || aanBeurt === 'west'
               : aanBeurt === mensPositieEn;
           if (isMensBestuurd) {
             return;
@@ -906,10 +918,16 @@ export function GameTable({
         tafel.dummy = partnerMap[tafel.leider];
         if (
           (tafel.leider === 'north' || tafel.leider === 'south') &&
-          mensPositieEn === 'south'
+          (mensPositieEn === 'north' || mensPositieEn === 'south')
         ) {
           tafel.spelers.north = mens;
           tafel.spelers.south = mens;
+        } else if (
+          (tafel.leider === 'east' || tafel.leider === 'west') &&
+          (mensPositieEn === 'east' || mensPositieEn === 'west')
+        ) {
+          tafel.spelers.east = mens;
+          tafel.spelers.west = mens;
         }
         await tafel.speelSpelfase({
           handen: engineResumeState.handen,
@@ -932,10 +950,16 @@ export function GameTable({
       if (!isGeannuleerd && !tafel.isIngegooid && tafel.contract) {
         if (
           (tafel.leider === 'north' || tafel.leider === 'south') &&
-          mensPositieEn === 'south'
+          (mensPositieEn === 'north' || mensPositieEn === 'south')
         ) {
           tafel.spelers.north = mens;
           tafel.spelers.south = mens;
+        } else if (
+          (tafel.leider === 'east' || tafel.leider === 'west') &&
+          (mensPositieEn === 'east' || mensPositieEn === 'west')
+        ) {
+          tafel.spelers.east = mens;
+          tafel.spelers.west = mens;
         }
         await tafel.speelSpelfase();
       }
@@ -1205,14 +1229,27 @@ export function GameTable({
   ]);
   const leiderNl = veilingStatus.status.contract?.leider;
   const isNzContract = leiderNl === 'Noord' || leiderNl === 'Zuid';
+  const isOwContract = leiderNl === 'Oost' || leiderNl === 'West';
+  const isMensNz = mensPositie === 'Noord' || mensPositie === 'Zuid';
+  const isMensOw = mensPositie === 'Oost' || mensPositie === 'West';
   const isMensAanDeBeurt =
     veilingStatus.status.fase === 'bidding'
       ? actieveSpeler === mensPositie
-      : mensPositie === 'Zuid' && isNzContract
+      : isMensNz && isNzContract
       ? actieveSpeler === 'Zuid' || actieveSpeler === 'Noord'
+      : isMensOw && isOwContract
+      ? actieveSpeler === 'Oost' || actieveSpeler === 'West'
       : actieveSpeler === mensPositie;
   const isVergrendeld =
     veilingStatus.status.fase === 'bidding' ? actieveSpeler !== mensPositie : !isMensAanDeBeurt;
+  const spelerLijnTekst = isToernooiModus
+    ? formatSpelerLijnTekst(isMensOw ? 'EW' : 'NS', taal)
+    : undefined;
+  const spelerLijnBadge = spelerLijnTekst
+    ? spelerPaarNummer !== undefined
+      ? `${formatSpelerPaarTekst(spelerPaarNummer, taal)} · ${spelerLijnTekst}`
+      : spelerLijnTekst
+    : undefined;
 
   const isWedstrijdregels = Boolean(preferences.wedstrijdregels);
   const kanHintsEnUndoGebruiken = !isWedstrijdregels;
@@ -1913,7 +1950,10 @@ export function GameTable({
         spelModus ?? (isToernooiModus ? 'Paren' : 'Vrij spel');
       const impResultaat =
         closedRoomScoreNs !== undefined
-          ? berekenTeamsImpVoorBord(scoreNsWaarde, closedRoomScoreNs).imps
+          ? berekenTeamsImpVoorBord(
+              isMensOw ? -scoreNsWaarde : scoreNsWaarde,
+              isMensOw ? -closedRoomScoreNs : closedRoomScoreNs
+            ).imps
           : undefined;
 
       const completedGame: CompletedGame = {
@@ -2149,11 +2189,22 @@ export function GameTable({
       {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <SpelKwetsbaarheidBadge
-              boardNumber={boardNumber}
-              vulnerability={vulnerability}
-              onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <SpelKwetsbaarheidBadge
+                boardNumber={boardNumber}
+                vulnerability={vulnerability}
+                onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+                mensPositie={mensPositie}
+              />
+              {spelerLijnBadge && (
+                <span
+                  data-testid="gametable-speler-lijn-badge"
+                  className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-xs font-bold shadow-2xs"
+                >
+                  {spelerLijnBadge}
+                </span>
+              )}
+            </div>
           </div>
 
           {actieveBiedHint && (
@@ -2460,6 +2511,7 @@ export function GameTable({
             boardNumber={boardNumber}
             vulnerability={vulnerability}
             onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+            spelerLijnBadge={spelerLijnBadge}
           />
         </div>
       )}

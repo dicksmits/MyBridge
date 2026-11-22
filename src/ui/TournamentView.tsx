@@ -44,6 +44,7 @@ import {
   type LoopschemaData,
 } from '../utils/importers/loopschemaImporter';
 import type { RollingTournamentStanding } from '../engine/tournament/rollingScore';
+import { kiesWillekeurigPaarNummer } from '../engine/tournament/multiplexClubRotation';
 import { useTranslation, t } from '../i18n';
 
 const TOERNOOI_VIEW_TEKSTEN = {
@@ -194,6 +195,7 @@ export function TournamentView({
 
   const [loadedTournament, setLoadedTournament] = useState<HistoricalTournament | null>(null);
   const [closedPropTournamentId, setClosedPropTournamentId] = useState<string | null>(null);
+  const [sessionPaarNummer, setSessionPaarNummer] = useState<number | undefined>(undefined);
   const [importFout, setImportFout] = useState<string | null>(null);
   const bestandInputRef = useRef<HTMLInputElement | null>(null);
   const activeTournament = bepaalActiefToernooi({
@@ -231,6 +233,7 @@ export function TournamentView({
     if (tournament) {
       setClosedPropTournamentId(tournament.id);
     }
+    setSessionPaarNummer(undefined);
     setImportFout(null);
     setRrsBevestiging(null);
     onCloseTournament?.();
@@ -245,6 +248,7 @@ export function TournamentView({
       }
       const res = analyseerEnParseImportBestand(voorbeeld.pbnRaw, { bestandsnaam: voorbeeld.bestandsnaam });
       setClosedPropTournamentId(null);
+      setSessionPaarNummer(kiesWillekeurigPaarNummer());
       setLoadedTournament(res.tournament);
       setScoringFormat(bepaalStandaardTelmethode(res.tournament));
       onLoadTournament?.(res.tournament);
@@ -283,6 +287,7 @@ export function TournamentView({
       } else {
         setRrsBevestiging(null);
       }
+      setSessionPaarNummer(kiesWillekeurigPaarNummer());
       setLoadedTournament(res.tournament);
       setScoringFormat(bepaalStandaardTelmethode(res.tournament));
       onLoadTournament?.(res.tournament);
@@ -539,6 +544,7 @@ export function TournamentView({
               onCloseTournament={handleSluitToernooi}
               standing={standing}
               onStandingChange={onStandingChange}
+              spelerPaarNummer={standing?.spelerPaarNummer ?? sessionPaarNummer}
               activeBoardIndex={activeBoardIndex}
               onActiveBoardChange={onActiveBoardChange}
             />
