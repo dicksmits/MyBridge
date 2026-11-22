@@ -615,5 +615,11 @@ Status: actief
 Bron: sessie 218
 Besluit: `info-double-antwoord-2d` (en `heropenings-doublet-antw-2d`) gebruikt `sterksteLageKleur: "ruiten"` op prioriteit 76 vóór `info-double-antwoord-2c` (prioriteit 75).
 Reden: bij 4-4 in de lage kleuren kiest de advancer zo de sterkste lage kleur (`2♦` met `♦AKV6 ♣8652`, `2♣` met `♦9652 ♣AH84`).
+
+### BID-S219-1
+Status: actief
+Bron: sessie 219
+Besluit: Strikte uitsluiting van een neven-Aas of neven-Heer is in `gambling-3sa.json` gerealiseerd door `honourKwaliteit` (`A`, `H`, `V`, `B`/`T` in de lage kleur) te combineren met `aantalAzen: { min: 1, max: 1 }` en `aantalHeren: { min: 1, max: 1 }` in 1e/2e hand (`max: 2` Heren in 3e/4e hand).
+Reden: omdat Aas en Heer verplicht in de dichte lage kleur zitten, garandeert het handtotaal wiskundig nul neven-Azen/-Heren in de overige kleuren.
 <!-- END GENERATED DECISIONS -->
 

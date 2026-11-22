@@ -234,6 +234,7 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'opening-1sa-15-17',
       'opening-1sa-12-14',
       'opening-2sa',
+      'gambling-3sa',
       'opening-1-vijfkaart-hoog',
       'opening-1-montreal-4432',
       'opening-1-vierkaart-hoog',

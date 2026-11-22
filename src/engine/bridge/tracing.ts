@@ -731,7 +731,8 @@ export function createBiddingTrace(
   const isAdvancerOpInformatiedoublet = Boolean(
     herkomstRegelId &&
       (herkomstRegelId.startsWith('info-double-antwoord-') ||
-        herkomstRegelId.startsWith('heropenings-doublet-antw-'))
+        herkomstRegelId.startsWith('heropenings-doublet-antw-') ||
+        herkomstRegelId.startsWith('GAMBLING_3NT_'))
   );
 
   if (isAdvancerOpInformatiedoublet && herkomstRegelId) {

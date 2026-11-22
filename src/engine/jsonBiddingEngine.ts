@@ -238,6 +238,14 @@ export function controleerPerspectiefRollen(
     }
   }
 
+  // 3b. Gambling 3SA vervolgbiedingen (openaar past/corrigeert op 4♣ of antwoordt op 4♦; antwoorder past na 4♦-correctie)
+  if (regel.familieId === 'gambling-3sa' && regel.biedFase === 'herbieding') {
+    if (regel.id === 'GAMBLING_3NT_PASS_AFTER_4D') {
+      return openerRol === 'partner';
+    }
+    return openerRol === 'eigen';
+  }
+
   // 4. Negatief Doublet (eigen pair opende; antwoorder doubleert na tussenbod, openaar herbiedt na X)
   if (regel.familieId === 'negatief-doublet') {
     if (regel.id.startsWith('negatief-doublet-rebid-')) {

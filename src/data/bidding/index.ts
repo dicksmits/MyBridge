@@ -38,6 +38,7 @@ import opening1sa1214Data from './rules/opening-1sa-12-14.json';
 import staymanKlassiekData from './rules/stayman-klassiek.json';
 import puppetStayman1saData from './rules/puppet-stayman-1sa.json';
 import opening2saData from './rules/opening-2sa.json';
+import gambling3saData from './rules/gambling-3sa.json';
 import stayman2saKlassiekData from './rules/stayman-2sa-klassiek.json';
 import niemeijer2saData from './rules/niemeijer-2sa.json';
 import minorTransfersUitData from './rules/minor-transfers-uit.json';
@@ -114,6 +115,7 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(staymanKlassiekData as BiedRegel[]),
   ...(puppetStayman1saData as BiedRegel[]),
   ...(opening2saData as BiedRegel[]),
+  ...(gambling3saData as BiedRegel[]),
   ...(stayman2saKlassiekData as BiedRegel[]),
   ...(niemeijer2saData as BiedRegel[]),
   ...(minorTransfersUitData as BiedRegel[]),

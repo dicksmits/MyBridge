@@ -855,6 +855,12 @@ Status: actief
 Bron: sessie 218
 Besluit: Alle nieuwe en bijgewerkte advancer-biedregels en hun weergave in de Biedinspector zijn direct meertalig (`NL` / `EN` / `FR`) opgeleverd.
 Reden: naleving van Grondregel B16.
+
+### UI-S219-1
+Status: actief
+Bron: sessie 219
+Besluit: Alle nieuwe familienamen (`Gambling 3SA` / `Gambling 3NT` / `3SA Gambling`), regelteksten, systeemkaart-PDF-vermeldingen en Biedinspector-uitleg zijn direct meertalig voor NL, EN en FR opgeleverd.
+Reden: voldoet aan Grondregel B16.
 <!-- END GENERATED DECISIONS -->
 
 

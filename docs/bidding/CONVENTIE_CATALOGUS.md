@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **55 modulaire conventiefamilies** en **1017 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **56 modulaire conventiefamilies** en **1037 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 385 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 32 | 517 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 475 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 28 | 546 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 406 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 388 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 32 | 520 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 478 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 28 | 549 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 409 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -229,6 +229,35 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-2sa-jacoby-na-3s-4s` | **4♠** | Antwoorder 4♠ na 2SA-transfer 3♠ (6+ ♠) | 4–15 HCP | 6+ ♠ | Nee | `non-forcing` | — |
 | `rebid-2sa-jacoby-na-3s-3sa` | **3SA** | Antwoorder 3SA na 2SA-transfer 3♠ (5 ♠, manche) | 4–15 HCP | 5 ♠ | Nee | `non-forcing` | — |
 | `rebid-2sa-jacoby-na-3s-pas` | **Pas** | Antwoorder Pas na 2SA-transfer 3♠ (zwak) | 0–3 HCP | — | Nee | `non-forcing` | — |
+
+#### `gambling-3sa` — Gambling 3SA
+
+- **NBB-herkomst / Kader:** NBB / Wedstrijdbridge (Gambling 3SA: dichte 7/8-kaart ♣ of ♦ zonder neven-Aas/Heer in 1e/2e hand + 4♣ pass-or-correct & 4♦ slemvraag)
+- **Categorie:** Openingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** Geen (vrij combineerbaar)
+- **Wederzijds conflict met:** Geen
+- **Beschrijving:** Conventionele 3SA-opening op een dichte 7- of 8-kaart ♣ of ♦ (AHVBxxx/AHV10xxx) zonder neven-Aas of -Heer in 1e/2e hand (3e/4e hand lichter zonder neven-Aas), met 4♣ pass-or-correct en 4♦ kortheid-/controlevraag.
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `GAMBLING_3NT_OPEN_C` | **3SA** | Gambling 3SA opening (dichte 7/8-kaart ♣, 1e/2e hand) | 8–11 HCP | 7–8 ♣ · ≤3 ♠ · ≤3 ♥ · ≤3 ♦ | Ja (`[A]`) | `non-forcing` | — |
+| `GAMBLING_3NT_OPEN_D` | **3SA** | Gambling 3SA opening (dichte 7/8-kaart ♦, 1e/2e hand) | 8–11 HCP | 7–8 ♦ · ≤3 ♠ · ≤3 ♥ · ≤3 ♣ | Ja (`[A]`) | `non-forcing` | — |
+| `GAMBLING_3NT_OPEN_34_C` | **3SA** | Gambling 3SA opening (dichte 7/8-kaart ♣, 3e/4e hand) | 8–13 HCP | 7–8 ♣ · ≤3 ♠ · ≤3 ♥ · ≤3 ♦ | Ja (`[A]`) | `non-forcing` | — |
+| `GAMBLING_3NT_OPEN_34_D` | **3SA** | Gambling 3SA opening (dichte 7/8-kaart ♦, 3e/4e hand) | 8–13 HCP | 7–8 ♦ · ≤3 ♠ · ≤3 ♥ · ≤3 ♣ | Ja (`[A]`) | `non-forcing` | — |
+| `GAMBLING_3NT_4NT_QUANT` | **4SA** | 4SA op Gambling 3SA (kwantitatief / slem-inviterend met stops) | 18–40 HCP | — | Nee | `inviterend` | — |
+| `GAMBLING_3NT_PASS` | **Pas** | Pas op Gambling 3SA (om 3SA te spelen met nevenstops) | 10–17 HCP | — | Nee | `non-forcing` | — |
+| `GAMBLING_3NT_4D_ASK` | **4♦** | 4♦ op Gambling 3SA (kortheid- & controlevraag / sleminteresse) | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `GAMBLING_3NT_4S_NAT` | **4♠** | 4♠ op Gambling 3SA (natuurlijk, eigen 6+-kaart ♠ om te spelen) | — | 6+ ♠ | Nee | `non-forcing` | — |
+| `GAMBLING_3NT_4H_NAT` | **4♥** | 4♥ op Gambling 3SA (natuurlijk, eigen 6+-kaart ♥ om te spelen) | — | 6+ ♥ | Nee | `non-forcing` | — |
+| `GAMBLING_3NT_4C_POC` | **4♣** | 4♣ op Gambling 3SA (pass-or-correct naar de lage kleur van openaar) | 0–40 HCP | — | Ja (`[A]`) | `non-forcing` | — |
+| `GAMBLING_3NT_PASS_4C` | **Pas** | Openaar past op 4♣ (met dichte 7/8-kaart ♣) | — | 7+ ♣ | Nee | `non-forcing` | — |
+| `GAMBLING_3NT_CORRECT_4D` | **4♦** | Openaar corrigeert 4♣ naar 4♦ (met dichte 7/8-kaart ♦) | — | 7+ ♦ | Nee | `non-forcing` | — |
+| `GAMBLING_3NT_PASS_AFTER_4D` | **Pas** | Antwoorder past op 4♦-correctie na 4♣ pass-or-correct | — | — | Nee | `non-forcing` | — |
+| `GAMBLING_3NT_REBID_4H_SHORT` | **4♥** | Openaar biedt 4♥ na 4♦-vraag (singleton of renonce ♥) | — | ≤1 ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `GAMBLING_3NT_REBID_4S_SHORT` | **4♠** | Openaar biedt 4♠ na 4♦-vraag (singleton of renonce ♠) | — | ≤1 ♠ · 2+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `GAMBLING_3NT_REBID_5C` | **5♣** | Openaar biedt 5♣ na 4♦-vraag (7/8-kaart ♣ zonder hoge kortheid) | — | 7+ ♣ | Nee | `non-forcing` | — |
+| `GAMBLING_3NT_REBID_5D` | **5♦** | Openaar biedt 5♦ na 4♦-vraag (7/8-kaart ♦ zonder hoge kortheid) | — | 7+ ♦ | Nee | `non-forcing` | — |
 
 #### `sterke-2klaver` — Sterke 2 Klaveren Opening
 
@@ -1130,6 +1159,8 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `competitief-steun-2h-na-tussenbod` | **2♥** | Competitieve steun 2♥ na tussenbod | 6–10 HCP | 3+ ♥ | Nee | `non-forcing` | — |
 | `leaping-lebensohl-4c-harten` | **4♣** | Leaping Lebensohl 4♣ (♣ + andere major) | 14–37 HCP | 5+ ♣ | Ja (`[A]`) | `manche-forcing` | — |
 | `leaping-lebensohl-4d-harten` | **4♦** | Leaping Lebensohl 4♦ (♦ + andere major) | 14–37 HCP | 5+ ♦ | Ja (`[A]`) | `manche-forcing` | — |
+| `overcall-4s-na-3sa` | **4♠** | 4♠ Volgbod na vijandelijke 3SA-opening (6+ ♠, 13+ HCP) | 13–37 HCP | 6+ ♠ | Nee | `non-forcing` | — |
+| `overcall-4h-na-3sa` | **4♥** | 4♥ Volgbod na vijandelijke 3SA-opening (6+ ♥, 13+ HCP) | 13–37 HCP | 6+ ♥ | Nee | `non-forcing` | — |
 
 #### `zwakke-sprongvolgbiedingen` — Zwakke Sprongvolgbiedingen (2- en 3-niveau)
 
@@ -1289,6 +1320,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `info-double-antwoord-fallback-2h-na-1s` | **2♥** | Antwoord op Informatiedoublet: 2♥ na 1♠ (gedwongen 3-kaart) | 0–11 HCP | 3+ ♥ | Nee | `non-forcing` | — |
 | `info-double-antwoord-fallback-2c` | **2♣** | Antwoord op Informatiedoublet: 2♣ (gedwongen 3-kaart) | 0–11 HCP | 3+ ♣ | Nee | `non-forcing` | — |
 | `info-double-antwoord-fallback-2d` | **2♦** | Antwoord op Informatiedoublet: 2♦ (gedwongen 3-kaart) | 0–11 HCP | 3+ ♦ | Nee | `non-forcing` | — |
+| `overcall-x-na-3sa` | **D** | Doublet op vijandelijke 3SA-opening (kracht / informatie 15+ HCP) | 15–37 HCP | — | Nee | `non-forcing` | — |
 
 #### `negatief-doublet` — Negatief Doublet (tot gekozen niveau)
 
@@ -1762,3 +1794,4 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
+

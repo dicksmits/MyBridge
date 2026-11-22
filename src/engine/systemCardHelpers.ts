@@ -107,6 +107,7 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'stayman-klassiek',
       'puppet-stayman-1sa',
       'opening-2sa',
+      'gambling-3sa',
       'stayman-2sa-klassiek',
       'niemeijer-2sa',
       'jacoby-transfers',
@@ -431,6 +432,11 @@ export function berekenSysteemKarakteristiek(
   if (isActief('gerber')) conventies.push(`Gerber ${formatBod('4C', taal)}`);
   if (isActief('lightner-doublet')) conventies.push('Lightner Doublet');
   if (isActief('preempts-agressief')) conventies.push('Agressieve preëmpts');
+  if (isActief('gambling-3sa')) {
+    conventies.push(
+      taal === 'en' ? 'Gambling 3NT' : taal === 'fr' ? '3SA Gambling' : 'Gambling 3SA'
+    );
+  }
 
   for (const customFam of profiel.customFamilies ?? []) {
     if (profiel.actieveFamilies[customFam.id] ?? customFam.standaardActief) {
@@ -960,6 +966,7 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'opening-1sa-15-17',
       'opening-1sa-12-14',
       'opening-2sa',
+      'gambling-3sa',
       'sterke-2klaver',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
@@ -1286,6 +1293,8 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   'opening-1sa-15-17': 'NBB Biedermeijer Groen & Blauw (Sterke 1SA 15–17 HCP)',
   'opening-1sa-12-14': 'Acol Standaard (Zwakke 1SA 12–14 HCP)',
   'opening-2sa': 'NBB Biedermeijer Groen & Blauw (2SA 20–22 HCP)',
+  'gambling-3sa':
+    'NBB / Wedstrijdbridge (Gambling 3SA: dichte 7/8-kaart ♣ of ♦ zonder neven-Aas/Heer in 1e/2e hand + 4♣ pass-or-correct & 4♦ slemvraag)',
   'sterke-2klaver': 'NBB Biedermeijer Blauw (Sterke 2♣ 22+ HCP / 8,5+ speelslagen)',
   'zwakke-twee': 'NBB Biedermeijer Blauw (Zwakke Twee 2♦/2♥/2♠, 6-kaart 6–10 HCP + 2SA feature)',
   'zwakke-twee-5-6-ogust': 'NBB / Acol Variant (Semiforcing 2♦ + Zwakke 5/6-kaart 2♥/2♠ met 2SA Ogust)',

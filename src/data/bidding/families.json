@@ -70,6 +70,21 @@
     "standaardActief": true
   },
   {
+    "id": "gambling-3sa",
+    "naam": {
+      "nl": "Gambling 3SA",
+      "en": "Gambling 3NT",
+      "fr": "3SA Gambling"
+    },
+    "beschrijving": {
+      "nl": "Conventionele 3SA-opening op een dichte 7- of 8-kaart ♣ of ♦ (AHVBxxx/AHV10xxx) zonder neven-Aas of -Heer in 1e/2e hand (3e/4e hand lichter zonder neven-Aas), met 4♣ pass-or-correct en 4♦ kortheid-/controlevraag.",
+      "en": "Conventional 3NT opening on a solid 7- or 8-card ♣ or ♦ suit (AKQJxxx/AKQTxxx) with no outside Ace or King in 1st/2nd seat (3rd/4th seat lighter with no outside Ace), with 4♣ pass-or-correct and 4♦ shortness/control ask.",
+      "fr": "Ouverture conventionnelle de 3SA sur 7 ou 8 cartes maîtres à ♣ ou ♦ (ARDVxxx/ARD10xxx) sans As ni Roi extérieur en 1re/2e position (3e/4e position plus souple sans As extérieur), avec 4♣ passe ou corrige et 4♦ demande de courte/contrôles."
+    },
+    "categorie": "openings",
+    "standaardActief": false
+  },
+  {
     "id": "stayman-2sa-klassiek",
     "naam": "Klassiek Stayman 3♣ na 2SA",
     "beschrijving": "3♣ vraag naar 4-kaart hoog na 2SA (3♦ = geen 4-kaart, 3♥ = 4+ ♥, 3♠ = 4+ ♠)",

@@ -1488,5 +1488,79 @@
     "alert": true,
     "forcingStatus": "manche-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "overcall-x-na-3sa",
+    "naam": {
+      "nl": "Doublet op vijandelijke 3SA-opening (kracht / informatie 15+ HCP)",
+      "en": "Double of opponent's 3NT opening (strength / takeout 15+ HCP)",
+      "fr": "Contre sur ouverture adverse de 3SA (force / appel 15+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Kracht-/informatiedoublet na vijandelijke (Gambling) 3SA-opening met 15+ HCP.",
+      "en": "Strength/takeout double over opponent's (Gambling) 3NT opening with 15+ HCP.",
+      "fr": "Contre de force/appel sur l'ouverture adverse de 3SA (Gambling) avec 15+ PH."
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*3SA(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-4s-na-3sa",
+    "naam": {
+      "nl": "4♠ Volgbod na vijandelijke 3SA-opening (6+ ♠, 13+ HCP)",
+      "en": "4♠ Overcall over opponent's 3NT opening (6+ ♠, 13+ HCP)",
+      "fr": "Intervention à 4♠ sur ouverture adverse de 3SA (6+ ♠, 13+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 4♠-volgbod na vijandelijke 3SA-opening met sterke 6+-kaart ♠ (13+ HCP).",
+      "en": "Natural 4♠ overcall over opponent's 3NT opening with a strong 6+-card ♠ suit (13+ HCP).",
+      "fr": "Intervention naturelle à 4♠ sur l'ouverture adverse de 3SA avec 6+ cartes à ♠ (13+ PH)."
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*3SA(-PAS-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-4h-na-3sa",
+    "naam": {
+      "nl": "4♥ Volgbod na vijandelijke 3SA-opening (6+ ♥, 13+ HCP)",
+      "en": "4♥ Overcall over opponent's 3NT opening (6+ ♥, 13+ HCP)",
+      "fr": "Intervention à 4♥ sur ouverture adverse de 3SA (6+ ♥, 13+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 4♥-volgbod na vijandelijke 3SA-opening met sterke 6+-kaart ♥ (13+ HCP).",
+      "en": "Natural 4♥ overcall over opponent's 3NT opening with a strong 6+-card ♥ suit (13+ HCP).",
+      "fr": "Intervention naturelle à 4♥ sur l'ouverture adverse de 3SA avec 6+ cartes à ♥ (13+ PH)."
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*3SA(-PAS-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
+

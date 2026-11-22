@@ -1,0 +1,530 @@
+[
+  {
+    "id": "GAMBLING_3NT_OPEN_C",
+    "naam": {
+      "nl": "Gambling 3SA opening (dichte 7/8-kaart ♣, 1e/2e hand)",
+      "en": "Gambling 3NT opening (solid 7/8-card ♣, 1st/2nd seat)",
+      "fr": "Ouverture 3SA Gambling (7/8 ♣ maîtres, 1re/2e position)"
+    },
+    "beschrijving": {
+      "nl": "Gambling 3SA in 1e/2e hand: dichte 7- of 8-kaart ♣ (minimaal AHVBxxx of AHV10xxx) zonder neven-Aas of neven-Heer in de overige drie kleuren (8–11 HCP).",
+      "en": "Gambling 3NT in 1st/2nd seat: solid 7- or 8-card ♣ suit (at least AKQJxxx or AKQTxxx) with no outside Ace or King in any of the other three suits (8–11 HCP).",
+      "fr": "3SA Gambling en 1re/2e position : 7 ou 8 cartes à ♣ fermées (au moins ARDVxxx ou ARD10xxx) sans As ni Roi extérieur dans les trois autres couleurs (8–11 PH)."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "opening",
+    "prioriteit": 95,
+    "condities": {
+      "contextFase": ["opening"],
+      "positie": ["1e", "2e"],
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": {
+        "klaveren": { "min": 7, "max": 8 },
+        "schoppen": { "max": 3 },
+        "harten": { "max": 3 },
+        "ruiten": { "max": 3 }
+      },
+      "aantalAzen": { "min": 1, "max": 1 },
+      "aantalHeren": { "min": 1, "max": 1 },
+      "anyOf": [
+        {
+          "honourKwaliteit": {
+            "klaveren": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "B"] }
+          }
+        },
+        {
+          "honourKwaliteit": {
+            "klaveren": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "T"] }
+          }
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_OPEN_D",
+    "naam": {
+      "nl": "Gambling 3SA opening (dichte 7/8-kaart ♦, 1e/2e hand)",
+      "en": "Gambling 3NT opening (solid 7/8-card ♦, 1st/2nd seat)",
+      "fr": "Ouverture 3SA Gambling (7/8 ♦ maîtres, 1re/2e position)"
+    },
+    "beschrijving": {
+      "nl": "Gambling 3SA in 1e/2e hand: dichte 7- of 8-kaart ♦ (minimaal AHVBxxx of AHV10xxx) zonder neven-Aas of neven-Heer in de overige drie kleuren (8–11 HCP).",
+      "en": "Gambling 3NT in 1st/2nd seat: solid 7- or 8-card ♦ suit (at least AKQJxxx or AKQTxxx) with no outside Ace or King in any of the other three suits (8–11 HCP).",
+      "fr": "3SA Gambling en 1re/2e position : 7 ou 8 cartes à ♦ fermées (au moins ARDVxxx ou ARD10xxx) sans As ni Roi extérieur dans les trois autres couleurs (8–11 PH)."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "opening",
+    "prioriteit": 95,
+    "condities": {
+      "contextFase": ["opening"],
+      "positie": ["1e", "2e"],
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": {
+        "ruiten": { "min": 7, "max": 8 },
+        "schoppen": { "max": 3 },
+        "harten": { "max": 3 },
+        "klaveren": { "max": 3 }
+      },
+      "aantalAzen": { "min": 1, "max": 1 },
+      "aantalHeren": { "min": 1, "max": 1 },
+      "anyOf": [
+        {
+          "honourKwaliteit": {
+            "ruiten": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "B"] }
+          }
+        },
+        {
+          "honourKwaliteit": {
+            "ruiten": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "T"] }
+          }
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_OPEN_34_C",
+    "naam": {
+      "nl": "Gambling 3SA opening (dichte 7/8-kaart ♣, 3e/4e hand)",
+      "en": "Gambling 3NT opening (solid 7/8-card ♣, 3rd/4th seat)",
+      "fr": "Ouverture 3SA Gambling (7/8 ♣ maîtres, 3e/4e position)"
+    },
+    "beschrijving": {
+      "nl": "Gambling 3SA in 3e/4e hand: dichte 7- of 8-kaart ♣ zonder neven-Aas, met maximaal één neven-Heer of -Vrouw toegestaan (8–13 HCP).",
+      "en": "Gambling 3NT in 3rd/4th seat: solid 7- or 8-card ♣ suit with no outside Ace, allowing at most one outside King or Queen (8–13 HCP).",
+      "fr": "3SA Gambling en 3e/4e position : 7 ou 8 cartes à ♣ fermées sans As extérieur, avec au plus un Roi ou une Dame extérieur(e) (8–13 PH)."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "opening",
+    "prioriteit": 94,
+    "condities": {
+      "contextFase": ["opening"],
+      "positie": ["3e", "4e"],
+      "hcp": { "min": 8, "max": 13 },
+      "kleurLengte": {
+        "klaveren": { "min": 7, "max": 8 },
+        "schoppen": { "max": 3 },
+        "harten": { "max": 3 },
+        "ruiten": { "max": 3 }
+      },
+      "aantalAzen": { "min": 1, "max": 1 },
+      "aantalHeren": { "min": 1, "max": 2 },
+      "anyOf": [
+        {
+          "honourKwaliteit": {
+            "klaveren": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "B"] }
+          }
+        },
+        {
+          "honourKwaliteit": {
+            "klaveren": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "T"] }
+          }
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_OPEN_34_D",
+    "naam": {
+      "nl": "Gambling 3SA opening (dichte 7/8-kaart ♦, 3e/4e hand)",
+      "en": "Gambling 3NT opening (solid 7/8-card ♦, 3rd/4th seat)",
+      "fr": "Ouverture 3SA Gambling (7/8 ♦ maîtres, 3e/4e position)"
+    },
+    "beschrijving": {
+      "nl": "Gambling 3SA in 3e/4e hand: dichte 7- of 8-kaart ♦ zonder neven-Aas, met maximaal één neven-Heer of -Vrouw toegestaan (8–13 HCP).",
+      "en": "Gambling 3NT in 3rd/4th seat: solid 7- or 8-card ♦ suit with no outside Ace, allowing at most one outside King or Queen (8–13 HCP).",
+      "fr": "3SA Gambling en 3e/4e position : 7 ou 8 cartes à ♦ fermées sans As extérieur, avec au plus un Roi ou une Dame extérieur(e) (8–13 PH)."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "opening",
+    "prioriteit": 94,
+    "condities": {
+      "contextFase": ["opening"],
+      "positie": ["3e", "4e"],
+      "hcp": { "min": 8, "max": 13 },
+      "kleurLengte": {
+        "ruiten": { "min": 7, "max": 8 },
+        "schoppen": { "max": 3 },
+        "harten": { "max": 3 },
+        "klaveren": { "max": 3 }
+      },
+      "aantalAzen": { "min": 1, "max": 1 },
+      "aantalHeren": { "min": 1, "max": 2 },
+      "anyOf": [
+        {
+          "honourKwaliteit": {
+            "ruiten": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "B"] }
+          }
+        },
+        {
+          "honourKwaliteit": {
+            "ruiten": { "minHonneurs": 3, "vereistePlaatjes": ["A", "H", "V", "T"] }
+          }
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_4NT_QUANT",
+    "naam": {
+      "nl": "4SA op Gambling 3SA (kwantitatief / slem-inviterend met stops)",
+      "en": "4NT over Gambling 3NT (quantitative / slam invite with stoppers)",
+      "fr": "4SA sur 3SA Gambling (quantitatif / invitation au chelem avec arrêts)"
+    },
+    "beschrijving": {
+      "nl": "Kwantitatief 4SA na Gambling 3SA: zeer sterke hand (18+ HCP) met dekking in de nevenkleuren, inviterend voor 6SA.",
+      "en": "Quantitative 4NT over Gambling 3NT: very strong hand (18+ HCP) with stoppers in the side suits, inviting 6NT.",
+      "fr": "4SA quantitatif sur 3SA Gambling : main très forte (18+ PH) avec arrêts dans les couleurs secondaires, invitant à 6SA."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS$",
+      "hcp": { "min": 18, "max": 40 },
+      "stopperInKleur": {
+        "schoppen": true,
+        "harten": true
+      },
+      "anyOf": [
+        { "stopperInKleur": { "ruiten": true } },
+        { "stopperInKleur": { "klaveren": true } }
+      ]
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_PASS",
+    "naam": {
+      "nl": "Pas op Gambling 3SA (om 3SA te spelen met nevenstops)",
+      "en": "Pass over Gambling 3NT (to play 3NT with side-suit stoppers)",
+      "fr": "Passe sur 3SA Gambling (pour jouer 3SA avec arrêts extérieurs)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder past op Gambling 3SA om 3SA te spelen: voldoende dekking/stops in de nevenkleuren (♠, ♥ en ten minste één lage kleur) zonder sleminteresse.",
+      "en": "Responder passes Gambling 3NT to play 3NT: sufficient stoppers in the side suits (♠, ♥ and at least one minor) without slam interest.",
+      "fr": "Le répondant passe sur 3SA Gambling pour jouer 3SA : arrêts suffisants dans les couleurs secondaires (♠, ♥ et au moins une mineure) sans ambition de chelem."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS$",
+      "hcp": { "min": 10, "max": 17 },
+      "aantalAzen": { "max": 2 },
+      "stopperInKleur": {
+        "schoppen": true,
+        "harten": true
+      },
+      "anyOf": [
+        { "stopperInKleur": { "ruiten": true } },
+        { "stopperInKleur": { "klaveren": true } }
+      ]
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_4D_ASK",
+    "naam": {
+      "nl": "4♦ op Gambling 3SA (kortheid- & controlevraag / sleminteresse)",
+      "en": "4♦ over Gambling 3NT (shortness & control ask / slam interest)",
+      "fr": "4♦ sur 3SA Gambling (demande de courte et contrôles / intérêt de chelem)"
+    },
+    "beschrijving": {
+      "nl": "Conventioneel 4♦-relais op Gambling 3SA: sterke hand (15+ HCP of 14+ HCP met 3+ Azen) met slem- of 5-laag-interesse; vraagt openaar naar kortheid (singleton/renonce) of extra lengte.",
+      "en": "Conventional 4♦ ask over Gambling 3NT: strong hand (15+ HCP or 14+ HCP with 3+ Aces) with slam or 5-minor interest; asks opener to show shortness (singleton/void).",
+      "fr": "Relais conventionnel 4♦ sur 3SA Gambling : main forte (15+ PH ou 14+ PH avec 3+ As) avec intérêt de chelem ou de manche en mineure ; demande à l'ouvreur sa courte."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 40 } },
+        {
+          "hcp": { "min": 14, "max": 40 },
+          "aantalAzen": { "min": 3 }
+        }
+      ]
+    },
+    "bod": "4R",
+    "forcingStatus": "forcing-1-ronde",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_4S_NAT",
+    "naam": {
+      "nl": "4♠ op Gambling 3SA (natuurlijk, eigen 6+-kaart ♠ om te spelen)",
+      "en": "4♠ over Gambling 3NT (natural, own 6+-card ♠ suit to play)",
+      "fr": "4♠ sur 3SA Gambling (naturel, 6+ cartes à ♠ pour jouer)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk eindbod 4♠ na Gambling 3SA: eigen goede 6+-kaart ♠ (non-forcing, om te spelen).",
+      "en": "Natural sign-off 4♠ over Gambling 3NT: own good 6+-card ♠ suit (non-forcing, to play).",
+      "fr": "Arrêt naturel à 4♠ sur 3SA Gambling : bonne couleur 6e+ à ♠ (non-forcing, pour jouer)."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "antwoord",
+    "prioriteit": 91,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS$",
+      "kleurLengte": {
+        "schoppen": { "min": 6 }
+      },
+      "honourKwaliteit": {
+        "schoppen": { "minHonneurs": 2 }
+      }
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_4H_NAT",
+    "naam": {
+      "nl": "4♥ op Gambling 3SA (natuurlijk, eigen 6+-kaart ♥ om te spelen)",
+      "en": "4♥ over Gambling 3NT (natural, own 6+-card ♥ suit to play)",
+      "fr": "4♥ sur 3SA Gambling (naturel, 6+ cartes à ♥ pour jouer)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk eindbod 4♥ na Gambling 3SA: eigen goede 6+-kaart ♥ (non-forcing, om te spelen).",
+      "en": "Natural sign-off 4♥ over Gambling 3NT: own good 6+-card ♥ suit (non-forcing, to play).",
+      "fr": "Arrêt naturel à 4♥ sur 3SA Gambling : bonne couleur 6e+ à ♥ (non-forcing, pour jouer)."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS$",
+      "kleurLengte": {
+        "harten": { "min": 6 }
+      },
+      "honourKwaliteit": {
+        "harten": { "minHonneurs": 2 }
+      }
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_4C_POC",
+    "naam": {
+      "nl": "4♣ op Gambling 3SA (pass-or-correct naar de lage kleur van openaar)",
+      "en": "4♣ over Gambling 3NT (pass-or-correct to opener's minor)",
+      "fr": "4♣ sur 3SA Gambling (passe ou corrige dans la mineure de l'ouvreur)"
+    },
+    "beschrijving": {
+      "nl": "Pass-or-correct 4♣ na Gambling 3SA: antwoorder mist dekking in de nevenkleuren voor 3SA en vraagt openaar te passen met ♣ of te corrigeren naar 4♦ met ♦.",
+      "en": "Pass-or-correct 4♣ over Gambling 3NT: responder lacks side-suit stoppers for 3NT and asks opener to pass with ♣ or correct to 4♦ with ♦.",
+      "fr": "4♣ passe ou corrige sur 3SA Gambling : le répondant n'a pas les arrêts nécessaires pour 3SA et demande à l'ouvreur de passer avec ♣ ou de corriger à 4♦ avec ♦."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS$",
+      "hcp": { "min": 0, "max": 40 }
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_PASS_4C",
+    "naam": {
+      "nl": "Openaar past op 4♣ (met dichte 7/8-kaart ♣)",
+      "en": "Opener passes 4♣ (holding solid 7/8-card ♣)",
+      "fr": "L'ouvreur passe sur 4♣ (avec 7/8 cartes à ♣)"
+    },
+    "beschrijving": {
+      "nl": "Openaar heeft Gambling 3SA geopend op een dichte 7/8-kaart ♣ en past op partners 4♣ pass-or-correct.",
+      "en": "Opener opened Gambling 3NT on a solid 7/8-card ♣ suit and passes partner's 4♣ pass-or-correct.",
+      "fr": "L'ouvreur a ouvert de 3SA Gambling avec 7/8 cartes à ♣ et passe sur le 4♣ passe ou corrige du partenaire."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS-4C-PAS$",
+      "kleurLengte": {
+        "klaveren": { "min": 7 }
+      }
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_CORRECT_4D",
+    "naam": {
+      "nl": "Openaar corrigeert 4♣ naar 4♦ (met dichte 7/8-kaart ♦)",
+      "en": "Opener corrects 4♣ to 4♦ (holding solid 7/8-card ♦)",
+      "fr": "L'ouvreur corrige 4♣ en 4♦ (avec 7/8 cartes à ♦)"
+    },
+    "beschrijving": {
+      "nl": "Openaar heeft Gambling 3SA geopend op een dichte 7/8-kaart ♦ en corrigeert partners 4♣ pass-or-correct naar 4♦.",
+      "en": "Opener opened Gambling 3NT on a solid 7/8-card ♦ suit and corrects partner's 4♣ pass-or-correct to 4♦.",
+      "fr": "L'ouvreur a ouvert de 3SA Gambling avec 7/8 cartes à ♦ et corrige le 4♣ passe ou corrige du partenaire à 4♦."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS-4C-PAS$",
+      "kleurLengte": {
+        "ruiten": { "min": 7 }
+      }
+    },
+    "bod": "4R",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_PASS_AFTER_4D",
+    "naam": {
+      "nl": "Antwoorder past op 4♦-correctie na 4♣ pass-or-correct",
+      "en": "Responder passes 4♦ correction after 4♣ pass-or-correct",
+      "fr": "Le répondant passe sur la correction à 4♦ après 4♣ passe ou corrige"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder past nadat openaar op 4♣ pass-or-correct zijn dichte ♦-kleur heeft getoond met 4♦.",
+      "en": "Responder passes after opener corrects 4♣ pass-or-correct to 4♦ showing a solid ♦ suit.",
+      "fr": "Le répondant passe après que l'ouvreur a corrigé 4♣ en 4♦ pour montrer sa longue à ♦."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS-4C-PAS-(4R|4D)-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_REBID_4H_SHORT",
+    "naam": {
+      "nl": "Openaar biedt 4♥ na 4♦-vraag (singleton of renonce ♥)",
+      "en": "Opener bids 4♥ after 4♦ ask (singleton or void in ♥)",
+      "fr": "L'ouvreur annonce 4♥ sur le relais 4♦ (singleton ou chicane à ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na partners 4♦-controlevraag toont openaar met 4♥ kortheid (singleton of renonce) in ♥.",
+      "en": "After partner's 4♦ ask, opener bids 4♥ to show shortness (singleton or void) in ♥.",
+      "fr": "Sur le relais 4♦ du partenaire, l'ouvreur annonce 4♥ pour montrer une courte (singleton ou chicane) à ♥."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS-(4R|4D)-PAS$",
+      "kleurLengte": {
+        "harten": { "max": 1 }
+      }
+    },
+    "bod": "4H",
+    "forcingStatus": "forcing-1-ronde",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_REBID_4S_SHORT",
+    "naam": {
+      "nl": "Openaar biedt 4♠ na 4♦-vraag (singleton of renonce ♠)",
+      "en": "Opener bids 4♠ after 4♦ ask (singleton or void in ♠)",
+      "fr": "L'ouvreur annonce 4♠ sur le relais 4♦ (singleton ou chicane à ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na partners 4♦-controlevraag toont openaar met 4♠ kortheid (singleton of renonce) in ♠.",
+      "en": "After partner's 4♦ ask, opener bids 4♠ to show shortness (singleton or void) in ♠.",
+      "fr": "Sur le relais 4♦ du partenaire, l'ouvreur annonce 4♠ pour montrer une courte (singleton ou chicane) à ♠."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS-(4R|4D)-PAS$",
+      "kleurLengte": {
+        "schoppen": { "max": 1 },
+        "harten": { "min": 2 }
+      }
+    },
+    "bod": "4S",
+    "forcingStatus": "forcing-1-ronde",
+    "alert": true,
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_REBID_5C",
+    "naam": {
+      "nl": "Openaar biedt 5♣ na 4♦-vraag (7/8-kaart ♣ zonder hoge kortheid)",
+      "en": "Opener bids 5♣ after 4♦ ask (7/8-card ♣ without major shortness)",
+      "fr": "L'ouvreur annonce 5♣ sur le relais 4♦ (7/8 cartes à ♣ sans courte majeure)"
+    },
+    "beschrijving": {
+      "nl": "Na partners 4♦-controlevraag heeft openaar geen singleton/renonce in een hoge kleur en sluit af in de eigen ♣-kleur op 5-niveau.",
+      "en": "After partner's 4♦ ask, opener has no major-suit singleton/void and signs off in own ♣ suit at the 5-level.",
+      "fr": "Sur le relais 4♦ du partenaire, l'ouvreur n'a pas de courte majeure et conclut à 5♣ dans sa mineure."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS-(4R|4D)-PAS$",
+      "kleurLengte": {
+        "klaveren": { "min": 7 }
+      }
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "GAMBLING_3NT_REBID_5D",
+    "naam": {
+      "nl": "Openaar biedt 5♦ na 4♦-vraag (7/8-kaart ♦ zonder hoge kortheid)",
+      "en": "Opener bids 5♦ after 4♦ ask (7/8-card ♦ without major shortness)",
+      "fr": "L'ouvreur annonce 5♦ sur le relais 4♦ (7/8 cartes à ♦ sans courte majeure)"
+    },
+    "beschrijving": {
+      "nl": "Na partners 4♦-controlevraag heeft openaar geen singleton/renonce in een hoge kleur en sluit af in de eigen ♦-kleur op 5-niveau.",
+      "en": "After partner's 4♦ ask, opener has no major-suit singleton/void and signs off in own ♦ suit at the 5-level.",
+      "fr": "Sur le relais 4♦ du partenaire, l'ouvreur n'a pas de courte majeure et conclut à 5♦ dans sa mineure."
+    },
+    "familieId": "gambling-3sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*3SA-PAS-(4R|4D)-PAS$",
+      "kleurLengte": {
+        "ruiten": { "min": 7 }
+      }
+    },
+    "bod": "5R",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]
