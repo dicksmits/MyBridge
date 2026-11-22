@@ -10,7 +10,7 @@ import {
   type FinalContract,
 } from '../../types/bidding';
 import type { Dealer, Vulnerability } from '../../types/dealer';
-import { Kleur as CardsKleur, type Card, type Deal } from '../../types/cards';
+import { Kleur as CardsKleur, Rang as CardsRang, type Card, type Deal } from '../../types/cards';
 import type { Kaart as PlayKaart, Kleur as PlayKleur, Rang as PlayRang } from '../../types/play';
 import {
   isContractCompleted,
@@ -22,7 +22,7 @@ import { GameTable as EngineGameTable, type SlagVoltooid } from '../../engine/ta
 import { MensSpeler } from '../../engine/players/humanPlayer';
 import { RobotSpeler } from '../../engine/players/robotPlayer';
 import type { SpelerInterface } from '../../engine/players/player';
-import { sorteerKaarten } from '../bridgeConstants';
+import { sorteerKaarten, KLEUR_SYMBOLEN } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { PlayTable, SpelKwetsbaarheidBadge } from './PlayTable';
@@ -140,6 +140,7 @@ export interface GameTableProps {
     contract?: string;
     declarer?: 'N' | 'S' | 'E' | 'W';
     tricks?: number;
+    openingLead?: string;
   }) => void;
   onTerugNaarToernooi?: () => void;
   isToernooiModus?: boolean;
@@ -1913,11 +1914,29 @@ export function GameTable({
         ? (effectiefContract.declarer[0].toUpperCase() as 'N' | 'S' | 'E' | 'W')
         : undefined;
 
+      const eersteKaart = voltooideSlagenRef.current[0]?.kaarten[0]?.kaart;
+      const openingLead = eersteKaart
+        ? `${KLEUR_SYMBOLEN[eersteKaart.kleur]}${
+            eersteKaart.rang === CardsRang.Tien
+              ? '10'
+              : eersteKaart.rang === CardsRang.Aas
+                ? 'A'
+                : eersteKaart.rang === CardsRang.Heer
+                  ? 'H'
+                  : eersteKaart.rang === CardsRang.Vrouw
+                    ? 'V'
+                    : eersteKaart.rang === CardsRang.Boer
+                      ? 'B'
+                      : eersteKaart.rang
+          }`
+        : undefined;
+
       onSpelVoltooid?.({
         scoreNs: scoreNsWaarde,
         contract: veilingStatus.contractString,
         declarer: declarerLetter,
         tricks: slagenVoorLeider,
+        openingLead,
       });
 
       const geverIdx = SPELERS_NL.indexOf(gever);

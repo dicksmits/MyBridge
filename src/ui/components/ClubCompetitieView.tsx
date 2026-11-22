@@ -1,0 +1,1182 @@
+import { useState, useMemo, useRef, type ReactElement, type ChangeEvent } from 'react';
+import {
+  Trophy,
+  Sliders,
+  Download,
+  Upload,
+  PlayCircle,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  CheckCircle2,
+  Lock,
+  Sparkles,
+  Users,
+  Eye,
+} from 'lucide-react';
+import {
+  type ClubCompetitieConfig,
+  type ClubCompetitieState,
+  type LijnLetter,
+  type AantalLijnenOptie,
+  type ZittingenPerRondeOptie,
+  type SpellenPerZittingOptie,
+  type PromotieDegradatieOptie,
+  laadClubCompetitieState,
+  maakNieuwClubSeizoen,
+  slaClubCompetitieStateOp,
+  startVolgendeClubZitting,
+  promoveerEnStartVolgendeRonde,
+  berekenLijnStand,
+  berekenPromotieDegradatieOverzicht,
+  bepaalEersteOngespeeldBordIndex,
+  exporteerClubCompetitieJson,
+  importeerClubCompetitieJson,
+  clubBordNaarHistoricalBoard,
+} from '../../engine/tournament/clubChampionship';
+import {
+  formatSpelerLijnTekst,
+  formatSpelerPaarTekst,
+} from '../../engine/tournament/multiplexClubRotation';
+import {
+  formatRrsContractVoorTaal,
+  type HistoricalBoard,
+} from '../../engine/tournament/historicalTournament';
+import { useTranslation } from '../../i18n';
+import { formatHonneur } from '../../i18n/bridgeFormat';
+
+const CLUB_TEKSTEN = {
+  nl: {
+    titel: 'Clubcompetitie',
+    rondeLabel: (r: number) => `Competitieronde ${r}`,
+    lijnLabel: (l: LijnLetter) => `${l}-lijn`,
+    zittingVoortgang: (z: number, totZ: number, b: number, totB: number) =>
+      `Zitting ${z} / ${totZ} · Spel ${b} / ${totB}`,
+    positieSamenvatting: (rang: number, pct: string) => `#${rang} van 12 · ${pct}%`,
+    nieuwSeizoenBtn: 'Nieuw Seizoen instellen',
+    exportBtn: 'Exporteer Stand (.json)',
+    importBtn: 'Importeer Stand',
+    seizoenConfigTitel: 'Nieuw Clubcompetitie-seizoen instellen',
+    aantalLijnenLabel: 'Aantal lijnen (12 paren per lijn):',
+    lijnenOptieTekst: (n: number, startLijn: string) =>
+      `${n} lijnen (A t/m ${startLijn} · start in ${startLijn}-lijn)`,
+    zittingenPerRondeLabel: 'Zittingen per competitieronde:',
+    zittingenUnit: 'zittingen',
+    spellenPerZittingLabel: 'Spellen per zitting (ronden van 4):',
+    spellenUnit: 'spellen',
+    promotiePlekkenLabel: 'Promotie-/degradatieplekken per lijn:',
+    parenUnit: 'paren',
+    startNieuwSeizoenBtn: 'Start Nieuw Seizoen',
+    annulerenBtn: 'Annuleren',
+    bordPrefix: 'Bord',
+    vorigBord: 'Vorig bord',
+    volgendBord: 'Volgend bord',
+    gespeeld: 'Gespeeld',
+    open: 'Open',
+    speelAanSpeeltafel: 'Speel aan Speeltafel',
+    naspelenAnalysetafel: 'Naspelen in Analysetafel',
+    tegenstanderLabel: 'Tegen:',
+    jouwResultaatLabel: 'Jouw resultaat:',
+    ddsParLabel: 'DDS Par:',
+    frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
+      `Frequentiestaat van de 6 tafels (${lijn}-lijn · Bord ${bord})`,
+    afgeschermdTitel: 'Frequentiestaat van de 6 tafels afgeschermd',
+    afgeschermdUitleg:
+      'Speel dit bord eerst aan de Speeltafel om de resultaten en systeemkaarten van de alle 6 tafels in jouw lijn te ontgrendelen.',
+    kolomTafel: 'Tafel',
+    kolomNzPaar: 'NZ-Paar & Systeem',
+    kolomOwPaar: 'OW-Paar & Systeem',
+    kolomContract: 'Contract',
+    kolomLeider: 'Leider',
+    kolomUitkomst: 'Uitkomst',
+    kolomSlagen: 'Slagen',
+    kolomScoreNs: 'Score NZ',
+    kolomPctNs: '% NZ',
+    kolomPctOw: '% OW',
+    jijEnPartner: 'Jij & Partner',
+    standenTitel: 'Standenoverzicht per Lijn',
+    kolomRang: '#',
+    kolomPaar: 'Paar',
+    kolomSysteem: 'Systeemkaart',
+    kolomGemiddelde: 'Gemiddelde %',
+    zonePromotie: 'Promotie',
+    zoneDegradatie: 'Degradatie',
+    zoneHandhaving: 'Handhaving',
+    zittingVoltooidTitel: (z: number, totZ: number) =>
+      `Zitting ${z} van ${totZ} voltooid!`,
+    startVolgendeZittingBtn: (volgendeZ: number, totZ: number) =>
+      `Start volgende zitting (Zitting ${volgendeZ} / ${totZ})`,
+    rondeVoltooidTitel: (r: number) =>
+      `Afronding Competitieronde ${r} — Promotie & Degradatie`,
+    spelerPromotieTekst: (oud: LijnLetter, nieuw: LijnLetter, rang: number, pct: string) =>
+      `Gefeliciteerd! Met plaats #${rang} (${pct}%) in de ${oud}-lijn promoveer je naar de ${nieuw}-lijn!`,
+    spelerDegradatieTekst: (oud: LijnLetter, nieuw: LijnLetter, rang: number, pct: string) =>
+      `Met plaats #${rang} (${pct}%) in de ${oud}-lijn degradeer je naar de ${nieuw}-lijn.`,
+    spelerHandhavingTekst: (lijn: LijnLetter, rang: number, pct: string) =>
+      `Met plaats #${rang} (${pct}%) handhaaf je je in de ${lijn}-lijn.`,
+    promoveertNaar: (lijn: LijnLetter) => `Promoveert uit ${lijn}-lijn`,
+    degradeertUit: (lijn: LijnLetter) => `Degradeert uit ${lijn}-lijn`,
+    geenPromotieHoogste: 'Hoogste lijn (geen promotie)',
+    geenDegradatieLaagste: 'Laagste lijn (geen degradatie)',
+    startVolgendeRondeBtn: 'Start volgende competitieronde',
+    importSucces: 'Clubcompetitie-stand succesvol geïmporteerd en opgeslagen.',
+    importFout: 'Kon het JSON-bestand niet importeren.',
+    historieTitel: 'Eerdere Competitieronden',
+    windMap: { N: 'N', E: 'O', S: 'Z', W: 'W' } as const,
+    geverLabel: 'Gever:',
+    kwetsbaarMap: {
+      None: 'Niemand',
+      NS: 'NZ',
+      EW: 'OW',
+      All: 'Allen',
+    } as const,
+  },
+  en: {
+    titel: 'Club Championship',
+    rondeLabel: (r: number) => `Championship Round ${r}`,
+    lijnLabel: (l: LijnLetter) => `Division ${l}`,
+    zittingVoortgang: (z: number, totZ: number, b: number, totB: number) =>
+      `Session ${z} / ${totZ} · Board ${b} / ${totB}`,
+    positieSamenvatting: (rang: number, pct: string) => `#${rang} of 12 · ${pct}%`,
+    nieuwSeizoenBtn: 'Configure New Season',
+    exportBtn: 'Export Standings (.json)',
+    importBtn: 'Import Standings',
+    seizoenConfigTitel: 'Configure New Club Championship Season',
+    aantalLijnenLabel: 'Number of divisions (12 pairs per division):',
+    lijnenOptieTekst: (n: number, startLijn: string) =>
+      `${n} divisions (A to ${startLijn} · start in Division ${startLijn})`,
+    zittingenPerRondeLabel: 'Sessions per championship round:',
+    zittingenUnit: 'sessions',
+    spellenPerZittingLabel: 'Boards per session (rounds of 4):',
+    spellenUnit: 'boards',
+    promotiePlekkenLabel: 'Promotion/relegation spots per division:',
+    parenUnit: 'pairs',
+    startNieuwSeizoenBtn: 'Start New Season',
+    annulerenBtn: 'Cancel',
+    bordPrefix: 'Board',
+    vorigBord: 'Previous board',
+    volgendBord: 'Next board',
+    gespeeld: 'Played',
+    open: 'Open',
+    speelAanSpeeltafel: 'Play at Table',
+    naspelenAnalysetafel: 'Replay at Analysis Table',
+    tegenstanderLabel: 'Vs:',
+    jouwResultaatLabel: 'Your result:',
+    ddsParLabel: 'DDS Par:',
+    frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
+      `Frequency Sheet of the 6 Tables (Division ${lijn} · Board ${bord})`,
+    afgeschermdTitel: '6-Table Frequency Sheet Locked',
+    afgeschermdUitleg:
+      'Play this board at the Play Table first to unlock the results and system cards of all 6 tables in your division.',
+    kolomTafel: 'Table',
+    kolomNzPaar: 'NS Pair & System',
+    kolomOwPaar: 'EW Pair & System',
+    kolomContract: 'Contract',
+    kolomLeider: 'Decl.',
+    kolomUitkomst: 'Lead',
+    kolomSlagen: 'Tricks',
+    kolomScoreNs: 'Score NS',
+    kolomPctNs: '% NS',
+    kolomPctOw: '% EW',
+    jijEnPartner: 'You & Partner',
+    standenTitel: 'Division Standings',
+    kolomRang: '#',
+    kolomPaar: 'Pair',
+    kolomSysteem: 'System Card',
+    kolomGemiddelde: 'Average %',
+    zonePromotie: 'Promotion',
+    zoneDegradatie: 'Relegation',
+    zoneHandhaving: 'Stay',
+    zittingVoltooidTitel: (z: number, totZ: number) =>
+      `Session ${z} of ${totZ} completed!`,
+    startVolgendeZittingBtn: (volgendeZ: number, totZ: number) =>
+      `Start next session (Session ${volgendeZ} / ${totZ})`,
+    rondeVoltooidTitel: (r: number) =>
+      `Championship Round ${r} Complete — Promotion & Relegation`,
+    spelerPromotieTekst: (oud: LijnLetter, nieuw: LijnLetter, rang: number, pct: string) =>
+      `Congratulations! Finishing #${rang} (${pct}%) in Division ${oud} promotes you to Division ${nieuw}!`,
+    spelerDegradatieTekst: (oud: LijnLetter, nieuw: LijnLetter, rang: number, pct: string) =>
+      `Finishing #${rang} (${pct}%) in Division ${oud} relegates you to Division ${nieuw}.`,
+    spelerHandhavingTekst: (lijn: LijnLetter, rang: number, pct: string) =>
+      `Finishing #${rang} (${pct}%) keeps you in Division ${lijn}.`,
+    promoveertNaar: (lijn: LijnLetter) => `Promoted from Division ${lijn}`,
+    degradeertUit: (lijn: LijnLetter) => `Relegated from Division ${lijn}`,
+    geenPromotieHoogste: 'Top division (no promotion)',
+    geenDegradatieLaagste: 'Lowest division (no relegation)',
+    startVolgendeRondeBtn: 'Start Next Championship Round',
+    importSucces: 'Club championship standings imported and saved.',
+    importFout: 'Could not import JSON file.',
+    historieTitel: 'Previous Championship Rounds',
+    windMap: { N: 'N', E: 'E', S: 'S', W: 'W' } as const,
+    geverLabel: 'Dealer:',
+    kwetsbaarMap: {
+      None: 'None',
+      NS: 'NS',
+      EW: 'EW',
+      All: 'All',
+    } as const,
+  },
+  fr: {
+    titel: 'Championnat de Club',
+    rondeLabel: (r: number) => `Tour de championnat ${r}`,
+    lijnLabel: (l: LijnLetter) => `Division ${l}`,
+    zittingVoortgang: (z: number, totZ: number, b: number, totB: number) =>
+      `Séance ${z} / ${totZ} · Donne ${b} / ${totB}`,
+    positieSamenvatting: (rang: number, pct: string) => `#${rang} sur 12 · ${pct}%`,
+    nieuwSeizoenBtn: 'Configurer une nouvelle saison',
+    exportBtn: 'Exporter le classement (.json)',
+    importBtn: 'Importer le classement',
+    seizoenConfigTitel: 'Configurer une nouvelle saison de Championnat de Club',
+    aantalLijnenLabel: 'Nombre de divisions (12 paires par division) :',
+    lijnenOptieTekst: (n: number, startLijn: string) =>
+      `${n} divisions (A à ${startLijn} · départ en Division ${startLijn})`,
+    zittingenPerRondeLabel: 'Séances par tour de championnat :',
+    zittingenUnit: 'séances',
+    spellenPerZittingLabel: 'Donnes par séance (tours de 4) :',
+    spellenUnit: 'donnes',
+    promotiePlekkenLabel: 'Places de promotion/relégation par division :',
+    parenUnit: 'paires',
+    startNieuwSeizoenBtn: 'Démarrer la nouvelle saison',
+    annulerenBtn: 'Annuler',
+    bordPrefix: 'Donne',
+    vorigBord: 'Donne précédente',
+    volgendBord: 'Donne suivante',
+    gespeeld: 'Jouée',
+    open: 'Ouverte',
+    speelAanSpeeltafel: 'Jouer à la table',
+    naspelenAnalysetafel: 'Rejouer sur la table d’analyse',
+    tegenstanderLabel: 'Contre :',
+    jouwResultaatLabel: 'Votre résultat :',
+    ddsParLabel: 'Par DDS :',
+    frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
+      `Feuille de fréquences des 6 tables (Division ${lijn} · Donne ${bord})`,
+    afgeschermdTitel: 'Feuille de fréquences des 6 tables masquée',
+    afgeschermdUitleg:
+      'Jouez d’abord cette donne à la table de jeu pour déverrouiller les résultats et feuilles de conventions des 6 tables de votre division.',
+    kolomTafel: 'Table',
+    kolomNzPaar: 'Paire NS & Système',
+    kolomOwPaar: 'Paire EO & Système',
+    kolomContract: 'Contrat',
+    kolomLeider: 'Décl.',
+    kolomUitkomst: 'Entame',
+    kolomSlagen: 'Levées',
+    kolomScoreNs: 'Score NS',
+    kolomPctNs: '% NS',
+    kolomPctOw: '% EO',
+    jijEnPartner: 'Vous & Partenaire',
+    standenTitel: 'Classement par Division',
+    kolomRang: '#',
+    kolomPaar: 'Paire',
+    kolomSysteem: 'Feuille de système',
+    kolomGemiddelde: 'Moyenne %',
+    zonePromotie: 'Promotion',
+    zoneDegradatie: 'Relégation',
+    zoneHandhaving: 'Maintien',
+    zittingVoltooidTitel: (z: number, totZ: number) =>
+      `Séance ${z} sur ${totZ} terminée !`,
+    startVolgendeZittingBtn: (volgendeZ: number, totZ: number) =>
+      `Démarrer la séance suivante (Séance ${volgendeZ} / ${totZ})`,
+    rondeVoltooidTitel: (r: number) =>
+      `Fin du Tour de championnat ${r} — Promotion & Relégation`,
+    spelerPromotieTekst: (oud: LijnLetter, nieuw: LijnLetter, rang: number, pct: string) =>
+      `Félicitations ! Avec la place #${rang} (${pct}%) en Division ${oud}, vous montez en Division ${nieuw} !`,
+    spelerDegradatieTekst: (oud: LijnLetter, nieuw: LijnLetter, rang: number, pct: string) =>
+      `Avec la place #${rang} (${pct}%) en Division ${oud}, vous descendez en Division ${nieuw}.`,
+    spelerHandhavingTekst: (lijn: LijnLetter, rang: number, pct: string) =>
+      `Avec la place #${rang} (${pct}%), vous vous maintenez en Division ${lijn}.`,
+    promoveertNaar: (lijn: LijnLetter) => `Promus de la Division ${lijn}`,
+    degradeertUit: (lijn: LijnLetter) => `Relégués de la Division ${lijn}`,
+    geenPromotieHoogste: 'Division supérieure (pas de promotion)',
+    geenDegradatieLaagste: 'Division inférieure (pas de relégation)',
+    startVolgendeRondeBtn: 'Démarrer le tour de championnat suivant',
+    importSucces: 'Classement du championnat de club importé et sauvegardé.',
+    importFout: 'Impossible d’importer le fichier JSON.',
+    historieTitel: 'Tours de championnat précédents',
+    windMap: { N: 'N', E: 'E', S: 'S', W: 'O' } as const,
+    geverLabel: 'Donneur :',
+    kwetsbaarMap: {
+      None: 'Personne',
+      NS: 'NS',
+      EW: 'EO',
+      All: 'Tous',
+    } as const,
+  },
+} as const;
+
+function formatLeadVoorTaal(lead: string | null | undefined, taal: 'nl' | 'en' | 'fr'): string {
+  if (!lead) return '—';
+  const sym = lead.slice(0, 1);
+  const rangDeel = lead.slice(1);
+  if (rangDeel === '10') return `${sym}10`;
+  const rEn =
+    rangDeel === 'H'
+      ? 'K'
+      : rangDeel === 'V'
+        ? 'Q'
+        : rangDeel === 'B'
+          ? 'J'
+          : rangDeel;
+  return `${sym}${formatHonneur(rEn, taal)}`;
+}
+
+export interface ClubCompetitieViewProps {
+  clubState?: ClubCompetitieState;
+  onClubStateChange?: (state: ClubCompetitieState) => void;
+  initialBordIndex?: number;
+  onSpeelClubBordAanTafel?: (
+    board: HistoricalBoard,
+    clubContext: {
+      boardNumber: number;
+      spelerPaarNummer: number;
+      spelerPositieNl: 'Zuid' | 'West';
+      toernooiTitel: string;
+    }
+  ) => void;
+  onReplayClubBordInAnalysetafel?: (board: HistoricalBoard, boardIndex?: number) => void;
+}
+
+export function ClubCompetitieView({
+  clubState: externalState,
+  onClubStateChange,
+  initialBordIndex,
+  onSpeelClubBordAanTafel,
+  onReplayClubBordInAnalysetafel,
+}: ClubCompetitieViewProps = {}): ReactElement {
+  const { taal } = useTranslation();
+  const txt = CLUB_TEKSTEN[taal] ?? CLUB_TEKSTEN.nl;
+
+  const [internalState, setInternalState] = useState<ClubCompetitieState>(() =>
+    laadClubCompetitieState()
+  );
+  const state = externalState ?? internalState;
+
+  const updateState = (next: ClubCompetitieState) => {
+    setInternalState(next);
+    slaClubCompetitieStateOp(next);
+    onClubStateChange?.(next);
+  };
+
+  const [actieveBordIndex, setActieveBordIndex] = useState<number>(() =>
+    initialBordIndex !== undefined
+      ? initialBordIndex
+      : bepaalEersteOngespeeldBordIndex(state)
+  );
+  const [actieveStandLijn, setActieveStandLijn] = useState<LijnLetter>(state.spelerLijn);
+  const [toonSeizoenConfig, setToonSeizoenConfig] = useState<boolean>(false);
+  const [configDraft, setConfigDraft] = useState<ClubCompetitieConfig>(state.config);
+  const [statusMelding, setStatusMelding] = useState<string | null>(null);
+  const [foutMelding, setFoutMelding] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const veiligeBordIndex = Math.max(
+    0,
+    Math.min(state.huidigeZitting.borden.length - 1, actieveBordIndex)
+  );
+  const actiefBord = state.huidigeZitting.borden[veiligeBordIndex] ?? state.huidigeZitting.borden[0];
+
+  const spelerLijnStand = useMemo(
+    () => berekenLijnStand(state, state.spelerLijn),
+    [state]
+  );
+  const spelerRij = useMemo(
+    () => spelerLijnStand.find((r) => r.isSpeler) ?? spelerLijnStand[0],
+    [spelerLijnStand]
+  );
+
+  const gekozenLijn = state.actieveLijnen.includes(actieveStandLijn)
+    ? actieveStandLijn
+    : state.spelerLijn;
+  const gekozenLijnStand = useMemo(
+    () => berekenLijnStand(state, gekozenLijn),
+    [state, gekozenLijn]
+  );
+
+  const promotieOverzicht = useMemo(
+    () => (state.isRondeVoltooid ? berekenPromotieDegradatieOverzicht(state) : null),
+    [state]
+  );
+
+  const formatPct = (val: number | null | undefined): string => {
+    if (val === null || val === undefined) return '—';
+    const str = val.toFixed(1);
+    return taal === 'en' ? str : str.replace('.', ',');
+  };
+
+  const formatPaarNaam = (naam: string, isSpeler: boolean): string =>
+    isSpeler ? txt.jijEnPartner : naam;
+
+  const handleStartNieuwSeizoen = () => {
+    const nieuw = maakNieuwClubSeizoen(configDraft);
+    updateState(nieuw);
+    setActieveStandLijn(nieuw.spelerLijn);
+    setActieveBordIndex(0);
+    setToonSeizoenConfig(false);
+    setFoutMelding(null);
+  };
+
+  const handleExportJson = () => {
+    const json = exporteerClubCompetitieJson(state);
+    if (typeof window !== 'undefined' && typeof Blob !== 'undefined') {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mybridge-clubcompetitie-ronde-${state.competitieRonde}-zitting-${state.huidigeZitting.zittingNummer}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const handleImportBestand = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setFoutMelding(null);
+    setStatusMelding(null);
+    try {
+      const tekst = await file.text();
+      const hersteld = importeerClubCompetitieJson(tekst);
+      updateState(hersteld);
+      setActieveStandLijn(hersteld.spelerLijn);
+      setActieveBordIndex(bepaalEersteOngespeeldBordIndex(hersteld));
+      setStatusMelding(txt.importSucces);
+    } catch (err) {
+      setFoutMelding(err instanceof Error ? err.message : txt.importFout);
+    }
+  };
+
+  const handleStartVolgendeZitting = () => {
+    const volgende = startVolgendeClubZitting(state);
+    updateState(volgende);
+    setActieveBordIndex(0);
+  };
+
+  const handleStartVolgendeRonde = () => {
+    const volgende = promoveerEnStartVolgendeRonde(state);
+    updateState(volgende);
+    setActieveStandLijn(volgende.spelerLijn);
+    setActieveBordIndex(0);
+  };
+
+  const handleSpeelBordAanTafel = () => {
+    const histBoard = clubBordNaarHistoricalBoard(state, actiefBord.boardNumber);
+    onSpeelClubBordAanTafel?.(histBoard, {
+      boardNumber: actiefBord.boardNumber,
+      spelerPaarNummer: state.spelerPaarNummer,
+      spelerPositieNl: actiefBord.spelerPositieNl,
+      toernooiTitel: `${txt.titel} · ${txt.lijnLabel(state.spelerLijn)}`,
+    });
+  };
+
+  const handleNaspelenInAnalysetafel = () => {
+    const histBoard = clubBordNaarHistoricalBoard(state, actiefBord.boardNumber);
+    onReplayClubBordInAnalysetafel?.(histBoard, veiligeBordIndex);
+  };
+
+  const tafelsVoorActiefBord =
+    actiefBord.tafelResultatenPerLijn[state.spelerLijn] ?? [];
+
+  return (
+    <div data-testid="clubcompetitie-view" className="space-y-4">
+      {/* 1. Compacte Competitie-header */}
+      <div
+        data-testid="clubcompetitie-header"
+        className="px-4 py-3 bg-slate-900 text-white rounded-xl border border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-1.5 font-bold text-sm text-emerald-400">
+            <Trophy className="w-4 h-4 shrink-0" />
+            <span>{txt.titel}</span>
+          </div>
+          <span className="text-slate-600">·</span>
+          <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
+            {txt.rondeLabel(state.competitieRonde)}
+          </span>
+          <span
+            data-testid="club-actieve-lijn-badge"
+            className="px-2.5 py-0.5 rounded-md bg-emerald-700/90 text-white text-xs font-bold"
+          >
+            {txt.lijnLabel(state.spelerLijn)}
+          </span>
+          <span className="px-2 py-0.5 rounded-md bg-indigo-950/80 border border-indigo-700/60 text-indigo-200 text-xs font-bold">
+            {formatSpelerPaarTekst(state.spelerPaarNummer, taal)}
+          </span>
+          <span className="text-xs text-slate-300 font-medium">
+            {txt.zittingVoortgang(
+              state.huidigeZitting.zittingNummer,
+              state.config.zittingenPerRonde,
+              actiefBord.boardNumber,
+              state.config.spellenPerZitting
+            )}
+          </span>
+          <span className="px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
+            {txt.positieSamenvatting(
+              spelerRij?.rang ?? 1,
+              formatPct(spelerRij?.gemiddeldePercentage ?? 50)
+            )}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="club-nieuw-seizoen-btn"
+            onClick={() => {
+              setConfigDraft(state.config);
+              setToonSeizoenConfig((prev) => !prev);
+            }}
+            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Sliders className="w-3.5 h-3.5 text-emerald-400" />
+            <span>{txt.nieuwSeizoenBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="club-export-json-btn"
+            onClick={handleExportJson}
+            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-sky-400" />
+            <span>{txt.exportBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="club-import-json-btn"
+            onClick={() => fileInputRef.current?.click()}
+            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5 text-amber-400" />
+            <span>{txt.importBtn}</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportBestand}
+            className="hidden"
+          />
+        </div>
+      </div>
+
+      {statusMelding && (
+        <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 flex items-center justify-between">
+          <span>{statusMelding}</span>
+          <button
+            type="button"
+            onClick={() => setStatusMelding(null)}
+            className="font-bold px-2 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {foutMelding && (
+        <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-xs text-red-900 dark:text-red-200 flex items-center justify-between">
+          <span>{foutMelding}</span>
+          <button
+            type="button"
+            onClick={() => setFoutMelding(null)}
+            className="font-bold px-2 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Instelpaneel voor Nieuw Seizoen */}
+      {toonSeizoenConfig && (
+        <div
+          data-testid="club-seizoen-config-paneel"
+          className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs space-y-3"
+        >
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-emerald-600" />
+              <span>{txt.seizoenConfigTitel}</span>
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <label className="space-y-1 block">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">
+                {txt.aantalLijnenLabel}
+              </span>
+              <select
+                data-testid="club-config-aantal-lijnen"
+                value={configDraft.aantalLijnen}
+                onChange={(e) =>
+                  setConfigDraft((prev) => ({
+                    ...prev,
+                    aantalLijnen: Number(e.target.value) as AantalLijnenOptie,
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold"
+              >
+                <option value={3}>{txt.lijnenOptieTekst(3, 'C')}</option>
+                <option value={4}>{txt.lijnenOptieTekst(4, 'D')}</option>
+                <option value={5}>{txt.lijnenOptieTekst(5, 'E')}</option>
+              </select>
+            </label>
+
+            <label className="space-y-1 block">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">
+                {txt.zittingenPerRondeLabel}
+              </span>
+              <select
+                data-testid="club-config-zittingen"
+                value={configDraft.zittingenPerRonde}
+                onChange={(e) =>
+                  setConfigDraft((prev) => ({
+                    ...prev,
+                    zittingenPerRonde: Number(e.target.value) as ZittingenPerRondeOptie,
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold"
+              >
+                {([2, 3, 4, 5, 6] as const).map((z) => (
+                  <option key={z} value={z}>
+                    {z} {txt.zittingenUnit}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="space-y-1 block">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">
+                {txt.spellenPerZittingLabel}
+              </span>
+              <select
+                data-testid="club-config-spellen"
+                value={configDraft.spellenPerZitting}
+                onChange={(e) =>
+                  setConfigDraft((prev) => ({
+                    ...prev,
+                    spellenPerZitting: Number(e.target.value) as SpellenPerZittingOptie,
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold"
+              >
+                {([4, 8, 12, 16, 20, 24] as const).map((s) => (
+                  <option key={s} value={s}>
+                    {s} {txt.spellenUnit}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="space-y-1 block">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">
+                {txt.promotiePlekkenLabel}
+              </span>
+              <select
+                data-testid="club-config-promotie-plekken"
+                value={configDraft.promotieDegradatiePlekken}
+                onChange={(e) =>
+                  setConfigDraft((prev) => ({
+                    ...prev,
+                    promotieDegradatiePlekken: Number(
+                      e.target.value
+                    ) as PromotieDegradatieOptie,
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold"
+              >
+                {([2, 3, 4] as const).map((p) => (
+                  <option key={p} value={p}>
+                    {p} {txt.parenUnit}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setToonSeizoenConfig(false)}
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              {txt.annulerenBtn}
+            </button>
+            <button
+              type="button"
+              data-testid="club-bevestig-nieuw-seizoen-btn"
+              onClick={handleStartNieuwSeizoen}
+              className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
+            >
+              {txt.startNieuwSeizoenBtn}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 4. Afronding Competitieronde & Promotie/Degradatie-overzicht */}
+      {state.isRondeVoltooid && promotieOverzicht && (
+        <div
+          data-testid="club-promotie-degradatie-overzicht"
+          className="p-4 bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 text-white rounded-xl border border-emerald-700/60 shadow-sm space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-bold text-emerald-300">
+                <Sparkles className="w-4 h-4" />
+                <span>{txt.rondeVoltooidTitel(state.competitieRonde)}</span>
+              </div>
+              <p className="text-xs text-slate-200 font-medium">
+                {promotieOverzicht.spelerMutatie === 'promotie'
+                  ? txt.spelerPromotieTekst(
+                      promotieOverzicht.spelerHuidigeLijn,
+                      promotieOverzicht.nieuweSpelerLijn,
+                      promotieOverzicht.spelerEindRang,
+                      formatPct(promotieOverzicht.spelerGemiddeldePct)
+                    )
+                  : promotieOverzicht.spelerMutatie === 'degradatie'
+                    ? txt.spelerDegradatieTekst(
+                        promotieOverzicht.spelerHuidigeLijn,
+                        promotieOverzicht.nieuweSpelerLijn,
+                        promotieOverzicht.spelerEindRang,
+                        formatPct(promotieOverzicht.spelerGemiddeldePct)
+                      )
+                    : txt.spelerHandhavingTekst(
+                        promotieOverzicht.spelerHuidigeLijn,
+                        promotieOverzicht.spelerEindRang,
+                        formatPct(promotieOverzicht.spelerGemiddeldePct)
+                      )}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              data-testid="club-start-volgende-ronde-btn"
+              onClick={handleStartVolgendeRonde}
+              className="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-colors"
+            >
+              {txt.startVolgendeRondeBtn}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-1">
+            {promotieOverzicht.mutatiesPerLijn.map((mut) => (
+              <div
+                key={mut.lijn}
+                className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-700/80 text-xs space-y-2"
+              >
+                <div className="font-bold text-slate-100 border-b border-slate-800 pb-1">
+                  {txt.lijnLabel(mut.lijn)}
+                </div>
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                    <ArrowUpCircle className="w-3.5 h-3.5" />
+                    <span>{txt.promoveertNaar(mut.lijn)}</span>
+                  </div>
+                  {mut.promovendi.length > 0 ? (
+                    mut.promovendi.map((p) => (
+                      <div
+                        key={p.paarId}
+                        className="text-[11px] text-emerald-200 truncate"
+                      >
+                        #{p.rang} {formatPaarNaam(p.naam, p.isSpeler)} ({formatPct(p.gemiddeldePercentage)}%)
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-[11px] text-slate-400 italic">
+                      {txt.geenPromotieHoogste}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-1 pt-1 border-t border-slate-800/80">
+                  <div className="text-[11px] font-bold text-rose-400 flex items-center gap-1">
+                    <ArrowDownCircle className="w-3.5 h-3.5" />
+                    <span>{txt.degradeertUit(mut.lijn)}</span>
+                  </div>
+                  {mut.degradanten.length > 0 ? (
+                    mut.degradanten.map((p) => (
+                      <div key={p.paarId} className="text-[11px] text-rose-200 truncate">
+                        #{p.rang} {formatPaarNaam(p.naam, p.isSpeler)} ({formatPct(p.gemiddeldePercentage)}%)
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-[11px] text-slate-400 italic">
+                      {txt.geenDegradatieLaagste}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Tussentijdse zitting-voltooid melding wanneer er nog een volgende zitting in deze ronde is */}
+      {state.isZittingVoltooid && !state.isRondeVoltooid && (
+        <div
+          data-testid="club-zitting-voltooid-banner"
+          className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 rounded-xl flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 dark:text-emerald-200">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span>
+              {txt.zittingVoltooidTitel(
+                state.huidigeZitting.zittingNummer,
+                state.config.zittingenPerRonde
+              )}
+            </span>
+          </div>
+          <button
+            type="button"
+            data-testid="club-start-volgende-zitting-btn"
+            onClick={handleStartVolgendeZitting}
+            className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
+          >
+            {txt.startVolgendeZittingBtn(
+              state.huidigeZitting.zittingNummer + 1,
+              state.config.zittingenPerRonde
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* 2. Actieve Zitting & Bord-stepper */}
+      <div
+        data-testid="club-bord-stepper-balk"
+        className="px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-2.5"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="club-bord-prev-btn"
+            disabled={veiligeBordIndex <= 0}
+            onClick={() => setActieveBordIndex((i) => Math.max(0, i - 1))}
+            title={txt.vorigBord}
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <select
+            data-testid="club-bord-select"
+            value={veiligeBordIndex}
+            onChange={(e) => setActieveBordIndex(Number(e.target.value))}
+            className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+          >
+            {state.huidigeZitting.borden.map((b, idx) => {
+              const statusTekst = b.spelerResultaat
+                ? `✓ ${formatPct(b.spelerResultaat.matchpointPct)}%`
+                : txt.open;
+              return (
+                <option key={b.boardNumber} value={idx}>
+                  {txt.bordPrefix} {b.boardNumber} / {state.config.spellenPerZitting} ({statusTekst})
+                </option>
+              );
+            })}
+          </select>
+
+          <button
+            type="button"
+            data-testid="club-bord-next-btn"
+            disabled={veiligeBordIndex >= state.huidigeZitting.borden.length - 1}
+            onClick={() =>
+              setActieveBordIndex((i) =>
+                Math.min(state.huidigeZitting.borden.length - 1, i + 1)
+              )
+            }
+            title={txt.volgendBord}
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          <span
+            data-testid="club-speler-lijn-positie-badge"
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+              actiefBord.spelerLijn === 'EW'
+                ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 border border-amber-300 dark:border-amber-800'
+                : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800'
+            }`}
+          >
+            {formatSpelerLijnTekst(actiefBord.spelerLijn, taal)}
+          </span>
+
+          <span className="text-xs text-slate-600 dark:text-slate-300">
+            {txt.geverLabel} <strong>{txt.windMap[actiefBord.dealer]}</strong> ·{' '}
+            <strong>{txt.kwetsbaarMap[actiefBord.vulnerability]}</strong> ·{' '}
+            {txt.tegenstanderLabel}{' '}
+            <strong>
+              {formatSpelerPaarTekst(actiefBord.tegenstanderPaarNummer, taal)} (
+              {actiefBord.tegenstanderPaarNaam} · {actiefBord.tegenstanderSysteemKaart})
+            </strong>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {actiefBord.spelerResultaat && (
+            <button
+              type="button"
+              data-testid="club-naspelen-analysetafel-btn"
+              onClick={handleNaspelenInAnalysetafel}
+              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{txt.naspelenAnalysetafel}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            data-testid="club-speel-aan-speeltafel-btn"
+            onClick={handleSpeelBordAanTafel}
+            className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <PlayCircle className="w-4 h-4" />
+            <span>{txt.speelAanSpeeltafel}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Frequentiestaat van de 6 tafels in de lijn van de speler */}
+      {actiefBord.spelerResultaat ? (
+        <div
+          data-testid="club-frequentiestaat-6-tafels"
+          className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {txt.frequentiestaatTitel(state.spelerLijn, actiefBord.boardNumber)}
+            </h3>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span>
+                {txt.jouwResultaatLabel}{' '}
+                <strong className="text-emerald-700 dark:text-emerald-400">
+                  {formatRrsContractVoorTaal(actiefBord.spelerResultaat.contract, taal)}
+                </strong>{' '}
+                ({actiefBord.spelerResultaat.scoreNs > 0 ? `+${actiefBord.spelerResultaat.scoreNs}` : actiefBord.spelerResultaat.scoreNs} ·{' '}
+                <strong>{formatPct(actiefBord.spelerResultaat.matchpointPct)}%</strong>)
+              </span>
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-600 dark:text-slate-300">
+                {txt.ddsParLabel}{' '}
+                <strong>
+                  {formatRrsContractVoorTaal(actiefBord.ddsParContractTekst, taal)} (
+                  {actiefBord.ddsParScoreNs > 0 ? `+${actiefBord.ddsParScoreNs}` : actiefBord.ddsParScoreNs})
+                </strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                  <th className="py-1.5 px-2">{txt.kolomTafel}</th>
+                  <th className="py-1.5 px-2">{txt.kolomNzPaar}</th>
+                  <th className="py-1.5 px-2">{txt.kolomOwPaar}</th>
+                  <th className="py-1.5 px-2">{txt.kolomContract}</th>
+                  <th className="py-1.5 px-2">{txt.kolomLeider}</th>
+                  <th className="py-1.5 px-2">{txt.kolomUitkomst}</th>
+                  <th className="py-1.5 px-2">{txt.kolomSlagen}</th>
+                  <th className="py-1.5 px-2 text-right">{txt.kolomScoreNs}</th>
+                  <th className="py-1.5 px-2 text-right">{txt.kolomPctNs}</th>
+                  <th className="py-1.5 px-2 text-right">{txt.kolomPctOw}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tafelsVoorActiefBord.map((tafel) => (
+                  <tr
+                    key={tafel.tafelNummer}
+                    className={`border-b border-slate-100 dark:border-slate-800 ${
+                      tafel.isSpelerTafel
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/40 font-semibold'
+                        : ''
+                    }`}
+                  >
+                    <td className="py-1.5 px-2 font-mono">T{tafel.tafelNummer}</td>
+                    <td className="py-1.5 px-2">
+                      <div>
+                        #{tafel.nsPaarNummer}{' '}
+                        {formatPaarNaam(
+                          tafel.nsPaarNaam,
+                          tafel.nsPaarId === 'speler-paar'
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {tafel.nsSysteemKaart}
+                      </div>
+                    </td>
+                    <td className="py-1.5 px-2">
+                      <div>
+                        #{tafel.ewPaarNummer}{' '}
+                        {formatPaarNaam(
+                          tafel.ewPaarNaam,
+                          tafel.ewPaarId === 'speler-paar'
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {tafel.ewSysteemKaart}
+                      </div>
+                    </td>
+                    <td className="py-1.5 px-2 font-bold">
+                      {formatRrsContractVoorTaal(tafel.contract ?? undefined, taal) || '—'}
+                    </td>
+                    <td className="py-1.5 px-2">
+                      {tafel.declarer ? txt.windMap[tafel.declarer] : '—'}
+                    </td>
+                    <td className="py-1.5 px-2 font-mono">
+                      {formatLeadVoorTaal(tafel.openingLead, taal)}
+                    </td>
+                    <td className="py-1.5 px-2">{tafel.tricksMade ?? '—'}</td>
+                    <td className="py-1.5 px-2 text-right font-mono">
+                      {tafel.scoreNs !== null
+                        ? tafel.scoreNs > 0
+                          ? `+${tafel.scoreNs}`
+                          : tafel.scoreNs
+                        : '—'}
+                    </td>
+                    <td className="py-1.5 px-2 text-right font-mono">
+                      {formatPct(tafel.matchpointPctNs)}%
+                    </td>
+                    <td className="py-1.5 px-2 text-right font-mono">
+                      {formatPct(tafel.matchpointPctEw)}%
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div
+          data-testid="club-frequentiestaat-afgeschermd"
+          className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <Lock className="w-5 h-5 text-slate-400 shrink-0" />
+            <div>
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                {txt.afgeschermdTitel}
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {txt.afgeschermdUitleg}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Standenoverzicht per Lijn (tabs voor alle actieve lijnen A t/m E) */}
+      <div
+        data-testid="club-standen-sectie"
+        className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-emerald-600" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {txt.standenTitel}
+            </h3>
+          </div>
+
+          <div
+            data-testid="club-lijn-tabs"
+            className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg"
+          >
+            {state.actieveLijnen.map((lijn) => (
+              <button
+                key={lijn}
+                type="button"
+                data-testid={`club-lijn-tab-${lijn}`}
+                onClick={() => setActieveStandLijn(lijn)}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                  gekozenLijn === lijn
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {txt.lijnLabel(lijn)}
+                {lijn === state.spelerLijn ? ' ★' : ''}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                <th className="py-1.5 px-2">{txt.kolomRang}</th>
+                <th className="py-1.5 px-2">{txt.kolomPaar}</th>
+                <th className="py-1.5 px-2">{txt.kolomSysteem}</th>
+                {Array.from({ length: state.config.zittingenPerRonde }, (_, i) => (
+                  <th key={i} className="py-1.5 px-2 text-right font-mono">
+                    Z{i + 1}
+                  </th>
+                ))}
+                <th className="py-1.5 px-2 text-right">{txt.kolomGemiddelde}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gekozenLijnStand.map((rij) => {
+                const rijKleur =
+                  rij.zone === 'promotie'
+                    ? 'bg-emerald-50/70 dark:bg-emerald-950/30'
+                    : rij.zone === 'degradatie'
+                      ? 'bg-rose-50/70 dark:bg-rose-950/30'
+                      : '';
+                const spelerRing = rij.isSpeler
+                  ? 'ring-2 ring-inset ring-emerald-600 dark:ring-emerald-400 font-bold'
+                  : '';
+
+                return (
+                  <tr
+                    key={rij.paarId}
+                    data-testid={rij.isSpeler ? 'club-stand-speler-rij' : undefined}
+                    className={`border-b border-slate-100 dark:border-slate-800 ${rijKleur} ${spelerRing}`}
+                  >
+                    <td className="py-1.5 px-2 font-mono">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>{rij.rang}</span>
+                        {rij.zone === 'promotie' && (
+                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-600 text-white">
+                            ↑ {txt.zonePromotie}
+                          </span>
+                        )}
+                        {rij.zone === 'degradatie' && (
+                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-600 text-white">
+                            ↓ {txt.zoneDegradatie}
+                          </span>
+                        )}
+                      </span>
+                    </td>
+                    <td className="py-1.5 px-2">
+                      <span className="text-slate-400 font-mono mr-1.5">
+                        #{rij.paarNummerInLijn}
+                      </span>
+                      <span>{formatPaarNaam(rij.naam, rij.isSpeler)}</span>
+                    </td>
+                    <td className="py-1.5 px-2 text-slate-600 dark:text-slate-300">
+                      {rij.systeemKaart}
+                    </td>
+                    {rij.zittingPercentages.map((zPct, zIdx) => (
+                      <td key={zIdx} className="py-1.5 px-2 text-right font-mono">
+                        {zPct !== null ? `${formatPct(zPct)}%` : '—'}
+                      </td>
+                    ))}
+                    <td className="py-1.5 px-2 text-right font-mono font-bold">
+                      {formatPct(rij.gemiddeldePercentage)}%
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

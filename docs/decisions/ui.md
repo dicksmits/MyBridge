@@ -837,6 +837,12 @@ Status: actief
 Bron: sessie 215
 Besluit: `GameTable` gebruikt `formatClaimToelichting` op opgeslagen claimmeldingen en `BiddingHistory` hergenereert cached analyses wanneer de UI-taal wijzigt.
 Reden: wisselen tussen NL/EN/FR werkt direct reactief op reeds getoonde meldingen en biedgeschiedenis.
+
+### UI-S216-1
+Status: actief
+Bron: sessie 216
+Besluit: Alle UI-teksten, lijnlabels (`X-lijn` / `Division X`), contracten (`SA`/`NT`), windrichtingen (`N/O/Z/W` · `N/E/S/W` · `N/E/S/O`) en uitkomstkaarten worden reactief geformatteerd in NL, EN en FR.
+Reden: voldoet volledig aan Grondregel B16.
 <!-- END GENERATED DECISIONS -->
 
 

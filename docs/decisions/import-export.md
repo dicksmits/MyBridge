@@ -123,5 +123,11 @@ Status: actief
 Bron: sessie 202
 Besluit: De afzonderlijke `.rrs`-laadknop is uit de UI verwijderd ten gunste van één generieke toernooi-importeur.
 Reden: Voorkomt UI-duplicatie en biedt een consistente gebruikerservaring voor alle toernooiformaten (`.rrs`, `.pbn`, `.lin`, etc.).
+
+### IMP-S216-1
+Status: actief
+Bron: sessie 216
+Besluit: Na elk afzonderlijk gespeeld bord wordt de volledige `ClubCompetitieState` direct opgeslagen in `localStorage` (`mybridge_clubcompetitie_v1`), aangevuld met JSON-export en JSON-import.
+Reden: borgt naadloos hervatten tussen speelmomenten en overdraagbaarheid tussen apparaten.
 <!-- END GENERATED DECISIONS -->
 

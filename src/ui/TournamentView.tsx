@@ -20,6 +20,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { TournamentTraining } from './components/TournamentTraining';
+import { ClubCompetitieView } from './components/ClubCompetitieView';
+import type { ClubCompetitieState } from '../engine/tournament/clubChampionship';
 import type { ToernooiTelMethode } from '../engine/butlerScoring';
 import { isViertallenTournament } from '../engine/tournament/teamsImpTournament';
 import {
@@ -50,6 +52,7 @@ import { useTranslation } from '../i18n';
 const TOERNOOI_VIEW_TEKSTEN = {
   nl: {
     modusHistorisch: 'Historische Toernooien',
+    modusClubcompetitie: 'Clubcompetitie',
     modusSimulator: 'Competitie Simulator',
     telmethodeLabel: 'Telmethode:',
     parenPct: 'Paren (%)',
@@ -69,6 +72,7 @@ const TOERNOOI_VIEW_TEKSTEN = {
   },
   en: {
     modusHistorisch: 'Historical Tournaments',
+    modusClubcompetitie: 'Club Championship',
     modusSimulator: 'Competition Simulator',
     telmethodeLabel: 'Scoring:',
     parenPct: 'Pairs (%)',
@@ -88,6 +92,7 @@ const TOERNOOI_VIEW_TEKSTEN = {
   },
   fr: {
     modusHistorisch: 'Tournois historiques',
+    modusClubcompetitie: 'Championnat de Club',
     modusSimulator: 'Simulateur de compétition',
     telmethodeLabel: 'Calcul :',
     parenPct: 'Paires (%)',
@@ -128,7 +133,19 @@ export function bepaalActiefToernooi({
 export interface TournamentViewProps {
   tournament?: HistoricalTournament;
   initialBoardCount?: number;
-  initialSubTab?: 'training' | 'simulator';
+  initialSubTab?: 'training' | 'simulator' | 'clubcompetitie';
+  onSubTabChange?: (subTab: 'training' | 'simulator' | 'clubcompetitie') => void;
+  clubState?: ClubCompetitieState;
+  onClubStateChange?: (state: ClubCompetitieState) => void;
+  onSpeelClubBordAanTafel?: (
+    board: HistoricalBoard,
+    clubContext: {
+      boardNumber: number;
+      spelerPaarNummer: number;
+      spelerPositieNl: 'Zuid' | 'West';
+      toernooiTitel: string;
+    }
+  ) => void;
   importedLoopschema?: LoopschemaData | null;
   initialSelectedPaar?: number;
   onImportLoopschema?: (schema: LoopschemaData) => void;
@@ -147,6 +164,10 @@ export function TournamentView({
   tournament,
   initialBoardCount,
   initialSubTab = 'training',
+  onSubTabChange,
+  clubState,
+  onClubStateChange,
+  onSpeelClubBordAanTafel,
   importedLoopschema = null,
   initialSelectedPaar = 1,
   onImportLoopschema,
@@ -169,9 +190,13 @@ export function TournamentView({
         ? t('speeltafel.paarOW')
         : richting;
 
-  const [activeSubTab, setActiveSubTab] = useState<'training' | 'simulator'>(
-    importedLoopschema ? 'simulator' : initialSubTab
-  );
+  const [activeSubTab, setActiveSubTabState] = useState<
+    'training' | 'simulator' | 'clubcompetitie'
+  >(importedLoopschema ? 'simulator' : initialSubTab);
+  const setActiveSubTab = (tab: 'training' | 'simulator' | 'clubcompetitie') => {
+    setActiveSubTabState(tab);
+    onSubTabChange?.(tab);
+  };
   const [bewegingType, setBewegingType] = useState<
     'mitchell' | 'howell' | 'multiplex-nbb-93' | 'geimporteerd'
   >(importedLoopschema ? 'geimporteerd' : 'howell');
@@ -444,6 +469,20 @@ export function TournamentView({
 
           <button
             type="button"
+            data-testid="subtab-clubcompetitie-btn"
+            onClick={() => setActiveSubTab('clubcompetitie')}
+            className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+              activeSubTab === 'clubcompetitie'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            <span>{txt.modusClubcompetitie}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveSubTab('simulator')}
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'simulator'
@@ -663,6 +702,13 @@ export function TournamentView({
           </div>
         )}
         </div>
+      ) : activeSubTab === 'clubcompetitie' ? (
+        <ClubCompetitieView
+          clubState={clubState}
+          onClubStateChange={onClubStateChange}
+          onSpeelClubBordAanTafel={onSpeelClubBordAanTafel}
+          onReplayClubBordInAnalysetafel={onReplayBoardInAnalysetafel}
+        />
       ) : (
         <div className="space-y-6">
           {/* Header & Schermtitel */}

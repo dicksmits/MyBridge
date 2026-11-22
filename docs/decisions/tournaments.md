@@ -109,5 +109,11 @@ Status: actief
 Bron: sessie 213
 Besluit: Wanneer geen `spelerPaarNummer` is gezet, valt `haalSpelerPositieVoorBord` terug op `NS` (`Zuid`).
 Reden: behoudt deterministisch gedrag voor bestaande unit- en integratietests die zonder expliciet paarnummer draaien.
+
+### TRN-S216-1
+Status: actief
+Bron: sessie 216
+Besluit: Elke zitting in de Clubcompetitie gebruikt het gecertificeerde NBB '93 12-paren Multiplex-schema waarbij alle 6 tafels per lijn bij aanvang van de zitting deterministisch worden vastgelegd.
+Reden: voorkomt verspringende tussenstanden bij herladen en maakt elk gespeeld bord direct naspeelbaar op de Analysetafel.
 <!-- END GENERATED DECISIONS -->
 

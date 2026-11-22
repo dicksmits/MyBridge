@@ -343,5 +343,11 @@ Status: actief
 Bron: sessie 208
 Besluit: `bepaalOptimaalContract` gebruikt Minimax backward induction (`berekenGedetailleerdeParVanMatrix`) met een rationaliteitsfilter dat gedoubleerde deelcontracten onder het maakbare contract van de tegenpartij uitsluit.
 Reden: berekent het echte Par-evenwicht (inclusief winstgevende offers en kwetsbaarheid) conform Law 77 zonder irreële lage gedoubleerde contracten.
+
+### PLAY-S216-1
+Status: actief
+Bron: sessie 216
+Besluit: De 5 overige tafels in de lijn van de speler en de 6 tafels in de andere lijnen worden gesimuleerd vanuit de DDS-slagentabel en het DDS Par-contract met lijn-afhankelijke spreiding (`A` compact rond Par, `C/D/E` ruimere spreiding) en gescoord via `calculateScore` (Law 77) en `berekenMatchpoints` (Law 78A).
+Reden: garandeert 100% geldige duplicate bridge scores en een realistische sterkteopbouw van E-lijn naar A-lijn.
 <!-- END GENERATED DECISIONS -->
 
