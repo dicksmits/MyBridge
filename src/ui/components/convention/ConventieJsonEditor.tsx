@@ -235,7 +235,7 @@ export function ConventieJsonEditor({
       setFamNaamFr('');
       setFamBeschrijvingNl('');
       setFamOptiesTekst('');
-      onProfielBijgewerkt(bijgewerkt, `Conventiefamilie "${slug}" opgeslagen.`);
+      onProfielBijgewerkt(bijgewerkt, t('biedsysteem.meldingen.familieOpgeslagen', { id: slug }));
     } catch (err) {
       onFout(err instanceof Error ? err.message : t('foutmeldingen.onbekendeFout'));
     }
@@ -261,7 +261,7 @@ export function ConventieJsonEditor({
   const handleVerwijderFamilie = (id: string) => {
     try {
       const bijgewerkt = verwijderCustomFamilieUitProfiel(profiel, id);
-      onProfielBijgewerkt(bijgewerkt, `Conventiefamilie "${id}" verwijderd.`);
+      onProfielBijgewerkt(bijgewerkt, t('biedsysteem.meldingen.familieVerwijderd', { id }));
     } catch (err) {
       onFout(err instanceof Error ? err.message : t('foutmeldingen.onbekendeFout'));
     }
@@ -297,7 +297,10 @@ export function ConventieJsonEditor({
       setRegelUitlegNl('');
       setRegelUitlegEn('');
       setRegelUitlegFr('');
-      onProfielBijgewerkt(bijgewerkt, `Biedregel opgeslagen in ${bijgewerkt.naam}.`);
+      onProfielBijgewerkt(
+        bijgewerkt,
+        t('biedsysteem.meldingen.biedregelOpgeslagen', { naam: bijgewerkt.naam })
+      );
     } catch (err) {
       onFout(err instanceof Error ? err.message : t('foutmeldingen.onbekendeFout'));
     }
@@ -377,7 +380,7 @@ export function ConventieJsonEditor({
   const handleVerwijderRegel = (id: string) => {
     try {
       const bijgewerkt = verwijderCustomRegelUitProfiel(profiel, id);
-      onProfielBijgewerkt(bijgewerkt, `Biedregel "${id}" verwijderd.`);
+      onProfielBijgewerkt(bijgewerkt, t('biedsysteem.meldingen.biedregelVerwijderd', { id }));
     } catch (err) {
       onFout(err instanceof Error ? err.message : t('foutmeldingen.onbekendeFout'));
     }

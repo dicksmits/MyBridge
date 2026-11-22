@@ -266,6 +266,11 @@ Bij vragen over bridgelogica: niet zelf zoeken of uitwerken. Eerst aan de archit
 
 De AI neemt geen ontwerpbeslissingen die buiten de opdracht vallen. Ziet de AI een beter alternatief, dan meldt hij dat — hij voert het niet ongevraagd door.
 
+### B16. Volledige meertaligheid (NL / EN / FR) vanaf Sessie 214
+
+- Alle nieuwe en aangepaste UI-elementen, labels, knoppen, tooltips, meldingen, modals en bridgetermen (`N/O/Z/W` & `SA` in NL · `N/E/S/W` & `NT` in EN · `N/E/S/O` & `SA` in FR) worden altijd direct voor alle drie de talen (**NL**, **EN** en **FR**) geïmplementeerd.
+- Bij onduidelijkheden over deze regel of de juiste vertaling wordt eerst de architect geraadpleegd voordat aannames worden gedaan of half-vertaalde teksten worden geplaatst.
+
 <!-- END SECTIE_B -->
 
 # Deel C — Sessietemplate

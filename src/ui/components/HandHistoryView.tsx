@@ -238,7 +238,23 @@ export function HandHistoryView({
                       {formatDatumKort(rec.timestamp)}
                     </span>
                     <span className="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                      {rec.modus} · {t('spelgeschiedenis.bordKort', { nr: rec.boardNumber })}
+                      {(() => {
+                        const modusStr = rec.modus as string;
+                        if (modusStr === 'Vrij spel') return t('spelgeschiedenis.modusLabels.vrijSpel');
+                        if (modusStr === 'Paren') return t('spelgeschiedenis.modusLabels.paren');
+                        if (
+                          modusStr === 'Viertallen IMP' ||
+                          modusStr === 'Viertallen' ||
+                          modusStr === 'Viertallen (IMP)'
+                        ) {
+                          return t('spelgeschiedenis.modusLabels.viertallenImp');
+                        }
+                        if (modusStr === 'Butler' || modusStr === 'Butler (IMP)') {
+                          return t('spelgeschiedenis.modusLabels.butlerImp');
+                        }
+                        return rec.modus;
+                      })()}{' '}
+                      · {t('spelgeschiedenis.bordKort', { nr: rec.boardNumber })}
                     </span>
                     <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
                       {resultaatTekst}

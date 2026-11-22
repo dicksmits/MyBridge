@@ -24,12 +24,12 @@ import {
   exportTournamentResultsAsPbn,
 } from '../../engine/tournament/rollingScore';
 import { Kleur, Rang, type Hand, type Kaart } from '../../types/cards';
+import { KLEUR_VERTALINGEN } from '../../types/cards';
+import { formatHonneur } from '../../i18n/bridgeFormat';
 import { evaluerenHand } from '../../engine/evaluator';
 import {
-  KLEUR_NAMEN,
   KLEUR_SYMBOLEN,
   KLEUR_VOLGORDE,
-  RANG_NEDERLANDS,
   RANG_VOLGORDE,
 } from '../bridgeConstants';
 import { getStoredPreferences } from '../../utils/playerPreferences';
@@ -533,6 +533,7 @@ function CompactToernooiHand({
   windrichting: 'Noord' | 'Oost' | 'Zuid' | 'West';
   label?: string;
 }): ReactElement {
+  const { taal } = useTranslation();
   const kaartSet = getStoredPreferences().kaartSet ?? 'set1-2color';
   const genormaliseerd = hand.map((k) => ({
     kleur: k.kleur,
@@ -570,19 +571,20 @@ function CompactToernooiHand({
           const suitColorClass = getSuitColorClass(kleur, kaartSet);
           const symboolClass =
             suitColorClass.includes('text-slate-900') ? 'text-slate-100' : suitColorClass;
+          const kleurNaam = KLEUR_VERTALINGEN[taal]?.[kleur]?.naam ?? kleur;
           return (
             <div key={kleur} className="flex items-baseline gap-2 leading-snug">
               <span
                 className={`w-4 shrink-0 text-center font-bold text-sm select-none ${symboolClass}`}
-                title={KLEUR_NAMEN[kleur]}
-                aria-label={KLEUR_NAMEN[kleur]}
+                title={kleurNaam}
+                aria-label={kleurNaam}
               >
                 {KLEUR_SYMBOLEN[kleur]}
               </span>
               <span className="font-mono font-semibold tracking-wide text-slate-100">
                 {kaarten.length === 0
                   ? '—'
-                  : kaarten.map((k) => RANG_NEDERLANDS[k.rang].letter).join(' ')}
+                  : kaarten.map((k) => formatHonneur(k.rang, taal)).join(' ')}
               </span>
             </div>
           );
@@ -1169,7 +1171,10 @@ export function TournamentTraining({
               <span>
                 {standing.playedBoardsCount} / {standing.totalBoards} {txt.gespeeld.toLowerCase()}
               </span>
-              <span className="sr-only">Jouw Team (Open Kamer NZ) vs. Tegenstanders (Gesloten Kamer NZ)</span>
+              <span className="sr-only">
+                {t('toernooiTrainingExtra.jouwTeamOpenKamer')} vs.{' '}
+                {t('toernooiTrainingExtra.tegenstandersGeslotenKamer')}
+              </span>
             </div>
           </div>
 
@@ -1180,9 +1185,19 @@ export function TournamentTraining({
                   {txt.teamstandImp}
                 </span>
                 <div className="flex items-center justify-center gap-1.5 font-mono font-black text-lg">
-                  <span className="text-emerald-400" title="Jouw Team (Open Kamer NZ)">{teamsStanding.jouwTeamImps}</span>
+                  <span
+                    className="text-emerald-400"
+                    title={t('toernooiTrainingExtra.jouwTeamOpenKamer')}
+                  >
+                    {teamsStanding.jouwTeamImps}
+                  </span>
                   <span className="text-slate-500 font-normal">:</span>
-                  <span className="text-rose-400" title="Tegenstanders (Gesloten Kamer NZ)">{teamsStanding.tegenstanderImps}</span>
+                  <span
+                    className="text-rose-400"
+                    title={t('toernooiTrainingExtra.tegenstandersGeslotenKamer')}
+                  >
+                    {teamsStanding.tegenstanderImps}
+                  </span>
                 </div>
               </div>
               <div className="text-xs font-mono border-l border-slate-700 pl-3 space-y-0.5">
@@ -1208,7 +1223,7 @@ export function TournamentTraining({
                 data-testid="download-bestand-btn"
                 onClick={() => setDownloadModalOpen(true)}
                 className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
-                title="Download Bestand"
+                title={t('toernooiTrainingExtra.downloadBestand')}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{txt.download}</span>
@@ -1220,7 +1235,7 @@ export function TournamentTraining({
                   data-testid="reset-toernooistand-btn"
                   onClick={handleResetAll}
                   className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
-                  title="Wist alle gespeelde scores van deze sessie"
+                  title={t('toernooiTrainingExtra.wisScoresTitle')}
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>{txt.reset}</span>
@@ -1239,7 +1254,7 @@ export function TournamentTraining({
                     }
                   }}
                   className="px-2.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-lg text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center gap-1 cursor-pointer"
-                  title="Toernooi afsluiten"
+                  title={t('toernooiTrainingExtra.toernooiAfsluitenTitle')}
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{txt.afsluiten}</span>
@@ -1333,7 +1348,7 @@ export function TournamentTraining({
                 data-testid="download-bestand-btn"
                 onClick={() => setDownloadModalOpen(true)}
                 className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
-                title="Download Bestand"
+                title={t('toernooiTrainingExtra.downloadBestand')}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{txt.download}</span>
@@ -1345,7 +1360,7 @@ export function TournamentTraining({
                   data-testid="reset-toernooistand-btn"
                   onClick={handleResetAll}
                   className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
-                  title="Wist alle gespeelde scores van deze sessie"
+                  title={t('toernooiTrainingExtra.wisScoresTitle')}
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>{txt.reset}</span>
@@ -1364,7 +1379,7 @@ export function TournamentTraining({
                     }
                   }}
                   className="px-2.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-lg text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center gap-1 cursor-pointer"
-                  title="Toernooi afsluiten"
+                  title={t('toernooiTrainingExtra.toernooiAfsluitenTitle')}
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{txt.afsluiten}</span>
@@ -1449,7 +1464,7 @@ export function TournamentTraining({
                 data-testid="download-bestand-btn"
                 onClick={() => setDownloadModalOpen(true)}
                 className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
-                title="Download Bestand"
+                title={t('toernooiTrainingExtra.downloadBestand')}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{txt.download}</span>
@@ -1461,7 +1476,7 @@ export function TournamentTraining({
                   data-testid="reset-toernooistand-btn"
                   onClick={handleResetAll}
                   className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
-                  title="Wist alle gespeelde scores van deze sessie"
+                  title={t('toernooiTrainingExtra.wisScoresTitle')}
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>{txt.reset}</span>
@@ -1480,7 +1495,7 @@ export function TournamentTraining({
                     }
                   }}
                   className="px-2.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-lg text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center gap-1 cursor-pointer"
-                  title="Toernooi afsluiten"
+                  title={t('toernooiTrainingExtra.toernooiAfsluitenTitle')}
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{txt.afsluiten}</span>
@@ -1762,7 +1777,7 @@ export function TournamentTraining({
               {txt.toernooilengte}
             </span>
             <select
-              aria-label="Aantal te spelen borden"
+              aria-label={t('toernooiTrainingExtra.aantalBordenAria')}
               value={boardCount}
               onChange={(e) => handleBoardCountChange(Number(e.target.value))}
               className="text-xs font-mono font-bold bg-transparent text-slate-900 dark:text-slate-100 cursor-pointer focus:outline-hidden"
@@ -1801,7 +1816,7 @@ export function TournamentTraining({
             data-testid="speel-aan-speeltafel-btn"
             onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard, activeBoardIdx)}
             className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-            title="Open dit bord direct aan de Speeltafel om hand voor hand interactief mee te spelen vanuit Zuid"
+            title={t('toernooiTrainingExtra.openAanSpeeltafelTitle')}
           >
             <PlayCircle className="w-3.5 h-3.5" />
             <span data-testid="speel-aan-kaartentafel-btn">{txt.speelAanSpeeltafel}</span>

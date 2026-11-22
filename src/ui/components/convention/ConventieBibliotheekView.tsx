@@ -115,7 +115,7 @@ export function ConventieBibliotheekView({
         >
           {gefilterdeItems.length === 0 ? (
             <p className="text-xs text-slate-500 dark:text-slate-400 p-3 text-center">
-              Geen conventies gevonden voor deze zoekopdracht.
+              {t('biedsysteem.conventieBibliotheek.geenResultaten')}
             </p>
           ) : (
             gefilterdeItems.map((item) => {
@@ -216,10 +216,12 @@ export function ConventieBibliotheekView({
               )}
 
               <div className="text-[11px] text-slate-600 dark:text-slate-300">
-                <span className="font-semibold">Standaard actief in: </span>
+                <span className="font-semibold">
+                  {t('biedsysteem.conventieBibliotheek.standaardActiefIn')}{' '}
+                </span>
                 {geselecteerdItem.actieveSysteemVolledig.length > 0
                   ? geselecteerdItem.actieveSysteemVolledig.join(' · ')
-                  : 'Optionele module (in te schakelen in eigen/gekloond systeem)'}
+                  : t('biedsysteem.conventieBibliotheek.optioneleModule')}
               </div>
 
               {geselecteerdItem.opties.length > 0 && (
@@ -232,7 +234,7 @@ export function ConventieBibliotheekView({
                       <span className="font-semibold">{opt.label}:</span>{' '}
                       <span>{opt.keuzes.join(' / ')}</span>{' '}
                       <span className="text-slate-500 dark:text-slate-400">
-                        (standaard: {opt.standaard})
+                        ({t('biedsysteem.conventieBibliotheek.standaardWaardePrefix', { waarde: opt.standaard })})
                       </span>
                     </div>
                   ))}
@@ -252,13 +254,15 @@ export function ConventieBibliotheekView({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 tabular-nums">
-                  Biedsequenties &amp; Regels ({geselecteerdItem.regels.length})
+                  {t('biedsysteem.conventieBibliotheek.biedsequentiesEnRegels', {
+                    count: geselecteerdItem.regels.length,
+                  })}
                 </h4>
               </div>
 
               {geselecteerdItem.regels.length === 0 ? (
                 <p className="text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
-                  Deze familie schakelt standaardbepalingen of uitsluitingsregels in zonder eigen losse biedregels.
+                  {t('biedsysteem.conventieBibliotheek.geenLosseRegels')}
                 </p>
               ) : (
                 <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80">
@@ -268,10 +272,18 @@ export function ConventieBibliotheekView({
                   >
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900 text-[11px] text-slate-600 dark:text-slate-300">
-                        <th className="py-2 px-2.5 font-semibold">Situatie / Verloop</th>
-                        <th className="py-2 px-2.5 font-semibold whitespace-nowrap">Bod</th>
-                        <th className="py-2 px-2.5 font-semibold">Voorwaarden</th>
-                        <th className="py-2 px-2.5 font-semibold">Betekenis</th>
+                        <th className="py-2 px-2.5 font-semibold">
+                          {t('biedsysteem.conventieBibliotheek.kolomSituatie')}
+                        </th>
+                        <th className="py-2 px-2.5 font-semibold whitespace-nowrap">
+                          {t('biedsysteem.conventieBibliotheek.kolomBod')}
+                        </th>
+                        <th className="py-2 px-2.5 font-semibold">
+                          {t('biedsysteem.conventieBibliotheek.kolomVoorwaarden')}
+                        </th>
+                        <th className="py-2 px-2.5 font-semibold">
+                          {t('biedsysteem.conventieBibliotheek.kolomBetekenis')}
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
@@ -296,7 +308,7 @@ export function ConventieBibliotheekView({
                             {regel.alert && (
                               <span
                                 className="ml-1 text-[10px] font-bold text-amber-700 dark:text-amber-300"
-                                title="Alertplichtig"
+                                title={t('biedsysteem.conventieBibliotheek.alertplichtigTitle')}
                               >
                                 [A]
                               </span>

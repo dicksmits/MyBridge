@@ -28,6 +28,8 @@ import {
   type CardPlayRuleCatalogItem,
 } from '../../engine/play/cardPlayRuleCatalog';
 import type { PlayRuleCategory } from '../../types/cardPlayTracing';
+import { useTranslation } from '../../i18n';
+import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface BiddingInspectorProps {
   trace?: BiddingTrace | null;
@@ -51,12 +53,12 @@ const CARD_PLAY_CATEGORY_ORDER: readonly PlayRuleCategory[] = [
   'SOLVER_HEURISTIC',
 ];
 
-const CARD_PLAY_CATEGORY_LABELS: Readonly<Record<PlayRuleCategory, string>> = {
-  OPENING_LEAD: 'Uitkomsten',
-  DEFENSIVE_PLAY: 'Tegenspel & Signalen',
-  DECLARER_PLAY: 'Leider & Dummy',
-  SOLVER_HEURISTIC: 'Solver & Wettelijke Regels',
-};
+const WINDRICHTING_INPUTS = new Set([
+  'north', 'east', 'south', 'west',
+  'n', 'e', 's', 'w', 'o',
+  'noord', 'oost', 'zuid',
+  'nord', 'est', 'sud', 'ouest',
+]);
 
 export function BiddingInspector({
   trace,
@@ -72,6 +74,7 @@ export function BiddingInspector({
   initialTab,
   initialCatalogDomain = 'bidding',
 }: BiddingInspectorProps): ReactElement | null {
+  const { t, taal } = useTranslation();
   const [activeTab, setActiveTab] = useState<'explanation' | 'rules' | 'evaluation' | 'catalog'>(
     initialTab ?? (mode === 'developer' ? 'rules' : 'explanation')
   );
@@ -131,10 +134,10 @@ export function BiddingInspector({
   const groupedCardPlayCatalog = useMemo(() => {
     return CARD_PLAY_CATEGORY_ORDER.map((cat) => ({
       category: cat,
-      label: CARD_PLAY_CATEGORY_LABELS[cat],
+      label: t(`afspelInspector.categorieen.${cat}`),
       items: filteredCardPlayCatalog.filter((item) => item.category === cat),
     })).filter((group) => group.items.length > 0);
-  }, [filteredCardPlayCatalog]);
+  }, [filteredCardPlayCatalog, t]);
 
   if (!isOpen || mode === 'off' || !trace) {
     return null;
@@ -204,7 +207,7 @@ export function BiddingInspector({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-sm tracking-tight">Biedinspector</span>
+                <span className="font-bold text-sm tracking-tight">{t('biedInspector.titel')}</span>
                 <span
                   data-testid="inspector-mode-badge"
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
@@ -215,11 +218,11 @@ export function BiddingInspector({
                 >
                   {isDeveloper ? (
                     <>
-                      <Code2 className="w-3 h-3" /> Developer Mode
+                      <Code2 className="w-3 h-3" /> {t('biedInspector.developerMode')}
                     </>
                   ) : (
                     <>
-                      <GraduationCap className="w-3 h-3" /> Trainer Modus
+                      <GraduationCap className="w-3 h-3" /> {t('biedInspector.trainerModus')}
                     </>
                   )}
                 </span>
@@ -227,19 +230,25 @@ export function BiddingInspector({
                   data-testid="inspector-active-system-badge"
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
                 >
-                  Actief systeem: {actieveSysteemNaam}
+                  {t('biedInspector.actiefSysteem', { naam: actieveSysteemNaam })}
                   {isCustomSysteem && (
                     <span
                       data-testid="inspector-custom-system-badge"
                       className="ml-1 px-1 py-0.2 rounded bg-emerald-400/30 text-emerald-100 uppercase text-[9px] font-bold"
                     >
-                      Extern / Custom
+                      {t('biedInspector.externCustom')}
                     </span>
                   )}
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Speler: <strong className="text-slate-200">{speler}</strong> · Bod:{' '}
+                {t('biedInspector.spelerLabel')}{' '}
+                <strong className="text-slate-200">
+                  {WINDRICHTING_INPUTS.has(speler.trim().toLowerCase())
+                    ? formatWindrichting(speler, taal, { volledig: true })
+                    : speler}
+                </strong>{' '}
+                · {t('biedInspector.bodLabel')}{' '}
                 <strong className="text-emerald-400 font-mono">{trace.selectedBid.bid}</strong>
                 {isDeveloper && (
                   <span className="ml-2 font-mono text-[10px] text-amber-300">
@@ -263,7 +272,7 @@ export function BiddingInspector({
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Trainer
+                  {t('biedInspector.trainerKnop')}
                 </button>
                 <button
                   type="button"
@@ -275,7 +284,7 @@ export function BiddingInspector({
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Developer
+                  {t('biedInspector.developerKnop')}
                 </button>
               </div>
             )}
@@ -285,7 +294,7 @@ export function BiddingInspector({
               data-testid="close-inspector-btn"
               onClick={onClose}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-              title="Sluiten"
+              title={t('biedInspector.sluiten')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -302,11 +311,11 @@ export function BiddingInspector({
               disabled={actieveIndex <= 0}
               className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
             >
-              <ChevronLeft className="w-3.5 h-3.5" /> Vorig bod
+              <ChevronLeft className="w-3.5 h-3.5" /> {t('biedInspector.vorigBod')}
             </button>
 
             <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
-              Bod {actieveIndex + 1}/{biedingen.length}
+              {t('biedInspector.bodTeller', { huidig: actieveIndex + 1, totaal: biedingen.length })}
             </span>
 
             <button
@@ -316,7 +325,7 @@ export function BiddingInspector({
               disabled={actieveIndex >= biedingen.length - 1}
               className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
             >
-              Volgend bod <ChevronRight className="w-3.5 h-3.5" />
+              {t('biedInspector.volgendBod')} <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
@@ -333,7 +342,7 @@ export function BiddingInspector({
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            Educatieve Uitleg
+            {t('biedInspector.tabUitleg')}
           </button>
           <button
             type="button"
@@ -345,7 +354,7 @@ export function BiddingInspector({
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            Overwogen Regels ({trace.consideredRules.length})
+            {t('biedInspector.tabOverwogenRegels', { count: trace.consideredRules.length })}
           </button>
           <button
             type="button"
@@ -357,7 +366,7 @@ export function BiddingInspector({
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            Hand-Evaluatie
+            {t('biedInspector.tabHandEvaluatie')}
           </button>
           <button
             type="button"
@@ -370,7 +379,7 @@ export function BiddingInspector({
             }`}
           >
             <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Regelcatalogus</span>
+            <span>{t('biedInspector.tabRegelcatalogus')}</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-mono font-bold">
               {catalogStats.implemented}/{catalogStats.total}
             </span>
@@ -386,7 +395,7 @@ export function BiddingInspector({
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 font-bold text-sm text-emerald-900 dark:text-emerald-200">
                     <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Beslissing van de Robot: {trace.selectedBid.bid}</span>
+                    <span>{t('biedInspector.beslissingRobot', { bod: trace.selectedBid.bid })}</span>
                   </div>
                   {selectedRuleFamilyName && (
                     <span
@@ -397,13 +406,15 @@ export function BiddingInspector({
                           : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
                       }`}
                     >
-                      {selectedRuleIsCustom ? `Custom regel · ${selectedRuleFamilyName}` : selectedRuleFamilyName}
+                      {selectedRuleIsCustom
+                        ? t('biedInspector.customRegelPrefix', { familie: selectedRuleFamilyName })
+                        : selectedRuleFamilyName}
                     </span>
                   )}
                 </div>
                 {selectedRuleName && (
                   <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                    Regel: {selectedRuleName}
+                    {t('biedInspector.regelPrefix', { naam: selectedRuleName })}
                   </div>
                 )}
                 <p className="text-xs leading-relaxed text-emerald-900/90 dark:text-emerald-100/90 font-medium">
@@ -411,10 +422,10 @@ export function BiddingInspector({
                 </p>
                 <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700/80 dark:text-emerald-300/80 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60 flex-wrap gap-2">
                   <span>
-                    Regel-ID: <strong>{trace.selectedBid.triggeringRuleId}</strong>
+                    {t('biedInspector.regelIdPrefix')} <strong>{trace.selectedBid.triggeringRuleId}</strong>
                   </span>
                   <span>
-                    Systeem: <strong>{actieveSysteemNaam}</strong>
+                    {t('biedInspector.systeemPrefix')} <strong>{actieveSysteemNaam}</strong>
                   </span>
                 </div>
               </div>
@@ -434,24 +445,24 @@ export function BiddingInspector({
                   </span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Verdeling</span>
+                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.verdeling')}</span>
                   <span className="text-base font-bold text-slate-900 dark:text-slate-100 font-mono">
                     {trace.handEvaluation.distribution.join('-')}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Speelslagen</span>
+                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.speelslagen')}</span>
                   <span className="text-base font-bold text-slate-900 dark:text-slate-100 font-mono">
                     {trace.handEvaluation.playTricks}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Stop in Vijand</span>
+                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.stopInVijand')}</span>
                   <span className="text-xs font-bold font-mono mt-1 block">
                     {trace.handEvaluation.hasStopperInOpponentSuit ? (
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">Ja (Dekking)</span>
+                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">{t('biedInspector.jaDekking')}</span>
                     ) : (
-                      <span className="text-slate-400">Nee</span>
+                      <span className="text-slate-400">{t('biedInspector.nee')}</span>
                     )}
                   </span>
                 </div>
@@ -460,7 +471,7 @@ export function BiddingInspector({
               {/* Afgewezen alternatieven */}
               {trace.rejectedAlternativeBids.length > 0 && (
                 <div className="space-y-1.5 pt-2">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">Afgewezen Alternatieven:</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">{t('biedInspector.afgewezenAlternatieven')}</span>
                   <div className="space-y-1">
                     {trace.rejectedAlternativeBids.map((alt, i) => (
                       <div
@@ -485,7 +496,7 @@ export function BiddingInspector({
           {activeTab === 'rules' && (
             <div className="space-y-4">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                Hieronder staan de geëvalueerde regels en conventies in volgorde van beoordeling voor{' '}
+                {t('biedInspector.geevalRegelsIntro')}{' '}
                 <strong className="text-slate-700 dark:text-slate-200">{actieveSysteemNaam}</strong>.
               </div>
 
@@ -546,14 +557,14 @@ export function BiddingInspector({
                       <span>ID: {rule.ruleId}</span>
                       {rule.matched && (
                         <span className="text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider text-[10px]">
-                          ✓ Gekozen regel
+                          {t('biedInspector.gekozenRegelBadge')}
                         </span>
                       )}
                     </div>
 
                     {!rule.matched && rule.rejectionReason && (
                       <div className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 rounded px-2 py-1 mt-0.5 pl-2">
-                        Reden afwijzing: <em>{rule.rejectionReason}</em>
+                        {t('biedInspector.redenAfwijzing')} <em>{rule.rejectionReason}</em>
                       </div>
                     )}
                   </div>
@@ -565,7 +576,7 @@ export function BiddingInspector({
                   {trace.rejectedAlternativeBids.length > 0 && (
                     <div className="space-y-1.5">
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        Afgewezen Alternatieve Biedingen:
+                        {t('biedInspector.afgewezenAlternatieveBiedingen')}
                       </span>
                       <div className="space-y-1">
                         {trace.rejectedAlternativeBids.map((alt, i) => (
@@ -587,7 +598,7 @@ export function BiddingInspector({
 
                   <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1.5">
                     <span className="font-bold text-slate-900 dark:text-slate-100 block text-xs">
-                      Feature Extraction (Hand-Evaluatie):
+                      {t('biedInspector.featureExtractionRules')}
                     </span>
                     <table className="w-full text-left font-mono text-xs border-collapse">
                       <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -640,7 +651,7 @@ export function BiddingInspector({
             <div className="space-y-3">
               <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
                 <span className="font-bold text-slate-900 dark:text-slate-100 block text-xs">
-                  Geëxtraheerde Handkenmerken (Feature Extraction):
+                  {t('biedInspector.featureExtractionEval')}
                 </span>
                 <table className="w-full text-left font-mono text-xs border-collapse">
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -651,7 +662,7 @@ export function BiddingInspector({
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">zarPoints (ZAR-punten)</td>
+                      <td className="py-1 text-slate-600 dark:text-slate-400">{t('biedInspector.zarLabel')}</td>
                       <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
                         {trace.handEvaluation.zarPoints}
                       </td>
@@ -669,7 +680,7 @@ export function BiddingInspector({
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">playTricks (Speelslagenkracht)</td>
+                      <td className="py-1 text-slate-600 dark:text-slate-400">{t('biedInspector.playTricksLabel')}</td>
                       <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
                         {trace.handEvaluation.playTricks}
                       </td>
@@ -696,7 +707,7 @@ export function BiddingInspector({
               {trace.auctionHistory.length > 0 && (
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                    Veilingverloop tot aan dit bod:
+                    {t('biedInspector.veilingverloopTotBod')}
                   </span>
                   <div className="flex items-center gap-1.5 flex-wrap font-mono">
                     {trace.auctionHistory.map((h, i) => (
@@ -728,7 +739,7 @@ export function BiddingInspector({
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Biedregels ({catalogStats.total})
+                  {t('biedInspector.biedregelsKnop', { count: catalogStats.total })}
                 </button>
                 <button
                   type="button"
@@ -740,7 +751,7 @@ export function BiddingInspector({
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Afspelregels ({cardPlayCatalogStats.total})
+                  {t('biedInspector.afspelregelsKnop', { count: cardPlayCatalogStats.total })}
                 </button>
               </div>
 
@@ -753,7 +764,7 @@ export function BiddingInspector({
                     <div className="grid grid-cols-3 gap-2.5">
                       <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
                         <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">
-                          Totaal Regels
+                          {t('biedInspector.totaalRegels')}
                         </span>
                         <span className="text-base font-black text-slate-900 dark:text-slate-100 font-mono">
                           {activeStats.total}
@@ -761,7 +772,7 @@ export function BiddingInspector({
                       </div>
                       <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-center">
                         <span className="text-[10px] text-emerald-700 dark:text-emerald-400 uppercase font-bold flex items-center justify-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Geïmplementeerd
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> {t('biedInspector.geimplementeerd')}
                         </span>
                         <span className="text-base font-black text-emerald-950 dark:text-emerald-200 font-mono">
                           {activeStats.implemented} ({activeStats.implementedPercentage}%)
@@ -769,7 +780,7 @@ export function BiddingInspector({
                       </div>
                       <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-center">
                         <span className="block text-[10px] text-amber-700 dark:text-amber-400 uppercase font-bold">
-                          Gepland / Wensen
+                          {t('biedInspector.geplandWensen')}
                         </span>
                         <span className="text-base font-black text-amber-950 dark:text-amber-200 font-mono">
                           {activeStats.planned}
@@ -789,7 +800,7 @@ export function BiddingInspector({
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                         }`}
                       >
-                        Alle ({activeStats.total})
+                        {t('biedInspector.alleFilter', { count: activeStats.total })}
                       </button>
                       <button
                         type="button"
@@ -801,7 +812,7 @@ export function BiddingInspector({
                             : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/70'
                         }`}
                       >
-                        <span>✅ Geïmplementeerd ({activeStats.implemented})</span>
+                        <span>{t('biedInspector.geimplementeerdFilter', { count: activeStats.implemented })}</span>
                       </button>
                       <button
                         type="button"
@@ -813,7 +824,7 @@ export function BiddingInspector({
                             : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70'
                         }`}
                       >
-                        <span>⬜ Gepland ({activeStats.planned})</span>
+                        <span>{t('biedInspector.geplandFilter', { count: activeStats.planned })}</span>
                       </button>
                     </div>
                   </>
@@ -843,7 +854,9 @@ export function BiddingInspector({
                                   : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600'
                               }`}
                             >
-                              {isImplemented ? '✅ Geïmplementeerd' : '⬜ Gepland / Wensenlijst'}
+                              {isImplemented
+                                ? t('biedInspector.statusGeimplementeerd')
+                                : t('biedInspector.statusGeplandWensenlijst')}
                             </span>
                             <span className="font-bold text-slate-900 dark:text-slate-100 text-xs">
                               {item.name}
@@ -863,7 +876,7 @@ export function BiddingInspector({
                             ID: <strong>{item.id}</strong>
                           </span>
                           <span className="text-slate-600 dark:text-slate-400">
-                            Bron: <em>{item.source}</em>
+                            {t('biedInspector.bronPrefix')} <em>{item.source}</em>
                           </span>
                         </div>
                       </div>
@@ -879,7 +892,7 @@ export function BiddingInspector({
                           {group.label}
                         </h4>
                         <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                          {group.items.length} regels
+                          {t('biedInspector.aantalRegels', { count: group.items.length })}
                         </span>
                       </div>
                       <div className="space-y-2">
@@ -903,7 +916,9 @@ export function BiddingInspector({
                                         : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600'
                                     }`}
                                   >
-                                    {isImplemented ? '✅ Geïmplementeerd' : '⬜ Gepland'}
+                                    {isImplemented
+                                      ? t('biedInspector.statusGeimplementeerd')
+                                      : t('biedInspector.statusGepland')}
                                   </span>
                                   <span className="font-bold text-slate-900 dark:text-slate-100 text-xs">
                                     {item.name}
@@ -921,7 +936,7 @@ export function BiddingInspector({
                                   ID: <strong>{item.id}</strong>
                                 </span>
                                 <span className="text-slate-600 dark:text-slate-400">
-                                  Bron: <em>{item.source}</em>
+                                  {t('biedInspector.bronPrefix')} <em>{item.source}</em>
                                 </span>
                               </div>
                             </div>
@@ -939,14 +954,14 @@ export function BiddingInspector({
         {/* Footer */}
         <div className="px-5 py-3 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-            {isDeveloper ? 'MyBridge Inspection Engine v1.0' : 'MyBridge Biedtrainer'}
+            {isDeveloper ? t('biedInspector.footerDeveloper') : t('biedInspector.footerTrainer')}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="px-3 py-1.5 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
           >
-            Sluiten
+            {t('biedInspector.sluiten')}
           </button>
         </div>
       </div>

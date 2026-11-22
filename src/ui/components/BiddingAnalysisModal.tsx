@@ -7,6 +7,8 @@ import {
   type BiedAnalyse,
 } from '../../types/bidding';
 import { Kleur as CardsKleur, type Kaart } from '../../types/cards';
+import { useTranslation, type OndersteundeTaal } from '../../i18n';
+import { formatBod, formatHonneur, formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface BiddingAnalysisModalProps {
   analyse: BiedAnalyse;
@@ -14,30 +16,30 @@ export interface BiddingAnalysisModalProps {
   onClose: () => void;
 }
 
-const DENOMINATIES: Record<BiedKleur, { label: string; symbool: string; isRood: boolean }> = {
-  [BiedKleur.Klaveren]: { label: 'Klaveren', symbool: '♣', isRood: false },
-  [BiedKleur.Ruiten]: { label: 'Ruiten', symbool: '♦', isRood: true },
-  [BiedKleur.Harten]: { label: 'Harten', symbool: '♥', isRood: true },
-  [BiedKleur.Schoppen]: { label: 'Schoppen', symbool: '♠', isRood: false },
-  [BiedKleur.SansAtout]: { label: 'Sans Atout', symbool: 'SA', isRood: false },
-};
+const WINDRICHTING_INPUTS = new Set([
+  'north', 'east', 'south', 'west',
+  'n', 'e', 's', 'w', 'o',
+  'noord', 'oost', 'zuid',
+  'nord', 'est', 'sud', 'ouest',
+]);
 
-function formatteerBodTekst(bod: Bid): { label: string; isRood: boolean; badgeClass: string } {
+function formatteerBodBadge(
+  bod: Bid,
+  taal: OndersteundeTaal
+): { label: string; badgeClass: string } {
+  const label = formatBod(bod, taal);
   if (bod.type === BodType.Pas) {
-    return { label: 'Pas', isRood: false, badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+    return { label, badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
   }
   if (bod.type === BodType.Double) {
-    return { label: 'X', isRood: true, badgeClass: 'bg-red-100 text-red-800 border-red-300' };
+    return { label, badgeClass: 'bg-red-100 text-red-800 border-red-300' };
   }
   if (bod.type === BodType.Redouble) {
-    return { label: 'XX', isRood: false, badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' };
+    return { label, badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' };
   }
-  const denom = bod.kleur ? DENOMINATIES[bod.kleur] : null;
-  const symbool = denom ? denom.symbool : '';
-  const isRood = denom ? denom.isRood : false;
+  const isRood = bod.kleur === BiedKleur.Harten || bod.kleur === BiedKleur.Ruiten;
   return {
-    label: `${bod.niveau}${symbool}`,
-    isRood,
+    label,
     badgeClass: isRood
       ? 'bg-rose-50 text-rose-700 border-rose-300'
       : 'bg-slate-100 text-slate-900 border-slate-300',
@@ -49,8 +51,12 @@ export function BiddingAnalysisModal({
   bod,
   onClose,
 }: BiddingAnalysisModalProps): ReactElement {
-  const bodInfo = formatteerBodTekst(bod);
+  const { t, taal } = useTranslation();
+  const bodInfo = formatteerBodBadge(bod, taal);
   const { beoordeling, herkomst, hand, speler, alert, uitleg } = analyse;
+  const spelerLabel = WINDRICHTING_INPUTS.has(speler.trim().toLowerCase())
+    ? formatWindrichting(speler, taal, { volledig: true })
+    : speler;
 
   // Sorteer hand per kleur: ♠, ♥, ♦, ♣
   const kaartenPerKleur: Record<CardsKleur, Kaart[]> = {
@@ -107,10 +113,10 @@ export function BiddingAnalysisModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold tracking-tight">
-                  Bied-Analyse
+                  {t('biedAnalyseModal.titel')}
                 </h3>
                 <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  {speler}
+                  {spelerLabel}
                 </span>
                 <span
                   className={`px-2.5 py-0.5 rounded-md text-xs font-mono font-bold border ${bodInfo.badgeClass}`}
@@ -120,15 +126,15 @@ export function BiddingAnalysisModal({
                 {alert && (
                   <span
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500 text-white shadow-xs"
-                    title="Alert"
+                    title={t('biedAnalyseModal.alertBadge')}
                   >
                     <span>!</span>
-                    <span>Alert</span>
+                    <span>{t('biedAnalyseModal.alertBadge')}</span>
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Gedetailleerde hand-evaluatie en 3-laags herkomstbesluit
+                {t('biedAnalyseModal.subtitel')}
               </p>
             </div>
           </div>
@@ -138,7 +144,7 @@ export function BiddingAnalysisModal({
             data-testid="close-analysis-modal"
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-            title="Sluiten"
+            title={t('biedAnalyseModal.sluiten')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -150,11 +156,12 @@ export function BiddingAnalysisModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Hand van {speler} ({hand.length} kaarten)
+                {t('biedAnalyseModal.handVanKaarten', { speler: spelerLabel, count: hand.length })}
               </span>
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                Vorm: <strong className="text-slate-800 dark:text-slate-200">{beoordeling.vorm}</strong> (
-                {beoordeling.evenwichtig ? 'Evenwichtig' : 'Onevenwichtig'})
+                {t('biedAnalyseModal.vormLabel')}{' '}
+                <strong className="text-slate-800 dark:text-slate-200">{beoordeling.vorm}</strong> (
+                {beoordeling.evenwichtig ? t('biedAnalyseModal.evenwichtig') : t('biedAnalyseModal.onevenwichtig')})
               </span>
             </div>
 
@@ -163,7 +170,7 @@ export function BiddingAnalysisModal({
               <div className="flex items-center gap-1.5 bg-[#143d20] px-2.5 py-2 rounded-lg border border-[#2d733e]/50 font-mono text-xs">
                 <span className="text-sm font-bold text-slate-200">♠</span>
                 <span className="font-semibold tracking-wider">
-                  {kaartenPerKleur[CardsKleur.Schoppen].map((k) => k.rang).join(' ') || '—'}
+                  {kaartenPerKleur[CardsKleur.Schoppen].map((k) => formatHonneur(k.rang, taal)).join(' ') || '—'}
                 </span>
               </div>
 
@@ -171,7 +178,7 @@ export function BiddingAnalysisModal({
               <div className="flex items-center gap-1.5 bg-[#143d20] px-2.5 py-2 rounded-lg border border-[#2d733e]/50 font-mono text-xs">
                 <span className="text-sm font-bold text-red-400">♥</span>
                 <span className="font-semibold tracking-wider text-red-200">
-                  {kaartenPerKleur[CardsKleur.Harten].map((k) => k.rang).join(' ') || '—'}
+                  {kaartenPerKleur[CardsKleur.Harten].map((k) => formatHonneur(k.rang, taal)).join(' ') || '—'}
                 </span>
               </div>
 
@@ -179,7 +186,7 @@ export function BiddingAnalysisModal({
               <div className="flex items-center gap-1.5 bg-[#143d20] px-2.5 py-2 rounded-lg border border-[#2d733e]/50 font-mono text-xs">
                 <span className="text-sm font-bold text-red-400">♦</span>
                 <span className="font-semibold tracking-wider text-red-200">
-                  {kaartenPerKleur[CardsKleur.Ruiten].map((k) => k.rang).join(' ') || '—'}
+                  {kaartenPerKleur[CardsKleur.Ruiten].map((k) => formatHonneur(k.rang, taal)).join(' ') || '—'}
                 </span>
               </div>
 
@@ -187,7 +194,7 @@ export function BiddingAnalysisModal({
               <div className="flex items-center gap-1.5 bg-[#143d20] px-2.5 py-2 rounded-lg border border-[#2d733e]/50 font-mono text-xs">
                 <span className="text-sm font-bold text-slate-200">♣</span>
                 <span className="font-semibold tracking-wider">
-                  {kaartenPerKleur[CardsKleur.Klaveren].map((k) => k.rang).join(' ') || '—'}
+                  {kaartenPerKleur[CardsKleur.Klaveren].map((k) => formatHonneur(k.rang, taal)).join(' ') || '—'}
                 </span>
               </div>
             </div>
@@ -197,28 +204,30 @@ export function BiddingAnalysisModal({
           <div className="space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Award className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Hand-Evaluatie Scorekaart
+              {t('biedAnalyseModal.scorekaartTitel')}
             </span>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {/* Milton Work HCP */}
               <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
-                  Milton Work HCP
+                  {t('biedAnalyseModal.miltonWorkHcp')}
                 </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl font-mono font-bold text-slate-900 dark:text-slate-100">
                     {beoordeling.hcp}
                   </span>
-                  <span className="text-xs text-slate-400">ptn</span>
+                  <span className="text-xs text-slate-400">{t('biedAnalyseModal.ptnEenheid')}</span>
                 </div>
-                <span className="text-[10px] text-slate-400 block">A=4, K=3, Q=2, J=1</span>
+                <span className="text-[10px] text-slate-400 block">
+                  {`${formatHonneur('A', taal)}=4, ${formatHonneur('K', taal)}=3, ${formatHonneur('Q', taal)}=2, ${formatHonneur('J', taal)}=1`}
+                </span>
               </div>
 
               {/* Zar-score */}
               <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
-                  Zar-score
+                  {t('biedAnalyseModal.zarScore')}
                 </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl font-mono font-bold text-slate-900 dark:text-slate-100">
@@ -226,35 +235,35 @@ export function BiddingAnalysisModal({
                   </span>
                   <span className="text-xs text-slate-400">/ 26</span>
                 </div>
-                <span className="text-[10px] text-slate-400 block">HCP+Controls+Distr.</span>
+                <span className="text-[10px] text-slate-400 block">{t('biedAnalyseModal.zarFormule')}</span>
               </div>
 
               {/* Controles */}
               <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
-                  Controles
+                  {t('biedAnalyseModal.controles')}
                 </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl font-mono font-bold text-slate-900 dark:text-slate-100">
                     {beoordeling.controls ?? 0}
                   </span>
-                  <span className="text-xs text-slate-400">ctrl</span>
+                  <span className="text-xs text-slate-400">{t('biedAnalyseModal.ctrlEenheid')}</span>
                 </div>
-                <span className="text-[10px] text-slate-400 block">Aas = 2, Heer = 1</span>
+                <span className="text-[10px] text-slate-400 block">{t('biedAnalyseModal.controlesFormule')}</span>
               </div>
 
               {/* Goren Fit / Distributie */}
               <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
-                  Goren Distributie
+                  {t('biedAnalyseModal.gorenDistributie')}
                 </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl font-mono font-bold text-slate-900 dark:text-slate-100">
                     {beoordeling.gorenPunten ?? beoordeling.distributiepunten ?? beoordeling.kortepunten ?? 0}
                   </span>
-                  <span className="text-xs text-slate-400">ptn</span>
+                  <span className="text-xs text-slate-400">{t('biedAnalyseModal.ptnEenheid')}</span>
                 </div>
-                <span className="text-[10px] text-slate-400 block">Ren=3, Sing=2, Dub=1</span>
+                <span className="text-[10px] text-slate-400 block">{t('biedAnalyseModal.gorenFormule')}</span>
               </div>
             </div>
           </div>
@@ -263,17 +272,17 @@ export function BiddingAnalysisModal({
           <div className="space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Besluitvorming (3-Laags Architectuur)
+              {t('biedAnalyseModal.besluitvormingTitel')}
             </span>
 
             <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                    Niveau 1: Atomaire Regel
+                    {t('biedAnalyseModal.niveau1Label')}
                   </span>
                   <span className="font-semibold text-slate-800 dark:text-slate-100 block">
-                    {herkomst.regelNaam ?? 'Basisregel'}
+                    {herkomst.regelNaam ?? t('biedAnalyseModal.basisregelFallback')}
                   </span>
                   {herkomst.regelId && (
                     <span
@@ -287,16 +296,16 @@ export function BiddingAnalysisModal({
 
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                    Niveau 2: Conventiefamilie
+                    {t('biedAnalyseModal.niveau2Label')}
                   </span>
                   <span className="font-semibold text-slate-800 dark:text-slate-100">
-                    {herkomst.familieNaam ?? 'Natuurlijke Systemen'}
+                    {herkomst.familieNaam ?? t('biedAnalyseModal.natuurlijkeSystemenFallback')}
                   </span>
                 </div>
 
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                    Niveau 3: Systeem &amp; Status
+                    {t('biedAnalyseModal.niveau3Label')}
                   </span>
                   {herkomst.systeemNaam && (
                     <span
@@ -314,10 +323,10 @@ export function BiddingAnalysisModal({
 
               <div className="space-y-1 text-slate-700 dark:text-slate-300">
                 <span className="text-[11px] font-bold text-slate-900 dark:text-slate-100 block">
-                  Regellogica &amp; Voorwaarden:
+                  {t('biedAnalyseModal.regellogicaTitel')}
                 </span>
                 <p className="leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
-                  {herkomst.beschrijving ?? 'Geen specifieke voorwaarden geregistreerd.'}
+                  {herkomst.beschrijving ?? t('biedAnalyseModal.geenVoorwaarden')}
                 </p>
               </div>
             </div>
@@ -328,7 +337,7 @@ export function BiddingAnalysisModal({
             <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1.5 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
                 <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span>Alert &amp; Toelichting</span>
+                <span>{t('biedAnalyseModal.alertEnToelichting')}</span>
               </div>
               {uitleg && (
                 <p className="text-amber-800 dark:text-amber-200 italic pl-5">
@@ -346,7 +355,7 @@ export function BiddingAnalysisModal({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-xs cursor-pointer"
           >
-            Sluiten
+            {t('biedAnalyseModal.sluiten')}
           </button>
         </div>
       </div>

@@ -11,6 +11,8 @@ import {
   useTranslation,
   type OndersteundeTaal,
 } from '../src/i18n';
+import { enVertalingen } from '../src/i18n/locales/en';
+import { frVertalingen } from '../src/i18n/locales/fr';
 import {
   formatHonneur,
   formatKaart,
@@ -44,11 +46,22 @@ describe('Sessie 133 — Lichtgewicht i18n-fundament (NL/EN/FR) & Bridge-notatie
     });
 
     it('valt automatisch terug op Nederlands (nl) als een sleutel in en of fr nog ontbreekt', () => {
-      // Sleutel die alleen in nl.ts is gedefinieerd en nog niet in en.ts / fr.ts
-      const nlTekst = t('foutmeldingen.systeemAlleenLezen', undefined, 'nl');
-      expect(nlTekst).toContain('alleen-lezen');
-      expect(t('foutmeldingen.systeemAlleenLezen', undefined, 'en')).toBe(nlTekst);
-      expect(t('foutmeldingen.systeemAlleenLezen', undefined, 'fr')).toBe(nlTekst);
+      // Simuleer ontbrekende sleutel in en.ts / fr.ts (vanaf Sessie 214 zijn productiesleutels 100% vertaald)
+      const enFout = enVertalingen.foutmeldingen as Record<string, string>;
+      const frFout = frVertalingen.foutmeldingen as Record<string, string>;
+      const origEn = enFout.systeemAlleenLezen;
+      const origFr = frFout.systeemAlleenLezen;
+      delete enFout.systeemAlleenLezen;
+      delete frFout.systeemAlleenLezen;
+      try {
+        const nlTekst = t('foutmeldingen.systeemAlleenLezen', undefined, 'nl');
+        expect(nlTekst).toContain('alleen-lezen');
+        expect(t('foutmeldingen.systeemAlleenLezen', undefined, 'en')).toBe(nlTekst);
+        expect(t('foutmeldingen.systeemAlleenLezen', undefined, 'fr')).toBe(nlTekst);
+      } finally {
+        enFout.systeemAlleenLezen = origEn;
+        frFout.systeemAlleenLezen = origFr;
+      }
     });
 
     it('ondersteunt parameter-interpolatie ({param}) in alle talen en bij fallback', () => {
@@ -62,10 +75,17 @@ describe('Sessie 133 — Lichtgewicht i18n-fundament (NL/EN/FR) & Bridge-notatie
         t('biedsysteem.opening1SA', { min: 15, max: 17 }, 'fr')
       ).toBe('Ouverture d\'1SA (15-17 PH)');
 
-      // Fallback met interpolatie
-      expect(
-        t('foutmeldingen.regelNietGevonden', { id: 'stayman-2c' }, 'fr')
-      ).toBe('Biedregel "stayman-2c" is niet gevonden.');
+      // Fallback met interpolatie bij ontbrekende vertaling in fr
+      const frFout = frVertalingen.foutmeldingen as Record<string, string>;
+      const origFr = frFout.regelNietGevonden;
+      delete frFout.regelNietGevonden;
+      try {
+        expect(
+          t('foutmeldingen.regelNietGevonden', { id: 'stayman-2c' }, 'fr')
+        ).toBe('Biedregel "stayman-2c" is niet gevonden.');
+      } finally {
+        frFout.regelNietGevonden = origFr;
+      }
     });
 
     it('biedt een werkende I18nProvider en useTranslation React-hook', () => {
@@ -88,36 +108,43 @@ describe('Sessie 133 — Lichtgewicht i18n-fundament (NL/EN/FR) & Bridge-notatie
         );
       }
 
-      const htmlNl = renderToStaticMarkup(
-        React.createElement(
-          I18nProvider,
-          { initieleTaal: 'nl' },
-          React.createElement(TestComponent)
-        )
-      );
-      expect(htmlNl).toContain('>nl<');
-      expect(htmlNl).toContain('>Opslaan<');
+      const enFout = enVertalingen.foutmeldingen as Record<string, string>;
+      const origEn = enFout.systeemAlleenLezen;
+      delete enFout.systeemAlleenLezen;
+      try {
+        const htmlNl = renderToStaticMarkup(
+          React.createElement(
+            I18nProvider,
+            { initieleTaal: 'nl' },
+            React.createElement(TestComponent)
+          )
+        );
+        expect(htmlNl).toContain('>nl<');
+        expect(htmlNl).toContain('>Opslaan<');
 
-      const htmlEn = renderToStaticMarkup(
-        React.createElement(
-          I18nProvider,
-          { initieleTaal: 'en' },
-          React.createElement(TestComponent)
-        )
-      );
-      expect(htmlEn).toContain('>en<');
-      expect(htmlEn).toContain('>Save<');
-      expect(htmlEn).toContain('alleen-lezen');
+        const htmlEn = renderToStaticMarkup(
+          React.createElement(
+            I18nProvider,
+            { initieleTaal: 'en' },
+            React.createElement(TestComponent)
+          )
+        );
+        expect(htmlEn).toContain('>en<');
+        expect(htmlEn).toContain('>Save<');
+        expect(htmlEn).toContain('alleen-lezen');
 
-      const htmlFr = renderToStaticMarkup(
-        React.createElement(
-          I18nProvider,
-          { initieleTaal: 'fr' },
-          React.createElement(TestComponent)
-        )
-      );
-      expect(htmlFr).toContain('>fr<');
-      expect(htmlFr).toContain('>Enregistrer<');
+        const htmlFr = renderToStaticMarkup(
+          React.createElement(
+            I18nProvider,
+            { initieleTaal: 'fr' },
+            React.createElement(TestComponent)
+          )
+        );
+        expect(htmlFr).toContain('>fr<');
+        expect(htmlFr).toContain('>Enregistrer<');
+      } finally {
+        enFout.systeemAlleenLezen = origEn;
+      }
     });
   });
 

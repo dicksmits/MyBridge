@@ -201,5 +201,11 @@ Status: actief
 Bron: sessie 191
 Besluit: Conform Grondregel B6 zijn twee fouten in `test/nbbStandaardHoogClubspelers.test.ts` bewust gecorrigeerd zonder de testcriteria te verzwakken: `store.kloonSysteem` -> `store.kloneBiedSysteem` en `openerGeenFit` (`♣V` -> `♣9` voor `12 HCP`).
 Reden: methodebestaansfout en telfout (14 i.p.v. 12–13 HCP) in de nieuw geschreven test zelf.
+
+### PRC-S214-1
+Status: actief
+Bron: sessie 214
+Besluit: Grondregel B16 vastgelegd in `docs/protocol/PROTOCOL.md` (alle UI-elementen en bridgetermen vanaf Sessie 214 direct in NL/EN/FR).
+Reden: voorkomt toekomstige hardgecodeerde Nederlandse teksten in nieuwe sessies.
 <!-- END GENERATED DECISIONS -->
 

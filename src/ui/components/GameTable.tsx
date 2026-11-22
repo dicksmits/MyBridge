@@ -742,7 +742,7 @@ export function GameTable({
                 hearts: '♥',
                 diamonds: '♦',
                 clubs: '♣',
-                notrump: 'SA',
+                notrump: taal === 'en' ? 'NT' : 'SA',
               };
               const contractStr = tafel.contract
                 ? `${tafel.contract.level}${suitMap[tafel.contract.suit]}`

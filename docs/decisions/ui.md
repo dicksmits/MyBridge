@@ -813,6 +813,24 @@ Status: actief
 Bron: sessie 213
 Besluit: Alleen de presentatielaag (`PlayTable.tsx`, `GameTable.tsx`) roteert 90° met de klok mee; interne deal-data en 4-koloms biedtabellen (`N O Z W`) blijven ongewijzigd.
 Reden: voorkomt dat bied- en DDS-logica moeten worden herschreven en sluit aan bij standaard bridgetoernooitafels.
+
+### UI-S214-1
+Status: actief
+Bron: sessie 214
+Besluit: Engine-regelcatalogi (`biddingRuleCatalog.ts`, `cardPlayRuleCatalog.ts`, `examplesRegistry.ts`) zijn ongewijzigd gelaten; UI-componenten vertalen meldingen, koppen en kaart-/bodnotatie in de presentatielaag.
+Reden: borgt backwards compatibility met bestaande engine-, inspector- en NL-snapshot-tests conform Grondregel B6.
+
+### UI-S214-2
+Status: actief
+Bron: sessie 214
+Besluit: `Card.tsx` normaliseert `TaalOptie` (`'de'` valt terug op `'nl'` voor de i18n-catalogus en honneurletter, terwijl `getCardAssetPath` de oorspronkelijke `TaalOptie` ontvangt).
+Reden: houdt strikte TypeScript-compatibiliteit (`OndersteundeTaal` vs `TaalOptie`) zonder SVG-assets te breken.
+
+### UI-S214-3
+Status: actief
+Bron: sessie 214
+Besluit: `test/i18n-foundation.test.ts` (Grondregel B6): de 3 fallback-assertions verwijderen tijdelijk (via `try/finally`) de geteste `foutmeldingen`-sleutel uit `enVertalingen`/`frVertalingen` in plaats van te veronderstellen dat die sleutel onvertaald in productie ontbreekt.
+Reden: door 100% sleutelpariteit in Sessie 214 zijn alle productiesleutels vertaald, terwijl het NL-fallbackmechanisme onverkort streng getest blijft.
 <!-- END GENERATED DECISIONS -->
 
 

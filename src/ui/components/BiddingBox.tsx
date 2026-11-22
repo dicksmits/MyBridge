@@ -304,6 +304,8 @@ export function BiddingBox({
                 type="button"
                 onClick={() => onDoeBod(dblBod)}
                 disabled={!isDblLegaal}
+                title={t('biddingBox.doubletTooltip')}
+                aria-label={t('biddingBox.doubletTooltip')}
                 className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
               >
                 X
@@ -312,6 +314,8 @@ export function BiddingBox({
                 type="button"
                 onClick={() => onDoeBod(rdblBod)}
                 disabled={!isRdblLegaal}
+                title={t('biddingBox.redoubletTooltip')}
+                aria-label={t('biddingBox.redoubletTooltip')}
                 className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
               >
                 XX
@@ -334,6 +338,8 @@ export function BiddingBox({
                 type="button"
                 onClick={() => onDoeBod(dblBod)}
                 disabled={!isDblLegaal}
+                title={t('biddingBox.doubletTooltip')}
+                aria-label={t('biddingBox.doubletTooltip')}
                 className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
               >
                 X
@@ -342,6 +348,8 @@ export function BiddingBox({
                 type="button"
                 onClick={() => onDoeBod(rdblBod)}
                 disabled={!isRdblLegaal}
+                title={t('biddingBox.redoubletTooltip')}
+                aria-label={t('biddingBox.redoubletTooltip')}
                 className="h-8 px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95"
               >
                 XX

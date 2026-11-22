@@ -374,7 +374,7 @@ export function BiddingTracePanel({
                     <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold text-sky-300">
                       {trace.handEvaluation.totalPoints ??
                         trace.handEvaluation.hcp + (trace.handEvaluation.distributionPoints ?? 0)}{' '}
-                      Totaal
+                      {t('biddingTrace.totaalEenheid')}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
                       {trace.handEvaluation.zarPoints} ZAR
@@ -385,18 +385,35 @@ export function BiddingTracePanel({
                       ♠{s} ♥{h} ♦{d} ♣{c}
                     </span>
                     <span>·</span>
-                    <span>{trace.handEvaluation.playTricks} speelslagen</span>
+                    <span>
+                      {t('biddingTrace.speelslagenTekst', {
+                        count: trace.handEvaluation.playTricks,
+                      })}
+                    </span>
                     <span>·</span>
                     <span>
-                      Stopper: {trace.handEvaluation.hasStopperInOpponentSuit ? 'Ja' : 'Nee'}
+                      {t('biddingTrace.stopperStatus', {
+                        status: trace.handEvaluation.hasStopperInOpponentSuit
+                          ? t('algemeen.ja')
+                          : t('algemeen.nee'),
+                      })}
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Gever: <strong className="text-slate-200">{trace.dealer ? formatWindrichting(TRACE_SEAT_TO_EN[trace.dealer], taal) : '-'}</strong>
+                    {t('biddingTrace.geverLabel')}{' '}
+                    <strong className="text-slate-200">
+                      {trace.dealer ? formatWindrichting(TRACE_SEAT_TO_EN[trace.dealer], taal) : '-'}
+                    </strong>
                     {' · '}
-                    Kwetsbaarheid: <strong className="text-slate-200">{trace.vulnerability ?? 'None'}</strong>
+                    {t('biddingTrace.kwetsbaarheidLabel')}{' '}
+                    <strong className="text-slate-200">
+                      {t(`handWerkplaats.kwetsbaarheidOpties.${trace.vulnerability ?? 'None'}`)}
+                    </strong>
                     {' · '}
-                    Systeem: <strong className="text-slate-200">{trace.systeemNaam ?? trace.systeemId ?? '-'}</strong>
+                    {t('biddingTrace.systeemLabel')}{' '}
+                    <strong className="text-slate-200">
+                      {trace.systeemNaam ?? trace.systeemId ?? '-'}
+                    </strong>
                   </div>
                 </div>
 
@@ -559,7 +576,7 @@ export function BiddingTracePanel({
                         </div>
                         {!isMatched && rule.rejectionReason && (
                           <div className="text-[11px] text-rose-300 pl-5">
-                            Reden: {rule.rejectionReason}
+                            {t('biddingTrace.redenPrefix')} {rule.rejectionReason}
                           </div>
                         )}
                       </div>

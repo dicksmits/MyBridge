@@ -167,7 +167,9 @@ export function SysteemkaartPdfView({
       {/* Hoofdkarakteristiek-strook */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs tabular-nums">
         <div>
-          <span className="text-slate-500 block">1-openingen &amp; {t('biedsysteem.hogeKleuren')}</span>
+          <span className="text-slate-500 block">
+            {t('systeemkaart.pdfEenOpeningenEnHogeKleuren')}
+          </span>
           <span className="font-semibold text-slate-900">
             {renderTekstMetKleurSymbolen(pdf.eenOpeningenTekst)}
           </span>
@@ -177,7 +179,7 @@ export function SysteemkaartPdfView({
           <span className="font-semibold text-slate-900">
             {pdf.karakteristiek.saBereik}
             {pdf.eenSaVijfKaartHoogTekst
-              ? ` · 5-krt hoog: ${pdf.eenSaVijfKaartHoogTekst}`
+              ? ` · ${t('systeemkaart.pdfVijfKaartHoogPrefix', { waarde: pdf.eenSaVijfKaartHoogTekst })}`
               : ''}
           </span>
         </div>
@@ -313,7 +315,7 @@ export function SysteemkaartPdfView({
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">Lavinthal bij introever:</dt>
+                    <dt className="text-slate-600">{t('systeemkaart.pdfLavinthalBijIntroever')}:</dt>
                     <dd className="font-medium text-slate-900 text-right">
                       {pdf.uitkomenEnSignaleren.lavinthalBijAftroever
                         ? t('algemeen.ja')
@@ -321,7 +323,7 @@ export function SysteemkaartPdfView({
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">Smith-echo tegen SA:</dt>
+                    <dt className="text-slate-600">{t('systeemkaart.pdfSmithEchoTegenSa')}:</dt>
                     <dd className="font-medium text-slate-900 text-right">
                       {pdf.uitkomenEnSignaleren.smithEcho
                         ? t('algemeen.ja')
@@ -393,7 +395,7 @@ export function SysteemkaartPdfView({
           className="border-t border-slate-300 pt-3 mt-4 space-y-1 text-[10px] text-slate-600 break-inside-avoid"
         >
           <div className="font-bold uppercase tracking-wider text-slate-700">
-            Bronvermelding &amp; Attributie · Attribution · Crédits
+            {t('systeemkaart.pdfAttributieKop')}
           </div>
           {pdf.attributie.nl && (
             <div>

@@ -1,13 +1,10 @@
 import type { ReactElement } from 'react';
-import { Rang, type Kaart } from '../types/cards';
-import {
-  KLEUR_SYMBOLEN,
-  KLEUR_NAMEN,
-  RANG_NEDERLANDS,
-  isRodeKleur,
-} from './bridgeConstants';
+import { KLEUR_VERTALINGEN, Rang, type Kaart } from '../types/cards';
+import { KLEUR_SYMBOLEN, isRodeKleur } from './bridgeConstants';
 import { getStoredPreferences, type KaartSetOptie, type TaalOptie } from '../utils/playerPreferences';
 import { getCardAssetPath } from '../utils/cardAssets';
+import { useTranslation, type OndersteundeTaal } from '../i18n';
+import { formatHonneur } from '../i18n/bridgeFormat';
 
 export interface CardProps {
   kaart: Kaart;
@@ -20,6 +17,11 @@ export interface CardProps {
   taal?: TaalOptie;
 }
 
+function normalizeTaal(optie?: TaalOptie): OndersteundeTaal | undefined {
+  if (!optie) return undefined;
+  return optie === 'en' || optie === 'fr' || optie === 'nl' ? optie : 'nl';
+}
+
 export function Card({
   kaart,
   size = 'md',
@@ -30,19 +32,28 @@ export function Card({
   kaartSet,
   taal,
 }: CardProps): ReactElement {
+  const { t, taal: actieveTaal } = useTranslation(normalizeTaal(taal));
   const isRood = isRodeKleur(kaart.kleur);
   const symbool = KLEUR_SYMBOLEN[kaart.kleur] || '♠';
   const rangKey = kaart.rang === ('T' as unknown as Rang) ? Rang.Tien : kaart.rang;
-  const rangInfo = RANG_NEDERLANDS[rangKey] ?? {
-    letter: String(kaart.rang),
-    naam: String(kaart.rang),
-  };
 
   const prefs = getStoredPreferences();
   const activeSet = kaartSet ?? prefs.kaartSet ?? 'set1-2color';
-  const activeLanguage = taal ?? prefs.taal ?? 'nl';
+  const activeLanguage: OndersteundeTaal =
+    normalizeTaal(taal) ?? actieveTaal ?? normalizeTaal(prefs.taal) ?? 'nl';
+  const assetLanguage: TaalOptie = taal ?? prefs.taal ?? activeLanguage;
 
-  const assetPath = getCardAssetPath(kaart, activeSet, activeLanguage);
+  const rangLetter = formatHonneur(rangKey, activeLanguage);
+  const kleurNaam =
+    KLEUR_VERTALINGEN[activeLanguage]?.[kaart.kleur]?.naam ??
+    KLEUR_VERTALINGEN.nl[kaart.kleur].naam;
+  const rangNaam = t(`kaartNotatie.rangNamen.${rangKey}`);
+  const kaartLabel = t('kaartNotatie.vanVerbinding', {
+    rang: rangNaam,
+    kleur: kleurNaam,
+  });
+
+  const assetPath = getCardAssetPath(kaart, activeSet, assetLanguage);
 
   const sizeClasses = {
     sm: 'w-7 h-10 text-xs rounded',
@@ -57,7 +68,7 @@ export function Card({
       type="button"
       onClick={disabled ? undefined : onClick}
       disabled={disabled || !onClick}
-      aria-label={`${rangInfo.naam} van ${KLEUR_NAMEN[kaart.kleur]}`}
+      aria-label={kaartLabel}
       className={`relative inline-flex flex-col items-center justify-between bg-white border font-bold transition-all select-none shadow-xs overflow-hidden ${sizeClasses} ${colorClass} ${
         selected
           ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-1'
@@ -74,7 +85,7 @@ export function Card({
     >
       <img
         src={assetPath}
-        alt={`${rangInfo.naam} van ${KLEUR_NAMEN[kaart.kleur]}`}
+        alt={kaartLabel}
         className="w-full h-full object-cover pointer-events-none absolute inset-0 z-10 rounded"
         onError={(e) => {
           // Soft fallback to CSS text layout if SVG image fails
@@ -84,7 +95,7 @@ export function Card({
 
       {/* CSS Text Fallback (visible behind SVG or if SVG fails to load) */}
       <div className="w-full flex items-center justify-between leading-none p-1">
-        <span className="font-mono tracking-tighter">{rangInfo.letter}</span>
+        <span className="font-mono tracking-tighter">{rangLetter}</span>
         <span className="text-[10px] leading-none" aria-hidden="true">
           {symbool}
         </span>
@@ -93,7 +104,7 @@ export function Card({
         {symbool}
       </div>
       <div className="w-full flex items-center justify-between leading-none rotate-180 p-1">
-        <span className="font-mono tracking-tighter">{rangInfo.letter}</span>
+        <span className="font-mono tracking-tighter">{rangLetter}</span>
         <span className="text-[10px] leading-none" aria-hidden="true">
           {symbool}
         </span>

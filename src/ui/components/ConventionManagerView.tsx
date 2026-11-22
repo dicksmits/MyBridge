@@ -136,6 +136,7 @@ export function InfoTooltip({
   testId,
   initieelOpen = false,
 }: InfoTooltipProps): ReactElement | null {
+  const { t } = useTranslation();
   const [gepind, setGepind] = useState<boolean>(initieelOpen);
   const [zweeft, setZweeft] = useState<boolean>(false);
   const containerRef = useRef<HTMLSpanElement | null>(null);
@@ -177,7 +178,7 @@ export function InfoTooltip({
       <button
         type="button"
         data-testid={testId}
-        aria-label={titel ? `Uitleg: ${titel}` : 'Uitleg'}
+        aria-label={titel ? t('biedsysteem.uitlegPrefix', { titel }) : t('biedsysteem.uitlegLabel')}
         aria-expanded={open}
         onFocus={() => setZweeft(true)}
         onBlur={() => setZweeft(false)}
@@ -517,16 +518,6 @@ function formatKaartlengteSamenvatting(regel: BiedRegel): string | null {
   return delen.length > 0 ? delen.join(', ') : null;
 }
 
-function formatBodLabel(bod: string): string {
-  return bod
-    .replace(/([1-7])S$/, '$1♠')
-    .replace(/([1-7])H$/, '$1♥')
-    .replace(/([1-7])D$/, '$1♦')
-    .replace(/([1-7])R$/, '$1♦')
-    .replace(/([1-7])C$/, '$1♣')
-    .replace(/([1-7])K$/, '$1♣');
-}
-
 function bepaalEffectieve1SARange(regels: BiedRegel[]): string {
   const sa1517 = regels.find((r) => r.id === 'opening-1sa-15-17');
   if (sa1517?.condities.hcp?.min !== undefined && sa1517.condities.hcp.max !== undefined) {
@@ -672,7 +663,9 @@ export function ConventionManagerView({
   const [systeemIdOW, setSysteemIdOWState] = useState<string>(() => getActiefSysteemIdOW());
 
   const [toonKloonInvoer, setToonKloonInvoer] = useState<boolean>(false);
-  const [kloonNaam, setKloonNaam] = useState<string>(() => `${jsonSysteem.naam} (Kopie)`);
+  const [kloonNaam, setKloonNaam] = useState<string>(
+    () => `${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`
+  );
   const [importFout, setImportFout] = useState<string | null>(initieleImportFout ?? null);
   const [actieMelding, setActieMelding] = useState<string | null>(null);
   const [toonRegelDetails, setToonRegelDetails] = useState<boolean>(toonRegelDetailsStandaard);
@@ -729,10 +722,12 @@ export function ConventionManagerView({
       setJsonSysteem(gekozen);
       setSysteemIdNZState(getActiefSysteemIdNZ());
       setSysteemIdOWState(getActiefSysteemIdOW());
-      setKloonNaam(`${gekozen.naam} (Kopie)`);
+      setKloonNaam(`${gekozen.naam} ${t('biedsysteem.kopieSuffix')}`);
       setImportFout(null);
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Systeem kiezen mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.systeemKiezenMislukt')
+      );
     }
   };
 
@@ -745,7 +740,7 @@ export function ConventionManagerView({
       setJsonSysteem(nieuwJson);
       setSysteemIdNZState(getActiefSysteemIdNZ());
       setSysteemIdOWState(getActiefSysteemIdOW());
-      setKloonNaam(`${nieuwJson.naam} (Kopie)`);
+      setKloonNaam(`${nieuwJson.naam} ${t('biedsysteem.kopieSuffix')}`);
       onSysteemWissel?.(gekozenLegacy);
       onGaNaarSpeeltafel?.(nieuwJson);
       return;
@@ -764,7 +759,7 @@ export function ConventionManagerView({
     });
     setSysteemIdNZState(getActiefSysteemIdNZ());
     setSysteemIdOWState(getActiefSysteemIdOW());
-    setKloonNaam(`${gekozen.naam} (Kopie)`);
+    setKloonNaam(`${gekozen.naam} ${t('biedsysteem.kopieSuffix')}`);
     setImportFout(null);
   };
 
@@ -780,16 +775,21 @@ export function ConventionManagerView({
 
   const handleKloonSysteem = () => {
     try {
-      const doelNaam = kloonNaam.trim() || `${jsonSysteem.naam} (Kopie)`;
+      const doelNaam =
+        kloonNaam.trim() || `${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`;
       const gekloond = userBiddingSystemStore.kloneBiedSysteem(jsonSysteem.id, doelNaam);
       verversEigenSystemen();
       setJsonSysteem(gekloond);
       setActiefJsonSysteem(gekloond);
       setToonKloonInvoer(false);
       setImportFout(null);
-      setActieMelding(`Eigen systeem "${gekloond.naam}" aangemaakt.`);
+      setActieMelding(
+        t('biedsysteem.meldingen.eigenSysteemAangemaakt', { naam: gekloond.naam })
+      );
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Klonen mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.klonenMislukt')
+      );
     }
   };
 
@@ -805,9 +805,13 @@ export function ConventionManagerView({
         link.click();
         URL.revokeObjectURL(url);
       }
-      setActieMelding(`Systeem "${jsonSysteem.naam}" geëxporteerd als JSON.`);
+      setActieMelding(
+        t('biedsysteem.meldingen.systeemGeexporteerd', { naam: jsonSysteem.naam })
+      );
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Exporteren mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.exporterenMislukt')
+      );
     }
   };
 
@@ -824,10 +828,12 @@ export function ConventionManagerView({
         setJsonSysteem(geimporteerd);
         setActiefJsonSysteem(geimporteerd);
         setImportFout(null);
-        setActieMelding(`Systeem "${geimporteerd.naam}" succesvol geïmporteerd.`);
+        setActieMelding(
+          t('biedsysteem.meldingen.systeemGeimporteerd', { naam: geimporteerd.naam })
+        );
       } catch (err) {
         setImportFout(
-          err instanceof Error ? err.message : 'Ongeldig JSON-bestand bij importeren.'
+          err instanceof Error ? err.message : t('biedsysteem.meldingen.ongeldigJsonImport')
         );
       }
     };
@@ -848,11 +854,13 @@ export function ConventionManagerView({
       setSysteemIdOWState(getActiefSysteemIdOW());
       setImportFout(null);
       setActieMelding(
-        `Voorbeeldsysteem "${geimporteerd.naam}" toegevoegd onder Eigen & Geïmporteerde systemen.`
+        t('biedsysteem.meldingen.voorbeeldsysteemToegevoegd', { naam: geimporteerd.naam })
       );
     } catch (err) {
       setImportFout(
-        err instanceof Error ? err.message : 'Voorbeeldsysteem laden mislukt.'
+        err instanceof Error
+          ? err.message
+          : t('biedsysteem.meldingen.voorbeeldsysteemLadenMislukt')
       );
     }
   };
@@ -870,7 +878,9 @@ export function ConventionManagerView({
       }
       setHernoemDoelId(null);
       setImportFout(null);
-      setActieMelding(`Systeemnaam gewijzigd naar "${bijgewerkt.naam}".`);
+      setActieMelding(
+        t('biedsysteem.meldingen.systeemNaamGewijzigd', { naam: bijgewerkt.naam })
+      );
     } catch (err) {
       setImportFout(err instanceof Error ? err.message : t('foutmeldingen.onbekendeFout'));
     }
@@ -884,9 +894,11 @@ export function ConventionManagerView({
       setJsonSysteem(hersteld);
       setActiefJsonSysteem(hersteld);
       setImportFout(null);
-      setActieMelding(`Systeem "${hersteld.naam}" hersteld naar standaardwaarden.`);
+      setActieMelding(t('biedsysteem.meldingen.systeemHersteld', { naam: hersteld.naam }));
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Herstellen mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.herstellenMislukt')
+      );
     }
   };
 
@@ -900,9 +912,13 @@ export function ConventionManagerView({
       setJsonSysteem(standaard);
       setActiefJsonSysteem(standaard);
       setImportFout(null);
-      setActieMelding(`Eigen systeem "${verwijderdeNaam}" verwijderd.`);
+      setActieMelding(
+        t('biedsysteem.meldingen.eigenSysteemVerwijderd', { naam: verwijderdeNaam })
+      );
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Verwijderen mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.verwijderenMislukt')
+      );
     }
   };
 
@@ -915,7 +931,9 @@ export function ConventionManagerView({
       setJsonSysteem(geüpdatet);
       setActiefJsonSysteem(geüpdatet);
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Wijzigen van familie mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.familieWijzigenMislukt')
+      );
     }
   };
 
@@ -926,7 +944,9 @@ export function ConventionManagerView({
       setJsonSysteem(geüpdatet);
       setActiefJsonSysteem(geüpdatet);
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Wijzigen van optie mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.optieWijzigenMislukt')
+      );
     }
   };
 
@@ -934,7 +954,9 @@ export function ConventionManagerView({
     setBewerkRegelId(regel.id);
     setEditMinHcp(regel.condities.hcp?.min !== undefined ? String(regel.condities.hcp.min) : '');
     setEditMaxHcp(regel.condities.hcp?.max !== undefined ? String(regel.condities.hcp.max) : '');
-    setEditBeschrijving(resolveBiedTekst(regel.beschrijving) || resolveBiedTekst(regel.naam));
+    setEditBeschrijving(
+      resolveBiedTekst(regel.beschrijving, taal) || resolveBiedTekst(regel.naam, taal)
+    );
   };
 
   const handleSlaRegelOverrideOp = (regelId: string) => {
@@ -952,7 +974,9 @@ export function ConventionManagerView({
       setBewerkRegelId(null);
       setImportFout(null);
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Opslaan van regelaanpassing mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.regelAanpassingMislukt')
+      );
     }
   };
 
@@ -960,7 +984,8 @@ export function ConventionManagerView({
     e.preventDefault();
     try {
       const id = customId.trim() || `custom-${Date.now()}`;
-      const naam = customNaam.trim() || `Eigen regel ${customBod}`;
+      const naam =
+        customNaam.trim() || t('biedsysteem.meldingen.eigenRegelNaamStandaard', { bod: customBod });
       const bijgewerkt = voegCustomRegelToeAanProfiel(jsonSysteem, {
         id,
         naam,
@@ -980,9 +1005,11 @@ export function ConventionManagerView({
       setCustomNaam('');
       setCustomBeschrijving('');
       setImportFout(null);
-      setActieMelding(`Eigen regel "${naam}" toegevoegd.`);
+      setActieMelding(t('biedsysteem.meldingen.eigenRegelToegevoegd', { naam }));
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Toevoegen van eigen regel mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.eigenRegelMislukt')
+      );
     }
   };
 
@@ -1046,7 +1073,7 @@ export function ConventionManagerView({
     const huidigActief = getActiefJsonSysteem();
     const teOpenen = huidigActief.id === profiel.id ? huidigActief : profiel;
     synchroniseerActiefProfiel(teOpenen);
-    setKloonNaam(`${teOpenen.naam} (Kopie)`);
+    setKloonNaam(`${teOpenen.naam} ${t('biedsysteem.kopieSuffix')}`);
     setToonPrintWeergave(false);
     setBevestigVerwijderId(null);
     setKloonDoelId(null);
@@ -1066,7 +1093,9 @@ export function ConventionManagerView({
   const handleKloonVanuitId = (bronId: string, doelNaam: string, openInDetail = true) => {
     try {
       const bron = userBiddingSystemStore.haalSysteemOp(bronId);
-      const naam = doelNaam.trim() || `${bron?.naam ?? jsonSysteem.naam} (Kopie)`;
+      const naam =
+        doelNaam.trim() ||
+        `${bron?.naam ?? jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`;
       let gekloond = userBiddingSystemStore.kloneBiedSysteem(bronId, naam);
       if (bronId === jsonSysteem.id && jsonSysteem.familieKeuzes) {
         gekloond = userBiddingSystemStore.slaGebruikersSysteemOp({
@@ -1077,14 +1106,19 @@ export function ConventionManagerView({
           },
         });
       }
-      synchroniseerActiefProfiel(gekloond, `Eigen systeem "${gekloond.naam}" aangemaakt.`);
+      synchroniseerActiefProfiel(
+        gekloond,
+        t('biedsysteem.meldingen.eigenSysteemAangemaakt', { naam: gekloond.naam })
+      );
       setToonKloonInvoer(false);
       setKloonDoelId(null);
       if (openInDetail) {
         setWeergave('detail');
       }
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Klonen mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.klonenMislukt')
+      );
     }
   };
 
@@ -1104,9 +1138,11 @@ export function ConventionManagerView({
         link.click();
         URL.revokeObjectURL(url);
       }
-      setActieMelding(`Systeem "${naam}" geëxporteerd als JSON.`);
+      setActieMelding(t('biedsysteem.meldingen.systeemGeexporteerd', { naam }));
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Exporteren mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.exporterenMislukt')
+      );
     }
   };
 
@@ -1120,14 +1156,16 @@ export function ConventionManagerView({
       const standaard = INGEBOUWDE_JSON_SYSTEMEN[0];
       synchroniseerActiefProfiel(
         standaard,
-        `Eigen systeem "${doel?.naam ?? systeemId}" verwijderd.`
+        t('biedsysteem.meldingen.eigenSysteemVerwijderd', { naam: doel?.naam ?? systeemId })
       );
       setBevestigVerwijderId(null);
       if (weergave === 'detail') {
         setWeergave('overzicht');
       }
     } catch (err) {
-      setImportFout(err instanceof Error ? err.message : 'Verwijderen mislukt.');
+      setImportFout(
+        err instanceof Error ? err.message : t('biedsysteem.meldingen.verwijderenMislukt')
+      );
     }
   };
 
@@ -1137,7 +1175,10 @@ export function ConventionManagerView({
       const bijgewerkt = werkSysteemMetadataBijInProfiel(jsonSysteem, {
         naam: bewerkSysteemNaam,
       });
-      synchroniseerActiefProfiel(bijgewerkt, `Systeemnaam gewijzigd naar "${bijgewerkt.naam}".`);
+      synchroniseerActiefProfiel(
+        bijgewerkt,
+        t('biedsysteem.meldingen.systeemNaamGewijzigd', { naam: bijgewerkt.naam })
+      );
     } catch (err) {
       setImportFout(err instanceof Error ? err.message : t('foutmeldingen.onbekendeFout'));
     }
@@ -1150,7 +1191,12 @@ export function ConventionManagerView({
       const bijgewerkt = werkSysteemMetadataBijInProfiel(jsonSysteem, {
         uitkomenEnSignaleren: leadsForm,
       });
-      synchroniseerActiefProfiel(bijgewerkt, `${t('systeemkaart.hoofdstuk6Titel')} opgeslagen.`);
+      synchroniseerActiefProfiel(
+        bijgewerkt,
+        t('biedsysteem.meldingen.hoofdstuk6Opgeslagen', {
+          titel: t('systeemkaart.hoofdstuk6Titel'),
+        })
+      );
     } catch (err) {
       setImportFout(err instanceof Error ? err.message : t('foutmeldingen.onbekendeFout'));
     }
@@ -1207,7 +1253,7 @@ export function ConventionManagerView({
       const tooltipTekst = [beschrijvingTekst, attributieRegels].filter(Boolean).join('\n\n');
 
       const isMenuOpen = openActiesMenuId === profiel.id;
-      const saKort = `${kar.saBereik.replace(/\s*HCP$/i, '').trim()} SA`;
+      const saKort = `${kar.saBereik.replace(/\s*HCP$/i, '').trim()} ${taal === 'en' ? 'NT' : 'SA'}`;
       const aantalConventiesTekst = `${kar.belangrijksteConventies.length} ${t('biedsysteem.conventiesLabel').toLowerCase()}`;
 
       return (
@@ -1299,7 +1345,7 @@ export function ConventionManagerView({
                   className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Kies &amp; Speel</span>
+                  <span>{t('biedsysteem.kiesEnSpeel')}</span>
                 </button>
               )}
 
@@ -1371,7 +1417,7 @@ export function ConventionManagerView({
                       data-testid={`btn-kloon-systeem-${profiel.id}`}
                       onClick={() => {
                         setOpenActiesMenuId(null);
-                        setKloonNaam(`${profiel.naam} (Kopie)`);
+                        setKloonNaam(`${profiel.naam} ${t('biedsysteem.kopieSuffix')}`);
                         setKloonDoelId((prev) => (prev === profiel.id ? null : profiel.id));
                       }}
                       className="w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
@@ -1671,11 +1717,11 @@ export function ConventionManagerView({
           >
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Voorbeeldsystemen inladen
+                {t('biedsysteem.voorbeeldsystemenLadenTitel')}
               </h3>
               <InfoTooltip
-                titel="Voorbeeldsystemen"
-                tekst="Voeg een compleet extern voorbeeldsysteem zoals Modern Standard Precision (Sterke 1♣, C.C. Wei 1969) of Bridge TV (v1.12) toe aan Eigen & Geïmporteerde systemen, of download het JSON-bestand."
+                titel={t('biedsysteem.voorbeeldsystemenTooltipTitel')}
+                tekst={t('biedsysteem.voorbeeldsystemenTooltipTekst')}
                 testId="info-tooltip-voorbeeldsystemen"
               />
             </div>
@@ -1683,6 +1729,10 @@ export function ConventionManagerView({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {VOORBEELD_BIEDSYSTEMEN.map((sys) => {
                 const isPrecision = sys.id === 'modern-standard-precision';
+                const sysBeschrijving =
+                  taal === 'nl'
+                    ? sys.korteBeschrijving
+                    : resolveBiedTekst(sys.data.beschrijving, taal) || sys.korteBeschrijving;
                 return (
                   <article
                     key={sys.id}
@@ -1694,7 +1744,7 @@ export function ConventionManagerView({
                       </h4>
                       <InfoTooltip
                         titel={sys.titel}
-                        tekst={sys.korteBeschrijving}
+                        tekst={sysBeschrijving}
                         testId={`info-tooltip-voorbeeld-${sys.id}`}
                       />
                     </div>
@@ -1724,7 +1774,7 @@ export function ConventionManagerView({
                         className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <Download className="w-3.5 h-3.5" />
-                        <span>Download JSON</span>
+                        <span>{t('biedsysteem.downloadJsonKnop')}</span>
                       </button>
                     </div>
                   </article>
@@ -1901,7 +1951,13 @@ export function ConventionManagerView({
               <button
                 type="button"
                 data-testid="btn-klone-systeem"
-                onClick={() => handleKloonVanuitId(jsonSysteem.id, `${jsonSysteem.naam} (Kopie)`, true)}
+                onClick={() =>
+                  handleKloonVanuitId(
+                    jsonSysteem.id,
+                    `${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`,
+                    true
+                  )
+                }
                 className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -2141,7 +2197,9 @@ export function ConventionManagerView({
                     <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">{leadsForm.tellenSignaal}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-500 dark:text-slate-400">Smith-echo tegen SA:</dt>
+                    <dt className="text-slate-500 dark:text-slate-400">
+                      {t('biedsysteem.smithEchoTegenSaLabel')}
+                    </dt>
                     <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">
                       {leadsForm.smithEcho ? t('algemeen.ja') : t('algemeen.nee')}
                     </dd>
@@ -2181,7 +2239,7 @@ export function ConventionManagerView({
                           </span>
                           <InfoTooltip
                             titel={t('biedsysteem.eenSaVijfKaartHoogLabel')}
-                            tekst="1SA (15–17 HCP) ook met 5-kaart ♥ of ♠ openen"
+                            tekst={t('biedsysteem.eenSaVijfKaartTooltipTekst')}
                             testId="info-tooltip-variant-vijfkaart-hoog"
                           />
                         </div>
@@ -2207,11 +2265,11 @@ export function ConventionManagerView({
                       <label className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span className="font-semibold text-slate-900 dark:text-white">
-                            RKCB 4SA Antwoordschema
+                            {t('biedsysteem.rkcbSchemaLabel')}
                           </span>
                           <InfoTooltip
-                            titel="RKCB 4SA Antwoordschema"
-                            tekst="5♣/5♦ antwoordvolgorde (1430 of 3041)"
+                            titel={t('biedsysteem.rkcbSchemaLabel')}
+                            tekst={t('biedsysteem.rkcbSchemaTooltipTekst')}
                             testId="info-tooltip-variant-rkcb"
                           />
                         </div>
@@ -2231,7 +2289,10 @@ export function ConventionManagerView({
 
                     {!heeft1SA1517 && !heeftRkcb && (
                       <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-slate-700 dark:text-slate-300 md:col-span-2">
-                        Dit standaardsysteem gebruikt vaste basisafspraken (zoals 1SA {detailKarakteristiek.saBereik} en {detailKarakteristiek.hogeKleuren}). Kloon het systeem om varianten en conventies aan te passen.
+                        {t('biedsysteem.standaardVariantenHint', {
+                          saBereik: detailKarakteristiek.saBereik,
+                          hogeKleuren: detailKarakteristiek.hogeKleuren,
+                        })}
                       </div>
                     )}
                   </div>
@@ -2256,7 +2317,11 @@ export function ConventionManagerView({
                 type="button"
                 data-testid="btn-kloon-om-aan-te-passen"
                 onClick={() =>
-                  handleKloonVanuitId(jsonSysteem.id, `${jsonSysteem.naam} (Kopie)`, true)
+                  handleKloonVanuitId(
+                    jsonSysteem.id,
+                    `${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`,
+                    true
+                  )
                 }
                 className="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
@@ -2318,7 +2383,11 @@ export function ConventionManagerView({
               onProfielBijgewerkt={(nieuw, melding) => synchroniseerActiefProfiel(nieuw, melding)}
               onFout={(msg) => setImportFout(msg)}
               onKloonVerzoek={() =>
-                handleKloonVanuitId(jsonSysteem.id, `${jsonSysteem.naam} (Kopie)`, true)
+                handleKloonVanuitId(
+                  jsonSysteem.id,
+                  `${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`,
+                  true
+                )
               }
             />
           ) : actieveDetailTab === 'uitkomen-signaleren' ? (
@@ -2384,24 +2453,36 @@ export function ConventionManagerView({
                     </div>
                     <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-500 dark:text-slate-400">Lavinthal bij introever</span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {t('biedsysteem.uitkomenEditor.lavinthalBijIntroever')}
+                        </span>
                         <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.lavinthalBijAftroever ? 'bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400'}`}>
-                          {leadsForm.lavinthalBijAftroever ? 'Actief' : 'Niet ingesteld'}
+                          {leadsForm.lavinthalBijAftroever
+                            ? t('biedsysteem.uitkomenEditor.actief')
+                            : t('biedsysteem.uitkomenEditor.nietIngesteld')}
                         </span>
                       </div>
                       <dd className="font-semibold text-slate-900 dark:text-white">
-                        {leadsForm.lavinthalBijAftroever ? 'Kleurpreferentie bij aftroever partner' : 'Geen vaste aftroef-kleurpreferentie'}
+                        {leadsForm.lavinthalBijAftroever
+                          ? t('biedsysteem.uitkomenEditor.lavinthalAanTekst')
+                          : t('biedsysteem.uitkomenEditor.lavinthalUitTekst')}
                       </dd>
                     </div>
                     <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-500 dark:text-slate-400">Smith-echo tegen SA</span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {t('biedsysteem.uitkomenEditor.smithEchoTegenSa')}
+                        </span>
                         <span className={`px-2 py-0.5 rounded text-[11px] font-mono ${leadsForm.smithEcho ? 'bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400'}`}>
-                          {leadsForm.smithEcho ? 'Actief' : 'Niet ingesteld'}
+                          {leadsForm.smithEcho
+                            ? t('biedsysteem.uitkomenEditor.actief')
+                            : t('biedsysteem.uitkomenEditor.nietIngesteld')}
                         </span>
                       </div>
                       <dd className="font-semibold text-slate-900 dark:text-white">
-                        {leadsForm.smithEcho ? 'Hoog = positief voor uitkomstkleur op leider’s werkkleur' : 'Geen Smith-echo'}
+                        {leadsForm.smithEcho
+                          ? t('biedsysteem.uitkomenEditor.smithAanTekst')
+                          : t('biedsysteem.uitkomenEditor.smithUitTekst')}
                       </dd>
                     </div>
                   </div>
@@ -2409,7 +2490,11 @@ export function ConventionManagerView({
                     <button
                       type="button"
                       onClick={() =>
-                        handleKloonVanuitId(jsonSysteem.id, `${jsonSysteem.naam} (Kopie)`, true)
+                        handleKloonVanuitId(
+                          jsonSysteem.id,
+                          `${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`,
+                          true
+                        )
                       }
                       className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg cursor-pointer"
                     >
@@ -2426,7 +2511,7 @@ export function ConventionManagerView({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="block">
                       <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
-                        Uitkomststijl troefcontract (kleur)
+                        {t('biedsysteem.uitkomenEditor.uitkomststijlKleur')}
                       </span>
                       <select
                         data-testid="select-uitkomst-kleur-stijl"
@@ -2436,15 +2521,19 @@ export function ConventionManagerView({
                         }
                         className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
-                        <option value="4e-van-boven">4e van boven</option>
-                        <option value="1-3-5">1e / 3e / 5e (oneven-aanmoedigend)</option>
-                        <option value="hoogste-kleintje-plaatje">Hoogste van serie / kleintje plaatje</option>
+                        <option value="4e-van-boven">
+                          {t('biedsysteem.uitkomenEditor.kleur4eVanBoven')}
+                        </option>
+                        <option value="1-3-5">{t('biedsysteem.uitkomenEditor.kleur135')}</option>
+                        <option value="hoogste-kleintje-plaatje">
+                          {t('biedsysteem.uitkomenEditor.kleurHoogsteKleintjePlaatje')}
+                        </option>
                       </select>
                     </label>
 
                     <label className="block">
                       <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
-                        Honneurs tegen troef (A/H afspraak)
+                        {t('biedsysteem.uitkomenEditor.honneursTegenTroef')}
                       </span>
                       <select
                         data-testid="select-ah-tegen-kleur"
@@ -2454,15 +2543,21 @@ export function ConventionManagerView({
                         }
                         className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
-                        <option value="aas-van-ah">Aas van AH (vraagt aan/af signaal)</option>
-                        <option value="heer-van-ah">Heer van AH (standaard Acol)</option>
-                        <option value="heer-van-ah-sec">Heer van AH sec / AHx (Bridge TV)</option>
+                        <option value="aas-van-ah">
+                          {t('biedsysteem.uitkomenEditor.aasVanAh')}
+                        </option>
+                        <option value="heer-van-ah">
+                          {t('biedsysteem.uitkomenEditor.heerVanAh')}
+                        </option>
+                        <option value="heer-van-ah-sec">
+                          {t('biedsysteem.uitkomenEditor.heerVanAhSec')}
+                        </option>
                       </select>
                     </label>
 
                     <label className="block">
                       <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
-                        Uitkomststijl SA-contract
+                        {t('biedsysteem.uitkomenEditor.uitkomststijlSa')}
                       </span>
                       <select
                         data-testid="select-uitkomst-sa-stijl"
@@ -2472,15 +2567,19 @@ export function ConventionManagerView({
                         }
                         className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
-                        <option value="4e-van-boven">4e van boven</option>
-                        <option value="kleintje-plaatje-2e-slecht">Kleintje plaatje, 2e van slechte kleur</option>
-                        <option value="mud">MUD (Middle-Up-Down)</option>
+                        <option value="4e-van-boven">
+                          {t('biedsysteem.uitkomenEditor.sa4eVanBoven')}
+                        </option>
+                        <option value="kleintje-plaatje-2e-slecht">
+                          {t('biedsysteem.uitkomenEditor.saKleintjePlaatje2eSlecht')}
+                        </option>
+                        <option value="mud">{t('biedsysteem.uitkomenEditor.saMud')}</option>
                       </select>
                     </label>
 
                     <label className="block">
                       <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
-                        Aanloopsignaal (bij partners uitkomst)
+                        {t('biedsysteem.uitkomenEditor.aanloopSignaalLabel')}
                       </span>
                       <select
                         data-testid="select-aanloop-stijl"
@@ -2490,16 +2589,24 @@ export function ConventionManagerView({
                         }
                         className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
-                        <option value="hoog-aan">Hoog-laag = aanmoedigend (standaard)</option>
-                        <option value="laag-aan">Laag-hoog = aanmoedigend / Omgekeerd (Bridge TV)</option>
-                        <option value="oneven-aan">Oneven = aan (3, 5, 7, 9)</option>
-                        <option value="schiedams">Schiedams (indirect / even=aan)</option>
+                        <option value="hoog-aan">
+                          {t('biedsysteem.uitkomenEditor.aanloopHoogAan')}
+                        </option>
+                        <option value="laag-aan">
+                          {t('biedsysteem.uitkomenEditor.aanloopLaagAan')}
+                        </option>
+                        <option value="oneven-aan">
+                          {t('biedsysteem.uitkomenEditor.aanloopOnevenAan')}
+                        </option>
+                        <option value="schiedams">
+                          {t('biedsysteem.uitkomenEditor.aanloopSchiedams')}
+                        </option>
                       </select>
                     </label>
 
                     <label className="block">
                       <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
-                        Afwerpsignaal (eerste afgooi)
+                        {t('biedsysteem.uitkomenEditor.afwerpSignaalLabel')}
                       </span>
                       <select
                         data-testid="select-afwerp-stijl"
@@ -2509,17 +2616,27 @@ export function ConventionManagerView({
                         }
                         className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
-                        <option value="hoog-aan">Hoog = aan, Laag = af (standaard)</option>
-                        <option value="laag-aan">Laag = aan, Hoog = af / Omgekeerd (Bridge TV)</option>
-                        <option value="oneven-aan">Oneven = aan (3, 5, 7, 9)</option>
-                        <option value="schiedams">Schiedams (kleur van aflegger)</option>
-                        <option value="lavinthal">Lavinthal (kleurpreferentie)</option>
+                        <option value="hoog-aan">
+                          {t('biedsysteem.uitkomenEditor.afwerpHoogAan')}
+                        </option>
+                        <option value="laag-aan">
+                          {t('biedsysteem.uitkomenEditor.afwerpLaagAan')}
+                        </option>
+                        <option value="oneven-aan">
+                          {t('biedsysteem.uitkomenEditor.afwerpOnevenAan')}
+                        </option>
+                        <option value="schiedams">
+                          {t('biedsysteem.uitkomenEditor.afwerpSchiedams')}
+                        </option>
+                        <option value="lavinthal">
+                          {t('biedsysteem.uitkomenEditor.afwerpLavinthal')}
+                        </option>
                       </select>
                     </label>
 
                     <label className="block">
                       <span className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">
-                        Telsignaal (lengte aangeven)
+                        {t('biedsysteem.uitkomenEditor.tellenSignaalLabel')}
                       </span>
                       <select
                         data-testid="select-tellen-stijl"
@@ -2529,8 +2646,12 @@ export function ConventionManagerView({
                         }
                         className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
                       >
-                        <option value="hoog-even">Hoog-laag = even aantal (standaard)</option>
-                        <option value="laag-even">Laag-hoog = even aantal / Omgekeerd (Bridge TV)</option>
+                        <option value="hoog-even">
+                          {t('biedsysteem.uitkomenEditor.tellenHoogEven')}
+                        </option>
+                        <option value="laag-even">
+                          {t('biedsysteem.uitkomenEditor.tellenLaagEven')}
+                        </option>
                       </select>
                     </label>
 
@@ -2546,7 +2667,7 @@ export function ConventionManagerView({
                           className="rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-400"
                         />
                         <span className="text-slate-800 dark:text-slate-200 font-medium">
-                          Lavinthal bij aftroever (kleurpreferentie bij geven van introever door partner)
+                          {t('biedsysteem.uitkomenEditor.lavinthalCheckbox')}
                         </span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
@@ -2560,7 +2681,7 @@ export function ConventionManagerView({
                           className="rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-400"
                         />
                         <span className="text-slate-800 dark:text-slate-200 font-medium">
-                          Smith-echo tegen Sans Atout (hoog op leider’s werkkleur moedigt uitkomstkleur uit slag 1 aan)
+                          {t('biedsysteem.uitkomenEditor.smithCheckbox')}
                         </span>
                       </label>
                     </div>
@@ -2568,7 +2689,7 @@ export function ConventionManagerView({
 
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-700/60">
                     <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                      Systeemkaart-tekst (automatisch gegenereerd, direct aanpasbaar)
+                      {t('biedsysteem.uitkomenEditor.systeemkaartTekstTitel')}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <label className="block">
@@ -2833,10 +2954,10 @@ export function ConventionManagerView({
           </div>
           <div>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Systeemkaart &amp; Biedsysteembeheer
+              {t('biedsysteem.volledigWeergave.titel')}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Beheer standaard- en eigen biedsystemen, stel NZ/OW-tafelprofielen in en configureer de 5-fasen systeemkaart
+              {t('biedsysteem.volledigWeergave.subtitel')}
             </p>
           </div>
         </div>
@@ -2845,7 +2966,7 @@ export function ConventionManagerView({
             type="button"
             onClick={onSluiten}
             className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-            aria-label="Sluiten"
+            aria-label={t('algemeen.sluiten')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -2860,7 +2981,7 @@ export function ConventionManagerView({
               htmlFor="json-systeem-select"
               className="text-xs font-semibold text-slate-700 dark:text-slate-300 block"
             >
-              Geselecteerd Biedsysteem (Systeemkaart)
+              {t('biedsysteem.volledigWeergave.geselecteerdSysteem')}
             </label>
             <div className="flex flex-wrap items-center gap-2">
               <select
@@ -2870,18 +2991,18 @@ export function ConventionManagerView({
                 onChange={(e) => handleJsonSysteemKiezen(e.target.value)}
                 className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
               >
-                <optgroup label="Standaardsystemen (Alleen-lezen)">
+                <optgroup label={t('biedsysteem.volledigWeergave.standaardGroep')}>
                   {INGEBOUWDE_JSON_SYSTEMEN.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.naam} (Standaard)
+                      {s.naam} ({t('biedsysteem.standaardBadge')})
                     </option>
                   ))}
                 </optgroup>
                 {eigenSystemen.length > 0 && (
-                  <optgroup label="Eigen systemen">
+                  <optgroup label={t('biedsysteem.volledigWeergave.eigenGroep')}>
                     {eigenSystemen.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.naam} (Eigen)
+                        {s.naam} ({t('biedsysteem.eigenBadgeKort')})
                       </option>
                     ))}
                   </optgroup>
@@ -2893,7 +3014,7 @@ export function ConventionManagerView({
                 data-testid="systeem-select"
                 value={systeem.id}
                 onChange={(e) => handleSysteemKiezen(e.target.value)}
-                aria-label="Basisprofiel"
+                aria-label={t('biedsysteem.volledigWeergave.basisprofielAria')}
                 className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
               >
                 {BESCHIKBARE_BIEDSYSTEMEN.map((s) => (
@@ -2911,13 +3032,13 @@ export function ConventionManagerView({
               type="button"
               data-testid="btn-klone-systeem"
               onClick={() => {
-                setKloonNaam(`${jsonSysteem.naam} (Kopie)`);
+                setKloonNaam(`${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`);
                 setToonKloonInvoer((v) => !v);
               }}
               className="px-3 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Copy className="w-3.5 h-3.5" />
-              Kopieer naar nieuw systeem
+              {t('biedsysteem.kopieerSysteem')}
             </button>
 
             <input
@@ -2935,7 +3056,7 @@ export function ConventionManagerView({
               className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
-              Importeren (.json)
+              {t('algemeen.importeren')}
             </button>
 
             <button
@@ -2945,7 +3066,7 @@ export function ConventionManagerView({
               className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
-              Exporteren (.json)
+              {t('algemeen.exporteren')}
             </button>
 
             <button
@@ -2956,7 +3077,7 @@ export function ConventionManagerView({
               className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Herstel standaard
+              {t('algemeen.herstellen')}
             </button>
 
             <button
@@ -2967,7 +3088,7 @@ export function ConventionManagerView({
               className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/60 disabled:opacity-40 disabled:cursor-not-allowed text-red-600 dark:text-red-300 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Verwijderen
+              {t('algemeen.verwijderen')}
             </button>
 
             <button
@@ -2977,7 +3098,7 @@ export function ConventionManagerView({
               className="px-3 py-2 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Printer className="w-3.5 h-3.5" />
-              Systeemkaart printen / PDF
+              {t('algemeen.afdrukken')}
             </button>
           </div>
         </div>
@@ -2990,7 +3111,7 @@ export function ConventionManagerView({
               data-testid="input-klone-naam"
               value={kloonNaam}
               onChange={(e) => setKloonNaam(e.target.value)}
-              placeholder="Naam voor het eigen biedsysteem..."
+              placeholder={t('biedsysteem.volledigWeergave.kloonPlaceholder')}
               className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
             <button
@@ -2999,7 +3120,7 @@ export function ConventionManagerView({
               onClick={handleKloonSysteem}
               className="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg cursor-pointer whitespace-nowrap shrink-0"
             >
-              Kopie opslaan
+              {t('biedsysteem.volledigWeergave.kopieOpslaan')}
             </button>
           </div>
         )}
@@ -3011,14 +3132,18 @@ export function ConventionManagerView({
         >
           <div className="bg-white dark:bg-slate-900/60 p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-semibold text-slate-900 dark:text-white block">Ons systeem (Noord-Zuid)</span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Actief voor Noord en Zuid aan de speeltafel</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                {t('biedsysteem.onsSysteemNZ')}
+              </span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('biedsysteem.volledigWeergave.onsSysteemSub')}
+              </span>
             </div>
             <select
               data-testid="select-systeem-nz"
               value={systeemIdNZ}
               onChange={(e) => handleKiesSysteemNZ(e.target.value)}
-              aria-label="Ons systeem (NZ)"
+              aria-label={t('biedsysteem.onsSysteemNZ')}
               className="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               {alleBeschikbareSystemen.map((s) => (
@@ -3031,14 +3156,18 @@ export function ConventionManagerView({
 
           <div className="bg-white dark:bg-slate-900/60 p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-semibold text-slate-900 dark:text-white block">Tegenpartij (Oost-West)</span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Actief voor Oost en West aan de speeltafel</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                {t('biedsysteem.tegenpartijOW')}
+              </span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('biedsysteem.volledigWeergave.tegenpartijSub')}
+              </span>
             </div>
             <select
               data-testid="select-systeem-ow"
               value={systeemIdOW}
               onChange={(e) => handleKiesSysteemOW(e.target.value)}
-              aria-label="Tegenpartij systeem (OW)"
+              aria-label={t('biedsysteem.tegenpartijOW')}
               className="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               {alleBeschikbareSystemen.map((s) => (
@@ -3053,34 +3182,50 @@ export function ConventionManagerView({
         {/* Samenvatting kernparameters (Algemeen & Openingstijl) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-200 dark:border-slate-700/50 text-xs tabular-nums">
           <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Hoge Kleuren</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
+              {t('biedsysteem.hogeKleuren')}
+            </span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {speelt4KaartHoog ? '4-kaart hoog' : '5-kaart hoog'}
+              {speelt4KaartHoog
+                ? t('biedsysteem.vierKaartHoogLabel')
+                : t('biedsysteem.vijfKaartHoogLabel')}
             </span>
           </div>
           <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">1SA Bereik</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
+              {t('biedsysteem.saBereik')}
+            </span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">{effectieve1SARange}</span>
           </div>
           <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Openingskracht</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
+              {t('biedsysteem.volledigWeergave.openingskracht')}
+            </span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
               {systeem.basisParameters.minHcpVoorOpening ?? 12}+ HCP · Zar 26+
             </span>
           </div>
           <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Systeemstatus</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
+              {t('biedsysteem.volledigWeergave.systeemstatus')}
+            </span>
             <span className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              {isStandaardSysteem ? 'Standaardsjabloon' : 'Eigen systeem'}
+              {isStandaardSysteem
+                ? t('biedsysteem.volledigWeergave.standaardsjabloon')
+                : t('biedsysteem.eigenBadge')}
             </span>
           </div>
 
           {/* Gerber 4♣ Optionele Schakelaar */}
           <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40 flex items-center justify-between col-span-2 sm:col-span-4 mt-1">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-800 dark:text-slate-200">Gerber 4♣ Conventie</span>
-              <span className="text-slate-500 dark:text-slate-400 text-2xs">(4♣ Azen vragen direct op 1SA/2SA opening)</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
+                {t('biedsysteem.volledigWeergave.gerberConventie')}
+              </span>
+              <span className="text-slate-500 dark:text-slate-400 text-2xs">
+                {t('biedsysteem.volledigWeergave.gerberUitleg')}
+              </span>
             </div>
             <button
               type="button"
@@ -3089,7 +3234,7 @@ export function ConventionManagerView({
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
                 systeem.basisParameters.useGerber ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
               }`}
-              aria-label="Toggle Gerber 4♣"
+              aria-label={t('biedsysteem.volledigWeergave.toggleGerberAria')}
             >
               <span
                 className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
@@ -3111,7 +3256,9 @@ export function ConventionManagerView({
           <div className="flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <div>
-              <strong className="font-semibold block text-red-900 dark:text-red-100">Fout bij verwerken van biedsysteem</strong>
+              <strong className="font-semibold block text-red-900 dark:text-red-100">
+                {t('biedsysteem.volledigWeergave.foutTitel')}
+              </strong>
               <span>{importFout}</span>
             </div>
           </div>
@@ -3119,7 +3266,7 @@ export function ConventionManagerView({
             type="button"
             onClick={() => setImportFout(null)}
             className="text-red-700 dark:text-red-300 hover:text-red-900 dark:hover:text-white cursor-pointer"
-            aria-label="Sluit foutmelding"
+            aria-label={t('biedsysteem.volledigWeergave.sluitFoutmelding')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -3136,7 +3283,7 @@ export function ConventionManagerView({
             type="button"
             onClick={() => setActieMelding(null)}
             className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-white cursor-pointer"
-            aria-label="Sluit melding"
+            aria-label={t('biedsysteem.volledigWeergave.sluitMelding')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -3150,10 +3297,10 @@ export function ConventionManagerView({
         >
           <div className="text-slate-700 dark:text-slate-200">
             <strong className="font-semibold text-slate-900 dark:text-white">
-              Standaardsysteem — maak een kopie om aanpassingen te maken
+              {t('biedsysteem.alleenLezenEditorTitel')}
             </strong>
             <p className="text-slate-500 dark:text-slate-400 mt-0.5">
-              Ingebouwde NBB/ACOL-sjablonen zijn alleen-lezen zodat de referentie-instellingen altijd behouden blijven.
+              {t('biedsysteem.volledigWeergave.standaardBeheerSub')}
             </p>
           </div>
           <button
@@ -3163,7 +3310,7 @@ export function ConventionManagerView({
             className="px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Copy className="w-3.5 h-3.5" />
-            Direct kopie maken
+            {t('biedsysteem.volledigWeergave.directKopieKnop')}
           </button>
         </div>
       )}
@@ -3176,7 +3323,15 @@ export function ConventionManagerView({
         >
           <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>Conflictdetectie ({conflicten.length} aandachtspunt{conflicten.length > 1 ? 'en' : ''})</span>
+            <span>
+              {t('biedsysteem.volledigWeergave.conflictdetectie', {
+                count: conflicten.length,
+                eenheid:
+                  conflicten.length > 1
+                    ? t('biedsysteem.volledigWeergave.aandachtspuntMeervoud')
+                    : t('biedsysteem.volledigWeergave.aandachtspuntEnkel'),
+              })}
+            </span>
           </div>
           <div className="space-y-1.5 text-amber-900 dark:text-amber-100/90">
             {conflicten.map((c) => (
@@ -3197,7 +3352,7 @@ export function ConventionManagerView({
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                WBF / NBB Systeemkaart — {jsonSysteem.naam}
+                {t('biedsysteem.volledigWeergave.systeemkaartHeader', { naam: jsonSysteem.naam })}
               </h3>
             </div>
             <button
@@ -3209,33 +3364,47 @@ export function ConventionManagerView({
               }}
               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium cursor-pointer whitespace-nowrap shrink-0"
             >
-              Afdrukken / Opslaan als PDF
+              {t('systeemkaart.pdfAfdrukkenKnop')}
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {SYSTEEMKAART_FASEN.map((fase) => (
-              <div key={fase.id} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <div className="font-semibold text-slate-900 dark:text-white mb-1">
-                  {fase.nummer}. {fase.titel}
+            {SYSTEEMKAART_FASEN.map((fase) => {
+              const faseSleutelTitel =
+                fase.nummer === 1
+                  ? t('biedsysteem.volledigWeergave.fase1Titel')
+                  : fase.nummer === 2
+                    ? t('biedsysteem.volledigWeergave.fase2Titel')
+                    : fase.nummer === 3
+                      ? t('biedsysteem.volledigWeergave.fase3Titel')
+                      : fase.nummer === 4
+                        ? t('biedsysteem.volledigWeergave.fase4Titel')
+                        : t('biedsysteem.volledigWeergave.fase5Titel');
+              return (
+                <div key={fase.id} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <div className="font-semibold text-slate-900 dark:text-white mb-1">
+                    {fase.nummer}. {faseSleutelTitel}
+                  </div>
+                  <ul className="space-y-1 text-slate-700 dark:text-slate-300">
+                    {fase.familieIds.map((fid) => {
+                      const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
+                      const fam = alleFamilies.find((f) => f.id === fid);
+                      if (!fam) return null;
+                      const aan = isFamilieActiefVoorSysteem(jsonSysteem, fid, alleFamilies);
+                      return (
+                        <li key={fid} className="flex items-center justify-between gap-2">
+                          <span>{resolveBiedTekst(fam.naam, taal)}</span>
+                          <span className={aan ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-400 dark:text-slate-500'}>
+                            {aan
+                              ? t('biedsysteem.volledigWeergave.actiefKort')
+                              : t('biedsysteem.volledigWeergave.uitKort')}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-                <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-                  {fase.familieIds.map((fid) => {
-                    const alleFamilies = haalAlleSysteemFamiliesOp(jsonSysteem);
-                    const fam = alleFamilies.find((f) => f.id === fid);
-                    if (!fam) return null;
-                    const aan = isFamilieActiefVoorSysteem(jsonSysteem, fid, alleFamilies);
-                    return (
-                      <li key={fid} className="flex items-center justify-between gap-2">
-                        <span>{resolveBiedTekst(fam.naam)}</span>
-                        <span className={aan ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-400 dark:text-slate-500'}>
-                          {aan ? 'Actief' : 'Uit'}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -3253,7 +3422,7 @@ export function ConventionManagerView({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Systeemkaart in 5 Biedfasen — {jsonSysteem.naam}
+                  {t('biedsysteem.volledigWeergave.systeemkaart5Fasen', { naam: jsonSysteem.naam })}
                 </h3>
                 <span
                   data-testid="json-validatie-badge"
@@ -3269,12 +3438,18 @@ export function ConventionManagerView({
                     <AlertTriangle className="w-3 h-3" />
                   )}
                   {validatie.isGeldig
-                    ? `Valide · ${ALLE_BASIS_FAMILIES.length} families · ${effectieveRegels.length} actieve regels`
-                    : `${validatie.fouten.length} validatiefouten`}
+                    ? t('biedsysteem.volledigWeergave.valideSamenvatting', {
+                        families: ALLE_BASIS_FAMILIES.length,
+                        regels: effectieveRegels.length,
+                      })
+                    : t('biedsysteem.volledigWeergave.validatieFouten', {
+                        count: validatie.fouten.length,
+                      })}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {resolveBiedTekst(jsonSysteem.beschrijving) || 'Overzicht van alle biedafspraken volgens de natuurlijke opbouw van een bridgeveiling.'}
+                {resolveBiedTekst(jsonSysteem.beschrijving, taal) ||
+                  t('biedsysteem.volledigWeergave.standaardBeschrijving')}
               </p>
             </div>
           </div>
@@ -3286,7 +3461,9 @@ export function ConventionManagerView({
             className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Sliders className="w-3.5 h-3.5" />
-            Geavanceerd / Regeldetails {toonRegelDetails ? 'verbergen' : 'tonen'}
+            {toonRegelDetails
+              ? t('biedsysteem.volledigWeergave.geavanceerdVerbergen')
+              : t('biedsysteem.volledigWeergave.geavanceerdTonen')}
           </button>
         </div>
 
@@ -3296,6 +3473,26 @@ export function ConventionManagerView({
             const faseFamilies = fase.familieIds
               .map((fid) => ALLE_BASIS_FAMILIES.find((f) => f.id === fid))
               .filter((f): f is NonNullable<typeof f> => Boolean(f));
+            const faseTitel =
+              fase.nummer === 1
+                ? t('biedsysteem.volledigWeergave.fase1Titel')
+                : fase.nummer === 2
+                  ? t('biedsysteem.volledigWeergave.fase2Titel')
+                  : fase.nummer === 3
+                    ? t('biedsysteem.volledigWeergave.fase3Titel')
+                    : fase.nummer === 4
+                      ? t('biedsysteem.volledigWeergave.fase4Titel')
+                      : t('biedsysteem.volledigWeergave.fase5Titel');
+            const faseSubtitel =
+              fase.nummer === 1
+                ? t('biedsysteem.volledigWeergave.fase1Subtitel')
+                : fase.nummer === 2
+                  ? t('biedsysteem.volledigWeergave.fase2Subtitel')
+                  : fase.nummer === 3
+                    ? t('biedsysteem.volledigWeergave.fase3Subtitel')
+                    : fase.nummer === 4
+                      ? t('biedsysteem.volledigWeergave.fase4Subtitel')
+                      : t('biedsysteem.volledigWeergave.fase5Subtitel');
 
             return (
               <div
@@ -3305,9 +3502,9 @@ export function ConventionManagerView({
               >
                 <div className="border-b border-slate-200 dark:border-slate-800 pb-2">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                    {fase.nummer}. {fase.titel}
+                    {fase.nummer}. {faseTitel}
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{fase.subtitel}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{faseSubtitel}</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3319,6 +3516,7 @@ export function ConventionManagerView({
                     );
                     const open =
                       toonRegelDetails || !!uitgeklapteJsonFamilies[jf.id];
+                    const famNaam = resolveBiedTekst(jf.naam, taal);
 
                     return (
                       <div
@@ -3334,17 +3532,19 @@ export function ConventionManagerView({
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-                                {resolveBiedTekst(jf.naam)}
+                                {famNaam}
                               </span>
                               <InfoTooltip
-                                titel={resolveBiedTekst(jf.naam)}
-                                tekst={resolveBiedTekst(jf.beschrijving)}
+                                titel={famNaam}
+                                tekst={resolveBiedTekst(jf.beschrijving, taal)}
                                 testId={`info-tooltip-volledig-familie-${jf.id}`}
                               />
                             </div>
                             <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                              {familieRegels.length} biedafspraken
-                              {toonRegelDetails ? ` · familie: ${jf.id}` : ''}
+                              {t('biedsysteem.volledigWeergave.biedafsprakenCount', {
+                                count: familieRegels.length,
+                              })}
+                              {toonRegelDetails ? ` · ${jf.id}` : ''}
                             </div>
                           </div>
 
@@ -3359,7 +3559,7 @@ export function ConventionManagerView({
                                   : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
                               }`}
                             >
-                              {actief ? 'Aan' : 'Uit'}
+                              {actief ? t('systeemkaart.statusAan') : t('systeemkaart.statusUit')}
                             </button>
                             <button
                               type="button"
@@ -3370,7 +3570,9 @@ export function ConventionManagerView({
                                 }))
                               }
                               className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer"
-                              aria-label={`Toon biedregels voor ${resolveBiedTekst(jf.naam)}`}
+                              aria-label={t('biedsysteem.volledigWeergave.toonBiedregelsAria', {
+                                naam: famNaam,
+                              })}
                             >
                               {open ? (
                                 <ChevronUp className="w-3.5 h-3.5" />
@@ -3429,11 +3631,11 @@ export function ConventionManagerView({
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="min-w-0">
                                       <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
-                                        {resolveBiedTekst(r.naam)}
+                                        {resolveBiedTekst(r.naam, taal)}
                                       </span>
                                       {r.beschrijving && (
                                         <span className="text-slate-500 dark:text-slate-400 block">
-                                          {resolveBiedTekst(r.beschrijving)}
+                                          {resolveBiedTekst(r.beschrijving, taal)}
                                         </span>
                                       )}
                                       <div className="text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
@@ -3450,7 +3652,7 @@ export function ConventionManagerView({
 
                                     <div className="flex items-center gap-1.5 shrink-0">
                                       <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-slate-800 font-mono text-emerald-800 dark:text-emerald-300 font-semibold">
-                                        {formatBodLabel(r.bod)}
+                                        {formatBod(r.bod, taal)}
                                       </span>
                                       {!isStandaardSysteem && (
                                         <button
@@ -3463,7 +3665,9 @@ export function ConventionManagerView({
                                           }
                                           className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-transparent cursor-pointer whitespace-nowrap"
                                         >
-                                          {isAanHetBewerken ? 'Sluit' : 'Pas aan'}
+                                          {isAanHetBewerken
+                                            ? t('biedsysteem.volledigWeergave.sluitKnop')
+                                            : t('biedsysteem.volledigWeergave.pasAanKnop')}
                                         </button>
                                       )}
                                     </div>
@@ -3472,7 +3676,9 @@ export function ConventionManagerView({
                                   {!isStandaardSysteem && isAanHetBewerken && (
                                     <div className="pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
                                       <label className="block">
-                                        <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Min HCP</span>
+                                        <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
+                                          {t('systeemkaart.minHcpLabel')}
+                                        </span>
                                         <input
                                           type="number"
                                           value={editMinHcp}
@@ -3481,7 +3687,9 @@ export function ConventionManagerView({
                                         />
                                       </label>
                                       <label className="block">
-                                        <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Max HCP</span>
+                                        <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
+                                          {t('systeemkaart.maxHcpLabel')}
+                                        </span>
                                         <input
                                           type="number"
                                           value={editMaxHcp}
@@ -3491,7 +3699,7 @@ export function ConventionManagerView({
                                       </label>
                                       <label className="block sm:col-span-3">
                                         <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
-                                          Nederlandse omschrijving
+                                          {t('biedsysteem.volledigWeergave.nlOmschrijving')}
                                         </span>
                                         <div className="flex gap-2">
                                           <input
@@ -3505,7 +3713,7 @@ export function ConventionManagerView({
                                             onClick={() => handleSlaRegelOverrideOp(r.id)}
                                             className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer whitespace-nowrap"
                                           >
-                                            Opslaan
+                                            {t('algemeen.opslaan')}
                                           </button>
                                         </div>
                                       </label>
@@ -3536,29 +3744,35 @@ export function ConventionManagerView({
               <div>
                 <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  Eigen biedregel toevoegen aan {jsonSysteem.naam}
+                  {t('biedsysteem.volledigWeergave.eigenRegelToevoegenAan', {
+                    naam: jsonSysteem.naam,
+                  })}
                 </h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Wordt direct gevalideerd tegen het biedsysteem-schema en opgeslagen in uw eigen systeemprofiel.
+                  {t('biedsysteem.volledigWeergave.eigenRegelValidatieInfo')}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
               <label className="block">
-                <span className="text-slate-500 dark:text-slate-400 block mb-1">Naam van afspraak</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                  {t('biedsysteem.volledigWeergave.naamVanAfspraak')}
+                </span>
                 <input
                   type="text"
                   data-testid="input-custom-naam"
                   value={customNaam}
                   onChange={(e) => setCustomNaam(e.target.value)}
-                  placeholder="bijv. Mexican 2♦"
+                  placeholder={t('biedsysteem.volledigWeergave.naamPlaceholder')}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 />
               </label>
 
               <label className="block">
-                <span className="text-slate-500 dark:text-slate-400 block mb-1">Conventiefamilie</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                  {t('systeemkaart.conventieFamilieLabel')}
+                </span>
                 <select
                   data-testid="select-custom-familie"
                   value={customFamilieId}
@@ -3567,30 +3781,34 @@ export function ConventionManagerView({
                 >
                   {ALLE_BASIS_FAMILIES.map((f) => (
                     <option key={f.id} value={f.id}>
-                      {resolveBiedTekst(f.naam)}
+                      {resolveBiedTekst(f.naam, taal)}
                     </option>
                   ))}
                 </select>
               </label>
 
               <label className="block">
-                <span className="text-slate-500 dark:text-slate-400 block mb-1">Biedfase</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                  {t('systeemkaart.biedfaseLabel')}
+                </span>
                 <select
                   value={customBiedFase}
                   onChange={(e) => setCustomBiedFase(e.target.value as BiedRegel['biedFase'])}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
                 >
-                  <option value="opening">Opening</option>
-                  <option value="antwoord">Antwoord</option>
-                  <option value="herbieding">Herbieding</option>
-                  <option value="volgbod">Volgbod</option>
-                  <option value="competitief">Competitief</option>
-                  <option value="slem">Slem</option>
+                  <option value="opening">{t('systeemkaart.faseOpening')}</option>
+                  <option value="antwoord">{t('systeemkaart.faseAntwoord')}</option>
+                  <option value="herbieding">{t('systeemkaart.faseHerbieding')}</option>
+                  <option value="volgbod">{t('systeemkaart.faseVolgbod')}</option>
+                  <option value="competitief">{t('systeemkaart.faseCompetitief')}</option>
+                  <option value="slem">{t('systeemkaart.faseSlem')}</option>
                 </select>
               </label>
 
               <label className="block">
-                <span className="text-slate-500 dark:text-slate-400 block mb-1">Bod (bijv. 2D, 2SA)</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                  {t('biedsysteem.volledigWeergave.bodMetVoorbeeld')}
+                </span>
                 <input
                   type="text"
                   data-testid="input-custom-bod"
@@ -3601,7 +3819,9 @@ export function ConventionManagerView({
               </label>
 
               <label className="block">
-                <span className="text-slate-500 dark:text-slate-400 block mb-1">Min HCP</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                  {t('systeemkaart.minHcpLabel')}
+                </span>
                 <input
                   type="number"
                   value={customMinHcp}
@@ -3611,7 +3831,9 @@ export function ConventionManagerView({
               </label>
 
               <label className="block">
-                <span className="text-slate-500 dark:text-slate-400 block mb-1">Max HCP</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                  {t('systeemkaart.maxHcpLabel')}
+                </span>
                 <input
                   type="number"
                   value={customMaxHcp}
@@ -3621,7 +3843,9 @@ export function ConventionManagerView({
               </label>
 
               <label className="block">
-                <span className="text-slate-500 dark:text-slate-400 block mb-1">Prioriteit (1–100)</span>
+                <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                  {t('biedsysteem.volledigWeergave.prioriteitBereik')}
+                </span>
                 <input
                   type="number"
                   value={customPrioriteit}
@@ -3636,7 +3860,7 @@ export function ConventionManagerView({
                   data-testid="btn-voeg-custom-regel-toe"
                   className="w-full px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  Regel toevoegen
+                  {t('systeemkaart.regelOpslaanKnop')}
                 </button>
               </div>
             </div>
@@ -3644,12 +3868,14 @@ export function ConventionManagerView({
             {toonRegelDetails && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
                 <label className="block">
-                  <span className="text-slate-500 dark:text-slate-400 block mb-1">Technisch regel-ID (optioneel)</span>
+                  <span className="text-slate-500 dark:text-slate-400 block mb-1">
+                    {t('biedsysteem.volledigWeergave.technischRegelId')}
+                  </span>
                   <input
                     type="text"
                     value={customId}
                     onChange={(e) => setCustomId(e.target.value)}
-                    placeholder="bijv. eigen-2d-mexican"
+                    placeholder={t('biedsysteem.volledigWeergave.technischRegelIdPlaceholder')}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"
                   />
                 </label>
@@ -3659,7 +3885,9 @@ export function ConventionManagerView({
                     checked={customAlert}
                     onChange={(e) => setCustomAlert(e.target.checked)}
                   />
-                  <span className="text-slate-700 dark:text-slate-300">Alertplichtig bod (WBF Law 40)</span>
+                  <span className="text-slate-700 dark:text-slate-300">
+                    {t('biedsysteem.volledigWeergave.alertplichtigLaw40')}
+                  </span>
                 </label>
               </div>
             )}
@@ -3670,7 +3898,7 @@ export function ConventionManagerView({
       {/* Overzicht Conventiebundels (snelschakelaars voor 1SA-behandeling, Muiderberg, etc.) */}
       <div>
         <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
-          Sneloverzicht Basisbundels ({systeem.naam})
+          {t('biedsysteem.volledigWeergave.sneloverzichtBasisbundels', { naam: systeem.naam })}
         </h3>
         <div className="space-y-2.5">
           {systeem.families.map((familie: ConventieFamilie) => {
@@ -3708,7 +3936,10 @@ export function ConventionManagerView({
                           {familie.naam}
                         </span>
                         <span className="text-xs text-slate-500 dark:text-slate-400">
-                          · {familie.ingeschakeld ? 'Ingeschakeld' : 'Uitgeschakeld'}
+                          ·{' '}
+                          {familie.ingeschakeld
+                            ? t('biedsysteem.volledigWeergave.ingeschakeld')
+                            : t('biedsysteem.volledigWeergave.uitgeschakeld')}
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -3721,9 +3952,9 @@ export function ConventionManagerView({
                     type="button"
                     onClick={() => toggleUitklappen(familie.id)}
                     className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs whitespace-nowrap shrink-0"
-                    aria-label="Toon regels"
+                    aria-label={t('biedsysteem.volledigWeergave.toonRegelsAria')}
                   >
-                    <span>{familie.regels.length} regels</span>
+                    <span>{t('biedsysteem.aantalRegels', { aantal: familie.regels.length })}</span>
                     {isUitgeklapt ? (
                       <ChevronUp className="w-4 h-4" />
                     ) : (
@@ -3752,7 +3983,8 @@ export function ConventionManagerView({
                         <div className="text-slate-500 dark:text-slate-400 flex items-center gap-2 text-2xs">
                           {regel.uitleg && <span>{regel.uitleg}</span>}
                           <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
-                            Bod: {regel.bod.niveau} {regel.bod.kleur ?? 'Pas'}
+                            {t('biedsysteem.volledigWeergave.bodPrefix')} {regel.bod.niveau}{' '}
+                            {regel.bod.kleur ?? t('biedsysteem.volledigWeergave.pasTekst')}
                           </span>
                         </div>
                       </div>
