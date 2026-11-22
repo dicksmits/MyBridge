@@ -597,5 +597,11 @@ Status: actief
 Bron: sessie 199
 Besluit: Een regressietest in `test/nbbRoodMultiMuiderbergSpellen.test.ts` verifieert dat `docs/bidding/CONVENTIE_CATALOGUS.md` identiek is aan `genereerConventieCatalogusMarkdown('nl')`.
 Reden: Documentatie en JSON-regelset blijven gegarandeerd 100% synchroon zonder handmatig onderhoud.
+
+### BID-S215-1
+Status: actief
+Bron: sessie 215
+Besluit: `biddingAnalysis.ts` lokaliseert statische JSON-biedregels (`src/data/bidding/rules/*.json`) in runtime via `JSON_REGEL_VERTALINGEN` en gelokaliseerde familienamen en bewaart `taal` op `BiedAnalyse` voor taalveilige caching.
+Reden: voorkomt Nederlandse lekken in EN/FR zonder bestaande JSON-bestanden te breken.
 <!-- END GENERATED DECISIONS -->
 

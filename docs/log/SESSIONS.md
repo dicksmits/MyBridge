@@ -232,5 +232,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 212 | Uniforme Toernooi-lay-out over alle Telmethodes (Paren %, Butler IMP, Viertallen IMP) + NL / EN / FR | ui | 6 | – |
 | 213 | Echte Clubavond-rotatie in Toernooimodus (NBB 12-paren Multiplex + Tafelrotatie NZ/OW) | tournaments | 5 | – |
 | 214 | Grondregel B16 & Volledige i18n-inventarisatie en NL / EN / FR vertaling | ui | 7 | – |
+| 215 | Engine-regelcatalogi & Claim-uitleg meertalig (NL / EN / FR) | engine | 10 | – |
 <!-- END GENERATED SESSIONS -->
 

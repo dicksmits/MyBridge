@@ -17,6 +17,7 @@ import type { InspectieModus } from '../../utils/playerPreferences';
 import {
   getBiddingRuleCatalog,
   getBiddingRuleCatalogStats,
+  localizeBiddingFamilyName,
   resolveBiddingRuleAndFamilyInfo,
   resolveSysteemVoorInspector,
   type BiddingRuleCatalogItem,
@@ -29,7 +30,7 @@ import {
 } from '../../engine/play/cardPlayRuleCatalog';
 import type { PlayRuleCategory } from '../../types/cardPlayTracing';
 import { useTranslation } from '../../i18n';
-import { formatWindrichting } from '../../i18n/bridgeFormat';
+import { formatBod, formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface BiddingInspectorProps {
   trace?: BiddingTrace | null;
@@ -103,13 +104,16 @@ export function BiddingInspector({
           (actiefSysteem.customFamilies?.length ?? 0) > 0
       ));
 
-  const catalog = useMemo(() => getBiddingRuleCatalog(actiefSysteem), [actiefSysteem]);
-  const catalogStats = useMemo(
-    () => getBiddingRuleCatalogStats(actiefSysteem),
-    [actiefSysteem]
+  const catalog = useMemo(
+    () => getBiddingRuleCatalog(actiefSysteem, taal),
+    [actiefSysteem, taal]
   );
-  const cardPlayCatalog = useMemo(() => getCardPlayRuleCatalog(), []);
-  const cardPlayCatalogStats = useMemo(() => getCardPlayRuleCatalogStats(), []);
+  const catalogStats = useMemo(
+    () => getBiddingRuleCatalogStats(actiefSysteem, taal),
+    [actiefSysteem, taal]
+  );
+  const cardPlayCatalog = useMemo(() => getCardPlayRuleCatalog(taal), [taal]);
+  const cardPlayCatalogStats = useMemo(() => getCardPlayRuleCatalogStats(taal), [taal]);
 
   const filteredCatalog = useMemo<readonly BiddingRuleCatalogItem[]>(() => {
     if (catalogFilter === 'implemented') {
@@ -159,12 +163,18 @@ export function BiddingInspector({
   };
 
   const enrichedConsideredRules = trace.consideredRules.map((rule) => {
-    const resolved = resolveBiddingRuleAndFamilyInfo(rule.ruleId, actiefSysteem);
+    const resolved = resolveBiddingRuleAndFamilyInfo(rule.ruleId, actiefSysteem, taal);
     const ruleName =
-      rule.ruleName && rule.ruleName !== rule.ruleId
-        ? rule.ruleName
+      taal === 'nl'
+        ? rule.ruleName && rule.ruleName !== rule.ruleId
+          ? rule.ruleName
+          : (resolved?.ruleName ?? rule.ruleName)
         : (resolved?.ruleName ?? rule.ruleName);
-    const familieNaam = rule.familieNaam ?? resolved?.familieNaam;
+    const familieNaam =
+      taal === 'nl'
+        ? (rule.familieNaam ?? resolved?.familieNaam)
+        : (resolved?.familieNaam ??
+          (rule.familieNaam ? localizeBiddingFamilyName(rule.familieNaam, taal) : undefined));
     const familieId = rule.familieId ?? resolved?.familieId;
     const isCustomRule = Boolean(rule.isCustomRule ?? resolved?.isCustomRule);
     return {
@@ -173,25 +183,49 @@ export function BiddingInspector({
       familieId,
       familieNaam,
       isCustomRule,
+      resolvedDescription: resolved?.description,
     };
   });
 
+  const resolvedTriggeringRule = resolveBiddingRuleAndFamilyInfo(
+    trace.selectedBid.triggeringRuleId,
+    actiefSysteem,
+    taal
+  );
   const selectedRule = enrichedConsideredRules.find(
     (r) => r.ruleId === trace.selectedBid.triggeringRuleId
   );
   const selectedRuleName =
-    selectedRule?.ruleName ??
-    trace.selectedBid.triggeringRuleName ??
-    resolveBiddingRuleAndFamilyInfo(trace.selectedBid.triggeringRuleId, actiefSysteem)?.ruleName;
+    taal === 'nl'
+      ? (selectedRule?.ruleName ??
+        trace.selectedBid.triggeringRuleName ??
+        resolvedTriggeringRule?.ruleName)
+      : (resolvedTriggeringRule?.ruleName ??
+        selectedRule?.ruleName ??
+        trace.selectedBid.triggeringRuleName);
   const selectedRuleFamilyName =
-    selectedRule?.familieNaam ??
-    trace.selectedBid.familieNaam ??
-    resolveBiddingRuleAndFamilyInfo(trace.selectedBid.triggeringRuleId, actiefSysteem)?.familieNaam;
+    taal === 'nl'
+      ? (selectedRule?.familieNaam ??
+        trace.selectedBid.familieNaam ??
+        resolvedTriggeringRule?.familieNaam)
+      : (resolvedTriggeringRule?.familieNaam ??
+        selectedRule?.familieNaam ??
+        (trace.selectedBid.familieNaam
+          ? localizeBiddingFamilyName(trace.selectedBid.familieNaam, taal)
+          : undefined));
   const selectedRuleIsCustom = Boolean(
     selectedRule?.isCustomRule ??
       trace.selectedBid.isCustomRule ??
-      resolveBiddingRuleAndFamilyInfo(trace.selectedBid.triggeringRuleId, actiefSysteem)?.isCustomRule
+      resolvedTriggeringRule?.isCustomRule
   );
+  const selectedBidDisplay =
+    taal === 'nl' ? trace.selectedBid.bid : formatBod(trace.selectedBid.bid, taal);
+  const selectedHumanExplanation =
+    taal === 'nl'
+      ? trace.selectedBid.humanExplanation
+      : (selectedRule?.resolvedDescription ??
+        resolvedTriggeringRule?.description ??
+        trace.selectedBid.humanExplanation);
 
   return (
     <div
@@ -249,7 +283,7 @@ export function BiddingInspector({
                     : speler}
                 </strong>{' '}
                 · {t('biedInspector.bodLabel')}{' '}
-                <strong className="text-emerald-400 font-mono">{trace.selectedBid.bid}</strong>
+                <strong className="text-emerald-400 font-mono">{selectedBidDisplay}</strong>
                 {isDeveloper && (
                   <span className="ml-2 font-mono text-[10px] text-amber-300">
                     (triggeringRuleId: {trace.selectedBid.triggeringRuleId})
@@ -395,7 +429,7 @@ export function BiddingInspector({
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 font-bold text-sm text-emerald-900 dark:text-emerald-200">
                     <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>{t('biedInspector.beslissingRobot', { bod: trace.selectedBid.bid })}</span>
+                    <span>{t('biedInspector.beslissingRobot', { bod: selectedBidDisplay })}</span>
                   </div>
                   {selectedRuleFamilyName && (
                     <span
@@ -418,7 +452,7 @@ export function BiddingInspector({
                   </div>
                 )}
                 <p className="text-xs leading-relaxed text-emerald-900/90 dark:text-emerald-100/90 font-medium">
-                  {trace.selectedBid.humanExplanation}
+                  {selectedHumanExplanation}
                 </p>
                 <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700/80 dark:text-emerald-300/80 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60 flex-wrap gap-2">
                   <span>
@@ -479,7 +513,7 @@ export function BiddingInspector({
                         className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start gap-2"
                       >
                         <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono font-bold text-slate-800 dark:text-slate-100 text-[11px]">
-                          {alt.bid}
+                          {taal === 'nl' ? alt.bid : formatBod(alt.bid, taal)}
                         </span>
                         <span className="text-slate-600 dark:text-slate-300 text-[11px] leading-tight my-auto">
                           {alt.reason}
@@ -585,7 +619,7 @@ export function BiddingInspector({
                             className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start gap-2"
                           >
                             <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono font-bold text-slate-800 dark:text-slate-100 text-[11px]">
-                              {alt.bid}
+                              {taal === 'nl' ? alt.bid : formatBod(alt.bid, taal)}
                             </span>
                             <span className="text-slate-600 dark:text-slate-300 text-[11px] leading-tight my-auto">
                               {alt.reason}
@@ -715,7 +749,7 @@ export function BiddingInspector({
                         key={i}
                         className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
                       >
-                        {h}
+                        {taal === 'nl' ? h : formatBod(h, taal)}
                       </span>
                     ))}
                   </div>

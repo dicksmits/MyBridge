@@ -85,6 +85,7 @@ import { ClaimModal, berekenResterendeSlagen } from './ClaimModal';
 import {
   evalueerClaim,
   detecteerRobotClaim,
+  formatClaimToelichting,
   type ClaimEvaluatieResultaat,
   type ClaimVerzoek,
 } from '../../engine/bridge/claimEngine';
@@ -1709,6 +1710,7 @@ export function GameTable({
       troef: getActueleDenominatie(),
       aanZet: SPELER_NL_TO_EN[actieveSpeler],
       resterendeHanden: getActueleHandenAsDeal(),
+      taal,
     });
 
     setClaimMelding(res);
@@ -1770,7 +1772,7 @@ export function GameTable({
 
   const handleAccepteerRobotClaim = () => {
     if (!actieveRobotClaim) return;
-    const res = evalueerClaim(actieveRobotClaim);
+    const res = evalueerClaim({ ...actieveRobotClaim, taal });
     setClaimMelding(res);
     if (res.isGoedgekeurd) {
       engineTafelRef.current?.stopSpelfaseVoorClaim(res.eindSlagenNs, res.eindSlagenEw);
@@ -2534,7 +2536,13 @@ export function GameTable({
                   ? t('speeltafel.claimGoedgekeurd')
                   : t('speeltafel.claimAfgewezen')}
               </strong>
-              <span>{claimMelding.toelichting.replace(/\s*\((?:WBF\s+)?Law\s+[^)]+\)/gi, '')}</span>
+              <span>
+                {formatClaimToelichting(
+                  claimMelding,
+                  claimMelding.resterendeSlagen ?? berekenResterendeSlagen(slagenStand),
+                  taal
+                ).replace(/\s*\((?:WBF\s+)?Law\s+[^)]+\)/gi, '')}
+              </span>
             </div>
           </div>
 

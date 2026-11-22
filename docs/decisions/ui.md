@@ -831,6 +831,12 @@ Status: actief
 Bron: sessie 214
 Besluit: `test/i18n-foundation.test.ts` (Grondregel B6): de 3 fallback-assertions verwijderen tijdelijk (via `try/finally`) de geteste `foutmeldingen`-sleutel uit `enVertalingen`/`frVertalingen` in plaats van te veronderstellen dat die sleutel onvertaald in productie ontbreekt.
 Reden: door 100% sleutelpariteit in Sessie 214 zijn alle productiesleutels vertaald, terwijl het NL-fallbackmechanisme onverkort streng getest blijft.
+
+### UI-S215-1
+Status: actief
+Bron: sessie 215
+Besluit: `GameTable` gebruikt `formatClaimToelichting` op opgeslagen claimmeldingen en `BiddingHistory` hergenereert cached analyses wanneer de UI-taal wijzigt.
+Reden: wisselen tussen NL/EN/FR werkt direct reactief op reeds getoonde meldingen en biedgeschiedenis.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -207,5 +207,11 @@ Status: actief
 Bron: sessie 214
 Besluit: Grondregel B16 vastgelegd in `docs/protocol/PROTOCOL.md` (alle UI-elementen en bridgetermen vanaf Sessie 214 direct in NL/EN/FR).
 Reden: voorkomt toekomstige hardgecodeerde Nederlandse teksten in nieuwe sessies.
+
+### PRC-S215-1
+Status: actief
+Bron: sessie 215
+Besluit: In het nieuw toegevoegde testbestand `test/sessie215EngineCatalogI18n.test.tsx` (Grondregel B6) zijn het Franse leenwoord `honneurs` uit `DUTCH_LEAK_WORDS_REGEX` verwijderd en 4 internationaal Engelse conventienamen (`RKCB 1430`, `Support Double & Support Redouble`, `Michaels Cuebid`, `Bergen Raises`) vrijgesteld van de strikte ongelijkheidscheck `item.name !== nlItem.name`.
+Reden: `honneurs` is regulier Frans bridgevocabulaire en deze 4 conventienamen zijn in NL al Engelstalig.
 <!-- END GENERATED DECISIONS -->
 

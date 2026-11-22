@@ -13,6 +13,8 @@ import {
   berekenExactePartieleDds,
   type PartialSlagKaart,
 } from '../exactPartialDds';
+import type { OndersteundeTaal } from '../../i18n';
+import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 export type RobotClaimRedenCode =
   | 'top_winners_no_trump'
@@ -37,6 +39,7 @@ export interface ClaimVerzoek {
   maxDurationMs?: number;
   redenCode?: RobotClaimRedenCode;
   topKaarten?: Kaart[];
+  taal?: OndersteundeTaal;
 }
 
 export interface ClaimEvaluatieResultaat {
@@ -45,6 +48,7 @@ export interface ClaimEvaluatieResultaat {
   geclaimdeSlagen: number;
   geaccepteerdeSlagen: number;
   ddsGarandeertSlagen: number;
+  resterendeSlagen?: number;
   toelichting: string;
   reden: 'watertight_claim' | 'insufficient_tricks' | 'concession_accepted';
   eindSlagenNs: number;
@@ -525,6 +529,71 @@ export function berekenGarandeerdeSlagen(
 }
 
 /**
+ * Formatteert de adjudicatie-toelichting van een claim/concessie in NL, EN of FR.
+ * Behoudt de exacte canonieke Nederlandse teksten wanneer taal === 'nl'.
+ * // Law 68A (Claim of Tricks), Law 69 (Concession of Tricks), Law 70 (Contested Claim)
+ */
+export function formatClaimToelichting(
+  resultaat: Pick<
+    ClaimEvaluatieResultaat,
+    'claimendeSpeler' | 'geclaimdeSlagen' | 'ddsGarandeertSlagen' | 'reden'
+  >,
+  resterendeSlagen: number,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  const { claimendeSpeler, geclaimdeSlagen, ddsGarandeertSlagen, reden } = resultaat;
+  const R = Math.max(0, resterendeSlagen);
+  const isNs = isNsSpeler(claimendeSpeler);
+
+  if (reden === 'concession_accepted') {
+    if (taal === 'en') {
+      const spelerEn = formatWindrichting(claimendeSpeler, 'en', { volledig: true });
+      return `Concession accepted (Law 69): ${spelerEn} concedes all ${R} remaining tricks to the opponents.`;
+    }
+    if (taal === 'fr') {
+      const spelerFr = formatWindrichting(claimendeSpeler, 'fr', { volledig: true });
+      return `Concession acceptée (Law 69) : ${spelerFr} concède toutes les ${R} levées restantes au camp adverse.`;
+    }
+    return `Concessie geaccepteerd (Law 69): Speler ${claimendeSpeler.toUpperCase()} staat alle resterende ${R} slagen af aan de tegenpartij.`;
+  }
+
+  if (geclaimdeSlagen > R) {
+    if (taal === 'en') {
+      return `Claim rejected (Law 70): A maximum of ${R} remaining tricks can be claimed.`;
+    }
+    if (taal === 'fr') {
+      return `Tablée refusée (Law 70) : Il est impossible de tabler plus de ${R} levées restantes.`;
+    }
+    return `Claim afgewezen (Law 70): Er kunnen maximaal ${R} resterende slagen worden geclaimd.`;
+  }
+
+  if (reden === 'watertight_claim') {
+    if (taal === 'en') {
+      const partijEn = isNs ? 'NS' : 'EW';
+      return `Claim approved (Law 68A/70): DDS adjudicator confirms that ${partijEn} is guaranteed at least ${geclaimdeSlagen} of the ${R} remaining tricks.`;
+    }
+    if (taal === 'fr') {
+      const partijFr = isNs ? 'NS' : 'EO';
+      return `Tablée acceptée (Law 68A/70) : L'arbitre DDS confirme que ${partijFr} s'assure au moins ${geclaimdeSlagen} des ${R} levées restantes.`;
+    }
+    const claimendePartij = isNs ? 'NS' : 'EW';
+    return `Claim goedgekeurd (Law 68A/70): DDS-adjudicator bevestigt dat ${claimendePartij} gegarandeerd minstens ${geclaimdeSlagen} van de ${R} resterende slagen haalt.`;
+  }
+
+  const verdedigingSlagen = Math.max(0, R - ddsGarandeertSlagen);
+  if (taal === 'en') {
+    const partijEn = isNs ? 'NS' : 'EW';
+    return `Claim rejected (Law 70): DDS adjudicator determines that the defense can still win at least ${verdedigingSlagen} tricks with best play (${partijEn} wins at most ${ddsGarandeertSlagen} tricks).`;
+  }
+  if (taal === 'fr') {
+    const partijFr = isNs ? 'NS' : 'EO';
+    return `Tablée refusée (Law 70) : L'arbitre DDS établit que le flanc peut encore réaliser au moins ${verdedigingSlagen} levées avec la meilleure défense (${partijFr} réalise au maximum ${ddsGarandeertSlagen} levées).`;
+  }
+  const claimendePartij = isNs ? 'NS' : 'EW';
+  return `Claim afgewezen (Law 70): DDS-adjudicator stelt vast dat de verdediging onder optimale tegenweer nog minstens ${verdedigingSlagen} slagen kan incasseren (${claimendePartij} haalt max ${ddsGarandeertSlagen} slagen).`;
+}
+
+/**
  * Adjudiceert een claim/concessie verzoek conform WBF Law 68-71.
  */
 export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
@@ -538,6 +607,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     huidigeSlag,
     maxSteps,
     maxDurationMs,
+    taal = 'nl',
   } = verzoek;
 
   const isNs = isNsSpeler(claimendeSpeler);
@@ -548,30 +618,38 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
   if (geclaimdeSlagen <= 0) {
     const eindNs = isNs ? reedsBehaaldeSlagen.ns : reedsBehaaldeSlagen.ns + R;
     const eindEw = isNs ? reedsBehaaldeSlagen.ew + R : reedsBehaaldeSlagen.ew;
-    return {
+    const baseResult = {
       isGoedgekeurd: true,
       claimendeSpeler,
       geclaimdeSlagen: 0,
       geaccepteerdeSlagen: 0,
       ddsGarandeertSlagen: 0,
-      toelichting: `Concessie geaccepteerd (Law 69): Speler ${claimendeSpeler.toUpperCase()} staat alle resterende ${R} slagen af aan de tegenpartij.`,
-      reden: 'concession_accepted',
+      resterendeSlagen: R,
+      reden: 'concession_accepted' as const,
       eindSlagenNs: eindNs,
       eindSlagenEw: eindEw,
+    };
+    return {
+      ...baseResult,
+      toelichting: formatClaimToelichting(baseResult, R, taal),
     };
   }
 
   if (geclaimdeSlagen > R) {
-    return {
+    const baseResult = {
       isGoedgekeurd: false,
       claimendeSpeler,
       geclaimdeSlagen,
       geaccepteerdeSlagen: 0,
       ddsGarandeertSlagen: R,
-      toelichting: `Claim afgewezen (Law 70): Er kunnen maximaal ${R} resterende slagen worden geclaimd.`,
-      reden: 'insufficient_tricks',
+      resterendeSlagen: R,
+      reden: 'insufficient_tricks' as const,
       eindSlagenNs: reedsBehaaldeSlagen.ns,
       eindSlagenEw: reedsBehaaldeSlagen.ew,
+    };
+    return {
+      ...baseResult,
+      toelichting: formatClaimToelichting(baseResult, R, taal),
     };
   }
 
@@ -583,17 +661,20 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       const geaccepteerdeSlagen = geclaimdeSlagen;
       const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
       const ewBonus = isNs ? R - geaccepteerdeSlagen : geaccepteerdeSlagen;
-
-      return {
+      const baseResult = {
         isGoedgekeurd: true,
         claimendeSpeler,
         geclaimdeSlagen,
         geaccepteerdeSlagen,
         ddsGarandeertSlagen: quickTricks,
-        toelichting: `Claim goedgekeurd (Law 68A/70): DDS-adjudicator bevestigt dat ${claimendePartij} gegarandeerd minstens ${geclaimdeSlagen} van de ${R} resterende slagen haalt.`,
-        reden: 'watertight_claim',
+        resterendeSlagen: R,
+        reden: 'watertight_claim' as const,
         eindSlagenNs: reedsBehaaldeSlagen.ns + nsBonus,
         eindSlagenEw: reedsBehaaldeSlagen.ew + ewBonus,
+      };
+      return {
+        ...baseResult,
+        toelichting: formatClaimToelichting(baseResult, R, taal),
       };
     }
   }
@@ -615,30 +696,37 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     const geaccepteerdeSlagen = geclaimdeSlagen;
     const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
     const ewBonus = isNs ? R - geaccepteerdeSlagen : geaccepteerdeSlagen;
-
-    return {
+    const baseResult = {
       isGoedgekeurd: true,
       claimendeSpeler,
       geclaimdeSlagen,
       geaccepteerdeSlagen,
       ddsGarandeertSlagen,
-      toelichting: `Claim goedgekeurd (Law 68A/70): DDS-adjudicator bevestigt dat ${claimendePartij} gegarandeerd minstens ${geclaimdeSlagen} van de ${R} resterende slagen haalt.`,
-      reden: 'watertight_claim',
+      resterendeSlagen: R,
+      reden: 'watertight_claim' as const,
       eindSlagenNs: reedsBehaaldeSlagen.ns + nsBonus,
       eindSlagenEw: reedsBehaaldeSlagen.ew + ewBonus,
     };
+    return {
+      ...baseResult,
+      toelichting: formatClaimToelichting(baseResult, R, taal),
+    };
   } else {
     // Law 70: Contested claim - insufficient tricks (of solver-guardrail bereikt)
-    return {
+    const baseResult = {
       isGoedgekeurd: false,
       claimendeSpeler,
       geclaimdeSlagen,
       geaccepteerdeSlagen: 0,
       ddsGarandeertSlagen,
-      toelichting: `Claim afgewezen (Law 70): DDS-adjudicator stelt vast dat de verdediging onder optimale tegenweer nog minstens ${R - ddsGarandeertSlagen} slagen kan incasseren (${claimendePartij} haalt max ${ddsGarandeertSlagen} slagen).`,
-      reden: 'insufficient_tricks',
+      resterendeSlagen: R,
+      reden: 'insufficient_tricks' as const,
       eindSlagenNs: reedsBehaaldeSlagen.ns,
       eindSlagenEw: reedsBehaaldeSlagen.ew,
+    };
+    return {
+      ...baseResult,
+      toelichting: formatClaimToelichting(baseResult, R, taal),
     };
   }
 }

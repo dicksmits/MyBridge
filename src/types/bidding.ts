@@ -38,6 +38,7 @@ export interface BiedAnalyse {
   herkomst: BiedHerkomst;
   alert?: boolean;
   uitleg?: string;
+  taal?: 'nl' | 'en' | 'fr';
 }
 
 export interface Bieding {

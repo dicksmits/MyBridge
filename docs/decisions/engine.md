@@ -276,5 +276,11 @@ Status: actief
 Bron: sessie 210
 Besluit: Elk spelnummer in Vrij Spel volgt de officiële 16-spellen-cyclus voor gever en kwetsbaarheid (`bepaalGeverEnKwetsbaarheidVoorBord`, Law 2: The duplicate boards).
 Reden: zorgt ervoor dat gever en kwetsbaarheid bij elk volgend vrij spel authentiek meelopen met het spelnummer.
+
+### ENG-S215-1
+Status: actief
+Bron: sessie 215
+Besluit: Canonieke Nederlandse bronteksten in `BIDDING_RULE_CATALOG`, `CARD_PLAY_RULE_CATALOG` en default `taal = 'nl'` blijven ongemuteerd behouden met een aparte vertaallaag voor EN en FR.
+Reden: borgt 100% zero-regression op alle bestaande engine- en NL-inspector-tests.
 <!-- END GENERATED DECISIONS -->
 

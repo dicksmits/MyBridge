@@ -4,6 +4,7 @@
  */
 
 import type { PlayRuleCategory } from '../../types/cardPlayTracing';
+import type { OndersteundeTaal } from '../../i18n';
 
 export type CardPlayRuleStatus = 'implemented' | 'planned';
 
@@ -597,20 +598,802 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
   },
 ];
 
-export function getCardPlayRuleCatalog(): readonly CardPlayRuleCatalogItem[] {
-  return CARD_PLAY_RULE_CATALOG;
+interface CardPlayRuleLocaleFields {
+  name: string;
+  categoryLabel: string;
+  description: string;
+  source: string;
 }
 
-export function getCardPlayRuleById(id: string): CardPlayRuleCatalogItem | undefined {
-  return CARD_PLAY_RULE_CATALOG.find((item) => item.id === id);
+const CARD_PLAY_CATEGORY_LABELS: Readonly<
+  Record<'en' | 'fr', Readonly<Record<PlayRuleCategory, string>>>
+> = {
+  en: {
+    OPENING_LEAD: 'Opening Leads',
+    DEFENSIVE_PLAY: 'Defense & Signals',
+    DECLARER_PLAY: 'Declarer & Dummy',
+    SOLVER_HEURISTIC: 'Solver & Bridge Laws',
+  },
+  fr: {
+    OPENING_LEAD: 'Entames',
+    DEFENSIVE_PLAY: 'Défense & Signalisation',
+    DECLARER_PLAY: 'Déclarant & Mort',
+    SOLVER_HEURISTIC: 'Solveur & Lois du Bridge',
+  },
+};
+
+const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
+  Record<'en' | 'fr', Readonly<Record<string, CardPlayRuleLocaleFields>>>
+> = {
+  en: {
+    LEAD_TOP_OF_SEQUENCE: {
+      name: 'Opening Lead: Top of a Sequence (KKx / KQJ / QJ10)',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the top card from an unbroken three-card honor sequence (e.g., K-Q-J, Q-J-10, J-10-9) or a broken sequence (e.g., K-Q-10).',
+      source: 'NBB Card Play & Lead Rules',
+    },
+    LEAD_FOURTH_FROM_LONGEST: {
+      name: 'Opening Lead: 4th Highest from Longest (and Strongest) Suit',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead 4th best from your longest and strongest suit against NT (or a suit contract without a sequence) to establish length and show count to partner.',
+      source: 'NBB Card Play & Lead Rules',
+    },
+    LEAD_ACE_FROM_AK: {
+      name: 'Opening Lead: Ace from Ace-King (or Cash Winner)',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the Ace from Ace-King against a trump contract or cash a sure winner to retain control of the trick.',
+      source: 'NBB Card Play & Lead Rules',
+    },
+    LEAD_PARTNERS_SUIT: {
+      name: "Opening Lead: Partner's Bid Suit",
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the suit partner bid during the auction (top of two small cards or lowest of three with an honor).',
+      source: 'NBB Card Play & Lead Rules',
+    },
+    LEAD_SINGLETON: {
+      name: 'Opening Lead: Singleton against a Trump Contract',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead a singleton side suit against a trump contract to ruff a later trick in hand.',
+      source: 'NBB Card Play & Lead Rules',
+    },
+    LEAD_TOP_OF_DOUBLETON: {
+      name: 'Opening Lead: Top of a Doubleton',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the higher card of a doubleton (high-low) against a trump contract to signal shortness.',
+      source: 'NBB Card Play & Lead Rules',
+    },
+    LEAD_TRUMP: {
+      name: 'Opening Lead: Trump Lead',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead a trump when the auction or hand shape calls for cutting down declarer’s ruffs.',
+      source: 'NBB Card Play & Lead Rules',
+    },
+    LEAD_KING_FROM_AK: {
+      name: 'Opening Lead: King from Ace-King',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the King from Ace-King by system agreement (always King in Acol, or exclusively from an exact doubleton A-K).',
+      source: 'NBB / Bridge TV / Acol System Card',
+    },
+    LEAD_135: {
+      name: 'Opening Lead: 1st / 3rd / 5th Best',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the 3rd card from 3/4-card suits and the 5th card from 5+ card suits against a trump contract in the 1st/3rd/5th lead style.',
+      source: 'NBB / Bridge TV Lead Agreements',
+    },
+    LEAD_INTERNAL_SEQUENCE: {
+      name: 'Opening Lead: Top of Internal Sequence (KJ10 / Q109 / AJ10)',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the top card of an interior sequence (Jack from K-J-10 or A-J-10 against NT, 10 from Q-10-9).',
+      source: 'NBB / Bridge TV Lead Agreements',
+    },
+    LEAD_SMALL_FROM_HONOR: {
+      name: 'Opening Lead: Low from an Honor',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the lowest card from a suit with an isolated honor to put partner in and protect the honor.',
+      source: 'NBB Biedermeijer Blue / Low from Honor',
+    },
+    LEAD_SECOND_FROM_BAD_SUIT: {
+      name: 'Opening Lead: 2nd Highest from a Weak Suit',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the 2nd highest card against NT or trump from a suit without honors to deny holding a picture card.',
+      source: 'NBB / Bridge TV Low from Honor & 2nd from Bad',
+    },
+    LEAD_MUD: {
+      name: 'Opening Lead: MUD (Middle-Up-Down) from Small Cards',
+      categoryLabel: 'Opening Leads',
+      description:
+        'Lead the middle (2nd) card from three small cards without honors against NT (MUD) to show length without strength.',
+      source: 'Acol / International NT Lead System',
+    },
+    DEF_SECOND_HAND_LOW: {
+      name: 'Defense: Second Hand Low',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Play as low as possible in second seat when a small card is led to preserve high honors for later tricks.',
+      source: 'NBB Defense / Session 40',
+    },
+    DEF_COVER_HONOR_WITH_HONOR: {
+      name: 'Defense: Cover an Honor with an Honor',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Cover a led honor (K, Q, J) in second seat with the cheapest higher honor to promote cards in partner’s hand.',
+      source: 'NBB Defense',
+    },
+    DEF_THIRD_HAND_HIGH: {
+      name: 'Defense: Third Hand High',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Play your highest card in third seat when partner leads a low card and the trick is still contested.',
+      source: 'NBB Defense / Session 40',
+    },
+    DEF_THIRD_HAND_LOWEST_OF_EQUALS: {
+      name: 'Defense: Third Hand Lowest of Equals',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Play the lowest of touching equal honors in third seat (e.g., Queen from K-Q or Jack from Q-J) so partner can read the higher card.',
+      source: 'NBB Defense',
+    },
+    DEF_THIRD_HAND_ECONOMICAL: {
+      name: 'Defense: Third Hand Economical under Safe Winner or Ace',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Do not waste high honors when partner already wins safely (e.g., Ace, or King when third hand holds the Ace) or when second hand played an unbeatable card.',
+      source: 'Session 64 Card Play AI',
+    },
+    DEF_FOURTH_HAND_CHEAPEST_WIN: {
+      name: 'Defense: Fourth Hand Wins as Cheaply as Possible',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Win the trick in fourth seat with the lowest card that barely beats the current winning card.',
+      source: 'Session 40 Card Play AI',
+    },
+    DEF_FOURTH_HAND_DUCK: {
+      name: 'Defense: Fourth Hand Ducks with Lowest Card',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Follow with the lowest card in the led suit when the trick can no longer be won in fourth seat.',
+      source: 'Session 40 Card Play AI',
+    },
+    DEF_PARTNER_PROTECTION: {
+      name: 'Defense: Protect Partner (Do Not Overtake Winner)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Play economically and never unnecessarily overtake a trick already won by partner.',
+      source: 'Session 64 Card Play AI',
+    },
+    DEF_RUFF_OR_OVERRUFF: {
+      name: 'Defense: Ruff or Overruff When Void',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'When void in the led suit, use the lowest trump that wins or overruffs an uncollected trick.',
+      source: 'Session 67 Card Play AI',
+    },
+    DEF_AVOID_UNDERRUFF_DISCARD: {
+      name: 'Defense: Discard a Loser (Never Underruff)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Discard a worthless side-suit card when void if ruffing achieves nothing or an opponent has already ruffed higher.',
+      source: 'Session 67 Card Play AI',
+    },
+    SIG_STD_ATTITUDE_ENCOURAGE: {
+      name: 'Signal (Standard High-Low): Attitude Encourage (High = Encourage)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Standard attitude signaling: play a high spot card to encourage partner to continue this suit.',
+      source: 'Standard Dutch Defense',
+    },
+    SIG_STD_ATTITUDE_DISCOURAGE: {
+      name: 'Signal (Standard High-Low): Attitude Discourage (Low = Discourage)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Standard attitude signaling: play your lowest card to discourage continuation in this suit.',
+      source: 'Standard Dutch Defense',
+    },
+    SIG_STD_COUNT_EVEN: {
+      name: 'Signal (Standard High-Low): Even Count (High-Low)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Standard count signal: start with a higher spot card when holding an even length (2 or 4 cards).',
+      source: 'Standard Dutch Defense',
+    },
+    SIG_STD_COUNT_ODD: {
+      name: 'Signal (Standard High-Low): Odd Count (Low-High)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Standard count signal: start with your lowest card when holding an odd length (1, 3, or 5 cards).',
+      source: 'Standard Dutch Defense',
+    },
+    SIG_SCHIEDAMS_ENCOURAGE_LOW: {
+      name: 'Signal (Schiedams): Reverse Encourage (Low = Encourage)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Upside-down attitude when following suit in Schiedams style: play a low card to encourage continuation.',
+      source: 'Schiedams Signaling',
+    },
+    SIG_SCHIEDAMS_DISCOURAGE_HIGH: {
+      name: 'Signal (Schiedams): Reverse Discourage (High = Discourage)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Upside-down attitude when following suit in Schiedams style: play a high spot card to discourage the suit.',
+      source: 'Schiedams Signaling',
+    },
+    SIG_SCHIEDAMS_SUIT_PREFERENCE: {
+      name: 'Signal (Schiedams): Suit Preference on Discard',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Schiedams discard signal ("black asks red, red asks black"): 2–5 black asks for ♦, 7–10 black asks for ♥, 2–5 red asks for ♣, 7–10 red asks for ♠.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §4.2',
+    },
+    SIG_SCHIEDAMS_NEUTRAL_6: {
+      name: 'Signal (Schiedams): Neutral 6 on Discard',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Schiedams discard signal with no specific suit preference: the card 6 is neutral.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §4.2',
+    },
+    SIG_ODD_EVEN_ENCOURAGE: {
+      name: 'Signal (Odd=Encourage): Odd Card Encourages',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Play or discard an odd spot card (3, 5, 7, 9) to encourage partner in that suit.',
+      source: 'Odd-Even / Roman Signaling',
+    },
+    SIG_ODD_EVEN_DISCOURAGE: {
+      name: 'Signal (Odd=Encourage): Even Card Discourages',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Play or discard an even spot card (2, 4, 6, 8, 10) to discourage the suit.',
+      source: 'Odd-Even / Roman Signaling',
+    },
+    SIG_REV_COUNT_EVEN: {
+      name: 'Signal (Reverse Count): Even Length (Low-High)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Upside-down count (low = even): play the lowest card first from an even number of cards (2 or 4).',
+      source: 'Bridge TV / Reverse Count',
+    },
+    SIG_REV_COUNT_ODD: {
+      name: 'Signal (Reverse Count): Odd Length (High-Low)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Upside-down count (low = even): play a high spot card first from an odd number of cards (3 or 5).',
+      source: 'Bridge TV / Reverse Count',
+    },
+    SIG_LAVINTHAL_SUIT_PREFERENCE: {
+      name: 'Signal (Lavinthal): Suit Preference on Discard / Ruff',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Play a high card for the higher-ranking remaining side suit or a low card for the lower-ranking side suit (giving a ruff or Lavinthal discard).',
+      source: 'Lavinthal / Bridge TV Defense',
+    },
+    DEF_FOLLOW_PARTNER_SIGNAL: {
+      name: "Defense: Follow Partner's Signal from Previous Trick",
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Read partner’s attitude or suit-preference signal from an earlier trick according to the active convention card and continue the requested suit.',
+      source: 'Modular Defense AI (Session 163)',
+    },
+    DEF_LEAD_THROUGH_STRENGTH: {
+      name: "Defense: Lead Through Dummy's Strength",
+      categoryLabel: 'Defense & Signals',
+      description:
+        'As the defender on dummy’s left, lead through a vulnerable honor or tenace (A-Q, K-x, Q-x-x) in dummy so partner can finesse or cash.',
+      source: 'NBB Defense / Session 168',
+    },
+    DEF_LEAD_TO_WEAKNESS: {
+      name: "Defense: Lead Up to Dummy's Weakness",
+      categoryLabel: 'Defense & Signals',
+      description:
+        'As the defender on dummy’s right, choose a suit where dummy is weak (no honors) and avoid leading into dummy’s tenaces (A-Q, K-J).',
+      source: 'NBB Defense / Session 168',
+    },
+    DEF_DEFENSIVE_HOLD_UP: {
+      name: 'Defense: Defensive Hold-Up (Hold Up Ace)',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Hold up the Ace as defender when dummy has a long side suit without side entries, until declarer runs out of communication.',
+      source: 'NBB Defense / Session 168',
+    },
+    SIG_SMITH_ECHO: {
+      name: "Signal (Smith Echo): Attitude on Declarer's Work Suit vs NT",
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Against NT when declarer first attacks their work suit, play a high spot card (7–10) to encourage the opening lead suit from trick 1, or a low spot (2–5) to request a switch.',
+      source: 'Smith Echo Convention / Session 168',
+    },
+    DEC_DRAW_TRUMPS: {
+      name: 'Declarer: Draw Trumps per Plan of Action',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Lead trumps according to the declarer plan to remove opponents’ trumps before they can ruff side suits.',
+      source: 'Session 66 Declarer Plan',
+    },
+    DEC_CASH_WINNING_HONORS: {
+      name: 'Declarer: Cash High Cards / Immediate Winners',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Cash top honors (Aces or master cards) to secure guaranteed tricks.',
+      source: 'Session 40 & 66 Card Play AI',
+    },
+    DEC_FINESSE: {
+      name: 'Declarer: Finesse (for a Missing Honor)',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Lead toward an A-Q or K-J tenace (or lead a supporting card in finesse position) to trap a missing honor in the opponent’s hand.',
+      source: 'NBB Card Play & Declarer Plan',
+    },
+    DEC_RUFF_IN_SHORT_HAND: {
+      name: 'Declarer: Ruff in the Short Hand',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Lead a side suit in which the short-trump hand (usually dummy) is void to score extra trump tricks before drawing trumps.',
+      source: 'NBB Card Play & Declarer Plan',
+    },
+    DEC_DEVELOP_LONG_SUIT: {
+      name: 'Declarer: Establish Length in a Long Side Suit',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Attack a long suit in hand or dummy to promote low cards into winning tricks.',
+      source: 'NBB Card Play & Declarer Plan',
+    },
+    DEC_UNBLOCK_ENTRIES: {
+      name: 'Declarer: Unblock and Manage Entries',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Play blocking high cards from the shorter hand first to preserve entries to an established long suit.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 / Session 167',
+    },
+    DEC_HOLD_UP: {
+      name: 'Declarer: Hold-Up to Cut Communication',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Hold up the Ace in an attacked suit in NT (NBB Green 9) to sever communication between defenders or keep the dangerous hand off lead.',
+      source: 'NBB Biedermeijer Green Lesson 9 / Session 120',
+    },
+    DEC_SA_PLAN: {
+      name: 'Declarer: 7-Step NT Play Plan (NBB Green 9)',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Count top tricks, calculate the deficit, identify the work suit(s), develop the work suit before cashing winners, and manage entries.',
+      source: 'NBB Biedermeijer Green Lesson 9 / Session 120',
+    },
+    SYS_FORCED_SINGLE_CARD: {
+      name: 'System: Forced Single Card (WBF Law 44)',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Only one legal card is available (e.g., last card or forced to follow suit with a singleton); the play is fixed without heuristic choice.',
+      source: 'WBF Laws of Duplicate Bridge 2017 — Law 44',
+    },
+    SOLVER_DDS_OPTIMAL: {
+      name: 'Solver: Double Dummy Solver / Monte Carlo Trick Optimization',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Analytical card choice determined by a Double Dummy Solver (WASM/DDS) or Monte Carlo trick evaluation.',
+      source: 'Session 40 & 66 DDS Integration',
+    },
+  },
+  fr: {
+    LEAD_TOP_OF_SEQUENCE: {
+      name: 'Entame : Tête de séquence (RRx / RDV / DV10)',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez de la plus haute carte d’une séquence de trois honneurs contigus (ex. R-D-V, D-V-10, V-10-9) ou d’une séquence brisée (ex. R-D-10).',
+      source: 'Règles de jeu de la carte NBB',
+    },
+    LEAD_FOURTH_FROM_LONGEST: {
+      name: 'Entame : 4e meilleure de la couleur la plus longue (et forte)',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez à SA (ou à la couleur sans séquence) de la 4e carte en partant du haut dans votre couleur la plus longue pour affranchir la longueur et indiquer la parité au partenaire.',
+      source: 'Règles de jeu de la carte NBB',
+    },
+    LEAD_ACE_FROM_AK: {
+      name: 'Entame : As de As-Roi (ou levée maîtresse immédiate)',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez de l’As avec As-Roi contre un contrat à l’atout ou encaissez une levée certaine pour garder le contrôle de la levée.',
+      source: 'Règles de jeu de la carte NBB',
+    },
+    LEAD_PARTNERS_SUIT: {
+      name: 'Entame : Couleur nommée par le partenaire',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez dans la couleur déclarée par le partenaire pendant les enchères (la plus haute de deux petites ou la plus petite de trois avec un honneur).',
+      source: 'Règles de jeu de la carte NBB',
+    },
+    LEAD_SINGLETON: {
+      name: 'Entame : Singleton contre un contrat à l’atout',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez d’un singleton dans une couleur latérale contre un contrat à l’atout afin de pouvoir couper plus tard en main.',
+      source: 'Règles de jeu de la carte NBB',
+    },
+    LEAD_TOP_OF_DOUBLETON: {
+      name: 'Entame : Plus haute d’un doubleton',
+      categoryLabel: 'Entames',
+      description:
+        'Jouez la plus haute carte d’un doubleton (gros-petit) contre un contrat à l’atout pour signaler la courte.',
+      source: 'Règles de jeu de la carte NBB',
+    },
+    LEAD_TRUMP: {
+      name: 'Entame : Entame à l’atout',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez à l’atout lorsque la séquence d’enchères ou la structure des mains demande de limiter les coupes du déclarant.',
+      source: 'Règles de jeu de la carte NBB',
+    },
+    LEAD_KING_FROM_AK: {
+      name: 'Entame : Roi de As-Roi',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez du Roi avec As-Roi selon la convention du système (toujours le Roi en Acol, ou uniquement avec As-Roi sec en doubleton).',
+      source: 'NBB / Bridge TV / Feuille Acol',
+    },
+    LEAD_135: {
+      name: 'Entame : 1re / 3e / 5e meilleure',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez contre un contrat à l’atout de la 3e carte avec 3 ou 4 cartes et de la 5e avec 5+ cartes selon la règle 1re/3e/5e.',
+      source: 'Accords d’entame NBB / Bridge TV',
+    },
+    LEAD_INTERNAL_SEQUENCE: {
+      name: 'Entame : Tête de séquence intérieure (RV10 / D109 / AV10)',
+      categoryLabel: 'Entames',
+      description:
+        'Entamez du plus haut honneur d’une séquence intérieure (Valet de R-V-10 ou A-V-10 à SA, 10 de D-10-9).',
+      source: 'Accords d’entame NBB / Bridge TV',
+    },
+    LEAD_SMALL_FROM_HONOR: {
+      name: 'Entame : Petite sous un honneur',
+      categoryLabel: 'Entames',
+      description:
+        'Jouez la plus petite carte d’une couleur contenant un honneur isolé pour laisser le partenaire prendre la main et protéger l’honneur.',
+      source: 'NBB Biedermeijer Bleu / Petite sous honneur',
+    },
+    LEAD_SECOND_FROM_BAD_SUIT: {
+      name: 'Entame : 2e meilleure d’une couleur faible',
+      categoryLabel: 'Entames',
+      description:
+        'Jouez à SA ou à l’atout la 2e carte en partant du haut dans une couleur sans honneur pour nier toute figure.',
+      source: 'NBB / Bridge TV Petite sous honneur & 2e de faible',
+    },
+    LEAD_MUD: {
+      name: 'Entame : MUD (Middle-Up-Down) de petites cartes',
+      categoryLabel: 'Entames',
+      description:
+        'Jouez contre SA la carte intermédiaire (2e) d’une couleur faible sans honneur (MUD) pour indiquer une longueur sans force.',
+      source: 'Acol / Système international à SA',
+    },
+    DEF_SECOND_HAND_LOW: {
+      name: 'Défense : Second en main, petit',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Fournissez le plus petit possible en deuxième position sur une petite carte pour préserver vos gros honneurs.',
+      source: 'Défense NBB / Session 40',
+    },
+    DEF_COVER_HONOR_WITH_HONOR: {
+      name: 'Défense : Couvrir honneur par honneur',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Couvrez un honneur joué (R, D, V) en deuxième position avec le plus économique des honneurs supérieurs pour promouvoir les cartes du partenaire.',
+      source: 'Défense NBB',
+    },
+    DEF_THIRD_HAND_HIGH: {
+      name: 'Défense : Troisième en main, fort',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Jouez votre plus forte carte en troisième position lorsque le partenaire entame une petite carte et que la levée est disputée.',
+      source: 'Défense NBB / Session 40',
+    },
+    DEF_THIRD_HAND_LOWEST_OF_EQUALS: {
+      name: 'Défense : Troisième en main, la plus basse des égales',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Jouez en troisième position la plus petite d’honneurs contigus équivalents (ex. Dame de R-D ou Valet de D-V) afin que le partenaire déduise l’honneur supérieur.',
+      source: 'Défense NBB',
+    },
+    DEF_THIRD_HAND_ECONOMICAL: {
+      name: 'Défense : Troisième économe sous une carte maîtresse ou l’As',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Ne gaspillez pas d’honneurs élevés lorsque le partenaire gagne déjà sûrement (ex. As, ou Roi quand le 3e détient l’As) ou si le 2e a joué une carte imprenable.',
+      source: 'IA de jeu Session 64',
+    },
+    DEF_FOURTH_HAND_CHEAPEST_WIN: {
+      name: 'Défense : Quatrième en main gagne au plus juste',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Remportez la levée en quatrième position avec la plus petite carte battant la carte maîtresse actuelle.',
+      source: 'IA de jeu Session 40',
+    },
+    DEF_FOURTH_HAND_DUCK: {
+      name: 'Défense : Quatrième en main fournit sa plus petite carte',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Fournissez la plus petite carte dans la couleur demandée lorsque la levée ne peut plus être gagnée en quatrième position.',
+      source: 'IA de jeu Session 40',
+    },
+    DEF_PARTNER_PROTECTION: {
+      name: 'Défense : Protéger le partenaire (ne pas surprendre)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Fournissez économiquement et ne reprenez jamais inutilement une levée déjà acquise au partenaire.',
+      source: 'IA de jeu Session 64',
+    },
+    DEF_RUFF_OR_OVERRUFF: {
+      name: 'Défense : Couper ou surcouper en cas de chicane',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'En cas de chicane dans la couleur jouée, utilisez le plus petit atout permettant de gagner ou surcouper la levée.',
+      source: 'IA de jeu Session 67',
+    },
+    DEF_AVOID_UNDERRUFF_DISCARD: {
+      name: 'Défense : Défausser une perdante (ne jamais sous-couper)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Défaussez une petite carte inutile d’une couleur latérale en cas de chicane si couper est vain ou qu’un adversaire a déjà coupé plus haut.',
+      source: 'IA de jeu Session 67',
+    },
+    SIG_STD_ATTITUDE_ENCOURAGE: {
+      name: 'Signal (Standard Gros-Petit) : Appel (gros = encourageant)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Signalisation d’appel standard : fournissez une grosse petite carte pour encourager le partenaire à rejouer cette couleur.',
+      source: 'Défense néerlandaise standard',
+    },
+    SIG_STD_ATTITUDE_DISCOURAGE: {
+      name: 'Signal (Standard Gros-Petit) : Refus (petit = décourageant)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Signalisation d’appel standard : fournissez votre plus petite carte pour dissuader la poursuite dans cette couleur.',
+      source: 'Défense néerlandaise standard',
+    },
+    SIG_STD_COUNT_EVEN: {
+      name: 'Signal (Standard Gros-Petit) : Nombre pair (gros-petit)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Signal de parité standard : commencez par une carte plus haute avec un nombre pair de cartes (2 ou 4).',
+      source: 'Défense néerlandaise standard',
+    },
+    SIG_STD_COUNT_ODD: {
+      name: 'Signal (Standard Gros-Petit) : Nombre impair (petit-gros)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Signal de parité standard : commencez par la plus petite carte avec un nombre impair de cartes (1, 3 ou 5).',
+      source: 'Défense néerlandaise standard',
+    },
+    SIG_SCHIEDAMS_ENCOURAGE_LOW: {
+      name: 'Signal (Schiedams) : Appel inversé (petit = encourageant)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Signalisation inversée à la couleur (style Schiedams) : fournissez une petite carte pour encourager la poursuite.',
+      source: 'Signalisation Schiedams',
+    },
+    SIG_SCHIEDAMS_DISCOURAGE_HIGH: {
+      name: 'Signal (Schiedams) : Refus inversé (gros = décourageant)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Signalisation inversée à la couleur (style Schiedams) : fournissez une grosse petite carte pour refuser la couleur.',
+      source: 'Signalisation Schiedams',
+    },
+    SIG_SCHIEDAMS_SUIT_PREFERENCE: {
+      name: 'Signal (Schiedams) : Préférence de couleur en défausse',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Défausse Schiedams (« noir demande rouge, rouge demande noir ») : 2–5 noir demande ♦, 7–10 noir demande ♥, 2–5 rouge demande ♣, 7–10 rouge demande ♠.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §4.2',
+    },
+    SIG_SCHIEDAMS_NEUTRAL_6: {
+      name: 'Signal (Schiedams) : 6 neutre en défausse',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Défausse Schiedams sans préférence de couleur particulière : le 6 est neutre.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §4.2',
+    },
+    SIG_ODD_EVEN_ENCOURAGE: {
+      name: 'Signal (Impair=Appel) : Carte impaire encourageante',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Fournissez ou défaussez une carte impaire (3, 5, 7, 9) pour encourager le partenaire dans cette couleur.',
+      source: 'Impair=Appel / Signalisation italienne',
+    },
+    SIG_ODD_EVEN_DISCOURAGE: {
+      name: 'Signal (Impair=Appel) : Carte paire décourageante',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Fournissez ou défaussez une carte paire (2, 4, 6, 8, 10) pour refuser la couleur.',
+      source: 'Impair=Appel / Signalisation italienne',
+    },
+    SIG_REV_COUNT_EVEN: {
+      name: 'Signal (Parité inversée) : Nombre pair (petit-gros)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Parité inversée (petit = pair) : jouez d’abord la plus petite carte avec un nombre pair (2 ou 4).',
+      source: 'Bridge TV / Parité inversée',
+    },
+    SIG_REV_COUNT_ODD: {
+      name: 'Signal (Parité inversée) : Nombre impair (gros-petit)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Parité inversée (petit = pair) : jouez d’abord une grosse petite carte avec un nombre impair (3 ou 5).',
+      source: 'Bridge TV / Parité inversée',
+    },
+    SIG_LAVINTHAL_SUIT_PREFERENCE: {
+      name: 'Signal (Lavinthal) : Préférence de couleur en défausse / coupe',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Jouez une grosse carte pour la plus haute des deux couleurs latérales restantes ou une petite carte pour la plus basse (sur coupe ou défausse Lavinthal).',
+      source: 'Lavinthal / Défense Bridge TV',
+    },
+    DEF_FOLLOW_PARTNER_SIGNAL: {
+      name: 'Défense : Suivre le signal du partenaire de la levée précédente',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Lisez le signal d’appel, de refus ou de préférence du partenaire selon la feuille de conventions active et jouez la couleur demandée.',
+      source: 'IA de défense modulaire (Session 163)',
+    },
+    DEF_LEAD_THROUGH_STRENGTH: {
+      name: 'Défense : Traverser la force du mort',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'En tant que défenseur à gauche du mort, rejouez à travers un honneur vulnérable ou une fourchette (A-D, R-x, D-x-x) du mort pour que le partenaire puisse faire l’impasse ou encaisser.',
+      source: 'Défense NBB / Session 168',
+    },
+    DEF_LEAD_TO_WEAKNESS: {
+      name: 'Défense : Jouer vers la faiblesse du mort',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'En tant que défenseur à droite du mort, choisissez une couleur faible au mort (sans honneur) et évitez de jouer dans les fourchettes du mort (A-D, R-V).',
+      source: 'Défense NBB / Session 168',
+    },
+    DEF_DEFENSIVE_HOLD_UP: {
+      name: 'Défense : Retenir l’As (Laisser passer défensif)',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'En défense, retenez l’As lorsque le mort détient une longue couleur sans reprise latérale, jusqu’à ce que le déclarant n’ait plus de communication.',
+      source: 'Défense NBB / Session 168',
+    },
+    SIG_SMITH_ECHO: {
+      name: 'Signal (Écho Smith) : Attitude à SA sur la couleur travaillée par le déclarant',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'À SA, lorsque le déclarant attaque sa couleur d’affranchissement, jouez une grosse petite carte (7–10) pour confirmer l’intérêt de la couleur d’entame, ou une petite (2–5) pour demander un changement.',
+      source: 'Convention Écho Smith / Session 168',
+    },
+    DEC_DRAW_TRUMPS: {
+      name: 'Déclarant : Purger les atouts selon le Plan de Jeu',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Jouez atout conformément au Plan de Jeu pour neutraliser les atouts adverses avant qu’ils ne coupent vos couleurs latérales.',
+      source: 'Plan de Jeu Session 66',
+    },
+    DEC_CASH_WINNING_HONORS: {
+      name: 'Déclarant : Encaisser les gros honneurs / levées maîtresses',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Encaissez les honneurs maîtres (As ou cartes maîtresses) pour assurer les levées certaines.',
+      source: 'IA de jeu Sessions 40 & 66',
+    },
+    DEC_FINESSE: {
+      name: 'Déclarant : Impasse (sur un honneur manquant)',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Jouez vers une fourchette A-D ou R-V (ou partez d’une carte de soutien en position d’impasse) pour capturer un honneur manquant chez l’adversaire.',
+      source: 'Jeu de la carte NBB & Plan de Jeu',
+    },
+    DEC_RUFF_IN_SHORT_HAND: {
+      name: 'Déclarant : Couper de la main courte',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Jouez une couleur latérale où la main courte à l’atout (généralement le mort) est chicane afin de réaliser des levées d’atout supplémentaires avant de purger.',
+      source: 'Jeu de la carte NBB & Plan de Jeu',
+    },
+    DEC_DEVELOP_LONG_SUIT: {
+      name: 'Déclarant : Affranchir la longueur d’une longue couleur latérale',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Attaquez une longue couleur en main ou au mort pour transformer les petites cartes en levées gagnantes.',
+      source: 'Jeu de la carte NBB & Plan de Jeu',
+    },
+    DEC_UNBLOCK_ENTRIES: {
+      name: 'Déclarant : Débloquer et gérer les communications',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Jouez d’abord les grosses cartes bloquantes de la main courte afin de préserver les rentrées vers une longue couleur affranchie.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 / Session 167',
+    },
+    DEC_HOLD_UP: {
+      name: 'Déclarant : Laisser passer / couper les communications (Hold-up)',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Retenez l’As dans la couleur attaquée à SA (NBB Vert 9) pour couper les communications entre défenseurs ou garder la main dangereuse hors de main.',
+      source: 'NBB Biedermeijer Vert Leçon 9 / Session 120',
+    },
+    DEC_SA_PLAN: {
+      name: 'Déclarant : Plan de Jeu à SA en 7 étapes (NBB Vert 9)',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Comptez les levées maîtresses, calculez le déficit, identifiez la couleur à affranchir, développez-la avant d’encaisser vos maîtresses et gérez les rentrées.',
+      source: 'NBB Biedermeijer Vert Leçon 9 / Session 120',
+    },
+    SYS_FORCED_SINGLE_CARD: {
+      name: 'Système : Carte unique forcée (WBF Law 44)',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Une seule carte légale est disponible (ex. dernière carte ou obligation de fournir un singleton) ; le choix est imposé sans heuristique.',
+      source: 'WBF Laws of Duplicate Bridge 2017 — Law 44',
+    },
+    SOLVER_DDS_OPTIMAL: {
+      name: 'Solveur : Double Dummy Solver / Optimisation Monte Carlo',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Choix de carte analytique déterminé par un solveur Double Dummy (WASM/DDS) ou une évaluation de levées Monte Carlo.',
+      source: 'Intégration DDS Sessions 40 & 66',
+    },
+  },
+};
+
+function localizeCardPlayCatalogItem(
+  item: CardPlayRuleCatalogItem,
+  taal: OndersteundeTaal
+): CardPlayRuleCatalogItem {
+  if (taal === 'nl') return item;
+  const tr = CARD_PLAY_RULE_TRANSLATIONS[taal]?.[item.id];
+  const categoryLabel =
+    CARD_PLAY_CATEGORY_LABELS[taal]?.[item.category] ?? item.categoryLabel;
+  if (!tr) {
+    return {
+      ...item,
+      categoryLabel,
+    };
+  }
+  return {
+    ...item,
+    name: tr.name,
+    categoryLabel: tr.categoryLabel || categoryLabel,
+    description: tr.description,
+    source: tr.source,
+  };
 }
 
-export function getImplementedCardPlayRules(): CardPlayRuleCatalogItem[] {
-  return CARD_PLAY_RULE_CATALOG.filter((item) => item.status === 'implemented');
+export function getCardPlayRuleCatalog(
+  taal: OndersteundeTaal = 'nl'
+): readonly CardPlayRuleCatalogItem[] {
+  if (taal === 'nl') return CARD_PLAY_RULE_CATALOG;
+  return CARD_PLAY_RULE_CATALOG.map((item) => localizeCardPlayCatalogItem(item, taal));
 }
 
-export function getPlannedCardPlayRules(): CardPlayRuleCatalogItem[] {
-  return CARD_PLAY_RULE_CATALOG.filter((item) => item.status === 'planned');
+export function getCardPlayRuleById(
+  id: string,
+  taal: OndersteundeTaal = 'nl'
+): CardPlayRuleCatalogItem | undefined {
+  const item = CARD_PLAY_RULE_CATALOG.find((r) => r.id === id);
+  if (!item) return undefined;
+  return localizeCardPlayCatalogItem(item, taal);
+}
+
+export function getImplementedCardPlayRules(
+  taal: OndersteundeTaal = 'nl'
+): CardPlayRuleCatalogItem[] {
+  return getCardPlayRuleCatalog(taal).filter((item) => item.status === 'implemented');
+}
+
+export function getPlannedCardPlayRules(
+  taal: OndersteundeTaal = 'nl'
+): CardPlayRuleCatalogItem[] {
+  return getCardPlayRuleCatalog(taal).filter((item) => item.status === 'planned');
 }
 
 export interface CardPlayRuleCatalogStats {
@@ -620,10 +1403,13 @@ export interface CardPlayRuleCatalogStats {
   implementedPercentage: number;
 }
 
-export function getCardPlayRuleCatalogStats(): CardPlayRuleCatalogStats {
-  const total = CARD_PLAY_RULE_CATALOG.length;
-  const implemented = getImplementedCardPlayRules().length;
-  const planned = getPlannedCardPlayRules().length;
+export function getCardPlayRuleCatalogStats(
+  taal: OndersteundeTaal = 'nl'
+): CardPlayRuleCatalogStats {
+  const catalog = getCardPlayRuleCatalog(taal);
+  const total = catalog.length;
+  const implemented = catalog.filter((item) => item.status === 'implemented').length;
+  const planned = catalog.filter((item) => item.status === 'planned').length;
   const implementedPercentage = total > 0 ? Math.round((implemented / total) * 100) : 0;
 
   return {

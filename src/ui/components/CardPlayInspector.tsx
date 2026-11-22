@@ -23,7 +23,7 @@ import {
   getCardPlayRuleCatalogStats,
   type CardPlayRuleCatalogItem,
 } from '../../engine/play/cardPlayRuleCatalog';
-import { useTranslation } from '../../i18n';
+import { useTranslation, type OndersteundeTaal } from '../../i18n';
 import { formatBod, formatKaart, formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface CardPlayInspectorProps {
@@ -46,6 +46,48 @@ const CATEGORY_ORDER: readonly PlayRuleCategory[] = [
   'DECLARER_PLAY',
   'SOLVER_HEURISTIC',
 ];
+
+function formatTrainerExplanationForLanguage(
+  trace: CardPlayTrace,
+  matchedRule: CardPlayRuleCatalogItem | undefined,
+  taal: OndersteundeTaal
+): string {
+  if (taal === 'nl') {
+    return trace.trainerExplanation;
+  }
+  const seatName = formatWindrichting(trace.context.seat, taal, { volledig: true });
+  const cardLabel = formatKaart(trace.chosenCard, taal);
+  if (taal === 'en') {
+    return matchedRule
+      ? `${seatName} plays ${cardLabel} — ${matchedRule.name}.`
+      : `${seatName} plays ${cardLabel}.`;
+  }
+  return matchedRule
+    ? `${seatName} joue ${cardLabel} — ${matchedRule.name}.`
+    : `${seatName} joue ${cardLabel}.`;
+}
+
+function formatCandidateReasonForLanguage(
+  cand: CardPlayTrace['candidates'][number],
+  taal: OndersteundeTaal
+): string {
+  if (taal === 'nl') {
+    return cand.reason;
+  }
+  if (cand.ruleId) {
+    const rule = getCardPlayRuleById(cand.ruleId, taal);
+    if (rule) return rule.name;
+  }
+  const cardLabel = formatKaart(cand.card, taal);
+  if (taal === 'en') {
+    return cand.reason === 'Alternatieve legale kaart'
+      ? 'Alternative legal card'
+      : `Legal candidate (${cardLabel})`;
+  }
+  return cand.reason === 'Alternatieve legale kaart'
+    ? 'Carte légale alternative'
+    : `Carte candidate (${cardLabel})`;
+}
 
 export function CardPlayInspector({
   traces,
@@ -74,8 +116,8 @@ export function CardPlayInspector({
     return traces[0]?.id ?? null;
   });
 
-  const catalog = useMemo(() => getCardPlayRuleCatalog(), []);
-  const catalogStats = useMemo(() => getCardPlayRuleCatalogStats(), []);
+  const catalog = useMemo(() => getCardPlayRuleCatalog(taal), [taal]);
+  const catalogStats = useMemo(() => getCardPlayRuleCatalogStats(taal), [taal]);
 
   const filteredCatalog = useMemo<readonly CardPlayRuleCatalogItem[]>(() => {
     if (catalogFilter === 'implemented') {
@@ -128,7 +170,9 @@ export function CardPlayInspector({
     onSelectTraceId?.(trace.id);
   };
 
-  const matchedRule = activeTrace ? getCardPlayRuleById(activeTrace.matchedRuleId) : undefined;
+  const matchedRule = activeTrace
+    ? getCardPlayRuleById(activeTrace.matchedRuleId, taal)
+    : undefined;
   const activeSignalConvention: SignalSystem =
     activeTrace?.context.activeSignalSystem ?? signalSystem ?? 'STANDARD_HIGH_LOW';
 
@@ -428,7 +472,7 @@ export function CardPlayInspector({
                     )}
 
                     <p className="text-xs leading-relaxed text-emerald-950 dark:text-emerald-100 font-medium pt-1 border-t border-emerald-200/70 dark:border-emerald-800/70">
-                      {activeTrace.trainerExplanation}
+                      {formatTrainerExplanationForLanguage(activeTrace, matchedRule, taal)}
                     </p>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-emerald-800 dark:text-emerald-300 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60">
@@ -503,7 +547,7 @@ export function CardPlayInspector({
                                 {formatKaart(cand.card, taal)}
                               </span>
                               <span className="text-slate-700 dark:text-slate-300 text-[11px] truncate">
-                                {cand.reason}
+                                {formatCandidateReasonForLanguage(cand, taal)}
                               </span>
                             </div>
                             <div className="flex items-center gap-2 font-mono text-[10px] text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
@@ -601,7 +645,9 @@ export function CardPlayInspector({
                               <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-400">
                                 {cand.ruleId ?? '—'}
                               </td>
-                              <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{cand.reason}</td>
+                              <td className="py-2 px-3 text-slate-700 dark:text-slate-300">
+                                {formatCandidateReasonForLanguage(cand, taal)}
+                              </td>
                             </tr>
                           ))}
                         </tbody>

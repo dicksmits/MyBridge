@@ -316,7 +316,23 @@ export function BiddingAnalysisModal({
                     </span>
                   )}
                   <span className="font-semibold text-emerald-700 dark:text-emerald-400 capitalize">
-                    {herkomst.type}
+                    {taal === 'en'
+                      ? herkomst.type === 'natuurlijk'
+                        ? 'natural'
+                        : herkomst.type === 'conventie'
+                          ? 'convention'
+                          : herkomst.type === 'tactisch'
+                            ? 'tactical'
+                            : 'pass'
+                      : taal === 'fr'
+                        ? herkomst.type === 'natuurlijk'
+                          ? 'naturel'
+                          : herkomst.type === 'conventie'
+                            ? 'convention'
+                            : herkomst.type === 'tactisch'
+                              ? 'tactique'
+                              : 'passe'
+                        : herkomst.type}
                   </span>
                 </div>
               </div>

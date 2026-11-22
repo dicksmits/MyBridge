@@ -168,7 +168,7 @@ export function BiddingHistory({
   const actieveAnalyse = useMemo<BiedAnalyse | null>(() => {
     if (!geselecteerdBod) return null;
     const { bod, speler, index } = geselecteerdBod;
-    if (bod.analyse) {
+    if (bod.analyse && (bod.analyse.taal ?? 'nl') === taal) {
       return bod.analyse;
     }
 
@@ -185,8 +185,17 @@ export function BiddingHistory({
       fase: index === 0 ? 'opening' : 'eerste_antwoord',
     };
 
-    return genereerBiedAnalyse(bod, hand, context, speler);
-  }, [geselecteerdBod, handen, deal, biedingen]);
+    const genBod: Bid =
+      taal === 'nl'
+        ? bod
+        : {
+            ...bod,
+            analyse: undefined,
+            uitleg: undefined,
+          };
+
+    return genereerBiedAnalyse(genBod, hand, context, speler, undefined, taal);
+  }, [geselecteerdBod, handen, deal, biedingen, taal]);
 
   return (
     <div

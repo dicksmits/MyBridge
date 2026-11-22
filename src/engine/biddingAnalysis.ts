@@ -9,13 +9,21 @@ import {
 } from '../types/bidding';
 
 export type { BiedAnalyse, BiedHerkomst };
-import { Kleur as CardsKleur, type Hand, type HandBeoordeling } from '../types/cards';
+import {
+  Kleur as CardsKleur,
+  KLEUR_VERTALINGEN,
+  type Hand,
+  type HandBeoordeling,
+} from '../types/cards';
 import { evaluerenHand } from './evaluator';
 import {
   getActiefBiedSysteem,
   getActiefJsonSysteem,
   vindMatchendeJsonRegel,
 } from './biddingEngine';
+import type { OndersteundeTaal } from '../i18n';
+import { formatBod } from '../i18n/bridgeFormat';
+import { localizeBiddingFamilyName } from './bridge/biddingRuleCatalog';
 
 const KLEUR_SYMBOLEN: Record<BiedKleur, string> = {
   [BiedKleur.Schoppen]: '♠',
@@ -46,6 +54,61 @@ const FAMILIE_NAAM_ALIASSEN: Record<string, string> = {
   'minor-transfers-four-suit': '1SA-Behandeling',
 };
 
+const JSON_REGEL_VERTALINGEN: Readonly<
+  Record<'en' | 'fr', Readonly<Record<string, { regelNaam: string; beschrijving: string }>>>
+> = {
+  en: {
+    'opening-1sa-15-17': {
+      regelNaam: '1NT Opening (15-17 HCP)',
+      beschrijving:
+        'Balanced hand (4333, 4432, 5332) with 15 to 17 HCP (optionally with a 5-card major)',
+    },
+    'opening-1sa-12-14': {
+      regelNaam: 'Weak 1NT Opening (12-14 HCP)',
+      beschrijving:
+        'Balanced hand (4333, 4432, 5332) with 12 to 14 HCP (weak 1NT range)',
+    },
+    'opening-2sa': {
+      regelNaam: '2NT Opening (20-22 HCP)',
+      beschrijving: 'Balanced hand (4333, 4432, 5332) with 20 to 22 HCP',
+    },
+    'stayman-2c': {
+      regelNaam: 'Stayman 2♣ over 1NT',
+      beschrijving: 'Artificial 2♣ inquiry asking opener for a 4-card major (♥ or ♠)',
+    },
+  },
+  fr: {
+    'opening-1sa-15-17': {
+      regelNaam: 'Ouverture 1SA (15-17 H)',
+      beschrijving:
+        'Main régulière (4333, 4432, 5332) avec 15 à 17 H (optionnel avec majeure 5e)',
+    },
+    'opening-1sa-12-14': {
+      regelNaam: 'Ouverture 1SA faible (12-14 H)',
+      beschrijving:
+        'Main régulière (4333, 4432, 5332) avec 12 à 14 H (zone 1SA faible)',
+    },
+    'opening-2sa': {
+      regelNaam: 'Ouverture 2SA (20-22 H)',
+      beschrijving: 'Main régulière (4333, 4432, 5332) avec 20 à 22 H',
+    },
+    'stayman-2c': {
+      regelNaam: 'Stayman 2♣ sur 1SA',
+      beschrijving: "Relais artificiel à 2♣ demandant à l'ouvreur une majeure 4e (♥ ou ♠)",
+    },
+  },
+};
+
+function getKleurNaamPerTaal(kleur: BiedKleur | undefined, taal: OndersteundeTaal): string {
+  if (!kleur) return '';
+  if (kleur === BiedKleur.SansAtout) {
+    return taal === 'en' ? 'No Trump' : 'Sans-Atout';
+  }
+  const cardsKleur = biedKleurNaarCardsKleur(kleur);
+  if (!cardsKleur) return KLEUR_NAMEN[kleur] ?? '';
+  return KLEUR_VERTALINGEN[taal]?.[cardsKleur]?.naam ?? KLEUR_NAMEN[kleur];
+}
+
 /**
  * Converteert een BiedKleur naar CardsKleur voor handevaluatie.
  */
@@ -74,7 +137,8 @@ export function bepaalBiedHerkomst(
   hand: Hand,
   context: BiedContext,
   systeem: BiedSysteemDefinitie,
-  beoordeling: HandBeoordeling
+  beoordeling: HandBeoordeling,
+  taal: OndersteundeTaal = 'nl'
 ): BiedHerkomst {
   let partnerBod = context.laatsteBiedingPartner;
   if (!partnerBod && context.biedverloop && context.biedverloop.length > 0) {
@@ -96,8 +160,49 @@ export function bepaalBiedHerkomst(
   // 1. Pas-besluiten conform WBF Law 18A
   if (bod.type === BodType.Pas) {
     const fase = context.ronde ?? context.fase ?? 'opening';
-    let beschrijving = 'Pas conform WBF Law 18A';
+    if (taal === 'en') {
+      let beschrijving = 'Pass per WBF Law 18A';
+      if (fase === 'opening') {
+        beschrijving =
+          'Pass per WBF Law 18A (insufficient opening strength: < 12 HCP and < 26 Zar)';
+      } else if (fase === 'eerste_antwoord') {
+        beschrijving =
+          'Pass per WBF Law 18A (insufficient responding strength: < 6 HCP after partner’s opening)';
+      } else if (fase === 'volgbod' || fase === 'competitief') {
+        beschrijving =
+          'Pass per WBF Law 18A (insufficient values for an overcall or competitive action)';
+      }
+      return {
+        type: 'pas',
+        regelNaam: 'Pass (Law 18A)',
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'en'),
+        beschrijving,
+        niveau: 1,
+      };
+    }
 
+    if (taal === 'fr') {
+      let beschrijving = 'Passe selon WBF Law 18A';
+      if (fase === 'opening') {
+        beschrijving =
+          "Passe selon WBF Law 18A (force d'ouverture insuffisante : < 12 H et < 26 Zar)";
+      } else if (fase === 'eerste_antwoord') {
+        beschrijving =
+          "Passe selon WBF Law 18A (force de réponse insuffisante : < 6 H après l'ouverture du partenaire)";
+      } else if (fase === 'volgbod' || fase === 'competitief') {
+        beschrijving =
+          'Passe selon WBF Law 18A (valeurs insuffisantes pour intervenir ou surenchérir)';
+      }
+      return {
+        type: 'pas',
+        regelNaam: 'Passe (Law 18A)',
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'fr'),
+        beschrijving,
+        niveau: 1,
+      };
+    }
+
+    let beschrijving = 'Pas conform WBF Law 18A';
     if (fase === 'opening') {
       beschrijving =
         'Pas conform WBF Law 18A (onvoldoende openingskracht: < 12 HCP en < 26 Zar)';
@@ -120,6 +225,24 @@ export function bepaalBiedHerkomst(
 
   // 2. Redouble (WBF Law 19)
   if (bod.type === BodType.Redouble) {
+    if (taal === 'en') {
+      return {
+        type: 'tactisch',
+        regelNaam: 'Redouble (XX)',
+        familieNaam: localizeBiddingFamilyName('Competitief Bieden', 'en'),
+        beschrijving: 'Redouble per WBF Law 18 & Law 19 (strength or SOS rescue)',
+        niveau: 1,
+      };
+    }
+    if (taal === 'fr') {
+      return {
+        type: 'tactisch',
+        regelNaam: 'Surcontre (XX)',
+        familieNaam: localizeBiddingFamilyName('Competitief Bieden', 'fr'),
+        beschrijving: 'Surcontre selon WBF Law 18 & Law 19 (force ou SOS)',
+        niveau: 1,
+      };
+    }
     return {
       type: 'tactisch',
       regelNaam: 'Redouble (XX)',
@@ -156,12 +279,49 @@ export function bepaalBiedHerkomst(
       Boolean(bod.alert) ||
       (!isNatuurlijkeOpening && !isPreempt && jsonMatch.familieId !== 'herbiedingen');
 
+    const basisFamilieNaam = FAMILIE_NAAM_ALIASSEN[jsonMatch.familieId] ?? jsonMatch.familieNaam;
+
+    if (taal !== 'nl') {
+      const gelokaliseerdeFamilieNaam = localizeBiddingFamilyName(
+        FAMILIE_NAAM_ALIASSEN[jsonMatch.familieId] ?? jsonMatch.familieId,
+        taal
+      );
+      const familieWeergave =
+        gelokaliseerdeFamilieNaam !== jsonMatch.familieId
+          ? gelokaliseerdeFamilieNaam
+          : localizeBiddingFamilyName(basisFamilieNaam, taal);
+      const dict = JSON_REGEL_VERTALINGEN[taal]?.[jsonMatch.regelId];
+      const bodStr = formatBod(bod, taal);
+      const regelNaam = dict?.regelNaam ?? `${familieWeergave} (${bodStr})`;
+      const fallbackBeschrijving =
+        taal === 'en'
+          ? `${bodStr} (${familieWeergave}) — ${beoordeling.hcp} HCP, shape ${beoordeling.vorm}, ${beoordeling.zarPunten} Zar`
+          : `${bodStr} (${familieWeergave}) — ${beoordeling.hcp} H, distribution ${beoordeling.vorm}, ${beoordeling.zarPunten} Zar`;
+      const beschrijving = dict
+        ? isNatuurlijkeOpening
+          ? `${dict.regelNaam}: ${dict.beschrijving}`
+          : dict.beschrijving
+        : fallbackBeschrijving;
+
+      return {
+        type: isPreempt ? 'tactisch' : isConventioneel ? 'conventie' : 'natuurlijk',
+        regelId: jsonMatch.regelId,
+        regelNaam,
+        familieId: jsonMatch.familieId,
+        familieNaam: familieWeergave,
+        systeemId: jsonMatch.systeemId,
+        systeemNaam: jsonMatch.systeemNaam,
+        beschrijving,
+        niveau: 1,
+      };
+    }
+
     return {
       type: isPreempt ? 'tactisch' : isConventioneel ? 'conventie' : 'natuurlijk',
       regelId: jsonMatch.regelId,
       regelNaam: jsonMatch.regelNaam,
       familieId: jsonMatch.familieId,
-      familieNaam: FAMILIE_NAAM_ALIASSEN[jsonMatch.familieId] ?? jsonMatch.familieNaam,
+      familieNaam: basisFamilieNaam,
       systeemId: jsonMatch.systeemId,
       systeemNaam: jsonMatch.systeemNaam,
       beschrijving:
@@ -174,10 +334,40 @@ export function bepaalBiedHerkomst(
   }
 
   // 4. Natuurlijke biedingen (WBF Law 18E fallback voor handmatige analyse)
-  const symbool = bod.kleur ? KLEUR_SYMBOLEN[bod.kleur] : '';
-  const kleurNaam = bod.kleur ? KLEUR_NAMEN[bod.kleur] : '';
+  const symbool =
+    taal === 'en' && bod.kleur === BiedKleur.SansAtout
+      ? 'NT'
+      : bod.kleur
+        ? KLEUR_SYMBOLEN[bod.kleur]
+        : '';
+  const kleurNaam =
+    taal === 'nl'
+      ? bod.kleur
+        ? KLEUR_NAMEN[bod.kleur]
+        : ''
+      : getKleurNaamPerTaal(bod.kleur, taal);
 
   if (bod.niveau === 1 && bod.kleur === BiedKleur.SansAtout) {
+    if (taal === 'en') {
+      return {
+        type: 'natuurlijk',
+        regelNaam: '1NT Opening',
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'en'),
+        beschrijving:
+          'Natural 1NT opening: 15-17 HCP, balanced distribution (4333, 4432, 5332) without a 5-card major',
+        niveau: 1,
+      };
+    }
+    if (taal === 'fr') {
+      return {
+        type: 'natuurlijk',
+        regelNaam: 'Ouverture 1SA',
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'fr'),
+        beschrijving:
+          'Ouverture naturelle 1SA : 15-17 H, main régulière (4333, 4432, 5332) sans majeure 5e',
+        niveau: 1,
+      };
+    }
     return {
       type: 'natuurlijk',
       regelNaam: '1SA Opening',
@@ -189,6 +379,24 @@ export function bepaalBiedHerkomst(
   }
 
   if (bod.niveau === 3 && bod.kleur && bod.kleur !== BiedKleur.SansAtout) {
+    if (taal === 'en') {
+      return {
+        type: 'tactisch',
+        regelNaam: `Preempt 3${symbool}`,
+        familieNaam: localizeBiddingFamilyName('Preëmpts', 'en'),
+        beschrijving: `Preemptive 3-level bid (WBF Law 18A/18E): 7-card ${kleurNaam} suit with obstructive intent`,
+        niveau: 1,
+      };
+    }
+    if (taal === 'fr') {
+      return {
+        type: 'tactisch',
+        regelNaam: `Barrage 3${symbool}`,
+        familieNaam: localizeBiddingFamilyName('Preëmpts', 'fr'),
+        beschrijving: `Enchère de barrage au palier de 3 (WBF Law 18A/18E) : 7 cartes à ${kleurNaam}`,
+        niveau: 1,
+      };
+    }
     return {
       type: 'tactisch',
       regelNaam: `Preempt 3${symbool}`,
@@ -202,6 +410,24 @@ export function bepaalBiedHerkomst(
     bod.niveau === 1 &&
     (bod.kleur === BiedKleur.Schoppen || bod.kleur === BiedKleur.Harten)
   ) {
+    if (taal === 'en') {
+      return {
+        type: 'natuurlijk',
+        regelNaam: `1${symbool} Opening (5-card major)`,
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'en'),
+        beschrijving: `Natural 5-card ${kleurNaam} opening (${beoordeling.hcp} HCP, Zar ${beoordeling.zarPunten})`,
+        niveau: 1,
+      };
+    }
+    if (taal === 'fr') {
+      return {
+        type: 'natuurlijk',
+        regelNaam: `Ouverture 1${symbool} (majeure 5e)`,
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'fr'),
+        beschrijving: `Ouverture naturelle 5e à ${kleurNaam} (${beoordeling.hcp} H, Zar ${beoordeling.zarPunten})`,
+        niveau: 1,
+      };
+    }
     return {
       type: 'natuurlijk',
       regelNaam: `1${symbool} Opening (5-kaart hoog)`,
@@ -215,11 +441,51 @@ export function bepaalBiedHerkomst(
     bod.niveau === 1 &&
     (bod.kleur === BiedKleur.Ruiten || bod.kleur === BiedKleur.Klaveren)
   ) {
+    if (taal === 'en') {
+      return {
+        type: 'natuurlijk',
+        regelNaam: `1${symbool} Opening (better minor)`,
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'en'),
+        beschrijving: `Natural better-minor opening in ${kleurNaam} (${beoordeling.hcp} HCP, Zar ${beoordeling.zarPunten})`,
+        niveau: 1,
+      };
+    }
+    if (taal === 'fr') {
+      return {
+        type: 'natuurlijk',
+        regelNaam: `Ouverture 1${symbool} (meilleure mineure)`,
+        familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'fr'),
+        beschrijving: `Ouverture naturelle de meilleure mineure à ${kleurNaam} (${beoordeling.hcp} H, Zar ${beoordeling.zarPunten})`,
+        niveau: 1,
+      };
+    }
     return {
       type: 'natuurlijk',
       regelNaam: `1${symbool} Opening (beste lage kleur)`,
       familieNaam: 'Natuurlijke Basissystemen',
       beschrijving: `Natuurlijke opening beste lage kleur ${kleurNaam} (${beoordeling.hcp} HCP, Zar ${beoordeling.zarPunten})`,
+      niveau: 1,
+    };
+  }
+
+  if (taal === 'en') {
+    const bodTekst = formatBod(bod, 'en');
+    return {
+      type: bod.alert ? 'conventie' : 'natuurlijk',
+      regelNaam: `Bid ${bodTekst}`,
+      familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'en'),
+      beschrijving: `Natural bid ${bodTekst} (${kleurNaam}) per WBF Law 18E`,
+      niveau: 1,
+    };
+  }
+
+  if (taal === 'fr') {
+    const bodTekst = formatBod(bod, 'fr');
+    return {
+      type: bod.alert ? 'conventie' : 'natuurlijk',
+      regelNaam: `Enchère ${bodTekst}`,
+      familieNaam: localizeBiddingFamilyName('Natuurlijke Basissystemen', 'fr'),
+      beschrijving: `Enchère naturelle ${bodTekst} (${kleurNaam}) selon WBF Law 18E`,
       niveau: 1,
     };
   }
@@ -241,9 +507,10 @@ export function genereerBiedAnalyse(
   hand: Hand,
   context: BiedContext,
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
-  systeem?: BiedSysteemDefinitie
+  systeem?: BiedSysteemDefinitie,
+  taal: OndersteundeTaal = 'nl'
 ): BiedAnalyse {
-  if (bod.analyse) {
+  if (bod.analyse && (bod.analyse.taal ?? 'nl') === taal) {
     return bod.analyse;
   }
 
@@ -259,7 +526,8 @@ export function genereerBiedAnalyse(
     hand,
     context,
     effectiefSysteem,
-    beoordeling
+    beoordeling,
+    taal
   );
 
   const jsonSysteem = getActiefJsonSysteem(context.speler, context);
@@ -273,8 +541,9 @@ export function genereerBiedAnalyse(
 
   const isAlert = bod.alert ?? (verrijkteHerkomst.type === 'conventie');
   const uitleg =
-    bod.uitleg ??
-    (verrijkteHerkomst.type === 'conventie' ? verrijkteHerkomst.beschrijving : undefined);
+    taal === 'nl'
+      ? (bod.uitleg ?? (verrijkteHerkomst.type === 'conventie' ? verrijkteHerkomst.beschrijving : undefined))
+      : (verrijkteHerkomst.type === 'conventie' ? verrijkteHerkomst.beschrijving : undefined);
 
   return {
     speler,
@@ -283,5 +552,6 @@ export function genereerBiedAnalyse(
     herkomst: verrijkteHerkomst,
     alert: isAlert,
     uitleg,
+    taal,
   };
 }

@@ -12,6 +12,8 @@ import { getActiefJsonSysteem } from '../biddingEngine';
 import { resolveBiedTekst, type BiedSysteem } from '../biddingSchema';
 import { voegSysteemRegelsSamen } from '../jsonBiddingEngine';
 import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
+import type { OndersteundeTaal } from '../../i18n';
+import { formatBod } from '../../i18n/bridgeFormat';
 
 export type RuleStatus = 'implemented' | 'planned';
 
@@ -444,6 +446,629 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
   },
 ];
 
+interface BiddingRuleLocaleFields {
+  name: string;
+  categoryLabel: string;
+  description: string;
+  source: string;
+}
+
+const BIDDING_CATEGORY_LABELS: Readonly<
+  Record<'en' | 'fr', Readonly<Record<CatalogCategory, string>>>
+> = {
+  en: {
+    NBB_LESSONS: 'NBB Lessons',
+    EVALUATION: 'Evaluation Methods',
+    CONVENTIONS: 'Standard Conventions',
+    DEFENSIVE_CONVENTIONS: 'Defensive Conventions',
+    PLANNED_CONVENTIONS: 'Planned Conventions',
+    CUSTOM_SYSTEM_RULES: 'Custom System Rules',
+  },
+  fr: {
+    NBB_LESSONS: 'Leçons NBB',
+    EVALUATION: "Méthodes d'évaluation",
+    CONVENTIONS: 'Conventions standard',
+    DEFENSIVE_CONVENTIONS: 'Conventions défensives',
+    PLANNED_CONVENTIONS: 'Conventions prévues',
+    CUSTOM_SYSTEM_RULES: 'Règles de système personnalisées',
+  },
+};
+
+const BIDDING_RULE_TRANSLATIONS: Readonly<
+  Record<'en' | 'fr', Readonly<Record<string, BiddingRuleLocaleFields>>>
+> = {
+  en: {
+    NBB_GROEN_1_OPENING: {
+      name: 'NBB Biedermeijer Green 1 — 1-of-a-Suit & 1NT Openings',
+      categoryLabel: 'NBB Lessons',
+      description: 'Natural 1-level openings: 15-17 NT with a balanced hand, or 12-19 HCP with a 4/5-card suit.',
+      source: 'NBB Biedermeijer Green Lesson 1',
+    },
+    NBB_GROEN_2_ANTWOORDEN: {
+      name: 'NBB Biedermeijer Green 2 — Responses & Responder Rebids',
+      categoryLabel: 'NBB Lessons',
+      description: 'Responses to openings and opener rebids: false preference with a doubleton, invitational limit bids, and game-forcing choices.',
+      source: 'NBB Biedermeijer Green Lesson 2',
+    },
+    NBB_GROEN_3_VOLGBOD: {
+      name: 'NBB Biedermeijer Green 3 — Suit Overcall',
+      categoryLabel: 'NBB Lessons',
+      description: '1- and 2-level overcalls based on a good 5-card suit and playing-trick strength (Rule of Two and Three).',
+      source: 'NBB Biedermeijer Green Lesson 3',
+    },
+    NBB_GROEN_3_SPRONGVOLG: {
+      name: 'NBB Biedermeijer Green 3 — Jump Overcall',
+      categoryLabel: 'NBB Lessons',
+      description: 'Constructive/intermediate jump overcall with a good 6-card suit and opening values (12-15 points).',
+      source: 'NBB Biedermeijer Green Lesson 3',
+    },
+    NBB_GROEN_4_INFODOUBLET: {
+      name: 'NBB Biedermeijer Green 4 — Takeout Double',
+      categoryLabel: 'NBB Lessons',
+      description: 'Takeout double with opening strength (13+ HCP), shortness in the opened suit, and support/tolerance for all unbid suits.',
+      source: 'NBB Biedermeijer Green Lesson 4',
+    },
+    NBB_GROEN_4_VOLG_NT: {
+      name: 'NBB Biedermeijer Green 4 — 1NT Overcall',
+      categoryLabel: 'NBB Lessons',
+      description: '1NT overcall with 15-17 HCP, balanced distribution, and a reliable stopper in the opponent’s opened suit.',
+      source: 'NBB Biedermeijer Green Lesson 4',
+    },
+    NBB_GROEN_5_SLEM_EVALUATIE: {
+      name: 'NBB Biedermeijer Green 5 — Slam Evaluation & Bidding Thresholds',
+      categoryLabel: 'NBB Lessons',
+      description: 'Evaluation for small slam (32+ HCP NT / playing tricks with a fit) and grand slam (36+ HCP NT / extreme fit).',
+      source: 'NBB Biedermeijer Green Lesson 5',
+    },
+    NBB_GROEN_5_BLACKWOOD: {
+      name: 'NBB Biedermeijer Green 5 — Blackwood 4NT & 5NT King Ask',
+      categoryLabel: 'NBB Lessons',
+      description: 'Asking for Aces via 4NT (5♣=0/4, 5♦=1, 5♥=2, 5♠=3) and 5NT King ask when all Aces are accounted for.',
+      source: 'NBB Biedermeijer Green Lesson 5',
+    },
+    NBB_GROEN_5_GERBER: {
+      name: 'NBB Biedermeijer Green 5 — Gerber 4♣ over 1NT/2NT Opening',
+      categoryLabel: 'NBB Lessons',
+      description: 'Asking for Aces via 4♣ directly over a 1NT/2NT opening (4♦=0/4, 4♥=1, 4♠=2, 4NT=3 Aces); 4NT sign-off.',
+      source: 'NBB Biedermeijer Green Lesson 5',
+    },
+    NBB_GROEN_5_CONTROLEBIEDINGEN: {
+      name: 'NBB Biedermeijer Green 5 — Mixed Control Bids (Cuebids)',
+      categoryLabel: 'NBB Lessons',
+      description: 'Bidding first- and second-round controls (Ace, King, singleton, void) at the 4-level once a trump fit is established.',
+      source: 'NBB Biedermeijer Green Lesson 5',
+    },
+    NBB_GROEN_5_KWANTITATIEF_4SA: {
+      name: 'NBB Biedermeijer Green 5 — Quantitative 4NT over 1NT/2NT',
+      categoryLabel: 'NBB Lessons',
+      description: 'Invitation to 6NT via 4NT over a 1NT/2NT opening; opener accepts with 17 HCP or 16 HCP with a 5-card suit.',
+      source: 'NBB Biedermeijer Green Lesson 5',
+    },
+    NBB_BLAUW_1_REVERSE: {
+      name: 'NBB Biedermeijer Blue 1 — Reverse Distribution & Strength Requirements',
+      categoryLabel: 'NBB Lessons',
+      description: 'A reverse requires 5+ cards in the first suit and 4+ in a higher second suit, plus 16-19 HCP for opener (1-over-1), 15+ HCP (2-over-1), or 12+ HCP for responder.',
+      source: 'NBB Biedermeijer Blue Lesson 1',
+    },
+    NBB_BLAUW_1_OPENAAR_REVERSE: {
+      name: 'NBB Biedermeijer Blue 1 — Opener Reverse & Responder Follow-up',
+      categoryLabel: 'NBB Lessons',
+      description: 'Opener’s reverse is one-round forcing (1-over-1) or game forcing (2-over-1). Responder chooses between 3♦/2NT (6-7 HCP), limit 3♥ (8-9 HCP), or game / 4th suit (10+ HCP).',
+      source: 'NBB Biedermeijer Blue Lesson 1',
+    },
+    NBB_BLAUW_1_ANTWOORDER_REVERSE: {
+      name: 'NBB Biedermeijer Blue 1 — Responder Reverse & Prevention Rule',
+      categoryLabel: 'NBB Lessons',
+      description: 'Responder’s reverse shows 12+ HCP and 5-4 two-suited shape (game forcing). With < 12 HCP apply the prevention rule: bid a 4-card major directly at the 1-level.',
+      source: 'NBB Biedermeijer Blue Lesson 1',
+    },
+    EVAL_HCP: {
+      name: 'Milton Work HCP Evaluation',
+      categoryLabel: 'Evaluation Methods',
+      description: 'Classic high-card point valuation: Ace = 4, King = 3, Queen = 2, Jack = 1.',
+      source: 'Standard Bridge Evaluation',
+    },
+    ZAR_POINTS_EVAL: {
+      name: 'ZAR Points Valuation',
+      categoryLabel: 'Evaluation Methods',
+      description: 'Zar Petkov formula: HCP + controls + (L1 + L2) + (L1 - L4). Provides advanced insight into distributional opening strength (26+ ZAR).',
+      source: 'Zar Points Bridge Valuation System',
+    },
+    EVAL_RULE_2_3: {
+      name: 'Rule of Two and Three',
+      categoryLabel: 'Evaluation Methods',
+      description: 'Playing tricks minus allowed losers depending on vulnerability (3 down not vulnerable, 2 down vulnerable).',
+      source: 'NBB Biedermeijer Green Lesson 3',
+    },
+    EVAL_STOPPERS: {
+      name: 'Suit Stopper & Guard Detection',
+      categoryLabel: 'Evaluation Methods',
+      description: 'Evaluation of trick potential and stoppers in opponent suits for No Trump contracts (A, Kx, Qxx, Jxxx).',
+      source: 'NBB Biedermeijer & WBF Law 18',
+    },
+    CONV_LEBENSOHL: {
+      name: 'Lebensohl after 1NT with Opponent Overcall',
+      categoryLabel: 'Defensive Conventions',
+      description: '2NT relay bid to distinguish weak, invitational, and game-forcing hands with or without a stopper in the opponent’s suit.',
+      source: 'Lebensohl Convention (Session 75)',
+    },
+    CONV_WEAK_TWO_INTERFERENCE: {
+      name: 'Defense against Weak Two Opening',
+      categoryLabel: 'Defensive Conventions',
+      description: 'Defense over 2-level preemptive openings: takeout double, 2NT (16-18 balanced with stopper), and jump cuebids.',
+      source: 'Weak Two Defense (Session 79)',
+    },
+    CONV_LANDY_DONT: {
+      name: 'Landy & D.O.N.T. against 1NT',
+      categoryLabel: 'Defensive Conventions',
+      description: 'Interventions over opponent’s 1NT: 2♣ shows both majors (Landy) or D.O.N.T. two-suited signaling.',
+      source: 'Landy & D.O.N.T. Conventions (Session 76)',
+    },
+    CONV_MULTI_LANDY: {
+      name: 'Multi-Landy against 1NT',
+      categoryLabel: 'Defensive Conventions',
+      description: 'Structured 1NT interference: 2♣ = both majors, 2♦ = single long major, 2♥/♠ = 5-card major with a 4-card minor.',
+      source: 'Multi-Landy Convention (Session 77)',
+    },
+    CONV_STAYMAN: {
+      name: 'Stayman Convention',
+      categoryLabel: 'Standard Conventions',
+      description: '2♣ response over a 1NT opening: asks opener for a 4-card major (♥ or ♠).',
+      source: 'NBB Biedermeijer Stayman',
+    },
+    CONV_JACOBY_TRANSFERS: {
+      name: 'Jacoby Transfers over 1NT',
+      categoryLabel: 'Standard Conventions',
+      description: '2♦ shows 5+ hearts, 2♥ shows 5+ spades; transfers declarer play to the 1NT opener.',
+      source: 'NBB Biedermeijer Jacoby',
+    },
+    CONV_FOURTH_SUIT: {
+      name: 'Fourth Suit Forcing',
+      categoryLabel: 'Standard Conventions',
+      description: 'Bidding the fourth unbid suit as an artificial forcing call when responder cannot yet determine the final contract.',
+      source: 'NBB Biedermeijer Green Lesson 2',
+    },
+    CONV_MUIDERBERG: {
+      name: 'Muiderberg Two-Opening',
+      categoryLabel: 'Standard Conventions',
+      description: '2♥ or 2♠ opening with 6-10 HCP, a 5-card major in the bid suit, and an unknown 4+-card minor.',
+      source: 'Dutch Muiderberg Convention',
+    },
+    CONV_BLACKWOOD: {
+      name: 'Blackwood 4NT',
+      categoryLabel: 'Standard Conventions',
+      description: '4NT asks partner for the number of Aces: 5♣ = 0 or 4, 5♦ = 1, 5♥ = 2, 5♠ = 3.',
+      source: 'Blackwood Slam Convention',
+    },
+    CONV_RKCB_1430: {
+      name: 'Roman Keycard Blackwood (RKCB 1430 / 0314)',
+      categoryLabel: 'Planned Conventions',
+      description: 'Slam exploration with 5 keycards (4 Aces + trump King) and optional trump Queen ask.',
+      source: 'RKCB Standard Convention',
+    },
+    CONV_SPLINTERS: {
+      name: 'Splinter Bids (Shortness with Game Fit)',
+      categoryLabel: 'Planned Conventions',
+      description: 'Unnecessary double jump shows at least 4-card trump support and a singleton or void in the bid suit.',
+      source: 'Splinter Bidding System',
+    },
+    CONV_CHECKBACK_STAYMAN: {
+      name: 'Checkback Stayman (Two-Way Checkback)',
+      categoryLabel: 'Planned Conventions',
+      description: 'Convention after 1x - 1y - 1NT rebid to locate 3-card support or a 5-card suit in responder’s major.',
+      source: 'Two-Way Checkback Stayman',
+    },
+    CONV_INVERTED_MINORS: {
+      name: 'Inverted Minors',
+      categoryLabel: 'Planned Conventions',
+      description: '1♣-2♣ or 1♦-2♦ is game-invitational (10+ HCP), whereas 1♣-3♣ or 1♦-3♦ is weak and preemptive.',
+      source: 'Inverted Minors Convention',
+    },
+    CONV_SUPPORT_DOUBLE: {
+      name: 'Support Double & Support Redouble',
+      categoryLabel: 'Planned Conventions',
+      description: 'Double by opener after opponent interference shows an exact 3-card fit in responder’s suit.',
+      source: 'Support Double System',
+    },
+    CONV_MICHAELS_CUEBID: {
+      name: 'Michaels Cuebid',
+      categoryLabel: 'Planned Conventions',
+      description: 'Direct cuebid of the opened suit shows a strong or weak two-suited hand (e.g. 5-5 in the majors over 1♣/1♦).',
+      source: 'Michaels Cuebid Convention',
+    },
+    CONV_UNUSUAL_2NT: {
+      name: 'Unusual 2NT',
+      categoryLabel: 'Planned Conventions',
+      description: 'Direct 2NT jump over an opening bid shows a 5-5 two-suiter in the two lowest unbid suits.',
+      source: 'Unusual 2NT Convention',
+    },
+    CONV_BERGEN_RAISES: {
+      name: 'Bergen Raises',
+      categoryLabel: 'Planned Conventions',
+      description: 'Artificial 3♣ and 3♦ responses over 1♥ or 1♠ to distinguish constructive 4-card raises (7-9 vs. 10-12 points).',
+      source: 'Marty Bergen Raise System',
+    },
+    CONV_WALSH_RESPONSES: {
+      name: 'Walsh Response Style',
+      categoryLabel: 'Planned Conventions',
+      description: 'Bypasses a 4+ diamond suit to bid a 4-card major immediately at the 1-level after a 1♣ opening with less than game values.',
+      source: 'Walsh Bidding Style',
+    },
+  },
+  fr: {
+    NBB_GROEN_1_OPENING: {
+      name: 'NBB Biedermeijer Vert 1 — Ouvertures au palier de 1 & 1SA',
+      categoryLabel: 'Leçons NBB',
+      description: 'Ouvertures naturelles au palier de 1 : 15-17 SA avec main régulière, ou 12-19 H avec une couleur 4e/5e.',
+      source: 'NBB Biedermeijer Vert leçon 1',
+    },
+    NBB_GROEN_2_ANTWOORDEN: {
+      name: 'NBB Biedermeijer Vert 2 — Réponses & Redemandes du Répondant',
+      categoryLabel: 'Leçons NBB',
+      description: 'Réactions aux ouvertures et redemandes de l’ouvreur : fausse préférence avec doubleton, enchères limites propositionnelles et choix forcing de manche.',
+      source: 'NBB Biedermeijer Vert leçon 2',
+    },
+    NBB_GROEN_3_VOLGBOD: {
+      name: 'NBB Biedermeijer Vert 3 — Intervention à la Couleur',
+      categoryLabel: 'Leçons NBB',
+      description: 'Interventions aux paliers de 1 et 2 fondées sur une bonne 5e et la force en levées de jeu (Règle des Deux et Trois).',
+      source: 'NBB Biedermeijer Vert leçon 3',
+    },
+    NBB_GROEN_3_SPRONGVOLG: {
+      name: 'NBB Biedermeijer Vert 3 — Intervention à Saut',
+      categoryLabel: 'Leçons NBB',
+      description: 'Intervention à saut constructive/intermédiaire avec une bonne 6e et une force d’ouverture (12-15 points).',
+      source: 'NBB Biedermeijer Vert leçon 3',
+    },
+    NBB_GROEN_4_INFODOUBLET: {
+      name: 'NBB Biedermeijer Vert 4 — Contre d’Appel',
+      categoryLabel: 'Leçons NBB',
+      description: 'Contre d’appel avec force d’ouverture (13+ H), courte dans la couleur ouverte et soutien/tolérance pour toutes les autres couleurs.',
+      source: 'NBB Biedermeijer Vert leçon 4',
+    },
+    NBB_GROEN_4_VOLG_NT: {
+      name: 'NBB Biedermeijer Vert 4 — Intervention à 1SA',
+      categoryLabel: 'Leçons NBB',
+      description: 'Intervention à 1SA avec 15-17 H, main régulière et un arrêt sûr dans la couleur ouverte par l’adversaire.',
+      source: 'NBB Biedermeijer Vert leçon 4',
+    },
+    NBB_GROEN_5_SLEM_EVALUATIE: {
+      name: 'NBB Biedermeijer Vert 5 — Évaluation de Chelem & Seuils d’Enchères',
+      categoryLabel: 'Leçons NBB',
+      description: 'Évaluation pour petit chelem (32+ H à SA / levées de jeu avec fit) et grand chelem (36+ H à SA / fit exceptionnel).',
+      source: 'NBB Biedermeijer Vert leçon 5',
+    },
+    NBB_GROEN_5_BLACKWOOD: {
+      name: 'NBB Biedermeijer Vert 5 — Blackwood 4SA & 5SA aux Rois',
+      categoryLabel: 'Leçons NBB',
+      description: 'Demande aux As par 4SA (5♣=0/4, 5♦=1, 5♥=2, 5♠=3) suivie de 5SA aux Rois lorsque tous les As sont présents.',
+      source: 'NBB Biedermeijer Vert leçon 5',
+    },
+    NBB_GROEN_5_GERBER: {
+      name: 'NBB Biedermeijer Vert 5 — Gerber 4♣ sur Ouverture 1SA/2SA',
+      categoryLabel: 'Leçons NBB',
+      description: 'Demande aux As par 4♣ directement sur 1SA/2SA (4♦=0/4, 4♥=1, 4♠=2, 4SA=3 As) ; 4SA ensuite est un arrêt.',
+      source: 'NBB Biedermeijer Vert leçon 5',
+    },
+    NBB_GROEN_5_CONTROLEBIEDINGEN: {
+      name: 'NBB Biedermeijer Vert 5 — Enchères de Contrôle Mixtes (Cue-bids)',
+      categoryLabel: 'Leçons NBB',
+      description: 'Annonce des contrôles du premier et du second tour (As, Roi, singleton, chicane) au palier de 4 après fixation du fit.',
+      source: 'NBB Biedermeijer Vert leçon 5',
+    },
+    NBB_GROEN_5_KWANTITATIEF_4SA: {
+      name: 'NBB Biedermeijer Vert 5 — 4SA Quantitatif sur 1SA/2SA',
+      categoryLabel: 'Leçons NBB',
+      description: 'Invitation à 6SA par 4SA après ouverture 1SA/2SA ; l’ouvreur accepte avec 17 H ou 16 H et une couleur 5e.',
+      source: 'NBB Biedermeijer Vert leçon 5',
+    },
+    NBB_BLAUW_1_REVERSE: {
+      name: 'NBB Biedermeijer Bleu 1 — Critères de Distribution et de Force du Bicolore Cher',
+      categoryLabel: 'Leçons NBB',
+      description: 'Un bicolore cher exige 5+ cartes dans la 1re couleur et 4+ dans une 2e plus chère, avec 16-19 H pour l’ouvreur (1-sur-1), 15+ H (2-sur-1) ou 12+ H pour le répondant.',
+      source: 'NBB Biedermeijer Bleu leçon 1',
+    },
+    NBB_BLAUW_1_OPENAAR_REVERSE: {
+      name: 'NBB Biedermeijer Bleu 1 — Bicolore Cher de l’Ouvreur & Suite du Répondant',
+      categoryLabel: 'Leçons NBB',
+      description: 'Le bicolore cher de l’ouvreur est forcing pour un tour (1-sur-1) ou forcing de manche (2-sur-1). Le répondant choisit entre 3♦/2SA (6-7 H), 3♥ limite (8-9 H) ou manche / 4e couleur (10+ H).',
+      source: 'NBB Biedermeijer Bleu leçon 1',
+    },
+    NBB_BLAUW_1_ANTWOORDER_REVERSE: {
+      name: 'NBB Biedermeijer Bleu 1 — Bicolore Cher du Répondant & Règle Préventive',
+      categoryLabel: 'Leçons NBB',
+      description: 'Le bicolore cher du répondant montre 12+ H et un bicolore 5-4 (forcing de manche). Avec < 12 H s’applique la règle préventive : nommer directement la majeure 4e au palier de 1.',
+      source: 'NBB Biedermeijer Bleu leçon 1',
+    },
+    EVAL_HCP: {
+      name: 'Évaluation Milton Work (PH)',
+      categoryLabel: "Méthodes d'évaluation",
+      description: 'Évaluation classique des points d’honneurs : As = 4, Roi = 3, Dame = 2, Valet = 1.',
+      source: 'Évaluation Bridge Standard',
+    },
+    ZAR_POINTS_EVAL: {
+      name: 'Évaluation en Points ZAR',
+      categoryLabel: "Méthodes d'évaluation",
+      description: 'Formule de Zar Petkov : H + contrôles + (L1 + L2) + (L1 - L4). Mesure précise de la force distributionnelle à l’ouverture (26+ ZAR).',
+      source: 'Zar Points Bridge Valuation System',
+    },
+    EVAL_RULE_2_3: {
+      name: 'Règle des Deux et Trois',
+      categoryLabel: "Méthodes d'évaluation",
+      description: 'Levées de jeu moins les levées de chute tolérées selon la vulnérabilité (3 de chute non vulnérable, 2 de chute vulnérable).',
+      source: 'NBB Biedermeijer Vert leçon 3',
+    },
+    EVAL_STOPPERS: {
+      name: 'Détection des Arrêts & Tenues',
+      categoryLabel: "Méthodes d'évaluation",
+      description: 'Évaluation du potentiel de levées et des arrêts dans les couleurs adverses pour les contrats à Sans-Atout (A, Rx, Dxx, Vxxx).',
+      source: 'NBB Biedermeijer & WBF Law 18',
+    },
+    CONV_LEBENSOHL: {
+      name: 'Lebensohl après 1SA et Intervention Adverse',
+      categoryLabel: 'Conventions défensives',
+      description: 'Relais à 2SA permettant de distinguer les mains faibles, propositionnelles et forcing de manche avec ou sans arrêt dans la couleur adverse.',
+      source: 'Convention Lebensohl (Session 75)',
+    },
+    CONV_WEAK_TWO_INTERFERENCE: {
+      name: 'Défense contre Ouverture Deux Faible',
+      categoryLabel: 'Conventions défensives',
+      description: 'Défense contre les barrages au palier de 2 : contre d’appel, 2SA (16-18 avec arrêt) et cue-bids à saut.',
+      source: 'Défense Deux Faible (Session 79)',
+    },
+    CONV_LANDY_DONT: {
+      name: 'Landy et D.O.N.T. contre 1SA',
+      categoryLabel: 'Conventions défensives',
+      description: 'Interventions contre 1SA adverse : 2♣ montre les deux majeures (Landy) ou signalisation bicolore D.O.N.T.',
+      source: 'Conventions Landy & D.O.N.T. (Session 76)',
+    },
+    CONV_MULTI_LANDY: {
+      name: 'Multi-Landy contre 1SA',
+      categoryLabel: 'Conventions défensives',
+      description: 'Intervention structurée sur 1SA : 2♣ = deux majeures, 2♦ = une longue majeure, 2♥/♠ = majeure 5e avec une mineure 4e.',
+      source: 'Convention Multi-Landy (Session 77)',
+    },
+    CONV_STAYMAN: {
+      name: 'Convention Stayman',
+      categoryLabel: 'Conventions standard',
+      description: 'Réponse à 2♣ sur ouverture 1SA : demande à l’ouvreur s’il possède une majeure 4e (♥ ou ♠).',
+      source: 'NBB Biedermeijer Stayman',
+    },
+    CONV_JACOBY_TRANSFERS: {
+      name: 'Texas Jacoby sur 1SA',
+      categoryLabel: 'Conventions standard',
+      description: '2♦ montre 5+ cœurs, 2♥ montre 5+ piques ; transfère le jeu de la carte à l’ouvreur d’1SA.',
+      source: 'NBB Biedermeijer Jacoby',
+    },
+    CONV_FOURTH_SUIT: {
+      name: 'Quatrième Couleur Forcing',
+      categoryLabel: 'Conventions standard',
+      description: 'Enchère artificielle forcing dans la quatrième couleur non nommée lorsque le répondant ne peut pas encore fixer le contrat final.',
+      source: 'NBB Biedermeijer Vert leçon 2',
+    },
+    CONV_MUIDERBERG: {
+      name: 'Ouverture Deux Muiderberg',
+      categoryLabel: 'Conventions standard',
+      description: 'Ouverture de 2♥ ou 2♠ avec 6-10 H, une majeure 5e dans la couleur nommée et une mineure 4e+ inconnue.',
+      source: 'Convention néerlandaise Muiderberg',
+    },
+    CONV_BLACKWOOD: {
+      name: 'Convention Blackwood 4SA',
+      categoryLabel: 'Conventions standard',
+      description: '4SA demande le nombre d’As au partenaire : 5♣ = 0 ou 4, 5♦ = 1, 5♥ = 2, 5♠ = 3.',
+      source: 'Convention de chelem Blackwood',
+    },
+    CONV_RKCB_1430: {
+      name: 'Blackwood aux 5 Clés (RKCB 1430 / 0314)',
+      categoryLabel: 'Conventions prévues',
+      description: 'Enquête de chelem avec 5 clés (4 As + Roi d’atout) et demande optionnelle de la Dame d’atout.',
+      source: 'Convention standard RKCB',
+    },
+    CONV_SPLINTERS: {
+      name: 'Enchères Splinter (Courte avec Fit de Manche)',
+      categoryLabel: 'Conventions prévues',
+      description: 'Un double saut non nécessaire montre au moins 4 atouts de soutien et un singleton ou chicane dans la couleur nommée.',
+      source: 'Système Splinter',
+    },
+    CONV_CHECKBACK_STAYMAN: {
+      name: 'Checkback Stayman (Double-Deux)',
+      categoryLabel: 'Conventions prévues',
+      description: 'Convention après 1x - 1y - 1SA pour retrouver un fit 3e ou une majeure 5e dans la main du répondant.',
+      source: 'Two-Way Checkback Stayman',
+    },
+    CONV_INVERTED_MINORS: {
+      name: 'Soutiens Mineurs Inversés',
+      categoryLabel: 'Conventions prévues',
+      description: '1♣-2♣ ou 1♦-2♦ est propositionnel à forcing (10+ H), tandis que 1♣-3♣ ou 1♦-3♦ est faible et barrage.',
+      source: 'Convention Inverted Minors',
+    },
+    CONV_SUPPORT_DOUBLE: {
+      name: 'Contre de Soutien & Surcontre de Soutien',
+      categoryLabel: 'Conventions prévues',
+      description: 'Le contre de l’ouvreur après intervention adverse garantit exactement 3 cartes de soutien dans la couleur du répondant.',
+      source: 'Système Support Double',
+    },
+    CONV_MICHAELS_CUEBID: {
+      name: 'Cue-bid Michaels',
+      categoryLabel: 'Conventions prévues',
+      description: 'Cue-bid direct de la couleur d’ouverture montrant un bicolore fort ou faible (ex. 5-5 majeur sur 1♣/1♦).',
+      source: 'Convention Michaels Cuebid',
+    },
+    CONV_UNUSUAL_2NT: {
+      name: '2SA Inhabituel',
+      categoryLabel: 'Conventions prévues',
+      description: 'Saut direct à 2SA sur une ouverture montrant un bicolore 5-5 dans les deux couleurs non nommées les plus économiques.',
+      source: 'Convention Unusual 2NT',
+    },
+    CONV_BERGEN_RAISES: {
+      name: 'Soutiens Bergen',
+      categoryLabel: 'Conventions prévues',
+      description: 'Réponses artificielles à 3♣ et 3♦ après 1♥ ou 1♠ pour distinguer les fits 4es constructifs (7-9 ou 10-12 points).',
+      source: 'Système Marty Bergen',
+    },
+    CONV_WALSH_RESPONSES: {
+      name: 'Style de Réponse Walsh',
+      categoryLabel: 'Conventions prévues',
+      description: 'Passe sous silence une couleur à carreau 4e+ pour nommer directement une majeure 4e sur 1♣ en dessous de la force de manche.',
+      source: 'Style Walsh',
+    },
+  },
+};
+
+const BASIS_FAMILIE_NAAM_VERTALINGEN: Readonly<
+  Record<'en' | 'fr', Readonly<Record<string, string>>>
+> = {
+  en: {
+    '1SA-Behandeling': '1NT Responses',
+    '2SA-Behandeling': '2NT Responses',
+    'Natuurlijke Basissystemen': 'Natural Base Systems',
+    'Competitief Bieden': 'Competitive Bidding',
+    'Preëmpts': 'Preempts',
+    'opening-1-vijfkaart-hoog': '5-Card Major Opening (1♥/1♠ = 5+)',
+    'opening-1-montreal-4432': 'Montreal 1♣ (4432) & 1♦ = 4+ ♦',
+    'opening-1-vierkaart-hoog': '4-Card Major Opening (1♥/1♠ = 4+)',
+    'opening-1sa-15-17': 'Strong 1NT Opening (15–17 HCP)',
+    'opening-1sa-12-14': 'Weak 1NT Opening (12–14 HCP)',
+    'stayman-klassiek': 'Classic Stayman 2♣ over 1NT',
+    'puppet-stayman-1sa': 'Puppet Stayman 2♣ over 1NT',
+    'opening-2sa': '2NT Opening (20–22 HCP) & Transfers',
+    'stayman-2sa-klassiek': 'Classic Stayman 3♣ over 2NT',
+    'niemeijer-2sa': 'Niemeijer 3♣ over 2NT',
+    'jacoby-transfers': 'Jacoby Transfers (2♦/2♥) & Super-Accept',
+    'texas-transfers': 'Texas Transfers (4♦/4♥ over 1NT & 2NT)',
+    'minor-transfers-uit': 'Minor Transfers Off (Natural)',
+    'minor-transfers-2s-3c': 'Minor Transfers (2♠→3♣ / 3♣→3♦)',
+    'minor-transfers-four-suit': 'Four-Suit Transfers (2♠→3♣ / 2NT→3♦)',
+    'zwakke-twee': 'Weak Two Openings',
+    'zwakke-twee-5-6-ogust': 'Weak Two 5/6 + Semiforcing 2♦ & Ogust',
+    'sterke-2klaver': 'Strong 2♣ Opening',
+    'minor-raises-natuurlijk': 'Natural Minor Raises (1♣–2♣ / 1♦–2♦)',
+    'inverted-minors': 'Inverted Minors (2♣/2♦ = 10+ F, 3♣/3♦ = weak)',
+    'major-raises-standaard': 'Standard Major Raises + Jacoby 2NT & Splinters',
+    'bergen-raises': 'Bergen Raises (3♣/3♦/3♥/3♠) + Jacoby 2NT',
+    'checkback-uit': 'Natural after 1x – 1y – 1NT (No Checkback)',
+    'checkback-nmf': 'New Minor Forcing (NMF 2♣ / 2♦)',
+    'xy-sa': 'XY-NT Convention (2♣ Relay / 2♦ GF)',
+    gerber: 'Gerber Ace Ask (4♣ / 5♣)',
+    rkcb: 'RKCB 4NT (Roman Key Card Blackwood)',
+    'klassiek-blackwood': 'Classic Blackwood (4NT / 5NT)',
+    avarelli: 'Avarelli 4NT',
+    volgbieden: 'Suit Overcalls & 1NT Overcall',
+    'zwakke-sprongvolgbiedingen': 'Weak Jump Overcalls (2- and 3-level)',
+    'intermediate-sprongvolgbiedingen': 'Intermediate Jump Overcalls (11–14 HCP / Zar ≥ 26)',
+    'michaels-unusual-2sa': 'Michaels Cuebid & Unusual 2NT',
+    ghestem: 'Ghestem Two-Suited Overcalls',
+    informatiedoublet: 'Takeout Double',
+    'negatief-doublet': 'Negative Double (up to chosen level)',
+    'steun-doublet': 'Support Double & Redouble (3-card support)',
+    'responsief-doublet': 'Responsive Double',
+    'heropenings-doublet': 'Reopening Double in 4th Seat',
+    'maximaal-doublet': 'Maximal Double (Game Try)',
+    'preempts-normaal': 'Standard Preempts (3- and 4-level)',
+    'preempts-agressief': 'Aggressive Preempts (Rule of 2 & 3)',
+    herbiedingen: 'Opener & Responder Rebids',
+    reverse: 'Reverse Bidding',
+    'vierde-kleur': 'Fourth Suit Forcing',
+    lebensohl: 'Lebensohl over 1NT',
+    'multi-landy': 'Multi-Landy (1NT Defense)',
+    dont: 'DONT (1NT Defense)',
+    'strafdoublet-1sa': 'Penalty Double over 1NT (Natural)',
+    'kwantitatief-4sa': 'Quantitative 4NT',
+    'gemengde-cuebids': 'Mixed Control Bids (Cuebids)',
+    'lightner-doublet': 'Lightner Double (Slam Lead Double)',
+  },
+  fr: {
+    '1SA-Behandeling': 'Réponses sur 1SA',
+    '2SA-Behandeling': 'Réponses sur 2SA',
+    'Natuurlijke Basissystemen': 'Systèmes de base naturels',
+    'Competitief Bieden': 'Enchères compétitives',
+    'Preëmpts': 'Barrages',
+    'opening-1-vijfkaart-hoog': 'Majeure 5e (1♥/1♠ = 5+)',
+    'opening-1-montreal-4432': 'Montréal 1♣ (4432) & 1♦ = 4+ ♦',
+    'opening-1-vierkaart-hoog': 'Majeure 4e (1♥/1♠ = 4+)',
+    'opening-1sa-15-17': 'Ouverture 1SA fort (15–17 H)',
+    'opening-1sa-12-14': 'Ouverture 1SA faible (12–14 H)',
+    'stayman-klassiek': 'Stayman classique 2♣ sur 1SA',
+    'puppet-stayman-1sa': 'Puppet Stayman 2♣ sur 1SA',
+    'opening-2sa': 'Ouverture 2SA (20–22 H) & Texas',
+    'stayman-2sa-klassiek': 'Stayman classique 3♣ sur 2SA',
+    'niemeijer-2sa': 'Niemeijer 3♣ sur 2SA',
+    'jacoby-transfers': 'Texas Jacoby (2♦/2♥) & Super-Acceptation',
+    'texas-transfers': 'Texas directs (4♦/4♥ sur 1SA & 2SA)',
+    'minor-transfers-uit': 'Sans Texas mineurs (Naturel)',
+    'minor-transfers-2s-3c': 'Texas mineurs (2♠→3♣ / 3♣→3♦)',
+    'minor-transfers-four-suit': 'Texas 4 couleurs (2♠→3♣ / 2SA→3♦)',
+    'zwakke-twee': 'Ouvertures Deux Faibles',
+    'zwakke-twee-5-6-ogust': 'Deux faible 5/6 + 2♦ semi-forcing & Ogust',
+    'sterke-2klaver': 'Ouverture 2♣ fort',
+    'minor-raises-natuurlijk': 'Soutiens mineurs naturels (1♣–2♣ / 1♦–2♦)',
+    'inverted-minors': 'Soutiens mineurs inversés (2♣/2♦ = 10+ F, 3♣/3♦ = faible)',
+    'major-raises-standaard': 'Soutiens majeurs standard + Jacoby 2SA & Splinters',
+    'bergen-raises': 'Soutiens Bergen (3♣/3♦/3♥/3♠) + Jacoby 2SA',
+    'checkback-uit': 'Naturel après 1x – 1y – 1SA (Sans Checkback)',
+    'checkback-nmf': 'Roudi / New Minor Forcing (2♣ / 2♦)',
+    'xy-sa': 'Convention XY-SA (Relais 2♣ / 2♦ FM)',
+    gerber: 'Gerber aux As (4♣ / 5♣)',
+    rkcb: 'RKCB 4SA (Blackwood aux 5 clés)',
+    'klassiek-blackwood': 'Blackwood classique (4SA / 5SA)',
+    avarelli: 'Avarelli 4SA',
+    volgbieden: 'Interventions à la couleur & 1SA',
+    'zwakke-sprongvolgbiedingen': 'Interventions faibles à saut (paliers 2 & 3)',
+    'intermediate-sprongvolgbiedingen': 'Interventions intermédiaires à saut (11–14 H / Zar ≥ 26)',
+    'michaels-unusual-2sa': 'Cue-bid Michaels & 2SA inhabituel',
+    ghestem: 'Ghestem Bicolores',
+    informatiedoublet: 'Contre d’appel',
+    'negatief-doublet': 'Contre négatif (jusqu’au palier choisi)',
+    'steun-doublet': 'Contre & Surcontre de soutien (3 cartes)',
+    'responsief-doublet': 'Contre de réponse (Spoutnik)',
+    'heropenings-doublet': 'Contre de réveil en 4e position',
+    'maximaal-doublet': 'Contre maximal (essai de manche)',
+    'preempts-normaal': 'Barrages classiques (paliers 3 & 4)',
+    'preempts-agressief': 'Barrages agressifs (Règle de 2 & 3)',
+    herbiedingen: 'Redemandes de l’ouvreur & du répondant',
+    reverse: 'Bicolore cher (Reverse)',
+    'vierde-kleur': 'Quatrième couleur forcing',
+    lebensohl: 'Lebensohl sur 1SA',
+    'multi-landy': 'Multi-Landy (Défense contre 1SA)',
+    dont: 'DONT (Défense contre 1SA)',
+    'strafdoublet-1sa': 'Contre punitif sur 1SA (Naturel)',
+    'kwantitatief-4sa': '4SA quantitatif',
+    'gemengde-cuebids': 'Enchères de contrôle mixtes (Cue-bids)',
+    'lightner-doublet': 'Contre Lightner (entame chelem)',
+  },
+};
+
+export function localizeBiddingFamilyName(
+  familieIdOrName: string,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  if (taal === 'nl') return familieIdOrName;
+  return BASIS_FAMILIE_NAAM_VERTALINGEN[taal]?.[familieIdOrName] ?? familieIdOrName;
+}
+
+function localizeStaticBiddingCatalogItem(
+  item: BiddingRuleCatalogItem,
+  taal: OndersteundeTaal
+): BiddingRuleCatalogItem {
+  if (taal === 'nl') return item;
+  const tr = BIDDING_RULE_TRANSLATIONS[taal]?.[item.id];
+  const categoryLabel =
+    BIDDING_CATEGORY_LABELS[taal]?.[item.category] ?? item.categoryLabel;
+  if (!tr) {
+    return {
+      ...item,
+      categoryLabel,
+    };
+  }
+  return {
+    ...item,
+    name: tr.name,
+    categoryLabel: tr.categoryLabel || categoryLabel,
+    description: tr.description,
+    source: tr.source,
+  };
+}
+
 export function resolveSysteemVoorInspector(
   systeemId?: string,
   systeemOverride?: BiedSysteem
@@ -469,7 +1094,8 @@ export function resolveSysteemVoorInspector(
  */
 export function resolveBiddingRuleAndFamilyInfo(
   ruleId: string,
-  systeem?: BiedSysteem
+  systeem?: BiedSysteem,
+  taal: OndersteundeTaal = 'nl'
 ): ResolvedRuleAndFamilyInfo | null {
   const actiefSysteem = resolveSysteemVoorInspector(undefined, systeem);
   const { alleRegels, customIds } = voegSysteemRegelsSamen(actiefSysteem, ALLE_BASIS_REGELS);
@@ -484,17 +1110,28 @@ export function resolveBiddingRuleAndFamilyInfo(
   const jsonRegel = alleRegels.find((r) => r.id === ruleId);
   if (jsonRegel) {
     const familie = alleFamilies.find((f) => f.id === jsonRegel.familieId);
-    const ruleName = resolveBiedTekst(jsonRegel.naam) || jsonRegel.id;
-    const familieNaam = familie
-      ? resolveBiedTekst(familie.naam) || familie.id
+    const statischeVertaling =
+      taal !== 'nl' ? BIDDING_RULE_TRANSLATIONS[taal]?.[jsonRegel.id] : undefined;
+    const ruleName =
+      statischeVertaling?.name ??
+      (resolveBiedTekst(jsonRegel.naam, taal) || jsonRegel.id);
+    const familieNaamRaw = familie
+      ? resolveBiedTekst(familie.naam, taal) || familie.id
       : jsonRegel.familieId;
+    const familieNaam =
+      taal !== 'nl' && familie && typeof familie.naam === 'string'
+        ? localizeBiddingFamilyName(familie.id, taal) ||
+          localizeBiddingFamilyName(familieNaamRaw, taal)
+        : localizeBiddingFamilyName(familieNaamRaw, taal);
     const isCustomFamily = customFamilyIds.has(jsonRegel.familieId);
     const isCustomRule = customIds.has(jsonRegel.id) || isCustomFamily;
 
     return {
       ruleId: jsonRegel.id,
       ruleName,
-      description: resolveBiedTekst(jsonRegel.beschrijving) || ruleName,
+      description:
+        statischeVertaling?.description ??
+        (resolveBiedTekst(jsonRegel.beschrijving, taal) || ruleName),
       familieId: jsonRegel.familieId,
       familieNaam,
       isCustomRule,
@@ -504,13 +1141,14 @@ export function resolveBiddingRuleAndFamilyInfo(
 
   const statisch = BIDDING_RULE_CATALOG.find((r) => r.id === ruleId);
   if (statisch) {
+    const gelokaliseerd = localizeStaticBiddingCatalogItem(statisch, taal);
     return {
-      ruleId: statisch.id,
-      ruleName: statisch.name,
-      description: statisch.description,
-      familieId: statisch.familieId,
-      familieNaam: statisch.familieNaam ?? statisch.categoryLabel,
-      isCustomRule: Boolean(statisch.isCustomRule),
+      ruleId: gelokaliseerd.id,
+      ruleName: gelokaliseerd.name,
+      description: gelokaliseerd.description,
+      familieId: gelokaliseerd.familieId,
+      familieNaam: gelokaliseerd.familieNaam ?? gelokaliseerd.categoryLabel,
+      isCustomRule: Boolean(gelokaliseerd.isCustomRule),
       isCustomFamily: false,
     };
   }
@@ -519,10 +1157,16 @@ export function resolveBiddingRuleAndFamilyInfo(
 }
 
 export function getBiddingRuleCatalog(
-  systeem?: BiedSysteem
+  systeem?: BiedSysteem,
+  taal: OndersteundeTaal = 'nl'
 ): readonly BiddingRuleCatalogItem[] {
+  const baseCatalog =
+    taal === 'nl'
+      ? BIDDING_RULE_CATALOG
+      : BIDDING_RULE_CATALOG.map((item) => localizeStaticBiddingCatalogItem(item, taal));
+
   if (!systeem) {
-    return BIDDING_RULE_CATALOG;
+    return baseCatalog;
   }
 
   const customLijst = [
@@ -530,7 +1174,7 @@ export function getBiddingRuleCatalog(
     ...(systeem.customRules ?? []),
   ];
   if (customLijst.length === 0) {
-    return BIDDING_RULE_CATALOG;
+    return baseCatalog;
   }
 
   const alleFamilies = [
@@ -540,17 +1184,23 @@ export function getBiddingRuleCatalog(
 
   const customItems: BiddingRuleCatalogItem[] = customLijst.map((regel) => {
     const familie = alleFamilies.find((f) => f.id === regel.familieId);
-    const familieNaam = familie
-      ? resolveBiedTekst(familie.naam) || familie.id
+    const familieNaamRaw = familie
+      ? resolveBiedTekst(familie.naam, taal) || familie.id
       : regel.familieId;
-    const regelNaam = resolveBiedTekst(regel.naam) || regel.id;
+    const familieNaam =
+      taal !== 'nl' && familie && typeof familie.naam === 'string'
+        ? localizeBiddingFamilyName(familie.id, taal) ||
+          localizeBiddingFamilyName(familieNaamRaw, taal)
+        : localizeBiddingFamilyName(familieNaamRaw, taal);
+    const regelNaam = resolveBiedTekst(regel.naam, taal) || regel.id;
+    const bodWeergave = taal === 'nl' ? regel.bod : formatBod(regel.bod, taal);
     return {
       id: regel.id,
-      name: `${regelNaam} (${regel.bod})`,
+      name: `${regelNaam} (${bodWeergave})`,
       category: 'CUSTOM_SYSTEM_RULES',
       categoryLabel: familieNaam,
       status: 'implemented',
-      description: resolveBiedTekst(regel.beschrijving) || regelNaam,
+      description: resolveBiedTekst(regel.beschrijving, taal) || regelNaam,
       source: `${systeem.naam} — ${familieNaam}`,
       ruleCode: regel.id,
       familieId: regel.familieId,
@@ -559,15 +1209,21 @@ export function getBiddingRuleCatalog(
     };
   });
 
-  return [...customItems, ...BIDDING_RULE_CATALOG];
+  return [...customItems, ...baseCatalog];
 }
 
-export function getImplementedRules(systeem?: BiedSysteem): BiddingRuleCatalogItem[] {
-  return getBiddingRuleCatalog(systeem).filter((item) => item.status === 'implemented');
+export function getImplementedRules(
+  systeem?: BiedSysteem,
+  taal: OndersteundeTaal = 'nl'
+): BiddingRuleCatalogItem[] {
+  return getBiddingRuleCatalog(systeem, taal).filter((item) => item.status === 'implemented');
 }
 
-export function getPlannedRules(systeem?: BiedSysteem): BiddingRuleCatalogItem[] {
-  return getBiddingRuleCatalog(systeem).filter((item) => item.status === 'planned');
+export function getPlannedRules(
+  systeem?: BiedSysteem,
+  taal: OndersteundeTaal = 'nl'
+): BiddingRuleCatalogItem[] {
+  return getBiddingRuleCatalog(systeem, taal).filter((item) => item.status === 'planned');
 }
 
 export interface BiddingRuleCatalogStats {
@@ -577,8 +1233,11 @@ export interface BiddingRuleCatalogStats {
   implementedPercentage: number;
 }
 
-export function getBiddingRuleCatalogStats(systeem?: BiedSysteem): BiddingRuleCatalogStats {
-  const catalog = getBiddingRuleCatalog(systeem);
+export function getBiddingRuleCatalogStats(
+  systeem?: BiedSysteem,
+  taal: OndersteundeTaal = 'nl'
+): BiddingRuleCatalogStats {
+  const catalog = getBiddingRuleCatalog(systeem, taal);
   const total = catalog.length;
   const implemented = catalog.filter((item) => item.status === 'implemented').length;
   const planned = catalog.filter((item) => item.status === 'planned').length;
