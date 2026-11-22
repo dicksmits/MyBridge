@@ -11,6 +11,8 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 | 2026-11-21 | Kaarten groter op kaart- en analysetafel. Wel rekenng houden met tablets en smartphones. Wellicht een tweede compacter formaat voor kleinere schermen | 3 |
 | 2026-11-21 | Kaarten op Speeltafel groter, wellicht net iets anders presenteren | 3 |
 | 2026-11-22 | Clubcompetitie naast toernooispelen.  Promotie/degradatie. Nog uit te werken met met ontwerp | 3 |
+| 2026-11-22 | De terugkeerknop op de speeltafel naar toernooioverzicht of conpetitie overzicht heeft als tekst: "Terug naa Toernooioverzicht". Dat moet worden : naar toernooioverzicht of competitie overzicht (of neutraalnaar ovezicht) | 3 |
+| 2026-11-22 | Competitie: de systeemkaart van de speler wordt niet overgenomen van zij /haar profiel, maar is ook willekeurig | 4 |
 
 ## Klaar ✅
 
