@@ -105,6 +105,83 @@ const TRAINING_UI_TEKSTEN = {
     download: 'Download',
     reset: 'Reset',
     afsluiten: 'Afsluiten',
+    gemiddelde: 'Gemiddelde',
+    paren: 'paren',
+    teamstandImp: 'Teamstand (IMP)',
+    saldo: 'Saldo',
+    tovOrigineel: 't.o.v. origineel',
+    viertallenBannerTitel: 'Viertallen IMP · Open Kamer (NZ)',
+    handAfgeschermdTitel: 'Handverdeling afgeschermd vóór het spelen',
+    handAfgeschermdTekst:
+      'Om het spel blind en waarheidsgetrouw te spelen vanuit Zuid, worden de kaarten en het contract geheim gehouden. Speel het bord aan de Speeltafel, of voer na afloop je behaalde score in.',
+    onthulKaartenToch: 'Onthul kaarten toch',
+    vrijSpel: 'Vrij spel',
+    resultaatRegistratieTitel: 'Hand voor Hand Resultaat Registratie (Zuid)',
+    wisOpgeslagenScore: 'Wis Opgeslagen Score',
+    behaaldeScoreLabel: 'Behaalde NZ-Score:',
+    contractEnLeiderLabel: 'Contract & Leider:',
+    contractPlaceholder: 'bijv. 3SA',
+    matchpuntenEnRang: 'Matchpunten & Rang',
+    wordtBerekendNaOpslaan: 'Wordt berekend na opslaan van je score',
+    slaResultaatOp: 'Sla Resultaat Op',
+    frequentiestaatAfgeschermdTitel: 'Frequentiestaat & Toelichting Afgeschermd',
+    afgeschermdWegensTrainingswaarde: 'Afgeschermd wegens trainingswaarde',
+    spoilerUitleg:
+      'Om het verrassingseffect en de trainingswaarde te waarborgen, blijven de officiële toernooi-uitslagen en het educatieve commentaar verborgen tot je dit bord hebt gespeeld of een score hebt opgeslagen.',
+    toonToernooiUitslagToch: 'Toon toernooi-uitslag toch (onthul spoilers)',
+    officieleFrequentiestaat: 'Officiële Frequentiestaat',
+    ddsParBenchmark: 'DDS-Par Benchmark (Geen Frequentiestaat)',
+    rijenLabel: 'Rijen',
+    mathematischOptimum: 'Mathematisch Optimum',
+    kolomFreq: 'Freq.',
+    kolomScoreNs: 'Score NS',
+    kolomScoreEw: 'Score OW',
+    kolomPctNs: '% NS',
+    kolomPctEw: '% OW',
+    klikScoreOvernemenTooltip: 'Klik om deze score direct over te nemen',
+    ddsTitel: 'Evaluatie via Double Dummy Solver (DDS)',
+    ddsUitleg:
+      'Dit toernooibestand bevat geen officiële frequentiestaten. Je behaalde score wordt vergeleken met de mathematische par-score uit de DDS-analyse.',
+    optimumContractLabel: 'Optimum Contract:',
+    zieAnalyse: 'Zie analyse',
+    ddsParScoreNsLabel: 'DDS Par-score (NS):',
+    jouwBehaaldeScoreLabel: 'Jouw Behaalde Score (NS):',
+    zaalresultatenTitel: 'Zaalresultaten per Tafel',
+    tafelsLabel: 'Tafels',
+    kolomNzOw: 'NZ / OW',
+    kolomContract: 'Contract',
+    kolomLeider: 'Leider',
+    kolomSlagen: 'Slagen',
+    viertallenTabelTitel: 'Viertallen Kamervergelijking (Open vs. Gesloten Kamer)',
+    viertallenTabelSubtitel:
+      'Vergelijking van jouw score in de Open Kamer met de vaste Gesloten Kamer. Het oorspronkelijke Open Kamer-resultaat dient als referentiemateriaal.',
+    saldoImpsLabel: 'Jouw Saldo:',
+    kolomJouwOpenKamer: 'Jouw Open Kamer',
+    kolomOrigineelOpen: 'Origineel Open',
+    kolomGeslotenKamer: 'Gesloten Kamer',
+    kolomPuntenverschil: 'Puntenverschil',
+    kolomImpUitslag: 'IMP-uitslag',
+    kolomStatus: 'Status',
+    nogGeenSpellenVoltooid: 'Nog geen spellen voltooid',
+    speelBordViertallenUitleg:
+      'Speel een bord in de Open Kamer om de vergelijking met de Gesloten Kamer bord voor bord te ontgrendelen.',
+    jouwUitslagLabel: 'Jouw uitslag',
+    downloadModalTitel: 'Toernooibestanden Downloaden',
+    downloadModalTekst:
+      'Download de actuele toernooigegevens inclusief al je gespeelde borden en het berekende rolling percentage in je gewenste bestandsformaat:',
+    pbnFormaatLabel: 'PBN Formaat (.pbn)',
+    pbnFormaatUitleg: 'Multi-board bridge bestand inclusief gespeelde contracten en scores',
+    jsonFormaatLabel: 'Toernooistand JSON (.json)',
+    jsonFormaatUitleg: 'Volledige live stand, MP% analyse en uitslagen per bord',
+    rrsFormaatLabel: 'Origineel RRS (.rrs)',
+    rrsFormaatUitleg: 'Oorspronkelijk Franse simultaan bronbestand inclusief frequentiestaten',
+    sluitenBtn: 'Sluiten',
+    afsluitenModalTitel: 'Toernooi voortijdig afsluiten?',
+    annulerenBtn: 'Annuleren',
+    eerstDownloadenBtn: 'Eerst downloaden',
+    definitiefAfsluitenBtn: 'Definitief afsluiten',
+    afsluitenBevestigingTekst: (gespeeld: number, totaal: number, pct: string) =>
+      `Je hebt ${gespeeld} van de ${totaal} borden gespeeld (${pct}%). Als je dit toernooi nu afsluit, kun je direct een nieuw toernooi of voorbeeldtoernooi laden.`,
   },
   en: {
     bordPrefix: 'Board',
@@ -140,6 +217,83 @@ const TRAINING_UI_TEKSTEN = {
     download: 'Download',
     reset: 'Reset',
     afsluiten: 'Close',
+    gemiddelde: 'Average',
+    paren: 'pairs',
+    teamstandImp: 'Team Standings (IMP)',
+    saldo: 'Net',
+    tovOrigineel: 'vs. original',
+    viertallenBannerTitel: 'Teams IMP · Open Room (NS)',
+    handAfgeschermdTitel: 'Deal hidden before playing',
+    handAfgeschermdTekst:
+      'To play the deal blind and realistically from South, the cards and contract are kept secret. Play the board at the Table, or enter your score afterwards.',
+    onthulKaartenToch: 'Reveal cards anyway',
+    vrijSpel: 'Practice play',
+    resultaatRegistratieTitel: 'Board-by-Board Result Entry (South)',
+    wisOpgeslagenScore: 'Clear Saved Score',
+    behaaldeScoreLabel: 'NS Score achieved:',
+    contractEnLeiderLabel: 'Contract & Declarer:',
+    contractPlaceholder: 'e.g. 3NT',
+    matchpuntenEnRang: 'Matchpoints & Rank',
+    wordtBerekendNaOpslaan: 'Calculated after saving your score',
+    slaResultaatOp: 'Save Result',
+    frequentiestaatAfgeschermdTitel: 'Frequency Table & Notes Hidden',
+    afgeschermdWegensTrainingswaarde: 'Hidden for training value',
+    spoilerUitleg:
+      'To maintain the surprise effect and training value, official tournament results and educational commentary remain hidden until you have played this board or saved a score.',
+    toonToernooiUitslagToch: 'Show tournament results anyway (reveal spoilers)',
+    officieleFrequentiestaat: 'Official Frequency Table',
+    ddsParBenchmark: 'DDS Par Benchmark (No Frequency Table)',
+    rijenLabel: 'Rows',
+    mathematischOptimum: 'Mathematical Optimum',
+    kolomFreq: 'Freq.',
+    kolomScoreNs: 'Score NS',
+    kolomScoreEw: 'Score EW',
+    kolomPctNs: '% NS',
+    kolomPctEw: '% EW',
+    klikScoreOvernemenTooltip: 'Click to use this score directly',
+    ddsTitel: 'Evaluation via Double Dummy Solver (DDS)',
+    ddsUitleg:
+      'This tournament file contains no official frequency tables. Your score is compared to the mathematical par score from DDS analysis.',
+    optimumContractLabel: 'Optimum Contract:',
+    zieAnalyse: 'See analysis',
+    ddsParScoreNsLabel: 'DDS Par score (NS):',
+    jouwBehaaldeScoreLabel: 'Your Achieved Score (NS):',
+    zaalresultatenTitel: 'Table Results',
+    tafelsLabel: 'Tables',
+    kolomNzOw: 'NS / EW',
+    kolomContract: 'Contract',
+    kolomLeider: 'Declarer',
+    kolomSlagen: 'Tricks',
+    viertallenTabelTitel: 'Teams Room Comparison (Open vs. Closed Room)',
+    viertallenTabelSubtitel:
+      'Comparison of your score in the Open Room with the fixed Closed Room. The original Open Room result serves as reference.',
+    saldoImpsLabel: 'Your Net:',
+    kolomJouwOpenKamer: 'Your Open Room',
+    kolomOrigineelOpen: 'Original Open',
+    kolomGeslotenKamer: 'Closed Room',
+    kolomPuntenverschil: 'Point Difference',
+    kolomImpUitslag: 'IMP Result',
+    kolomStatus: 'Status',
+    nogGeenSpellenVoltooid: 'No boards completed yet',
+    speelBordViertallenUitleg:
+      'Play a board in the Open Room to unlock the room comparison board by board.',
+    jouwUitslagLabel: 'Your result',
+    downloadModalTitel: 'Download Tournament Files',
+    downloadModalTekst:
+      'Download the current tournament data including all your played boards and the calculated rolling percentage in your preferred format:',
+    pbnFormaatLabel: 'PBN Format (.pbn)',
+    pbnFormaatUitleg: 'Multi-board bridge file including played contracts and scores',
+    jsonFormaatLabel: 'Tournament Standings JSON (.json)',
+    jsonFormaatUitleg: 'Full live standings, MP% analysis, and results per board',
+    rrsFormaatLabel: 'Original RRS (.rrs)',
+    rrsFormaatUitleg: 'Original French simultaneous tournament file including frequency tables',
+    sluitenBtn: 'Close',
+    afsluitenModalTitel: 'Close tournament early?',
+    annulerenBtn: 'Cancel',
+    eerstDownloadenBtn: 'Download first',
+    definitiefAfsluitenBtn: 'Close permanently',
+    afsluitenBevestigingTekst: (gespeeld: number, totaal: number, pct: string) =>
+      `You have played ${gespeeld} of ${totaal} boards (${pct}%). If you close this tournament now, you can immediately load a new or sample tournament.`,
   },
   fr: {
     bordPrefix: 'Donne',
@@ -175,6 +329,83 @@ const TRAINING_UI_TEKSTEN = {
     download: 'Télécharger',
     reset: 'Réinitialiser',
     afsluiten: 'Fermer',
+    gemiddelde: 'Moyenne',
+    paren: 'paires',
+    teamstandImp: 'Classement équipes (IMP)',
+    saldo: 'Différence',
+    tovOrigineel: "par rapport à l'original",
+    viertallenBannerTitel: 'Quatre IMP · Salle ouverte (NS)',
+    handAfgeschermdTitel: 'Donne masquée avant le jeu',
+    handAfgeschermdTekst:
+      "Pour jouer la donne à l'aveugle depuis le Sud, les cartes et le contrat restent secrets. Jouez la donne à la table ou saisissez votre score après coup.",
+    onthulKaartenToch: 'Révéler les cartes quand même',
+    vrijSpel: 'Jeu libre',
+    resultaatRegistratieTitel: 'Enregistrement résultat donne par donne (Sud)',
+    wisOpgeslagenScore: 'Effacer le score enregistré',
+    behaaldeScoreLabel: 'Score NS obtenu :',
+    contractEnLeiderLabel: 'Contrat & déclarant :',
+    contractPlaceholder: 'ex. 3SA',
+    matchpuntenEnRang: 'Points de match & rang',
+    wordtBerekendNaOpslaan: 'Calculé après avoir enregistré votre score',
+    slaResultaatOp: 'Enregistrer le résultat',
+    frequentiestaatAfgeschermdTitel: 'Feuille de fréquences & explications masquées',
+    afgeschermdWegensTrainingswaarde: "Masqué pour préserver l'entraînement",
+    spoilerUitleg:
+      "Pour préserver l'effet d'entraînement, les résultats officiels du tournoi et les commentaires restent masqués jusqu'à ce que vous ayez joué cette donne ou enregistré un score.",
+    toonToernooiUitslagToch: 'Afficher les résultats du tournoi (révéler spoilers)',
+    officieleFrequentiestaat: 'Feuille de fréquences officielle',
+    ddsParBenchmark: 'Référence Par DDS (Pas de feuille de fréquences)',
+    rijenLabel: 'Lignes',
+    mathematischOptimum: 'Optimum mathématique',
+    kolomFreq: 'Fréq.',
+    kolomScoreNs: 'Score NS',
+    kolomScoreEw: 'Score EO',
+    kolomPctNs: '% NS',
+    kolomPctEw: '% EO',
+    klikScoreOvernemenTooltip: 'Cliquer pour reprendre ce score directement',
+    ddsTitel: 'Évaluation via Double Dummy Solver (DDS)',
+    ddsUitleg:
+      "Ce fichier de tournoi ne contient pas de feuille de fréquences officielle. Votre score est comparé au par mathématique de l'analyse DDS.",
+    optimumContractLabel: 'Contrat optimum :',
+    zieAnalyse: 'Voir analyse',
+    ddsParScoreNsLabel: 'Par DDS (NS) :',
+    jouwBehaaldeScoreLabel: 'Votre score obtenu (NS) :',
+    zaalresultatenTitel: 'Résultats par table',
+    tafelsLabel: 'Tables',
+    kolomNzOw: 'NS / EO',
+    kolomContract: 'Contrat',
+    kolomLeider: 'Déclarant',
+    kolomSlagen: 'Levées',
+    viertallenTabelTitel: 'Comparaison des salles (Salle ouverte vs fermée)',
+    viertallenTabelSubtitel:
+      'Comparaison de votre score en salle ouverte avec la salle fermée fixe. Le résultat original de la salle ouverte sert de référence.',
+    saldoImpsLabel: 'Votre solde :',
+    kolomJouwOpenKamer: 'Votre salle ouverte',
+    kolomOrigineelOpen: "Salle ouverte d'origine",
+    kolomGeslotenKamer: 'Salle fermée',
+    kolomPuntenverschil: 'Différence de points',
+    kolomImpUitslag: 'Résultat IMP',
+    kolomStatus: 'Statut',
+    nogGeenSpellenVoltooid: "Aucune donne terminée pour l'instant",
+    speelBordViertallenUitleg:
+      'Jouez une donne en salle ouverte pour débloquer la comparaison avec la salle fermée donne par donne.',
+    jouwUitslagLabel: 'Votre résultat',
+    downloadModalTitel: 'Télécharger les fichiers de tournoi',
+    downloadModalTekst:
+      'Téléchargez les données actuelles du tournoi, y compris toutes vos donnes jouées et le pourcentage cumulé dans le format souhaité :',
+    pbnFormaatLabel: 'Format PBN (.pbn)',
+    pbnFormaatUitleg: 'Fichier bridge multi-donnes avec contrats et scores joués',
+    jsonFormaatLabel: 'Classement du tournoi JSON (.json)',
+    jsonFormaatUitleg: 'Classement en direct, analyse % MP et résultats par donne',
+    rrsFormaatLabel: "RRS d'origine (.rrs)",
+    rrsFormaatUitleg: "Fichier source du tournoi simultané français d'origine avec feuilles de fréquences",
+    sluitenBtn: 'Fermer',
+    afsluitenModalTitel: 'Fermer le tournoi prématurément ?',
+    annulerenBtn: 'Annuler',
+    eerstDownloadenBtn: "Télécharger d'abord",
+    definitiefAfsluitenBtn: 'Fermer définitivement',
+    afsluitenBevestigingTekst: (gespeeld: number, totaal: number, pct: string) =>
+      `Vous avez joué ${gespeeld} donnes sur ${totaal} (${pct}%). Si vous fermez ce tournoi maintenant, vous pouvez charger immédiatement un nouveau tournoi ou un tournoi d'exemple.`,
   },
 } as const;
 
@@ -226,9 +457,11 @@ function normalizeCompactRang(rang: Rang | string): Rang {
 function CompactToernooiHand({
   hand,
   windrichting,
+  label,
 }: {
   hand: Hand;
   windrichting: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  label?: string;
 }): ReactElement {
   const kaartSet = getStoredPreferences().kaartSet ?? 'set1-2color';
   const genormaliseerd = hand.map((k) => ({
@@ -256,7 +489,7 @@ function CompactToernooiHand({
       className="rounded-xl border border-slate-700 bg-slate-800/90 p-3 text-slate-100 space-y-2"
     >
       <div className="flex items-center justify-between border-b border-slate-700/80 pb-1.5 text-xs">
-        <span className="font-bold text-white tracking-tight">{windrichting}</span>
+        <span className="font-bold text-white tracking-tight">{label ?? windrichting}</span>
         <span className="font-mono text-[11px] text-slate-300 tabular-nums">
           <strong className="text-emerald-400">{beoordeling.hcp}</strong> HCP · {beoordeling.vorm}
         </span>
@@ -287,6 +520,85 @@ function CompactToernooiHand({
       </div>
     </div>
   );
+}
+
+function formatPerformanceRating(
+  playedCount: number,
+  percentage: number,
+  taal: 'nl' | 'en' | 'fr'
+): string {
+  if (playedCount === 0) {
+    if (taal === 'en') return 'No boards played yet';
+    if (taal === 'fr') return "Aucune donne jouée pour l'instant";
+    return 'Nog geen spellen gespeeld';
+  }
+  if (percentage >= 60.0) {
+    if (taal === 'en') return 'Excellent (Above tournament average)';
+    if (taal === 'fr') return 'Excellent (Au-dessus de la moyenne)';
+    return 'Uitstekend (Boven toernooigemiddelde)';
+  }
+  if (percentage >= 52.0) {
+    if (taal === 'en') return 'Good (Above tournament average)';
+    if (taal === 'fr') return 'Bon (Au-dessus de la moyenne)';
+    return 'Goed (Boven toernooigemiddelde)';
+  }
+  if (percentage >= 48.0) {
+    if (taal === 'en') return 'Average (Around tournament average)';
+    if (taal === 'fr') return 'Moyen (Autour de la moyenne)';
+    return 'Gemiddeld (Rond toernooigemiddelde)';
+  }
+  if (percentage >= 40.0) {
+    if (taal === 'en') return 'Fair (Below tournament average)';
+    if (taal === 'fr') return 'Médiocre (Sous la moyenne)';
+    return 'Matig (Onder toernooigemiddelde)';
+  }
+  if (taal === 'en') return 'Poor (Below tournament average)';
+  if (taal === 'fr') return 'Faible (Sous la moyenne)';
+  return 'Zwak (Onder toernooigemiddelde)';
+}
+
+function formatRankSummaryVoorTaal(rankSummary: string, taal: 'nl' | 'en' | 'fr'): string {
+  if (taal === 'nl') return rankSummary;
+  const matchGelijk = rankSummary.match(/Gelijk aan (\d+) (?:paar|paren) in de uitslag \((.*?)% NS\)/);
+  if (matchGelijk) {
+    const count = matchGelijk[1];
+    const pct = matchGelijk[2];
+    if (taal === 'en') {
+      return `Tied with ${count} ${Number(count) === 1 ? 'pair' : 'pairs'} in the results (${pct}% NS)`;
+    }
+    if (taal === 'fr') {
+      return `À égalité avec ${count} ${Number(count) === 1 ? 'paire' : 'paires'} (${pct}% NS)`;
+    }
+  }
+  if (rankSummary.includes('Topscore!')) {
+    if (taal === 'en') return 'Top board! Better than the entire field (100.0% NS)';
+    if (taal === 'fr') return 'Top ! Meilleur que l’ensemble du tournoi (100.0% NS)';
+  }
+  if (rankSummary.includes('Nulscore')) {
+    if (taal === 'en') return 'Zero board (0.0% NS)';
+    if (taal === 'fr') return 'Zéro (0.0% NS)';
+  }
+  const matchInterp = rankSummary.match(/Geïnterpoleerd resultaat: (.*?)% NS/);
+  if (matchInterp) {
+    if (taal === 'en') return `Interpolated result: ${matchInterp[1]}% NS`;
+    if (taal === 'fr') return `Résultat interpolé : ${matchInterp[1]}% NS`;
+  }
+  if (rankSummary.includes('DDS-Benchmark: Par-score behaald')) {
+    return taal === 'en'
+      ? rankSummary.replace('DDS-Benchmark: Par-score behaald', 'DDS Benchmark: Par score achieved')
+      : rankSummary.replace('DDS-Benchmark: Par-score behaald', 'Benchmark DDS : Score Par atteint');
+  }
+  if (rankSummary.includes('DDS-Benchmark: Par-score overtroffen')) {
+    return taal === 'en'
+      ? rankSummary.replace('DDS-Benchmark: Par-score overtroffen', 'DDS Benchmark: Par score beaten')
+      : rankSummary.replace('DDS-Benchmark: Par-score overtroffen', 'Benchmark DDS : Score Par dépassé');
+  }
+  if (rankSummary.includes('DDS-Benchmark: Onder Par-score')) {
+    return taal === 'en'
+      ? rankSummary.replace('DDS-Benchmark: Onder Par-score', 'DDS Benchmark: Below Par score')
+      : rankSummary.replace('DDS-Benchmark: Onder Par-score', 'Benchmark DDS : Sous le score Par');
+  }
+  return rankSummary;
 }
 
 export function TournamentTraining({
@@ -678,7 +990,7 @@ export function TournamentTraining({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Trophy className="w-3 h-3 text-emerald-400" />
-                <span>Viertallen IMP · Open Kamer (NZ)</span>
+                <span>{txt.viertallenBannerTitel}</span>
               </span>
               <h2 className="text-base font-bold tracking-tight text-white">
                 {tournament.title}
@@ -704,7 +1016,7 @@ export function TournamentTraining({
             <div className="px-3 py-1.5 bg-slate-800/90 border border-slate-700/80 rounded-lg flex items-center gap-3">
               <div className="text-center">
                 <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-                  Teamstand (IMP)
+                  {txt.teamstandImp}
                 </span>
                 <div className="flex items-center justify-center gap-1.5 font-mono font-black text-lg">
                   <span className="text-emerald-400" title="Jouw Team (Open Kamer NZ)">{teamsStanding.jouwTeamImps}</span>
@@ -714,7 +1026,7 @@ export function TournamentTraining({
               </div>
               <div className="text-xs font-mono border-l border-slate-700 pl-3 space-y-0.5">
                 <div className={teamsStanding.saldoImps > 0 ? 'text-emerald-400 font-bold' : teamsStanding.saldoImps < 0 ? 'text-rose-400 font-bold' : 'text-slate-300 font-bold'}>
-                  Saldo: {teamsStanding.saldoImps > 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
+                  {txt.saldo}: {teamsStanding.saldoImps > 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
                 </div>
                 {teamsStanding.vpJouwTeam !== undefined && teamsStanding.vpTegenstanders !== undefined && (
                   <div className="text-[10px] text-slate-300">
@@ -723,7 +1035,7 @@ export function TournamentTraining({
                 )}
                 {standing.playedBoardsCount > 0 && (
                   <div className="text-[10px] text-emerald-400">
-                    {teamsStanding.deltaTovOrigineel >= 0 ? `+${teamsStanding.deltaTovOrigineel}` : teamsStanding.deltaTovOrigineel} IMP t.o.v. origineel ({teamsStanding.origOpenImps} – {teamsStanding.origTegenstanderImps} IMP)
+                    {teamsStanding.deltaTovOrigineel >= 0 ? `+${teamsStanding.deltaTovOrigineel}` : teamsStanding.deltaTovOrigineel} IMP {txt.tovOrigineel} ({teamsStanding.origOpenImps} – {teamsStanding.origTegenstanderImps} IMP)
                   </div>
                 )}
               </div>
@@ -923,7 +1235,7 @@ export function TournamentTraining({
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    <strong className="text-white">{tournament.pairsCount} paren</strong>
+                    <strong className="text-white">{tournament.pairsCount}</strong> {txt.paren}
                   </span>
                 </>
               )}
@@ -938,14 +1250,16 @@ export function TournamentTraining({
             <div className="px-3 py-1.5 bg-slate-800/90 border border-slate-700/80 rounded-lg flex items-center gap-3">
               <div className="text-center">
                 <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-                  Gemiddelde
+                  {txt.gemiddelde}
                 </span>
                 <div className="text-lg font-black font-mono text-emerald-400">
                   {standing.rollingPercentage.toFixed(1).replace('.', ',')}%
                 </div>
               </div>
               <div className="text-[11px] text-slate-300 border-l border-slate-700 pl-3">
-                <div className="font-semibold text-white">{standing.performanceRating}</div>
+                <div className="font-semibold text-white">
+                  {formatPerformanceRating(standing.playedBoardsCount, standing.rollingPercentage, taal)}
+                </div>
                 <div className="text-[10px] text-slate-400 font-mono">
                   MP%: {standing.totalMatchpointsPctSum.toFixed(1).replace('.', ',')}%
                 </div>
@@ -1008,7 +1322,7 @@ export function TournamentTraining({
               <div className="flex items-center gap-2">
                 <Download className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  Toernooibestanden Downloaden
+                  {txt.downloadModalTitel}
                 </h3>
               </div>
               <button
@@ -1021,8 +1335,7 @@ export function TournamentTraining({
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Download de actuele toernooigegevens inclusief al je gespeelde borden en het berekende
-              rolling percentage in je gewenste bestandsformaat:
+              {txt.downloadModalTekst}
             </p>
 
             <div className="space-y-2">
@@ -1034,9 +1347,9 @@ export function TournamentTraining({
                 <div className="flex items-center gap-2.5">
                   <FileText className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">PBN Formaat (.pbn)</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{txt.pbnFormaatLabel}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Multi-board bridge bestand inclusief gespeelde contracten en scores
+                      {txt.pbnFormaatUitleg}
                     </div>
                   </div>
                 </div>
@@ -1051,9 +1364,9 @@ export function TournamentTraining({
                 <div className="flex items-center gap-2.5">
                   <FileCode className="w-5 h-5 text-blue-700 dark:text-blue-400" />
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Toernooistand JSON (.json)</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{txt.jsonFormaatLabel}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Volledige live stand, MP% analyse en uitslagen per bord
+                      {txt.jsonFormaatUitleg}
                     </div>
                   </div>
                 </div>
@@ -1069,9 +1382,9 @@ export function TournamentTraining({
                   <div className="flex items-center gap-2.5">
                     <FileText className="w-5 h-5 text-purple-700 dark:text-purple-400" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Origineel RRS (.rrs)</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{txt.rrsFormaatLabel}</div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Oorspronkelijk Franse simultaan bronbestand inclusief frequentiestaten
+                        {txt.rrsFormaatUitleg}
                       </div>
                     </div>
                   </div>
@@ -1086,7 +1399,7 @@ export function TournamentTraining({
                 onClick={() => setDownloadModalOpen(false)}
                 className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                Sluiten
+                {txt.sluitenBtn}
               </button>
             </div>
           </div>
@@ -1104,7 +1417,7 @@ export function TournamentTraining({
               <div className="flex items-center gap-2">
                 <LogOut className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  Toernooi voortijdig afsluiten?
+                  {txt.afsluitenModalTitel}
                 </h3>
               </div>
               <button
@@ -1117,12 +1430,11 @@ export function TournamentTraining({
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Je hebt{' '}
-              <strong className="text-slate-900 dark:text-slate-100">
-                {standing.playedBoardsCount} van de {standing.totalBoards}
-              </strong>{' '}
-              borden gespeeld ({standing.rollingPercentage.toFixed(1).replace('.', ',')}%). Als je
-              dit toernooi nu afsluit, kun je direct een nieuw toernooi of voorbeeldtoernooi laden.
+              {txt.afsluitenBevestigingTekst(
+                standing.playedBoardsCount,
+                standing.totalBoards,
+                standing.rollingPercentage.toFixed(1).replace('.', ',')
+              )}
             </p>
 
             <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
@@ -1132,7 +1444,7 @@ export function TournamentTraining({
                 onClick={() => setCloseModalOpen(false)}
                 className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                Annuleren
+                {txt.annulerenBtn}
               </button>
               <button
                 type="button"
@@ -1143,7 +1455,7 @@ export function TournamentTraining({
                 className="px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-semibold rounded-xl transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Eerst downloaden</span>
+                <span>{txt.eerstDownloadenBtn}</span>
               </button>
               <button
                 type="button"
@@ -1154,7 +1466,7 @@ export function TournamentTraining({
                 }}
                 className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-xs"
               >
-                Definitief afsluiten
+                {txt.definitiefAfsluitenBtn}
               </button>
             </div>
           </div>
@@ -1309,15 +1621,15 @@ export function TournamentTraining({
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                <span>Viertallen Kamervergelijking (Open vs. Gesloten Kamer)</span>
+                <span>{txt.viertallenTabelTitel}</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Vergelijking van jouw score in de Open Kamer met de vaste Gesloten Kamer. Het oorspronkelijke Open Kamer-resultaat dient als referentiemateriaal.
+                {txt.viertallenTabelSubtitel}
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-mono">
               <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
-                Jouw Saldo: {teamsStanding.saldoImps >= 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
+                {txt.saldoImpsLabel} {teamsStanding.saldoImps >= 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
               </span>
             </div>
           </div>
@@ -1326,13 +1638,13 @@ export function TournamentTraining({
             <table className="w-full text-center text-xs border-collapse">
               <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
                 <tr>
-                  <th className="py-2.5 px-3 text-left">Spel</th>
-                  <th className="py-2.5 px-3">Jouw Open Kamer</th>
-                  <th className="py-2.5 px-3 text-slate-500 dark:text-slate-400">Origineel Open</th>
-                  <th className="py-2.5 px-3">Gesloten Kamer</th>
-                  <th className="py-2.5 px-3">Puntenverschil</th>
-                  <th className="py-2.5 px-3">IMP-uitslag</th>
-                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3 text-left">{txt.bordPrefix}</th>
+                  <th className="py-2.5 px-3">{txt.kolomJouwOpenKamer}</th>
+                  <th className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{txt.kolomOrigineelOpen}</th>
+                  <th className="py-2.5 px-3">{txt.kolomGeslotenKamer}</th>
+                  <th className="py-2.5 px-3">{txt.kolomPuntenverschil}</th>
+                  <th className="py-2.5 px-3">{txt.kolomImpUitslag}</th>
+                  <th className="py-2.5 px-3">{txt.kolomStatus}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
@@ -1344,9 +1656,9 @@ export function TournamentTraining({
                     >
                       <div className="flex flex-col items-center justify-center gap-1.5">
                         <Users className="w-6 h-6 text-slate-400 dark:text-slate-500 mb-1" />
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">Nog geen spellen voltooid</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">{txt.nogGeenSpellenVoltooid}</span>
                         <span className="text-xs">
-                          Speel een bord in de Open Kamer om de vergelijking met de Gesloten Kamer bord voor bord te ontgrendelen.
+                          {txt.speelBordViertallenUitleg}
                         </span>
                       </div>
                     </td>
@@ -1377,7 +1689,7 @@ export function TournamentTraining({
                           }`}
                         >
                           <td className="py-2.5 px-3 text-left font-sans font-bold text-slate-900 dark:text-slate-100">
-                            Bord {comp.boardNumber}
+                            {txt.bordPrefix} {comp.boardNumber}
                           </td>
                           <td className="py-2.5 px-3">
                             <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -1412,7 +1724,7 @@ export function TournamentTraining({
                           <td className="py-2.5 px-3 font-sans text-[11px]">
                             <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Jouw uitslag</span>
+                              <span>{txt.jouwUitslagLabel}</span>
                             </span>
                           </td>
                         </tr>
@@ -1504,7 +1816,7 @@ export function TournamentTraining({
                           }`}
                         >
                           <td className="py-2.5 px-3 text-left font-sans font-bold text-slate-900 dark:text-slate-100">
-                            Bord {row.boardNumber}
+                            {txt.bordPrefix} {row.boardNumber}
                           </td>
                           <td className="py-2.5 px-3">
                             <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -1755,10 +2067,10 @@ export function TournamentTraining({
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
                   <h4 className="text-base font-bold text-white tracking-tight">
-                    Handverdeling afgeschermd vóór het spelen
+                    {txt.handAfgeschermdTitel}
                   </h4>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    Om het spel blind en waarheidsgetrouw te spelen vanuit Zuid, worden de kaarten en het contract geheim gehouden. Speel het bord aan de Speeltafel, of voer na afloop je behaalde score in.
+                    {txt.handAfgeschermdTekst}
                   </p>
                 </div>
 
@@ -1778,7 +2090,7 @@ export function TournamentTraining({
                     className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-600"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>Onthul kaarten toch</span>
+                    <span>{txt.onthulKaartenToch}</span>
                   </button>
                 </div>
               </div>
@@ -1788,10 +2100,10 @@ export function TournamentTraining({
                 className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center"
               >
                 <div className="md:col-start-2">
-                  <CompactToernooiHand hand={currentBoard.deal.north} windrichting="Noord" />
+                  <CompactToernooiHand hand={currentBoard.deal.north} windrichting="Noord" label={txt.windLang.N} />
                 </div>
                 <div className="md:col-start-1 md:row-start-2">
-                  <CompactToernooiHand hand={currentBoard.deal.west} windrichting="West" />
+                  <CompactToernooiHand hand={currentBoard.deal.west} windrichting="West" label={txt.windLang.W} />
                 </div>
                 <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
                   <div className="w-36 p-3 rounded-xl bg-slate-800 border border-slate-700 text-center">
@@ -1801,7 +2113,7 @@ export function TournamentTraining({
                     <div className="text-sm font-bold text-white my-1">
                       {currentBoard.contract
                         ? formatRrsContractVoorTaal(currentBoard.contract, taal)
-                        : 'Vrij spel'}
+                        : txt.vrijSpel}
                     </div>
                     <div className="text-[10px] text-emerald-400 font-mono">
                       {txt.gever}: {txt.windLang[currentBoard.dealer]}
@@ -1809,10 +2121,10 @@ export function TournamentTraining({
                   </div>
                 </div>
                 <div className="md:col-start-3 md:row-start-2">
-                  <CompactToernooiHand hand={currentBoard.deal.east} windrichting="Oost" />
+                  <CompactToernooiHand hand={currentBoard.deal.east} windrichting="Oost" label={txt.windLang.E} />
                 </div>
                 <div className="md:col-start-2 md:row-start-3">
-                  <CompactToernooiHand hand={currentBoard.deal.south} windrichting="Zuid" />
+                  <CompactToernooiHand hand={currentBoard.deal.south} windrichting="Zuid" label={txt.windLang.S} />
                 </div>
               </div>
             )}
@@ -1824,7 +2136,7 @@ export function TournamentTraining({
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                  Hand voor Hand Resultaat Registratie (Zuid)
+                  {txt.resultaatRegistratieTitel}
                 </h3>
               </div>
               {currentBoardResult && (
@@ -1835,7 +2147,7 @@ export function TournamentTraining({
                   className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Wis Opgeslagen Score</span>
+                  <span>{txt.wisOpgeslagenScore}</span>
                 </button>
               )}
             </div>
@@ -1847,7 +2159,7 @@ export function TournamentTraining({
                   htmlFor="score-ns-input"
                   className="text-xs font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider block"
                 >
-                  Behaalde NZ-Score:
+                  {txt.behaaldeScoreLabel}
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -1870,7 +2182,7 @@ export function TournamentTraining({
                   htmlFor="contract-input"
                   className="text-xs font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider block"
                 >
-                  Contract &amp; Leider:
+                  {txt.contractEnLeiderLabel}
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -1879,12 +2191,12 @@ export function TournamentTraining({
                     value={contractInput}
                     onChange={(e) => setContractInput(e.target.value)}
                     className="w-24 px-2 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900 dark:text-slate-100"
-                    placeholder="bijv. 3SA"
+                    placeholder={txt.contractPlaceholder}
                   />
                   <select
                     value={declarerInput}
                     onChange={(e) => setDeclarerInput(e.target.value as 'N' | 'S' | 'E' | 'W')}
-                    aria-label="Leider"
+                    aria-label={txt.kolomLeider}
                     className="px-2 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900 dark:text-slate-100"
                   >
                     <option value="S">{txt.windLang.S}</option>
@@ -1908,7 +2220,7 @@ export function TournamentTraining({
                             : `${freqResult.matchpointPctNs.toFixed(1).replace('.', ',')}% NS`}
                         </div>
                         <div className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
-                          {freqResult.rankSummary}
+                          {formatRankSummaryVoorTaal(freqResult.rankSummary, taal)}
                         </div>
                       </div>
                     </div>
@@ -1917,10 +2229,10 @@ export function TournamentTraining({
                       <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                       <div>
                         <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                          Matchpunten &amp; Rang
+                          {txt.matchpuntenEnRang}
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                          Wordt berekend na opslaan van je score
+                          {txt.wordtBerekendNaOpslaan}
                         </div>
                       </div>
                     </div>
@@ -1934,7 +2246,7 @@ export function TournamentTraining({
                   className="w-full py-1.5 px-3 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-xs"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Sla Resultaat Op</span>
+                  <span>{txt.slaResultaatOp}</span>
                 </button>
               </div>
             </div>
@@ -1953,14 +2265,14 @@ export function TournamentTraining({
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                  Frequentiestaat &amp; Toelichting Afgeschermd
+                  {txt.frequentiestaatAfgeschermdTitel}
                 </h3>
                 <div className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
-                  Afgeschermd wegens trainingswaarde
+                  {txt.afgeschermdWegensTrainingswaarde}
                 </div>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto">
-                Om het verrassingseffect en de trainingswaarde te waarborgen, blijven de officiële toernooi-uitslagen en het educatieve commentaar verborgen tot je dit bord hebt gespeeld of een score hebt opgeslagen.
+                {txt.spoilerUitleg}
               </p>
               <div className="pt-2 flex flex-col items-center justify-center gap-2">
                 <button
@@ -1970,7 +2282,7 @@ export function TournamentTraining({
                   className="px-3.5 py-1.5 text-xs text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 font-medium border border-slate-200 dark:border-slate-700"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Toon toernooi-uitslag toch (onthul spoilers)</span>
+                  <span>{txt.toonToernooiUitslagToch}</span>
                 </button>
               </div>
             </div>
@@ -1986,14 +2298,14 @@ export function TournamentTraining({
                     <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                     <span>
                       {currentBoard.frequencies.length > 0
-                        ? 'Officiële Frequentiestaat'
-                        : 'DDS-Par Benchmark (Geen Frequentiestaat)'}
+                        ? txt.officieleFrequentiestaat
+                        : txt.ddsParBenchmark}
                     </span>
                   </h3>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                     {currentBoard.frequencies.length > 0
-                      ? `${currentBoard.frequencies.length} Rijen`
-                      : 'Mathematisch Optimum'}
+                      ? `${currentBoard.frequencies.length} ${txt.rijenLabel}`
+                      : txt.mathematischOptimum}
                   </span>
                 </div>
 
@@ -2002,11 +2314,11 @@ export function TournamentTraining({
                     <table className="w-full text-center text-xs border-collapse">
                       <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
                         <tr>
-                          <th className="py-2 px-2">Freq.</th>
-                          <th className="py-2 px-2">Score NS</th>
-                          <th className="py-2 px-2">Score EW</th>
-                          <th className="py-2 px-2">% NS</th>
-                          <th className="py-2 px-2">% EW</th>
+                          <th className="py-2 px-2">{txt.kolomFreq}</th>
+                          <th className="py-2 px-2">{txt.kolomScoreNs}</th>
+                          <th className="py-2 px-2">{txt.kolomScoreEw}</th>
+                          <th className="py-2 px-2">{txt.kolomPctNs}</th>
+                          <th className="py-2 px-2">{txt.kolomPctEw}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
@@ -2023,7 +2335,7 @@ export function TournamentTraining({
                                   ? 'bg-emerald-100/80 dark:bg-emerald-950/50 font-bold text-emerald-950 dark:text-emerald-200'
                                   : 'text-slate-800 dark:text-slate-200'
                               }`}
-                              title="Klik om deze score direct over te nemen"
+                              title={txt.klikScoreOvernemenTooltip}
                             >
                               <td className="py-1.5 px-2 font-semibold">{row.freq}</td>
                               <td className="py-1.5 px-2 font-bold">
@@ -2050,20 +2362,20 @@ export function TournamentTraining({
                     className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2.5"
                   >
                     <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                      Evaluatie via Double Dummy Solver (DDS)
+                      {txt.ddsTitel}
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Dit toernooibestand bevat geen officiële frequentiestaten. Je behaalde score wordt vergeleken met de mathematische par-score uit de DDS-analyse.
+                      {txt.ddsUitleg}
                     </p>
                     <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs space-y-1.5 font-mono">
                       <div className="flex justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">Optimum Contract:</span>
+                        <span className="text-slate-500 dark:text-slate-400">{txt.optimumContractLabel}</span>
                         <span className="font-bold text-slate-900 dark:text-slate-100">
-                          {freqResult.ddsOptimumText ?? 'Zie analyse'}
+                          {freqResult.ddsOptimumText ?? txt.zieAnalyse}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">DDS Par-score (NS):</span>
+                        <span className="text-slate-500 dark:text-slate-400">{txt.ddsParScoreNsLabel}</span>
                         <span className="font-bold text-emerald-700 dark:text-emerald-400">
                           {freqResult.ddsParScoreNs !== undefined
                             ? `${freqResult.ddsParScoreNs >= 0 ? '+' : ''}${freqResult.ddsParScoreNs} pt`
@@ -2071,7 +2383,7 @@ export function TournamentTraining({
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">Jouw Behaalde Score (NS):</span>
+                        <span className="text-slate-500 dark:text-slate-400">{txt.jouwBehaaldeScoreLabel}</span>
                         <span className="font-bold text-slate-900 dark:text-slate-100">
                           {scoreInput >= 0 ? `+${scoreInput}` : scoreInput} pt
                         </span>
@@ -2090,22 +2402,22 @@ export function TournamentTraining({
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                       <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                      <span>Zaalresultaten per Tafel</span>
+                      <span>{txt.zaalresultatenTitel}</span>
                     </h3>
                     <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                      {currentBoard.tableResults.length} Tafels
+                      {currentBoard.tableResults.length} {txt.tafelsLabel}
                     </span>
                   </div>
                   <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 max-h-60 overflow-y-auto">
                     <table className="w-full text-center text-xs border-collapse">
                       <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
                         <tr>
-                          <th className="py-1.5 px-2">NZ / OW</th>
-                          <th className="py-1.5 px-2">Contract</th>
-                          <th className="py-1.5 px-2">Leider</th>
-                          <th className="py-1.5 px-2">Slagen</th>
-                          <th className="py-1.5 px-2">Score NS</th>
-                          <th className="py-1.5 px-2">% NS</th>
+                          <th className="py-1.5 px-2">{txt.kolomNzOw}</th>
+                          <th className="py-1.5 px-2">{txt.kolomContract}</th>
+                          <th className="py-1.5 px-2">{txt.kolomLeider}</th>
+                          <th className="py-1.5 px-2">{txt.kolomSlagen}</th>
+                          <th className="py-1.5 px-2">{txt.kolomScoreNs}</th>
+                          <th className="py-1.5 px-2">{txt.kolomPctNs}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">

@@ -781,14 +781,20 @@ Reden: houdt de speeltafel op Spel 1 en tijdens toernooien rustig en biedt vanaf
 ### UI-S211-1
 Status: actief
 Bron: sessie 211
-Besluit: Modus-keuze en telmethode staan in `TournamentView` samen op één horizontale regel (`data-testid="toernooi-compacte-bovenbalk"`), waarbij `TournamentTraining` `hideTopScoringBar` ondersteunt.
-Reden: bespaart verticale ruimte terwijl losse componenttests van `TournamentTraining` blijven werken.
+Besluit: Modus-keuze en telmethode staan in `TournamentView` samen op één horizontale regel (`data-testid="toernooi-compacte-bovenbalk"`).
+Reden: bespaart verticale ruimte.
 
 ### UI-S211-2
 Status: actief
 Bron: sessie 211
-Besluit: Het RRS-infoblok (`data-testid="rrs-advies-paneel"`) wordt alleen getoond bij `isRrsTournament && isCurrentBoardRevealed` (en nooit bij `tournament.sourceFormat === 'pbn'`), en vervangt zowel de oude 24-rijige RRS-tabel als het losse commentaarblok in kolom 3 bij `.rrs`-toernooien.
-Reden: voorkomt spoilers, sluit PBN-bestanden uit van het RRS-blok en elimineert dubbele weergave van commentaar.
+Besluit: Het RRS-infoblok (`data-testid="rrs-advies-paneel"`) wordt alleen getoond bij `isRrsTournament && isCurrentBoardRevealed` (nooit bij `.pbn`).
+Reden: voorkomt spoilers en elimineert dubbel commentaar.
+
+### UI-S211-3
+Status: actief
+Bron: sessie 211
+Besluit: Alle overgebleven Nederlandse teksten op het toernooidashboard zijn via `TRAINING_UI_TEKSTEN` meertalig (NL/EN/FR).
+Reden: voorkomt taalmix.
 <!-- END GENERATED DECISIONS -->
 
 

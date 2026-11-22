@@ -89,7 +89,7 @@ Reden: de initiële test bevatte een niet-bestaande importnaam, een optelfout in
 ### TRN-S211-1
 Status: actief
 Bron: sessie 211
-Besluit: Sectie 2 van `test/rrsTournamentDetails.test.ts` is conform Grondregel B6 bewust bijgewerkt naar de Sessie 211-specificatie (geen 24-rijige `rrs-toernooi-overzicht` tabel vóór het spelen, maar onthulling van het enkelvoudige `rrs-advies-paneel` met `rrs-4koloms-biedtabel` na spelen).
-Reden: Sessie 211 vervangt de in Opdracht 181 geïntroduceerde 24-rijige RRS-tabel expliciet door één compact RRS-infoblok met 4-koloms biedverloop.
+Besluit: Sectie 2 van `test/rrsTournamentDetails.test.ts` is conform B6 bijgewerkt naar de Sessie 211-spec (geen 24-rijige tabel vóór het spelen, maar 4-koloms biedtabel in RRS-infoblok na spelen).
+Reden: Sessie 211 vervangt de oude 24-rijige tabel.
 <!-- END GENERATED DECISIONS -->
 

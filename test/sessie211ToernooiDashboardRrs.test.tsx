@@ -202,4 +202,56 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     expect(htmlPlayedPbn).not.toContain('data-testid="rrs-advies-paneel"');
     expect(htmlPlayedPbn).not.toContain('data-testid="rrs-4koloms-biedtabel"');
   });
+
+  it('4. vertaalt alle termen op de toernooioverzichtspagina volledig naar NL, EN en FR', () => {
+    const rrsTournament = parseRrsTournament(SAMPLE_RRS, { id: 'rrs-211-i18n' });
+
+    // 1) Nederlands
+    stelActieveTaalIn('nl');
+    const htmlNl = renderToStaticMarkup(
+      <TournamentTraining tournament={rrsTournament} initialBoardIndex={0} />
+    );
+    expect(htmlNl).toContain('Gemiddelde');
+    expect(htmlNl).toContain('Nog geen spellen gespeeld');
+    expect(htmlNl).toContain('Handverdeling afgeschermd vóór het spelen');
+    expect(htmlNl).toContain('Hand voor Hand Resultaat Registratie (Zuid)');
+    expect(htmlNl).toContain('Sla Resultaat Op');
+    expect(htmlNl).toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
+
+    // 2) Engels
+    stelActieveTaalIn('en');
+    const htmlEn = renderToStaticMarkup(
+      <TournamentTraining tournament={rrsTournament} initialBoardIndex={0} />
+    );
+    expect(htmlEn).toContain('Average');
+    expect(htmlEn).not.toContain('Gemiddelde');
+    expect(htmlEn).toContain('No boards played yet');
+    expect(htmlEn).not.toContain('Nog geen spellen gespeeld');
+    expect(htmlEn).toContain('Deal hidden before playing');
+    expect(htmlEn).not.toContain('Handverdeling afgeschermd vóór het spelen');
+    expect(htmlEn).toContain('Board-by-Board Result Entry (South)');
+    expect(htmlEn).not.toContain('Hand voor Hand Resultaat Registratie');
+    expect(htmlEn).toContain('Save Result');
+    expect(htmlEn).not.toContain('Sla Resultaat Op');
+    expect(htmlEn).toContain('Frequency Table &amp; Notes Hidden');
+    expect(htmlEn).not.toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
+
+    // 3) Frans
+    stelActieveTaalIn('fr');
+    const htmlFr = renderToStaticMarkup(
+      <TournamentTraining tournament={rrsTournament} initialBoardIndex={0} />
+    );
+    expect(htmlFr).toContain('Moyenne');
+    expect(htmlFr).not.toContain('Gemiddelde');
+    expect(htmlFr).toContain('Aucune donne');
+    expect(htmlFr).not.toContain('Nog geen spellen gespeeld');
+    expect(htmlFr).toContain('Donne masquée avant le jeu');
+    expect(htmlFr).not.toContain('Handverdeling afgeschermd vóór het spelen');
+    expect(htmlFr).toContain('Enregistrement résultat donne par donne (Sud)');
+    expect(htmlFr).not.toContain('Hand voor Hand Resultaat Registratie');
+    expect(htmlFr).toContain('Enregistrer le résultat');
+    expect(htmlFr).not.toContain('Sla Resultaat Op');
+    expect(htmlFr).toContain('Feuille de fréquences &amp; explications masquées');
+    expect(htmlFr).not.toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
+  });
 });
