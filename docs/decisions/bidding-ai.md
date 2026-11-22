@@ -603,5 +603,17 @@ Status: actief
 Bron: sessie 215
 Besluit: `biddingAnalysis.ts` lokaliseert statische JSON-biedregels (`src/data/bidding/rules/*.json`) in runtime via `JSON_REGEL_VERTALINGEN` en gelokaliseerde familienamen en bewaart `taal` op `BiedAnalyse` voor taalveilige caching.
 Reden: voorkomt Nederlandse lekken in EN/FR zonder bestaande JSON-bestanden te breken.
+
+### BID-S218-1
+Status: actief
+Bron: sessie 218
+Besluit: De advancer biedt na een informatiedoublet van partner altijd een kleur of SA (ook als passed hand en met 0–11 HCP), tenzij voldaan is aan een expliciete strafpasregel (10+ HCP met 5+ kaart en minimaal 2 honneurs in de vijandelijke kleur).
+Reden: een informatiedoublet vraagt partner dwingend om een ongeboden kleur te kiezen; een passieve fallback-pas laat de tegenpartij onbedoeld een maakbaar gedoubleerd deelcontract (`1♥X`) spelen.
+
+### BID-S218-2
+Status: actief
+Bron: sessie 218
+Besluit: `info-double-antwoord-2d` (en `heropenings-doublet-antw-2d`) gebruikt `sterksteLageKleur: "ruiten"` op prioriteit 76 vóór `info-double-antwoord-2c` (prioriteit 75).
+Reden: bij 4-4 in de lage kleuren kiest de advancer zo de sterkste lage kleur (`2♦` met `♦AKV6 ♣8652`, `2♣` met `♦9652 ♣AH84`).
 <!-- END GENERATED DECISIONS -->
 

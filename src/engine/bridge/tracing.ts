@@ -728,8 +728,20 @@ export function createBiddingTrace(
     resolvedHerkomstInfo?.description ??
     `Bod ${formatBidToString(selectedBid)} gespeeld conform standaardregels.`;
   let fallbackReason: string | undefined;
+  const isAdvancerOpInformatiedoublet = Boolean(
+    herkomstRegelId &&
+      (herkomstRegelId.startsWith('info-double-antwoord-') ||
+        herkomstRegelId.startsWith('heropenings-doublet-antw-'))
+  );
 
-  if (selectedBid.type === BodType.Pas && !isTriggeredByCustomRule) {
+  if (isAdvancerOpInformatiedoublet && herkomstRegelId) {
+    triggeringRuleId = herkomstRegelId;
+    humanExplanation =
+      resolvedHerkomstInfo?.description ??
+      selectedBid.uitleg ??
+      resolvedHerkomstInfo?.ruleName ??
+      humanExplanation;
+  } else if (selectedBid.type === BodType.Pas && !isTriggeredByCustomRule) {
     triggeringRuleId = 'STANDARD_PASS';
     humanExplanation = `Pas: hand bevat onvoldoende punten (${handEval.hcp} HCP) voor een opening of actie.`;
     fallbackReason = jsonRes?.reden ?? humanExplanation;

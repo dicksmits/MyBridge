@@ -265,13 +265,21 @@
   },
   {
     "id": "heropenings-doublet-antw-1d",
-    "naam": "Antwoord 1♦ na Heropeningsdoublet op 1♣",
-    "beschrijving": "Goedkoopste kleur 1♦ (0-8 HCP) na Heropeningsdoublet op 1♣",
+    "naam": {
+      "nl": "Antwoord 1♦ na Heropeningsdoublet op 1♣",
+      "en": "Response 1♦ after Reopening Double of 1♣",
+      "fr": "Réponse 1♦ après Contre de réveil sur 1♣"
+    },
+    "beschrijving": {
+      "nl": "Goedkoopste kleur 1♦ (0-11 HCP) met 4+ ruiten na Heropeningsdoublet op 1♣",
+      "en": "Cheapest suit 1♦ (0-11 HCP) with 4+ diamonds after Reopening Double of 1♣",
+      "fr": "Couleur la plus économique 1♦ (0-11 PH) avec 4+ carreaux après Contre de réveil sur 1♣"
+    },
     "familieId": "heropenings-doublet",
     "biedFase": "competitief",
     "prioriteit": 82,
     "condities": {
-      "hcp": { "min": 0, "max": 8 },
+      "hcp": { "min": 0, "max": 11 },
       "kleurLengte": { "ruiten": { "min": 4 } },
       "biedverloopPatroon": "^(PAS-)*1C-PAS-PAS-X-PAS$"
     },
@@ -280,9 +288,42 @@
     "standaardActief": true
   },
   {
+    "id": "heropenings-doublet-antw-2d",
+    "naam": {
+      "nl": "Antwoord 2♦ na Heropeningsdoublet",
+      "en": "Response 2♦ after Reopening Double",
+      "fr": "Réponse 2♦ après Contre de réveil"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk antwoord 2♦ (0-11 HCP) met 4+ ruiten na Heropeningsdoublet op 1♥/1♠",
+      "en": "Natural response 2♦ (0-11 HCP) with 4+ diamonds after Reopening Double of 1♥/1♠",
+      "fr": "Réponse naturelle 2♦ (0-11 PH) avec 4+ carreaux après Contre de réveil sur 1♥/1♠"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "heropenings-doublet-antw-2c",
-    "naam": "Antwoord 2♣ na Heropeningsdoublet",
-    "beschrijving": "Goedkoopste lange kleur 2♣ (0-11 HCP) na Heropeningsdoublet op 1♦/1♥/1♠",
+    "naam": {
+      "nl": "Antwoord 2♣ na Heropeningsdoublet",
+      "en": "Response 2♣ after Reopening Double",
+      "fr": "Réponse 2♣ après Contre de réveil"
+    },
+    "beschrijving": {
+      "nl": "Goedkoopste lange kleur 2♣ (0-11 HCP) met 4+ klaveren na Heropeningsdoublet op 1♦/1♥/1♠",
+      "en": "Cheapest 4+ card suit 2♣ (0-11 HCP) after Reopening Double of 1♦/1♥/1♠",
+      "fr": "Couleur 4e+ la plus économique 2♣ (0-11 PH) après Contre de réveil sur 1♦/1♥/1♠"
+    },
     "familieId": "heropenings-doublet",
     "biedFase": "competitief",
     "prioriteit": 81,
@@ -292,6 +333,150 @@
       "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-PAS-PAS-X-PAS$"
     },
     "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-fallback-1h",
+    "naam": {
+      "nl": "Antwoord 1♥ na Heropeningsdoublet (gedwongen 3-kaart)",
+      "en": "Response 1♥ after Reopening Double (forced 3-card suit)",
+      "fr": "Réponse 1♥ après Contre de réveil (couleur 3e forcée)"
+    },
+    "beschrijving": {
+      "nl": "Gedwongen kleurkeuze 1♥ met 3-kaart ♥ bij gebrek aan 4-kaart ongeboden kleur of SA-stopper na Heropeningsdoublet",
+      "en": "Forced suit choice 1♥ with 3-card ♥ lacking a 4-card unbid suit or NT stopper after Reopening Double",
+      "fr": "Choix forcé 1♥ avec 3 cartes à ♥ faute de couleur 4e non nommée ou d'arrêt SA après Contre de réveil"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS-X-PAS$"
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-fallback-1s",
+    "naam": {
+      "nl": "Antwoord 1♠ na Heropeningsdoublet (gedwongen 3-kaart)",
+      "en": "Response 1♠ after Reopening Double (forced 3-card suit)",
+      "fr": "Réponse 1♠ après Contre de réveil (couleur 3e forcée)"
+    },
+    "beschrijving": {
+      "nl": "Gedwongen kleurkeuze 1♠ met 3-kaart ♠ bij gebrek aan 4-kaart ongeboden kleur of SA-stopper na Heropeningsdoublet",
+      "en": "Forced suit choice 1♠ with 3-card ♠ lacking a 4-card unbid suit or NT stopper after Reopening Double",
+      "fr": "Choix forcé 1♠ avec 3 cartes à ♠ faute de couleur 4e non nommée ou d'arrêt SA après Contre de réveil"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-PAS-X-PAS$"
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-fallback-1d",
+    "naam": {
+      "nl": "Antwoord 1♦ na Heropeningsdoublet (gedwongen 3-kaart)",
+      "en": "Response 1♦ after Reopening Double (forced 3-card suit)",
+      "fr": "Réponse 1♦ après Contre de réveil (couleur 3e forcée)"
+    },
+    "beschrijving": {
+      "nl": "Gedwongen kleurkeuze 1♦ met 3-kaart ♦ bij gebrek aan 4-kaart ongeboden kleur of SA-stopper na Heropeningsdoublet op 1♣",
+      "en": "Forced suit choice 1♦ with 3-card ♦ lacking a 4-card unbid suit or NT stopper after Reopening Double of 1♣",
+      "fr": "Choix forcé 1♦ avec 3 cartes à ♦ faute de couleur 4e non nommée ou d'arrêt SA après Contre de réveil sur 1♣"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-PAS-X-PAS$"
+    },
+    "bod": "1D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-fallback-2h-na-1s",
+    "naam": {
+      "nl": "Antwoord 2♥ na Heropeningsdoublet op 1♠ (gedwongen 3-kaart)",
+      "en": "Response 2♥ after Reopening Double of 1♠ (forced 3-card suit)",
+      "fr": "Réponse 2♥ après Contre de réveil sur 1♠ (couleur 3e forcée)"
+    },
+    "beschrijving": {
+      "nl": "Gedwongen kleurkeuze 2♥ met 3-kaart ♥ bij gebrek aan 4-kaart ongeboden kleur of SA-stopper na Heropeningsdoublet op 1♠",
+      "en": "Forced suit choice 2♥ with 3-card ♥ lacking a 4-card unbid suit or NT stopper after Reopening Double of 1♠",
+      "fr": "Choix forcé 2♥ avec 3 cartes à ♥ faute de couleur 4e non nommée ou d'arrêt SA après Contre de réveil sur 1♠"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-PAS-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-fallback-2c",
+    "naam": {
+      "nl": "Antwoord 2♣ na Heropeningsdoublet (gedwongen 3-kaart)",
+      "en": "Response 2♣ after Reopening Double (forced 3-card suit)",
+      "fr": "Réponse 2♣ après Contre de réveil (couleur 3e forcée)"
+    },
+    "beschrijving": {
+      "nl": "Gedwongen kleurkeuze 2♣ met 3-kaart ♣ bij gebrek aan 4-kaart ongeboden kleur of SA-stopper na Heropeningsdoublet",
+      "en": "Forced suit choice 2♣ with 3-card ♣ lacking a 4-card unbid suit or NT stopper after Reopening Double",
+      "fr": "Choix forcé 2♣ avec 3 cartes à ♣ faute de couleur 4e non nommée ou d'arrêt SA après Contre de réveil"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 77,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-fallback-2d",
+    "naam": {
+      "nl": "Antwoord 2♦ na Heropeningsdoublet (gedwongen 3-kaart)",
+      "en": "Response 2♦ after Reopening Double (forced 3-card suit)",
+      "fr": "Réponse 2♦ après Contre de réveil (couleur 3e forcée)"
+    },
+    "beschrijving": {
+      "nl": "Gedwongen kleurkeuze 2♦ met 3-kaart ♦ bij gebrek aan 4-kaart ongeboden kleur of SA-stopper na Heropeningsdoublet",
+      "en": "Forced suit choice 2♦ with 3-card ♦ lacking a 4-card unbid suit or NT stopper after Reopening Double",
+      "fr": "Choix forcé 2♦ avec 3 cartes à ♦ faute de couleur 4e non nommée ou d'arrêt SA après Contre de réveil"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 76,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "2D",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

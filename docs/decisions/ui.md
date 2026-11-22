@@ -849,6 +849,12 @@ Status: actief
 Bron: sessie 217
 Besluit: `normaliseerClubContractKort` en `formatClubContractVoorTaal` zorgen ervoor dat zowel de spelerrij als de 5 fictieve tafels in de kolom Contract uitsluitend het compacte contracttoken (`3♥`, `3SA` / `3NT`, `4♠X`) tonen in NL, EN en FR.
 Reden: de leider staat al in de aangrenzende kolom Leider (Grondregel B16).
+
+### UI-S218-1
+Status: actief
+Bron: sessie 218
+Besluit: Alle nieuwe en bijgewerkte advancer-biedregels en hun weergave in de Biedinspector zijn direct meertalig (`NL` / `EN` / `FR`) opgeleverd.
+Reden: naleving van Grondregel B16.
 <!-- END GENERATED DECISIONS -->
 
 
