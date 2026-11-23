@@ -1,0 +1,477 @@
+[
+  {
+    "id": "BM-001",
+    "categorie": "1sa",
+    "bron": "E202607.pbn - Bord 13",
+    "pbnDeal": "N:K9742.QT83.5.QJ4 QJT.94.KJ9862.75 86.J752.A73.T863 A53.AK6.QT4.AK92",
+    "gever": "N",
+    "kwetsbaar": "All",
+    "kenmerken": {
+      "hcp": {
+        "N": 8,
+        "E": 7,
+        "S": 5,
+        "W": 20,
+        "NS": 13,
+        "EW": 27
+      },
+      "fits": {
+        "NS": [
+          "H:8"
+        ],
+        "EW": [
+          "D:9"
+        ]
+      }
+    },
+    "referentiePbn": {
+      "contract": "3NT",
+      "leider": "W",
+      "biedverloop": [
+        "Pass",
+        "Pass",
+        "Pass",
+        "2NT",
+        "Pass",
+        "3NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "3NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-002",
+    "categorie": "1sa",
+    "bron": "E202607.pbn - Bord 18",
+    "pbnDeal": "N:92.J862.95.T9654 843.K7.KQJT84.73 AQT65.A43.A73.82 KJ7.QT95.62.AKQJ",
+    "gever": "E",
+    "kwetsbaar": "None",
+    "kenmerken": {
+      "hcp": {
+        "N": 1,
+        "E": 9,
+        "S": 14,
+        "W": 16,
+        "NS": 15,
+        "EW": 25
+      },
+      "fits": {
+        "NS": [],
+        "EW": [
+          "D:8"
+        ]
+      }
+    },
+    "referentiePbn": {
+      "contract": "3NT",
+      "leider": "W",
+      "biedverloop": [
+        "Pass",
+        "1S",
+        "1NT",
+        "Pass",
+        "3NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "3NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-003",
+    "categorie": "1sa",
+    "bron": "E202607.pbn - Bord 22",
+    "pbnDeal": "N:AK5.JT75.Q983.J8 963.AK4.AK62.K73 QT84.Q92.JT4.QT4 J72.863.75.A9652",
+    "gever": "E",
+    "kwetsbaar": "None",
+    "kenmerken": {
+      "hcp": {
+        "N": 11,
+        "E": 17,
+        "S": 7,
+        "W": 5,
+        "NS": 18,
+        "EW": 22
+      },
+      "fits": {
+        "NS": [],
+        "EW": [
+          "C:8"
+        ]
+      }
+    },
+    "referentiePbn": {
+      "contract": "1NT",
+      "leider": "E",
+      "biedverloop": [
+        "1NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "1NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-004",
+    "categorie": "1sa",
+    "bron": "E202608.pbn - Bord 13",
+    "pbnDeal": "N:A94.KQ73.J6.AK53 QJT85.962.83.Q74 63.J4.AKQT5.9862 K72.AT85.9742.JT",
+    "gever": "N",
+    "kwetsbaar": "All",
+    "kenmerken": {
+      "hcp": {
+        "N": 17,
+        "E": 5,
+        "S": 10,
+        "W": 8,
+        "NS": 27,
+        "EW": 13
+      },
+      "fits": {
+        "NS": [
+          "C:8"
+        ],
+        "EW": [
+          "S:8"
+        ]
+      }
+    },
+    "referentiePbn": {
+      "contract": "3NT",
+      "leider": "N",
+      "biedverloop": [
+        "1NT",
+        "Pass",
+        "3NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "3NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-005",
+    "categorie": "1sa",
+    "bron": "E202609.pbn - Bord 1",
+    "pbnDeal": "N:A73.A64.T862.Q84 QJ4.QJT82.KQ97.K K85.K5.A3.AJT753 T962.973.J54.962",
+    "gever": "N",
+    "kwetsbaar": "None",
+    "kenmerken": {
+      "hcp": {
+        "N": 10,
+        "E": 14,
+        "S": 15,
+        "W": 1,
+        "NS": 25,
+        "EW": 15
+      },
+      "fits": {
+        "NS": [
+          "C:9"
+        ],
+        "EW": [
+          "H:8"
+        ]
+      }
+    },
+    "referentiePbn": {
+      "contract": "3NT",
+      "leider": "N",
+      "biedverloop": [
+        "Pass",
+        "1H",
+        "2C",
+        "Pass",
+        "2NT",
+        "Pass",
+        "3NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "3NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-006",
+    "categorie": "1sa",
+    "bron": "E202609.pbn - Bord 30",
+    "pbnDeal": "N:A84.AJT7.J7.KQ62 QJT7.53.KT32.943 K53.K62.865.AJ75 962.Q984.AQ94.T8",
+    "gever": "E",
+    "kwetsbaar": "None",
+    "kenmerken": {
+      "hcp": {
+        "N": 15,
+        "E": 6,
+        "S": 11,
+        "W": 8,
+        "NS": 26,
+        "EW": 14
+      },
+      "fits": {
+        "NS": [
+          "C:8"
+        ],
+        "EW": [
+          "D:8"
+        ]
+      }
+    },
+    "referentiePbn": {
+      "contract": "3NT",
+      "leider": "E",
+      "biedverloop": [
+        "Pass",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "3NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-007",
+    "categorie": "1sa",
+    "bron": "S202626.pbn - Bord 6",
+    "pbnDeal": "N:J9865.JT2.2.K974 KQ4.Q6.JT9743.Q2 73.K754.Q865.AT3 AT2.A983.AK.J865",
+    "gever": "E",
+    "kwetsbaar": "None",
+    "kenmerken": {
+      "hcp": {
+        "N": 5,
+        "E": 10,
+        "S": 9,
+        "W": 16,
+        "NS": 14,
+        "EW": 26
+      },
+      "fits": {
+        "NS": [],
+        "EW": [
+          "D:8"
+        ]
+      }
+    },
+    "referentiePbn": {
+      "contract": "3NT",
+      "leider": "W",
+      "biedverloop": [
+        "Pass",
+        "Pass",
+        "1NT",
+        "Pass",
+        "3NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "3NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-008",
+    "categorie": "1sa",
+    "bron": "S202650.pbn - Bord 36",
+    "pbnDeal": "N:A84.QJT7.QT95.T6 J95.854.A632.Q75 762.K962.KJ.J984 KQT3.A3.874.AK32",
+    "gever": "W",
+    "kwetsbaar": "All",
+    "kenmerken": {
+      "hcp": {
+        "N": 9,
+        "E": 7,
+        "S": 8,
+        "W": 16,
+        "NS": 17,
+        "EW": 23
+      },
+      "fits": {
+        "NS": [
+          "H:8"
+        ],
+        "EW": []
+      }
+    },
+    "referentiePbn": {
+      "contract": "1NT",
+      "leider": "W",
+      "biedverloop": [
+        "Pass",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "1NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-009",
+    "categorie": "1sa",
+    "bron": "S202645.pbn - Bord 36",
+    "pbnDeal": "N:A762.KQ93.K65.A3 KQJ94.A54.J83.T4 T3.JT6.AQ2.98652 85.872.T974.KQJ7",
+    "gever": "W",
+    "kwetsbaar": "All",
+    "kenmerken": {
+      "hcp": {
+        "N": 16,
+        "E": 11,
+        "S": 7,
+        "W": 6,
+        "NS": 23,
+        "EW": 17
+      },
+      "fits": {
+        "NS": [],
+        "EW": []
+      }
+    },
+    "referentiePbn": {
+      "contract": "1NT",
+      "leider": "W",
+      "biedverloop": [
+        "Pass",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "1NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-010",
+    "categorie": "1sa",
+    "bron": "S202645.pbn - Bord 9",
+    "pbnDeal": "N:KQJ9.65.AQJ7.K65 75.AQ97.K3.JT974 T84.8432.T95.AQ3 A632.KJT.8642.82",
+    "gever": "N",
+    "kwetsbaar": "None",
+    "kenmerken": {
+      "hcp": {
+        "N": 16,
+        "E": 10,
+        "S": 6,
+        "W": 8,
+        "NS": 22,
+        "EW": 18
+      },
+      "fits": {
+        "NS": [],
+        "EW": []
+      }
+    },
+    "referentiePbn": {
+      "contract": "1NT",
+      "leider": "N",
+      "biedverloop": [
+        "1NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "1NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  },
+  {
+    "id": "BM-011",
+    "categorie": "1sa",
+    "bron": "S202644.pbn - Bord 12",
+    "pbnDeal": "N:A54.A865.KQ.A754 KT863.Q7.J875.Q6 QJ2.942.A643.983 97.KJT3.T92.KJT2",
+    "gever": "W",
+    "kwetsbaar": "None",
+    "kenmerken": {
+      "hcp": {
+        "N": 17,
+        "E": 8,
+        "S": 7,
+        "W": 8,
+        "NS": 24,
+        "EW": 16
+      },
+      "fits": {
+        "NS": [],
+        "EW": []
+      }
+    },
+    "referentiePbn": {
+      "contract": "1NT",
+      "leider": "N",
+      "biedverloop": [
+        "Pass",
+        "1NT",
+        "Pass",
+        "Pass",
+        "Pass"
+      ]
+    },
+    "verwachting": {
+      "acceptabeleContracten": [
+        "1NT"
+      ],
+      "verbodenContracten": [],
+      "toelichting": ""
+    }
+  }
+]

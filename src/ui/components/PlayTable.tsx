@@ -66,6 +66,7 @@ export interface PlayTableProps {
   vulnerability?: Vulnerability;
   onResetSpelNummer?: () => void;
   spelerLijnBadge?: string;
+  vorigeSlag?: readonly { speler: string; kaart: Card }[];
 }
 
 export function SpelKwetsbaarheidBadge({
@@ -498,6 +499,7 @@ export function PlayTable({
   vulnerability = 'None',
   onResetSpelNummer,
   spelerLijnBadge,
+  vorigeSlag,
 }: PlayTableProps): ReactElement {
   const { t, taal } = useTranslation();
   const displayContract = contract ?? t('speeltafel.geenContractIngesteld');
@@ -518,6 +520,7 @@ export function PlayTable({
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
     slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
   );
+  const [isLaatsteSlagOpen, setIsLaatsteSlagOpen] = useState<boolean>(false);
 
   const handleKiesTrickDelay = (ms: number) => {
     setActueleTrickDelayMs(ms);
@@ -967,6 +970,50 @@ export function PlayTable({
             <span className="text-amber-700 font-bold">{t('speeltafel.paarOW')}: {slagenStand.ow}</span>
           </div>
 
+          {vorigeSlag && vorigeSlag.length > 0 && (
+            <div className="relative">
+              <button
+                type="button"
+                data-testid="toggle-laatste-slag-btn"
+                aria-expanded={isLaatsteSlagOpen}
+                onClick={() => setIsLaatsteSlagOpen((prev) => !prev)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors border ${
+                  isLaatsteSlagOpen
+                    ? 'bg-emerald-700 text-white border-emerald-800'
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                }`}
+                title={t('speeltafel.laatsteSlagTooltip')}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{t('speeltafel.laatsteSlagKnop')}</span>
+              </button>
+              {isLaatsteSlagOpen && (
+                <div
+                  data-testid="laatste-slag-popover"
+                  onClick={() => setIsLaatsteSlagOpen(false)}
+                  className="absolute right-0 top-full mt-1.5 z-40 p-3 rounded-xl bg-[#143820] border border-[#388e53] shadow-xl text-emerald-50 min-w-[200px] cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-3 mb-2 text-[11px] font-bold text-emerald-200">
+                    <span>{t('speeltafel.laatsteSlagKnop')}</span>
+                    <span className="text-[10px] font-normal text-emerald-300/80">
+                      ✕ {t('speeltafel.sluit')}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center gap-2">
+                    {vorigeSlag.map((item, idx) => (
+                      <div key={`prev-trick-${idx}`} className="flex flex-col items-center gap-0.5">
+                        <span className="text-[10px] font-bold text-emerald-200">
+                          {formatSpelerKort(item.speler as 'Noord' | 'Oost' | 'Zuid' | 'West')}
+                        </span>
+                        <CardComponent kaart={item.kaart} size="sm" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {onClaimClick && slagenStand.nz + slagenStand.ow < 13 && (
             <button
               type="button"
@@ -1185,7 +1232,7 @@ export function PlayTable({
         data-testid="speeltafel-laken"
         onClick={isLaatsteSlag && onBekijkResultaat ? onBekijkResultaat : undefined}
         title={isLaatsteSlag && onBekijkResultaat ? t('speeltafel.klikLakenOfKnopResultaat') : undefined}
-        className={`relative p-6 sm:p-8 rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden min-h-[460px] ${
+        className={`mybridge-laken-fluid relative p-6 sm:p-8 rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden min-h-[460px] ${
           isLaatsteSlag && onBekijkResultaat ? 'cursor-pointer ring-2 ring-amber-400/70' : ''
         }`}
       >
@@ -1397,7 +1444,7 @@ export function PlayTable({
             {/* Centrale Slag (Trick Area) - Vaste Hoogtebox ter stabilisatie */}
             <div
               data-testid="centrale-slag-box"
-              className="flex flex-col items-center justify-between p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 shadow-inner backdrop-blur-xs h-[320px] min-h-[320px] max-h-[320px] w-full"
+              className="mybridge-slag-box-fluid flex flex-col items-center justify-between p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 shadow-inner backdrop-blur-xs h-[320px] min-h-[320px] max-h-[320px] w-full"
             >
               <div className="text-[11px] font-mono text-emerald-200/80 uppercase tracking-wider h-5 flex items-center justify-center">
                 {t('speeltafel.actieveSlag', { aantal: huidigeSlag.length })}
@@ -1406,7 +1453,7 @@ export function PlayTable({
               {/* Altijd gerenderde Windroos (meegedraaid met mensPositie): voorkomt layout-shifts */}
               <div
                 data-testid="windroos-slag"
-                className="relative grid grid-cols-3 grid-rows-3 gap-1 items-center justify-items-center w-56 h-56 p-2 bg-[#102b18]/70 rounded-2xl border border-[#2d6a42]/40 shadow-inner my-0.5"
+                className="mybridge-windroos-fluid relative grid grid-cols-3 grid-rows-3 gap-1 items-center justify-items-center w-56 h-56 p-2 bg-[#102b18]/70 rounded-2xl border border-[#2d6a42]/40 shadow-inner my-0.5"
               >
                 {/* Boven (row 1, col 2) */}
                 <div
@@ -1640,7 +1687,7 @@ export function PlayTable({
 
             {/* Speelbare hand van onderste speler (Zuid of West) */}
             <div className="max-w-3xl mx-auto" data-testid={`${onder.toLowerCase()}-seat-hand`}>
-              <div className="p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
+              <div className="mybridge-hand-fan p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
                 {gesorteerdeOnderHand.length === 0 ? (
                   <div className="text-xs text-emerald-300/60 italic py-2">
                     {t('speeltafel.geenKaartenMeer')}

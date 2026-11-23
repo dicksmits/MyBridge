@@ -76,7 +76,7 @@ export function Header({
   const isPijlerVoorkeuren = actieveTab === 'voorkeuren';
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
+    <header className="mybridge-header-bar flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
       {/* Zone 1: Wordmark */}
       <div className="flex items-center gap-2 shrink-0">
         <button

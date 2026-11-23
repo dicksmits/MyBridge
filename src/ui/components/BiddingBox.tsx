@@ -29,6 +29,7 @@ export interface BiddingBoxProps {
   isAnalyseTafel?: boolean;
   tegenstandersSysteemNaam?: string;
   eigenSysteemNaam?: string;
+  isCompactLandscape?: boolean;
 }
 
 const COMPACT_SUIT_TEST_IDS: Record<Kleur, string> = {
@@ -55,10 +56,11 @@ export function BiddingBox({
   isAnalyseTafel,
   tegenstandersSysteemNaam,
   eigenSysteemNaam,
+  isCompactLandscape = false,
 }: BiddingBoxProps): ReactElement {
   const { t, taal } = useTranslation();
   const [weergaveModus, setWeergaveModus] = useState<'standaard' | 'compact'>(
-    initialWeergave ?? 'standaard'
+    initialWeergave ?? (isCompactLandscape ? 'compact' : 'standaard')
   );
   const [heeftHandmatigGekozen, setHeeftHandmatigGekozen] = useState<boolean>(
     initialWeergave !== undefined
@@ -66,10 +68,26 @@ export function BiddingBox({
   const [geselecteerdNiveau, setGeselecteerdNiveau] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!heeftHandmatigGekozen && typeof window !== 'undefined' && window.innerWidth < 640) {
-      setWeergaveModus('compact');
+    if (!heeftHandmatigGekozen) {
+      if (isCompactLandscape) {
+        setWeergaveModus('compact');
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        const updateModus = () => {
+          if (
+            window.innerWidth < 900 ||
+            window.innerHeight <= 820
+          ) {
+            setWeergaveModus('compact');
+          }
+        };
+        updateModus();
+        window.addEventListener('resize', updateModus);
+        return () => window.removeEventListener('resize', updateModus);
+      }
     }
-  }, [heeftHandmatigGekozen]);
+  }, [heeftHandmatigGekozen, isCompactLandscape]);
 
   const denominaties = useMemo(
     () => [

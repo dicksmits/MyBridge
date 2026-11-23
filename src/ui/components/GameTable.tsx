@@ -100,9 +100,11 @@ import {
 } from '../../utils/handHistory';
 import { berekenTeamsImpVoorBord } from '../../engine/tournament/teamsImpTournament';
 import {
+  bepaalTafelPosities,
   formatSpelerLijnTekst,
   formatSpelerPaarTekst,
 } from '../../engine/tournament/multiplexClubRotation';
+import { useResponsiveSpeeltafelLayout } from '../responsiveLayout';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
 
@@ -162,6 +164,10 @@ export interface GameTableProps {
     dealer: Dealer,
     vulnerability: Vulnerability
   ) => void;
+  viewportOverride?: {
+    width: number;
+    height: number;
+  };
 }
 
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
@@ -388,6 +394,7 @@ export function GameTable({
   autoStartMetInitialBiedingen = false,
   initialGespeeldeSlagen,
   onBoardNumberChange,
+  viewportOverride,
 }: GameTableProps): ReactElement {
   const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
   const initieelBord =
@@ -836,14 +843,15 @@ export function GameTable({
               mapCompletedTricksNaarGespeeldeSlagenInfo(voltooideSlagenRef.current)
             );
 
+            const voltooideSlagKaarten = kaartenInSlag.map((item) => ({
+              speler: item.speler,
+              kaart: item.kaart,
+            }));
+            setLaatsteSlag(voltooideSlagKaarten);
+
             // Slag 13: houd alle 4 kaarten zichtbaar op tafel totdat de speler het resultaat opent
             if (voltooideSlagenRef.current.length >= 13) {
-              const laatsteSlagKaarten = kaartenInSlag.map((item) => ({
-                speler: item.speler,
-                kaart: item.kaart,
-              }));
-              setLaatsteSlag(laatsteSlagKaarten);
-              setHuidigeSlag(laatsteSlagKaarten);
+              setHuidigeSlag(voltooideSlagKaarten);
               return;
             }
 
@@ -1113,6 +1121,11 @@ export function GameTable({
   useEffect(() => {
     onStatusChange?.(veilingStatus.status);
   }, [veilingStatus.status, onStatusChange]);
+
+  const responsiveLayout = useResponsiveSpeeltafelLayout(
+    veilingStatus.status.fase === 'bidding' ? 'bidding' : 'playing',
+    viewportOverride
+  );
 
   // Law 44B (Subsequent Players): na de uitkomst spelen de overige spelers met de klok mee
   const afgeleideSpelerInSlag =
@@ -1678,9 +1691,7 @@ export function GameTable({
       }));
       setHuidigeSlag(bijgewerkteSlag);
       setSlagenStand(nieuweStand);
-      if (nieuweStand.nz + nieuweStand.ow >= 13) {
-        setLaatsteSlag(bijgewerkteSlag);
-      }
+      setLaatsteSlag(bijgewerkteSlag);
     } else {
       const volgende = VOLGENDE_SPELER_NL[huidigeSpeler];
       setHanden((prev) => ({
@@ -2080,9 +2091,15 @@ export function GameTable({
   }
 
   return (
-    <div className="space-y-4">
+    <div
+      data-testid="gametable-viewport-container"
+      data-viewport-profiel={responsiveLayout.profiel}
+      data-compact-landscape={responsiveLayout.isCompactLandscape ? 'true' : 'false'}
+      data-bidding-layout={responsiveLayout.biddingLayout}
+      className="mybridge-speeltafel-viewport space-y-4"
+    >
       {/* Top Bar: Spelbediening en herstart */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
+      <div className="mybridge-topbar-compact flex items-center justify-between flex-wrap gap-2">
         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
           {isSpelVoltooid && !veilingStatus.isRondgepast
             ? t('speeltafel.faseVoltooid')
@@ -2309,64 +2326,171 @@ export function GameTable({
             </div>
           )}
 
-          <BiddingBox
-            huidigeBiedingHistorie={biedingen}
-            aanDeBeurt={actieveSpeler}
-            gever={gever}
-            onDoeBod={handleDoeBod}
-            isVergrendeld={isVergrendeld}
-            handen={handen}
-            deal={deal}
-            mensPositie={mensPositie}
-            isSpelVoltooid={isSpelVoltooid}
-            isAnalyseTafel={false}
-            tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
-            eigenSysteemNaam={actieveEigenSysteemNaam}
-          />
+          {responsiveLayout.biddingLayout === 'side-by-side' ? (
+            <div className="mybridge-bidding-landscape-grid grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+              {/* Compact Landscape: Groene Tafel met 4 Windstreken + Kaarten links, Biedbox rechts */}
+              {(() => {
+                const isVergroteBiedHand =
+                  veilingStatus.status.fase === 'bidding' &&
+                  getoondeSlag.length === 0 &&
+                  slagenStand.nz + slagenStand.ow === 0;
+                const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
+                const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
+                const kompasPosities = bepaalTafelPosities(mensPositie);
+                const kortLabel = (p: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
+                  formatWindrichting(SPELER_NL_TO_EN[p], taal);
+                return (
+                  <div
+                    data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
+                    className="p-3 sm:p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-2.5 transition-all duration-200 md:col-span-7"
+                  >
+                    <div
+                      data-testid="bidding-table-kompas-preview"
+                      aria-label={t('speeltafel.kompasTafelOverzicht')}
+                      className="flex items-center justify-between flex-wrap gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#143820]/90 border border-[#388e53]/60 text-[11px] text-emerald-100"
+                    >
+                      {(
+                        [
+                          { rol: 'boven', speler: kompasPosities.boven },
+                          { rol: 'links', speler: kompasPosities.links },
+                          { rol: 'rechts', speler: kompasPosities.rechts },
+                          { rol: 'onder', speler: kompasPosities.onder },
+                        ] as const
+                      ).map(({ rol, speler }) => {
+                        const isAanBeurt = actieveSpeler === speler;
+                        const isGeverSeat = gever === speler;
+                        return (
+                          <span
+                            key={rol}
+                            data-windrichting={speler}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold ${
+                              isAanBeurt
+                                ? 'bg-emerald-400 text-slate-950 font-bold ring-1 ring-emerald-200'
+                                : 'bg-[#1b4d29] text-emerald-100 border border-[#2d6a42]/60'
+                            }`}
+                          >
+                            <span>{kortLabel(speler)}</span>
+                            {isGeverSeat && (
+                              <span className="text-[9px] uppercase opacity-80 font-mono">(D)</span>
+                            )}
+                          </span>
+                        );
+                      })}
+                    </div>
 
-          {/* Kaarten van de menselijke speler tijdens de veiling */}
-          {(() => {
-            const isVergroteBiedHand =
-              veilingStatus.status.fase === 'bidding' &&
-              getoondeSlag.length === 0 &&
-              slagenStand.nz + slagenStand.ow === 0;
-            const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
-            const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
-            return (
-              <div
-                data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
-                className="p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-3 transition-all duration-200"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
-                    {t('speeltafel.handVan', { speler: mensNaam })}{' '}
-                    {actieveSpeler === mensPositie
-                      ? t('speeltafel.jouwBeurtBod')
-                      : t('speeltafel.wachtenOpBod', { speler: actieveNaam })}
-                  </span>
-                  <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
-                    <span>{t('speeltafel.aantalKaarten', { aantal: handen[mensPositie]?.length ?? 0 })}</span>
-                    <span className="text-[10px] text-emerald-300/60 uppercase">
-                      ({preferences.sorteervolgorde})
-                    </span>
-                  </span>
-                </div>
-                <div
-                  className={`flex items-center justify-center flex-wrap bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 transition-all duration-200 ${
-                    isVergroteBiedHand ? 'gap-2 sm:gap-2.5 p-4' : 'gap-1.5 p-3'
-                  }`}
-                >
-                  {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
-                    <CardComponent
-                      key={`${k.kleur}-${k.rang}`}
-                      kaart={k}
-                      size={isVergroteBiedHand ? 'lg' : 'md'}
-                    />
-                  ))}
-                </div>
+                    <div className="flex items-center justify-between flex-wrap gap-1">
+                      <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
+                        {t('speeltafel.handVan', { speler: mensNaam })}{' '}
+                        {actieveSpeler === mensPositie
+                          ? t('speeltafel.jouwBeurtBod')
+                          : t('speeltafel.wachtenOpBod', { speler: actieveNaam })}
+                      </span>
+                      <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
+                        <span>{t('speeltafel.aantalKaarten', { aantal: handen[mensPositie]?.length ?? 0 })}</span>
+                        <span className="text-[10px] text-emerald-300/60 uppercase">
+                          ({preferences.sorteervolgorde})
+                        </span>
+                      </span>
+                    </div>
+                    <div
+                      className={`mybridge-hand-fan flex items-center justify-center flex-wrap bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 transition-all duration-200 ${
+                        isVergroteBiedHand ? 'gap-2 sm:gap-2.5 p-3 sm:p-4' : 'gap-1.5 p-2.5 sm:p-3'
+                      }`}
+                    >
+                      {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
+                        <CardComponent
+                          key={`${k.kleur}-${k.rang}`}
+                          kaart={k}
+                          size={isVergroteBiedHand ? 'lg' : 'md'}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div className="md:col-span-5">
+                <BiddingBox
+                  huidigeBiedingHistorie={biedingen}
+                  aanDeBeurt={actieveSpeler}
+                  gever={gever}
+                  onDoeBod={handleDoeBod}
+                  isVergrendeld={isVergrendeld}
+                  handen={handen}
+                  deal={deal}
+                  mensPositie={mensPositie}
+                  isSpelVoltooid={isSpelVoltooid}
+                  isAnalyseTafel={false}
+                  tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
+                  eigenSysteemNaam={actieveEigenSysteemNaam}
+                  isCompactLandscape={true}
+                />
               </div>
-            );
-          })()}
+            </div>
+          ) : (
+            <>
+              {/* Oorspronkelijke Desktop & Standaard Weergave: Volledige breedte BiddingBox boven volledige breedte Zuid-hand */}
+              <BiddingBox
+                huidigeBiedingHistorie={biedingen}
+                aanDeBeurt={actieveSpeler}
+                gever={gever}
+                onDoeBod={handleDoeBod}
+                isVergrendeld={isVergrendeld}
+                handen={handen}
+                deal={deal}
+                mensPositie={mensPositie}
+                isSpelVoltooid={isSpelVoltooid}
+                isAnalyseTafel={false}
+                tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
+                eigenSysteemNaam={actieveEigenSysteemNaam}
+                isCompactLandscape={responsiveLayout.isCompactLandscape}
+              />
+
+              {/* Kaarten van de menselijke speler tijdens de veiling (volledige breedte met originele lg-kaarten) */}
+              {(() => {
+                const isVergroteBiedHand =
+                  veilingStatus.status.fase === 'bidding' &&
+                  getoondeSlag.length === 0 &&
+                  slagenStand.nz + slagenStand.ow === 0;
+                const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
+                const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
+                return (
+                  <div
+                    data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
+                    className="p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-3 transition-all duration-200"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
+                        {t('speeltafel.handVan', { speler: mensNaam })}{' '}
+                        {actieveSpeler === mensPositie
+                          ? t('speeltafel.jouwBeurtBod')
+                          : t('speeltafel.wachtenOpBod', { speler: actieveNaam })}
+                      </span>
+                      <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
+                        <span>{t('speeltafel.aantalKaarten', { aantal: handen[mensPositie]?.length ?? 0 })}</span>
+                        <span className="text-[10px] text-emerald-300/60 uppercase">
+                          ({preferences.sorteervolgorde})
+                        </span>
+                      </span>
+                    </div>
+                    <div
+                      className={`flex items-center justify-center flex-wrap bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 transition-all duration-200 ${
+                        isVergroteBiedHand ? 'gap-2 sm:gap-2.5 p-4' : 'gap-1.5 p-3'
+                      }`}
+                    >
+                      {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
+                        <CardComponent
+                          key={`${k.kleur}-${k.rang}`}
+                          kaart={k}
+                          size={isVergroteBiedHand ? 'lg' : 'md'}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </>
+          )}
         </div>
       )}
 
@@ -2551,6 +2675,7 @@ export function GameTable({
             onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
             spelerLijnBadge={spelerLijnBadge}
             onOpenBiedverloop={() => setIsBiedverloopHudOpen(true)}
+            vorigeSlag={laatsteSlag}
           />
         </div>
       )}

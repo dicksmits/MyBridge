@@ -492,6 +492,9 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     ongeldigeKaartverdelingTitel: 'Invalid deal',
     nieuwSpelStarten: 'Start new deal',
     ongeldigAantalKaarten: 'Invalid deal: hand for {speler} has {aantal} cards, expected 13.',
+    laatsteSlagKnop: 'Last trick',
+    laatsteSlagTooltip: 'View or close the last played trick (1 tap)',
+    kompasTafelOverzicht: 'Table Overview (4 seats)',
   },
   biddingBox: {
     titel: 'Bidding Box',

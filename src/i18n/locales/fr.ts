@@ -492,6 +492,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     ongeldigeKaartverdelingTitel: 'Donne invalide',
     nieuwSpelStarten: 'Lancer une nouvelle donne',
     ongeldigAantalKaarten: 'Donne invalide : la main de {speler} contient {aantal} cartes, 13 attendues.',
+    laatsteSlagKnop: 'Dernière levée',
+    laatsteSlagTooltip: 'Voir ou fermer la dernière levée jouée (1 appui)',
+    kompasTafelOverzicht: 'Aperçu de la table (4 places)',
   },
   biddingBox: {
     titel: 'Boîte d\'enchères',

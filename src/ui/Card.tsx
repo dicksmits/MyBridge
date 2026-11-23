@@ -56,9 +56,9 @@ export function Card({
   const assetPath = getCardAssetPath(kaart, activeSet, assetLanguage);
 
   const sizeClasses = {
-    sm: 'w-7 h-10 text-xs rounded',
-    md: 'w-10 h-14 text-sm rounded-md',
-    lg: 'w-14 h-20 text-base rounded-lg',
+    sm: 'w-7 h-10 text-xs rounded mybridge-card-fluid-sm',
+    md: 'w-10 h-14 text-sm rounded-md mybridge-card-fluid-md',
+    lg: 'w-14 h-20 text-base rounded-lg mybridge-card-fluid-lg',
   }[size];
 
   const colorClass = isRood ? 'text-red-600' : 'text-slate-900';
@@ -69,7 +69,7 @@ export function Card({
       onClick={disabled ? undefined : onClick}
       disabled={disabled || !onClick}
       aria-label={kaartLabel}
-      className={`relative inline-flex flex-col items-center justify-between bg-white border font-bold transition-all select-none shadow-xs overflow-hidden ${sizeClasses} ${colorClass} ${
+      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between bg-white border font-bold transition-all select-none shadow-xs overflow-hidden ${sizeClasses} ${colorClass} ${
         selected
           ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-1'
           : 'border-slate-300 hover:border-slate-400'

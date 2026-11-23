@@ -879,6 +879,24 @@ Status: actief
 Bron: sessie 220
 Besluit: Alle labels, titels en waarschuwingsmeldingen zijn 100% meertalig opgeleverd voor NL, EN en FR.
 Reden: waarborgt naleving van Grondregel B16.
+
+### UI-S221-1
+Status: actief
+Bron: sessie 221
+Besluit: Op desktop en schermen met `height > 540px` blijft de oorspronkelijke full-width gestapelde weergave (`BiddingBox` boven Zuid-hand) en de originele Tailwind-kaartgrootte (`w-14 h-20`, `w-10 h-14`, `w-7 h-10`) ongewijzigd; de zij-aan-zij biedlayout en fluid-kaartschaling worden uitsluitend op compact landscape (`max-height: 540px`) toegepast.
+Reden: voorkomt dat kaarten en Biedbox op desktop smal worden of dat een `max-height: 100dvh` container de footer halverwege het Analysescherm plaatst.
+
+### UI-S221-2
+Status: actief
+Bron: sessie 221
+Besluit: `BiddingBox` schakelt automatisch naar de compacte 3-rijen modus wanneer de beschikbare vensterruimte beperkt is (`innerWidth < 900` of `innerHeight <= 820` of `isCompactLandscape`).
+Reden: houdt de Biedbox op lagere schermen en tablets compact zonder handmatige omschakeling.
+
+### UI-S221-3
+Status: actief
+Bron: sessie 221
+Besluit: De laatste-slag weergave en alle nieuwe UI-labels zijn direct meertalig (`NL` / `EN` / `FR`) en met 1 tik te openen en sluiten.
+Reden: touchscreens hebben geen `:hover`-staat en Grondregel B16 vereist volledige drietaligheid.
 <!-- END GENERATED DECISIONS -->
 
 

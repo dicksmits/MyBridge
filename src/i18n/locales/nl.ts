@@ -486,6 +486,9 @@ export const nlVertalingen = {
     ongeldigeKaartverdelingTitel: 'Ongeldige kaartverdeling',
     nieuwSpelStarten: 'Nieuw spel starten',
     ongeldigAantalKaarten: 'Ongeldige deal: hand voor {speler} heeft {aantal} kaarten, verwacht exact 13.',
+    laatsteSlagKnop: 'Laatste slag',
+    laatsteSlagTooltip: 'Bekijk of sluit de laatst gespeelde slag (1 tik)',
+    kompasTafelOverzicht: 'Tafeloverzicht (4 windstreken)',
   },
   biddingBox: {
     titel: 'Biedbox',
