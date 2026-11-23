@@ -1,0 +1,55 @@
+# Bied-Benchmark Runner & Nulmeting (`biddingBenchmark.ts`)
+
+## 1. Doel
+
+De module `src/engine/biddingBenchmark.ts` en het CLI-script `scripts/benchmark-bidding.ts` bieden een geautomatiseerde kwaliteitspoort voor de bied-engine op basis van het referentiebestand `test/fixtures/bidding-benchmark-100.json`.
+
+Elk spel in de benchmark bevat:
+- `id` (`BM-001` t/m `BM-090`), `categorie` (`1sa`, `fit_hoog`, `tweekleuren`, `sterk`, `preempt`, `doublet`, `slem`) en `bron`.
+- `pbnDeal`, `gever` (`N`/`E`/`S`/`W`) en `kwetsbaar` (`None`/`NS`/`EW`/`All`).
+- `verwachting`:
+  - `acceptabeleContracten`: lijst van geaccepteerde eindcontracten.
+  - `verbodenContracten`: lijst van eindcontracten die nooit mogen worden bereikt.
+  - `vereisteSleutelBiedingen`: optionele lijst van sleutelbiedingen die in het biedverloop moeten voorkomen.
+
+---
+
+## 2. Simulatie & Beoordeling
+
+1. **Volledige veilingsimulatie (4 stoelen):**
+   - `simuleerBenchmarkDeal(deal, systeemOfId)` simuleert de veiling vanaf `deal.gever` kloksgewijs (`north -> east -> south -> west`) met `bepaalBiedContext` en `bepaalBieding` totdat er na een bod 3 opeenvolgende passen volgen (WBF Law 22) of 4 opeenvolgende passen bij aanvang.
+   - De ondersteunde referentiesystemen voor de nulmeting zijn:
+     - **NBB Standaard Hoog** (`standaard-vijfkaart-hoog`)
+     - **5-kaart Hoog / 2/1** (`bridge-tv-v1-12`)
+2. **Contract- en bodnormalisatie:**
+   - `normaliseerBenchmarkContract` en `normaliseerBenchmarkBod` zetten zowel Nederlandse als PBN-notaties (`3SA` ↔ `3NT`, `4♠` ↔ `4S`, `4♥X` ↔ `4HX`, `5♦` ↔ `5R` ↔ `5D`, `6♣` ↔ `6K` ↔ `6C`, `Pas`/`Rondgepast` ↔ `PASS`) om naar canonieke PBN-notatie.
+3. **Detectie van onbedoelde fallbacks:**
+   - Elke biedstap registreert het gekozen `regelId`, `familieId` en `forcingStatus`.
+   - Een `law-18a-pas-fallback` wordt gemarkeerd als **onbedoelde fallback** wanneer:
+     - een speler in de openingsfase met 12+ HCP geen openingsregel matcht;
+     - partner een forcing bod (`forcing-1-ronde` of `manche-forcing`) of informatiedoublet (`X`) deed en de speler zonder tussenbod van RHO via `law-18a-pas-fallback` past;
+     - een antwoorder met 6+ HCP op een 1-niveau kleuropening van partner zonder tussenbod via `law-18a-pas-fallback` past;
+     - een nood-fallbackregel (bijv. `info-double-antwoord-fallback-*`) wordt geactiveerd.
+
+---
+
+## 3. Resultaten Nulmeting (Sessie 222)
+
+Uitgevoerd via `npm run benchmark:bidding` over alle 90 benchmark-spellen:
+
+| Biedsysteem | Totaal geslaagd | Score % | Spellen met onbedoelde fallback |
+| :--- | ---: | ---: | ---: |
+| **NBB Standaard Hoog** (`standaard-vijfkaart-hoog`) | 17 / 90 | **18.9%** | 27 |
+| **5-kaart Hoog / 2/1** (`bridge-tv-v1-12`) | 22 / 90 | **24.4%** | 34 |
+
+### Uitsplitsing per categorie
+
+| Categorie | Aantal | NBB Standaard Hoog | 5-kaart Hoog / 2/1 | Belangrijkste knelpunten |
+| :--- | ---: | ---: | ---: | :--- |
+| `fit_hoog` | 7 | 4 / 7 (**57.1%**) | 4 / 7 (**57.1%**) | Steun na vijandelijk doublet en vervolg na negatief doublet / 2/1 |
+| `doublet` | 8 | 3 / 8 (**37.5%**) | 3 / 8 (**37.5%**) | Redoublet (`XX`) en vervolgbiedingen na doublet/tussenbod |
+| `preempt` | 12 | 3 / 12 (**25.0%**) | 6 / 12 (**50.0%**) | Verdediging en partner-vervolg op 3- en 4-niveau preëmpts |
+| `1sa` | 31 | 6 / 31 (**19.4%**) | 9 / 31 (**29.0%**) | Te agressieve Zwakke 2♦ / strafdoublet-1SA tussenbiedingen en deelscore-onderzoek |
+| `tweekleuren` | 11 | 1 / 11 (**9.1%**) | 0 / 11 (**0.0%**) | Opener/responder rebid-gaten (`law-18a-pas-fallback`) na 2e kleur of FSF |
+| `slem` | 12 | 0 / 12 (**0.0%**) | 0 / 12 (**0.0%**) | Vervolg na sterke `2♣ – 2SA/2♦`, splinter-vervolg en kwantitatief/RKCB-afronding |
+| `sterk` | 9 | 0 / 9 (**0.0%**) | 0 / 9 (**0.0%**) | Fallback-pas van openaar na `2♣ – 2♦` / `2♣ – 2SA` en hoge twee-kleurenrebid |

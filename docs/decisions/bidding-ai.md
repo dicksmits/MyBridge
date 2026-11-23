@@ -621,5 +621,23 @@ Status: actief
 Bron: sessie 219
 Besluit: Strikte uitsluiting van een neven-Aas of neven-Heer is in `gambling-3sa.json` gerealiseerd door `honourKwaliteit` (`A`, `H`, `V`, `B`/`T` in de lage kleur) te combineren met `aantalAzen: { min: 1, max: 1 }` en `aantalHeren: { min: 1, max: 1 }` in 1e/2e hand (`max: 2` Heren in 3e/4e hand).
 Reden: omdat Aas en Heer verplicht in de dichte lage kleur zitten, garandeert het handtotaal wiskundig nul neven-Azen/-Heren in de overige kleuren.
+
+### BID-S222-1
+Status: actief
+Bron: sessie 222
+Besluit: De benchmark-runner normaliseert zowel Nederlandse (`3SA`, `4♠`, `5R`, `6K`, `Pas`, `Rondgepast`) als PBN-notaties (`3NT`, `4S`, `5D`, `6C`, `Pass`) naar canonieke PBN-strings en bepaalt het eindcontract via `isContractCompleted` en `extractFinalContract` (WBF Law 22 & Law 40).
+Reden: garandeert eenduidige vergelijking tussen de bied-engine en PBN-referentiespellen.
+
+### BID-S222-2
+Status: actief
+Bron: sessie 222
+Besluit: Een `law-18a-pas-fallback` wordt in de benchmark als onbedoelde fallback geregistreerd wanneer een speler in de openingsfase met 12+ HCP past, wanneer een speler zonder tussenbod van RHO past op een forcing bod (`forcing-1-ronde` / `manche-forcing`) of doublet (`X`) van partner, of wanneer een antwoorder met 6+ HCP zonder tussenbod op een 1-niveau kleuropening past.
+Reden: onderscheidt echte regelgaten in het biedsysteem van reguliere afsluitende passen aan het einde van de veiling.
+
+### BID-S222-3
+Status: actief
+Bron: sessie 222
+Besluit: De nulmeting-drempelwaarde in `test/biddingBenchmark.test.ts` is ingesteld op de gemeten nulmeting (`17/90` = 18.9% voor `NBB Standaard Hoog` en `22/90` = 24.4% voor `5-kaart Hoog / 2/1`).
+Reden: borgt dat `npm test` groen blijft en voorkomt regressies terwijl de drempel in vervolgsessies stapsgewijs wordt verhoogd.
 <!-- END GENERATED DECISIONS -->
 
