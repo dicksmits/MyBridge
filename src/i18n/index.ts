@@ -129,10 +129,10 @@ export interface I18nProviderProps {
 }
 
 export function I18nProvider({
-  initieleTaal = STANDAARD_TAAL,
+  initieleTaal,
   children,
 }: I18nProviderProps): React.ReactElement {
-  const [taal, setTaalState] = useState<OndersteundeTaal>(initieleTaal);
+  const [taal, setTaalState] = useState<OndersteundeTaal>(initieleTaal ?? haalActieveTaalOp());
 
   const setTaal = (nieuweTaal: OndersteundeTaal) => {
     const gevalideerd = ONDERSTEUNDE_TALEN.includes(nieuweTaal) ? nieuweTaal : STANDAARD_TAAL;

@@ -237,5 +237,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 217 | Clubcompetitie Frequentiestaat — Bridge-realistische Contracten, Tafelnummers & Kolomopmaak (NL / EN / FR) | tournaments | 3 | – |
 | 218 | Bugfix — Robotpartner past als fallback op Informatiedoublet (Advancer als Passed Hand) | bidding-ai | 5 | – |
 | 219 | Implementatie losse conventie — Gambling 3SA (3NT) | bidding-ai | 4 | – |
+| 220 | Bugfix — Bieduitleg per biedsysteem (alleen tegenstanders tijdens spel) & verbergen werkelijke hand (NL / EN / FR) | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

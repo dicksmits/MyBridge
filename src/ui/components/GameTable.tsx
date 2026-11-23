@@ -25,9 +25,10 @@ import type { SpelerInterface } from '../../engine/players/player';
 import { sorteerKaarten, KLEUR_SYMBOLEN } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
+import { BiddingHistory } from './BiddingHistory';
 import { PlayTable, SpelKwetsbaarheidBadge } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal } from 'lucide-react';
+import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -461,15 +462,26 @@ export function GameTable({
   const actueleTrickDelayRef = useRef<number>(trickDelayMs);
   actueleTrickDelayRef.current = actueleTrickDelay;
 
+  const sysNZ = useMemo(
+    () => getActiefJsonSysteem('north', { systeemIdNZ, systeemIdOW }),
+    [systeemIdNZ, systeemIdOW]
+  );
+  const sysOW = useMemo(
+    () => getActiefJsonSysteem('east', { systeemIdNZ, systeemIdOW }),
+    [systeemIdNZ, systeemIdOW]
+  );
+  const isMensNZ = mensPositie === 'Noord' || mensPositie === 'Zuid';
+  const actieveTegenstandersSysteemNaam = isMensNZ ? sysOW.naam : sysNZ.naam;
+  const actieveEigenSysteemNaam = isMensNZ ? sysNZ.naam : sysOW.naam;
+  const [isBiedverloopHudOpen, setIsBiedverloopHudOpen] = useState<boolean>(false);
+
   const leadsNZ = useMemo(() => {
-    const sys = getActiefJsonSysteem('north', { systeemIdNZ, systeemIdOW });
-    return bepaalStandaardUitkomenEnSignaleren(sys);
-  }, [systeemIdNZ, systeemIdOW]);
+    return bepaalStandaardUitkomenEnSignaleren(sysNZ);
+  }, [sysNZ]);
 
   const leadsOW = useMemo(() => {
-    const sys = getActiefJsonSysteem('east', { systeemIdNZ, systeemIdOW });
-    return bepaalStandaardUitkomenEnSignaleren(sys);
-  }, [systeemIdNZ, systeemIdOW]);
+    return bepaalStandaardUitkomenEnSignaleren(sysOW);
+  }, [sysOW]);
   const volgendeSlagResolverRef = useRef<(() => void) | null>(null);
 
   const [preferences, setPreferences] = useState<PlayerPreferences>(() =>
@@ -2305,6 +2317,11 @@ export function GameTable({
             isVergrendeld={isVergrendeld}
             handen={handen}
             deal={deal}
+            mensPositie={mensPositie}
+            isSpelVoltooid={isSpelVoltooid}
+            isAnalyseTafel={false}
+            tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
+            eigenSysteemNaam={actieveEigenSysteemNaam}
           />
 
           {/* Kaarten van de menselijke speler tijdens de veiling */}
@@ -2533,6 +2550,7 @@ export function GameTable({
             vulnerability={vulnerability}
             onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
             spelerLijnBadge={spelerLijnBadge}
+            onOpenBiedverloop={() => setIsBiedverloopHudOpen(true)}
           />
         </div>
       )}
@@ -2624,6 +2642,45 @@ export function GameTable({
         </div>
       )}
 
+      {/* Biedverloop HUD modal tijdens afspel (PlayTable) */}
+      {isBiedverloopHudOpen && (
+        <div
+          data-testid="biedverloop-hud-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsBiedverloopHudOpen(false);
+            }
+          }}
+        >
+          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                {t('speeltafel.biedverloopEnTraces')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsBiedverloopHudOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                title={t('algemeen.sluiten')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <BiddingHistory
+              biedingen={biedingen}
+              gever={gever}
+              isCompact={false}
+              mensPositie={mensPositie}
+              isSpelVoltooid={isSpelVoltooid}
+              isAnalyseTafel={false}
+              tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
+              eigenSysteemNaam={actieveEigenSysteemNaam}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Developer Bied- & Speelplan Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
       <BiddingTracePanel
         enabled={isDeveloperTraceZichtbaar && isTracePanelOpen}
@@ -2633,6 +2690,8 @@ export function GameTable({
         selectedIndex={activeDevTraceIndex}
         onSelectBidIndex={(idx) => setDevTraceIndex(idx)}
         speelplan={speelplanOverzicht}
+        isSpelVoltooid={isSpelVoltooid}
+        mensPositie={mensPositie}
       />
     </div>
   );

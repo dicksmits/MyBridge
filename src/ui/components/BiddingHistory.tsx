@@ -26,6 +26,11 @@ export interface BiddingHistoryProps {
   selectedBidIndex?: number | null;
   onSelectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
   onInspectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
+  mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
+  isSpelVoltooid?: boolean;
+  isAnalyseTafel?: boolean;
+  tegenstandersSysteemNaam?: string;
+  eigenSysteemNaam?: string;
 }
 
 const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
@@ -107,6 +112,12 @@ export function BiddingHistory({
   inlineSelectionMode = false,
   selectedBidIndex = null,
   onSelectBod,
+  onInspectBod,
+  mensPositie = 'Zuid',
+  isSpelVoltooid,
+  isAnalyseTafel,
+  tegenstandersSysteemNaam,
+  eigenSysteemNaam,
 }: BiddingHistoryProps): ReactElement {
   const { t, taal } = useTranslation();
   const [geselecteerdBod, setGeselecteerdBod] = useState<{
@@ -162,20 +173,39 @@ export function BiddingHistory({
       setGeselecteerdBod(item);
     }
     onSelectBod?.(item.bod, item.speler, item.index);
+    onInspectBod?.(item.bod, item.speler, item.index);
   };
 
   // Bereken of haal de actieve analyse op voor de geselecteerde bieding
   const actieveAnalyse = useMemo<BiedAnalyse | null>(() => {
     if (!geselecteerdBod) return null;
     const { bod, speler, index } = geselecteerdBod;
+    const isActiefSpel = isSpelVoltooid === false && !isAnalyseTafel;
+
     if (bod.analyse && (bod.analyse.taal ?? 'nl') === taal) {
+      if (isActiefSpel) {
+        return {
+          ...bod.analyse,
+          hand: [],
+          beoordeling: {
+            ...bod.analyse.beoordeling,
+            hcp: 0,
+            zarPunten: 0,
+            controls: 0,
+            gorenPunten: 0,
+            distributiepunten: 0,
+            kortepunten: 0,
+            vorm: '—',
+          },
+        };
+      }
       return bod.analyse;
     }
 
-    const hand: Hand =
-      handen?.[speler] ??
-      (deal ? deal[spelerNaarEngels(speler)] : undefined) ??
-      [];
+    // Tijdens actief spel nooit de geheime handkaarten van speler/tegenstander doorgeven
+    const hand: Hand = isActiefSpel
+      ? []
+      : (handen?.[speler] ?? (deal ? deal[spelerNaarEngels(speler)] : undefined) ?? []);
 
     const context: BiedContext = {
       biedverloop: biedingen.slice(0, index),
@@ -194,8 +224,25 @@ export function BiddingHistory({
             uitleg: undefined,
           };
 
-    return genereerBiedAnalyse(genBod, hand, context, speler, undefined, taal);
-  }, [geselecteerdBod, handen, deal, biedingen, taal]);
+    const res = genereerBiedAnalyse(genBod, hand, context, speler, undefined, taal);
+    if (isActiefSpel) {
+      return {
+        ...res,
+        hand: [],
+        beoordeling: {
+          ...res.beoordeling,
+          hcp: 0,
+          zarPunten: 0,
+          controls: 0,
+          gorenPunten: 0,
+          distributiepunten: 0,
+          kortepunten: 0,
+          vorm: '—',
+        },
+      };
+    }
+    return res;
+  }, [geselecteerdBod, handen, deal, biedingen, taal, isSpelVoltooid, isAnalyseTafel]);
 
   return (
     <div
@@ -343,6 +390,11 @@ export function BiddingHistory({
           analyse={actieveAnalyse}
           bod={geselecteerdBod.bod}
           onClose={() => setGeselecteerdBod(null)}
+          isSpelVoltooid={isSpelVoltooid}
+          isAnalyseTafel={isAnalyseTafel}
+          mensPositie={mensPositie}
+          tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+          eigenSysteemNaam={eigenSysteemNaam}
         />
       )}
     </div>

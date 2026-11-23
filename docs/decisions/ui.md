@@ -861,6 +861,24 @@ Status: actief
 Bron: sessie 219
 Besluit: Alle nieuwe familienamen (`Gambling 3SA` / `Gambling 3NT` / `3SA Gambling`), regelteksten, systeemkaart-PDF-vermeldingen en Biedinspector-uitleg zijn direct meertalig voor NL, EN en FR opgeleverd.
 Reden: voldoet aan Grondregel B16.
+
+### UI-S220-1
+Status: actief
+Bron: sessie 220
+Besluit: Conform WBF Law 40B2(a) (geen geheugensteun voor eigen afspraken) toont het klikken op een bod van de eigen partij (partner of zelf) tijdens actief spel nooit de systeemkaart of handwaardering.
+Reden: officiële wedstrijdregels verbieden geheugensteun aan tafel voor eigen conventies tijdens het spel.
+
+### UI-S220-2
+Status: actief
+Bron: sessie 220
+Besluit: Tegenstander-bieduitleg tijdens spel toont uitsluitend de beloofde betekenis volgens het geconfigureerde systeem van de tegenpartij (bijv. NBB Standaard Hoog), nooit de daadwerkelijke kaarten of exacte HCP van de robot.
+Reden: voorkomt dat de speler via de UI voorkennis krijgt over de verborgen hand van de tegenstander.
+
+### UI-S220-3
+Status: actief
+Bron: sessie 220
+Besluit: Alle labels, titels en waarschuwingsmeldingen zijn 100% meertalig opgeleverd voor NL, EN en FR.
+Reden: waarborgt naleving van Grondregel B16.
 <!-- END GENERATED DECISIONS -->
 
 

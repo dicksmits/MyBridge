@@ -45,6 +45,9 @@ export interface BiddingInspectorProps {
   onSelectIndex?: (index: number) => void;
   initialTab?: 'explanation' | 'rules' | 'evaluation' | 'catalog';
   initialCatalogDomain?: 'bidding' | 'cardplay';
+  isSpelVoltooid?: boolean;
+  isAnalyseTafel?: boolean;
+  mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
 }
 
 const CARD_PLAY_CATEGORY_ORDER: readonly PlayRuleCategory[] = [
@@ -74,6 +77,9 @@ export function BiddingInspector({
   onSelectIndex,
   initialTab,
   initialCatalogDomain = 'bidding',
+  isSpelVoltooid,
+  isAnalyseTafel,
+  mensPositie,
 }: BiddingInspectorProps): ReactElement | null {
   const { t, taal } = useTranslation();
   const [activeTab, setActiveTab] = useState<'explanation' | 'rules' | 'evaluation' | 'catalog'>(
@@ -81,6 +87,13 @@ export function BiddingInspector({
   );
   const [catalogDomain, setCatalogDomain] = useState<'bidding' | 'cardplay'>(initialCatalogDomain);
   const [catalogFilter, setCatalogFilter] = useState<'all' | 'implemented' | 'planned'>('all');
+
+  const isActiefSpel = isSpelVoltooid === false && !isAnalyseTafel;
+  const mensPositieNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
+  const isMensNZ = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensPositieNorm);
+  const spelerNorm = speler.trim().toLowerCase();
+  const isSpelerNZ = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(spelerNorm);
+  const isTegenstander = isMensNZ ? !isSpelerNZ : isSpelerNZ;
 
   const actiefSysteem = useMemo(
     () =>
@@ -425,85 +438,106 @@ export function BiddingInspector({
           {/* Tab 1: Educatieve Uitleg */}
           {activeTab === 'explanation' && (
             <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-950 dark:text-emerald-100 space-y-2">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 font-bold text-sm text-emerald-900 dark:text-emerald-200">
-                    <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>{t('biedInspector.beslissingRobot', { bod: selectedBidDisplay })}</span>
+              {isActiefSpel && !isTegenstander ? (
+                <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 space-y-2">
+                  <div className="font-bold text-sm text-slate-800 dark:text-slate-200">
+                    {t('biedAnalyseModal.eigenPartijTitel')}
                   </div>
-                  {selectedRuleFamilyName && (
-                    <span
-                      data-testid="custom-rule-family-badge"
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                        selectedRuleIsCustom
-                          ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700'
-                          : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
-                      }`}
-                    >
-                      {selectedRuleIsCustom
-                        ? t('biedInspector.customRegelPrefix', { familie: selectedRuleFamilyName })
-                        : selectedRuleFamilyName}
-                    </span>
+                  <p className="text-xs leading-relaxed">
+                    {t('biedInspector.partnerGeenUitlegTijdensSpel')}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                    {t('biedAnalyseModal.werkelijkeHandBeschikbaarNaAfloop')}
+                  </p>
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-950 dark:text-emerald-100 space-y-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 font-bold text-sm text-emerald-900 dark:text-emerald-200">
+                      <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                      <span>{t('biedInspector.beslissingRobot', { bod: selectedBidDisplay })}</span>
+                    </div>
+                    {selectedRuleFamilyName && (
+                      <span
+                        data-testid="custom-rule-family-badge"
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                          selectedRuleIsCustom
+                            ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700'
+                            : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
+                        }`}
+                      >
+                        {selectedRuleIsCustom
+                          ? t('biedInspector.customRegelPrefix', { familie: selectedRuleFamilyName })
+                          : selectedRuleFamilyName}
+                      </span>
+                    )}
+                  </div>
+                  {selectedRuleName && (
+                    <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                      {t('biedInspector.regelPrefix', { naam: selectedRuleName })}
+                    </div>
                   )}
-                </div>
-                {selectedRuleName && (
-                  <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                    {t('biedInspector.regelPrefix', { naam: selectedRuleName })}
+                  <p className="text-xs leading-relaxed text-emerald-900/90 dark:text-emerald-100/90 font-medium">
+                    {selectedHumanExplanation}
+                  </p>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700/80 dark:text-emerald-300/80 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60 flex-wrap gap-2">
+                    <span>
+                      {t('biedInspector.regelIdPrefix')} <strong>{trace.selectedBid.triggeringRuleId}</strong>
+                    </span>
+                    <span>
+                      {t('biedInspector.systeemPrefix')} <strong>{actieveSysteemNaam}</strong>
+                    </span>
                   </div>
-                )}
-                <p className="text-xs leading-relaxed text-emerald-900/90 dark:text-emerald-100/90 font-medium">
-                  {selectedHumanExplanation}
-                </p>
-                <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700/80 dark:text-emerald-300/80 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60 flex-wrap gap-2">
-                  <span>
-                    {t('biedInspector.regelIdPrefix')} <strong>{trace.selectedBid.triggeringRuleId}</strong>
-                  </span>
-                  <span>
-                    {t('biedInspector.systeemPrefix')} <strong>{actieveSysteemNaam}</strong>
-                  </span>
                 </div>
-              </div>
+              )}
 
               {/* Samenvatting handkenmerken */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">HCP</span>
-                  <span className="text-base font-black text-slate-900 dark:text-slate-100 font-mono">
-                    {trace.handEvaluation.hcp}
-                  </span>
+              {isActiefSpel ? (
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl text-amber-900 dark:text-amber-200 text-xs space-y-1">
+                  <span className="font-semibold block">{t('biedInspector.handVerborgenTijdensSpel')}</span>
+                  <span className="text-[11px] text-amber-700/80 dark:text-amber-300/80 block">{t('biedAnalyseModal.werkelijkeHandBeschikbaarNaAfloop')}</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">ZAR</span>
-                  <span className="text-base font-black text-slate-900 dark:text-slate-100 font-mono">
-                    {trace.handEvaluation.zarPoints}
-                  </span>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">HCP</span>
+                    <span className="text-base font-black text-slate-900 dark:text-slate-100 font-mono">
+                      {trace.handEvaluation.hcp}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">ZAR</span>
+                    <span className="text-base font-black text-slate-900 dark:text-slate-100 font-mono">
+                      {trace.handEvaluation.zarPoints}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.verdeling')}</span>
+                    <span className="text-base font-bold text-slate-900 dark:text-slate-100 font-mono">
+                      {trace.handEvaluation.distribution.join('-')}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.speelslagen')}</span>
+                    <span className="text-base font-bold text-slate-900 dark:text-slate-100 font-mono">
+                      {trace.handEvaluation.playTricks}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.stopInVijand')}</span>
+                    <span className="text-xs font-bold font-mono mt-1 block">
+                      {trace.handEvaluation.hasStopperInOpponentSuit ? (
+                        <span className="text-emerald-700 dark:text-emerald-400 font-bold">{t('biedInspector.jaDekking')}</span>
+                      ) : (
+                        <span className="text-slate-400">{t('biedInspector.nee')}</span>
+                      )}
+                    </span>
+                  </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.verdeling')}</span>
-                  <span className="text-base font-bold text-slate-900 dark:text-slate-100 font-mono">
-                    {trace.handEvaluation.distribution.join('-')}
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.speelslagen')}</span>
-                  <span className="text-base font-bold text-slate-900 dark:text-slate-100 font-mono">
-                    {trace.handEvaluation.playTricks}
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">{t('biedInspector.stopInVijand')}</span>
-                  <span className="text-xs font-bold font-mono mt-1 block">
-                    {trace.handEvaluation.hasStopperInOpponentSuit ? (
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">{t('biedInspector.jaDekking')}</span>
-                    ) : (
-                      <span className="text-slate-400">{t('biedInspector.nee')}</span>
-                    )}
-                  </span>
-                </div>
-              </div>
+              )}
 
               {/* Afgewezen alternatieven */}
-              {trace.rejectedAlternativeBids.length > 0 && (
+              {(trace.rejectedAlternativeBids?.length ?? 0) > 0 && (
                 <div className="space-y-1.5 pt-2">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">{t('biedInspector.afgewezenAlternatieven')}</span>
                   <div className="space-y-1">
@@ -607,7 +641,7 @@ export function BiddingInspector({
 
               {isDeveloper && (
                 <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-                  {trace.rejectedAlternativeBids.length > 0 && (
+                  {(trace.rejectedAlternativeBids?.length ?? 0) > 0 && (
                     <div className="space-y-1.5">
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
                         {t('biedInspector.afgewezenAlternatieveBiedingen')}
@@ -634,46 +668,52 @@ export function BiddingInspector({
                     <span className="font-bold text-slate-900 dark:text-slate-100 block text-xs">
                       {t('biedInspector.featureExtractionRules')}
                     </span>
-                    <table className="w-full text-left font-mono text-xs border-collapse">
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                        <tr>
-                          <td className="py-1 text-slate-600 dark:text-slate-400">hcp</td>
-                          <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                            {trace.handEvaluation.hcp}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="py-1 text-slate-600 dark:text-slate-400">zarPoints</td>
-                          <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                            {trace.handEvaluation.zarPoints}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="py-1 text-slate-600 dark:text-slate-400">distribution</td>
-                          <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                            [{trace.handEvaluation.distribution.join(', ')}]
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="py-1 text-slate-600 dark:text-slate-400">playTricks</td>
-                          <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                            {trace.handEvaluation.playTricks}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="py-1 text-slate-600 dark:text-slate-400">hasStopperInOpponentSuit</td>
-                          <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                            {String(trace.handEvaluation.hasStopperInOpponentSuit)}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="py-1 text-slate-600 dark:text-slate-400">triggeringRuleId</td>
-                          <td className="py-1 font-bold text-amber-700 dark:text-amber-400 text-right">
-                            {trace.selectedBid.triggeringRuleId}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    {isActiefSpel ? (
+                      <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 text-xs">
+                        {t('biedInspector.handVerborgenTijdensSpel')}
+                      </div>
+                    ) : (
+                      <table className="w-full text-left font-mono text-xs border-collapse">
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                          <tr>
+                            <td className="py-1 text-slate-600 dark:text-slate-400">hcp</td>
+                            <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                              {trace.handEvaluation.hcp}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="py-1 text-slate-600 dark:text-slate-400">zarPoints</td>
+                            <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                              {trace.handEvaluation.zarPoints}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="py-1 text-slate-600 dark:text-slate-400">distribution</td>
+                            <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                              [{trace.handEvaluation.distribution.join(', ')}]
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="py-1 text-slate-600 dark:text-slate-400">playTricks</td>
+                            <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                              {trace.handEvaluation.playTricks}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="py-1 text-slate-600 dark:text-slate-400">hasStopperInOpponentSuit</td>
+                            <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                              {String(trace.handEvaluation.hasStopperInOpponentSuit)}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="py-1 text-slate-600 dark:text-slate-400">triggeringRuleId</td>
+                            <td className="py-1 font-bold text-amber-700 dark:text-amber-400 text-right">
+                              {trace.selectedBid.triggeringRuleId}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    )}
                   </div>
                 </div>
               )}
@@ -683,59 +723,68 @@ export function BiddingInspector({
           {/* Tab 3: Hand-Evaluatie (Feature Extraction) */}
           {activeTab === 'evaluation' && (
             <div className="space-y-3">
-              <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
-                <span className="font-bold text-slate-900 dark:text-slate-100 block text-xs">
-                  {t('biedInspector.featureExtractionEval')}
-                </span>
-                <table className="w-full text-left font-mono text-xs border-collapse">
-                  <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                    <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">hcp (High Card Points)</td>
-                      <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {trace.handEvaluation.hcp}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">{t('biedInspector.zarLabel')}</td>
-                      <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {trace.handEvaluation.zarPoints}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">distribution [♠, ♥, ♦, ♣]</td>
-                      <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                        [{trace.handEvaluation.distribution.join(', ')}]
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">longestSuitLength</td>
-                      <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {trace.handEvaluation.longestSuitLength}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">{t('biedInspector.playTricksLabel')}</td>
-                      <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {trace.handEvaluation.playTricks}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1 text-slate-600 dark:text-slate-400">hasStopperInOpponentSuit</td>
-                      <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {String(trace.handEvaluation.hasStopperInOpponentSuit)}
-                      </td>
-                    </tr>
-                    {isDeveloper && (
+              {isActiefSpel ? (
+                <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl text-amber-900 dark:text-amber-200 text-xs space-y-1.5">
+                  <span className="font-bold block">{t('biedInspector.handVerborgenTijdensSpel')}</span>
+                  <span className="text-[11px] text-amber-700/80 dark:text-amber-300/80 block">
+                    {t('biedAnalyseModal.werkelijkeHandBeschikbaarNaAfloop')}
+                  </span>
+                </div>
+              ) : (
+                <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
+                  <span className="font-bold text-slate-900 dark:text-slate-100 block text-xs">
+                    {t('biedInspector.featureExtractionEval')}
+                  </span>
+                  <table className="w-full text-left font-mono text-xs border-collapse">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                       <tr>
-                        <td className="py-1 text-slate-600 dark:text-slate-400">triggeringRuleId</td>
-                        <td className="py-1 font-bold text-amber-700 dark:text-amber-400 text-right">
-                          {trace.selectedBid.triggeringRuleId}
+                        <td className="py-1 text-slate-600 dark:text-slate-400">hcp (High Card Points)</td>
+                        <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                          {trace.handEvaluation.hcp}
                         </td>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                      <tr>
+                        <td className="py-1 text-slate-600 dark:text-slate-400">{t('biedInspector.zarLabel')}</td>
+                        <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                          {trace.handEvaluation.zarPoints}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-1 text-slate-600 dark:text-slate-400">distribution [♠, ♥, ♦, ♣]</td>
+                        <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                          [{trace.handEvaluation.distribution.join(', ')}]
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-1 text-slate-600 dark:text-slate-400">longestSuitLength</td>
+                        <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                          {trace.handEvaluation.longestSuitLength}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-1 text-slate-600 dark:text-slate-400">{t('biedInspector.playTricksLabel')}</td>
+                        <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                          {trace.handEvaluation.playTricks}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-1 text-slate-600 dark:text-slate-400">hasStopperInOpponentSuit</td>
+                        <td className="py-1 font-bold text-slate-900 dark:text-slate-100 text-right">
+                          {String(trace.handEvaluation.hasStopperInOpponentSuit)}
+                        </td>
+                      </tr>
+                      {isDeveloper && (
+                        <tr>
+                          <td className="py-1 text-slate-600 dark:text-slate-400">triggeringRuleId</td>
+                          <td className="py-1 font-bold text-amber-700 dark:text-amber-400 text-right">
+                            {trace.selectedBid.triggeringRuleId}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
               {/* Veilinghistorie context */}
               {trace.auctionHistory.length > 0 && (

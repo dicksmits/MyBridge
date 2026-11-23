@@ -38,6 +38,8 @@ export interface BiddingTracePanelProps {
   defaultExpanded?: boolean;
   speelplan?: SpeelplanTraceOverzicht | null;
   panelId?: string;
+  isSpelVoltooid?: boolean;
+  mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
 }
 
 const TRACE_SEAT_TO_EN: Record<BiddingTrace['seat'], 'north' | 'east' | 'south' | 'west'> = {
@@ -56,6 +58,8 @@ export function BiddingTracePanel({
   defaultExpanded = true,
   speelplan,
   panelId = 'bidding-and-playplan-trace-panel',
+  isSpelVoltooid,
+  mensPositie,
 }: BiddingTracePanelProps): ReactElement | null {
   const { t, taal } = useTranslation();
   const [isExpanded, setIsExpanded] = useState<boolean>(defaultExpanded);
@@ -360,62 +364,110 @@ export function BiddingTracePanel({
               {/* Handevaluatie & Winnende Regel */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {/* Handevaluatie */}
-                <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                    {t('biddingTrace.handEvaluatieTitel')}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-slate-100">
-                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold text-emerald-300">
-                      {trace.handEvaluation.hcp} HCP
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
-                      {trace.handEvaluation.distributionPoints ?? 0} Dist
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold text-sky-300">
-                      {trace.handEvaluation.totalPoints ??
-                        trace.handEvaluation.hcp + (trace.handEvaluation.distributionPoints ?? 0)}{' '}
-                      {t('biddingTrace.totaalEenheid')}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
-                      {trace.handEvaluation.zarPoints} ZAR
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 text-slate-300 font-mono">
-                    <span>
-                      ♠{s} ♥{h} ♦{d} ♣{c}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {t('biddingTrace.speelslagenTekst', {
-                        count: trace.handEvaluation.playTricks,
-                      })}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {t('biddingTrace.stopperStatus', {
-                        status: trace.handEvaluation.hasStopperInOpponentSuit
-                          ? t('algemeen.ja')
-                          : t('algemeen.nee'),
-                      })}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-400">
-                    {t('biddingTrace.geverLabel')}{' '}
-                    <strong className="text-slate-200">
-                      {trace.dealer ? formatWindrichting(TRACE_SEAT_TO_EN[trace.dealer], taal) : '-'}
-                    </strong>
-                    {' · '}
-                    {t('biddingTrace.kwetsbaarheidLabel')}{' '}
-                    <strong className="text-slate-200">
-                      {t(`handWerkplaats.kwetsbaarheidOpties.${trace.vulnerability ?? 'None'}`)}
-                    </strong>
-                    {' · '}
-                    {t('biddingTrace.systeemLabel')}{' '}
-                    <strong className="text-slate-200">
-                      {trace.systeemNaam ?? trace.systeemId ?? '-'}
-                    </strong>
-                  </div>
-                </div>
+                {(() => {
+                  const isActiefSpel = isSpelVoltooid === false;
+                  const mensPositieNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
+                  const isMensNZ = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensPositieNorm);
+                  const traceSeatNorm = (trace.seat ?? 'East').trim().toLowerCase();
+                  const isTraceNZ = ['north', 'south', 'noord', 'zuid', 'n', 's'].includes(traceSeatNorm);
+                  const isTraceTegenstander = isMensNZ ? !isTraceNZ : isTraceNZ;
+
+                  if (isActiefSpel) {
+                    if (!isTraceTegenstander) {
+                      return (
+                        <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                            {t('biedAnalyseModal.eigenPartijTitel')}
+                          </div>
+                          <p className="text-slate-300 text-xs leading-relaxed">
+                            {t('biddingTrace.partnerGeenUitlegTijdensSpel')}
+                          </p>
+                          <div className="text-[11px] text-slate-400">
+                            {t('biedAnalyseModal.werkelijkeHandBeschikbaarNaAfloop')}
+                          </div>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                          {t('biddingTrace.handEvaluatieTitel')}
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-amber-300/90 text-xs space-y-1">
+                          <div className="font-semibold">{t('biddingTrace.handVerborgenTijdensSpel')}</div>
+                          <div className="text-[11px] text-slate-400">
+                            {t('biedAnalyseModal.werkelijkeHandBeschikbaarNaAfloop')}
+                          </div>
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {t('biddingTrace.systeemLabel')}{' '}
+                          <strong className="text-slate-200">
+                            {trace.systeemNaam ?? trace.systeemId ?? '-'}
+                          </strong>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                        {t('biddingTrace.handEvaluatieTitel')}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-slate-100">
+                        <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold text-emerald-300">
+                          {trace.handEvaluation.hcp} HCP
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+                          {trace.handEvaluation.distributionPoints ?? 0} Dist
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold text-sky-300">
+                          {trace.handEvaluation.totalPoints ??
+                            trace.handEvaluation.hcp + (trace.handEvaluation.distributionPoints ?? 0)}{' '}
+                          {t('biddingTrace.totaalEenheid')}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+                          {trace.handEvaluation.zarPoints} ZAR
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-slate-300 font-mono">
+                        <span>
+                          ♠{s} ♥{h} ♦{d} ♣{c}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          {t('biddingTrace.speelslagenTekst', {
+                            count: trace.handEvaluation.playTricks,
+                          })}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          {t('biddingTrace.stopperStatus', {
+                            status: trace.handEvaluation.hasStopperInOpponentSuit
+                              ? t('algemeen.ja')
+                              : t('algemeen.nee'),
+                          })}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {t('biddingTrace.geverLabel')}{' '}
+                        <strong className="text-slate-200">
+                          {trace.dealer ? formatWindrichting(TRACE_SEAT_TO_EN[trace.dealer], taal) : '-'}
+                        </strong>
+                        {' · '}
+                        {t('biddingTrace.kwetsbaarheidLabel')}{' '}
+                        <strong className="text-slate-200">
+                          {t(`handWerkplaats.kwetsbaarheidOpties.${trace.vulnerability ?? 'None'}`)}
+                        </strong>
+                        {' · '}
+                        {t('biddingTrace.systeemLabel')}{' '}
+                        <strong className="text-slate-200">
+                          {trace.systeemNaam ?? trace.systeemId ?? '-'}
+                        </strong>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Winnende regel */}
                 <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">

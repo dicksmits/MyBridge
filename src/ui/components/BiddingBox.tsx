@@ -24,6 +24,11 @@ export interface BiddingBoxProps {
   onSelectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
   onInspectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
   initialWeergave?: 'standaard' | 'compact';
+  mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
+  isSpelVoltooid?: boolean;
+  isAnalyseTafel?: boolean;
+  tegenstandersSysteemNaam?: string;
+  eigenSysteemNaam?: string;
 }
 
 const COMPACT_SUIT_TEST_IDS: Record<Kleur, string> = {
@@ -45,6 +50,11 @@ export function BiddingBox({
   onSelectBod,
   onInspectBod,
   initialWeergave,
+  mensPositie,
+  isSpelVoltooid,
+  isAnalyseTafel,
+  tegenstandersSysteemNaam,
+  eigenSysteemNaam,
 }: BiddingBoxProps): ReactElement {
   const { t, taal } = useTranslation();
   const [weergaveModus, setWeergaveModus] = useState<'standaard' | 'compact'>(
@@ -411,6 +421,11 @@ export function BiddingBox({
           deal={deal}
           onSelectBod={onSelectBod}
           onInspectBod={onInspectBod}
+          mensPositie={mensPositie}
+          isSpelVoltooid={isSpelVoltooid}
+          isAnalyseTafel={isAnalyseTafel}
+          tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+          eigenSysteemNaam={eigenSysteemNaam}
         />
       </div>
     </div>
