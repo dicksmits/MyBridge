@@ -657,5 +657,23 @@ Status: actief
 Bron: sessie 223
 Besluit: `lightner-doublet` wordt in `controleerPerspectiefRollen` expliciet getoetst op een tegenstander (`lho`/`rho`) als laatste niet-pas bieder.
 Reden: Lightner Doublet heeft `biedFase: "slem"` maar richt zich altijd op vijandelijke slemcontracten.
+
+### BID-S224-1
+Status: actief
+Bron: sessie 224
+Besluit: Strafdoubletten tegen `1SA` vereisen minimaal `16` HCP en kleurvolgboden op `1SA` vereisen 6+ kaart of 5-5 met kwetsbaarheidsafhankelijke honneurseis (NV `1+`, kwetsbaar `10+` HCP & `2+` honneurs).
+Reden: voorkomt kansloze strafdoubletten met 15 HCP (zoals `BM-075`) en te lichte verstoringen op `1SA`.
+
+### BID-S224-2
+Status: actief
+Bron: sessie 224
+Besluit: `rkcb-4sa-vraag-vervolg` en de RKCB-antwoordregels sluiten Stayman/Jacoby `3♥`/`3♠`-invites, `1SA–2♣–2♦–4SA` kwantitatief en Zwakke 2 + `2SA`-relais uit.
+Reden: voorkomt dat RKCB (prio 92) 15-HCP minimum-passes kaapt of kwantitatieve `4SA` als azenvraag behandelt.
+
+### BID-S224-3
+Status: actief
+Bron: sessie 224
+Besluit: Alle nieuwe en gewijzigde regels bevatten `{ nl, en, fr }` `naam` en `beschrijving` conform Grondregel B16 (`SA` in NL/FR, `NT` in EN).
+Reden: directe 100% meertalige bieduitleg en systeemkaarten.
 <!-- END GENERATED DECISIONS -->
 

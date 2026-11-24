@@ -524,5 +524,52 @@
     "alert": true,
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-3sa-na-2sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na Negatief Doublet – 2SA (7-15 HCP)",
+      "en": "Responder 3NT after Negative Double – 2NT (7-15 HCP)",
+      "fr": "Répondant 3SA après Contre négatif – 2SA (7-15 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 18-19 HCP sprongherbieding 2SA op een negatief doublet biedt antwoorder 3SA met 7-15 HCP (zonder 5-kaart hoog)",
+      "en": "After opener's 18-19 HCP 2NT jump rebid over a negative double, responder bids 3NT with 7-15 HCP (no 5-card major)",
+      "fr": "Après le saut à 2SA (18-19 H) de l'ouvreur sur un contre négatif, le répondant conclut à 3SA avec 7-15 H"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 15 },
+      "kleurLengte": { "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(1R|1D|1H|1S)-X-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-pas-na-2sa",
+    "naam": {
+      "nl": "Antwoorder Pas na Negatief Doublet – 2SA (0-6 HCP)",
+      "en": "Responder Pass after Negative Double – 2NT (0-6 HCP)",
+      "fr": "Répondant Passe après Contre négatif – 2SA (0-6 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2SA op een negatief doublet past antwoorder met minimum (0-6 HCP)",
+      "en": "After opener's 2NT over a negative double, responder passes with a minimum (0-6 HCP)",
+      "fr": "Après 2SA de l'ouvreur sur un contre négatif, le répondant passe avec le minimum (0-6 H)"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 0, "max": 6 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(1R|1D|1H|1S)-X-PAS-2SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

@@ -105,13 +105,21 @@
   },
   {
     "id": "multi-landy-x-straf",
-    "naam": "Multi-Landy Strafdoublet (X) tegen 1SA",
-    "beschrijving": "Strafdoublet (15+ HCP) tegen vijandelijke 1SA-opening naast de Multi-Landy 2-niveau volgbiedingen",
+    "naam": {
+      "nl": "Multi-Landy Strafdoublet (X) tegen 1SA (16+ HCP)",
+      "en": "Multi-Landy Penalty Double (X) over 1NT (16+ HCP)",
+      "fr": "Contre punitif Multi-Landy (X) sur 1SA (16+ H)"
+    },
+    "beschrijving": {
+      "nl": "Strafdoublet (16+ HCP) tegen vijandelijke 1SA-opening naast de Multi-Landy 2-niveau volgbiedingen",
+      "en": "Penalty double (16+ HCP) against opponents' 1NT opening alongside Multi-Landy 2-level overcalls",
+      "fr": "Contre punitif (16+ H) contre l'ouverture adverse de 1SA en complément des interventions Multi-Landy au palier de 2"
+    },
     "familieId": "multi-landy",
     "biedFase": "volgbod",
     "prioriteit": 91,
     "condities": {
-      "hcp": { "min": 15, "max": 37 },
+      "hcp": { "min": 16, "max": 37 },
       "nietInFase": ["eerste_antwoord"],
       "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
     },

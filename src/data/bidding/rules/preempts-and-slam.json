@@ -1,13 +1,21 @@
 [
   {
     "id": "kwantitatief-6sa-accept",
-    "naam": "Accepteer Kwantitatieve 4SA naar 6SA",
-    "beschrijving": "Opener accepteert kwantitatieve 4SA met 17 HCP of 16 HCP + 5-kaart",
+    "naam": {
+      "nl": "Accepteer Kwantitatieve 4SA naar 6SA",
+      "en": "Accept Quantitative 4NT to 6NT",
+      "fr": "Accepter 4SA quantitatif vers 6SA"
+    },
+    "beschrijving": {
+      "nl": "Opener accepteert kwantitatieve 4SA met 17 HCP of 16 HCP + 5-kaart (ook na Stayman 2♦)",
+      "en": "Opener accepts quantitative 4NT with 17 HCP or 16 HCP + 5-card suit (also after Stayman 2♦)",
+      "fr": "L'ouvreur accepte 4SA quantitatif avec 17 H ou 16 H + couleur 5e (y compris après Stayman 2♦)"
+    },
     "familieId": "kwantitatief-4sa",
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA|1SA(-PAS)?-2C(-PAS)?-(2R|2D))(-PAS)?-4SA(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 17, "max": 37 } },
         {
@@ -27,13 +35,21 @@
   },
   {
     "id": "kwantitatief-4sa-pas",
-    "naam": "Pas op Kwantitatieve 4SA",
-    "beschrijving": "Opener past op kwantitatieve 4SA met minimum (< 17 HCP zonder 5-kaart)",
+    "naam": {
+      "nl": "Pas op Kwantitatieve 4SA",
+      "en": "Pass Quantitative 4NT",
+      "fr": "Passe sur 4SA quantitatif"
+    },
+    "beschrijving": {
+      "nl": "Opener past op kwantitatieve 4SA met minimum (< 17 HCP zonder 5-kaart)",
+      "en": "Opener passes quantitative 4NT with a minimum (< 17 HCP without a 5-card suit)",
+      "fr": "L'ouvreur passe sur 4SA quantitatif avec un jeu minimum (< 17 H sans couleur 5e)"
+    },
     "familieId": "kwantitatief-4sa",
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1SA|2SA|1SA(-PAS)?-2C(-PAS)?-(2R|2D))(-PAS)?-4SA(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",

@@ -373,5 +373,103 @@
     "alert": true,
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-min-3sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na Zwakke 2 – 2SA – Minimum (19+ HCP)",
+      "en": "Responder 3NT after Weak Two – 2NT – Minimum (19+ HCP)",
+      "fr": "Répondant 3SA après 2 faible – 2SA – Minimum (19+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars minimumherbieding op 2SA vraagt antwoorder met 19+ HCP en stoppers in ♥ en ♠ alsnog 3SA uit",
+      "en": "After opener's minimum rebid to 2NT, responder bids 3NT with 19+ HCP and stoppers in ♥ and ♠",
+      "fr": "Après la redemande minimale de l'ouvreur sur 2SA, le répondant conclut à 3SA avec 19+ H et des arrêts à ♥ et ♠"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 19, "max": 37 },
+      "stopperInKleur": { "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*((2R|2D)(-PAS)?-2SA(-PAS)?-(3R|3D)|2H(-PAS)?-2SA(-PAS)?-3H|2S(-PAS)?-2SA(-PAS)?-3S)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-feature-3sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na Zwakke 2 – 2SA – Feature (15+ HCP)",
+      "en": "Responder 3NT after Weak Two – 2NT – Feature (15+ HCP)",
+      "fr": "Répondant 3SA après 2 faible – 2SA – Contrôle (15+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars maximum met zijkleur-feature (3♣/3♦/3♥/3♠) plaatst antwoorder 3SA met 15+ HCP en stoppers in ♥ en ♠",
+      "en": "After opener's maximum with side-suit feature, responder bids 3NT with 15+ HCP and stoppers in ♥ and ♠",
+      "fr": "Après le maximum avec contrôle latéral de l'ouvreur, le répondant conclut à 3SA avec 15+ H et des arrêts ♥ et ♠"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "stopperInKleur": { "harten": true, "schoppen": true },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2SA(-PAS)?-(3C|3H|3S)(-PAS)?$" },
+        { "biedverloopPatroon": "^(PAS-)*2H(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3S)(-PAS)?$" },
+        { "biedverloopPatroon": "^(PAS-)*2S(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H)(-PAS)?$" }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-min-pas",
+    "naam": {
+      "nl": "Antwoorder Pas na Zwakke 2 – 2SA – Minimum (15-18 HCP)",
+      "en": "Responder Pass after Weak Two – 2NT – Minimum (15-18 HCP)",
+      "fr": "Répondant Passe après 2 faible – 2SA – Minimum (15-18 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars minimumherbieding op 2SA past antwoorder met 15-18 HCP op deelscoreniveau",
+      "en": "After opener's minimum rebid to 2NT, responder passes with 15-18 HCP at partscore level",
+      "fr": "Après la redemande minimale sur 2SA, le répondant passe avec 15-18 H au palier de partielle"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 18 },
+      "biedverloopPatroon": "^(PAS-)*((2R|2D)(-PAS)?-2SA(-PAS)?-(3R|3D)|2H(-PAS)?-2SA(-PAS)?-3H|2S(-PAS)?-2SA(-PAS)?-3S)(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-3sa-pas",
+    "naam": {
+      "nl": "Antwoorder Pas na Zwakke 2 – 2SA – 3SA",
+      "en": "Responder Pass after Weak Two – 2NT – 3NT",
+      "fr": "Répondant Passe après 2 faible – 2SA – 3SA"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3SA (maximum zonder zij-feature) past antwoorder tevreden",
+      "en": "After opener's 3NT (maximum without side feature) responder passes",
+      "fr": "Après 3SA de l'ouvreur (maximum sans contrôle latéral) le répondant passe"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?-2SA(-PAS)?-3SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

@@ -73,6 +73,8 @@
       "not": {
         "anyOf": [
           { "biedverloopPatroon": "2SA(-PAS)?-3C(-PAS)?-(3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H|3S)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?-(2C|2R|2D|2H)(-PAS)?-(2H|2S)(-PAS)?-(3H|3S)(-PAS)?$" },
           { "biedverloopPatroon": "-[1-4][CRDHS]-(3H|3S|4C|4R|4D)$" }
         ]
       },
@@ -90,15 +92,23 @@
   },
   {
     "id": "rkcb-1430-5c",
-    "naam": "RKCB 1430 Antwoord: 5♣ (1 of 4 keycards)",
-    "beschrijving": "Antwoord op 4SA RKCB (1430): 5♣ toont 1 of 4 keycards (4 Azen + troef-Heer)",
+    "naam": {
+      "nl": "RKCB 1430 Antwoord: 5♣ (1 of 4 keycards)",
+      "en": "RKCB 1430 Response: 5♣ (1 or 4 keycards)",
+      "fr": "Réponse RKCB 1430 : 5♣ (1 ou 4 clés)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA RKCB (1430): 5♣ toont 1 of 4 keycards (4 Azen + troef-Heer)",
+      "en": "Response to 4NT RKCB (1430): 5♣ shows 1 or 4 keycards (4 Aces + trump King)",
+      "fr": "Réponse au 4SA RKCB (1430) : 5♣ montre 1 ou 4 clés (4 As + Roi d'atout)"
+    },
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
       "familieOptie": { "variant": "1430" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 1, "max": 1 } },
         { "keycards": { "min": 4, "max": 4 } }
@@ -111,15 +121,23 @@
   },
   {
     "id": "rkcb-1430-5d",
-    "naam": "RKCB 1430 Antwoord: 5♦ (0 of 3 keycards)",
-    "beschrijving": "Antwoord op 4SA RKCB (1430): 5♦ toont 0 of 3 keycards (4 Azen + troef-Heer)",
+    "naam": {
+      "nl": "RKCB 1430 Antwoord: 5♦ (0 of 3 keycards)",
+      "en": "RKCB 1430 Response: 5♦ (0 or 3 keycards)",
+      "fr": "Réponse RKCB 1430 : 5♦ (0 ou 3 clés)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA RKCB (1430): 5♦ toont 0 of 3 keycards (4 Azen + troef-Heer)",
+      "en": "Response to 4NT RKCB (1430): 5♦ shows 0 or 3 keycards (4 Aces + trump King)",
+      "fr": "Réponse au 4SA RKCB (1430) : 5♦ montre 0 ou 3 clés (4 As + Roi d'atout)"
+    },
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
       "familieOptie": { "variant": "1430" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 0, "max": 0 } },
         { "keycards": { "min": 3, "max": 3 } }
@@ -132,15 +150,23 @@
   },
   {
     "id": "rkcb-3041-5c",
-    "naam": "RKCB 3041 Antwoord: 5♣ (0 of 3 keycards)",
-    "beschrijving": "Antwoord op 4SA RKCB (3041): 5♣ toont 0 of 3 keycards (4 Azen + troef-Heer)",
+    "naam": {
+      "nl": "RKCB 3041 Antwoord: 5♣ (0 of 3 keycards)",
+      "en": "RKCB 3041 Response: 5♣ (0 or 3 keycards)",
+      "fr": "Réponse RKCB 3041 : 5♣ (0 ou 3 clés)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA RKCB (3041): 5♣ toont 0 of 3 keycards (4 Azen + troef-Heer)",
+      "en": "Response to 4NT RKCB (3041): 5♣ shows 0 or 3 keycards (4 Aces + trump King)",
+      "fr": "Réponse au 4SA RKCB (3041) : 5♣ montre 0 ou 3 clés (4 As + Roi d'atout)"
+    },
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
       "familieOptie": { "variant": "3041" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 0, "max": 0 } },
         { "keycards": { "min": 3, "max": 3 } }
@@ -153,15 +179,23 @@
   },
   {
     "id": "rkcb-3041-5d",
-    "naam": "RKCB 3041 Antwoord: 5♦ (1 of 4 keycards)",
-    "beschrijving": "Antwoord op 4SA RKCB (3041): 5♦ toont 1 of 4 keycards (4 Azen + troef-Heer)",
+    "naam": {
+      "nl": "RKCB 3041 Antwoord: 5♦ (1 of 4 keycards)",
+      "en": "RKCB 3041 Response: 5♦ (1 or 4 keycards)",
+      "fr": "Réponse RKCB 3041 : 5♦ (1 ou 4 clés)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA RKCB (3041): 5♦ toont 1 of 4 keycards (4 Azen + troef-Heer)",
+      "en": "Response to 4NT RKCB (3041): 5♦ shows 1 or 4 keycards (4 Aces + trump King)",
+      "fr": "Réponse au 4SA RKCB (3041) : 5♦ montre 1 ou 4 clés (4 As + Roi d'atout)"
+    },
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
       "familieOptie": { "variant": "3041" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 1, "max": 1 } },
         { "keycards": { "min": 4, "max": 4 } }
@@ -174,14 +208,22 @@
   },
   {
     "id": "rkcb-5h-zonder-vrouw",
-    "naam": "RKCB Antwoord: 5♥ (2/5 keycards zonder troef-Vrouw)",
-    "beschrijving": "Antwoord op 4SA RKCB: 5♥ toont 2 of 5 keycards zonder de troef-Vrouw",
+    "naam": {
+      "nl": "RKCB Antwoord: 5♥ (2/5 keycards zonder troef-Vrouw)",
+      "en": "RKCB Response: 5♥ (2/5 keycards without trump Queen)",
+      "fr": "Réponse RKCB : 5♥ (2/5 clés sans Dame d'atout)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA RKCB: 5♥ toont 2 of 5 keycards zonder de troef-Vrouw",
+      "en": "Response to 4NT RKCB: 5♥ shows 2 or 5 keycards without the trump Queen",
+      "fr": "Réponse au 4SA RKCB : 5♥ montre 2 ou 5 clés sans la Dame d'atout"
+    },
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 2, "max": 2 } },
         { "keycards": { "min": 5, "max": 5 } }
@@ -195,14 +237,22 @@
   },
   {
     "id": "rkcb-5s-met-vrouw",
-    "naam": "RKCB Antwoord: 5♠ (2/5 keycards mét troef-Vrouw)",
-    "beschrijving": "Antwoord op 4SA RKCB: 5♠ toont 2 of 5 keycards mét de troef-Vrouw",
+    "naam": {
+      "nl": "RKCB Antwoord: 5♠ (2/5 keycards mét troef-Vrouw)",
+      "en": "RKCB Response: 5♠ (2/5 keycards with trump Queen)",
+      "fr": "Réponse RKCB : 5♠ (2/5 clés avec Dame d'atout)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA RKCB: 5♠ toont 2 of 5 keycards mét de troef-Vrouw",
+      "en": "Response to 4NT RKCB: 5♠ shows 2 or 5 keycards with the trump Queen",
+      "fr": "Réponse au 4SA RKCB : 5♠ montre 2 ou 5 clés avec la Dame d'atout"
+    },
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 2, "max": 2 } },
         { "keycards": { "min": 5, "max": 5 } }

@@ -77,3 +77,25 @@ Na implementatie van het structurele forcing-vangnet (`forcing-vangnet-*`), voll
 | `doublet` | 8 | **3 / 8 (37.5%)** | **3 / 8 (37.5%)** | `1 / 2` |
 | `1sa` | 31 | **9 / 31 (29.0%)** | **12 / 31 (38.7%)** | `3 / 3` |
 
+---
+
+## 5. Resultaten na Sessie 224 (`1SA` / `2SA` Biedlijn, Stayman/Jacoby-vervolg & Realistisch Tussenbieden op `1SA`)
+
+Na aanscherping van de drempels voor tussenbiedingen/strafdoubletten op `1SA` (`16+` HCP voor strafdoublet, kwetsbaarheidsafhankelijke kleurkwaliteit voor volgboden), het volledige Stayman/Jacoby-invite- en slemvervolg, `1SA` kwantitatieve `4SA`/`5SA`/`6SA`-afronding, Zwakke 2 + `2SA`-vraag vervolg, en opener `3♣`/`3♦`-sprongherbiedingen:
+
+| Biedsysteem | Totaal geslaagd | Score % | Spellen met onbedoelde fallback |
+| :--- | ---: | ---: | ---: |
+| **NBB Standaard Hoog** (`standaard-vijfkaart-hoog`) | **60 / 90** *(was 48/90)* | **66.7%** *(+13.4 pp)* | **7** *(was 10)* |
+| **5-kaart Hoog / 2/1** (`bridge-tv-v1-12`) | **63 / 90** *(was 55/90)* | **70.0%** *(+8.9 pp)* | **7** *(was 8)* |
+
+### Uitsplitsing per categorie (na Sessie 224)
+
+| Categorie | Aantal | NBB Standaard Hoog | 5-kaart Hoog / 2/1 | Fallbacks (NBB / 2-over-1) |
+| :--- | ---: | ---: | ---: | ---: |
+| `sterk` | 9 | **9 / 9 (100.0%)** | **9 / 9 (100.0%)** | `0 / 0` |
+| `slem` | 12 | **11 / 12 (91.7%)** | **12 / 12 (100.0%)** | `0 / 0` |
+| `fit_hoog` | 7 | **5 / 7 (71.4%)** | **5 / 7 (71.4%)** | `2 / 1` |
+| `1sa` | 31 | **20 / 31 (64.5%)** | **20 / 31 (64.5%)** | `1 / 2` |
+| `preempt` | 12 | **6 / 12 (50.0%)** | **8 / 12 (66.7%)** | `2 / 1` |
+| `tweekleuren` | 11 | **6 / 11 (54.5%)** | **6 / 11 (54.5%)** | `1 / 1` |
+| `doublet` | 8 | **3 / 8 (37.5%)** | **3 / 8 (37.5%)** | `1 / 2` |

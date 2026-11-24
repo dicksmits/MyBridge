@@ -330,5 +330,381 @@
     "alert": true,
     "forcingStatus": "forcing-1-ronde",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3sa-4h",
+    "naam": {
+      "nl": "Openaar 4♥ na Jacoby 2♥ – 3SA (3+ ♥)",
+      "en": "Opener 4♥ after Jacoby 2♥ – 3NT (3+ ♥)",
+      "fr": "Ouvreur 4♥ après Texas 2♥ – 3SA (3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ kaart hartensteun corrigeert openaar antwoorders manchekeuze 3SA naar 4♥",
+      "en": "With 3+ heart support opener converts responder's 3NT choice to 4♥",
+      "fr": "Avec un soutien de 3+ cœurs l'ouvreur corrige 3SA vers 4♥"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-3SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3sa-pas-h",
+    "naam": {
+      "nl": "Openaar Pas op Jacoby 2♥ – 3SA (2-kaart ♥)",
+      "en": "Opener Pass on Jacoby 2♥ – 3NT (doubleton ♥)",
+      "fr": "Ouvreur Passe sur Texas 2♥ – 3SA (2 cartes ♥)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart hartensteun past openaar op 3SA na uitgevoerde Jacoby-transfer",
+      "en": "Without 3-card heart support opener passes 3NT after completed Jacoby transfer",
+      "fr": "Sans soutien de 3 cœurs l'ouvreur passe sur 3SA après le Texas"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-3SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3sa-4s",
+    "naam": {
+      "nl": "Openaar 4♠ na Jacoby 2♠ – 3SA (3+ ♠)",
+      "en": "Opener 4♠ after Jacoby 2♠ – 3NT (3+ ♠)",
+      "fr": "Ouvreur 4♠ après Texas 2♠ – 3SA (3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ kaart schoppensteun corrigeert openaar antwoorders manchekeuze 3SA naar 4♠",
+      "en": "With 3+ spade support opener converts responder's 3NT choice to 4♠",
+      "fr": "Avec un soutien de 3+ piques l'ouvreur corrige 3SA vers 4♠"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-3SA(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3sa-pas-s",
+    "naam": {
+      "nl": "Openaar Pas op Jacoby 2♠ – 3SA (2-kaart ♠)",
+      "en": "Opener Pass on Jacoby 2♠ – 3NT (doubleton ♠)",
+      "fr": "Ouvreur Passe sur Texas 2♠ – 3SA (2 cartes ♠)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart schoppensteun past openaar op 3SA na uitgevoerde Jacoby-transfer",
+      "en": "Without 3-card spade support opener passes 3NT after completed Jacoby transfer",
+      "fr": "Sans soutien de 3 piques l'ouvreur passe sur 3SA après le Texas"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-3SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-4h",
+    "naam": {
+      "nl": "Openaar 4♥ na Jacoby 2♥ – 2SA (maximum, 3+ ♥)",
+      "en": "Opener 4♥ after Jacoby 2♥ – 2NT (maximum, 3+ ♥)",
+      "fr": "Ouvreur 4♥ après Texas 2♥ – 2SA (maximum, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met maximum (16-18 HCP) en 3+ ♥ accepteert openaar 2SA-invite naar 4♥",
+      "en": "With a maximum (16-18 HCP) and 3+ ♥ opener accepts the 2NT invite to 4♥",
+      "fr": "Avec le maximum (16-18 H) et 3+ ♥ l'ouvreur accepte l'invitation 2SA vers 4♥"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-2SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-3h",
+    "naam": {
+      "nl": "Openaar 3♥ na Jacoby 2♥ – 2SA (minimum, 3+ ♥)",
+      "en": "Opener 3♥ after Jacoby 2♥ – 2NT (minimum, 3+ ♥)",
+      "fr": "Ouvreur 3♥ après Texas 2♥ – 2SA (minimum, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met minimum (12-15 HCP) en 3+ ♥ plaatst openaar het contract in 3♥ na 2SA-invite",
+      "en": "With a minimum (12-15 HCP) and 3+ ♥ opener signs off in 3♥ after the 2NT invite",
+      "fr": "Avec un jeu minimum (12-15 H) et 3+ ♥ l'ouvreur s'arrête à 3♥ après 2SA"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-3sa-h",
+    "naam": {
+      "nl": "Openaar 3SA na Jacoby 2♥ – 2SA (maximum, 2-kaart ♥)",
+      "en": "Opener 3NT after Jacoby 2♥ – 2NT (maximum, doubleton ♥)",
+      "fr": "Ouvreur 3SA après Texas 2♥ – 2SA (maximum, 2 cartes ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met maximum (16-18 HCP) en doubleton ♥ accepteert openaar 2SA-invite naar 3SA",
+      "en": "With a maximum (16-18 HCP) and doubleton ♥ opener accepts the 2NT invite to 3NT",
+      "fr": "Avec le maximum (16-18 H) et doubleton ♥ l'ouvreur accepte 2SA vers 3SA"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-pas-h",
+    "naam": {
+      "nl": "Openaar Pas na Jacoby 2♥ – 2SA (minimum, 2-kaart ♥)",
+      "en": "Opener Pass after Jacoby 2♥ – 2NT (minimum, doubleton ♥)",
+      "fr": "Ouvreur Passe après Texas 2♥ – 2SA (minimum, 2 cartes ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met minimum (12-15 HCP) en doubleton ♥ past openaar op 2SA-invite",
+      "en": "With a minimum (12-15 HCP) and doubleton ♥ opener passes the 2NT invite",
+      "fr": "Avec un jeu minimum (12-15 H) et doubleton ♥ l'ouvreur passe sur 2SA"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-2SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-4s",
+    "naam": {
+      "nl": "Openaar 4♠ na Jacoby 2♠ – 2SA (maximum, 3+ ♠)",
+      "en": "Opener 4♠ after Jacoby 2♠ – 2NT (maximum, 3+ ♠)",
+      "fr": "Ouvreur 4♠ après Texas 2♠ – 2SA (maximum, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met maximum (16-18 HCP) en 3+ ♠ accepteert openaar 2SA-invite naar 4♠",
+      "en": "With a maximum (16-18 HCP) and 3+ ♠ opener accepts the 2NT invite to 4♠",
+      "fr": "Avec le maximum (16-18 H) et 3+ ♠ l'ouvreur accepte l'invitation 2SA vers 4♠"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-2SA(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-3s",
+    "naam": {
+      "nl": "Openaar 3♠ na Jacoby 2♠ – 2SA (minimum, 3+ ♠)",
+      "en": "Opener 3♠ after Jacoby 2♠ – 2NT (minimum, 3+ ♠)",
+      "fr": "Ouvreur 3♠ après Texas 2♠ – 2SA (minimum, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met minimum (12-15 HCP) en 3+ ♠ plaatst openaar het contract in 3♠ na 2SA-invite",
+      "en": "With a minimum (12-15 HCP) and 3+ ♠ opener signs off in 3♠ after the 2NT invite",
+      "fr": "Avec un jeu minimum (12-15 H) et 3+ ♠ l'ouvreur s'arrête à 3♠ après 2SA"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-3sa-s",
+    "naam": {
+      "nl": "Openaar 3SA na Jacoby 2♠ – 2SA (maximum, 2-kaart ♠)",
+      "en": "Opener 3NT after Jacoby 2♠ – 2NT (maximum, doubleton ♠)",
+      "fr": "Ouvreur 3SA après Texas 2♠ – 2SA (maximum, 2 cartes ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met maximum (16-18 HCP) en doubleton ♠ accepteert openaar 2SA-invite naar 3SA",
+      "en": "With a maximum (16-18 HCP) and doubleton ♠ opener accepts the 2NT invite to 3NT",
+      "fr": "Avec le maximum (16-18 H) et doubleton ♠ l'ouvreur accepte 2SA vers 3SA"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-2sa-pas-s",
+    "naam": {
+      "nl": "Openaar Pas na Jacoby 2♠ – 2SA (minimum, 2-kaart ♠)",
+      "en": "Opener Pass after Jacoby 2♠ – 2NT (minimum, doubleton ♠)",
+      "fr": "Ouvreur Passe après Texas 2♠ – 2SA (minimum, 2 cartes ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met minimum (12-15 HCP) en doubleton ♠ past openaar op 2SA-invite",
+      "en": "With a minimum (12-15 HCP) and doubleton ♠ opener passes the 2NT invite",
+      "fr": "Avec un jeu minimum (12-15 H) et doubleton ♠ l'ouvreur passe sur 2SA"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-2SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3h-4h",
+    "naam": {
+      "nl": "Openaar 4♥ na Jacoby-invite 3♥ (16-18 HCP)",
+      "en": "Opener 4♥ after Jacoby Invite 3♥ (16-18 HCP)",
+      "fr": "Ouvreur 4♥ après invitation Texas 3♥ (16-18 H)"
+    },
+    "beschrijving": {
+      "nl": "Met maximum (16-18 HCP) accepteert openaar antwoorders 6+ ♥ invite 3♥ naar 4♥",
+      "en": "With a maximum (16-18 HCP) opener accepts responder's 6+ ♥ invite 3♥ to 4♥",
+      "fr": "Avec le maximum (16-18 H) l'ouvreur accepte l'invitation 3♥ vers 4♥"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3h-pas",
+    "naam": {
+      "nl": "Openaar Pas op Jacoby-invite 3♥ (minimum)",
+      "en": "Opener Pass on Jacoby Invite 3♥ (minimum)",
+      "fr": "Ouvreur Passe sur invitation Texas 3♥ (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Met minimum (12-15 HCP) past openaar op antwoorders 6+ ♥ invite 3♥",
+      "en": "With a minimum (12-15 HCP) opener passes responder's 6+ ♥ invite 3♥",
+      "fr": "Avec un jeu minimum (12-15 H) l'ouvreur passe sur l'invitation 3♥"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3s-4s",
+    "naam": {
+      "nl": "Openaar 4♠ na Jacoby-invite 3♠ (16-18 HCP)",
+      "en": "Opener 4♠ after Jacoby Invite 3♠ (16-18 HCP)",
+      "fr": "Ouvreur 4♠ après invitation Texas 3♠ (16-18 H)"
+    },
+    "beschrijving": {
+      "nl": "Met maximum (16-18 HCP) accepteert openaar antwoorders 6+ ♠ invite 3♠ naar 4♠",
+      "en": "With a maximum (16-18 HCP) opener accepts responder's 6+ ♠ invite 3♠ to 4♠",
+      "fr": "Avec le maximum (16-18 H) l'ouvreur accepte l'invitation 3♠ vers 4♠"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-na-3s-pas",
+    "naam": {
+      "nl": "Openaar Pas op Jacoby-invite 3♠ (minimum)",
+      "en": "Opener Pass on Jacoby Invite 3♠ (minimum)",
+      "fr": "Ouvreur Passe sur invitation Texas 3♠ (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Met minimum (12-15 HCP) past openaar op antwoorders 6+ ♠ invite 3♠",
+      "en": "With a minimum (12-15 HCP) opener passes responder's 6+ ♠ invite 3♠",
+      "fr": "Avec un jeu minimum (12-15 H) l'ouvreur passe sur l'invitation 3♠"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-3S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

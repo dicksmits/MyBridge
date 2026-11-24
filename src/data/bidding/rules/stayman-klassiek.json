@@ -256,5 +256,291 @@
     "bod": "2SA",
     "forcingStatus": "inviterend",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-3h-4h",
+    "naam": {
+      "nl": "Openaar 4♥ na Stayman-invite 3♥ (16-18 HCP)",
+      "en": "Opener 4♥ after Stayman Invite 3♥ (16-18 HCP)",
+      "fr": "Ouvreur 4♥ sur invitation Stayman 3♥ (16-18 H)"
+    },
+    "beschrijving": {
+      "nl": "Openaar accepteert antwoorders inviterende 3♥ naar manche 4♥ met maximum (16-18 HCP)",
+      "en": "Opener accepts responder's invitational 3♥ to 4♥ with a maximum (16-18 HCP)",
+      "fr": "L'ouvreur accepte l'invitation à 3♥ vers 4♥ avec le maximum (16-18 H)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-3h-pas",
+    "naam": {
+      "nl": "Openaar Pas op Stayman-invite 3♥ (minimum)",
+      "en": "Opener Pass on Stayman Invite 3♥ (minimum)",
+      "fr": "Ouvreur Passe sur invitation Stayman 3♥ (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Openaar past op inviterende 3♥ met minimum (12-15 HCP)",
+      "en": "Opener passes invitational 3♥ with a minimum (12-15 HCP)",
+      "fr": "L'ouvreur passe sur l'invitation à 3♥ avec un jeu minimum (12-15 H)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-3s-4s",
+    "naam": {
+      "nl": "Openaar 4♠ na Stayman-invite 3♠ (16-18 HCP)",
+      "en": "Opener 4♠ after Stayman Invite 3♠ (16-18 HCP)",
+      "fr": "Ouvreur 4♠ sur invitation Stayman 3♠ (16-18 H)"
+    },
+    "beschrijving": {
+      "nl": "Openaar accepteert antwoorders inviterende 3♠ naar manche 4♠ met maximum (16-18 HCP)",
+      "en": "Opener accepts responder's invitational 3♠ to 4♠ with a maximum (16-18 HCP)",
+      "fr": "L'ouvreur accepte l'invitation à 3♠ vers 4♠ avec le maximum (16-18 H)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-3s-pas",
+    "naam": {
+      "nl": "Openaar Pas op Stayman-invite 3♠ (minimum)",
+      "en": "Opener Pass on Stayman Invite 3♠ (minimum)",
+      "fr": "Ouvreur Passe sur invitation Stayman 3♠ (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Openaar past op inviterende 3♠ met minimum (12-15 HCP)",
+      "en": "Opener passes invitational 3♠ with a minimum (12-15 HCP)",
+      "fr": "L'ouvreur passe sur l'invitation à 3♠ avec un jeu minimum (12-15 H)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S-PAS-3S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2sa-3sa",
+    "naam": {
+      "nl": "Openaar 3SA na Stayman-invite 2SA (16-18 HCP)",
+      "en": "Opener 3NT after Stayman Invite 2NT (16-18 HCP)",
+      "fr": "Ouvreur 3SA sur invitation Stayman 2SA (16-18 H)"
+    },
+    "beschrijving": {
+      "nl": "Openaar accepteert Stayman-invite 2SA naar 3SA met maximum (16-18 HCP)",
+      "en": "Opener accepts Stayman 2NT invite to 3NT with a maximum (16-18 HCP)",
+      "fr": "L'ouvreur accepte l'invitation Stayman à 2SA vers 3SA avec le maximum (16-18 H)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D|2H|2S)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2sa-pas",
+    "naam": {
+      "nl": "Openaar Pas op Stayman-invite 2SA (minimum)",
+      "en": "Opener Pass on Stayman Invite 2NT (minimum)",
+      "fr": "Ouvreur Passe sur invitation Stayman 2SA (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Openaar past op Stayman-invite 2SA met minimum (12-15 HCP)",
+      "en": "Opener passes Stayman 2NT invite with a minimum (12-15 HCP)",
+      "fr": "L'ouvreur passe sur l'invitation Stayman à 2SA avec un jeu minimum (12-15 H)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D|2H|2S)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2h-4sa-rkcb",
+    "naam": {
+      "nl": "RKCB 4SA na Stayman 2♥ (16+ HCP, 4+ ♥)",
+      "en": "RKCB 4NT after Stayman 2♥ (16+ HCP, 4+ ♥)",
+      "fr": "RKCB 4SA après Stayman 2♥ (16+ H, 4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder vraagt 4SA RKCB met ♥ als troef (16+ HCP, 4+ ♥-fit na Stayman 2♥)",
+      "en": "Responder asks 4NT RKCB with ♥ as trump (16+ HCP, 4+ ♥ fit after Stayman 2♥)",
+      "fr": "Le répondant pose le 4SA RKCB avec ♥ atout (16+ H, fit 4+ ♥ après Stayman 2♥)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2s-4sa-rkcb",
+    "naam": {
+      "nl": "RKCB 4SA na Stayman 2♠ (16+ HCP, 4+ ♠)",
+      "en": "RKCB 4NT after Stayman 2♠ (16+ HCP, 4+ ♠)",
+      "fr": "RKCB 4SA après Stayman 2♠ (16+ H, 4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder vraagt 4SA RKCB met ♠ als troef (16+ HCP, 4+ ♠-fit na Stayman 2♠)",
+      "en": "Responder asks 4NT RKCB with ♠ as trump (16+ HCP, 4+ ♠ fit after Stayman 2♠)",
+      "fr": "Le répondant pose le 4SA RKCB avec ♠ atout (16+ H, fit 4+ ♠ après Stayman 2♠)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-4sa-kwant",
+    "naam": {
+      "nl": "Kwantitatief 4SA na Stayman 2♦ (16-17 HCP)",
+      "en": "Quantitative 4NT after Stayman 2♦ (16-17 HCP)",
+      "fr": "4SA quantitatif après Stayman 2♦ (16-17 H)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder nodigt uit tot 6SA met kwantitatieve 4SA (16-17 HCP evenwichtig zonder fit na Stayman 2♦)",
+      "en": "Responder invites 6NT with quantitative 4NT (16-17 HCP balanced without fit after Stayman 2♦)",
+      "fr": "Le répondant invite au chelem à 6SA par 4SA quantitatif (16-17 H régulier sans fit après Stayman 2♦)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 16, "max": 17 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2d-6sa-slem",
+    "naam": {
+      "nl": "Direct 6SA na Stayman 2♦ (18-19 HCP)",
+      "en": "Direct 6NT after Stayman 2♦ (18-19 HCP)",
+      "fr": "6SA direct après Stayman 2♦ (18-19 H)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder sluit af op 6SA met 18-19 HCP evenwichtig zonder fit na Stayman 2♦",
+      "en": "Responder bids 6NT directly with 18-19 HCP balanced without fit after Stayman 2♦",
+      "fr": "Le répondant conclut à 6SA avec 18-19 H régulier sans fit après Stayman 2♦"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2h-6sa-slem",
+    "naam": {
+      "nl": "Direct 6SA na Stayman 2♥ (18-19 HCP zonder fit)",
+      "en": "Direct 6NT after Stayman 2♥ (18-19 HCP without fit)",
+      "fr": "6SA direct après Stayman 2♥ (18-19 H sans fit)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder sluit af op 6SA met 18-19 HCP evenwichtig zonder 4-kaart ♥-fit na Stayman 2♥",
+      "en": "Responder bids 6NT directly with 18-19 HCP balanced without 4-card ♥ fit after Stayman 2♥",
+      "fr": "Le répondant conclut à 6SA avec 18-19 H régulier sans fit ♥ 4e après Stayman 2♥"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2s-6sa-slem",
+    "naam": {
+      "nl": "Direct 6SA na Stayman 2♠ (18-19 HCP zonder fit)",
+      "en": "Direct 6NT after Stayman 2♠ (18-19 HCP without fit)",
+      "fr": "6SA direct après Stayman 2♠ (18-19 H sans fit)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder sluit af op 6SA met 18-19 HCP evenwichtig zonder 4-kaart ♠-fit na Stayman 2♠",
+      "en": "Responder bids 6NT directly with 18-19 HCP balanced without 4-card ♠ fit after Stayman 2♠",
+      "fr": "Le répondant conclut à 6SA avec 18-19 H régulier sans fit ♠ 4e après Stayman 2♠"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

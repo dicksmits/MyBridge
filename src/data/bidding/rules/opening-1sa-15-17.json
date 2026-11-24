@@ -24,17 +24,121 @@
   },
   {
     "id": "antw-1sa-3sa-manche",
-    "naam": "3SA na 1SA (Manche)",
-    "beschrijving": "Direct naar 3SA met evenwichtige hand (10-15 HCP)",
+    "naam": {
+      "nl": "3SA na 1SA (Manche, incl. 5422)",
+      "en": "3NT after 1NT (Game, incl. 5422)",
+      "fr": "3SA après 1SA (Manche, y compris 5422)"
+    },
+    "beschrijving": {
+      "nl": "Direct naar 3SA met evenwichtige of semi-gebalanceerde hand (4333, 4432, 5332, 5422) en 10-15 HCP",
+      "en": "Direct 3NT with balanced or semi-balanced hand (4333, 4432, 5332, 5422) and 10-15 HCP",
+      "fr": "3SA direct avec main régulière ou semi-régulière (4333, 4432, 5332, 5422) et 10-15 H"
+    },
     "familieId": "opening-1sa-15-17",
     "biedFase": "antwoord",
     "prioriteit": 70,
     "condities": {
       "hcp": { "min": 10, "max": 15 },
-      "verdeling": ["4333", "4432", "5332"],
+      "verdeling": ["4333", "4432", "5332", "5422"],
       "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
     },
     "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-6sa-slem",
+    "naam": {
+      "nl": "Direct 6SA na 1SA (18-19 HCP evenwichtig)",
+      "en": "Direct 6NT after 1NT (18-19 HCP balanced)",
+      "fr": "6SA direct après 1SA (18-19 H régulier)"
+    },
+    "beschrijving": {
+      "nl": "Direct klein slem 6SA na partners 1SA met 18-19 HCP evenwichtig zonder 4-kaart hoog",
+      "en": "Direct small slam 6NT over partner's 1NT with 18-19 HCP balanced and no 4-card major",
+      "fr": "Petit chelem direct 6SA sur 1SA du partenaire avec 18-19 H régulier sans majeure 4e"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-5sa-groot-slem",
+    "naam": {
+      "nl": "Direct 5SA na 1SA (20-21 HCP evenwichtig, groot-slempoging)",
+      "en": "Direct 5NT after 1NT (20-21 HCP balanced, grand slam try)",
+      "fr": "5SA direct après 1SA (20-21 H régulier, essai de grand chelem)"
+    },
+    "beschrijving": {
+      "nl": "Direct 5SA (groot-slempoging, forcing naar 6SA) met 20-21 HCP evenwichtig zonder 4-kaart hoog",
+      "en": "Direct 5NT (grand slam try, forcing to 6NT) with 20-21 HCP balanced and no 4-card major",
+      "fr": "5SA direct (essai de grand chelem, forcing à 6SA) avec 20-21 H régulier sans majeure 4e"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "slem",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 20, "max": 21 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "5SA",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-1sa-na-5sa-7sa",
+    "naam": {
+      "nl": "Openaar 7SA na kwantitatieve 5SA (17 HCP)",
+      "en": "Opener 7NT after quantitative 5NT (17 HCP)",
+      "fr": "Ouvreur 7SA après 5SA quantitatif (17 H)"
+    },
+    "beschrijving": {
+      "nl": "Openaar accepteert groot-slempoging 5SA naar 7SA met maximum (17 HCP)",
+      "en": "Opener accepts grand slam try 5NT to 7NT with a maximum (17 HCP)",
+      "fr": "L'ouvreur accepte l'essai de grand chelem 5SA vers 7SA avec le maximum (17 H)"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 17, "max": 18 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-5SA(-PAS)?$"
+    },
+    "bod": "7SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-1sa-na-5sa-6sa",
+    "naam": {
+      "nl": "Openaar 6SA na kwantitatieve 5SA (15-16 HCP)",
+      "en": "Opener 6NT after quantitative 5NT (15-16 HCP)",
+      "fr": "Ouvreur 6SA après 5SA quantitatif (15-16 H)"
+    },
+    "beschrijving": {
+      "nl": "Openaar sluit af op 6SA na groot-slempoging 5SA met minimum of midden (15-16 HCP)",
+      "en": "Opener signs off in 6NT after grand slam try 5NT with minimum or medium (15-16 HCP)",
+      "fr": "L'ouvreur s'arrête à 6SA après 5SA avec un jeu minimum ou moyen (15-16 H)"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 15, "max": 16 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-5SA(-PAS)?$"
+    },
+    "bod": "6SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

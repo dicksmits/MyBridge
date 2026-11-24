@@ -18,14 +18,22 @@
   },
   {
     "id": "antw-1sa-12-14-3sa-manche",
-    "naam": "3SA na zwakke 1SA (Manche)",
-    "beschrijving": "Direct naar 3SA na zwakke 1SA (13-15 HCP evenwichtig)",
+    "naam": {
+      "nl": "3SA na zwakke 1SA (Manche, incl. 5422)",
+      "en": "3NT after weak 1NT (Game, incl. 5422)",
+      "fr": "3SA après 1SA faible (Manche, y compris 5422)"
+    },
+    "beschrijving": {
+      "nl": "Direct naar 3SA na zwakke 1SA (13-15 HCP evenwichtig of 5422)",
+      "en": "Direct 3NT after weak 1NT (13-15 HCP balanced or 5422)",
+      "fr": "3SA direct après 1SA faible (13-15 H régulier ou 5422)"
+    },
     "familieId": "opening-1sa-12-14",
     "biedFase": "antwoord",
     "prioriteit": 70,
     "condities": {
       "hcp": { "min": 13, "max": 15 },
-      "verdeling": ["4333", "4432", "5332"],
+      "verdeling": ["4333", "4432", "5332", "5422"],
       "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
     },
     "bod": "3SA",

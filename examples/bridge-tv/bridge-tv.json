@@ -2425,6 +2425,76 @@
       "standaardActief": true
     },
     {
+      "id": "btv-rebid-1d-1sa-2sa",
+      "naam": {
+        "nl": "Bridge TV 2SA na 1♦ – 1SA (18–19 HCP evenwichtig)",
+        "en": "Bridge TV 2NT after 1♦ – 1NT (18–19 HCP balanced)",
+        "fr": "Bridge TV 2SA après 1♦ – 1SA (18–19 H régulier)"
+      },
+      "beschrijving": {
+        "nl": "Openaar biedt inviterend 2SA met 18–19 HCP evenwichtig (4333, 4432, 5332) na 1♦ – 1SA",
+        "en": "Opener invites with 2NT holding 18–19 HCP balanced (4333, 4432, 5332) after 1♦ – 1NT",
+        "fr": "L'ouvreur invite à 2SA avec 18–19 H régulier (4333, 4432, 5332) après 1♦ – 1SA"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 18, "max": 19 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1SA(-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-antw-na-1d-1sa-2sa-3sa",
+      "naam": {
+        "nl": "Bridge TV 3SA na 1♦ – 1SA – 2SA (8–10 HCP)",
+        "en": "Bridge TV 3NT after 1♦ – 1NT – 2NT (8–10 HCP)",
+        "fr": "Bridge TV 3SA après 1♦ – 1SA – 2SA (8–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Antwoorder accepteert openaars 2SA-invite naar 3SA met 8–10 HCP na 1♦ – 1SA – 2SA",
+        "en": "Responder accepts opener's 2NT invite to 3NT with 8–10 HCP after 1♦ – 1NT – 2NT",
+        "fr": "Le répondant accepte l'invitation à 2SA vers 3SA avec 8–10 H après 1♦ – 1SA – 2SA"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 11 },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1SA-(PAS-)?2SA(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-antw-na-1d-1sa-2sa-pas",
+      "naam": {
+        "nl": "Bridge TV Pas na 1♦ – 1SA – 2SA (5–7 HCP)",
+        "en": "Bridge TV Pass after 1♦ – 1NT – 2NT (5–7 HCP)",
+        "fr": "Bridge TV Passe après 1♦ – 1SA – 2SA (5–7 H)"
+      },
+      "beschrijving": {
+        "nl": "Antwoorder past op 2SA met ondergrens (5–7 HCP) na 1♦ – 1SA – 2SA",
+        "en": "Responder passes 2NT with a minimum (5–7 HCP) after 1♦ – 1NT – 2NT",
+        "fr": "Le répondant passe sur 2SA avec un jeu minimum (5–7 H) après 1♦ – 1SA – 2SA"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 5, "max": 7 },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1SA-(PAS-)?2SA(-PAS)?$"
+      },
+      "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
       "id": "btv-antw-na-1hs-1sa-2x-2sa",
       "naam": "Bridge TV Antwoorder 2SA invite na 1♥/1♠ – 1SA – kleur",
       "beschrijving": "Na openaars kleurherbieding op semi-forcing 1SA inviteert antwoorder met 10–11 HCP naar 2SA",
@@ -5701,6 +5771,53 @@
       "standaardActief": true
     },
     {
+      "id": "btv-zw2-resp-na-min-3sa",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 3SA na Zwakke 2 – 2SA – Minimum (19+ HCP)",
+        "en": "Bridge TV Responder 3NT after Weak Two – 2NT – Minimum (19+ HCP)",
+        "fr": "Bridge TV Répondant 3SA après 2 faible – 2SA – Minimum (19+ H)"
+      },
+      "beschrijving": {
+        "nl": "Na openaars minimumherbieding op 2SA vraagt antwoorder met 19+ HCP en stoppers in ♥ en ♠ alsnog 3SA uit",
+        "en": "After opener's minimum rebid to 2NT, responder bids 3NT with 19+ HCP and stoppers in ♥ and ♠",
+        "fr": "Après la redemande minimale de l'ouvreur sur 2SA, le répondant conclut à 3SA avec 19+ H et des arrêts à ♥ et ♠"
+      },
+      "familieId": "btv-preempts-gambling",
+      "biedFase": "herbieding",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 19, "max": 37 },
+        "stopperInKleur": { "harten": true, "schoppen": true },
+        "biedverloopPatroon": "^(PAS-)*((2R|2D)(-PAS)?-2SA(-PAS)?-(3R|3D)|2H(-PAS)?-2SA(-PAS)?-3H|2S(-PAS)?-2SA(-PAS)?-3S)(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-resp-na-min-pas",
+      "naam": {
+        "nl": "Bridge TV Antwoorder Pas na Zwakke 2 – 2SA – Minimum (15–18 HCP)",
+        "en": "Bridge TV Responder Pass after Weak Two – 2NT – Minimum (15–18 HCP)",
+        "fr": "Bridge TV Répondant Passe après 2 faible – 2SA – Minimum (15–18 H)"
+      },
+      "beschrijving": {
+        "nl": "Na openaars minimumherbieding op 2SA past antwoorder met 15–18 HCP op deelscoreniveau",
+        "en": "After opener's minimum rebid to 2NT, responder passes with 15–18 HCP at partscore level",
+        "fr": "Après la redemande minimale sur 2SA, le répondant passe avec 15–18 H au palier de partielle"
+      },
+      "familieId": "btv-preempts-gambling",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 15, "max": 18 },
+        "biedverloopPatroon": "^(PAS-)*((2R|2D)(-PAS)?-2SA(-PAS)?-(3R|3D)|2H(-PAS)?-2SA(-PAS)?-3H|2S(-PAS)?-2SA(-PAS)?-3S)(-PAS)?$"
+      },
+      "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
       "id": "btv-preempt-resp-4sa-na-3",
       "naam": "Bridge TV 4SA na 3-opening",
       "beschrijving": "4SA (alert): slemvraag met 18+ HCP en 2+ Azen na 3-preëmpt",
@@ -5941,15 +6058,23 @@
     },
     {
       "id": "btv-slem-kwant-4sa-na-3sa",
-      "naam": "Bridge TV Kwantitatief 4SA na 3SA",
-      "beschrijving": "4SA na 3SA (zonder vastgestelde kleurfit) is altijd kwantitatief (12–17 HCP evenwichtig met sleminteresse)",
+      "naam": {
+        "nl": "Bridge TV Kwantitatief 4SA na 3SA",
+        "en": "Bridge TV Quantitative 4NT after 3NT",
+        "fr": "Bridge TV 4SA quantitatif après 3SA"
+      },
+      "beschrijving": {
+        "nl": "4SA na 3SA (na 1-kleuropening zonder vastgestelde kleurfit) is kwantitatief (12–17 HCP evenwichtig met sleminteresse)",
+        "en": "4NT after 3NT (following a 1-suit opening without agreed fit) is quantitative (12–17 HCP balanced with slam interest)",
+        "fr": "4SA après 3SA (après ouverture d'une couleur sans fit établi) est quantitatif (12–17 H régulier avec intérêt de chelem)"
+      },
       "familieId": "btv-slem",
       "biedFase": "slem",
       "prioriteit": 97,
       "condities": {
         "hcp": { "min": 12, "max": 17 },
         "verdeling": ["4333", "4432", "5332"],
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S|1SA|2SA)(-PAS|-[123][CRDHS]|-[12]SA)*-3SA(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS|-[123][CRDHS]|-[12]SA)*-3SA(-PAS)?$"
       },
       "bod": "4SA",
       "alert": false,
@@ -7250,13 +7375,21 @@
     },
     {
       "id": "btv-landy-x-eigen-1sa",
-      "naam": "Bridge TV Landy Doublet (X) na 1SA (eigen 1SA-hand)",
-      "beschrijving": "Landy X tegen vijandelijke 1SA: toont eigen sterke 1SA-hand (15+ HCP); hierna system-on (Stayman & Jacoby)",
+      "naam": {
+        "nl": "Bridge TV Landy Doublet (X) na 1SA (16+ HCP)",
+        "en": "Bridge TV Landy Double (X) over 1NT (16+ HCP)",
+        "fr": "Bridge TV Contre Landy (X) sur 1SA (16+ H)"
+      },
+      "beschrijving": {
+        "nl": "Landy X tegen vijandelijke 1SA: toont sterke eigen 1SA-hand (16+ HCP); hierna system-on (Stayman & Jacoby)",
+        "en": "Landy X against opponents' 1NT: shows strong own 1NT hand (16+ HCP); system-on afterwards (Stayman & Jacoby)",
+        "fr": "Contre Landy X contre 1SA adverse : montre une forte main de 1SA (16+ H) ; système actif ensuite (Stayman & Texas)"
+      },
       "familieId": "btv-verdediging-competitief",
       "biedFase": "volgbod",
       "prioriteit": 95,
       "condities": {
-        "hcp": { "min": 15, "max": 37 },
+        "hcp": { "min": 16, "max": 37 },
         "nietInFase": ["eerste_antwoord"],
         "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
       },
@@ -7306,16 +7439,35 @@
     },
     {
       "id": "btv-landy-2d-echt",
-      "naam": "Bridge TV Landy 2♦ na 1SA (echt éénkleurenspel)",
-      "beschrijving": "Natuurlijk éénkleurenspel 2♦ tegen 1SA (6+ ♦)",
+      "naam": {
+        "nl": "Bridge TV Landy 2♦ na 1SA (echt éénkleurenspel)",
+        "en": "Bridge TV Landy 2♦ over 1NT (natural one-suiter)",
+        "fr": "Bridge TV Landy 2♦ sur 1SA (unicolore naturel)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijk éénkleurenspel 2♦ tegen 1SA (6+ ♦; NV 8–14 HCP met honneur, kwetsbaar 10–14 HCP met 2+ honneurs)",
+        "en": "Natural 2♦ one-suiter over 1NT (6+ ♦; NV 8–14 HCP with honor, vulnerable 10–14 HCP with 2+ honors)",
+        "fr": "Unicolore naturel à 2♦ sur 1SA (6+ ♦ ; NV 8–14 H avec honneur, vulnérable 10–14 H avec 2+ honneurs)"
+      },
       "familieId": "btv-verdediging-competitief",
       "biedFase": "volgbod",
       "prioriteit": 92,
       "condities": {
-        "hcp": { "min": 6, "max": 14 },
         "kleurLengte": { "ruiten": { "min": 6 } },
         "nietInFase": ["eerste_antwoord"],
-        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+        "anyOf": [
+          {
+            "kwetsbaarheid": ["geen", "zij"],
+            "hcp": { "min": 8, "max": 14 },
+            "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } }
+          },
+          {
+            "kwetsbaarheid": ["allen", "wij"],
+            "hcp": { "min": 10, "max": 14 },
+            "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } }
+          }
+        ]
       },
       "bod": "2D",
       "alert": false,
@@ -7324,16 +7476,35 @@
     },
     {
       "id": "btv-landy-2h-echt",
-      "naam": "Bridge TV Landy 2♥ na 1SA (echt éénkleurenspel)",
-      "beschrijving": "Natuurlijk éénkleurenspel 2♥ tegen 1SA (6+ ♥)",
+      "naam": {
+        "nl": "Bridge TV Landy 2♥ na 1SA (echt éénkleurenspel)",
+        "en": "Bridge TV Landy 2♥ over 1NT (natural one-suiter)",
+        "fr": "Bridge TV Landy 2♥ sur 1SA (unicolore naturel)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijk éénkleurenspel 2♥ tegen 1SA (6+ ♥; NV 8–14 HCP met honneur, kwetsbaar 10–14 HCP met 2+ honneurs)",
+        "en": "Natural 2♥ one-suiter over 1NT (6+ ♥; NV 8–14 HCP with honor, vulnerable 10–14 HCP with 2+ honors)",
+        "fr": "Unicolore naturel à 2♥ sur 1SA (6+ ♥ ; NV 8–14 H avec honneur, vulnérable 10–14 H avec 2+ honneurs)"
+      },
       "familieId": "btv-verdediging-competitief",
       "biedFase": "volgbod",
       "prioriteit": 92,
       "condities": {
-        "hcp": { "min": 6, "max": 14 },
         "kleurLengte": { "harten": { "min": 6 } },
         "nietInFase": ["eerste_antwoord"],
-        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+        "anyOf": [
+          {
+            "kwetsbaarheid": ["geen", "zij"],
+            "hcp": { "min": 8, "max": 14 },
+            "honourKwaliteit": { "harten": { "minHonneurs": 1 } }
+          },
+          {
+            "kwetsbaarheid": ["allen", "wij"],
+            "hcp": { "min": 10, "max": 14 },
+            "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+          }
+        ]
       },
       "bod": "2H",
       "alert": false,
@@ -7342,16 +7513,35 @@
     },
     {
       "id": "btv-landy-2s-echt",
-      "naam": "Bridge TV Landy 2♠ na 1SA (echt éénkleurenspel)",
-      "beschrijving": "Natuurlijk éénkleurenspel 2♠ tegen 1SA (6+ ♠)",
+      "naam": {
+        "nl": "Bridge TV Landy 2♠ na 1SA (echt éénkleurenspel)",
+        "en": "Bridge TV Landy 2♠ over 1NT (natural one-suiter)",
+        "fr": "Bridge TV Landy 2♠ sur 1SA (unicolore naturel)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijk éénkleurenspel 2♠ tegen 1SA (6+ ♠; NV 8–14 HCP met honneur, kwetsbaar 10–14 HCP met 2+ honneurs)",
+        "en": "Natural 2♠ one-suiter over 1NT (6+ ♠; NV 8–14 HCP with honor, vulnerable 10–14 HCP with 2+ honors)",
+        "fr": "Unicolore naturel à 2♠ sur 1SA (6+ ♠ ; NV 8–14 H avec honneur, vulnérable 10–14 H avec 2+ honneurs)"
+      },
       "familieId": "btv-verdediging-competitief",
       "biedFase": "volgbod",
       "prioriteit": 92,
       "condities": {
-        "hcp": { "min": 6, "max": 14 },
         "kleurLengte": { "schoppen": { "min": 6 } },
         "nietInFase": ["eerste_antwoord"],
-        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+        "anyOf": [
+          {
+            "kwetsbaarheid": ["geen", "zij"],
+            "hcp": { "min": 8, "max": 14 },
+            "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } }
+          },
+          {
+            "kwetsbaarheid": ["allen", "wij"],
+            "hcp": { "min": 10, "max": 14 },
+            "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } }
+          }
+        ]
       },
       "bod": "2S",
       "alert": false,

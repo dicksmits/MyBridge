@@ -241,5 +241,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 221 | Dynamische Responsieve Schaling — Tablet (Landscape/Portrait) & Smartphone Landscape (NL / EN / FR) | ui | 4 | – |
 | 222 | Bied-Benchmark Runner & Nulmeting (test/fixtures/bidding-benchmark-100.json) | bidding-ai | 4 | – |
 | 223 | Bied-engine Upgrade — Forcing-vangnet, Sterke 2♣-rebids, 2-Kleurenspellen & Slemonderzoek | bidding-ai | 27 | – |
+| 224 | Bied-engine Upgrade — 1SA / 2SA Biedlijn, Stayman/Jacoby-vervolg & Realistisch Tussenbieden op 1SA | bidding-ai | 10 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -1,13 +1,21 @@
 [
   {
     "id": "strafdoublet-1sa-x",
-    "naam": "Strafdoublet (X) tegen 1SA",
-    "beschrijving": "Natuurlijk strafdoublet tegen vijandelijke 1SA-opening vanaf 15+ HCP",
+    "naam": {
+      "nl": "Strafdoublet (X) tegen 1SA (16+ HCP)",
+      "en": "Penalty Double (X) over 1NT (16+ HCP)",
+      "fr": "Contre punitif (X) sur 1SA (16+ H)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk strafdoublet tegen vijandelijke 1SA-opening vanaf 16+ HCP",
+      "en": "Natural penalty double against opponents' 1NT opening from 16+ HCP",
+      "fr": "Contre punitif naturel contre l'ouverture adverse de 1SA à partir de 16+ H"
+    },
     "familieId": "strafdoublet-1sa",
     "biedFase": "volgbod",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 15, "max": 37 },
+      "hcp": { "min": 16, "max": 37 },
       "nietInFase": ["eerste_antwoord"],
       "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
     },
@@ -17,17 +25,51 @@
   },
   {
     "id": "strafdoublet-1sa-2s",
-    "naam": "Natuurlijk 2♠ volgbod na 1SA",
-    "beschrijving": "Natuurlijk kleurvolgbod 2♠ na vijandelijke 1SA (8-14 HCP, 5+ ♠ met honneur)",
+    "naam": {
+      "nl": "Natuurlijk 2♠ volgbod na 1SA (6+ ♠ of 5-5)",
+      "en": "Natural 2♠ Overcall over 1NT (6+ ♠ or 5-5)",
+      "fr": "Intervention naturelle 2♠ sur 1SA (6+ ♠ ou 5-5)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk kleurvolgbod 2♠ na vijandelijke 1SA: 10-15 HCP, 6+ ♠ of 5-5 met 2+ honneurs (kwetsbaar 2+ honneurs vereist)",
+      "en": "Natural 2♠ overcall over 1NT: 10-15 HCP, 6+ ♠ or 5-5 with 2+ honors (vulnerable requires 2+ honors)",
+      "fr": "Intervention naturelle à 2♠ sur 1SA : 10-15 H, 6+ ♠ ou bicolore 5-5 avec 2+ honneurs (2+ honneurs requis vulnérable)"
+    },
     "familieId": "strafdoublet-1sa",
     "biedFase": "volgbod",
     "prioriteit": 87,
     "condities": {
-      "hcp": { "min": 8, "max": 14 },
-      "kleurLengte": { "schoppen": { "min": 5 } },
-      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "hcp": { "min": 10, "max": 15 },
       "nietInFase": ["eerste_antwoord"],
-      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 6 } } },
+            {
+              "kleurLengte": { "schoppen": { "min": 5 } },
+              "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+              "anyOf": [
+                { "kleurLengte": { "harten": { "min": 5 } } },
+                { "kleurLengte": { "ruiten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kwetsbaarheid": ["geen", "zij"],
+              "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } }
+            },
+            {
+              "kwetsbaarheid": ["allen", "wij"],
+              "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } }
+            }
+          ]
+        }
+      ]
     },
     "bod": "2S",
     "forcingStatus": "non-forcing",
@@ -35,17 +77,51 @@
   },
   {
     "id": "strafdoublet-1sa-2h",
-    "naam": "Natuurlijk 2♥ volgbod na 1SA",
-    "beschrijving": "Natuurlijk kleurvolgbod 2♥ na vijandelijke 1SA (8-14 HCP, 5+ ♥ met honneur)",
+    "naam": {
+      "nl": "Natuurlijk 2♥ volgbod na 1SA (6+ ♥ of 5-5)",
+      "en": "Natural 2♥ Overcall over 1NT (6+ ♥ or 5-5)",
+      "fr": "Intervention naturelle 2♥ sur 1SA (6+ ♥ ou 5-5)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk kleurvolgbod 2♥ na vijandelijke 1SA: 10-15 HCP, 6+ ♥ of 5-5 met 2+ honneurs (kwetsbaar 2+ honneurs vereist)",
+      "en": "Natural 2♥ overcall over 1NT: 10-15 HCP, 6+ ♥ or 5-5 with 2+ honors (vulnerable requires 2+ honors)",
+      "fr": "Intervention naturelle à 2♥ sur 1SA : 10-15 H, 6+ ♥ ou bicolore 5-5 avec 2+ honneurs (2+ honneurs requis vulnérable)"
+    },
     "familieId": "strafdoublet-1sa",
     "biedFase": "volgbod",
     "prioriteit": 86,
     "condities": {
-      "hcp": { "min": 8, "max": 14 },
-      "kleurLengte": { "harten": { "min": 5 } },
-      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "hcp": { "min": 10, "max": 15 },
       "nietInFase": ["eerste_antwoord"],
-      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "harten": { "min": 6 } } },
+            {
+              "kleurLengte": { "harten": { "min": 5 } },
+              "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+              "anyOf": [
+                { "kleurLengte": { "schoppen": { "min": 5 } } },
+                { "kleurLengte": { "ruiten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kwetsbaarheid": ["geen", "zij"],
+              "honourKwaliteit": { "harten": { "minHonneurs": 1 } }
+            },
+            {
+              "kwetsbaarheid": ["allen", "wij"],
+              "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+            }
+          ]
+        }
+      ]
     },
     "bod": "2H",
     "forcingStatus": "non-forcing",
@@ -53,17 +129,51 @@
   },
   {
     "id": "strafdoublet-1sa-2d",
-    "naam": "Natuurlijk 2♦ volgbod na 1SA",
-    "beschrijving": "Natuurlijk kleurvolgbod 2♦ na vijandelijke 1SA (8-14 HCP, 5+ ♦ met honneur)",
+    "naam": {
+      "nl": "Natuurlijk 2♦ volgbod na 1SA (6+ ♦ of 5-5)",
+      "en": "Natural 2♦ Overcall over 1NT (6+ ♦ or 5-5)",
+      "fr": "Intervention naturelle 2♦ sur 1SA (6+ ♦ ou 5-5)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk kleurvolgbod 2♦ na vijandelijke 1SA: 10-15 HCP, 6+ ♦ of 5-5 met 2+ honneurs (kwetsbaar 2+ honneurs vereist)",
+      "en": "Natural 2♦ overcall over 1NT: 10-15 HCP, 6+ ♦ or 5-5 with 2+ honors (vulnerable requires 2+ honors)",
+      "fr": "Intervention naturelle à 2♦ sur 1SA : 10-15 H, 6+ ♦ ou bicolore 5-5 avec 2+ honneurs (2+ honneurs requis vulnérable)"
+    },
     "familieId": "strafdoublet-1sa",
     "biedFase": "volgbod",
     "prioriteit": 85,
     "condities": {
-      "hcp": { "min": 8, "max": 14 },
-      "kleurLengte": { "ruiten": { "min": 5 } },
-      "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+      "hcp": { "min": 10, "max": 15 },
       "nietInFase": ["eerste_antwoord"],
-      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "ruiten": { "min": 6 } } },
+            {
+              "kleurLengte": { "ruiten": { "min": 5 } },
+              "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+              "anyOf": [
+                { "kleurLengte": { "schoppen": { "min": 5 } } },
+                { "kleurLengte": { "harten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kwetsbaarheid": ["geen", "zij"],
+              "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } }
+            },
+            {
+              "kwetsbaarheid": ["allen", "wij"],
+              "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } }
+            }
+          ]
+        }
+      ]
     },
     "bod": "2D",
     "forcingStatus": "non-forcing",
@@ -71,17 +181,51 @@
   },
   {
     "id": "strafdoublet-1sa-2c",
-    "naam": "Natuurlijk 2♣ volgbod na 1SA",
-    "beschrijving": "Natuurlijk kleurvolgbod 2♣ na vijandelijke 1SA (8-14 HCP, 5+ ♣ met honneur)",
+    "naam": {
+      "nl": "Natuurlijk 2♣ volgbod na 1SA (6+ ♣ of 5-5)",
+      "en": "Natural 2♣ Overcall over 1NT (6+ ♣ or 5-5)",
+      "fr": "Intervention naturelle 2♣ sur 1SA (6+ ♣ ou 5-5)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk kleurvolgbod 2♣ na vijandelijke 1SA: 10-15 HCP, 6+ ♣ of 5-5 met 2+ honneurs (kwetsbaar 2+ honneurs vereist)",
+      "en": "Natural 2♣ overcall over 1NT: 10-15 HCP, 6+ ♣ or 5-5 with 2+ honors (vulnerable requires 2+ honors)",
+      "fr": "Intervention naturelle à 2♣ sur 1SA : 10-15 H, 6+ ♣ ou bicolore 5-5 avec 2+ honneurs (2+ honneurs requis vulnérable)"
+    },
     "familieId": "strafdoublet-1sa",
     "biedFase": "volgbod",
     "prioriteit": 84,
     "condities": {
-      "hcp": { "min": 8, "max": 14 },
-      "kleurLengte": { "klaveren": { "min": 5 } },
-      "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+      "hcp": { "min": 10, "max": 15 },
       "nietInFase": ["eerste_antwoord"],
-      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "klaveren": { "min": 6 } } },
+            {
+              "kleurLengte": { "klaveren": { "min": 5 } },
+              "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+              "anyOf": [
+                { "kleurLengte": { "schoppen": { "min": 5 } } },
+                { "kleurLengte": { "harten": { "min": 5 } } },
+                { "kleurLengte": { "ruiten": { "min": 5 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kwetsbaarheid": ["geen", "zij"],
+              "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } }
+            },
+            {
+              "kwetsbaarheid": ["allen", "wij"],
+              "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } }
+            }
+          ]
+        }
+      ]
     },
     "bod": "2C",
     "forcingStatus": "non-forcing",

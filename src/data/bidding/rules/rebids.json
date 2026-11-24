@@ -2100,5 +2100,99 @@
     "alert": true,
     "forcingStatus": "forcing-1-ronde",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-sprong-3c",
+    "naam": {
+      "nl": "Opener sprongherbieding 3♣ (16-18 HCP, 6+ ♣)",
+      "en": "Opener Jump Rebid 3♣ (16-18 HCP, 6+ ♣)",
+      "fr": "Ouvreur redemande à saut 3♣ (16-18 H, 6+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Openaar springt naar 3♣ met 16-18 HCP en een zelfstandige 6+ kaart klaveren zonder 4-kaart steun voor partner",
+      "en": "Opener jumps to 3♣ with 16-18 HCP and a 6+ card club suit without 4-card support for partner",
+      "fr": "L'ouvreur saute à 3♣ avec 16-18 H et 6+ trèfles sans soutien de 4 cartes"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D|1H|1S)(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-sprong-3d",
+    "naam": {
+      "nl": "Opener sprongherbieding 3♦ (16-18 HCP, 6+ ♦)",
+      "en": "Opener Jump Rebid 3♦ (16-18 HCP, 6+ ♦)",
+      "fr": "Ouvreur redemande à saut 3♦ (16-18 H, 6+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Openaar springt naar 3♦ met 16-18 HCP en een zelfstandige 6+ kaart ruiten zonder 4-kaart steun voor partner",
+      "en": "Opener jumps to 3♦ with 16-18 HCP and a 6+ card diamond suit without 4-card support for partner",
+      "fr": "L'ouvreur saute à 3♦ avec 16-18 H et 6+ carreaux sans soutien de 4 cartes"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3sa-na-1x-1sa-2sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na 1x – 1SA – 2SA (8-11 HCP)",
+      "en": "Responder 3NT after 1x – 1NT – 2NT (8-11 HCP)",
+      "fr": "Répondant 3SA après 1x – 1SA – 2SA (8-11 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 18-19 HCP invite 2SA op een 1SA-antwoord gaat antwoorder met 8-11 HCP naar manche 3SA",
+      "en": "After opener's 18-19 HCP 2NT invite over a 1NT response, responder accepts to 3NT with 8-11 HCP",
+      "fr": "Après l'invitation à 2SA (18-19 H) de l'ouvreur sur 1SA, le répondant conclut à 3SA avec 8-11 H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-pas-na-1x-1sa-2sa",
+    "naam": {
+      "nl": "Antwoorder Pas na 1x – 1SA – 2SA (5-7 HCP)",
+      "en": "Responder Pass after 1x – 1NT – 2NT (5-7 HCP)",
+      "fr": "Répondant Passe après 1x – 1SA – 2SA (5-7 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2SA-invite op 1SA past antwoorder met minimum (5-7 HCP)",
+      "en": "After opener's 2NT invite over 1NT, responder passes with a minimum (5-7 HCP)",
+      "fr": "Après l'invitation à 2SA sur 1SA, le répondant passe avec un jeu minimum (5-7 H)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 5, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
