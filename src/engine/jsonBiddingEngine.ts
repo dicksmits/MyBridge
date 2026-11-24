@@ -221,12 +221,60 @@ export function controleerPerspectiefRollen(
     if (openerRol !== 'partner') return false;
   }
 
-  // 2c. Gerber 4♣ en Kwantitatieve 4SA gelden alleen op partner/eigen SA-opening, nooit na vijandelijk volgbod
+  // 2c. Lightner Doublet (verdediging tegen vijandelijk 6/7-slem)
+  if (regel.familieId === 'lightner-doublet') {
+    let laatsteNietPasIdx = -1;
+    for (let i = verloop.length - 1; i >= 0; i--) {
+      if (verloop[i].type !== 'pas') {
+        laatsteNietPasIdx = i;
+        break;
+      }
+    }
+    if (laatsteNietPasIdx === -1) return false;
+    const laatsteRol = bepaalBiederRol(verloop, laatsteNietPasIdx, context.speler);
+    return laatsteRol === 'lho' || laatsteRol === 'rho' || laatsteRol === 'onbekend';
+  }
+
+  // 2d. Slemconventies (RKCB, Klassiek Blackwood, Avarelli, Gerber, Kwantitatief 4SA, BTV-slem):
+  //     gelden nooit op een bod van de tegenstander; het laatste niet-pas bod moet van partner zijn
+  //     en een eventueel 4SA/5SA-bod moet door ons eigen paar ('eigen' of 'partner') zijn gedaan.
   if (
-    (regel.familieId === 'gerber' || regel.familieId === 'kwantitatief-4sa') &&
-    isTegenstanderOpening
+    regel.familieId === 'gerber' ||
+    regel.familieId === 'kwantitatief-4sa' ||
+    regel.familieId === 'rkcb' ||
+    regel.familieId === 'klassiek-blackwood' ||
+    regel.familieId === 'avarelli' ||
+    regel.familieId === 'btv-slem' ||
+    regel.biedFase === 'slem'
   ) {
-    return false;
+    if (isTegenstanderOpening) return false;
+
+    const isVierSpelerVeiling = verloop.some((b) => b.type === 'pas' || Boolean(b.speler));
+    if (isVierSpelerVeiling) {
+      let laatsteNietPasIdx = -1;
+      for (let i = verloop.length - 1; i >= 0; i--) {
+        if (verloop[i].type !== 'pas') {
+          laatsteNietPasIdx = i;
+          break;
+        }
+      }
+      if (laatsteNietPasIdx !== -1) {
+        const laatsteRol = bepaalBiederRol(verloop, laatsteNietPasIdx, context.speler);
+        if (laatsteRol !== 'partner') return false;
+      }
+
+      for (let i = 0; i < verloop.length; i++) {
+        const b = verloop[i];
+        if (
+          b.type === 'bod' &&
+          (b.isSansAtout || b.kleur === 'sans_atout') &&
+          (b.niveau === 4 || b.niveau === 5)
+        ) {
+          const saRol = bepaalBiederRol(verloop, i, context.speler);
+          if (saRol !== 'partner' && saRol !== 'eigen') return false;
+        }
+      }
+    }
   }
 
   // 3. Lebensohl-regels (na tussenbod van tegenstander op onze 1SA-opening)
@@ -552,8 +600,21 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
     eigen: new Set<Kleur>(),
     ander: new Set<Kleur>(),
   };
+  const eigenNatuurlijkeKleuren: Kleur[] = [];
   let laatsteSteunEigen: Kleur | null = null;
   let laatsteSteunAnder: Kleur | null = null;
+  let heeft4saOf5sa = false;
+
+  const eersteBodIndex = verloop.findIndex((b) => b.type === 'bod');
+  const eersteBod = eersteBodIndex !== -1 ? verloop[eersteBodIndex] : undefined;
+  const isSterke2KlaverOpening =
+    eersteBod?.type === 'bod' &&
+    eersteBod.niveau === 2 &&
+    normalizeKleur(eersteBod.kleur ?? '') === Kleur.Klaveren;
+  const isSaOpening =
+    eersteBod?.type === 'bod' &&
+    (eersteBod.isSansAtout || eersteBod.kleur === 'sans_atout') &&
+    (eersteBod.niveau === 1 || eersteBod.niveau === 2);
 
   for (let i = 0; i < verloop.length; i++) {
     const b = verloop[i];
@@ -561,12 +622,61 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
 
     // Stop vóór 4SA/5SA azenvraag zodat 5♣/5♦/5♥/5♠ antwoorden nooit de troefkleur overschrijven
     if ((b.isSansAtout || b.kleur === 'sans_atout') && (b.niveau === 4 || b.niveau === 5)) {
+      heeft4saOf5sa = true;
       break;
     }
 
     if (!b.kleur || b.kleur === 'sans_atout' || b.isSansAtout) continue;
     const kleur = normalizeKleur(b.kleur);
     if (!kleur) continue;
+
+    // Sla kunstmatige 2♣-opening, 2♦-wachtbod direct na 2♣, en Stayman 3♣ na 2♣–2SA over als natuurlijke troefkleur
+    if (isSterke2KlaverOpening) {
+      if (i === eersteBodIndex) continue;
+      if (
+        b.niveau === 2 &&
+        kleur === Kleur.Ruiten &&
+        verloop.slice(eersteBodIndex + 1, i).every((x) => x.type === 'pas')
+      ) {
+        continue;
+      }
+      const voorgaandeBiedingen = verloop.slice(eersteBodIndex + 1, i).filter((x) => x.type === 'bod');
+      if (
+        b.niveau === 3 &&
+        kleur === Kleur.Klaveren &&
+        voorgaandeBiedingen.length === 1 &&
+        voorgaandeBiedingen[0].niveau === 2 &&
+        (voorgaandeBiedingen[0].isSansAtout || voorgaandeBiedingen[0].kleur === 'sans_atout')
+      ) {
+        continue;
+      }
+    }
+
+    // Sla Stayman (2♣ na 1SA, 3♣ na 2SA) en Jacoby-transferbiedingen (2♦/2♥ na 1SA, 3♦/3♥ na 2SA) over
+    if (isSaOpening && eersteBod?.niveau) {
+      const saNiv = eersteBod.niveau;
+      const isDirectAntwoordOpSa = verloop
+        .slice(eersteBodIndex + 1, i)
+        .every((x) => x.type === 'pas');
+      if (
+        isDirectAntwoordOpSa &&
+        b.niveau === saNiv + 1 &&
+        (kleur === Kleur.Klaveren || kleur === Kleur.Ruiten || kleur === Kleur.Harten)
+      ) {
+        continue;
+      }
+    }
+
+    // Cuebid na 1SA – 3♥/3♠ slempoging (bijv. 1♦–1♥–1SA–3♥–4♦): de vastgestelde ♥/♠ troef blijft staan
+    if (
+      laatsteSteunEigen &&
+      (laatsteSteunEigen === Kleur.Harten || laatsteSteunEigen === Kleur.Schoppen) &&
+      b.niveau === 4 &&
+      kleur !== laatsteSteunEigen &&
+      verloop.some((x) => x.type === 'bod' && x.niveau === 1 && (x.isSansAtout || x.kleur === 'sans_atout'))
+    ) {
+      continue;
+    }
 
     let isEigenPaar: boolean;
     if (heeftSpelers && context.speler && b.speler) {
@@ -577,6 +687,9 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
     }
 
     const bucket = isEigenPaar ? 'eigen' : 'ander';
+    if (isEigenPaar) {
+      eigenNatuurlijkeKleuren.push(kleur);
+    }
     if (gezieneKleuren[bucket].has(kleur)) {
       if (isEigenPaar) {
         laatsteSteunEigen = kleur;
@@ -588,7 +701,59 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
     }
   }
 
-  return laatsteSteunEigen ?? (heeftSpelers ? null : laatsteSteunAnder);
+  if (laatsteSteunEigen) {
+    return laatsteSteunEigen;
+  }
+
+  // Impliciete troefafspraak na 1♥/1♠ gevolgd door splinter (3♠/3SA/4♣/4♦/4♥) of Jacoby 2SA
+  if (
+    eersteBod?.type === 'bod' &&
+    eersteBod.niveau === 1 &&
+    (normalizeKleur(eersteBod.kleur ?? '') === Kleur.Harten ||
+      normalizeKleur(eersteBod.kleur ?? '') === Kleur.Schoppen)
+  ) {
+    const openMajor = normalizeKleur(eersteBod.kleur ?? '')!;
+    const volgendeBiedingen = verloop
+      .slice(eersteBodIndex + 1)
+      .filter((b) => b.type === 'bod');
+    const eersteAntwoord = volgendeBiedingen[0];
+    if (eersteAntwoord) {
+      const antwKleur = normalizeKleur(eersteAntwoord.kleur ?? '');
+      const isJacoby2sa =
+        eersteAntwoord.niveau === 2 &&
+        (eersteAntwoord.isSansAtout || eersteAntwoord.kleur === 'sans_atout');
+      const isSplinter =
+        (eersteAntwoord.niveau === 4 &&
+          (antwKleur === Kleur.Klaveren ||
+            antwKleur === Kleur.Ruiten ||
+            (openMajor === Kleur.Schoppen && antwKleur === Kleur.Harten))) ||
+        (openMajor === Kleur.Harten &&
+          eersteAntwoord.niveau === 3 &&
+          antwKleur === Kleur.Schoppen) ||
+        (openMajor === Kleur.Schoppen &&
+          eersteAntwoord.niveau === 3 &&
+          (eersteAntwoord.isSansAtout || eersteAntwoord.kleur === 'sans_atout'));
+      if (isJacoby2sa || isSplinter) {
+        return openMajor;
+      }
+    }
+  }
+
+  // Als 4SA/5SA geboden is na een natuurlijke kleur (bijv. 3♠ - 4SA, 1SA - 2♦ - 2♥ - 4SA, 2♣ - 2♦ - 2♠ - 4SA),
+  // gebruik dan de laatst geboden eigen hoge kleur (of enige eigen natuurlijke kleur) als troef.
+  if (heeft4saOf5sa && eigenNatuurlijkeKleuren.length > 0) {
+    for (let i = eigenNatuurlijkeKleuren.length - 1; i >= 0; i--) {
+      if (
+        eigenNatuurlijkeKleuren[i] === Kleur.Schoppen ||
+        eigenNatuurlijkeKleuren[i] === Kleur.Harten
+      ) {
+        return eigenNatuurlijkeKleuren[i];
+      }
+    }
+    return eigenNatuurlijkeKleuren[eigenNatuurlijkeKleuren.length - 1];
+  }
+
+  return heeftSpelers ? null : laatsteSteunAnder;
 }
 
 export interface ConditieEvaluatieResultaat {
@@ -1215,7 +1380,7 @@ function leidFaseAfUitVerloop(
   return 'herbieding';
 }
 
-function formatBiedverloop(biedverloop: Bieding[]): string {
+export function formatBiedverloop(biedverloop: Bieding[]): string {
   if (!biedverloop || biedverloop.length === 0) return '';
   return biedverloop
     .map((b) => {

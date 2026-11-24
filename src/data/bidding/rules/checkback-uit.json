@@ -7,7 +7,7 @@
     "biedFase": "herbieding",
     "prioriteit": 85,
     "condities": {
-      "hcp": { "min": 12, "max": 37 },
+      "hcp": { "min": 12, "max": 15 },
       "kleurLengte": { "harten": { "min": 6 } },
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$"
     },
@@ -23,11 +23,133 @@
     "biedFase": "herbieding",
     "prioriteit": 85,
     "condities": {
-      "hcp": { "min": 12, "max": 37 },
+      "hcp": { "min": 12, "max": 15 },
       "kleurLengte": { "schoppen": { "min": 6 } },
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$"
     },
     "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-3h-slem",
+    "naam": {
+      "nl": "Slempoging 3♥ na 1x – 1♥ – 1SA (16+ HCP, 6+ ♥)",
+      "en": "Slam Try 3♥ after 1x – 1♥ – 1NT (16+ HCP, 6+ ♥)",
+      "fr": "Essai de chelem 3♥ après 1x – 1♥ – 1SA (16+ H, 6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 16+ HCP en 6+ ♥ onderzoekt antwoorder slem met forcing 3♥ na 1SA-herbieding",
+      "en": "With 16+ HCP and 6+ ♥ responder explores slam with forcing 3♥ after 1NT rebid",
+      "fr": "Avec 16+ H et 6+ ♥, le répondant explore le chelem avec 3♥ forcing après redemande 1SA"
+    },
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-3s-slem",
+    "naam": {
+      "nl": "Slempoging 3♠ na 1x – 1♠ – 1SA (16+ HCP, 6+ ♠)",
+      "en": "Slam Try 3♠ after 1x – 1♠ – 1NT (16+ HCP, 6+ ♠)",
+      "fr": "Essai de chelem 3♠ après 1x – 1♠ – 1SA (16+ H, 6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 16+ HCP en 6+ ♠ onderzoekt antwoorder slem met forcing 3♠ na 1SA-herbieding",
+      "en": "With 16+ HCP and 6+ ♠ responder explores slam with forcing 3♠ after 1NT rebid",
+      "fr": "Avec 16+ H et 6+ ♠, le répondant explore le chelem avec 3♠ forcing après redemande 1SA"
+    },
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-opener-4d-cue-na-3h",
+    "naam": {
+      "nl": "Opener 4♦ controlebod na 1x – 1♥ – 1SA – 3♥ (3+ ♥, ♦A/H)",
+      "en": "Opener 4♦ Control Cuebid after 1x – 1♥ – 1NT – 3♥ (3+ ♥, ♦A/K)",
+      "fr": "Contrôle 4♦ de l'ouvreur après 1x – 1♥ – 1SA – 3♥ (3+ ♥, A/R♦)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ ♥ steun en een ♦-controle na slempoging 3♥ toont openaar controle 4♦",
+      "en": "With 3+ ♥ support and a ♦ control after slam-try 3♥, opener cues 4♦",
+      "fr": "Avec 3+ ♥ et un contrôle à ♦ après l'essai 3♥, l'ouvreur nomme le contrôle à 4♦"
+    },
+    "familieId": "checkback-uit",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "anyOf": [
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?3H(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-opener-4h-na-3h",
+    "naam": {
+      "nl": "Opener 4♥ na 1x – 1♥ – 1SA – 3♥ (3+ ♥ steun)",
+      "en": "Opener 4♥ after 1x – 1♥ – 1NT – 3♥ (3+ ♥ support)",
+      "fr": "Ouvreur 4♥ après 1x – 1♥ – 1SA – 3♥ (soutien 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ ♥ steun zonder ♦-controle steunt openaar naar 4♥ na slempoging 3♥",
+      "en": "With 3+ ♥ support without ♦ control opener raises to 4♥ after slam-try 3♥",
+      "fr": "Avec 3+ ♥ sans contrôle ♦, l'ouvreur soutient à 4♥ après l'essai 3♥"
+    },
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "checkback-uit-opener-3sa-na-3hs",
+    "naam": {
+      "nl": "Opener 3SA na 1x – 1♥/1♠ – 1SA – 3♥/3♠ (geen 3-kaart steun)",
+      "en": "Opener 3NT after 1x – 1♥/1♠ – 1NT – 3♥/3♠ (no 3-card support)",
+      "fr": "Ouvreur 3SA après 1x – 1♥/1♠ – 1SA – 3♥/3♠ (sans soutien 3e)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart steun na forcing 3♥/3♠ biedt openaar 3SA",
+      "en": "Without 3-card support after forcing 3♥/3♠ opener bids 3NT",
+      "fr": "Sans soutien 3e après 3♥/3♠ forcing, l'ouvreur nomme 3SA"
+    },
+    "familieId": "checkback-uit",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(3H|3S)(-PAS)?$"
+    },
+    "bod": "3SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

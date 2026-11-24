@@ -376,5 +376,99 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "major-splinter-opener-4sa-na-1h",
+    "naam": {
+      "nl": "Opener 4SA RKCB na Splinter op 1♥ (15+ HCP)",
+      "en": "Opener 4NT RKCB after Splinter on 1♥ (15+ HCP)",
+      "fr": "Ouvreur 4SA RKCB après Splinter sur 1♥ (15+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met 15+ HCP na partners splinterbod (3♠/4♣/4♦) op 1♥ vraagt openaar 4SA RKCB",
+      "en": "With 15+ HCP after partner's splinter (3♠/4♣/4♦) over 1♥ opener asks 4NT RKCB",
+      "fr": "Avec 15+ H après un splinter (3♠/4♣/4♦) sur 1♥ l'ouvreur pose le 4SA RKCB"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(3S|4C|4R|4D)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "major-splinter-opener-4h-na-1h",
+    "naam": {
+      "nl": "Opener 4♥ na Splinter op 1♥ (12–14 HCP)",
+      "en": "Opener 4♥ after Splinter on 1♥ (12–14 HCP)",
+      "fr": "Ouvreur 4♥ après Splinter sur 1♥ (12–14 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 12–14 HCP zonder verdere sleminteresse plaatst openaar het contract in 4♥ na splinter",
+      "en": "With 12–14 HCP without further slam interest opener signs off in 4♥ after a splinter",
+      "fr": "Avec 12–14 H sans intérêt de chelem l'ouvreur conclut à 4♥ après un splinter"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(3S|4C|4R|4D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "major-splinter-opener-4sa-na-1s",
+    "naam": {
+      "nl": "Opener 4SA RKCB na Splinter op 1♠ (15+ HCP)",
+      "en": "Opener 4NT RKCB after Splinter on 1♠ (15+ HCP)",
+      "fr": "Ouvreur 4SA RKCB après Splinter sur 1♠ (15+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met 15+ HCP na partners splinterbod (4♣/4♦/4♥) op 1♠ vraagt openaar 4SA RKCB",
+      "en": "With 15+ HCP after partner's splinter (4♣/4♦/4♥) over 1♠ opener asks 4NT RKCB",
+      "fr": "Avec 15+ H après un splinter (4♣/4♦/4♥) sur 1♠ l'ouvreur pose le 4SA RKCB"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(4C|4R|4D|4H)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "major-splinter-opener-4s-na-1s",
+    "naam": {
+      "nl": "Opener 4♠ na Splinter op 1♠ (12–14 HCP)",
+      "en": "Opener 4♠ after Splinter on 1♠ (12–14 HCP)",
+      "fr": "Ouvreur 4♠ après Splinter sur 1♠ (12–14 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 12–14 HCP zonder verdere sleminteresse plaatst openaar het contract in 4♠ na splinter",
+      "en": "With 12–14 HCP without further slam interest opener signs off in 4♠ after a splinter",
+      "fr": "Avec 12–14 H sans intérêt de chelem l'ouvreur conclut à 4♠ après un splinter"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(4C|4R|4D|4H)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

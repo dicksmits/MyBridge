@@ -140,6 +140,7 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
+      "hcp": { "min": 4, "max": 10 },
       "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
     },
@@ -260,6 +261,7 @@
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
+      "hcp": { "min": 4, "max": 10 },
       "kleurLengte": { "harten": { "max": 2 } },
       "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
     },
@@ -290,10 +292,128 @@
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
+      "hcp": { "min": 4, "max": 10 },
       "kleurLengte": { "schoppen": { "max": 2 } },
       "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
     },
     "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-antw-4sa-kwant",
+    "naam": {
+      "nl": "Niemeijer Antwoorder Kwantitatieve 4SA (11–12 HCP)",
+      "en": "Niemeijer Responder Quantitative 4NT (11–12 HCP)",
+      "fr": "Répondant 4SA Quantitatif après Niemeijer (11–12 H)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ Niemeijer zonder fit nodigt 4SA kwantitatief uit tot 6SA met 11–12 HCP evenwichtig",
+      "en": "After 2NT – 3♣ Niemeijer without fit, quantitative 4NT invites 6NT with 11–12 HCP balanced",
+      "fr": "Après 2SA – 3♣ Niemeijer sans fit, 4SA quantitatif invite à 6SA avec 11–12 H régulier"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 11, "max": 12 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-((3R|3D)|3H|3S|3SA|((3R|3D)-PAS-(3H|3S)-PAS-3SA))(-PAS)?$"
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-antw-6sa-slem",
+    "naam": {
+      "nl": "Niemeijer Antwoorder Direct 6SA (13+ HCP)",
+      "en": "Niemeijer Responder Direct 6NT (13+ HCP)",
+      "fr": "Répondant Direct 6SA après Niemeijer (13+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met 13+ HCP evenwichtig zonder fit na Niemeijer 3♣ biedt antwoorder direct 6SA",
+      "en": "With 13+ HCP balanced without fit after Niemeijer 3♣ responder bids 6NT directly",
+      "fr": "Avec 13+ H régulier sans fit après Niemeijer 3♣ le répondant conclut à 6SA"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-((3R|3D)|3H|3S|3SA|((3R|3D)-PAS-(3H|3S)-PAS-3SA))(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-antw-na-3d-3h3s-3sa-pas",
+    "naam": {
+      "nl": "Niemeijer Antwoorder Pas na 3♦ – 3♥/3♠ – 3SA (4–10 HCP)",
+      "en": "Niemeijer Responder Pass after 3♦ – 3♥/3♠ – 3NT (4–10 HCP)",
+      "fr": "Répondant Passe après 3♦ – 3♥/3♠ – 3SA Niemeijer (4–10 H)"
+    },
+    "beschrijving": {
+      "nl": "Zonder extra slempunten (4–10 HCP) past antwoorder op openaars 3SA-correctie",
+      "en": "Without slam values (4–10 HCP) responder passes opener's 3NT correction",
+      "fr": "Sans espoir de chelem (4–10 H) le répondant passe sur la rectification à 3SA"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 4, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-(3H|3S)-PAS-3SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-accept-4sa-6sa",
+    "naam": {
+      "nl": "Niemeijer Opener 6SA na kwantitatieve 4SA (21–22 HCP)",
+      "en": "Niemeijer Opener 6NT after quantitative 4NT (21–22 HCP)",
+      "fr": "Ouvreur 6SA sur 4SA quantitatif Niemeijer (21–22 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener accepteert de kwantitatieve 4SA-invite na Niemeijer 3♣ naar 6SA met 21–22 HCP",
+      "en": "Opener accepts quantitative 4NT after Niemeijer 3♣ to 6NT with 21–22 HCP",
+      "fr": "L'ouvreur accepte l'invitation quantitative 4SA vers 6SA avec 21–22 H"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "hcp": { "min": 21, "max": 22 },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-((3R|3D)|3H|3S|3SA|((3R|3D)-PAS-(3H|3S)-PAS-3SA))-PAS-4SA(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-opener-pas-4sa",
+    "naam": {
+      "nl": "Niemeijer Opener Pas op kwantitatieve 4SA (20 HCP)",
+      "en": "Niemeijer Opener Pass on quantitative 4NT (20 HCP)",
+      "fr": "Ouvreur Passe sur 4SA quantitatif Niemeijer (20 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener past op kwantitatieve 4SA na Niemeijer 3♣ met een minimum van 20 HCP",
+      "en": "Opener passes quantitative 4NT after Niemeijer 3♣ with a 20 HCP minimum",
+      "fr": "L'ouvreur passe sur 4SA quantitatif avec un minimum de 20 H"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "hcp": { "min": 20, "max": 20 },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-((3R|3D)|3H|3S|3SA|((3R|3D)-PAS-(3H|3S)-PAS-3SA))-PAS-4SA(-PAS)?$"
+    },
+    "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

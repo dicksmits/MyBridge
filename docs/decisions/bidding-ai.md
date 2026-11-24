@@ -639,5 +639,23 @@ Status: actief
 Bron: sessie 222
 Besluit: De nulmeting-drempelwaarde in `test/biddingBenchmark.test.ts` is ingesteld op de gemeten nulmeting (`17/90` = 18.9% voor `NBB Standaard Hoog` en `22/90` = 24.4% voor `5-kaart Hoog / 2/1`).
 Reden: borgt dat `npm test` groen blijft en voorkomt regressies terwijl de drempel in vervolgsessies stapsgewijs wordt verhoogd.
+
+### BID-S223-1
+Status: actief
+Bron: sessie 223
+Besluit: Een structureel forcing-vangnet (`forcing-vangnet-*`) vangt forcing-situaties op voordat `law-18a-pas-fallback` wordt gekozen en wordt volledig meertalig (NL/EN/FR) geregistreerd in `biddingRuleCatalog.ts`.
+Reden: voorkomt onrealistische passen op `forcing-1-ronde` en `manche-forcing` biedingen zonder tussenbod.
+
+### BID-S223-2
+Status: actief
+Bron: sessie 223
+Besluit: Generieke RKCB-vervolgpatronen (`-3H-PAS`, `-3S-PAS`, `-4C/4D-PAS`) staan in `rkcb-4sa-vraag-vervolg` op prioriteit 92 met verplicht afsluitend `-PAS` en uitsluiting van directe tegenbiedingen.
+Reden: voorkomt botsing met Bridge TV controlebiedingen (prio 93–96) en competitieve tussenbiedingen (zoals Maximaal Doublet).
+
+### BID-S223-3
+Status: actief
+Bron: sessie 223
+Besluit: `lightner-doublet` wordt in `controleerPerspectiefRollen` expliciet getoetst op een tegenstander (`lho`/`rho`) als laatste niet-pas bieder.
+Reden: Lightner Doublet heeft `biedFase: "slem"` maar richt zich altijd op vijandelijke slemcontracten.
 <!-- END GENERATED DECISIONS -->
 

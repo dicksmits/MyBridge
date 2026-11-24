@@ -240,5 +240,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 220 | Bugfix — Bieduitleg per biedsysteem (alleen tegenstanders tijdens spel) & verbergen werkelijke hand (NL / EN / FR) | ui | 4 | – |
 | 221 | Dynamische Responsieve Schaling — Tablet (Landscape/Portrait) & Smartphone Landscape (NL / EN / FR) | ui | 4 | – |
 | 222 | Bied-Benchmark Runner & Nulmeting (test/fixtures/bidding-benchmark-100.json) | bidding-ai | 4 | – |
+| 223 | Bied-engine Upgrade — Forcing-vangnet, Sterke 2♣-rebids, 2-Kleurenspellen & Slemonderzoek | bidding-ai | 27 | – |
 <!-- END GENERATED SESSIONS -->
 

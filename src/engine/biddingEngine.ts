@@ -14,9 +14,16 @@ import {
 } from '../types/bidding';
 import { Kleur as CardsKleur, type Hand } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
-import { resolveBiedTekst, type BiedSysteem } from './biddingSchema';
+import { resolveBiedTekst, type BiedFamilie, type BiedSysteem } from './biddingSchema';
 import { checkBiedLegaliteit } from './bidding';
-import { bepaalBiedingMetJSON } from './jsonBiddingEngine';
+import {
+  bepaalBiederRol,
+  bepaalBiedingMetJSON,
+  formatBiedverloop,
+  heeftStopperInKleur,
+  isFamilieActiefVoorSysteem,
+  voegSysteemRegelsSamen,
+} from './jsonBiddingEngine';
 import {
   ALLE_BASIS_FAMILIES,
   ALLE_BASIS_REGELS,
@@ -1289,6 +1296,19 @@ export function bepaalBieding(
     };
   }
 
+  // Structureel Forcing-vangnet: pas nooit op een forcing bod van partner zonder tussenbod van RHO
+  const vangnetRes = bepaalForcingVangnetBieding(
+    hand,
+    beoordeling,
+    legalContext,
+    jsonSysteem,
+    alleFamilies,
+    spelerNaam
+  );
+  if (vangnetRes) {
+    return vangnetRes;
+  }
+
   // Law 18A: Schone JSON-fallback naar Pas wanneer geen legale JSON-biedregel van toepassing is
   const pasAnalyse: BiedAnalyse = {
     speler: spelerNaam,
@@ -1315,4 +1335,466 @@ export function bepaalBieding(
     analyse: pasAnalyse,
   };
 }
+
+const BIED_NAAR_CARDS_KLEUR: Record<BiedKleur, CardsKleur | null> = {
+  [BiedKleur.Schoppen]: CardsKleur.Schoppen,
+  [BiedKleur.Harten]: CardsKleur.Harten,
+  [BiedKleur.Ruiten]: CardsKleur.Ruiten,
+  [BiedKleur.Klaveren]: CardsKleur.Klaveren,
+  [BiedKleur.SansAtout]: null,
+};
+
+const CARDS_NAAR_BIED_KLEUR: Record<CardsKleur, BiedKleur> = {
+  [CardsKleur.Schoppen]: BiedKleur.Schoppen,
+  [CardsKleur.Harten]: BiedKleur.Harten,
+  [CardsKleur.Ruiten]: BiedKleur.Ruiten,
+  [CardsKleur.Klaveren]: BiedKleur.Klaveren,
+};
+
+function bepaalPartnerForcingStatus(
+  context: BiedContext,
+  jsonSysteem: BiedSysteem,
+  alleFamilies: BiedFamilie[]
+): 'forcing-1-ronde' | 'manche-forcing' | null {
+  const verloop = context.biedverloop ?? [];
+  if (verloop.length < 2) return null;
+
+  const rhoBod = verloop[verloop.length - 1];
+  const partnerBod = verloop[verloop.length - 2];
+  if (!rhoBod || rhoBod.type !== BodType.Pas) return null;
+  if (!partnerBod || partnerBod.type === BodType.Pas) return null;
+
+  const partnerRol = bepaalBiederRol(verloop, verloop.length - 2, context.speler);
+  if (partnerRol !== 'partner' && partnerRol !== 'onbekend') return null;
+
+  const { alleRegels } = voegSysteemRegelsSamen(jsonSysteem, ALLE_BASIS_REGELS);
+  const disabledSet = new Set(jsonSysteem.disabledRuleIds ?? []);
+
+  // 1. Direct via geannoteerde regelId op het bod van partner
+  const partnerRegelId = partnerBod.analyse?.herkomst?.regelId;
+  if (partnerRegelId) {
+    const gevonden = alleRegels.find((r) => r.id === partnerRegelId);
+    if (gevonden) {
+      const f = gevonden.forcingStatus;
+      if (f === 'forcing-1-ronde' || f === 'manche-forcing') {
+        return f;
+      }
+      if (f === 'non-forcing' || f === 'inviterend') {
+        return null;
+      }
+    }
+  }
+
+  // 2. Via patroon- en bod-match op het biedverloop vóór partners bod
+  const verloopTotPartner = verloop.slice(0, verloop.length - 2);
+  const verloopStr = formatBiedverloop(verloopTotPartner);
+  const matchendeRegels = alleRegels
+    .filter((r) => {
+      if (disabledSet.has(r.id)) return false;
+      if (!isFamilieActiefVoorSysteem(jsonSysteem, r.familieId, alleFamilies)) return false;
+      const parsed = parseJsonBodNaarBieding(r.bod);
+      if (!zijnBiedingenGelijk(parsed, partnerBod)) return false;
+      const patroon = r.condities.biedverloopPatroon;
+      if (!patroon) return false;
+      try {
+        return new RegExp(patroon).test(verloopStr);
+      } catch {
+        return false;
+      }
+    })
+    .sort((a, b) => b.prioriteit - a.prioriteit);
+
+  for (const r of matchendeRegels) {
+    const f = r.forcingStatus;
+    if (f === 'forcing-1-ronde' || f === 'manche-forcing') {
+      return f;
+    }
+  }
+  if (matchendeRegels.length > 0) {
+    const topF = matchendeRegels[0].forcingStatus;
+    if (topF === 'non-forcing' || topF === 'inviterend') {
+      return null;
+    }
+  }
+
+  // 3. Structurele bridge-forcingsituaties (wanneer we nog onder het mancheniveau zitten)
+  if (partnerBod.type === BodType.Bod && partnerBod.niveau) {
+    const isMancheOfHoger =
+      partnerBod.niveau >= 6 ||
+      ((partnerBod.kleur === BiedKleur.SansAtout || partnerBod.isSansAtout) &&
+        partnerBod.niveau === 3) ||
+      ((partnerBod.kleur === BiedKleur.Harten || partnerBod.kleur === BiedKleur.Schoppen) &&
+        partnerBod.niveau === 4) ||
+      ((partnerBod.kleur === BiedKleur.Klaveren || partnerBod.kleur === BiedKleur.Ruiten) &&
+        partnerBod.niveau === 5);
+
+    const eersteBodIdx = verloop.findIndex((b) => b.type === BodType.Bod);
+    const eersteBod = eersteBodIdx !== -1 ? verloop[eersteBodIdx] : undefined;
+    const openerRol =
+      eersteBodIdx !== -1 ? bepaalBiederRol(verloop, eersteBodIdx, context.speler) : 'onbekend';
+    const onsPaarOpende =
+      openerRol === 'partner' ||
+      openerRol === 'eigen' ||
+      (openerRol === 'onbekend' && (verloop.length - eersteBodIdx) % 2 === 0);
+
+    // 3a. Sterke 2♣-opening door ons paar: manche-forcing zolang geen manche is bereikt
+    if (
+      onsPaarOpende &&
+      eersteBod?.type === BodType.Bod &&
+      eersteBod.niveau === 2 &&
+      eersteBod.kleur === BiedKleur.Klaveren &&
+      !isMancheOfHoger
+    ) {
+      return 'manche-forcing';
+    }
+
+    // 3b. Reverse of Jump Shift van openaar na 1-opening
+    if (
+      onsPaarOpende &&
+      eersteBod?.type === BodType.Bod &&
+      eersteBod.niveau === 1 &&
+      eersteBod.kleur &&
+      eersteBod.kleur !== BiedKleur.SansAtout &&
+      partnerBod.kleur &&
+      partnerBod.kleur !== BiedKleur.SansAtout &&
+      partnerBod.kleur !== eersteBod.kleur &&
+      !isMancheOfHoger
+    ) {
+      const openRang = KLEUR_RANG[eersteBod.kleur] ?? 0;
+      const nieuwRang = KLEUR_RANG[partnerBod.kleur] ?? 0;
+      if (partnerBod.niveau === 2 && nieuwRang > openRang) {
+        return 'forcing-1-ronde';
+      }
+      if (partnerBod.niveau === 3) {
+        return 'manche-forcing';
+      }
+    }
+  }
+
+  return null;
+}
+
+function bepaalForcingVangnetBieding(
+  hand: Hand,
+  beoordeling: ReturnType<typeof evaluerenHand>,
+  legalContext: BiedContext,
+  jsonSysteem: BiedSysteem,
+  alleFamilies: BiedFamilie[],
+  spelerNaam: BiedAnalyse['speler']
+): BiedBeslissingMetAnalyse | null {
+  const forcingStatus = bepaalPartnerForcingStatus(legalContext, jsonSysteem, alleFamilies);
+  if (!forcingStatus) return null;
+
+  const verloop = legalContext.biedverloop ?? [];
+  const lengtes = berekenKleurlengtes(hand);
+
+  const eersteBodIdx = verloop.findIndex((b) => b.type === BodType.Bod);
+  const eersteBod = eersteBodIdx !== -1 ? verloop[eersteBodIdx] : undefined;
+  const isSterke2C =
+    eersteBod?.type === BodType.Bod &&
+    eersteBod.niveau === 2 &&
+    eersteBod.kleur === BiedKleur.Klaveren;
+  const isSaOpen =
+    eersteBod?.type === BodType.Bod &&
+    (eersteBod.kleur === BiedKleur.SansAtout || eersteBod.isSansAtout) &&
+    (eersteBod.niveau === 1 || eersteBod.niveau === 2);
+
+  const partnerKleuren: BiedKleur[] = [];
+  const eigenKleuren: BiedKleur[] = [];
+  const tegenstanderKleuren: BiedKleur[] = [];
+
+  for (let i = 0; i < verloop.length; i++) {
+    const b = verloop[i];
+    if (b.type !== BodType.Bod || !b.kleur || b.kleur === BiedKleur.SansAtout || b.isSansAtout) {
+      continue;
+    }
+
+    if (isSterke2C) {
+      if (i === eersteBodIdx) continue;
+      if (
+        b.niveau === 2 &&
+        b.kleur === BiedKleur.Ruiten &&
+        verloop.slice(eersteBodIdx + 1, i).every((x) => x.type === BodType.Pas)
+      ) {
+        continue;
+      }
+    }
+
+    let effectieveKleur: BiedKleur | null = b.kleur;
+    if (
+      isSaOpen &&
+      eersteBod?.niveau &&
+      verloop.slice(eersteBodIdx + 1, i).every((x) => x.type === BodType.Pas)
+    ) {
+      if (b.niveau === eersteBod.niveau + 1 && b.kleur === BiedKleur.Klaveren) {
+        effectieveKleur = null;
+      } else if (
+        (b.niveau === eersteBod.niveau + 1 || b.niveau === 4) &&
+        b.kleur === BiedKleur.Ruiten
+      ) {
+        effectieveKleur = BiedKleur.Harten;
+      } else if (
+        (b.niveau === eersteBod.niveau + 1 || b.niveau === 4) &&
+        b.kleur === BiedKleur.Harten
+      ) {
+        effectieveKleur = BiedKleur.Schoppen;
+      }
+    }
+    if (!effectieveKleur) continue;
+
+    let rol = bepaalBiederRol(verloop, i, legalContext.speler);
+    if (rol === 'onbekend') {
+      const stepsBack = verloop.length - i;
+      const mod = stepsBack % 4;
+      rol = mod === 2 ? 'partner' : mod === 0 ? 'eigen' : 'rho';
+    }
+
+    if (rol === 'partner') {
+      partnerKleuren.push(effectieveKleur);
+    } else if (rol === 'eigen') {
+      eigenKleuren.push(effectieveKleur);
+    } else {
+      tegenstanderKleuren.push(effectieveKleur);
+    }
+  }
+
+  const vindLaagstLegaalBod = (
+    kleur: BiedKleur,
+    minNiveau = 1,
+    maxNiveau = 5
+  ): Bieding | null => {
+    for (let niv = minNiveau; niv <= maxNiveau; niv++) {
+      const kandidaat: Bieding = {
+        type: BodType.Bod,
+        niveau: niv,
+        kleur,
+        ...(kleur === BiedKleur.SansAtout ? { isSansAtout: true } : {}),
+      };
+      if (checkBiedLegaliteit(kandidaat, legalContext) === 'legaal') {
+        return kandidaat;
+      }
+    }
+    return null;
+  };
+
+  const bouwBeslissing = (
+    gekozenBod: Bieding,
+    regelId:
+      | 'forcing-vangnet-troefsteun'
+      | 'forcing-vangnet-sa'
+      | 'forcing-vangnet-herhaling'
+      | 'forcing-vangnet-preference',
+    regelNaam: string,
+    uitleg: string
+  ): BiedBeslissingMetAnalyse => {
+    const analyse: BiedAnalyse = {
+      speler: spelerNaam,
+      hand: [...hand],
+      beoordeling,
+      herkomst: {
+        type: 'conventie',
+        regelId,
+        regelNaam,
+        familieId: 'forcing-vangnet',
+        familieNaam: 'Forcing-vangnet',
+        systeemId: jsonSysteem.id,
+        systeemNaam: jsonSysteem.naam,
+        beschrijving: `${regelNaam} (${regelId}): partner deed een forcing bod (${forcingStatus}); vangnet voorkomt onbedoelde pas.`,
+        niveau: 1,
+      },
+      uitleg,
+    };
+    return {
+      bod: {
+        ...gekozenBod,
+        uitleg,
+        analyse,
+      },
+      analyse,
+    };
+  };
+
+  const heeftEigen6KaartOp2Niveau = eigenKleuren.some((k) => {
+    const ck = BIED_NAAR_CARDS_KLEUR[k];
+    if (!ck || (lengtes[ck] ?? 0) < 6) return false;
+    const legaal = vindLaagstLegaalBod(k, 2, 2);
+    return legaal !== null;
+  });
+
+  // 1. Troefsteun (3+ kaart in partners hoge kleur of laatst geboden kleur)
+  const uniekePartnerKleuren = [...new Set([...partnerKleuren].reverse())];
+  const gesorteerdePartnerKleuren = [
+    ...uniekePartnerKleuren.filter(
+      (k) => k === BiedKleur.Schoppen || k === BiedKleur.Harten
+    ),
+    ...uniekePartnerKleuren.filter(
+      (k) => k === BiedKleur.Ruiten || k === BiedKleur.Klaveren
+    ),
+  ];
+
+  for (const pKleur of gesorteerdePartnerKleuren) {
+    const ck = BIED_NAAR_CARDS_KLEUR[pKleur];
+    if (!ck) continue;
+    const steunLen = lengtes[ck] ?? 0;
+    const isHogeKleur = pKleur === BiedKleur.Schoppen || pKleur === BiedKleur.Harten;
+    const isLaatstePartnerKleur = partnerKleuren[partnerKleuren.length - 1] === pKleur;
+
+    if (!isHogeKleur && heeftEigen6KaartOp2Niveau && !isLaatstePartnerKleur) {
+      continue;
+    }
+
+    const minVereisteSteun = isHogeKleur || isSterke2C ? 3 : 4;
+    if (steunLen >= minVereisteSteun) {
+      let gekozenSteun: Bieding | null = null;
+      if (
+        isHogeKleur &&
+        ((forcingStatus === 'manche-forcing' && beoordeling.hcp <= 4) ||
+          (!isSterke2C && beoordeling.hcp >= 12))
+      ) {
+        gekozenSteun = vindLaagstLegaalBod(pKleur, 4, 4);
+      }
+      if (!gekozenSteun) {
+        gekozenSteun = vindLaagstLegaalBod(pKleur, 1, 5);
+      }
+      if (gekozenSteun) {
+        return bouwBeslissing(
+          gekozenSteun,
+          'forcing-vangnet-troefsteun',
+          'Forcing-vangnet — Troefsteun',
+          `Troefsteun (${steunLen}-kaart) op forcing bod van partner`
+        );
+      }
+    }
+  }
+
+  // 2. SA met dekking in de ongeboden kleuren en een (semi-)gebalanceerde hand
+  const kLengtes = Object.values(lengtes);
+  const isSemiGebalanceerd =
+    beoordeling.evenwichtig ||
+    (kLengtes.every((l) => l >= 2) && kLengtes.filter((l) => l === 2).length <= 2);
+
+  if (isSemiGebalanceerd && beoordeling.hcp >= 6) {
+    const alleKleuren: CardsKleur[] = [
+      CardsKleur.Klaveren,
+      CardsKleur.Ruiten,
+      CardsKleur.Harten,
+      CardsKleur.Schoppen,
+    ];
+    const onzeKleurenSet = new Set(
+      [...partnerKleuren, ...eigenKleuren]
+        .map((k) => BIED_NAAR_CARDS_KLEUR[k])
+        .filter((k): k is CardsKleur => k !== null)
+    );
+    const ongebodenKleuren = alleKleuren.filter((k) => !onzeKleurenSet.has(k));
+    const vijandKleuren = tegenstanderKleuren
+      .map((k) => BIED_NAAR_CARDS_KLEUR[k])
+      .filter((k): k is CardsKleur => k !== null);
+
+    const vijandGedekt = vijandKleuren.every((k) => heeftStopperInKleur(hand, k));
+    const aantalOngebodenGedekt = ongebodenKleuren.filter((k) =>
+      heeftStopperInKleur(hand, k)
+    ).length;
+    const ongebodenGedekt =
+      ongebodenKleuren.length <= 2
+        ? aantalOngebodenGedekt === ongebodenKleuren.length
+        : aantalOngebodenGedekt >= ongebodenKleuren.length - 1;
+
+    if (vijandGedekt && ongebodenGedekt) {
+      const mikOpManche =
+        beoordeling.hcp >= 11 ||
+        (forcingStatus === 'manche-forcing' && beoordeling.hcp >= 8) ||
+        (isSterke2C && beoordeling.hcp >= 5);
+      let saBod = mikOpManche
+        ? vindLaagstLegaalBod(BiedKleur.SansAtout, 3, 3)
+        : null;
+      if (!saBod) {
+        saBod = vindLaagstLegaalBod(BiedKleur.SansAtout, 1, 3);
+      }
+      if (saBod) {
+        return bouwBeslissing(
+          saBod,
+          'forcing-vangnet-sa',
+          'Forcing-vangnet — SA met dekking',
+          'Gebalanceerde hand met dekking in de ongeboden kleuren op forcing bod van partner'
+        );
+      }
+    }
+  }
+
+  // 3. Herhaling van eigen 5+ kaart kleur (of bieden van een 5+ kaart kleur)
+  const eigenVijfPlus = [...new Set(eigenKleuren)]
+    .filter((k) => {
+      const ck = BIED_NAAR_CARDS_KLEUR[k];
+      return ck !== null && (lengtes[ck] ?? 0) >= 5;
+    })
+    .sort((a, b) => {
+      const ca = BIED_NAAR_CARDS_KLEUR[a]!;
+      const cb = BIED_NAAR_CARDS_KLEUR[b]!;
+      return (lengtes[cb] ?? 0) - (lengtes[ca] ?? 0);
+    });
+
+  const overigeVijfPlus = (
+    [
+      CardsKleur.Schoppen,
+      CardsKleur.Harten,
+      CardsKleur.Ruiten,
+      CardsKleur.Klaveren,
+    ] as CardsKleur[]
+  )
+    .filter((ck) => (lengtes[ck] ?? 0) >= 5)
+    .sort((a, b) => (lengtes[b] ?? 0) - (lengtes[a] ?? 0))
+    .map((ck) => CARDS_NAAR_BIED_KLEUR[ck]);
+
+  for (const k of [...new Set([...eigenVijfPlus, ...overigeVijfPlus])]) {
+    const herhaalBod = vindLaagstLegaalBod(k, 1, 5);
+    if (herhaalBod) {
+      return bouwBeslissing(
+        herhaalBod,
+        'forcing-vangnet-herhaling',
+        'Forcing-vangnet — Kleurherhaling',
+        'Herhaling van eigen 5+ kaart kleur op forcing bod van partner'
+      );
+    }
+  }
+
+  // 4. Natuurlijke preference naar partners eerste kleur (met 2+ kaart) of goedkoopste wachtbod
+  for (const pKleur of partnerKleuren) {
+    const ck = BIED_NAAR_CARDS_KLEUR[pKleur];
+    if (ck && (lengtes[ck] ?? 0) >= 2) {
+      const prefBod = vindLaagstLegaalBod(pKleur, 1, 5);
+      if (prefBod) {
+        return bouwBeslissing(
+          prefBod,
+          'forcing-vangnet-preference',
+          'Forcing-vangnet — Natuurlijke preference / Wachtbod',
+          'Preference naar partners kleur op forcing bod van partner'
+        );
+      }
+    }
+  }
+
+  const goedkoopsteVolgorde: BiedKleur[] = [
+    BiedKleur.Klaveren,
+    BiedKleur.Ruiten,
+    BiedKleur.Harten,
+    BiedKleur.Schoppen,
+    BiedKleur.SansAtout,
+  ];
+  for (let niv = 1; niv <= 5; niv++) {
+    for (const k of goedkoopsteVolgorde) {
+      const wachtBod = vindLaagstLegaalBod(k, niv, niv);
+      if (wachtBod) {
+        return bouwBeslissing(
+          wachtBod,
+          'forcing-vangnet-preference',
+          'Forcing-vangnet — Natuurlijke preference / Wachtbod',
+          'Goedkoopste natuurlijke wachtbod op forcing bod van partner'
+        );
+      }
+    }
+  }
+
+  return null;
+}
+
 

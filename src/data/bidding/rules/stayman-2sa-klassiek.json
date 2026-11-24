@@ -87,6 +87,7 @@
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
+      "hcp": { "min": 4, "max": 10 },
       "kleurLengte": { "harten": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
     },
@@ -117,6 +118,7 @@
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
+      "hcp": { "min": 4, "max": 10 },
       "kleurLengte": { "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
     },
@@ -132,9 +134,104 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
+      "hcp": { "min": 4, "max": 10 },
       "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
     },
     "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-4sa-kwant",
+    "naam": {
+      "nl": "Antwoorder Kwantitatieve 4SA na 2SA Stayman (11–12 HCP)",
+      "en": "Responder Quantitative 4NT after 2NT Stayman (11–12 HCP)",
+      "fr": "Répondant 4SA Quantitatif après 2SA Stayman (11–12 H)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – (3♦/3♥/3♠) nodigt 4SA kwantitatief uit tot 6SA met 11–12 HCP evenwichtig zonder fit",
+      "en": "After 2NT – 3♣ – (3♦/3♥/3♠), quantitative 4NT invites 6NT with 11–12 HCP balanced without fit",
+      "fr": "Après 2SA – 3♣ – (3♦/3♥/3♠), 4SA quantitatif invite au chelem à 6SA avec 11–12 H régulier sans fit"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 11, "max": 12 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-6sa-slem",
+    "naam": {
+      "nl": "Antwoorder Direct 6SA na 2SA Stayman (13+ HCP)",
+      "en": "Responder Direct 6NT after 2NT Stayman (13+ HCP)",
+      "fr": "Répondant Direct 6SA après 2SA Stayman (13+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met 13+ HCP evenwichtig zonder fit na 2SA Stayman biedt antwoorder direct 6SA",
+      "en": "With 13+ HCP balanced without fit after 2NT Stayman responder bids 6NT directly",
+      "fr": "Avec 13+ H régulier sans fit après 2SA Stayman le répondant conclut à 6SA"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-opener-accept-6sa",
+    "naam": {
+      "nl": "Opener 6SA na kwantitatieve 4SA (21–22 HCP)",
+      "en": "Opener 6NT after quantitative 4NT (21–22 HCP)",
+      "fr": "Ouvreur 6SA sur 4SA quantitatif (21–22 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener accepteert de kwantitatieve 4SA-invite na 2SA Stayman naar 6SA met 21–22 HCP",
+      "en": "Opener accepts the quantitative 4NT invitation after 2NT Stayman to 6NT with 21–22 HCP",
+      "fr": "L'ouvreur accepte l'invitation quantitative 4SA vers 6SA avec 21–22 H"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "hcp": { "min": 21, "max": 22 },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)-PAS-4SA(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-opener-pas-4sa",
+    "naam": {
+      "nl": "Opener Pas op kwantitatieve 4SA (20 HCP)",
+      "en": "Opener Pass on quantitative 4NT (20 HCP)",
+      "fr": "Ouvreur Passe sur 4SA quantitatif (20 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener past op kwantitatieve 4SA na 2SA Stayman met een minimum van 20 HCP",
+      "en": "Opener passes quantitative 4NT after 2NT Stayman with a 20 HCP minimum",
+      "fr": "L'ouvreur passe sur 4SA quantitatif avec un minimum de 20 H"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "hcp": { "min": 20, "max": 20 },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)-PAS-4SA(-PAS)?$"
+    },
+    "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

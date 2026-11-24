@@ -102,8 +102,8 @@ describe('Sessie 222 — Bied-Benchmark Runner & Nulmeting (bidding-benchmark-10
     expect(consoleTekst).toContain('1sa');
     expect(consoleTekst).toContain('fit_hoog');
 
-    // Nulmeting-drempelwaarde (baseline): voorkomt regressie terwijl we in vervolgsessies stap voor stap verhogen
-    expect(rapportNbb.geslaagdAantal).toBeGreaterThanOrEqual(17);
-    expect(rapport2over1.geslaagdAantal).toBeGreaterThanOrEqual(22);
-  });
+    // Regressiedrempel (bijgewerkt na Sessie 223: nulmeting was 17/22, na S223 48/55)
+    expect(rapportNbb.geslaagdAantal).toBeGreaterThanOrEqual(48);
+    expect(rapport2over1.geslaagdAantal).toBeGreaterThanOrEqual(55);
+  }, 15000);
 });

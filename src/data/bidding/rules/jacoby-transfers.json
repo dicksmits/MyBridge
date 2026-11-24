@@ -280,5 +280,55 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-4sa-slem",
+    "naam": {
+      "nl": "RKCB 4SA na Jacoby 1SA – 2♦ – 2♥ (18+ HCP, 5+ ♥)",
+      "en": "RKCB 4NT after Jacoby 1NT – 2♦ – 2♥ (18+ HCP, 5+ ♥)",
+      "fr": "RKCB 4SA après Texas 1SA – 2♦ – 2♥ (18+ H, 5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP en 5+ kaart harten na uitgevoerde Jacoby-transfer vraagt antwoorder 4SA RKCB met ♥ als troef",
+      "en": "With 18+ HCP and 5+ hearts after Jacoby transfer completion, responder bids 4NT RKCB with ♥ as trump",
+      "fr": "Avec 18+ H et 5+ cœurs après le Texas, le répondant pose le 4SA RKCB avec ♥ atout"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-4sa-slem",
+    "naam": {
+      "nl": "RKCB 4SA na Jacoby 1SA – 2♥ – 2♠ (18+ HCP, 5+ ♠)",
+      "en": "RKCB 4NT after Jacoby 1NT – 2♥ – 2♠ (18+ HCP, 5+ ♠)",
+      "fr": "RKCB 4SA après Texas 1SA – 2♥ – 2♠ (18+ H, 5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP en 5+ kaart schoppen na uitgevoerde Jacoby-transfer vraagt antwoorder 4SA RKCB met ♠ als troef",
+      "en": "With 18+ HCP and 5+ spades after Jacoby transfer completion, responder bids 4NT RKCB with ♠ as trump",
+      "fr": "Avec 18+ H et 5+ piques après le Texas, le répondant pose le 4SA RKCB avec ♠ atout"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
   }
 ]

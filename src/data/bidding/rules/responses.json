@@ -30,5 +30,125 @@
     "bod": "2SA",
     "forcingStatus": "manche-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "antw-2c-sterk-2s-positief",
+    "naam": {
+      "nl": "2♠ Positief antwoord na Sterke 2♣ (8+ HCP, 5+ ♠)",
+      "en": "2♠ Positive Response after Strong 2♣ (8+ HCP, 5+ ♠)",
+      "fr": "Réponse positive 2♠ après 2♣ fort (8+ H, 5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Positief natuurlijk antwoord 2♠ met 8+ HCP en een 5+ kaart schoppen (mancheforcing)",
+      "en": "Positive natural 2♠ response with 8+ HCP and a 5+ card spade suit (game forcing)",
+      "fr": "Réponse naturelle positive 2♠ avec 8+ H et au moins 5 cartes à pique (forcing de manche)"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "antwoord",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-2c-sterk-2h-positief",
+    "naam": {
+      "nl": "2♥ Positief antwoord na Sterke 2♣ (8+ HCP, 5+ ♥)",
+      "en": "2♥ Positive Response after Strong 2♣ (8+ HCP, 5+ ♥)",
+      "fr": "Réponse positive 2♥ après 2♣ fort (8+ H, 5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Positief natuurlijk antwoord 2♥ met 8+ HCP en een 5+ kaart harten (mancheforcing)",
+      "en": "Positive natural 2♥ response with 8+ HCP and a 5+ card heart suit (game forcing)",
+      "fr": "Réponse naturelle positive 2♥ avec 8+ H et au moins 5 cartes à cœur (forcing de manche)"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "antwoord",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-2c-sterk-3c-positief",
+    "naam": {
+      "nl": "3♣ Positief antwoord na Sterke 2♣ (8+ HCP, 5+ ♣)",
+      "en": "3♣ Positive Response after Strong 2♣ (8+ HCP, 5+ ♣)",
+      "fr": "Réponse positive 3♣ après 2♣ fort (8+ H, 5+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Positief natuurlijk antwoord 3♣ met 8+ HCP en een 5+ kaart klaveren zonder 5-kaart hoog (mancheforcing)",
+      "en": "Positive natural 3♣ response with 8+ HCP and a 5+ card club suit without a 5-card major (game forcing)",
+      "fr": "Réponse naturelle positive 3♣ avec 8+ H et au moins 5 cartes à trèfle sans majeure 5e (forcing de manche)"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "antwoord",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-2c-sterk-3d-positief",
+    "naam": {
+      "nl": "3♦ Positief antwoord na Sterke 2♣ (8+ HCP, 5+ ♦)",
+      "en": "3♦ Positive Response after Strong 2♣ (8+ HCP, 5+ ♦)",
+      "fr": "Réponse positive 3♦ après 2♣ fort (8+ H, 5+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Positief natuurlijk antwoord 3♦ met 8+ HCP en een 5+ kaart ruiten zonder 5M/5♣ (mancheforcing)",
+      "en": "Positive natural 3♦ response with 8+ HCP and a 5+ card diamond suit without 5M/5♣ (game forcing)",
+      "fr": "Réponse naturelle positive 3♦ avec 8+ H et au moins 5 cartes à carreau sans 5M/5♣ (forcing de manche)"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "antwoord",
+    "prioriteit": 82,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 4 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-2c-sterk-2d-wacht-ongebal",
+    "naam": {
+      "nl": "2♦ Relais/wachtbod na Sterke 2♣ (8+ HCP onevenwichtig zonder 5-kaart)",
+      "en": "2♦ Relay/Waiting after Strong 2♣ (8+ HCP unbalanced without 5-card suit)",
+      "fr": "Relais 2♦ après 2♣ fort (8+ H irrégulier sans couleur 5e)"
+    },
+    "beschrijving": {
+      "nl": "Wachtbod 2♦ voor onevenwichtige handen van 8+ HCP zonder eigen 5-kaart kleur na sterke 2♣",
+      "en": "Waiting 2♦ response for unbalanced 8+ HCP hands without a 5-card suit after strong 2♣",
+      "fr": "Enchère d'attente 2♦ pour mains irrégulières de 8+ H sans couleur 5e après 2♣ fort"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "antwoord",
+    "prioriteit": 75,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
   }
 ]

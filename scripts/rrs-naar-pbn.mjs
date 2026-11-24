@@ -49,7 +49,7 @@ function rrsCommentToPbn(raw) {
     .replace(/\$/g, '♠')
     .replace(/#/g, '♥')
     .replace(/@/g, '♦')
-    .replace(/(?<=[1-7AKQJT98765432])!/g, '♣')
+    .replace(/!/g, '♣')
     .replace(/[{}]/g, '')
     .trim();
 }
@@ -104,13 +104,14 @@ function convertRrsToPbn(rrsText, sourcePath) {
 
     const eqIdx = trimmed.indexOf('=');
     if (eqIdx === -1) continue;
-    const key = trimmed.slice(0, eqIdx).trim();
+    // Sleutels altijd naar lowercase normaliseren (vangt zowel Deal= als deal= op)
+    const key = trimmed.slice(0, eqIdx).trim().toLowerCase();
     const val = trimmed.slice(eqIdx + 1).trim();
 
     if (inTour) {
       tourMeta[key] = val;
     } else if (currentBoard) {
-      if (/^fr\d+$/i.test(key) && key.toLowerCase() !== 'fr0' && key.toLowerCase() !== 'fr99') {
+      if (/^fr\d+$/.test(key) && key !== 'fr0' && key !== 'fr99') {
         currentBoard.freqs.push(val);
       } else {
         currentBoard.data[key] = val;
@@ -118,8 +119,8 @@ function convertRrsToPbn(rrsText, sourcePath) {
     }
   }
 
-  const eventName = tourMeta.Event || path.basename(sourcePath, path.extname(sourcePath));
-  const eventDate = (tourMeta.Date || '').replace(/-/g, '.');
+  const eventName = tourMeta.event || path.basename(sourcePath, path.extname(sourcePath));
+  const eventDate = (tourMeta.date || '').replace(/-/g, '.');
   const pbnChunks = [];
 
   pbnChunks.push('% PBN 2.1');
@@ -129,14 +130,14 @@ function convertRrsToPbn(rrsText, sourcePath) {
 
   for (const b of boardBlocks) {
     const d = b.data;
-    const dealer = (d.Dealer || 'N').toUpperCase();
+    const dealer = (d.dealer || 'N').toUpperCase();
     const vul = rrsVulToPbn(d.vulnab);
     const deal = d.deal || '';
-    const declarer = (d.Declarer || '').toUpperCase();
-    const contract = (d.Contract || '').toUpperCase();
-    const nrTricks = d.NrTricks !== undefined && d.NrTricks !== '' ? parseInt(d.NrTricks, 10) : null;
-    const parScNS = d.ParScNS !== undefined && d.ParScNS !== '' ? parseInt(d.ParScNS, 10) : null;
-    const lead = (d.Lead || '').toUpperCase();
+    const declarer = (d.declarer || '').toUpperCase();
+    const contract = (d.contract || '').toUpperCase();
+    const nrTricks = d.nrtricks !== undefined && d.nrtricks !== '' ? parseInt(d.nrtricks, 10) : null;
+    const parScNS = d.parscns !== undefined && d.parscns !== '' ? parseInt(d.parscns, 10) : null;
+    const lead = (d.lead || '').toUpperCase().replace('10', 'T');
 
     let scoreTagVal = '';
     if (parScNS !== null && !Number.isNaN(parScNS)) {
@@ -169,13 +170,13 @@ function convertRrsToPbn(rrsText, sourcePath) {
     }
 
     // Biedverloop (altijd 3 afsluitende passen, of 4 bij een rondpas)
-    if (d.Bidding) {
-      const rawTokens = d.Bidding.replace(/^\^+/, '').split('^');
+    if (d.bidding) {
+      const rawTokens = d.bidding.replace(/^\^+/, '').split('^');
       const bids = rawTokens.map(rrsBidToPbn).filter(Boolean);
       if (bids.length > 0) {
-        const hasRealBid = bids.some((b) => b !== 'Pass');
+        const hasRealBid = bids.some((bid) => bid !== 'Pass');
         if (hasRealBid) {
-          while (bids.length < 3 || bids.slice(-3).some((b) => b !== 'Pass')) {
+          while (bids.length < 3 || bids.slice(-3).some((bid) => bid !== 'Pass')) {
             bids.push('Pass');
           }
         } else {
@@ -208,8 +209,10 @@ function convertRrsToPbn(rrsText, sourcePath) {
       }
     }
 
-    // Commentaar (comment of comment_FR)
-    const commentText = rrsCommentToPbn(d.comment || d.comment_FR || '');
+    // Commentaar (comment, comment_nl, comment_en of comment_fr)
+    const commentText = rrsCommentToPbn(
+      d.comment || d.comment_nl || d.comment_en || d.comment_fr || ''
+    );
     if (commentText) {
       out.push(`{${commentText}}`);
     }

@@ -444,6 +444,58 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
     source: 'Walsh Bidding Style',
     ruleCode: 'CONV_WALSH_RESPONSES',
   },
+  {
+    id: 'forcing-vangnet-troefsteun',
+    name: 'Forcing-vangnet: Troefsteun op partners kleur',
+    category: 'CONVENTIONS',
+    categoryLabel: 'Forcing-vangnet',
+    status: 'implemented',
+    description: 'Verplichte vervolgbieding na een forcing bod van partner: steunt partners kleur met 3+ kaart troefsteun op het laagst beschikbare niveau of naar de manche.',
+    source: 'MyBridge Bied-engine Forcing-vangnet (Sessie 223)',
+    ruleCode: 'forcing-vangnet-troefsteun',
+    implementedSession: 223,
+    familieId: 'forcing-vangnet',
+    familieNaam: 'Forcing-vangnet',
+  },
+  {
+    id: 'forcing-vangnet-sa',
+    name: 'Forcing-vangnet: Sans Atout met dekking',
+    category: 'CONVENTIONS',
+    categoryLabel: 'Forcing-vangnet',
+    status: 'implemented',
+    description: 'Verplichte vervolgbieding na een forcing bod van partner: biedt SA (1SA / 2SA / 3SA) met een gebalanceerde hand en dekking in de ongeboden kleuren.',
+    source: 'MyBridge Bied-engine Forcing-vangnet (Sessie 223)',
+    ruleCode: 'forcing-vangnet-sa',
+    implementedSession: 223,
+    familieId: 'forcing-vangnet',
+    familieNaam: 'Forcing-vangnet',
+  },
+  {
+    id: 'forcing-vangnet-herhaling',
+    name: 'Forcing-vangnet: Herhaling eigen 5+ kaart of natuurlijk wachtbod',
+    category: 'CONVENTIONS',
+    categoryLabel: 'Forcing-vangnet',
+    status: 'implemented',
+    description: 'Verplichte vervolgbieding na een forcing bod van partner: herhaalt de eigen 5+ kaart kleur of biedt het goedkoopste natuurlijke wachtbod.',
+    source: 'MyBridge Bied-engine Forcing-vangnet (Sessie 223)',
+    ruleCode: 'forcing-vangnet-herhaling',
+    implementedSession: 223,
+    familieId: 'forcing-vangnet',
+    familieNaam: 'Forcing-vangnet',
+  },
+  {
+    id: 'forcing-vangnet-preference',
+    name: 'Forcing-vangnet: Preference naar partners eerste kleur',
+    category: 'CONVENTIONS',
+    categoryLabel: 'Forcing-vangnet',
+    status: 'implemented',
+    description: 'Verplichte vervolgbieding na een forcing bod van partner: geeft preference naar partners eerste kleur op het laagst beschikbare niveau.',
+    source: 'MyBridge Bied-engine Forcing-vangnet (Sessie 223)',
+    ruleCode: 'forcing-vangnet-preference',
+    implementedSession: 223,
+    familieId: 'forcing-vangnet',
+    familieNaam: 'Forcing-vangnet',
+  },
 ];
 
 interface BiddingRuleLocaleFields {
@@ -694,6 +746,30 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
       description: 'Bypasses a 4+ diamond suit to bid a 4-card major immediately at the 1-level after a 1♣ opening with less than game values.',
       source: 'Walsh Bidding Style',
     },
+    'forcing-vangnet-troefsteun': {
+      name: 'Forcing Safety Net — Trump Support',
+      categoryLabel: 'Forcing Safety Net',
+      description: 'Never pass a forcing bid by partner: raise partner’s suit with 3+ card trump support at the lowest available level or to game.',
+      source: 'Forcing Principle (Bidding Engine Safety Net)',
+    },
+    'forcing-vangnet-sa': {
+      name: 'Forcing Safety Net — Notrump with Stoppers',
+      categoryLabel: 'Forcing Safety Net',
+      description: 'Never pass a forcing bid by partner: bid NT (1NT/2NT/3NT) with a balanced hand and stoppers in the unbid suits.',
+      source: 'Forcing Principle (Bidding Engine Safety Net)',
+    },
+    'forcing-vangnet-herhaling': {
+      name: 'Forcing Safety Net — Suit Rebid',
+      categoryLabel: 'Forcing Safety Net',
+      description: 'Never pass a forcing bid by partner: repeat your own 5+ card suit at the lowest available level.',
+      source: 'Forcing Principle (Bidding Engine Safety Net)',
+    },
+    'forcing-vangnet-preference': {
+      name: 'Forcing Safety Net — Natural Preference / Waiting Bid',
+      categoryLabel: 'Forcing Safety Net',
+      description: 'Never pass a forcing bid by partner: give preference to partner’s first suit or bid the cheapest natural waiting call.',
+      source: 'Forcing Principle (Bidding Engine Safety Net)',
+    },
   },
   fr: {
     NBB_GROEN_1_OPENING: {
@@ -912,6 +988,30 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
       description: 'Passe sous silence une couleur à carreau 4e+ pour nommer directement une majeure 4e sur 1♣ en dessous de la force de manche.',
       source: 'Style Walsh',
     },
+    'forcing-vangnet-troefsteun': {
+      name: 'Filet de sécurité Forcing — Soutien d’atout',
+      categoryLabel: 'Filet de sécurité Forcing',
+      description: 'Ne jamais passer sur une enchère forcing du partenaire : soutenir la couleur du partenaire avec 3+ cartes au palier le plus économique ou à la manche.',
+      source: 'Principe Forcing (Filet de sécurité du moteur d’enchères)',
+    },
+    'forcing-vangnet-sa': {
+      name: 'Filet de sécurité Forcing — Sans-Atout avec arrêts',
+      categoryLabel: 'Filet de sécurité Forcing',
+      description: 'Ne jamais passer sur une enchère forcing du partenaire : annoncer SA (1SA/2SA/3SA) avec une main régulière et des arrêts dans les couleurs non nommées.',
+      source: 'Principe Forcing (Filet de sécurité du moteur d’enchères)',
+    },
+    'forcing-vangnet-herhaling': {
+      name: 'Filet de sécurité Forcing — Répétition de couleur',
+      categoryLabel: 'Filet de sécurité Forcing',
+      description: 'Ne jamais passer sur une enchère forcing du partenaire : répéter sa propre couleur 5e+ au palier le plus économique.',
+      source: 'Principe Forcing (Filet de sécurité du moteur d’enchères)',
+    },
+    'forcing-vangnet-preference': {
+      name: 'Filet de sécurité Forcing — Préférence naturelle / Enchère d’attente',
+      categoryLabel: 'Filet de sécurité Forcing',
+      description: 'Ne jamais passer sur une enchère forcing du partenaire : donner la préférence à la première couleur du partenaire ou faire l’enchère naturelle la plus économique.',
+      source: 'Principe Forcing (Filet de sécurité du moteur d’enchères)',
+    },
   },
 };
 
@@ -976,6 +1076,7 @@ const BASIS_FAMILIE_NAAM_VERTALINGEN: Readonly<
     'kwantitatief-4sa': 'Quantitative 4NT',
     'gemengde-cuebids': 'Mixed Control Bids (Cuebids)',
     'lightner-doublet': 'Lightner Double (Slam Lead Double)',
+    'forcing-vangnet': 'Forcing Safety Net',
   },
   fr: {
     '1SA-Behandeling': 'Réponses sur 1SA',
@@ -1035,6 +1136,7 @@ const BASIS_FAMILIE_NAAM_VERTALINGEN: Readonly<
     'kwantitatief-4sa': '4SA quantitatif',
     'gemengde-cuebids': 'Enchères de contrôle mixtes (Cue-bids)',
     'lightner-doublet': 'Contre Lightner (entame chelem)',
+    'forcing-vangnet': 'Filet de sécurité Forcing',
   },
 };
 
@@ -1066,6 +1168,9 @@ function localizeStaticBiddingCatalogItem(
     categoryLabel: tr.categoryLabel || categoryLabel,
     description: tr.description,
     source: tr.source,
+    ...(item.familieId
+      ? { familieNaam: localizeBiddingFamilyName(item.familieId, taal) }
+      : {}),
   };
 }
 

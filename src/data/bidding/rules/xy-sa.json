@@ -5,7 +5,7 @@
     "beschrijving": "XY-SA 2♦ (alert): alle mancheforcing handen (12+ HCP) na 1x - 1y - 1SA, vraagt naar verdeling/steun",
     "familieId": "xy-sa",
     "biedFase": "herbieding",
-    "prioriteit": 89,
+    "prioriteit": 92,
     "condities": {
       "hcp": { "min": 12, "max": 37 },
       "anyOf": [

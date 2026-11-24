@@ -7,6 +7,7 @@
     "biedFase": "slem",
     "prioriteit": 95,
     "condities": {
+      "not": { "biedverloopPatroon": "2SA(-PAS)?-3C(-PAS)?-(3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" },
       "anyOf": [
         {
           "hcp": { "min": 17, "max": 37 },
@@ -20,7 +21,20 @@
             { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-3H(-PAS)?$" },
             { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$" },
             { "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?-(3R|3D)(-PAS)?$" },
-            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" }
+            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2SA-(PAS-)?3C-(PAS-)?(3H|3S)(-PAS)?$" }
+          ]
+        },
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "klaveren": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-2C(-PAS)?-3C(-PAS)?-4C(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 12, "max": 37 },
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?(2R|2D)-(PAS-)?3C-(PAS-)?3H-(PAS-)?(4R|4D)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?(2H|3H)-(PAS-)?(3C|4C)(-PAS)?(4C(-PAS)?)?$" }
           ]
         },
         {
@@ -40,6 +54,41 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-4sa-vraag-vervolg",
+    "naam": {
+      "nl": "4SA RKCB (na sleminvite of controlebod)",
+      "en": "4NT RKCB (after slam invite or cuebid)",
+      "fr": "4SA RKCB (après proposition de chelem ou contrôle)"
+    },
+    "beschrijving": {
+      "nl": "4SA keycard-vraag (4 Azen + troef-Heer) na vastgestelde troef-fit of controlebod op 3-/4-niveau",
+      "en": "4NT keycard ask (4 Aces + trump King) after agreed trump fit or control cuebid at the 3/4-level",
+      "fr": "4SA demande de clés (4 As + Roi d'atout) après fit établi ou contrôle au palier de 3/4"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "not": {
+        "anyOf": [
+          { "biedverloopPatroon": "2SA(-PAS)?-3C(-PAS)?-(3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" },
+          { "biedverloopPatroon": "-[1-4][CRDHS]-(3H|3S|4C|4R|4D)$" }
+        ]
+      },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-3S-PAS$" },
+        { "biedverloopPatroon": "^(PAS-)*.*-3H-PAS$" },
+        { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)-PAS$" },
+        { "biedverloopPatroon": "^(PAS-)*.*-3S-PAS-(4C|4R|4D)-PAS$" }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-1430-5c",
     "naam": "RKCB 1430 Antwoord: 5♣ (1 of 4 keycards)",
     "beschrijving": "Antwoord op 4SA RKCB (1430): 5♣ toont 1 of 4 keycards (4 Azen + troef-Heer)",
@@ -49,7 +98,7 @@
     "condities": {
       "familieOptie": { "variant": "1430" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 1, "max": 1 } },
         { "keycards": { "min": 4, "max": 4 } }
@@ -70,7 +119,7 @@
     "condities": {
       "familieOptie": { "variant": "1430" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 0, "max": 0 } },
         { "keycards": { "min": 3, "max": 3 } }
@@ -91,7 +140,7 @@
     "condities": {
       "familieOptie": { "variant": "3041" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 0, "max": 0 } },
         { "keycards": { "min": 3, "max": 3 } }
@@ -112,7 +161,7 @@
     "condities": {
       "familieOptie": { "variant": "3041" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 1, "max": 1 } },
         { "keycards": { "min": 4, "max": 4 } }
@@ -132,7 +181,7 @@
     "prioriteit": 98,
     "condities": {
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 2, "max": 2 } },
         { "keycards": { "min": 5, "max": 5 } }
@@ -153,7 +202,7 @@
     "prioriteit": 98,
     "condities": {
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D|3H|3S)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 2, "max": 2 } },
         { "keycards": { "min": 5, "max": 5 } }
@@ -700,6 +749,339 @@
     },
     "bod": "6S",
     "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5sa-herenvraag-jacoby-1sa",
+    "naam": {
+      "nl": "RKCB 5SA Herenvraag na Jacoby 1SA – 2♦ – 2♥ – 4SA – 5♦",
+      "en": "RKCB 5NT King Ask after Jacoby 1NT – 2♦ – 2♥ – 4NT – 5♦",
+      "fr": "RKCB 5SA demande des Rois après Texas 1SA – 2♦ – 2♥ – 4SA – 5♦"
+    },
+    "beschrijving": {
+      "nl": "Met alle keycards + ♥V onderzoekt antwoorder groot slem via 5SA Herenvraag",
+      "en": "With all keycards + ♥Q responder explores grand slam via 5NT King Ask",
+      "fr": "Avec toutes les clés + D♥ le répondant explore le grand chelem par 5SA"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "heeftTroefVrouw": true,
+      "keycards": { "min": 2 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-4SA-PAS-(5R|5D)(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5sa-herenvraag-ruiten-groot",
+    "naam": {
+      "nl": "RKCB 5SA Herenvraag voor 7♦ (alle keycards + ♦V)",
+      "en": "RKCB 5NT King Ask for 7♦ (all keycards + ♦Q)",
+      "fr": "RKCB 5SA demande des Rois pour 7♦ (toutes les clés + D♦)"
+    },
+    "beschrijving": {
+      "nl": "Met alle keycards, ♦V en 6+ ♦ / singleton ♣ onderzoekt openaar groot slem 7♦ via 5SA",
+      "en": "With all keycards, ♦Q and 6+ ♦ / singleton ♣ opener probes grand slam 7♦ via 5NT",
+      "fr": "Avec toutes les clés, D♦ et 6+ ♦ / singleton ♣ l'ouvreur sonde 7♦ via 5SA"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "heeftTroefVrouw": true,
+      "keycards": { "min": 3 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5H(-PAS)?$"
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-7sa-na-jacoby-5sa-6c",
+    "naam": {
+      "nl": "RKCB Groot Slem 7SA na 5SA Herenvraag (♥V + alle koningen)",
+      "en": "RKCB Grand Slam 7NT after 5NT King Ask (♥Q + all Kings)",
+      "fr": "RKCB Grand Chelem 7SA après 5SA (D♥ + tous les Rois)"
+    },
+    "beschrijving": {
+      "nl": "Met alle sleutelkaarten, ♥V en alle Heren bevestigd sluit antwoorder af in 7SA",
+      "en": "With all keycards, ♥Q and all Kings confirmed responder bids 7NT",
+      "fr": "Avec toutes les clés, D♥ et tous les Rois confirmés le répondant conclut à 7SA"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 104,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "heeftTroefVrouw": true,
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-4SA-PAS-(5R|5D)-PAS-5SA-PAS-6C(-PAS)?$"
+    },
+    "bod": "7SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-7d-na-5c-groot",
+    "naam": {
+      "nl": "RKCB Groot Slem 7♦ na 5♣ (5 keycards + ♦V)",
+      "en": "RKCB Grand Slam 7♦ after 5♣ (5 keycards + ♦Q)",
+      "fr": "RKCB Grand Chelem 7♦ après 5♣ (5 clés + D♦)"
+    },
+    "beschrijving": {
+      "nl": "Met 4 eigen keycards + ♦V tegenover partners 1 keycard (5♣) biedt openaar direct 7♦",
+      "en": "With 4 own keycards + ♦Q opposite partner's 1 keycard (5♣) opener bids 7♦ directly",
+      "fr": "Avec 4 clés + D♦ en face d'1 clé (5♣) l'ouvreur conclut directement à 7♦"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "hcp": { "min": 24, "max": 37 },
+      "keycards": { "min": 4 },
+      "heeftTroefVrouw": true,
+      "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?$"
+    },
+    "bod": "7D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-7d-na-5sa-heren",
+    "naam": {
+      "nl": "RKCB Groot Slem 7♦ na 5SA Herenvraag",
+      "en": "RKCB Grand Slam 7♦ after 5NT King Ask",
+      "fr": "RKCB Grand Chelem 7♦ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Na bevestigde buitenheer op 5SA Herenvraag (6♣ in 1430 of 6♥ ♥H) biedt openaar 7♦",
+      "en": "After confirmed outside King to 5NT King Ask (6♣ in 1430 or 6♥ ♥K) opener bids 7♦",
+      "fr": "Après confirmation d'un Roi extérieur sur 5SA l'ouvreur conclut à 7♦"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 104,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "heeftTroefVrouw": true,
+      "keycards": { "min": 3 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5H(-PAS)?-5SA(-PAS)?-(6C|6H)(-PAS)?$"
+    },
+    "bod": "7D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6h-afronding-na-5cdhs",
+    "naam": {
+      "nl": "RKCB Afronding 6♥ (slempunt geverifieerd)",
+      "en": "RKCB Signoff 6♥ (slam values confirmed)",
+      "fr": "RKCB Conclusion 6♥ (chelem confirmé)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♥ na voldoende keycards uit het RKCB-antwoord",
+      "en": "Places final contract in small slam 6♥ after RKCB keycard confirmation",
+      "fr": "Conclut au petit chelem à 6♥ après confirmation des clés RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "anyOf": [
+        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$" }
+      ]
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6s-afronding-na-5cdhs",
+    "naam": {
+      "nl": "RKCB Afronding 6♠ (slempunt geverifieerd)",
+      "en": "RKCB Signoff 6♠ (slam values confirmed)",
+      "fr": "RKCB Conclusion 6♠ (chelem confirmé)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♠ na voldoende keycards uit het RKCB-antwoord",
+      "en": "Places final contract in small slam 6♠ after RKCB keycard confirmation",
+      "fr": "Conclut au petit chelem à 6♠ après confirmation des clés RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "anyOf": [
+        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)+-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$" }
+      ]
+    },
+    "bod": "6S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6c-afronding-na-5cdhs",
+    "naam": {
+      "nl": "RKCB Afronding 6♣ (slempunt geverifieerd)",
+      "en": "RKCB Signoff 6♣ (slam values confirmed)",
+      "fr": "RKCB Conclusion 6♣ (chelem confirmé)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♣ na voldoende keycards uit het RKCB-antwoord",
+      "en": "Places final contract in small slam 6♣ after RKCB keycard confirmation",
+      "fr": "Conclut au petit chelem à 6♣ après confirmation des clés RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "not": { "biedverloopPatroon": "(^|-)(1H|1S|2H|2S)(-PAS)?(-3SA)?-4C(-PAS)?-4SA" },
+      "anyOf": [
+        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?(-(4R|4D|4H|4S)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?(-(4R|4D|4H|4S)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?(-(4R|4D|4H|4S)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$" }
+      ]
+    },
+    "bod": "6C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6d-afronding-na-5cdhs",
+    "naam": {
+      "nl": "RKCB Afronding 6♦ (slempunt geverifieerd)",
+      "en": "RKCB Signoff 6♦ (slam values confirmed)",
+      "fr": "RKCB Conclusion 6♦ (chelem confirmé)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♦ na voldoende keycards uit het RKCB-antwoord",
+      "en": "Places final contract in small slam 6♦ after RKCB keycard confirmation",
+      "fr": "Conclut au petit chelem à 6♦ après confirmation des clés RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "not": { "biedverloopPatroon": "-(1H|1S|2S|3S)(-PAS)?(-4C(-PAS)?)?-(4R|4D)(-PAS)?-4SA" },
+      "anyOf": [
+        { "keycards": { "min": 1 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 1 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D)(-PAS)?.*-(4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5S(-PAS)?$" }
+      ]
+    },
+    "bod": "6D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6h-na-queen-ask-bevestigd",
+    "naam": {
+      "nl": "RKCB 6♥ na bevestigde ♥V op Queen Ask",
+      "en": "RKCB 6♥ after confirmed ♥Q to Queen Ask",
+      "fr": "RKCB 6♥ après confirmation D♥ sur demande"
+    },
+    "beschrijving": {
+      "nl": "Na bevestiging van de ♥V via Queen Ask (5♠/5SA/6♣/6♦) sluit de vragensteller af in 6♥",
+      "en": "After ♥Q confirmation to Queen Ask (5♠/5NT/6♣/6♦) asker places contract in 6♥",
+      "fr": "Après confirmation de la D♥ sur demande (5♠/5SA/6♣/6♦) l'ouvreur conclut à 6♥"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-((5C(-PAS)?-(5R|5D))|((5R|5D)(-PAS)?-5S))(-PAS)?-(5S|5SA|6C|6R|6D)(-PAS)?$"
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6s-na-queen-ask-bevestigd",
+    "naam": {
+      "nl": "RKCB 6♠ na bevestigde ♠V op Queen Ask",
+      "en": "RKCB 6♠ after confirmed ♠Q to Queen Ask",
+      "fr": "RKCB 6♠ après confirmation D♠ sur demande"
+    },
+    "beschrijving": {
+      "nl": "Na bevestiging van de ♠V via Queen Ask (5♥/5SA/6♣/6♦/6♥) sluit de vragensteller af in 6♠",
+      "en": "After ♠Q confirmation to Queen Ask (5♥/5NT/6♣/6♦/6♥) asker places contract in 6♠",
+      "fr": "Après confirmation de la D♠ sur demande l'ouvreur conclut à 6♠"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-((5C(-PAS)?-(5R|5D))|((5R|5D)(-PAS)?-5H))(-PAS)?-(5H|5SA|6C|6R|6D|6H)(-PAS)?$"
+    },
+    "bod": "6S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6d-na-queen-ask-bevestigd",
+    "naam": {
+      "nl": "RKCB 6♦ na bevestigde ♦V op Queen Ask",
+      "en": "RKCB 6♦ after confirmed ♦Q to Queen Ask",
+      "fr": "RKCB 6♦ après confirmation D♦ sur demande"
+    },
+    "beschrijving": {
+      "nl": "Na bevestiging van de ♦V via Queen Ask (5♠/5SA/6♣) sluit de vragensteller af in 6♦",
+      "en": "After ♦Q confirmation to Queen Ask (5♠/5NT/6♣) asker places contract in 6♦",
+      "fr": "Après confirmation de la D♦ sur demande l'ouvreur conclut à 6♦"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-5H(-PAS)?-(5S|5SA|6C)(-PAS)?$"
+    },
+    "bod": "6D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5hs-signoff-zonder-slempunt",
+    "naam": {
+      "nl": "RKCB 5♥/5♠ Signoff bij ontbrekende slempunten",
+      "en": "RKCB 5♥/5♠ Signoff missing keycards",
+      "fr": "RKCB 5♥/5♠ Arrêt sans clés suffisantes"
+    },
+    "beschrijving": {
+      "nl": "Als het aantal keycards onvoldoende is voor klein slem stopt partner op 5-niveau",
+      "en": "When combined keycards are insufficient for slam partner signs off at the 5-level",
+      "fr": "Si le nombre de clés est insuffisant pour le chelem le partenaire s'arrête au palier de 5"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "max": 18 },
+      "keycards": { "max": 2 },
+      "heeftTroefVrouw": false,
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" }
+      ]
+    },
+    "bod": "5H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

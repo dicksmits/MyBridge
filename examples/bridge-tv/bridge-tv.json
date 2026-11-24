@@ -2601,7 +2601,7 @@
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "harten": { "min": 6 } },
         "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2C(-PAS)?$"
       },
       "bod": "3H",
       "forcingStatus": "manche-forcing",
@@ -2617,7 +2617,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2C(-PAS)?$"
       },
       "bod": "2S",
       "forcingStatus": "manche-forcing",
@@ -2633,7 +2633,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "klaveren": { "min": 4 }, "harten": { "max": 5 }, "schoppen": { "max": 3 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2C(-PAS)?$"
       },
       "bod": "3C",
       "forcingStatus": "manche-forcing",
@@ -2649,7 +2649,7 @@
       "condities": {
         "hcp": { "min": 11, "max": 21 },
         "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2C(-PAS)?$"
       },
       "bod": "2D",
       "forcingStatus": "manche-forcing",
@@ -2664,7 +2664,7 @@
       "prioriteit": 92,
       "condities": {
         "verdeling": ["5332", "4432", "4333"],
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C(-PAS)?$",
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2C(-PAS)?$",
         "anyOf": [
           { "hcp": { "min": 12, "max": 14 } },
           { "hcp": { "min": 18, "max": 19 } }
@@ -2684,7 +2684,7 @@
       "condities": {
         "hcp": { "min": 10, "max": 21 },
         "kleurLengte": { "harten": { "min": 5 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-2C(-PAS)?$"
       },
       "bod": "2H",
       "forcingStatus": "manche-forcing",
@@ -2701,7 +2701,7 @@
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "harten": { "min": 6 } },
         "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-(2R|2D)(-PAS)?$"
       },
       "bod": "3H",
       "forcingStatus": "manche-forcing",
@@ -2717,7 +2717,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-(2R|2D)(-PAS)?$"
       },
       "bod": "2S",
       "forcingStatus": "manche-forcing",
@@ -2733,7 +2733,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "klaveren": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-(2R|2D)(-PAS)?$"
       },
       "bod": "3C",
       "forcingStatus": "manche-forcing",
@@ -2749,7 +2749,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "ruiten": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-(2R|2D)(-PAS)?$"
       },
       "bod": "3D",
       "forcingStatus": "manche-forcing",
@@ -2764,7 +2764,7 @@
       "prioriteit": 92,
       "condities": {
         "verdeling": ["5332", "4432", "4333"],
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(2R|2D)(-PAS)?$",
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-(2R|2D)(-PAS)?$",
         "anyOf": [
           { "hcp": { "min": 12, "max": 14 } },
           { "hcp": { "min": 18, "max": 19 } }
@@ -2784,7 +2784,7 @@
       "condities": {
         "hcp": { "min": 10, "max": 21 },
         "kleurLengte": { "harten": { "min": 5 } },
-        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-PAS-(2R|2D)(-PAS)?$"
       },
       "bod": "2H",
       "forcingStatus": "manche-forcing",
@@ -2801,7 +2801,7 @@
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "schoppen": { "min": 6 } },
         "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)(-PAS)?$"
       },
       "bod": "3S",
       "forcingStatus": "manche-forcing",
@@ -2849,7 +2849,7 @@
       "condities": {
         "hcp": { "min": 11, "max": 21 },
         "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)(-PAS)?$"
       },
       "bod": "2H",
       "forcingStatus": "manche-forcing",
@@ -2880,7 +2880,7 @@
       "prioriteit": 92,
       "condities": {
         "verdeling": ["5332", "4432", "4333"],
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)(-PAS)?$",
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)(-PAS)?$",
         "anyOf": [
           { "hcp": { "min": 12, "max": 14 } },
           { "hcp": { "min": 18, "max": 19 } }
@@ -2900,7 +2900,7 @@
       "condities": {
         "hcp": { "min": 10, "max": 21 },
         "kleurLengte": { "schoppen": { "min": 5 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)(-PAS)?$"
       },
       "bod": "2S",
       "forcingStatus": "manche-forcing",
@@ -2917,7 +2917,7 @@
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "schoppen": { "min": 6 }, "harten": { "max": 2 } },
         "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2H(-PAS)?$"
       },
       "bod": "3S",
       "forcingStatus": "manche-forcing",
@@ -2933,7 +2933,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "harten": { "min": 3 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2H(-PAS)?$"
       },
       "bod": "3H",
       "forcingStatus": "manche-forcing",
@@ -2949,7 +2949,7 @@
       "condities": {
         "hcp": { "min": 10, "max": 14 },
         "kleurLengte": { "harten": { "min": 3 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2H(-PAS)?$"
       },
       "bod": "4H",
       "forcingStatus": "non-forcing",
@@ -2965,7 +2965,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "klaveren": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2H(-PAS)?$"
       },
       "bod": "3C",
       "forcingStatus": "manche-forcing",
@@ -2981,7 +2981,7 @@
       "condities": {
         "hcp": { "min": 15, "max": 21 },
         "kleurLengte": { "ruiten": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2H(-PAS)?$"
       },
       "bod": "3D",
       "forcingStatus": "manche-forcing",
@@ -2996,7 +2996,7 @@
       "prioriteit": 92,
       "condities": {
         "verdeling": ["5332", "4432", "4333"],
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H(-PAS)?$",
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2H(-PAS)?$",
         "anyOf": [
           { "hcp": { "min": 12, "max": 14 } },
           { "hcp": { "min": 18, "max": 19 } }
@@ -3016,7 +3016,7 @@
       "condities": {
         "hcp": { "min": 10, "max": 21 },
         "kleurLengte": { "schoppen": { "min": 5 } },
-        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-2H(-PAS)?$"
       },
       "bod": "2S",
       "forcingStatus": "manche-forcing",
@@ -5995,7 +5995,7 @@
       "prioriteit": 100,
       "condities": {
         "anyOf": [
-          { "hcp": { "min": 19, "max": 37 }, "biedverloopPatroon": "^(PAS-)*.*-(3C|3R|3D|3H)(-PAS)?-4SA(-PAS)?$" },
+          { "hcp": { "min": 19, "max": 37 }, "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?-1[HS](-PAS)?-(3C|3R|3D|3H)(-PAS)?-4SA(-PAS)?$" },
           { "hcp": { "min": 14, "max": 37 }, "biedverloopPatroon": "^(PAS-)*.*-3SA(-PAS)?-4SA(-PAS)?$" }
         ]
       },
@@ -6011,7 +6011,11 @@
       "biedFase": "slem",
       "prioriteit": 99,
       "condities": {
-        "biedverloopPatroon": "^(PAS-)*.*-(3SA|3C|3R|3D|3H)(-PAS)?-4SA(-PAS)?$"
+        "not": { "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?-3C(-PAS)?-.*-4SA(-PAS)?$" },
+        "anyOf": [
+          { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS)?-1[HS](-PAS)?-(3C|3R|3D|3H)(-PAS)?-4SA(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*.*-3SA(-PAS)?-4SA(-PAS)?$" }
+        ]
       },
       "bod": "PAS",
       "forcingStatus": "non-forcing",
@@ -6205,8 +6209,10 @@
       "prioriteit": 98,
       "condities": {
         "hcp": { "min": 15, "max": 37 },
+        "not": { "biedverloopPatroon": "2C(-PAS)?-(2R|2D)(-PAS)?-2SA(-PAS)?-(3[RDH])(-PAS)?-(3[HS])(-PAS)?-4[HS](-PAS)?$" },
         "anyOf": [
-          { "biedverloopPatroon": "^(PAS-)*.*-(3H|3S)(-PAS)?-(3S|4C|4R|4D|4H)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?-(3S|4C|4R|4D)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*.*-3S(-PAS)?-(4C|4R|4D|4H)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)(-PAS)?-(4R|4D|4H|4S)(-PAS)?$" }
         ]
       },
@@ -7571,6 +7577,604 @@
       },
       "bod": "3SA",
       "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-splinter-opener-4sa-na-1h",
+      "naam": {
+        "nl": "Bridge TV Opener 4SA RKCB na 1♥ – Splinter (15+ HCP)",
+        "en": "Bridge TV Opener 4NT RKCB after 1♥ – Splinter (15+ HCP)",
+        "fr": "Bridge TV Ouvreur 4SA RKCB après 1♥ – Splinter (15+ H)"
+      },
+      "beschrijving": {
+        "nl": "Met 15+ HCP na partners splinter op 1♥ vraagt openaar 4SA RKCB 1430",
+        "en": "With 15+ HCP after partner's splinter over 1♥ opener asks 4NT RKCB 1430",
+        "fr": "Avec 15+ H après un splinter sur 1♥ l'ouvreur pose le 4SA RKCB 1430"
+      },
+      "familieId": "btv-majors-2over1",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(3S|4C|4R|4D)(-PAS)?$"
+      },
+      "bod": "4SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-splinter-opener-4h-na-1h",
+      "naam": {
+        "nl": "Bridge TV Opener 4♥ Afsluiting na 1♥ – Splinter (8–14 HCP)",
+        "en": "Bridge TV Opener 4♥ Sign-off after 1♥ – Splinter (8–14 HCP)",
+        "fr": "Bridge TV Ouvreur 4♥ Conclusion après 1♥ – Splinter (8–14 H)"
+      },
+      "beschrijving": {
+        "nl": "Met minimale opening zonder slempotentieel na een splinter op 1♥ sluit openaar af met 4♥",
+        "en": "With a minimum opening and no slam interest after a splinter over 1♥ opener signs off in 4♥",
+        "fr": "Avec une ouverture minimale sans ambition de chelem après un splinter sur 1♥ l'ouvreur conclut à 4♥"
+      },
+      "familieId": "btv-majors-2over1",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 8, "max": 14 },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(3S|4C|4R|4D)(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-splinter-opener-4sa-na-1s",
+      "naam": {
+        "nl": "Bridge TV Opener 4SA RKCB na 1♠ – Splinter (15+ HCP)",
+        "en": "Bridge TV Opener 4NT RKCB after 1♠ – Splinter (15+ HCP)",
+        "fr": "Bridge TV Ouvreur 4SA RKCB après 1♠ – Splinter (15+ H)"
+      },
+      "beschrijving": {
+        "nl": "Met 15+ HCP na partners splinter (3SA/4♣/4♦) op 1♠ vraagt openaar 4SA RKCB 1430",
+        "en": "With 15+ HCP after partner's splinter (3NT/4♣/4♦) over 1♠ opener asks 4NT RKCB 1430",
+        "fr": "Avec 15+ H après un splinter (3SA/4♣/4♦) sur 1♠ l'ouvreur pose le 4SA RKCB 1430"
+      },
+      "familieId": "btv-majors-2over1",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(3SA|4C|4R|4D)(-PAS)?$"
+      },
+      "bod": "4SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-splinter-opener-4s-na-1s",
+      "naam": {
+        "nl": "Bridge TV Opener 4♠ Afsluiting na 1♠ – Splinter (8–14 HCP)",
+        "en": "Bridge TV Opener 4♠ Sign-off after 1♠ – Splinter (8–14 HCP)",
+        "fr": "Bridge TV Ouvreur 4♠ Conclusion après 1♠ – Splinter (8–14 H)"
+      },
+      "beschrijving": {
+        "nl": "Met minimale opening zonder slempotentieel na een splinter op 1♠ sluit openaar af met 4♠",
+        "en": "With a minimum opening and no slam interest after a splinter over 1♠ opener signs off in 4♠",
+        "fr": "Avec une ouverture minimale sans ambition de chelem après un splinter sur 1♠ l'ouvreur conclut à 4♠"
+      },
+      "familieId": "btv-majors-2over1",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 8, "max": 14 },
+        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(3SA|4C|4R|4D)(-PAS)?$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-rebid-1h-1s-3h",
+      "naam": {
+        "nl": "Bridge TV 3♥ Herbieding na 1♥ – 1♠ (16–18 HCP, 6+ ♥)",
+        "en": "Bridge TV 3♥ Rebid after 1♥ – 1♠ (16–18 HCP, 6+ ♥)",
+        "fr": "Bridge TV Redemande à 3♥ après 1♥ – 1♠ (16–18 H, 6+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Inviterende sprongherbieding 3♥ met 16–18 HCP en een goede 6+ kaart harten",
+        "en": "Invitational jump rebid 3♥ with 16–18 HCP and a solid 6+ card heart suit",
+        "fr": "Redemande à saut propositionnelle 3♥ avec 16–18 H et 6+ cartes à cœur"
+      },
+      "familieId": "btv-majors-2over1",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 16, "max": 18 },
+        "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S(-PAS)?$"
+      },
+      "bod": "3H",
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-resp-1h-1s-3h-4h",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 4♥ na 1♥ – 1♠ – 3♥ (3+ ♥)",
+        "en": "Bridge TV Responder 4♥ after 1♥ – 1♠ – 3♥ (3+ ♥)",
+        "fr": "Bridge TV Répondant 4♥ après 1♥ – 1♠ – 3♥ (3+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Met 6–11 HCP en 3+ kaart ♥ accepteert antwoorder naar 4♥ na de inviterende 3♥",
+        "en": "With 6–11 HCP and 3+ card ♥ responder accepts game in 4♥ after invitational 3♥",
+        "fr": "Avec 6–11 H et 3+ cartes à ♥ le répondant accepte la manche à 4♥"
+      },
+      "familieId": "btv-majors-2over1",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 6, "max": 11 },
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-resp-1h-1s-3h-pas",
+      "naam": {
+        "nl": "Bridge TV Antwoorder Pas na 1♥ – 1♠ – 3♥ (6–8 HCP, ≤2 ♥)",
+        "en": "Bridge TV Responder Pass after 1♥ – 1♠ – 3♥ (6–8 HCP, ≤2 ♥)",
+        "fr": "Bridge TV Répondant Passe après 1♥ – 1♠ – 3♥ (6–8 H, ≤2 ♥)"
+      },
+      "beschrijving": {
+        "nl": "Met minimum (6–8 HCP) en geen 3-kaart ♥ past antwoorder op de inviterende 3♥",
+        "en": "With a minimum (6–8 HCP) and fewer than 3 hearts responder passes invitational 3♥",
+        "fr": "Avec un minimum (6–8 H) sans 3 cartes à ♥ le répondant passe sur 3♥"
+      },
+      "familieId": "btv-majors-2over1",
+      "biedFase": "herbieding",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 6, "max": 8 },
+        "kleurLengte": { "harten": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-rebid-1h-1s-3c-jump",
+      "naam": {
+        "nl": "Bridge TV Sprongbod 3♣ na 1♥ – 1♠ (18–21 HCP)",
+        "en": "Bridge TV Jump Shift 3♣ after 1♥ – 1♠ (18–21 HCP)",
+        "fr": "Bridge TV Saut 3♣ après 1♥ – 1♠ (18–21 H)"
+      },
+      "beschrijving": {
+        "nl": "Mancheforcing sprongbod 3♣ met 18–21 HCP, onevenwichtig 5+ ♥ en 4+ ♣",
+        "en": "Game-forcing jump shift 3♣ with 18–21 HCP, unbalanced 5+ ♥ and 4+ ♣",
+        "fr": "Saut forcing de manche 3♣ avec 18–21 H, irrégulier 5+ ♥ et 4+ ♣"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "herbieding",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 18, "max": 21 },
+        "verdeling": ["ongebalanceerd"],
+        "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "min": 4 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-4e-kleur-resp-4c-na-3h",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 4♣ na 1♥ – 1♠ – 2♣ – 2♦ – 3♥",
+        "en": "Bridge TV Responder 4♣ after 1♥ – 1♠ – 2♣ – 2♦ – 3♥",
+        "fr": "Bridge TV Répondant 4♣ après 1♥ – 1♠ – 2♣ – 2♦ – 3♥"
+      },
+      "beschrijving": {
+        "nl": "Met 12+ HCP en 5+ ♣ legt antwoorder klaveren als troef vast met 4♣",
+        "en": "With 12+ HCP and 5+ ♣ responder sets clubs as trump with 4♣",
+        "fr": "Avec 12+ H et 5+ ♣ le répondant fixe l'atout trèfle par 4♣"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "slem",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "4C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-4e-kleur-opener-4sa-na-4c",
+      "naam": {
+        "nl": "Bridge TV Opener 4SA RKCB na 4♣-fit",
+        "en": "Bridge TV Opener 4NT RKCB after 4♣ Fit",
+        "fr": "Bridge TV Ouvreur 4SA RKCB après Fit 4♣"
+      },
+      "beschrijving": {
+        "nl": "Met 4+ ♣ steun en controle vraagt openaar 4SA RKCB 1430 na partners 4♣",
+        "en": "With 4+ ♣ support and slam values opener asks 4NT RKCB 1430 after partner's 4♣",
+        "fr": "Avec 4+ ♣ de soutien et des valeurs de chelem l'ouvreur pose 4SA RKCB 1430"
+      },
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 97,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3H-(PAS-)?4C(-PAS)?$"
+      },
+      "bod": "4SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-4e-kleur-resp-4d-na-3h",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 4♦ na 1♥ – 1♠ – 2♦ – 3♣ – 3♥",
+        "en": "Bridge TV Responder 4♦ after 1♥ – 1♠ – 2♦ – 3♣ – 3♥",
+        "fr": "Bridge TV Répondant 4♦ après 1♥ – 1♠ – 2♦ – 3♣ – 3♥"
+      },
+      "beschrijving": {
+        "nl": "Met 12+ HCP en 3+ ♦ (kortheid in ♥) legt antwoorder ruiten als troef vast met 4♦",
+        "en": "With 12+ HCP and 3+ ♦ (♥ shortness) responder sets diamonds as trump with 4♦",
+        "fr": "Avec 12+ H et 3+ ♦ (courte ♥) le répondant fixe l'atout carreau par 4♦"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "slem",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 3 }, "harten": { "max": 1 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?(2R|2D)-(PAS-)?3C-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "4D",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2o1-1h-2c-2h-3c",
+      "naam": {
+        "nl": "Bridge TV 2/1 3♣ na 1♥ – 2♣ – 2♥ (5+ ♣)",
+        "en": "Bridge TV 2/1 3♣ after 1♥ – 2♣ – 2♥ (5+ ♣)",
+        "fr": "Bridge TV 2/1 3♣ après 1♥ – 2♣ – 2♥ (5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "Met 5+ kaart klaveren herhaalt antwoorder 3♣ als slempoging na 1♥ – 2♣ – 2♥",
+        "en": "With 5+ card clubs responder rebids 3♣ showing slam interest after 1♥ – 2♣ – 2♥",
+        "fr": "Avec 5+ cartes à trèfle le répondant répète 3♣ avec intérêt de chelem"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "slem",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2o1-1h-2c-2h-3c-4c",
+      "naam": {
+        "nl": "Bridge TV 2/1 Opener 4♣ steun na 1♥ – 2♣ – 2♥ – 3♣",
+        "en": "Bridge TV 2/1 Opener 4♣ Raise after 1♥ – 2♣ – 2♥ – 3♣",
+        "fr": "Bridge TV 2/1 Ouvreur 4♣ Soutien après 1♥ – 2♣ – 2♥ – 3♣"
+      },
+      "beschrijving": {
+        "nl": "Met 4+ ♣ steun ondersteunt openaar naar 4♣ (slempoging)",
+        "en": "With 4+ ♣ support opener raises to 4♣ (slam interest)",
+        "fr": "Avec 4+ ♣ de soutien l'ouvreur soutient à 4♣"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C-(PAS-)?2H-(PAS-)?3C(-PAS)?$"
+      },
+      "bod": "4C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-slem-4sa-na-1h-2c-2h-3c-4c",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 4SA RKCB na 4♣-steun",
+        "en": "Bridge TV Responder 4NT RKCB after 4♣ Support",
+        "fr": "Bridge TV Répondant 4SA RKCB après Soutien 4♣"
+      },
+      "beschrijving": {
+        "nl": "Na klaverenfit op 4-niveau vraagt antwoorder 4SA RKCB 1430 met 13+ HCP",
+        "en": "After club fit at the 4-level responder asks 4NT RKCB 1430 with 13+ HCP",
+        "fr": "Après le fit trèfle au palier de 4 le répondant pose 4SA RKCB 1430 avec 13+ H"
+      },
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 96,
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C-(PAS-)?2H-(PAS-)?3C-(PAS-)?4C(-PAS)?$"
+      },
+      "bod": "4SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2o1-1s-2h-2s-3s",
+      "naam": {
+        "nl": "Bridge TV 2/1 Antwoorder 3♠ slempoging na 1♠ – 2♥ – 2♠",
+        "en": "Bridge TV 2/1 Responder 3♠ Slam Try after 1♠ – 2♥ – 2♠",
+        "fr": "Bridge TV 2/1 Répondant 3♠ essai de chelem après 1♠ – 2♥ – 2♠"
+      },
+      "beschrijving": {
+        "nl": "Met 15+ HCP en 3+ kaart ♠ fixeert antwoorder schoppen als troef met 3♠ (slempoging)",
+        "en": "With 15+ HCP and 3+ card ♠ responder sets spades as trump with 3♠ (slam try)",
+        "fr": "Avec 15+ H et 3+ cartes à ♠ le répondant fixe l'atout pique par 3♠"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "slem",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H-(PAS-)?2S(-PAS)?$"
+      },
+      "bod": "3S",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-twc-na-2d-2h-4sa-slem",
+      "naam": {
+        "nl": "Bridge TV Two-Way Checkback 4SA RKCB na 2♦ – 2♥ (16+ HCP, 6+ ♥)",
+        "en": "Bridge TV Two-Way Checkback 4NT RKCB after 2♦ – 2♥ (16+ HCP, 6+ ♥)",
+        "fr": "Bridge TV Two-Way Checkback 4SA RKCB après 2♦ – 2♥ (16+ H, 6+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Met 16+ HCP en 6+ ♥ na 2♦ (MF Checkback) – 2♥ (3-kaart steun) vraagt antwoorder 4SA RKCB",
+        "en": "With 16+ HCP and 6+ ♥ after 2♦ (GF Checkback) – 2♥ (3-card support) responder asks 4NT RKCB",
+        "fr": "Avec 16+ H et 6+ ♥ après 2♦ (Checkback FM) – 2♥ (soutien 3e) le répondant pose 4SA RKCB"
+      },
+      "familieId": "btv-slem",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 16, "max": 37 },
+        "kleurLengte": { "harten": { "min": 6 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?(2R|2D)-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "4SA",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-twc-na-2d-2h-4h",
+      "naam": {
+        "nl": "Bridge TV Two-Way Checkback 4♥ na 2♦ – 2♥ (12–15 HCP)",
+        "en": "Bridge TV Two-Way Checkback 4♥ after 2♦ – 2♥ (12–15 HCP)",
+        "fr": "Bridge TV Two-Way Checkback 4♥ après 2♦ – 2♥ (12–15 H)"
+      },
+      "beschrijving": {
+        "nl": "Met 12–15 HCP en 5+ ♥ sluit antwoorder af in manche 4♥ na 2♦ – 2♥",
+        "en": "With 12–15 HCP and 5+ ♥ responder closes in 4♥ after 2♦ – 2♥",
+        "fr": "Avec 12–15 H et 5+ ♥ le répondant conclut à 4♥ après 2♦ – 2♥"
+      },
+      "familieId": "btv-checkback-lebensohl",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 12, "max": 15 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?(2R|2D)-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "4H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-4e-kleur-resp-3d-na-2h",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 3♦ slempoging na 1♦ – 1♥ – 1♠ – 2♣ – 2♥",
+        "en": "Bridge TV Responder 3♦ Slam Try after 1♦ – 1♥ – 1♠ – 2♣ – 2♥",
+        "fr": "Bridge TV Répondant 3♦ essai de chelem après 1♦ – 1♥ – 1♠ – 2♣ – 2♥"
+      },
+      "beschrijving": {
+        "nl": "Met 14+ HCP en 5+ ♦ toont antwoorder ruitenfit met sleminteresse via 3♦",
+        "en": "With 14+ HCP and 5+ ♦ responder shows diamond fit with slam interest via 3♦",
+        "fr": "Avec 14+ H et 5+ ♦ le répondant montre le fit carreau par 3♦"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1H-(PAS-)?1S-(PAS-)?2C-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "3D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-rev-1c-1h-2d-3d",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 3♦ na 1♣ – 1♥ – 2♦ (8+ HCP, 4+ ♦)",
+        "en": "Bridge TV Responder 3♦ after 1♣ – 1♥ – 2♦ (8+ HCP, 4+ ♦)",
+        "fr": "Bridge TV Répondant 3♦ après 1♣ – 1♥ – 2♦ (8+ H, 4+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "Met 8+ HCP en 4+ ♦ steunt antwoorder openaars reverse-kleur 2♦ (mancheforcing)",
+        "en": "With 8+ HCP and 4+ ♦ responder raises opener's reverse 2♦ (game forcing)",
+        "fr": "Avec 8+ H et 4+ ♦ le répondant soutient le bicolore cher 2♦ (forcing de manche)"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "3D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-rev-1c-1h-2d-3d-3sa",
+      "naam": {
+        "nl": "Bridge TV Opener 3SA na 1♣ – 1♥ (♠) – 2♦ – 3♦ (met ♥-stopper)",
+        "en": "Bridge TV Opener 3NT after 1♣ – 1♥ (♠) – 2♦ – 3♦ (with ♥ stopper)",
+        "fr": "Bridge TV Ouvreur 3SA après 1♣ – 1♥ (♠) – 2♦ – 3♦ (avec arrêt ♥)"
+      },
+      "beschrijving": {
+        "nl": "Met dekking in de ongeboden hartens (na Amersfoort 1♥ = 4+ ♠) kiest openaar voor 3SA na 3♦",
+        "en": "With a heart stopper in the unbid suit (after Amersfoort 1♥ = 4+ ♠) opener chooses 3NT after 3♦",
+        "fr": "Avec un arrêt à cœur (après Amersfoort 1♥ = 4+ ♠) l'ouvreur conclut à 3SA après 3♦"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 94,
+      "condities": {
+        "stopperInKleur": { "harten": true },
+        "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?(2R|2D)-(PAS-)?(3R|3D)(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-rev-1c-1h-2d-3d-3s",
+      "naam": {
+        "nl": "Bridge TV Opener 3♥ (probeert 3SA) na 1♣ – 1♥ (♠) – 2♦ – 3♦",
+        "en": "Bridge TV Opener 3♥ (probing 3NT) after 1♣ – 1♥ (♠) – 2♦ – 3♦",
+        "fr": "Bridge TV Ouvreur 3♥ (sondant 3SA) après 1♣ – 1♥ (♠) – 2♦ – 3♦"
+      },
+      "beschrijving": {
+        "nl": "Zonder hartendekking zoekt openaar met 3♥ naar een ♥-stopper bij partner voor 3SA of 5♦",
+        "en": "Without a heart stopper opener probes with 3♥ looking for a ♥ stopper toward 3NT or 5♦",
+        "fr": "Sans arrêt cœur l'ouvreur sonde par 3♥ vers 3SA ou 5♦"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "stopperInKleur": { "harten": false },
+        "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?(2R|2D)-(PAS-)?(3R|3D)(-PAS)?$"
+      },
+      "bod": "3H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-rev-1c-1h-2d-3d-3s-3sa",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 3SA na 3♦ – 3♥ (met ♥-stopper)",
+        "en": "Bridge TV Responder 3NT after 3♦ – 3♥ (with ♥ stopper)",
+        "fr": "Bridge TV Répondant 3SA après 3♦ – 3♥ (avec arrêt ♥)"
+      },
+      "beschrijving": {
+        "nl": "Met hartendekking biedt antwoorder 3SA na 3♥",
+        "en": "With a heart stopper responder bids 3NT after 3♥",
+        "fr": "Avec un arrêt à cœur le répondant nomme 3SA après 3♥"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 95,
+      "condities": {
+        "stopperInKleur": { "harten": true },
+        "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?(2R|2D)-(PAS-)?(3R|3D)-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-rev-1c-1h-2d-3d-3s-5d",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 5♦ na 3♦ – 3♥ (zonder ♥-stopper)",
+        "en": "Bridge TV Responder 5♦ after 3♦ – 3♥ (no ♥ stopper)",
+        "fr": "Bridge TV Répondant 5♦ après 3♦ – 3♥ (sans arrêt ♥)"
+      },
+      "beschrijving": {
+        "nl": "Zonder hartensluiting wijkt antwoorder uit naar de ruitenmanche 5♦",
+        "en": "Without a heart stopper responder settles in 5♦",
+        "fr": "Sans arrêt à cœur le répondant conclut à 5♦"
+      },
+      "familieId": "btv-opening-1-amersfoort",
+      "biedFase": "herbieding",
+      "prioriteit": 94,
+      "condities": {
+        "stopperInKleur": { "harten": false },
+        "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?(2R|2D)-(PAS-)?(3R|3D)-(PAS-)?3H(-PAS)?$"
+      },
+      "bod": "5D",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2o1-1s-2cd-2h-4s",
+      "naam": {
+        "nl": "Bridge TV 2/1 Antwoorder 4♠ na 1♠ – 2♣/2♦ – 2♥ (12–14 HCP, 3+ ♠)",
+        "en": "Bridge TV 2/1 Responder 4♠ after 1♠ – 2♣/2♦ – 2♥ (12–14 HCP, 3+ ♠)",
+        "fr": "Bridge TV 2/1 Répondant 4♠ après 1♠ – 2♣/2♦ – 2♥ (12–14 H, 3+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Met 12–14 HCP (minimum 2/1) en 3+ kaart schoppensteun sluit antwoorder af in manche 4♠ (fast arrival)",
+        "en": "With 12–14 HCP (minimum 2/1) and 3+ card spade support responder signs off in 4♠ (fast arrival)",
+        "fr": "Avec 12–14 H (minimum 2/1) et 3+ cartes à pique le répondant conclut à 4♠"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "herbieding",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 12, "max": 14 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)-PAS-2H(-PAS)?$"
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2o1-1s-2cd-2h-2s",
+      "naam": {
+        "nl": "Bridge TV 2/1 Antwoorder 2♠ slempoging na 1♠ – 2♣/2♦ – 2♥ (15+ HCP, 3+ ♠)",
+        "en": "Bridge TV 2/1 Responder 2♠ Slam Try after 1♠ – 2♣/2♦ – 2♥ (15+ HCP, 3+ ♠)",
+        "fr": "Bridge TV 2/1 Répondant 2♠ essai de chelem après 1♠ – 2♣/2♦ – 2♥ (15+ H, 3+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Met 15+ HCP en 3+ kaart schoppen fixeert antwoorder de ♠-fit op 2-niveau met sleminteresse",
+        "en": "With 15+ HCP and 3+ card spades responder sets the ♠ fit at the 2-level with slam interest",
+        "fr": "Avec 15+ H et 3+ cartes à pique le répondant fixe le fit à ♠ au palier de 2"
+      },
+      "familieId": "btv-2over1-vervolgen",
+      "biedFase": "slem",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)-PAS-2H(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "manche-forcing",
       "standaardActief": true
     }
   ]

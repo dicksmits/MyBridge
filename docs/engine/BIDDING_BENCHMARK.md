@@ -53,3 +53,27 @@ Uitgevoerd via `npm run benchmark:bidding` over alle 90 benchmark-spellen:
 | `tweekleuren` | 11 | 1 / 11 (**9.1%**) | 0 / 11 (**0.0%**) | Opener/responder rebid-gaten (`law-18a-pas-fallback`) na 2e kleur of FSF |
 | `slem` | 12 | 0 / 12 (**0.0%**) | 0 / 12 (**0.0%**) | Vervolg na sterke `2♣ – 2SA/2♦`, splinter-vervolg en kwantitatief/RKCB-afronding |
 | `sterk` | 9 | 0 / 9 (**0.0%**) | 0 / 9 (**0.0%**) | Fallback-pas van openaar na `2♣ – 2♦` / `2♣ – 2SA` en hoge twee-kleurenrebid |
+
+---
+
+## 4. Resultaten na Sessie 223 (Forcing-vangnet, Sterke `2♣`-rebids, 2-Kleurenspellen & Slemonderzoek)
+
+Na implementatie van het structurele forcing-vangnet (`forcing-vangnet-*`), volledige `2♣`-vervolgbomen, 2-kleuren-/FSF-/splinter-rebids, kwantitatieve 4SA/6SA-vervolgen en RKCB-afronding:
+
+| Biedsysteem | Totaal geslaagd | Score % | Spellen met onbedoelde fallback |
+| :--- | ---: | ---: | ---: |
+| **NBB Standaard Hoog** (`standaard-vijfkaart-hoog`) | **48 / 90** *(was 17/90)* | **53.3%** *(+34.4 pp)* | **10** *(was 27)* |
+| **5-kaart Hoog / 2/1** (`bridge-tv-v1-12`) | **55 / 90** *(was 22/90)* | **61.1%** *(+36.7 pp)* | **8** *(was 34)* |
+
+### Uitsplitsing per categorie (na Sessie 223)
+
+| Categorie | Aantal | NBB Standaard Hoog | 5-kaart Hoog / 2/1 | Fallbacks (NBB / 2-over-1) |
+| :--- | ---: | ---: | ---: | ---: |
+| `sterk` | 9 | **9 / 9 (100.0%)** | **9 / 9 (100.0%)** | `0 / 0` |
+| `slem` | 12 | **11 / 12 (91.7%)** | **12 / 12 (100.0%)** | `0 / 0` |
+| `fit_hoog` | 7 | **5 / 7 (71.4%)** | **5 / 7 (71.4%)** | `2 / 1` |
+| `tweekleuren` | 11 | **6 / 11 (54.5%)** | **6 / 11 (54.5%)** | `1 / 1` |
+| `preempt` | 12 | **5 / 12 (41.7%)** | **8 / 12 (66.7%)** | `3 / 1` |
+| `doublet` | 8 | **3 / 8 (37.5%)** | **3 / 8 (37.5%)** | `1 / 2` |
+| `1sa` | 31 | **9 / 31 (29.0%)** | **12 / 31 (38.7%)** | `3 / 3` |
+
