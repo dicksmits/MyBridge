@@ -144,34 +144,58 @@
     },
     "vkh-opening-1s": {
       "naam": {
-        "nl": "1♠ Opening (5+ ♠, 12–19 HCP)",
-        "en": "1♠ Opening (5+ ♠, 12–19 HCP)",
-        "fr": "Ouverture 1♠ (5+ ♠, 12–19 H)"
+        "nl": "1♠ Opening (5+ ♠, 12–19 HCP of 11 HCP met 6-4)",
+        "en": "1♠ Opening (5+ ♠, 12–19 HCP or 11 HCP with 6-4)",
+        "fr": "Ouverture 1♠ (5+ ♠, 12–19 H ou 11 H avec 6-4)"
       },
       "beschrijving": {
-        "nl": "12–19 HCP, 5+ kaart ♠",
-        "en": "12–19 HCP, 5+ card ♠",
-        "fr": "12–19 H, 5+ cartes à ♠"
+        "nl": "12–19 HCP met 5+ kaart ♠, of 11 HCP met goede 6+ kaart ♠ en 4+ kaart nevenkleur",
+        "en": "12–19 HCP with 5+ card ♠, or 11 HCP with a good 6+ card ♠ and 4+ card side suit",
+        "fr": "12–19 H avec 5+ cartes à ♠, ou 11 H avec bonne couleur 6e à ♠ et couleur secondaire 4e+"
       },
       "condities": {
-        "hcp": { "min": 12, "max": 19 },
+        "anyOf": [
+          { "hcp": { "min": 12, "max": 19 } },
+          {
+            "hcp": { "min": 11, "max": 11 },
+            "kleurLengte": { "schoppen": { "min": 6 } },
+            "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+            "anyOf": [
+              { "kleurLengte": { "harten": { "min": 4 } } },
+              { "kleurLengte": { "ruiten": { "min": 4 } } },
+              { "kleurLengte": { "klaveren": { "min": 4 } } }
+            ]
+          }
+        ],
         "kleurLengte": { "schoppen": { "min": 5 } },
         "biedverloopPatroon": "^(PAS(-PAS)*)?$"
       }
     },
     "vkh-opening-1h": {
       "naam": {
-        "nl": "1♥ Opening (5+ ♥, 12–19 HCP)",
-        "en": "1♥ Opening (5+ ♥, 12–19 HCP)",
-        "fr": "Ouverture 1♥ (5+ ♥, 12–19 H)"
+        "nl": "1♥ Opening (5+ ♥, 12–19 HCP of 11 HCP met 6-4)",
+        "en": "1♥ Opening (5+ ♥, 12–19 HCP or 11 HCP with 6-4)",
+        "fr": "Ouverture 1♥ (5+ ♥, 12–19 H ou 11 H avec 6-4)"
       },
       "beschrijving": {
-        "nl": "12–19 HCP, 5+ kaart ♥",
-        "en": "12–19 HCP, 5+ card ♥",
-        "fr": "12–19 H, 5+ cartes à ♥"
+        "nl": "12–19 HCP met 5+ kaart ♥, of 11 HCP met goede 6+ kaart ♥ en 4+ kaart nevenkleur",
+        "en": "12–19 HCP with 5+ card ♥, or 11 HCP with a good 6+ card ♥ and 4+ card side suit",
+        "fr": "12–19 H avec 5+ cartes à ♥, ou 11 H avec bonne couleur 6e à ♥ et couleur secondaire 4e+"
       },
       "condities": {
-        "hcp": { "min": 12, "max": 19 },
+        "anyOf": [
+          { "hcp": { "min": 12, "max": 19 } },
+          {
+            "hcp": { "min": 11, "max": 11 },
+            "kleurLengte": { "harten": { "min": 6 } },
+            "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+            "anyOf": [
+              { "kleurLengte": { "schoppen": { "min": 4 } } },
+              { "kleurLengte": { "ruiten": { "min": 4 } } },
+              { "kleurLengte": { "klaveren": { "min": 4 } } }
+            ]
+          }
+        ],
         "kleurLengte": { "harten": { "min": 5 } },
         "biedverloopPatroon": "^(PAS(-PAS)*)?$"
       }
@@ -198,6 +222,7 @@
         "anyOf": [
           { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } } },
           { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 4 } } },
+          { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 5 } } },
           { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } },
           { "kleurLengte": { "ruiten": { "min": 7 } } }
         ]
@@ -517,6 +542,116 @@
           { "aantalHeren": { "min": 2, "max": 2 }, "heeftTroefHeer": false },
           { "aantalHeren": { "min": 3, "max": 3 }, "heeftTroefHeer": true }
         ]
+      }
+    },
+    "preempt-3s-schoppen": {
+      "naam": {
+        "nl": "3♠ Speropening (7+ ♠, 6–10 HCP)",
+        "en": "3♠ Preempt Opening (7+ ♠, 6–10 HCP)",
+        "fr": "Ouverture de barrage 3♠ (7+ ♠, 6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Preëmptieve opening op 3-niveau in schoppen met een goede 7+ kaart en 6–10 HCP",
+        "en": "Preemptive 3♠ opening with a good 7+ card spade suit and 6–10 HCP",
+        "fr": "Ouverture de barrage à 3♠ avec une bonne couleur 7e et 6–10 H"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "zarPunten": { "min": 0, "max": 60 },
+        "kleurLengte": { "schoppen": { "min": 7 } },
+        "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "preempt-3h-harten": {
+      "naam": {
+        "nl": "3♥ Speropening (7+ ♥, 6–10 HCP)",
+        "en": "3♥ Preempt Opening (7+ ♥, 6–10 HCP)",
+        "fr": "Ouverture de barrage 3♥ (7+ ♥, 6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Preëmptieve opening op 3-niveau in harten met een goede 7+ kaart en 6–10 HCP",
+        "en": "Preemptive 3♥ opening with a good 7+ card heart suit and 6–10 HCP",
+        "fr": "Ouverture de barrage à 3♥ avec une bonne couleur 7e et 6–10 H"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "zarPunten": { "min": 0, "max": 60 },
+        "kleurLengte": { "harten": { "min": 7 } },
+        "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "preempt-3d-ruiten": {
+      "naam": {
+        "nl": "3♦ Speropening (7+ ♦, 6–10 HCP)",
+        "en": "3♦ Preempt Opening (7+ ♦, 6–10 HCP)",
+        "fr": "Ouverture de barrage 3♦ (7+ ♦, 6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Preëmptieve opening op 3-niveau in ruiten met een goede 7+ kaart en 6–10 HCP",
+        "en": "Preemptive 3♦ opening with a good 7+ card diamond suit and 6–10 HCP",
+        "fr": "Ouverture de barrage à 3♦ avec une bonne couleur 7e et 6–10 H"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "zarPunten": { "min": 0, "max": 60 },
+        "kleurLengte": { "ruiten": { "min": 7 } },
+        "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "preempt-3c-klaveren": {
+      "naam": {
+        "nl": "3♣ Speropening (7+ ♣, 6–10 HCP)",
+        "en": "3♣ Preempt Opening (7+ ♣, 6–10 HCP)",
+        "fr": "Ouverture de barrage 3♣ (7+ ♣, 6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Preëmptieve opening op 3-niveau in klaveren met een goede 7+ kaart en 6–10 HCP",
+        "en": "Preemptive 3♣ opening with a good 7+ card club suit and 6–10 HCP",
+        "fr": "Ouverture de barrage à 3♣ avec une bonne couleur 7e et 6–10 H"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "zarPunten": { "min": 0, "max": 60 },
+        "kleurLengte": { "klaveren": { "min": 7 } },
+        "honourKwaliteit": { "klaveren": { "minHonneurs": 1 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "rebid-opener-accept-2sa-3sa": {
+      "naam": {
+        "nl": "Opener neemt 2SA-invite aan naar 3SA",
+        "en": "Opener accepts 2NT invite to 3NT",
+        "fr": "L'ouvreur accepte l'invitation à 2SA vers 3SA"
+      },
+      "beschrijving": {
+        "nl": "Opener accepteert partners inviterende 2SA naar 3SA met 14–17 HCP",
+        "en": "Opener accepts partner's invitational 2NT to 3NT with 14–17 HCP",
+        "fr": "L'ouvreur accepte le 2SA d'invitation du partenaire vers 3SA avec 14–17 H"
+      },
+      "condities": {
+        "hcp": { "min": 14, "max": 17 },
+        "anyOf": [{ "hcp": { "min": 14, "max": 17 } }],
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
+      }
+    },
+    "rebid-opener-pas-2sa-min": {
+      "naam": {
+        "nl": "Opener past op 2SA-invite (minimum)",
+        "en": "Opener passes 2NT invite (minimum)",
+        "fr": "L'ouvreur passe sur l'invitation à 2SA (minimum)"
+      },
+      "beschrijving": {
+        "nl": "Opener past op partners inviterende 2SA met 12–13 HCP (minimum)",
+        "en": "Opener passes partner's invitational 2NT with 12–13 HCP (minimum)",
+        "fr": "L'ouvreur passe sur le 2SA d'invitation du partenaire avec 12–13 H (minimum)"
+      },
+      "condities": {
+        "hcp": { "min": 12, "max": 13 },
+        "anyOf": [{ "hcp": { "min": 12, "max": 13 } }],
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
       }
     }
   },

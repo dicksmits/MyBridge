@@ -100,13 +100,26 @@ export function controleerPerspectiefRollen(
   const isTegenstanderOpening = isOnbekendVolgbod || openerRol === 'lho' || openerRol === 'rho';
 
   // Specifiek geval in volgbieden-familie waarbij partner opende en tegenstander tussenkwam
-  if (regel.id.startsWith('competitief-steun-')) {
+  if (
+    regel.id.startsWith('competitief-steun-') ||
+    regel.id.startsWith('comp-resp-') ||
+    regel.id === 'comp-3s-na-1m-3h' ||
+    (regel.familieId === 'btv-verdediging-competitief' && regel.id.startsWith('btv-antw-'))
+  ) {
     return openerRol === 'partner';
   }
+  if (
+    regel.id.startsWith('comp-opener-') ||
+    (regel.familieId === 'btv-verdediging-competitief' &&
+      (regel.id.startsWith('btv-comp-opener-') || regel.id.startsWith('btv-comp-rebid-')))
+  ) {
+    return openerRol === 'eigen';
+  }
 
-  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT, Strafdoublet 1SA, Zwakke Sprongvolgbiedingen, Michaels, Ghestem, Verdediging Multi & Muiderberg)
+  // 1. Regels die uitsluitend gelden na een vijandelijke opening (volgbod, informatiedoublet, Multi-Landy, DONT, Strafdoublet 1SA, Zwakke Sprongvolgbiedingen, Michaels, Ghestem, Verdediging Multi & Muiderberg, btv-volg-*)
   if (
     regel.biedFase === 'volgbod' ||
+    regel.id.startsWith('btv-volg-') ||
     regel.familieId === 'informatiedoublet' ||
     regel.familieId === 'volgbieden' ||
     regel.familieId === 'zwakke-sprongvolgbiedingen' ||
@@ -123,6 +136,7 @@ export function controleerPerspectiefRollen(
     // Antwoord op partners informatiedoublet, DONT-doublet, Strafdoublet tegen 1SA of Doublet tegen Multi/Muiderberg: de X moet van partner zijn
     if (
       regel.id.startsWith('info-double-antwoord-') ||
+      regel.id.startsWith('advancer-vrij-') ||
       regel.id === 'dont-resp-x-relais-2c' ||
       regel.id.startsWith('strafdoublet-1sa-antw-') ||
       regel.id.startsWith('vmm-multi-antw-x-') ||
@@ -161,7 +175,7 @@ export function controleerPerspectiefRollen(
 
     // Antwoord op partners volgbod (advancer, Michaels, Ghestem, DONT, Verdediging Multi/Muiderberg 2SA/cue): het volgbod moet van partner zijn
     if (
-      regel.id.startsWith('advancer-') ||
+      (regel.id.startsWith('advancer-') && !regel.id.startsWith('advancer-vrij-')) ||
       regel.id.startsWith('intermediate-sprong-antw-') ||
       regel.id.startsWith('michaels-antw-') ||
       regel.id.startsWith('ghestem-antw-') ||
@@ -296,7 +310,10 @@ export function controleerPerspectiefRollen(
 
   // 4. Negatief Doublet (eigen pair opende; antwoorder doubleert na tussenbod, openaar herbiedt na X)
   if (regel.familieId === 'negatief-doublet') {
-    if (regel.id.startsWith('negatief-doublet-rebid-')) {
+    if (
+      regel.id.startsWith('negatief-doublet-rebid-') ||
+      regel.id.startsWith('negatief-doublet-opener-')
+    ) {
       return openerRol === 'eigen';
     }
     return openerRol === 'partner';
@@ -339,8 +356,17 @@ export function controleerPerspectiefRollen(
     return eersteDoubleRol === 'partner';
   }
 
-  // 7. Heropeningsdoublet in 4e hand (vijandelijke opening; X in uitpaspositie)
+  // 7. Heropeningsdoublet in 4e hand (vijandelijke opening; X in uitpaspositie, plus openaars heropeningsdoublet na 3-niveau tussenbod)
   if (regel.familieId === 'heropenings-doublet') {
+    if (regel.id === 'heropenings-doublet-na-3niveau') {
+      return openerRol === 'eigen';
+    }
+    if (
+      regel.id === 'heropenings-doublet-resp-na-3niveau' ||
+      regel.id === 'heropenings-doublet-resp-4c-na-3niveau'
+    ) {
+      return openerRol === 'partner';
+    }
     if (!isTegenstanderOpening) return false;
     if (regel.id.startsWith('heropenings-doublet-antw-')) {
       let laatsteDoubleIdx = -1;

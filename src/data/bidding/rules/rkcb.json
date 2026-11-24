@@ -75,7 +75,7 @@
           { "biedverloopPatroon": "2SA(-PAS)?-3C(-PAS)?-(3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H|3S)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?-(2C|2R|2D|2H)(-PAS)?-(2H|2S)(-PAS)?-(3H|3S)(-PAS)?$" },
-          { "biedverloopPatroon": "-[1-4][CRDHS]-(3H|3S|4C|4R|4D)$" }
+          { "biedverloopPatroon": "-(X|[1-4][CRDHS])-(3H|3S|4C|4R|4D)(-PAS)?$" }
         ]
       },
       "anyOf": [

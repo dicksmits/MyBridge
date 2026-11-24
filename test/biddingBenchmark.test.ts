@@ -102,8 +102,8 @@ describe('Sessie 222 — Bied-Benchmark Runner & Nulmeting (bidding-benchmark-10
     expect(consoleTekst).toContain('1sa');
     expect(consoleTekst).toContain('fit_hoog');
 
-    // Regressiedrempel (bijgewerkt na Sessie 224: nulmeting 17/22, na S223 48/55, na S224 60/63)
-    expect(rapportNbb.geslaagdAantal).toBeGreaterThanOrEqual(60);
-    expect(rapport2over1.geslaagdAantal).toBeGreaterThanOrEqual(63);
+    // Regressiedrempel (bijgewerkt na Sessie 225: nulmeting 17/22, na S223 48/55, na S224 60/63, na S225 79/80)
+    expect(rapportNbb.geslaagdAantal).toBeGreaterThanOrEqual(79);
+    expect(rapport2over1.geslaagdAantal).toBeGreaterThanOrEqual(80);
   }, 15000);
 });

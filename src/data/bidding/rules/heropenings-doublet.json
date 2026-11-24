@@ -479,5 +479,93 @@
     "bod": "2D",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-na-3niveau",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na tussenbod op 3-niveau",
+      "en": "Reopening Double (X) after 3-level Preempt Overcall",
+      "fr": "Contre de réveil (X) après barrage adverse au palier de 3"
+    },
+    "beschrijving": {
+      "nl": "In uitpaspositie na een 3-niveau sprongvolgbod doubleert openaar voor informatie (12+ HCP, kort in de tegenkleur, 3+ in overige kleuren)",
+      "en": "In passout seat after a 3-level preempt overcall opener doubles for takeout (12+ HCP, short in enemy suit, 3+ in other suits)",
+      "fr": "En position de réveil après un barrage adverse au palier de 3 l'ouvreur contre d'appel (12+ H, courte adverse)"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 12, "max": 22 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-3S-PAS-PAS$",
+          "kleurLengte": { "schoppen": { "max": 1 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1S)-3H-PAS-PAS$",
+          "kleurLengte": { "harten": { "max": 1 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*(1C|1H|1S)-(3R|3D)-PAS-PAS$",
+          "kleurLengte": { "ruiten": { "max": 1 }, "klaveren": { "min": 3 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-3C-PAS-PAS$",
+          "kleurLengte": { "klaveren": { "max": 1 }, "ruiten": { "min": 3 } }
+        }
+      ]
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-resp-na-3niveau",
+    "naam": {
+      "nl": "Antwoord 4♦ na Heropeningsdoublet op 3-niveau (4+ ♦)",
+      "en": "Response 4♦ after 3-level Reopening Double (4+ ♦)",
+      "fr": "Réponse 4♦ après Contre de réveil au palier de 3 (4+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder kiest langste kleur 4♦ (4+ ♦) na openaars heropeningsdoublet op een 3-niveau sprongvolgbod",
+      "en": "Responder bids longest suit 4♦ (4+ ♦) after opener's reopening double over a 3-level jump overcall",
+      "fr": "Le répondant choisit 4♦ (4+ ♦) après le contre de réveil de l'ouvreur sur un barrage au palier de 3"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 0, "max": 14 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(3C|3H|3S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-resp-4c-na-3niveau",
+    "naam": {
+      "nl": "Antwoord 4♣ na Heropeningsdoublet op 3-niveau (4+ ♣)",
+      "en": "Response 4♣ after 3-level Reopening Double (4+ ♣)",
+      "fr": "Réponse 4♣ après Contre de réveil au palier de 3 (4+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder kiest 4♣ (4+ ♣) na openaars heropeningsdoublet op een 3-niveau sprongvolgbod",
+      "en": "Responder bids 4♣ (4+ ♣) after opener's reopening double over a 3-level jump overcall",
+      "fr": "Le répondant choisit 4♣ (4+ ♣) après le contre de réveil de l'ouvreur sur un barrage au palier de 3"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 0, "max": 14 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(3R|3D|3H|3S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

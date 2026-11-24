@@ -1241,15 +1241,25 @@
   },
   {
     "id": "advancer-steun-3d-na-2d",
-    "naam": "Advancer Steun 3♦ na 2♦ volgbod (6-9 HCP, 3+ ♦)",
-    "beschrijving": "Enkelvoudige steun 3♦ op partners 2♦ volgbod met 6-9 HCP en 3+ troef",
+    "naam": {
+      "nl": "Advancer Steun 3♦ na 2♦ volgbod (6–11 HCP, 3+ ♦)",
+      "en": "Advancer Raise 3♦ after 2♦ overcall (6–11 HCP, 3+ ♦)",
+      "fr": "Soutien 3♦ après intervention à 2♦ (6–11 H, 3+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Steun 3♦ op partners 2♦ volgbod (6–9 HCP vrij, of 8–11 HCP competitief na tegenbod) met 3+ kaart troef",
+      "en": "Raise to 3♦ over partner's 2♦ overcall (6–9 HCP uncontested, or 8–11 HCP competitively after opponent's bid) with 3+ card support",
+      "fr": "Soutien à 3♦ sur 2♦ du partenaire (6–9 H libre, ou 8–11 H en compétitive) avec 3+ atouts"
+    },
     "familieId": "volgbieden",
     "biedFase": "competitief",
     "prioriteit": 80,
     "condities": {
-      "hcp": { "min": 6, "max": 9 },
       "kleurLengte": { "ruiten": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(2R|2D)-PAS$"
+      "anyOf": [
+        { "hcp": { "min": 6, "max": 9 }, "biedverloopPatroon": "^(PAS-)*(1H|1S)-(2R|2D)-PAS$" },
+        { "hcp": { "min": 8, "max": 11 }, "biedverloopPatroon": "^(PAS-)*(1H|1S)-(2R|2D)-(X|2H|2S)$" }
+      ]
     },
     "bod": "3D",
     "forcingStatus": "non-forcing",
@@ -1257,15 +1267,25 @@
   },
   {
     "id": "advancer-steun-3c-na-2c",
-    "naam": "Advancer Steun 3♣ na 2♣ volgbod (6-9 HCP, 3+ ♣)",
-    "beschrijving": "Enkelvoudige steun 3♣ op partners 2♣ volgbod met 6-9 HCP en 3+ troef",
+    "naam": {
+      "nl": "Advancer Steun 3♣ na 2♣ volgbod (6–11 HCP, 3+ ♣)",
+      "en": "Advancer Raise 3♣ after 2♣ overcall (6–11 HCP, 3+ ♣)",
+      "fr": "Soutien 3♣ après intervention à 2♣ (6–11 H, 3+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Steun 3♣ op partners 2♣ volgbod (6–9 HCP vrij, of 8–11 HCP competitief na tegenbod) met 3+ kaart troef",
+      "en": "Raise to 3♣ over partner's 2♣ overcall (6–9 HCP uncontested, or 8–11 HCP competitively after opponent's bid) with 3+ card support",
+      "fr": "Soutien à 3♣ sur 2♣ du partenaire (6–9 H libre, ou 8–11 H en compétitive) avec 3+ atouts"
+    },
     "familieId": "volgbieden",
     "biedFase": "competitief",
     "prioriteit": 80,
     "condities": {
-      "hcp": { "min": 6, "max": 9 },
       "kleurLengte": { "klaveren": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-2C-PAS$"
+      "anyOf": [
+        { "hcp": { "min": 6, "max": 9 }, "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-2C-PAS$" },
+        { "hcp": { "min": 8, "max": 11 }, "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)-2C-(X|2R|2D|2H|2S)$" }
+      ]
     },
     "bod": "3C",
     "forcingStatus": "non-forcing",
@@ -1557,6 +1577,828 @@
       "kleurLengte": { "harten": { "min": 6 } },
       "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
       "biedverloopPatroon": "^(PAS-)*3SA(-PAS-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-na-cuebid-3sa",
+    "naam": {
+      "nl": "Volgbieder 3SA na Advancer Cuebid (14+ HCP, stopper)",
+      "en": "Overcaller 3NT after Advancer Cuebid (14+ HCP, stopper)",
+      "fr": "Intervenant 3SA après Cue-bid du partenaire (14+ H, arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers cuebid toont de volgbieder 14+ HCP en dekking in de openingskleur met 3SA",
+      "en": "After advancer's cuebid the overcaller bids 3NT showing 14+ HCP and a stopper in the opponent's suit",
+      "fr": "Après le cue-bid du partenaire l'intervenant conclut à 3SA avec 14+ H et un arrêt dans la couleur d'ouverture"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(1R|1D|1H|1S|2R|2D|2H)-PAS-2C|(1R|1D)-(1H|1S|2C)-PAS-(2R|2D)|1H-(1S|2C|2R|2D)-PAS-2H|1S-(2C|2R|2D|2H)-PAS-2S)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-na-cuebid-2sa",
+    "naam": {
+      "nl": "Volgbieder 2SA na Advancer Cuebid (11–13 HCP, stopper)",
+      "en": "Overcaller 2NT after Advancer Cuebid (11–13 HCP, stopper)",
+      "fr": "Intervenant 2SA après Cue-bid du partenaire (11–13 H, arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers cuebid biedt de volgbieder inviterend 2SA met 11–13 HCP en dekking in de openingskleur",
+      "en": "After advancer's cuebid the overcaller invites with 2NT showing 11–13 HCP and a stopper in the opponent's suit",
+      "fr": "Après le cue-bid du partenaire l'intervenant invite à 2SA avec 11–13 H et un arrêt"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 11, "max": 13 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(1R|1D|1H|1S|2R|2D|2H)-PAS-2C|(1R|1D)-(1H|1S|2C)-PAS-(2R|2D)|1H-(1S|2C|2R|2D)-PAS-2H|1S-(2C|2R|2D|2H)-PAS-2S)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-na-cuebid-min",
+    "naam": {
+      "nl": "Volgbieder Minimum 3♣ na Advancer Cuebid (8–13 HCP)",
+      "en": "Overcaller Minimum 3♣ Rebid after Advancer Cuebid (8–13 HCP)",
+      "fr": "Intervenant Redemande Minimum 3♣ après Cue-bid (8–13 H)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers cuebid op 2♣-volgbod keert volgbieder met minimum (8–13 HCP) zonder SA-stopper terug naar 3♣ (non-forcing)",
+      "en": "After advancer's cuebid over a 2♣ overcall a minimum overcaller (8–13 HCP) without NT stopper rebids 3♣ (non-forcing)",
+      "fr": "Après le cue-bid sur 2♣ l'intervenant minimum (8–13 H) sans arrêt répète 3♣ (non-forcing)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 8, "max": 13 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*((1R|1D)-2C-PAS-(2R|2D)|1H-2C-PAS-2H|1S-2C-PAS-2S)(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-na-cuebid-min-2s",
+    "naam": {
+      "nl": "Volgbieder Minimum 2♠ na Advancer Cuebid (8–13 HCP)",
+      "en": "Overcaller Minimum 2♠ Rebid after Advancer Cuebid (8–13 HCP)",
+      "fr": "Intervenant Redemande Minimum 2♠ après Cue-bid (8–13 H)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers cuebid op 1♠-volgbod keert volgbieder met minimum (8–13 HCP) zonder SA-stopper terug naar 2♠",
+      "en": "After advancer's cuebid over a 1♠ overcall a minimum overcaller (8–13 HCP) without NT stopper rebids 2♠",
+      "fr": "Après le cue-bid sur 1♠ l'intervenant minimum (8–13 H) sans arrêt répète 2♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 8, "max": 13 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-1S-PAS-2C|(1R|1D)-1S-PAS-(2R|2D)|1H-1S-PAS-2H)(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-vrij-3s-invite-na-x",
+    "naam": {
+      "nl": "Advancer Vrijbod 3♠ Invite na Doublet (9–11 HCP, 5+ ♠)",
+      "en": "Advancer Free Bid 3♠ Invite after Double (9–11 HCP, 5+ ♠)",
+      "fr": "Enchère libre 3♠ Invitante après Contre (9–11 H, 5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na partners informatiedoublet en tussenbod van de derde hand biedt advancer inviterend 3♠ met 9–11 HCP en 5+ ♠",
+      "en": "After partner's takeout double and responder's bid advancer invites with 3♠ holding 9–11 HCP and 5+ ♠",
+      "fr": "Après le contre d'appel du partenaire et une enchère du répondant l'intervenant invite à 3♠ avec 9–11 H et 5+ ♠"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-(1S|2C|2R|2D|2H)$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-vrij-3h-invite-na-x",
+    "naam": {
+      "nl": "Advancer Vrijbod 3♥ Invite na Doublet (9–11 HCP, 5+ ♥)",
+      "en": "Advancer Free Bid 3♥ Invite after Double (9–11 HCP, 5+ ♥)",
+      "fr": "Enchère libre 3♥ Invitante après Contre (9–11 H, 5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na partners informatiedoublet en tussenbod van de derde hand biedt advancer inviterend 3♥ met 9–11 HCP en 5+ ♥",
+      "en": "After partner's takeout double and responder's bid advancer invites with 3♥ holding 9–11 HCP and 5+ ♥",
+      "fr": "Après le contre d'appel du partenaire et une enchère du répondant l'intervenant invite à 3♥ avec 9–11 H et 5+ ♥"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 9, "max": 11 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1S)-X-(2C|2R|2D|2S)$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-vrij-2s-na-x",
+    "naam": {
+      "nl": "Advancer Vrijbod 2♠ na Doublet (6–10 HCP, 4+ ♠)",
+      "en": "Advancer Free Bid 2♠ after Double (6–10 HCP, 4+ ♠)",
+      "fr": "Enchère libre 2♠ après Contre (6–10 H, 4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na partners informatiedoublet en tussenbod (t/m 2♥) biedt advancer competitief 2♠ met 6–10 HCP en 4+ ♠",
+      "en": "After partner's takeout double and responder's bid (up to 2♥) advancer competes with 2♠ holding 6–10 HCP and 4+ ♠",
+      "fr": "Après le contre d'appel et une enchère (jusqu'à 2♥) l'intervenant nomme 2♠ avec 6–10 H et 4+ ♠"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-(1S|2C|2R|2D|2H)$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-4s-preempt-na-1s",
+    "naam": {
+      "nl": "Advancer Preëmptieve Sprong 4♠ na 1♠-Volgbod (0–8 HCP, 5+ ♠)",
+      "en": "Advancer Preemptive Jump 4♠ after 1♠ Overcall (0–8 HCP, 5+ ♠)",
+      "fr": "Saut de barrage 4♠ après intervention à 1♠ (0–8 H, 5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 0–8 HCP, 5+ ♠ en zijdelingse kortheid zet advancer tegenstanders onder druk met 4♠",
+      "en": "With 0–8 HCP, 5+ ♠ and side-suit shortness advancer preempts to 4♠ to put pressure on opponents",
+      "fr": "Avec 0–8 H, 5+ ♠ et une courte latérale le partenaire saute au barrage à 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 0, "max": 8 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S-(PAS|X)$",
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "max": 1 } } },
+        { "kleurLengte": { "klaveren": { "max": 1 } } },
+        { "kleurLengte": { "harten": { "max": 1 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "volg-1sa-systemon-2d",
+    "naam": {
+      "nl": "System-on 2♦ Jacoby Transfer na 1SA-Volgbod (5+ ♥)",
+      "en": "System-on 2♦ Jacoby Transfer after 1NT Overcall (5+ ♥)",
+      "fr": "System-on 2♦ Texas ♥ après intervention à 1SA (5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na een 1SA-volgbod van partner blijft Jacoby Transfer 2♦ (5+ ♥) actief (System On)",
+      "en": "After partner's 1NT overcall, 2♦ Jacoby transfer (5+ ♥) remains active (System On)",
+      "fr": "Après une intervention à 1SA du partenaire, le Texas 2♦ (5+ ♥) reste actif (System On)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "volg-1sa-systemon-2h",
+    "naam": {
+      "nl": "System-on 2♥ Jacoby Transfer na 1SA-Volgbod (5+ ♠)",
+      "en": "System-on 2♥ Jacoby Transfer after 1NT Overcall (5+ ♠)",
+      "fr": "System-on 2♥ Texas ♠ après intervention à 1SA (5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na een 1SA-volgbod van partner blijft Jacoby Transfer 2♥ (5+ ♠) actief (System On)",
+      "en": "After partner's 1NT overcall, 2♥ Jacoby transfer (5+ ♠) remains active (System On)",
+      "fr": "Après une intervention à 1SA du partenaire, le Texas 2♥ (5+ ♠) reste actif (System On)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "volg-1sa-systemon-2c",
+    "naam": {
+      "nl": "System-on 2♣ Stayman na 1SA-Volgbod (8+ HCP, 4-krt hoog)",
+      "en": "System-on 2♣ Stayman after 1NT Overcall (8+ HCP, 4-card major)",
+      "fr": "System-on 2♣ Stayman après intervention à 1SA (8+ H, majeure 4e)"
+    },
+    "beschrijving": {
+      "nl": "Na een 1SA-volgbod van partner vraagt Stayman 2♣ (8+ HCP) naar een 4-kaart hoog",
+      "en": "After partner's 1NT overcall, 2♣ Stayman (8+ HCP) asks for a 4-card major",
+      "fr": "Après une intervention à 1SA du partenaire, le Stayman 2♣ (8+ H) demande une majeure 4e"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ]
+    },
+    "bod": "2C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "volg-1sa-systemon-rebid-2h",
+    "naam": {
+      "nl": "System-on Volgbieder 2♥ Transfer-acceptatie na 1SA – 2♦",
+      "en": "System-on Overcaller 2♥ Transfer Completion after 1NT – 2♦",
+      "fr": "System-on Intervenant 2♥ Rectification Texas après 1SA – 2♦"
+    },
+    "beschrijving": {
+      "nl": "Na partners 2♦ Jacoby transfer op ons 1SA-volgbod voert de volgbieder de transfer uit met 2♥",
+      "en": "After partner's 2♦ Jacoby transfer over our 1NT overcall the overcaller completes the transfer to 2♥",
+      "fr": "Après le Texas 2♦ sur notre intervention à 1SA l'intervenant rectifie à 2♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "volg-1sa-systemon-rebid-2s",
+    "naam": {
+      "nl": "System-on Volgbieder 2♠ Transfer-acceptatie na 1SA – 2♥",
+      "en": "System-on Overcaller 2♠ Transfer Completion after 1NT – 2♥",
+      "fr": "System-on Intervenant 2♠ Rectification Texas après 1SA – 2♥"
+    },
+    "beschrijving": {
+      "nl": "Na partners 2♥ Jacoby transfer op ons 1SA-volgbod voert de volgbieder de transfer uit met 2♠",
+      "en": "After partner's 2♥ Jacoby transfer over our 1NT overcall the overcaller completes the transfer to 2♠",
+      "fr": "Après le Texas 2♥ sur notre intervention à 1SA l'intervenant rectifie à 2♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS-2H(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "volg-1sa-systemon-resp-4h",
+    "naam": {
+      "nl": "System-on Advancer 4♥ Manchebod na 1SA – 2♦ – 2♥",
+      "en": "System-on Advancer 4♥ Game Bid after 1NT – 2♦ – 2♥",
+      "fr": "System-on Répondant 4♥ Manche après 1SA – 2♦ – 2♥"
+    },
+    "beschrijving": {
+      "nl": "Na transferuitvoering 2♥ springt advancer met 7+ ♥ (5+ HCP) of 6+ ♥ (9+ HCP) naar manche 4♥",
+      "en": "After 2♥ transfer completion advancer jumps to 4♥ game with 7+ ♥ (5+ HCP) or 6+ ♥ (9+ HCP)",
+      "fr": "Après la rectification 2♥ le partenaire conclut à 4♥ avec 7+ ♥ (5+ H) ou 6+ ♥ (9+ H)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS-(2R|2D)-PAS-2H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 5, "max": 37 }, "kleurLengte": { "harten": { "min": 7 } } },
+        { "hcp": { "min": 9, "max": 37 }, "kleurLengte": { "harten": { "min": 6 } } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "volg-1sa-systemon-resp-4s",
+    "naam": {
+      "nl": "System-on Advancer 4♠ Manchebod na 1SA – 2♥ – 2♠",
+      "en": "System-on Advancer 4♠ Game Bid after 1NT – 2♥ – 2♠",
+      "fr": "System-on Répondant 4♠ Manche après 1SA – 2♥ – 2♠"
+    },
+    "beschrijving": {
+      "nl": "Na transferuitvoering 2♠ springt advancer met 7+ ♠ (5+ HCP) of 6+ ♠ (9+ HCP) naar manche 4♠",
+      "en": "After 2♠ transfer completion advancer jumps to 4♠ game with 7+ ♠ (5+ HCP) or 6+ ♠ (9+ HCP)",
+      "fr": "Après la rectification 2♠ le partenaire conclut à 4♠ avec 7+ ♠ (5+ H) ou 6+ ♠ (9+ H)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H|1S)-1SA|1SA-X)-PAS-2H-PAS-2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 5, "max": 37 }, "kleurLengte": { "schoppen": { "min": 7 } } },
+        { "hcp": { "min": 9, "max": 37 }, "kleurLengte": { "schoppen": { "min": 6 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-7kaart-4s",
+    "naam": {
+      "nl": "Opener 4♠ met Zelfstandige 7-kaart ♠ in Competitie",
+      "en": "Opener 4♠ with Self-Sufficient 7-card ♠ in Competition",
+      "fr": "Ouvreur 4♠ avec 7 cartes à ♠ autonomes en compétitive"
+    },
+    "beschrijving": {
+      "nl": "Met een sterke 7+ kaart ♠ en kortheid in de tegenpartijkleur biedt openaar alsnog 4♠ in competitie",
+      "en": "With a 7+ card ♠ suit and shortness in the opponents' suit opener bids 4♠ in competition",
+      "fr": "Avec 7+ cartes à ♠ et une courte dans la couleur adverse l'ouvreur annonce 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 7 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(2C|2R|2D|2H)-PAS-(3C|3R|3D|3H)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-7kaart-4h",
+    "naam": {
+      "nl": "Opener 4♥ met Zelfstandige 7-kaart ♥ in Competitie",
+      "en": "Opener 4♥ with Self-Sufficient 7-card ♥ in Competition",
+      "fr": "Ouvreur 4♥ avec 7 cartes à ♥ autonomes en compétitive"
+    },
+    "beschrijving": {
+      "nl": "Met een sterke 7+ kaart ♥ en kortheid in de tegenpartijkleur biedt openaar alsnog 4♥ in competitie",
+      "en": "With a 7+ card ♥ suit and shortness in the opponents' suit opener bids 4♥ in competition",
+      "fr": "Avec 7+ cartes à ♥ et une courte dans la couleur adverse l'ouvreur annonce 4♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "harten": { "min": 7 }, "schoppen": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(1S|2C|2R|2D)-PAS-(2S|3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-tweekleur-5c-na-4s",
+    "naam": {
+      "nl": "Opener 5♣ Tweekleurenspel na 1♦ – (1♠) – X – (4♠)",
+      "en": "Opener 5♣ Two-Suiter after 1♦ – (1♠) – X – (4♠)",
+      "fr": "Ouvreur 5♣ Bicolore après 1♦ – (1♠) – X – (4♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 5-5 in de lage kleuren en kortheid in ♠ biedt openaar 5♣ over vijandelijke 4♠ om partner te laten kiezen",
+      "en": "With 5-5 in the minors and ♠ shortness opener bids 5♣ over opponents' 4♠ offering a choice of minors",
+      "fr": "Avec 5-5 dans les mineures et une courte à ♠ l'ouvreur nomme 5♣ sur 4♠ adverse pour laisser le choix"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "min": 5 }, "schoppen": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1S-(PAS|X)-4S$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-5d-na-5c",
+    "naam": {
+      "nl": "Antwoorder Correctie naar 5♦ na 5♣ (4+ ♦)",
+      "en": "Responder Preference to 5♦ after 5♣ (4+ ♦)",
+      "fr": "Répondant Préférence à 5♦ après 5♣ (4+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 5♣ tweekleurenbod op 1♦ kiest antwoorder met betere/4+ ♦-steun voor 5♦",
+      "en": "After opener's 5♣ two-suiter bid following a 1♦ opening responder corrects to 5♦ with 4+ ♦ preference",
+      "fr": "Après l'enchère bicolore 5♣ sur ouverture de 1♦ le répondant préfère 5♦ avec 4+ ♦"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1S-(PAS|X)-4S-5C-PAS$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-tweekleur-3c-na-2s",
+    "naam": {
+      "nl": "Opener 3♣ Tweekleurenspel na 1♣/1♦ – (1♠) – Pas – (2♠)",
+      "en": "Opener 3♣ Two-Suiter after 1♣/1♦ – (1♠) – Pass – (2♠)",
+      "fr": "Ouvreur 3♣ Bicolore après 1♣/1♦ – (1♠) – Passe – (2♠)"
+    },
+    "beschrijving": {
+      "nl": "In uitpas na 1♦ – (1♠) – Pas – (2♠) biedt openaar met 5-5 ♦/♣ en korte ♠ competitief 3♣",
+      "en": "Reopening after 1♦ – (1♠) – Pass – (2♠) opener with 5-5 ♦/♣ and short ♠ competes with 3♣",
+      "fr": "En réveil après 1♦ – (1♠) – Passe – (2♠) l'ouvreur avec 5-5 ♦/♣ et courte à ♠ nomme 3♣"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "min": 5 }, "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1S-PAS-2S$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-advancer-4s-na-3c",
+    "naam": {
+      "nl": "Volgbieder 4♠ na 1♦ – (1♠) – 2♠ – (3♣)",
+      "en": "Overcaller 4♠ after 1♦ – (1♠) – 2♠ – (3♣)",
+      "fr": "Intervenant 4♠ après 1♦ – (1♠) – 2♠ – (3♣)"
+    },
+    "beschrijving": {
+      "nl": "Met 12+ HCP en 6+ ♠ springt de 1♠-volgbieder na steun en 3♣-tussenbod naar 4♠",
+      "en": "With 12+ HCP and 6+ ♠ the 1♠ overcaller bids 4♠ after partner's raise and opponents' 3♣ competition",
+      "fr": "Avec 12+ H et 6+ ♠ l'intervenant à 1♠ porte à 4♠ après le soutien et 3♣ adverse"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1S-PAS-2S-3C(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-5c-na-4s",
+    "naam": {
+      "nl": "Antwoorder Verdedigingsbod 5♣ over 4♠ (5+ ♣)",
+      "en": "Responder Sacrifice 5♣ over 4♠ (5+ ♣)",
+      "fr": "Répondant Défense à 5♣ sur 4♠ (5+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Met 5+ ♣-steun voor partners ♦/♣ tweekleurenspel verdedigt antwoorder naar 5♣ over 4♠",
+      "en": "With 5+ ♣ support opposite partner's minor two-suiter responder sacrifices to 5♣ over 4♠",
+      "fr": "Avec 5+ ♣ face au bicolore mineur du partenaire le répondant défend à 5♣ sur 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 3, "max": 11 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1S-PAS-2S-3C(-PAS)?-4S(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-straf-x-na-5c",
+    "naam": {
+      "nl": "Strafdoublet (X) na 4♠ – (5♣)",
+      "en": "Penalty Double (X) after 4♠ – (5♣)",
+      "fr": "Contre Punitif (X) après 4♠ – (5♣)"
+    },
+    "beschrijving": {
+      "nl": "Na eigen 4♠ doubleert de verdedigende partij 5♣ voor straf met korte ♣ en troef/defensieve slagen",
+      "en": "After bidding 4♠ the defending side doubles 5♣ for penalty with short ♣ and defensive tricks",
+      "fr": "Après avoir nommé 4♠ le camp défenseur contre 5♣ punitivement avec courte ♣ et levées de défense"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1S-PAS-2S-3C(-PAS)?-4S(-PAS)?-5C$",
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 }, "klaveren": { "max": 2 } } },
+        { "hcp": { "min": 12, "max": 37 }, "kleurLengte": { "klaveren": { "max": 2 } } }
+      ]
+    },
+    "bod": "X",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-pas-na-straf-x",
+    "naam": {
+      "nl": "Pas op partners strafdoublet (X) na 5♣",
+      "en": "Pass partner's penalty double (X) after 5♣",
+      "fr": "Passe sur le contre punitif (X) du partenaire après 5♣"
+    },
+    "beschrijving": {
+      "nl": "Na partners strafdoublet op 5♣ past partner voor straf",
+      "en": "After partner's penalty double of 5♣, partner passes for penalty",
+      "fr": "Après le contre punitif du partenaire sur 5♣, le partenaire passe pour pénalité"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1S-PAS-2S-3C(-PAS)?-4S(-PAS)?-5C-X-PAS$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-1s-sterk",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 1♠ (15–17 HCP, 5+ ♠)",
+      "en": "Balancing Overcall 1♠ (15–17 HCP, 5+ ♠)",
+      "fr": "Réveil 1♠ (15–17 H, 5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Sterk 1♠ volgbod in uitpaspositie (15–17 HCP, 5+ ♠) na 1x – Pas – Pas",
+      "en": "Strong 1♠ overcall in balancing seat (15–17 HCP, 5+ ♠) after 1x – Pass – Pass",
+      "fr": "Réveil fort à 1♠ en 4e position (15–17 H, 5+ ♠) après 1x – Passe – Passe"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-PAS$"
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-1h-sterk",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 1♥ (15–17 HCP, 5+ ♥)",
+      "en": "Balancing Overcall 1♥ (15–17 HCP, 5+ ♥)",
+      "fr": "Réveil 1♥ (15–17 H, 5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Sterk 1♥ volgbod in uitpaspositie (15–17 HCP, 5+ ♥) na 1♣/1♦ – Pas – Pas",
+      "en": "Strong 1♥ overcall in balancing seat (15–17 HCP, 5+ ♥) after 1♣/1♦ – Pass – Pass",
+      "fr": "Réveil fort à 1♥ en 4e position (15–17 H, 5+ ♥) après 1♣/1♦ – Passe – Passe"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS$"
+    },
+    "bod": "1H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-2h-escape-na-uitbal",
+    "naam": {
+      "nl": "Antwoorder Ontsnappingsbod 2♥ na Uitbalanceren (6+ ♥, 4–7 HCP)",
+      "en": "Responder Escape Bid 2♥ after Balancing (6+ ♥, 4–7 HCP)",
+      "fr": "Répondant Échappatoire 2♥ après Réveil (6+ ♥, 4–7 H)"
+    },
+    "beschrijving": {
+      "nl": "Met een zwakke hand (4–7 HCP) en 6+ kaart ♥ zonder steun in openaars lage kleur biedt antwoorder 2♥ na uitbalanceerbod",
+      "en": "With a weak hand (4–7 HCP) and 6+ ♥ without support for opener's minor responder bids 2♥ after balancing",
+      "fr": "Avec un jeu faible (4–7 H) et 6+ ♥ sans fit mineur le répondant s'échappe à 2♥ après le réveil"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 4, "max": 7 },
+      "kleurLengte": { "harten": { "min": 6 }, "ruiten": { "max": 2 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS-(1H|1S|1SA)-PAS-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-advancer-2s-na-uitbal-escape",
+    "naam": {
+      "nl": "Uitbalanceerder 2♠ Competitief na 2♥ Ontsnapping (15–18 HCP, 5+ ♠)",
+      "en": "Balancer 2♠ Compete after 2♥ Escape (15–18 HCP, 5+ ♠)",
+      "fr": "Réveilleur 2♠ Compétitif après Échappatoire 2♥ (15–18 H, 5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 1SA/1♠ uitbalancering en tegenpartijs 2♥-ontsnapping biedt de uitbalanceerder met 5+ ♠ en 15–18 HCP competitief 2♠",
+      "en": "After balancing 1NT/1♠ and opponents' 2♥ escape the balancer with 5+ ♠ and 15–18 HCP competes with 2♠",
+      "fr": "Après le réveil 1SA/1♠ et l'échappatoire à 2♥ le réveilleur avec 5+ ♠ et 15–18 H nomme 2♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 15, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-PAS-(1S|1SA)-PAS-PAS-2H$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3h-na-escape",
+    "naam": {
+      "nl": "Opener 3♥ Competitief na 2♥ – (2♠) (17+ HCP, 2+ ♥)",
+      "en": "Opener 3♥ Compete after 2♥ – (2♠) (17+ HCP, 2+ ♥)",
+      "fr": "Ouvreur 3♥ Compétitif après 2♥ – (2♠) (17+ H, 2+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met sterke opening (17+ HCP) en dubbele hartensteun (2+ ♥) steunt openaar partners 2♥ naar 3♥ over 2♠",
+      "en": "With a strong opening (17+ HCP) and 2+ ♥ support opener competes to 3♥ over 2♠ after partner's 2♥ escape",
+      "fr": "Avec une ouverture forte (17+ H) et 2+ ♥ l'ouvreur soutient 2♥ à 3♥ sur 2♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 17, "max": 21 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS-(1S|1SA)-PAS-PAS-2H-2S(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-4h-na-x-3h",
+    "naam": {
+      "nl": "Opener 4♥ na 1♥ – (X) – 3♥ (extra's / 6+ ♥)",
+      "en": "Opener 4♥ after 1♥ – (X) – 3♥ (extras / 6+ ♥)",
+      "fr": "Ouvreur 4♥ après 1♥ – (X) – 3♥ (plus-value / 6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – (X) – 3♥ (limietsprong) accepteert openaar naar 4♥ met 14+ HCP of 12–13 HCP met 6+ ♥ of kortheid",
+      "en": "After 1♥ – (X) – 3♥ (limit raise) opener accepts to 4♥ with 14+ HCP or 12–13 HCP with 6+ ♥ or shortness",
+      "fr": "Après 1♥ – (X) – 3♥ (saut limit) l'ouvreur accepte à 4♥ avec 14+ H ou 12–13 H et 6+ ♥ / courte"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-X-3H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 22 } },
+        {
+          "hcp": { "min": 12, "max": 13 },
+          "anyOf": [
+            { "kleurLengte": { "harten": { "min": 6 } } },
+            { "kleurLengte": { "schoppen": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } },
+            { "kleurLengte": { "klaveren": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-pas-na-x-3h",
+    "naam": {
+      "nl": "Opener Pas na 1♥ – (X) – 3♥ (minimum)",
+      "en": "Opener Pass after 1♥ – (X) – 3♥ (minimum)",
+      "fr": "Ouvreur Passe après 1♥ – (X) – 3♥ (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – (X) – 3♥ past openaar met een minimaal bezit zonder extra's (10–13 HCP)",
+      "en": "After 1♥ – (X) – 3♥ opener passes with a minimum hand and no extras (10–13 HCP)",
+      "fr": "Après 1♥ – (X) – 3♥ l'ouvreur passe avec un jeu minimum sans plus-value (10–13 H)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 13 },
+      "biedverloopPatroon": "^(PAS-)*1H-X-3H(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-4s-na-x-3s",
+    "naam": {
+      "nl": "Opener 4♠ na 1♠ – (X) – 3♠ (extra's / 6+ ♠)",
+      "en": "Opener 4♠ after 1♠ – (X) – 3♠ (extras / 6+ ♠)",
+      "fr": "Ouvreur 4♠ après 1♠ – (X) – 3♠ (plus-value / 6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – (X) – 3♠ (limietsprong) accepteert openaar naar 4♠ met 14+ HCP of 12–13 HCP met 6+ ♠ of kortheid",
+      "en": "After 1♠ – (X) – 3♠ (limit raise) opener accepts to 4♠ with 14+ HCP or 12–13 HCP with 6+ ♠ or shortness",
+      "fr": "Après 1♠ – (X) – 3♠ (saut limit) l'ouvreur accepte à 4♠ avec 14+ H ou 12–13 H et 6+ ♠ / courte"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-X-3S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 22 } },
+        {
+          "hcp": { "min": 12, "max": 13 },
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 6 } } },
+            { "kleurLengte": { "harten": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } },
+            { "kleurLengte": { "klaveren": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4h-na-1h-x-2c-2h",
+    "naam": {
+      "nl": "Antwoorder 4♥ na 1♥ – (X) – 2♣/2♦ – 2♥ (12+ HCP, 3+ ♥)",
+      "en": "Responder 4♥ after 1♥ – (X) – 2♣/2♦ – 2♥ (12+ HCP, 3+ ♥)",
+      "fr": "Répondant 4♥ après 1♥ – (X) – 2♣/2♦ – 2♥ (12+ H, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – (X) – 2♣/2♦ en openaars herbieding 2♥ (6+ ♥) sluit antwoorder af in 4♥ met 12+ HCP en 3+ ♥",
+      "en": "After 1♥ – (X) – 2♣/2♦ and opener's 2♥ rebid (6+ ♥) responder raises to 4♥ game with 12+ HCP and 3+ ♥",
+      "fr": "Après 1♥ – (X) – 2♣/2♦ et 2♥ de l'ouvreur (6+ ♥) le répondant conclut à 4♥ avec 12+ H et 3+ ♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-X-(2C|2R|2D)-PAS-2H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",

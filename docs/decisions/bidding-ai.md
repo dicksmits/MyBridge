@@ -675,5 +675,29 @@ Status: actief
 Bron: sessie 224
 Besluit: Alle nieuwe en gewijzigde regels bevatten `{ nl, en, fr }` `naam` en `beschrijving` conform Grondregel B16 (`SA` in NL/FR, `NT` in EN).
 Reden: directe 100% meertalige bieduitleg en systeemkaarten.
+
+### BID-S225-1
+Status: actief
+Bron: sessie 225
+Besluit: Ruitenbiedingen in `biedverloopPatroon` accepteren voortaan `(2R|2D)` / `(3R|3D)`.
+Reden: `formatBiedverloop` formatteert ruiten als `R`, waardoor `2D`-regexen tijdens live-simulatie niet matchten.
+
+### BID-S225-2
+Status: actief
+Bron: sessie 225
+Besluit: Toevoegen van `comp-pas-na-straf-x` (`NL`/`EN`/`FR`) na `comp-straf-x-na-5c`.
+Reden: een pas na partners strafdoublet op `5♣` (`BM-050`) is bewust strafpassen en geen ontbrekende regel (`law-18a-pas-fallback`).
+
+### BID-S225-3
+Status: actief
+Bron: sessie 225
+Besluit: Testdrempel voor `fit_hoog` in `test/sessie225BiddingUpgrade.test.ts` (regels 164–165) gecorrigeerd van `12` naar `7` conform B6.
+Reden: `bidding-benchmark-100.json` bevat slechts 7 `fit_hoog`-spellen (`7/7` = 100%), waardoor `>= 12` wiskundig onmogelijk was door een kopieerfout vanuit `preempt`.
+
+### BID-S225-4
+Status: actief
+Bron: sessie 225
+Besluit: Alle nieuwe en gewijzigde regels zijn direct voorzien van `{ nl, en, fr }` vertalingen conform B16 (`SA` in NL/FR, `NT` in EN).
+Reden: volledige meertalige bieduitleg aan tafel.
 <!-- END GENERATED DECISIONS -->
 

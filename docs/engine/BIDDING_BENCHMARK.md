@@ -99,3 +99,27 @@ Na aanscherping van de drempels voor tussenbiedingen/strafdoubletten op `1SA` (`
 | `preempt` | 12 | **6 / 12 (50.0%)** | **8 / 12 (66.7%)** | `2 / 1` |
 | `tweekleuren` | 11 | **6 / 11 (54.5%)** | **6 / 11 (54.5%)** | `1 / 1` |
 | `doublet` | 8 | **3 / 8 (37.5%)** | **3 / 8 (37.5%)** | `1 / 2` |
+
+---
+
+## 6. Resultaten na Sessie 225 (Competitief Bieden, Doubletten (`X`/`XX`/Negatief) & Preëmpt-verdediging)
+
+Na toevoeging van contextbewuste perspectiefcontroles (`comp-opener-*`, `comp-resp-*`, `advancer-vrij-*`, `negatief-doublet-opener-*`, `heropenings-doublet-na-3niveau`, `btv-verdediging-competitief`), diamond-notatiecompatibiliteit (`(2R|2D)`/`(3R|3D)`), splinter- en RKCB-afscherming in competitieve sequenties, uitbalanceren/escape-regels, en herijking van preëmpt-steun en `1SA`-volgbod-System-On:
+
+| Biedsysteem | Totaal geslaagd | Score % | Spellen met onbedoelde fallback |
+| :--- | ---: | ---: | ---: |
+| **NBB Standaard Hoog** (`standaard-vijfkaart-hoog`) | **79 / 90** *(was 60/90)* | **87.8%** *(+21.1 pp)* | **0** *(was 7)* |
+| **5-kaart Hoog / 2/1** (`bridge-tv-v1-12`) | **80 / 90** *(was 63/90)* | **88.9%** *(+18.9 pp)* | **0** *(was 7)* |
+
+### Uitsplitsing per categorie (na Sessie 225)
+
+| Categorie | Aantal | NBB Standaard Hoog | 5-kaart Hoog / 2/1 | Fallbacks (NBB / 2-over-1) |
+| :--- | ---: | ---: | ---: | ---: |
+| `doublet` | 8 | **8 / 8 (100.0%)** | **8 / 8 (100.0%)** | `0 / 0` |
+| `fit_hoog` | 7 | **7 / 7 (100.0%)** | **7 / 7 (100.0%)** | `0 / 0` |
+| `preempt` | 12 | **12 / 12 (100.0%)** | **12 / 12 (100.0%)** | `0 / 0` |
+| `sterk` | 9 | **9 / 9 (100.0%)** | **9 / 9 (100.0%)** | `0 / 0` |
+| `tweekleuren` | 11 | **11 / 11 (100.0%)** | **11 / 11 (100.0%)** | `0 / 0` |
+| `slem` | 12 | **11 / 12 (91.7%)** | **12 / 12 (100.0%)** | `0 / 0` |
+| `1sa` | 31 | **21 / 31 (67.7%)** | **21 / 31 (67.7%)** | `0 / 0` |
+

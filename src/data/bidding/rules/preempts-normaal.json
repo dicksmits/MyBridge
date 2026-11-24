@@ -1,13 +1,21 @@
 [
   {
     "id": "preempt-4s-schoppen",
-    "naam": "4♠ Speropening (8+ ♠, 6-10 HCP)",
-    "beschrijving": "Preëmptieve opening op 4-niveau in schoppen met een goede 8+ kaart en 6-10 HCP",
+    "naam": {
+      "nl": "4♠ Speropening (8+ ♠, 6–11 HCP)",
+      "en": "4♠ Preempt Opening (8+ ♠, 6–11 HCP)",
+      "fr": "Ouverture de barrage 4♠ (8+ ♠, 6–11 H)"
+    },
+    "beschrijving": {
+      "nl": "Preëmptieve opening op 4-niveau in schoppen met een goede 8+ kaart en 6–11 HCP",
+      "en": "Preemptive 4♠ opening with a good 8+ card spade suit and 6–11 HCP",
+      "fr": "Ouverture de barrage à 4♠ avec une bonne couleur 8e et 6–11 H"
+    },
     "familieId": "preempts-normaal",
     "biedFase": "opening",
     "prioriteit": 94,
     "condities": {
-      "hcp": { "min": 6, "max": 10 },
+      "hcp": { "min": 6, "max": 11 },
       "kleurLengte": { "schoppen": { "min": 8 } },
       "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -18,13 +26,21 @@
   },
   {
     "id": "preempt-4h-harten",
-    "naam": "4♥ Speropening (8+ ♥, 6-10 HCP)",
-    "beschrijving": "Preëmptieve opening op 4-niveau in harten met een goede 8+ kaart en 6-10 HCP",
+    "naam": {
+      "nl": "4♥ Speropening (8+ ♥, 6–11 HCP)",
+      "en": "4♥ Preempt Opening (8+ ♥, 6–11 HCP)",
+      "fr": "Ouverture de barrage 4♥ (8+ ♥, 6–11 H)"
+    },
+    "beschrijving": {
+      "nl": "Preëmptieve opening op 4-niveau in harten met een goede 8+ kaart en 6–11 HCP",
+      "en": "Preemptive 4♥ opening with a good 8+ card heart suit and 6–11 HCP",
+      "fr": "Ouverture de barrage à 4♥ avec une bonne couleur 8e et 6–11 H"
+    },
     "familieId": "preempts-normaal",
     "biedFase": "opening",
     "prioriteit": 93,
     "condities": {
-      "hcp": { "min": 6, "max": 10 },
+      "hcp": { "min": 6, "max": 11 },
       "kleurLengte": { "harten": { "min": 8 } },
       "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
       "biedverloopPatroon": "^(PAS(-PAS)*)?$"
@@ -308,6 +324,64 @@
       "biedverloopPatroon": "^(PAS-)*(3R|3D)(-PAS)?$"
     },
     "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-resp-5m-fit-kortheid",
+    "naam": {
+      "nl": "5♣/5♦ Manchebod na 3♣/3♦ met Fit & Kortheid (9–13 HCP)",
+      "en": "5♣/5♦ Game Raise after 3♣/3♦ with Fit & Shortness (9–13 HCP)",
+      "fr": "Soutien à la manche 5♣/5♦ après 3♣/3♦ avec fit et courte (9–13 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 9–13 HCP, 3+ steun in partners lage preëmptkleur en een singleton/renonce in een zijkleur biedt antwoorder direct manche (5♣ of 5♦)",
+      "en": "With 9–13 HCP, 3+ support in partner's preempted minor and a side-suit singleton/void, responder bids game directly (5♣ or 5♦)",
+      "fr": "Avec 9–13 H, 3+ cartes de soutien dans la mineure de barrage et une courte latérale, le répondant annonce la manche (5♣ ou 5♦)"
+    },
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 9, "max": 13 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(3R|3D)(-(PAS|X|3H|3S|4C))?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "max": 1 } } },
+        { "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "kleurLengte": { "klaveren": { "max": 1 } } }
+      ]
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "preempt-resp-5c-fit-kortheid",
+    "naam": {
+      "nl": "5♣ Manchebod na 3♣ met Fit & Kortheid (9–13 HCP)",
+      "en": "5♣ Game Raise after 3♣ with Fit & Shortness (9–13 HCP)",
+      "fr": "Soutien à la manche 5♣ après 3♣ avec fit et courte (9–13 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 9–13 HCP, 3+ ♣ en een singleton/renonce in een zijkleur biedt antwoorder 5♣ na 3♣",
+      "en": "With 9–13 HCP, 3+ ♣ and a side-suit singleton/void responder raises 3♣ to 5♣",
+      "fr": "Avec 9–13 H, 3+ ♣ et une courte latérale le répondant porte 3♣ à 5♣"
+    },
+    "familieId": "preempts-normaal",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 9, "max": 13 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*3C(-(PAS|X|3R|3D|3H|3S))?$",
+      "anyOf": [
+        { "kleurLengte": { "harten": { "max": 1 } } },
+        { "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "kleurLengte": { "ruiten": { "max": 1 } } }
+      ]
+    },
+    "bod": "5C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
