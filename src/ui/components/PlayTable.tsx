@@ -20,6 +20,7 @@ import type { Vulnerability } from '../../types/dealer';
 import { useTranslation } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
 import { bepaalTafelPosities } from '../../engine/tournament/multiplexClubRotation';
+import { berekenEnkeleRijKaartWaaier } from '../responsiveLayout';
 
 export interface PlayTableProps {
   huidigeSlag: readonly { speler: string; kaart: Card }[];
@@ -67,6 +68,11 @@ export interface PlayTableProps {
   onResetSpelNummer?: () => void;
   spelerLijnBadge?: string;
   vorigeSlag?: readonly { speler: string; kaart: Card }[];
+  isMobielOfTablet?: boolean;
+  containerBreedtePx?: number;
+  initialSelectedKaart?: Card | null;
+  kaartSpeelModus?: 'twee-tik' | 'een-tik';
+  eindscoreOverlayContent?: ReactElement | null;
 }
 
 export function SpelKwetsbaarheidBadge({
@@ -500,6 +506,11 @@ export function PlayTable({
   onResetSpelNummer,
   spelerLijnBadge,
   vorigeSlag,
+  isMobielOfTablet = false,
+  containerBreedtePx = 390,
+  initialSelectedKaart = null,
+  kaartSpeelModus = 'een-tik',
+  eindscoreOverlayContent = null,
 }: PlayTableProps): ReactElement {
   const { t, taal } = useTranslation();
   const displayContract = contract ?? t('speeltafel.geenContractIngesteld');
@@ -521,6 +532,7 @@ export function PlayTable({
     slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
   );
   const [isLaatsteSlagOpen, setIsLaatsteSlagOpen] = useState<boolean>(false);
+  const [selectedKaart, setSelectedKaart] = useState<Card | null>(initialSelectedKaart);
 
   const handleKiesTrickDelay = (ms: number) => {
     setActueleTrickDelayMs(ms);
@@ -839,13 +851,67 @@ export function PlayTable({
     if (!isKaartLegaalVoorSpeler(kaart, targetSpeler)) {
       return;
     }
+    if (isMobielOfTablet && kaartSpeelModus === 'twee-tik') {
+      if (
+        selectedKaart &&
+        selectedKaart.kleur === kaart.kleur &&
+        selectedKaart.rang === kaart.rang
+      ) {
+        setSelectedKaart(null);
+        onSpeelKaart(kaart);
+      } else {
+        setSelectedKaart(kaart);
+      }
+      return;
+    }
+    setSelectedKaart(null);
     onSpeelKaart(kaart);
   };
 
+  const compactContractBadgeTekst = useMemo(() => {
+    const token = (contract ?? '').trim().split(/\s+/)[0] || '';
+    const genormaliseerdToken =
+      taal === 'en'
+        ? token.replace(/SA$/i, 'NT')
+        : token.replace(/NT$/i, 'SA');
+    const leiderKort = effectieveLeider ? formatSpelerKort(effectieveLeider) : '';
+    if (!genormaliseerdToken) {
+      return t('speeltafel.geenContractIngesteld');
+    }
+    return leiderKort ? `${genormaliseerdToken} ${leiderKort}` : genormaliseerdToken;
+  }, [contract, taal, effectieveLeider, t]);
+
+  const kwetsbaarheidKortLabel =
+    vulnerability === 'NS'
+      ? t('speeltafel.kwetsbaarheidNS')
+      : vulnerability === 'EW'
+        ? t('speeltafel.kwetsbaarheidEW')
+        : vulnerability === 'All'
+          ? t('speeltafel.kwetsbaarheidAll')
+          : t('speeltafel.kwetsbaarheidNone');
+
+  const isMensNz = effectieveMensPositie === 'Noord' || effectieveMensPositie === 'Zuid';
+  const wijSlagen = isMensNz ? slagenStand.nz : slagenStand.ow;
+  const zijSlagen = isMensNz ? slagenStand.ow : slagenStand.nz;
+  const slagentellerWijZijTekst = t('speeltafel.slagentellerWijZij', {
+    wij: wijSlagen,
+    zij: zijSlagen,
+  });
+
+  const bovenKaarten = gefilterdeAlleHanden?.[boven] ?? [];
+  const bovenWaaier = useMemo(
+    () => berekenEnkeleRijKaartWaaier(Math.max(260, containerBreedtePx - 32), Math.max(1, bovenKaarten.length), 46),
+    [containerBreedtePx, bovenKaarten.length]
+  );
+  const onderWaaier = useMemo(
+    () => berekenEnkeleRijKaartWaaier(Math.max(260, containerBreedtePx - 32), Math.max(1, gesorteerdeOnderHand.length), 48),
+    [containerBreedtePx, gesorteerdeOnderHand.length]
+  );
+
   return (
-    <div className="space-y-6">
-      {/* HUD & Statusbalk: Contract, Slagenstand & Beurt */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+    <div className={isMobielOfTablet ? 'space-y-1.5' : 'space-y-6'}>
+      {/* HUD & Statusbalk: Contract, Slagenstand & Beurt (op mobiel/tablet verborgen t.b.v. 100dvh laken-badges) */}
+      <div className={isMobielOfTablet ? 'hidden' : 'flex flex-wrap items-center justify-between gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-xs'}>
         <div className="flex flex-wrap items-center gap-3">
           <div className="text-xs text-slate-700">
             <span className="font-semibold text-slate-900">{t('speeltafel.contractLabel')}</span>{' '}
@@ -1036,7 +1102,7 @@ export function PlayTable({
       {/* Verwerking & Registratie van Voltooide Slagen */}
       <div
         data-testid="wbf-art-65-slagen"
-        className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs shadow-xs text-slate-300"
+        className={isMobielOfTablet ? 'hidden' : 'flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs shadow-xs text-slate-300'}
       >
         <div className="flex items-center gap-2">
           <span className="font-semibold text-slate-100 flex items-center gap-1.5">
@@ -1230,16 +1296,19 @@ export function PlayTable({
       {/* Groene Speeltafel (Felt table arena) */}
       <div
         data-testid="speeltafel-laken"
+        data-eindscore-open-handen={eindscoreOverlayContent ? 'true' : undefined}
         onClick={isLaatsteSlag && onBekijkResultaat ? onBekijkResultaat : undefined}
         title={isLaatsteSlag && onBekijkResultaat ? t('speeltafel.klikLakenOfKnopResultaat') : undefined}
-        className={`mybridge-laken-fluid relative p-6 sm:p-8 rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden min-h-[460px] ${
+        className={`mybridge-laken-fluid relative ${
+          isMobielOfTablet ? 'p-2.5 sm:p-3 min-h-[310px]' : 'p-6 sm:p-8 min-h-[460px]'
+        } rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden ${
           isLaatsteSlag && onBekijkResultaat ? 'cursor-pointer ring-2 ring-amber-400/70' : ''
         }`}
       >
         <div className="absolute inset-0 bg-radial from-[#318549]/70 via-[#246637]/80 to-[#184524]/90 pointer-events-none" />
 
-        {/* Spelnummer en Kwetsbaarheid op rustige plek linksboven */}
-        <div className="relative z-20 mb-3 sm:mb-0 sm:absolute sm:top-4 sm:left-4">
+        {/* Spelnummer en Kwetsbaarheid linksboven */}
+        <div className="relative z-20 mb-2 sm:mb-0 sm:absolute sm:top-3 sm:left-3 flex items-center justify-between gap-2">
           <SpelKwetsbaarheidBadge
             boardNumber={boardNumber}
             vulnerability={vulnerability}
@@ -1249,14 +1318,36 @@ export function PlayTable({
           />
         </div>
 
+        {/* Hoek-badge Rechtsboven op het laken: Contract & Leider + Kwetsbaarheid */}
+        <div
+          data-testid="laken-hoek-contract-badge"
+          className="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#102b18]/90 border border-[#388e53]/80 shadow-md text-xs text-emerald-50 backdrop-blur-xs"
+        >
+          <span className="font-mono font-black text-amber-300 tracking-tight">
+            {compactContractBadgeTekst}
+          </span>
+          <span className="text-emerald-400/60">·</span>
+          <span className="text-[10px] font-semibold text-emerald-100">
+            {kwetsbaarheidKortLabel}
+          </span>
+        </div>
+
+        {/* Hoek-badge Linksonder op het laken (net boven Zuid): Compacte Slagenteller (Wij: X / Zij: Y) */}
+        <div
+          data-testid="laken-hoek-slagen-badge"
+          className="absolute bottom-2.5 left-2.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#102b18]/90 border border-[#388e53]/80 shadow-md text-xs font-mono font-bold text-emerald-100 backdrop-blur-xs"
+        >
+          <span>{slagentellerWijZijTekst}</span>
+        </div>
+
         {/* Slagentellers aan de randen */}
         <div
           data-testid="wbf-art-65-rand-ow"
-          className={`absolute ${
+          className={`${isMobielOfTablet ? 'hidden sm:flex' : 'flex'} absolute ${
             effectieveMensPositie === 'West' || effectieveMensPositie === 'Oost'
               ? 'right-2 sm:right-4'
               : 'left-2 sm:left-4'
-          } top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]`}
+          } top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]`}
           title={t('speeltafel.slagenRandOWTooltip')}
         >
           <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">{t('speeltafel.paarOW')}</span>
@@ -1268,11 +1359,11 @@ export function PlayTable({
 
         <div
           data-testid="wbf-art-65-rand-nz"
-          className={`absolute ${
+          className={`${isMobielOfTablet ? 'hidden sm:flex' : 'flex'} absolute ${
             effectieveMensPositie === 'West' || effectieveMensPositie === 'Oost'
               ? 'left-2 sm:left-4'
               : 'right-2 sm:right-4'
-          } top-1/2 -translate-y-1/2 z-20 flex flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]`}
+          } top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center px-3 py-2.5 rounded-xl bg-[#174223]/95 border border-[#388e53]/70 shadow-lg text-center min-w-[52px]`}
           title={t('speeltafel.slagenRandNZTooltip')}
         >
           <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-200">{t('speeltafel.paarNZ')}</span>
@@ -1282,7 +1373,12 @@ export function PlayTable({
           <span className="text-[9px] text-emerald-300/70 uppercase tracking-tighter">{t('speeltafel.slagenEenheid')}</span>
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto flex flex-col justify-between items-center gap-6">
+        <div
+          data-testid={eindscoreOverlayContent ? 'eindscore-laken-open-handen' : undefined}
+          className={`relative z-10 max-w-4xl mx-auto flex flex-col justify-between items-center ${
+            isMobielOfTablet ? 'gap-2' : 'gap-6'
+          }`}
+        >
           {/* Bovenste Seat (Partner van de menselijke speler) */}
           <div
             data-seat-positie="boven"
@@ -1320,13 +1416,20 @@ export function PlayTable({
                   isDummyOpen: dummyIsGeopend,
                   alleHandenOpen,
                 }) ? (
-                  <div className="p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
+                  <div
+                    data-single-row-fan={isMobielOfTablet ? 'true' : undefined}
+                    className={`p-2 sm:p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center ${
+                      isMobielOfTablet
+                        ? 'flex-nowrap overflow-x-visible min-h-[64px]'
+                        : 'gap-1.5 flex-wrap min-h-[82px]'
+                    }`}
+                  >
                     {gefilterdeAlleHanden[boven].length === 0 ? (
                       <div className="text-xs text-emerald-300/60 italic py-2">
                         {t('speeltafel.geenKaartenMeer')}
                       </div>
                     ) : (
-                      gefilterdeAlleHanden[boven].map((k) => {
+                      gefilterdeAlleHanden[boven].map((k, idx) => {
                         const isActieveHand = aanDeBeurt === boven;
                         const legaal = isMensAanZetVoorBoven && isKaartLegaalVoorSpeler(k, boven);
                         const isDimmed = isActieveHand && !legaal;
@@ -1335,11 +1438,22 @@ export function PlayTable({
                           hintedKaart !== null &&
                           hintedKaart.kleur === k.kleur &&
                           hintedKaart.rang === k.rang;
+                        const isGeselecteerd =
+                          selectedKaart !== null &&
+                          selectedKaart.kleur === k.kleur &&
+                          selectedKaart.rang === k.rang;
                         return (
                           <div
                             key={`${k.kleur}-${k.rang}`}
                             data-testid={isHinted ? 'learning-hinted-card' : undefined}
-                            className={`relative inline-flex flex-col items-center ${
+                            data-selected-lift={isGeselecteerd ? 'true' : undefined}
+                            style={{
+                              ...(isMobielOfTablet && idx > 0
+                                ? { marginLeft: `${bovenWaaier.overlapMarginLeftPx}px` }
+                                : {}),
+                              ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
+                            }}
+                            className={`relative inline-flex flex-col items-center transition-transform ${
                               isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
                             }`}
                           >
@@ -1351,7 +1465,7 @@ export function PlayTable({
                             <CardComponent
                               kaart={k}
                               size="md"
-                              selected={isHinted}
+                              selected={isHinted || isGeselecteerd}
                               disabled={!legaal}
                               dimmed={isDimmed}
                               onClick={isMensAanZetVoorBoven && legaal ? () => handleKaartKlik(k, boven) : undefined}
@@ -1362,9 +1476,23 @@ export function PlayTable({
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center gap-1 flex-wrap p-2 min-h-[56px]">
+                  <div
+                    data-single-row-fan={isMobielOfTablet ? 'true' : undefined}
+                    className={`flex items-center justify-center p-1.5 min-h-[44px] ${
+                      isMobielOfTablet ? 'flex-nowrap' : 'gap-1 flex-wrap'
+                    }`}
+                  >
                     {gefilterdeAlleHanden[boven].map((_, idx) => (
-                      <DichteKaart key={`dicht-${boven}-${idx}`} size="sm" />
+                      <div
+                        key={`dicht-${boven}-${idx}`}
+                        style={
+                          isMobielOfTablet && idx > 0
+                            ? { marginLeft: '-14px' }
+                            : undefined
+                        }
+                      >
+                        <DichteKaart size="sm" />
+                      </div>
                     ))}
                   </div>
                 )}
@@ -1372,13 +1500,24 @@ export function PlayTable({
             )}
           </div>
 
-          {/* Midden: Links Seat + Centrale Slag (Vaste Hoogte) + Rechts Seat */}
-          <div className="w-full grid grid-cols-1 md:grid-cols-3 items-center gap-4">
+          {/* Midden: Links Seat + Centrale Slag (of Eindscore-overlay) + Rechts Seat */}
+          <div
+            className={
+              isMobielOfTablet
+                ? 'w-full grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 sm:gap-2'
+                : 'w-full grid grid-cols-1 md:grid-cols-3 items-center gap-4'
+            }
+          >
             {/* Linker Seat */}
             <div
               data-seat-positie="links"
               data-windrichting={links}
-              className="text-center md:text-left space-y-1"
+              data-compact-side-seat={isMobielOfTablet ? 'links' : undefined}
+              className={
+                isMobielOfTablet
+                  ? 'flex flex-col items-center justify-center px-1.5 py-1 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 text-center space-y-1 max-w-[82px]'
+                  : 'text-center md:text-left space-y-1'
+              }
             >
               <div className="flex items-center md:justify-start justify-center gap-1.5 flex-wrap">
                 <div
@@ -1441,167 +1580,187 @@ export function PlayTable({
               )}
             </div>
 
-            {/* Centrale Slag (Trick Area) - Vaste Hoogtebox ter stabilisatie */}
-            <div
-              data-testid="centrale-slag-box"
-              className="mybridge-slag-box-fluid flex flex-col items-center justify-between p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 shadow-inner backdrop-blur-xs h-[320px] min-h-[320px] max-h-[320px] w-full"
-            >
-              <div className="text-[11px] font-mono text-emerald-200/80 uppercase tracking-wider h-5 flex items-center justify-center">
-                {t('speeltafel.actieveSlag', { aantal: huidigeSlag.length })}
-              </div>
-
-              {/* Altijd gerenderde Windroos (meegedraaid met mensPositie): voorkomt layout-shifts */}
+            {/* Centrale Slag (Trick Area) of Eindscore-overlay midden op het laken */}
+            {eindscoreOverlayContent ? (
               <div
-                data-testid="windroos-slag"
-                className="mybridge-windroos-fluid relative grid grid-cols-3 grid-rows-3 gap-1 items-center justify-items-center w-56 h-56 p-2 bg-[#102b18]/70 rounded-2xl border border-[#2d6a42]/40 shadow-inner my-0.5"
+                data-testid="laken-eindscore-overlay"
+                className="flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl bg-slate-900/95 border-2 border-amber-400/70 shadow-2xl text-slate-100 w-full"
               >
-                {/* Boven (row 1, col 2) */}
-                <div
-                  data-windrichting={boven}
-                  data-slag-winnaar={slagResultaat?.winnaar === boven ? 'true' : undefined}
-                  className={`col-start-2 row-start-1 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
-                    slagResultaat?.winnaar === boven ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
-                  }`}
-                >
-                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort(boven)}</span>
-                  {uniekeHuidigeSlag.find((s) => s.speler === boven) ? (
-                    <CardComponent
-                      kaart={uniekeHuidigeSlag.find((s) => s.speler === boven)!.kaart}
-                      size="sm"
-                      selected={slagResultaat?.winnaar === boven}
-                    />
-                  ) : (
-                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      {formatSpelerKort(boven)}
-                    </div>
-                  )}
-                </div>
-
-                {/* Links (row 2, col 1) */}
-                <div
-                  data-windrichting={links}
-                  data-slag-winnaar={slagResultaat?.winnaar === links ? 'true' : undefined}
-                  className={`col-start-1 row-start-2 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
-                    slagResultaat?.winnaar === links ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
-                  }`}
-                >
-                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort(links)}</span>
-                  {uniekeHuidigeSlag.find((s) => s.speler === links) ? (
-                    <CardComponent
-                      kaart={uniekeHuidigeSlag.find((s) => s.speler === links)!.kaart}
-                      size="sm"
-                      selected={slagResultaat?.winnaar === links}
-                    />
-                  ) : (
-                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      {formatSpelerKort(links)}
-                    </div>
-                  )}
-                </div>
-
-                {/* Center: Compass Rozet */}
-                <div className="col-start-2 row-start-2 flex flex-col items-center justify-center text-center p-1 bg-[#1a4427] rounded-full w-10 h-10 border border-[#2d6a42] shadow-xs">
-                  <span className="text-emerald-300 text-xs font-bold leading-none">♠</span>
-                  <span className="text-[9px] font-mono text-emerald-100 font-bold leading-none mt-0.5">
-                    {huidigeSlag.length}/4
-                  </span>
-                </div>
-
-                {/* Rechts (row 2, col 3) */}
-                <div
-                  data-windrichting={rechts}
-                  data-slag-winnaar={slagResultaat?.winnaar === rechts ? 'true' : undefined}
-                  className={`col-start-3 row-start-2 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
-                    slagResultaat?.winnaar === rechts ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
-                  }`}
-                >
-                  <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort(rechts)}</span>
-                  {uniekeHuidigeSlag.find((s) => s.speler === rechts) ? (
-                    <CardComponent
-                      kaart={uniekeHuidigeSlag.find((s) => s.speler === rechts)!.kaart}
-                      size="sm"
-                      selected={slagResultaat?.winnaar === rechts}
-                    />
-                  ) : (
-                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      {formatSpelerKort(rechts)}
-                    </div>
-                  )}
-                </div>
-
-                {/* Onder (row 3, col 2) */}
-                <div
-                  data-windrichting={onder}
-                  data-slag-winnaar={slagResultaat?.winnaar === onder ? 'true' : undefined}
-                  className={`col-start-2 row-start-3 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
-                    slagResultaat?.winnaar === onder ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
-                  }`}
-                >
-                  {uniekeHuidigeSlag.find((s) => s.speler === onder) ? (
-                    <CardComponent
-                      kaart={uniekeHuidigeSlag.find((s) => s.speler === onder)!.kaart}
-                      size="sm"
-                      selected={slagResultaat?.winnaar === onder}
-                    />
-                  ) : (
-                    <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
-                      {formatSpelerKort(onder)}
-                    </div>
-                  )}
-                  <span className="text-[10px] text-emerald-300/80 font-bold mt-0.5">{formatSpelerKort(onder)}</span>
-                </div>
+                {eindscoreOverlayContent}
               </div>
+            ) : (
+              <div
+                data-testid="centrale-slag-box"
+                className={`mybridge-slag-box-fluid flex flex-col items-center justify-between p-2 sm:p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 shadow-inner backdrop-blur-xs ${
+                  isMobielOfTablet
+                    ? 'h-[210px] min-h-[180px] max-h-[230px]'
+                    : 'h-[320px] min-h-[320px] max-h-[320px]'
+                } w-full`}
+              >
+                <div className="text-[11px] font-mono text-emerald-200/80 uppercase tracking-wider h-5 flex items-center justify-center">
+                  {t('speeltafel.actieveSlag', { aantal: huidigeSlag.length })}
+                </div>
 
-              {/* Vaste voetregel: Slagresultaat / Status (exact h-8 om verspringen van onderste hand te elimineren) */}
-              <div className="h-8 flex items-center justify-center w-full">
-                {slagResultaat ? (
-                  <div className="text-xs text-amber-300 font-semibold flex items-center gap-2">
-                    <span>
-                      {t('speeltafel.wintDeSlag', {
-                        winnaar: slagResultaat.winnaarLabel,
-                        reden: slagResultaat.reden,
-                      })}
-                    </span>
-                    {isLaatsteSlag && onBekijkResultaat ? (
-                      <button
-                        type="button"
-                        data-testid="centrale-bekijk-resultaat-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onBekijkResultaat();
-                        }}
-                        className="px-2.5 py-0.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded text-[11px] font-bold cursor-pointer shadow-xs transition-colors"
-                      >
-                        {t('speeltafel.bekijkResultaat')}
-                      </button>
+                {/* Altijd gerenderde Windroos (meegedraaid met mensPositie): voorkomt layout-shifts */}
+                <div
+                  data-testid="windroos-slag"
+                  className={`mybridge-windroos-fluid relative grid grid-cols-3 grid-rows-3 gap-1 items-center justify-items-center ${
+                    isMobielOfTablet ? 'w-40 h-40 p-1' : 'w-56 h-56 p-2'
+                  } bg-[#102b18]/70 rounded-2xl border border-[#2d6a42]/40 shadow-inner my-0.5`}
+                >
+                  {/* Boven (row 1, col 2) */}
+                  <div
+                    data-windrichting={boven}
+                    data-slag-winnaar={slagResultaat?.winnaar === boven ? 'true' : undefined}
+                    className={`col-start-2 row-start-1 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                      slagResultaat?.winnaar === boven ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                    }`}
+                  >
+                    <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort(boven)}</span>
+                    {uniekeHuidigeSlag.find((s) => s.speler === boven) ? (
+                      <CardComponent
+                        kaart={uniekeHuidigeSlag.find((s) => s.speler === boven)!.kaart}
+                        size="sm"
+                        selected={slagResultaat?.winnaar === boven}
+                      />
                     ) : (
-                      onVolgendeSlag && (
-                        <button
-                          type="button"
-                          data-testid="volgende-slag-btn"
-                          onClick={onVolgendeSlag}
-                          className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
-                        >
-                          {t('speeltafel.volgendeSlag')}
-                        </button>
-                      )
+                      <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                        {formatSpelerKort(boven)}
+                      </div>
                     )}
                   </div>
-                ) : (
-                  <div className="text-[11px] text-emerald-200/60 font-mono">
-                    {huidigeSlag.length === 0
-                      ? t('speeltafel.uitkomstDoor', { speler: formatSpelerNaam(aanDeBeurt) })
-                      : t('speeltafel.spelerAanBeurt', { speler: formatSpelerNaam(aanDeBeurt) })}
+
+                  {/* Links (row 2, col 1) */}
+                  <div
+                    data-windrichting={links}
+                    data-slag-winnaar={slagResultaat?.winnaar === links ? 'true' : undefined}
+                    className={`col-start-1 row-start-2 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                      slagResultaat?.winnaar === links ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                    }`}
+                  >
+                    <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort(links)}</span>
+                    {uniekeHuidigeSlag.find((s) => s.speler === links) ? (
+                      <CardComponent
+                        kaart={uniekeHuidigeSlag.find((s) => s.speler === links)!.kaart}
+                        size="sm"
+                        selected={slagResultaat?.winnaar === links}
+                      />
+                    ) : (
+                      <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                        {formatSpelerKort(links)}
+                      </div>
+                    )}
                   </div>
-                )}
+
+                  {/* Center: Compass Rozet */}
+                  <div className="col-start-2 row-start-2 flex flex-col items-center justify-center text-center p-1 bg-[#1a4427] rounded-full w-10 h-10 border border-[#2d6a42] shadow-xs">
+                    <span className="text-emerald-300 text-xs font-bold leading-none">♠</span>
+                    <span className="text-[9px] font-mono text-emerald-100 font-bold leading-none mt-0.5">
+                      {huidigeSlag.length}/4
+                    </span>
+                  </div>
+
+                  {/* Rechts (row 2, col 3) */}
+                  <div
+                    data-windrichting={rechts}
+                    data-slag-winnaar={slagResultaat?.winnaar === rechts ? 'true' : undefined}
+                    className={`col-start-3 row-start-2 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                      slagResultaat?.winnaar === rechts ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                    }`}
+                  >
+                    <span className="text-[10px] text-emerald-300/80 font-bold mb-0.5">{formatSpelerKort(rechts)}</span>
+                    {uniekeHuidigeSlag.find((s) => s.speler === rechts) ? (
+                      <CardComponent
+                        kaart={uniekeHuidigeSlag.find((s) => s.speler === rechts)!.kaart}
+                        size="sm"
+                        selected={slagResultaat?.winnaar === rechts}
+                      />
+                    ) : (
+                      <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                        {formatSpelerKort(rechts)}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Onder (row 3, col 2) */}
+                  <div
+                    data-windrichting={onder}
+                    data-slag-winnaar={slagResultaat?.winnaar === onder ? 'true' : undefined}
+                    className={`col-start-2 row-start-3 flex flex-col items-center justify-center rounded-lg p-0.5 transition-colors ${
+                      slagResultaat?.winnaar === onder ? 'bg-amber-400/15 ring-1 ring-amber-400/70' : ''
+                    }`}
+                  >
+                    {uniekeHuidigeSlag.find((s) => s.speler === onder) ? (
+                      <CardComponent
+                        kaart={uniekeHuidigeSlag.find((s) => s.speler === onder)!.kaart}
+                        size="sm"
+                        selected={slagResultaat?.winnaar === onder}
+                      />
+                    ) : (
+                      <div className="w-9 h-13 border border-dashed border-[#2d6a42]/60 rounded flex items-center justify-center text-[10px] text-emerald-400/50 font-mono">
+                        {formatSpelerKort(onder)}
+                      </div>
+                    )}
+                    <span className="text-[10px] text-emerald-300/80 font-bold mt-0.5">{formatSpelerKort(onder)}</span>
+                  </div>
+                </div>
+
+                {/* Vaste voetregel: Slagresultaat / Status */}
+                <div className="h-7 flex items-center justify-center w-full">
+                  {slagResultaat ? (
+                    <div className="text-xs text-amber-300 font-semibold flex items-center gap-2">
+                      <span>
+                        {t('speeltafel.wintDeSlag', {
+                          winnaar: slagResultaat.winnaarLabel,
+                          reden: slagResultaat.reden,
+                        })}
+                      </span>
+                      {isLaatsteSlag && onBekijkResultaat ? (
+                        <button
+                          type="button"
+                          data-testid="centrale-bekijk-resultaat-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onBekijkResultaat();
+                          }}
+                          className="px-2.5 py-0.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded text-[11px] font-bold cursor-pointer shadow-xs transition-colors"
+                        >
+                          {t('speeltafel.bekijkResultaat')}
+                        </button>
+                      ) : (
+                        onVolgendeSlag && (
+                          <button
+                            type="button"
+                            data-testid="volgende-slag-btn"
+                            onClick={onVolgendeSlag}
+                            className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
+                          >
+                            {t('speeltafel.volgendeSlag')}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-emerald-200/60 font-mono">
+                      {huidigeSlag.length === 0
+                        ? t('speeltafel.uitkomstDoor', { speler: formatSpelerNaam(aanDeBeurt) })
+                        : t('speeltafel.spelerAanBeurt', { speler: formatSpelerNaam(aanDeBeurt) })}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Rechter Seat */}
             <div
               data-seat-positie="rechts"
               data-windrichting={rechts}
-              className="text-center md:text-right space-y-1"
+              data-compact-side-seat={isMobielOfTablet ? 'rechts' : undefined}
+              className={
+                isMobielOfTablet
+                  ? 'flex flex-col items-center justify-center px-1.5 py-1 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 text-center space-y-1 max-w-[82px]'
+                  : 'text-center md:text-right space-y-1'
+              }
             >
               <div className="flex items-center md:justify-end justify-center gap-1.5 flex-wrap">
                 {renderRolBadge(rechts, effectieveLeider, effectieveDummy, dummyIsGeopend, rolLabels)}
@@ -1669,7 +1828,7 @@ export function PlayTable({
           <div
             data-seat-positie="onder"
             data-windrichting={onder}
-            className="text-center space-y-2 w-full"
+            className="text-center space-y-1.5 w-full"
           >
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
               <div
@@ -1687,13 +1846,20 @@ export function PlayTable({
 
             {/* Speelbare hand van onderste speler (Zuid of West) */}
             <div className="max-w-3xl mx-auto" data-testid={`${onder.toLowerCase()}-seat-hand`}>
-              <div className="mybridge-hand-fan p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center gap-1.5 flex-wrap min-h-[82px]">
+              <div
+                data-single-row-fan={isMobielOfTablet ? 'true' : undefined}
+                className={`mybridge-hand-fan p-2 sm:p-3 rounded-xl bg-[#143820]/90 border border-[#2d6a42]/60 flex items-center justify-center ${
+                  isMobielOfTablet
+                    ? 'flex-nowrap overflow-x-visible min-h-[68px]'
+                    : 'gap-1.5 flex-wrap min-h-[82px]'
+                }`}
+              >
                 {gesorteerdeOnderHand.length === 0 ? (
                   <div className="text-xs text-emerald-300/60 italic py-2">
                     {t('speeltafel.geenKaartenMeer')}
                   </div>
                 ) : (
-                  gesorteerdeOnderHand.map((k) => {
+                  gesorteerdeOnderHand.map((k, idx) => {
                     const isActieveHand = aanDeBeurt === onder;
                     const legaal = isMensAanZetVoorOnder && isKaartLegaalVoorSpeler(k, onder);
                     const isDimmed = isActieveHand && !legaal;
@@ -1702,11 +1868,22 @@ export function PlayTable({
                       hintedKaart !== null &&
                       hintedKaart.kleur === k.kleur &&
                       hintedKaart.rang === k.rang;
+                    const isGeselecteerd =
+                      selectedKaart !== null &&
+                      selectedKaart.kleur === k.kleur &&
+                      selectedKaart.rang === k.rang;
                     return (
                       <div
                         key={`${k.kleur}-${k.rang}`}
                         data-testid={isHinted ? 'learning-hinted-card' : undefined}
-                        className={`relative inline-flex flex-col items-center ${
+                        data-selected-lift={isGeselecteerd ? 'true' : undefined}
+                        style={{
+                          ...(isMobielOfTablet && idx > 0
+                            ? { marginLeft: `${onderWaaier.overlapMarginLeftPx}px` }
+                            : {}),
+                          ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
+                        }}
+                        className={`relative inline-flex flex-col items-center transition-transform ${
                           isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
                         }`}
                       >
@@ -1718,7 +1895,7 @@ export function PlayTable({
                         <CardComponent
                           kaart={k}
                           size="md"
-                          selected={isHinted}
+                          selected={isHinted || isGeselecteerd}
                           disabled={!legaal}
                           dimmed={isDimmed}
                           onClick={isMensAanZetVoorOnder && legaal ? () => handleKaartKlik(k, onder) : undefined}

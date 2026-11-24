@@ -897,6 +897,24 @@ Status: actief
 Bron: sessie 221
 Besluit: De laatste-slag weergave en alle nieuwe UI-labels zijn direct meertalig (`NL` / `EN` / `FR`) en met 1 tik te openen en sluiten.
 Reden: touchscreens hebben geen `:hover`-staat en Grondregel B16 vereist volledige drietaligheid.
+
+### UI-S227-1
+Status: actief
+Bron: sessie 227
+Besluit: Op mobiel en tablet (`width < 1024`, `height <= 540` of `tablet-landscape`) gebruikt `GameTable` een `100dvh` (`overflow-hidden`) container met een ~42px topbalk en hoek-badges op het laken, terwijl desktop (`1440 × 900`) ongewijzigd de volledige kaartheader behoudt.
+Reden: elimineert gestapelde info-kaarten boven het laken zodat bieden, spelen en eindscore zonder verticale scroll op één scherm passen.
+
+### UI-S227-2
+Status: actief
+Bron: sessie 227
+Besluit: `berekenEnkeleRijKaartWaaier` garandeert voor `1..13` kaarten op één horizontale rij (`flex-nowrap`) minimaal `18px` zichtbare linkerbovenhoek per kaart.
+Reden: houdt rang en kleursymbool altijd leesbaar en comfortabel tikbaar zonder tweede kaartrij.
+
+### UI-S227-3
+Status: actief
+Bron: sessie 227
+Besluit: Het tandwielmenu op de compacte topbalk gebruikt `data-testid="speeltafel-tandwiel-btn"`.
+Reden: houdt de lokale speeltafel-instellingen (slagpauze `0s–3s` en wedstrijdregels) gescheiden van de globale systeeminstellingen-knop (`open-settings-btn` in `Header`).
 <!-- END GENERATED DECISIONS -->
 
 

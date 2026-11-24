@@ -17,12 +17,22 @@ export const VERPLICHTE_TEST_VIEWPORTS: readonly VerplichteTestViewport[] = [
   { naam: 'Tablet Portrait (iPad 768×1024)', width: 768, height: 1024 },
 ] as const;
 
+export const SESSIE_227_MOBIELE_VIEWPORTS: readonly VerplichteTestViewport[] = [
+  { naam: 'Smartphone Portrait (390×844)', width: 390, height: 844 },
+  { naam: 'Smartphone Portrait (412×915)', width: 412, height: 915 },
+  { naam: 'Smartphone Landscape (844×390)', width: 844, height: 390 },
+  { naam: 'Smartphone Landscape (915×412)', width: 915, height: 412 },
+  { naam: 'Tablet Landscape (1024×768)', width: 1024, height: 768 },
+] as const;
+
 export type ViewportProfiel =
   | 'smartphone-landscape'
   | 'smartphone-portrait'
   | 'tablet-landscape'
   | 'tablet-portrait'
   | 'desktop';
+
+export type SpeeltafelLayoutFase = 'bidding' | 'playing' | 'scored';
 
 export interface LayoutBoundingBox {
   top: number;
@@ -33,6 +43,14 @@ export interface LayoutBoundingBox {
   height: number;
 }
 
+export interface EnkeleRijKaartWaaierGeometrie {
+  cardWidthPx: number;
+  cardHeightPx: number;
+  overlapMarginLeftPx: number;
+  zichtbareHoekBreedtePx: number;
+  totaleRijBreedtePx: number;
+}
+
 export interface ResponsiveSpeeltafelLayout {
   width: number;
   height: number;
@@ -40,6 +58,8 @@ export interface ResponsiveSpeeltafelLayout {
   scrollHeight: number;
   profiel: ViewportProfiel;
   isCompactLandscape: boolean;
+  isMobielOfTablet: boolean;
+  singleRowCardFan: boolean;
   uiScale: number;
   biddingLayout: 'side-by-side' | 'stacked';
   autoCompactBiddingBox: boolean;
@@ -56,6 +76,7 @@ export interface ResponsiveSpeeltafelLayout {
     zuidHand: LayoutBoundingBox;
     centraleSlag: LayoutBoundingBox;
     biddingBox?: LayoutBoundingBox;
+    eindscoreOverlay?: LayoutBoundingBox;
   };
 }
 
@@ -103,19 +124,70 @@ export function bepaalViewportProfiel(width: number, height: number): ViewportPr
 }
 
 /**
+ * Berekent dynamisch de horizontale kaart-overlap voor één enkele rij (1..13 kaarten)
+ * zodat alle kaarten zonder wrappen in de container passen en de linkerbovenhoek
+ * (rang + kleursymbool) altijd minimaal >= 18px zichtbaar en aantikbaar blijft.
+ */
+export function berekenEnkeleRijKaartWaaier(
+  containerBreedtePx: number,
+  aantalKaarten: number,
+  basisKaartBreedtePx = 48
+): EnkeleRijKaartWaaierGeometrie {
+  const aantal = clampGetal(Math.round(aantalKaarten), 1, 13);
+  const veiligeContainer = Math.max(240, Math.floor(containerBreedtePx));
+  const maxKaartBreedte = Math.max(32, Math.min(basisKaartBreedtePx, veiligeContainer));
+
+  if (aantal === 1) {
+    const cardHeightPx = Math.round(maxKaartBreedte * 1.42);
+    return {
+      cardWidthPx: maxKaartBreedte,
+      cardHeightPx,
+      overlapMarginLeftPx: 0,
+      zichtbareHoekBreedtePx: maxKaartBreedte,
+      totaleRijBreedtePx: maxKaartBreedte,
+    };
+  }
+
+  const minZichtbareHoek = 18;
+  // Zorg dat cardWidthPx + (aantal - 1) * minZichtbareHoek <= veiligeContainer
+  const maxToegestaneKaartBreedte = Math.max(
+    minZichtbareHoek,
+    veiligeContainer - (aantal - 1) * minZichtbareHoek
+  );
+  const cardWidthPx = Math.min(maxKaartBreedte, maxToegestaneKaartBreedte);
+  const cardHeightPx = Math.round(cardWidthPx * 1.42);
+
+  const ruweStap = Math.floor((veiligeContainer - cardWidthPx) / (aantal - 1));
+  const stapBreedte = clampGetal(ruweStap, minZichtbareHoek, cardWidthPx + 4);
+  const overlapMarginLeftPx = stapBreedte - cardWidthPx;
+  const zichtbareHoekBreedtePx = Math.min(cardWidthPx, stapBreedte);
+  const totaleRijBreedtePx = cardWidthPx + (aantal - 1) * stapBreedte;
+
+  return {
+    cardWidthPx,
+    cardHeightPx,
+    overlapMarginLeftPx,
+    zichtbareHoekBreedtePx,
+    totaleRijBreedtePx,
+  };
+}
+
+/**
  * Berekent deterministisch de responsieve schaling en geometrie van de Speeltafel
- * voor elke viewport (smartphone landscape, tablet landscape/portrait, desktop).
+ * voor elke viewport (smartphone portrait/landscape, tablet landscape/portrait, desktop).
  * Puur en synchroon (Grondregel B10).
  */
 export function berekenResponsiveSpeeltafelLayout(
   width: number,
   height: number,
-  fase: 'bidding' | 'playing' = 'playing'
+  fase: SpeeltafelLayoutFase = 'playing'
 ): ResponsiveSpeeltafelLayout {
   const veiligeBreedte = Math.max(320, Math.round(width));
   const veiligeHoogte = Math.max(320, Math.round(height));
   const profiel = bepaalViewportProfiel(veiligeBreedte, veiligeHoogte);
   const isCompactLandscape = veiligeHoogte <= 540 && veiligeBreedte > veiligeHoogte;
+  const isMobielOfTablet = veiligeBreedte <= 1024 || isCompactLandscape;
+  const singleRowCardFan = isMobielOfTablet;
 
   const rawScale =
     profiel === 'desktop'
@@ -126,118 +198,66 @@ export function berekenResponsiveSpeeltafelLayout(
       ? 1
       : Number(clampGetal(rawScale, 0.58, 1.0).toFixed(3));
 
-  // Side-by-side biedlayout uitsluitend op compact landscape (smartphones met max-height 540px);
-  // op desktop en grote schermen blijft de oorspronkelijke full-width stacked weergave behouden.
   const biddingLayout: 'side-by-side' | 'stacked' = isCompactLandscape
     ? 'side-by-side'
     : 'stacked';
   const autoCompactBiddingBox =
-    isCompactLandscape || veiligeBreedte < 900 || veiligeHoogte <= 820;
+    isMobielOfTablet || veiligeBreedte < 900 || veiligeHoogte <= 820;
 
   const headerHeightPx = isCompactLandscape
-    ? 36
-    : clampGetal(Math.round(veiligeHoogte * 0.065), 40, 56);
+    ? 38
+    : isMobielOfTablet
+      ? 42
+      : clampGetal(Math.round(veiligeHoogte * 0.065), 40, 56);
 
   const beschikbareHoogte = veiligeHoogte - headerHeightPx;
-  const padX = isCompactLandscape ? 8 : 16;
-  const padY = isCompactLandscape ? 6 : 12;
+  const padX = isCompactLandscape ? 8 : isMobielOfTablet ? 10 : 16;
+  const padY = isCompactLandscape ? 4 : isMobielOfTablet ? 6 : 12;
 
-  const cardWidthPx = profiel === 'desktop' ? 56 : clampGetal(Math.round(44 * uiScale), 28, 56);
-  const cardHeightPx = profiel === 'desktop' ? 80 : clampGetal(Math.round(62 * uiScale), 40, 80);
-  const cardOverlapPx = isCompactLandscape ? -6 : 4;
+  const basisKaartBreedte = profiel === 'desktop' ? 56 : clampGetal(Math.round(48 * uiScale), 34, 52);
+  const waaier13 = berekenEnkeleRijKaartWaaier(
+    veiligeBreedte - padX * 2,
+    13,
+    basisKaartBreedte
+  );
+  const cardWidthPx = isMobielOfTablet ? waaier13.cardWidthPx : basisKaartBreedte;
+  const cardHeightPx = isMobielOfTablet
+    ? waaier13.cardHeightPx
+    : profiel === 'desktop'
+      ? 80
+      : clampGetal(Math.round(62 * uiScale), 40, 80);
+  const cardOverlapPx = isMobielOfTablet ? waaier13.overlapMarginLeftPx : 4;
 
   const headerBox = maakBox(0, 0, veiligeBreedte, headerHeightPx);
 
   if (fase === 'bidding') {
-    if (biddingLayout === 'side-by-side') {
-      // Biedfase in landscape: Speeltafel (Noord + Kompas + Zuid-handwaaier) links, Biedbox rechts
-      const gap = isCompactLandscape ? 8 : 16;
-      const binnenBreedte = veiligeBreedte - padX * 2;
-      const linkerBreedte = Math.floor((binnenBreedte - gap) * 0.54);
-      const rechterBreedte = binnenBreedte - gap - linkerBreedte;
-      const inhoudTop = headerHeightPx + padY;
-      const inhoudHoogte = beschikbareHoogte - padY * 2;
-
-      const noordHoogte = Math.floor(inhoudHoogte * 0.24);
-      const slagHoogte = Math.floor(inhoudHoogte * 0.34);
-      const zuidHoogte = inhoudHoogte - noordHoogte - slagHoogte - 8;
-
-      const noordHand = maakBox(padX, inhoudTop, linkerBreedte, noordHoogte);
-      const centraleSlag = maakBox(
-        padX,
-        noordHand.bottom + 4,
-        linkerBreedte,
-        slagHoogte
-      );
-      const zuidHand = maakBox(
-        padX,
-        centraleSlag.bottom + 4,
-        linkerBreedte,
-        zuidHoogte
-      );
-      const biddingBox = maakBox(
-        padX + linkerBreedte + gap,
-        inhoudTop,
-        rechterBreedte,
-        inhoudHoogte
-      );
-
-      const maxBottom = Math.max(zuidHand.bottom, biddingBox.bottom) + padY;
-      return {
-        width: veiligeBreedte,
-        height: veiligeHoogte,
-        clientHeight: veiligeHoogte,
-        scrollHeight: Math.min(veiligeHoogte, maxBottom),
-        profiel,
-        isCompactLandscape,
-        uiScale,
-        biddingLayout,
-        autoCompactBiddingBox,
-        headerHeightPx,
-        cardDimensions: {
-          widthPx: cardWidthPx,
-          heightPx: cardHeightPx,
-          overlapPx: cardOverlapPx,
-        },
-        trickBoxSizePx: slagHoogte,
-        boxes: {
-          header: headerBox,
-          noordHand,
-          centraleSlag,
-          zuidHand,
-          biddingBox,
-        },
-      };
-    }
-
-    // Biedfase in portrait (bijv. Tablet Portrait 768×1024): gestapeld zonder scrollen
+    // Zwevende Biedbox midden op het laken tussen Noord (boven) en Zuid (onder)
     const binnenBreedte = veiligeBreedte - padX * 2;
     const inhoudTop = headerHeightPx + padY;
     const inhoudHoogte = beschikbareHoogte - padY * 2;
-    const gapY = 8;
+    const gapY = isCompactLandscape ? 4 : 6;
 
-    const noordHoogte = Math.floor(inhoudHoogte * 0.14);
-    const slagHoogte = Math.floor(inhoudHoogte * 0.18);
-    const biddingHoogte = Math.floor(inhoudHoogte * 0.42);
-    const zuidHoogte =
-      inhoudHoogte - noordHoogte - slagHoogte - biddingHoogte - gapY * 3;
+    const noordHoogte = Math.floor(inhoudHoogte * 0.16);
+    const zuidHoogte = Math.floor(inhoudHoogte * 0.24);
+    const middenHoogte = inhoudHoogte - noordHoogte - zuidHoogte - gapY * 2;
 
     const noordHand = maakBox(padX, inhoudTop, binnenBreedte, noordHoogte);
-    const centraleSlag = maakBox(
-      padX,
-      noordHand.bottom + gapY,
-      binnenBreedte,
-      slagHoogte
-    );
+
+    // Op het groene laken tussen Noord en Zuid: links/boven kompas/slag-anker, midden/rechts de zwevende Biedbox
+    const kompasBreedte = Math.max(80, Math.floor(binnenBreedte * 0.22));
+    const biedboxBreedte = binnenBreedte - kompasBreedte - 8;
+    const middenTop = noordHand.bottom + gapY;
+
+    const centraleSlag = maakBox(padX, middenTop, kompasBreedte, middenHoogte);
     const biddingBox = maakBox(
-      padX,
-      centraleSlag.bottom + gapY,
-      binnenBreedte,
-      biddingHoogte
+      padX + kompasBreedte + 8,
+      middenTop,
+      biedboxBreedte,
+      middenHoogte
     );
     const zuidHand = maakBox(
       padX,
-      biddingBox.bottom + gapY,
+      middenTop + middenHoogte + gapY,
       binnenBreedte,
       zuidHoogte
     );
@@ -249,6 +269,8 @@ export function berekenResponsiveSpeeltafelLayout(
       scrollHeight: Math.min(veiligeHoogte, zuidHand.bottom + padY),
       profiel,
       isCompactLandscape,
+      isMobielOfTablet,
+      singleRowCardFan,
       uiScale,
       biddingLayout,
       autoCompactBiddingBox,
@@ -258,7 +280,7 @@ export function berekenResponsiveSpeeltafelLayout(
         heightPx: cardHeightPx,
         overlapPx: cardOverlapPx,
       },
-      trickBoxSizePx: slagHoogte,
+      trickBoxSizePx: middenHoogte,
       boxes: {
         header: headerBox,
         noordHand,
@@ -269,14 +291,14 @@ export function berekenResponsiveSpeeltafelLayout(
     };
   }
 
-  // Afspeelfase ('playing'): Noord bovenaan, Centrale Slag in het midden, Zuid onderaan
+  // Afspeelfase ('playing') of Eindscore ('scored'): Noord bovenaan, Middengebied, Zuid onderaan
   const binnenBreedte = veiligeBreedte - padX * 2;
   const inhoudTop = headerHeightPx + padY;
   const inhoudHoogte = beschikbareHoogte - padY * 2;
-  const gapY = isCompactLandscape ? 4 : 8;
+  const gapY = isCompactLandscape ? 4 : 6;
 
-  const noordHoogte = Math.floor(inhoudHoogte * 0.24);
-  const zuidHoogte = Math.floor(inhoudHoogte * 0.26);
+  const noordHoogte = Math.floor(inhoudHoogte * 0.22);
+  const zuidHoogte = Math.floor(inhoudHoogte * 0.24);
   const slagHoogte = inhoudHoogte - noordHoogte - zuidHoogte - gapY * 2;
   const slagBreedte = Math.min(binnenBreedte, Math.max(160, Math.round(slagHoogte * 1.25)));
   const slagLeft = padX + Math.floor((binnenBreedte - slagBreedte) / 2);
@@ -302,6 +324,8 @@ export function berekenResponsiveSpeeltafelLayout(
     scrollHeight: Math.min(veiligeHoogte, zuidHand.bottom + padY),
     profiel,
     isCompactLandscape,
+    isMobielOfTablet,
+    singleRowCardFan,
     uiScale,
     biddingLayout,
     autoCompactBiddingBox,
@@ -317,6 +341,7 @@ export function berekenResponsiveSpeeltafelLayout(
       noordHand,
       centraleSlag,
       zuidHand,
+      ...(fase === 'scored' ? { eindscoreOverlay: centraleSlag } : {}),
     },
   };
 }
@@ -401,7 +426,7 @@ export function valideerViewportGeometrie(
  * React-hook die bij schermrotatie of resize automatisch de responsieve speeltafellayout herberekent.
  */
 export function useResponsiveSpeeltafelLayout(
-  fase: 'bidding' | 'playing' = 'playing',
+  fase: SpeeltafelLayoutFase = 'playing',
   viewportOverride?: ViewportDimensions
 ): ResponsiveSpeeltafelLayout {
   const [dims, setDims] = useState<ViewportDimensions>(() => {
@@ -411,7 +436,7 @@ export function useResponsiveSpeeltafelLayout(
     if (typeof window !== 'undefined') {
       return { width: window.innerWidth, height: window.innerHeight };
     }
-    return { width: 1280, height: 820 };
+    return { width: 1440, height: 900 };
   });
 
   useEffect(() => {

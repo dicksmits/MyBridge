@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect, type ReactElement } from 'react';
+import { X } from 'lucide-react';
 import {
   BodType,
   Kleur,
@@ -7,7 +8,8 @@ import {
 } from '../../types/bidding';
 import { checkBiedLegaliteit } from '../../engine/bidding';
 import { getActiefJsonSysteem } from '../../engine/biddingEngine';
-import { BiddingHistory } from './BiddingHistory';
+import { genereerBiedAnalyse } from '../../engine/biddingAnalysis';
+import { BiddingHistory, formatteerBod } from './BiddingHistory';
 import { useTranslation } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
 
@@ -30,6 +32,8 @@ export interface BiddingBoxProps {
   tegenstandersSysteemNaam?: string;
   eigenSysteemNaam?: string;
   isCompactLandscape?: boolean;
+  isFloatingLaken?: boolean;
+  initialSelectedOpponentBidIndex?: number | null;
 }
 
 const COMPACT_SUIT_TEST_IDS: Record<Kleur, string> = {
@@ -39,6 +43,28 @@ const COMPACT_SUIT_TEST_IDS: Record<Kleur, string> = {
   [Kleur.Schoppen]: 'compact-suit-spades',
   [Kleur.SansAtout]: 'compact-suit-notrump',
 };
+
+const WINDRICHTINGEN_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
+  'Noord',
+  'Oost',
+  'Zuid',
+  'West',
+];
+
+function spelerNlNaarEn(
+  speler: 'Noord' | 'Oost' | 'Zuid' | 'West'
+): 'north' | 'east' | 'south' | 'west' {
+  switch (speler) {
+    case 'Noord':
+      return 'north';
+    case 'Oost':
+      return 'east';
+    case 'Zuid':
+      return 'south';
+    case 'West':
+      return 'west';
+  }
+}
 
 export function BiddingBox({
   huidigeBiedingHistorie,
@@ -51,25 +77,30 @@ export function BiddingBox({
   onSelectBod,
   onInspectBod,
   initialWeergave,
-  mensPositie,
+  mensPositie = 'Zuid',
   isSpelVoltooid,
   isAnalyseTafel,
   tegenstandersSysteemNaam,
   eigenSysteemNaam,
   isCompactLandscape = false,
+  isFloatingLaken = false,
+  initialSelectedOpponentBidIndex = null,
 }: BiddingBoxProps): ReactElement {
   const { t, taal } = useTranslation();
   const [weergaveModus, setWeergaveModus] = useState<'standaard' | 'compact'>(
-    initialWeergave ?? (isCompactLandscape ? 'compact' : 'standaard')
+    initialWeergave ?? (isCompactLandscape || isFloatingLaken ? 'compact' : 'standaard')
   );
   const [heeftHandmatigGekozen, setHeeftHandmatigGekozen] = useState<boolean>(
     initialWeergave !== undefined
   );
   const [geselecteerdNiveau, setGeselecteerdNiveau] = useState<number | null>(null);
+  const [geselecteerdTegenstanderBodIdx, setGeselecteerdTegenstanderBodIdx] = useState<number | null>(
+    initialSelectedOpponentBidIndex
+  );
 
   useEffect(() => {
     if (!heeftHandmatigGekozen) {
-      if (isCompactLandscape) {
+      if (isCompactLandscape || isFloatingLaken) {
         setWeergaveModus('compact');
         return;
       }
@@ -87,7 +118,7 @@ export function BiddingBox({
         return () => window.removeEventListener('resize', updateModus);
       }
     }
-  }, [heeftHandmatigGekozen, isCompactLandscape]);
+  }, [heeftHandmatigGekozen, isCompactLandscape, isFloatingLaken]);
 
   const denominaties = useMemo(
     () => [
@@ -180,16 +211,167 @@ export function BiddingBox({
       ? geselecteerdNiveau
       : laagsteLegaleNiveau;
 
+  // Compacte tegenstander-boduitleg popover (alleen publieke systeemuitleg, geen kaarten van tegenstander)
+  const actieveTegenstanderPopover = useMemo(() => {
+    if (
+      geselecteerdTegenstanderBodIdx === null ||
+      geselecteerdTegenstanderBodIdx < 0 ||
+      geselecteerdTegenstanderBodIdx >= huidigeBiedingHistorie.length
+    ) {
+      return null;
+    }
+    const bod = huidigeBiedingHistorie[geselecteerdTegenstanderBodIdx];
+    const startIdx = WINDRICHTINGEN_NL.indexOf(gever);
+    const spelerNl = WINDRICHTINGEN_NL[(startIdx + geselecteerdTegenstanderBodIdx) % 4];
+    const mensNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
+    const isMensNz = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensNorm);
+    const isBodNz = spelerNl === 'Noord' || spelerNl === 'Zuid';
+    const isTegenstander = isMensNz ? !isBodNz : isBodNz;
+    if (!isTegenstander) {
+      return null;
+    }
+
+    const deelContext: BiedContext = {
+      biedverloop: huidigeBiedingHistorie.slice(0, geselecteerdTegenstanderBodIdx),
+      isAanBod: true,
+      isGedoubleerd: false,
+      isRegedoubleerd: false,
+      fase: geselecteerdTegenstanderBodIdx === 0 ? 'opening' : 'eerste_antwoord',
+    };
+    const analyse = genereerBiedAnalyse(
+      taal === 'nl' ? bod : { ...bod, analyse: undefined, uitleg: undefined },
+      [],
+      deelContext,
+      spelerNl,
+      undefined,
+      taal
+    );
+    const systeemNaam =
+      tegenstandersSysteemNaam ??
+      analyse.herkomst.systeemNaam ??
+      actiefJsonSysteem.naam;
+    const regelNaam =
+      analyse.herkomst.regelNaam ??
+      analyse.herkomst.familieNaam ??
+      t('biedAnalyseModal.basisregelFallback');
+    let publiekeUitleg =
+      bod.uitleg ??
+      analyse.uitleg ??
+      analyse.herkomst.beschrijving ??
+      t('biedAnalyseModal.geenVoorwaarden');
+    if (publiekeUitleg.includes(' — ') && publiekeUitleg.includes('HCP')) {
+      publiekeUitleg = publiekeUitleg.split(' — ')[0];
+    }
+
+    return {
+      bod,
+      bodLabel: formatteerBod(bod, undefined, taal).tekst,
+      spelerLabel: formatWindrichting(spelerNlNaarEn(spelerNl), taal, { volledig: true }),
+      systeemNaam,
+      regelNaam,
+      publiekeUitleg,
+    };
+  }, [
+    geselecteerdTegenstanderBodIdx,
+    huidigeBiedingHistorie,
+    gever,
+    mensPositie,
+    taal,
+    tegenstandersSysteemNaam,
+    actiefJsonSysteem.naam,
+    t,
+  ]);
+
+  const handleSelectBodMetPopover = (
+    bod: Bid,
+    speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
+    index: number
+  ) => {
+    const mensNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
+    const isMensNz = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensNorm);
+    const isBodNz = speler === 'Noord' || speler === 'Zuid';
+    const isTegenstander = isMensNz ? !isBodNz : isBodNz;
+    if (isTegenstander) {
+      setGeselecteerdTegenstanderBodIdx((prev) => (prev === index ? null : index));
+    } else {
+      setGeselecteerdTegenstanderBodIdx(null);
+    }
+    onSelectBod?.(bod, speler, index);
+  };
+
   return (
     <div
       data-testid="bidding-box-compact"
-      className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs"
+      className={
+        isFloatingLaken
+          ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-md mx-auto'
+          : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs'
+      }
     >
-      {/* Linker kolom: Biedbox Matrix (Standaard of 3-rijen Compact) */}
-      <div className="lg:col-span-7 space-y-2.5">
-        <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800 gap-2 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+      {/* In zwevende laken-modus: compacte 4-koloms veilinghistorie BOVEN de biedknoppen */}
+      {isFloatingLaken && (
+        <div className="space-y-1.5">
+          <BiddingHistory
+            biedingen={huidigeBiedingHistorie}
+            gever={gever}
+            aanDeBeurt={aanDeBeurt}
+            isCompact={true}
+            handen={handen}
+            deal={deal}
+            inlineSelectionMode={true}
+            selectedBidIndex={geselecteerdTegenstanderBodIdx}
+            onSelectBod={handleSelectBodMetPopover}
+            onInspectBod={onInspectBod}
+            mensPositie={mensPositie}
+            isSpelVoltooid={isSpelVoltooid}
+            isAnalyseTafel={isAnalyseTafel}
+            tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+            eigenSysteemNaam={eigenSysteemNaam}
+          />
+
+          {actieveTegenstanderPopover && (
+            <div
+              data-testid="opponent-bid-uitleg-popover"
+              className="p-2.5 rounded-xl bg-slate-900 text-slate-100 border border-amber-400/70 shadow-lg text-xs space-y-1"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono font-bold text-[11px]">
+                    {actieveTegenstanderPopover.bodLabel}
+                  </span>
+                  <span className="font-bold text-emerald-300">
+                    {actieveTegenstanderPopover.spelerLabel}
+                  </span>
+                  <span className="text-[10px] text-slate-300">
+                    · {t('speeltafel.publiekeSysteemuitlegTitel', { systeem: actieveTegenstanderPopover.systeemNaam })}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  data-testid="close-opponent-bid-popover-btn"
+                  onClick={() => setGeselecteerdTegenstanderBodIdx(null)}
+                  className="p-0.5 rounded text-slate-300 hover:text-white cursor-pointer"
+                  title={t('speeltafel.sluit')}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="text-[11px] font-semibold text-amber-200">
+                {actieveTegenstanderPopover.regelNaam}
+              </div>
+              <div className="text-[11px] text-slate-200 leading-snug">
+                {actieveTegenstanderPopover.publiekeUitleg}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Biedbox Matrix (Standaard of 3-rijen Compact) */}
+      <div className={isFloatingLaken ? 'space-y-1.5' : 'lg:col-span-7 space-y-2.5'}>
+        <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {t('biddingBox.titel')}
             </span>
             <span className="text-xs text-slate-400">·</span>
@@ -200,13 +382,13 @@ export function BiddingBox({
               </strong>
             </span>
             {isVergrendeld && (
-              <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
                 {t('biddingBox.vergrendeld')}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <div
               data-testid="bidding-box-mode-toggle"
               className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700"
@@ -247,7 +429,7 @@ export function BiddingBox({
 
             <span
               data-testid="actief-biedsysteem-badge"
-              className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+              className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
               title={t('biddingBox.actiefSysteemTooltip', { id: actiefJsonSysteem.id })}
             >
               {t('biddingBox.systeemPrefix')} {actiefJsonSysteem.naam}
@@ -256,7 +438,7 @@ export function BiddingBox({
         </div>
 
         {weergaveModus === 'compact' ? (
-          <div data-testid="bidding-box-compact-rows" className="space-y-2">
+          <div data-testid="bidding-box-compact-rows" className="space-y-1.5">
             {/* Rij 1: Niveau 1 t/m 7 */}
             <div className="grid grid-cols-7 gap-1 font-mono">
               {[1, 2, 3, 4, 5, 6, 7].map((niveau) => {
@@ -302,7 +484,7 @@ export function BiddingBox({
                     disabled={!isLegaal}
                     onClick={() => onDoeBod(kandidaatBod)}
                     title={`${actiefCompactNiveau} ${denom.label}`}
-                    className={`h-9 px-1 text-center font-bold text-sm rounded-md border transition-all ${
+                    className={`h-8 px-1 text-center font-bold text-sm rounded-md border transition-all ${
                       denom.isRood
                         ? 'text-red-600 dark:text-red-400'
                         : 'text-slate-900 dark:text-slate-100'
@@ -428,24 +610,26 @@ export function BiddingBox({
         )}
       </div>
 
-      {/* Rechter kolom: Biedhistorie (Veilingverloop per Windrichting via BiddingHistory) */}
-      <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
-        <BiddingHistory
-          biedingen={huidigeBiedingHistorie}
-          gever={gever}
-          aanDeBeurt={aanDeBeurt}
-          isCompact={true}
-          handen={handen}
-          deal={deal}
-          onSelectBod={onSelectBod}
-          onInspectBod={onInspectBod}
-          mensPositie={mensPositie}
-          isSpelVoltooid={isSpelVoltooid}
-          isAnalyseTafel={isAnalyseTafel}
-          tegenstandersSysteemNaam={tegenstandersSysteemNaam}
-          eigenSysteemNaam={eigenSysteemNaam}
-        />
-      </div>
+      {/* Rechter kolom (alleen buiten floating laken modus): Biedhistorie */}
+      {!isFloatingLaken && (
+        <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
+          <BiddingHistory
+            biedingen={huidigeBiedingHistorie}
+            gever={gever}
+            aanDeBeurt={aanDeBeurt}
+            isCompact={true}
+            handen={handen}
+            deal={deal}
+            onSelectBod={onSelectBod}
+            onInspectBod={onInspectBod}
+            mensPositie={mensPositie}
+            isSpelVoltooid={isSpelVoltooid}
+            isAnalyseTafel={isAnalyseTafel}
+            tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+            eigenSysteemNaam={eigenSysteemNaam}
+          />
+        </div>
+      )}
     </div>
   );
 }

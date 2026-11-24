@@ -26,9 +26,9 @@ import { sorteerKaarten, KLEUR_SYMBOLEN } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { BiddingHistory } from './BiddingHistory';
-import { PlayTable, SpelKwetsbaarheidBadge } from './PlayTable';
+import { PlayTable, SpelKwetsbaarheidBadge, DichteKaart } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X } from 'lucide-react';
+import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -104,7 +104,7 @@ import {
   formatSpelerLijnTekst,
   formatSpelerPaarTekst,
 } from '../../engine/tournament/multiplexClubRotation';
-import { useResponsiveSpeeltafelLayout } from '../responsiveLayout';
+import { useResponsiveSpeeltafelLayout, berekenEnkeleRijKaartWaaier } from '../responsiveLayout';
 
 export type SpelFase = 'bidding' | 'playing' | 'scored';
 
@@ -1122,8 +1122,15 @@ export function GameTable({
     onStatusChange?.(veilingStatus.status);
   }, [veilingStatus.status, onStatusChange]);
 
+  const [isTandwielMenuOpen, setIsTandwielMenuOpen] = useState<boolean>(false);
+  const [isMobielLaatsteSlagOpen, setIsMobielLaatsteSlagOpen] = useState<boolean>(false);
+
   const responsiveLayout = useResponsiveSpeeltafelLayout(
-    veilingStatus.status.fase === 'bidding' ? 'bidding' : 'playing',
+    veilingStatus.status.fase === 'bidding'
+      ? 'bidding'
+      : veilingStatus.status.fase === 'scored'
+        ? 'scored'
+        : 'playing',
     viewportOverride
   );
 
@@ -2098,129 +2105,328 @@ export function GameTable({
       data-bidding-layout={responsiveLayout.biddingLayout}
       className="mybridge-speeltafel-viewport space-y-4"
     >
-      {/* Top Bar: Spelbediening en herstart */}
-      <div className="mybridge-topbar-compact flex items-center justify-between flex-wrap gap-2">
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-          {isSpelVoltooid && !veilingStatus.isRondgepast
-            ? t('speeltafel.faseVoltooid')
-            : veilingStatus.status.fase === 'bidding'
-            ? t('speeltafel.faseVeiling')
-            : t('speeltafel.faseSpelen')}
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Prominente Switch voor Wedstrijdregels (Aan = officieel zonder Hints/Undo, Uit = oefenmodus) */}
-          <button
-            type="button"
-            data-testid="toggle-wedstrijdregels-btn"
-            aria-pressed={isWedstrijdregels}
-            onClick={handleToggleWedstrijdregels}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-xs cursor-pointer border ${
-              isWedstrijdregels
-                ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 ring-2 ring-emerald-300/60'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
-            }`}
-            title={
-              isWedstrijdregels
-                ? t('speeltafel.wedstrijdregelsAanTooltip')
-                : t('speeltafel.wedstrijdregelsUitTooltip')
-            }
+      {/* Top Bar: Op mobiel/tablet één slanke bovenbalk (~42px), op desktop de volledige balk */}
+      {responsiveLayout.isMobielOfTablet ? (
+        <div
+          data-testid="speeltafel-compact-topbar"
+          className="mybridge-topbar-compact relative flex items-center justify-between gap-1.5 h-[42px] min-h-[42px] max-h-[42px] px-2.5 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 shadow-sm"
+        >
+          {/* Links: Terugknop (←), Undo & Hint */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="speeltafel-terug-btn"
+              onClick={kanTerugNaarToernooi && onTerugNaarToernooi ? onTerugNaarToernooi : handleNieuwSpel}
+              className="inline-flex items-center justify-center gap-1 h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold cursor-pointer transition-colors"
+              title={kanTerugNaarToernooi ? t('speeltafel.terugNaarToernooi') : t('speeltafel.terugKnop')}
+              aria-label={t('speeltafel.terugKnop')}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>←</span>
+            </button>
+
+            {kanHintsEnUndoGebruiken && (
+              <button
+                type="button"
+                data-testid="learning-undo-btn"
+                data-undo-enabled={kanUndo ? 'true' : 'false'}
+                disabled={!kanUndo}
+                onClick={handleUndo}
+                className={`inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold rounded-lg transition-colors border ${
+                  kanUndo
+                    ? 'bg-indigo-950 text-indigo-200 border-indigo-700 hover:bg-indigo-900 cursor-pointer'
+                    : 'bg-slate-800/60 text-slate-500 border-slate-800 cursor-not-allowed opacity-60'
+                }`}
+                title={t('speeltafel.undoTooltip')}
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{t('speeltafel.undoKnop')}</span>
+              </button>
+            )}
+
+            {kanHintsEnUndoGebruiken && !isSpelVoltooid && isMensAanDeBeurt && (
+              <button
+                type="button"
+                data-testid="learning-hint-btn"
+                onClick={() => setIsHintOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold rounded-lg transition-colors cursor-pointer border ${
+                  isHintOpen
+                    ? 'bg-amber-400 text-slate-950 border-amber-500'
+                    : 'bg-amber-500/20 text-amber-200 border-amber-500/40 hover:bg-amber-500/30'
+                }`}
+                title={t('speeltafel.hintTooltip')}
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>{t('speeltafel.hintKnop')}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Rechts: Laatste slag toggle, Biedverloop knop & Tandwiel/menu-knop */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="toggle-laatste-slag-btn"
+              aria-expanded={isMobielLaatsteSlagOpen}
+              disabled={laatsteSlag.length === 0}
+              onClick={() => setIsMobielLaatsteSlagOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-semibold border transition-colors ${
+                isMobielLaatsteSlagOpen
+                  ? 'bg-emerald-600 text-white border-emerald-500 cursor-pointer'
+                  : laatsteSlag.length > 0
+                    ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
+                    : 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
+              }`}
+              title={t('speeltafel.laatsteSlagTooltip')}
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>{t('speeltafel.laatsteSlagKnop')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="topbar-biedverloop-btn"
+              onClick={() => setIsBiedverloopHudOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors"
+              title={t('speeltafel.biedverloopEnTracesTooltip')}
+            >
+              <span>{t('speeltafel.biedverloopKort')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="speeltafel-tandwiel-btn"
+              aria-expanded={isTandwielMenuOpen}
+              onClick={() => setIsTandwielMenuOpen((prev) => !prev)}
+              className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border transition-colors cursor-pointer ${
+                isTandwielMenuOpen
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+              }`}
+              title={t('speeltafel.instellingenMenuTitel')}
+              aria-label={t('speeltafel.instellingenMenuTitel')}
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Tandwiel-instellingenmenu (Slagpauze 0s-3s & Wedstrijdregels) */}
+          <div
+            data-testid="speeltafel-tandwiel-menu"
+            className={`${
+              isTandwielMenuOpen ? 'block' : 'hidden'
+            } absolute right-2 top-full mt-1.5 z-50 w-72 p-3 rounded-2xl bg-slate-900 text-slate-100 border border-slate-700 shadow-2xl space-y-3 text-xs`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>
-              {isWedstrijdregels
-                ? t('speeltafel.wedstrijdregelsAan')
-                : t('speeltafel.wedstrijdregelsUit')}
-            </span>
-          </button>
+            <div className="flex items-center justify-between pb-1.5 border-b border-slate-800">
+              <span className="font-bold text-slate-100">{t('speeltafel.instellingenMenuTitel')}</span>
+              <button
+                type="button"
+                onClick={() => setIsTandwielMenuOpen(false)}
+                className="p-0.5 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
-          {/* Hint-knop wanneer Wedstrijdregels uit staan en de speler aan de beurt is */}
-          {kanHintsEnUndoGebruiken && !isSpelVoltooid && isMensAanDeBeurt && (
-            <button
-              type="button"
-              data-testid="learning-hint-btn"
-              onClick={() => setIsHintOpen((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
-                isHintOpen
-                  ? 'bg-amber-500 text-slate-950 border-amber-600'
-                  : 'bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-200 dark:hover:bg-amber-900/80'
-              }`}
-              title={t('speeltafel.hintTooltip')}
+            {/* Slagpauze 0s - 3s */}
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-semibold text-slate-300 block">
+                {t('speeltafel.slagPauzeLabel')}
+              </span>
+              <div className="flex flex-wrap items-center gap-1">
+                {[
+                  { label: '0s', value: 0 },
+                  { label: '1s', value: 1000 },
+                  { label: '1.5s', value: 1500 },
+                  { label: '2s', value: 2000 },
+                  { label: '3s', value: 3000 },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setActueleTrickDelay(opt.value);
+                      handleSavePreferences({ ...preferences, slagDelayModus: 'automatisch' });
+                    }}
+                    className={`px-2 py-1 rounded text-[11px] font-mono font-bold cursor-pointer ${
+                      preferences.slagDelayModus !== 'handmatig' && actueleTrickDelay === opt.value
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Wedstrijdregels aan/uit */}
+            <div className="pt-1 border-t border-slate-800 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-testid="toggle-wedstrijdregels-btn"
+                aria-pressed={isWedstrijdregels}
+                onClick={handleToggleWedstrijdregels}
+                className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer border ${
+                  isWedstrijdregels
+                    ? 'bg-emerald-600 text-white border-emerald-500'
+                    : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>
+                  {isWedstrijdregels
+                    ? t('speeltafel.wedstrijdregelsAan')
+                    : t('speeltafel.wedstrijdregelsUit')}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Laatste slag popover vanuit compacte topbar */}
+          {isMobielLaatsteSlagOpen && laatsteSlag.length > 0 && (
+            <div
+              data-testid="mobiel-laatste-slag-popover"
+              onClick={() => setIsMobielLaatsteSlagOpen(false)}
+              className="absolute right-12 top-full mt-1.5 z-50 p-2.5 rounded-xl bg-[#143820] border border-[#388e53] shadow-2xl text-emerald-50 cursor-pointer"
             >
-              <Lightbulb className="w-3.5 h-3.5" />
-              <span>{t('speeltafel.hintKnop')}</span>
-            </button>
+              <div className="flex items-center justify-center gap-1.5">
+                {laatsteSlag.map((item, idx) => (
+                  <div key={`mob-prev-${idx}`} className="flex flex-col items-center gap-0.5">
+                    <span className="text-[10px] font-bold text-emerald-200">
+                      {formatWindrichting(SPELER_NL_TO_EN[item.speler], taal)}
+                    </span>
+                    <CardComponent kaart={item.kaart} size="sm" />
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
-
-          {/* Knop "Actie terugdraaien" (Undo) wanneer Wedstrijdregels uit staan */}
-          {kanHintsEnUndoGebruiken && (
-            <button
-              type="button"
-              data-testid="learning-undo-btn"
-              data-undo-enabled={kanUndo ? 'true' : 'false'}
-              disabled={!kanUndo}
-              onClick={handleUndo}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs border ${
-                kanUndo
-                  ? 'bg-white dark:bg-slate-800 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 cursor-pointer'
-                  : 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-60'
-              }`}
-              title={t('speeltafel.undoTooltip')}
-            >
-              <Undo2 className="w-3.5 h-3.5" />
-              <span>{t('speeltafel.undoKnop')}</span>
-            </button>
-          )}
-
-          {isDeveloperTraceZichtbaar && (
-            <button
-              type="button"
-              data-testid="bidding-and-playplan-trace-btn"
-              aria-pressed={isTracePanelOpen}
-              onClick={() => {
-                setIsTracePanelOpen((prev) => {
-                  const next = !prev;
-                  if (next && typeof document !== 'undefined') {
-                    setTimeout(() => {
-                      document
-                        .getElementById('gametable-trace-panel')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }, 50);
-                  }
-                  return next;
-                });
-              }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
-                isTracePanelOpen
-                  ? 'bg-amber-500 text-slate-950 border-amber-600'
-                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60'
-              }`}
-            >
-              <Terminal className="w-3.5 h-3.5" />
-              <span>{t('biddingTrace.biedEnSpeelplanKnop')}</span>
-            </button>
-          )}
-
-          {!toonResultaatScherm && kanTerugNaarToernooi && (
-            <button
-              type="button"
-              data-testid="terug-naar-toernooi-btn"
-              onClick={onTerugNaarToernooi}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors shadow-xs cursor-pointer"
-            >
-              <span>{t('speeltafel.terugNaarToernooi')}</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={handleNieuwSpel}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
-          </button>
         </div>
-      </div>
+      ) : (
+        <div className="mybridge-topbar-compact flex items-center justify-between flex-wrap gap-2">
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            {isSpelVoltooid && !veilingStatus.isRondgepast
+              ? t('speeltafel.faseVoltooid')
+              : veilingStatus.status.fase === 'bidding'
+              ? t('speeltafel.faseVeiling')
+              : t('speeltafel.faseSpelen')}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Prominente Switch voor Wedstrijdregels (Aan = officieel zonder Hints/Undo, Uit = oefenmodus) */}
+            <button
+              type="button"
+              data-testid="toggle-wedstrijdregels-btn"
+              aria-pressed={isWedstrijdregels}
+              onClick={handleToggleWedstrijdregels}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-xs cursor-pointer border ${
+                isWedstrijdregels
+                  ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 ring-2 ring-emerald-300/60'
+                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+              }`}
+              title={
+                isWedstrijdregels
+                  ? t('speeltafel.wedstrijdregelsAanTooltip')
+                  : t('speeltafel.wedstrijdregelsUitTooltip')
+              }
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>
+                {isWedstrijdregels
+                  ? t('speeltafel.wedstrijdregelsAan')
+                  : t('speeltafel.wedstrijdregelsUit')}
+              </span>
+            </button>
+
+            {/* Hint-knop wanneer Wedstrijdregels uit staan en de speler aan de beurt is */}
+            {kanHintsEnUndoGebruiken && !isSpelVoltooid && isMensAanDeBeurt && (
+              <button
+                type="button"
+                data-testid="learning-hint-btn"
+                onClick={() => setIsHintOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
+                  isHintOpen
+                    ? 'bg-amber-500 text-slate-950 border-amber-600'
+                    : 'bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-200 dark:hover:bg-amber-900/80'
+                }`}
+                title={t('speeltafel.hintTooltip')}
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>{t('speeltafel.hintKnop')}</span>
+              </button>
+            )}
+
+            {/* Knop "Actie terugdraaien" (Undo) wanneer Wedstrijdregels uit staan */}
+            {kanHintsEnUndoGebruiken && (
+              <button
+                type="button"
+                data-testid="learning-undo-btn"
+                data-undo-enabled={kanUndo ? 'true' : 'false'}
+                disabled={!kanUndo}
+                onClick={handleUndo}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs border ${
+                  kanUndo
+                    ? 'bg-white dark:bg-slate-800 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 cursor-pointer'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-60'
+                }`}
+                title={t('speeltafel.undoTooltip')}
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+                <span>{t('speeltafel.undoKnop')}</span>
+              </button>
+            )}
+
+            {isDeveloperTraceZichtbaar && (
+              <button
+                type="button"
+                data-testid="bidding-and-playplan-trace-btn"
+                aria-pressed={isTracePanelOpen}
+                onClick={() => {
+                  setIsTracePanelOpen((prev) => {
+                    const next = !prev;
+                    if (next && typeof document !== 'undefined') {
+                      setTimeout(() => {
+                        document
+                          .getElementById('gametable-trace-panel')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                      }, 50);
+                    }
+                    return next;
+                  });
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
+                  isTracePanelOpen
+                    ? 'bg-amber-500 text-slate-950 border-amber-600'
+                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60'
+                }`}
+              >
+                <Terminal className="w-3.5 h-3.5" />
+                <span>{t('biddingTrace.biedEnSpeelplanKnop')}</span>
+              </button>
+            )}
+
+            {!toonResultaatScherm && kanTerugNaarToernooi && (
+              <button
+                type="button"
+                data-testid="terug-naar-toernooi-btn"
+                onClick={onTerugNaarToernooi}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors shadow-xs cursor-pointer"
+              >
+                <span>{t('speeltafel.terugNaarToernooi')}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleNieuwSpel}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Trainermodus: Korte bied- of afspeelbeslissing (1 à 2 zinnen, verborgen buiten Trainermodus) */}
       {isTrainerModus && korteTrainerSamenvatting && (
@@ -2326,28 +2532,39 @@ export function GameTable({
             </div>
           )}
 
-          {responsiveLayout.biddingLayout === 'side-by-side' ? (
-            <div className="mybridge-bidding-landscape-grid grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
-              {/* Compact Landscape: Groene Tafel met 4 Windstreken + Kaarten links, Biedbox rechts */}
-              {(() => {
-                const isVergroteBiedHand =
-                  veilingStatus.status.fase === 'bidding' &&
-                  getoondeSlag.length === 0 &&
-                  slagenStand.nz + slagenStand.ow === 0;
-                const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
-                const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
-                const kompasPosities = bepaalTafelPosities(mensPositie);
-                const kortLabel = (p: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
-                  formatWindrichting(SPELER_NL_TO_EN[p], taal);
-                return (
+          {responsiveLayout.isMobielOfTablet ? (
+            /* Mobiel & Tablet (Portrait + Landscape): Noord bovenaan, Zwevende Biedbox + 4-koloms Veilinghistorie midden op het laken, Zuid (enkele rij waaier) onderaan */
+            (() => {
+              const isVergroteBiedHand =
+                veilingStatus.status.fase === 'bidding' &&
+                getoondeSlag.length === 0 &&
+                slagenStand.nz + slagenStand.ow === 0;
+              const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
+              const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
+              const kompasPosities = bepaalTafelPosities(mensPositie);
+              const kortLabel = (p: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
+                formatWindrichting(SPELER_NL_TO_EN[p], taal);
+              const gesorteerdeBiedHand = sorteerHand(handen[mensPositie] ?? [], preferences);
+              const biedWaaier = berekenEnkeleRijKaartWaaier(
+                Math.max(260, responsiveLayout.width - 32),
+                Math.max(1, gesorteerdeBiedHand.length),
+                48
+              );
+              const bovenHandKaarten = handen[kompasPosities.boven] ?? [];
+              return (
+                <div
+                  data-testid="speeltafel-laken"
+                  className="relative p-2.5 sm:p-3 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-2 transition-all duration-200"
+                >
+                  {/* Noord / Partner bovenaan het laken + Kompas-overzicht */}
                   <div
-                    data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
-                    className="p-3 sm:p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-2.5 transition-all duration-200 md:col-span-7"
+                    data-testid="bidding-laken-noord-hand"
+                    className="space-y-1"
                   >
                     <div
                       data-testid="bidding-table-kompas-preview"
                       aria-label={t('speeltafel.kompasTafelOverzicht')}
-                      className="flex items-center justify-between flex-wrap gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#143820]/90 border border-[#388e53]/60 text-[11px] text-emerald-100"
+                      className="flex items-center justify-between flex-wrap gap-1.5 px-2.5 py-1 rounded-xl bg-[#143820]/90 border border-[#388e53]/60 text-[11px] text-emerald-100"
                     >
                       {(
                         [
@@ -2378,55 +2595,85 @@ export function GameTable({
                       })}
                     </div>
 
-                    <div className="flex items-center justify-between flex-wrap gap-1">
-                      <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
+                    <div
+                      data-single-row-fan="true"
+                      className="flex items-center justify-center flex-nowrap px-2 py-1 rounded-xl bg-[#143820]/75 border border-[#2d6a42]/50"
+                    >
+                      {bovenHandKaarten.map((_, idx) => (
+                        <div
+                          key={`boven-dicht-${idx}`}
+                          style={idx > 0 ? { marginLeft: '-14px' } : undefined}
+                        >
+                          <DichteKaart size="sm" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Zwevende Biedbox + 4-koloms Veilinghistorie midden op het laken */}
+                  <div
+                    data-testid="floating-laken-bidding-box"
+                    className="relative z-10 flex justify-center py-0.5"
+                  >
+                    <BiddingBox
+                      huidigeBiedingHistorie={biedingen}
+                      aanDeBeurt={actieveSpeler}
+                      gever={gever}
+                      onDoeBod={handleDoeBod}
+                      isVergrendeld={isVergrendeld}
+                      handen={handen}
+                      deal={deal}
+                      mensPositie={mensPositie}
+                      isSpelVoltooid={isSpelVoltooid}
+                      isAnalyseTafel={false}
+                      tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
+                      eigenSysteemNaam={actieveEigenSysteemNaam}
+                      isCompactLandscape={true}
+                      isFloatingLaken={true}
+                    />
+                  </div>
+
+                  {/* Zuid (menselijke speler) onderaan het laken op 1 enkele horizontale rij */}
+                  <div
+                    data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
+                    className="space-y-1"
+                  >
+                    <div className="flex items-center justify-between flex-wrap gap-1 px-1">
+                      <span className="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">
                         {t('speeltafel.handVan', { speler: mensNaam })}{' '}
                         {actieveSpeler === mensPositie
                           ? t('speeltafel.jouwBeurtBod')
                           : t('speeltafel.wachtenOpBod', { speler: actieveNaam })}
                       </span>
-                      <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
-                        <span>{t('speeltafel.aantalKaarten', { aantal: handen[mensPositie]?.length ?? 0 })}</span>
-                        <span className="text-[10px] text-emerald-300/60 uppercase">
-                          ({preferences.sorteervolgorde})
-                        </span>
+                      <span className="text-[11px] text-emerald-200/80 font-mono">
+                        {t('speeltafel.aantalKaarten', { aantal: gesorteerdeBiedHand.length })}
                       </span>
                     </div>
                     <div
-                      className={`mybridge-hand-fan flex items-center justify-center flex-wrap bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 transition-all duration-200 ${
-                        isVergroteBiedHand ? 'gap-2 sm:gap-2.5 p-3 sm:p-4' : 'gap-1.5 p-2.5 sm:p-3'
-                      }`}
+                      data-single-row-fan="true"
+                      className="mybridge-hand-fan flex items-center justify-center flex-nowrap overflow-x-visible bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 p-2 min-h-[68px]"
                     >
-                      {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
-                        <CardComponent
+                      {gesorteerdeBiedHand.map((k, idx) => (
+                        <div
                           key={`${k.kleur}-${k.rang}`}
-                          kaart={k}
-                          size={isVergroteBiedHand ? 'lg' : 'md'}
-                        />
+                          style={
+                            idx > 0
+                              ? { marginLeft: `${biedWaaier.overlapMarginLeftPx}px` }
+                              : undefined
+                          }
+                          className="inline-flex"
+                        >
+                          <CardComponent
+                            kaart={k}
+                            size="md"
+                          />
+                        </div>
                       ))}
                     </div>
                   </div>
-                );
-              })()}
-
-              <div className="md:col-span-5">
-                <BiddingBox
-                  huidigeBiedingHistorie={biedingen}
-                  aanDeBeurt={actieveSpeler}
-                  gever={gever}
-                  onDoeBod={handleDoeBod}
-                  isVergrendeld={isVergrendeld}
-                  handen={handen}
-                  deal={deal}
-                  mensPositie={mensPositie}
-                  isSpelVoltooid={isSpelVoltooid}
-                  isAnalyseTafel={false}
-                  tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
-                  eigenSysteemNaam={actieveEigenSysteemNaam}
-                  isCompactLandscape={true}
-                />
-              </div>
-            </div>
+                </div>
+              );
+            })()
           ) : (
             <>
               {/* Oorspronkelijke Desktop & Standaard Weergave: Volledige breedte BiddingBox boven volledige breedte Zuid-hand */}
@@ -2496,35 +2743,102 @@ export function GameTable({
 
       {/* Fase 3: Eindscherm & Scoretelling conform Law 77/78 + Geïntegreerde Analyse-Sidebar */}
       {toonResultaatScherm && effectiefFinalContract && (
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
-          <div className="min-w-0">
-            <ScoreScreen
-              contract={effectiefFinalContract}
-              tricksMade={slagenVoorLeider}
+        <div className="space-y-4">
+          {responsiveLayout.isMobielOfTablet && (
+            <PlayTable
+              huidigeSlag={getoondeSlag}
+              handSpeler={deal.south}
+              aanDeBeurt={actieveSpeler}
+              onSpeelKaart={() => {}}
+              troef={veilingStatus.troef}
+              alleHanden={{
+                Noord: deal.north,
+                Oost: deal.east,
+                Zuid: deal.south,
+                West: deal.west,
+              }}
+              deal={deal}
+              slagenStand={slagenStand}
+              contract={veilingStatus.contractString}
+              leider={veilingStatus.status.contract?.leider}
+              dummy={
+                veilingStatus.status.contract?.dummy ??
+                (veilingStatus.status.contract?.leider
+                  ? PARTNER_NL[veilingStatus.status.contract.leider]
+                  : undefined)
+              }
+              isMensAanDeBeurt={false}
+              mensPositie={mensPositie}
+              toonDds={false}
+              alleHandenOpen={true}
+              boardNumber={boardNumber}
               vulnerability={vulnerability}
-              onNieuwSpel={handleNieuwSpel}
-              onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
-              onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
-              isToernooiModus={kanTerugNaarToernooi}
-              onBekijkLaatsteSlag={
-                !isClaimVoltooid && getoondeSlag.length === 4
-                  ? () => setIsResultaatGeopend(false)
-                  : undefined
+              spelerLijnBadge={spelerLijnBadge}
+              isMobielOfTablet={true}
+              containerBreedtePx={responsiveLayout.width}
+              eindscoreOverlayContent={
+                <div className="space-y-2 text-center w-full">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    {t('scoreScreen.einduitslagBadge')}
+                  </div>
+                  <div className="text-sm font-bold text-white">
+                    {veilingStatus.contractString} · {slagenVoorLeider} / {effectiefFinalContract.level + 6}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      data-testid="eindscore-volgend-spel-btn"
+                      onClick={handleNieuwSpel}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer shadow-sm transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>{t('speeltafel.volgendSpelKnop')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="eindscore-analyse-dds-btn"
+                      onClick={() => onBekijkAnalyse?.(spelIdRef.current)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-xs cursor-pointer shadow-sm transition-colors"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{t('speeltafel.analyseEnDdsKnop')}</span>
+                    </button>
+                  </div>
+                </div>
               }
             />
-          </div>
-          <div className="w-full">
-            <AnalyseSidebar
-              game={postGameAnalyseModel}
-              biddingTraces={postGameAnalyseModel?.biddingTraces}
-              cardPlayTraces={cardPlayTracing.traces}
-              mode={preferences.analyseModus ?? 'speler'}
-              onToggleMode={(newMode) =>
-                handleSavePreferences({ ...preferences, analyseModus: newMode })
-              }
-              kaartSet={preferences.kaartSet}
-              signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
-            />
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
+            <div className="min-w-0">
+              <ScoreScreen
+                contract={effectiefFinalContract}
+                tricksMade={slagenVoorLeider}
+                vulnerability={vulnerability}
+                onNieuwSpel={handleNieuwSpel}
+                onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
+                onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
+                isToernooiModus={kanTerugNaarToernooi}
+                onBekijkLaatsteSlag={
+                  !isClaimVoltooid && getoondeSlag.length === 4
+                    ? () => setIsResultaatGeopend(false)
+                    : undefined
+                }
+              />
+            </div>
+            <div className="w-full">
+              <AnalyseSidebar
+                game={postGameAnalyseModel}
+                biddingTraces={postGameAnalyseModel?.biddingTraces}
+                cardPlayTraces={cardPlayTracing.traces}
+                mode={preferences.analyseModus ?? 'speler'}
+                onToggleMode={(newMode) =>
+                  handleSavePreferences({ ...preferences, analyseModus: newMode })
+                }
+                kaartSet={preferences.kaartSet}
+                signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -2676,6 +2990,8 @@ export function GameTable({
             spelerLijnBadge={spelerLijnBadge}
             onOpenBiedverloop={() => setIsBiedverloopHudOpen(true)}
             vorigeSlag={laatsteSlag}
+            isMobielOfTablet={responsiveLayout.isMobielOfTablet}
+            containerBreedtePx={responsiveLayout.width}
           />
         </div>
       )}
