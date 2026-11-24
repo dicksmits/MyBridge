@@ -2403,6 +2403,427 @@
     "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "overcall-3c-na-2dhs",
+    "naam": {
+      "nl": "3♣ Volgbod na Zwakke 2♦/2♥/2♠ (11–16 HCP, 6+ ♣)",
+      "en": "3♣ Overcall after Weak 2♦/2♥/2♠ (11–16 HCP, 6+ ♣)",
+      "fr": "Intervention 3♣ après 2♦/2♥/2♠ faible (11–16 H, 6+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 3♣ volgbod na vijandelijke zwakke twee-opening met een solide 6+ kaart klaveren (min. 2 honneurs) en 11–16 HCP",
+      "en": "Natural 3♣ overcall after opponent's weak two opening with a solid 6+ card club suit (min. 2 honours) and 11–16 HCP",
+      "fr": "Intervention naturelle à 3♣ après un 2 faible adverse avec une belle couleur 6+ à trèfle (min. 2 honneurs) et 11–16 H"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 11, "max": 16 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-3d-na-2hs",
+    "naam": {
+      "nl": "3♦ Volgbod na Zwakke 2♥/2♠ (11–16 HCP, 6+ ♦)",
+      "en": "3♦ Overcall after Weak 2♥/2♠ (11–16 HCP, 6+ ♦)",
+      "fr": "Intervention 3♦ après 2♥/2♠ faible (11–16 H, 6+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 3♦ volgbod na vijandelijke zwakke 2♥/2♠ met een solide 6+ kaart ruiten (min. 2 honneurs) en 11–16 HCP",
+      "en": "Natural 3♦ overcall after opponent's weak 2♥/2♠ with a solid 6+ card diamond suit (min. 2 honours) and 11–16 HCP",
+      "fr": "Intervention naturelle à 3♦ après un 2♥/2♠ faible adverse avec une belle couleur 6+ à carreau (min. 2 honneurs) et 11–16 H"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 11, "max": 16 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(2H|2S)$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-3h-na-2s",
+    "naam": {
+      "nl": "3♥ Volgbod na Zwakke 2♠ (11–16 HCP, 6+ ♥)",
+      "en": "3♥ Overcall after Weak 2♠ (11–16 HCP, 6+ ♥)",
+      "fr": "Intervention 3♥ après 2♠ faible (11–16 H, 6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 3♥ volgbod na vijandelijke zwakke 2♠ met een solide 6+ kaart harten (min. 2 honneurs) en 11–16 HCP",
+      "en": "Natural 3♥ overcall after opponent's weak 2♠ with a solid 6+ card heart suit (min. 2 honours) and 11–16 HCP",
+      "fr": "Intervention naturelle à 3♥ après un 2♠ faible adverse avec une belle couleur 6+ à cœur (min. 2 honneurs) et 11–16 H"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 11, "max": 16 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2S$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-4c-na-3s",
+    "naam": {
+      "nl": "4♣ Volgbod na Preëmptieve 3♠ (12–17 HCP, 6+ ♣)",
+      "en": "4♣ Overcall after Preemptive 3♠ (12–17 HCP, 6+ ♣)",
+      "fr": "Intervention 4♣ après barrage à 3♠ (12–17 H, 6+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 4♣ volgbod na vijandelijke 3♠ met een solide 6+ kaart ♣ (min. 2 honneurs), ♠-kortheid en 12–17 HCP",
+      "en": "Natural 4♣ overcall after opponent's 3♠ with a solid 6+ card club suit (min. 2 honours), ♠ shortness and 12–17 HCP",
+      "fr": "Intervention naturelle à 4♣ après 3♠ adverse avec une belle couleur 6+ ♣ (min. 2 honneurs), courte à ♠ et 12–17 H"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 17 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "schoppen": { "max": 1 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*3S$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-steun-4c-na-3c-comp",
+    "naam": {
+      "nl": "Advancer 4♣ Steun na (2♠) – 3♣ – (3♠)",
+      "en": "Advancer 4♣ Raise after (2♠) – 3♣ – (3♠)",
+      "fr": "Partenaire de l'intervenant 4♣ après (2♠) – 3♣ – (3♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 8–12 HCP en 3+ ♣-steun verhoogt advancer competitief naar 4♣ na (2♠) – 3♣ – (3♠)",
+      "en": "With 8–12 HCP and 3+ ♣ support, advancer competes to 4♣ after (2♠) – 3♣ – (3♠)",
+      "fr": "Avec 8–12 H et 3+ ♣, le partenaire de l'intervenant soutient à 4♣ après (2♠) – 3♣ – (3♠)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 12 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-3C-3S(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-2h-na-1x-pas-1s",
+    "naam": {
+      "nl": "2♥ Volgbod in Sandwichpositie na 1♣/1♦ – Pas – 1♠/1SA",
+      "en": "2♥ Sandwich Overcall after 1♣/1♦ – Pass – 1♠/1NT",
+      "fr": "Intervention 2♥ en sandwich après 1♣/1♦ – Passe – 1♠/1SA"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 2♥ volgbod in vierde hand na 1♣/1♦ – Pas – 1♠/1SA met een goede 6+ ♥ (min. 2 honneurs) en 10–16 HCP",
+      "en": "Natural 2♥ overcall in 4th seat after 1♣/1♦ – Pass – 1♠/1NT with a good 6+ ♥ (min. 2 honours) and 10–16 HCP",
+      "fr": "Intervention naturelle à 2♥ en 4e position après 1♣/1♦ – Passe – 1♠/1SA avec 6+ ♥ (min. 2 honneurs) et 10–16 H"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 16 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-(1S|1SA)$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3d-na-1d-1s-2h",
+    "naam": {
+      "nl": "Opener 3♦ Competitief na 1♦ – Pas – 1♠ – (2♥)",
+      "en": "Opener 3♦ Compete after 1♦ – Pass – 1♠ – (2♥)",
+      "fr": "Ouvreur 3♦ Compétitif après 1♦ – Passe – 1♠ – (2♥)"
+    },
+    "beschrijving": {
+      "nl": "Met een goede 6+ ♦ (min. 2 honneurs), ≤2 ♠ en 12–15 HCP herhaalt openaar 3♦ na tussenkomende 2♥",
+      "en": "With a good 6+ ♦ (min. 2 honours), ≤2 ♠ and 12–15 HCP, opener competes to 3♦ after the 2♥ overcall",
+      "fr": "Avec un beau 6+ ♦ (min. 2 honneurs), ≤2 ♠ et 12–15 H, l'ouvreur répète 3♦ après l'intervention à 2♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "schoppen": { "max": 2 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-1S-2H$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-5d-na-4s",
+    "naam": {
+      "nl": "Opener 5♦ Competitief na 1♦ – (1♠) – Pas – (2♠) – 3♣/4♣ – (4♠)",
+      "en": "Opener 5♦ Compete after 1♦ – (1♠) – Pass – (2♠) – 3♣/4♣ – (4♠)",
+      "fr": "Ouvreur 5♦ Compétitif après 1♦ – (1♠) – Passe – (2♠) – 3♣/4♣ – (4♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een tweekleurenspel (6+ ♦, 5+ ♣), ♠-kortheid en 14+ HCP biedt openaar 5♦ over 4♠",
+      "en": "With a strong two-suiter (6+ ♦, 5+ ♣), ♠ shortness and 14+ HCP, opener bids 5♦ over 4♠",
+      "fr": "Avec un bicolore puissant (6+ ♦, 5+ ♣), courte à ♠ et 14+ H, l'ouvreur enchérit 5♦ sur 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "min": 5 }, "schoppen": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1S-PAS-2S-(3C|4C)(-PAS)?-4S(-PAS)?(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4h-preempt-na-x",
+    "naam": {
+      "nl": "Antwoorder 4♥ Preëmptief na 1♥ – (X)",
+      "en": "Responder 4♥ Preemptive after 1♥ – (X)",
+      "fr": "Répondant 4♥ Barrage après 1♥ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Met 0–7 HCP, 5+ ♥-steun en een singleton/chicane in een zijkleur springt antwoorder direct naar 4♥ na 1♥ – (X)",
+      "en": "With 0–7 HCP, 5+ ♥ support and a side-suit singleton/void, responder jumps preemptively to 4♥ after 1♥ – (X)",
+      "fr": "Avec 0–7 H, 5+ ♥ et un singleton/chicane latéral, le répondant fait un barrage à 4♥ après 1♥ – (X)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 1 } } },
+        { "kleurLengte": { "ruiten": { "max": 1 } } },
+        { "kleurLengte": { "schoppen": { "max": 1 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-X$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-4sa-minors-na-1h-x-4h",
+    "naam": {
+      "nl": "4SA Tweekleurenspel (♣+♦) na (1♥) – X – (4♥)",
+      "en": "4NT Two-Suiter (♣+♦) after (1♥) – X – (4♥)",
+      "fr": "4SA Bicolore mineur (♣+♦) après (1♥) – X – (4♥)"
+    },
+    "beschrijving": {
+      "nl": "Na partners informatiedoublet op 1♥ en een 4♥-sprong toont 4SA een 5-5+ in de lage kleuren (9–15 HCP, ♥-kortheid)",
+      "en": "After partner's takeout double of 1♥ and a 4♥ jump, 4NT shows 5-5+ in the minors (9–15 HCP, ♥ shortness)",
+      "fr": "Après le contre d'appel du partenaire sur 1♥ et le saut à 4♥, 4SA montre un bicolore 5-5+ mineur (9–15 H, courte à ♥)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 9, "max": 15 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1H-X-4H$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-info-5c-na-4sa-minors",
+    "naam": {
+      "nl": "Doubleerder 5♣ Keuze na (1♥) – X – (4♥) – 4SA",
+      "en": "Doubler 5♣ Preference after (1♥) – X – (4♥) – 4NT",
+      "fr": "Contreur 5♣ Préférence après (1♥) – X – (4♥) – 4SA"
+    },
+    "beschrijving": {
+      "nl": "Na partners 4SA (beide lage kleuren) kiest de doubleerder met 4+ ♣ en 10+ HCP voor 5♣",
+      "en": "After partner's 4NT (both minors), the doubler prefers 5♣ with 4+ ♣ and 10+ HCP",
+      "fr": "Après 4SA bicolore mineur du partenaire, le contreur choisit 5♣ avec 4+ ♣ et 10+ H"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-X-4H-4SA(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-sprongsteun-3h-na-x",
+    "naam": {
+      "nl": "Advancer Preëmptieve Sprongsteun 3♥ na (1♣/1♦) – 1♥ – (X)",
+      "en": "Advancer Preemptive Jump Raise 3♥ after (1♣/1♦) – 1♥ – (X)",
+      "fr": "Soutien barrage 3♥ après (1♣/1♦) – 1♥ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Met 0–7 HCP, 5+ ♥-steun en ♣-kortheid springt advancer preëmptief naar 3♥ over het negatief doublet",
+      "en": "With 0–7 HCP, 5+ ♥ support and ♣ shortness, advancer jumps preemptively to 3♥ over the negative double",
+      "fr": "Avec 0–7 H, 5+ ♥ et courte à ♣, le partenaire de l'intervenant fait un barrage à 3♥ sur le contre négatif"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-X$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-4c-na-1d-1h-x-3h",
+    "naam": {
+      "nl": "Opener 4♣ Herbieding na 1♦ – (1♥) – X – (3♥)",
+      "en": "Opener 4♣ Rebid after 1♦ – (1♥) – X – (3♥)",
+      "fr": "Ouvreur 4♣ Redemande après 1♦ – (1♥) – X – (3♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 5+ ♦, 5+ ♣, ♥-kortheid en 10–15 HCP toont openaar zijn tweede kleur via 4♣ na 1♦ – (1♥) – X – (3♥)",
+      "en": "With 5+ ♦, 5+ ♣, ♥ shortness and 10–15 HCP, opener shows the second suit via 4♣ after 1♦ – (1♥) – X – (3♥)",
+      "fr": "Avec 5+ ♦, 5+ ♣, courte à ♥ et 10–15 H, l'ouvreur montre son trèfle à 4♣ après 1♦ – (1♥) – X – (3♥)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "min": 5 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1H-X-3H$"
+    },
+    "bod": "4C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-5c-na-1d-1h-x-3h-4c",
+    "naam": {
+      "nl": "Antwoorder 5♣ Manche na 1♦ – (1♥) – X – (3♥) – 4♣",
+      "en": "Responder 5♣ Game after 1♦ – (1♥) – X – (3♥) – 4♣",
+      "fr": "Répondant 5♣ Manche après 1♦ – (1♥) – X – (3♥) – 4♣"
+    },
+    "beschrijving": {
+      "nl": "Met 4+ ♣-steun en 10+ HCP verhoogt antwoorder openaars 4♣ naar de manche 5♣",
+      "en": "With 4+ ♣ support and 10+ HCP, responder raises opener's 4♣ to 5♣ game",
+      "fr": "Avec 4+ ♣ et 10+ H, le répondant porte 4♣ à la manche 5♣"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1H-X-3H-4C(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-3c-na-2s",
+    "naam": {
+      "nl": "Advancer 3♣ Nieuwe Kleur na (1♠) – 2♥ – (2♠)",
+      "en": "Advancer 3♣ New Suit after (1♠) – 2♥ – (2♠)",
+      "fr": "Partenaire de l'intervenant 3♣ après (1♠) – 2♥ – (2♠)"
+    },
+    "beschrijving": {
+      "nl": "Met ♥-kortheid (≤1 ♥), een goede 6+ ♣ (min. 2 honneurs) en 8–12 HCP biedt advancer 3♣ na (1♠) – 2♥ – (2♠)",
+      "en": "With ♥ shortness (≤1 ♥), a good 6+ ♣ (min. 2 honours) and 8–12 HCP, advancer bids 3♣ after (1♠) – 2♥ – (2♠)",
+      "fr": "Avec courte à ♥ (≤1 ♥), un beau 6+ ♣ (min. 2 honneurs) et 8–12 H, le partenaire de l'intervenant nomme 3♣ après (1♠) – 2♥ – (2♠)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 8, "max": 12 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 1 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2H-2S$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3s-na-1s-2h-2s-3c",
+    "naam": {
+      "nl": "Opener 3♠ Competitief na 1♠ – (2♥) – 2♠ – (3♣)",
+      "en": "Opener 3♠ Compete after 1♠ – (2♥) – 2♠ – (3♣)",
+      "fr": "Ouvreur 3♠ Compétitif après 1♠ – (2♥) – 2♠ – (3♣)"
+    },
+    "beschrijving": {
+      "nl": "Met een 6+ kaart ♠, ♣-kortheid en 12–15 HCP biedt openaar competitief 3♠ na 1♠ – (2♥) – 2♠ – (3♣)",
+      "en": "With a 6+ card ♠ suit, ♣ shortness and 12–15 HCP, opener competes to 3♠ after 1♠ – (2♥) – 2♠ – (3♣)",
+      "fr": "Avec 6+ ♠, courte à ♣ et 12–15 H, l'ouvreur reste compétitif à 3♠ après 1♠ – (2♥) – 2♠ – (3♣)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 6 }, "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2H-2S-3C$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-5c-na-3c-3s",
+    "naam": {
+      "nl": "Volgbieder 5♣ Manche na (1♠) – 2♥ – (2♠) – 3♣ – (3♠)",
+      "en": "Overcaller 5♣ Game after (1♠) – 2♥ – (2♠) – 3♣ – (3♠)",
+      "fr": "Intervenant 5♣ Manche après (1♠) – 2♥ – (2♠) – 3♣ – (3♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 4+ ♣-steun, ♠-kortheid en 11–16 HCP sluit de volgbieder af in 5♣ na partners vrije 3♣",
+      "en": "With 4+ ♣ support, ♠ shortness and 11–16 HCP, the overcaller raises partner's 3♣ to 5♣ game",
+      "fr": "Avec 4+ ♣, courte à ♠ et 11–16 H, l'intervenant conclut à 5♣ après 3♣ du partenaire"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 11, "max": 16 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "schoppen": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2H-2S-3C-3S(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
 

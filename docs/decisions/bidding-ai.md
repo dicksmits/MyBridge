@@ -699,5 +699,29 @@ Status: actief
 Bron: sessie 225
 Besluit: Alle nieuwe en gewijzigde regels zijn direct voorzien van `{ nl, en, fr }` vertalingen conform B16 (`SA` in NL/FR, `NT` in EN).
 Reden: volledige meertalige bieduitleg aan tafel.
+
+### BID-S226-1
+Status: actief
+Bron: sessie 226
+Besluit: `rebid-opener-*`, `rebid-responder-*` en `btv-leb-reverse-*` perspectiefmatig afgeschermd op `openerRol`.
+Reden: in competitieve veilingen zoals `1♦–(1♥)` of `1♦–Pas–1♠–(2♥)` matchte de regex voor een ongestoorde opener/responder-rebid op de verkeerde speler (`BM-078`, `BM-081`, `BM-087`).
+
+### BID-S226-2
+Status: actief
+Bron: sessie 226
+Besluit: In `standaard-vijfkaart-hoog.json` mogen Zwakke 2-openingen (`2♦`/`2♥`/`2♠`) met 6–9 HCP ook bij `Zar >= 26` openen mits er geen 4-kaart zijkleur is.
+Reden: een 6-3-3-1 hand met 9 HCP (`BM-082`) viel anders tussen Zwakke 2 (`Zar <= 25`) en 1-opening (`10+ HCP`), terwijl een 6-4 hand (`BM-022`) terecht passeert voor een latere 1-opening.
+
+### BID-S226-3
+Status: actief
+Bron: sessie 226
+Besluit: `BM-077` (5 HCP 4-3-3-3 tegenover 1♣), `BM-082`, `BM-083` (4x Pass referentie in PBN tegenover 12 HCP 1♠-opening) en `BM-088` (15+9=24 HCP `5♣`) niet geforceerd in `bidding-benchmark-100.json`.
+Reden: het verlagen van de 6 HCP antwoordgrens of 16 HCP invite-acceptatie zou standaard bieddiscipline op alle overige `1SA`- en 1-kleurspellen schaden.
+
+### BID-S226-4
+Status: actief
+Bron: sessie 226
+Besluit: Alle 20 nieuwe basisregels en 3 systeem-overrides zijn direct voorzien van `{ nl, en, fr }` vertalingen conform B16 (`SA` in NL/FR, `NT` in EN).
+Reden: volledige meertalige bieduitleg en systeemkaartweergave.
 <!-- END GENERATED DECISIONS -->
 

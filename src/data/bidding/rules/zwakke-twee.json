@@ -80,7 +80,7 @@
       "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$",
       "anyOf": [
         { "kleurLengte": { "harten": { "min": 4 } }, "hcp": { "min": 0, "max": 14 } },
-        { "kleurLengte": { "harten": { "min": 3 } }, "hcp": { "min": 11, "max": 14 } }
+        { "kleurLengte": { "harten": { "min": 3 } }, "hcp": { "min": 14, "max": 14 } }
       ]
     },
     "bod": "4H",
@@ -90,7 +90,7 @@
   {
     "id": "zwakke-twee-resp-4s",
     "naam": "4♠ Steun/Manchebod na Zwakke 2♠",
-    "beschrijving": "4♠: Preëmptief met 4+ ♠ of manchebod met 3+ ♠ en 11-14 HCP",
+    "beschrijving": "4♠: Preëmptief met 4+ ♠ of manchebod met 3+ ♠ en 14 HCP",
     "familieId": "zwakke-twee",
     "biedFase": "antwoord",
     "prioriteit": 91,
@@ -98,7 +98,7 @@
       "biedverloopPatroon": "^(PAS-)*2S(-PAS)?$",
       "anyOf": [
         { "kleurLengte": { "schoppen": { "min": 4 } }, "hcp": { "min": 0, "max": 14 } },
-        { "kleurLengte": { "schoppen": { "min": 3 } }, "hcp": { "min": 11, "max": 14 } }
+        { "kleurLengte": { "schoppen": { "min": 3 } }, "hcp": { "min": 14, "max": 14 } }
       ]
     },
     "bod": "4S",
@@ -469,6 +469,30 @@
       "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?-2SA(-PAS)?-3SA(-PAS)?$"
     },
     "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-3s-comp",
+    "naam": {
+      "nl": "Competitieve Steun 3♠ na Zwakke 2♠ – (3x)",
+      "en": "Competitive Raise 3♠ after Weak Two 2♠ – (3x)",
+      "fr": "Soutien compétitif 3♠ après 2 faible 2♠ – (3x)"
+    },
+    "beschrijving": {
+      "nl": "Na partners zwakke 2♠ en een volgbod op 3-niveau steunt antwoorder competitief naar 3♠ met 3+ ♠ en 8–13 HCP",
+      "en": "After partner's weak 2♠ and a 3-level overcall, responder competes to 3♠ with 3+ ♠ and 8–13 HCP",
+      "fr": "Après 2♠ faible du partenaire et une intervention au palier de 3, le répondant soutient à 3♠ avec 3+ ♠ et 8–13 H"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "antwoord",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 13 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-(3C|3R|3D|3H)$"
+    },
+    "bod": "3S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

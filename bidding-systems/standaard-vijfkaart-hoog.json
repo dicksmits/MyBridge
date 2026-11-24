@@ -653,6 +653,90 @@
         "anyOf": [{ "hcp": { "min": 12, "max": 13 } }],
         "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
       }
+    },
+    "opening-zwakke-2s": {
+      "naam": {
+        "nl": "Zwakke 2♠ Opening (6-kaart, 6–10 HCP)",
+        "en": "Weak 2♠ Opening (6-card, 6–10 HCP)",
+        "fr": "Ouverture 2♠ faible (6e, 6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Zwakke twee opening in schoppen met een goede 6-kaart en 6–10 HCP (10 HCP alleen met Zar ≤ 25)",
+        "en": "Weak two opening in spades with a good 6-card suit and 6–10 HCP (10 HCP only with Zar ≤ 25)",
+        "fr": "Ouverture de 2♠ faible avec une bonne couleur 6e et 6–10 H (10 H avec Zar ≤ 25)"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "zarPunten": { "min": 0, "max": 60 },
+        "kleurLengte": {
+          "schoppen": { "min": 6, "max": 6 },
+          "harten": { "max": 3 },
+          "ruiten": { "max": 3 },
+          "klaveren": { "max": 3 }
+        },
+        "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          { "hcp": { "min": 6, "max": 9 } },
+          { "hcp": { "min": 10, "max": 10 }, "zarPunten": { "max": 25 } }
+        ]
+      }
+    },
+    "opening-zwakke-2h": {
+      "naam": {
+        "nl": "Zwakke 2♥ Opening (6-kaart, 6–10 HCP)",
+        "en": "Weak 2♥ Opening (6-card, 6–10 HCP)",
+        "fr": "Ouverture 2♥ faible (6e, 6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Zwakke twee opening in harten met een goede 6-kaart en 6–10 HCP (10 HCP alleen met Zar ≤ 25)",
+        "en": "Weak two opening in hearts with a good 6-card suit and 6–10 HCP (10 HCP only with Zar ≤ 25)",
+        "fr": "Ouverture de 2♥ faible avec une bonne couleur 6e et 6–10 H (10 H avec Zar ≤ 25)"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "zarPunten": { "min": 0, "max": 60 },
+        "kleurLengte": {
+          "harten": { "min": 6, "max": 6 },
+          "schoppen": { "max": 3 },
+          "ruiten": { "max": 3 },
+          "klaveren": { "max": 3 }
+        },
+        "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          { "hcp": { "min": 6, "max": 9 } },
+          { "hcp": { "min": 10, "max": 10 }, "zarPunten": { "max": 25 } }
+        ]
+      }
+    },
+    "opening-zwakke-2d": {
+      "naam": {
+        "nl": "Zwakke 2♦ Opening (6-kaart, 6–10 HCP)",
+        "en": "Weak 2♦ Opening (6-card, 6–10 HCP)",
+        "fr": "Ouverture 2♦ faible (6e, 6–10 H)"
+      },
+      "beschrijving": {
+        "nl": "Zwakke twee opening in ruiten met een goede 6-kaart en 6–10 HCP (10 HCP alleen met Zar ≤ 25)",
+        "en": "Weak two opening in diamonds with a good 6-card suit and 6–10 HCP (10 HCP only with Zar ≤ 25)",
+        "fr": "Ouverture de 2♦ faible avec une bonne couleur 6e et 6–10 H (10 H avec Zar ≤ 25)"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "zarPunten": { "min": 0, "max": 60 },
+        "kleurLengte": {
+          "ruiten": { "min": 6, "max": 6 },
+          "schoppen": { "max": 3 },
+          "harten": { "max": 3 },
+          "klaveren": { "max": 3 }
+        },
+        "honourKwaliteit": { "ruiten": { "minHonneurs": 1 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          { "hcp": { "min": 6, "max": 9 } },
+          { "hcp": { "min": 10, "max": 10 }, "zarPunten": { "max": 25 } }
+        ]
+      }
     }
   },
   "customRegels": [

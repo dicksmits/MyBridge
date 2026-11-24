@@ -243,5 +243,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 223 | Bied-engine Upgrade — Forcing-vangnet, Sterke 2♣-rebids, 2-Kleurenspellen & Slemonderzoek | bidding-ai | 27 | – |
 | 224 | Bied-engine Upgrade — 1SA / 2SA Biedlijn, Stayman/Jacoby-vervolg & Realistisch Tussenbieden op 1SA | bidding-ai | 10 | – |
 | 225 | Bied-engine Upgrade — Competitief Bieden, Doubletten (X/XX/Negatief) & Preëmpt-verdediging | bidding-ai | 7 | – |
+| 226 | Bied-engine Upgrade — Afsluitende 1SA Fijnslijping (1sa naar 87.1%) & Benchmark-afronding (94.4% / 95.6%) | bidding-ai | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

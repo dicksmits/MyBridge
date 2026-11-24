@@ -900,5 +900,53 @@
     "bod": "5C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-2c-na-1sa",
+    "naam": {
+      "nl": "Antwoorder 2♣ na 1♦ – (1♥) – X – 1SA (0–6 HCP, 6+ ♣)",
+      "en": "Responder 2♣ after 1♦ – (1♥) – X – 1NT (0–6 HCP, 6+ ♣)",
+      "fr": "Répondant 2♣ après 1♦ – (1♥) – X – 1SA (0–6 H, 6+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Na negatief doublet en openaars 1SA-herbieding corrigeert antwoorder met een zwakke hand (0–6 HCP), ♥-kortheid en 6+ ♣ naar 2♣",
+      "en": "After a negative double and opener's 1NT rebid, responder signs off in 2♣ with 0–6 HCP, ♥ shortness and 6+ ♣",
+      "fr": "Après un contre négatif et 1SA de l'ouvreur, le répondant corrige à 2♣ avec 0–6 H, courte à ♥ et 6+ ♣"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 0, "max": 6 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1H-X-PAS-1SA(-PAS)?$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-3c-na-1sa",
+    "naam": {
+      "nl": "Antwoorder 3♣ na 1♦ – (1♥) – X – 1SA (7–10 HCP, 6+ ♣)",
+      "en": "Responder 3♣ after 1♦ – (1♥) – X – 1NT (7–10 HCP, 6+ ♣)",
+      "fr": "Répondant 3♣ après 1♦ – (1♥) – X – 1SA (7–10 H, 6+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Na negatief doublet en openaars 1SA-herbieding biedt antwoorder met 7–10 HCP, ♥-kortheid en 6+ ♣ natuurlijk 3♣",
+      "en": "After a negative double and opener's 1NT rebid, responder bids natural 3♣ with 7–10 HCP, ♥ shortness and 6+ ♣",
+      "fr": "Après un contre négatif et 1SA de l'ouvreur, le répondant nomme 3♣ naturel avec 7–10 H, courte à ♥ et 6+ ♣"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 7, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-1H-X-PAS-1SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

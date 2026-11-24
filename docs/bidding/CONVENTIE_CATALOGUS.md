@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **56 modulaire conventiefamilies** en **1249 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **56 modulaire conventiefamilies** en **1269 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 562 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 32 | 727 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 685 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 28 | 751 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 598 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 582 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 32 | 747 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 705 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 28 | 771 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 618 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -366,6 +366,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `zwakke-twee-resp-na-feature-3sa` | **3SA** | Antwoorder 3SA na Zwakke 2 – 2SA – Feature (15+ HCP) | 15–37 HCP | — | Nee | `non-forcing` | — |
 | `zwakke-twee-resp-na-min-pas` | **Pas** | Antwoorder Pas na Zwakke 2 – 2SA – Minimum (15-18 HCP) | 15–18 HCP | — | Nee | `non-forcing` | — |
 | `zwakke-twee-resp-na-3sa-pas` | **Pas** | Antwoorder Pas na Zwakke 2 – 2SA – 3SA | 15–37 HCP | — | Nee | `non-forcing` | — |
+| `zwakke-twee-resp-3s-comp` | **3♠** | Competitieve Steun 3♠ na Zwakke 2♠ – (3x) | 8–13 HCP | 3+ ♠ | Nee | `non-forcing` | — |
 
 #### `zwakke-twee-5-6-ogust` — Zwakke Twee 5/6 + Semiforcing 2♦ & Ogust
 
@@ -1338,6 +1339,23 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `comp-opener-pas-na-x-3h` | **Pas** | Opener Pas na 1♥ – (X) – 3♥ (minimum) | 10–13 HCP | — | Nee | `non-forcing` | — |
 | `comp-opener-4s-na-x-3s` | **4♠** | Opener 4♠ na 1♠ – (X) – 3♠ (extra's / 6+ ♠) | — | — | Nee | `non-forcing` | — |
 | `comp-resp-4h-na-1h-x-2c-2h` | **4♥** | Antwoorder 4♥ na 1♥ – (X) – 2♣/2♦ – 2♥ (12+ HCP, 3+ ♥) | 12–37 HCP | 3+ ♥ | Nee | `non-forcing` | — |
+| `overcall-3c-na-2dhs` | **3♣** | 3♣ Volgbod na Zwakke 2♦/2♥/2♠ (11–16 HCP, 6+ ♣) | 11–16 HCP | 6+ ♣ | Nee | `non-forcing` | — |
+| `overcall-3d-na-2hs` | **3♦** | 3♦ Volgbod na Zwakke 2♥/2♠ (11–16 HCP, 6+ ♦) | 11–16 HCP | 6+ ♦ | Nee | `non-forcing` | — |
+| `overcall-3h-na-2s` | **3♥** | 3♥ Volgbod na Zwakke 2♠ (11–16 HCP, 6+ ♥) | 11–16 HCP | 6+ ♥ | Nee | `non-forcing` | — |
+| `overcall-4c-na-3s` | **4♣** | 4♣ Volgbod na Preëmptieve 3♠ (12–17 HCP, 6+ ♣) | 12–17 HCP | 6+ ♣ · ≤1 ♠ | Nee | `non-forcing` | — |
+| `advancer-steun-4c-na-3c-comp` | **4♣** | Advancer 4♣ Steun na (2♠) – 3♣ – (3♠) | 8–12 HCP | 3+ ♣ | Nee | `non-forcing` | — |
+| `overcall-2h-na-1x-pas-1s` | **2♥** | 2♥ Volgbod in Sandwichpositie na 1♣/1♦ – Pas – 1♠/1SA | 10–16 HCP | 6+ ♥ | Nee | `non-forcing` | — |
+| `comp-opener-3d-na-1d-1s-2h` | **3♦** | Opener 3♦ Competitief na 1♦ – Pas – 1♠ – (2♥) | 12–15 HCP | 6+ ♦ · ≤2 ♠ | Nee | `non-forcing` | — |
+| `comp-opener-5d-na-4s` | **5♦** | Opener 5♦ Competitief na 1♦ – (1♠) – Pas – (2♠) – 3♣/4♣ – (4♠) | 14–37 HCP | 6+ ♦ · 5+ ♣ · ≤1 ♠ | Nee | `non-forcing` | — |
+| `comp-resp-4h-preempt-na-x` | **4♥** | Antwoorder 4♥ Preëmptief na 1♥ – (X) | 0–7 HCP | 5+ ♥ | Nee | `non-forcing` | — |
+| `comp-4sa-minors-na-1h-x-4h` | **4SA** | 4SA Tweekleurenspel (♣+♦) na (1♥) – X – (4♥) | 9–15 HCP | 5+ ♣ · 5+ ♦ · ≤1 ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `comp-info-5c-na-4sa-minors` | **5♣** | Doubleerder 5♣ Keuze na (1♥) – X – (4♥) – 4SA | 10–37 HCP | 4+ ♣ | Nee | `non-forcing` | — |
+| `advancer-sprongsteun-3h-na-x` | **3♥** | Advancer Preëmptieve Sprongsteun 3♥ na (1♣/1♦) – 1♥ – (X) | 0–7 HCP | 5+ ♥ · ≤1 ♣ | Nee | `non-forcing` | — |
+| `comp-opener-4c-na-1d-1h-x-3h` | **4♣** | Opener 4♣ Herbieding na 1♦ – (1♥) – X – (3♥) | 10–15 HCP | 5+ ♦ · 5+ ♣ · ≤1 ♥ | Nee | `forcing-1-ronde` | — |
+| `comp-resp-5c-na-1d-1h-x-3h-4c` | **5♣** | Antwoorder 5♣ Manche na 1♦ – (1♥) – X – (3♥) – 4♣ | 10–37 HCP | 4+ ♣ | Nee | `non-forcing` | — |
+| `advancer-nieuwe-kleur-3c-na-2s` | **3♣** | Advancer 3♣ Nieuwe Kleur na (1♠) – 2♥ – (2♠) | 8–12 HCP | 6+ ♣ · ≤1 ♥ | Nee | `non-forcing` | — |
+| `comp-opener-3s-na-1s-2h-2s-3c` | **3♠** | Opener 3♠ Competitief na 1♠ – (2♥) – 2♠ – (3♣) | 12–15 HCP | 6+ ♠ · ≤1 ♣ | Nee | `non-forcing` | — |
+| `overcall-rebid-5c-na-3c-3s` | **5♣** | Volgbieder 5♣ Manche na (1♠) – 2♥ – (2♠) – 3♣ – (3♠) | 11–16 HCP | 4+ ♣ · ≤1 ♠ | Nee | `non-forcing` | — |
 | `comp-3s-na-1m-3h` | **3♠** | Vrijbod 3♠ na 1♣/1♦ – (3♦/3♥) (10+ HCP, 5+ ♠) | 10–37 HCP | 5+ ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-opener-4c-na-3s-vrije` | **4♣** | Opener 4♣ na 1♣ – (3♦/3♥) – 3♠ (6+ ♣) | 12–37 HCP | 6+ ♣ · ≤2 ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-resp-5c-na-4c` | **5♣** | Antwoorder 5♣ na 1♣ – (3x) – 3♠ – 4♣ (10+ HCP, 3+ ♣) | 10–37 HCP | 3+ ♣ | Nee | `non-forcing` | — |
@@ -1557,6 +1575,8 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `negatief-doublet-resp-4s-na-3s` | **4♠** | Antwoorder 4♠ na 3-niveau Negatief Doublet – 3♠ | 10–37 HCP | 4+ ♠ | Nee | `non-forcing` | — |
 | `negatief-doublet-resp-5m-na-4m` | **5♣** | Antwoorder 5♣ na 3-niveau Negatief Doublet – 4♣ | 10–37 HCP | 3+ ♣ | Nee | `non-forcing` | — |
 | `negatief-doublet-resp-5d-na-4d` | **5♦** | Antwoorder 5♦ na 3-niveau Negatief Doublet – 4♦ | 10–37 HCP | 3+ ♦ | Nee | `non-forcing` | — |
+| `negatief-doublet-resp-2c-na-1sa` | **2♣** | Antwoorder 2♣ na 1♦ – (1♥) – X – 1SA (0–6 HCP, 6+ ♣) | 0–6 HCP | 6+ ♣ · ≤1 ♥ | Nee | `non-forcing` | — |
+| `negatief-doublet-resp-3c-na-1sa` | **3♣** | Antwoorder 3♣ na 1♦ – (1♥) – X – 1SA (7–10 HCP, 6+ ♣) | 7–10 HCP | 6+ ♣ · ≤1 ♥ | Nee | `non-forcing` | — |
 
 #### `steun-doublet` — Steundoublet & Redoublet (3-kaart steun)
 

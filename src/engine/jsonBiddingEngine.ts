@@ -224,6 +224,15 @@ export function controleerPerspectiefRollen(
   if (regel.biedFase === 'herbieding' && isTegenstanderOpening) {
     return false;
   }
+  if (regel.id.startsWith('rebid-opener-') || regel.id === 'btv-leb-reverse-opener-3c') {
+    return openerRol === 'eigen';
+  }
+  if (
+    regel.id.startsWith('rebid-responder-') ||
+    (regel.id.startsWith('btv-leb-reverse-') && regel.id !== 'btv-leb-reverse-opener-3c')
+  ) {
+    return openerRol === 'partner';
+  }
 
   // 2b. Competitieve antwoorden op partners 1-kleuropening (bijv. 1♣ - (1♦/1♥/1♠) - X/bod)
   if (
