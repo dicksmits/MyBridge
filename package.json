@@ -18,6 +18,7 @@
     "docs:check": "tsx scripts/docs/build.ts --check",
     "vijnberg:test": "npx tsx scripts/vijnberg-standalone-loader.ts",
     "validate:bidding": "npx tsx scripts/validate-bidding.ts",
+    "benchmark:bidding": "tsx scripts/benchmark-bidding.ts",
     "preview": "vite preview",
     "desktop:build:linux": "npm run build && electron-builder --linux AppImage --publish never",
     "desktop:build:win": "npm run build && electron-builder --win portable --publish never",
