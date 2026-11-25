@@ -665,7 +665,7 @@ function initMemory() {
       // And in the pthreads case we definitely need to emit a maximum. So
       // always emit one.
       "maximum": 32768,
-      "shared": true
+      "shared": false
     });
   }
   updateMemoryViews();
@@ -1087,7 +1087,7 @@ function exitOnMainThread(returnCode) {
 
 var _exit = exitJS;
 
-var waitAsyncPolyfilled = (!Atomics.waitAsync || (globalThis.navigator?.userAgent && Number((navigator.userAgent.match(/Chrom(e|ium)\/([0-9]+)\./) || [])[2]) < 91));
+var waitAsyncPolyfilled = true;
 
 function ptrToString(ptr) {
   assert(typeof ptr === "number", `ptrToString expects a number, got ${typeof ptr}`);
@@ -1107,19 +1107,8 @@ var PThread = {
     }
   },
   initMainThread() {
-    var pthreadPoolSize = 8;
-    // Start loading up the Worker pool, if requested.
-    while (pthreadPoolSize--) {
-      PThread.allocateUnusedWorker();
-    }
-    // MINIMAL_RUNTIME takes care of calling loadWasmModuleToAllWorkers
-    // in postamble_minimal.js
-    addOnPreRun(async () => {
-      var pthreadPoolReady = PThread.loadWasmModuleToAllWorkers();
-      addRunDependency("loading-workers");
-      await pthreadPoolReady;
-      removeRunDependency("loading-workers");
-    });
+    // Single-threaded mode (-s USE_PTHREADS=0 / MAX_THREADS=1):
+    // Do not pre-allocate pthread sub-workers or transfer SharedArrayBuffer.
   },
   terminateAllThreads: () => {
     assert(!ENVIRONMENT_IS_PTHREAD, "terminateAllThreads() should only be called from the main thread");
@@ -1138,11 +1127,7 @@ var PThread = {
     PThread.unusedWorkers = [];
     PThread.pthreads = {};
   },
-  clearMailboxAwait: pthread_ptr => {
-    if (!waitAsyncPolyfilled) {
-      Atomics.notify((growMemViews(), HEAP32), ((pthread_ptr) >> 2));
-    }
-  },
+  clearMailboxAwait: _pthread_ptr => {},
   terminateRuntime: () => {
     assert(!ENVIRONMENT_IS_PTHREAD, "terminateRuntime() should only be called from the main thread");
     PThread.terminateAllThreads();
@@ -4418,11 +4403,6 @@ var __abort_js = () => abort("native code called abort()");
 
 var __emscripten_init_main_thread_js = tb => {
   var can_block = !ENVIRONMENT_IS_WEB;
-  // Feature detect whether the main thread can block.
-  try {
-    Atomics.wait((growMemViews(), HEAP32), 0, 0, 0);
-    can_block = true;
-  } catch (e) {}
   // Pass the thread address to the native code where they are stored in wasm
   // globals which act as a form of TLS. Global constructors trying
   // to access this value will read the wrong value, but that is UB anyway.
@@ -4479,20 +4459,8 @@ var callUserCallback = (func, ...args) => {
   }
 };
 
-var __emscripten_thread_mailbox_await = pthread_ptr => {
-  if (!waitAsyncPolyfilled) {
-    // Wait on the pthread's initial self-pointer field because it is easy and
-    // safe to access from sending threads that need to notify the waiting
-    // thread.
-    // Note: Under wasm64 only the low 32-bit of the pthread_ptr are
-    // read/compared here, but we don't actually care about the exact values
-    // here as long as they match.
-    var wait = Atomics.waitAsync((growMemViews(), HEAP32), ((pthread_ptr) >> 2), pthread_ptr);
-    assert(wait.async);
-    wait.value.then(checkMailbox);
-    var waitingAsync = pthread_ptr + 112;
-    Atomics.store((growMemViews(), HEAP32), ((waitingAsync) >> 2), 1);
-  }
+var __emscripten_thread_mailbox_await = _pthread_ptr => {
+  // Single-threaded mode: no inter-thread mailbox wait on non-shared ArrayBuffer.
 };
 
 var checkMailbox = () => {

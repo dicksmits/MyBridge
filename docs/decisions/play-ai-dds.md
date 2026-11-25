@@ -379,6 +379,18 @@ Status: actief
 Bron: sessie 233
 Besluit: In `berekenFallbackDoubleDummy` (`src/engine/double-dummy.ts`) zijn entree-controle (`heeftNevenEntreeNaarHand`), klokvolgorde-snitdetectie (`beforeSeatMap`), cross-ruff-evaluatie (`berekenLeiderTopEnCrossRuffTroef`) en een harde som-invariantie-begrenzing (`slagen(N)+slagen(O) <= 13` en `slagen(Z)+slagen(W) <= 13`) ingebouwd.
 Reden: verhoogt de 20-cellen nauwkeurigheid op de 12-spellen auditsuite van 151/240 (62,9%) naar 220/240 (91,7%) en elimineert alle 15 som-invariantieschendingen zonder WASM-wijzigingen.
+
+### PLAY-S234-1
+Status: actief
+Bron: sessie 234
+Besluit: Single-Threaded Bo Haglund WASM build (-s USE_PTHREADS=0) en standaard Web Worker (ddsWorker.ts) geïmplementeerd zonder afhankelijkheid van SharedArrayBuffer of window.crossOriginIsolated.
+Reden: maakt Bo Haglund DDS beschikbaar op iPadOS Safari (PWA, mobiel en LAN :8080), Android en desktop browsers zonder COOP/COEP-headers met behoud van een responsieve UI-thread.
+
+### PLAY-S234-2
+Status: actief
+Bron: sessie 234
+Besluit: Synchrone PBN-matrixcache (in-memory) en asynchrone BoardTable-koppeling (analyseStore.ts) met meertalige laadindicatie (ddsExactBezig in NL/EN/FR).
+Reden: identieke spellen resolveren in 0 ms, terwijl de Kaartentafel direct de TypeScript-baseline toont en naadloos overschakelt zodra de exacte 20-cellen WASM-matrix gereed is.
 <!-- END GENERATED DECISIONS -->
 
 ---

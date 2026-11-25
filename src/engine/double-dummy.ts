@@ -12,10 +12,14 @@ import type {
 import { calculateScore } from './scoring';
 import type { BodKleur, FinalContract } from '../types/bidding';
 import {
+  berekenViaDdsWorkerAsync,
   berekenViaWasm,
+  getCachedDdsMatrix,
   isDdsEnvironmentSupported as checkDdsEnvironmentSupported,
   isWasmAvailable,
+  isWasmEnabled,
   loadDdsWasmModule,
+  setCachedDdsMatrix,
   setWasmEnabled,
 } from './wasm/ddsLoader';
 
@@ -2175,6 +2179,12 @@ export function berekenDoubleDummySlagen(deal: Deal): DoubleDummyResultaat {
     return registeredStubs.get(fingerprint)!;
   }
 
+  const pbn = converteerDealNaarPbn(deal);
+  const cachedMatrix = getCachedDdsMatrix(pbn);
+  if (cachedMatrix) {
+    return cachedMatrix;
+  }
+
   const corpusResultaat = vindInCorpusMetRotatie(deal);
   if (corpusResultaat) {
     return corpusResultaat;
@@ -2652,6 +2662,13 @@ export function ddsIndexNaarSpeler(index: number): Speler {
  *
  * Immutabel: muteert de input deal nooit.
  */
+/**
+ * Converteert een Deal naar een canonieke PBN-dealstring ("N:s.h.d.c s.h.d.c s.h.d.c s.h.d.c").
+ */
+export function converteerDealNaarPbn(deal: Deal): string {
+  return converteerDealNaarDdsFormaat(deal, 'sans_atout').pbn;
+}
+
 export function converteerDealNaarDdsFormaat(
   deal: Deal,
   troef: Denominatie = 'sans_atout',
@@ -2891,11 +2908,77 @@ export function setWasmDdsEnabled(enabled: boolean): void {
   setWasmEnabled(enabled);
 }
 
-/**
- * Controleert of de runtime-omgeving SharedArrayBuffer en WebAssembly multi-threading ondersteunt.
- */
-export function isDdsEnvironmentSupported(): boolean {
-  return checkDdsEnvironmentSupported();
+export function isDdsEnvironmentSupported(options?: {
+  ignoreNodeCheck?: boolean;
+}): boolean {
+  return checkDdsEnvironmentSupported(options);
 }
 
+/**
+ * Geeft aan of de WASM DDS solver momenteel is ingeschakeld.
+ */
+export function isWasmDdsEnabled(): boolean {
+  return isWasmEnabled();
+}
 
+/**
+ * Haalt een reeds berekende exacte 20-cellen DDS-matrix synchroon op uit de PBN-cache (`0 ms`).
+ */
+export function getGecachteDdsMatrixVoorDeal(
+  deal: Deal
+): DoubleDummyResultaat | undefined {
+  try {
+    valideerDeal(deal);
+    const pbn = converteerDealNaarPbn(deal);
+    return getCachedDdsMatrix(pbn);
+  } catch {
+    return undefined;
+  }
+}
+
+export type ExacteDdsBron =
+  | 'cache'
+  | 'wasm-worker'
+  | 'wasm-direct'
+  | 'ts-fallback';
+
+/**
+ * Berekent asynchroon de 20-cellen DDS-matrix via de PBN-cache en standaard Web Worker
+ * (single-threaded Bo Haglund WASM zonder SharedArrayBuffer/crossOriginIsolated),
+ * en valt geruisloos terug op de TypeScript-solver (`berekenDoubleDummySlagen`, PLAY-002)
+ * wanneer Worker of WebAssembly ontbreekt of faalt.
+ */
+export async function berekenExacteDdsMatrixAsync(
+  deal: Deal,
+  options?: { allowNodeWasm?: boolean }
+): Promise<{
+  matrix: DoubleDummyResultaat;
+  bron: ExacteDdsBron;
+}> {
+  valideerDeal(deal);
+  const pbn = converteerDealNaarPbn(deal);
+
+  const cached = getCachedDdsMatrix(pbn);
+  if (cached) {
+    return { matrix: cached, bron: 'cache' };
+  }
+
+  try {
+    const workerRes = await berekenViaDdsWorkerAsync(pbn, options);
+    if (workerRes.matrix && workerRes.bron) {
+      return {
+        matrix: workerRes.matrix,
+        bron: workerRes.bron,
+      };
+    }
+  } catch {
+    // Geruisloze fallback conform PLAY-002
+  }
+
+  const fallbackMatrix = berekenDoubleDummySlagen(deal);
+  setCachedDdsMatrix(pbn, fallbackMatrix);
+  return {
+    matrix: fallbackMatrix,
+    bron: 'ts-fallback',
+  };
+}

@@ -908,6 +908,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     ddsTitel: 'Double Dummy Solver (DDS) & Contrat Par',
     ddsSubtitel:
       'Levées réalisables et niveau de contrat par couleur (♠ ♥ ♦ ♣ SA) à cartes ouvertes',
+    ddsExactBezig: 'Calcul DDS exact (N/E/S/O & SA) en cours…',
+    ddsExactGereed: 'DDS exact prêt',
     parHeader: 'Contrat Par (Résultat Minimax)',
     parOfferBadge: 'Défense / Sacrifice',
     parSubtitelOffer:

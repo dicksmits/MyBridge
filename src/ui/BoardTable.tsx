@@ -61,8 +61,18 @@ import {
 } from '../store/analyseStore';
 import type { CardPlayTrace } from '../types/cardPlayTracing';
 import type { Vulnerability } from '../types/dealer';
-import type { Denominatie } from '../types/double-dummy';
-import { berekenDoubleDummySlagen } from '../engine/double-dummy';
+import type {
+  Denominatie,
+  DoubleDummyResultaat,
+} from '../types/double-dummy';
+import {
+  berekenDoubleDummySlagen,
+  berekenExacteDdsMatrixAsync,
+  converteerDealNaarPbn,
+  getGecachteDdsMatrixVoorDeal,
+  isDdsEnvironmentSupported,
+  isWasmDdsEnabled,
+} from '../engine/double-dummy';
 import {
   bepaalOptimaalContract,
   formatParOptimumSamenvatting,
@@ -749,13 +759,98 @@ export function BoardTable({
     return boardInfo.vulnerability;
   }, [activeGame, boardInfo.vulnerability]);
 
-  const ddsMatrix = useMemo(() => {
+  const actieveDealPbn = useMemo(() => {
+    try {
+      return converteerDealNaarPbn(actieveDeal);
+    } catch {
+      return '';
+    }
+  }, [actieveDeal]);
+
+  const [asyncDdsState, setAsyncDdsState] = useState<{
+    pbn: string;
+    matrix: DoubleDummyResultaat | null;
+    isCalculating: boolean;
+  }>({
+    pbn: '',
+    matrix: null,
+    isCalculating: false,
+  });
+
+  useEffect(() => {
+    if (!actieveDealPbn) return;
+
+    const cached = getGecachteDdsMatrixVoorDeal(actieveDeal);
+    if (cached) {
+      setAsyncDdsState({
+        pbn: actieveDealPbn,
+        matrix: cached,
+        isCalculating: false,
+      });
+      return;
+    }
+
+    if (!isDdsEnvironmentSupported() || !isWasmDdsEnabled()) {
+      setAsyncDdsState({
+        pbn: actieveDealPbn,
+        matrix: null,
+        isCalculating: false,
+      });
+      return;
+    }
+
+    let cancelled = false;
+    setAsyncDdsState({
+      pbn: actieveDealPbn,
+      matrix: null,
+      isCalculating: true,
+    });
+
+    void berekenExacteDdsMatrixAsync(actieveDeal).then((res) => {
+      if (!cancelled) {
+        setAsyncDdsState({
+          pbn: actieveDealPbn,
+          matrix: res.matrix,
+          isCalculating: false,
+        });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [actieveDeal, actieveDealPbn]);
+
+  const baselineDdsMatrix = useMemo(() => {
     try {
       return berekenDoubleDummySlagen(actieveDeal);
     } catch {
       return null;
     }
   }, [actieveDeal]);
+
+  const ddsMatrix = useMemo(() => {
+    if (
+      asyncDdsState.pbn === actieveDealPbn &&
+      asyncDdsState.matrix !== null
+    ) {
+      return asyncDdsState.matrix;
+    }
+    if (isSyncedWithAnalyseStore && analyse.exacteDdsMatrix) {
+      return analyse.exacteDdsMatrix;
+    }
+    return baselineDdsMatrix;
+  }, [
+    asyncDdsState,
+    actieveDealPbn,
+    isSyncedWithAnalyseStore,
+    analyse.exacteDdsMatrix,
+    baselineDdsMatrix,
+  ]);
+
+  const isExacteDdsBezig =
+    (asyncDdsState.pbn === actieveDealPbn && asyncDdsState.isCalculating) ||
+    (isSyncedWithAnalyseStore && analyse.isExacteDdsBerekeningBezig);
 
   const optimaalResultaat = useMemo(() => {
     if (!ddsMatrix) return null;
@@ -1769,6 +1864,15 @@ export function BoardTable({
                     {t('analysetafel.ddsSubtitel')}
                   </p>
                 </div>
+                {isExacteDdsBezig && (
+                  <span
+                    data-testid="dds-exact-loading-badge"
+                    className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-medium inline-flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
+                    {t('analysetafel.ddsExactBezig')}
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">

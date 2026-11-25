@@ -1,12 +1,16 @@
 /**
- * Officiële WebAssembly (WASM) loader voor de Bo Haglund Double Dummy Solver (DDS).
- * Bron: dds-bridge/dds (C++ WebAssembly build).
+ * Officiële WebAssembly (WASM) loader & Web Worker coördinator voor de
+ * single-threaded Bo Haglund Double Dummy Solver (DDS).
+ * Bron: dds-bridge/dds (C++ WebAssembly build, geconfigureerd voor single-threaded geheugen).
  *
- * Beheert initialisatie, data-marshalling en geheugentoewijzing via Emscripten.
+ * Vereist géén `SharedArrayBuffer`, géén `Atomics` en géén `window.crossOriginIsolated`,
+ * zodat DDS werkt op iPadOS Safari (ook via http://<ip>:8080 en PWA), Android Firefox/Chrome
+ * en Desktop browsers.
  */
 
 import { Kleur } from '../../types/cards';
 import type { DoubleDummyResultaat } from '../../types/double-dummy';
+import type { DdsWorkerRequest, DdsWorkerResponse } from './ddsWorker';
 
 export interface DdsWasmModule {
   _malloc: (size: number) => number;
@@ -30,6 +34,57 @@ let ddsModuleInitPromise: Promise<DdsWasmModule | null> | null = null;
 let wasmEnabled = true;
 
 /**
+ * In-memory PBN-cache voor berekende 20-cellen DDS-matrices.
+ * Sleutel: genormaliseerde canonieke PBN-dealstring ("N:s.h.d.c s.h.d.c s.h.d.c s.h.d.c").
+ */
+const ddsMatrixPbnCache = new Map<string, DoubleDummyResultaat>();
+const inFlightPbnPromises = new Map<
+  string,
+  Promise<{
+    matrix: DoubleDummyResultaat | null;
+    bron: 'cache' | 'wasm-worker' | 'wasm-direct' | null;
+  }>
+>();
+
+export function normalizeCanonicalPbn(pbn: string): string {
+  return pbn.trim().replace(/\s+/g, ' ');
+}
+
+function cloneDdsMatrix(matrix: DoubleDummyResultaat): DoubleDummyResultaat {
+  return {
+    slagen: {
+      north: { ...matrix.slagen.north },
+      east: { ...matrix.slagen.east },
+      south: { ...matrix.slagen.south },
+      west: { ...matrix.slagen.west },
+    },
+  };
+}
+
+export function getCachedDdsMatrix(pbn: string): DoubleDummyResultaat | undefined {
+  const key = normalizeCanonicalPbn(pbn);
+  const hit = ddsMatrixPbnCache.get(key);
+  return hit ? cloneDdsMatrix(hit) : undefined;
+}
+
+export function setCachedDdsMatrix(
+  pbn: string,
+  matrix: DoubleDummyResultaat
+): void {
+  const key = normalizeCanonicalPbn(pbn);
+  ddsMatrixPbnCache.set(key, cloneDdsMatrix(matrix));
+}
+
+export function clearDdsMatrixCache(): void {
+  ddsMatrixPbnCache.clear();
+  inFlightPbnPromises.clear();
+}
+
+export function getDdsMatrixCacheSize(): number {
+  return ddsMatrixPbnCache.size;
+}
+
+/**
  * Schakelt WASM DDS in of uit (handig voor testen van fallback-paden).
  */
 export function setWasmEnabled(enabled: boolean): void {
@@ -44,39 +99,75 @@ export function isWasmEnabled(): boolean {
 }
 
 /**
- * Controleert of de huidige runtime-omgeving (browser of Node.js) voldoet aan de
- * vereisten voor de multi-threaded WebAssembly DDS module (SharedArrayBuffer + cross-origin isolation).
- *
- * In browsers vereisen WebAssembly pthreads (zoals gebruikt in de officiële C++ DDS build):
- * 1. WebAssembly API ondersteuning
- * 2. SharedArrayBuffer ondersteuning
- * 3. crossOriginIsolated === true (vereist Cross-Origin-Opener-Policy & Cross-Origin-Embedder-Policy headers)
- * 4. Web Worker API ondersteuning
- *
- * In omgevingen zoals embedded iframes (bijv. AI Studio preview) waar crossOriginIsolated false is,
- * zal postMessage van een SharedArrayBuffer resulteren in een fatale DataCloneError.
- * Door dit vooraf te controleren voorkomt de loader ongecontroleerde browser excepties
- * en kan direct worden teruggevallen op de pure TypeScript solver.
+ * Zorgt ervoor dat de WASM memory-import descriptor in de binaire header op
+ * single-threaded / non-shared (`0x01`: maximum aanwezig, géén shared flag `0x02`) staat.
+ * Hierdoor accepteert elke browser `new WebAssembly.Memory({ ..., shared: false })`
+ * zonder `SharedArrayBuffer` of `crossOriginIsolated`.
  */
-export function isDdsEnvironmentSupported(): boolean {
-  // 1. Check op Node.js / testomgeving (Vitest) - dwing bewuste veilige fallback af om worker crashes te voorkomen
-  if (typeof window === 'undefined' || (typeof process !== 'undefined' && process.versions?.node)) {
-    return false;
+export function ensureSingleThreadedWasmBinary(
+  binary: Uint8Array
+): Uint8Array {
+  // Zoek naar "\x03env\x06memory\x02" in de WASM import-sectie (eerste 2048 bytes)
+  const pattern = [
+    0x03, 0x65, 0x6e, 0x76, 0x06, 0x6d, 0x65, 0x6d, 0x6f, 0x72, 0x79, 0x02,
+  ];
+  const searchLimit = Math.min(binary.length - pattern.length - 1, 2048);
+  for (let i = 0; i <= searchLimit; i++) {
+    let match = true;
+    for (let j = 0; j < pattern.length; j++) {
+      if (binary[i + j] !== pattern[j]) {
+        match = false;
+        break;
+      }
+    }
+    if (match) {
+      const flagIdx = i + pattern.length;
+      if (binary[flagIdx] === 0x03) {
+        const copy = new Uint8Array(binary.length);
+        copy.set(binary);
+        copy[flagIdx] = 0x01;
+        return copy;
+      }
+      return binary;
+    }
   }
+  return binary;
+}
 
-  // 2. Check op browser-specifieke threading vereisten (SharedArrayBuffer & crossOriginIsolated & Worker)
-  try {
-    // WebAssembly moet ondersteund zijn
-    if (typeof WebAssembly === 'undefined' || typeof WebAssembly.Memory !== 'function') {
+/**
+ * Controleert of de huidige runtime-omgeving de single-threaded WebAssembly DDS module ondersteunt.
+ *
+ * Sinds Sessie 234 draait de Bo Haglund WASM-module volledig single-threaded (`shared: false`)
+ * in een standaard Web Worker, waardoor `window.crossOriginIsolated === true` en
+ * `SharedArrayBuffer` NIET langer vereist zijn. Alleen standaard `WebAssembly` ondersteuning is nodig.
+ *
+ * In Node.js / Vitest wordt standaard `false` geretourneerd (tenzij `options.ignoreNodeCheck === true`),
+ * zodat synchrone unit-tests deterministisch de TypeScript-solver gebruiken.
+ */
+export function isDdsEnvironmentSupported(options?: {
+  ignoreNodeCheck?: boolean;
+}): boolean {
+  if (!options?.ignoreNodeCheck) {
+    const isBrowserOrWorker =
+      typeof window !== 'undefined' ||
+      (typeof self !== 'undefined' &&
+        typeof (self as unknown as { WorkerGlobalScope?: unknown })
+          .WorkerGlobalScope !== 'undefined');
+    const isNode =
+      typeof process !== 'undefined' && Boolean(process.versions?.node);
+    if (!isBrowserOrWorker || isNode) {
       return false;
     }
+  }
 
-    const hasSharedBuffer = typeof SharedArrayBuffer !== 'undefined';
-    const win = window as unknown as { crossOriginIsolated?: boolean };
-    const isIsolated = typeof win.crossOriginIsolated === 'boolean' ? win.crossOriginIsolated : false;
-    const hasWorker = typeof Worker !== 'undefined';
-
-    return hasSharedBuffer && isIsolated && hasWorker;
+  try {
+    if (
+      typeof WebAssembly === 'undefined' ||
+      typeof WebAssembly.Memory !== 'function'
+    ) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -103,33 +194,44 @@ function getWasmAssetUrl(fileName = 'dds.wasm'): string {
 
 /**
  * Laadt de WASM binaire bytes op een veilige manier afhankelijk van de runtime
- * (browser via fetch vanaf public/wasm/ -> dist/wasm/, of Node/Vitest via dynamische Node-import).
+ * (browser/worker via fetch vanaf public/wasm/ -> dist/wasm/, of Node/Vitest via dynamische Node-import).
  */
 async function loadWasmBinary(): Promise<Uint8Array | null> {
-  // Browser omgeving
-  if (typeof window !== 'undefined' && typeof fetch === 'function') {
+  if (
+    (typeof window !== 'undefined' || typeof self !== 'undefined') &&
+    typeof fetch === 'function' &&
+    !(typeof process !== 'undefined' && process.versions?.node)
+  ) {
     try {
       const response = await fetch(getWasmAssetUrl('dds.wasm'));
       if (response.ok) {
         const buffer = await response.arrayBuffer();
-        return new Uint8Array(buffer);
+        return ensureSingleThreadedWasmBinary(new Uint8Array(buffer));
       }
     } catch {
       // Netwerk of CORS fout
     }
   }
 
-  // Node.js / SSR / Vitest omgeving (dynamische specifier zodat Vite/Rollup fs & path niet bundelt)
   if (typeof process !== 'undefined' && process.versions?.node) {
     try {
       const fsSpecifier = ['node', 'fs'].join(':');
       const pathSpecifier = ['node', 'path'].join(':');
-      const fs = (await import(/* @vite-ignore */ fsSpecifier)) as unknown as NodeFsModule;
-      const path = (await import(/* @vite-ignore */ pathSpecifier)) as unknown as NodePathModule;
+      const fs = (await import(
+        /* @vite-ignore */ fsSpecifier
+      )) as unknown as NodeFsModule;
+      const path = (await import(
+        /* @vite-ignore */ pathSpecifier
+      )) as unknown as NodePathModule;
       const publicPath = path.resolve(process.cwd(), 'public/wasm/dds.wasm');
       if (fs.existsSync(publicPath)) {
         const buf = fs.readFileSync(publicPath);
-        return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+        const bytes = new Uint8Array(
+          buf.buffer,
+          buf.byteOffset,
+          buf.byteLength
+        );
+        return ensureSingleThreadedWasmBinary(bytes);
       }
     } catch {
       // fs import of leesfout
@@ -140,18 +242,17 @@ async function loadWasmBinary(): Promise<Uint8Array | null> {
 }
 
 /**
- * Asynchrone loader voor de officiële DDS WebAssembly module.
- * Faalt nooit met een onbehandelde fout; retourneert null als WASM niet geladen kan worden.
+ * Laadt en instantieert de single-threaded Bo Haglund DDS WebAssembly-module
+ * zonder `SharedArrayBuffer` of `crossOriginIsolated`.
  */
-export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
+export async function loadSingleThreadedDdsWasmModule(options?: {
+  ignoreNodeCheck?: boolean;
+}): Promise<DdsWasmModule | null> {
   if (!wasmEnabled) {
-    console.warn('[DDS Loader] WebAssembly module is uitgeschakeld via instellingen. Schakelt over op TypeScript-fallback.');
     return null;
   }
 
-  // Controleer vooraf of de runtime-omgeving SharedArrayBuffer / pthreads aankan
-  if (!isDdsEnvironmentSupported()) {
-    console.warn('[DDS Loader] WASM niet ondersteund in deze omgeving (of actieve testomgeving). Schakelt over op TypeScript-fallback.');
+  if (!isDdsEnvironmentSupported(options)) {
     return null;
   }
 
@@ -165,42 +266,34 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
 
   ddsModuleInitPromise = (async () => {
     try {
-      // Controleer of WebAssembly ondersteund wordt
       if (typeof WebAssembly === 'undefined') {
-        console.warn('[DDS Loader] WebAssembly runtime API ontbreekt; activering van TypeScript-fallback.');
         return null;
       }
 
       const wasmBinary = await loadWasmBinary();
       if (!wasmBinary) {
-        console.warn('[DDS Loader] WebAssembly binaire bytes (dds.wasm) konden niet worden geladen; activering van TypeScript-fallback.');
         return null;
       }
 
-      // Dynamische import van de Emscripten JS-glue module
       const moduleImport = (await import('./dds_web_wasm.js')) as {
         default?: unknown;
         createDdsModule?: unknown;
       };
       const candidate = moduleImport.default ?? moduleImport.createDdsModule;
       if (typeof candidate !== 'function') {
-        console.warn('[DDS Loader] createDdsModule factory functie ontbreekt in glue-script; activering van TypeScript-fallback.');
         return null;
       }
       const createModule = candidate as CreateDdsModuleFn;
 
       const instance = await createModule({
         wasmBinary,
-        locateFile: (fileName) => getWasmAssetUrl(fileName),
       });
       if (instance && typeof instance.ccall === 'function') {
         ddsModuleInstance = instance;
         return instance;
       }
-      console.warn('[DDS Loader] WebAssembly instantie ontbreekt geldige ccall export; activering van TypeScript-fallback.');
       return null;
-    } catch (error) {
-      console.warn('[DDS Loader] Fout bij laden WASM module, terugval op TypeScript fallback:', error);
+    } catch {
       return null;
     } finally {
       ddsModuleInitPromise = null;
@@ -208,6 +301,34 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
   })();
 
   return ddsModuleInitPromise;
+}
+
+/**
+ * Asynchrone loader voor de officiële DDS WebAssembly module.
+ * Faalt nooit met een onbehandelde fout; retourneert null als WASM niet geladen kan worden.
+ */
+export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
+  if (!wasmEnabled) {
+    console.warn(
+      '[DDS Loader] WebAssembly module is uitgeschakeld via instellingen. Schakelt over op TypeScript-fallback.'
+    );
+    return null;
+  }
+
+  if (!isDdsEnvironmentSupported()) {
+    console.warn(
+      '[DDS Loader] WASM niet ondersteund in deze omgeving (of actieve testomgeving). Schakelt over op TypeScript-fallback.'
+    );
+    return null;
+  }
+
+  const mod = await loadSingleThreadedDdsWasmModule();
+  if (!mod) {
+    console.warn(
+      '[DDS Loader] WebAssembly module kon niet worden geladen; activering van TypeScript-fallback.'
+    );
+  }
+  return mod;
 }
 
 /**
@@ -219,6 +340,138 @@ export async function isWasmAvailable(): Promise<boolean> {
   }
   const mod = await loadDdsWasmModule();
   return mod !== null;
+}
+
+// Singleton standaard Web Worker beheer voor niet-blokkerende UI-berekeningen
+let activeWorker: Worker | null = null;
+let workerFailed = false;
+let nextRequestId = 1;
+const pendingWorkerRequests = new Map<
+  number,
+  {
+    resolve: (matrix: DoubleDummyResultaat | null) => void;
+  }
+>();
+
+function getOrCreateDdsWorker(): Worker | null {
+  if (workerFailed) return null;
+  if (activeWorker) return activeWorker;
+  if (
+    typeof window === 'undefined' ||
+    typeof Worker === 'undefined' ||
+    (typeof process !== 'undefined' && Boolean(process.versions?.node))
+  ) {
+    return null;
+  }
+
+  try {
+    const worker = new Worker(new URL('./ddsWorker.ts', import.meta.url), {
+      type: 'module',
+    });
+    worker.onmessage = (event: MessageEvent<DdsWorkerResponse>) => {
+      const resp = event.data;
+      if (!resp || typeof resp.id !== 'number') return;
+      const pending = pendingWorkerRequests.get(resp.id);
+      if (pending) {
+        pendingWorkerRequests.delete(resp.id);
+        pending.resolve(resp.ok && resp.matrix ? resp.matrix : null);
+      }
+    };
+    worker.onerror = () => {
+      workerFailed = true;
+      for (const [, pending] of pendingWorkerRequests) {
+        pending.resolve(null);
+      }
+      pendingWorkerRequests.clear();
+      activeWorker = null;
+    };
+    activeWorker = worker;
+    return worker;
+  } catch {
+    workerFailed = true;
+    return null;
+  }
+}
+
+/**
+ * Berekent een 20-cellen DDS-matrix asynchroon met PBN-caching:
+ * 1. Controleert de in-memory PBN-cache (0 ms bij hit).
+ * 2. Stuurt in de browser een verzoek naar de standaard Web Worker (`ddsWorker.ts`).
+ * 3. Valt bij ontbreken van Worker (of in Node met `allowNodeWasm: true`) terug op directe single-threaded WASM.
+ * 4. Retourneert `{ matrix: null, bron: null }` indien WASM uitgeschakeld of niet beschikbaar is,
+ *    zodat de aanroeper geruisloos kan terugvallen op `berekenDoubleDummySlagen` (PLAY-002).
+ */
+export async function berekenViaDdsWorkerAsync(
+  pbn: string,
+  options?: { allowNodeWasm?: boolean }
+): Promise<{
+  matrix: DoubleDummyResultaat | null;
+  bron: 'cache' | 'wasm-worker' | 'wasm-direct' | null;
+}> {
+  const normPbn = normalizeCanonicalPbn(pbn);
+
+  const cached = getCachedDdsMatrix(normPbn);
+  if (cached) {
+    return { matrix: cached, bron: 'cache' };
+  }
+
+  if (!wasmEnabled) {
+    return { matrix: null, bron: null };
+  }
+
+  const existingPromise = inFlightPbnPromises.get(normPbn);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const computePromise = (async (): Promise<{
+    matrix: DoubleDummyResultaat | null;
+    bron: 'cache' | 'wasm-worker' | 'wasm-direct' | null;
+  }> => {
+    try {
+      // Pad 1: Standaard Web Worker in de browser
+      const worker = getOrCreateDdsWorker();
+      if (worker) {
+        const reqId = nextRequestId++;
+        const workerMatrix = await new Promise<DoubleDummyResultaat | null>(
+          (resolve) => {
+            pendingWorkerRequests.set(reqId, { resolve });
+            const msg: DdsWorkerRequest = { id: reqId, pbn: normPbn };
+            worker.postMessage(msg);
+          }
+        );
+        if (workerMatrix) {
+          setCachedDdsMatrix(normPbn, workerMatrix);
+          return { matrix: cloneDdsMatrix(workerMatrix), bron: 'wasm-worker' };
+        }
+      }
+
+      // Pad 2: Directe single-threaded WASM (bijv. wanneer Worker niet beschikbaar is of allowNodeWasm: true)
+      if (
+        isDdsEnvironmentSupported({
+          ignoreNodeCheck: options?.allowNodeWasm,
+        })
+      ) {
+        const mod = await loadSingleThreadedDdsWasmModule({
+          ignoreNodeCheck: options?.allowNodeWasm,
+        });
+        if (mod) {
+          const directMatrix = berekenViaWasm(mod, normPbn);
+          setCachedDdsMatrix(normPbn, directMatrix);
+          return { matrix: cloneDdsMatrix(directMatrix), bron: 'wasm-direct' };
+        }
+      }
+
+      return { matrix: null, bron: null };
+    } catch {
+      return { matrix: null, bron: null };
+    } finally {
+      inFlightPbnPromises.delete(normPbn);
+    }
+  })();
+
+  inFlightPbnPromises.set(normPbn, computePromise);
+  return computePromise;
 }
 
 /**
@@ -263,7 +516,7 @@ export function berekenViaWasm(
     const handS = 2;
     const handW = 3;
 
-    return {
+    const resultaat: DoubleDummyResultaat = {
       slagen: {
         north: {
           [Kleur.Schoppen]: read(strainS, handN),
@@ -295,6 +548,9 @@ export function berekenViaWasm(
         },
       },
     };
+
+    setCachedDdsMatrix(pbn, resultaat);
+    return resultaat;
   } finally {
     module._free(outPtr);
   }

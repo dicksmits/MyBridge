@@ -12,7 +12,10 @@ import type {
   CompletedTrick,
   SpelerWindrichting,
 } from '../types/gameHistory';
-import type { Denominatie } from '../types/double-dummy';
+import type {
+  Denominatie,
+  DoubleDummyResultaat,
+} from '../types/double-dummy';
 import { bepaalBiedContext } from '../engine/biddingEngine';
 import { kiesBiedingMetTrace, type BiddingTrace } from '../engine/bridge/tracing';
 import {
@@ -20,6 +23,14 @@ import {
   evalueerSpeelbareKaartenMetDds,
   type GespeeldeSlagKaart,
 } from '../engine/ddsCardEvaluation';
+import {
+  berekenDoubleDummySlagen,
+  berekenExacteDdsMatrixAsync,
+  getGecachteDdsMatrixVoorDeal,
+  isDdsEnvironmentSupported,
+  isWasmDdsEnabled,
+  type ExacteDdsBron,
+} from '../engine/double-dummy';
 import { KLEUR_SYMBOLEN, RANG_VOLGORDE } from '../ui/bridgeConstants';
 import {
   setActiveCardPlayTraceId,
@@ -60,6 +71,9 @@ export interface AnalyseState {
   activeBidIndex: number | null;
   replayCursor: number;
   maxSteps: number;
+  exacteDdsMatrix: DoubleDummyResultaat | null;
+  isExacteDdsBerekeningBezig: boolean;
+  exacteDdsBron: ExacteDdsBron | null;
 }
 
 const SPELERS_NL_VOLGORDE: readonly SpelerWindrichting[] = [
@@ -605,6 +619,9 @@ let state: AnalyseState = {
   activeBidIndex: null,
   replayCursor: 0,
   maxSteps: 0,
+  exacteDdsMatrix: null,
+  isExacteDdsBerekeningBezig: false,
+  exacteDdsBron: null,
 };
 
 const listeners = new Set<Listener>();
@@ -893,6 +910,19 @@ export function laadSpelVoorAnalyse(
     activeTraceId: initialMoment.actieveCardPlayTrace?.id ?? null,
   });
 
+  const cachedDds = getGecachteDdsMatrixVoorDeal(game.deal);
+  let initialDdsMatrix: DoubleDummyResultaat | null = cachedDds ?? null;
+  if (!initialDdsMatrix) {
+    try {
+      initialDdsMatrix = berekenDoubleDummySlagen(game.deal);
+    } catch {
+      initialDdsMatrix = null;
+    }
+  }
+
+  const shouldCalculateAsyncWasm =
+    !cachedDds && isDdsEnvironmentSupported() && isWasmDdsEnabled();
+
   state = {
     isAnalyseActief: true,
     actiefSpelId: game.id,
@@ -902,8 +932,26 @@ export function laadSpelVoorAnalyse(
     activeBidIndex: biddingTraces.length > 0 ? 0 : null,
     replayCursor: targetCursor,
     maxSteps,
+    exacteDdsMatrix: initialDdsMatrix,
+    isExacteDdsBerekeningBezig: shouldCalculateAsyncWasm,
+    exacteDdsBron: cachedDds ? 'cache' : 'ts-fallback',
   };
   emitChange();
+
+  if (shouldCalculateAsyncWasm) {
+    const targetGameId = game.id;
+    void berekenExacteDdsMatrixAsync(game.deal).then((res) => {
+      if (state.actiefSpelId === targetGameId) {
+        state = {
+          ...state,
+          exacteDdsMatrix: res.matrix,
+          isExacteDdsBerekeningBezig: false,
+          exacteDdsBron: res.bron,
+        };
+        emitChange();
+      }
+    });
+  }
 }
 
 export function activeerAnalyseNaSpel(game: CompletedGame): void {
@@ -929,6 +977,9 @@ export function resetAnalyse(): void {
     activeBidIndex: null,
     replayCursor: 0,
     maxSteps: 0,
+    exacteDdsMatrix: null,
+    isExacteDdsBerekeningBezig: false,
+    exacteDdsBron: null,
   };
   emitChange();
 }

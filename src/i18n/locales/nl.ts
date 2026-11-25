@@ -898,6 +898,8 @@ export const nlVertalingen = {
     ddsTitel: 'Double Dummy Solver (DDS) & Optimaal Contract',
     ddsSubtitel:
       'Te behalen slagen en haalbaar contractniveau per speelsoort (♠ ♥ ♦ ♣ SA) bij foutloos spel met open kaarten',
+    ddsExactBezig: 'Exacte DDS (N/O/Z/W & SA) wordt berekend…',
+    ddsExactGereed: 'Exacte DDS gereed',
     parHeader: 'Optimaal contract (Par-contract)',
     parOfferBadge: 'Offer / Verdediging',
     parSubtitelOffer:

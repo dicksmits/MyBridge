@@ -905,6 +905,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     ddsTitel: 'Double Dummy Solver (DDS) & Par Contract',
     ddsSubtitel:
       'Makeable tricks and contract level per strain (♠ ♥ ♦ ♣ NT) under double-dummy best play',
+    ddsExactBezig: 'Calculating exact DDS (N/E/S/W & NT)…',
+    ddsExactGereed: 'Exact DDS ready',
     parHeader: 'Par Contract (Minimax Result)',
     parOfferBadge: 'Sacrifice',
     parSubtitelOffer:
