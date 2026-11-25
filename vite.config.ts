@@ -49,6 +49,10 @@ function nodeBuiltinsBrowserStub(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [nodeBuiltinsBrowserStub(), react(), tailwindcss()],
+  worker: {
+    format: 'es',
+    plugins: () => [nodeBuiltinsBrowserStub()],
+  },
 
   resolve: {
     alias: {
