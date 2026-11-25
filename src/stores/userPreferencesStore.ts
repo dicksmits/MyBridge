@@ -23,6 +23,10 @@ import {
   savePreferences,
   type PlayerPreferences,
 } from '../utils/playerPreferences';
+import {
+  isDevBiddingTraceEnabled,
+  setDevBiddingTraceEnabled,
+} from '../utils/devMode';
 
 export const USER_PREFERENCES_STORAGE_KEY = 'mybridge_user_preferences';
 export const PLAYER_PREFERENCES_STORAGE_KEY = 'mybridge_player_preferences';
@@ -267,6 +271,13 @@ export class UserPreferencesStore {
       const bronVoorkeuren = uitUserPrefs ?? uitPlayerPrefs ?? getStoredPreferences();
       this.voorkeuren = normaliseerVoorkeuren(bronVoorkeuren, DEFAULT_USER_PREFERENCES);
 
+      const isDeveloper =
+        this.voorkeuren.inspectieModus === 'developer' ||
+        this.voorkeuren.analyseModus === 'developer';
+      if (!isDeveloper && isDevBiddingTraceEnabled()) {
+        setDevBiddingTraceEnabled(false);
+      }
+
       savePreferences(this.voorkeuren);
       if (isOndersteundeI18nTaal(this.voorkeuren.taal)) {
         stelActieveTaalIn(this.voorkeuren.taal);
@@ -325,6 +336,13 @@ export class UserPreferencesStore {
       { ...this.voorkeuren, ...patch },
       this.voorkeuren
     );
+
+    const isDeveloper =
+      this.voorkeuren.inspectieModus === 'developer' ||
+      this.voorkeuren.analyseModus === 'developer';
+    if (!isDeveloper && isDevBiddingTraceEnabled()) {
+      setDevBiddingTraceEnabled(false);
+    }
 
     this.bezigMetInterneSync = true;
     try {

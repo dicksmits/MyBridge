@@ -933,6 +933,18 @@ Status: actief
 Bron: sessie 230
 Besluit: Breakpoint `< 1280px` (`isMobielOfTablet`) ingevoerd voor `<AppShell>` en `100dvh` Speeltafel (`hidden xl:block`).
 Reden: sluit zowel tablets (iPad landscape `1024px`) als smartphones in op het compacte ontwerp terwijl desktop (`>= 1280px`) ongewijzigd blijft.
+
+### UI-S235-1
+Status: actief
+Bron: sessie 235
+Besluit: Wanneer de gebruikersrol in Voorkeuren of de Preferences Store wordt ingesteld op Speler (`off`) of Trainer (`trainer`), wordt de trace-modus (`devBiddingTraceEnabled`) direct automatisch uitgeschakeld en persistent opgeslagen.
+Reden: trace-informatie hoort uitsluitend bij de Developer-rol en mag nooit onbedoeld actief blijven in een normale spelers- of trainingscontext.
+
+### UI-S235-2
+Status: actief
+Bron: sessie 235
+Besluit: Bij het laden of hydrateren van voorkeuren (`getStoredPreferences` en `userPreferencesStore.initialiseer`) worden eventuele inconsistente of achtergebleven trace-vlaggen voor niet-developer rollen direct opgeruimd.
+Reden: voorkomt dat verouderde storage-state buiten de Developer-modus actief blijft.
 <!-- END GENERATED DECISIONS -->
 
 

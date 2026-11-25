@@ -252,5 +252,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 232 | DDS Technische Audit & Nulmeting (Read-Only Analyse + Audit-rapport & Testsuite) | play-ai-dds | 3 | – |
 | 233 | DDS TypeScript-kern Herstellen — TT-reset in exactPartialDds.ts & Entree-/Snit-/Cross-Ruff- en Som-Invariantie in double-dummy.ts | play-ai-dds | 0 | – |
 | 234 | Single-Threaded Bo Haglund WASM in Standaard Web Worker & Async Kaartentafel (iPad Safari / Android / Desktop / :8080) | play-ai-dds | 4 | – |
+| 235 | Voorkeuren — Trace-modus automatisch uitschakelen bij wissel naar rol Speler of Trainer | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

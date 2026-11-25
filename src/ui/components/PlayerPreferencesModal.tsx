@@ -231,9 +231,14 @@ export function PlayerPreferencesModal({
   const [theme, setTheme] = useState<ThemeOptie>(
     preferences.theme ?? 'system'
   );
-  const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() =>
-    isDevBiddingTraceEnabled()
-  );
+  const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() => {
+    const isDev = (preferences.inspectieModus ?? 'off') === 'developer';
+    if (!isDev && isDevBiddingTraceEnabled()) {
+      setDevBiddingTraceEnabled(false);
+      return false;
+    }
+    return isDev && isDevBiddingTraceEnabled();
+  });
   const [bevestigDevTraceOpen, setBevestigDevTraceOpen] = useState<boolean>(
     initieelDevTraceBevestigingOpen
   );
@@ -317,7 +322,8 @@ export function PlayerPreferencesModal({
   };
 
   const handleSave = () => {
-    setDevBiddingTraceEnabled(devTraceEnabled);
+    const volgendeTraceAan = inspectieModus === 'developer' && devTraceEnabled;
+    setDevBiddingTraceEnabled(volgendeTraceAan);
     if (taal === 'nl' || taal === 'en' || taal === 'fr') {
       setActieveAppTaal(taal);
     }
@@ -394,7 +400,7 @@ export function PlayerPreferencesModal({
 
   const previewKaartTaal: TaalOptie =
     taal === 'en' || taal === 'fr' || taal === 'de' ? taal : 'nl';
-  const kanDevTraceBedienen = inspectieModus === 'developer' || devTraceEnabled;
+  const kanDevTraceBedienen = inspectieModus === 'developer';
 
   return (
     <div
@@ -1026,6 +1032,8 @@ export function PlayerPreferencesModal({
                     data-testid="inspectiemodus-option-off"
                     onClick={() => {
                       setInspectieModus('off');
+                      setDevTraceEnabled(false);
+                      setDevBiddingTraceEnabled(false);
                       setBevestigDevTraceOpen(false);
                     }}
                     className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
@@ -1055,6 +1063,8 @@ export function PlayerPreferencesModal({
                     data-testid="inspectiemodus-option-trainer"
                     onClick={() => {
                       setInspectieModus('trainer');
+                      setDevTraceEnabled(false);
+                      setDevBiddingTraceEnabled(false);
                       setBevestigDevTraceOpen(false);
                     }}
                     className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${

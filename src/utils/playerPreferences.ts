@@ -3,6 +3,7 @@ import type { SignalSystem } from '../types/cardPlayTracing';
 import type { Dealer, Vulnerability } from '../types/dealer';
 import { bepaalGeverEnKwetsbaarheidVoorBord } from '../engine/dealer';
 import { persistentStorage } from '../services/persistentStorage';
+import { isDevBiddingTraceEnabled, setDevBiddingTraceEnabled } from './devMode';
 
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
 export type KleurVolgordeOptie = 'shrk' | 'shkr' | 'khsr';
@@ -127,7 +128,7 @@ export function getStoredPreferences(): PlayerPreferences {
         : typeof parsed.learningMode === 'boolean'
           ? !parsed.learningMode
           : Boolean(DEFAULT_PREFERENCES.wedstrijdregels);
-    return {
+    const result: PlayerPreferences = {
       sorteervolgorde:
         parsed.sorteervolgorde === 'kleurlengte' ||
         parsed.sorteervolgorde === 'hcp' ||
@@ -209,6 +210,14 @@ export function getStoredPreferences(): PlayerPreferences {
           ? parsed.theme
           : DEFAULT_PREFERENCES.theme,
     };
+
+    const isDeveloper =
+      result.inspectieModus === 'developer' || result.analyseModus === 'developer';
+    if (!isDeveloper && isDevBiddingTraceEnabled(storage)) {
+      setDevBiddingTraceEnabled(false, storage);
+    }
+
+    return result;
   } catch {
     return { ...DEFAULT_PREFERENCES };
   }
@@ -230,6 +239,12 @@ export function registreerVoorkeurListener(
  */
 export function savePreferences(preferences: PlayerPreferences): void {
   const storage = getLocalStorage();
+  const isDeveloper =
+    preferences.inspectieModus === 'developer' ||
+    preferences.analyseModus === 'developer';
+  if (!isDeveloper && isDevBiddingTraceEnabled(storage)) {
+    setDevBiddingTraceEnabled(false, storage);
+  }
   if (storage) {
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(preferences));
