@@ -35,6 +35,130 @@
     "lavinthalBijAftroever": true,
     "smithEcho": false
   },
+  "uitkomsten": {
+    "saUitkomst": "vierde-van-boven",
+    "troefUitkomst": "eerste-derde-vijfde",
+    "vermijdOnderAasInTroef": true,
+    "drieKaartKleinUitkomst": "tweede-mud",
+    "signaleren": {
+      "aanAf": "hoog-aan",
+      "distributie": "hoog-laag-even"
+    },
+    "combinatieRegels": [
+      {
+        "id": "ahx",
+        "patroon": "AHx / AHxx",
+        "troefUitkomst": {
+          "nl": "A (Aas van AH)",
+          "en": "A (Ace from AK)",
+          "fr": "A (As de AR)"
+        },
+        "saUitkomst": {
+          "nl": "H of 4e van boven",
+          "en": "K or 4th best",
+          "fr": "R ou 4e meilleure"
+        }
+      },
+      {
+        "id": "axxx-ab85",
+        "patroon": "Axxx / AB85 / AVxx",
+        "troefUitkomst": {
+          "nl": "Nooit onder Aas uitkomen (kies andere kleur of A)",
+          "en": "Never under Ace (choose another suit or A)",
+          "fr": "Jamais sous l'As (choisir une autre couleur ou A)"
+        },
+        "saUitkomst": {
+          "nl": "4e van boven (alleen in langste ongeboden kleur of partners kleur)",
+          "en": "4th best (only in longest unbid suit or partner suit)",
+          "fr": "4e meilleure (seulement dans la longue non nommée ou couleur du partenaire)"
+        }
+      },
+      {
+        "id": "hvbx",
+        "patroon": "HVBx / HV10x / HVx",
+        "troefUitkomst": {
+          "nl": "H (top van serie)",
+          "en": "K (top of sequence)",
+          "fr": "R (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "H (top van serie)",
+          "en": "K (top of sequence)",
+          "fr": "R (tête de séquence)"
+        }
+      },
+      {
+        "id": "vb10x",
+        "patroon": "VB10x / VB9x",
+        "troefUitkomst": {
+          "nl": "V (top van serie)",
+          "en": "Q (top of sequence)",
+          "fr": "D (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "V (top van serie)",
+          "en": "Q (top of sequence)",
+          "fr": "D (tête de séquence)"
+        }
+      },
+      {
+        "id": "b109x",
+        "patroon": "B109x / B108x",
+        "troefUitkomst": {
+          "nl": "B (top van serie)",
+          "en": "J (top of sequence)",
+          "fr": "V (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "B (top van serie)",
+          "en": "J (top of sequence)",
+          "fr": "V (tête de séquence)"
+        }
+      },
+      {
+        "id": "1098x",
+        "patroon": "1098x / 109x",
+        "troefUitkomst": {
+          "nl": "10 (top van serie)",
+          "en": "10 (top of sequence)",
+          "fr": "10 (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "10 (top van serie)",
+          "en": "10 (top of sequence)",
+          "fr": "10 (tête de séquence)"
+        }
+      },
+      {
+        "id": "xx",
+        "patroon": "xx (doubleton)",
+        "troefUitkomst": {
+          "nl": "Hoogste (x boven x)",
+          "en": "Highest (top of doubleton)",
+          "fr": "Plus haute (tête de doubleton)"
+        },
+        "saUitkomst": {
+          "nl": "Hoogste (x boven x)",
+          "en": "Highest (top of doubleton)",
+          "fr": "Plus haute (tête de doubleton)"
+        }
+      },
+      {
+        "id": "xxx",
+        "patroon": "xxx (3-kaart klein)",
+        "troefUitkomst": {
+          "nl": "2e van klein (MUD)",
+          "en": "2nd from small (MUD)",
+          "fr": "2e des petites (MUD)"
+        },
+        "saUitkomst": {
+          "nl": "2e van klein (MUD)",
+          "en": "2nd from small (MUD)",
+          "fr": "2e des petites (MUD)"
+        }
+      }
+    ]
+  },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": true,
     "opening-1-montreal-4432": false,

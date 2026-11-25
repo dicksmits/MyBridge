@@ -104,6 +104,22 @@ function isGeldigProfielStructuur(waarde: unknown): waarde is Record<string, unk
     return false;
   }
   if (
+    obj.uitkomsten !== undefined &&
+    (typeof obj.uitkomsten !== 'object' ||
+      obj.uitkomsten === null ||
+      Array.isArray(obj.uitkomsten))
+  ) {
+    return false;
+  }
+  if (
+    obj.tegenspel !== undefined &&
+    (typeof obj.tegenspel !== 'object' ||
+      obj.tegenspel === null ||
+      Array.isArray(obj.tegenspel))
+  ) {
+    return false;
+  }
+  if (
     obj.ruleOverrides !== undefined &&
     (typeof obj.ruleOverrides !== 'object' ||
       obj.ruleOverrides === null ||

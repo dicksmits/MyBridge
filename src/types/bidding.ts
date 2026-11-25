@@ -208,11 +208,35 @@ export interface BiedSysteemBasisParameters {
   useGerber?: boolean;
 }
 
+import type {
+  SysteemUitkomstenConfig,
+  UitkomstCombinatieRegel,
+  SysteemSignaleerAfspraken,
+  SaUitkomstMethode,
+  TroefUitkomstMethode,
+  DrieKaartKleinUitkomst,
+  UitkomstAanAfSignaal,
+  UitkomstDistributieSignaal,
+} from '../engine/biddingSchema';
+
+export type {
+  SysteemUitkomstenConfig,
+  UitkomstCombinatieRegel,
+  SysteemSignaleerAfspraken,
+  SaUitkomstMethode,
+  TroefUitkomstMethode,
+  DrieKaartKleinUitkomst,
+  UitkomstAanAfSignaal,
+  UitkomstDistributieSignaal,
+};
+
 export interface BiedSysteemDefinitie {
   id: string;
   naam: string;
   beschrijving: string;
   basisParameters: BiedSysteemBasisParameters;
   families: ConventieFamilie[];
+  uitkomsten?: SysteemUitkomstenConfig;
+  tegenspel?: SysteemUitkomstenConfig;
 }
 

@@ -245,5 +245,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 225 | Bied-engine Upgrade — Competitief Bieden, Doubletten (X/XX/Negatief) & Preëmpt-verdediging | bidding-ai | 7 | – |
 | 226 | Bied-engine Upgrade — Afsluitende 1SA Fijnslijping (1sa naar 87.1%) & Benchmark-afronding (94.4% / 95.6%) | bidding-ai | 6 | – |
 | 227 | Mobiele & Tablet Speeltafel UI — Volledig Scherm (100dvh), Enkele Kaartwaaier & Zwevende Biedbox | ui | 5 | – |
+| 228 | Systeem-Uitkomsttabellen (uitkomsten in Biedsystemen) & Tegenspel-heuristieken | engine | 10 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -22,7 +22,10 @@ import type {
 import {
   bepaalSignalSystemUitConfig,
   normaliseerUitkomenEnSignaleren,
+  normaliseerSysteemUitkomsten,
   type UitkomenEnSignalerenConfig,
+  type SysteemUitkomstenConfig,
+  type SaUitkomstMethode,
 } from '../biddingSchema';
 import {
   formatCardToTraceString,
@@ -74,6 +77,8 @@ export interface SpeelContext {
   planVanAanpak?: PlanVanAanpak;
   signalSystem?: SignalSystem;
   uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
+  uitkomsten?: SysteemUitkomstenConfig;
+  tegenspel?: SysteemUitkomstenConfig;
   contract?: string;
   trickNumber?: number;
 }
@@ -232,7 +237,21 @@ function heeftSerieHoog(kaartenAflopend: readonly Kaart[]): boolean {
   if (r0 >= 11 && r0 - r1 === 1 && r1 - r2 === 2) {
     return true;
   }
+  // Combinatietabel: 109x (10-9-x / 10-9-x-x) -> 10 en 3-kaart HVx -> H
+  if (r0 === 10 && r1 === 9) {
+    return true;
+  }
+  if (r0 === 13 && r1 === 12 && kaartenAflopend.length === 3) {
+    return true;
+  }
   return false;
+}
+
+function heeftGeisoleerdAasZonderHeer(kaartenAflopend: readonly Kaart[]): boolean {
+  if (kaartenAflopend.length === 0) return false;
+  const heeftAas = kaartenAflopend.some((k) => k.rang === Rang.Aas);
+  const heeftHeer = kaartenAflopend.some((k) => k.rang === Rang.Heer);
+  return heeftAas && !heeftHeer;
 }
 
 function vindInterneSerieKaart(
@@ -264,35 +283,86 @@ function vindInterneSerieKaart(
   return undefined;
 }
 
+interface EffectieveLeadsEnUitkomstenConfig
+  extends Required<
+    Pick<
+      UitkomenEnSignalerenConfig,
+      | 'uitkomstKleurStijl'
+      | 'uitkomstSAStijl'
+      | 'ahTegenKleur'
+      | 'aanloopStijl'
+      | 'afwerpStijl'
+      | 'tellenStijl'
+      | 'lavinthalBijAftroever'
+      | 'smithEcho'
+    >
+  > {
+  saUitkomstMethode: SaUitkomstMethode;
+  vermijdOnderAasInTroef: boolean;
+}
+
 function losEffectieveLeadsConfigOp(
   context: SpeelContext,
   activeSignalSystem: SignalSystem
-): Required<
-  Pick<
-    UitkomenEnSignalerenConfig,
-    | 'uitkomstKleurStijl'
-    | 'uitkomstSAStijl'
-    | 'ahTegenKleur'
-    | 'aanloopStijl'
-    | 'afwerpStijl'
-    | 'tellenStijl'
-    | 'lavinthalBijAftroever'
-    | 'smithEcho'
-  >
-> {
+): EffectieveLeadsEnUitkomstenConfig {
+  const sysUitkomsten = context.uitkomsten ?? context.tegenspel;
+  const normUitkomsten = sysUitkomsten
+    ? normaliseerSysteemUitkomsten(sysUitkomsten, context.uitkomenEnSignaleren)
+    : undefined;
+
   if (context.uitkomenEnSignaleren) {
     const n = normaliseerUitkomenEnSignaleren(context.uitkomenEnSignaleren);
     return {
-      uitkomstKleurStijl: n.uitkomstKleurStijl ?? '4e-van-boven',
+      uitkomstKleurStijl:
+        context.uitkomenEnSignaleren.uitkomstKleurStijl ??
+        (normUitkomsten?.troefUitkomst === 'eerste-derde-vijfde'
+          ? '1-3-5'
+          : normUitkomsten?.troefUitkomst === 'vierde-van-boven'
+            ? '4e-van-boven'
+            : (n.uitkomstKleurStijl ?? '4e-van-boven')),
       uitkomstSAStijl: n.uitkomstSAStijl ?? '4e-van-boven',
       ahTegenKleur: n.ahTegenKleur ?? 'aas-van-ah',
-      aanloopStijl: n.aanloopStijl ?? 'hoog-aan',
-      afwerpStijl: n.afwerpStijl ?? 'hoog-aan',
-      tellenStijl: n.tellenStijl ?? 'hoog-even',
+      aanloopStijl:
+        context.uitkomenEnSignaleren.aanloopStijl ??
+        normUitkomsten?.signaleren.aanAf ??
+        n.aanloopStijl ??
+        'hoog-aan',
+      afwerpStijl:
+        context.uitkomenEnSignaleren.afwerpStijl ??
+        normUitkomsten?.signaleren.aanAf ??
+        n.afwerpStijl ??
+        'hoog-aan',
+      tellenStijl:
+        context.uitkomenEnSignaleren.tellenStijl ??
+        (normUitkomsten?.signaleren.distributie === 'laag-hoog-even'
+          ? 'laag-even'
+          : (n.tellenStijl ?? 'hoog-even')),
       lavinthalBijAftroever: n.lavinthalBijAftroever ?? false,
       smithEcho: n.smithEcho ?? false,
+      saUitkomstMethode: normUitkomsten?.saUitkomst ?? 'vierde-van-boven',
+      vermijdOnderAasInTroef: normUitkomsten?.vermijdOnderAasInTroef ?? true,
     };
   }
+
+  if (normUitkomsten) {
+    return {
+      uitkomstKleurStijl:
+        normUitkomsten.troefUitkomst === 'eerste-derde-vijfde' ? '1-3-5' : '4e-van-boven',
+      uitkomstSAStijl: '4e-van-boven',
+      ahTegenKleur: 'aas-van-ah',
+      aanloopStijl: normUitkomsten.signaleren.aanAf,
+      afwerpStijl: normUitkomsten.signaleren.aanAf,
+      tellenStijl:
+        normUitkomsten.signaleren.distributie === 'laag-hoog-even'
+          ? 'laag-even'
+          : 'hoog-even',
+      lavinthalBijAftroever: true,
+      smithEcho: false,
+      saUitkomstMethode: normUitkomsten.saUitkomst,
+      vermijdOnderAasInTroef: normUitkomsten.vermijdOnderAasInTroef,
+    };
+  }
+
   const isSchiedams = activeSignalSystem === 'SCHIEDAMS_DISCARD';
   return {
     uitkomstKleurStijl: '4e-van-boven',
@@ -303,6 +373,8 @@ function losEffectieveLeadsConfigOp(
     tellenStijl: 'hoog-even',
     lavinthalBijAftroever: false,
     smithEcho: false,
+    saUitkomstMethode: 'vierde-van-boven',
+    vermijdOnderAasInTroef: true,
   };
 }
 
@@ -343,6 +415,45 @@ function kiesPartnerGebodenKleur(
     }
   }
   return undefined;
+}
+
+function bepaalDoorTegenstandersGebodenKleuren(
+  context: SpeelContext
+): Set<Kleur> {
+  const verboden = new Set<Kleur>();
+  if (!context.biedverloop || !context.positie) return verboden;
+  const partner = getPartnerSeat(context.positie);
+  for (const bod of context.biedverloop) {
+    if (
+      bod.speler &&
+      bod.speler !== context.positie &&
+      bod.speler !== partner &&
+      bod.type === BodType.Bod &&
+      bod.kleur &&
+      !bod.isSansAtout
+    ) {
+      const kaartKleur = BIED_NAAR_KAART_KLEUR[bod.kleur];
+      if (kaartKleur && kaartKleur !== context.troef) {
+        verboden.add(kaartKleur);
+      }
+    }
+  }
+  return verboden;
+}
+
+function isKleurMetKwetsbareStopper(kaartenInKleur: readonly Kaart[]): boolean {
+  if (kaartenInKleur.length === 0) return false;
+  const heeftA = kaartenInKleur.some((k) => k.rang === Rang.Aas);
+  const heeftH = kaartenInKleur.some((k) => k.rang === Rang.Heer);
+  const heeftV = kaartenInKleur.some((k) => k.rang === Rang.Vrouw);
+  const heeftB = kaartenInKleur.some((k) => k.rang === Rang.Boer);
+  const honneurAantal =
+    (heeftA ? 1 : 0) + (heeftH ? 1 : 0) + (heeftV ? 1 : 0) + (heeftB ? 1 : 0);
+  if (heeftA && kaartenInKleur.length === 1) return true;
+  if (heeftH && honneurAantal === 1 && kaartenInKleur.length <= 2) return true;
+  if (heeftV && honneurAantal === 1 && kaartenInKleur.length <= 3) return true;
+  if (heeftB && honneurAantal === 1 && kaartenInKleur.length <= 4) return true;
+  return false;
 }
 
 function isZwartKleur(kleur: Kleur): boolean {
@@ -402,13 +513,19 @@ function evalueerAfwerpMetSignaal(
   }
 
   const perKleur = groepeerPerKleur(nevenKaarten);
+  const nietKwetsbareNevenKaarten = nevenKaarten.filter(
+    (k) => !isKleurMetKwetsbareStopper(perKleur[k.kleur])
+  );
+  const veiligeNevenKaarten =
+    nietKwetsbareNevenKaarten.length > 0 ? nietKwetsbareNevenKaarten : nevenKaarten;
 
   // Bepaal eventuele gewenste kleur op basis van honneurkracht (A, H, of V-B)
+  // maar gooi nooit de enige dekking weg van een kwetsbare stopper (Hx, Vxx, Bxxx)
   let gewensteKleur: Kleur | undefined;
   let besteScore = 0;
   for (const kleur of ALLE_KLEUREN) {
     const lijst = perKleur[kleur];
-    if (lijst.length === 0) continue;
+    if (lijst.length === 0 || isKleurMetKwetsbareStopper(lijst)) continue;
     const heeftA = lijst.some((k) => k.rang === Rang.Aas);
     const heeftH = lijst.some((k) => k.rang === Rang.Heer);
     const heeftV = lijst.some((k) => k.rang === Rang.Vrouw);
@@ -430,7 +547,7 @@ function evalueerAfwerpMetSignaal(
   if (afwerpStijl === 'schiedams') {
     // CARDPLAY_TRACING_ARCHITECTURE §4.2: Zwart vraagt om rood, rood vraagt om zwart.
     if (gewensteKleur) {
-      const signaalKaart = nevenKaarten.find((k) => {
+      const signaalKaart = veiligeNevenKaarten.find((k) => {
         if (k.kleur === gewensteKleur) return false;
         const w = rangWaarde(k.rang);
         if (gewensteKleur === Kleur.Schoppen) {
@@ -459,7 +576,7 @@ function evalueerAfwerpMetSignaal(
     }
 
     // Neutrale 6 indien beschikbaar
-    const neutral6 = nevenKaarten.find((k) => k.rang === Rang.Zes);
+    const neutral6 = veiligeNevenKaarten.find((k) => k.rang === Rang.Zes);
     if (neutral6) {
       return {
         kaart: neutral6,
@@ -470,7 +587,7 @@ function evalueerAfwerpMetSignaal(
     }
 
     // Omgekeerd af-signaal (hoog = af) op zwakste kleur zonder honneurs
-    const zwakkeSpotKaarten = nevenKaarten
+    const zwakkeSpotKaarten = veiligeNevenKaarten
       .filter((k) => k.kleur !== gewensteKleur && rangWaarde(k.rang) <= 10)
       .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
     if (zwakkeSpotKaarten.length > 0) {
@@ -500,7 +617,7 @@ function evalueerAfwerpMetSignaal(
       }
     }
 
-    const evenZwakkeKaarten = nevenKaarten
+    const evenZwakkeKaarten = veiligeNevenKaarten
       .filter(
         (k) =>
           k.kleur !== gewensteKleur &&
@@ -524,7 +641,7 @@ function evalueerAfwerpMetSignaal(
     const nevenKleuren = ALLE_KLEUREN.filter((kl) => kl !== troef && kl !== ledSuit);
     const hoogsteNeven = nevenKleuren[0];
     const laagsteNeven = nevenKleuren[nevenKleuren.length - 1];
-    const zwakkeSpots = nevenKaarten
+    const zwakkeSpots = veiligeNevenKaarten
       .filter((k) => k.kleur !== gewensteKleur && rangWaarde(k.rang) <= 10)
       .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang));
     if (zwakkeSpots.length > 0) {
@@ -564,7 +681,7 @@ function evalueerAfwerpMetSignaal(
       }
     }
 
-    const hogeZwakkeKaarten = nevenKaarten
+    const hogeZwakkeKaarten = veiligeNevenKaarten
       .filter((k) => k.kleur !== gewensteKleur && rangWaarde(k.rang) <= 10)
       .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
     if (hogeZwakkeKaarten.length > 0) {
@@ -593,11 +710,16 @@ function evalueerAfwerpMetSignaal(
     }
   }
 
-  // Standaard: gooi laagste kaart uit een zwakke kleur als af-signaal
-  const zwakkeKaarten = nevenKaarten
-    .filter((k) => k.kleur !== gewensteKleur)
+  // Standaard: gooi laagste kaart uit een zwakke kleur als af-signaal (zonder stopper te ontbloten)
+  const zwakkeKaarten = veiligeNevenKaarten
+    .filter((k) => k.kleur !== gewensteKleur && rangWaarde(k.rang) <= 10)
     .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang));
-  const gekozenAf = zwakkeKaarten[0] ?? kiesLaagsteVuiltje(legaleKaarten, troef);
+  const gekozenAf =
+    zwakkeKaarten[0] ??
+    veiligeNevenKaarten
+      .filter((k) => k.kleur !== gewensteKleur)
+      .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang))[0] ??
+    kiesLaagsteVuiltje(legaleKaarten, troef);
 
   return {
     kaart: gekozenAf,
@@ -2038,7 +2160,22 @@ function evalueerUitkomstOfVoorspelen(
   }
 
   // 6. Modulaire lengte- en plaatje/kleintje-uitkomst tegen troef vs. tegen SA
-  const gesorteerdeKandidaatKleuren = [...kandidaatKleuren].sort((a, b) => {
+  const tegenstanderKleuren = bepaalDoorTegenstandersGebodenKleuren(context);
+  const nietDoorTegenstanderGebodenKleuren = kandidaatKleuren.filter(
+    (kl) => !tegenstanderKleuren.has(kl)
+  );
+  const basisLengteKleuren =
+    nietDoorTegenstanderGebodenKleuren.length > 0
+      ? nietDoorTegenstanderGebodenKleuren
+      : kandidaatKleuren;
+
+  // In een troefcontract: kom nooit onder een geïsoleerd Aas (zonder Heer) uit!
+  const veiligeLengteKleuren =
+    troef && leadsCfg.vermijdOnderAasInTroef
+      ? basisLengteKleuren.filter((kl) => !heeftGeisoleerdAasZonderHeer(perKleur[kl]))
+      : basisLengteKleuren;
+
+  const gesorteerdeKandidaatKleuren = [...veiligeLengteKleuren].sort((a, b) => {
     const lenDiff = perKleur[b].length - perKleur[a].length;
     if (lenDiff !== 0) return lenDiff;
     return rangWaarde(perKleur[b][0].rang) - rangWaarde(perKleur[a][0].rang);
@@ -2113,16 +2250,50 @@ function evalueerUitkomstOfVoorspelen(
           candidates: bouwKandidaten(legaleKaarten, vierde, 'LEAD_FOURTH_FROM_LONGEST', '4e van boven'),
         };
       }
+      const kleuren3 = gesorteerdeKandidaatKleuren.filter(
+        (kl) => perKleur[kl].length === 3
+      );
+      if (kleuren3.length > 0) {
+        const besteKleur = kleuren3[0];
+        const kaarten = perKleur[besteKleur];
+        const gekozen = kaarten[kaarten.length - 1];
+        return {
+          kaart: gekozen,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_FOURTH_FROM_LONGEST',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Kom uit met ${formatCardToTraceString(gekozen)} uit uw veilige 3-kaart zijkleur (${formatSuitSymbol(besteKleur)}).`,
+          developerSummary: `Opening lead from safe 3-card suit ${besteKleur}.`,
+          candidates: bouwKandidaten(legaleKaarten, gekozen, 'LEAD_FOURTH_FROM_LONGEST', 'Uitkomst veilige 3-kaart'),
+        };
+      }
     }
   } else {
     // Tegen Sans Atout (SA)
     const saStijl = leadsCfg.uitkomstSAStijl;
+    const saUitkomstMethode = leadsCfg.saUitkomstMethode;
     const kleuren4Plus = gesorteerdeKandidaatKleuren.filter(
       (kl) => perKleur[kl].length >= 4
     );
     const kleuren3Plus = gesorteerdeKandidaatKleuren.filter(
       (kl) => perKleur[kl].length >= 3
     );
+
+    if (saUitkomstMethode === 'eerste-derde-vijfde' && kleuren3Plus.length > 0) {
+      const besteKleur = kleuren3Plus[0];
+      const kaarten = perKleur[besteKleur];
+      const gekozen = kaarten.length >= 5 ? kaarten[4] : kaarten[2];
+      const rangLabel = kaarten.length >= 5 ? '5e' : '3e';
+      return {
+        kaart: gekozen,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'LEAD_135',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Kom tegen SA volgens 1e/3e/5e uit met de ${rangLabel} van boven (${formatCardToTraceString(gekozen)}) uit ${formatSuitSymbol(besteKleur)}.`,
+        developerSummary: `NT opening lead 1-3-5 (${rangLabel}) from ${besteKleur} (length ${kaarten.length}).`,
+        candidates: bouwKandidaten(legaleKaarten, gekozen, 'LEAD_135', '1e/3e/5e uitkomst tegen SA'),
+      };
+    }
 
     if (saStijl === 'kleintje-plaatje-2e-slecht' && kleuren3Plus.length > 0) {
       const besteKleur = kleuren3Plus[0];
@@ -2187,7 +2358,7 @@ function evalueerUitkomstOfVoorspelen(
 
   // 7. Hoogste van een doubleton tegen een troefcontract
   if (troef && isMeerkleurigeHand) {
-    for (const kleur of kandidaatKleuren) {
+    for (const kleur of veiligeLengteKleuren) {
       const kaarten = perKleur[kleur];
       if (kaarten.length === 2 && kaarten[0].rang !== Rang.Aas) {
         const top = kaarten[0];
@@ -2250,9 +2421,11 @@ function evalueerUitkomstOfVoorspelen(
   }
 
   const fallbackPool =
-    kandidaatKleuren.length > 0
-      ? perKleur[kandidaatKleuren[0]]
-      : gesorteerdOplopend;
+    veiligeLengteKleuren.length > 0
+      ? perKleur[veiligeLengteKleuren[0]]
+      : kandidaatKleuren.length > 0
+        ? perKleur[kandidaatKleuren[0]]
+        : gesorteerdOplopend;
   const laagste = fallbackPool[fallbackPool.length - 1] ?? gesorteerdOplopend[0];
   return {
     kaart: laagste,
@@ -2730,7 +2903,10 @@ function evalueerLaag2Beslissing(
           const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
           const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
           if (
-            (context.signalSystem !== undefined || context.uitkomenEnSignaleren !== undefined) &&
+            (context.signalSystem !== undefined ||
+              context.uitkomenEnSignaleren !== undefined ||
+              context.uitkomsten !== undefined ||
+              context.tegenspel !== undefined) &&
             isDefender &&
             spotKaarten.length >= 2
           ) {
@@ -3135,12 +3311,15 @@ function bouwContextSnapshot(context: SpeelContext): PlayContextSnapshot {
     context.huidigeSlag.length > 0
       ? formatSuitSymbol(context.huidigeSlag[0].kleur)
       : null;
-  const activeSignalSystem: SignalSystem = context.uitkomenEnSignaleren
-    ? bepaalSignalSystemUitConfig(
-        context.uitkomenEnSignaleren,
-        context.signalSystem ?? 'STANDARD_HIGH_LOW'
-      )
-    : (context.signalSystem ?? 'STANDARD_HIGH_LOW');
+  const sysUitkomsten = context.uitkomsten ?? context.tegenspel;
+  const activeSignalSystem: SignalSystem =
+    context.uitkomenEnSignaleren || sysUitkomsten
+      ? bepaalSignalSystemUitConfig(
+          context.uitkomenEnSignaleren,
+          context.signalSystem ?? 'STANDARD_HIGH_LOW',
+          sysUitkomsten
+        )
+      : (context.signalSystem ?? 'STANDARD_HIGH_LOW');
   const contract =
     context.contract ?? (trumpSuit ? `Troef ${trumpSuit}` : 'SA');
   const remainingTrumpsEstimate = schatResterendeVijandelijkeTroeven(context);

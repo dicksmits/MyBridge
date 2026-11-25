@@ -282,5 +282,17 @@ Status: actief
 Bron: sessie 215
 Besluit: Canonieke Nederlandse bronteksten in `BIDDING_RULE_CATALOG`, `CARD_PLAY_RULE_CATALOG` en default `taal = 'nl'` blijven ongemuteerd behouden met een aparte vertaallaag voor EN en FR.
 Reden: borgt 100% zero-regression op alle bestaande engine- en NL-inspector-tests.
+
+### ENG-S228-1
+Status: actief
+Bron: sessie 228
+Besluit: `BiedSysteem` ondersteunt `uitkomsten` (en alias `tegenspel`) naast `uitkomenEnSignaleren`, waarbij `bepaalStandaardUitkomsten` oudere JSON-systemen automatisch normaliseert.
+Reden: behoudt 100% backwards-compatibiliteit terwijl de AI direct uit de gestructureerde combinatietabel leest.
+
+### ENG-S228-2
+Status: actief
+Bron: sessie 228
+Besluit: In een troefcontract (`vermijdOnderAasInTroef: true`) worden zijkleuren met een Aas zonder Heer (`AB85`, `Axxx`, `AVxx`) uitgesloten van lengte- en doubleton-uitkomsten.
+Reden: voorkomt onder-het-Aas-uitkomstblunders in troefcontracten (WBF Law 44A).
 <!-- END GENERATED DECISIONS -->
 

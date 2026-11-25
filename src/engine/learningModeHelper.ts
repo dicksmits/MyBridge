@@ -22,6 +22,7 @@ import {
   resolveBiedTekst,
   type BiedRegel,
   type BiedSysteemProfiel,
+  type SysteemUitkomstenConfig,
   type UitkomenEnSignalerenConfig,
 } from './biddingSchema';
 import { voegSysteemRegelsSamen } from './jsonBiddingEngine';
@@ -253,6 +254,8 @@ export interface BerekenSpeelHintOpties {
   gespeeldeSlagen?: readonly GespeeldeSlagInfo[];
   signalSystem?: SignalSystem;
   uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
+  uitkomsten?: SysteemUitkomstenConfig;
+  tegenspel?: SysteemUitkomstenConfig;
   contract?: string;
   slagNummer?: number;
 }
@@ -310,12 +313,15 @@ export function berekenSpeelHint(opties: BerekenSpeelHintOpties): SpeelHintResul
   const leiderEn = opties.leider ? SPELER_NL_TO_EN[opties.leider] : undefined;
   const dummyEn = opties.dummy ? SPELER_NL_TO_EN[opties.dummy] : undefined;
 
-  const effectiveSignalSystem = opties.uitkomenEnSignaleren
-    ? bepaalSignalSystemUitConfig(
-        opties.uitkomenEnSignaleren,
-        opties.signalSystem ?? 'STANDARD_HIGH_LOW'
-      )
-    : opties.signalSystem;
+  const sysUitkomsten = opties.uitkomsten ?? opties.tegenspel;
+  const effectiveSignalSystem =
+    opties.uitkomenEnSignaleren || sysUitkomsten
+      ? bepaalSignalSystemUitConfig(
+          opties.uitkomenEnSignaleren,
+          opties.signalSystem ?? 'STANDARD_HIGH_LOW',
+          sysUitkomsten
+        )
+      : opties.signalSystem;
 
   const { kaart: aanbevolenKaart, trace } = evalueerSpeelKaartSync({
     huidigeSlag: slagKaarten,
@@ -331,6 +337,7 @@ export function berekenSpeelHint(opties: BerekenSpeelHintOpties): SpeelHintResul
     biedverloop: opties.biedingen,
     signalSystem: effectiveSignalSystem,
     uitkomenEnSignaleren: opties.uitkomenEnSignaleren,
+    uitkomsten: sysUitkomsten,
     contract: opties.contract,
     trickNumber: opties.slagNummer ?? 1,
   });

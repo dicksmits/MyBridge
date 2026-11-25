@@ -915,6 +915,12 @@ Status: actief
 Bron: sessie 227
 Besluit: Het tandwielmenu op de compacte topbalk gebruikt `data-testid="speeltafel-tandwiel-btn"`.
 Reden: houdt de lokale speeltafel-instellingen (slagpauze `0s–3s` en wedstrijdregels) gescheiden van de globale systeeminstellingen-knop (`open-settings-btn` in `Header`).
+
+### UI-S228-1
+Status: actief
+Bron: sessie 228
+Besluit: De kaartcombinatietabel (`combinatieRegels`) bevat per patroon expliciete `nl`, `en` en `fr` labels conform Grondregel B16.
+Reden: maakt de systeemkaart direct meertalig zonder runtime tekst-parsing.
 <!-- END GENERATED DECISIONS -->
 
 

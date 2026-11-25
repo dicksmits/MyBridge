@@ -20,7 +20,10 @@ import {
   setPaarBiedSystemen,
 } from '../biddingEngine';
 import { bepaalSignalSystemUitConfig } from '../biddingSchema';
-import { bepaalStandaardUitkomenEnSignaleren } from '../systemCardHelpers';
+import {
+  bepaalStandaardUitkomenEnSignaleren,
+  bepaalStandaardUitkomsten,
+} from '../systemCardHelpers';
 import { calculateScore } from '../scoring';
 import {
   BodType,
@@ -525,6 +528,9 @@ export class GameTable {
         const actieveLeads = actieveSysteemVoorSpeler
           ? bepaalStandaardUitkomenEnSignaleren(actieveSysteemVoorSpeler)
           : undefined;
+        const actieveUitkomsten = actieveSysteemVoorSpeler
+          ? bepaalStandaardUitkomsten(actieveSysteemVoorSpeler)
+          : undefined;
 
         const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
           huidigeSlag.map((s) => s.kaart),
@@ -544,7 +550,12 @@ export class GameTable {
             ...(actieveLeads
               ? {
                   uitkomenEnSignaleren: actieveLeads,
-                  signalSystem: bepaalSignalSystemUitConfig(actieveLeads),
+                  uitkomsten: actieveUitkomsten,
+                  signalSystem: bepaalSignalSystemUitConfig(
+                    actieveLeads,
+                    'STANDARD_HIGH_LOW',
+                    actieveUitkomsten
+                  ),
                 }
               : {}),
           }

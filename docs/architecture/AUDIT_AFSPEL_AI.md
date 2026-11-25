@@ -96,3 +96,12 @@ Om regressies te voorkomen en conform **Grondregel B2/B3** (één module per ses
   - `analyseerKleurSlagen` en `genereerPlanVanAanpak` (`src/engine/ai/planVanAanpak.ts`) gebruiken `telVasteSlagenInKleur`, sluiten al gespeelde honneurs uit van snitkansen, berekenen `troefTrekkenNodig` met reeds gespeelde troeven en troefrenonces, en filteren gespeelde kaarten uit het resterende DDS-veld.
   - `RobotSpeler.kiesSpeelKaart` (`src/engine/players/robotPlayer.ts`) herberekent `this.planVanAanpak` automatisch bij veranderd slagaantal en `src/engine/ai/playPipeline.ts` geeft `gespeeldeKaarten`/`gespeeldeSlagen` door aan `analyseerSASpeelplan`.
 - **Toetsing:** Gedekt in `test/sa-speelplan-heuristiek.test.ts` (2 nieuwe unit-tests) en `test/play-ai-planning.test.ts` (1 nieuwe dynamische `RobotSpeler`-test).
+
+### Stap 5 — Systeem-Uitkomsttabellen (`uitkomsten` in Biedsystemen) & Tegenspel-heuristieken *(✅ Afgerond in Sessie 228)*
+- **Doel:** Breid het biedsysteem-schema (`BiedSysteem` in `src/engine/biddingSchema.ts`) uit met een meertalige (`NL` / `EN` / `FR`) uitkomst- en tegenspeltabel (`uitkomsten` / `tegenspel`) en koppel de uitkomst-, bijspel- en signaleerkeuze van de robot rechtstreeks aan het actieve biedsysteem.
+- **Gedrag (geïmplementeerd):**
+  - `SysteemUitkomstenConfig` bevat `saUitkomst` (`'vierde-van-boven' | 'eerste-derde-vijfde'`), `troefUitkomst` (`'eerste-derde-vijfde' | 'vierde-van-boven'`), `vermijdOnderAasInTroef: boolean`, `combinatieRegels` (`AHx/AHxx`, `Axxx/AB85/AVxx`, `HVBx/HV10x/HVx`, `VB10x/VB9x`, `B109x/B108x`, `1098x/109x`, `xx`, `xxx`) en `signaleren` (`aanAf`: `'hoog-aan' | 'laag-aan'`, `distributie`: `'hoog-laag-even' | 'laag-hoog-even'`).
+  - Harde bescherming tegen onder het Aas uitkomen in een troefcontract (`heeftGeisoleerdAasZonderHeer` sluit kleuren zoals `AB85`, `Axxx` en `AVxx` uit als lengte- of doubleton-uitkomst in troef), vermijding van door tegenstanders geboden kleuren (`bepaalDoorTegenstandersGebodenKleuren`), en bescherming van kwetsbare stoppers (`Hx`, `Vxx`, `Bxxx`) bij het afwerpen (`isKleurMetKwetsbareStopper`).
+  - Zichtbaar op de Systeemkaart (`SysteemkaartPdfView.tsx` & `ConventionManagerView.tsx`) in `NL`, `EN` en `FR`.
+- **Toetsing:** Gedekt in `test/cardPlayOpeningLeads.test.ts` (10 tests).
+

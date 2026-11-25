@@ -38,6 +38,7 @@ import {
   genereerConventieCatalogusMarkdown,
   detecteerSysteemConflicten,
   bepaalStandaardUitkomenEnSignaleren,
+  bepaalStandaardUitkomsten,
   haalAlleSysteemFamiliesOp,
   haalFamiliesVoorHoofdstuk,
   maakOfBewerkCustomFamilieInProfiel,
@@ -2172,7 +2173,7 @@ export function ConventionManagerView({
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 space-y-2">
+              <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 space-y-2.5">
                 <h4 className="font-semibold text-slate-800 dark:text-slate-200">
                   {t('systeemkaart.hoofdstuk6Titel')}
                 </h4>
@@ -2206,6 +2207,67 @@ export function ConventionManagerView({
                     </dd>
                   </div>
                 </dl>
+
+                {(() => {
+                  const actieveUitkomsten = bepaalStandaardUitkomsten(jsonSysteem);
+                  return (
+                    <div
+                      data-testid="uitkomsten-combinatie-tabel-card"
+                      className="border border-slate-200 dark:border-slate-700/80 rounded-lg overflow-hidden"
+                    >
+                      <div className="bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
+                        <span>
+                          {taal === 'en'
+                            ? 'Opening Lead & Card Combination Table'
+                            : taal === 'fr'
+                              ? 'Tableau des entames et combinaisons de cartes'
+                              : 'Uitkomst- & Kaartcombinatietabel'}
+                        </span>
+                        <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300">
+                          SA: {actieveUitkomsten.saUitkomst} · Troef: {actieveUitkomsten.troefUitkomst}
+                        </span>
+                      </div>
+                      <table className="w-full text-[11px] border-collapse">
+                        <thead>
+                          <tr className="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-left">
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              {taal === 'en'
+                                ? 'Combination'
+                                : taal === 'fr'
+                                  ? 'Combinaison'
+                                  : 'Combinatie'}
+                            </th>
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              {taal === 'en' ? 'vs NT' : taal === 'fr' ? 'vs SA' : 'Tegen SA'}
+                            </th>
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              {taal === 'en'
+                                ? 'vs Trump'
+                                : taal === 'fr'
+                                  ? 'vs Atout'
+                                  : 'Tegen Troef'}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          {actieveUitkomsten.combinatieRegels.map((regel) => (
+                            <tr key={regel.patroon} className="align-top">
+                              <td className="px-2.5 py-1 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                {regel.patroon}
+                              </td>
+                              <td className="px-2.5 py-1 text-slate-700 dark:text-slate-300">
+                                {regel.saUitkomst[taal] ?? regel.saUitkomst.nl}
+                              </td>
+                              <td className="px-2.5 py-1 text-slate-700 dark:text-slate-300">
+                                {regel.troefUitkomst[taal] ?? regel.troefUitkomst.nl}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
               </div>
             </section>
 
@@ -2772,6 +2834,67 @@ export function ConventionManagerView({
                   </div>
                 </form>
               )}
+
+              {(() => {
+                const actieveUitkomsten = bepaalStandaardUitkomsten(jsonSysteem);
+                return (
+                  <div
+                    data-testid="uitkomsten-combinatie-tabel-card"
+                    className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700/80 rounded-lg overflow-hidden"
+                  >
+                    <div className="bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
+                      <span>
+                        {taal === 'en'
+                          ? 'Opening Lead & Card Combination Table'
+                          : taal === 'fr'
+                            ? 'Tableau des entames et combinaisons de cartes'
+                            : 'Uitkomst- & Kaartcombinatietabel'}
+                      </span>
+                      <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300">
+                        SA: {actieveUitkomsten.saUitkomst} · Troef: {actieveUitkomsten.troefUitkomst}
+                      </span>
+                    </div>
+                    <table className="w-full text-[11px] border-collapse">
+                      <thead>
+                        <tr className="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-left">
+                          <th className="px-2.5 py-1.5 font-semibold">
+                            {taal === 'en'
+                              ? 'Combination'
+                              : taal === 'fr'
+                                ? 'Combinaison'
+                                : 'Combinatie'}
+                          </th>
+                          <th className="px-2.5 py-1.5 font-semibold">
+                            {taal === 'en' ? 'vs NT' : taal === 'fr' ? 'vs SA' : 'Tegen SA'}
+                          </th>
+                          <th className="px-2.5 py-1.5 font-semibold">
+                            {taal === 'en'
+                              ? 'vs Trump'
+                              : taal === 'fr'
+                                ? 'vs Atout'
+                                : 'Tegen Troef'}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {actieveUitkomsten.combinatieRegels.map((regel) => (
+                          <tr key={regel.patroon} className="align-top">
+                            <td className="px-2.5 py-1 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                              {regel.patroon}
+                            </td>
+                            <td className="px-2.5 py-1 text-slate-700 dark:text-slate-300">
+                              {regel.saUitkomst[taal] ?? regel.saUitkomst.nl}
+                            </td>
+                            <td className="px-2.5 py-1 text-slate-700 dark:text-slate-300">
+                              {regel.troefUitkomst[taal] ?? regel.troefUitkomst.nl}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
             </div>
           ) : huidigHoofdstuk ? (
             <div className="bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4">

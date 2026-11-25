@@ -15,6 +15,7 @@ import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
 import type { CardPlayTrace, SignalSystem } from '../../types/cardPlayTracing';
 import {
   bepaalSignalSystemUitConfig,
+  type SysteemUitkomstenConfig,
   type UitkomenEnSignalerenConfig,
 } from '../biddingSchema';
 import {
@@ -60,6 +61,8 @@ export interface RobotOpties {
   troef?: Kleur;
   signalSystem?: SignalSystem;
   uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
+  uitkomsten?: SysteemUitkomstenConfig;
+  tegenspel?: SysteemUitkomstenConfig;
   onTraceGenerated?: (trace: CardPlayTrace) => void;
 }
 
@@ -101,6 +104,13 @@ export class RobotSpeler implements SpelerInterface {
     this.opties = {
       ...this.opties,
       uitkomenEnSignaleren,
+    };
+  }
+
+  setUitkomsten(uitkomsten: SysteemUitkomstenConfig): void {
+    this.opties = {
+      ...this.opties,
+      uitkomsten,
     };
   }
 
@@ -311,12 +321,20 @@ export class RobotSpeler implements SpelerInterface {
 
     const effectiveLeads =
       context?.uitkomenEnSignaleren ?? this.opties?.uitkomenEnSignaleren;
+    const effectiveUitkomsten =
+      context?.uitkomsten ??
+      context?.tegenspel ??
+      this.opties?.uitkomsten ??
+      this.opties?.tegenspel ??
+      this.opties?.biedSysteem?.uitkomsten ??
+      this.opties?.biedSysteem?.tegenspel;
     const resolvedSignalSystem =
       context?.signalSystem ??
-      (effectiveLeads
+      (effectiveLeads || effectiveUitkomsten
         ? bepaalSignalSystemUitConfig(
             effectiveLeads,
-            this.opties?.signalSystem ?? 'STANDARD_HIGH_LOW'
+            this.opties?.signalSystem ?? 'STANDARD_HIGH_LOW',
+            effectiveUitkomsten
           )
         : this.opties?.signalSystem);
 
@@ -343,6 +361,7 @@ export class RobotSpeler implements SpelerInterface {
       planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
       signalSystem: resolvedSignalSystem,
       uitkomenEnSignaleren: effectiveLeads,
+      uitkomsten: effectiveUitkomsten,
       contract: context?.contract,
       trickNumber:
         context?.trickNumber ??

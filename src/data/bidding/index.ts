@@ -3,12 +3,13 @@
  * Laadt en exporteert alle basis families, regels en ingebouwde systeemprofielen.
  */
 
-import type {
-  BiedFamilie,
-  BiedRegel,
-  BiedSysteem,
-  BiedSysteemProfiel,
-  ValidatieResultaat,
+import {
+  normaliseerSysteemUitkomsten,
+  type BiedFamilie,
+  type BiedRegel,
+  type BiedSysteem,
+  type BiedSysteemProfiel,
+  type ValidatieResultaat,
 } from '../../engine/biddingSchema';
 import { valideerBiedSysteemData } from '../../engine/biddingValidator';
 import { voegSysteemRegelsSamen, isFamilieActiefVoorSysteem } from '../../engine/jsonBiddingEngine';
@@ -85,6 +86,10 @@ function normaliseerStandaardSysteem(raw: BiedSysteem): BiedSysteemProfiel {
     isReadOnly: true,
     schemaVersie: raw.schemaVersie ?? 1,
     laatstGewijzigd: raw.laatstGewijzigd ?? STANDAARD_LAATST_GEWIJZIGD,
+    uitkomsten: normaliseerSysteemUitkomsten(
+      raw.uitkomsten ?? raw.tegenspel,
+      raw.uitkomenEnSignaleren
+    ),
   };
 }
 

@@ -13,7 +13,9 @@ import {
   type BiedRegel,
   type BiedSysteemProfiel,
   type BiedTekstVeld,
+  type SysteemUitkomstenConfig,
   type UitkomenEnSignalerenConfig,
+  normaliseerSysteemUitkomsten,
   normaliseerUitkomenEnSignaleren,
 } from './biddingSchema';
 import {
@@ -314,6 +316,66 @@ export function bepaalStandaardUitkomenEnSignaleren(
   });
 }
 
+export function bepaalStandaardUitkomsten(
+  profiel: BiedSysteemProfiel
+): SysteemUitkomstenConfig {
+  const isBridgeTv =
+    profiel.id === 'bridge-tv-v1-12' || profiel.bronSysteemId === 'bridge-tv-v1-12';
+  const isAcol =
+    profiel.id === 'acol-standaard' || profiel.bronSysteemId === 'acol-standaard';
+  const legacyLeads = bepaalStandaardUitkomenEnSignaleren(profiel);
+  const bronUitkomsten = profiel.uitkomsten ?? profiel.tegenspel;
+
+  if (isBridgeTv) {
+    return normaliseerSysteemUitkomsten(
+      {
+        saUitkomst: 'vierde-van-boven',
+        troefUitkomst: 'eerste-derde-vijfde',
+        vermijdOnderAasInTroef: true,
+        drieKaartKleinUitkomst: 'tweede-mud',
+        signaleren: {
+          aanAf: 'laag-aan',
+          distributie: 'laag-hoog-even',
+        },
+        ...(bronUitkomsten ?? {}),
+      },
+      legacyLeads
+    );
+  }
+
+  if (isAcol) {
+    return normaliseerSysteemUitkomsten(
+      {
+        saUitkomst: 'vierde-van-boven',
+        troefUitkomst: 'vierde-van-boven',
+        vermijdOnderAasInTroef: true,
+        drieKaartKleinUitkomst: 'tweede-mud',
+        signaleren: {
+          aanAf: 'hoog-aan',
+          distributie: 'hoog-laag-even',
+        },
+        ...(bronUitkomsten ?? {}),
+      },
+      legacyLeads
+    );
+  }
+
+  return normaliseerSysteemUitkomsten(
+    {
+      saUitkomst: 'vierde-van-boven',
+      troefUitkomst: 'eerste-derde-vijfde',
+      vermijdOnderAasInTroef: true,
+      drieKaartKleinUitkomst: 'laagste',
+      signaleren: {
+        aanAf: 'hoog-aan',
+        distributie: 'hoog-laag-even',
+      },
+      ...(bronUitkomsten ?? {}),
+    },
+    legacyLeads
+  );
+}
+
 export function berekenSysteemKarakteristiek(
   profiel: BiedSysteemProfiel,
   taal: OndersteundeTaal = haalActieveTaalOp()
@@ -497,6 +559,7 @@ export interface SysteemkaartPdfData {
   systeemNaamNZ?: string;
   systeemNaamOW?: string;
   uitkomenEnSignaleren: UitkomenEnSignalerenConfig;
+  uitkomsten: SysteemUitkomstenConfig;
   hoofdstukken: SysteemkaartPdfHoofdstuk[];
 }
 
@@ -554,6 +617,7 @@ export function bouwSysteemkaartPdfData(
   const { alleRegels } = voegSysteemRegelsSamen(profiel, ALLE_BASIS_REGELS);
   const disabledSet = new Set(profiel.disabledRuleIds ?? []);
   const uitkomenEnSignaleren = bepaalStandaardUitkomenEnSignaleren(profiel);
+  const uitkomsten = bepaalStandaardUitkomsten(profiel);
 
   const alleSysteemFamilies = haalAlleSysteemFamiliesOp(profiel);
   const hoofdstukken: SysteemkaartPdfHoofdstuk[] = SYSTEEMKAART_HOOFDSTUKKEN.map((h) => {
@@ -625,6 +689,7 @@ export function bouwSysteemkaartPdfData(
     systeemNaamNZ: opties?.systeemNaamNZ,
     systeemNaamOW: opties?.systeemNaamOW,
     uitkomenEnSignaleren,
+    uitkomsten,
     hoofdstukken,
   };
 }
@@ -822,6 +887,7 @@ export interface SysteemMetadataWijziging {
   naam?: string;
   beschrijving?: BiedTekstVeld;
   uitkomenEnSignaleren?: Partial<UitkomenEnSignalerenConfig>;
+  uitkomsten?: Partial<SysteemUitkomstenConfig>;
 }
 
 /**
@@ -833,20 +899,36 @@ export function werkSysteemMetadataBijInProfiel(
   store: UserBiddingSystemStore = userBiddingSystemStore
 ): BiedSysteemProfiel {
   const huidigeLeads = bepaalStandaardUitkomenEnSignaleren(profiel);
+  const huidigeUitkomsten = bepaalStandaardUitkomsten(profiel);
+  const bijgewerktLeads = wijzigingen.uitkomenEnSignaleren
+    ? normaliseerUitkomenEnSignaleren({
+        ...huidigeLeads,
+        ...wijzigingen.uitkomenEnSignaleren,
+      })
+    : undefined;
+  const bijgewerktUitkomsten =
+    wijzigingen.uitkomsten || wijzigingen.uitkomenEnSignaleren
+      ? normaliseerSysteemUitkomsten(
+          {
+            ...huidigeUitkomsten,
+            ...(wijzigingen.uitkomsten ?? {}),
+            signaleren: {
+              ...huidigeUitkomsten.signaleren,
+              ...(wijzigingen.uitkomsten?.signaleren ?? {}),
+            },
+          },
+          bijgewerktLeads ?? huidigeLeads
+        )
+      : undefined;
+
   const bijgewerkt: BiedSysteemProfiel = {
     ...profiel,
     ...(wijzigingen.naam !== undefined ? { naam: wijzigingen.naam.trim() } : {}),
     ...(wijzigingen.beschrijving !== undefined
       ? { beschrijving: wijzigingen.beschrijving }
       : {}),
-    ...(wijzigingen.uitkomenEnSignaleren
-      ? {
-          uitkomenEnSignaleren: normaliseerUitkomenEnSignaleren({
-            ...huidigeLeads,
-            ...wijzigingen.uitkomenEnSignaleren,
-          }),
-        }
-      : {}),
+    ...(bijgewerktLeads ? { uitkomenEnSignaleren: bijgewerktLeads } : {}),
+    ...(bijgewerktUitkomsten ? { uitkomsten: bijgewerktUitkomsten } : {}),
   };
   return store.slaGebruikersSysteemOp(bijgewerkt);
 }

@@ -65,7 +65,10 @@ import {
 } from '../../utils/devMode';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
 import { bepaalSignalSystemUitConfig } from '../../engine/biddingSchema';
-import { bepaalStandaardUitkomenEnSignaleren } from '../../engine/systemCardHelpers';
+import {
+  bepaalStandaardUitkomenEnSignaleren,
+  bepaalStandaardUitkomsten,
+} from '../../engine/systemCardHelpers';
 import {
   berekenSpeelplanTraceOverzicht,
   type SpeelplanTraceOverzicht,
@@ -489,6 +492,14 @@ export function GameTable({
   const leadsOW = useMemo(() => {
     return bepaalStandaardUitkomenEnSignaleren(sysOW);
   }, [sysOW]);
+
+  const uitkomstenNZ = useMemo(() => {
+    return bepaalStandaardUitkomsten(sysNZ);
+  }, [sysNZ]);
+
+  const uitkomstenOW = useMemo(() => {
+    return bepaalStandaardUitkomsten(sysOW);
+  }, [sysOW]);
   const volgendeSlagResolverRef = useRef<(() => void) | null>(null);
 
   const [preferences, setPreferences] = useState<PlayerPreferences>(() =>
@@ -528,18 +539,24 @@ export function GameTable({
   useEffect(() => {
     const activeSignalNZ = bepaalSignalSystemUitConfig(
       leadsNZ,
-      preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
+      preferences.signalSystem ?? 'STANDARD_HIGH_LOW',
+      uitkomstenNZ
     );
     const activeSignalOW = bepaalSignalSystemUitConfig(
       leadsOW,
-      preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
+      preferences.signalSystem ?? 'STANDARD_HIGH_LOW',
+      uitkomstenOW
     );
     setStoreSignalSystem(activeSignalNZ);
     robotsRef.current.north?.setSignalSystem(activeSignalNZ);
     robotsRef.current.south?.setSignalSystem(activeSignalNZ);
     robotsRef.current.east?.setSignalSystem(activeSignalOW);
     robotsRef.current.west?.setSignalSystem(activeSignalOW);
-  }, [leadsNZ, leadsOW, preferences.signalSystem]);
+    robotsRef.current.north?.setUitkomsten(uitkomstenNZ);
+    robotsRef.current.south?.setUitkomsten(uitkomstenNZ);
+    robotsRef.current.east?.setUitkomsten(uitkomstenOW);
+    robotsRef.current.west?.setUitkomsten(uitkomstenOW);
+  }, [leadsNZ, leadsOW, uitkomstenNZ, uitkomstenOW, preferences.signalSystem]);
 
   useEffect(() => {
     return userPreferencesStore.abonneer(() => {
@@ -556,11 +573,13 @@ export function GameTable({
     }
     const activeSignalNZ = bepaalSignalSystemUitConfig(
       leadsNZ,
-      newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW'
+      newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW',
+      uitkomstenNZ
     );
     const activeSignalOW = bepaalSignalSystemUitConfig(
       leadsOW,
-      newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW'
+      newPrefs.signalSystem ?? 'STANDARD_HIGH_LOW',
+      uitkomstenOW
     );
     setStoreSignalSystem(activeSignalNZ);
     robotsRef.current.north?.setSignalSystem(activeSignalNZ);
@@ -666,11 +685,13 @@ export function GameTable({
 
     const activeSignalNZ = bepaalSignalSystemUitConfig(
       leadsNZ,
-      preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW'
+      preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW',
+      uitkomstenNZ
     );
     const activeSignalOW = bepaalSignalSystemUitConfig(
       leadsOW,
-      preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW'
+      preferencesRef.current.signalSystem ?? 'STANDARD_HIGH_LOW',
+      uitkomstenOW
     );
 
     if (!engineResumeState) {
@@ -688,24 +709,28 @@ export function GameTable({
       thinkingDelayMs: 350,
       signalSystem: activeSignalNZ,
       uitkomenEnSignaleren: leadsNZ,
+      uitkomsten: uitkomstenNZ,
     });
     const botEast = new RobotSpeler('bot-e', 'Robot Oost', 'east', {
       hand: bronHandenVoorBots.east,
       thinkingDelayMs: 350,
       signalSystem: activeSignalOW,
       uitkomenEnSignaleren: leadsOW,
+      uitkomsten: uitkomstenOW,
     });
     const botSouth = new RobotSpeler('bot-s', 'Robot Zuid', 'south', {
       hand: bronHandenVoorBots.south,
       thinkingDelayMs: 350,
       signalSystem: activeSignalNZ,
       uitkomenEnSignaleren: leadsNZ,
+      uitkomsten: uitkomstenNZ,
     });
     const botWest = new RobotSpeler('bot-w', 'Robot West', 'west', {
       hand: bronHandenVoorBots.west,
       thinkingDelayMs: 350,
       signalSystem: activeSignalOW,
       uitkomenEnSignaleren: leadsOW,
+      uitkomsten: uitkomstenOW,
     });
     robotsRef.current = {
       north: botNorth,
@@ -1329,9 +1354,11 @@ export function GameTable({
         : undefined);
     const isActieveSpelerNZ = actieveSpeler === 'Noord' || actieveSpeler === 'Zuid';
     const actieveLeads = isActieveSpelerNZ ? leadsNZ : leadsOW;
+    const actieveUitkomsten = isActieveSpelerNZ ? uitkomstenNZ : uitkomstenOW;
     const actieveSignal = bepaalSignalSystemUitConfig(
       actieveLeads,
-      preferences.signalSystem ?? 'STANDARD_HIGH_LOW'
+      preferences.signalSystem ?? 'STANDARD_HIGH_LOW',
+      actieveUitkomsten
     );
     const gespeeldeSlagenVoorHint = voltooideSlagenRef.current.map((slag) => {
       const winnendeKaart =
@@ -1363,6 +1390,7 @@ export function GameTable({
       biedingen,
       signalSystem: actieveSignal,
       uitkomenEnSignaleren: actieveLeads,
+      uitkomsten: actieveUitkomsten,
       contract: veilingStatus.contractString,
       slagNummer: voltooideSlagenRef.current.length + 1,
     });
@@ -1381,6 +1409,8 @@ export function GameTable({
     preferences.signalSystem,
     leadsNZ,
     leadsOW,
+    uitkomstenNZ,
+    uitkomstenOW,
   ]);
 
   const fallbackBiedUndoSnapshot = useMemo(() => {

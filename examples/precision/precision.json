@@ -50,6 +50,17 @@
     "lavinthalBijAftroever": true,
     "smithEcho": true
   },
+  "uitkomsten": {
+    "saUitkomst": "vierde-van-boven",
+    "troefUitkomst": "eerste-derde-vijfde",
+    "vermijdOnderAasInTroef": true,
+    "drieKaartKleinUitkomst": "laagste",
+    "signaleren": {
+      "aanAf": "laag-aan",
+      "distributie": "laag-hoog-even"
+    },
+    "combinatieRegels": []
+  },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": false,
     "opening-1-montreal-4432": false,

@@ -22,6 +22,17 @@
     "lavinthalBijAftroever": false,
     "smithEcho": false
   },
+  "uitkomsten": {
+    "saUitkomst": "vierde-van-boven",
+    "troefUitkomst": "vierde-van-boven",
+    "vermijdOnderAasInTroef": true,
+    "drieKaartKleinUitkomst": "tweede-mud",
+    "signaleren": {
+      "aanAf": "hoog-aan",
+      "distributie": "hoog-laag-even"
+    },
+    "combinatieRegels": []
+  },
   "actieveFamilies": {
     "opening-1-vijfkaart-hoog": false,
     "opening-1-montreal-4432": false,

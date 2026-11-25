@@ -323,14 +323,306 @@ export function normaliseerUitkomenEnSignaleren(
 export type EngineSignalSystem = 'STANDARD_HIGH_LOW' | 'SCHIEDAMS_DISCARD';
 
 /**
+ * Sessie 228: Expliciete uitkomst- en tegenspeltabel (`uitkomsten` / `tegenspel`) per biedsysteem.
+ */
+export type SaUitkomstMethode = 'vierde-van-boven' | 'eerste-derde-vijfde';
+
+export type TroefUitkomstMethode = 'eerste-derde-vijfde' | 'vierde-van-boven';
+
+export type DrieKaartKleinUitkomst = 'laagste' | 'tweede-mud';
+
+export type UitkomstAanAfSignaal = 'hoog-aan' | 'laag-aan';
+
+export type UitkomstDistributieSignaal = 'hoog-laag-even' | 'laag-hoog-even';
+
+export interface UitkomstCombinatieRegel {
+  id: string;
+  patroon: string;
+  troefUitkomst: MeertaligeBiedTekst & { en: string; fr: string };
+  saUitkomst: MeertaligeBiedTekst & { en: string; fr: string };
+  toelichting?: MeertaligeBiedTekst & { en: string; fr: string };
+}
+
+export interface SysteemSignaleerAfspraken {
+  aanAf: UitkomstAanAfSignaal;
+  distributie: UitkomstDistributieSignaal;
+}
+
+export interface SysteemUitkomstenConfig {
+  saUitkomst: SaUitkomstMethode;
+  troefUitkomst: TroefUitkomstMethode;
+  vermijdOnderAasInTroef: boolean;
+  drieKaartKleinUitkomst?: DrieKaartKleinUitkomst;
+  combinatieRegels: UitkomstCombinatieRegel[];
+  signaleren: SysteemSignaleerAfspraken;
+}
+
+export const STANDAARD_UITKOMST_COMBINATIE_REGELS: UitkomstCombinatieRegel[] = [
+  {
+    id: 'ahx',
+    patroon: 'AHx / AHxx',
+    troefUitkomst: {
+      nl: 'A (Aas van AH)',
+      en: 'A (Ace from AK)',
+      fr: 'A (As de AR)',
+    },
+    saUitkomst: {
+      nl: 'H of 4e van boven',
+      en: 'K or 4th best',
+      fr: 'R ou 4e meilleure',
+    },
+    toelichting: {
+      nl: 'Tegen troef altijd Aas voor directe controle en signaal van partner',
+      en: 'Against trump always lead Ace to retain control and get partner attitude',
+      fr: "À l'atout toujours l'As pour garder le contrôle et recevoir le signal du partenaire",
+    },
+  },
+  {
+    id: 'axxx-ab85',
+    patroon: 'Axxx / AB85 / AVxx',
+    troefUitkomst: {
+      nl: 'Nooit onder Aas uitkomen (kies andere kleur of A)',
+      en: 'Never under Ace (choose another suit or A)',
+      fr: "Jamais sous l'As (choisir une autre couleur ou A)",
+    },
+    saUitkomst: {
+      nl: '4e van boven (alleen in langste ongeboden kleur of partners kleur)',
+      en: '4th best (only in longest unbid suit or partner suit)',
+      fr: '4e meilleure (seulement dans la longue non nommée ou couleur du partenaire)',
+    },
+    toelichting: {
+      nl: 'Geïsoleerd Aas zonder Heer: in troef strikt verboden om onder het Aas uit te komen',
+      en: 'Isolated Ace without King: strictly forbidden to underlead Ace in a trump contract',
+      fr: "As isolé sans Roi : strictement interdit de jouer sous l'As à l'atout",
+    },
+  },
+  {
+    id: 'hvbx',
+    patroon: 'HVBx / HV10x / HVx',
+    troefUitkomst: {
+      nl: 'H (top van serie)',
+      en: 'K (top of sequence)',
+      fr: 'R (tête de séquence)',
+    },
+    saUitkomst: {
+      nl: 'H (top van serie)',
+      en: 'K (top of sequence)',
+      fr: 'R (tête de séquence)',
+    },
+  },
+  {
+    id: 'vb10x',
+    patroon: 'VB10x / VB9x',
+    troefUitkomst: {
+      nl: 'V (top van serie)',
+      en: 'Q (top of sequence)',
+      fr: 'D (tête de séquence)',
+    },
+    saUitkomst: {
+      nl: 'V (top van serie)',
+      en: 'Q (top of sequence)',
+      fr: 'D (tête de séquence)',
+    },
+  },
+  {
+    id: 'b109x',
+    patroon: 'B109x / B108x',
+    troefUitkomst: {
+      nl: 'B (top van serie)',
+      en: 'J (top of sequence)',
+      fr: 'V (tête de séquence)',
+    },
+    saUitkomst: {
+      nl: 'B (top van serie)',
+      en: 'J (top of sequence)',
+      fr: 'V (tête de séquence)',
+    },
+  },
+  {
+    id: '1098x',
+    patroon: '1098x / 109x',
+    troefUitkomst: {
+      nl: '10 (top van serie)',
+      en: '10 (top of sequence)',
+      fr: '10 (tête de séquence)',
+    },
+    saUitkomst: {
+      nl: '10 (top van serie)',
+      en: '10 (top of sequence)',
+      fr: '10 (tête de séquence)',
+    },
+  },
+  {
+    id: 'xx',
+    patroon: 'xx (doubleton)',
+    troefUitkomst: {
+      nl: 'Hoogste (x boven x)',
+      en: 'Highest (top of doubleton)',
+      fr: 'Plus haute (tête de doubleton)',
+    },
+    saUitkomst: {
+      nl: 'Hoogste (x boven x)',
+      en: 'Highest (top of doubleton)',
+      fr: 'Plus haute (tête de doubleton)',
+    },
+  },
+  {
+    id: 'xxx',
+    patroon: 'xxx (3-kaart klein)',
+    troefUitkomst: {
+      nl: 'Laagste (1e/3e/5e) of 2e (MUD)',
+      en: 'Lowest (1st/3rd/5th) or 2nd (MUD)',
+      fr: 'Plus petite (1re/3e/5e) ou 2e (MUD)',
+    },
+    saUitkomst: {
+      nl: '2e van klein (of laagste)',
+      en: '2nd from small (or lowest)',
+      fr: '2e des petites (ou plus petite)',
+    },
+  },
+];
+
+export const STANDAARD_SYSTEEM_UITKOMSTEN: SysteemUitkomstenConfig = {
+  saUitkomst: 'vierde-van-boven',
+  troefUitkomst: 'eerste-derde-vijfde',
+  vermijdOnderAasInTroef: true,
+  drieKaartKleinUitkomst: 'laagste',
+  combinatieRegels: STANDAARD_UITKOMST_COMBINATIE_REGELS,
+  signaleren: {
+    aanAf: 'hoog-aan',
+    distributie: 'hoog-laag-even',
+  },
+};
+
+export function normaliseerSysteemUitkomsten(
+  config?: Partial<SysteemUitkomstenConfig> | null,
+  legacyConfig?: Partial<UitkomenEnSignalerenConfig> | null
+): SysteemUitkomstenConfig {
+  const legacyNorm = legacyConfig ? normaliseerUitkomenEnSignaleren(legacyConfig) : undefined;
+
+  const defaultSa: SaUitkomstMethode = 'vierde-van-boven';
+  const defaultTroef: TroefUitkomstMethode =
+    legacyNorm?.uitkomstKleurStijl === '4e-van-boven'
+      ? 'vierde-van-boven'
+      : 'eerste-derde-vijfde';
+  const defaultAanAf: UitkomstAanAfSignaal =
+    legacyNorm?.aanloopStijl === 'laag-aan' ||
+    legacyNorm?.aanloopStijl === 'schiedams' ||
+    legacyNorm?.afwerpStijl === 'laag-aan'
+      ? 'laag-aan'
+      : 'hoog-aan';
+  const defaultDistributie: UitkomstDistributieSignaal =
+    legacyNorm?.tellenStijl === 'laag-even' ? 'laag-hoog-even' : 'hoog-laag-even';
+  const defaultDrieKlein: DrieKaartKleinUitkomst =
+    legacyNorm?.uitkomstSAStijl === 'mud' ||
+    legacyNorm?.uitkomstSAStijl === 'kleintje-plaatje-2e-slecht'
+      ? 'tweede-mud'
+      : 'laagste';
+
+  const saUitkomst: SaUitkomstMethode =
+    config?.saUitkomst === 'eerste-derde-vijfde' || config?.saUitkomst === 'vierde-van-boven'
+      ? config.saUitkomst
+      : defaultSa;
+
+  const troefUitkomst: TroefUitkomstMethode =
+    config?.troefUitkomst === 'vierde-van-boven' || config?.troefUitkomst === 'eerste-derde-vijfde'
+      ? config.troefUitkomst
+      : defaultTroef;
+
+  const vermijdOnderAasInTroef =
+    config?.vermijdOnderAasInTroef !== undefined ? Boolean(config.vermijdOnderAasInTroef) : true;
+
+  const drieKaartKleinUitkomst: DrieKaartKleinUitkomst =
+    config?.drieKaartKleinUitkomst === 'tweede-mud' || config?.drieKaartKleinUitkomst === 'laagste'
+      ? config.drieKaartKleinUitkomst
+      : defaultDrieKlein;
+
+  const aanAf: UitkomstAanAfSignaal =
+    config?.signaleren?.aanAf === 'laag-aan' || config?.signaleren?.aanAf === 'hoog-aan'
+      ? config.signaleren.aanAf
+      : defaultAanAf;
+
+  const distributie: UitkomstDistributieSignaal =
+    config?.signaleren?.distributie === 'laag-hoog-even' ||
+    config?.signaleren?.distributie === 'hoog-laag-even'
+      ? config.signaleren.distributie
+      : defaultDistributie;
+
+  const combinatieRegels =
+    Array.isArray(config?.combinatieRegels) && config.combinatieRegels.length > 0
+      ? config.combinatieRegels.map((r, idx) => {
+          const fallbackRegel =
+            STANDAARD_UITKOMST_COMBINATIE_REGELS.find((s) => s.id === r.id) ??
+            STANDAARD_UITKOMST_COMBINATIE_REGELS[idx] ??
+            STANDAARD_UITKOMST_COMBINATIE_REGELS[0];
+          return {
+            id: r.id || fallbackRegel.id,
+            patroon: r.patroon || fallbackRegel.patroon,
+            troefUitkomst: {
+              nl: r.troefUitkomst?.nl || fallbackRegel.troefUitkomst.nl,
+              en: r.troefUitkomst?.en || fallbackRegel.troefUitkomst.en,
+              fr: r.troefUitkomst?.fr || fallbackRegel.troefUitkomst.fr,
+            },
+            saUitkomst: {
+              nl: r.saUitkomst?.nl || fallbackRegel.saUitkomst.nl,
+              en: r.saUitkomst?.en || fallbackRegel.saUitkomst.en,
+              fr: r.saUitkomst?.fr || fallbackRegel.saUitkomst.fr,
+            },
+            ...(r.toelichting || fallbackRegel.toelichting
+              ? {
+                  toelichting: {
+                    nl:
+                      r.toelichting?.nl ||
+                      fallbackRegel.toelichting?.nl ||
+                      fallbackRegel.troefUitkomst.nl,
+                    en:
+                      r.toelichting?.en ||
+                      fallbackRegel.toelichting?.en ||
+                      fallbackRegel.troefUitkomst.en,
+                    fr:
+                      r.toelichting?.fr ||
+                      fallbackRegel.toelichting?.fr ||
+                      fallbackRegel.troefUitkomst.fr,
+                  },
+                }
+              : {}),
+          };
+        })
+      : STANDAARD_UITKOMST_COMBINATIE_REGELS.map((r) => ({
+          ...r,
+          troefUitkomst: { ...r.troefUitkomst },
+          saUitkomst: { ...r.saUitkomst },
+          ...(r.toelichting ? { toelichting: { ...r.toelichting } } : {}),
+        }));
+
+  return {
+    saUitkomst,
+    troefUitkomst,
+    vermijdOnderAasInTroef,
+    drieKaartKleinUitkomst,
+    combinatieRegels,
+    signaleren: {
+      aanAf,
+      distributie,
+    },
+  };
+}
+
+/**
  * Bepaalt het 2-waardige motor/UI-seinsysteem op basis van een modulair
- * UitkomenEnSignalerenConfig-profiel. Als een systeemprofiel is meegegeven,
- * is de paarafspraak op de systeemkaart leidend boven een eventuele fallback.
+ * UitkomenEnSignalerenConfig-profiel of SysteemUitkomstenConfig.
  */
 export function bepaalSignalSystemUitConfig(
   config?: Partial<UitkomenEnSignalerenConfig> | null,
-  fallback: EngineSignalSystem = 'STANDARD_HIGH_LOW'
+  fallback: EngineSignalSystem = 'STANDARD_HIGH_LOW',
+  uitkomsten?: Partial<SysteemUitkomstenConfig> | null
 ): EngineSignalSystem {
+  if (uitkomsten?.signaleren?.aanAf === 'laag-aan') {
+    return 'SCHIEDAMS_DISCARD';
+  }
+  if (uitkomsten?.signaleren?.aanAf === 'hoog-aan') {
+    return 'STANDARD_HIGH_LOW';
+  }
   if (!config) return fallback;
   const n = normaliseerUitkomenEnSignaleren(config);
   if (
@@ -385,6 +677,8 @@ export interface BiedSysteem {
   customRegels?: BiedRegel[];
   customRules?: BiedRegel[];
   uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
+  uitkomsten?: SysteemUitkomstenConfig;
+  tegenspel?: SysteemUitkomstenConfig;
 }
 
 export type BiedSysteemProfiel = BiedSysteem;

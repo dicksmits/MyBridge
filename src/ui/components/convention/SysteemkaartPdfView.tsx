@@ -1,13 +1,18 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { Printer, X } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
-import { bouwSysteemkaartPdfData } from '../../../engine/systemCardHelpers';
+import {
+  bouwSysteemkaartPdfData,
+  type SysteemkaartPdfData,
+} from '../../../engine/systemCardHelpers';
 import type { BiedSysteemProfiel } from '../../../engine/biddingSchema';
+import { INGEBOUWDE_JSON_SYSTEMEN } from '../../../data/bidding';
 
 export type SysteemkaartPdfVariant = 'kort' | 'uitgebreid';
 
 export interface SysteemkaartPdfViewProps {
-  profiel: BiedSysteemProfiel;
+  profiel?: BiedSysteemProfiel;
+  data?: SysteemkaartPdfData;
   systeemNaamNZ?: string;
   systeemNaamOW?: string;
   initieleVariant?: SysteemkaartPdfVariant;
@@ -43,6 +48,7 @@ function renderTekstMetKleurSymbolen(tekst: string): ReactElement {
 
 export function SysteemkaartPdfView({
   profiel,
+  data,
   initieleVariant = 'uitgebreid',
   variant: gecontroleerdeVariant,
   onVariantWissel,
@@ -63,9 +69,10 @@ export function SysteemkaartPdfView({
     onVariantWissel?.(nieuw);
   };
 
-  const pdf = bouwSysteemkaartPdfData(profiel, {
-    taal,
-  });
+  const pdf = profiel
+    ? bouwSysteemkaartPdfData(profiel, { taal })
+    : (data ??
+      bouwSysteemkaartPdfData(INGEBOUWDE_JSON_SYSTEMEN[0], { taal }));
 
   return (
     <section
@@ -212,38 +219,40 @@ export function SysteemkaartPdfView({
                 </div>
 
                 {hoofdstuk.id === 'uitkomen-signaleren' ? (
-                  <dl className="space-y-1 text-[11px]">
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
-                      <dd className="font-medium text-slate-900 text-right">
-                        {pdf.uitkomenEnSignaleren.uitkomstTegenKleur}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenSA')}:</dt>
-                      <dd className="font-medium text-slate-900 text-right">
-                        {pdf.uitkomenEnSignaleren.uitkomstTegenSA}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-slate-600">{t('systeemkaart.aanloopSignaal')}:</dt>
-                      <dd className="font-medium text-slate-900 text-right">
-                        {pdf.uitkomenEnSignaleren.aanloopSignaal}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-slate-600">{t('systeemkaart.afwerpSignaal')}:</dt>
-                      <dd className="font-medium text-slate-900 text-right">
-                        {pdf.uitkomenEnSignaleren.afwerpSignaal}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-slate-600">{t('systeemkaart.tellenSignaal')}:</dt>
-                      <dd className="font-medium text-slate-900 text-right">
-                        {pdf.uitkomenEnSignaleren.tellenSignaal}
-                      </dd>
-                    </div>
-                  </dl>
+                  <div className="space-y-2 text-[11px]">
+                    <dl className="space-y-1">
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
+                        <dd className="font-medium text-slate-900 text-right">
+                          {pdf.uitkomenEnSignaleren.uitkomstTegenKleur}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenSA')}:</dt>
+                        <dd className="font-medium text-slate-900 text-right">
+                          {pdf.uitkomenEnSignaleren.uitkomstTegenSA}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-slate-600">{t('systeemkaart.aanloopSignaal')}:</dt>
+                        <dd className="font-medium text-slate-900 text-right">
+                          {pdf.uitkomenEnSignaleren.aanloopSignaal}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-slate-600">{t('systeemkaart.afwerpSignaal')}:</dt>
+                        <dd className="font-medium text-slate-900 text-right">
+                          {pdf.uitkomenEnSignaleren.afwerpSignaal}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-slate-600">{t('systeemkaart.tellenSignaal')}:</dt>
+                        <dd className="font-medium text-slate-900 text-right">
+                          {pdf.uitkomenEnSignaleren.tellenSignaal}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
                 ) : (
                   <ul className="space-y-1 text-[11px] text-slate-800">
                     {actieveFamilies.map((fam) => (
@@ -283,59 +292,160 @@ export function SysteemkaartPdfView({
               </div>
 
               {hoofdstuk.id === 'uitkomen-signaleren' ? (
-                <dl className="space-y-1.5 text-[11px]">
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
-                    <dd className="font-medium text-slate-900 text-right">
-                      {pdf.uitkomenEnSignaleren.uitkomstTegenKleur}
-                    </dd>
+                <div className="space-y-2.5 text-[11px]">
+                  <dl className="space-y-1.5">
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenKleur')}:</dt>
+                      <dd className="font-medium text-slate-900 text-right">
+                        {pdf.uitkomenEnSignaleren.uitkomstTegenKleur}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenSA')}:</dt>
+                      <dd className="font-medium text-slate-900 text-right">
+                        {pdf.uitkomenEnSignaleren.uitkomstTegenSA}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">
+                        {taal === 'en'
+                          ? 'NT Lead Method'
+                          : taal === 'fr'
+                            ? 'Méthode d’entame SA'
+                            : 'SA-uitkomstmethode'}
+                        :
+                      </dt>
+                      <dd className="font-semibold text-emerald-800 text-right">
+                        {pdf.uitkomsten.saUitkomst === 'eerste-derde-vijfde'
+                          ? taal === 'en'
+                            ? '1st / 3rd / 5th'
+                            : taal === 'fr'
+                              ? '1re / 3e / 5e'
+                              : '1e / 3e / 5e'
+                          : taal === 'en'
+                            ? '4th best'
+                            : taal === 'fr'
+                              ? '4e meilleure'
+                              : '4e van boven'}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">
+                        {taal === 'en'
+                          ? 'Trump Lead Method'
+                          : taal === 'fr'
+                            ? 'Méthode d’entame Atout'
+                            : 'Troef-uitkomstmethode'}
+                        :
+                      </dt>
+                      <dd className="font-semibold text-emerald-800 text-right">
+                        {pdf.uitkomsten.troefUitkomst === 'eerste-derde-vijfde'
+                          ? taal === 'en'
+                            ? '1st / 3rd / 5th'
+                            : taal === 'fr'
+                              ? '1re / 3e / 5e'
+                              : '1e / 3e / 5e'
+                          : taal === 'en'
+                            ? '4th best'
+                            : taal === 'fr'
+                              ? '4e meilleure'
+                              : '4e van boven'}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">{t('systeemkaart.aanloopSignaal')}:</dt>
+                      <dd className="font-medium text-slate-900 text-right">
+                        {pdf.uitkomenEnSignaleren.aanloopSignaal}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">{t('systeemkaart.afwerpSignaal')}:</dt>
+                      <dd className="font-medium text-slate-900 text-right">
+                        {pdf.uitkomenEnSignaleren.afwerpSignaal}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">{t('systeemkaart.tellenSignaal')}:</dt>
+                      <dd className="font-medium text-slate-900 text-right">
+                        {pdf.uitkomenEnSignaleren.tellenSignaal}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">{t('systeemkaart.pdfLavinthalBijIntroever')}:</dt>
+                      <dd className="font-medium text-slate-900 text-right">
+                        {pdf.uitkomenEnSignaleren.lavinthalBijAftroever
+                          ? t('algemeen.ja')
+                          : t('algemeen.nee')}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-600">{t('systeemkaart.pdfSmithEchoTegenSa')}:</dt>
+                      <dd className="font-medium text-slate-900 text-right">
+                        {pdf.uitkomenEnSignaleren.smithEcho
+                          ? t('algemeen.ja')
+                          : t('algemeen.nee')}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {/* Vaste Kaartcombinatie-tabel (SA & Troef) */}
+                  <div
+                    data-testid="systeemkaart-combinatie-tabel"
+                    className="border border-slate-200 rounded-md overflow-hidden"
+                  >
+                    <div className="bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+                      {taal === 'en'
+                        ? 'Opening Lead & Card Combination Table'
+                        : taal === 'fr'
+                          ? 'Tableau des entames et combinaisons de cartes'
+                          : 'Uitkomst- & Kaartcombinatietabel'}
+                    </div>
+                    <table className="w-full text-[10px] border-collapse">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 text-left">
+                          <th className="px-2 py-1 font-semibold">
+                            {taal === 'en'
+                              ? 'Combination'
+                              : taal === 'fr'
+                                ? 'Combinaison'
+                                : 'Combinatie'}
+                          </th>
+                          <th className="px-2 py-1 font-semibold">
+                            {taal === 'en' ? 'vs NT' : taal === 'fr' ? 'vs SA' : 'Tegen SA'}
+                          </th>
+                          <th className="px-2 py-1 font-semibold">
+                            {taal === 'en'
+                              ? 'vs Trump'
+                              : taal === 'fr'
+                                ? 'vs Atout'
+                                : 'Tegen Troef'}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {pdf.uitkomsten.combinatieRegels.map((regel) => (
+                          <tr key={regel.patroon} className="align-top">
+                            <td className="px-2 py-1 font-mono font-bold text-slate-900 whitespace-nowrap">
+                              {regel.patroon}
+                            </td>
+                            <td className="px-2 py-1 text-slate-700">
+                              {regel.saUitkomst[taal] ?? regel.saUitkomst.nl}
+                            </td>
+                            <td className="px-2 py-1 text-slate-700">
+                              {regel.troefUitkomst[taal] ?? regel.troefUitkomst.nl}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">{t('systeemkaart.uitkomstTegenSA')}:</dt>
-                    <dd className="font-medium text-slate-900 text-right">
-                      {pdf.uitkomenEnSignaleren.uitkomstTegenSA}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">{t('systeemkaart.aanloopSignaal')}:</dt>
-                    <dd className="font-medium text-slate-900 text-right">
-                      {pdf.uitkomenEnSignaleren.aanloopSignaal}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">{t('systeemkaart.afwerpSignaal')}:</dt>
-                    <dd className="font-medium text-slate-900 text-right">
-                      {pdf.uitkomenEnSignaleren.afwerpSignaal}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">{t('systeemkaart.tellenSignaal')}:</dt>
-                    <dd className="font-medium text-slate-900 text-right">
-                      {pdf.uitkomenEnSignaleren.tellenSignaal}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">{t('systeemkaart.pdfLavinthalBijIntroever')}:</dt>
-                    <dd className="font-medium text-slate-900 text-right">
-                      {pdf.uitkomenEnSignaleren.lavinthalBijAftroever
-                        ? t('algemeen.ja')
-                        : t('algemeen.nee')}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-slate-600">{t('systeemkaart.pdfSmithEchoTegenSa')}:</dt>
-                    <dd className="font-medium text-slate-900 text-right">
-                      {pdf.uitkomenEnSignaleren.smithEcho
-                        ? t('algemeen.ja')
-                        : t('algemeen.nee')}
-                    </dd>
-                  </div>
+
                   {pdf.uitkomenEnSignaleren.opmerkingen && (
                     <div className="pt-1 border-t border-slate-100 text-[10px] text-slate-600">
                       {pdf.uitkomenEnSignaleren.opmerkingen}
                     </div>
                   )}
-                </dl>
+                </div>
               ) : (
                 <div className="space-y-2">
                   {hoofdstuk.families.map((fam) => (
