@@ -355,5 +355,65 @@ Status: actief
 Bron: sessie 217
 Besluit: De veldgenerator in `clubChampionship.ts` selecteert uitsluitend kleurcontracten waarin de spelende lijn minimaal 7 troeven bezit (7-kaart fit zonder 6+-kaart kleur maximaal op 2-niveau; 3+-niveau vereist een 8+-kaart fit) en beperkt `4SA`/`5SA` strikt tot 29+ HCP (`3SA` vanaf 23 HCP of 20+ HCP met 6+-kaart kleur).
 Reden: voorkomt onrealistische 3-3 fits en onlogische `4SA`/`5SA`-contracten bij manchekracht (24–28 HCP).
+
+### PLAY-S232-1
+Status: actief
+Bron: sessie 232
+Besluit: Conform de Sessie 232-opdracht is `src/engine/` 100% ongewijzigd gelaten (Read-Only Nulmeting) en faalt `test/ddsAuditSuite.test.ts` niet op bekende heuristiek-afwijkingen van niet-geïndexeerde deals.
+Reden: biedt een objectieve, reproduceerbare nulmeting vóór het doorvoeren van solver-aanpassingen.
+
+### PLAY-S232-2
+Status: actief
+Bron: sessie 232
+Besluit: Advies voor vervolgsessie vastgelegd in `docs/decisions/play-ai-dds.md`: gebruik een single-threaded Bo Haglund WASM-build in een standaard Web Worker (werkt zonder COOP/COEP op iPad Safari, Android, PWA en `:8080`), aangevuld met een TT-reset per binary-search stap en som-invariantie-handhaving in de TS-fallback.
+Reden: elimineert de `crossOriginIsolated`-blokkade op mobiel/tablet en herstelt 100% exacte 20-cellen DDS-matrices zonder UI-freeze.
 <!-- END GENERATED DECISIONS -->
+
+---
+
+## DDS Audit & Nulmeting (Sessie 232)
+*(NL: N/O/Z/W & SA · EN: N/E/S/W & NT · FR: N/E/S/O & SA — Grondregel B16)*
+
+### 1. Inventarisatie van de Huidige DDS-architectuur (`src/engine/` & `src/`)
+
+1. **Bo Haglund C++ WebAssembly-module (`src/engine/wasm/ddsLoader.ts` + `public/wasm/dds.wasm`)**:
+   - Exporteert `dds_web_calc_table(pbn, outPtr)` voor de 20-cellen matrix (`5 soorten × 4 spelers`).
+   - Gecompileerd met Emscripten **pthreads** (`SharedArrayBuffer` + `Worker`). `isDdsEnvironmentSupported()` blokkeert WASM zodra `window.crossOriginIsolated !== true` (iframes zonder COOP/COEP, non-HTTPS LAN `:8080`, Node/Vitest) en schakelt over op TypeScript.
+2. **13-kaarts TypeScript Solver (`berekenDoubleDummySlagen` / `berekenDDSSync` in `src/engine/double-dummy.ts`)**:
+   - Voert bij 13 kaarten **geen** boomzoekactie uit, maar gebruikt: (a) `vindInCorpusMetRotatie` (`KNOWN_DDS_CORPUS`, 0°/90°/180°/270°), en (b) `berekenFallbackDoubleDummy` (HCP/troef-formule + `berekenLeiderAsymmetrie` + `berekenLeiderTopEnGevestigdeSlagenNT` + begrenzing via `berekenVerdedigersTopSlagenNT` / `berekenVerdedigersTopSlagenTroef`).
+3. **Exacte Partiële Eindspel-solver (`berekenExactePartieleDds` / `evalueerKaartenMetExacteDds` in `src/engine/exactPartialDds.ts`)**:
+   - Bitmask Alpha-Beta zoekboom (`Int32Array(16)`) met equivalence pruning, quick-tricks en 66-bit `BigInt` transpositietabel (`st.tt`, max `250.000` entries), actief bij `resterendeSlagen <= 9` (slagstatus) en `<= 8` (per-kaart badges & claims).
+4. **Aanroeppunten & Cross-platform risico's**:
+   - **Analyse / Kaartentafel (`BoardTable.tsx`, `analyseStore.ts`)**: roept synchroon `berekenDoubleDummySlagen`, `bepaalOptimaalContract`, `berekenAnalyseDdsSlagenStatus` en `evalueerSpeelbareKaartenMetDds` aan (gebruikt *nooit* async `berekenDDS` / WASM).
+   - **Speeltafel (`PlayTable.tsx`, `ddsStrategy.ts`, `planVanAanpak.ts`, `claimEngine.ts`)**: `PlayTable` en AI roepen async `berekenDDS` aan, PIMC en claims gebruiken `exactPartialDds` (`<= 8` kaarten) of `evalueerSpeelbareKaartenMetDds`.
+   - **Toernooien & PBN (`HandComposer.tsx`, `clubChampionship.ts`, `historicalTournament.ts`, `butlerScoring.ts`)**: synchroon via `berekenDoubleDummySlagen`.
+   - **Cross-platform (Desktop, iPad Safari, Android, PWA, `:8080`)**: Zonder COOP/COEP-headers of HTTPS op LAN is `SharedArrayBuffer` onbeschikbaar en draait elk platform op de synchrone TS-fallback op de main thread.
+
+### 2. Resultaten Nulmeting — 12 Gevarieerde Spellen (`test/ddsAuditSuite.test.ts`)
+
+| ID | Categorie / Spel | Focus | DDS | Waarheid | Delta | 20-Cel | Inv.Schending | Par (`None`) | Par (`All`) | Tijd (`ms`) | Pad |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
+| **D01** | Referentiespel Bord 2 (`SA` & `♣`) | `south:sans_atout` | **2** (`♣`:8) | **2** (`♣`:8) | **0** | 20/20 | 0 | `-460 (3NT E +2)` | `-660 (3NT E +2)` | `0.30` | Corpus |
+| **D02** | Grand Slam NZ (`13` slagen) | `north:sans_atout` | **13** | **13** | **0** | 20/20 | 0 | `+1520 (7NT N)` | `+2220 (7NT N)` | `0.23` | Corpus |
+| **D03** | 0-slagen verdeling NZ (`0` NZ / `13` OW) | `south:sans_atout` | **0** | **0** | **0** | 20/20 | 0 | `-1520 (7NT E)` | `-2220 (7NT E)` | `0.34` | Corpus |
+| **D04** | Snit slaagt (`♠H` Oost vóór `♠AVB10`) | `south:sans_atout` | **11** | **13** | **-2** | 0/20 | 2 | `+990 (6NT N)` | `+1440 (6NT N)` | `1.40` | Fallback |
+| **D05** | Snit faalt (`♠H` West achter `♠AVB10`) | `south:schoppen` | **11** | **12** | **-1** | 1/20 | 5 | `+460 (3NT N +2)` | `+660 (3NT N +2)` | `3.45` | Fallback |
+| **D06** | Geblokkeerde kleur zonder entree (`♠AH`/`♠VB10987`) | `south:sans_atout` | **13** | **11** | **+2** | 2/20 | 0 | `+1520 (7NT N)` | `+2220 (7NT N)` | `1.85` | Fallback |
+| **D07** | Troefpromotie verdediging (`♠Vxxx` achter `♠10852`) | `south:schoppen` | **9** | **10** | **-1** | 8/20 | 0 | `+140 (1S N +2)` | `+140 (1S N +2)` | `0.06` | Corpus |
+| **D08** | Symmetrisch `3SA` (`9` NZ / `4` OW) | `north:sans_atout` | **9** | **9** | **0** | 18/20 | 0 | `+400 (3NT N)` | `+600 (3NT N)` | `0.06` | Corpus |
+| **D09** | Leider-asymmetrie `SA` (Board 29: `N=10`, `Z=7`) | `north:sans_atout` | **10** | **10** | **0** | 20/20 | 0 | `+430 (3NT N +1)` | `+630 (3NT N +1)` | `0.21` | Corpus |
+| **D10** | Par & Offer (Board 16: `5♣` vs. `5♥X`) | `north:klaveren` | **11** | **11** | **0** | 20/20 | 0 | `+300 (5HX E -2)` | `+500 (5HX E -2)` | `0.15` | Corpus |
+| **D11** | Wederzijdse aftroef / Cross-ruff (`7♠` met 20 HCP) | `north:schoppen` | **11** | **13** | **-2** | 2/20 | 8 | `+300 (7CX E -2)` | `+500 (7CX E -2)` | `1.64` | Fallback |
+| **D12** | Uitkomst-cascade `SA` (Oost max `6` slagen) | `east:sans_atout` | **6** | **6** | **0** | 20/20 | 0 | `-130 (1D E +3)` | `-130 (1D E +3)` | `0.06` | Corpus |
+
+- **Totaal 12 deals:** `151/240` cellen exact (**62,9%**) in `9,76 ms` (`91,3%` op corpusdeals vs. `6,3%` op niet-corpus deals `D04/D05/D06/D11`, met 15 som-invariantieschendingen `N+O > 13` / `Z+W > 13`).
+- **8-kaarts eindspel-audit (`exactPartialDds.ts`):** Op een herhaalde snit (`♠AVB10` t.o. `♠9876` met `♠H432` vóór de vork) rapporteert `berekenExactePartieleDds` `7/8` i.p.v. `8/8` (`1285 nodes`, `4,4 ms`) doordat `losOpMetBinarySearch` (`r. 643`) de transpositietabel `st.tt` niet wist tussen binary-search iteraties met wisselende `alpha/beta`-vensters.
+
+### 3. Concreet Verbeteradvies voor Vervolgsessies
+
+1. **Single-Threaded Bo Haglund WASM in een standaard Web Worker:** Gebruik een single-threaded WASM-build (`-s USE_PTHREADS=0`) in een gewone `Worker` zonder `SharedArrayBuffer`/COOP/COEP, zodat iPad Safari, Android, PWA en `:8080` 100% exacte 20-cellen matrices berekenen en cachen buiten de UI-thread.
+2. **Fix TT-hergebruik in `exactPartialDds.ts`:** Roep `st.tt.clear()` aan per binary-search iteratie in `losOpMetBinarySearch` zodat herhaalde snitten in `<= 9` slagen exact `8/8` opleveren.
+3. **Versterk `berekenFallbackDoubleDummy`:** Voeg entree-controle voor geblokkeerde kleuren (`D06`), snit-detectie (`D04/D05`), cross-ruff telling (`D11`) en verdedigers-som-begrenzing (`Slagen(Uitkomer) <= 13 - Slagen(Leider)`) toe.
+
+
 
