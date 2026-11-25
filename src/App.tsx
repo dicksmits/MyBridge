@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, type ReactElement } from 'react';
 import { Header, type ActieveTab } from './ui/Header';
 import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
+import { AppShell } from './ui/components/AppShell';
 import { PbnModal } from './ui/components/PbnModal';
 import { ConventionManagerView } from './ui/components/ConventionManagerView';
 import { StartHub } from './ui/components/StartHub';
@@ -531,30 +532,60 @@ export default function App({
     opgeslagenTaal !== 'nl' ? opgeslagenTaal : haalActieveTaalOp()
   );
 
+  const isSpeeltafelActief =
+    (actieveTab === 'spelen' || actieveTab === 'speeltafel') && speelModus === 'tafel';
+  const terugDoel: 'competitie' | 'toernooi' | 'overzicht' =
+    activeClubBordContext !== null
+      ? 'competitie'
+      : activeTournamentBoard !== null
+        ? 'toernooi'
+        : 'overzicht';
+
   return (
     <I18nProvider initieleTaal={initieleAppTaal}>
       <I18nPreferencesSync />
-      <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-        <Header
+      <div
+        className={
+          isSpeeltafelActief
+            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-screen xl:overflow-visible bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
+            : 'min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
+        }
+      >
+        <AppShell
           actieveTab={actieveTab}
           onTabWissel={handleTabWissel}
+          isSpeeltafelActief={isSpeeltafelActief}
           onNieuwSpel={handleNieuwSpel}
           onOpenPbn={() => setIsPbnModalOpen(true)}
-        />
+        >
+          <div className="hidden xl:block">
+            <Header
+              actieveTab={actieveTab}
+              onTabWissel={handleTabWissel}
+              onNieuwSpel={handleNieuwSpel}
+              onOpenPbn={() => setIsPbnModalOpen(true)}
+            />
+          </div>
 
-        <PbnModal
-          isOpen={isPbnModalOpen}
-          onClose={() => setIsPbnModalOpen(false)}
-          huidigeSpelState={actueleSpelState}
-          onImporteerSpelState={handleImporteerSpelState}
-          onImporteerToernooi={handleImporteerToernooi}
-          onImporteerLoopschema={handleImporteerLoopschema}
-        />
+          <PbnModal
+            isOpen={isPbnModalOpen}
+            onClose={() => setIsPbnModalOpen(false)}
+            huidigeSpelState={actueleSpelState}
+            onImporteerSpelState={handleImporteerSpelState}
+            onImporteerToernooi={handleImporteerToernooi}
+            onImporteerLoopschema={handleImporteerLoopschema}
+          />
 
-        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-          {/* Pijler 1: Spelen (Start-Hub, Speeltafel of Toernooien) */}
-          {(actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') && (
-            <div>
+          <main
+            className={
+              isSpeeltafelActief
+                ? 'flex-1 min-h-0 w-full mx-auto p-1 sm:p-1.5 xl:max-w-7xl xl:p-8 flex flex-col overflow-hidden xl:overflow-visible'
+                : 'flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8'
+            }
+          >
+            {/* Pijler 1: Spelen (Start-Hub, Speeltafel of Toernooien) */}
+            {(actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') && (
+              <div className={isSpeeltafelActief ? 'flex-1 min-h-0 flex flex-col xl:block' : undefined}>
               {speelModus === 'hub' && (
                 <StartHub
                   onStartVrijSpel={() => {
@@ -590,8 +621,10 @@ export default function App({
               )}
 
               {speelModus === 'tafel' && (
-                <div className="space-y-4">
-                  <TopTerugBalk modus="tafel" onTerug={() => setSpeelModus('hub')} />
+                <div className={isSpeeltafelActief ? 'flex-1 min-h-0 flex flex-col xl:block xl:space-y-4' : 'space-y-4'}>
+                  <div className="hidden xl:block">
+                    <TopTerugBalk modus="tafel" onTerug={() => setSpeelModus('hub')} />
+                  </div>
 
                   <GameTable
                     key={refreshKey}
@@ -669,6 +702,8 @@ export default function App({
                         ? handleTerugNaarToernooi
                         : undefined
                     }
+                    terugDoel={terugDoel}
+                    onTerugNaarOverzicht={() => setSpeelModus('hub')}
                     onBoardNumberChange={(nieuwBord, nieuweDealer, nieuweVul) => {
                       setActueleSpelState((prev) => ({
                         ...prev,
@@ -752,11 +787,14 @@ export default function App({
             </div>
           )}
 
-          {/* Secundair: Over MyBridge & Credits */}
-          {actieveTab === 'over' && <OverMyBridgeView />}
-        </main>
+            {/* Secundair: Over MyBridge & Credits */}
+            {actieveTab === 'over' && <OverMyBridgeView />}
+          </main>
 
-        <AppFooterContent />
+          <div className="hidden xl:block mt-auto">
+            <AppFooterContent />
+          </div>
+        </AppShell>
       </div>
     </I18nProvider>
   );

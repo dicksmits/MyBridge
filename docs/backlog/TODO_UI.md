@@ -6,23 +6,24 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 | Datum      | Wens | Prio |
 | ---------- | ---- | :--: |
-| 2026-11-20 | speeltafel "verspringt" regelmatig doordatknoppen soms getoond worden en dan weer niet. Opschonen | 2 |
-| 2026-11-25 | IPAD Algemeen: De web/desktop versie zijn scrollable schermen met knoppen en tabs aan de bovenkant. Past niet tablet interface | 2 |
-| 2026-11-20 | Tekst Claim scherm naar normale taal | 3 |
-| 2026-11-21 | Kaarten groter op kaart- en analysetafel. Wel rekenng houden met tablets en smartphones. Wellicht een tweede compacter formaat voor kleinere schermen<br/> 	Kaarten op Speeltafel groter, wellicht net iets anders presenteren | 3 |
-| 2026-11-22 | De terugkeerknop op de speeltafel naar toernooioverzicht of conpetitie overzicht heeft als tekst: "Terug naa Toernooioverzicht". Dat moet worden : naar toernooioverzicht of competitie overzicht (of neutraalnaar ovezicht) | 3 |
-| 2026-11-25 | IPAD: speeltafel niet helemaal te zien. De header en bovenste rij knoppen moeten anders | 3 |
-| 2026-11-25 | IPAD:Claim knop is weg | 3 |
-| 2026-11-25 | IPAD Landscape: resultaatscherm speeltafel te groot | 3 |
-| 2026-11-25 | IPAD Landscape: biedscherm moet helemaal anders | 3 |
-| 2026-11-25 | IPAD Portrait: speeltafel noet helemaal te zoen. slagcounters over oost en west | 3 |
-| 2026-11-25 | IPAD Portrait: kaarten bij de speler handen te klein. Midden speeltafel te weids. | 3 |
+| 2026-11-21 | Kaarten groter op analysetafel. Wel rekening houden met tablets en smartphones (Speeltafel-kaarten afgerond in Sessie 230). | 3 |
 | 2026-11-22 | Competitie: de systeemkaart van de speler wordt niet overgenomen van zij /haar profiel, maar is ook willekeurig | 4 |
 
 ## Klaar ✅
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-11-25 | speeltafel "verspringt" regelmatig doordat knoppen soms getoond worden en dan weer niet. Opschonen (Sessie 230: vaste `100dvh` grid-indeling en zwevende overlays) |
+| 2026-11-25 | IPAD Algemeen: De web/desktop versie zijn scrollable schermen met knoppen en tabs aan de bovenkant (`AppShell` met slanke topbalk + vaste onderbalk op `< 1280px` in Sessie 230) |
+| 2026-11-25 | Tekst Claim scherm naar normale taal (NL/EN/FR in Sessie 230) |
+| 2026-11-25 | Kaarten op Speeltafel groter op tablet en smartphone via `berekenIdealeKaartBreedte` en `customDimensions` (Sessie 230) |
+| 2026-11-25 | De terugkeerknop op de speeltafel naar toernooioverzicht, competitieoverzicht of algemeen overzicht contextgevoelig gemaakt (Sessie 230) |
+| 2026-11-25 | IPAD: speeltafel niet helemaal te zien (`100dvh` fullscreen en slanke actiebalk in Sessie 230) |
+| 2026-11-25 | IPAD: Claim-knop is weg (altijd direct bereikbaar in compacte topbalk tijdens afspelen in Sessie 230) |
+| 2026-11-25 | IPAD Landscape: resultaatscherm speeltafel te groot (compacte laken-eindscore + `ResponsiveDrawer` voor volledige scorekaart in Sessie 230) |
+| 2026-11-25 | IPAD Landscape: biedscherm moet helemaal anders (compacte biedbox naast biedverloop i.p.v. gestapeld in Sessie 230) |
+| 2026-11-25 | IPAD Portrait: speeltafel niet helemaal te zien & slagentellers over Oost/West (hoek-badges zonder rand-overlap in Sessie 230) |
+| 2026-11-25 | IPAD Portrait: kaarten bij spelerhanden te klein & midden speeltafel te weids (grotere kaarten en compact middenveld in Sessie 230) |
 | 2026-11-25 | Kaarten op Speeltafel groter, wellicht net iets anders presenteren<br/>Samengevoegd met de algemene kaarten grote opmerking |
 | 2026-11-25 | Clubcompetitie naast toernooispelen.  Promotie/degradatie. Nog uit te werken met met ontwerp |
 | 2026-11-22 | RRS toernooipaginais nu te druk en te onoverzichtelijk. Opschonen |

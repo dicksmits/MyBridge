@@ -166,7 +166,7 @@ describe('Sessie 88 — Claim-Engine & DDS-Adjudicatie (WBF Law 68-71)', () => {
   });
 
   describe('4) UI Integratie: ClaimModal & Claim-knop op PlayTable', () => {
-    it('a) ClaimModal toont Law 68-71 referentie en de knop Dien Claim In', async () => {
+    it('a) ClaimModal toont automatische controle en de knop Claim indienen', async () => {
       const { renderToStaticMarkup } = await import('react-dom/server');
       const { ClaimModal } = await import('../src/ui/components/ClaimModal');
 
@@ -179,8 +179,9 @@ describe('Sessie 88 — Claim-Engine & DDS-Adjudicatie (WBF Law 68-71)', () => {
         />
       );
 
-      expect(html).toContain('Automatische DDS Wedstrijdleider Adjudicatie');
-      expect(html).toContain('Claim of Concedeer Slagen');
+      expect(html).toContain('Automatische controle');
+      expect(html).toContain('Slagen claimen');
+      expect(html).toContain('Claim indienen');
       expect(html).toContain('data-testid="dien-claim-in-btn"');
     });
 

@@ -62,18 +62,17 @@ describe('Sessie 97 — Dynamische Claim-Slider & Restrictie aan de Kaartentafel
       expect(html).toContain('max="4"');
       expect(html).toContain('data-testid="claim-slider"');
 
-      // Verifieer dynamische UI-tekst
-      expect(html).toContain('Hoeveel van de resterende 4 slagen claimt u?');
+      // Verifieer dynamische UI-tekst (Sessie 230 spreektaal zonder jargon)
+      expect(html).toContain('Hoeveel van de resterende 4 slagen claim je?');
       expect(html).toContain('4 van de 4');
       expect(html).toContain('4 (Alles)');
-      expect(html).toContain('0 (Concessie)');
+      expect(html).toContain('0 (Afstaan)');
 
-      // Verifieer bridge-jargonvereisten
-      expect(html).toContain('Kaartentafel');
-      expect(html).toContain('claimscherm');
-      expect(html).toContain('slider');
+      // Verifieer duidelijke contexttermen
+      expect(html).toContain('Speeltafel');
+      expect(html).toContain('Slagen claimen');
+      expect(html).toContain('Automatische controle');
       expect(html).toContain('resterende slagen');
-      expect(html).toContain('adjudicatie');
 
       // Verifieer symbolen: ♠, ♥, ♦, ♣, SA
       expect(html).toContain('♠');
@@ -94,7 +93,7 @@ describe('Sessie 97 — Dynamische Claim-Slider & Restrictie aan de Kaartentafel
       );
 
       expect(html).toContain('max="13"');
-      expect(html).toContain('Hoeveel van de resterende 13 slagen claimt u?');
+      expect(html).toContain('Hoeveel van de resterende 13 slagen claim je?');
       expect(html).toContain('13 van de 13');
       expect(html).toContain('13 (Alles)');
     });
@@ -110,7 +109,7 @@ describe('Sessie 97 — Dynamische Claim-Slider & Restrictie aan de Kaartentafel
       );
 
       expect(html).toContain('max="1"');
-      expect(html).toContain('Hoeveel van de resterende 1 slagen claimt u?');
+      expect(html).toContain('Hoeveel van de resterende 1 slagen claim je?');
       expect(html).toContain('1 van de 1');
       expect(html).toContain('1 (Alles)');
     });

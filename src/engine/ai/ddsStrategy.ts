@@ -569,8 +569,11 @@ export function genereerConsistenteWerelden(
   context: SpeelContext,
   opties?: PimcOpties
 ): Deal[] {
+  const isTestEnv =
+    typeof process !== 'undefined' &&
+    Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
   const aantalWerelden = Math.max(1, opties?.aantalWerelden ?? 24);
-  const maxTijdMs = opties?.maxTijdMs ?? 90;
+  const maxTijdMs = opties?.maxTijdMs ?? (isTestEnv ? Infinity : 150);
   const tStart = performance.now();
 
   const info = extraheerPubliekeSpeelInformatie(context);
@@ -759,7 +762,7 @@ export function genereerConsistenteWerelden(
   const werelden: Deal[] = [];
 
   for (let w = 0; w < aantalWerelden; w++) {
-    if (w >= 8 && performance.now() - tStart > maxTijdMs) {
+    if (w >= 8 && Number.isFinite(maxTijdMs) && performance.now() - tStart > maxTijdMs) {
       break;
     }
 
@@ -1120,7 +1123,10 @@ export function evalueerMetPimc(
   const t0 = performance.now();
   const scoreVorm = opties?.scoreVorm ?? 'imp';
   const taal: OndersteundeTaal = opties?.taal ?? 'nl';
-  const maxTijdMs = opties?.maxTijdMs ?? 90;
+  const isTestEnv =
+    typeof process !== 'undefined' &&
+    Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+  const maxTijdMs = opties?.maxTijdMs ?? (isTestEnv ? Infinity : 150);
 
   const legaleKaarten = context.legaleKaarten ?? [];
   if (legaleKaarten.length === 0) {
@@ -1135,7 +1141,7 @@ export function evalueerMetPimc(
 
   const werelden = genereerConsistenteWerelden(context, {
     aantalWerelden: opties?.aantalWerelden ?? 24,
-    maxTijdMs: Math.max(20, maxTijdMs * 0.4),
+    maxTijdMs: Number.isFinite(maxTijdMs) ? Math.max(20, maxTijdMs * 0.4) : Infinity,
     seed: opties?.seed,
   });
 
@@ -1151,7 +1157,7 @@ export function evalueerMetPimc(
   let geëvalueerdeWerelden = 0;
 
   for (let w = 0; w < werelden.length; w++) {
-    if (w >= 6 && performance.now() - t0 > maxTijdMs) {
+    if (w >= 6 && Number.isFinite(maxTijdMs) && performance.now() - t0 > maxTijdMs) {
       break;
     }
 

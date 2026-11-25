@@ -927,6 +927,12 @@ Status: actief
 Bron: sessie 229
 Besluit: `PimcEvaluatieResultaat.uitleg` levert direct `nl`, `en` en `fr` adviesteksten (met gelokaliseerde bridgetermen `SA`/`NT`) conform Grondregel B16.
 Reden: zorgt dat PIMC-hints en kaartuitleg direct meertalig zijn zonder extra vertaallaag.
+
+### UI-S230-1
+Status: actief
+Bron: sessie 230
+Besluit: Breakpoint `< 1280px` (`isMobielOfTablet`) ingevoerd voor `<AppShell>` en `100dvh` Speeltafel (`hidden xl:block`).
+Reden: sluit zowel tablets (iPad landscape `1024px`) als smartphones in op het compacte ontwerp terwijl desktop (`>= 1280px`) ongewijzigd blijft.
 <!-- END GENERATED DECISIONS -->
 
 

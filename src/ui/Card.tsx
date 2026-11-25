@@ -9,6 +9,7 @@ import { formatHonneur } from '../i18n/bridgeFormat';
 export interface CardProps {
   kaart: Kaart;
   size?: 'sm' | 'md' | 'lg';
+  customDimensions?: { widthPx: number; heightPx: number };
   onClick?: () => void;
   selected?: boolean;
   disabled?: boolean;
@@ -25,6 +26,7 @@ function normalizeTaal(optie?: TaalOptie): OndersteundeTaal | undefined {
 export function Card({
   kaart,
   size = 'md',
+  customDimensions,
   onClick,
   selected = false,
   disabled = false,
@@ -55,11 +57,15 @@ export function Card({
 
   const assetPath = getCardAssetPath(kaart, activeSet, assetLanguage);
 
-  const sizeClasses = {
-    sm: 'w-7 h-10 text-xs rounded mybridge-card-fluid-sm',
-    md: 'w-10 h-14 text-sm rounded-md mybridge-card-fluid-md',
-    lg: 'w-14 h-20 text-base rounded-lg mybridge-card-fluid-lg',
-  }[size];
+  const sizeClasses = customDimensions
+    ? customDimensions.widthPx >= 60
+      ? 'text-base rounded-lg'
+      : 'text-sm rounded-md'
+    : {
+        sm: 'w-7 h-10 text-xs rounded mybridge-card-fluid-sm',
+        md: 'w-10 h-14 text-sm rounded-md mybridge-card-fluid-md',
+        lg: 'w-14 h-20 text-base rounded-lg mybridge-card-fluid-lg',
+      }[size];
 
   const colorClass = isRood ? 'text-red-600' : 'text-slate-900';
 
@@ -69,7 +75,12 @@ export function Card({
       onClick={disabled ? undefined : onClick}
       disabled={disabled || !onClick}
       aria-label={kaartLabel}
-      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between bg-white border font-bold transition-all select-none shadow-xs overflow-hidden ${sizeClasses} ${colorClass} ${
+      style={
+        customDimensions
+          ? { width: `${customDimensions.widthPx}px`, height: `${customDimensions.heightPx}px` }
+          : undefined
+      }
+      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between bg-white border font-bold transition-all select-none shadow-xs overflow-hidden shrink-0 ${sizeClasses} ${colorClass} ${
         selected
           ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-1'
           : 'border-slate-300 hover:border-slate-400'

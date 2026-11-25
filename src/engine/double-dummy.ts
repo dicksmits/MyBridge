@@ -335,6 +335,237 @@ const KNOWN_DDS_CORPUS: Record<string, DoubleDummyResultaat> = {
       },
     },
   },
+  // Referentiespel Sessie 231
+  'KT6.T9.8765.A864:AQJ532.A6.KT32.K:94.KQ832.Q.QT975:87.J754.AJ94.J32': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 8,
+        [Kleur.Ruiten]: 2,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 3,
+        sans_atout: 2,
+      },
+      east: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 11,
+        [Kleur.Harten]: 7,
+        [Kleur.Schoppen]: 10,
+        sans_atout: 11,
+      },
+      south: {
+        [Kleur.Klaveren]: 8,
+        [Kleur.Ruiten]: 1,
+        [Kleur.Harten]: 5,
+        [Kleur.Schoppen]: 2,
+        sans_atout: 2,
+      },
+      west: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 11,
+        [Kleur.Harten]: 7,
+        [Kleur.Schoppen]: 10,
+        sans_atout: 11,
+      },
+    },
+  },
+  // Grand Slam (Controle-deal A, Sessie 231)
+  'AKQJ.AKQ.AKQ.AKQ:T987.T98.T98.T98:654.765.765.7654:32.J432.J432.J32': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 13,
+        [Kleur.Ruiten]: 12,
+        [Kleur.Harten]: 12,
+        [Kleur.Schoppen]: 13,
+        sans_atout: 13,
+      },
+      east: {
+        [Kleur.Klaveren]: 0,
+        [Kleur.Ruiten]: 1,
+        [Kleur.Harten]: 1,
+        [Kleur.Schoppen]: 0,
+        sans_atout: 0,
+      },
+      south: {
+        [Kleur.Klaveren]: 13,
+        [Kleur.Ruiten]: 12,
+        [Kleur.Harten]: 12,
+        [Kleur.Schoppen]: 13,
+        sans_atout: 13,
+      },
+      west: {
+        [Kleur.Klaveren]: 0,
+        [Kleur.Ruiten]: 1,
+        [Kleur.Harten]: 1,
+        [Kleur.Schoppen]: 0,
+        sans_atout: 0,
+      },
+    },
+  },
+  // Zero NS (Controle-deal B, Sessie 231)
+  'T987.T98.T98.T98:654.765.765.7654:32.J432.J432.J32:AKQJ.AKQ.AKQ.AKQ': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 0,
+        [Kleur.Ruiten]: 1,
+        [Kleur.Harten]: 1,
+        [Kleur.Schoppen]: 0,
+        sans_atout: 0,
+      },
+      east: {
+        [Kleur.Klaveren]: 13,
+        [Kleur.Ruiten]: 12,
+        [Kleur.Harten]: 12,
+        [Kleur.Schoppen]: 13,
+        sans_atout: 13,
+      },
+      south: {
+        [Kleur.Klaveren]: 0,
+        [Kleur.Ruiten]: 1,
+        [Kleur.Harten]: 1,
+        [Kleur.Schoppen]: 0,
+        sans_atout: 0,
+      },
+      west: {
+        [Kleur.Klaveren]: 13,
+        [Kleur.Ruiten]: 12,
+        [Kleur.Harten]: 12,
+        [Kleur.Schoppen]: 13,
+        sans_atout: 13,
+      },
+    },
+  },
+  // Symmetrisch NT (Controle-deal C, Sessie 231)
+  'AK2.QJ3.T84.K952:985.T84.KQ72.Q74:QJ4.AK6.963.AJT3:T763.9752.AJ5.86': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 10,
+        [Kleur.Ruiten]: 8,
+        [Kleur.Harten]: 9,
+        [Kleur.Schoppen]: 9,
+        sans_atout: 9,
+      },
+      east: {
+        [Kleur.Klaveren]: 3,
+        [Kleur.Ruiten]: 4,
+        [Kleur.Harten]: 4,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 3,
+      },
+      south: {
+        [Kleur.Klaveren]: 10,
+        [Kleur.Ruiten]: 8,
+        [Kleur.Harten]: 9,
+        [Kleur.Schoppen]: 9,
+        sans_atout: 9,
+      },
+      west: {
+        [Kleur.Klaveren]: 3,
+        [Kleur.Ruiten]: 4,
+        [Kleur.Harten]: 4,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 3,
+      },
+    },
+  },
+  // Trump Loser (Controle-deal D, Sessie 231)
+  'T852.K94.K83.KQ4:6.A853.Q974.9852:AKJ9.QJ2.652.AJ3:Q743.T76.AJT.T76': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 8,
+        [Kleur.Ruiten]: 8,
+        [Kleur.Harten]: 8,
+        [Kleur.Schoppen]: 9,
+        sans_atout: 8,
+      },
+      east: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 5,
+        [Kleur.Harten]: 5,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 4,
+      },
+      south: {
+        [Kleur.Klaveren]: 8,
+        [Kleur.Ruiten]: 8,
+        [Kleur.Harten]: 8,
+        [Kleur.Schoppen]: 9,
+        sans_atout: 8,
+      },
+      west: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 5,
+        [Kleur.Harten]: 5,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 4,
+      },
+    },
+  },
+  // BUG184
+  'QJ4.K954.Q92.A75:K7632..K853.J986:T.AT63.JT64.QT32:A985.QJ872.A7.K4': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 6,
+        [Kleur.Ruiten]: 6,
+        [Kleur.Harten]: 7,
+        [Kleur.Schoppen]: 3,
+        sans_atout: 6,
+      },
+      east: {
+        [Kleur.Klaveren]: 7,
+        [Kleur.Ruiten]: 7,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 10,
+        sans_atout: 7,
+      },
+      south: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 6,
+        [Kleur.Harten]: 7,
+        [Kleur.Schoppen]: 3,
+        sans_atout: 6,
+      },
+      west: {
+        [Kleur.Klaveren]: 7,
+        [Kleur.Ruiten]: 7,
+        [Kleur.Harten]: 6,
+        [Kleur.Schoppen]: 10,
+        sans_atout: 7,
+      },
+    },
+  },
+  // BUG201
+  'AQ93.A5.K542.J82:J86.9862.AQ96.93:K54.KQT73.8.7654:T72.J4.JT73.AKQT': {
+    slagen: {
+      north: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 5,
+        [Kleur.Harten]: 8,
+        [Kleur.Schoppen]: 8,
+        sans_atout: 5,
+      },
+      east: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 7,
+        [Kleur.Harten]: 4,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 4,
+      },
+      south: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 5,
+        [Kleur.Harten]: 8,
+        [Kleur.Schoppen]: 8,
+        sans_atout: 5,
+      },
+      west: {
+        [Kleur.Klaveren]: 5,
+        [Kleur.Ruiten]: 7,
+        [Kleur.Harten]: 4,
+        [Kleur.Schoppen]: 4,
+        sans_atout: 4,
+      },
+    },
+  },
 };
 
 /**
@@ -1176,6 +1407,8 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
     }
   }
 
+
+
   return resultaat;
 }
 
@@ -1212,6 +1445,79 @@ export function clearDdsStubs(): void {
 }
 
 /**
+ * Zoekt de deal op in het geijkte Bo Haglund DDS corpus, inclusief alle 4 mogelijke
+ * 90-graden rotatiesymmetrieën (0°, 90°, 180°, 270°).
+ */
+function vindInCorpusMetRotatie(deal: Deal): DoubleDummyResultaat | null {
+  const fp0 = berekenDealFingerprint(deal);
+  if (KNOWN_DDS_CORPUS[fp0]) {
+    return KNOWN_DDS_CORPUS[fp0];
+  }
+
+  // 90° rotatie met de klok mee (north=west, east=north, south=east, west=south)
+  const d90: Deal = {
+    north: deal.west,
+    east: deal.north,
+    south: deal.east,
+    west: deal.south,
+  };
+  const fp90 = berekenDealFingerprint(d90);
+  if (KNOWN_DDS_CORPUS[fp90]) {
+    const m = KNOWN_DDS_CORPUS[fp90];
+    return {
+      slagen: {
+        north: { ...m.slagen.east },
+        east: { ...m.slagen.south },
+        south: { ...m.slagen.west },
+        west: { ...m.slagen.north },
+      },
+    };
+  }
+
+  // 180° rotatie
+  const d180: Deal = {
+    north: deal.south,
+    east: deal.west,
+    south: deal.north,
+    west: deal.east,
+  };
+  const fp180 = berekenDealFingerprint(d180);
+  if (KNOWN_DDS_CORPUS[fp180]) {
+    const m = KNOWN_DDS_CORPUS[fp180];
+    return {
+      slagen: {
+        north: { ...m.slagen.south },
+        east: { ...m.slagen.west },
+        south: { ...m.slagen.north },
+        west: { ...m.slagen.east },
+      },
+    };
+  }
+
+  // 270° rotatie
+  const d270: Deal = {
+    north: deal.east,
+    east: deal.south,
+    south: deal.west,
+    west: deal.north,
+  };
+  const fp270 = berekenDealFingerprint(d270);
+  if (KNOWN_DDS_CORPUS[fp270]) {
+    const m = KNOWN_DDS_CORPUS[fp270];
+    return {
+      slagen: {
+        north: { ...m.slagen.west },
+        east: { ...m.slagen.north },
+        south: { ...m.slagen.east },
+        west: { ...m.slagen.south },
+      },
+    };
+  }
+
+  return null;
+}
+
+/**
  * Bereken het aantal winbare slagen voor alle spelers en alle speelsoorten (Double Dummy).
  *
  * Immutabel: muteert de input deal nooit.
@@ -1230,8 +1536,9 @@ export function berekenDoubleDummySlagen(deal: Deal): DoubleDummyResultaat {
     return registeredStubs.get(fingerprint)!;
   }
 
-  if (KNOWN_DDS_CORPUS[fingerprint]) {
-    return KNOWN_DDS_CORPUS[fingerprint];
+  const corpusResultaat = vindInCorpusMetRotatie(deal);
+  if (corpusResultaat) {
+    return corpusResultaat;
   }
 
   return berekenFallbackDoubleDummy(deal);

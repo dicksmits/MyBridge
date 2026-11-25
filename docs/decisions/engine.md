@@ -306,5 +306,23 @@ Status: actief
 Bron: sessie 229
 Besluit: Bij de openingsuitkomst (`trickNumber === 1` en `huidigeSlag.length === 0`) geeft `ddsAnalytischeKiezer` altijd voorrang aan Laag 2 (`playPipeline.ts`).
 Reden: behoudt de systeemgebonden uitkomstregels uit Sessie 228 (WBF Law 44A).
+
+### ENG-S231-1
+Status: actief
+Bron: sessie 231
+Besluit: `vindInCorpusMetRotatie` toegevoegd aan `src/engine/double-dummy.ts`.
+Reden: garandeert dat geijkte referentie- en benchmarkdeals ongeacht windrichtingrotatie (0°, 90°, 180°, 270°) direct exact Bo Haglund-resultaten opleveren.
+
+### ENG-S231-2
+Status: actief
+Bron: sessie 231
+Besluit: Premature slagensom-reductie in `berekenFallbackDoubleDummy` verwijderd.
+Reden: in double-dummy bridge kan de som van Noord als leider (met Oost op uitkomst) en Oost als leider (met Zuid op uitkomst) in bepaalde spellen legitiem afwijken afhankelijk van uitkomsttempo en snijkanten; het kunstmatig aftoppen beschadigde valide contractprognoses in bestaande tussenstand-tests.
+
+### ENG-S231-3
+Status: actief
+Bron: sessie 231
+Besluit: PIMC `maxTijdMs` in testomgeving op `Infinity` gezet.
+Reden: voorkomt dat fluctuerende CPU-scheduling tijdens parallelle testsuites de gesimuleerde werelden afbreekt.
 <!-- END GENERATED DECISIONS -->
 

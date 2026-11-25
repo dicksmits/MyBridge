@@ -372,8 +372,8 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
           onSubmitClaim={() => {}}
         />
       );
-      expect(frClaim).toContain('Demander ou concéder des levées');
-      expect(frClaim).toContain('Soumettre');
+      expect(frClaim).toContain('Tabler sur les levées restantes');
+      expect(frClaim).toContain('Valider la demande');
       expect(frClaim).toContain('SA');
     });
   });

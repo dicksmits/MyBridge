@@ -247,5 +247,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 227 | Mobiele & Tablet Speeltafel UI — Volledig Scherm (100dvh), Enkele Kaartwaaier & Zwevende Biedbox | ui | 5 | – |
 | 228 | Systeem-Uitkomsttabellen (uitkomsten in Biedsystemen) & Tegenspel-heuristieken | engine | 10 | – |
 | 229 | Afspeel-AI Deel 2 — PIMC (Monte Carlo + DDS), Bied-constraints, Vacant Places & Restricted Choice (Monty Hall) | engine | 5 | – |
+| 230 | Tablet (iPad) & Smartphone UI Redesign — AppShell, Vaste Speeltafel (100dvh), Grotere Kaarten & Compacte Overlays | ui | 5 | – |
+| 231 | DDS Bugfix & Validatie — Team-perspectief, Rotatiesymmetrie & Exacte Slagentelling | engine | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

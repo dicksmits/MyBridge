@@ -32,6 +32,7 @@ export interface BiddingBoxProps {
   tegenstandersSysteemNaam?: string;
   eigenSysteemNaam?: string;
   isCompactLandscape?: boolean;
+  isLandscapeLayout?: boolean;
   isFloatingLaken?: boolean;
   initialSelectedOpponentBidIndex?: number | null;
 }
@@ -83,10 +84,12 @@ export function BiddingBox({
   tegenstandersSysteemNaam,
   eigenSysteemNaam,
   isCompactLandscape = false,
+  isLandscapeLayout,
   isFloatingLaken = false,
   initialSelectedOpponentBidIndex = null,
 }: BiddingBoxProps): ReactElement {
   const { t, taal } = useTranslation();
+  const isLandscapeFloating = isFloatingLaken && (isLandscapeLayout ?? isCompactLandscape);
   const [weergaveModus, setWeergaveModus] = useState<'standaard' | 'compact'>(
     initialWeergave ?? (isCompactLandscape || isFloatingLaken ? 'compact' : 'standaard')
   );
@@ -302,32 +305,37 @@ export function BiddingBox({
   return (
     <div
       data-testid="bidding-box-compact"
+      data-floating-landscape={isLandscapeFloating ? 'true' : undefined}
       className={
-        isFloatingLaken
-          ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-md mx-auto'
-          : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs'
+        isLandscapeFloating
+          ? 'grid grid-cols-1 sm:grid-cols-[minmax(190px,0.9fr)_minmax(0,1.15fr)] gap-2.5 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-2.5 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-2xl mx-auto'
+          : isFloatingLaken
+            ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-md mx-auto'
+            : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs'
       }
     >
-      {/* In zwevende laken-modus: compacte 4-koloms veilinghistorie BOVEN de biedknoppen */}
+      {/* In zwevende laken-modus: compacte 4-koloms veilinghistorie BOVEN (portrait) of NAAST (landscape) de biedknoppen */}
       {isFloatingLaken && (
-        <div className="space-y-1.5">
-          <BiddingHistory
-            biedingen={huidigeBiedingHistorie}
-            gever={gever}
-            aanDeBeurt={aanDeBeurt}
-            isCompact={true}
-            handen={handen}
-            deal={deal}
-            inlineSelectionMode={true}
-            selectedBidIndex={geselecteerdTegenstanderBodIdx}
-            onSelectBod={handleSelectBodMetPopover}
-            onInspectBod={onInspectBod}
-            mensPositie={mensPositie}
-            isSpelVoltooid={isSpelVoltooid}
-            isAnalyseTafel={isAnalyseTafel}
-            tegenstandersSysteemNaam={tegenstandersSysteemNaam}
-            eigenSysteemNaam={eigenSysteemNaam}
-          />
+        <div className="space-y-1.5 min-w-0">
+          <div className={isLandscapeFloating ? 'max-h-[128px] overflow-y-auto' : undefined}>
+            <BiddingHistory
+              biedingen={huidigeBiedingHistorie}
+              gever={gever}
+              aanDeBeurt={aanDeBeurt}
+              isCompact={true}
+              handen={handen}
+              deal={deal}
+              inlineSelectionMode={true}
+              selectedBidIndex={geselecteerdTegenstanderBodIdx}
+              onSelectBod={handleSelectBodMetPopover}
+              onInspectBod={onInspectBod}
+              mensPositie={mensPositie}
+              isSpelVoltooid={isSpelVoltooid}
+              isAnalyseTafel={isAnalyseTafel}
+              tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+              eigenSysteemNaam={eigenSysteemNaam}
+            />
+          </div>
 
           {actieveTegenstanderPopover && (
             <div

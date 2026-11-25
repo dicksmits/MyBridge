@@ -114,13 +114,38 @@ export function bepaalViewportProfiel(width: number, height: number): ViewportPr
   if (!isLandscape && width < 640) {
     return 'smartphone-portrait';
   }
-  if (!isLandscape && width <= 1024) {
+  if (!isLandscape && width < 1280) {
     return 'tablet-portrait';
   }
-  if (isLandscape && width <= 1280 && height <= 900) {
+  if (isLandscape && width < 1280) {
     return 'tablet-landscape';
   }
   return 'desktop';
+}
+
+/**
+ * Berekent de ideale kaartbreedte (in px) voor de enkele horizontale kaartwaaier
+ * op tablet (< 1280px) en smartphone, zodat kaarten op iPad en moderne telefoons
+ * aanzienlijk groter zijn terwijl ze in 100dvh passen.
+ */
+export function berekenIdealeKaartBreedte(
+  containerBreedtePx: number,
+  isCompactLandscape = false,
+  viewportHoogtePx?: number
+): number {
+  const breedte = Math.max(320, Math.round(containerBreedtePx));
+  const hoogte = Math.max(320, Math.round(viewportHoogtePx ?? (isCompactLandscape ? 412 : 900)));
+
+  if (isCompactLandscape || hoogte <= 540) {
+    return clampGetal(Math.round(hoogte * 0.095), 34, 42);
+  }
+  if (breedte >= 950) {
+    return clampGetal(Math.round(Math.min(breedte * 0.065, hoogte * 0.084)), 60, 68);
+  }
+  if (breedte >= 640) {
+    return clampGetal(Math.round(breedte * 0.09), 62, 74);
+  }
+  return clampGetal(Math.round(breedte * 0.132), 48, 58);
 }
 
 /**
@@ -186,7 +211,7 @@ export function berekenResponsiveSpeeltafelLayout(
   const veiligeHoogte = Math.max(320, Math.round(height));
   const profiel = bepaalViewportProfiel(veiligeBreedte, veiligeHoogte);
   const isCompactLandscape = veiligeHoogte <= 540 && veiligeBreedte > veiligeHoogte;
-  const isMobielOfTablet = veiligeBreedte <= 1024 || isCompactLandscape;
+  const isMobielOfTablet = veiligeBreedte < 1280 || isCompactLandscape;
   const singleRowCardFan = isMobielOfTablet;
 
   const rawScale =
@@ -214,7 +239,10 @@ export function berekenResponsiveSpeeltafelLayout(
   const padX = isCompactLandscape ? 8 : isMobielOfTablet ? 10 : 16;
   const padY = isCompactLandscape ? 4 : isMobielOfTablet ? 6 : 12;
 
-  const basisKaartBreedte = profiel === 'desktop' ? 56 : clampGetal(Math.round(48 * uiScale), 34, 52);
+  const basisKaartBreedte =
+    profiel === 'desktop'
+      ? 56
+      : berekenIdealeKaartBreedte(veiligeBreedte, isCompactLandscape, veiligeHoogte);
   const waaier13 = berekenEnkeleRijKaartWaaier(
     veiligeBreedte - padX * 2,
     13,

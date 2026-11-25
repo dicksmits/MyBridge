@@ -213,5 +213,17 @@ Status: actief
 Bron: sessie 215
 Besluit: In het nieuw toegevoegde testbestand `test/sessie215EngineCatalogI18n.test.tsx` (Grondregel B6) zijn het Franse leenwoord `honneurs` uit `DUTCH_LEAK_WORDS_REGEX` verwijderd en 4 internationaal Engelse conventienamen (`RKCB 1430`, `Support Double & Support Redouble`, `Michaels Cuebid`, `Bergen Raises`) vrijgesteld van de strikte ongelijkheidscheck `item.name !== nlItem.name`.
 Reden: `honneurs` is regulier Frans bridgevocabulaire en deze 4 conventienamen zijn in NL al Engelstalig.
+
+### PRC-S230-1
+Status: actief
+Bron: sessie 230
+Besluit: `playwright` (`^1.65.1`) toegevoegd als devDependency (Grondregel B3).
+Reden: maakt reproduceerbare headless Chromium-viewportmetingen (`scrollHeight <= innerHeight`, Y-drift en zichtbaarheid) op iPad en telefoon geautomatiseerd toetsbaar.
+
+### PRC-S230-2
+Status: actief
+Bron: sessie 230
+Besluit: Bestaande `ClaimModal`-tekstasserties in `test/claim-slider.test.tsx`, `test/claim-engine.test.tsx` en `test/sessie207SpeeltafelBiddingBox.test.tsx` apart aangepast (Grondregel B6).
+Reden: de oude WBF/vakjargon-teksten zijn volgens Sessie 230 vervangen door natuurlijke taal in `NL`, `EN` en `FR`.
 <!-- END GENERATED DECISIONS -->
 
