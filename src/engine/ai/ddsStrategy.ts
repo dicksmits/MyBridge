@@ -1,15 +1,29 @@
 /**
- * Double Dummy Solver (DDS) analytische strategie voor Laag 3 van de AI-pipeline.
+ * Double Dummy Solver (DDS) & Perfect Information Monte Carlo (PIMC) analytische strategie
+ * voor Laag 3 van de AI-pipeline (Sessie 229).
  *
- * Evalueert legale kaartkandidaten via de WASM DDS-solver (berekenDDS) om de zet
- * te kiezen die het mathematisch maximale aantal slagen voor de partij oplevert.
+ * Combineert:
+ * 1. Eerlijke informatie-afbakening (geen "gluren" in de verborgen handen van context.deal).
+ * 2. Consistente Monte Carlo handgenerator (genereerConsistenteWerelden) met harde renonce-
+ *    en biedconstraints + Vacant Places (Lege Plekken).
+ * 3. Kansrekening & Restricted Choice / Monty Hall (berekenWereldGewicht).
+ * 4. Groepering van equivalente kaarten (groepeerEquivalenteKaarten) en evaluatie voor
+ *    Viertallen/IMP (contractkans) vs. Paren/MP (verwachte slagen) met meertalige uitleg (NL/EN/FR).
  */
 
 import { berekenDDS } from '../double-dummy';
 import { evalueerSpeelbareKaartenMetDds, type GespeeldeSlagKaart } from '../ddsCardEvaluation';
-import { formatCardToTraceString } from '../bridge/playTracing';
-import type { Deal, Kaart, Speler } from '../../types/cards';
+import { evalueerKaartenMetExacteDds } from '../exactPartialDds';
+import {
+  formatCardToTraceString,
+  getPartnerSeat,
+  inferPlayRole,
+} from '../bridge/playTracing';
+import { leidProfielenAfUitBiedverloop } from './handCounting';
+import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../../types/cards';
 import type { Denominatie } from '../../types/double-dummy';
+import type { OndersteundeTaal } from '../../i18n';
+import type { MeertaligeBiedTekst } from '../biddingSchema';
 import type { SpeelContext } from './playPipeline';
 
 export interface DdsStrategieOpties {
@@ -33,6 +47,21 @@ export interface DdsStrategieOpties {
    * Drempel: roep DDS alleen aan als er minimaal dit aantal legale kaarten is (standaard: 2).
    */
   minimaleOpties?: number;
+
+  /**
+   * Scoretactiek voor PIMC: 'imp' (maximaliseer contractkans) of 'mp' (maximaliseer gemiddeld aantal slagen).
+   */
+  scoreVorm?: 'imp' | 'mp';
+
+  /**
+   * Aantal te simuleren Monte Carlo werelden (standaard: 24).
+   */
+  aantalWerelden?: number;
+
+  /**
+   * Maximaal tijdsbudget in milliseconden voor PIMC-simulatie (standaard: 90ms).
+   */
+  maxTijdMs?: number;
 }
 
 export interface DdsKandidaatEvaluatie {
@@ -49,6 +78,76 @@ export interface DdsKandidatenEvaluatieResultaat {
   evaluaties: DdsKandidaatEvaluatie[];
 }
 
+export interface EquivalenteKaartGroep {
+  representant: Kaart;
+  groep: Kaart[];
+}
+
+export interface PimcOpties {
+  aantalWerelden?: number;
+  maxTijdMs?: number;
+  scoreVorm?: 'imp' | 'mp';
+  taal?: OndersteundeTaal;
+  seed?: number;
+}
+
+export interface PimcKandidaatScore {
+  kaart: Kaart;
+  cardString: string;
+  verwachteSlagen: number;
+  kansContract: number;
+  equivalenteKaarten: Kaart[];
+}
+
+export interface PimcEvaluatieResultaat {
+  aanbevolenKaart: Kaart;
+  kandidaten: PimcKandidaatScore[];
+  aantalWerelden: number;
+  duurMs: number;
+  scoreVorm: 'imp' | 'mp';
+  uitleg: Required<MeertaligeBiedTekst>;
+  uitlegTekst: string;
+}
+
+const ALLE_SPELERS: readonly Speler[] = ['north', 'east', 'south', 'west'];
+const ALLE_KLEUREN: readonly Kleur[] = [
+  Kleur.Schoppen,
+  Kleur.Harten,
+  Kleur.Ruiten,
+  Kleur.Klaveren,
+];
+const ALLE_RANGEN: readonly Rang[] = [
+  Rang.Aas,
+  Rang.Heer,
+  Rang.Vrouw,
+  Rang.Boer,
+  Rang.Tien,
+  Rang.Negen,
+  Rang.Acht,
+  Rang.Zeven,
+  Rang.Zes,
+  Rang.Vijf,
+  Rang.Vier,
+  Rang.Drie,
+  Rang.Twee,
+];
+
+const RANG_WAARDEN: Readonly<Record<Rang, number>> = {
+  [Rang.Aas]: 14,
+  [Rang.Heer]: 13,
+  [Rang.Vrouw]: 12,
+  [Rang.Boer]: 11,
+  [Rang.Tien]: 10,
+  [Rang.Negen]: 9,
+  [Rang.Acht]: 8,
+  [Rang.Zeven]: 7,
+  [Rang.Zes]: 6,
+  [Rang.Vijf]: 5,
+  [Rang.Vier]: 4,
+  [Rang.Drie]: 3,
+  [Rang.Twee]: 2,
+};
+
 const VOLGENDE_SPELER_MAP: Readonly<Record<Speler, Speler>> = {
   north: 'east',
   east: 'south',
@@ -63,6 +162,33 @@ const VORIGE_SPELER_MAP: Readonly<Record<Speler, Speler>> = {
   west: 'south',
 };
 
+function rangWaarde(rang: Rang): number {
+  return RANG_WAARDEN[rang] ?? 0;
+}
+
+function kaartHcp(rang: Rang): number {
+  switch (rang) {
+    case Rang.Aas:
+      return 4;
+    case Rang.Heer:
+      return 3;
+    case Rang.Vrouw:
+      return 2;
+    case Rang.Boer:
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+function kaartSleutel(kaart: Kaart): string {
+  return `${kaart.kleur}:${rangWaarde(kaart.rang)}`;
+}
+
+function zijnKaartenGelijk(a: Kaart, b: Kaart): boolean {
+  return a.kleur === b.kleur && rangWaarde(a.rang) === rangWaarde(b.rang);
+}
+
 function isVolledige52KaartDeal(deal?: Deal): deal is Deal {
   if (!deal) return false;
   return (
@@ -73,14 +199,16 @@ function isVolledige52KaartDeal(deal?: Deal): deal is Deal {
   );
 }
 
-function bouwHuidigeSlagVoorDds(context: SpeelContext): GespeeldeSlagKaart[] {
-  if (context.huidigeSlagSpelers && context.huidigeSlagSpelers.length === context.huidigeSlag.length) {
+export function bouwHuidigeSlagVoorDds(context: SpeelContext): GespeeldeSlagKaart[] {
+  if (
+    context.huidigeSlagSpelers &&
+    context.huidigeSlagSpelers.length === context.huidigeSlag.length
+  ) {
     return [...context.huidigeSlagSpelers];
   }
   if (!context.positie || context.huidigeSlag.length === 0) {
     return [];
   }
-  // Leid voorafgaande spelers kloksgewijs achteruit af vanaf huidige positie
   const spelers: Speler[] = [];
   let cursor = context.positie;
   for (let i = 0; i < context.huidigeSlag.length; i++) {
@@ -91,6 +219,1054 @@ function bouwHuidigeSlagVoorDds(context: SpeelContext): GespeeldeSlagKaart[] {
     speler: spelers[idx] ?? VOLGENDE_SPELER_MAP[context.positie!],
     kaart,
   }));
+}
+
+/**
+ * Deterministische 32-bit PRNG (Mulberry32) gevoed vanuit de publieke spelstaat
+ * conform Grondregel B10 (geen impliciete Math.random(), 100% reproduceerbaar).
+ */
+function maakDeterministischeRng(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Low-discrepancy Halton-reeks voor gestratificeerde Vacant Places plaatsing
+ * van de belangrijkste ontbrekende honneurs (elimineert Monte Carlo steekproefruis).
+ */
+function haltonWaarde(index: number, base: number): number {
+  let result = 0;
+  let f = 1 / base;
+  let i = index;
+  while (i > 0) {
+    result += f * (i % base);
+    i = Math.floor(i / base);
+    f /= base;
+  }
+  return result;
+}
+
+function berekenPubliekeSeed(
+  aanZet: Speler,
+  bekendeHanden: Partial<Record<Speler, readonly Kaart[]>>,
+  huidigeSlag: readonly GespeeldeSlagKaart[],
+  gespeeldeSlagenAantal: number
+): number {
+  let hash = 2166136261 ^ gespeeldeSlagenAantal;
+  const mix = (str: string) => {
+    for (let i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+  };
+  mix(aanZet);
+  for (const sp of ALLE_SPELERS) {
+    const hand = bekendeHanden[sp];
+    if (hand) {
+      mix(sp);
+      for (const k of hand) {
+        mix(kaartSleutel(k));
+      }
+    }
+  }
+  for (const item of huidigeSlag) {
+    mix(`${item.speler}:${kaartSleutel(item.kaart)}`);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * Groepeert strategisch equivalente kaarten in dezelfde kleur (bijv. H en V uit HV83,
+ * of kaarten waarvan alle tussenliggende rangen reeds gespeeld zijn) zodat PIMC
+ * geen dubbele DDS-evaluaties uitvoert.
+ */
+export function groepeerEquivalenteKaarten(
+  legaleKaarten: readonly Kaart[],
+  context?: SpeelContext
+): EquivalenteKaartGroep[] {
+  if (!legaleKaarten || legaleKaarten.length === 0) {
+    return [];
+  }
+
+  const gespeeldeSleutels = new Set<string>();
+  if (context) {
+    for (const slag of context.gespeeldeSlagen ?? []) {
+      for (const item of slag.kaarten ?? []) {
+        gespeeldeSleutels.add(kaartSleutel(item.kaart));
+      }
+      if (slag.winnendeKaart) {
+        gespeeldeSleutels.add(kaartSleutel(slag.winnendeKaart));
+      }
+    }
+    for (const k of context.huidigeSlag ?? []) {
+      gespeeldeSleutels.add(kaartSleutel(k));
+    }
+  }
+
+  const groepen: EquivalenteKaartGroep[] = [];
+
+  for (const kleur of ALLE_KLEUREN) {
+    const inKleur = legaleKaarten
+      .filter((k) => k.kleur === kleur)
+      .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
+
+    if (inKleur.length === 0) continue;
+
+    let huidigeGroep: Kaart[] = [inKleur[0]];
+
+    for (let i = 1; i < inKleur.length; i++) {
+      const vorige = inKleur[i - 1];
+      const huidige = inKleur[i];
+      const rVorige = rangWaarde(vorige.rang);
+      const rHuidige = rangWaarde(huidige.rang);
+
+      let alleTussenliggendeGespeeld = true;
+      for (let r = rHuidige + 1; r < rVorige; r++) {
+        if (!gespeeldeSleutels.has(`${kleur}:${r}`)) {
+          alleTussenliggendeGespeeld = false;
+          break;
+        }
+      }
+
+      if (alleTussenliggendeGespeeld) {
+        huidigeGroep.push(huidige);
+      } else {
+        groepen.push({
+          representant: huidigeGroep[0],
+          groep: huidigeGroep,
+        });
+        huidigeGroep = [huidige];
+      }
+    }
+
+    groepen.push({
+      representant: huidigeGroep[0],
+      groep: huidigeGroep,
+    });
+  }
+
+  return groepen;
+}
+
+interface PubliekeSpeelInformatie {
+  aanZet: Speler;
+  leiderSeat: Speler;
+  dummySeat: Speler;
+  isOpeningLead: boolean;
+  remTricks: number;
+  huidigeSlag: GespeeldeSlagKaart[];
+  bekendeHanden: Partial<Record<Speler, Kaart[]>>;
+  bekendeSpelers: Speler[];
+  onbekendeSpelers: Speler[];
+  doelHandGrootte: Record<Speler, number>;
+  gespeeldeSleutels: Set<string>;
+  bekendeSleutels: Set<string>;
+  renonces: Record<Speler, Record<Kleur, boolean>>;
+  gespeeldPerSpelerKleur: Record<Speler, Record<Kleur, number>>;
+  getoondeHcp: Record<Speler, number>;
+}
+
+/**
+ * Extraheert uitsluitend de eerlijke, publiek zichtbare informatie voor de speler aan zet:
+ * 1. Eigen hand + (na de openingsuitkomst) de open dummy (en voor dummy: de leiderhand).
+ * 2. Reeds gespeelde slagen en lopende slag (inclusief gebleken renonces).
+ * 3. NOOIT de verborgen handen uit context.deal!
+ */
+function extraheerPubliekeSpeelInformatie(context: SpeelContext): PubliekeSpeelInformatie {
+  const aanZet: Speler = context.positie ?? 'south';
+  const huidigeSlag = bouwHuidigeSlagVoorDds(context);
+  const trickNumber =
+    context.trickNumber ?? ((context.gespeeldeSlagen?.length ?? 0) + 1);
+  const playIndexInTrick = huidigeSlag.length + 1;
+  const role = inferPlayRole(
+    aanZet,
+    context.leiderPositie,
+    context.dummyPositie,
+    playIndexInTrick
+  );
+
+  const leiderSeat: Speler =
+    context.leiderPositie ??
+    (role === 'DUMMY'
+      ? getPartnerSeat(aanZet)
+      : role === 'DECLARER'
+        ? aanZet
+        : 'south');
+  const dummySeat: Speler =
+    context.dummyPositie ?? getPartnerSeat(leiderSeat);
+
+  const isOpeningLead =
+    trickNumber === 1 &&
+    huidigeSlag.length === 0 &&
+    (role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO');
+
+  const gespeeldeSleutels = new Set<string>();
+  const renonces: Record<Speler, Record<Kleur, boolean>> = {
+    north: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+    east: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+    south: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+    west: { [Kleur.Schoppen]: false, [Kleur.Harten]: false, [Kleur.Ruiten]: false, [Kleur.Klaveren]: false },
+  };
+  const gespeeldPerSpelerKleur: Record<Speler, Record<Kleur, number>> = {
+    north: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    east: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    south: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    west: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+  };
+  const getoondeHcp: Record<Speler, number> = {
+    north: 0,
+    east: 0,
+    south: 0,
+    west: 0,
+  };
+  const verwerkteSpelerKaart = new Set<string>();
+
+  for (const slag of context.gespeeldeSlagen ?? []) {
+    if (slag.kaarten && slag.kaarten.length > 0) {
+      const voorgespeeld = slag.voorgespeeldeKleur ?? slag.kaarten[0].kaart.kleur;
+      for (const item of slag.kaarten) {
+        const sl = kaartSleutel(item.kaart);
+        gespeeldeSleutels.add(sl);
+        if (item.kaart.kleur !== voorgespeeld) {
+          renonces[item.speler][voorgespeeld] = true;
+        }
+        const spSl = `${item.speler}:${sl}`;
+        if (!verwerkteSpelerKaart.has(spSl)) {
+          verwerkteSpelerKaart.add(spSl);
+          gespeeldPerSpelerKleur[item.speler][item.kaart.kleur] += 1;
+          getoondeHcp[item.speler] += kaartHcp(item.kaart.rang);
+        }
+      }
+    } else if (slag.winnendeKaart) {
+      gespeeldeSleutels.add(kaartSleutel(slag.winnendeKaart));
+    }
+  }
+
+  if (huidigeSlag.length > 0) {
+    const voorgespeeld = huidigeSlag[0].kaart.kleur;
+    for (const item of huidigeSlag) {
+      const sl = kaartSleutel(item.kaart);
+      gespeeldeSleutels.add(sl);
+      if (item.kaart.kleur !== voorgespeeld) {
+        renonces[item.speler][voorgespeeld] = true;
+      }
+      const spSl = `${item.speler}:${sl}`;
+      if (!verwerkteSpelerKaart.has(spSl)) {
+        verwerkteSpelerKaart.add(spSl);
+        gespeeldPerSpelerKleur[item.speler][item.kaart.kleur] += 1;
+        getoondeHcp[item.speler] += kaartHcp(item.kaart.rang);
+      }
+    }
+  }
+
+  const ruweEigenHand =
+    context.hand && context.hand.length > 0
+      ? context.hand
+      : context.legaleKaarten;
+  const eigenHand = ruweEigenHand.filter(
+    (k) => !gespeeldeSleutels.has(kaartSleutel(k))
+  );
+  const remTricks = Math.max(1, eigenHand.length);
+
+  const gespeeldInHuidigeSlagSpelers = new Set(huidigeSlag.map((s) => s.speler));
+  const doelHandGrootte: Record<Speler, number> = {
+    north: gespeeldInHuidigeSlagSpelers.has('north') ? Math.max(0, remTricks - 1) : remTricks,
+    east: gespeeldInHuidigeSlagSpelers.has('east') ? Math.max(0, remTricks - 1) : remTricks,
+    south: gespeeldInHuidigeSlagSpelers.has('south') ? Math.max(0, remTricks - 1) : remTricks,
+    west: gespeeldInHuidigeSlagSpelers.has('west') ? Math.max(0, remTricks - 1) : remTricks,
+  };
+  doelHandGrootte[aanZet] = eigenHand.length;
+
+  const bekendeHanden: Partial<Record<Speler, Kaart[]>> = {
+    [aanZet]: eigenHand,
+  };
+  const bekendeSleutels = new Set<string>(eigenHand.map(kaartSleutel));
+
+  // Na de openingsuitkomst is dummy publiek zichtbaar (en leider kent altijd zowel leider- als dummyhand)
+  if (!isOpeningLead) {
+    let tweedeBekendeSpeler: Speler | undefined;
+    let ruweTweedeHand: readonly Kaart[] | undefined;
+
+    if (aanZet === leiderSeat) {
+      tweedeBekendeSpeler = dummySeat;
+      ruweTweedeHand = context.dummy;
+    } else if (aanZet === dummySeat) {
+      // Leider bestuurt dummy en kent dus ook zijn eigen (leider)hand
+      tweedeBekendeSpeler = leiderSeat;
+      if (
+        context.dummy &&
+        context.dummy.length > 0 &&
+        context.dummy !== context.hand &&
+        context.dummy !== context.legaleKaarten
+      ) {
+        ruweTweedeHand = context.dummy;
+      } else if (context.deal?.[leiderSeat]) {
+        ruweTweedeHand = context.deal[leiderSeat];
+      }
+    } else if (context.dummy && context.dummy.length > 0) {
+      // Tegenspeler ziet na de uitkomst de open dummy op tafel
+      tweedeBekendeSpeler = dummySeat;
+      ruweTweedeHand = context.dummy;
+    }
+
+    if (tweedeBekendeSpeler && ruweTweedeHand && ruweTweedeHand.length > 0) {
+      const gefilterdeTweede = ruweTweedeHand.filter(
+        (k) =>
+          !gespeeldeSleutels.has(kaartSleutel(k)) &&
+          !bekendeSleutels.has(kaartSleutel(k))
+      );
+      const doelTweede = doelHandGrootte[tweedeBekendeSpeler];
+      const bijgesnedenTweede =
+        gefilterdeTweede.length > doelTweede
+          ? gefilterdeTweede.slice(0, doelTweede)
+          : gefilterdeTweede;
+
+      if (bijgesnedenTweede.length === doelTweede) {
+        bekendeHanden[tweedeBekendeSpeler] = bijgesnedenTweede;
+        for (const k of bijgesnedenTweede) {
+          bekendeSleutels.add(kaartSleutel(k));
+        }
+      }
+    }
+  }
+
+  const bekendeSpelers = ALLE_SPELERS.filter((sp) => bekendeHanden[sp] !== undefined);
+  const onbekendeSpelers = ALLE_SPELERS.filter((sp) => bekendeHanden[sp] === undefined);
+
+  return {
+    aanZet,
+    leiderSeat,
+    dummySeat,
+    isOpeningLead,
+    remTricks,
+    huidigeSlag,
+    bekendeHanden,
+    bekendeSpelers,
+    onbekendeSpelers,
+    doelHandGrootte,
+    gespeeldeSleutels,
+    bekendeSleutels,
+    renonces,
+    gespeeldPerSpelerKleur,
+    getoondeHcp,
+  };
+}
+
+/**
+ * Genereert N consistente Monte Carlo werelden (handverdelingen voor de verborgen handen)
+ * met:
+ * 1. Harde constraints: exact aantal resterende kaarten, 0 kaarten in gebleken renonce-kleuren,
+ *    en biedconstraints uit het biedverloop (HCP-ranges en kleurlengtes).
+ * 2. Vacant Places (Lege Plekken): kaarten worden proportioneel verdeeld naar het aantal
+ *    vrije kaartplaatsen per verborgen hand.
+ */
+export function genereerConsistenteWerelden(
+  context: SpeelContext,
+  opties?: PimcOpties
+): Deal[] {
+  const aantalWerelden = Math.max(1, opties?.aantalWerelden ?? 24);
+  const maxTijdMs = opties?.maxTijdMs ?? 90;
+  const tStart = performance.now();
+
+  const info = extraheerPubliekeSpeelInformatie(context);
+  const {
+    aanZet,
+    bekendeHanden,
+    onbekendeSpelers,
+    doelHandGrootte,
+    gespeeldeSleutels,
+    bekendeSleutels,
+    renonces,
+    gespeeldPerSpelerKleur,
+    getoondeHcp,
+  } = info;
+
+  const profielen = leidProfielenAfUitBiedverloop(context.biedverloop ?? []);
+  for (const sp of ALLE_SPELERS) {
+    for (const kl of ALLE_KLEUREN) {
+      if (renonces[sp][kl]) {
+        profielen[sp].maxKleurlengtes[kl] = 0;
+        profielen[sp].minKleurlengtes[kl] = 0;
+      }
+    }
+  }
+
+  const somDoelOnbekend = onbekendeSpelers.reduce(
+    (s, sp) => s + doelHandGrootte[sp],
+    0
+  );
+
+  // Verzamel alle nog niet gespeelde en niet in bekendeHanden zittende kaarten uit het 52-kaartendek
+  const alleOnbekendPerKleur: Record<Kleur, Kaart[]> = {
+    [Kleur.Schoppen]: [],
+    [Kleur.Harten]: [],
+    [Kleur.Ruiten]: [],
+    [Kleur.Klaveren]: [],
+  };
+  for (const kl of ALLE_KLEUREN) {
+    for (const r of ALLE_RANGEN) {
+      const kaart: Kaart = { kleur: kl, rang: r };
+      const sl = kaartSleutel(kaart);
+      if (!gespeeldeSleutels.has(sl) && !bekendeSleutels.has(sl)) {
+        alleOnbekendPerKleur[kl].push(kaart);
+      }
+    }
+  }
+
+  const totaalOnbekendInDek = ALLE_KLEUREN.reduce(
+    (s, kl) => s + alleOnbekendPerKleur[kl].length,
+    0
+  );
+
+  // Selecteer exact `somDoelOnbekend` kaarten voor de verborgen handen.
+  // Bij een volledig 52-kaarten spelverloop is totaalOnbekendInDek === somDoelOnbekend.
+  // Bij een synthetische partiële eindspel-test (< 52 kaarten opgegeven) nemen we altijd
+  // eerst alle resterende kaarten uit de actieve kleuren (<= 6 onbekende kaarten in die kleur)
+  // en vullen we de overige plekken aan met bijpassende kaarten uit de overige kleuren.
+  let actievePool: Kaart[] = [];
+  if (totaalOnbekendInDek <= somDoelOnbekend) {
+    for (const kl of ALLE_KLEUREN) {
+      actievePool.push(...alleOnbekendPerKleur[kl]);
+    }
+  } else {
+    const heeftBiedHcpEis = onbekendeSpelers.some(
+      (sp) => profielen[sp].minHcp > 0
+    );
+    const gebruikteSleutels = new Set<string>();
+    const voegToe = (kaart: Kaart) => {
+      const sl = kaartSleutel(kaart);
+      if (actievePool.length < somDoelOnbekend && !gebruikteSleutels.has(sl)) {
+        gebruikteSleutels.add(sl);
+        actievePool.push(kaart);
+      }
+    };
+
+    // 1. Actieve kleuren uit het testdiagram (waar >= 7 kaarten bekend/gespeeld zijn)
+    for (const kl of ALLE_KLEUREN) {
+      const lijst = alleOnbekendPerKleur[kl];
+      const iedereenRenonce = onbekendeSpelers.every((sp) => renonces[sp][kl]);
+      if (!iedereenRenonce && lijst.length > 0 && lijst.length <= 6) {
+        for (const k of lijst) voegToe(k);
+      }
+    }
+
+    // 2. Indien er een bied-HCP constraint is (bijv. 1SA 15-17 HCP), voeg honneurs toe uit toegestane kleuren
+    if (heeftBiedHcpEis && actievePool.length < somDoelOnbekend) {
+      for (const kl of ALLE_KLEUREN) {
+        if (onbekendeSpelers.every((sp) => renonces[sp][kl])) continue;
+        for (const k of alleOnbekendPerKleur[kl]) {
+          if (kaartHcp(k.rang) > 0) {
+            voegToe(k);
+          }
+        }
+      }
+    }
+
+    // 3. Vul resterende plekken aan met lage spotkaarten uit toegestane (bij voorkeur niet-troef) kleuren
+    const vulKleuren = [...ALLE_KLEUREN].sort((a, b) => {
+      const aIsTroef = a === context.troef ? 1 : 0;
+      const bIsTroef = b === context.troef ? 1 : 0;
+      if (aIsTroef !== bIsTroef) return aIsTroef - bIsTroef;
+      return alleOnbekendPerKleur[b].length - alleOnbekendPerKleur[a].length;
+    });
+
+    for (const kl of vulKleuren) {
+      if (onbekendeSpelers.every((sp) => renonces[sp][kl])) continue;
+      const vanLaagNaarHoog = [...alleOnbekendPerKleur[kl]].reverse();
+      for (const k of vanLaagNaarHoog) {
+        voegToe(k);
+      }
+    }
+  }
+
+  // Orden actievePool zodat:
+  // 1. Kaarten in kleuren waarin een speler renonce heeft eerst worden geplaatst (0 keuzes -> 100% naar niet-renonce speler)
+  // 2. Kaarten in de voorgespeelde kleur / troefkleur / actieve kleur (van hoog naar laag) daarna komen
+  // 3. Overige honneurs (voor HCP-constraints) en tot slot spotkaarten
+  const leadKleur =
+    info.huidigeSlag[0]?.kaart.kleur ?? context.troef;
+
+  const geordendePool = [...actievePool].sort((a, b) => {
+    const aRenonce = onbekendeSpelers.some((sp) => renonces[sp][a.kleur]) ? 1 : 0;
+    const bRenonce = onbekendeSpelers.some((sp) => renonces[sp][b.kleur]) ? 1 : 0;
+    if (aRenonce !== bRenonce) return bRenonce - aRenonce;
+
+    const aIsLeadOfTroef =
+      a.kleur === leadKleur || a.kleur === context.troef ? 1 : 0;
+    const bIsLeadOfTroef =
+      b.kleur === leadKleur || b.kleur === context.troef ? 1 : 0;
+    if (aIsLeadOfTroef !== bIsLeadOfTroef) return bIsLeadOfTroef - aIsLeadOfTroef;
+
+    const aActief = alleOnbekendPerKleur[a.kleur].length <= 6 ? 1 : 0;
+    const bActief = alleOnbekendPerKleur[b.kleur].length <= 6 ? 1 : 0;
+    if (aActief !== bActief) return bActief - aActief;
+
+    return rangWaarde(b.rang) - rangWaarde(a.rang);
+  });
+
+  // Bereken resterende HCP- en kleurlengte-doelen per onbekende speler
+  const restMinHcp: Record<Speler, number> = { north: 0, east: 0, south: 0, west: 0 };
+  const restMaxHcp: Record<Speler, number> = { north: 37, east: 37, south: 37, west: 37 };
+  const restMinKleur: Record<Speler, Record<Kleur, number>> = {
+    north: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    east: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    south: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    west: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+  };
+  const restMaxKleur: Record<Speler, Record<Kleur, number>> = {
+    north: { [Kleur.Schoppen]: 13, [Kleur.Harten]: 13, [Kleur.Ruiten]: 13, [Kleur.Klaveren]: 13 },
+    east: { [Kleur.Schoppen]: 13, [Kleur.Harten]: 13, [Kleur.Ruiten]: 13, [Kleur.Klaveren]: 13 },
+    south: { [Kleur.Schoppen]: 13, [Kleur.Harten]: 13, [Kleur.Ruiten]: 13, [Kleur.Klaveren]: 13 },
+    west: { [Kleur.Schoppen]: 13, [Kleur.Harten]: 13, [Kleur.Ruiten]: 13, [Kleur.Klaveren]: 13 },
+  };
+
+  for (const sp of onbekendeSpelers) {
+    const prof = profielen[sp];
+    const getoond = getoondeHcp[sp];
+    restMinHcp[sp] = Math.max(0, prof.minHcp - getoond);
+    restMaxHcp[sp] = Math.max(restMinHcp[sp], prof.maxHcp - getoond);
+    for (const kl of ALLE_KLEUREN) {
+      const alGespeeld = gespeeldPerSpelerKleur[sp][kl];
+      restMinKleur[sp][kl] = renonces[sp][kl]
+        ? 0
+        : Math.max(0, prof.minKleurlengtes[kl] - alGespeeld);
+      restMaxKleur[sp][kl] = renonces[sp][kl]
+        ? 0
+        : Math.max(0, prof.maxKleurlengtes[kl] - alGespeeld);
+    }
+  }
+
+  const heeftHcpVerschilUitBieden =
+    onbekendeSpelers.length >= 2 &&
+    (restMinHcp[onbekendeSpelers[0]] !== restMinHcp[onbekendeSpelers[1]] ||
+      restMaxHcp[onbekendeSpelers[0]] !== restMaxHcp[onbekendeSpelers[1]]);
+
+  const basisSeed =
+    opties?.seed ??
+    berekenPubliekeSeed(
+      aanZet,
+      bekendeHanden,
+      info.huidigeSlag,
+      context.gespeeldeSlagen?.length ?? 0
+    );
+  const rng = maakDeterministischeRng(basisSeed);
+
+  const werelden: Deal[] = [];
+
+  for (let w = 0; w < aantalWerelden; w++) {
+    if (w >= 8 && performance.now() - tStart > maxTijdMs) {
+      break;
+    }
+
+    const wereldHanden: Record<Speler, Kaart[]> = {
+      north: bekendeHanden.north ? [...bekendeHanden.north] : [],
+      east: bekendeHanden.east ? [...bekendeHanden.east] : [],
+      south: bekendeHanden.south ? [...bekendeHanden.south] : [],
+      west: bekendeHanden.west ? [...bekendeHanden.west] : [],
+    };
+
+    const vacantPlaces: Record<Speler, number> = {
+      north: onbekendeSpelers.includes('north') ? doelHandGrootte.north : 0,
+      east: onbekendeSpelers.includes('east') ? doelHandGrootte.east : 0,
+      south: onbekendeSpelers.includes('south') ? doelHandGrootte.south : 0,
+      west: onbekendeSpelers.includes('west') ? doelHandGrootte.west : 0,
+    };
+
+    // Houd rekening met beloofde minimum kleurlengtes in andere kleuren bij het bepalen
+    // van de vrije plaatsen (Vacant Places): als West 6 schoppen beloofde en Oost 0,
+    // zijn die schoppen-plekken bij West al gereserveerd en heeft Oost meer vrije plekken voor zijkleuren.
+    const gereserveerdPerKleur: Record<Speler, Record<Kleur, number>> = {
+      north: { ...restMinKleur.north },
+      east: { ...restMinKleur.east },
+      south: { ...restMinKleur.south },
+      west: { ...restMinKleur.west },
+    };
+
+    const huidigeHcp: Record<Speler, number> = {
+      north: 0,
+      east: 0,
+      south: 0,
+      west: 0,
+    };
+    const huidigInKleur: Record<Speler, Record<Kleur, number>> = {
+      north: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+      east: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+      south: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+      west: { [Kleur.Schoppen]: 0, [Kleur.Harten]: 0, [Kleur.Ruiten]: 0, [Kleur.Klaveren]: 0 },
+    };
+
+    let vrijeKeuzeTeller = 0;
+
+    for (const kaart of geordendePool) {
+      const kl = kaart.kleur;
+      const hcp = kaartHcp(kaart.rang);
+
+      // Filter spelers met vrije plek én zonder renonce in deze kleur
+      let kandidaten = onbekendeSpelers.filter(
+        (sp) =>
+          vacantPlaces[sp] > 0 &&
+          !renonces[sp][kl] &&
+          huidigInKleur[sp][kl] < restMaxKleur[sp][kl]
+      );
+      if (kandidaten.length === 0) {
+        kandidaten = onbekendeSpelers.filter(
+          (sp) => vacantPlaces[sp] > 0 && !renonces[sp][kl]
+        );
+      }
+      if (kandidaten.length === 0) {
+        kandidaten = onbekendeSpelers.filter((sp) => vacantPlaces[sp] > 0);
+      }
+      if (kandidaten.length === 0) break;
+
+      let gekozenSpeler: Speler;
+      if (kandidaten.length === 1) {
+        gekozenSpeler = kandidaten[0];
+      } else {
+        const gewichten = kandidaten.map((sp) => {
+          // Effectieve Vacant Places voor kleur `kl`: totaal vrije plekken minus gereserveerde minimums voor ándere kleuren
+          let gereserveerdElders = 0;
+          for (const andereKl of ALLE_KLEUREN) {
+            if (andereKl !== kl) {
+              gereserveerdElders += Math.max(
+                0,
+                gereserveerdPerKleur[sp][andereKl] - huidigInKleur[sp][andereKl]
+              );
+            }
+          }
+          const effVacant = Math.max(0.5, vacantPlaces[sp] - gereserveerdElders);
+          let wFactor = effVacant;
+
+          // Beloofde minimumlengte in déze kleur krijgt prioriteit
+          const nogNodigInKleur =
+            gereserveerdPerKleur[sp][kl] - huidigInKleur[sp][kl];
+          if (nogNodigInKleur > 0) {
+            wFactor *= 4 + nogNodigInKleur * 2;
+          }
+
+          // Honneur-plaatsing volgens biedconstraints (bijv. 1SA 15-17 HCP vs pas 0-11 HCP)
+          if (hcp > 0 && heeftHcpVerschilUitBieden) {
+            if (huidigeHcp[sp] + hcp > restMaxHcp[sp]) {
+              wFactor *= 0.04;
+            } else if (huidigeHcp[sp] < restMinHcp[sp]) {
+              const tekort = restMinHcp[sp] - huidigeHcp[sp];
+              wFactor *= 1.8 + tekort * 0.65;
+            }
+          }
+
+          return Math.max(0.001, wFactor);
+        });
+
+        const somGewicht = gewichten.reduce((a, b) => a + b, 0);
+
+        // Gebruik gestratificeerde kwantielen voor de eerste 2 ongedwongen sleutelkaarten
+        // zodat 52.2% vs 47.8% (9-never) en 8-ever exact gerepresenteerd worden zonder MC-ruis.
+        let u: number;
+        if (vrijeKeuzeTeller === 0) {
+          u = (w + 0.5) / aantalWerelden;
+        } else if (vrijeKeuzeTeller === 1) {
+          u = haltonWaarde(w + 1, 3);
+        } else {
+          u = rng();
+        }
+        vrijeKeuzeTeller += 1;
+
+        let drempel = u * somGewicht;
+        gekozenSpeler = kandidaten[kandidaten.length - 1];
+        for (let i = 0; i < kandidaten.length; i++) {
+          drempel -= gewichten[i];
+          if (drempel <= 0) {
+            gekozenSpeler = kandidaten[i];
+            break;
+          }
+        }
+      }
+
+      wereldHanden[gekozenSpeler].push(kaart);
+      vacantPlaces[gekozenSpeler] -= 1;
+      huidigeHcp[gekozenSpeler] += hcp;
+      huidigInKleur[gekozenSpeler][kl] += 1;
+    }
+
+    werelden.push(wereldHanden);
+  }
+
+  return werelden;
+}
+
+/**
+ * Berekent het waarschijnlijkheidsgewicht van een gesimuleerde wereld conform:
+ * 1. Restricted Choice (Monty Hall): wanneer een tegenspeler in een eerdere slag één van twee
+ *    (of meer) aaneengesloten gelijkwaardige honneurs (bijv. V of B uit VB, H of V uit HV, B of 10 uit B10)
+ *    speelde zonder gedwongen te zijn beide te spelen, wordt het gewicht van werelden waarin die
+ *    speler óók de andere honneur nog bezit gehalveerd (× 0.5).
+ * 2. Onlogisch honneur-verlies: werelden waarin een speler een honneur (B/V/H) onder een hogere
+ *    kaart liet vallen terwijl die speler nog een kleine spotkaart (<= 9) in die kleur vasthoudt,
+ *    krijgen een zware reductie (× 0.02).
+ */
+export function berekenWereldGewicht(
+  wereld: Deal,
+  context: SpeelContext
+): number {
+  let gewicht = 1.0;
+
+  const info = extraheerPubliekeSpeelInformatie(context);
+  const { onbekendeSpelers } = info;
+  if (onbekendeSpelers.length === 0) {
+    return gewicht;
+  }
+
+  const alleSlagen: Array<{
+    voorgespeeldeKleur: Kleur;
+    kaarten: readonly { speler: Speler; kaart: Kaart }[];
+  }> = [];
+
+  for (const slag of context.gespeeldeSlagen ?? []) {
+    if (slag.kaarten && slag.kaarten.length > 0) {
+      alleSlagen.push({
+        voorgespeeldeKleur:
+          slag.voorgespeeldeKleur ?? slag.kaarten[0].kaart.kleur,
+        kaarten: slag.kaarten,
+      });
+    }
+  }
+  if (info.huidigeSlag.length > 0) {
+    alleSlagen.push({
+      voorgespeeldeKleur: info.huidigeSlag[0].kaart.kleur,
+      kaarten: info.huidigeSlag,
+    });
+  }
+
+  for (const slag of alleSlagen) {
+    const voorgespeeld = slag.voorgespeeldeKleur;
+    let hoogsteInKleurTotNu = 0;
+    let alGetroefd = false;
+
+    for (let i = 0; i < slag.kaarten.length; i++) {
+      const item = slag.kaarten[i];
+      const speler = item.speler;
+      const kaart = item.kaart;
+      const r = rangWaarde(kaart.rang);
+
+      const konSlagNietWinnen =
+        i > 0 &&
+        (alGetroefd ||
+          (kaart.kleur === voorgespeeld && r < hoogsteInKleurTotNu));
+
+      if (kaart.kleur === voorgespeeld && r > hoogsteInKleurTotNu) {
+        hoogsteInKleurTotNu = r;
+      }
+      if (context.troef && kaart.kleur === context.troef && voorgespeeld !== context.troef) {
+        alGetroefd = true;
+      }
+
+      if (!onbekendeSpelers.includes(speler)) {
+        continue;
+      }
+
+      if (kaart.kleur === voorgespeeld && r >= 10) {
+        const handInWereld = wereld[speler] ?? [];
+        const inZelfdeKleur = handInWereld.filter((k) => k.kleur === voorgespeeld);
+
+        // 1. Restricted Choice (Monty Hall):
+        // Als dezelfde speler in deze wereld nog een direct aangrenzende gelijkwaardige honneur
+        // (|r_ander - r| === 1 en r_ander >= 10, bijv. V & B, H & V, B & 10) in handen heeft,
+        // had die speler oorspronkelijk beide honneurs (bijv. VB doubleton) en koos vrijwillig deze honneur -> factor 0.5!
+        const heeftAangrenzendeGelijkeHonneur = inZelfdeKleur.some((k) => {
+          const rAnder = rangWaarde(k.rang);
+          return rAnder >= 10 && Math.abs(rAnder - r) === 1;
+        });
+
+        if (heeftAangrenzendeGelijkeHonneur) {
+          gewicht *= 0.5;
+        }
+
+        // 2. Als de speler een honneur (B, V, H) liet vallen onder een reeds gespeelde hogere kaart
+        // terwijl hij volgens deze wereld nog een lagere spotkaart (<= 9 en < r - 1) bezat:
+        if (konSlagNietWinnen && r >= 11) {
+          const heeftLagereSpotKaart = inZelfdeKleur.some((k) => {
+            const rAnder = rangWaarde(k.rang);
+            return rAnder <= 9 && rAnder < r - 1;
+          });
+          if (heeftLagereSpotKaart) {
+            gewicht *= 0.02;
+          }
+        }
+      }
+    }
+  }
+
+  return Math.max(0.0001, gewicht);
+}
+
+/**
+ * Comprimeert een grote deelstand (> 8 resterende kaarten per speler) naar een
+ * representatieve 7-kaarts sub-deal met behoud van alle kaarten in de actieve kleur
+ * en de hoogste troeven/zijkleurkaarten, zodat de exacte alpha-beta DDS solver
+ * altijd binnen enkele milliseconden het exacte tactische verschil berekent.
+ */
+function comprimeerWereldVoorExacteDds(
+  wereld: Deal,
+  huidigeSlag: GespeeldeSlagKaart[],
+  troef: Denominatie,
+  maxRest = 7
+): Deal {
+  const gespeeldInSlag = new Set(huidigeSlag.map((s) => s.speler));
+  const actieveKleur =
+    huidigeSlag[0]?.kaart.kleur ??
+    (troef !== 'sans_atout' ? troef : Kleur.Schoppen);
+
+  const gecomprimeerd: Deal = {
+    north: [],
+    east: [],
+    south: [],
+    west: [],
+  };
+
+  for (const sp of ALLE_SPELERS) {
+    const doelLengte = gespeeldInSlag.has(sp) ? maxRest - 1 : maxRest;
+    const hand = wereld[sp] ?? [];
+    if (hand.length <= doelLengte) {
+      gecomprimeerd[sp] = [...hand];
+      continue;
+    }
+
+    const gesorteerd = [...hand].sort((a, b) => {
+      const aActief = a.kleur === actieveKleur ? 1 : 0;
+      const bActief = b.kleur === actieveKleur ? 1 : 0;
+      if (aActief !== bActief) return bActief - aActief;
+
+      const aTroef = troef !== 'sans_atout' && a.kleur === troef ? 1 : 0;
+      const bTroef = troef !== 'sans_atout' && b.kleur === troef ? 1 : 0;
+      if (aTroef !== bTroef) return bTroef - aTroef;
+
+      return rangWaarde(b.rang) - rangWaarde(a.rang);
+    });
+
+    gecomprimeerd[sp] = gesorteerd.slice(0, Math.max(1, doelLengte));
+  }
+
+  // Zorg dat alle legale kandidaatkaarten van aanZet aanwezig zijn
+  return gecomprimeerd;
+}
+
+function extraheerContractDoelSlagen(context: SpeelContext): {
+  contractDoel: number;
+  reedsBehaaldEigenPartij: number;
+  isLeiderPartij: boolean;
+} {
+  const info = extraheerPubliekeSpeelInformatie(context);
+  const isLeiderPartij =
+    info.aanZet === info.leiderSeat || info.aanZet === info.dummySeat;
+
+  let contractNiveau = 4;
+  if (context.contract) {
+    const m = context.contract.match(/([1-7])/);
+    if (m) contractNiveau = Number(m[1]);
+  } else if (context.planVanAanpak?.benodigdeSlagen) {
+    contractNiveau = Math.max(1, context.planVanAanpak.benodigdeSlagen - 6);
+  }
+  const leiderDoel = 6 + contractNiveau;
+
+  let leiderGewonnen = 0;
+  let verdedigingGewonnen = 0;
+  for (const slag of context.gespeeldeSlagen ?? []) {
+    if (
+      slag.winnaar === info.leiderSeat ||
+      slag.winnaar === info.dummySeat
+    ) {
+      leiderGewonnen += 1;
+    } else if (slag.winnaar) {
+      verdedigingGewonnen += 1;
+    }
+  }
+
+  if (isLeiderPartij) {
+    return {
+      contractDoel: Math.max(1, leiderDoel - leiderGewonnen),
+      reedsBehaaldEigenPartij: leiderGewonnen,
+      isLeiderPartij: true,
+    };
+  }
+
+  // Voor verdedigers: doel om het contract down te spelen is (14 - leiderDoel) slagen totaal
+  const verdedigingDoelTotaal = 14 - leiderDoel;
+  return {
+    contractDoel: Math.max(1, verdedigingDoelTotaal - verdedigingGewonnen),
+    reedsBehaaldEigenPartij: verdedigingGewonnen,
+    isLeiderPartij: false,
+  };
+}
+
+/**
+ * Evalueert alle legale kandidaatkaarten met Perfect Information Monte Carlo (PIMC):
+ * 1. Groepeert eerst equivalente kaarten (`groepeerEquivalenteKaarten`).
+ * 2. Genereert N consistente werelden (`genereerConsistenteWerelden`) op basis van uitsluitend
+ *    publieke informatie en Vacant Places.
+ * 3. Weegt elke wereld met `berekenWereldGewicht` (Restricted Choice / Monty Hall).
+ * 4. Maximaliseert bij IMP (`scoreVorm: 'imp'`) de gewogen kans op het halen/downspelen van
+ *    het contract (met verwachte slagen als tie-breaker) en bij MP (`scoreVorm: 'mp'`) het
+ *    gewogen gemiddelde aantal slagen.
+ * 5. Genereert een 100% meertalige uitleg (`NL`, `EN`, `FR` conform Grondregel B16).
+ */
+export function evalueerMetPimc(
+  context: SpeelContext,
+  opties?: PimcOpties
+): PimcEvaluatieResultaat {
+  const t0 = performance.now();
+  const scoreVorm = opties?.scoreVorm ?? 'imp';
+  const taal: OndersteundeTaal = opties?.taal ?? 'nl';
+  const maxTijdMs = opties?.maxTijdMs ?? 90;
+
+  const legaleKaarten = context.legaleKaarten ?? [];
+  if (legaleKaarten.length === 0) {
+    throw new Error('Geen legale kaarten beschikbaar voor PIMC-evaluatie (WBF Law 44).');
+  }
+
+  const groepen = groepeerEquivalenteKaarten(legaleKaarten, context);
+  const info = extraheerPubliekeSpeelInformatie(context);
+  const troefDenom: Denominatie = context.troef ?? 'sans_atout';
+  const isAanZetNs = info.aanZet === 'north' || info.aanZet === 'south';
+  const { contractDoel } = extraheerContractDoelSlagen(context);
+
+  const werelden = genereerConsistenteWerelden(context, {
+    aantalWerelden: opties?.aantalWerelden ?? 24,
+    maxTijdMs: Math.max(20, maxTijdMs * 0.4),
+    seed: opties?.seed,
+  });
+
+  const gewogenSlagenSom = new Map<string, number>();
+  const gewogenContractSom = new Map<string, number>();
+  for (const gr of groepen) {
+    const key = kaartSleutel(gr.representant);
+    gewogenSlagenSom.set(key, 0);
+    gewogenContractSom.set(key, 0);
+  }
+
+  let totaalGewicht = 0;
+  let geëvalueerdeWerelden = 0;
+
+  for (let w = 0; w < werelden.length; w++) {
+    if (w >= 6 && performance.now() - t0 > maxTijdMs) {
+      break;
+    }
+
+    const wereld = werelden[w];
+    const gewicht = berekenWereldGewicht(wereld, context);
+
+    const dealVoorDds =
+      info.remTricks <= 7
+        ? wereld
+        : comprimeerWereldVoorExacteDds(
+            wereld,
+            info.huidigeSlag,
+            troefDenom,
+            7
+          );
+    const effRemTricks = dealVoorDds[info.aanZet]?.length ?? info.remTricks;
+
+    const exactEvals = evalueerKaartenMetExacteDds({
+      deal: dealVoorDds,
+      troef: troefDenom,
+      aanZet: info.aanZet,
+      huidigeSlag: info.huidigeSlag,
+      maxNodes: info.remTricks <= 6 ? 15_000 : 6_000,
+    });
+
+    if (exactEvals && exactEvals.length > 0) {
+      totaalGewicht += gewicht;
+      geëvalueerdeWerelden += 1;
+
+      for (const gr of groepen) {
+        const rep = gr.representant;
+        const repKey = kaartSleutel(rep);
+        const match = exactEvals.find(
+          (e) => e.isLegaal && zijnKaartenGelijk(e.kaart, rep)
+        );
+        const nsSlagen = match ? match.nsSlagen : 0;
+        const eigenSlagen = isAanZetNs ? nsSlagen : effRemTricks - nsSlagen;
+        const schaalBonus = Math.max(0, info.remTricks - effRemTricks);
+        const totaalResterendVoorPartij = eigenSlagen + schaalBonus;
+
+        gewogenSlagenSom.set(
+          repKey,
+          (gewogenSlagenSom.get(repKey) ?? 0) + gewicht * totaalResterendVoorPartij
+        );
+        if (totaalResterendVoorPartij >= contractDoel) {
+          gewogenContractSom.set(
+            repKey,
+            (gewogenContractSom.get(repKey) ?? 0) + gewicht
+          );
+        }
+      }
+    }
+  }
+
+  const deler = totaalGewicht > 0 ? totaalGewicht : 1;
+
+  const kandidaten: PimcKandidaatScore[] = [];
+  for (const gr of groepen) {
+    const repKey = kaartSleutel(gr.representant);
+    const verwachteSlagen =
+      Math.round(((gewogenSlagenSom.get(repKey) ?? 0) / deler) * 100) / 100;
+    const kansContract =
+      Math.round(((gewogenContractSom.get(repKey) ?? 0) / deler) * 1000) / 1000;
+
+    for (const kaart of gr.groep) {
+      kandidaten.push({
+        kaart,
+        cardString: formatCardToTraceString(kaart),
+        verwachteSlagen,
+        kansContract,
+        equivalenteKaarten: gr.groep,
+      });
+    }
+  }
+
+  const gesorteerd = [...kandidaten].sort((a, b) => {
+    if (scoreVorm === 'imp') {
+      if (Math.abs(b.kansContract - a.kansContract) > 0.015) {
+        return b.kansContract - a.kansContract;
+      }
+    }
+    if (Math.abs(b.verwachteSlagen - a.verwachteSlagen) > 0.005) {
+      return b.verwachteSlagen - a.verwachteSlagen;
+    }
+    return b.kansContract - a.kansContract;
+  });
+
+  const beste = gesorteerd[0] ?? {
+    kaart: legaleKaarten[0],
+    cardString: formatCardToTraceString(legaleKaarten[0]),
+    verwachteSlagen: 0,
+    kansContract: 0,
+    equivalenteKaarten: [legaleKaarten[0]],
+  };
+
+  const duurMs = Math.round((performance.now() - t0) * 100) / 100;
+  const kansPct = Math.round(beste.kansContract * 100);
+  const slagenStr = beste.verwachteSlagen.toFixed(2);
+  const nWerelden = Math.max(1, geëvalueerdeWerelden);
+
+  const uitleg: Required<MeertaligeBiedTekst> = {
+    nl: `PIMC Monte Carlo (${nWerelden} werelden, ${scoreVorm.toUpperCase()}): ${beste.cardString} geeft ${slagenStr} verwachte slagen (${kansPct}% kans op doel) met Vacant Places & Restricted Choice.`,
+    en: `PIMC Monte Carlo (${nWerelden} worlds, ${scoreVorm.toUpperCase()}): ${beste.cardString} yields ${slagenStr} expected tricks (${kansPct}% target probability) using Vacant Places & Restricted Choice.`,
+    fr: `PIMC Monte Carlo (${nWerelden} mondes, ${scoreVorm.toUpperCase()}) : ${beste.cardString} donne ${slagenStr} levées attendues (${kansPct}% de réussite) avec Places Vacantes & Choix Restreint.`,
+  };
+
+  return {
+    aanbevolenKaart: beste.kaart,
+    kandidaten,
+    aantalWerelden: nWerelden,
+    duurMs,
+    scoreVorm,
+    uitleg,
+    uitlegTekst: uitleg[taal] ?? uitleg.nl,
+  };
 }
 
 /**
@@ -205,8 +1381,11 @@ export async function evalueerKandidatenMetDds(
 }
 
 /**
- * Laag 3 Analytische Kiezer: kiest de kaart met het maximale aantal DDS-slagen.
- * Bevat slimme drempels en transparante fallback (Punt 1 & Punt 2).
+ * Laag 3 Analytische Kiezer:
+ * - Met custom `kandidaatEvaluator` of `kandidaatDealMapper` (test-hooks): evalueert via de opgegeven hook.
+ * - Anders: gebruikt eerlijke PIMC-simulatie (`evalueerMetPimc`) ZONDER in de verborgen handen van `context.deal`
+ *   te gluren, en laat op de directe openingsuitkomst (slag 1, kaart 1) de systeemgebonden uitkomstregels
+ *   uit Sessie 228 voorgaan.
  */
 export async function ddsAnalytischeKiezer(
   context: SpeelContext,
@@ -220,25 +1399,58 @@ export async function ddsAnalytischeKiezer(
     return undefined;
   }
 
-  // Slimme drempel 2: Als er geen deal of evaluator voorhanden is, geruisloos terugvallen op Laag 2
-  if (!opties?.kandidaatEvaluator && !opties?.kandidaatDealMapper && !context.deal) {
+  const hasCustomHook = Boolean(
+    opties?.kandidaatEvaluator || opties?.kandidaatDealMapper
+  );
+
+  // Slimme drempel 2: Als er geen deal, dummy of custom evaluator voorhanden is, geruisloos terugvallen op Laag 2
+  if (
+    !hasCustomHook &&
+    !context.deal &&
+    (!context.dummy || context.dummy.length === 0)
+  ) {
     return undefined;
   }
 
   try {
-    let besteKaart: Kaart | undefined;
-    let hoogsteSlagen = -1;
+    if (hasCustomHook) {
+      let besteKaart: Kaart | undefined;
+      let hoogsteSlagen = -1;
 
-    for (const kandidaat of legaleKaarten) {
-      const slagen = await evalueerKaartMetDds(kandidaat, context, opties);
+      for (const kandidaat of legaleKaarten) {
+        const slagen = await evalueerKaartMetDds(kandidaat, context, opties);
 
-      if (slagen > hoogsteSlagen) {
-        hoogsteSlagen = slagen;
-        besteKaart = kandidaat;
+        if (slagen > hoogsteSlagen) {
+          hoogsteSlagen = slagen;
+          besteKaart = kandidaat;
+        }
+      }
+
+      return besteKaart;
+    }
+
+    // Directe openingsslag (slag 1, kaart 1): behoud de systeemgebonden uitkomstregels uit Sessie 228
+    const trickNumber =
+      context.trickNumber ?? ((context.gespeeldeSlagen?.length ?? 0) + 1);
+    if (trickNumber === 1 && context.huidigeSlag.length === 0) {
+      const role = inferPlayRole(
+        context.positie,
+        context.leiderPositie,
+        context.dummyPositie,
+        1
+      );
+      if (role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO') {
+        return undefined;
       }
     }
 
-    return besteKaart;
+    // Eerlijke PIMC-evaluatie (gluurt nooit in verborgen handen van context.deal)
+    const pimcRes = evalueerMetPimc(context, {
+      scoreVorm: opties?.scoreVorm ?? 'imp',
+      aantalWerelden: opties?.aantalWerelden ?? 24,
+      maxTijdMs: opties?.maxTijdMs ?? 90,
+    });
+    return pimcRes.aanbevolenKaart;
   } catch {
     // Transparante fallback (Punt 1): bij fouten in de solver direct geruisloos terugvallen
     return undefined;

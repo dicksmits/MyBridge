@@ -246,5 +246,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 226 | Bied-engine Upgrade — Afsluitende 1SA Fijnslijping (1sa naar 87.1%) & Benchmark-afronding (94.4% / 95.6%) | bidding-ai | 6 | – |
 | 227 | Mobiele & Tablet Speeltafel UI — Volledig Scherm (100dvh), Enkele Kaartwaaier & Zwevende Biedbox | ui | 5 | – |
 | 228 | Systeem-Uitkomsttabellen (uitkomsten in Biedsystemen) & Tegenspel-heuristieken | engine | 10 | – |
+| 229 | Afspeel-AI Deel 2 — PIMC (Monte Carlo + DDS), Bied-constraints, Vacant Places & Restricted Choice (Monty Hall) | engine | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

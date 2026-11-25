@@ -105,3 +105,13 @@ Om regressies te voorkomen en conform **Grondregel B2/B3** (één module per ses
   - Zichtbaar op de Systeemkaart (`SysteemkaartPdfView.tsx` & `ConventionManagerView.tsx`) in `NL`, `EN` en `FR`.
 - **Toetsing:** Gedekt in `test/cardPlayOpeningLeads.test.ts` (10 tests).
 
+### Stap 6 — Afspeel-AI Deel 2: PIMC (Monte Carlo + DDS), Bied-constraints, Vacant Places & Restricted Choice (Monty Hall) *(✅ Afgerond in Sessie 229)*
+- **Doel:** Breid `src/engine/ai/ddsStrategy.ts` en `src/engine/ai/playPipeline.ts` uit met eerlijke, niet-valsspelende Double-Dummy Monte Carlo-simulatie (**PIMC**) gecombineerd met kansrekening (*Vacant Places* en *Restricted Choice* / Monty Hall), zonder de uitkomst- en tegenspelregels uit Sessie 228 te doorbreken.
+- **Gedrag (geïmplementeerd):**
+  - **Eerlijke informatie-afbakening (`extraheerPubliekeSpeelInformatie`):** Leest uitsluitend de eigen hand, de open dummy (zodra de openingsuitkomst is gedaan conform WBF Law 41D), `gespeeldeSlagen`, `huidigeSlag` en het publieke `biedverloop`. De werkelijke kaarten van de verborgen handen in `context.deal` worden nooit gelezen tijdens kaartkeuze of hints.
+  - **Consistente Monte Carlo Handgenerator (`genereerConsistenteWerelden`):** Genereert met een deterministische PRNG (Mulberry32 + Halton-stratificatie) binnen max. `90ms` `24..36` consistente werelden die exacte handgroottes, gebleken renonces (`0` kaarten in die kleur), biedconstraints (`1SA` 15–17 HCP, `1♥/1♠` 5+ kaart & 12+ HCP, Zwakke 2 6-kaart & 5–10 HCP, rondpas `< 12 HCP`) en *Vacant Places* respecteren.
+  - **Restricted Choice / Monty Hall (`berekenWereldGewicht`) & 8-ever / 9-never:** Halveert (`× 0.5`) het gewicht van werelden waarin een speler die één van twee gelijkwaardige aaneengesloten honneurs (`V/B`, `H/V`, `B/10`) speelde oorspronkelijk beide honneurs (`VB`-doubleton) vasthield, waardoor de AI in de tweede ronde snijdt op de andere honneur; kiest bij 9 troeven zonder Vrouw automatisch voor slaan (`9-never`) en bij 8 troeven voor snijden (`8-ever`).
+  - **Equivalente kaarten & Scoretactiek (`groepeerEquivalenteKaarten`, `evalueerMetPimc`):** Groepeert strategisch gelijkwaardige kaarten, maximaliseert bij `'imp'` de gewogen kans op contract halen/down spelen en bij `'mp'` het gewogen gemiddelde aantal slagen, en levert volledig meertalige (`NL` / `EN` / `FR`) uitleg conform Grondregel B16.
+- **Toetsing:** Gedekt in `test/pimcCardPlay.test.ts` (5 tests).
+
+

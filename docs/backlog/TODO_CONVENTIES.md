@@ -7,6 +7,7 @@ Prio 1 = hoog, prio 5 = laag. Open conventies staan gesorteerd op prioriteit en 
 | Datum      | Conventie | Categorie | Specificatie & Bridge-regels | Prio |
 | ---------- | --------- | --------- | ---------------------------- | :--: |
 | 2026-11-22 | **Truscott (Jordan 2SA)** | Competitief | **Biedverloop:** `1♥`/`1♠` — `(Doublet)` — **`2SA`** (gealerteerd): inviterend of sterker (10+ HCP) met goede troefsteun (4+ kaart of sterke 3-kaart).<br/>**Overig:** `Redoublet` = 10+ HCP zonder troefsteun; `2♥`/`2♠` = constructief (6–9 HCP); `3♥`/`3♠` = preëmptief (< 6 HCP).<br/>**Vervolg opener:** `3♥`/`3♠` = minimum sign-off; `3♣`/`3♦` = trialbid; `4♥`/`4♠` = manche. | 2 |
+| 2026-11-25 | Bridge TV systeem | Slem | Bridge TV specificeert nu Gerber, dat is fout en moet uit het voorbeeld | 3 |
 | 2026-11-22 | **Landy / Cappelletti / Multi-Landy** | Verdediging 1SA | Nog checken tegen huidige conventiebibliotheek en nader specificeren. | 4 |
 | 2026-11-22 | **Drury** | Na pas | Na `1♥`/`1♠` in 3e of 4e hand door gepaste partner (nog checken in bibliotheek). | 4 |
 | 2026-11-22 | **Niemeijer / Puppet Stayman** | Na 2SA | Troefonderzoek na `2SA`-opening (nog checken in bibliotheek). | 4 |

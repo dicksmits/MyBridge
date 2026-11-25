@@ -331,6 +331,7 @@ const HTML = `<!DOCTYPE html>
       --accent-hover: #145235;
       --border: #d8e0dc;
       --done-bg: #eef7f2;
+      --edit-bg: #f8fbf9;
     }
     * { box-sizing: border-box; }
     body {
@@ -341,7 +342,7 @@ const HTML = `<!DOCTYPE html>
       padding: 24px;
       line-height: 1.45;
     }
-    .container { max-width: 1180px; margin: 0 auto; }
+    .container { max-width: 1220px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
@@ -392,17 +393,19 @@ const HTML = `<!DOCTYPE html>
     }
     textarea { min-height: 58px; resize: vertical; }
     button {
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #fff;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
     }
+    button:hover { background: #f3f5f4; }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-hover); }
     button.warn { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+    .action-stack { display: flex; flex-direction: column; gap: 5px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td {
       text-align: left;
@@ -412,6 +415,7 @@ const HTML = `<!DOCTYPE html>
     }
     th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
     tr.opgelost { background: var(--done-bg); }
+    tr.editing { background: var(--edit-bg); }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -497,11 +501,11 @@ const HTML = `<!DOCTYPE html>
         <table>
           <thead>
             <tr>
-              <th style="width:105px;">Datum</th>
+              <th style="width:120px;">Datum</th>
               <th>Beschrijving</th>
               <th>Wat ik zag / oplossingsrichting</th>
               <th style="width:85px;">Ernst</th>
-              <th style="width:140px;">Status / Actie</th>
+              <th style="width:155px;">Status / Actie</th>
             </tr>
           </thead>
           <tbody id="bugs-body"></tbody>
@@ -538,10 +542,10 @@ const HTML = `<!DOCTYPE html>
         <table>
           <thead>
             <tr>
-              <th style="width:105px;">Datum</th>
+              <th style="width:120px;">Datum</th>
               <th>Wens</th>
               <th style="width:90px;">Prio</th>
-              <th style="width:120px;">Actie</th>
+              <th style="width:140px;">Actie</th>
             </tr>
           </thead>
           <tbody id="todo-open-body"></tbody>
@@ -553,8 +557,9 @@ const HTML = `<!DOCTYPE html>
         <table>
           <thead>
             <tr>
-              <th style="width:105px;">Datum</th>
+              <th style="width:120px;">Datum</th>
               <th>Afgeronde wens</th>
+              <th style="width:140px;">Actie</th>
             </tr>
           </thead>
           <tbody id="todo-klaar-body"></tbody>
@@ -606,12 +611,12 @@ const HTML = `<!DOCTYPE html>
         <table>
           <thead>
             <tr>
-              <th style="width:105px;">Datum</th>
+              <th style="width:120px;">Datum</th>
               <th style="width:190px;">Conventie</th>
-              <th style="width:130px;">Categorie</th>
+              <th style="width:145px;">Categorie</th>
               <th>Specificatie & Bridge-regels</th>
               <th style="width:85px;">Prio</th>
-              <th style="width:115px;">Actie</th>
+              <th style="width:140px;">Actie</th>
             </tr>
           </thead>
           <tbody id="conv-open-body"></tbody>
@@ -623,10 +628,11 @@ const HTML = `<!DOCTYPE html>
         <table>
           <thead>
             <tr>
-              <th style="width:105px;">Datum</th>
+              <th style="width:120px;">Datum</th>
               <th style="width:190px;">Conventie</th>
-              <th style="width:130px;">Categorie</th>
+              <th style="width:145px;">Categorie</th>
               <th>Specificatie & Bridge-regels</th>
+              <th style="width:140px;">Actie</th>
             </tr>
           </thead>
           <tbody id="conv-klaar-body"></tbody>
@@ -637,7 +643,9 @@ const HTML = `<!DOCTYPE html>
   <div class="toast" id="toast"></div>
 
   <script>
+    const CATEGORIEEN = ['Opening', 'Antwoord', 'Competitief', 'Verdediging 1SA', 'Vervolgbieden', 'Slem'];
     let state = { bugs: [], todo: { open: [], klaar: [] }, conv: { open: [], klaar: [] } };
+    let editing = { bugs: null, todoOpen: null, todoKlaar: null, convOpen: null, convKlaar: null };
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -675,8 +683,15 @@ const HTML = `<!DOCTYPE html>
     }
 
     function escHtml(s) {
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
+
+    function catOptions(selected) {
+      const list = CATEGORIEEN.includes(selected) ? CATEGORIEEN : [selected, ...CATEGORIEEN].filter(Boolean);
+      return list.map(c => \`<option value="\${escHtml(c)}" \${c === selected ? 'selected' : ''}>\${escHtml(c)}</option>\`).join('');
+    }
+
+    // --- BUGS ---
 
     function renderBugs() {
       const onlyOpen = document.getElementById('filter-open').checked;
@@ -686,26 +701,61 @@ const HTML = `<!DOCTYPE html>
         \`Totaal: \${state.bugs.length} bugs (\${openCount} open, \${doneCount} opgelost)\`;
 
       const rows = state.bugs.filter(b => !onlyOpen || !b.opgelost);
-      document.getElementById('bugs-body').innerHTML = rows.map(b => \`
-        <tr class="\${b.opgelost ? 'opgelost' : ''}">
-          <td>\${escHtml(b.datum)}</td>
-          <td class="text-pre">\${escHtml(b.beschrijving)}</td>
-          <td class="text-pre">\${escHtml(b.richting)}</td>
-          <td>
-            <select onchange="updateBug(\${b.id}, { ernst: Number(this.value) })">
-              \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${b.ernst===n?'selected':''}>\${n}</option>\`).join('')}
-            </select>
-          </td>
-          <td>
-            <div style="margin-bottom:6px;">
-              <span class="badge \${b.opgelost ? 'done' : 'open'}">\${b.opgelost ? 'Opgelost' : 'Open'}</span>
-            </div>
-            \${!b.opgelost
-              ? \`<button onclick="updateBug(\${b.id}, { opgelost: true })">✓ Markeer opgelost</button>\`
-              : \`<button onclick="updateBug(\${b.id}, { opgelost: false })">Heropenen</button>\`}
-          </td>
-        </tr>
-      \`).join('');
+      document.getElementById('bugs-body').innerHTML = rows.map(b => {
+        if (editing.bugs === b.id) {
+          return \`
+            <tr class="editing">
+              <td><input type="text" id="edit-bug-datum-\${b.id}" value="\${escHtml(b.datum)}" /></td>
+              <td><textarea id="edit-bug-desc-\${b.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditBug(\${b.id})">\${escHtml(b.beschrijving)}</textarea></td>
+              <td><textarea id="edit-bug-dir-\${b.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditBug(\${b.id})">\${escHtml(b.richting)}</textarea></td>
+              <td>
+                <select id="edit-bug-ernst-\${b.id}">
+                  \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${b.ernst===n?'selected':''}>\${n}</option>\`).join('')}
+                </select>
+              </td>
+              <td>
+                <div class="action-stack">
+                  <button class="primary" onclick="saveEditBug(\${b.id})">💾 Opslaan</button>
+                  <button onclick="editing.bugs=null;renderBugs()">Annuleren</button>
+                </div>
+              </td>
+            </tr>
+          \`;
+        }
+        return \`
+          <tr class="\${b.opgelost ? 'opgelost' : ''}">
+            <td>\${escHtml(b.datum)}</td>
+            <td class="text-pre">\${escHtml(b.beschrijving)}</td>
+            <td class="text-pre">\${escHtml(b.richting)}</td>
+            <td>
+              <select onchange="updateBug(\${b.id}, { ernst: Number(this.value) })">
+                \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${b.ernst===n?'selected':''}>\${n}</option>\`).join('')}
+              </select>
+            </td>
+            <td>
+              <div style="margin-bottom:6px;">
+                <span class="badge \${b.opgelost ? 'done' : 'open'}">\${b.opgelost ? 'Opgelost' : 'Open'}</span>
+              </div>
+              <div class="action-stack">
+                <button onclick="editing.bugs=\${b.id};renderBugs()">✎ Bewerken</button>
+                \${!b.opgelost
+                  ? \`<button onclick="updateBug(\${b.id}, { opgelost: true })">✓ Markeer opgelost</button>\`
+                  : \`<button onclick="updateBug(\${b.id}, { opgelost: false })">Heropenen</button>\`}
+              </div>
+            </td>
+          </tr>
+        \`;
+      }).join('');
+    }
+
+    async function saveEditBug(id) {
+      const datum = document.getElementById(\`edit-bug-datum-\${id}\`).value.trim();
+      const beschrijving = document.getElementById(\`edit-bug-desc-\${id}\`).value.trim();
+      const richting = document.getElementById(\`edit-bug-dir-\${id}\`).value.trim();
+      const ernst = Number(document.getElementById(\`edit-bug-ernst-\${id}\`).value);
+      if (!beschrijving) return toast('Beschrijving mag niet leeg zijn.');
+      editing.bugs = null;
+      await updateBug(id, { datum, beschrijving, richting: richting || '-', ernst });
     }
 
     async function addBug() {
@@ -734,29 +784,88 @@ const HTML = `<!DOCTYPE html>
         : 'Geen opgeloste bugs om te archiveren.');
     }
 
+    // --- TODO_UI ---
+
     function renderTodo() {
-      document.getElementById('todo-open-body').innerHTML = state.todo.open.map(t => \`
-        <tr>
-          <td>\${escHtml(t.datum)}</td>
-          <td class="text-pre">\${escHtml(t.wens)}</td>
-          <td>
-            <select onchange="updateTodo(\${t.id}, { prio: Number(this.value) })">
-              \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${t.prio===n?'selected':''}>\${n}</option>\`).join('')}
-            </select>
-          </td>
-          <td>
-            <button class="primary" onclick="updateTodo(\${t.id}, { klaar: true })">✅ Klaar</button>
-          </td>
-        </tr>
-      \`).join('');
+      document.getElementById('todo-open-body').innerHTML = state.todo.open.map(t => {
+        if (editing.todoOpen === t.id) {
+          return \`
+            <tr class="editing">
+              <td><input type="text" id="edit-todo-open-datum-\${t.id}" value="\${escHtml(t.datum)}" /></td>
+              <td><textarea id="edit-todo-open-wens-\${t.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditTodo('open',\${t.id})">\${escHtml(t.wens)}</textarea></td>
+              <td>
+                <select id="edit-todo-open-prio-\${t.id}">
+                  \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${t.prio===n?'selected':''}>\${n}</option>\`).join('')}
+                </select>
+              </td>
+              <td>
+                <div class="action-stack">
+                  <button class="primary" onclick="saveEditTodo('open',\${t.id})">💾 Opslaan</button>
+                  <button onclick="editing.todoOpen=null;renderTodo()">Annuleren</button>
+                </div>
+              </td>
+            </tr>
+          \`;
+        }
+        return \`
+          <tr>
+            <td>\${escHtml(t.datum)}</td>
+            <td class="text-pre">\${escHtml(t.wens)}</td>
+            <td>
+              <select onchange="updateTodo({ sectie: 'open', id: \${t.id}, prio: Number(this.value) })">
+                \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${t.prio===n?'selected':''}>\${n}</option>\`).join('')}
+              </select>
+            </td>
+            <td>
+              <div class="action-stack">
+                <button onclick="editing.todoOpen=\${t.id};renderTodo()">✎ Bewerken</button>
+                <button class="primary" onclick="updateTodo({ sectie: 'open', id: \${t.id}, klaar: true })">✅ Klaar</button>
+              </div>
+            </td>
+          </tr>
+        \`;
+      }).join('');
 
       document.getElementById('todo-klaar-count').textContent = state.todo.klaar.length;
-      document.getElementById('todo-klaar-body').innerHTML = state.todo.klaar.map(t => \`
-        <tr>
-          <td>\${escHtml(t.datum)}</td>
-          <td class="text-pre">\${escHtml(t.wens)}</td>
-        </tr>
-      \`).join('');
+      document.getElementById('todo-klaar-body').innerHTML = state.todo.klaar.map(t => {
+        if (editing.todoKlaar === t.id) {
+          return \`
+            <tr class="editing">
+              <td><input type="text" id="edit-todo-klaar-datum-\${t.id}" value="\${escHtml(t.datum)}" /></td>
+              <td><textarea id="edit-todo-klaar-wens-\${t.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditTodo('klaar',\${t.id})">\${escHtml(t.wens)}</textarea></td>
+              <td>
+                <div class="action-stack">
+                  <button class="primary" onclick="saveEditTodo('klaar',\${t.id})">💾 Opslaan</button>
+                  <button onclick="editing.todoKlaar=null;renderTodo()">Annuleren</button>
+                </div>
+              </td>
+            </tr>
+          \`;
+        }
+        return \`
+          <tr>
+            <td>\${escHtml(t.datum)}</td>
+            <td class="text-pre">\${escHtml(t.wens)}</td>
+            <td>
+              <button onclick="editing.todoKlaar=\${t.id};renderTodo()">✎ Bewerken</button>
+            </td>
+          </tr>
+        \`;
+      }).join('');
+    }
+
+    async function saveEditTodo(sectie, id) {
+      const datum = document.getElementById(\`edit-todo-\${sectie}-datum-\${id}\`).value.trim();
+      const wens = document.getElementById(\`edit-todo-\${sectie}-wens-\${id}\`).value.trim();
+      if (!wens) return toast('Wens mag niet leeg zijn.');
+      const patch = { sectie, id, datum, wens };
+      if (sectie === 'open') {
+        patch.prio = Number(document.getElementById(\`edit-todo-open-prio-\${id}\`).value);
+        editing.todoOpen = null;
+      } else {
+        editing.todoKlaar = null;
+      }
+      await updateTodo(patch);
     }
 
     async function addTodo() {
@@ -769,39 +878,112 @@ const HTML = `<!DOCTYPE html>
       toast('Wens toegevoegd aan docs/backlog/TODO_UI.md');
     }
 
-    async function updateTodo(id, patch) {
-      await api('/api/todo/update', { id, ...patch });
+    async function updateTodo(patch) {
+      await api('/api/todo/update', patch);
       await loadAll();
       toast('TODO_UI.md bijgewerkt');
     }
 
+    // --- TODO_CONVENTIES ---
+
     function renderConv() {
-      document.getElementById('conv-open-body').innerHTML = state.conv.open.map(c => \`
-        <tr>
-          <td>\${escHtml(c.datum)}</td>
-          <td class="text-pre"><strong>\${escHtml(c.conventie)}</strong></td>
-          <td><span class="badge cat">\${escHtml(c.categorie)}</span></td>
-          <td class="text-pre">\${escHtml(c.specificatie)}</td>
-          <td>
-            <select onchange="updateConv(\${c.id}, { prio: Number(this.value) })">
-              \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${c.prio===n?'selected':''}>\${n}</option>\`).join('')}
-            </select>
-          </td>
-          <td>
-            <button class="primary" onclick="updateConv(\${c.id}, { klaar: true })">✅ Klaar</button>
-          </td>
-        </tr>
-      \`).join('');
+      document.getElementById('conv-open-body').innerHTML = state.conv.open.map(c => {
+        if (editing.convOpen === c.id) {
+          return \`
+            <tr class="editing">
+              <td><input type="text" id="edit-conv-open-datum-\${c.id}" value="\${escHtml(c.datum)}" /></td>
+              <td><input type="text" id="edit-conv-open-naam-\${c.id}" value="\${escHtml(c.conventie)}" /></td>
+              <td>
+                <select id="edit-conv-open-cat-\${c.id}">
+                  \${catOptions(c.categorie)}
+                </select>
+              </td>
+              <td><textarea id="edit-conv-open-spec-\${c.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditConv('open',\${c.id})">\${escHtml(c.specificatie)}</textarea></td>
+              <td>
+                <select id="edit-conv-open-prio-\${c.id}">
+                  \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${c.prio===n?'selected':''}>\${n}</option>\`).join('')}
+                </select>
+              </td>
+              <td>
+                <div class="action-stack">
+                  <button class="primary" onclick="saveEditConv('open',\${c.id})">💾 Opslaan</button>
+                  <button onclick="editing.convOpen=null;renderConv()">Annuleren</button>
+                </div>
+              </td>
+            </tr>
+          \`;
+        }
+        return \`
+          <tr>
+            <td>\${escHtml(c.datum)}</td>
+            <td class="text-pre"><strong>\${escHtml(c.conventie)}</strong></td>
+            <td><span class="badge cat">\${escHtml(c.categorie)}</span></td>
+            <td class="text-pre">\${escHtml(c.specificatie)}</td>
+            <td>
+              <select onchange="updateConv({ sectie: 'open', id: \${c.id}, prio: Number(this.value) })">
+                \${[1,2,3,4,5].map(n => \`<option value="\${n}" \${c.prio===n?'selected':''}>\${n}</option>\`).join('')}
+              </select>
+            </td>
+            <td>
+              <div class="action-stack">
+                <button onclick="editing.convOpen=\${c.id};renderConv()">✎ Bewerken</button>
+                <button class="primary" onclick="updateConv({ sectie: 'open', id: \${c.id}, klaar: true })">✅ Klaar</button>
+              </div>
+            </td>
+          </tr>
+        \`;
+      }).join('');
 
       document.getElementById('conv-klaar-count').textContent = state.conv.klaar.length;
-      document.getElementById('conv-klaar-body').innerHTML = state.conv.klaar.map(c => \`
-        <tr>
-          <td>\${escHtml(c.datum)}</td>
-          <td class="text-pre"><strong>\${escHtml(c.conventie)}</strong></td>
-          <td><span class="badge cat">\${escHtml(c.categorie)}</span></td>
-          <td class="text-pre">\${escHtml(c.specificatie)}</td>
-        </tr>
-      \`).join('');
+      document.getElementById('conv-klaar-body').innerHTML = state.conv.klaar.map(c => {
+        if (editing.convKlaar === c.id) {
+          return \`
+            <tr class="editing">
+              <td><input type="text" id="edit-conv-klaar-datum-\${c.id}" value="\${escHtml(c.datum)}" /></td>
+              <td><input type="text" id="edit-conv-klaar-naam-\${c.id}" value="\${escHtml(c.conventie)}" /></td>
+              <td>
+                <select id="edit-conv-klaar-cat-\${c.id}">
+                  \${catOptions(c.categorie)}
+                </select>
+              </td>
+              <td><textarea id="edit-conv-klaar-spec-\${c.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditConv('klaar',\${c.id})">\${escHtml(c.specificatie)}</textarea></td>
+              <td>
+                <div class="action-stack">
+                  <button class="primary" onclick="saveEditConv('klaar',\${c.id})">💾 Opslaan</button>
+                  <button onclick="editing.convKlaar=null;renderConv()">Annuleren</button>
+                </div>
+              </td>
+            </tr>
+          \`;
+        }
+        return \`
+          <tr>
+            <td>\${escHtml(c.datum)}</td>
+            <td class="text-pre"><strong>\${escHtml(c.conventie)}</strong></td>
+            <td><span class="badge cat">\${escHtml(c.categorie)}</span></td>
+            <td class="text-pre">\${escHtml(c.specificatie)}</td>
+            <td>
+              <button onclick="editing.convKlaar=\${c.id};renderConv()">✎ Bewerken</button>
+            </td>
+          </tr>
+        \`;
+      }).join('');
+    }
+
+    async function saveEditConv(sectie, id) {
+      const datum = document.getElementById(\`edit-conv-\${sectie}-datum-\${id}\`).value.trim();
+      const conventie = document.getElementById(\`edit-conv-\${sectie}-naam-\${id}\`).value.trim();
+      const categorie = document.getElementById(\`edit-conv-\${sectie}-cat-\${id}\`).value;
+      const specificatie = document.getElementById(\`edit-conv-\${sectie}-spec-\${id}\`).value.trim();
+      if (!conventie) return toast('Naam van conventie mag niet leeg zijn.');
+      const patch = { sectie, id, datum, conventie, categorie, specificatie: specificatie || '-' };
+      if (sectie === 'open') {
+        patch.prio = Number(document.getElementById(\`edit-conv-open-prio-\${id}\`).value);
+        editing.convOpen = null;
+      } else {
+        editing.convKlaar = null;
+      }
+      await updateConv(patch);
     }
 
     async function addConv() {
@@ -817,8 +999,8 @@ const HTML = `<!DOCTYPE html>
       toast('Conventie toegevoegd aan docs/backlog/TODO_CONVENTIES.md');
     }
 
-    async function updateConv(id, patch) {
-      await api('/api/conv/update', { id, ...patch });
+    async function updateConv(patch) {
+      await api('/api/conv/update', patch);
       await loadAll();
       toast('TODO_CONVENTIES.md bijgewerkt');
     }
@@ -881,10 +1063,17 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && req.url === '/api/bugs/update') {
-      const { id, ernst, opgelost } = await readBody(req);
+      const { id, datum, beschrijving, richting, ernst, opgelost } = await readBody(req);
       const bugs = parseBugs();
       const bug = bugs.find((b) => b.id === id);
       if (bug) {
+        if (typeof datum === 'string' && datum.trim()) bug.datum = datum.trim();
+        if (typeof beschrijving === 'string' && beschrijving.trim()) {
+          bug.beschrijving = beschrijving.trim();
+        }
+        if (typeof richting === 'string') {
+          bug.richting = richting.trim() || '-';
+        }
         if (typeof ernst === 'number') bug.ernst = Math.min(5, Math.max(1, ernst));
         if (typeof opgelost === 'boolean') {
           bug.opgelost = opgelost;
@@ -924,16 +1113,21 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && req.url === '/api/todo/update') {
-      const { id, prio, klaar } = await readBody(req);
+      const { sectie = 'open', id, datum, wens, prio, klaar } = await readBody(req);
       const todo = parseTodoUi();
-      const idx = todo.open.findIndex((t) => t.id === id);
+      const lijst = sectie === 'klaar' ? todo.klaar : todo.open;
+      const idx = lijst.findIndex((t) => t.id === id);
       if (idx !== -1) {
-        if (typeof prio === 'number') {
-          todo.open[idx].prio = Math.min(5, Math.max(1, prio));
-        }
-        if (klaar === true) {
-          const [item] = todo.open.splice(idx, 1);
-          todo.klaar.unshift({ datum: vandaag(), wens: item.wens });
+        if (typeof datum === 'string' && datum.trim()) lijst[idx].datum = datum.trim();
+        if (typeof wens === 'string' && wens.trim()) lijst[idx].wens = wens.trim();
+        if (sectie === 'open') {
+          if (typeof prio === 'number') {
+            lijst[idx].prio = Math.min(5, Math.max(1, prio));
+          }
+          if (klaar === true) {
+            const [item] = todo.open.splice(idx, 1);
+            todo.klaar.unshift({ datum: vandaag(), wens: item.wens });
+          }
         }
         saveTodoUi(todo);
       }
@@ -960,21 +1154,35 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && req.url === '/api/conv/update') {
-      const { id, prio, klaar } = await readBody(req);
+      const { sectie = 'open', id, datum, conventie, categorie, specificatie, prio, klaar } =
+        await readBody(req);
       const conv = parseTodoConventies();
-      const idx = conv.open.findIndex((c) => c.id === id);
+      const lijst = sectie === 'klaar' ? conv.klaar : conv.open;
+      const idx = lijst.findIndex((c) => c.id === id);
       if (idx !== -1) {
-        if (typeof prio === 'number') {
-          conv.open[idx].prio = Math.min(5, Math.max(1, prio));
+        if (typeof datum === 'string' && datum.trim()) lijst[idx].datum = datum.trim();
+        if (typeof conventie === 'string' && conventie.trim()) {
+          lijst[idx].conventie = conventie.trim();
         }
-        if (klaar === true) {
-          const [item] = conv.open.splice(idx, 1);
-          conv.klaar.unshift({
-            datum: vandaag(),
-            conventie: item.conventie,
-            categorie: item.categorie,
-            specificatie: item.specificatie,
-          });
+        if (typeof categorie === 'string' && categorie.trim()) {
+          lijst[idx].categorie = categorie.trim();
+        }
+        if (typeof specificatie === 'string') {
+          lijst[idx].specificatie = specificatie.trim() || '-';
+        }
+        if (sectie === 'open') {
+          if (typeof prio === 'number') {
+            lijst[idx].prio = Math.min(5, Math.max(1, prio));
+          }
+          if (klaar === true) {
+            const [item] = conv.open.splice(idx, 1);
+            conv.klaar.unshift({
+              datum: vandaag(),
+              conventie: item.conventie,
+              categorie: item.categorie,
+              specificatie: item.specificatie,
+            });
+          }
         }
         saveTodoConventies(conv);
       }

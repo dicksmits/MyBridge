@@ -294,5 +294,17 @@ Status: actief
 Bron: sessie 228
 Besluit: In een troefcontract (`vermijdOnderAasInTroef: true`) worden zijkleuren met een Aas zonder Heer (`AB85`, `Axxx`, `AVxx`) uitgesloten van lengte- en doubleton-uitkomsten.
 Reden: voorkomt onder-het-Aas-uitkomstblunders in troefcontracten (WBF Law 44A).
+
+### ENG-S229-1
+Status: actief
+Bron: sessie 229
+Besluit: `genereerConsistenteWerelden` gebruikt een puur deterministische PRNG (Mulberry32 geseed vanuit de publieke spelstaat) gecombineerd met Halton-kwantielstratificatie voor de belangrijkste ontbrekende honneur.
+Reden: voldoet aan Grondregel B10 (geen impliciete `Math.random()`) én garandeert exacte proportionele *Vacant Places*-verdelingen bij `24..36` werelden (zoals `8-ever, 9-never`).
+
+### ENG-S229-2
+Status: actief
+Bron: sessie 229
+Besluit: Bij de openingsuitkomst (`trickNumber === 1` en `huidigeSlag.length === 0`) geeft `ddsAnalytischeKiezer` altijd voorrang aan Laag 2 (`playPipeline.ts`).
+Reden: behoudt de systeemgebonden uitkomstregels uit Sessie 228 (WBF Law 44A).
 <!-- END GENERATED DECISIONS -->
 

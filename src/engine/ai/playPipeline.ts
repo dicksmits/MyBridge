@@ -43,6 +43,8 @@ import {
 } from './handCounting';
 import {
   evalueerKandidatenMetDds,
+  evalueerMetPimc,
+  groepeerEquivalenteKaarten,
   type DdsStrategieOpties,
 } from './ddsStrategy';
 
@@ -3082,6 +3084,41 @@ function evalueerLaag2Beslissing(
           developerSummary: '3rd hand cannot beat 2nd hand card -> play lowest.',
           candidates: bouwKandidaten(legaleKaarten, gekozen, 'DEF_THIRD_HAND_ECONOMICAL', 'Duik onder onverslaanbare kaart'),
         };
+      }
+    }
+
+    // PIMC (Monte Carlo + DDS + Restricted Choice + 8-ever/9-never) voor Leider/Dummy met een vork in 3e hand
+    if ((role === 'DECLARER' || role === 'DUMMY') && inKleurAflopend.length >= 2) {
+      const winnendeOpties = inKleurAflopend.filter(
+        (k) =>
+          verslaatKaart(k, partnerKaart, voorgespeeld, troef) &&
+          verslaatKaart(k, opponentKaart, voorgespeeld, troef)
+      );
+      if (
+        winnendeOpties.length >= 2 &&
+        groepeerEquivalenteKaarten(winnendeOpties, context).length >= 2
+      ) {
+        const pimc = evalueerMetPimc(context, context.ddsOpties);
+        if (pimc && winnendeOpties.some((k) => zijnKaartenGelijk(k, pimc.aanbevolenKaart))) {
+          const gekozen = pimc.aanbevolenKaart;
+          const hoogsteWaarde = rangWaarde(winnendeOpties[0].rang);
+          const isSnit = rangWaarde(gekozen.rang) < hoogsteWaarde;
+          const ruleId = isSnit ? 'DEC_FINESSE' : 'DEF_THIRD_HAND_HIGH';
+          return {
+            kaart: gekozen,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: ruleId,
+            signalMeaning: 'NONE',
+            trainerExplanation: pimc.uitlegTekst,
+            developerSummary: `3rd hand PIMC evaluation (${ruleId}): ${formatCardToTraceString(gekozen)}.`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              gekozen,
+              ruleId,
+              pimc.uitlegTekst
+            ),
+          };
+        }
       }
     }
 

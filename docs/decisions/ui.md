@@ -921,6 +921,12 @@ Status: actief
 Bron: sessie 228
 Besluit: De kaartcombinatietabel (`combinatieRegels`) bevat per patroon expliciete `nl`, `en` en `fr` labels conform Grondregel B16.
 Reden: maakt de systeemkaart direct meertalig zonder runtime tekst-parsing.
+
+### UI-S229-1
+Status: actief
+Bron: sessie 229
+Besluit: `PimcEvaluatieResultaat.uitleg` levert direct `nl`, `en` en `fr` adviesteksten (met gelokaliseerde bridgetermen `SA`/`NT`) conform Grondregel B16.
+Reden: zorgt dat PIMC-hints en kaartuitleg direct meertalig zijn zonder extra vertaallaag.
 <!-- END GENERATED DECISIONS -->
 
 
