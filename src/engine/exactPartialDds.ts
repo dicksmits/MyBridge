@@ -649,6 +649,7 @@ function losOpMetBinarySearch(
   let lo = 0;
   let hi = remTricks;
   while (lo < hi) {
+    st.tt.clear();
     const mid = (lo + hi + 1) >> 1;
     const val = solveNode(
       st,

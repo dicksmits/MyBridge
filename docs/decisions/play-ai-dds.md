@@ -367,6 +367,18 @@ Status: actief
 Bron: sessie 232
 Besluit: Advies voor vervolgsessie vastgelegd in `docs/decisions/play-ai-dds.md`: gebruik een single-threaded Bo Haglund WASM-build in een standaard Web Worker (werkt zonder COOP/COEP op iPad Safari, Android, PWA en `:8080`), aangevuld met een TT-reset per binary-search stap en som-invariantie-handhaving in de TS-fallback.
 Reden: elimineert de `crossOriginIsolated`-blokkade op mobiel/tablet en herstelt 100% exacte 20-cellen DDS-matrices zonder UI-freeze.
+
+### PLAY-S233-1
+Status: actief
+Bron: sessie 233
+Besluit: `st.tt.clear()` toegevoegd aan het begin van elke iteratie in `losOpMetBinarySearch` (`src/engine/exactPartialDds.ts`).
+Reden: de transpositietabel slaat alleen één `number` (exacte waarde of bound van het vorige zero-window) op zonder `EXACT`/`LOWERBOUND`/`UPPERBOUND`-vlag, waardoor hergebruik over verschillende `target`-drempels herhaalde snitten voortijdig afkapte op 7 i.p.v. 8 slagen.
+
+### PLAY-S233-2
+Status: actief
+Bron: sessie 233
+Besluit: In `berekenFallbackDoubleDummy` (`src/engine/double-dummy.ts`) zijn entree-controle (`heeftNevenEntreeNaarHand`), klokvolgorde-snitdetectie (`beforeSeatMap`), cross-ruff-evaluatie (`berekenLeiderTopEnCrossRuffTroef`) en een harde som-invariantie-begrenzing (`slagen(N)+slagen(O) <= 13` en `slagen(Z)+slagen(W) <= 13`) ingebouwd.
+Reden: verhoogt de 20-cellen nauwkeurigheid op de 12-spellen auditsuite van 151/240 (62,9%) naar 220/240 (91,7%) en elimineert alle 15 som-invariantieschendingen zonder WASM-wijzigingen.
 <!-- END GENERATED DECISIONS -->
 
 ---

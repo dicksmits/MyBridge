@@ -132,16 +132,16 @@ export const AUDIT_12_BENCHMARK_DEALS: readonly AuditBenchmarkDeal[] = [
   {
     id: 'D04',
     naam: {
-      nl: 'Snit die wel lukt (50/50 gunstige ♠H bij Oost vóór ♠AVB10)',
-      en: 'Working finesse (50/50 favorable ♠K with East before ♠AQJT)',
-      fr: 'Impasse gagnante (50/50 ♠R favorable en Est devant ♠ADVal10)',
+      nl: 'Snit die wel lukt (50/50 gunstige ♠H bij West vóór ♠AVB10)',
+      en: 'Working finesse (50/50 favorable ♠K with West before ♠AQJT)',
+      fr: 'Impasse gagnante (50/50 ♠R favorable en Ouest devant ♠ADVal10)',
     },
     categorie: {
       nl: 'Snit slaagt (13 slagen NZ in SA)',
       en: 'Finesse succeeds (13 tricks NS in NT)',
       fr: 'Impasse réussie (13 levées NS à SA)',
     },
-    pbn: 'N:AQJT.AKQ.AKQ.AKQ K432.765.765.765 9876.432.432.432 5.JT98.JT98.JT98',
+    pbn: 'N:AQJT.AKQ.AKQ.AKQ 5.JT98.JT98.JT98 9876.432.432.432 K432.765.765.765',
     focusSpeler: 'south',
     focusDenom: 'sans_atout',
     verwachtFocusSlagen: 13,
@@ -155,16 +155,16 @@ export const AUDIT_12_BENCHMARK_DEALS: readonly AuditBenchmarkDeal[] = [
   {
     id: 'D05',
     naam: {
-      nl: 'Snit die fout zit (50/50 ongunstige ♠H bij West achter ♠AVB10)',
-      en: 'Failing finesse (50/50 unfavorable ♠K with West behind ♠AQJT)',
-      fr: 'Impasse perdante (50/50 ♠R défavorable en Ouest derrière ♠ADVal10)',
+      nl: 'Snit die fout zit (50/50 ongunstige ♠H bij Oost achter ♠AVB10)',
+      en: 'Failing finesse (50/50 unfavorable ♠K with East behind ♠AQJT)',
+      fr: 'Impasse perdante (50/50 ♠R défavorable en Est derrière ♠ADVal10)',
     },
     categorie: {
-      nl: 'Snit faalt (12 slagen NZ in ♠, 13 in SA door squeeze/drop)',
+      nl: 'Snit faalt (12 slagen NZ in ♠)',
       en: 'Finesse fails (12 tricks NS in ♠)',
       fr: 'Impasse échoue (12 levées NS à ♠)',
     },
-    pbn: 'N:AQJT.AKQ.AKQ.AKQ 5.JT98.JT98.JT98 9876.432.432.432 K432.765.765.765',
+    pbn: 'N:AQJT.AKQ.AKQ.AKQ K432.765.765.765 9876.432.432.432 5.JT98.JT98.JT98',
     focusSpeler: 'south',
     focusDenom: Kleur.Schoppen,
     verwachtFocusSlagen: 12,
@@ -442,26 +442,38 @@ describe('Sessie 232 — DDS Technische Audit & Nulmeting (Read-Only Benchmark &
     ];
     console.info(markdownLines.join('\n'));
 
-    // Diagnostische validaties (faalt niet op bekende heuristiek-afwijkingen van niet-geïndexeerde deals,
-    // maar verifieert dat alle 12 deals zijn doorgemeten en Referentiespel Bord 2 exact klopt)
+    let totaalInvariantSchendingen = 0;
+    for (const r of rijen) {
+      totaalInvariantSchendingen += r.invariantSchendingen;
+    }
+
+    // Sessie 233 harde assertions:
+    // 1) 0 som-invariantieschendingen over alle 12 audit-spellen (D01 t/m D12)
+    expect(totaalInvariantSchendingen).toBe(0);
+    // 2) Exact op D01, D04, D05, D06 en D11
     expect(rijen).toHaveLength(12);
     expect(rijen[0].id).toBe('D01');
     expect(rijen[0].berekendFocus).toBe(2);
-    expect(rijen[0].berekendFocus).toBeLessThanOrEqual(6);
+    expect(rijen.find((r) => r.id === 'D04')?.berekendFocus).toBe(13);
+    expect(rijen.find((r) => r.id === 'D05')?.berekendFocus).toBe(12);
+    expect(rijen.find((r) => r.id === 'D06')?.berekendFocus).toBe(11);
+    expect(rijen.find((r) => r.id === 'D11')?.berekendFocus).toBe(13);
+    // 3) Significante stijging van het aantal exacte cellen (> 210 / 240)
+    expect(totaalExacteCellen).toBeGreaterThan(210);
   });
 
   it('2) Meet de exacte eindspel-solver (berekenExactePartieleDds) op een 8-kaarts eindspel (snit + blokkade) en logt nodes + rekentijd', () => {
     const k = (kleur: Kleur, rang: Rang): Kaart => ({ kleur, rang });
-    // 8-kaarts eindspel waarin Noord ♠AVB10 heeft en Oost ♠H432
+    // 8-kaarts eindspel waarin Noord ♠AVB10 heeft en West ♠H432 vóór Noord
     const eindspelDeal = {
       north: [
         k(Kleur.Schoppen, Rang.Aas),
         k(Kleur.Schoppen, Rang.Vrouw),
         k(Kleur.Schoppen, Rang.Boer),
         k(Kleur.Schoppen, Rang.Tien),
-        k(Kleur.Harten, Rang.Aas),
+        k(Kleur.Harten, Rang.Vier),
         k(Kleur.Harten, Rang.Heer),
-        k(Kleur.Ruiten, Rang.Aas),
+        k(Kleur.Ruiten, Rang.Vier),
         k(Kleur.Ruiten, Rang.Heer),
       ],
       east: [
@@ -479,9 +491,9 @@ describe('Sessie 232 — DDS Technische Audit & Nulmeting (Read-Only Benchmark &
         k(Kleur.Schoppen, Rang.Acht),
         k(Kleur.Schoppen, Rang.Zeven),
         k(Kleur.Schoppen, Rang.Zes),
-        k(Kleur.Harten, Rang.Vier),
+        k(Kleur.Harten, Rang.Aas),
         k(Kleur.Harten, Rang.Drie),
-        k(Kleur.Ruiten, Rang.Vier),
+        k(Kleur.Ruiten, Rang.Aas),
         k(Kleur.Ruiten, Rang.Drie),
       ],
       west: [
@@ -522,12 +534,9 @@ describe('Sessie 232 — DDS Technische Audit & Nulmeting (Read-Only Benchmark &
     );
 
     expect(resGunstigeSnit).not.toBeNull();
+    expect(resGunstigeSnit?.nsSlagen).toBe(8);
     expect(resFouteSnit).not.toBeNull();
     expect(resFouteSnit?.nsSlagen).toBe(7);
-    // Diagnostische nulmeting: door gedeelde st.tt over meerdere binary-search iteraties in
-    // losOpMetBinarySearch (exactPartialDds.ts:643) met variërende alpha/beta-grenzen zonder
-    // diepte-scheiding rapporteert berekenExactePartieleDds momenteel 7 i.p.v. 8 op de herhaalde snit.
-    expect(resGunstigeSnit?.nsSlagen).toBeGreaterThanOrEqual(7);
   });
 
   it('3) Verifieert meertaligheid (NL / EN / FR — Grondregel B16) van alle audit-metadata', () => {

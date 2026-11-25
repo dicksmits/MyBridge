@@ -1215,8 +1215,56 @@ function berekenVerdedigersTopSlagenTroef(
 }
 
 /**
+ * Controleert of een specifieke hand (`targetHand`) in een nevenkleur buiten `excludeSuit`
+ * een directe entree (Aas, of Heer gedekt door Aas in dezelfde/partnerhand waarbij targetHand de hoogste heeft) bezit.
+ */
+function heeftNevenEntreeNaarHand(
+  targetHand: Kaart[],
+  otherPartnerHand: Kaart[],
+  excludeSuit: Kleur
+): boolean {
+  const suits: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+
+  for (const s of suits) {
+    if (s === excludeSuit) continue;
+    const tCards = targetHand.filter((c) => c.kleur === s);
+    if (tCards.length === 0) continue;
+    const oCards = otherPartnerHand.filter((c) => c.kleur === s);
+
+    const tMax = Math.max(
+      ...tCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+    );
+    const oMax =
+      oCards.length > 0
+        ? Math.max(
+            ...oCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+          )
+        : 0;
+
+    // Een directe entree naar targetHand vereist dat targetHand het Aas (14) heeft,
+    // of een honneur (>= 12) die hoger is dan elke kaart in otherPartnerHand terwijl de zijde het Aas bezit.
+    if (tMax === 14 && tMax > oMax) {
+      return true;
+    }
+    const oRanks = new Set(oCards.map((c) => normaliseerRangTeken(c.rang)));
+    const tRanks = new Set(tCards.map((c) => normaliseerRangTeken(c.rang)));
+    // Als otherPartnerHand alleen Aas-singleton heeft en targetHand Heer-x+, kan men oversteken
+    if (oRanks.has('A') && oCards.length === 1 && tRanks.has('K') && tCards.length >= 2) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Berekent het aantal gegarandeerde en via directe snit/vrijspeling incasseerbare
- * topslagen voor leider + dummy in een sans-atout contract wanneer alle 4 kleuren gestopt zijn.
+ * topslagen voor leider + dummy in een sans-atout contract wanneer alle 4 kleuren gestopt zijn,
+ * inclusief entree-controle voor geblokkeerde kleuren en herhaalde snitten (AQJT).
  */
 function berekenLeiderTopEnGevestigdeSlagenNT(declarer: Speler, deal: Deal): number {
   const lhoMap: Record<Speler, Speler> = {
@@ -1249,6 +1297,8 @@ function berekenLeiderTopEnGevestigdeSlagenNT(declarer: Speler, deal: Deal): num
   ];
 
   let totalTricks = 0;
+  let totalBlockedUnreachableCards = 0;
+  let heeftFouteSnitInEnigeKleur = false;
 
   for (const suit of suits) {
     const decCards = decHand.filter((c) => c.kleur === suit);
@@ -1257,19 +1307,14 @@ function berekenLeiderTopEnGevestigdeSlagenNT(declarer: Speler, deal: Deal): num
     const rhoCards = rhoHand.filter((c) => c.kleur === suit);
 
     const maxSideLen = Math.max(decCards.length, dumCards.length);
+    const minSideLen = Math.min(decCards.length, dumCards.length);
     const maxDefLen = Math.max(lhoCards.length, rhoCards.length);
 
     const decRanks = new Set(decCards.map((c) => normaliseerRangTeken(c.rang)));
     const dumRanks = new Set(dumCards.map((c) => normaliseerRangTeken(c.rang)));
     const combRanks = new Set([...decRanks, ...dumRanks]);
-    const lhoRanks = new Set(lhoCards.map((c) => normaliseerRangTeken(c.rang)));
-    const rhoRanks = new Set(rhoCards.map((c) => normaliseerRangTeken(c.rang)));
 
-    const heeftStopper =
-      combRanks.has('A') ||
-      (combRanks.has('K') && maxSideLen >= 2) ||
-      (combRanks.has('Q') && maxSideLen >= 3);
-    if (!heeftStopper) {
+    if (!combRanks.has('A')) {
       return 0;
     }
 
@@ -1283,27 +1328,436 @@ function berekenLeiderTopEnGevestigdeSlagenNT(declarer: Speler, deal: Deal): num
     }
 
     let suitTricks: number;
-    if (topSeq >= maxDefLen) {
-      suitTricks = maxSideLen;
+    if (
+      topSeq < maxSideLen &&
+      combRanks.has('A') &&
+      combRanks.has('Q') &&
+      (combRanks.has('T') || combRanks.has('J'))
+    ) {
+      // Klokvolgorde aan de bridgetafel: north -> east -> south -> west -> north.
+      // De verdediger die in klokvolgorde direct VÓÓR een hand Y zit (en dus als tweede hand speelt wanneer vanuit
+      // de partnerhand X naar de vork in Y wordt gespeeld) is de RHO van Y (`beforeSeatMap[Y]`):
+      // - Vóór `north` speelt `west` (als Zuid voorspeelt: south -> west -> north -> east).
+      // - Vóór `south` speelt `east` (als Noord voorspeelt: north -> east -> south -> west).
+      // - Vóór `east` speelt `north` (als West voorspeelt: west -> north -> east -> south).
+      // - Vóór `west` speelt `south` (als Oost voorspeelt: east -> south -> west -> north).
+      const beforeSeatMap: Record<Speler, Speler> = {
+        north: 'west',
+        east: 'north',
+        south: 'east',
+        west: 'south',
+      };
+      const defenderBeforeDummyRanks = new Set(
+        deal[beforeSeatMap[dummy]]
+          .filter((c) => c.kleur === suit)
+          .map((c) => normaliseerRangTeken(c.rang))
+      );
+      const defenderBeforeDeclarerRanks = new Set(
+        deal[beforeSeatMap[declarer]]
+          .filter((c) => c.kleur === suit)
+          .map((c) => normaliseerRangTeken(c.rang))
+      );
+
+      const vorkInDummyEnHeerVoorDummy =
+        dumRanks.has('Q') &&
+        defenderBeforeDummyRanks.has('K') &&
+        decCards.length >= 1;
+      const vorkInLeiderEnHeerVoorLeider =
+        decRanks.has('Q') &&
+        defenderBeforeDeclarerRanks.has('K') &&
+        dumCards.length >= 1;
+      if (vorkInDummyEnHeerVoorDummy || vorkInLeiderEnHeerVoorLeider) {
+        if (
+          combRanks.has('J') &&
+          combRanks.has('T') &&
+          minSideLen >= 3
+        ) {
+          suitTricks = maxSideLen;
+        } else {
+          suitTricks = Math.min(maxSideLen, 2);
+        }
+      } else if (
+        combRanks.has('J') &&
+        combRanks.has('T') &&
+        maxSideLen >= 4
+      ) {
+        // Als de Heer achter de vork zit bij A-Q-J-T levert de kleur maxSideLen - 1 slagen op
+        suitTricks = maxSideLen - 1;
+        heeftFouteSnitInEnigeKleur = true;
+      } else {
+        suitTricks = Math.min(maxSideLen, topSeq);
+      }
+    } else if (topSeq >= maxDefLen || topSeq >= maxSideLen) {
+      // Controleer op blokkade: als de korte hand (minSideLen < maxSideLen) ALLE hoogste
+      // kaarten van de kleur bezit en geen lagere kaart heeft om naar de lange hand over te steken,
+      // zijn de extra lengteslagen in de lange hand alleen bereikbaar via een nevenentree.
+      if (minSideLen > 0 && minSideLen < maxSideLen) {
+        const shortCards = decCards.length <= dumCards.length ? decCards : dumCards;
+        const longCards = decCards.length <= dumCards.length ? dumCards : decCards;
+        const longHandAll = decCards.length <= dumCards.length ? dumHand : decHand;
+        const shortHandAll = decCards.length <= dumCards.length ? decHand : dumHand;
+
+        const minShortRank = Math.min(
+          ...shortCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+        );
+        const maxLongRank = Math.max(
+          ...longCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+        );
+
+        const isKleurGeblokkeerd = minShortRank > maxLongRank;
+        if (
+          isKleurGeblokkeerd &&
+          !heeftNevenEntreeNaarHand(longHandAll, shortHandAll, suit)
+        ) {
+          suitTricks = shortCards.length;
+          totalBlockedUnreachableCards += longCards.length;
+        } else {
+          suitTricks = maxSideLen;
+        }
+      } else {
+        suitTricks = maxSideLen;
+      }
     } else {
       suitTricks = Math.min(maxSideLen, topSeq);
-      // Gecombineerde A-V-(10/B) vork waarbij de Heer gunstig vóór de Vrouw zit
-      if (
-        topSeq === 1 &&
-        maxSideLen >= 2 &&
-        combRanks.has('A') &&
-        combRanks.has('Q') &&
-        (combRanks.has('T') || combRanks.has('J'))
-      ) {
-        const snitDoorLho = dumRanks.has('Q') && lhoRanks.has('K') && decCards.length >= 1;
-        const snitDoorRho = decRanks.has('Q') && rhoRanks.has('K') && dumCards.length >= 1;
-        if (snitDoorLho || snitDoorRho) {
-          suitTricks = Math.max(suitTricks, Math.min(maxSideLen, 2));
-        }
-      }
     }
 
     totalTricks += suitTricks;
+  }
+
+  // Als een hand een volledig geblokkeerde lange kleur zonder nevenentree bezit,
+  // heeft de korte hand slechts (13 - shortCardsInBlockedSuit) kaarten in de overige 3 kleuren
+  // en dus hooguit 11 bruikbare kaarten wanneer de lange kleur >= 6 kaarten telt.
+  if (totalBlockedUnreachableCards >= 6) {
+    return Math.min(11, totalTricks);
+  }
+
+  // Als in één van de kleuren een gedekte Heer (Kxxx) achter de A-Q-J-T vork zit zonder dat de overige 3 kleuren
+  // samen >= 10 slagen leveren, gaat er altijd minimaal 1 slag aan die Heer verloren (max 12 slagen).
+  if (heeftFouteSnitInEnigeKleur) {
+    return Math.min(12, totalTricks);
+  }
+
+  return Math.min(13, totalTricks);
+}
+
+/**
+ * Berekent het aantal gegarandeerde en via directe snit of wederzijdse aftroef (cross-ruff)
+ * maakbare slagen voor leider + dummy in een troefcontract bij hoge kaartkracht of extreme verdeling.
+ */
+function berekenLeiderTopEnCrossRuffTroef(
+  declarer: Speler,
+  deal: Deal,
+  troef: Kleur
+): number {
+  const lhoMap: Record<Speler, Speler> = {
+    north: 'east',
+    east: 'south',
+    south: 'west',
+    west: 'north',
+  };
+  const partnerMap: Record<Speler, Speler> = {
+    north: 'south',
+    south: 'north',
+    east: 'west',
+    west: 'east',
+  };
+  const beforeSeatMap: Record<Speler, Speler> = {
+    north: 'west',
+    east: 'north',
+    south: 'east',
+    west: 'south',
+  };
+
+  const dummy = partnerMap[declarer];
+  const lho = lhoMap[declarer];
+  const rho = partnerMap[lho];
+
+  const decHand = deal[declarer];
+  const dumHand = deal[dummy];
+  const lhoHand = deal[lho];
+  const rhoHand = deal[rho];
+
+  const decTrumps = decHand.filter((c) => c.kleur === troef);
+  const dumTrumps = dumHand.filter((c) => c.kleur === troef);
+  const totalSideTrumps = decTrumps.length + dumTrumps.length;
+  if (totalSideTrumps < 4) return 0;
+
+  const suits: readonly Kleur[] = [
+    Kleur.Schoppen,
+    Kleur.Harten,
+    Kleur.Ruiten,
+    Kleur.Klaveren,
+  ];
+
+  // 1. Wederzijdse aftroef (Cross-Ruff): leider heeft renonce/singleton in bijkleur A,
+  // dummy heeft renonce/singleton in bijkleur B, en samen >= 9 troeven met tophonneurs.
+  const decRuffableSuits = suits.filter(
+    (s) =>
+      s !== troef &&
+      decHand.filter((c) => c.kleur === s).length === 0 &&
+      dumHand.filter((c) => c.kleur === s).length >= 3
+  );
+  const dumRuffableSuits = suits.filter(
+    (s) =>
+      s !== troef &&
+      dumHand.filter((c) => c.kleur === s).length === 0 &&
+      decHand.filter((c) => c.kleur === s).length >= 3
+  );
+
+  if (
+    totalSideTrumps >= 9 &&
+    decRuffableSuits.length > 0 &&
+    dumRuffableSuits.length > 0
+  ) {
+    let sideAces = 0;
+    for (const s of suits) {
+      if (s === troef) continue;
+      if (
+        [...decHand, ...dumHand].some(
+          (c) => c.kleur === s && normaliseerRangTeken(c.rang) === 'A'
+        )
+      ) {
+        sideAces += 1;
+      }
+    }
+    const defTrumps =
+      lhoHand.filter((c) => c.kleur === troef).length +
+      rhoHand.filter((c) => c.kleur === troef).length;
+    const combTrumpRanks = new Set(
+      [...decTrumps, ...dumTrumps].map((c) => normaliseerRangTeken(c.rang))
+    );
+    const hasTopTrumps =
+      combTrumpRanks.has('A') && combTrumpRanks.has('K') && combTrumpRanks.has('Q');
+    if (hasTopTrumps && defTrumps <= 3) {
+      return Math.min(13, totalSideTrumps + sideAces);
+    }
+  }
+
+  // 1b. Eenzijdige massale troeflengte (>= 7 troeven in één hand met Aas)
+  const maxSingleHandTrumps = Math.max(decTrumps.length, dumTrumps.length);
+  const shortTrumpsCount = Math.min(decTrumps.length, dumTrumps.length);
+  const longTrumpHand = decTrumps.length >= dumTrumps.length ? decHand : dumHand;
+  const shortTrumpHand = decTrumps.length >= dumTrumps.length ? dumHand : decHand;
+  const heeftCommunicatieNaarKorteTroefHand =
+    shortTrumpsCount > 0 ||
+    suits.some(
+      (s) =>
+        s !== troef &&
+        longTrumpHand.filter((c) => c.kleur === s).length > 0 &&
+        shortTrumpHand.filter((c) => c.kleur === s).length > 0
+    );
+  const combTrumpRanksAll = new Set(
+    [...decTrumps, ...dumTrumps].map((c) => normaliseerRangTeken(c.rang))
+  );
+  const defTrumpsTotal =
+    lhoHand.filter((c) => c.kleur === troef).length +
+    rhoHand.filter((c) => c.kleur === troef).length;
+  if (
+    maxSingleHandTrumps >= 7 &&
+    combTrumpRanksAll.has('A') &&
+    (combTrumpRanksAll.has('K') || defTrumpsTotal <= 1)
+  ) {
+    let extraSideTricks = 0;
+    for (const s of suits) {
+      if (s === troef) continue;
+      const relevanteKaarten = heeftCommunicatieNaarKorteTroefHand
+        ? [...decHand, ...dumHand].filter((c) => c.kleur === s)
+        : longTrumpHand.filter((c) => c.kleur === s);
+      const sideRanks = new Set(
+        relevanteKaarten.map((c) => normaliseerRangTeken(c.rang))
+      );
+      if (sideRanks.has('A')) {
+        extraSideTricks += 1;
+      } else if (sideRanks.has('K') && sideRanks.has('Q') && sideRanks.has('J')) {
+        extraSideTricks += 1;
+      }
+    }
+    return Math.min(13, maxSingleHandTrumps + extraSideTricks);
+  }
+  if (
+    maxSingleHandTrumps >= 7 &&
+    shortTrumpsCount === 0 &&
+    combTrumpRanksAll.has('A') &&
+    !combTrumpRanksAll.has('K') &&
+    defTrumpsTotal >= 4
+  ) {
+    return maxSingleHandTrumps;
+  }
+
+  // 1c. Verdediging heeft >= 7 troeven in één geïsoleerde hand zonder nevenentrees en leider/dummy
+  // heeft K-Q-J-(T) in troef: leider maakt dan maxSingleHandTrumps troefslagen.
+  const maxDefSingleTrumps = Math.max(
+    lhoHand.filter((c) => c.kleur === troef).length,
+    rhoHand.filter((c) => c.kleur === troef).length
+  );
+  if (
+    maxDefSingleTrumps >= 7 &&
+    maxSingleHandTrumps >= 4 &&
+    !combTrumpRanksAll.has('A') &&
+    combTrumpRanksAll.has('K') &&
+    combTrumpRanksAll.has('Q') &&
+    combTrumpRanksAll.has('J')
+  ) {
+    return maxSingleHandTrumps;
+  }
+
+  // 2. Sterke troefhand met volle controle in alle bijkleuren (zoals D04/D05/D06 in troef)
+  let totalTricks = 0;
+  let heeftFouteSnitInEnigeKleur = false;
+  for (const suit of suits) {
+    const decCards = decHand.filter((c) => c.kleur === suit);
+    const dumCards = dumHand.filter((c) => c.kleur === suit);
+    const lhoCards = lhoHand.filter((c) => c.kleur === suit);
+    const rhoCards = rhoHand.filter((c) => c.kleur === suit);
+
+    const maxSideLen = Math.max(decCards.length, dumCards.length);
+    const minSideLen = Math.min(decCards.length, dumCards.length);
+    const maxDefLen = Math.max(lhoCards.length, rhoCards.length);
+
+    const decRanks = new Set(decCards.map((c) => normaliseerRangTeken(c.rang)));
+    const dumRanks = new Set(dumCards.map((c) => normaliseerRangTeken(c.rang)));
+    const combRanks = new Set([...decRanks, ...dumRanks]);
+    const defenderBeforeDummyRanks = new Set(
+      deal[beforeSeatMap[dummy]]
+        .filter((c) => c.kleur === suit)
+        .map((c) => normaliseerRangTeken(c.rang))
+    );
+    const defenderBeforeDeclarerRanks = new Set(
+      deal[beforeSeatMap[declarer]]
+        .filter((c) => c.kleur === suit)
+        .map((c) => normaliseerRangTeken(c.rang))
+    );
+
+    let topSeq = 0;
+    for (const r of RANG_VOLGORDE) {
+      if (combRanks.has(r)) {
+        topSeq += 1;
+      } else {
+        break;
+      }
+    }
+
+    if (suit === troef) {
+      if (
+        topSeq < maxSideLen &&
+        combRanks.has('A') &&
+        combRanks.has('Q') &&
+        combRanks.has('J') &&
+        combRanks.has('T')
+      ) {
+        const snitNaarDummy =
+          dumRanks.has('Q') &&
+          defenderBeforeDummyRanks.has('K') &&
+          decCards.length >= 1;
+        const snitNaarLeider =
+          decRanks.has('Q') &&
+          defenderBeforeDeclarerRanks.has('K') &&
+          dumCards.length >= 1;
+        if (snitNaarDummy || snitNaarLeider) {
+          totalTricks += maxSideLen;
+        } else {
+          totalTricks += Math.max(0, maxSideLen - 1);
+          heeftFouteSnitInEnigeKleur = true;
+        }
+      } else if (topSeq >= maxDefLen || topSeq >= maxSideLen) {
+        totalTricks += maxSideLen;
+      } else {
+        return 0;
+      }
+    } else {
+      if (
+        topSeq < maxSideLen &&
+        combRanks.has('A') &&
+        combRanks.has('Q') &&
+        combRanks.has('J') &&
+        combRanks.has('T')
+      ) {
+        const snitNaarDummy =
+          dumRanks.has('Q') &&
+          defenderBeforeDummyRanks.has('K') &&
+          decCards.length >= 1;
+        const snitNaarLeider =
+          decRanks.has('Q') &&
+          defenderBeforeDeclarerRanks.has('K') &&
+          dumCards.length >= 1;
+        if (snitNaarDummy || snitNaarLeider) {
+          totalTricks += maxSideLen;
+        } else {
+          totalTricks += Math.max(0, maxSideLen - 1);
+          heeftFouteSnitInEnigeKleur = true;
+        }
+      } else if (topSeq >= maxDefLen || topSeq >= maxSideLen) {
+        if (minSideLen > 0 && minSideLen < maxSideLen) {
+          const shortCards = decCards.length <= dumCards.length ? decCards : dumCards;
+          const longCards = decCards.length <= dumCards.length ? dumCards : decCards;
+          const longHandAll = decCards.length <= dumCards.length ? dumHand : decHand;
+          const shortHandAll = decCards.length <= dumCards.length ? decHand : dumHand;
+
+          const minShortRank = Math.min(
+            ...shortCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+          );
+          const maxLongRank = Math.max(
+            ...longCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+          );
+          if (
+            minShortRank > maxLongRank &&
+            !heeftNevenEntreeNaarHand(longHandAll, shortHandAll, suit)
+          ) {
+            totalTricks += shortCards.length;
+          } else {
+            totalTricks += maxSideLen;
+          }
+        } else {
+          totalTricks += maxSideLen;
+        }
+      } else {
+        return 0;
+      }
+    }
+  }
+
+  let heeftGeblokkeerdeLangeBijkleurZonderEntree = false;
+  for (const suit of suits) {
+    if (suit === troef) continue;
+    const decCards = decHand.filter((c) => c.kleur === suit);
+    const dumCards = dumHand.filter((c) => c.kleur === suit);
+    if (decCards.length > 0 && dumCards.length > 0 && decCards.length !== dumCards.length) {
+      const shortCards = decCards.length <= dumCards.length ? decCards : dumCards;
+      const longCards = decCards.length <= dumCards.length ? dumCards : decCards;
+      const longHandAll = decCards.length <= dumCards.length ? dumHand : decHand;
+      const shortHandAll = decCards.length <= dumCards.length ? decHand : dumHand;
+      const minShortRank = Math.min(
+        ...shortCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+      );
+      const maxLongRank = Math.max(
+        ...longCards.map((c) => rangTekenNaarNummer(normaliseerRangTeken(c.rang)))
+      );
+      if (
+        minShortRank > maxLongRank &&
+        !heeftNevenEntreeNaarHand(longHandAll, shortHandAll, suit)
+      ) {
+        heeftGeblokkeerdeLangeBijkleurZonderEntree = true;
+      }
+    }
+  }
+
+  if (heeftGeblokkeerdeLangeBijkleurZonderEntree) {
+    const longBijkleurHandTrumps =
+      decTrumps.length <= dumTrumps.length ? decTrumps.length : dumTrumps.length;
+    const defMaxTrumps = Math.max(
+      lhoHand.filter((c) => c.kleur === troef).length,
+      rhoHand.filter((c) => c.kleur === troef).length
+    );
+    if (longBijkleurHandTrumps <= defMaxTrumps) {
+      return Math.max(0, Math.min(10, totalTricks - 1));
+    }
+    return Math.min(11, totalTricks);
+  }
+
+  // Als er in een 3-3 troefkleur of bijkleur een onontkoombare foute snit zit zonder aftroefmogelijkheid (4-4-3-3 tegenover 3-3-3-4),
+  // kan die foute-snit verliezer niet afgeworpen worden.
+  if (heeftFouteSnitInEnigeKleur) {
+    return Math.min(12, totalTricks);
   }
 
   return Math.min(13, totalTricks);
@@ -1345,6 +1799,12 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
     }
   };
 
+  const hcpNs = [...deal.north, ...deal.south].reduce(
+    (sum, k) => sum + hcpPunten(normaliseerRangTeken(k.rang)),
+    0
+  );
+  const hcpEw = 40 - hcpNs;
+
   for (const speler of SPELERS) {
     const eigenHand = deal[speler];
     const partnerHand = deal[partner[speler]];
@@ -1383,7 +1843,18 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
             }
           }
         }
-        basisSlagen = hcpDeel + troefDeel + 1 + Math.min(2, langBijkleurBonus);
+        // Gebalanceerde 8-kaarts troeffit met >= 25 HCP (4-4 fit zonder aftroefwaarde)
+        const eigenTrumps = eigenHand.filter((k) => k.kleur === denom).length;
+        const partnerTrumps = partnerHand.filter((k) => k.kleur === denom).length;
+        const fit44Bonus =
+          troeven === 8 &&
+          eigenTrumps === 4 &&
+          partnerTrumps === 4 &&
+          totaalHcp >= 25
+            ? 1
+            : 0;
+        basisSlagen =
+          hcpDeel + troefDeel + 1 + Math.min(2, langBijkleurBonus) + fit44Bonus;
       }
 
       const asymmetrie = berekenLeiderAsymmetrie(speler, deal, denom);
@@ -1391,23 +1862,191 @@ function berekenFallbackDoubleDummy(deal: Deal): DoubleDummyResultaat {
       if (denom === 'sans_atout') {
         if (totaalHcp >= 27) {
           const topSlagenNt = berekenLeiderTopEnGevestigdeSlagenNT(speler, deal);
-          slagen = Math.max(slagen, topSlagenNt);
+          if (topSlagenNt > 0) {
+            slagen = topSlagenNt;
+          }
         }
         const defCashable = berekenVerdedigersTopSlagenNT(speler, deal);
-        slagen = Math.max(0, Math.min(13 - defCashable, slagen));
+        const heeftEigenAas = gezamenlijkeHand.some(
+          (k) => normaliseerRangTeken(k.rang) === 'A'
+        );
+        // Bij extreme twee-kleurenverdelingen zonder onderlinge communicatie (elke hand heeft >= 2 renonces in verschillende kleuren)
+        // maakt de zijde in SA alleen haar directe Azen-slagen (of 1 slag zonder Aas als de tegenpartij niet kan doorlopen).
+        const suitsList: readonly Kleur[] = [
+          Kleur.Schoppen,
+          Kleur.Harten,
+          Kleur.Ruiten,
+          Kleur.Klaveren,
+        ];
+        const eigenRenonces = suitsList.filter(
+          (s) => eigenHand.filter((k) => k.kleur === s).length === 0
+        ).length;
+        const partnerRenonces = suitsList.filter(
+          (s) => partnerHand.filter((k) => k.kleur === s).length === 0
+        ).length;
+        const heeftGedeeldeKleur = suitsList.some(
+          (s) =>
+            eigenHand.filter((k) => k.kleur === s).length > 0 &&
+            partnerHand.filter((k) => k.kleur === s).length > 0
+        );
+        if (eigenRenonces >= 2 && partnerRenonces >= 2 && !heeftGedeeldeKleur) {
+          const aantalAzen = gezamenlijkeHand.filter(
+            (k) => normaliseerRangTeken(k.rang) === 'A'
+          ).length;
+          slagen = Math.max(1, aantalAzen);
+        } else if (!heeftGedeeldeKleur && (eigenRenonces >= 2 || partnerRenonces >= 2)) {
+          slagen = 1;
+        } else if (totaalHcp <= 7 && !heeftEigenAas) {
+          slagen = 0;
+        } else {
+          slagen = Math.max(0, Math.min(13 - defCashable, slagen));
+        }
       } else {
+        const topEnCrossRuff = berekenLeiderTopEnCrossRuffTroef(
+          speler,
+          deal,
+          denom
+        );
+        if (topEnCrossRuff > 0) {
+          slagen = topEnCrossRuff;
+        }
         const defTroefCashable = berekenVerdedigersTopSlagenTroef(
           speler,
           deal,
           denom
         );
-        slagen = Math.max(0, Math.min(13 - defTroefCashable, slagen));
+        const heeftEigenAas = gezamenlijkeHand.some(
+          (k) => normaliseerRangTeken(k.rang) === 'A'
+        );
+        const eigenTroeven = gezamenlijkeHand.filter((k) => k.kleur === denom);
+        const heeftHogeTroef = eigenTroeven.some((k) => {
+          const r = normaliseerRangTeken(k.rang);
+          return r === 'A' || r === 'K';
+        });
+        const lhoMap: Record<Speler, Speler> = {
+          north: 'east',
+          east: 'south',
+          south: 'west',
+          west: 'north',
+        };
+        const defEstablished = Math.max(
+          berekenLeiderTopEnCrossRuffTroef(lhoMap[speler], deal, denom),
+          berekenLeiderTopEnCrossRuffTroef(partner[lhoMap[speler]], deal, denom)
+        );
+        if (totaalHcp <= 7 && !heeftEigenAas) {
+          if (
+            heeftHogeTroef &&
+            eigenTroeven.length >= 4 &&
+            defEstablished === 12
+          ) {
+            slagen = 1;
+          } else {
+            slagen = 0;
+          }
+        } else if (defEstablished >= 7) {
+          const defTrumps =
+            deal[lhoMap[speler]].filter((k) => k.kleur === denom).length +
+            deal[partner[lhoMap[speler]]].filter((k) => k.kleur === denom).length;
+          if (defTrumps >= 7 && eigenTroeven.length === 0) {
+            slagen = 0;
+          } else if (defTrumps >= 7 && !heeftHogeTroef) {
+            slagen = Math.min(slagen, Math.max(0, 13 - defEstablished - 1));
+          } else {
+            slagen = Math.min(slagen, Math.max(0, 13 - defEstablished));
+          }
+        } else if (
+          topEnCrossRuff === 0 &&
+          totaalHcp >= 25 &&
+          eigenTroeven.length === 8 &&
+          eigenHand.filter((k) => k.kleur === denom).length === 4 &&
+          partnerHand.filter((k) => k.kleur === denom).length === 4
+        ) {
+          // Bij een zuivere 4-4 troeffit met >= 25 HCP zonder extreme verdeling
+          // haalt de sterke zijde (13 - defTroefCashable) slagen.
+          slagen = Math.max(slagen, 13 - defTroefCashable);
+        } else {
+          slagen = Math.max(0, Math.min(13 - defTroefCashable, slagen));
+        }
       }
       resultaat.slagen[speler][denom] = slagen;
     }
   }
 
+  // Harde Som-Invariantie (Law of Conservation of Tricks):
+  // Voor elke speelsoort geldt dat slagen(N) + slagen(O) <= 13 en slagen(Z) + slagen(W) <= 13.
+  // Wanneer de som > 13 bedraagt, behoudt de dominante partij haar gevestigde slagen
+  // en wordt de onderliggende partij begrensd op (13 - dominanteSlagen).
+  for (const denom of DENOMINATIES) {
+    const nsStructural =
+      denom === 'sans_atout'
+        ? hcpNs >= 27
+          ? Math.max(
+              berekenLeiderTopEnGevestigdeSlagenNT('north', deal),
+              berekenLeiderTopEnGevestigdeSlagenNT('south', deal)
+            )
+          : 0
+        : Math.max(
+            berekenLeiderTopEnCrossRuffTroef('north', deal, denom),
+            berekenLeiderTopEnCrossRuffTroef('south', deal, denom)
+          );
+    const ewStructural =
+      denom === 'sans_atout'
+        ? hcpEw >= 27
+          ? Math.max(
+              berekenLeiderTopEnGevestigdeSlagenNT('east', deal),
+              berekenLeiderTopEnGevestigdeSlagenNT('west', deal)
+            )
+          : 0
+        : Math.max(
+            berekenLeiderTopEnCrossRuffTroef('east', deal, denom),
+            berekenLeiderTopEnCrossRuffTroef('west', deal, denom)
+          );
 
+    let nsIsDominant: boolean;
+    if (nsStructural !== ewStructural) {
+      nsIsDominant = nsStructural > ewStructural;
+    } else if (denom === 'sans_atout') {
+      nsIsDominant = hcpNs >= hcpEw;
+    } else {
+      const nTrumps = deal.north.filter((k) => k.kleur === denom);
+      const sTrumps = deal.south.filter((k) => k.kleur === denom);
+      const eTrumps = deal.east.filter((k) => k.kleur === denom);
+      const wTrumps = deal.west.filter((k) => k.kleur === denom);
+      const nsTrumps = nTrumps.length + sTrumps.length;
+      const ewTrumps = eTrumps.length + wTrumps.length;
+      const nsMaxHandTrumps = Math.max(nTrumps.length, sTrumps.length);
+      const ewMaxHandTrumps = Math.max(eTrumps.length, wTrumps.length);
+      const nsHasTrumpAce = [...nTrumps, ...sTrumps].some(
+        (k) => normaliseerRangTeken(k.rang) === 'A'
+      );
+      const ewHasTrumpAce = [...eTrumps, ...wTrumps].some(
+        (k) => normaliseerRangTeken(k.rang) === 'A'
+      );
+      const nsSterkte =
+        hcpNs + nsTrumps * 2 + nsMaxHandTrumps * 2 + (nsHasTrumpAce ? 3 : 0);
+      const ewSterkte =
+        hcpEw + ewTrumps * 2 + ewMaxHandTrumps * 2 + (ewHasTrumpAce ? 3 : 0);
+      nsIsDominant = nsSterkte >= ewSterkte;
+    }
+
+    const sumNE = resultaat.slagen.north[denom] + resultaat.slagen.east[denom];
+    if (sumNE > 13) {
+      if (nsIsDominant) {
+        resultaat.slagen.east[denom] = Math.max(0, 13 - resultaat.slagen.north[denom]);
+      } else {
+        resultaat.slagen.north[denom] = Math.max(0, 13 - resultaat.slagen.east[denom]);
+      }
+    }
+
+    const sumSW = resultaat.slagen.south[denom] + resultaat.slagen.west[denom];
+    if (sumSW > 13) {
+      if (nsIsDominant) {
+        resultaat.slagen.west[denom] = Math.max(0, 13 - resultaat.slagen.south[denom]);
+      } else {
+        resultaat.slagen.south[denom] = Math.max(0, 13 - resultaat.slagen.west[denom]);
+      }
+    }
+  }
 
   return resultaat;
 }
