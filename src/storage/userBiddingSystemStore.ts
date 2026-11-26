@@ -311,8 +311,11 @@ export class UserBiddingSystemStore {
       );
     }
 
+    const gekloondKopie = JSON.parse(JSON.stringify(bron)) as BiedSysteemProfiel;
+    delete gekloondKopie.naamI18n;
+
     const gekloond: BiedSysteemProfiel = {
-      ...JSON.parse(JSON.stringify(bron)),
+      ...gekloondKopie,
       id: nieuwId,
       naam: naamTrimmed,
       bronSysteemId: bron.bronSysteemId ?? bron.id,

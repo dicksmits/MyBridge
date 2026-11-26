@@ -8,12 +8,12 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 | ---------- | ---- | :--: |
 | 2026-11-21 | Kaarten groter op analysetafel. Wel rekening houden met tablets en smartphones (Speeltafel-kaarten afgerond in Sessie 230). | 3 |
 | 2026-11-26 | tablet/smartphone in het algemeen: Analyse scherm moet beter en compater. Wellicht niet allesop 1 scrollbaar scherm.<br/><br/>ook checken: biedsytemen,handwerkplaats, toernooien | 3 |
-| 2026-11-22 | Competitie: de systeemkaart van de speler wordt niet overgenomen van zij /haar profiel, maar is ook willekeurig | 4 |
 
 ## Klaar ✅
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-11-26 | Competitie: de systeemkaart van de speler wordt nu direct overgenomen uit het Biedsysteemscherm (incl. live wijzigingen) terwijl robotparen vaste willekeurige ingebouwde systeemkaarten krijgen voor de hele competitie (Sessie 238) |
 | 2026-11-26 | Desktop/iPad L&P/Smartphone: Claim-knop op de Speeltafel hersteld op alle schermformaten + geblokkeerd bij lopende halve slag (Sessie 237) |
 | 2026-11-26 | Desktop/iPad L&P/Smartphone: Dubbele slagenteller/contract-badges en overlappende absolute laken-overlays opgeruimd tot één eenduidige slagenteller zonder hand-overlap (Sessie 237) |
 | 2026-11-26 | Speeltafel: Na het einde van het bieden blijft het eindcontract staan tot expliciete bevestiging (*Start afspelen* / *Start play* / *Commencer le jeu* of Enter/Spatie) i.p.v. direct door te schieten naar afspelen (Sessie 237) |

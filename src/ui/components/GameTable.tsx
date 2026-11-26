@@ -64,7 +64,7 @@ import {
   useDevBiddingTraceEnabled,
 } from '../../utils/devMode';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
-import { bepaalSignalSystemUitConfig } from '../../engine/biddingSchema';
+import { bepaalSignalSystemUitConfig, resolveBiedTekst } from '../../engine/biddingSchema';
 import {
   bepaalStandaardUitkomenEnSignaleren,
   bepaalStandaardUitkomsten,
@@ -491,9 +491,6 @@ export function GameTable({
     () => getActiefJsonSysteem('east', { systeemIdNZ, systeemIdOW }),
     [systeemIdNZ, systeemIdOW]
   );
-  const isMensNZ = mensPositie === 'Noord' || mensPositie === 'Zuid';
-  const actieveTegenstandersSysteemNaam = isMensNZ ? sysOW.naam : sysNZ.naam;
-  const actieveEigenSysteemNaam = isMensNZ ? sysNZ.naam : sysOW.naam;
   const [isBiedverloopHudOpen, setIsBiedverloopHudOpen] = useState<boolean>(false);
 
   const leadsNZ = useMemo(() => {
@@ -550,6 +547,17 @@ export function GameTable({
   >(null);
 
   const { t, taal } = useTranslation();
+  const isMensNZ = mensPositie === 'Noord' || mensPositie === 'Zuid';
+  const sysNZNaam =
+    (sysNZ.ingebouwd || sysNZ.isStandaard) && sysNZ.naamI18n
+      ? resolveBiedTekst(sysNZ.naamI18n, taal)
+      : sysNZ.naam;
+  const sysOWNaam =
+    (sysOW.ingebouwd || sysOW.isStandaard) && sysOW.naamI18n
+      ? resolveBiedTekst(sysOW.naamI18n, taal)
+      : sysOW.naam;
+  const actieveTegenstandersSysteemNaam = isMensNZ ? sysOWNaam : sysNZNaam;
+  const actieveEigenSysteemNaam = isMensNZ ? sysNZNaam : sysOWNaam;
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
   const [ claimMelding, setClaimMelding ] = useState<ClaimEvaluatieResultaat | null>(null);
   const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(false);
@@ -1255,6 +1263,8 @@ export function GameTable({
         speler: spelerEn,
         dealer: dealerEn,
         kwetsbaarheid: kw,
+        systeemIdNZ,
+        systeemIdOW,
       });
       const sysId = isNz ? systeemIdNZ : systeemIdOW;
       return kiesBiedingMetTrace(hand, context, { dealer: dealerEn }, sysId).trace;
@@ -1273,6 +1283,8 @@ export function GameTable({
       speler: spelerEn,
       dealer: dealerEn,
       kwetsbaarheid: kw,
+      systeemIdNZ,
+      systeemIdOW,
     });
     const sysId = isNz ? systeemIdNZ : systeemIdOW;
     return kiesBiedingMetTrace(hand, context, { dealer: dealerEn }, sysId).trace;
@@ -1586,6 +1598,8 @@ export function GameTable({
           speler: spelerEn,
           dealer: dealerEn,
           kwetsbaarheid: kw,
+          systeemIdNZ,
+          systeemIdOW,
         });
         const sysId = isNz ? systeemIdNZ : systeemIdOW;
         bodMetTrace = {
@@ -1961,11 +1975,19 @@ export function GameTable({
       const spelerHand = deal[spelerEn];
       if (spelerHand && spelerHand.length > 0) {
         try {
+          const isNz = spelerEn === 'north' || spelerEn === 'south';
           const ctx = bepaalBiedContext(biedingen.slice(0, idx), {
             speler: spelerEn,
             dealer: SPELER_NL_TO_EN[gever],
+            systeemIdNZ,
+            systeemIdOW,
           });
-          const generatedTrace = kiesBiedingMetTrace(spelerHand, ctx).trace;
+          const generatedTrace = kiesBiedingMetTrace(
+            spelerHand,
+            ctx,
+            undefined,
+            isNz ? systeemIdNZ : systeemIdOW
+          ).trace;
           bTraces.push(generatedTrace);
           return { ...bod, speler: spelerEn, trace: generatedTrace };
         } catch {
@@ -2072,11 +2094,19 @@ export function GameTable({
         const spelerHand = deal[spelerEn];
         if (spelerHand && spelerHand.length > 0) {
           try {
+            const isNz = spelerEn === 'north' || spelerEn === 'south';
             const ctx = bepaalBiedContext(biedingen.slice(0, idx), {
               speler: spelerEn,
               dealer: SPELER_NL_TO_EN[gever],
+              systeemIdNZ,
+              systeemIdOW,
             });
-            const generatedTrace = kiesBiedingMetTrace(spelerHand, ctx).trace;
+            const generatedTrace = kiesBiedingMetTrace(
+              spelerHand,
+              ctx,
+              undefined,
+              isNz ? systeemIdNZ : systeemIdOW
+            ).trace;
             biddingTraces.push(generatedTrace);
             return { ...bod, speler: spelerEn, trace: generatedTrace };
           } catch {

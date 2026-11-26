@@ -35,6 +35,8 @@ import {
   importeerClubCompetitieJson,
   clubBordNaarHistoricalBoard,
   normaliseerClubContractKort,
+  haalActiefSpelerBiedSysteem,
+  haalClubSysteemNaam,
 } from '../../engine/tournament/clubChampionship';
 import {
   formatSpelerLijnTekst,
@@ -78,6 +80,7 @@ const CLUB_TEKSTEN = {
     speelAanSpeeltafel: 'Speel aan Speeltafel',
     naspelenAnalysetafel: 'Naspelen in Analysetafel',
     tegenstanderLabel: 'Tegen:',
+    jouwSysteemLabel: 'Jouw systeem:',
     jouwResultaatLabel: 'Jouw resultaat:',
     ddsParLabel: 'DDS Par:',
     frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
@@ -163,6 +166,7 @@ const CLUB_TEKSTEN = {
     speelAanSpeeltafel: 'Play at Table',
     naspelenAnalysetafel: 'Replay at Analysis Table',
     tegenstanderLabel: 'Vs:',
+    jouwSysteemLabel: 'Your system:',
     jouwResultaatLabel: 'Your result:',
     ddsParLabel: 'DDS Par:',
     frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
@@ -248,6 +252,7 @@ const CLUB_TEKSTEN = {
     speelAanSpeeltafel: 'Jouer à la table',
     naspelenAnalysetafel: 'Rejouer sur la table d’analyse',
     tegenstanderLabel: 'Contre :',
+    jouwSysteemLabel: 'Votre système :',
     jouwResultaatLabel: 'Votre résultat :',
     ddsParLabel: 'Par DDS :',
     frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
@@ -341,6 +346,7 @@ export interface ClubCompetitieViewProps {
       spelerPaarNummer: number;
       spelerPositieNl: 'Zuid' | 'West';
       toernooiTitel: string;
+      tegenstanderSysteemId?: string;
     }
   ) => void;
   onReplayClubBordInAnalysetafel?: (board: HistoricalBoard, boardIndex?: number) => void;
@@ -386,8 +392,8 @@ export function ClubCompetitieView({
   const actiefBord = state.huidigeZitting.borden[veiligeBordIndex] ?? state.huidigeZitting.borden[0];
 
   const spelerLijnStand = useMemo(
-    () => berekenLijnStand(state, state.spelerLijn),
-    [state]
+    () => berekenLijnStand(state, state.spelerLijn, taal),
+    [state, taal]
   );
   const spelerRij = useMemo(
     () => spelerLijnStand.find((r) => r.isSpeler) ?? spelerLijnStand[0],
@@ -398,8 +404,8 @@ export function ClubCompetitieView({
     ? actieveStandLijn
     : state.spelerLijn;
   const gekozenLijnStand = useMemo(
-    () => berekenLijnStand(state, gekozenLijn),
-    [state, gekozenLijn]
+    () => berekenLijnStand(state, gekozenLijn, taal),
+    [state, gekozenLijn, taal]
   );
 
   const promotieOverzicht = useMemo(
@@ -471,6 +477,26 @@ export function ClubCompetitieView({
     setActieveBordIndex(0);
   };
 
+  const spelerActiefSysteem = haalActiefSpelerBiedSysteem();
+  const spelerActiefSysteemNaam = haalClubSysteemNaam(
+    spelerActiefSysteem.id,
+    taal,
+    spelerActiefSysteem.naam
+  );
+  const tegenstanderSysteemIdActief =
+    actiefBord.tegenstanderSysteemId ??
+    state.paren.find(
+      (p) =>
+        !p.isSpeler &&
+        p.huidigeLijn === state.spelerLijn &&
+        p.paarNummerInLijn === actiefBord.tegenstanderPaarNummer
+    )?.systeemId;
+  const tegenstanderSysteemNaamActief = haalClubSysteemNaam(
+    tegenstanderSysteemIdActief,
+    taal,
+    actiefBord.tegenstanderSysteemKaart
+  );
+
   const handleSpeelBordAanTafel = () => {
     const histBoard = clubBordNaarHistoricalBoard(state, actiefBord.boardNumber);
     onSpeelClubBordAanTafel?.(histBoard, {
@@ -478,6 +504,7 @@ export function ClubCompetitieView({
       spelerPaarNummer: state.spelerPaarNummer,
       spelerPositieNl: actiefBord.spelerPositieNl,
       toernooiTitel: `${txt.titel} · ${txt.lijnLabel(state.spelerLijn)}`,
+      tegenstanderSysteemId: tegenstanderSysteemIdActief,
     });
   };
 
@@ -917,10 +944,11 @@ export function ClubCompetitieView({
           <span className="text-xs text-slate-600 dark:text-slate-300">
             {txt.geverLabel} <strong>{txt.windMap[actiefBord.dealer]}</strong> ·{' '}
             <strong>{txt.kwetsbaarMap[actiefBord.vulnerability]}</strong> ·{' '}
+            {txt.jouwSysteemLabel} <strong>{spelerActiefSysteemNaam}</strong> ·{' '}
             {txt.tegenstanderLabel}{' '}
             <strong>
               {formatSpelerPaarTekst(actiefBord.tegenstanderPaarNummer, taal)} (
-              {actiefBord.tegenstanderPaarNaam} · {actiefBord.tegenstanderSysteemKaart})
+              {actiefBord.tegenstanderPaarNaam} · {tegenstanderSysteemNaamActief})
             </strong>
           </span>
         </div>
@@ -1019,7 +1047,9 @@ export function ClubCompetitieView({
                         )}
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {tafel.nsSysteemKaart}
+                        {tafel.nsPaarId === 'speler-paar'
+                          ? spelerActiefSysteemNaam
+                          : haalClubSysteemNaam(tafel.nsSysteemId, taal, tafel.nsSysteemKaart)}
                       </div>
                     </td>
                     <td className="py-1.5 px-2">
@@ -1031,7 +1061,9 @@ export function ClubCompetitieView({
                         )}
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {tafel.ewSysteemKaart}
+                        {tafel.ewPaarId === 'speler-paar'
+                          ? spelerActiefSysteemNaam
+                          : haalClubSysteemNaam(tafel.ewSysteemId, taal, tafel.ewSysteemKaart)}
                       </div>
                     </td>
                     <td className="py-1.5 px-2 font-bold">

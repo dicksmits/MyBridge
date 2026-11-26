@@ -28,12 +28,19 @@ import {
   haalSpelerPositieVoorBord,
 } from './engine/tournament/multiplexClubRotation';
 import {
+  bepaalClubTafelSystemen,
   laadClubCompetitieState,
   registreerClubSpelResultaat,
+  slaClubCompetitieStateOp,
+  synchroniseerSpelerSysteemInClubState,
   type ClubCompetitieState,
 } from './engine/tournament/clubChampionship';
 import { maakStandaardDeck, createDealWithAudit } from './engine/shuffle';
-import { getActiefSysteemIdNZ, getActiefSysteemIdOW } from './engine/biddingEngine';
+import {
+  getActiefSysteemIdNZ,
+  getActiefSysteemIdOW,
+  registreerActiefSysteemListener,
+} from './engine/biddingEngine';
 import { addCompletedGame, setActiveGameId, useGameHistory } from './store/gameHistoryStore';
 import {
   I18nProvider,
@@ -274,13 +281,30 @@ export default function App({
     void userPreferencesStore.initialiseer().then(() => {
       if (actief) {
         pasHuidigeThemaToe();
+        setClubCompetitieState((prev) => {
+          const synced = synchroniseerSpelerSysteemInClubState(prev);
+          if (synced !== prev) {
+            slaClubCompetitieStateOp(synced);
+          }
+          return synced;
+        });
         setRefreshKey((prev) => prev + 1);
       }
+    });
+    const unsubscribeSysteem = registreerActiefSysteemListener(() => {
+      setClubCompetitieState((prev) => {
+        const synced = synchroniseerSpelerSysteemInClubState(prev);
+        if (synced !== prev) {
+          slaClubCompetitieStateOp(synced);
+        }
+        return synced;
+      });
     });
     return () => {
       actief = false;
       unsubscribePrefs();
       unsubscribeOs();
+      unsubscribeSysteem();
     };
   }, []);
 
@@ -303,6 +327,7 @@ export default function App({
     spelerPaarNummer: number;
     spelerPositieNl: 'Zuid' | 'West';
     toernooiTitel: string;
+    tegenstanderSysteemId?: string;
   } | null>(null);
 
   const handleNieuwSpel = () => {
@@ -394,6 +419,7 @@ export default function App({
       spelerPaarNummer: number;
       spelerPositieNl: 'Zuid' | 'West';
       toernooiTitel: string;
+      tegenstanderSysteemId?: string;
     }
   ) => {
     setActiveTournamentBoard(null);
@@ -651,8 +677,26 @@ export default function App({
                     )}
                     gever={geverNl}
                     vulnerability={actueleSpelState.vulnerable}
-                    systeemIdNZ={getActiefSysteemIdNZ()}
-                    systeemIdOW={getActiefSysteemIdOW()}
+                    {...(() => {
+                      if (activeClubBordContext === null) {
+                        return {
+                          systeemIdNZ: getActiefSysteemIdNZ(),
+                          systeemIdOW: getActiefSysteemIdOW(),
+                        };
+                      }
+                      const clubSystemen = bepaalClubTafelSystemen(
+                        clubCompetitieState,
+                        activeClubBordContext.boardNumber
+                      );
+                      const isSpelerNs = activeClubBordContext.spelerPositieNl === 'Zuid';
+                      const tegenId =
+                        activeClubBordContext.tegenstanderSysteemId ??
+                        clubSystemen.tegenstanderSysteemId;
+                      return {
+                        systeemIdNZ: isSpelerNs ? clubSystemen.spelerSysteemId : tegenId,
+                        systeemIdOW: isSpelerNs ? tegenId : clubSystemen.spelerSysteemId,
+                      };
+                    })()}
                     boardNumber={actueleSpelState.board ?? 1}
                     spelModus={
                       activeClubBordContext !== null

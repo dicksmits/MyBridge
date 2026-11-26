@@ -17,7 +17,6 @@ import {
 import {
   bepaalBiedContext,
   getActiefJsonSysteem,
-  setPaarBiedSystemen,
 } from '../biddingEngine';
 import { bepaalSignalSystemUitConfig } from '../biddingSchema';
 import {
@@ -226,12 +225,6 @@ export class GameTable {
     this.events = opties.events;
     this.systeemIdNZ = opties.systeemIdNZ;
     this.systeemIdOW = opties.systeemIdOW;
-    if (opties.systeemIdNZ !== undefined || opties.systeemIdOW !== undefined) {
-      setPaarBiedSystemen({
-        systeemIdNZ: opties.systeemIdNZ,
-        systeemIdOW: opties.systeemIdOW,
-      });
-    }
 
     // Koppel posities aan spelers
     const posities: Speler[] = ['north', 'east', 'south', 'west'];

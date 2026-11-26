@@ -144,6 +144,7 @@ export interface TournamentViewProps {
       spelerPaarNummer: number;
       spelerPositieNl: 'Zuid' | 'West';
       toernooiTitel: string;
+      tegenstanderSysteemId?: string;
     }
   ) => void;
   importedLoopschema?: LoopschemaData | null;

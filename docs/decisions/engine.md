@@ -324,5 +324,17 @@ Status: actief
 Bron: sessie 231
 Besluit: PIMC `maxTijdMs` in testomgeving op `Infinity` gezet.
 Reden: voorkomt dat fluctuerende CPU-scheduling tijdens parallelle testsuites de gesimuleerde werelden afbreekt.
+
+### ENG-S238-1
+Status: actief
+Bron: sessie 238
+Besluit: `systeemId` optioneel op `ClubPaarProfiel`/`ClubTafelUitslag`/`ClubZittingBord` gehouden met eenmalige deterministische migratie in `normaliseerEnMigreerClubState`.
+Reden: backward-compatibiliteit met reeds opgeslagen `localStorage`- en JSON-backups zonder breuk.
+
+### ENG-S238-2
+Status: actief
+Bron: sessie 238
+Besluit: `setPaarBiedSystemen(...)` verwijderd uit de `EngineGameTable`-constructor omdat `bepaalBiedContext` en `getActiefJsonSysteem` `systeemIdNZ`/`systeemIdOW` al per tafel doorgeven.
+Reden: voorkomt dat spelen op `OW` (`West`) de opgeslagen voorkeurssystemen van de speler overschrijft.
 <!-- END GENERATED DECISIONS -->
 

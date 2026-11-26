@@ -969,6 +969,12 @@ Status: actief
 Bron: sessie 237
 Besluit: Alle nieuwe teksten (`SA`/`NT`, leider/uitkomer, knoppen, tooltips) direct in `NL`, `EN` en `FR` (Grondregel B16).
 Reden: volledige meertaligheid.
+
+### UI-S238-1
+Status: actief
+Bron: sessie 238
+Besluit: Gekloonde gebruikerssystemen wissen geërfde `naamI18n` bij klonen en `naamI18n` wordt in `ClubCompetitieView`/`GameTable` alleen voor ingebouwde standaardsystemen toegepast.
+Reden: voorkomt dat een gekloond eigen systeem nog de sjabloonnaam toont.
 <!-- END GENERATED DECISIONS -->
 
 

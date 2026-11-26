@@ -20,6 +20,11 @@ import { berekenMatchpoints } from '../tournament';
 import { bepaalClubRotatieSchema, type SpelerLijn } from './multiplexClubRotation';
 import type { HistoricalBoard } from './historicalTournament';
 import type { RrsFrequencyRow } from '../../utils/importers/rrsImporter';
+import { INGEBOUWDE_JSON_SYSTEMEN } from '../../data/bidding';
+import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
+import { getActiefSysteemIdNZ } from '../biddingEngine';
+import { resolveBiedTekst, type BiedSysteemProfiel } from '../biddingSchema';
+import type { OndersteundeTaal } from '../../i18n';
 
 export const CLUB_COMPETITIE_STORAGE_KEY = 'mybridge_clubcompetitie_v1';
 
@@ -48,6 +53,7 @@ export interface ClubPaarProfiel {
   readonly naam: string;
   readonly isSpeler: boolean;
   readonly sterkteRating: number; // 50..96
+  readonly systeemId?: string;
   readonly systeemKaart: string;
   readonly huidigeLijn: LijnLetter;
   readonly paarNummerInLijn: number; // 1..12
@@ -63,6 +69,8 @@ export interface ClubTafelUitslag {
   readonly ewPaarNummer: number;
   readonly nsPaarNaam: string;
   readonly ewPaarNaam: string;
+  readonly nsSysteemId?: string;
+  readonly ewSysteemId?: string;
   readonly nsSysteemKaart: string;
   readonly ewSysteemKaart: string;
   readonly isSpelerTafel: boolean;
@@ -101,6 +109,7 @@ export interface ClubZittingBord {
   readonly spelerPositieNl: 'Zuid' | 'West';
   readonly tegenstanderPaarNummer: number;
   readonly tegenstanderPaarNaam: string;
+  readonly tegenstanderSysteemId?: string;
   readonly tegenstanderSysteemKaart: string;
   readonly ddsParScoreNs: number;
   readonly ddsParContractTekst: string;
@@ -150,6 +159,7 @@ export interface ClubLijnStandRij {
   readonly paarNummerInLijn: number;
   readonly naam: string;
   readonly isSpeler: boolean;
+  readonly systeemId?: string;
   readonly systeemKaart: string;
   readonly sterkteRating: number;
   readonly zittingPercentages: readonly (number | null)[];
@@ -177,15 +187,194 @@ export interface PromotieDegradatieOverzicht {
 
 const ALLE_LIJNEN: readonly LijnLetter[] = ['A', 'B', 'C', 'D', 'E'] as const;
 
-const SYSTEEMKAARTEN_POOL: readonly string[] = [
-  'NBB Standaard Hoog',
-  '5-kaart Hoog (2/1 GF)',
-  'Modern Standard Precision',
-  'Bridge TV (Amersfoort)',
-  'Biedermeijer Groen',
-  'Acol 4-kaart Hoog',
-  'SEF (Frans Standaard)',
-] as const;
+const INGEBOUWDE_SYSTEEM_IDS = new Set(INGEBOUWDE_JSON_SYSTEMEN.map((s) => s.id));
+
+const LEGACY_SYSTEEM_NAAM_NAAR_ID: Readonly<Record<string, string>> = {
+  'NBB Standaard Hoog': 'standaard-vijfkaart-hoog',
+  '5-kaart Hoog (2/1 GF)': 'nbb-biedermeijer-blauw',
+  'Biedermeijer Groen': 'nbb-biedermeijer-groen',
+  'Acol 4-kaart Hoog': 'acol-standaard',
+  'NBB Standaard Hoog voor clubspelers': 'nbb-standaard-hoog-clubspelers',
+};
+
+function vindIngebouwdSysteemOpId(id?: string): BiedSysteemProfiel | undefined {
+  if (!id) return undefined;
+  return INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === id);
+}
+
+/**
+ * Geeft het actieve biedsysteemprofiel van de menselijke speler (zoals gekozen in het
+ * Biedsysteemscherm / userBiddingSystemStore), met veilige fallback op Biedermeijer Groen.
+ */
+export function haalActiefSpelerBiedSysteem(): BiedSysteemProfiel {
+  const actiefId = getActiefSysteemIdNZ();
+  const gevonden = userBiddingSystemStore.haalSysteemOp(actiefId);
+  if (gevonden) {
+    return gevonden;
+  }
+  return INGEBOUWDE_JSON_SYSTEMEN[0];
+}
+
+/**
+ * Geeft de meertalige (NL / EN / FR) systeemnaam voor een systeem-ID (of fallbacknaam).
+ */
+export function haalClubSysteemNaam(
+  systeemIdOfNaam: string | undefined,
+  taal: OndersteundeTaal = 'nl',
+  fallbackNaam?: string
+): string {
+  if (systeemIdOfNaam) {
+    const profiel =
+      userBiddingSystemStore.haalSysteemOp(systeemIdOfNaam) ??
+      vindIngebouwdSysteemOpId(systeemIdOfNaam);
+    if (profiel) {
+      return (profiel.ingebouwd || profiel.isStandaard) && profiel.naamI18n
+        ? resolveBiedTekst(profiel.naamI18n, taal)
+        : profiel.naam;
+    }
+  }
+  return fallbackNaam ?? systeemIdOfNaam ?? INGEBOUWDE_JSON_SYSTEMEN[0].naam;
+}
+
+function kiesWillekeurigIngebouwdSysteem(rng: () => number): BiedSysteemProfiel {
+  const idx = Math.floor(rng() * INGEBOUWDE_JSON_SYSTEMEN.length);
+  return INGEBOUWDE_JSON_SYSTEMEN[idx] ?? INGEBOUWDE_JSON_SYSTEMEN[0];
+}
+
+function migreerRobotSysteemProfiel(
+  paar: ClubPaarProfiel,
+  fallbackRng: () => number
+): BiedSysteemProfiel {
+  const opId = vindIngebouwdSysteemOpId(paar.systeemId);
+  if (opId) {
+    return opId;
+  }
+  const gemaptId = LEGACY_SYSTEEM_NAAM_NAAR_ID[paar.systeemKaart];
+  const gemaptProfiel = vindIngebouwdSysteemOpId(gemaptId);
+  if (gemaptProfiel) {
+    return gemaptProfiel;
+  }
+  return kiesWillekeurigIngebouwdSysteem(fallbackRng);
+}
+
+/**
+ * Synchroniseert uitsluitend het menselijk paar (`speler-paar`) naar het huidige actieve
+ * biedsysteem uit het Biedsysteemscherm, zonder ooit de vaste robotsystemen te wijzigen.
+ */
+export function synchroniseerSpelerSysteemInClubState(
+  state: ClubCompetitieState
+): ClubCompetitieState {
+  const spelerSys = haalActiefSpelerBiedSysteem();
+  const huidigeSpelerPaar = state.paren.find((p) => p.isSpeler);
+  const paarOngewijzigd =
+    huidigeSpelerPaar &&
+    huidigeSpelerPaar.systeemId === spelerSys.id &&
+    huidigeSpelerPaar.systeemKaart === spelerSys.naam;
+
+  const bordenOngewijzigd = state.huidigeZitting.borden.every((bord) => {
+    const tafels = bord.tafelResultatenPerLijn[state.spelerLijn] ?? [];
+    return tafels.every((t) => {
+      if (!t.isSpelerTafel) return true;
+      if (t.nsPaarId === 'speler-paar') {
+        return t.nsSysteemId === spelerSys.id && t.nsSysteemKaart === spelerSys.naam;
+      }
+      if (t.ewPaarId === 'speler-paar') {
+        return t.ewSysteemId === spelerSys.id && t.ewSysteemKaart === spelerSys.naam;
+      }
+      return true;
+    });
+  });
+
+  if (paarOngewijzigd && bordenOngewijzigd) {
+    return state;
+  }
+
+  const nieuweParen = state.paren.map((p) =>
+    p.isSpeler ? { ...p, systeemId: spelerSys.id, systeemKaart: spelerSys.naam } : p
+  );
+  const nieuweBorden = state.huidigeZitting.borden.map((bord) => {
+    const spelerTafels = bord.tafelResultatenPerLijn[state.spelerLijn];
+    if (!spelerTafels) return bord;
+    const bijgewerkteTafels = spelerTafels.map((t) => {
+      if (!t.isSpelerTafel) return t;
+      return {
+        ...t,
+        nsSysteemId: t.nsPaarId === 'speler-paar' ? spelerSys.id : t.nsSysteemId,
+        nsSysteemKaart: t.nsPaarId === 'speler-paar' ? spelerSys.naam : t.nsSysteemKaart,
+        ewSysteemId: t.ewPaarId === 'speler-paar' ? spelerSys.id : t.ewSysteemId,
+        ewSysteemKaart: t.ewPaarId === 'speler-paar' ? spelerSys.naam : t.ewSysteemKaart,
+      };
+    });
+    return {
+      ...bord,
+      tafelResultatenPerLijn: {
+        ...bord.tafelResultatenPerLijn,
+        [state.spelerLijn]: bijgewerkteTafels,
+      },
+    };
+  });
+
+  return {
+    ...state,
+    paren: nieuweParen,
+    huidigeZitting: {
+      ...state.huidigeZitting,
+      borden: nieuweBorden,
+    },
+  };
+}
+
+/**
+ * Bepaalt voor een specifiek clubcompetitie-bord exact welke systeem-ID's op NZ en OW
+ * gespeeld moeten worden, rekening houdend met de windrichting van de menselijke speler
+ * (Zuid = NZ, West = OW) en het vaste systeem van het tegenstander-robotpaar.
+ */
+export function bepaalClubTafelSystemen(
+  state: ClubCompetitieState,
+  boardNumber: number
+): {
+  systeemIdNZ: string;
+  systeemIdOW: string;
+  spelerSysteemId: string;
+  tegenstanderSysteemId: string;
+} {
+  const spelerSysteemId = haalActiefSpelerBiedSysteem().id;
+  const bord =
+    state.huidigeZitting.borden.find((b) => b.boardNumber === boardNumber) ??
+    state.huidigeZitting.borden[0];
+
+  if (!bord) {
+    return {
+      systeemIdNZ: spelerSysteemId,
+      systeemIdOW: INGEBOUWDE_JSON_SYSTEMEN[0].id,
+      spelerSysteemId,
+      tegenstanderSysteemId: INGEBOUWDE_JSON_SYSTEMEN[0].id,
+    };
+  }
+
+  const tegenstanderPaar = state.paren.find(
+    (p) =>
+      !p.isSpeler &&
+      p.huidigeLijn === state.spelerLijn &&
+      p.paarNummerInLijn === bord.tegenstanderPaarNummer
+  );
+  const tegenstanderSysteemId =
+    (bord.tegenstanderSysteemId && INGEBOUWDE_SYSTEEM_IDS.has(bord.tegenstanderSysteemId)
+      ? bord.tegenstanderSysteemId
+      : undefined) ??
+    (tegenstanderPaar?.systeemId && INGEBOUWDE_SYSTEEM_IDS.has(tegenstanderPaar.systeemId)
+      ? tegenstanderPaar.systeemId
+      : undefined) ??
+    INGEBOUWDE_JSON_SYSTEMEN[0].id;
+
+  const isSpelerNs = bord.spelerLijn === 'NS' || bord.spelerPositieNl === 'Zuid';
+  return {
+    systeemIdNZ: isSpelerNs ? spelerSysteemId : tegenstanderSysteemId,
+    systeemIdOW: isSpelerNs ? tegenstanderSysteemId : spelerSysteemId,
+    spelerSysteemId,
+    tegenstanderSysteemId,
+  };
+}
 
 /**
  * 59 unieke fictieve clubparen (zodat tot 5 lijnen × 12 paren = 59 fictieve paren + 1 spelerpaar
@@ -1044,6 +1233,8 @@ function genereerClubZittingBorden(params: {
               ewPaarNummer: ewNum,
               nsPaarNaam: nsPaar.naam,
               ewPaarNaam: ewPaar.naam,
+              nsSysteemId: nsPaar.systeemId,
+              ewSysteemId: ewPaar.systeemId,
               nsSysteemKaart: nsPaar.systeemKaart,
               ewSysteemKaart: ewPaar.systeemKaart,
               isSpelerTafel: true,
@@ -1078,6 +1269,8 @@ function genereerClubZittingBorden(params: {
               ewPaarNummer: ewNum,
               nsPaarNaam: nsPaar.naam,
               ewPaarNaam: ewPaar.naam,
+              nsSysteemId: nsPaar.systeemId,
+              ewSysteemId: ewPaar.systeemId,
               nsSysteemKaart: nsPaar.systeemKaart,
               ewSysteemKaart: ewPaar.systeemKaart,
               isSpelerTafel: false,
@@ -1121,7 +1314,10 @@ function genereerClubZittingBorden(params: {
       spelerPositieNl: spelerOpdracht.spelerPositieNl,
       tegenstanderPaarNummer: spelerOpdracht.tegenstanderPaar,
       tegenstanderPaarNaam: tegenstanderProfiel?.naam ?? `Paar ${spelerOpdracht.tegenstanderPaar}`,
-      tegenstanderSysteemKaart: tegenstanderProfiel?.systeemKaart ?? 'NBB Standaard Hoog',
+      tegenstanderSysteemId:
+        tegenstanderProfiel?.systeemId ?? INGEBOUWDE_JSON_SYSTEMEN[0].id,
+      tegenstanderSysteemKaart:
+        tegenstanderProfiel?.systeemKaart ?? INGEBOUWDE_JSON_SYSTEMEN[0].naam,
       ddsParScoreNs: primairKandidaat.scoreNs,
       ddsParContractTekst: primairKandidaat.contractTekst,
       spelerResultaat: null,
@@ -1155,6 +1351,8 @@ export function maakNieuwClubSeizoen(
   const paren: ClubPaarProfiel[] = [];
   let fictiefIdx = 0;
 
+  const spelerSys = haalActiefSpelerBiedSysteem();
+
   for (let lIdx = 0; lIdx < actieveLijnen.length; lIdx++) {
     const lijn = actieveLijnen[lIdx];
     // Basissterkte per lijn: A ~ 88, B ~ 79, C ~ 71, D ~ 63, E ~ 55
@@ -1167,22 +1365,23 @@ export function maakNieuwClubSeizoen(
           naam: 'Jij & Partner',
           isSpeler: true,
           sterkteRating: 75,
-          systeemKaart: 'NBB Standaard Hoog',
+          systeemId: spelerSys.id,
+          systeemKaart: spelerSys.naam,
           huidigeLijn: spelerLijn,
           paarNummerInLijn: spelerPaarNummer,
         });
       } else {
         const naam =
           FICTIEVE_PAREN_NAMEN[fictiefIdx] ?? `Clubpaar ${fictiefIdx + 1}`;
-        const systeemKaart =
-          SYSTEEMKAARTEN_POOL[(fictiefIdx + lIdx) % SYSTEEMKAARTEN_POOL.length];
+        const robotSys = kiesWillekeurigIngebouwdSysteem(rng);
         const ratingOffset = (paarNum % 5) - 2;
         paren.push({
           id: `club-paar-${fictiefIdx + 1}`,
           naam,
           isSpeler: false,
           sterkteRating: Math.max(50, Math.min(96, basisSterkte + ratingOffset)),
-          systeemKaart,
+          systeemId: robotSys.id,
+          systeemKaart: robotSys.naam,
           huidigeLijn: lijn,
           paarNummerInLijn: paarNum,
         });
@@ -1279,8 +1478,13 @@ export function registreerClubSpelResultaat(
 ): ClubCompetitieState {
   const timestamp = input.timestamp ?? Date.now();
   const spelerLijn = state.spelerLijn;
+  const spelerSys = haalActiefSpelerBiedSysteem();
   const { contractKort, afgeleideLeider } = normaliseerClubContractKort(input.contract);
   const genormaliseerdeLeider = input.declarer ?? afgeleideLeider;
+
+  const bijgewerkteParen = state.paren.map((p) =>
+    p.isSpeler ? { ...p, systeemId: spelerSys.id, systeemKaart: spelerSys.naam } : p
+  );
 
   const nieuweBorden = state.huidigeZitting.borden.map((bord) => {
     if (bord.boardNumber !== input.boardNumber) return bord;
@@ -1290,6 +1494,10 @@ export function registreerClubSpelResultaat(
       if (!t.isSpelerTafel) return t;
       return {
         ...t,
+        nsSysteemId: t.nsPaarId === 'speler-paar' ? spelerSys.id : t.nsSysteemId,
+        nsSysteemKaart: t.nsPaarId === 'speler-paar' ? spelerSys.naam : t.nsSysteemKaart,
+        ewSysteemId: t.ewPaarId === 'speler-paar' ? spelerSys.id : t.ewSysteemId,
+        ewSysteemKaart: t.ewPaarId === 'speler-paar' ? spelerSys.naam : t.ewSysteemKaart,
         contract: contractKort,
         declarer: genormaliseerdeLeider ?? null,
         openingLead: input.openingLead ?? null,
@@ -1354,6 +1562,7 @@ export function registreerClubSpelResultaat(
 
   const nieuweState: ClubCompetitieState = {
     ...state,
+    paren: bijgewerkteParen,
     huidigeZitting: {
       ...state.huidigeZitting,
       borden: nieuweBorden,
@@ -1402,10 +1611,14 @@ export function startVolgendeClubZitting(
   }
 
   const volgendeZittingIndex = state.huidigeZittingIndex + 1;
+  const spelerSys = haalActiefSpelerBiedSysteem();
+  const gesynchroniseerdeParen = state.paren.map((p) =>
+    p.isSpeler ? { ...p, systeemId: spelerSys.id, systeemKaart: spelerSys.naam } : p
+  );
   const borden = genereerClubZittingBorden({
     config: state.config,
     actieveLijnen: state.actieveLijnen,
-    paren: state.paren,
+    paren: gesynchroniseerdeParen,
     spelerLijn: state.spelerLijn,
     spelerPaarNummer: state.spelerPaarNummer,
     rng,
@@ -1413,6 +1626,7 @@ export function startVolgendeClubZitting(
 
   const nieuweState: ClubCompetitieState = {
     ...state,
+    paren: gesynchroniseerdeParen,
     huidigeZittingIndex: volgendeZittingIndex,
     huidigeZitting: {
       zittingIndex: volgendeZittingIndex,
@@ -1434,9 +1648,11 @@ export function startVolgendeClubZitting(
  */
 export function berekenLijnStand(
   state: ClubCompetitieState,
-  lijn: LijnLetter
+  lijn: LijnLetter,
+  taal: OndersteundeTaal = 'nl'
 ): readonly ClubLijnStandRij[] {
   const lijnParen = state.paren.filter((p) => p.huidigeLijn === lijn);
+  const spelerSys = haalActiefSpelerBiedSysteem();
   const lopendePcts = berekenHuidigeZittingPercentagesPerPaar(
     state.huidigeZitting.borden,
     state.actieveLijnen
@@ -1473,12 +1689,18 @@ export function berekenLijnStand(
           ) / 10
         : 50.0;
 
+    const actieveSysteemId = paar.isSpeler ? spelerSys.id : paar.systeemId;
+    const weergaveSysteemNaam = paar.isSpeler
+      ? haalClubSysteemNaam(spelerSys.id, taal, spelerSys.naam)
+      : haalClubSysteemNaam(paar.systeemId, taal, paar.systeemKaart);
+
     return {
       paarId: paar.id,
       paarNummerInLijn: paar.paarNummerInLijn,
       naam: paar.naam,
       isSpeler: paar.isSpeler,
-      systeemKaart: paar.systeemKaart,
+      systeemId: actieveSysteemId,
+      systeemKaart: weergaveSysteemNaam,
       sterkteRating: paar.sterkteRating,
       zittingPercentages,
       gemiddeldePercentage,
@@ -1591,6 +1813,7 @@ export function promoveerEnStartVolgendeRonde(
     ] ?? 5;
   const nieuweSpelerLijn = overzicht.nieuweSpelerLijn;
 
+  const spelerSys = haalActiefSpelerBiedSysteem();
   const nieuweParen: ClubPaarProfiel[] = [];
   for (const lijn of state.actieveLijnen) {
     const parenVoorLijn = state.paren.filter(
@@ -1604,6 +1827,8 @@ export function promoveerEnStartVolgendeRonde(
       if (spelerInDezeLijn && paarNum === nieuwSpelerPaarNummer) {
         nieuweParen.push({
           ...spelerInDezeLijn,
+          systeemId: spelerSys.id,
+          systeemKaart: spelerSys.naam,
           huidigeLijn: lijn,
           paarNummerInLijn: nieuwSpelerPaarNummer,
         });
@@ -1730,6 +1955,140 @@ export function slaClubCompetitieStateOp(state: ClubCompetitieState): void {
 }
 
 /**
+ * Migreert en normaliseert bestaande opgeslagen competities deterministisch zodat alle
+ * fictieve robotparen een vast ingebouwd `systeemId` hebben en het menselijke paar
+ * gekoppeld is aan het actieve profiel uit het Biedsysteemscherm.
+ */
+function normaliseerEnMigreerClubState(candidate: ClubCompetitieState): {
+  state: ClubCompetitieState;
+  gemigreerd: boolean;
+} {
+  const spelerSys = haalActiefSpelerBiedSysteem();
+  let gemigreerd = false;
+  const seedBasis = typeof candidate.seed === 'number' ? candidate.seed : 23800;
+
+  const parenMap = new Map<string, ClubPaarProfiel>();
+  const nieuweParen = candidate.paren.map((p, idx) => {
+    if (p.isSpeler) {
+      const updated =
+        p.systeemId === spelerSys.id && p.systeemKaart === spelerSys.naam
+          ? p
+          : ((gemigreerd = true),
+            { ...p, systeemId: spelerSys.id, systeemKaart: spelerSys.naam });
+      parenMap.set(updated.id, updated);
+      return updated;
+    }
+
+    if (p.systeemId && INGEBOUWDE_SYSTEEM_IDS.has(p.systeemId)) {
+      const profiel = vindIngebouwdSysteemOpId(p.systeemId)!;
+      const updated =
+        p.systeemKaart === profiel.naam
+          ? p
+          : ((gemigreerd = true), { ...p, systeemKaart: profiel.naam });
+      parenMap.set(updated.id, updated);
+      return updated;
+    }
+
+    gemigreerd = true;
+    const paarRng = maakDeterministischeRng(seedBasis + idx * 131 + 17);
+    const robotSys = migreerRobotSysteemProfiel(p, paarRng);
+    const updated: ClubPaarProfiel = {
+      ...p,
+      systeemId: robotSys.id,
+      systeemKaart: robotSys.naam,
+    };
+    parenMap.set(updated.id, updated);
+    return updated;
+  });
+
+  const nieuweBorden = candidate.huidigeZitting.borden.map((bord) => {
+    const tegenstanderProfiel = nieuweParen.find(
+      (p) =>
+        !p.isSpeler &&
+        p.huidigeLijn === candidate.spelerLijn &&
+        p.paarNummerInLijn === bord.tegenstanderPaarNummer
+    );
+    const gewenstTegenId =
+      tegenstanderProfiel?.systeemId ??
+      (bord.tegenstanderSysteemId && INGEBOUWDE_SYSTEEM_IDS.has(bord.tegenstanderSysteemId)
+        ? bord.tegenstanderSysteemId
+        : INGEBOUWDE_JSON_SYSTEMEN[0].id);
+    const gewenstTegenNaam =
+      tegenstanderProfiel?.systeemKaart ??
+      vindIngebouwdSysteemOpId(gewenstTegenId)?.naam ??
+      bord.tegenstanderSysteemKaart;
+
+    let bordGewijzigd =
+      bord.tegenstanderSysteemId !== gewenstTegenId ||
+      bord.tegenstanderSysteemKaart !== gewenstTegenNaam;
+
+    const nieuweTafelsPerLijn = { ...bord.tafelResultatenPerLijn };
+    for (const lijn of candidate.actieveLijnen) {
+      const tafels = bord.tafelResultatenPerLijn[lijn];
+      if (!tafels) continue;
+      let lijnGewijzigd = false;
+      const bijgewerkteTafels = tafels.map((t) => {
+        const nsPaar = parenMap.get(t.nsPaarId);
+        const ewPaar = parenMap.get(t.ewPaarId);
+        const targetNsId = nsPaar?.systeemId ?? t.nsSysteemId;
+        const targetNsNaam = nsPaar?.systeemKaart ?? t.nsSysteemKaart;
+        const targetEwId = ewPaar?.systeemId ?? t.ewSysteemId;
+        const targetEwNaam = ewPaar?.systeemKaart ?? t.ewSysteemKaart;
+
+        if (
+          t.nsSysteemId !== targetNsId ||
+          t.nsSysteemKaart !== targetNsNaam ||
+          t.ewSysteemId !== targetEwId ||
+          t.ewSysteemKaart !== targetEwNaam
+        ) {
+          lijnGewijzigd = true;
+          return {
+            ...t,
+            nsSysteemId: targetNsId,
+            nsSysteemKaart: targetNsNaam,
+            ewSysteemId: targetEwId,
+            ewSysteemKaart: targetEwNaam,
+          };
+        }
+        return t;
+      });
+      if (lijnGewijzigd) {
+        bordGewijzigd = true;
+        nieuweTafelsPerLijn[lijn] = bijgewerkteTafels;
+      }
+    }
+
+    if (!bordGewijzigd) {
+      return bord;
+    }
+
+    gemigreerd = true;
+    return {
+      ...bord,
+      tegenstanderSysteemId: gewenstTegenId,
+      tegenstanderSysteemKaart: gewenstTegenNaam,
+      tafelResultatenPerLijn: nieuweTafelsPerLijn,
+    };
+  });
+
+  if (!gemigreerd) {
+    return { state: candidate, gemigreerd: false };
+  }
+
+  return {
+    state: {
+      ...candidate,
+      paren: nieuweParen,
+      huidigeZitting: {
+        ...candidate.huidigeZitting,
+        borden: nieuweBorden,
+      },
+    },
+    gemigreerd: true,
+  };
+}
+
+/**
  * Laadt de opgeslagen ClubCompetitieState uit localStorage of initialiseert een standaard seizoen.
  */
 export function laadClubCompetitieState(
@@ -1749,7 +2108,11 @@ export function laadClubCompetitieState(
           Array.isArray(parsed.huidigeZitting.borden)
         ) {
           valideerClubCompetitieConfig(parsed.config);
-          return parsed;
+          const { state, gemigreerd } = normaliseerEnMigreerClubState(parsed);
+          if (gemigreerd) {
+            slaClubCompetitieStateOp(state);
+          }
+          return state;
         }
       }
     }
@@ -1808,6 +2171,7 @@ export function importeerClubCompetitieJson(jsonString: string): ClubCompetitieS
   }
 
   valideerClubCompetitieConfig(candidate.config);
-  slaClubCompetitieStateOp(candidate);
-  return candidate;
+  const { state } = normaliseerEnMigreerClubState(candidate);
+  slaClubCompetitieStateOp(state);
+  return state;
 }
