@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, type ReactElement } from 'react';
+import { useState, useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { Header, type ActieveTab } from './ui/Header';
 import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
@@ -62,6 +62,14 @@ import {
   isViertallenTournament,
   haalKamersUitBord,
 } from './engine/tournament/teamsImpTournament';
+import {
+  duwBrowserHistorie,
+  isGeldigeNavigatieSnapshot,
+  maakNavigatieSnapshot,
+  parseSnapshotUitHash,
+  vervangBrowserHistorie,
+  type NavigatieSnapshot,
+} from './utils/navigationHistory';
 
 function maakDefaultSpelState(bordNummer?: number): SpelState {
   const deck = maakStandaardDeck();
@@ -249,13 +257,29 @@ export interface AppProps {
   initieleSpeelModus?: 'hub' | 'tafel' | 'toernooi';
 }
 
-export default function App({
-  initieleTab = 'spelen',
-  initieleSpeelModus = 'hub',
+export function App({
+  initieleTab,
+  initieleSpeelModus,
 }: AppProps = {}): ReactElement {
-  const [actieveTab, setActieveTab] = useState<ActieveTab>(initieleTab);
-  const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>(initieleSpeelModus);
-  const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>('kaartentafel');
+  const hashInit = useMemo(() => {
+    if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
+      return null;
+    }
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    return parseSnapshotUitHash(window.location?.hash);
+  }, []);
+
+  const [actieveTab, setActieveTab] = useState<ActieveTab>(
+    initieleTab ?? hashInit?.actieveTab ?? 'spelen'
+  );
+  const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>(
+    initieleSpeelModus ?? hashInit?.speelModus ?? 'hub'
+  );
+  const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>(
+    hashInit?.analyseSubTab ?? 'kaartentafel'
+  );
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
@@ -318,7 +342,7 @@ export default function App({
   const [activeTournamentBoard, setActiveTournamentBoard] = useState<HistoricalBoard | null>(null);
   const [activeTournamentSubTab, setActiveTournamentSubTab] = useState<
     'training' | 'simulator' | 'clubcompetitie'
-  >('training');
+  >(hashInit?.toernooiSubTab ?? 'training');
   const [clubCompetitieState, setClubCompetitieState] = useState<ClubCompetitieState>(() =>
     laadClubCompetitieState()
   );
@@ -329,6 +353,95 @@ export default function App({
     toernooiTitel: string;
     tegenstanderSysteemId?: string;
   } | null>(null);
+
+  const isApplyingPopstateRef = useRef<boolean>(false);
+  const hasMountedNavRef = useRef<boolean>(false);
+  const hasActiefToernooiBordRef = useRef<boolean>(false);
+  const hasActiefClubBordRef = useRef<boolean>(false);
+  hasActiefToernooiBordRef.current = activeTournamentBoard !== null;
+  hasActiefClubBordRef.current = activeClubBordContext !== null;
+  const huidigeBordContext: 'vrij' | 'toernooi' | 'club' | null =
+    speelModus !== 'tafel'
+      ? null
+      : activeClubBordContext !== null
+        ? 'club'
+        : activeTournamentBoard !== null
+          ? 'toernooi'
+          : 'vrij';
+
+  const huidigeNavigatieSnapshot: NavigatieSnapshot = useMemo(
+    () =>
+      maakNavigatieSnapshot({
+        actieveTab,
+        speelModus,
+        analyseSubTab,
+        toernooiSubTab: activeTournamentSubTab,
+        bordActief: huidigeBordContext,
+      }),
+    [actieveTab, speelModus, analyseSubTab, activeTournamentSubTab, huidigeBordContext]
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    vervangBrowserHistorie(huidigeNavigatieSnapshot);
+
+    const pasSnapshotToe = (snapshot: Partial<NavigatieSnapshot>) => {
+      isApplyingPopstateRef.current = true;
+      if (snapshot.actieveTab) {
+        setActieveTab(snapshot.actieveTab);
+      }
+      if (snapshot.speelModus) {
+        if (snapshot.speelModus !== 'tafel') {
+          setActiveTournamentBoard(null);
+          setActiveClubBordContext(null);
+          setSpeelModus(snapshot.speelModus);
+        } else if (
+          (snapshot.bordActief === 'toernooi' && !hasActiefToernooiBordRef.current) ||
+          (snapshot.bordActief === 'club' && !hasActiefClubBordRef.current)
+        ) {
+          setSpeelModus('toernooi');
+        } else {
+          setSpeelModus('tafel');
+        }
+      }
+      if (snapshot.analyseSubTab) {
+        setAnalyseSubTab(snapshot.analyseSubTab);
+      }
+      if (snapshot.toernooiSubTab) {
+        setActiveTournamentSubTab(snapshot.toernooiSubTab);
+      }
+    };
+
+    const handlePopstate = (event: PopStateEvent) => {
+      if (isGeldigeNavigatieSnapshot(event.state)) {
+        pasSnapshotToe(event.state);
+        return;
+      }
+      const parsed = parseSnapshotUitHash(window.location?.hash);
+      if (parsed) {
+        pasSnapshotToe(parsed);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopstate);
+    return () => {
+      window.removeEventListener('popstate', handlePopstate);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasMountedNavRef.current) {
+      hasMountedNavRef.current = true;
+      return;
+    }
+    if (isApplyingPopstateRef.current) {
+      isApplyingPopstateRef.current = false;
+      return;
+    }
+    duwBrowserHistorie(huidigeNavigatieSnapshot);
+  }, [huidigeNavigatieSnapshot]);
 
   const handleNieuwSpel = () => {
     const volgendBord =
@@ -605,7 +718,7 @@ export default function App({
           <main
             className={
               isSpeeltafelActief
-                ? 'flex-1 min-h-0 w-full mx-auto p-1 sm:p-1.5 xl:max-w-7xl xl:p-8 flex flex-col overflow-hidden xl:overflow-visible'
+                ? 'flex-1 min-h-0 w-full mx-auto p-1 sm:p-1.5 xl:max-w-7xl xl:px-6 xl:py-3 flex flex-col overflow-hidden xl:overflow-visible'
                 : 'flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8'
             }
           >
@@ -647,11 +760,7 @@ export default function App({
               )}
 
               {speelModus === 'tafel' && (
-                <div className={isSpeeltafelActief ? 'flex-1 min-h-0 flex flex-col xl:block xl:space-y-4' : 'space-y-4'}>
-                  <div className="hidden xl:block">
-                    <TopTerugBalk modus="tafel" onTerug={() => setSpeelModus('hub')} />
-                  </div>
-
+                <div className={isSpeeltafelActief ? 'flex-1 min-h-0 flex flex-col xl:block' : 'space-y-4'}>
                   <GameTable
                     key={refreshKey}
                     initialHanden={{
@@ -843,3 +952,5 @@ export default function App({
     </I18nProvider>
   );
 }
+
+export default App;

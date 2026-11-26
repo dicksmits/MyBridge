@@ -4,15 +4,14 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 ## Open
 
-| Datum      | Wens | Prio |
-| ---------- | ---- | :--: |
-| 2026-11-21 | Kaarten groter op analysetafel. Wel rekening houden met tablets en smartphones (Speeltafel-kaarten afgerond in Sessie 230). | 3 |
-| 2026-11-26 | tablet/smartphone in het algemeen: Analyse scherm moet beter en compater. Wellicht niet allesop 1 scrollbaar scherm.<br/><br/>ook checken: biedsytemen,handwerkplaats, toernooien | 3 |
+Geen openstaande items.
 
 ## Klaar ✅
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-11-26 | Speeltafel: Ribbons samengevoegd tot één 42px werkbalk, slagentelling geïntegreerd op het groene laken, compact transparant slag-kruis zonder dubbele labels/box, grotere kaarten op Desktop/Tablet/Smartphone én volledige browser-navigatie (`History API` + hash-routing + bevestiging bij verlaten actief spel) (Sessie 239) |
+| 2026-11-26 | Analysetafel (`Kaartentafel`): grotere kaarten en slag-arena (`HandView` + `BoardTable`) plus compacte 3-tabsweergave (*Tafel & Slagen* · *DDS & Par* · *Biedverloop*) op `< 1280px` in `NL`/`EN`/`FR` (Sessie 239) |
 | 2026-11-26 | Competitie: de systeemkaart van de speler wordt nu direct overgenomen uit het Biedsysteemscherm (incl. live wijzigingen) terwijl robotparen vaste willekeurige ingebouwde systeemkaarten krijgen voor de hele competitie (Sessie 238) |
 | 2026-11-26 | Desktop/iPad L&P/Smartphone: Claim-knop op de Speeltafel hersteld op alle schermformaten + geblokkeerd bij lopende halve slag (Sessie 237) |
 | 2026-11-26 | Desktop/iPad L&P/Smartphone: Dubbele slagenteller/contract-badges en overlappende absolute laken-overlays opgeruimd tot één eenduidige slagenteller zonder hand-overlap (Sessie 237) |

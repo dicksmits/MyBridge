@@ -863,6 +863,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
   },
   analysetafel: {
     titel: 'Analyse',
+    tabTafelEnSlagen: 'Table & Levées',
+    tabDdsEnPar: 'DDS & Par',
+    tabBiedverloop: 'Enchères',
     spelhistorieLabel: 'Historique des donnes',
     vrijBordOptie: 'Donne libre (Analyse) (Donne {board})',
     spelOptie: 'Donne {nr} : {contract} ({score})',

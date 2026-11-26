@@ -137,15 +137,15 @@ export function berekenIdealeKaartBreedte(
   const hoogte = Math.max(320, Math.round(viewportHoogtePx ?? (isCompactLandscape ? 412 : 900)));
 
   if (isCompactLandscape || hoogte <= 540) {
-    return clampGetal(Math.round(hoogte * 0.095), 34, 42);
+    return clampGetal(Math.round(hoogte * 0.105), 38, 46);
   }
   if (breedte >= 950) {
-    return clampGetal(Math.round(Math.min(breedte * 0.065, hoogte * 0.084)), 60, 68);
+    return clampGetal(Math.round(Math.min(breedte * 0.068, hoogte * 0.088)), 64, 74);
   }
   if (breedte >= 640) {
-    return clampGetal(Math.round(breedte * 0.09), 62, 74);
+    return clampGetal(Math.round(breedte * 0.095), 66, 78);
   }
-  return clampGetal(Math.round(breedte * 0.132), 48, 58);
+  return clampGetal(Math.round(breedte * 0.142), 52, 62);
 }
 
 /**
@@ -241,7 +241,7 @@ export function berekenResponsiveSpeeltafelLayout(
 
   const basisKaartBreedte =
     profiel === 'desktop'
-      ? 56
+      ? 64
       : berekenIdealeKaartBreedte(veiligeBreedte, isCompactLandscape, veiligeHoogte);
   const waaier13 = berekenEnkeleRijKaartWaaier(
     veiligeBreedte - padX * 2,
@@ -252,7 +252,7 @@ export function berekenResponsiveSpeeltafelLayout(
   const cardHeightPx = isMobielOfTablet
     ? waaier13.cardHeightPx
     : profiel === 'desktop'
-      ? 80
+      ? 92
       : clampGetal(Math.round(62 * uiScale), 40, 80);
   const cardOverlapPx = isMobielOfTablet ? waaier13.overlapMarginLeftPx : 4;
 

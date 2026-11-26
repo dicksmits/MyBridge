@@ -231,5 +231,11 @@ Status: actief
 Bron: sessie 237
 Besluit: Bestaande tests bijgewerkt conform Grondregel B6 (`game-flow.test.tsx`, `opdracht171UiVerbeteringen.test.tsx`, `play-ui-koppeling.test.tsx`, `play-ui-windroos.test.tsx`, `sessie221ResponsiveScaling.test.tsx` kregen `initialBiedingBevestigd={true}`; `play-noord-fixed-ui.test.tsx`, `sessie-49-play-stabilisatie.test.tsx` en `sessie227MobileTabletSpeeltafel.test.tsx` omgezet naar enkele teller/badge).
 Reden: oude tests toetsten pre-S237 directe doorgang of verwijderde dubbele badges.
+
+### PRC-S239-1
+Status: actief
+Bron: sessie 239
+Besluit: Bestaande UI-tests bijgewerkt conform Grondregel B6 (`game-flow.test.tsx`, `learningMode.test.ts`, `opdracht171UiVerbeteringen.test.tsx`, `play-noord-fixed-ui.test.tsx`, `play-trick-delay-score.test.tsx`, `play-ui-koppeling.test.tsx`, `sessie-49-play-stabilisatie.test.tsx`, `sessie237SpeeltafelFix.test.tsx` en `e2e/sessie230Viewports.mjs`).
+Reden: deze toetsten door S239 vervangen klassen/groottes (`w-10 h-14` -> `64×92`), verwijderde `Actieve Slag`-kop of losse `wbf-art-65-slagen`/HUD-balk.
 <!-- END GENERATED DECISIONS -->
 

@@ -269,7 +269,7 @@ describe('Opdracht 171 — Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zui
   });
 
   describe('2. Kaarten van Zuid groter tijdens het bieden', () => {
-    it('toont grotere kaarten (w-14 h-20) voor Zuid tijdens de biedfase en schaalt tijdens het afspelen terug naar standaardformaat (w-10 h-14)', () => {
+    it('toont grotere kaarten (72x102) voor Zuid tijdens de biedfase en schaalt tijdens het afspelen naar speeltafelformaat (64x92)', () => {
       savePreferences({ ...DEFAULT_PREFERENCES, inspectieModus: 'off' });
       const handen = maakTestHanden();
 
@@ -283,7 +283,7 @@ describe('Opdracht 171 — Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zui
       );
       expect(htmlBieden).toContain('data-testid="zuid-biedhand-vergroot"');
       const biedBlok = htmlBieden.split('data-testid="zuid-biedhand-vergroot"')[1];
-      expect(biedBlok).toContain('w-14 h-20');
+      expect(biedBlok).toContain('width:72px;height:102px');
 
       const voltooideBiedingen: Bid[] = [
         { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten, speler: 'south' },
@@ -305,8 +305,8 @@ describe('Opdracht 171 — Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zui
       expect(htmlSpelen).not.toContain('data-testid="zuid-biedhand-vergroot"');
       const zuidSpeelBlok = htmlSpelen.split('data-testid="zuid-seat-hand"')[1];
       expect(zuidSpeelBlok).toBeTruthy();
-      expect(zuidSpeelBlok).toContain('w-10 h-14');
-      expect(zuidSpeelBlok).not.toContain('w-14 h-20');
+      expect(zuidSpeelBlok).toContain('width:64px;height:92px');
+      expect(zuidSpeelBlok).not.toContain('width:72px;height:102px');
     });
   });
 

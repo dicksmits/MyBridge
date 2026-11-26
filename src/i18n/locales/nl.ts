@@ -853,6 +853,9 @@ export const nlVertalingen = {
   },
   analysetafel: {
     titel: 'Analyse',
+    tabTafelEnSlagen: 'Tafel & Slagen',
+    tabDdsEnPar: 'DDS & Par',
+    tabBiedverloop: 'Biedverloop',
     spelhistorieLabel: 'Spelhistorie',
     vrijBordOptie: 'Vrij Bord (Analyse) (Bord {board})',
     spelOptie: 'Spel {nr}: {contract} ({score})',

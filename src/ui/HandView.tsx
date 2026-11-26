@@ -164,7 +164,7 @@ export function HandView({
         onMouseLeave={() => onKaartHover?.(null)}
         disabled={!onKaartKlik && !onKaartHover}
         data-testid={`kaart-knop-${k.kleur}-${k.rang}`}
-        className={`relative w-9 h-13 shrink-0 rounded-md border bg-white overflow-hidden select-none transition-transform hover:z-30 ${
+        className={`relative w-11 h-16 sm:w-12 sm:h-[68px] shrink-0 rounded-md border bg-white overflow-hidden select-none transition-transform hover:z-30 ${
           isSelected
             ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-0.5 shadow-md z-20'
             : isHovered
@@ -208,10 +208,10 @@ export function HandView({
 
   const bepaalKleurRijOverlapClass = (aantal: number): string => {
     if (aantal <= 4) return 'gap-1';
-    if (aantal === 5) return '-space-x-2.5';
-    if (aantal === 6) return '-space-x-3.5';
-    if (aantal === 7) return '-space-x-4';
-    return '-space-x-4.5';
+    if (aantal === 5) return '-space-x-3.5 sm:-space-x-3';
+    if (aantal === 6) return '-space-x-4.5 sm:-space-x-4';
+    if (aantal === 7) return '-space-x-5 sm:-space-x-4.5';
+    return '-space-x-6 sm:-space-x-5';
   };
 
   const gelokaliseerdeWindrichting = formatWindrichting(
@@ -273,7 +273,7 @@ export function HandView({
           /* Kaarten op 1 rij naast elkaar (voor Noord en Zuid op de Analysetafel, net als op de Speeltafel) */
           <div
             data-testid={`handview-een-rij-${windrichting.toLowerCase()}`}
-            className="flex items-center justify-center gap-1.5 flex-wrap py-0.5 min-h-[54px]"
+            className="flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap py-0.5 min-h-[68px]"
           >
             {alleKaartenGesorteerd.length === 0 ? (
               <span className="text-slate-400 font-mono text-xs">-</span>
@@ -300,7 +300,7 @@ export function HandView({
               return (
                 <div
                   key={kleur}
-                  className="flex items-center gap-1.5 py-0.5 px-1 rounded min-h-[54px] overflow-hidden"
+                  className="flex items-center gap-1.5 py-0.5 px-1 rounded min-h-[64px] overflow-hidden"
                 >
                   <span
                     className={`w-4 shrink-0 text-center font-bold text-sm leading-none select-none ${suitColorClass}`}

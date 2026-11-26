@@ -975,6 +975,30 @@ Status: actief
 Bron: sessie 238
 Besluit: Gekloonde gebruikerssystemen wissen geërfde `naamI18n` bij klonen en `naamI18n` wordt in `ClubCompetitieView`/`GameTable` alleen voor ingebouwde standaardsystemen toegepast.
 Reden: voorkomt dat een gekloond eigen systeem nog de sjabloonnaam toont.
+
+### UI-S239-1
+Status: actief
+Bron: sessie 239
+Besluit: Desktop en Mobiel/Tablet delen nu exact één 42px `speeltafel-compact-topbar`, één `laken-hoek-slagen-badge` en de transparante slagarena.
+Reden: elimineert 4 gestapelde balken en maximaliseert kaartgrootte.
+
+### UI-S239-2
+Status: actief
+Bron: sessie 239
+Besluit: `Wedstrijdregels`-schakelaar op de speeltafel ondergebracht in het tandwielmenu i.p.v. een aparte topbar-knop naast de header-badge.
+Reden: voorkomt dubbele bediening en houdt 1 slanke balk.
+
+### UI-S239-3
+Status: actief
+Bron: sessie 239
+Besluit: `BoardTable` schakelt op `< 1280px` over op 3 tabs (`Tafel & Slagen`, `DDS & Par`, `Biedverloop`) i.p.v. één lange scrollpagina, met behoud van `lg:grid-cols-[minmax(0,1fr)_420px]` en `h-[256px]`.
+Reden: directe compactheid en overzicht op iPad/smartphone zonder bestaande layoutcontracts te breken.
+
+### UI-S239-4
+Status: actief
+Bron: sessie 239
+Besluit: Browser History API gebruikt hash-fragmenten (`#...`) met fallback voor `file:`/`about:` en react-state synchronisatie.
+Reden: compatibel met zowel Vite/web als Electron zonder route-fouten.
 <!-- END GENERATED DECISIONS -->
 
 

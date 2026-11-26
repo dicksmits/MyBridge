@@ -65,10 +65,10 @@ describe('Sessie 49 — Slag-delay OW, Vaste Spelende Handen N&Z, en Zuivere Sla
       expect(html).toContain('data-testid="noord-seat-hand"');
       expect(html).toContain('data-testid="zuid-seat-hand"');
 
-      // Noord moet dezelfde brede spelende hand styling (max-w-3xl en p-3 rounded-xl bg-slate-800/90) hebben als Zuid
-      expect(html).toContain('max-w-3xl mx-auto w-full');
-      // Noord-hand kaarten moeten maat "md" hebben (w-10 h-14), NIET "sm" (w-7 h-10)
-      expect(html).toContain('w-10 h-14');
+      // Noord moet dezelfde brede spelende hand styling (max-w-4xl) hebben als Zuid
+      expect(html).toContain('max-w-4xl mx-auto w-full');
+      // Noord-hand kaarten hebben sinds Sessie 239 groot formaat (64x92), NIET "sm"
+      expect(html).toContain('width:64px;height:92px');
     });
 
     it('behoudt size="md" voor Noord zelfs wanneer Noord NIET aan de beurt is (geen verspringing of verandering van beeld)', () => {
@@ -88,10 +88,10 @@ describe('Sessie 49 — Slag-delay OW, Vaste Spelende Handen N&Z, en Zuivere Sla
         />
       );
 
-      // Kaarten van Noord moeten nog steeds in de brede speelhand zitten met max-w-3xl
+      // Kaarten van Noord moeten nog steeds in de brede speelhand zitten met max-w-4xl
       expect(html).toContain('data-testid="noord-seat-hand"');
-      expect(html).toContain('max-w-3xl mx-auto w-full');
-      // Dummy Noord ligt open en kaarten behouden w-10 h-14 (size="md"), geen toggling naar sm
+      expect(html).toContain('max-w-4xl mx-auto w-full');
+      // Dummy Noord ligt open en kaarten behouden 64x92, geen toggling naar sm
       expect(html).toContain('Aas van Schoppen');
     });
   });
@@ -111,8 +111,9 @@ describe('Sessie 49 — Slag-delay OW, Vaste Spelende Handen N&Z, en Zuivere Sla
         />
       );
 
-      // Enkele slagenteller aanwezig (geen dubbele rand-tellers meer sinds Sessie 237)
-      expect(html).toContain('data-testid="wbf-art-65-slagen"');
+      // Enkele geïntegreerde slagenteller aanwezig (geen losse WBF-balk of dubbele rand-tellers meer sinds Sessie 239)
+      expect(html).toContain('data-testid="laken-hoek-slagen-badge"');
+      expect(html).not.toContain('data-testid="wbf-art-65-slagen"');
       expect(html).not.toContain('data-testid="wbf-art-65-rand-ow"');
       expect(html).not.toContain('data-testid="wbf-art-65-rand-nz"');
 

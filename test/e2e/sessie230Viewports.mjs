@@ -207,11 +207,8 @@ async function run() {
         if (randOwCount > 0 || randNzCount > 0 || hoekContractCount > 0) {
           failures.push(`[${vp.naam}] Verwijderde dubbele HUD-elementen nog aanwezig`);
         }
-        if (vp.isDesktop && (wbfSlagenCount !== 1 || hoekSlagenCount !== 0)) {
-          failures.push(`[${vp.naam}] Desktop moet exact 1 slagenteller (wbf-art-65-slagen) tonen`);
-        }
-        if (!vp.isDesktop && (hoekSlagenCount !== 1 || wbfSlagenCount !== 0)) {
-          failures.push(`[${vp.naam}] Mobiel/Tablet moet exact 1 slagenteller (laken-hoek-slagen-badge) tonen`);
+        if (hoekSlagenCount !== 1 || wbfSlagenCount !== 0) {
+          failures.push(`[${vp.naam}] Speeltafel moet exact 1 slagenteller (laken-hoek-slagen-badge) tonen (hoek=${hoekSlagenCount}, wbf=${wbfSlagenCount})`);
         }
 
         // Controleer dat HUD-badges niet overlappen met handen of middenveld

@@ -196,7 +196,7 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
         />
       );
 
-      expect(html).toContain('Actieve Slag (3/4)');
+      expect(html).toContain('data-testid="windroos-slag"');
       expect(html).toContain('West');
       expect(html).toContain('Noord');
       expect(html).toContain('Oost');

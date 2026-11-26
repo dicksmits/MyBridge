@@ -247,9 +247,9 @@ describe('Sessie 237 — Speeltafel: Claim-knop, Enkele Slagenteller zonder Over
         </I18nProvider>
       );
 
-      // Slechts één slagenteller: wbf-art-65-slagen; geen dubbele tellers of rand-badges meer
-      expect(htmlDesktop).toContain('data-testid="wbf-art-65-slagen"');
-      expect(htmlDesktop).not.toContain('data-testid="laken-hoek-slagen-badge"');
+      // Slechts één slagenteller: laken-hoek-slagen-badge (sinds Sessie 239 uniform op Desktop en Mobiel/Tablet)
+      expect(htmlDesktop).toContain('data-testid="laken-hoek-slagen-badge"');
+      expect(htmlDesktop).not.toContain('data-testid="wbf-art-65-slagen"');
       expect(htmlDesktop).not.toContain('data-testid="wbf-art-65-rand-ow"');
       expect(htmlDesktop).not.toContain('data-testid="wbf-art-65-rand-nz"');
       expect(htmlDesktop).not.toContain('Slagenteller:');

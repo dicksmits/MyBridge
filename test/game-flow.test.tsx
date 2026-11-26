@@ -78,17 +78,15 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     // Biedbox is verdwenen
     expect(html).not.toContain('data-testid="bidding-box-compact"');
 
-    // PlayTable is verschenen na bevestiging
-    expect(html).toContain('Actieve Slag (0/4)');
-    expect(html).toContain('Contract:');
+    // PlayTable is verschenen na bevestiging met compacte midden-slagarena en geïntegreerde topbar
+    expect(html).toContain('data-testid="centrale-slag-box"');
+    expect(html).toContain('data-testid="windroos-slag"');
+    expect(html).toContain('data-testid="topbar-contract-badge"');
     expect(html).toContain('1♠ door Noord');
-
-    // Troef is Schoppen (♠)
-    expect(html).toContain('Troef:');
+    expect(html).toContain('Slagenspel');
 
     // Leider is Noord -> linker tegenstander van Noord is Oost (Law 44A: opening lead)
-    expect(html).toContain('Aan de beurt:');
-    expect(html).toContain('Oost');
+    expect(html).toContain('Oost (Aan de beurt)');
   });
 
   it('Randgeval 3: Complexe veiling met Double en overbieding bepaalt correcte leider en uitkomer conform Law 40', () => {
@@ -114,9 +112,9 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     );
 
     expect(html).toContain('2♥ door Noord');
-    expect(html).toContain('Actieve Slag (0/4)');
+    expect(html).toContain('data-testid="windroos-slag"');
     // Oost leidt uit tegen contract van Noord
-    expect(html).toContain('Oost');
+    expect(html).toContain('Oost (Aan de beurt)');
   });
 
   it('Randgeval 4: Rondgepast (4x Pas vanaf begin conform Law 22) toont rondgepast status', () => {
@@ -136,7 +134,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     );
 
     // Geen PlayTable
-    expect(html).not.toContain('Actieve Slag');
+    expect(html).not.toContain('data-testid="windroos-slag"');
     // Melding van rondgepast
     expect(html).toContain('Rondgepast');
   });
@@ -186,7 +184,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
       // Oost leidt uit: Oost's kaarten (robot) blijven gesloten conform Law 16
       expect(html).not.toContain('Aas van Harten');
       // De beurtindicator toont wel dat Oost aan de beurt is
-      expect(html).toContain('Aan de beurt: <strong>Oost</strong>');
+      expect(html).toContain('Oost (Aan de beurt)');
     });
 
     it('Punt 4: Handen van open spelers (zoals Noord als leider) worden correct gesorteerd (Law 18E / bridge-sort)', () => {

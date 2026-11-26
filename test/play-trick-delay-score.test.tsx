@@ -52,8 +52,7 @@ describe('Sessie 47 — Configureerbare Slag-pauze (WBF Art. 65) & Eindscherm Sc
         />
       );
 
-      expect(html).toContain('data-testid="wbf-art-65-slagen"');
-      expect(html).toContain('Slagentelling');
+      expect(html).toContain('data-testid="laken-hoek-slagen-badge"');
       expect(html).toContain('NZ: 6');
       expect(html).toContain('OW: 2');
     });

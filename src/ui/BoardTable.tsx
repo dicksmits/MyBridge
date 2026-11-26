@@ -189,6 +189,9 @@ export function BoardTable({
   const [geselecteerdeKaart, setGeselecteerdeKaart] = useState<Kaart | null>(null);
   const [hoveredKaart, setHoveredKaart] = useState<Kaart | null>(null);
   const [biedHistorie, setBiedHistorie] = useState<Bid[]>([]);
+  const [mobieleSectieTab, setMobieleSectieTab] = useState<'tafel' | 'dds' | 'biedverloop'>(
+    'tafel'
+  );
 
   // Naspeel & alternatieve takken state
   const [branchReplayStep, setBranchReplayStep] = useState<number>(0);
@@ -1268,13 +1271,45 @@ export function BoardTable({
         </div>
       </div>
 
-      {/* Stabiele 2-Koloms Indeling: Links Tafel + Replay, Rechts vaste 420px Analyse-Sidebar */}
+      {/* Compacte 3-tab sectieswitcher uitsluitend onder 1280px (Tablet Portrait/Landscape & Smartphone) */}
+      <div
+        data-testid="analysetafel-mobiele-tabs"
+        className="xl:hidden grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl"
+      >
+        {(
+          [
+            { id: 'tafel', label: t('analysetafel.tabTafelEnSlagen') },
+            { id: 'dds', label: t('analysetafel.tabDdsEnPar') },
+            { id: 'biedverloop', label: t('analysetafel.tabBiedverloop') },
+          ] as const
+        ).map((tab) => {
+          const actief = mobieleSectieTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobieleSectieTab(tab.id)}
+              aria-pressed={actief}
+              className={`px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
+                actief
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Stabiele 2-Koloms Indeling op >= 1280px (xl): Links Tafel + Replay, Rechts vaste 420px Analyse-Sidebar */}
       <div
         data-testid="analyse-layout-grid"
-        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start"
+        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-4 xl:gap-5 items-start"
       >
         {/* LINKERKOLOM: Contractstrook, Vaste Groene Vilt-tafel, Replay & DDS */}
         <div className="min-w-0 space-y-4">
+          <div className={`${mobieleSectieTab === 'tafel' ? 'block' : 'hidden xl:block'} space-y-3 sm:space-y-4`}>
           {/* Compacte Contract- & Zuivere DDS Slagenstand-strook */}
           {activeGame && (
             <div className="px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2 shadow-xs">
@@ -1406,7 +1441,7 @@ export function BoardTable({
               </div>
 
               {/* Middenrij: West - Centrale Slagzone & Kompas - Oost */}
-              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_240px_minmax(0,1fr)] gap-3.5 items-center">
+              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] gap-3 items-center">
                 <div data-testid="kaartentafel-hand-west" className="min-w-0">
                   <HandView
                     hand={displayDeal.west}
@@ -1427,7 +1462,7 @@ export function BoardTable({
                 <div className="flex flex-col items-center justify-center">
                   <div
                     data-testid="actieve-slag-arena"
-                    className="w-full max-w-[240px] h-[256px] min-h-[256px] max-h-[256px] p-3.5 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
+                    className="w-full max-w-[264px] h-[256px] min-h-[256px] max-h-[256px] p-3 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200 border-b border-emerald-800/80 pb-1.5">
                       <span className="font-bold text-white">
@@ -1451,7 +1486,7 @@ export function BoardTable({
                       {/* Noord */}
                       <div
                         data-testid="slag-arena-slot-north"
-                        className="flex flex-col items-center justify-center min-h-[60px]"
+                        className="flex flex-col items-center justify-center min-h-[72px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
@@ -1463,9 +1498,9 @@ export function BoardTable({
                           {formatWindrichting('north', taal)}
                         </span>
                         {trickCardForSeat('north') ? (
-                          <CardComponent kaart={trickCardForSeat('north')!.kaart} size="sm" />
+                          <CardComponent kaart={trickCardForSeat('north')!.kaart} size="md" />
                         ) : (
-                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                       </div>
                       <div />
@@ -1473,7 +1508,7 @@ export function BoardTable({
                       {/* West */}
                       <div
                         data-testid="slag-arena-slot-west"
-                        className="flex flex-col items-center justify-center min-h-[60px]"
+                        className="flex flex-col items-center justify-center min-h-[72px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
@@ -1485,9 +1520,9 @@ export function BoardTable({
                           {formatWindrichting('west', taal)}
                         </span>
                         {trickCardForSeat('west') ? (
-                          <CardComponent kaart={trickCardForSeat('west')!.kaart} size="sm" />
+                          <CardComponent kaart={trickCardForSeat('west')!.kaart} size="md" />
                         ) : (
-                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                       </div>
 
@@ -1499,7 +1534,7 @@ export function BoardTable({
                       {/* Oost */}
                       <div
                         data-testid="slag-arena-slot-east"
-                        className="flex flex-col items-center justify-center min-h-[60px]"
+                        className="flex flex-col items-center justify-center min-h-[72px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
@@ -1511,9 +1546,9 @@ export function BoardTable({
                           {formatWindrichting('east', taal)}
                         </span>
                         {trickCardForSeat('east') ? (
-                          <CardComponent kaart={trickCardForSeat('east')!.kaart} size="sm" />
+                          <CardComponent kaart={trickCardForSeat('east')!.kaart} size="md" />
                         ) : (
-                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                       </div>
 
@@ -1521,12 +1556,12 @@ export function BoardTable({
                       {/* Zuid */}
                       <div
                         data-testid="slag-arena-slot-south"
-                        className="flex flex-col items-center justify-center min-h-[60px]"
+                        className="flex flex-col items-center justify-center min-h-[72px]"
                       >
                         {trickCardForSeat('south') ? (
-                          <CardComponent kaart={trickCardForSeat('south')!.kaart} size="sm" />
+                          <CardComponent kaart={trickCardForSeat('south')!.kaart} size="md" />
                         ) : (
-                          <div className="w-8 h-11 rounded border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mt-0.5 ${
@@ -1846,11 +1881,13 @@ export function BoardTable({
             )}
           </div>
 
+          </div>
+
           {/* Double Dummy Solver (DDS) & Optimaal Contract Analyse */}
           {ddsMatrix && optimaalResultaat && (
             <div
               data-testid="dds-optimaal-contract-sectie"
-              className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3"
+              className={`${mobieleSectieTab === 'dds' ? 'block' : 'hidden xl:block'} p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <div>
@@ -2104,6 +2141,7 @@ export function BoardTable({
           )}
 
           {/* Biedbox uitsluitend zichtbaar op Vrij Bord (niet tijdens/na afspel van opgeslagen spellen) */}
+          <div className={`${mobieleSectieTab === 'biedverloop' ? 'block' : 'hidden xl:block'} space-y-3`}>
           {!activeGame && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -2152,10 +2190,11 @@ export function BoardTable({
             }}
             speelplan={speelplanOverzicht}
           />
+          </div>
         </div>
 
         {/* RECHTERKOLOM (vaste 420px): Geïntegreerde Analyse-Sidebar */}
-        <div className="w-full lg:sticky lg:top-20">
+        <div className={`${mobieleSectieTab === 'biedverloop' ? 'block' : 'hidden xl:block'} w-full xl:sticky xl:top-20`}>
           <AnalyseSidebar
             game={
               customPlayedCards !== null && activeGame

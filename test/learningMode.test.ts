@@ -183,6 +183,7 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
         gever: 'Zuid',
         mensPositie: 'Zuid',
         autoStartVeiling: false,
+        initialTandwielOpen: true,
       })
     );
     expect(tafelAanHtml).toContain('data-testid="toggle-wedstrijdregels-btn"');
@@ -199,6 +200,7 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
         gever: 'Zuid',
         mensPositie: 'Zuid',
         autoStartVeiling: false,
+        initialTandwielOpen: true,
       })
     );
     expect(tafelUitHtml).toContain('data-testid="toggle-wedstrijdregels-btn"');
@@ -318,7 +320,8 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
     expect(speelTafelHtml).toContain('data-testid="learning-play-hint-card"');
     expect(speelTafelHtml).toContain('data-testid="learning-hinted-card"');
     expect(speelTafelHtml).toContain(noordSpeelHint.kaartLabel);
-    expect(speelTafelHtml).toContain('Actieve Slag (1/4)');
+    expect(speelTafelHtml).toContain('data-testid="windroos-slag"');
+    expect(speelTafelHtml).toContain('Zeven van Schoppen');
   });
 
   it('3. draait met de Undo-functionaliteit in de biedfase en speelfase de laatste menselijke actie (incl. tussenliggende AI-acties en slagenstand) foutloos terug', () => {

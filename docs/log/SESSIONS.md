@@ -256,5 +256,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 236 | Conventie Toevoegen — Truscott (Jordan 2SA) na Doublet op 1♥ / 1♠ | bidding-ai | 6 | – |
 | 237 | Speeltafel — Claim-knop, Enkele Slagenteller zonder Overlap & Biedbevestiging | ui | 6 | – |
 | 238 | Clubcompetitie — Eigen Systeemkaart Speler & Vaste Willekeurige Robotparen | engine | 5 | – |
+| 239 | Speeltafel Ruimte & Grote Kaarten, Analysetafel Compactheid & Browser-navigatie | ui | 13 | – |
 <!-- END GENERATED SESSIONS -->
 

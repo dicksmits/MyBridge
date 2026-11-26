@@ -58,14 +58,19 @@ export function Card({
   const assetPath = getCardAssetPath(kaart, activeSet, assetLanguage);
 
   const sizeClasses = customDimensions
-    ? customDimensions.widthPx >= 60
+    ? customDimensions.widthPx >= 62
       ? 'text-base rounded-lg'
-      : 'text-sm rounded-md'
+      : customDimensions.widthPx >= 48
+        ? 'text-sm rounded-lg'
+        : 'text-xs rounded-md'
     : {
         sm: 'w-7 h-10 text-xs rounded mybridge-card-fluid-sm',
         md: 'w-10 h-14 text-sm rounded-md mybridge-card-fluid-md',
         lg: 'w-14 h-20 text-base rounded-lg mybridge-card-fluid-lg',
       }[size];
+
+  const isGroteKaart =
+    (customDimensions && customDimensions.widthPx >= 60) || (!customDimensions && size === 'lg');
 
   const colorClass = isRood ? 'text-red-600' : 'text-slate-900';
 
@@ -107,16 +112,16 @@ export function Card({
       {/* CSS Text Fallback (visible behind SVG or if SVG fails to load) */}
       <div className="w-full flex items-center justify-between leading-none p-1">
         <span className="font-mono tracking-tighter">{rangLetter}</span>
-        <span className="text-[10px] leading-none" aria-hidden="true">
+        <span className={`${isGroteKaart ? 'text-xs' : 'text-[10px]'} leading-none`} aria-hidden="true">
           {symbool}
         </span>
       </div>
-      <div className="text-center text-lg leading-none my-auto" aria-hidden="true">
+      <div className={`text-center ${isGroteKaart ? 'text-xl' : 'text-lg'} leading-none my-auto`} aria-hidden="true">
         {symbool}
       </div>
       <div className="w-full flex items-center justify-between leading-none rotate-180 p-1">
         <span className="font-mono tracking-tighter">{rangLetter}</span>
-        <span className="text-[10px] leading-none" aria-hidden="true">
+        <span className={`${isGroteKaart ? 'text-xs' : 'text-[10px]'} leading-none`} aria-hidden="true">
           {symbool}
         </span>
       </div>

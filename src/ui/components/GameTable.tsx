@@ -167,6 +167,7 @@ export interface GameTableProps {
   initialHuidigeSlag?: { speler: string; kaart: Card }[];
   initialResultaatGeopend?: boolean;
   initialLearningHintOpen?: boolean;
+  initialTandwielOpen?: boolean;
   autoStartMetInitialBiedingen?: boolean;
   initialGespeeldeSlagen?: readonly GespeeldeSlagInfo[];
   initialBiedingBevestigd?: boolean;
@@ -404,6 +405,7 @@ export function GameTable({
   initialHuidigeSlag,
   initialResultaatGeopend = false,
   initialLearningHintOpen = false,
+  initialTandwielOpen = false,
   autoStartMetInitialBiedingen = false,
   initialGespeeldeSlagen,
   initialBiedingBevestigd = false,
@@ -1205,7 +1207,7 @@ export function GameTable({
     onStatusChange?.(veilingStatus.status);
   }, [veilingStatus.status, onStatusChange]);
 
-  const [isTandwielMenuOpen, setIsTandwielMenuOpen] = useState<boolean>(false);
+  const [isTandwielMenuOpen, setIsTandwielMenuOpen] = useState<boolean>(initialTandwielOpen);
   const [isMobielLaatsteSlagOpen, setIsMobielLaatsteSlagOpen] = useState<boolean>(false);
   const [isScoreverloopDrawerOpen, setIsScoreverloopDrawerOpen] = useState<boolean>(false);
 
@@ -2300,6 +2302,9 @@ export function GameTable({
     if (!effectiefFinalContract) {
       return `#${boardNumber}`;
     }
+    if (!responsiveLayout.isMobielOfTablet && veilingStatus.bevestigingContractTekst) {
+      return veilingStatus.bevestigingContractTekst;
+    }
     const suitSym: Record<BodKleur, string> = {
       spades: '♠',
       hearts: '♥',
@@ -2314,7 +2319,15 @@ export function GameTable({
         : '';
     const declarerKort = formatWindrichting(effectiefFinalContract.declarer, taal);
     return `${effectiefFinalContract.level}${suitSym[effectiefFinalContract.suit]}${dbl} · ${declarerKort}`;
-  }, [effectiefFinalContract, veilingStatus.isRondgepast, boardNumber, taal, t]);
+  }, [
+    effectiefFinalContract,
+    veilingStatus.isRondgepast,
+    veilingStatus.bevestigingContractTekst,
+    responsiveLayout.isMobielOfTablet,
+    boardNumber,
+    taal,
+    t,
+  ]);
 
   const bevestigingLeiderUitkomerTekst = useMemo(() => {
     if (!veilingStatus.finalContract || !veilingStatus.uitkomerNl) {
@@ -2342,402 +2355,337 @@ export function GameTable({
       className={
         responsiveLayout.isMobielOfTablet
           ? 'mybridge-speeltafel-viewport h-full flex-1 min-h-0 grid grid-rows-[42px_minmax(0,1fr)] gap-1 overflow-hidden relative'
-          : 'mybridge-speeltafel-viewport space-y-4'
+          : 'mybridge-speeltafel-viewport space-y-2.5'
       }
     >
-      {/* Top Bar: Op mobiel/tablet (< 1280px) één slanke bovenbalk (~42px), op desktop de volledige balk */}
-      {responsiveLayout.isMobielOfTablet ? (
-        <div
-          data-testid="speeltafel-compact-topbar"
-          className="mybridge-topbar-compact relative flex items-center justify-between gap-1 h-[42px] min-h-[42px] max-h-[42px] px-1.5 sm:px-2 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 shadow-sm shrink-0"
-        >
-          {/* Links: Contextgevoelige terugknop + Compacte Contract/Bord-badge */}
-          <div className="flex items-center gap-1 min-w-0">
-            <button
-              type="button"
-              data-testid="speeltafel-terug-btn"
-              onClick={handleCompactTerug}
-              className="inline-flex items-center gap-1 h-7 px-1.5 sm:px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-[11px] font-bold cursor-pointer transition-colors min-w-0 shrink-0"
-              title={compactTerugLabel}
-              aria-label={compactTerugLabel}
-            >
-              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden">{t('speeltafel.terugKnop')}</span>
-              <span className="hidden sm:inline truncate max-w-[170px]">{compactTerugLabel}</span>
-            </button>
-
-            <span
-              data-testid="topbar-contract-badge"
-              className="inline-flex items-center h-7 px-1.5 sm:px-2 rounded-lg bg-[#143820] border border-[#388e53]/70 text-[11px] font-mono font-bold text-amber-300 shrink-0 whitespace-nowrap"
-            >
-              {topbarContractTekst}
-            </span>
-          </div>
-
-          {/* Rechts: Claim (tijdens spel), Undo, Hint, Laatste slag, Biedverloop & Instellingen-drawer */}
-          <div className="flex items-center gap-1 shrink-0">
-            {kanClaimInTopbar && (
-              <button
-                type="button"
-                data-testid="claim-btn"
-                disabled={heeftOnafgemaakteSlag}
-                onClick={() => {
-                  if (!heeftOnafgemaakteSlag) {
-                    setIsClaimModalOpen(true);
-                  }
-                }}
-                className={`inline-flex items-center gap-1 h-7 px-1.5 sm:px-2 rounded-lg font-bold text-[11px] transition-colors shadow-xs shrink-0 whitespace-nowrap ${
-                  heeftOnafgemaakteSlag
-                    ? 'bg-amber-500/45 text-slate-900/70 cursor-not-allowed opacity-65'
-                    : 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                }`}
-                title={
-                  heeftOnafgemaakteSlag
-                    ? t('speeltafel.claimVerbodenHalveSlagTooltip')
-                    : t('speeltafel.claimTooltip')
-                }
-              >
-                <Flag className="w-3 h-3 shrink-0" />
-                <span>{t('speeltafel.claimKnop')}</span>
-              </button>
-            )}
-
-            {kanHintsEnUndoGebruiken && (
-              <button
-                type="button"
-                data-testid="learning-undo-btn"
-                data-undo-enabled={kanUndo ? 'true' : 'false'}
-                disabled={!kanUndo}
-                onClick={handleUndo}
-                className={`inline-flex items-center gap-1 h-7 px-1.5 sm:px-2 text-[11px] font-bold rounded-lg transition-colors border ${
-                  kanUndo
-                    ? 'bg-indigo-950 text-indigo-200 border-indigo-700 hover:bg-indigo-900 cursor-pointer'
-                    : 'bg-slate-800/60 text-slate-500 border-slate-800 cursor-not-allowed opacity-60'
-                }`}
-                title={t('speeltafel.undoTooltip')}
-                aria-label={t('speeltafel.undoKnop')}
-              >
-                <Undo2 className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">{t('speeltafel.undoKnop')}</span>
-              </button>
-            )}
-
-            {kanHintsEnUndoGebruiken && !isSpelVoltooid && isMensAanDeBeurt && (
-              <button
-                type="button"
-                data-testid="learning-hint-btn"
-                onClick={() => setIsHintOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1 h-7 px-1.5 sm:px-2 text-[11px] font-bold rounded-lg transition-colors cursor-pointer border ${
-                  isHintOpen
-                    ? 'bg-amber-400 text-slate-950 border-amber-500'
-                    : 'bg-amber-500/20 text-amber-200 border-amber-500/40 hover:bg-amber-500/30'
-                }`}
-                title={t('speeltafel.hintTooltip')}
-                aria-label={t('speeltafel.hintKnop')}
-              >
-                <Lightbulb className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t('speeltafel.hintKnop')}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              data-testid="toggle-laatste-slag-btn"
-              aria-expanded={isMobielLaatsteSlagOpen}
-              disabled={laatsteSlag.length === 0}
-              onClick={() => setIsMobielLaatsteSlagOpen((prev) => !prev)}
-              className={`inline-flex items-center gap-1 h-7 px-1.5 sm:px-2 rounded-lg text-[11px] font-semibold border transition-colors ${
-                isMobielLaatsteSlagOpen
-                  ? 'bg-emerald-600 text-white border-emerald-500 cursor-pointer'
-                  : laatsteSlag.length > 0
-                    ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
-                    : 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
-              }`}
-              title={t('speeltafel.laatsteSlagTooltip')}
-              aria-label={t('speeltafel.laatsteSlagKnop')}
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span className="hidden md:inline">{t('speeltafel.laatsteSlagKnop')}</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="topbar-biedverloop-btn"
-              onClick={() => setIsBiedverloopHudOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors"
-              title={t('speeltafel.biedverloopEnTracesTooltip')}
-              aria-label={t('speeltafel.biedverloopKort')}
-            >
-              <span className="md:hidden font-mono text-[10px]">1♣</span>
-              <span className="hidden md:inline">{t('speeltafel.biedverloopKort')}</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="speeltafel-tandwiel-btn"
-              aria-expanded={isTandwielMenuOpen}
-              onClick={() => setIsTandwielMenuOpen((prev) => !prev)}
-              className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border transition-colors cursor-pointer ${
-                isTandwielMenuOpen
-                  ? 'bg-emerald-600 text-white border-emerald-500'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-              }`}
-              title={t('speeltafel.instellingenMenuTitel')}
-              aria-label={t('speeltafel.instellingenMenuTitel')}
-            >
-              <Settings className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {/* Tandwiel-instellingen als ResponsiveDrawer (met SSR-marker wanneer gesloten) */}
-          {!isTandwielMenuOpen && (
-            <div data-testid="speeltafel-tandwiel-menu" className="hidden" aria-hidden="true" />
-          )}
-          <ResponsiveDrawer
-            isOpen={isTandwielMenuOpen}
-            onClose={() => setIsTandwielMenuOpen(false)}
-            titel={t('speeltafel.instellingenMenuTitel')}
-            testId="speeltafel-tandwiel-menu"
+      {/* Eén enkele slanke werkbalk direct boven het groene laken (Desktop + Tablet + Smartphone) */}
+      <div
+        data-testid="speeltafel-compact-topbar"
+        className="mybridge-topbar-compact relative flex items-center justify-between gap-1.5 h-[42px] min-h-[42px] max-h-[42px] px-2 sm:px-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 shadow-sm shrink-0"
+      >
+        {/* Links: Contextgevoelige terugknop + Compacte Contract/Bord-badge + evt. Terug naar toernooi */}
+        <div className="flex items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            data-testid="speeltafel-terug-btn"
+            onClick={handleCompactTerug}
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-[11px] font-bold cursor-pointer transition-colors min-w-0 shrink-0"
+            title={compactTerugLabel}
+            aria-label={compactTerugLabel}
           >
-            <div className="space-y-4 text-xs">
-              {/* Slagpauze 0s - 3s + Handmatig */}
-              <div className="space-y-2">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                  {t('speeltafel.slagPauzeLabel')}
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {[
-                    { label: '0s', value: 0 },
-                    { label: '1s', value: 1000 },
-                    { label: '1.5s', value: 1500 },
-                    { label: '2s', value: 2000 },
-                    { label: '3s', value: 3000 },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => {
-                        setActueleTrickDelay(opt.value);
-                        handleSavePreferences({ ...preferences, slagDelayModus: 'automatisch' });
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer border ${
-                        preferences.slagDelayModus !== 'handmatig' && actueleTrickDelay === opt.value
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">{t('speeltafel.terugKnop')}</span>
+            <span className="hidden sm:inline truncate max-w-[170px]">{compactTerugLabel}</span>
+          </button>
+
+          <span
+            data-testid="topbar-contract-badge"
+            className="inline-flex items-center h-7 px-2 rounded-lg bg-[#143820] border border-[#388e53]/70 text-[11px] font-mono font-bold text-amber-300 shrink-0 whitespace-nowrap"
+          >
+            {topbarContractTekst}
+          </span>
+
+          {!responsiveLayout.isMobielOfTablet && (
+            <span className="hidden xl:inline-flex items-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap px-1">
+              {isSpelVoltooid && !veilingStatus.isRondgepast
+                ? t('speeltafel.faseVoltooid')
+                : veilingStatus.status.fase === 'bidding'
+                  ? t('speeltafel.faseVeiling')
+                  : t('speeltafel.faseSpelen')}
+            </span>
+          )}
+
+          {!toonResultaatScherm && kanTerugNaarToernooi && (
+            <button
+              type="button"
+              data-testid="terug-naar-toernooi-btn"
+              onClick={onTerugNaarToernooi}
+              className="hidden xl:inline-flex items-center gap-1 h-7 px-2.5 text-[11px] font-semibold text-amber-200 bg-amber-950/70 border border-amber-700/70 rounded-lg hover:bg-amber-900/70 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>{t('speeltafel.terugNaarToernooi')}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Rechts: Claim, Undo, Hint, Laatste slag, Biedverloop & Traces, Nieuw spel & Tandwiel-instellingen */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {kanClaimInTopbar && (
+            <button
+              type="button"
+              data-testid="claim-btn"
+              disabled={heeftOnafgemaakteSlag}
+              onClick={() => {
+                if (!heeftOnafgemaakteSlag) {
+                  setIsClaimModalOpen(true);
+                }
+              }}
+              className={`inline-flex items-center gap-1 h-7 px-2 sm:px-2.5 rounded-lg font-bold text-[11px] transition-colors shadow-xs shrink-0 whitespace-nowrap ${
+                heeftOnafgemaakteSlag
+                  ? 'bg-amber-500/45 text-slate-900/70 cursor-not-allowed opacity-65'
+                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
+              }`}
+              title={
+                heeftOnafgemaakteSlag
+                  ? t('speeltafel.claimVerbodenHalveSlagTooltip')
+                  : t('speeltafel.claimTooltip')
+              }
+            >
+              <Flag className="w-3 h-3 shrink-0" />
+              <span>{t('speeltafel.claimKnop')}</span>
+            </button>
+          )}
+
+          {kanHintsEnUndoGebruiken && (
+            <button
+              type="button"
+              data-testid="learning-undo-btn"
+              data-undo-enabled={kanUndo ? 'true' : 'false'}
+              disabled={!kanUndo}
+              onClick={handleUndo}
+              className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-bold transition-colors border whitespace-nowrap ${
+                kanUndo
+                  ? 'bg-indigo-950 text-indigo-200 border-indigo-700 hover:bg-indigo-900 cursor-pointer'
+                  : 'bg-slate-800/60 text-slate-500 border-slate-800 cursor-not-allowed opacity-60'
+              }`}
+              title={t('speeltafel.undoTooltip')}
+              aria-label={t('speeltafel.undoKnop')}
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">{t('speeltafel.undoKnop')}</span>
+            </button>
+          )}
+
+          {kanHintsEnUndoGebruiken && !isSpelVoltooid && isMensAanDeBeurt && (
+            <button
+              type="button"
+              data-testid="learning-hint-btn"
+              onClick={() => setIsHintOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border whitespace-nowrap ${
+                isHintOpen
+                  ? 'bg-amber-400 text-slate-950 border-amber-500'
+                  : 'bg-amber-500/20 text-amber-200 border-amber-500/40 hover:bg-amber-500/30'
+              }`}
+              title={t('speeltafel.hintTooltip')}
+              aria-label={t('speeltafel.hintKnop')}
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t('speeltafel.hintKnop')}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            data-testid="toggle-laatste-slag-btn"
+            aria-expanded={isMobielLaatsteSlagOpen}
+            disabled={laatsteSlag.length === 0}
+            onClick={() => setIsMobielLaatsteSlagOpen((prev) => !prev)}
+            className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap ${
+              isMobielLaatsteSlagOpen
+                ? 'bg-emerald-600 text-white border-emerald-500 cursor-pointer'
+                : laatsteSlag.length > 0
+                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
+                  : 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
+            }`}
+            title={t('speeltafel.laatsteSlagTooltip')}
+            aria-label={t('speeltafel.laatsteSlagKnop')}
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span className="hidden md:inline">{t('speeltafel.laatsteSlagKnop')}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="topbar-biedverloop-btn"
+            onClick={() => setIsBiedverloopHudOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
+            title={t('speeltafel.biedverloopEnTracesTooltip')}
+            aria-label={t('speeltafel.biedverloopKort')}
+          >
+            <span className="md:hidden font-mono text-[10px]">1♣</span>
+            <span className="hidden md:inline xl:hidden">{t('speeltafel.biedverloopKort')}</span>
+            <span className="hidden xl:inline">{t('speeltafel.biedverloopEnTraces')}</span>
+          </button>
+
+          {isDeveloperTraceZichtbaar && (
+            <button
+              type="button"
+              data-testid="bidding-and-playplan-trace-btn"
+              aria-pressed={isTracePanelOpen}
+              onClick={() => {
+                setIsTracePanelOpen((prev) => {
+                  const next = !prev;
+                  if (next && typeof document !== 'undefined') {
+                    setTimeout(() => {
+                      document
+                        .getElementById('gametable-trace-panel')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 50);
+                  }
+                  return next;
+                });
+              }}
+              className={`hidden sm:inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold rounded-lg transition-colors cursor-pointer border whitespace-nowrap ${
+                isTracePanelOpen
+                  ? 'bg-amber-500 text-slate-950 border-amber-600'
+                  : 'bg-amber-950/60 text-amber-200 border-amber-700 hover:bg-amber-900/60'
+              }`}
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">{t('biddingTrace.biedEnSpeelplanKnop')}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleNieuwSpel}
+            className="hidden xl:inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="speeltafel-tandwiel-btn"
+            aria-expanded={isTandwielMenuOpen}
+            onClick={() => setIsTandwielMenuOpen((prev) => !prev)}
+            className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+              isTandwielMenuOpen
+                ? 'bg-emerald-600 text-white border-emerald-500'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+            }`}
+            title={t('speeltafel.instellingenMenuTitel')}
+            aria-label={t('speeltafel.instellingenMenuTitel')}
+          >
+            <Settings className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Tandwiel-instellingen (Slag-pauze, Wedstrijdregels, Biedverloop, Nieuw Spel) */}
+        {!isTandwielMenuOpen && (
+          <div data-testid="speeltafel-tandwiel-menu" className="hidden" aria-hidden="true" />
+        )}
+        <ResponsiveDrawer
+          isOpen={isTandwielMenuOpen}
+          onClose={() => setIsTandwielMenuOpen(false)}
+          titel={t('speeltafel.instellingenMenuTitel')}
+          testId="speeltafel-tandwiel-menu"
+        >
+          <div className="space-y-4 text-xs">
+            {/* Slagpauze 0s - 3s + Handmatig */}
+            <div className="space-y-2">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                {t('speeltafel.slagPauzeLabel')}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { label: '0s', value: 0 },
+                  { label: '1s', value: 1000 },
+                  { label: '1.5s', value: 1500 },
+                  { label: '2s', value: 2000 },
+                  { label: '3s', value: 3000 },
+                ].map((opt) => (
                   <button
+                    key={opt.value}
                     type="button"
-                    onClick={() =>
-                      handleSavePreferences({ ...preferences, slagDelayModus: 'handmatig' })
-                    }
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
-                      preferences.slagDelayModus === 'handmatig'
+                    onClick={() => {
+                      setActueleTrickDelay(opt.value);
+                      handleSavePreferences({ ...preferences, slagDelayModus: 'automatisch' });
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer border ${
+                      preferences.slagDelayModus !== 'handmatig' && actueleTrickDelay === opt.value
                         ? 'bg-emerald-600 text-white border-emerald-600'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    {t('speeltafel.slagPauzeHandmatig')}
+                    {opt.label}
                   </button>
-                </div>
-              </div>
-
-              {/* Wedstrijdregels aan/uit */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                ))}
                 <button
                   type="button"
-                  data-testid="toggle-wedstrijdregels-btn"
-                  aria-pressed={isWedstrijdregels}
-                  onClick={handleToggleWedstrijdregels}
-                  className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer border ${
-                    isWedstrijdregels
-                      ? 'bg-emerald-600 text-white border-emerald-500'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  onClick={() =>
+                    handleSavePreferences({ ...preferences, slagDelayModus: 'handmatig' })
+                  }
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
+                    preferences.slagDelayModus === 'handmatig'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                   }`}
                 >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>
-                    {isWedstrijdregels
-                      ? t('speeltafel.wedstrijdregelsAan')
-                      : t('speeltafel.wedstrijdregelsUit')}
-                  </span>
-                </button>
-              </div>
-
-              {/* Biedverloop & Traces + Nieuw Spel */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsTandwielMenuOpen(false);
-                    setIsBiedverloopHudOpen(true);
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
-                >
-                  <span>{t('speeltafel.biedverloopEnTraces')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsTandwielMenuOpen(false);
-                    handleNieuwSpel();
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-700 text-white hover:bg-emerald-600 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
+                  {t('speeltafel.slagPauzeHandmatig')}
                 </button>
               </div>
             </div>
-          </ResponsiveDrawer>
 
-          {/* Laatste slag popover vanuit compacte topbar */}
-          {isMobielLaatsteSlagOpen && laatsteSlag.length > 0 && (
-            <div
-              data-testid="mobiel-laatste-slag-popover"
-              onClick={() => setIsMobielLaatsteSlagOpen(false)}
-              className="absolute right-12 top-full mt-1.5 z-50 p-2.5 rounded-xl bg-[#143820] border border-[#388e53] shadow-2xl text-emerald-50 cursor-pointer"
-            >
-              <div className="flex items-center justify-center gap-1.5">
-                {laatsteSlag.map((item, idx) => (
-                  <div key={`mob-prev-${idx}`} className="flex flex-col items-center gap-0.5">
-                    <span className="text-[10px] font-bold text-emerald-200">
-                      {formatWindrichting(SPELER_NL_TO_EN[item.speler], taal)}
-                    </span>
-                    <CardComponent kaart={item.kaart} size="sm" />
-                  </div>
-                ))}
-              </div>
+            {/* Wedstrijdregels aan/uit */}
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <button
+                type="button"
+                data-testid="toggle-wedstrijdregels-btn"
+                aria-pressed={isWedstrijdregels}
+                onClick={handleToggleWedstrijdregels}
+                className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer border ${
+                  isWedstrijdregels
+                    ? 'bg-emerald-600 text-white border-emerald-500'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>
+                  {isWedstrijdregels
+                    ? t('speeltafel.wedstrijdregelsAan')
+                    : t('speeltafel.wedstrijdregelsUit')}
+                </span>
+              </button>
             </div>
-          )}
-        </div>
-      ) : (
-        <div className="mybridge-topbar-compact flex items-center justify-between flex-wrap gap-2">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-            {isSpelVoltooid && !veilingStatus.isRondgepast
-              ? t('speeltafel.faseVoltooid')
-              : veilingStatus.status.fase === 'bidding'
-              ? t('speeltafel.faseVeiling')
-              : t('speeltafel.faseSpelen')}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Prominente Switch voor Wedstrijdregels (Aan = officieel zonder Hints/Undo, Uit = oefenmodus) */}
-            <button
-              type="button"
-              data-testid="toggle-wedstrijdregels-btn"
-              aria-pressed={isWedstrijdregels}
-              onClick={handleToggleWedstrijdregels}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-xs cursor-pointer border ${
-                isWedstrijdregels
-                  ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 ring-2 ring-emerald-300/60'
-                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
-              }`}
-              title={
-                isWedstrijdregels
-                  ? t('speeltafel.wedstrijdregelsAanTooltip')
-                  : t('speeltafel.wedstrijdregelsUitTooltip')
-              }
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>
-                {isWedstrijdregels
-                  ? t('speeltafel.wedstrijdregelsAan')
-                  : t('speeltafel.wedstrijdregelsUit')}
-              </span>
-            </button>
 
-            {/* Hint-knop wanneer Wedstrijdregels uit staan en de speler aan de beurt is */}
-            {kanHintsEnUndoGebruiken && !isSpelVoltooid && isMensAanDeBeurt && (
+            {/* Biedverloop & Traces + Nieuw Spel */}
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                data-testid="learning-hint-btn"
-                onClick={() => setIsHintOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
-                  isHintOpen
-                    ? 'bg-amber-500 text-slate-950 border-amber-600'
-                    : 'bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-200 dark:hover:bg-amber-900/80'
-                }`}
-                title={t('speeltafel.hintTooltip')}
-              >
-                <Lightbulb className="w-3.5 h-3.5" />
-                <span>{t('speeltafel.hintKnop')}</span>
-              </button>
-            )}
-
-            {/* Knop "Actie terugdraaien" (Undo) wanneer Wedstrijdregels uit staan */}
-            {kanHintsEnUndoGebruiken && (
-              <button
-                type="button"
-                data-testid="learning-undo-btn"
-                data-undo-enabled={kanUndo ? 'true' : 'false'}
-                disabled={!kanUndo}
-                onClick={handleUndo}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs border ${
-                  kanUndo
-                    ? 'bg-white dark:bg-slate-800 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 cursor-pointer'
-                    : 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-60'
-                }`}
-                title={t('speeltafel.undoTooltip')}
-              >
-                <Undo2 className="w-3.5 h-3.5" />
-                <span>{t('speeltafel.undoKnop')}</span>
-              </button>
-            )}
-
-            {isDeveloperTraceZichtbaar && (
-              <button
-                type="button"
-                data-testid="bidding-and-playplan-trace-btn"
-                aria-pressed={isTracePanelOpen}
                 onClick={() => {
-                  setIsTracePanelOpen((prev) => {
-                    const next = !prev;
-                    if (next && typeof document !== 'undefined') {
-                      setTimeout(() => {
-                        document
-                          .getElementById('gametable-trace-panel')
-                          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                      }, 50);
-                    }
-                    return next;
-                  });
+                  setIsTandwielMenuOpen(false);
+                  setIsBiedverloopHudOpen(true);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors shadow-xs cursor-pointer border ${
-                  isTracePanelOpen
-                    ? 'bg-amber-500 text-slate-950 border-amber-600'
-                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60'
-                }`}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
               >
-                <Terminal className="w-3.5 h-3.5" />
-                <span>{t('biddingTrace.biedEnSpeelplanKnop')}</span>
+                <span>{t('speeltafel.biedverloopEnTraces')}</span>
               </button>
-            )}
-
-            {!toonResultaatScherm && kanTerugNaarToernooi && (
               <button
                 type="button"
-                data-testid="terug-naar-toernooi-btn"
-                onClick={onTerugNaarToernooi}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors shadow-xs cursor-pointer"
+                onClick={() => {
+                  setIsTandwielMenuOpen(false);
+                  handleNieuwSpel();
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-700 text-white hover:bg-emerald-600 cursor-pointer"
               >
-                <span>{t('speeltafel.terugNaarToernooi')}</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
               </button>
-            )}
-
-            <button
-              type="button"
-              onClick={handleNieuwSpel}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
-            </button>
+            </div>
           </div>
-        </div>
-      )}
+        </ResponsiveDrawer>
+
+        {/* Laatste slag popover vanuit compacte werkbalk */}
+        {isMobielLaatsteSlagOpen && laatsteSlag.length > 0 && (
+          <div
+            data-testid="mobiel-laatste-slag-popover"
+            onClick={() => setIsMobielLaatsteSlagOpen(false)}
+            className="absolute right-12 top-full mt-1.5 z-50 p-2.5 rounded-xl bg-[#143820] border border-[#388e53] shadow-2xl text-emerald-50 cursor-pointer"
+          >
+            <div className="flex items-center justify-center gap-1.5">
+              {laatsteSlag.map((item, idx) => (
+                <div key={`mob-prev-${idx}`} className="flex flex-col items-center gap-0.5">
+                  <span className="text-[10px] font-bold text-emerald-200">
+                    {formatWindrichting(SPELER_NL_TO_EN[item.speler], taal)}
+                  </span>
+                  <CardComponent kaart={item.kaart} size="md" customDimensions={{ widthPx: 44, heightPx: 62 }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Vaste speeltafel-inhoud (Rij 2 van het 100dvh grid op mobiel/tablet zodat er nul verticale verschuiving is) */}
       <div className={responsiveLayout.isMobielOfTablet ? 'relative min-h-0 h-full overflow-hidden flex flex-col' : 'space-y-4'}>
@@ -3180,6 +3128,11 @@ export function GameTable({
                             key={`${k.kleur}-${k.rang}`}
                             kaart={k}
                             size={isVergroteBiedHand ? 'lg' : 'md'}
+                            customDimensions={
+                              isVergroteBiedHand
+                                ? { widthPx: 72, heightPx: 102 }
+                                : { widthPx: 64, heightPx: 92 }
+                            }
                           />
                         ))}
                       </div>
@@ -3240,6 +3193,7 @@ export function GameTable({
                       vulnerability={vulnerability}
                       spelerLijnBadge={spelerLijnBadge}
                       isMobielOfTablet={true}
+                      renderedInsideGameTable={true}
                       containerBreedtePx={responsiveLayout.width}
                       containerHoogtePx={responsiveLayout.height}
                       eindscoreOverlayContent={
@@ -3524,6 +3478,7 @@ export function GameTable({
               spelerLijnBadge={spelerLijnBadge}
               onOpenBiedverloop={() => setIsBiedverloopHudOpen(true)}
               vorigeSlag={laatsteSlag}
+              renderedInsideGameTable={true}
               isMobielOfTablet={responsiveLayout.isMobielOfTablet}
               containerBreedtePx={responsiveLayout.width}
               containerHoogtePx={responsiveLayout.height}

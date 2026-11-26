@@ -119,7 +119,7 @@ describe('Sessie 48 — Bugfixes en UI-stabilisatie (Vaste Noord-hand, UI Slag-p
         />
       );
 
-      expect(html).toContain('data-testid="wbf-art-65-slagen"');
+      expect(html).toContain('data-testid="laken-hoek-slagen-badge"');
       expect(html).toContain('4');
       expect(html).toContain('1');
       expect(html).not.toContain('data-testid="wbf-art-65-rand-nz"');
