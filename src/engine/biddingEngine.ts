@@ -845,7 +845,8 @@ function bridgeBiedSysteemDefinitieNaarJson(
       fam.id === 'intermediate-sprongvolgbiedingen' ||
       fam.id === 'michaels-unusual-2sa' ||
       fam.id === 'ghestem' ||
-      fam.id === 'verdediging-multi-muiderberg'
+      fam.id === 'verdediging-multi-muiderberg' ||
+      fam.id === 'truscott-jordan-2sa'
     ) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {

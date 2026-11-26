@@ -723,5 +723,17 @@ Status: actief
 Bron: sessie 226
 Besluit: Alle 20 nieuwe basisregels en 3 systeem-overrides zijn direct voorzien van `{ nl, en, fr }` vertalingen conform B16 (`SA` in NL/FR, `NT` in EN).
 Reden: volledige meertalige bieduitleg en systeemkaartweergave.
+
+### BID-S236-1
+Status: actief
+Bron: sessie 236
+Besluit: `standaardActief: false` gebruikt voor `truscott-jordan-2sa`, actief gezet in `nbb-biedermeijer-blauw.json` en `false` in `nbb-biedermeijer-groen.json`, `acol-standaard.json`, `standaard-vijfkaart-hoog.json` en `nbb-standaard-hoog-clubspelers.json`.
+Reden: behoudt ongewijzigd standaardgedrag voor basis-/clubprofielen (`club-truscott` en geen Truscott in SVH) terwijl Truscott overal schakelbaar is.
+
+### BID-S236-2
+Status: actief
+Bron: sessie 236
+Besluit: Enumreferenties (`BodType.Double`/`Redouble`), hand-HCP's (`12`/`15`/`16` HCP) en `bouwSysteemkaartPdfData`-aanroep (`{ taal }` + `families`) in `test/truscottConvention.test.ts` gecorrigeerd (Grondregel B6).
+Reden: initiële testschets gebruikte niet-bestaande enum-/API-velden en te lage hand-HCP's.
 <!-- END GENERATED DECISIONS -->
 

@@ -145,6 +145,7 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'strafdoublet-1sa',
       'lebensohl',
       'verdediging-multi-muiderberg',
+      'truscott-jordan-2sa',
     ],
     customCategorieen: ['conventies', 'tussenbieden', 'volgboden', 'verdediging'],
   },
@@ -480,6 +481,15 @@ export function berekenSysteemKarakteristiek(
   if (isActief('maximaal-doublet')) conventies.push('Maximaal Doublet');
   if (isActief('lebensohl')) conventies.push('Lebensohl');
   if (isActief('verdediging-multi-muiderberg')) conventies.push('Verdediging Multi & Muiderberg');
+  if (isActief('truscott-jordan-2sa')) {
+    conventies.push(
+      taal === 'en'
+        ? 'Truscott (Jordan 2NT)'
+        : taal === 'fr'
+          ? 'Truscott (2SA Jordan)'
+          : 'Truscott (Jordan 2SA)'
+    );
+  }
   if (isActief('rkcb')) {
     const rkcbVariant = profiel.familieKeuzes?.['rkcb']?.variant ?? '1430';
     conventies.push(`RKCB ${rkcbVariant}`);
@@ -1109,6 +1119,7 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'dont',
       'strafdoublet-1sa',
       'verdediging-multi-muiderberg',
+      'truscott-jordan-2sa',
     ],
   },
   {
@@ -1423,6 +1434,8 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   'strafdoublet-1sa': 'NBB Biedermeijer Groen (Klassiek Strafdoublet 16+ HCP tegen 1SA)',
   'verdediging-multi-muiderberg':
     'NBB Biedermeijer Rood 3 (Officiële NBB-verdediging tegen Multi 2♦ & Muiderberg 2♥/2♠)',
+  'truscott-jordan-2sa':
+    'NBB Biedermeijer Blauw / Wedstrijdbridge (Truscott / Jordan 2SA na doublet op 1♥/1♠: 2SA = 10+ HCP met 4+ steun, XX = 10+ HCP zonder steun, 2M constructief, 3M preëmptief)',
   rkcb: 'NBB Biedermeijer Blauw & Rood (Roman Keycard Blackwood 4SA — 1430 / 3041 + 5♦ Troefvrouw)',
   'klassiek-blackwood': 'NBB Biedermeijer Groen (Klassiek Blackwood 4SA = azen, 5SA = heren)',
   avarelli: 'NBB / Clubvariant (Avarelli 4SA sleminvite + azenvraag 3041 / 1430)',

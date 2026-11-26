@@ -413,6 +413,14 @@ export function controleerPerspectiefRollen(
     return laatsteBodRol === 'lho' || laatsteBodRol === 'rho';
   }
 
+  // 10. Truscott (Jordan 2SA): antwoorden gelden voor partner van openaar, herbiedingen voor openaar zelf
+  if (regel.familieId === 'truscott-jordan-2sa') {
+    if (regel.id.startsWith('TRUSCOTT_OPENER_')) {
+      return openerRol === 'eigen';
+    }
+    return openerRol === 'partner';
+  }
+
   return true;
 }
 

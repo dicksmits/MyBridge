@@ -945,6 +945,12 @@ Status: actief
 Bron: sessie 235
 Besluit: Bij het laden of hydrateren van voorkeuren (`getStoredPreferences` en `userPreferencesStore.initialiseer`) worden eventuele inconsistente of achtergebleven trace-vlaggen voor niet-developer rollen direct opgeruimd.
 Reden: voorkomt dat verouderde storage-state buiten de Developer-modus actief blijft.
+
+### UI-S236-1
+Status: actief
+Bron: sessie 236
+Besluit: Alle regel-, familie-, systeemkaart- en PDF-teksten zijn direct volledig meertalig voor `NL`, `EN` en `FR`.
+Reden: voldoet aan Grondregel B16.
 <!-- END GENERATED DECISIONS -->
 
 

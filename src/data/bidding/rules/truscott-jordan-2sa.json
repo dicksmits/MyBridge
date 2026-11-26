@@ -1,0 +1,373 @@
+[
+  {
+    "id": "TRUSCOTT_2NT_OVER_1H",
+    "naam": {
+      "nl": "Truscott 2SA na 1♥ – (X)",
+      "en": "Truscott (Jordan 2NT) after 1♥ – (X)",
+      "fr": "Truscott (2SA Jordan) après 1♥ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Truscott (Jordan 2SA): 10+ HCP en goede ♥-steun (4+ troeven), inviterend of sterker na doublet op 1♥ (alert)",
+      "en": "Truscott (Jordan 2NT): 10+ HCP and good ♥ support (4+ trumps), invitational or stronger after double of 1♥ (alert)",
+      "fr": "Truscott (2SA Jordan) : 10+ PH et bon soutien à ♥ (4+ atouts), proposant ou plus fort après contre sur 1♥ (alerte)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-X$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_2NT_OVER_1S",
+    "naam": {
+      "nl": "Truscott 2SA na 1♠ – (X)",
+      "en": "Truscott (Jordan 2NT) after 1♠ – (X)",
+      "fr": "Truscott (2SA Jordan) après 1♠ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Truscott (Jordan 2SA): 10+ HCP en goede ♠-steun (4+ troeven), inviterend of sterker na doublet op 1♠ (alert)",
+      "en": "Truscott (Jordan 2NT): 10+ HCP and good ♠ support (4+ trumps), invitational or stronger after double of 1♠ (alert)",
+      "fr": "Truscott (2SA Jordan) : 10+ PH et bon soutien à ♠ (4+ atouts), proposant ou plus fort après contre sur 1♠ (alerte)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-X$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_REDOUBLE_OVER_1H",
+    "naam": {
+      "nl": "Redoublet (XX) na 1♥ – (X)",
+      "en": "Redouble (XX) after 1♥ – (X)",
+      "fr": "Surcontre (XX) après 1♥ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Redoublet na 1♥ – (X): 10+ HCP zonder 4-kaart ♥-steun (straf- of manche-interesse)",
+      "en": "Redouble after 1♥ – (X): 10+ HCP without 4-card ♥ support (penalty or game interest)",
+      "fr": "Surcontre après 1♥ – (X) : 10+ PH sans soutien 4e à ♥ (intérêt de manche ou pénalité)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-X$"
+    },
+    "bod": "XX",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_REDOUBLE_OVER_1S",
+    "naam": {
+      "nl": "Redoublet (XX) na 1♠ – (X)",
+      "en": "Redouble (XX) after 1♠ – (X)",
+      "fr": "Surcontre (XX) après 1♠ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Redoublet na 1♠ – (X): 10+ HCP zonder 4-kaart ♠-steun (straf- of manche-interesse)",
+      "en": "Redouble after 1♠ – (X): 10+ HCP without 4-card ♠ support (penalty or game interest)",
+      "fr": "Surcontre après 1♠ – (X) : 10+ PH sans soutien 4e à ♠ (intérêt de manche ou pénalité)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-X$"
+    },
+    "bod": "XX",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_3H_PREEMPT_OVER_1H",
+    "naam": {
+      "nl": "Preëmptieve 3♥ na 1♥ – (X)",
+      "en": "Preemptive 3♥ after 1♥ – (X)",
+      "fr": "3♥ Préemptif après 1♥ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Preëmptieve sprongsteun 3♥ na 1♥ – (X): zwak (< 6 HCP) met 4+ kaart ♥-steun",
+      "en": "Preemptive jump raise 3♥ after 1♥ – (X): weak (< 6 HCP) with 4+ card ♥ support",
+      "fr": "Soutien préemptif à 3♥ après 1♥ – (X) : faible (< 6 PH) avec 4+ cartes à ♥"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-X$"
+    },
+    "bod": "3H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_3S_PREEMPT_OVER_1S",
+    "naam": {
+      "nl": "Preëmptieve 3♠ na 1♠ – (X)",
+      "en": "Preemptive 3♠ after 1♠ – (X)",
+      "fr": "3♠ Préemptif après 1♠ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Preëmptieve sprongsteun 3♠ na 1♠ – (X): zwak (< 6 HCP) met 4+ kaart ♠-steun",
+      "en": "Preemptive jump raise 3♠ after 1♠ – (X): weak (< 6 HCP) with 4+ card ♠ support",
+      "fr": "Soutien préemptif à 3♠ après 1♠ – (X) : faible (< 6 PH) avec 4+ cartes à ♠"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 0, "max": 5 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-X$"
+    },
+    "bod": "3S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_2H_RAISE_OVER_1H",
+    "naam": {
+      "nl": "Constructieve 2♥ na 1♥ – (X)",
+      "en": "Constructive 2♥ after 1♥ – (X)",
+      "fr": "2♥ Constructif après 1♥ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Constructieve enkelvoudige steun 2♥ na 1♥ – (X): 6–9 HCP en 3+ kaart ♥",
+      "en": "Constructive single raise 2♥ after 1♥ – (X): 6–9 HCP with 3+ card ♥",
+      "fr": "Soutien simple constructif 2♥ après 1♥ – (X) : 6–9 PH avec 3+ cartes à ♥"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-X$"
+    },
+    "bod": "2H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_2S_RAISE_OVER_1S",
+    "naam": {
+      "nl": "Constructieve 2♠ na 1♠ – (X)",
+      "en": "Constructive 2♠ after 1♠ – (X)",
+      "fr": "2♠ Constructif après 1♠ – (X)"
+    },
+    "beschrijving": {
+      "nl": "Constructieve enkelvoudige steun 2♠ na 1♠ – (X): 6–9 HCP en 3+ kaart ♠",
+      "en": "Constructive single raise 2♠ after 1♠ – (X): 6–9 HCP with 3+ card ♠",
+      "fr": "Soutien simple constructif 2♠ après 1♠ – (X) : 6–9 PH avec 3+ cartes à ♠"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-X$"
+    },
+    "bod": "2S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_TRIAL_3C",
+    "naam": {
+      "nl": "Openaar 3♣ Trialbid na Truscott 2SA",
+      "en": "Opener 3♣ Game Try after Truscott 2NT",
+      "fr": "Ouvreur 3♣ Enchère d'essai après Truscott 2SA"
+    },
+    "beschrijving": {
+      "nl": "Manchepoging (trialbid) in klaveren na Truscott 2SA: 15–17 HCP en 4+ kaart ♣ (alert)",
+      "en": "Game try (trial bid) in clubs after Truscott 2NT: 15–17 HCP with 4+ card ♣ (alert)",
+      "fr": "Enchère d'essai à trèfle après Truscott 2SA : 15–17 PH et 4+ cartes à ♣ (alerte)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-X-2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_TRIAL_3D",
+    "naam": {
+      "nl": "Openaar 3♦ Trialbid na Truscott 2SA",
+      "en": "Opener 3♦ Game Try after Truscott 2NT",
+      "fr": "Ouvreur 3♦ Enchère d'essai après Truscott 2SA"
+    },
+    "beschrijving": {
+      "nl": "Manchepoging (trialbid) in ruiten na Truscott 2SA: 15–17 HCP en 4+ kaart ♦ (alert)",
+      "en": "Game try (trial bid) in diamonds after Truscott 2NT: 15–17 HCP with 4+ card ♦ (alert)",
+      "fr": "Enchère d'essai à carreau après Truscott 2SA : 15–17 PH et 4+ cartes à ♦ (alerte)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-X-2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_TRIAL_3H",
+    "naam": {
+      "nl": "Openaar 3♥ Trialbid na 1♠ – (X) – 2SA",
+      "en": "Opener 3♥ Game Try after 1♠ – (X) – 2NT",
+      "fr": "Ouvreur 3♥ Enchère d'essai après 1♠ – (X) – 2SA"
+    },
+    "beschrijving": {
+      "nl": "Manchepoging (trialbid) in harten na 1♠ – (X) – Truscott 2SA: 15–17 HCP en 4+ kaart ♥ (alert)",
+      "en": "Game try (trial bid) in hearts after 1♠ – (X) – Truscott 2NT: 15–17 HCP with 4+ card ♥ (alert)",
+      "fr": "Enchère d'essai à cœur après 1♠ – (X) – Truscott 2SA : 15–17 PH et 4+ cartes à ♥ (alerte)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-X-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_4H_MAX_REBID",
+    "naam": {
+      "nl": "Openaar 4♥ Manche na Truscott 2SA",
+      "en": "Opener 4♥ Game after Truscott 2NT",
+      "fr": "Ouvreur 4♥ Manche après Truscott 2SA"
+    },
+    "beschrijving": {
+      "nl": "Manche-acceptatie 4♥ na Truscott 2SA met 15+ HCP (sterke openingshand)",
+      "en": "Game acceptance 4♥ after Truscott 2NT with 15+ HCP (strong opening hand)",
+      "fr": "Acceptation de manche 4♥ après Truscott 2SA avec 15+ PH (ouverture forte)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1H-X-2SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_4S_MAX_REBID",
+    "naam": {
+      "nl": "Openaar 4♠ Manche na Truscott 2SA",
+      "en": "Opener 4♠ Game after Truscott 2NT",
+      "fr": "Ouvreur 4♠ Manche après Truscott 2SA"
+    },
+    "beschrijving": {
+      "nl": "Manche-acceptatie 4♠ na Truscott 2SA met 15+ HCP (sterke openingshand)",
+      "en": "Game acceptance 4♠ after Truscott 2NT with 15+ HCP (strong opening hand)",
+      "fr": "Acceptation de manche 4♠ après Truscott 2SA avec 15+ PH (ouverture forte)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1S-X-2SA(-PAS)?$"
+    },
+    "bod": "4S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_3H_MIN_REBID",
+    "naam": {
+      "nl": "Openaar 3♥ Sign-off na Truscott 2SA (minimum)",
+      "en": "Opener 3♥ Sign-off after Truscott 2NT (minimum)",
+      "fr": "Ouvreur 3♥ Arrêt après Truscott 2SA (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Minimum sign-off 3♥ na Truscott 2SA (12–14 HCP, geen manche-interesse tegenover invite)",
+      "en": "Minimum sign-off 3♥ after Truscott 2NT (12–14 HCP, no game interest opposite limit raise)",
+      "fr": "Arrêt minimum à 3♥ après Truscott 2SA (12–14 PH, sans intérêt de manche face à une invitation)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*1H-X-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_3S_MIN_REBID",
+    "naam": {
+      "nl": "Openaar 3♠ Sign-off na Truscott 2SA (minimum)",
+      "en": "Opener 3♠ Sign-off after Truscott 2NT (minimum)",
+      "fr": "Ouvreur 3♠ Arrêt après Truscott 2SA (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Minimum sign-off 3♠ na Truscott 2SA (12–14 HCP, geen manche-interesse tegenover invite)",
+      "en": "Minimum sign-off 3♠ after Truscott 2NT (12–14 HCP, no game interest opposite limit raise)",
+      "fr": "Arrêt minimum à 3♠ après Truscott 2SA (12–14 PH, sans intérêt de manche face à une invitation)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*1S-X-2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

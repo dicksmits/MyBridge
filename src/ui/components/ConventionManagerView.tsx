@@ -294,6 +294,7 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'preempts-normaal',
       'preempts-agressief',
       'verdediging-multi-muiderberg',
+      'truscott-jordan-2sa',
     ],
   },
   {

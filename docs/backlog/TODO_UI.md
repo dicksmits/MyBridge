@@ -6,7 +6,11 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 | Datum      | Wens | Prio |
 | ---------- | ---- | :--: |
+| 2026-11-26 | Desktop/IPAD L&P/Smartphone: de claim knop is verdwenen na  de laatste aanpassing, (Speeltafel) | 2 |
+| 2026-11-26 | Deskto/IPAD L&P /smartphone: Verschillende elementen worden over speeltafel heen geprojecteerd. Ontwerp Speeltafel herzien<br/>Slagentelleng is 2 keer aanwezig op de speeltafel (en ook anders op desktop en/of tablet). | 2 |
 | 2026-11-21 | Kaarten groter op analysetafel. Wel rekening houden met tablets en smartphones (Speeltafel-kaarten afgerond in Sessie 230). | 3 |
+| 2026-11-26 | Als het bieden klaar is, schiet het scherm door naar de speeltafel. Dat moet pas na bevestiging | 3 |
+| 2026-11-26 | tablet/smartphone in het algemeen: Analyse scherm moet beter en compater. Wellicht niet allesop 1 scrollbaar scherm.<br/><br/>ook checken: biedsytemen,handwerkplaats, toernooien | 3 |
 | 2026-11-22 | Competitie: de systeemkaart van de speler wordt niet overgenomen van zij /haar profiel, maar is ook willekeurig | 4 |
 
 ## Klaar ✅

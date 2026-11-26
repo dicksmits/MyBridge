@@ -85,7 +85,8 @@
     "strafdoublet-1sa": false,
     "kwantitatief-4sa": true,
     "gemengde-cuebids": true,
-    "lightner-doublet": true
+    "lightner-doublet": true,
+    "truscott-jordan-2sa": true
   },
   "familieKeuzes": {
     "opening-1sa-15-17": {

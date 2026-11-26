@@ -546,5 +546,20 @@
     },
     "categorie": "overcalls",
     "standaardActief": false
+  },
+  {
+    "id": "truscott-jordan-2sa",
+    "naam": {
+      "nl": "Truscott (Jordan 2SA) na Doublet op 1♥ / 1♠",
+      "en": "Truscott (Jordan 2NT) after Double of 1♥ / 1♠",
+      "fr": "Truscott (2SA Jordan) après Contre sur 1♥ / 1♠"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥/1♠ – (X): 2SA (alert) = inviterend of sterker (10+ HCP) met 4+ troefsteun; XX = 10+ HCP zonder steun; 2♥/2♠ = constructief (6–9 HCP); 3♥/3♠ = preëmptief (< 6 HCP). Vervolg openaar: 3♥/3♠ = min, 3♣/3♦/3♥ = trialbid, 4♥/4♠ = manche.",
+      "en": "After 1♥/1♠ – (X): 2NT (alert) = invitational+ (10+ HCP) with 4+ trump support; XX = 10+ HCP without support; 2♥/2♠ = constructive (6–9 HCP); 3♥/3♠ = preemptive (< 6 HCP). Opener rebids: 3♥/3♠ = min, 3♣/3♦/3♥ = game try, 4♥/4♠ = game.",
+      "fr": "Après 1♥/1♠ – (X) : 2SA (alerte) = proposant+ (10+ PH) avec 4+ atouts ; XX = 10+ PH sans soutien ; 2♥/2♠ = constructif (6–9 PH) ; 3♥/3♠ = préemptif (< 6 PH). Redemande ouvreur : 3♥/3♠ = min, 3♣/3♦/3♥ = essai, 4♥/4♠ = manche."
+    },
+    "categorie": "overcalls",
+    "standaardActief": false
   }
 ]

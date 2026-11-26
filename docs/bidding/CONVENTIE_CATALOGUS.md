@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **56 modulaire conventiefamilies** en **1269 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **57 modulaire conventiefamilies** en **1284 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -10,7 +10,7 @@
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
 | `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 582 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 32 | 747 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 762 |
 | `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 705 |
 | `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 28 | 771 |
 | `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 618 |
@@ -1838,6 +1838,33 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `vmm-2sa-rebid-3s` | **3♠** | 3♠ op 3♣ Niemeijer/Stayman na 2SA-volgbod (4+ ♠, geen 4♥) | — | 4+ ♠ · ≤3 ♥ | Nee | `forcing-1-ronde` | — |
 | `vmm-2sa-rebid-3d` | **3♦** | 3♦ op 3♣ Niemeijer/Stayman na 2SA-volgbod (Geen 4-kaart hoog) | — | ≤3 ♥ · ≤3 ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
 
+#### `truscott-jordan-2sa` — Truscott (Jordan 2SA) na Doublet op 1♥ / 1♠
+
+- **NBB-herkomst / Kader:** NBB Biedermeijer Blauw / Wedstrijdbridge (Truscott / Jordan 2SA na doublet op 1♥/1♠: 2SA = 10+ HCP met 4+ steun, XX = 10+ HCP zonder steun, 2M constructief, 3M preëmptief)
+- **Categorie:** Competitief & Verdediging
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** Geen (vrij combineerbaar)
+- **Wederzijds conflict met:** Geen
+- **Beschrijving:** Na 1♥/1♠ – (X): 2SA (alert) = inviterend of sterker (10+ HCP) met 4+ troefsteun; XX = 10+ HCP zonder steun; 2♥/2♠ = constructief (6–9 HCP); 3♥/3♠ = preëmptief (< 6 HCP). Vervolg openaar: 3♥/3♠ = min, 3♣/3♦/3♥ = trialbid, 4♥/4♠ = manche.
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `TRUSCOTT_2NT_OVER_1H` | **2SA** | Truscott 2SA na 1♥ – (X) | 10–37 HCP | 4+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `TRUSCOTT_2NT_OVER_1S` | **2SA** | Truscott 2SA na 1♠ – (X) | 10–37 HCP | 4+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `TRUSCOTT_REDOUBLE_OVER_1H` | **RD** | Redoublet (XX) na 1♥ – (X) | 10–37 HCP | ≤3 ♥ | Nee | `non-forcing` | — |
+| `TRUSCOTT_REDOUBLE_OVER_1S` | **RD** | Redoublet (XX) na 1♠ – (X) | 10–37 HCP | ≤3 ♠ | Nee | `non-forcing` | — |
+| `TRUSCOTT_3H_PREEMPT_OVER_1H` | **3♥** | Preëmptieve 3♥ na 1♥ – (X) | 0–5 HCP | 4+ ♥ | Nee | `non-forcing` | — |
+| `TRUSCOTT_3S_PREEMPT_OVER_1S` | **3♠** | Preëmptieve 3♠ na 1♠ – (X) | 0–5 HCP | 4+ ♠ | Nee | `non-forcing` | — |
+| `TRUSCOTT_2H_RAISE_OVER_1H` | **2♥** | Constructieve 2♥ na 1♥ – (X) | 6–9 HCP | 3+ ♥ | Nee | `non-forcing` | — |
+| `TRUSCOTT_2S_RAISE_OVER_1S` | **2♠** | Constructieve 2♠ na 1♠ – (X) | 6–9 HCP | 3+ ♠ | Nee | `non-forcing` | — |
+| `TRUSCOTT_OPENER_TRIAL_3C` | **3♣** | Openaar 3♣ Trialbid na Truscott 2SA | 15–17 HCP | 4+ ♣ | Ja (`[A]`) | `inviterend` | — |
+| `TRUSCOTT_OPENER_TRIAL_3D` | **3♦** | Openaar 3♦ Trialbid na Truscott 2SA | 15–17 HCP | 4+ ♦ | Ja (`[A]`) | `inviterend` | — |
+| `TRUSCOTT_OPENER_TRIAL_3H` | **3♥** | Openaar 3♥ Trialbid na 1♠ – (X) – 2SA | 15–17 HCP | 4+ ♥ | Ja (`[A]`) | `inviterend` | — |
+| `TRUSCOTT_OPENER_4H_MAX_REBID` | **4♥** | Openaar 4♥ Manche na Truscott 2SA | 15–37 HCP | — | Nee | `non-forcing` | — |
+| `TRUSCOTT_OPENER_4S_MAX_REBID` | **4♠** | Openaar 4♠ Manche na Truscott 2SA | 15–37 HCP | — | Nee | `non-forcing` | — |
+| `TRUSCOTT_OPENER_3H_MIN_REBID` | **3♥** | Openaar 3♥ Sign-off na Truscott 2SA (minimum) | 8–14 HCP | — | Nee | `non-forcing` | — |
+| `TRUSCOTT_OPENER_3S_MIN_REBID` | **3♠** | Openaar 3♠ Sign-off na Truscott 2SA (minimum) | 8–14 HCP | — | Nee | `non-forcing` | — |
+
 ### Categorie 4: Slem
 
 *RKCB 1430 / 3041, Klassiek Blackwood, Avarelli 3041 / 1430, Gerber 4♣, Kwantitatieve 4SA, Gemengde Cuebids en Lightner Doublet*
@@ -2026,3 +2053,4 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
+
