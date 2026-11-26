@@ -257,5 +257,8 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 237 | Speeltafel — Claim-knop, Enkele Slagenteller zonder Overlap & Biedbevestiging | ui | 6 | – |
 | 238 | Clubcompetitie — Eigen Systeemkaart Speler & Vaste Willekeurige Robotparen | engine | 5 | – |
 | 239 | Speeltafel Ruimte & Grote Kaarten, Analysetafel Compactheid & Browser-navigatie | ui | 13 | – |
+| 240 | Speeltafel — Vaste Tafelhoogte, 1-Rij Waaier Zuid, Grotere Dummy-kaarten & Claimen als Dummy aan de beurt is | ui | 8 | – |
+| 241 | Voorkeuren — Eigen Spelersnaam instellen & weergeven op Speeltafel, Analysetafel, Competitie en PBN-export | ui | 9 | – |
+| 242 | Speeltafel — Slagwinnaar-indicatie op Spelersvak & Vaste Niet-Verspringende Slag-Arena (NL/EN/FR) | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -38,6 +38,7 @@ import {
   haalActiefSpelerBiedSysteem,
   haalClubSysteemNaam,
 } from '../../engine/tournament/clubChampionship';
+import { getStoredPreferences } from '../../utils/playerPreferences';
 import {
   formatSpelerLijnTekst,
   formatSpelerPaarTekst,
@@ -419,8 +420,16 @@ export function ClubCompetitieView({
     return taal === 'en' ? str : str.replace('.', ',');
   };
 
-  const formatPaarNaam = (naam: string, isSpeler: boolean): string =>
-    isSpeler ? txt.jijEnPartner : naam;
+  const formatPaarNaam = (naam: string, isSpeler: boolean): string => {
+    if (!isSpeler) return naam;
+    const customNaam = getStoredPreferences()?.playerName?.trim();
+    if (customNaam) {
+      if (taal === 'en') return `${customNaam} & Partner`;
+      if (taal === 'fr') return `${customNaam} & Partenaire`;
+      return `${customNaam} & Partner`;
+    }
+    return txt.jijEnPartner;
+  };
 
   const handleStartNieuwSeizoen = () => {
     const nieuw = maakNieuwClubSeizoen(configDraft);

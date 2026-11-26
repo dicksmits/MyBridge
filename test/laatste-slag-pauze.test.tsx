@@ -119,9 +119,9 @@ describe('Bugfix UX Speeltafel — Laatste slag (slag 13) zichtbaar houden tot k
     expect(html).toContain('Noord wint de slag');
     expect(html).toContain('data-slag-winnaar="true"');
 
-    // Duidelijke, niet-blokkerende actieknop/balk voor het resultaat
-    expect(html).toContain('data-testid="laatste-slag-resultaat-balk"');
+    // Duidelijke, niet-blokkerende actieknop voor het resultaat in de werkbalk en centrale slag-box (zonder verspringende gele banner, Sessie 240)
     expect(html).toContain('data-testid="bekijk-resultaat-btn"');
+    expect(html).toContain('data-testid="centrale-bekijk-resultaat-btn"');
     expect(html).toContain(t('speeltafel.bekijkResultaat'));
     expect(html).not.toContain('data-testid="volgende-slag-btn"');
   });
@@ -144,10 +144,8 @@ describe('Bugfix UX Speeltafel — Laatste slag (slag 13) zichtbaar houden tot k
       />
     );
 
-    expect(html).toContain('data-testid="laatste-slag-resultaat-balk"');
-    expect(html).toContain('data-testid="bekijk-resultaat-btn"');
+    expect(html).toContain('data-testid="centrale-bekijk-resultaat-btn"');
     expect(html).toContain('data-testid="speeltafel-laken"');
-    expect(html).toContain(t('speeltafel.laatsteSlagGespeeld'));
     expect(html).toContain(t('speeltafel.bekijkResultaat'));
     expect(html).toContain('data-slag-winnaar="true"');
     expect(html).not.toContain('data-testid="volgende-slag-btn"');

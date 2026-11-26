@@ -483,6 +483,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     hintLabel: 'Hint',
     actieveSlag: 'Current Trick ({aantal}/4)',
     wintDeSlag: '{winnaar} wins the trick ({reden})',
+    slagGewonnenBadge: 'Trick won',
     redenTroef: 'ruffed (highest trump)',
     redenHoogsteKleur: 'highest card of suit led',
     volgendeSlag: 'Next Trick',
@@ -514,6 +515,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     bevestigStartSpelen: 'Start play',
     bevestigStartSpelenHint: 'Confirm to begin play (or press Enter / Space)',
     claimVerbodenHalveSlagTooltip: 'Claiming is only allowed once the current trick is completed',
+    claimNietAanDeBeurtTooltip: 'Claiming is allowed when you or dummy are to play (Law 68)',
   },
   appShell: {
     navSpelen: 'Play',
@@ -744,6 +746,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       backup: 'Backup & Profile',
     },
     presentatie: {
+      spelersnaamLabel: 'Player name',
+      spelersnaamPlaceholder: 'E.g. Dick (empty = Player (you))',
       taalLabel: 'Language',
       themaLabel: 'Display Theme',
       themaLicht: 'Light',

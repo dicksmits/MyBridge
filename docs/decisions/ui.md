@@ -999,6 +999,66 @@ Status: actief
 Bron: sessie 239
 Besluit: Browser History API gebruikt hash-fragmenten (`#...`) met fallback voor `file:`/`about:` en react-state synchronisatie.
 Reden: compatibel met zowel Vite/web als Electron zonder route-fouten.
+
+### UI-S240-1
+Status: actief
+Bron: sessie 240
+Besluit: Claim-knop volgt WBF Law 68: leider kan claimen wanneer hijzelf of dummy aan zet is (en tussen slagen).
+Reden: voorheen werd claimen bij dummy-beurt ten onrechte geblokkeerd.
+
+### UI-S240-2
+Status: actief
+Bron: sessie 240
+Besluit: Gele banner na slag 13 vervangen door `Bekijk resultaat` direct in de donkere topbar.
+Reden: speeltafel blijft pixelstabiel zonder verspringen.
+
+### UI-S240-3
+Status: actief
+Bron: sessie 240
+Besluit: Slagwinnaar-melding krijgt vaste hoogte van 28px (`h-7`).
+Reden: elimineert verspringen bij slagvoltooiing.
+
+### UI-S240-4
+Status: actief
+Bron: sessie 240
+Besluit: Dummy Oost/West toont kaarten van 48×68px met overlap uitsluitend vanaf 4 kaarten.
+Reden: maximale leesbaarheid van korte en lange kleuren.
+
+### UI-S240-5
+Status: actief
+Bron: sessie 240
+Besluit: Tooltip `claimNietAanDeBeurtTooltip` direct meertalig (NL/EN/FR) conform Grondregel B16.
+Reden: eenduidige toelichting in alle talen.
+
+### UI-S241-1
+Status: actief
+Bron: sessie 241
+Besluit: Centrale helper `getWeergaveSpelerNaam` geplaatst in `playerPreferences.ts`.
+Reden: garandeert consistente fallback naar vertaalde 'Speler (jij)'/'Player (you)'/'Joueur (vous)' over alle modules.
+
+### UI-S241-2
+Status: actief
+Bron: sessie 241
+Besluit: Spelersnaam gemaximeerd op 28 tekens met automatische whitespace-trim.
+Reden: voorkomt tekstomloop en layout-verspringingen in zitplaatsbadges en tabellen.
+
+### UI-S241-3
+Status: actief
+Bron: sessie 241
+Besluit: Spelersnaam direct geplaatst in `voorkeuren-paneel-presentatie` bij Algemeen.
+Reden: meest logische en direct zichtbare plek voor de gebruiker.
+
+### UI-S242-1
+Status: actief
+Bron: sessie 242
+Besluit: Slagwinnaar-aankondiging verplaatst van een breed tekstvak midden op tafel naar een visuele gouden highlight en badge (`slagGewonnenBadge`) direct bij het spelersvak van de winnaar.
+Reden: voorkomt tekstomloop en verticale verschuiving van de Zuid-hand bij het voltooien van een slag.
+
+### UI-S242-2
+Status: actief
+Bron: sessie 242
+Besluit: Seat-headers en de centrale `h-7`-actieruimte strikt op vaste hoogte (`h-6` resp. `h-7` met `absolute` positionering voor de actieknop) gezet.
+Reden: garandeert 100% pixel-identieke tafelhoogte voor, tijdens en na elke slag op Desktop, iPad en Smartphone.
 <!-- END GENERATED DECISIONS -->
 
 

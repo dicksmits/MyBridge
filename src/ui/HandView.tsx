@@ -11,6 +11,7 @@ import {
 } from './bridgeConstants';
 import {
   type KaartSetOptie,
+  getWeergaveSpelerNaam,
 } from '../utils/playerPreferences';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { useTranslation } from '../i18n';
@@ -241,7 +242,9 @@ export function HandView({
         <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm tracking-tight">
-              {gelokaliseerdeWindrichting}
+              {windrichting === 'Zuid'
+                ? `${gelokaliseerdeWindrichting} (${getWeergaveSpelerNaam(storedPrefs, activeTaal)})`
+                : gelokaliseerdeWindrichting}
             </span>
             {gelokaliseerdeRolLabel && (
               <span

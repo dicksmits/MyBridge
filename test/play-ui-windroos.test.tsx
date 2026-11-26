@@ -87,7 +87,7 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
       );
 
       // Zuid is de menselijke speler
-      expect(html).toContain('Speler (Jij)');
+      expect(html).toContain('Speler (jij)');
 
       // Noord, Oost en West zijn robots
       expect(html).toContain('Robot');
@@ -166,7 +166,7 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
       );
 
       expect(html).toContain('1SA door Noord');
-      expect(html).toContain('Speler (Jij)');
+      expect(html).toContain('Speler (jij)');
       expect(html).toContain('Robot');
     });
   });

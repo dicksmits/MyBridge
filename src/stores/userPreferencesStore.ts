@@ -191,6 +191,10 @@ function normaliseerVoorkeuren(
         : (basis.standaardSpelerPositie ?? 'south'),
     wedstrijdregels,
     theme,
+    playerName:
+      typeof bron.playerName === 'string'
+        ? bron.playerName.trim().slice(0, 28)
+        : (basis.playerName ?? ''),
   };
 }
 

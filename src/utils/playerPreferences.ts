@@ -22,6 +22,7 @@ export type InspectieModus = 'off' | 'trainer' | 'developer';
 export type AnalyseSidebarModus = 'speler' | 'trainer' | 'developer';
 
 export interface PlayerPreferences {
+  playerName?: string;
   sorteervolgorde: SorteerOptie;
   kleurVolgorde?: KleurVolgordeOptie;
   kaartRichting?: KaartRichtingOptie;
@@ -43,6 +44,7 @@ export interface PlayerPreferences {
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
+  playerName: '',
   sorteervolgorde: 'standaard',
   kleurVolgorde: 'shrk',
   kaartRichting: 'hoog_naar_laag',
@@ -205,6 +207,10 @@ export function getStoredPreferences(): PlayerPreferences {
       parsed.standaardSpelerPositie === 'west'
         ? { standaardSpelerPositie: parsed.standaardSpelerPositie }
         : {}),
+      playerName:
+        typeof parsed.playerName === 'string'
+          ? parsed.playerName.trim().slice(0, 28)
+          : DEFAULT_PREFERENCES.playerName,
       theme:
         parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system'
           ? parsed.theme
@@ -221,6 +227,27 @@ export function getStoredPreferences(): PlayerPreferences {
   } catch {
     return { ...DEFAULT_PREFERENCES };
   }
+}
+
+/**
+ * Geeft de weergavenaam van de menselijke speler terug.
+ * Valt bij een lege spelersnaam terug op het vertaalde "Speler (jij)" / "Player (you)" / "Joueur (vous)".
+ */
+export function getWeergaveSpelerNaam(
+  preferences?: Partial<PlayerPreferences> | null,
+  taal: TaalOptie | string = 'nl'
+): string {
+  const custom = preferences?.playerName?.trim();
+  if (custom && custom.length > 0) {
+    return custom;
+  }
+  if (taal === 'en') {
+    return 'Player (you)';
+  }
+  if (taal === 'fr') {
+    return 'Joueur (vous)';
+  }
+  return 'Speler (jij)';
 }
 
 const voorkeurListeners = new Set<(prefs: PlayerPreferences) => void>();

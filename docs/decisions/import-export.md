@@ -129,5 +129,11 @@ Status: actief
 Bron: sessie 216
 Besluit: Na elk afzonderlijk gespeeld bord wordt de volledige `ClubCompetitieState` direct opgeslagen in `localStorage` (`mybridge_clubcompetitie_v1`), aangevuld met JSON-export en JSON-import.
 Reden: borgt naadloos hervatten tussen speelmomenten en overdraagbaarheid tussen apparaten.
+
+### IMP-S241-1
+Status: actief
+Bron: sessie 241
+Besluit: PBN-export vult `[South "<Naam>"]` en de spelersnotitie met de gekozen spelersnaam indien niet leeg.
+Reden: conformeert PBN-bestanden aan de identiteit van de speler.
 <!-- END GENERATED DECISIONS -->
 

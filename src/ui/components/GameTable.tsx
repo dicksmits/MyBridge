@@ -28,13 +28,14 @@ import { BiddingBox } from './BiddingBox';
 import { BiddingHistory } from './BiddingHistory';
 import { PlayTable, SpelKwetsbaarheidBadge, DichteKaart } from './PlayTable';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3 } from 'lucide-react';
+import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
 import {
   type PlayerPreferences,
   getStoredPreferences,
+  getWeergaveSpelerNaam,
   savePreferences,
   sorteerHand,
   getFreePlayBoardNumber,
@@ -2153,6 +2154,9 @@ export function GameTable({
         gever,
         cardPlayTraces: [...getCardPlayTraces()],
         mensPositie,
+        spelers: {
+          [SPELER_NL_TO_EN[mensPositie]]: getWeergaveSpelerNaam(preferencesRef.current, taal),
+        },
         modus: effectieveModus,
         systeemIdNZ: sysNZ.id,
         systeemIdOW: sysOW.id,
@@ -2289,11 +2293,24 @@ export function GameTable({
   }, [isWachtenOpStartSpelen, isBiedverloopHudOpen, isTandwielMenuOpen]);
 
   const heeftOnafgemaakteSlag = huidigeSlag.length > 0 && huidigeSlag.length < 4;
+  const isMensContract = (isMensNz && isNzContract) || (isMensOw && isOwContract);
+  // // Law 68: Claim or Concession of Tricks
+  // Sta claimen toe wanneer de partij van de mens speelt en hijzelf of dummy aan de beurt is (om bij te spelen of uit te komen),
+  // of tussen slagen wanneer geen onafgeronde slag loopt.
+  const isMensOfDummyAanBeurt =
+    isMensContract &&
+    (!heeftOnafgemaakteSlag ||
+      (isMensNz
+        ? actieveSpeler === 'Zuid' || actieveSpeler === 'Noord'
+        : actieveSpeler === 'West' || actieveSpeler === 'Oost'));
+
   const kanClaimInTopbar =
     !isSpelVoltooid &&
     !veilingStatus.isRondgepast &&
     veilingStatus.status.fase === 'playing' &&
     slagenStand.nz + slagenStand.ow < 13;
+
+  const isClaimKnopActief = kanClaimInTopbar && isMensOfDummyAanBeurt;
 
   const topbarContractTekst = useMemo(() => {
     if (veilingStatus.isRondgepast) {
@@ -2409,31 +2426,42 @@ export function GameTable({
 
         {/* Rechts: Claim, Undo, Hint, Laatste slag, Biedverloop & Traces, Nieuw spel & Tandwiel-instellingen */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          {kanClaimInTopbar && (
+          {kanClaimInTopbar ? (
             <button
               type="button"
               data-testid="claim-btn"
-              disabled={heeftOnafgemaakteSlag}
+              disabled={!isClaimKnopActief}
               onClick={() => {
-                if (!heeftOnafgemaakteSlag) {
+                if (isClaimKnopActief) {
                   setIsClaimModalOpen(true);
                 }
               }}
               className={`inline-flex items-center gap-1 h-7 px-2 sm:px-2.5 rounded-lg font-bold text-[11px] transition-colors shadow-xs shrink-0 whitespace-nowrap ${
-                heeftOnafgemaakteSlag
+                !isClaimKnopActief
                   ? 'bg-amber-500/45 text-slate-900/70 cursor-not-allowed opacity-65'
                   : 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
               }`}
               title={
-                heeftOnafgemaakteSlag
-                  ? t('speeltafel.claimVerbodenHalveSlagTooltip')
+                !isClaimKnopActief
+                  ? (heeftOnafgemaakteSlag ? t('speeltafel.claimVerbodenHalveSlagTooltip') : t('speeltafel.claimNietAanDeBeurtTooltip'))
                   : t('speeltafel.claimTooltip')
               }
             >
               <Flag className="w-3 h-3 shrink-0" />
               <span>{t('speeltafel.claimKnop')}</span>
             </button>
-          )}
+          ) : (isSpelVoltooid || slagenStand.nz + slagenStand.ow >= 13) && !veilingStatus.isRondgepast ? (
+            <button
+              type="button"
+              data-testid="bekijk-resultaat-btn"
+              onClick={() => setIsResultaatGeopend(true)}
+              className="inline-flex items-center gap-1 h-7 px-2 sm:px-2.5 rounded-lg font-bold text-[11px] bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors shadow-xs shrink-0 whitespace-nowrap cursor-pointer"
+              title={t('speeltafel.bekijkResultaat')}
+            >
+              <Trophy className="w-3 h-3 shrink-0" />
+              <span>{t('speeltafel.bekijkResultaat')}</span>
+            </button>
+          ) : null}
 
           {kanHintsEnUndoGebruiken && (
             <button

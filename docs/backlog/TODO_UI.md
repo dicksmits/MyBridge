@@ -10,6 +10,8 @@ Geen openstaande items.
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-11-26 | Voorkeuren: Eigen spelersnaam instellen in Voorkeuren (NL/EN/FR) met automatische meertalige fallback `Speler (jij)` / `Player (you)` / `Joueur (vous)` bij leeg veld, weergegeven op Speeltafel, Analysetafel, Resultaatscherm, Clubcompetitie en in `[South "<Naam>"]` in PBN-export (Sessie 241) |
+| 2026-11-26 | Speeltafel: Vaste tafelhoogte (geen verspringen bij slagmelding via gereserveerde hoogte en gele banner verwijderd na slag 13 met `Bekijk resultaat` direct in topbar), Zuid/Noord altijd op 1 enkele rij met automatische dynamische waaier-overlap (`flex-nowrap`), vergrote dummy-kaarten Oost/West (48×68) met overlap pas vanaf 4 kaarten én Claim-knop conform Law 68 ingeschakeld wanneer dummy aan de beurt is (Sessie 240) |
 | 2026-11-26 | Speeltafel: Ribbons samengevoegd tot één 42px werkbalk, slagentelling geïntegreerd op het groene laken, compact transparant slag-kruis zonder dubbele labels/box, grotere kaarten op Desktop/Tablet/Smartphone én volledige browser-navigatie (`History API` + hash-routing + bevestiging bij verlaten actief spel) (Sessie 239) |
 | 2026-11-26 | Analysetafel (`Kaartentafel`): grotere kaarten en slag-arena (`HandView` + `BoardTable`) plus compacte 3-tabsweergave (*Tafel & Slagen* · *DDS & Par* · *Biedverloop*) op `< 1280px` in `NL`/`EN`/`FR` (Sessie 239) |
 | 2026-11-26 | Competitie: de systeemkaart van de speler wordt nu direct overgenomen uit het Biedsysteemscherm (incl. live wijzigingen) terwijl robotparen vaste willekeurige ingebouwde systeemkaarten krijgen voor de hele competitie (Sessie 238) |

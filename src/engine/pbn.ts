@@ -4,6 +4,7 @@ import type { CompletedGame } from '../types/gameHistory';
 import { BodType, type Bid } from '../types/bidding';
 import { calculateScore } from './scoring';
 import type { FinalContract, Speler as ScoringSpeler } from '../types/scoring';
+import { getStoredPreferences } from '../utils/playerPreferences';
 
 /**
  * Normaliseert rang-aanduidingen (zoals "10" naar "T").
@@ -810,7 +811,11 @@ export function exportNaarPbn(state: SpelState): string {
   tags.push({ name: 'West', value: state.players?.west ?? '-' });
   tags.push({ name: 'North', value: state.players?.north ?? '-' });
   tags.push({ name: 'East', value: state.players?.east ?? '-' });
-  tags.push({ name: 'South', value: state.players?.south ?? '-' });
+  const southName =
+    state.players?.south && state.players.south !== '-'
+      ? state.players.south
+      : (getStoredPreferences()?.playerName?.trim() || state.players?.south || '-');
+  tags.push({ name: 'South', value: southName });
   tags.push({ name: 'Dealer', value: state.dealer ?? 'N' });
   tags.push({ name: 'Vulnerable', value: state.vulnerable ?? 'None' });
 
@@ -1071,6 +1076,12 @@ export function exportCompletedGameNaarPbn(game: CompletedGame): string {
     const isRobot = robotSet.has(posNl);
     if (override && override.trim().length > 0) {
       return { naam: override.trim(), isRobot };
+    }
+    if (!isRobot) {
+      const customNaam = getStoredPreferences()?.playerName?.trim();
+      if (customNaam && customNaam.length > 0) {
+        return { naam: customNaam, isRobot };
+      }
     }
     return {
       naam: isRobot ? `MyBridge Bot (${kort})` : `Speler (${kort})`,

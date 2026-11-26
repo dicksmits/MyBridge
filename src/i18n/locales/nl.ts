@@ -477,6 +477,7 @@ export const nlVertalingen = {
     hintLabel: 'Hint',
     actieveSlag: 'Actieve Slag ({aantal}/4)',
     wintDeSlag: '{winnaar} wint de slag ({reden})',
+    slagGewonnenBadge: 'Slag gewonnen',
     redenTroef: 'introeven (hoogste troef)',
     redenHoogsteKleur: 'hoogste voorgespeelde kleur',
     volgendeSlag: 'Volgende Slag',
@@ -508,6 +509,7 @@ export const nlVertalingen = {
     bevestigStartSpelen: 'Start afspelen',
     bevestigStartSpelenHint: 'Bevestig om het afspelen te starten (of druk op Enter / Spatie)',
     claimVerbodenHalveSlagTooltip: 'Claimen is pas mogelijk na het afronden van de huidige slag',
+    claimNietAanDeBeurtTooltip: 'Claimen is mogelijk wanneer jij of dummy aan de beurt is (Law 68)',
   },
   appShell: {
     navSpelen: 'Spelen',
@@ -738,6 +740,8 @@ export const nlVertalingen = {
       backup: 'Backup & Profiel',
     },
     presentatie: {
+      spelersnaamLabel: 'Spelersnaam',
+      spelersnaamPlaceholder: 'Bijv. Dick (leeg = Speler (jij))',
       taalLabel: 'Taal',
       themaLabel: 'Weergave-thema',
       themaLicht: 'Licht',

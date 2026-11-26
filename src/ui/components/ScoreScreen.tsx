@@ -6,6 +6,7 @@ import { calculateScore } from '../../engine/scoring';
 import { Trophy, RotateCcw, AlertTriangle, CheckCircle2, Eye } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
+import { getStoredPreferences, getWeergaveSpelerNaam } from '../../utils/playerPreferences';
 
 export interface ScoreScreenProps {
   contract: FinalContract;
@@ -36,6 +37,7 @@ export function ScoreScreen({
   onBekijkLaatsteSlag,
 }: ScoreScreenProps): ReactElement {
   const { t, taal } = useTranslation();
+  const weergaveSpelerNaam = getWeergaveSpelerNaam(getStoredPreferences(), taal);
   // Pure berekening van score via de bridge-engine indien niet vooraf meegegeven
   const berekend = scoreResultaat ?? calculateScore(contract, tricksMade, vulnerability);
   const leiderLabel = formatWindrichting(contract.declarer, taal, { volledig: true });
@@ -162,7 +164,7 @@ export function ScoreScreen({
           </span>
           <div className="text-xs font-mono pt-1 space-y-1">
             <div className="flex justify-between px-2 text-emerald-300">
-              <span>{t('scoreScreen.noordZuid')}</span>
+              <span>{t('scoreScreen.noordZuid')} ({weergaveSpelerNaam})</span>
               <strong>{berekend.nsScore > 0 ? `+${berekend.nsScore}` : berekend.nsScore}</strong>
             </div>
             <div className="flex justify-between px-2 text-amber-300">

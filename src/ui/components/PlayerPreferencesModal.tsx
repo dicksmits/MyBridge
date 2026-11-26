@@ -20,6 +20,7 @@ import {
   Sun,
   Moon,
   Monitor,
+  User,
   Terminal,
   Database,
   Download,
@@ -231,6 +232,9 @@ export function PlayerPreferencesModal({
   const [theme, setTheme] = useState<ThemeOptie>(
     preferences.theme ?? 'system'
   );
+  const [playerName, setPlayerName] = useState<string>(
+    preferences.playerName ?? ''
+  );
   const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() => {
     const isDev = (preferences.inspectieModus ?? 'off') === 'developer';
     if (!isDev && isDevBiddingTraceEnabled()) {
@@ -339,6 +343,7 @@ export function PlayerPreferencesModal({
       inspectieModus,
       wedstrijdregels,
       theme,
+      playerName: playerName.trim().slice(0, 28),
     });
     onClose();
   };
@@ -473,6 +478,27 @@ export function PlayerPreferencesModal({
         <div className="p-5 sm:p-6 space-y-5 font-sans overflow-y-auto flex-1">
           {actieveTab === 'presentatie' && (
             <div data-testid="voorkeuren-paneel-presentatie" className="space-y-5">
+              {/* Spelersnaam (Algemeen / Profiel) */}
+              <div className="space-y-1.5" data-testid="voorkeuren-spelersnaam-groep">
+                <label
+                  htmlFor="voorkeuren-spelersnaam-input"
+                  className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5"
+                >
+                  <User className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  {t('voorkeuren.presentatie.spelersnaamLabel')}
+                </label>
+                <input
+                  id="voorkeuren-spelersnaam-input"
+                  data-testid="voorkeuren-spelersnaam-input"
+                  type="text"
+                  maxLength={28}
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  placeholder={t('voorkeuren.presentatie.spelersnaamPlaceholder')}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors shadow-xs"
+                />
+              </div>
+
               {/* 1. Taal (NL / EN / FR altijd in eigen taal / endoniem) */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">

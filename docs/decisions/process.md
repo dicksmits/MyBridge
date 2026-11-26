@@ -237,5 +237,11 @@ Status: actief
 Bron: sessie 239
 Besluit: Bestaande UI-tests bijgewerkt conform Grondregel B6 (`game-flow.test.tsx`, `learningMode.test.ts`, `opdracht171UiVerbeteringen.test.tsx`, `play-noord-fixed-ui.test.tsx`, `play-trick-delay-score.test.tsx`, `play-ui-koppeling.test.tsx`, `sessie-49-play-stabilisatie.test.tsx`, `sessie237SpeeltafelFix.test.tsx` en `e2e/sessie230Viewports.mjs`).
 Reden: deze toetsten door S239 vervangen klassen/groottes (`w-10 h-14` -> `64×92`), verwijderde `Actieve Slag`-kop of losse `wbf-art-65-slagen`/HUD-balk.
+
+### PRC-S242-1
+Status: actief
+Bron: sessie 242
+Besluit: Regressietests `test/play-ui-windroos.test.tsx` (`Speler (jij)` conform Sessie 241) en `test/laatste-slag-pauze.test.tsx` (`centrale-bekijk-resultaat-btn` en `bekijk-resultaat-btn` zonder gele banner conform Sessie 240) bijgewerkt conform B6.
+Reden: de oude tests controleerden op het verouderde label met hoofdletter 'J' en op de in Sessie 240 verwijderde gele banner.
 <!-- END GENERATED DECISIONS -->
 

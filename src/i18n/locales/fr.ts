@@ -483,6 +483,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     hintLabel: 'Indice',
     actieveSlag: 'Levée en cours ({aantal}/4)',
     wintDeSlag: '{winnaar} remporte la levée ({reden})',
+    slagGewonnenBadge: 'Levée remportée',
     redenTroef: 'coupé (plus gros atout)',
     redenHoogsteKleur: 'plus forte carte à la couleur',
     volgendeSlag: 'Levée suivante',
@@ -514,6 +515,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bevestigStartSpelen: 'Commencer le jeu',
     bevestigStartSpelenHint: 'Confirmez pour démarrer le jeu (ou appuyez sur Entrée / Espace)',
     claimVerbodenHalveSlagTooltip: 'Il n’est possible de tabler qu’une fois la levée en cours terminée',
+    claimNietAanDeBeurtTooltip: 'Tabler est autorisé lorsque vous ou le mort avez le trait (Law 68)',
   },
   appShell: {
     navSpelen: 'Jouer',
@@ -745,6 +747,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       backup: 'Sauvegarde & Profil',
     },
     presentatie: {
+      spelersnaamLabel: 'Nom du joueur',
+      spelersnaamPlaceholder: 'Ex. Dick (vide = Joueur (vous))',
       taalLabel: 'Langue',
       themaLabel: 'Thème d\'affichage',
       themaLicht: 'Clair',
