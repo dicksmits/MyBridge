@@ -111,19 +111,14 @@ describe('Sessie 49 — Slag-delay OW, Vaste Spelende Handen N&Z, en Zuivere Sla
         />
       );
 
-      // Tellers aanwezig
-      expect(html).toContain('data-testid="wbf-art-65-rand-ow"');
-      expect(html).toContain('data-testid="wbf-art-65-rand-nz"');
+      // Enkele slagenteller aanwezig (geen dubbele rand-tellers meer sinds Sessie 237)
+      expect(html).toContain('data-testid="wbf-art-65-slagen"');
+      expect(html).not.toContain('data-testid="wbf-art-65-rand-ow"');
+      expect(html).not.toContain('data-testid="wbf-art-65-rand-nz"');
 
       // Moet de cijfers 5 en 2 prominent tonen
-      expect(html).toContain('5');
-      expect(html).toContain('2');
-
-      // Mag in de rand-tellers GEEN afzonderlijke sleuven/minikaarten bevatten
-      const randOwMatch = html.match(/data-testid="wbf-art-65-rand-ow"[\s\S]*?<\/div>/);
-      expect(randOwMatch?.[0]).not.toContain('w-3.5 h-1.5');
-      const randNzMatch = html.match(/data-testid="wbf-art-65-rand-nz"[\s\S]*?<\/div>/);
-      expect(randNzMatch?.[0]).not.toContain('w-1.5 h-3.5');
+      expect(html).toContain('NZ: 5');
+      expect(html).toContain('OW: 2');
     });
   });
 

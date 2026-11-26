@@ -6,10 +6,7 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 | Datum      | Wens | Prio |
 | ---------- | ---- | :--: |
-| 2026-11-26 | Desktop/IPAD L&P/Smartphone: de claim knop is verdwenen na  de laatste aanpassing, (Speeltafel) | 2 |
-| 2026-11-26 | Deskto/IPAD L&P /smartphone: Verschillende elementen worden over speeltafel heen geprojecteerd. Ontwerp Speeltafel herzien<br/>Slagentelleng is 2 keer aanwezig op de speeltafel (en ook anders op desktop en/of tablet). | 2 |
 | 2026-11-21 | Kaarten groter op analysetafel. Wel rekening houden met tablets en smartphones (Speeltafel-kaarten afgerond in Sessie 230). | 3 |
-| 2026-11-26 | Als het bieden klaar is, schiet het scherm door naar de speeltafel. Dat moet pas na bevestiging | 3 |
 | 2026-11-26 | tablet/smartphone in het algemeen: Analyse scherm moet beter en compater. Wellicht niet allesop 1 scrollbaar scherm.<br/><br/>ook checken: biedsytemen,handwerkplaats, toernooien | 3 |
 | 2026-11-22 | Competitie: de systeemkaart van de speler wordt niet overgenomen van zij /haar profiel, maar is ook willekeurig | 4 |
 
@@ -17,6 +14,9 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-11-26 | Desktop/iPad L&P/Smartphone: Claim-knop op de Speeltafel hersteld op alle schermformaten + geblokkeerd bij lopende halve slag (Sessie 237) |
+| 2026-11-26 | Desktop/iPad L&P/Smartphone: Dubbele slagenteller/contract-badges en overlappende absolute laken-overlays opgeruimd tot één eenduidige slagenteller zonder hand-overlap (Sessie 237) |
+| 2026-11-26 | Speeltafel: Na het einde van het bieden blijft het eindcontract staan tot expliciete bevestiging (*Start afspelen* / *Start play* / *Commencer le jeu* of Enter/Spatie) i.p.v. direct door te schieten naar afspelen (Sessie 237) |
 | 2026-11-25 | speeltafel "verspringt" regelmatig doordat knoppen soms getoond worden en dan weer niet. Opschonen (Sessie 230: vaste `100dvh` grid-indeling en zwevende overlays) |
 | 2026-11-25 | IPAD Algemeen: De web/desktop versie zijn scrollable schermen met knoppen en tabs aan de bovenkant (`AppShell` met slanke topbalk + vaste onderbalk op `< 1280px` in Sessie 230) |
 | 2026-11-25 | Tekst Claim scherm naar normale taal (NL/EN/FR in Sessie 230) |

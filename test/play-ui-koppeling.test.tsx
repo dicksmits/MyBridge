@@ -241,6 +241,7 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
           initialBiedingen={contractBiedingen}
           gever="Noord"
           mensPositie="Zuid"
+          initialBiedingBevestigd={true}
         />
       );
 

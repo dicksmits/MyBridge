@@ -20,19 +20,19 @@ De pure hulpfuncties in `src/ui/responsiveLayout.ts` berekenen op basis van `wid
 - `valideerViewportGeometrie(layout)`:
   - Verifieert over alle drie de fasen (`'bidding' | 'playing' | 'scored'`) dat `scrollHeight <= clientHeight` (geen verticale scroll), dat Noord, Zuid (op 1 rij) en de Biedbox / slagzone / score-overlay volledig binnen de viewport vallen en elkaar niet overlappen.
 
-## 2. Mobiele & Tablet Speeltafel Opzet (Sessie 227)
+## 2. Mobiele & Tablet Speeltafel Opzet (Sessie 227, bijgewerkt in Sessie 230 & 237)
 
-1. **Compacte Topbalk (~42px) & Hoek-badges op het laken:**
-   - Slanke bovenbalk (`speeltafel-compact-topbar`) met terugknop (`←`), `Undo`, `Hint`, `Laatste slag`-toggle, `Biedverloop`-knop en een tandwielmenu (`speeltafel-tandwiel-btn`) met slagpauze (`0s–3s`) en wedstrijdregels.
-   - Rechtsboven op het laken (`laken-hoek-contract-badge`): compacte badge met **Contract & Leider** (`3♠ N`, `3SA N`, `3NT N` in EN) en kwetsbaarheid.
-   - Linksonder op het laken (`laken-hoek-slagen-badge`): compacte **Slagenteller** (`Wij: X / Zij: Y` in NL · `We: X / They: Y` in EN · `Nous: X / Eux: Y` in FR).
+1. **Compacte Topbalk (~42px) & Enkele Slagenteller zonder Hand-overlap:**
+   - Slanke bovenbalk (`speeltafel-compact-topbar`) met terugknop (`←`), `topbar-contract-badge` (**Contract & Leider**, bijv. `3♠ · N`, `3SA · N`, `3NT · N`), `Claim`-knop (`claim-btn`, zichtbaar tijdens het spelen en uitgeschakeld tijdens een lopende halve slag), `Undo`, `Hint`, `Laatste slag`-toggle, `Biedverloop`-knop en een tandwielmenu (`speeltafel-tandwiel-btn`) met slagpauze (`0s–3s`) en wedstrijdregels.
+   - Bovenin de normale flow van het laken staan de kwetsbaarheidsbadge (`speeltafel-spel-kwetsbaarheid`) en exact één **Slagenteller** (`laken-hoek-slagen-badge`: `Wij: X / Zij: Y` · `We: X / They: Y` · `Nous: X / Eux: Y`) zonder `absolute`-projectie over de handen. Op Desktop (`>= 1280px`) wordt uitsluitend `wbf-art-65-slagen` onder het speelveld getoond.
 2. **Enkele Horizontale Kaartwaaier & 2-tiks Kaartselectie:**
    - Noord en Zuid staan op mobiel/tablet altijd op één horizontale rij (`flex-nowrap`, `data-single-row-fan="true"`).
    - Bij `confirmCardPlay` schuift de geselecteerde kaart bij de eerste tik omhoog (`translateY(-14px)`, `data-selected-lift="true"`) en wordt bij de tweede tik gespeeld (of direct bij 1-tik modus).
-   - West (`data-compact-side-seat="links"`) en Oost (`data-compact-side-seat="rechts"`) staan als compacte zijstroken links en rechts naast het centrale slagveld.
-3. **Zwevende Biedbox + 4-koloms Veilinghistorie midden op het laken:**
+   - West (`data-compact-side-seat="links"`) en Oost (`data-compact-side-seat="rechts"`) staan als compacte zijstroken links en rechts naast het centrale slagveld (smaller op schermen `< 400px`).
+3. **Zwevende Biedbox, 4-koloms Veilinghistorie & Bevestiging na het Bieden:**
    - Tijdens het bieden staan Noord bovenaan (`bidding-laken-noord-hand`) en Zuid onderaan (`zuid-biedhand-vergroot` in 1 rij) met de zwevende `BiddingBox` (`floating-laken-bidding-box`) en compacte 4-koloms veilinghistorie gecentreerd op het laken.
    - Tikken op een bod van een tegenstander (`O`/`W`) opent een compacte, sluitbare popover (`opponent-bid-uitleg-popover`) met publieke systeemuitleg in **NL**, **EN** en **FR** zonder kaartverraad.
+   - Na drie opeenvolgende passen op een contractbod blijft het biedscherm staan met het eindcontract, leider, uitkomer en een meertalige bevestigingsknop (`bevestig-start-afspelen-btn`: *Start afspelen* / *Start play* / *Commencer le jeu*, ook via Enter/Spatie) voordat de afspeelfase start.
 4. **Eindscore & Analyse-overlay midden op het laken:**
    - Zodra het spel klaar is staan alle 4 de handen open langs de randen (`eindscore-laken-open-handen`) en verschijnt de compacte score-overlay (`laken-eindscore-overlay`) midden op het laken met directe knoppen voor **Volgend Spel** en **Analyse / Double-Dummy**.
 

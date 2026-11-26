@@ -53,7 +53,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
       { type: BodType.Pas },
     ];
 
-    const html = renderToStaticMarkup(
+    const htmlBevestiging = renderToStaticMarkup(
       <GameTable
         initialHanden={dummyHanden}
         gever="Noord"
@@ -61,10 +61,24 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
       />
     );
 
+    // Sessie 237: blijft na 3 passen op bevestigingsscherm vóór overgang naar PlayTable
+    expect(htmlBevestiging).toContain('data-testid="bieding-eindcontract-bevestiging"');
+    expect(htmlBevestiging).toContain('1♠ door Noord');
+    expect(htmlBevestiging).not.toContain('Actieve Slag (0/4)');
+
+    const html = renderToStaticMarkup(
+      <GameTable
+        initialHanden={dummyHanden}
+        gever="Noord"
+        initialBiedingen={biedingen}
+        initialBiedingBevestigd={true}
+      />
+    );
+
     // Biedbox is verdwenen
     expect(html).not.toContain('data-testid="bidding-box-compact"');
 
-    // PlayTable is automatisch verschenen
+    // PlayTable is verschenen na bevestiging
     expect(html).toContain('Actieve Slag (0/4)');
     expect(html).toContain('Contract:');
     expect(html).toContain('1♠ door Noord');
@@ -95,6 +109,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
         initialHanden={dummyHanden}
         gever="Noord"
         initialBiedingen={biedingen}
+        initialBiedingBevestigd={true}
       />
     );
 
@@ -164,6 +179,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
           initialHanden={dummyHanden}
           gever="Noord"
           initialBiedingen={biedingen}
+          initialBiedingBevestigd={true}
         />
       );
 
@@ -198,6 +214,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
           initialHanden={ongesorteerdeHanden}
           gever="Noord"
           initialBiedingen={biedingen}
+          initialBiedingBevestigd={true}
         />
       );
 

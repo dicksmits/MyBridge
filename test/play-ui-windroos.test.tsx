@@ -161,6 +161,7 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
           initialBiedingen={contractBiedingen}
           gever="Noord"
           mensPositie="Zuid"
+          initialBiedingBevestigd={true}
         />
       );
 

@@ -501,6 +501,13 @@ export const nlVertalingen = {
     analyseEnDdsKnop: 'Analyse / Double-Dummy',
     tikNogmaalsOmTeSpelen: 'Tik nogmaals om kaart te spelen',
     publiekeSysteemuitlegTitel: 'Publieke systeemuitleg ({systeem})',
+    eindcontractTitel: 'Eindcontract',
+    eindcontractGedoubleerd: '{contract} gedoubleerd door {leider}',
+    eindcontractGeredoubleerd: '{contract} geredoubleerd door {leider}',
+    leiderEnUitkomer: 'Leider: {leider} · Uitkomst: {uitkomer}',
+    bevestigStartSpelen: 'Start afspelen',
+    bevestigStartSpelenHint: 'Bevestig om het afspelen te starten (of druk op Enter / Spatie)',
+    claimVerbodenHalveSlagTooltip: 'Claimen is pas mogelijk na het afronden van de huidige slag',
   },
   appShell: {
     navSpelen: 'Spelen',

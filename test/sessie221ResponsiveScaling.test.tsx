@@ -133,6 +133,7 @@ describe('Sessie 221 — Dynamische Responsieve Schaling: Tablet (Landscape/Port
             initialBiedingen={afgerondeVeiling}
             gever="Noord"
             autoStartVeiling={false}
+            initialBiedingBevestigd={true}
             viewportOverride={{ width: 1024, height: 768 }}
           />
         </I18nProvider>

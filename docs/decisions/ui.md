@@ -951,6 +951,24 @@ Status: actief
 Bron: sessie 236
 Besluit: Alle regel-, familie-, systeemkaart- en PDF-teksten zijn direct volledig meertalig voor `NL`, `EN` en `FR`.
 Reden: voldoet aan Grondregel B16.
+
+### UI-S237-1
+Status: actief
+Bron: sessie 237
+Besluit: `initialBiedingBevestigd?: boolean` toegevoegd op `GameTable` (auto-bevestigd bij bestaande spelvoortgang zoals `slagenStand > 0`, `initialHuidigeSlag > 0` of `initialFinalContract`).
+Reden: live veiling wacht altijd op bevestiging, directe hervatting/eindscore niet.
+
+### UI-S237-2
+Status: actief
+Bron: sessie 237
+Besluit: Verwijderen van `wbf-art-65-rand-ow`/`nz`, `laken-hoek-contract-badge` en dubbele HUD-teller t.g.v. één teller (`wbf-art-65-slagen` op desktop, `laken-hoek-slagen-badge` in flow op mobiel/tablet).
+Reden: voorkomt dubbele tellers en overlap.
+
+### UI-S237-3
+Status: actief
+Bron: sessie 237
+Besluit: Alle nieuwe teksten (`SA`/`NT`, leider/uitkomer, knoppen, tooltips) direct in `NL`, `EN` en `FR` (Grondregel B16).
+Reden: volledige meertaligheid.
 <!-- END GENERATED DECISIONS -->
 
 

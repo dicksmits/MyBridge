@@ -77,21 +77,21 @@ describe('Sessie 227 — Mobiele & Tablet Speeltafel UI: 100dvh, Enkele Kaartwaa
       {
         taal: 'nl' as const,
         slagenTekst: 'Wij: 7 / Zij: 4',
-        contractTekst: '3SA N',
+        contractTekst: '3SA · N',
         laatsteSlagTekst: 'Laatste slag',
         biedverloopTekst: 'Biedverloop',
       },
       {
         taal: 'en' as const,
         slagenTekst: 'We: 7 / They: 4',
-        contractTekst: '3NT N',
+        contractTekst: '3NT · N',
         laatsteSlagTekst: 'Last trick',
         biedverloopTekst: 'Auction',
       },
       {
         taal: 'fr' as const,
         slagenTekst: 'Nous: 7 / Eux: 4',
-        contractTekst: '3SA N',
+        contractTekst: '3SA · N',
         laatsteSlagTekst: 'Dernière levée',
         biedverloopTekst: 'Enchères',
       },
@@ -120,11 +120,12 @@ describe('Sessie 227 — Mobiele & Tablet Speeltafel UI: 100dvh, Enkele Kaartwaa
       expect(html).toContain('data-testid="speeltafel-tandwiel-btn"');
       expect(html).toContain('data-testid="speeltafel-tandwiel-menu"');
 
-      // Rechtsboven op het laken: Contract & Leider + kwetsbaarheid
-      expect(html).toContain('data-testid="laken-hoek-contract-badge"');
+      // Enkele Contract & Leider badge in de topbar (geen dubbele laken-hoek-contract-badge)
+      expect(html).toContain('data-testid="topbar-contract-badge"');
+      expect(html).not.toContain('data-testid="laken-hoek-contract-badge"');
       expect(html).toContain(item.contractTekst);
 
-      // Linksonder op het laken: Slagenteller (Wij: X / Zij: Y · We: X / They: Y · Nous: X / Eux: Y)
+      // Enkele Slagenteller op het laken (Wij: X / Zij: Y · We: X / They: Y · Nous: X / Eux: Y)
       expect(html).toContain('data-testid="laken-hoek-slagen-badge"');
       expect(html).toContain(item.slagenTekst);
       expect(html).toContain(item.laatsteSlagTekst);

@@ -225,5 +225,11 @@ Status: actief
 Bron: sessie 230
 Besluit: Bestaande `ClaimModal`-tekstasserties in `test/claim-slider.test.tsx`, `test/claim-engine.test.tsx` en `test/sessie207SpeeltafelBiddingBox.test.tsx` apart aangepast (Grondregel B6).
 Reden: de oude WBF/vakjargon-teksten zijn volgens Sessie 230 vervangen door natuurlijke taal in `NL`, `EN` en `FR`.
+
+### PRC-S237-1
+Status: actief
+Bron: sessie 237
+Besluit: Bestaande tests bijgewerkt conform Grondregel B6 (`game-flow.test.tsx`, `opdracht171UiVerbeteringen.test.tsx`, `play-ui-koppeling.test.tsx`, `play-ui-windroos.test.tsx`, `sessie221ResponsiveScaling.test.tsx` kregen `initialBiedingBevestigd={true}`; `play-noord-fixed-ui.test.tsx`, `sessie-49-play-stabilisatie.test.tsx` en `sessie227MobileTabletSpeeltafel.test.tsx` omgezet naar enkele teller/badge).
+Reden: oude tests toetsten pre-S237 directe doorgang of verwijderde dubbele badges.
 <!-- END GENERATED DECISIONS -->
 

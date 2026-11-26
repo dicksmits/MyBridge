@@ -299,6 +299,7 @@ describe('Opdracht 171 — Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zui
           initialBiedingen={voltooideBiedingen}
           gever="Zuid"
           autoStartVeiling={false}
+          initialBiedingBevestigd={true}
         />
       );
       expect(htmlSpelen).not.toContain('data-testid="zuid-biedhand-vergroot"');

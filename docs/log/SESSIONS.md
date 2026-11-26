@@ -254,5 +254,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 234 | Single-Threaded Bo Haglund WASM in Standaard Web Worker & Async Kaartentafel (iPad Safari / Android / Desktop / :8080) | play-ai-dds | 4 | – |
 | 235 | Voorkeuren — Trace-modus automatisch uitschakelen bij wissel naar rol Speler of Trainer | ui | 3 | – |
 | 236 | Conventie Toevoegen — Truscott (Jordan 2SA) na Doublet op 1♥ / 1♠ | bidding-ai | 6 | – |
+| 237 | Speeltafel — Claim-knop, Enkele Slagenteller zonder Overlap & Biedbevestiging | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

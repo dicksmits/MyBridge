@@ -507,6 +507,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     analyseEnDdsKnop: 'Analysis / Double-Dummy',
     tikNogmaalsOmTeSpelen: 'Tap again to play card',
     publiekeSysteemuitlegTitel: 'Public system explanation ({systeem})',
+    eindcontractTitel: 'Final Contract',
+    eindcontractGedoubleerd: '{contract} doubled by {leider}',
+    eindcontractGeredoubleerd: '{contract} redoubled by {leider}',
+    leiderEnUitkomer: 'Declarer: {leider} · Opening lead: {uitkomer}',
+    bevestigStartSpelen: 'Start play',
+    bevestigStartSpelenHint: 'Confirm to begin play (or press Enter / Space)',
+    claimVerbodenHalveSlagTooltip: 'Claiming is only allowed once the current trick is completed',
   },
   appShell: {
     navSpelen: 'Play',

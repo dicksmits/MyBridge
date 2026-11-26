@@ -507,6 +507,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     analyseEnDdsKnop: 'Analyse / Double-Dummy',
     tikNogmaalsOmTeSpelen: 'Appuyez à nouveau pour jouer la carte',
     publiekeSysteemuitlegTitel: 'Explication publique du système ({systeem})',
+    eindcontractTitel: 'Contrat final',
+    eindcontractGedoubleerd: '{contract} contré par {leider}',
+    eindcontractGeredoubleerd: '{contract} surcontré par {leider}',
+    leiderEnUitkomer: 'Déclarant : {leider} · Entame : {uitkomer}',
+    bevestigStartSpelen: 'Commencer le jeu',
+    bevestigStartSpelenHint: 'Confirmez pour démarrer le jeu (ou appuyez sur Entrée / Espace)',
+    claimVerbodenHalveSlagTooltip: 'Il n’est possible de tabler qu’une fois la levée en cours terminée',
   },
   appShell: {
     navSpelen: 'Jouer',

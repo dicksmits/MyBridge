@@ -99,22 +99,22 @@ html.dark {
   }
 
   .mybridge-slag-box-fluid {
-    height: clamp(134px, 37dvh, 172px);
-    min-height: clamp(134px, 37dvh, 172px);
-    max-height: clamp(134px, 37dvh, 172px);
+    height: clamp(128px, 34dvh, 164px);
+    min-height: clamp(128px, 34dvh, 164px);
+    max-height: clamp(128px, 34dvh, 164px);
     padding: 0.25rem;
   }
 
   .mybridge-windroos-fluid {
-    width: clamp(98px, 26dvh, 136px);
-    height: clamp(98px, 26dvh, 136px);
+    width: clamp(92px, 24dvh, 128px);
+    height: clamp(92px, 24dvh, 128px);
     padding: 0.2rem;
   }
 
   .mybridge-hand-fan {
     gap: 0.15rem;
-    padding: 0.25rem 0.5rem;
-    min-height: 52px;
+    padding: 0.2rem 0.5rem;
+    min-height: 48px;
   }
 }
 
