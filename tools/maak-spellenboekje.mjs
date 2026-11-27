@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// scripts/maak-spellenboekje.mjs
+// tools/maak-spellenboekje.mjs
 // Gebruik:
-//   node scripts/maak-spellenboekje.mjs bestand.rrs [--taal nl|en|fr] [--pdf] [uitvoer.html]
-//   node scripts/maak-spellenboekje.mjs bestand.pbn [--pdf] [uitvoer.html]
+//   node tools/maak-spellenboekje.mjs bestand.rrs [--taal nl|en|fr] [--pdf] [uitvoer.html]
+//   node tools/maak-spellenboekje.mjs bestand.pbn [--pdf] [uitvoer.html]
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 const args = process.argv.slice(2);
 if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
   console.log('Gebruik:');
-  console.log('  node scripts/maak-spellenboekje.mjs <bestand.rrs|bestand.pbn> [--taal nl|en|fr] [--pdf] [uitvoer.html]');
+  console.log('  node tools/maak-spellenboekje.mjs <bestand.rrs|bestand.pbn> [--taal nl|en|fr] [--pdf] [uitvoer.html]');
   process.exit(0);
 }
 
@@ -70,7 +70,7 @@ const I18N = {
     bidding: 'Biedverloop',
     comment: 'Commentaar',
     freqTitle: 'Veldresultaten',
-    freqCols: ['Fr.', 'NZ', 'OW', '%', 'D-imp', 'P-imp'],
+    freqCols: ['Fr.', 'Score NZ', '%', 'IMP'],
     pairs: 'paren',
     boards: 'spellen',
     printBtn: 'Afdrukken / Opslaan als PDF',
@@ -92,7 +92,7 @@ const I18N = {
     bidding: 'Bidding',
     comment: 'Commentary',
     freqTitle: 'Frequencies',
-    freqCols: ['Fr.', 'NS', 'EW', '%', 'D-imp', 'P-imp'],
+    freqCols: ['Fr.', 'Score NS', '%', 'IMP'],
     pairs: 'pairs',
     boards: 'boards',
     printBtn: 'Print / Save as PDF',
@@ -114,7 +114,7 @@ const I18N = {
     bidding: 'Enchères',
     comment: 'Commentaire',
     freqTitle: 'Fréquences',
-    freqCols: ['Fr.', 'NS', 'EO', '%', 'D-imp', 'P-imp'],
+    freqCols: ['Fr.', 'Score NS', '%', 'IMP'],
     pairs: 'paires',
     boards: 'donnes',
     printBtn: 'Imprimer / Enregistrer en PDF',
@@ -532,29 +532,54 @@ function renderHandBlock(suits, extraClass = '') {
   `;
 }
 
+function formatSignedScore(f) {
+  const ns = parseInt(f.scoreNS, 10) || 0;
+  const ew = parseInt(f.scoreEW, 10) || 0;
+  if (ns > 0) return `+${ns}`;
+  if (ew > 0) return `-${ew}`;
+  return "0";
+}
+
 function renderFreqRows(rows) {
   return rows
     .map(
       (f) => `
       <tr>
         <td>${escHtml(f.sc)}</td>
-        <td>${escHtml(f.scoreNS)}</td>
-        <td>${escHtml(f.scoreEW)}</td>
+        <td>${escHtml(formatSignedScore(f))}</td>
         <td>${escHtml(String(f.pctNS).replace(".", ","))}</td>
         <td>${escHtml(f.dimpNS)}</td>
-        <td>${escHtml(f.pimpNS)}</td>
       </tr>`
     )
     .join("");
 }
 
-function renderFreqTable(rows, extraClass = "") {
-  if (!rows || rows.length === 0) return "";
+function renderFreqSection(freqs) {
+  if (!freqs || freqs.length === 0) return "";
   const thead = `<thead><tr>${T.freqCols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
+
+  if (freqs.length > 16) {
+    const mid = Math.ceil(freqs.length / 2);
+    return `
+      <div class="sec-title">${T.freqTitle}</div>
+      <div class="freq-split">
+        <table class="freq-table">
+          ${thead}
+          <tbody>${renderFreqRows(freqs.slice(0, mid))}</tbody>
+        </table>
+        <table class="freq-table">
+          ${thead}
+          <tbody>${renderFreqRows(freqs.slice(mid))}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
   return `
-    <table class="freq-table ${extraClass}">
+    <div class="sec-title">${T.freqTitle}</div>
+    <table class="freq-table">
       ${thead}
-      <tbody>${renderFreqRows(rows)}</tbody>
+      <tbody>${renderFreqRows(freqs)}</tbody>
     </table>
   `;
 }
@@ -567,11 +592,6 @@ function renderBoardCard(board) {
   const contractHtml = formatContract(board.contract, board.declarer);
   const leadHtml = formatLead(board.lead);
   const resStr = formatResult(board.contract, board.nrTricks);
-
-  const MAX_RIGHT_ROWS = 18;
-  const rightFreqs = board.freqs.slice(0, MAX_RIGHT_ROWS);
-  const overflowFreqs = board.freqs.slice(MAX_RIGHT_ROWS);
-  const rightDensity = rightFreqs.length > 14 ? "compact" : "";
 
   return `
     <section class="board-box">
@@ -616,21 +636,9 @@ function renderBoardCard(board) {
                  </div>`
               : ""
           }
-          ${
-            overflowFreqs.length > 0
-              ? `<div class="freq-overflow">
-                   ${renderFreqTable(overflowFreqs, "compact")}
-                 </div>`
-              : ""
-          }
         </div>
         <div class="col-freq">
-          ${
-            rightFreqs.length > 0
-              ? `<div class="sec-title">${T.freqTitle}</div>
-                 ${renderFreqTable(rightFreqs, rightDensity)}`
-              : ""
-          }
+          ${renderFreqSection(board.freqs)}
         </div>
       </div>
     </section>
@@ -819,7 +827,7 @@ function buildHtml(parsed) {
     .m-res { margin-top: 2px; }
     .bottom-grid {
       display: grid;
-      grid-template-columns: 1fr 70mm;
+      grid-template-columns: 1fr 84mm;
       gap: 0;
       flex: 1;
       min-height: 0;
@@ -876,10 +884,11 @@ function buildHtml(parsed) {
       padding-top: 1.8mm;
       flex-shrink: 0;
     }
-    .freq-overflow {
-      margin-top: 2.5mm;
-      width: 72mm;
-      flex-shrink: 0;
+    .freq-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5mm;
+      align-items: start;
     }
     .comment-text {
       font-size: 7.8pt;
