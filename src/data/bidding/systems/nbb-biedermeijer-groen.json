@@ -3,6 +3,7 @@
   "naam": "NBB Biedermeijer Groen",
   "beschrijving": "Standaard Nederlands club Systeem met 4-kaart hoog en 15-17 HCP 1SA",
   "versie": "1.0",
+  "schemaVersie": 1,
   "auteur": "NBB / MyBridge",
   "ingebouwd": true,
   "uitkomenEnSignaleren": {

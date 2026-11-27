@@ -260,7 +260,7 @@
       "standaardActief": true
     }
   ],
-  "customRegels": [
+  "customRules": [
     {
       "id": "prec-open-1c-sterk",
       "naam": {

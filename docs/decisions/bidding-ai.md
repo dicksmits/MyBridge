@@ -795,5 +795,11 @@ Status: actief
 Bron: sessie 248
 Besluit: Schakeloptie `twee-over-een-gf.opties.kracht` geïmplementeerd als conditionele override in `voegSysteemRegelsSamen` in plaats van aparte duplicaatregels.
 Reden: houdt de 16 basisregels in `twee-over-een-gf.json` eenduidig en garandeert één bron van waarheid voor zowel MF (12+) als Acol 1-ronde-forcing (10+).
+
+### BID-S249-1
+Status: actief
+Bron: sessie 249
+Besluit: Alle 7 systeem-JSON's gestandaardiseerd op `customRules` (`schemaVersie: 1`) en overtollige `customFamilies` vervangen door de 66 standaardbibliotheekfamilies + `ruleOverrides`.
+Reden: elimineert gedupliceerde conventieregels en borgt één bron van waarheid.
 <!-- END GENERATED DECISIONS -->
 

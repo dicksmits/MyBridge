@@ -266,5 +266,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 246 | Conventiebibliotheek uitbreiden met Landy, Cappelletti & Drury (Alpha 0.246) | bidding-ai | 12 | – |
 | 247 | Conventiebibliotheek afronden met 2/1 GF, Transfer Walsh (1♣) & Niemeijer-uitbreiding (Alpha 0.247) | bidding-ai | 11 | – |
 | 248 | Conventiebibliotheek completeren voor Frans SEF & Engels Benji/Acol (Alpha 0.248) | bidding-ai | 9 | – |
+| 249 | Harmonisatie & Modularisatie van alle Biedsystemen (NBB, Acol, Precision & Bridge TV) (Alpha 0.249) | bidding-ai | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

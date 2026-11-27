@@ -5,6 +5,7 @@
   "categorie": "internationaal",
   "secundair": true,
   "versie": "1.0",
+  "schemaVersie": 1,
   "auteur": "ACOL / MyBridge",
   "ingebouwd": true,
   "uitkomenEnSignaleren": {

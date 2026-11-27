@@ -3,6 +3,7 @@
   "naam": "NBB Biedermeijer Blauw",
   "beschrijving": "Systeem met 5-kaart hoog openingen en 15-17 HCP 1SA",
   "versie": "1.0",
+  "schemaVersie": 1,
   "auteur": "NBB / MyBridge",
   "ingebouwd": true,
   "uitkomenEnSignaleren": {

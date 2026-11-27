@@ -542,5 +542,179 @@
     "bod": "6SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "stayman-smolen-start",
+    "naam": {
+      "nl": "Stayman 2♣ vóór Smolen (5-4 Hoog, 10+ HCP)",
+      "en": "Stayman 2♣ before Smolen (5-4 Majors, 10+ HCP)",
+      "fr": "Stayman 2♣ avant Smolen (5-4 Majeures, 10+ H)"
+    },
+    "beschrijving": {
+      "nl": "10+ HCP met 5-4 in de hoge kleuren: start met 2♣ Stayman om na 2♦ via Smolen (3♥/3♠) uit te bieden",
+      "en": "10+ HCP with 5-4 in the majors: start with 2♣ Stayman to bid Smolen (3♥/3♠) over 2♦",
+      "fr": "10+ H avec 5-4 dans les majeures : commence par 2♣ Stayman pour annoncer Smolen (3♥/3♠) sur 2♦"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 10 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4, "max": 4 }, "schoppen": { "min": 5 } } },
+        { "kleurLengte": { "schoppen": { "min": 4, "max": 4 }, "harten": { "min": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": false,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "stayman-smolen-3h-na-2d",
+    "naam": {
+      "nl": "Smolen 3♥ na 1SA – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ HCP)",
+      "en": "Smolen 3♥ after 1NT – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ HCP)",
+      "fr": "Smolen 3♥ après 1SA – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ H)"
+    },
+    "beschrijving": {
+      "nl": "10+ HCP, Smolen: 4-kaart ♥ en 5+ kaart ♠ (mancheforcing, 1SA-openaar wordt leider)",
+      "en": "10+ HCP, Smolen: 4-card ♥ and 5+ card ♠ (game forcing, 1NT opener becomes declarer)",
+      "fr": "10+ H, Smolen : 4 cartes à ♥ et 5+ cartes à ♠ (forcing de manche)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 10 },
+      "kleurLengte": { "harten": { "min": 4, "max": 4 }, "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "stayman-smolen-3s-na-2d",
+    "naam": {
+      "nl": "Smolen 3♠ na 1SA – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ HCP)",
+      "en": "Smolen 3♠ after 1NT – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ HCP)",
+      "fr": "Smolen 3♠ après 1SA – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ H)"
+    },
+    "beschrijving": {
+      "nl": "10+ HCP, Smolen: 4-kaart ♠ en 5+ kaart ♥ (mancheforcing, 1SA-openaar wordt leider)",
+      "en": "10+ HCP, Smolen: 4-card ♠ and 5+ card ♥ (game forcing, 1NT opener becomes declarer)",
+      "fr": "10+ H, Smolen : 4 cartes à ♠ et 5+ cartes à ♥ (forcing de manche)"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 10 },
+      "kleurLengte": { "schoppen": { "min": 4, "max": 4 }, "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-smolen-4s",
+    "naam": {
+      "nl": "Opener 4♠ na Smolen 3♥ (3-kaart ♠-steun)",
+      "en": "Opener 4♠ after Smolen 3♥ (3-card ♠ support)",
+      "fr": "Ouvreur 4♠ après Smolen 3♥ (soutien 3 cartes à ♠)"
+    },
+    "beschrijving": {
+      "nl": "3-kaart ♠-steun tegenover 5-kaart ♠ van partner na Smolen 3♥",
+      "en": "3-card ♠ support opposite partner's 5-card ♠ after Smolen 3♥",
+      "fr": "Soutien de 3 cartes à ♠ face aux 5 piques du partenaire après Smolen 3♥"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-3H(-PAS)?$"
+    },
+    "bod": "4S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-smolen-3sa-na-3h",
+    "naam": {
+      "nl": "Opener 3SA na Smolen 3♥ (doubleton ♠)",
+      "en": "Opener 3NT after Smolen 3♥ (doubleton ♠)",
+      "fr": "Ouvreur 3SA après Smolen 3♥ (doubleton ♠)"
+    },
+    "beschrijving": {
+      "nl": "Doubleton ♠ na Smolen 3♥: eindcontract 3SA",
+      "en": "Doubleton ♠ after Smolen 3♥: 3NT final contract",
+      "fr": "Doubleton ♠ après Smolen 3♥ : contrat final 3SA"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-smolen-4h",
+    "naam": {
+      "nl": "Opener 4♥ na Smolen 3♠ (3-kaart ♥-steun)",
+      "en": "Opener 4♥ after Smolen 3♠ (3-card ♥ support)",
+      "fr": "Ouvreur 4♥ après Smolen 3♠ (soutien 3 cartes à ♥)"
+    },
+    "beschrijving": {
+      "nl": "3-kaart ♥-steun tegenover 5-kaart ♥ van partner na Smolen 3♠",
+      "en": "3-card ♥ support opposite partner's 5-card ♥ after Smolen 3♠",
+      "fr": "Soutien de 3 cartes à ♥ face aux 5 cœurs du partenaire après Smolen 3♠"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-3S(-PAS)?$"
+    },
+    "bod": "4H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-smolen-3sa-na-3s",
+    "naam": {
+      "nl": "Opener 3SA na Smolen 3♠ (doubleton ♥)",
+      "en": "Opener 3NT after Smolen 3♠ (doubleton ♥)",
+      "fr": "Ouvreur 3SA après Smolen 3♠ (doubleton ♥)"
+    },
+    "beschrijving": {
+      "nl": "Doubleton ♥ na Smolen 3♠: eindcontract 3SA",
+      "en": "Doubleton ♥ after Smolen 3♠: 3NT final contract",
+      "fr": "Doubleton ♥ après Smolen 3♠ : contrat final 3SA"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)-PAS-3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

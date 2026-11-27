@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1359 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1366 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,16 +9,16 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 582 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 762 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 589 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 769 |
 | `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 705 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 28 | 771 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 618 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 786 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 625 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
 - **`modern-standard-precision`** (*Modern Standard Precision — Sterke 1♣, C.C. Wei 1969*): `1♣` 16+ HCP kunstmatig forcing, `1♦` 11–15 (2+ `♦`), `1♥`/`1♠` 11–15 (5+ kaart), `1SA` 14–16 HCP, `2♣` 6+ `♣` (11–15), `2♦` 4-4-1-4 drie-kleurenspel.
-- **`bridge-tv-v1-12`** (*BridgeTV Standaard Hoog v1.12 — Simon de Wijs & Tim Verbeek*): 5-kaart hoog, `1SA` 15–17 HCP, `2♣` sterk, Muiderberg `2♥`/`2♠`, en 1e/3e/5e + laag-aan tegenspelafspraken.
+- **`bridge-tv-v1-12`** (*BridgeTV Standaard Hoog v1.12 — Simon de Wijs & Tim Verbeek*): 5-kaart hoog, `1SA` 15–17 HCP, `2♣` sterk, zwakke `2♦`/`2♥`/`2♠`, en 1e/3e/5e + laag-aan tegenspelafspraken.
 
 ---
 
@@ -722,6 +722,13 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-stayman-na-2d-6sa-slem` | **6SA** | Direct 6SA na Stayman 2♦ (18-19 HCP) | 18–19 HCP | — | Nee | `non-forcing` | — |
 | `rebid-stayman-na-2h-6sa-slem` | **6SA** | Direct 6SA na Stayman 2♥ (18-19 HCP zonder fit) | 18–19 HCP | ≤3 ♥ | Nee | `non-forcing` | — |
 | `rebid-stayman-na-2s-6sa-slem` | **6SA** | Direct 6SA na Stayman 2♠ (18-19 HCP zonder fit) | 18–19 HCP | ≤3 ♠ | Nee | `non-forcing` | — |
+| `stayman-smolen-start` | **2♣** | Stayman 2♣ vóór Smolen (5-4 Hoog, 10+ HCP) | 10+ HCP | — | Nee | `forcing-1-ronde` | — |
+| `stayman-smolen-3h-na-2d` | **3♥** | Smolen 3♥ na 1SA – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ HCP) | 10+ HCP | 4 ♥ · 5+ ♠ | Ja (`[A]`) | `manche-forcing` | — |
+| `stayman-smolen-3s-na-2d` | **3♠** | Smolen 3♠ na 1SA – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ HCP) | 10+ HCP | 4 ♠ · 5+ ♥ | Ja (`[A]`) | `manche-forcing` | — |
+| `rebid-opener-smolen-4s` | **4♠** | Opener 4♠ na Smolen 3♥ (3-kaart ♠-steun) | — | 3+ ♠ | Nee | `non-forcing` | — |
+| `rebid-opener-smolen-3sa-na-3h` | **3SA** | Opener 3SA na Smolen 3♥ (doubleton ♠) | — | ≤2 ♠ | Nee | `non-forcing` | — |
+| `rebid-opener-smolen-4h` | **4♥** | Opener 4♥ na Smolen 3♠ (3-kaart ♥-steun) | — | 3+ ♥ | Nee | `non-forcing` | — |
+| `rebid-opener-smolen-3sa-na-3s` | **3SA** | Opener 3SA na Smolen 3♠ (doubleton ♥) | — | ≤2 ♥ | Nee | `non-forcing` | — |
 
 #### `puppet-stayman-1sa` — Puppet Stayman 2♣ na 1SA
 
@@ -2242,4 +2249,3 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
-

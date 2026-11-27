@@ -219,7 +219,7 @@ describe('Opdracht 156 — Browser- en Platform-Agnostische Profiel- & Voorkeure
     const herladenSystemen = biddingStoreNieuweSessie.laadAlleGebruikersSystemen();
     expect(herladenSystemen.some((s) => s.id === 'bridge-tv-v1-12')).toBe(true);
     const herladenBtv = biddingStoreNieuweSessie.haalSysteemOp('bridge-tv-v1-12')!;
-    expect(herladenBtv.customFamilies?.length).toBe(10);
+    expect(herladenBtv.customFamilies?.length).toBe(btv.customFamilies?.length);
     expect(herladenBtv.uitkomenEnSignaleren?.uitkomstTegenKleur).toContain('1e / 3e / 5e');
 
     expect(prefStoreNieuweSessie.haalActiefSysteemIdOp()).toBe('bridge-tv-v1-12');

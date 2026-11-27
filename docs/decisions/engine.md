@@ -336,5 +336,11 @@ Status: actief
 Bron: sessie 238
 Besluit: `setPaarBiedSystemen(...)` verwijderd uit de `EngineGameTable`-constructor omdat `bepaalBiedContext` en `getActiefJsonSysteem` `systeemIdNZ`/`systeemIdOW` al per tafel doorgeven.
 Reden: voorkomt dat spelen op `OW` (`West`) de opgeslagen voorkeurssystemen van de speler overschrijft.
+
+### ENG-S249-1
+Status: actief
+Bron: sessie 249
+Besluit: In `pasRegelOverrideToe` (`src/engine/jsonBiddingEngine.ts`) vervangt een override met een eigen `biedverloopPatroon` het `condities`-object van de basisregel.
+Reden: voorkomt dat restcondities uit een basisregel blijven hangen bij een patroon-override.
 <!-- END GENERATED DECISIONS -->
 

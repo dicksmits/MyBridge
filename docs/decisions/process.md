@@ -255,5 +255,11 @@ Status: actief
 Bron: sessie 246
 Besluit: In `test/sessie245ZarDocEnVoorbeelden.test.ts` (regels 63–66) de harde verwachting `APP_VERSION === 'Alpha 0.245'` bewust aangepast naar `APP_SESSION >= 245` en `APP_VERSION === 'Alpha 0.' + APP_SESSION` (conform Grondregel B6).
 Reden: Grondregel B17 schrijft voor dat `src/config/version.ts` elke sessie naar `Alpha 0.<sessienummer>` (nu `Alpha 0.246`) wordt opgehoogd, waardoor een vaste oudere versiestring in een historische sessietest foutief faalt; `test/version.test.ts` blijft de exacte actuele versie (`Alpha 0.246`) afdwingen.
+
+### PRC-S249-1
+Status: actief
+Bron: sessie 249
+Besluit: Conform Grondregel B6 zijn in `test/bridgeTvSystem.test.ts` en `test/persistentStorage.test.ts` de asserties voor geactiveerde bibliotheekfamilies en het aantal `customFamilies` (`3` i.p.v. `10`) bewust bijgewerkt.
+Reden: de 7 voorheen losse custom families zijn in Opdracht Sessie 249 ondergebracht in de standaardbibliotheekfamilies.
 <!-- END GENERATED DECISIONS -->
 

@@ -175,9 +175,6 @@
     "minor-transfers-uit": true,
     "minor-transfers-2s-3c": false,
     "minor-transfers-four-suit": false,
-    "svh-smolen": true,
-    "club-checkback-stayman": true,
-    "club-truscott": true,
     "zwakke-twee": true,
     "zwakke-twee-5-6-ogust": false,
     "muiderberg": false,
@@ -188,7 +185,7 @@
     "major-raises-standaard": true,
     "bergen-raises": false,
     "checkback-uit": false,
-    "checkback-nmf": false,
+    "checkback-nmf": true,
     "xy-sa": false,
     "gerber": false,
     "rkcb": true,
@@ -217,7 +214,7 @@
     "kwantitatief-4sa": true,
     "gemengde-cuebids": true,
     "lightner-doublet": false,
-    "truscott-jordan-2sa": false
+    "truscott-jordan-2sa": true
   },
   "familieKeuzes": {
     "opening-1sa-15-17": {
@@ -239,53 +236,6 @@
   "disabledRuleIds": [
     "rebid-opener-1sa-15-17",
     "strafdoublet-1sa-2c"
-  ],
-  "customFamilies": [
-    {
-      "id": "svh-smolen",
-      "naam": {
-        "nl": "Smolen (3♥/3♠ na 1SA – 2♣ – 2♦)",
-        "en": "Smolen (3♥/3♠ after 1NT – 2♣ – 2♦)",
-        "fr": "Smolen (3♥/3♠ après 1SA – 2♣ – 2♦)"
-      },
-      "beschrijving": {
-        "nl": "Optionele conventiemodule: na 1SA – 2♣ – 2♦ toont 3♥ een 4-kaart ♥ + 5-kaart ♠ (10+ HCP, mancheforcing) en 3♠ een 4-kaart ♠ + 5-kaart ♥ (10+ HCP, mancheforcing), zodat de sterke 1SA-hand leider wordt.",
-        "en": "Optional convention module: after 1NT – 2♣ – 2♦, 3♥ shows 4 hearts + 5 spades (10+ HCP, game forcing) and 3♠ shows 4 spades + 5 hearts (10+ HCP, game forcing), placing the 1NT opener as declarer.",
-        "fr": "Module de convention optionnel : après 1SA – 2♣ – 2♦, 3♥ montre 4 cœurs + 5 piques (10+ H, forcing de manche) et 3♠ montre 4 piques + 5 cœurs (10+ H, forcing de manche)."
-      },
-      "categorie": "sa-systeem",
-      "standaardActief": true
-    },
-    {
-      "id": "club-checkback-stayman",
-      "naam": {
-        "nl": "Checkback Stayman (2♣ na 1SA-herbieding)",
-        "en": "Checkback Stayman (2♣ after 1NT rebid)",
-        "fr": "Checkback Stayman (2♣ après redemande à 1SA)"
-      },
-      "beschrijving": {
-        "nl": "Na 1♣/1♦/1♥ – 1♥/1♠ – 1SA vraagt 2♣ (11+ HCP, forcing, alert) naar 3-kaart steun in antwoorders hoge kleur of een ongeboden 4-kaart hoog.",
-        "en": "After 1♣/1♦/1♥ – 1♥/1♠ – 1NT, 2♣ (11+ HCP, forcing, alert) asks for 3-card support in responder's major or an unbid 4-card major.",
-        "fr": "Après 1♣/1♦/1♥ – 1♥/1♠ – 1SA, 2♣ (11+ H, forcing, alerte) demande un soutien 3e dans la majeure du répondant ou une majeure 4e non nommée."
-      },
-      "categorie": "antwoorden",
-      "standaardActief": true
-    },
-    {
-      "id": "club-truscott",
-      "naam": {
-        "nl": "Truscott 2SA na 1♥/1♠ – (X)",
-        "en": "Truscott / Jordan 2NT after 1♥/1♠ – (X)",
-        "fr": "Truscott 2SA après 1♥/1♠ – (X)"
-      },
-      "beschrijving": {
-        "nl": "Na vijandelijk informatiedoublet op 1♥/1♠ toont 2SA (alert) een inviterende of sterkere hand (10+ HCP) met 4+ kaart troefsteun; 3♥/3♠ is zwak preëmptief (6–9 HCP, 4+ steun).",
-        "en": "After an opponent's takeout double of 1♥/1♠, 2NT (alert) shows an invitational+ hand (10+ HCP) with 4+ card trump support; 3♥/3♠ is weak preemptive (6–9 HCP, 4+ support).",
-        "fr": "Après un contre d'appel adverse sur 1♥/1♠, 2SA (alerte) montre une main invitante+ (10+ H) avec 4+ atouts ; 3♥/3♠ est faible (6–9 H, 4+ atouts)."
-      },
-      "categorie": "antwoorden",
-      "standaardActief": true
-    }
   ],
   "ruleOverrides": {
     "vkh-opening-1h-6plus-over-5s": {
@@ -984,9 +934,43 @@
         "fr": "Contrôle à ♥ (As, Roi, singleton ou chicane) après fit à ♠ : 15+ H (ou distributionnel 13–14 H avec ≥ 31 points Zar)"
       },
       "prioriteit": 96
+    },
+    "TRUSCOTT_3H_PREEMPT_OVER_1H": {
+      "naam": {
+        "nl": "Zwakke 3♥ na 1♥ – (X) (0–9 HCP, 4+ ♥)",
+        "en": "Weak 3♥ after 1♥ – (X) (0–9 HCP, 4+ ♥)",
+        "fr": "3♥ Faible après 1♥ – (X) (0–9 H, 4+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "0–9 HCP, 4+ kaart ♥-steun preëmptief na vijandelijk doublet op 1♥",
+        "en": "0–9 HCP, 4+ card ♥ support preemptive after opponent's double of 1♥",
+        "fr": "0–9 H, soutien préemptif 4+ cartes à ♥ après contre adverse sur 1♥"
+      },
+      "condities": {
+        "hcp": { "min": 0, "max": 9 },
+        "kleurLengte": { "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1H-X$"
+      }
+    },
+    "TRUSCOTT_3S_PREEMPT_OVER_1S": {
+      "naam": {
+        "nl": "Zwakke 3♠ na 1♠ – (X) (0–9 HCP, 4+ ♠)",
+        "en": "Weak 3♠ after 1♠ – (X) (0–9 HCP, 4+ ♠)",
+        "fr": "3♠ Faible après 1♠ – (X) (0–9 H, 4+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "0–9 HCP, 4+ kaart ♠-steun preëmptief na vijandelijk doublet op 1♠",
+        "en": "0–9 HCP, 4+ card ♠ support preemptive after opponent's double of 1♠",
+        "fr": "0–9 H, soutien préemptif 4+ cartes à ♠ après contre adverse sur 1♠"
+      },
+      "condities": {
+        "hcp": { "min": 0, "max": 9 },
+        "kleurLengte": { "schoppen": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1S-X$"
+      }
     }
   },
-  "customRegels": [
+  "customRules": [
     {
       "id": "svh-stayman-2c-zwak-54-hoog",
       "naam": {
@@ -1063,175 +1047,6 @@
       "standaardActief": true
     },
     {
-      "id": "svh-smolen-stayman-start",
-      "naam": {
-        "nl": "Stayman 2♣ voorbereiding op Smolen (10+ HCP, 5-4 Hoog)",
-        "en": "Stayman 2♣ preparing Smolen (10+ HCP, 5-4 Majors)",
-        "fr": "Stayman 2♣ préparant Smolen (10+ H, 5-4 Majeures)"
-      },
-      "beschrijving": {
-        "nl": "10+ HCP, Stayman voorbereiding op Smolen met 5-4 in de hoge kleuren",
-        "en": "10+ HCP, Stayman preparing Smolen with 5-4 in the majors",
-        "fr": "10+ H, Stayman préparant un saut Smolen avec 5-4 dans les majeures"
-      },
-      "familieId": "svh-smolen",
-      "biedFase": "antwoord",
-      "prioriteit": 94,
-      "condities": {
-        "hcp": { "min": 10, "max": 37 },
-        "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$",
-        "anyOf": [
-          { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } },
-          { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } }
-        ]
-      },
-      "bod": "2C",
-      "forcingStatus": "forcing-1-ronde",
-      "standaardActief": true
-    },
-    {
-      "id": "svh-smolen-3h-na-2d",
-      "naam": {
-        "nl": "Smolen 3♥ na 1SA – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ HCP)",
-        "en": "Smolen 3♥ after 1NT – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ HCP)",
-        "fr": "Smolen 3♥ après 1SA – 2♣ – 2♦ (4♥ + 5+ ♠, 10+ H)"
-      },
-      "beschrijving": {
-        "nl": "10+ HCP, Smolen: 4-kaart ♥ en 5+ kaart ♠ (mancheforcing, 1SA-openaar wordt leider)",
-        "en": "10+ HCP, Smolen: 4-card ♥ and 5+ card ♠ (game forcing, 1NT opener becomes declarer)",
-        "fr": "10+ H, Smolen : 4 cartes à ♥ et 5+ cartes à ♠ (forcing de manche)"
-      },
-      "familieId": "svh-smolen",
-      "biedFase": "herbieding",
-      "prioriteit": 93,
-      "condities": {
-        "hcp": { "min": 10, "max": 37 },
-        "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
-      },
-      "bod": "3H",
-      "alert": true,
-      "forcingStatus": "manche-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "svh-smolen-3s-na-2d",
-      "naam": {
-        "nl": "Smolen 3♠ na 1SA – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ HCP)",
-        "en": "Smolen 3♠ after 1NT – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ HCP)",
-        "fr": "Smolen 3♠ après 1SA – 2♣ – 2♦ (4♠ + 5+ ♥, 10+ H)"
-      },
-      "beschrijving": {
-        "nl": "10+ HCP, Smolen: 4-kaart ♠ en 5+ kaart ♥ (mancheforcing, 1SA-openaar wordt leider)",
-        "en": "10+ HCP, Smolen: 4-card ♠ and 5+ card ♥ (game forcing, 1NT opener becomes declarer)",
-        "fr": "10+ H, Smolen : 4 cartes à ♠ et 5+ cartes à ♥ (forcing de manche)"
-      },
-      "familieId": "svh-smolen",
-      "biedFase": "herbieding",
-      "prioriteit": 93,
-      "condities": {
-        "hcp": { "min": 10, "max": 37 },
-        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
-      },
-      "bod": "3S",
-      "alert": true,
-      "forcingStatus": "manche-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "svh-smolen-opener-4s",
-      "naam": {
-        "nl": "Opener 4♠ na Smolen 3♥ (3-kaart ♠-steun)",
-        "en": "Opener 4♠ after Smolen 3♥ (3-card ♠ support)",
-        "fr": "Ouvreur 4♠ après Smolen 3♥ (soutien 3 cartes à ♠)"
-      },
-      "beschrijving": {
-        "nl": "3-kaart ♠-steun tegenover 5-kaart ♠ van partner na Smolen 3♥",
-        "en": "3-card ♠ support opposite partner's 5-card ♠ after Smolen 3♥",
-        "fr": "Soutien de 3 cartes à ♠ face aux 5 piques du partenaire après Smolen 3♥"
-      },
-      "familieId": "svh-smolen",
-      "biedFase": "herbieding",
-      "prioriteit": 93,
-      "condities": {
-        "kleurLengte": { "schoppen": { "min": 3 } },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3H(-PAS)?$"
-      },
-      "bod": "4S",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "svh-smolen-opener-3sa-na-3h",
-      "naam": {
-        "nl": "Opener 3SA na Smolen 3♥ (doubleton ♠)",
-        "en": "Opener 3NT after Smolen 3♥ (doubleton ♠)",
-        "fr": "Ouvreur 3SA après Smolen 3♥ (doubleton ♠)"
-      },
-      "beschrijving": {
-        "nl": "Doubleton ♠ na Smolen 3♥: eindcontract 3SA",
-        "en": "Doubleton ♠ after Smolen 3♥: 3NT final contract",
-        "fr": "Doubleton ♠ après Smolen 3♥ : contrat final 3SA"
-      },
-      "familieId": "svh-smolen",
-      "biedFase": "herbieding",
-      "prioriteit": 92,
-      "condities": {
-        "kleurLengte": { "schoppen": { "max": 2 } },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3H(-PAS)?$"
-      },
-      "bod": "3SA",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "svh-smolen-opener-4h",
-      "naam": {
-        "nl": "Opener 4♥ na Smolen 3♠ (3-kaart ♥-steun)",
-        "en": "Opener 4♥ after Smolen 3♠ (3-card ♥ support)",
-        "fr": "Ouvreur 4♥ après Smolen 3♠ (soutien 3 cartes à ♥)"
-      },
-      "beschrijving": {
-        "nl": "3-kaart ♥-steun tegenover 5-kaart ♥ van partner na Smolen 3♠",
-        "en": "3-card ♥ support opposite partner's 5-card ♥ after Smolen 3♠",
-        "fr": "Soutien de 3 cartes à ♥ face aux 5 cœurs du partenaire après Smolen 3♠"
-      },
-      "familieId": "svh-smolen",
-      "biedFase": "herbieding",
-      "prioriteit": 93,
-      "condities": {
-        "kleurLengte": { "harten": { "min": 3 } },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3S(-PAS)?$"
-      },
-      "bod": "4H",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "svh-smolen-opener-3sa-na-3s",
-      "naam": {
-        "nl": "Opener 3SA na Smolen 3♠ (doubleton ♥)",
-        "en": "Opener 3NT after Smolen 3♠ (doubleton ♥)",
-        "fr": "Ouvreur 3SA après Smolen 3♠ (doubleton ♥)"
-      },
-      "beschrijving": {
-        "nl": "Doubleton ♥ na Smolen 3♠: eindcontract 3SA",
-        "en": "Doubleton ♥ after Smolen 3♠: 3NT final contract",
-        "fr": "Doubleton ♥ après Smolen 3♠ : contrat final 3SA"
-      },
-      "familieId": "svh-smolen",
-      "biedFase": "herbieding",
-      "prioriteit": 92,
-      "condities": {
-        "kleurLengte": { "harten": { "max": 2 } },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3S(-PAS)?$"
-      },
-      "bod": "3SA",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
       "id": "club-checkback-2c-na-1h",
       "naam": {
         "nl": "Checkback Stayman 2♣ na 1♣/1♦ – 1♥ – 1SA (11+ HCP)",
@@ -1243,7 +1058,7 @@
         "en": "Artificial 2♣ inquiry (11+ HCP, alert) asking for 3-card ♥ support or an unbid 4-card ♠",
         "fr": "Relais artificiel 2♣ (11+ H, alerte) demandant un soutien 3e à ♥ ou 4 cartes à ♠"
       },
-      "familieId": "club-checkback-stayman",
+      "familieId": "checkback-nmf",
       "biedFase": "herbieding",
       "prioriteit": 90,
       "condities": {
@@ -1271,7 +1086,7 @@
         "en": "Artificial 2♣ inquiry (11+ HCP, alert) asking for 3-card ♠ support or an unbid 4-card ♥",
         "fr": "Relais artificiel 2♣ (11+ H, alerte) demandant un soutien 3e à ♠ ou 4 cartes à ♥"
       },
-      "familieId": "club-checkback-stayman",
+      "familieId": "checkback-nmf",
       "biedFase": "herbieding",
       "prioriteit": 90,
       "condities": {
@@ -1288,98 +1103,6 @@
       "standaardActief": true
     },
     {
-      "id": "club-checkback-opener-2h-steun",
-      "naam": {
-        "nl": "Opener 2♥ na Checkback 2♣ (3-kaart ♥-steun)",
-        "en": "Opener 2♥ after Checkback 2♣ (3-card ♥ support)",
-        "fr": "Ouvreur 2♥ après Checkback 2♣ (soutien 3 cartes à ♥)"
-      },
-      "beschrijving": {
-        "nl": "Openaar toont 3-kaart ♥-steun na 1♣/1♦ – 1♥ – 1SA – 2♣",
-        "en": "Opener shows 3-card ♥ support after 1♣/1♦ – 1♥ – 1NT – 2♣",
-        "fr": "L'ouvreur montre un soutien de 3 cartes à ♥ après 1♣/1♦ – 1♥ – 1SA – 2♣"
-      },
-      "familieId": "club-checkback-stayman",
-      "biedFase": "herbieding",
-      "prioriteit": 92,
-      "condities": {
-        "kleurLengte": { "harten": { "min": 3 } },
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
-      },
-      "bod": "2H",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "club-checkback-opener-2s-steun",
-      "naam": {
-        "nl": "Opener 2♠ na Checkback 2♣ (3-kaart ♠-steun)",
-        "en": "Opener 2♠ after Checkback 2♣ (3-card ♠ support)",
-        "fr": "Ouvreur 2♠ après Checkback 2♣ (soutien 3 cartes à ♠)"
-      },
-      "beschrijving": {
-        "nl": "Openaar toont 3-kaart ♠-steun na 1♣/1♦/1♥ – 1♠ – 1SA – 2♣",
-        "en": "Opener shows 3-card ♠ support after 1♣/1♦/1♥ – 1♠ – 1NT – 2♣",
-        "fr": "L'ouvreur montre un soutien de 3 cartes à ♠ après 1♣/1♦/1♥ – 1♠ – 1SA – 2♣"
-      },
-      "familieId": "club-checkback-stayman",
-      "biedFase": "herbieding",
-      "prioriteit": 92,
-      "condities": {
-        "kleurLengte": { "schoppen": { "min": 3 } },
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
-      },
-      "bod": "2S",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "club-checkback-opener-2s-4krt-na-1h",
-      "naam": {
-        "nl": "Opener 2♠ na Checkback 2♣ (4-kaart ♠, geen 3♥)",
-        "en": "Opener 2♠ after Checkback 2♣ (4-card ♠, no 3♥)",
-        "fr": "Ouvreur 2♠ après Checkback 2♣ (4 cartes à ♠, sans 3♥)"
-      },
-      "beschrijving": {
-        "nl": "Openaar toont ongeboden 4-kaart ♠ zonder 3-kaart ♥-steun na Checkback 2♣",
-        "en": "Opener shows unbid 4-card ♠ without 3-card ♥ support after Checkback 2♣",
-        "fr": "L'ouvreur montre 4 cartes à ♠ sans soutien 3e à ♥ après Checkback 2♣"
-      },
-      "familieId": "club-checkback-stayman",
-      "biedFase": "herbieding",
-      "prioriteit": 91,
-      "condities": {
-        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 2 } },
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
-      },
-      "bod": "2S",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "club-checkback-opener-2h-4krt-na-1s",
-      "naam": {
-        "nl": "Opener 2♥ na Checkback 2♣ (4-kaart ♥, geen 3♠)",
-        "en": "Opener 2♥ after Checkback 2♣ (4-card ♥, no 3♠)",
-        "fr": "Ouvreur 2♥ après Checkback 2♣ (4 cartes à ♥, sans 3♠)"
-      },
-      "beschrijving": {
-        "nl": "Openaar toont ongeboden 4-kaart ♥ zonder 3-kaart ♠-steun na Checkback 2♣",
-        "en": "Opener shows unbid 4-card ♥ without 3-card ♠ support after Checkback 2♣",
-        "fr": "L'ouvreur montre 4 cartes à ♥ sans soutien 3e à ♠ après Checkback 2♣"
-      },
-      "familieId": "club-checkback-stayman",
-      "biedFase": "herbieding",
-      "prioriteit": 91,
-      "condities": {
-        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 2 } },
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
-      },
-      "bod": "2H",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
       "id": "club-checkback-opener-2sa-max",
       "naam": {
         "nl": "Opener 2SA na Checkback 2♣ (maximum 14 HCP zonder fit/4M)",
@@ -1391,7 +1114,7 @@
         "en": "Maximum 1NT rebid (14 HCP) without 3-card support or unbid 4-card major",
         "fr": "Redemande 1SA maximum (14 H) sans soutien 3e ni majeure 4e"
       },
-      "familieId": "club-checkback-stayman",
+      "familieId": "checkback-nmf",
       "biedFase": "herbieding",
       "prioriteit": 89,
       "condities": {
@@ -1414,7 +1137,7 @@
         "en": "Minimum 1NT rebid (12–13 HCP) without 3-card support or unbid 4-card major (alert)",
         "fr": "Redemande 1SA minimum (12–13 H) sans soutien 3e ni majeure 4e (alerte)"
       },
-      "familieId": "club-checkback-stayman",
+      "familieId": "checkback-nmf",
       "biedFase": "herbieding",
       "prioriteit": 88,
       "condities": {
@@ -1438,7 +1161,7 @@
         "en": "Invitational 3♥ with 6+ ♥ and 10 HCP after 1NT rebid",
         "fr": "3♥ invitant avec 6+ ♥ et 10 H après redemande 1SA"
       },
-      "familieId": "club-checkback-stayman",
+      "familieId": "checkback-nmf",
       "biedFase": "herbieding",
       "prioriteit": 83,
       "condities": {
@@ -1462,7 +1185,7 @@
         "en": "Invitational 3♠ with 6+ ♠ and 10 HCP after 1NT rebid",
         "fr": "3♠ invitant avec 6+ ♠ et 10 H après redemande 1SA"
       },
-      "familieId": "club-checkback-stayman",
+      "familieId": "checkback-nmf",
       "biedFase": "herbieding",
       "prioriteit": 83,
       "condities": {
@@ -1577,104 +1300,6 @@
       },
       "bod": "3D",
       "forcingStatus": "manche-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "club-truscott-2sa-na-1h-x",
-      "naam": {
-        "nl": "Truscott 2SA na 1♥ – (X) (10+ HCP, 4+ ♥)",
-        "en": "Truscott 2NT after 1♥ – (X) (10+ HCP, 4+ ♥)",
-        "fr": "Truscott 2SA après 1♥ – (X) (10+ H, 4+ ♥)"
-      },
-      "beschrijving": {
-        "nl": "10+ HCP, 4+ kaart ♥-steun na vijandelijk doublet op 1♥ (inviterend of sterker, alert)",
-        "en": "10+ HCP, 4+ card ♥ support after opponent's double of 1♥ (invitational+, alert)",
-        "fr": "10+ H, soutien 4+ cartes à ♥ après contre adverse sur 1♥ (invitant+, alerte)"
-      },
-      "familieId": "club-truscott",
-      "biedFase": "antwoord",
-      "prioriteit": 92,
-      "condities": {
-        "hcp": { "min": 10, "max": 37 },
-        "kleurLengte": { "harten": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1H-X$"
-      },
-      "bod": "2SA",
-      "alert": true,
-      "forcingStatus": "inviterend",
-      "standaardActief": true
-    },
-    {
-      "id": "club-truscott-2sa-na-1s-x",
-      "naam": {
-        "nl": "Truscott 2SA na 1♠ – (X) (10+ HCP, 4+ ♠)",
-        "en": "Truscott 2NT after 1♠ – (X) (10+ HCP, 4+ ♠)",
-        "fr": "Truscott 2SA après 1♠ – (X) (10+ H, 4+ ♠)"
-      },
-      "beschrijving": {
-        "nl": "10+ HCP, 4+ kaart ♠-steun na vijandelijk doublet op 1♠ (inviterend of sterker, alert)",
-        "en": "10+ HCP, 4+ card ♠ support after opponent's double of 1♠ (invitational+, alert)",
-        "fr": "10+ H, soutien 4+ cartes à ♠ après contre adverse sur 1♠ (invitant+, alerte)"
-      },
-      "familieId": "club-truscott",
-      "biedFase": "antwoord",
-      "prioriteit": 92,
-      "condities": {
-        "hcp": { "min": 10, "max": 37 },
-        "kleurLengte": { "schoppen": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1S-X$"
-      },
-      "bod": "2SA",
-      "alert": true,
-      "forcingStatus": "inviterend",
-      "standaardActief": true
-    },
-    {
-      "id": "club-truscott-3h-zwak-na-1h-x",
-      "naam": {
-        "nl": "Zwakke 3♥ na 1♥ – (X) (6–9 HCP, 4+ ♥)",
-        "en": "Weak 3♥ after 1♥ – (X) (6–9 HCP, 4+ ♥)",
-        "fr": "3♥ Faible après 1♥ – (X) (6–9 H, 4+ ♥)"
-      },
-      "beschrijving": {
-        "nl": "6–9 HCP, 4+ kaart ♥-steun preëmptief na vijandelijk doublet op 1♥",
-        "en": "6–9 HCP, 4+ card ♥ support preemptive after opponent's double of 1♥",
-        "fr": "6–9 H, soutien préemptif 4+ cartes à ♥ après contre adverse sur 1♥"
-      },
-      "familieId": "club-truscott",
-      "biedFase": "antwoord",
-      "prioriteit": 86,
-      "condities": {
-        "hcp": { "min": 6, "max": 9 },
-        "kleurLengte": { "harten": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1H-X$"
-      },
-      "bod": "3H",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "club-truscott-3s-zwak-na-1s-x",
-      "naam": {
-        "nl": "Zwakke 3♠ na 1♠ – (X) (6–9 HCP, 4+ ♠)",
-        "en": "Weak 3♠ after 1♠ – (X) (6–9 HCP, 4+ ♠)",
-        "fr": "3♠ Faible après 1♠ – (X) (6–9 H, 4+ ♠)"
-      },
-      "beschrijving": {
-        "nl": "6–9 HCP, 4+ kaart ♠-steun preëmptief na vijandelijk doublet op 1♠",
-        "en": "6–9 HCP, 4+ card ♠ support preemptive after opponent's double of 1♠",
-        "fr": "6–9 H, soutien préemptif 4+ cartes à ♠ après contre adverse sur 1♠"
-      },
-      "familieId": "club-truscott",
-      "biedFase": "antwoord",
-      "prioriteit": 86,
-      "condities": {
-        "hcp": { "min": 6, "max": 9 },
-        "kleurLengte": { "schoppen": { "min": 4 } },
-        "biedverloopPatroon": "^(PAS-)*1S-X$"
-      },
-      "bod": "3S",
-      "forcingStatus": "non-forcing",
       "standaardActief": true
     },
     {

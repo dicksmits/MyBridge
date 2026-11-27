@@ -1528,34 +1528,36 @@ export function pasRegelOverrideToe(
     ...regel,
     ...override,
     condities: override.condities
-      ? {
-          ...regel.condities,
-          ...override.condities,
-          ...(regel.condities.kleurLengte || override.condities.kleurLengte
-            ? {
-                kleurLengte: {
-                  ...regel.condities.kleurLengte,
-                  ...override.condities.kleurLengte,
-                },
-              }
-            : {}),
-          ...(regel.condities.honourKwaliteit || override.condities.honourKwaliteit
-            ? {
-                honourKwaliteit: {
-                  ...regel.condities.honourKwaliteit,
-                  ...override.condities.honourKwaliteit,
-                },
-              }
-            : {}),
-          ...(regel.condities.stopperInKleur || override.condities.stopperInKleur
-            ? {
-                stopperInKleur: {
-                  ...regel.condities.stopperInKleur,
-                  ...override.condities.stopperInKleur,
-                },
-              }
-            : {}),
-        }
+      ? override.condities.biedverloopPatroon !== undefined
+        ? override.condities
+        : {
+            ...regel.condities,
+            ...override.condities,
+            ...(regel.condities.kleurLengte || override.condities.kleurLengte
+              ? {
+                  kleurLengte: {
+                    ...regel.condities.kleurLengte,
+                    ...override.condities.kleurLengte,
+                  },
+                }
+              : {}),
+            ...(regel.condities.honourKwaliteit || override.condities.honourKwaliteit
+              ? {
+                  honourKwaliteit: {
+                    ...regel.condities.honourKwaliteit,
+                    ...override.condities.honourKwaliteit,
+                  },
+                }
+              : {}),
+            ...(regel.condities.stopperInKleur || override.condities.stopperInKleur
+              ? {
+                  stopperInKleur: {
+                    ...regel.condities.stopperInKleur,
+                    ...override.condities.stopperInKleur,
+                  },
+                }
+              : {}),
+          }
       : regel.condities,
   };
 }
@@ -1658,6 +1660,9 @@ export function bepaalBiedingMetJSON(
 
     const familieActief = isFamilieActiefVoorSysteem(systeem, regel.familieId, _basisFamilies);
     if (!familieActief) continue;
+    if (regel.id.includes('smolen') && systeem.actieveFamilies?.['svh-smolen'] === false) {
+      continue;
+    }
 
     if (!controleerPerspectiefRollen(regel, context)) continue;
 
