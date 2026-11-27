@@ -243,5 +243,11 @@ Status: actief
 Bron: sessie 242
 Besluit: Regressietests `test/play-ui-windroos.test.tsx`, `test/laatste-slag-pauze.test.tsx` en `test/sessie210VrijSpelTellerReset.test.tsx` (controle op het permanente sessierecord `docs/sessions/S210.md` i.p.v. de dynamische backlog `docs/backlog/BUGS.md`) bijgewerkt conform B6.
 Reden: oude tests controleerden op verouderde UI-elementen en op een afgehandelde regel in `BUGS.md` die bij het opschonen van de buglijst verwijderd wordt.
+
+### PRC-S243-1
+Status: actief
+Bron: sessie 243
+Besluit: Grondregel B17 toegevoegd aan de bindende projectgrondregels in `docs/protocol/PROTOCOL.md`.
+Reden: garandeert dat het versienummer en de builddatum bij elke afgeronde sessie systematisch worden bijgewerkt.
 <!-- END GENERATED DECISIONS -->
 

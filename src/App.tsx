@@ -58,6 +58,7 @@ import {
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
 import { usePersistentHandHistory } from './utils/handHistory';
+import { getFormattedVersion } from './config/version';
 import {
   isViertallenTournament,
   haalKamersUitBord,
@@ -109,7 +110,7 @@ function I18nPreferencesSync(): null {
 }
 
 function OverMyBridgeView(): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
 
   const sterkePunten = [
     {
@@ -136,11 +137,19 @@ function OverMyBridgeView(): ReactElement {
       className="max-w-3xl mx-auto space-y-6"
     >
       <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {t('overScherm.titel')}
-          </h2>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-3">
+            <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+            <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              {t('overScherm.titel')}
+            </h2>
+          </div>
+          <span
+            data-testid="app-version-badge"
+            className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0"
+          >
+            {getFormattedVersion(taal)}
+          </span>
         </div>
 
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">

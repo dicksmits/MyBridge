@@ -1053,6 +1053,12 @@ Status: actief
 Bron: sessie 242
 Besluit: Slagwinnaar-aankondiging verplaatst naar een visuele gouden highlight en badge (`slagGewonnenBadge`) direct bij het spelersvak van de winnaar met vaste `h-6`/`h-7` containers.
 Reden: voorkomt verticale verschuiving van de Zuid-hand bij het voltooien van een slag.
+
+### UI-S243-1
+Status: actief
+Bron: sessie 243
+Besluit: Centrale versieconfiguratie ondergebracht in `src/config/version.ts` en weergegeven op het Over-scherm in NL, EN en FR.
+Reden: biedt gebruikers op elk moment inzicht in de actieve buildversie conform Grondregel B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 

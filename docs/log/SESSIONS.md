@@ -260,5 +260,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 240 | Speeltafel — Vaste Tafelhoogte, 1-Rij Waaier Zuid, Grotere Dummy-kaarten & Claimen als Dummy aan de beurt is | ui | 8 | – |
 | 241 | Voorkeuren — Eigen Spelersnaam instellen & weergeven op Speeltafel, Analysetafel, Competitie en PBN-export | ui | 9 | – |
 | 242 | Bied-engine Fix — Montreal 4432 rebid na 1♣ - 1♦ relay (1SA i.p.v. 2♦) & Slagwinnaar-stabilisatie | bidding-ai | 9 | – |
+| 243 | Sessiegebonden Versienummer (Alpha 0.243) op het Over-scherm & Grondregel B17 vastleggen | ui | 2 | – |
 <!-- END GENERATED SESSIONS -->
 
