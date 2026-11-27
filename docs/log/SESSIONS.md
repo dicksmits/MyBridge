@@ -264,5 +264,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 244 | Zar-punten weging, fit-kortheid en distributionele cuebids (Alpha 0.244 sync-record) | bidding-ai | 7 | Sync-record aangemaakt in werkruimte voor aaneensluitende sessienummering |
 | 245 | Documentatie & Voorbeeldspellen voor Zar-punten weging (Alpha 0.245) | bidding-ai | 6 | – |
 | 246 | Conventiebibliotheek uitbreiden met Landy, Cappelletti & Drury (Alpha 0.246) | bidding-ai | 12 | – |
+| 247 | Conventiebibliotheek afronden met 2/1 GF, Transfer Walsh (1♣) & Niemeijer-uitbreiding (Alpha 0.247) | bidding-ai | 11 | – |
 <!-- END GENERATED SESSIONS -->
 

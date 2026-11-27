@@ -416,5 +416,127 @@
     "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "niemeijer-3s-beide-laag",
+    "naam": {
+      "nl": "Niemeijer 3♠ na 2SA (5-5+ beide lage kleuren, sleminteresse)",
+      "en": "Niemeijer 3♠ over 2NT (5-5+ both minors, slam interest)",
+      "fr": "Niemeijer 3♠ sur 2SA (5-5+ les deux mineures, espoir de chelem)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA: 3♠ (alert) toont minstens 5-5 in beide lage kleuren (♣ en ♦) met sleminteresse (10+ HCP, mancheforcing)",
+      "en": "Over 2NT: 3♠ (alert) shows at least 5-5 in both minors (♣ and ♦) with slam interest (10+ HCP, game forcing)",
+      "fr": "Sur 2SA : 3♠ (alerte) montre au moins 5-5 dans les deux mineures (♣ et ♦) avec espoir de chelem (10+ PH, forcing de manche)"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-4c-transfer-h",
+    "naam": {
+      "nl": "Niemeijer South African Texas 4♣ naar 4♥ (6+ ♥)",
+      "en": "Niemeijer South African Texas 4♣ to 4♥ (6+ ♥)",
+      "fr": "Niemeijer Texas Sud-Africain 4♣ vers 4♥ (6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA: 4♣ (alert) is een South African Texas transfer naar harten (6+ kaart ♥, manche- of sleminteresse)",
+      "en": "Over 2NT: 4♣ (alert) is a South African Texas transfer to hearts (6+ card ♥, game or slam interest)",
+      "fr": "Sur 2SA : 4♣ (alerte) est un Texas Sud-Africain vers les cœurs (6+ cartes à ♥, intérêt de manche ou de chelem)"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 4, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-na-4c-4d",
+    "naam": {
+      "nl": "Niemeijer Verplichte Acceptatie 4♦ na 2SA – 4♣",
+      "en": "Niemeijer Mandatory Acceptance 4♦ after 2NT – 4♣",
+      "fr": "Niemeijer Acceptation obligatoire 4♦ après 2SA – 4♣"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 4♣ (South African Texas voor ♥): openaar accepteert verplicht met 4♦",
+      "en": "After 2NT – 4♣ (South African Texas for ♥): opener accepts mandatorily with 4♦",
+      "fr": "Après 2SA – 4♣ (Texas Sud-Africain pour ♥) : l'ouvreur accepte obligatoirement par 4♦"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-4C(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-4d-transfer-s",
+    "naam": {
+      "nl": "Niemeijer South African Texas 4♦ naar 4♠ (6+ ♠)",
+      "en": "Niemeijer South African Texas 4♦ to 4♠ (6+ ♠)",
+      "fr": "Niemeijer Texas Sud-Africain 4♦ vers 4♠ (6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA: 4♦ (alert) is een South African Texas transfer naar schoppen (6+ kaart ♠, manche- of sleminteresse)",
+      "en": "Over 2NT: 4♦ (alert) is a South African Texas transfer to spades (6+ card ♠, game or slam interest)",
+      "fr": "Sur 2SA : 4♦ (alerte) est un Texas Sud-Africain vers les piques (6+ cartes à ♠, intérêt de manche ou de chelem)"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 4, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "niemeijer-na-4d-4h",
+    "naam": {
+      "nl": "Niemeijer Verplichte Acceptatie 4♥ na 2SA – 4♦",
+      "en": "Niemeijer Mandatory Acceptance 4♥ after 2NT – 4♦",
+      "fr": "Niemeijer Acceptation obligatoire 4♥ après 2SA – 4♦"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 4♦ (South African Texas voor ♠): openaar accepteert verplicht met 4♥",
+      "en": "After 2NT – 4♦ (South African Texas for ♠): opener accepts mandatorily with 4♥",
+      "fr": "Après 2SA – 4♦ (Texas Sud-Africain pour ♠) : l'ouvreur accepte obligatoirement par 4♥"
+    },
+    "familieId": "niemeijer-2sa",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-(4R|4D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
+

@@ -1,0 +1,286 @@
+[
+  {
+    "id": "tw1c-antw-1d-transfer-h",
+    "naam": {
+      "nl": "Transfer Walsh 1♦ na 1♣ (4+ ♥, 6+ HCP)",
+      "en": "Transfer Walsh 1♦ over 1♣ (4+ ♥, 6+ HCP)",
+      "fr": "Transfer Walsh 1♦ sur 1♣ (4+ ♥, 6+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Transfer Walsh na 1♣: 1♦ (alert) belooft 4+ kaart ♥ en 6+ HCP (ook met 4-4 of 5-4 ♥/♠ zonder manchekracht)",
+      "en": "Transfer Walsh over 1♣: 1♦ (alert) shows 4+ card ♥ and 6+ HCP (including 4-4 or 5-4 ♥/♠ below game strength)",
+      "fr": "Transfer Walsh sur 1♣ : 1♦ (alerte) promet 4+ cartes à ♥ et 6+ PH (y compris 4-4 ou 5-4 ♥/♠ sans force de manche)"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "not": {
+        "hcp": { "min": 10 },
+        "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4, "max": 4 } }
+      },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+    },
+    "bod": "1D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-antw-1h-transfer-s",
+    "naam": {
+      "nl": "Transfer Walsh 1♥ na 1♣ (4+ ♠, 6+ HCP)",
+      "en": "Transfer Walsh 1♥ over 1♣ (4+ ♠, 6+ HCP)",
+      "fr": "Transfer Walsh 1♥ sur 1♣ (4+ ♠, 6+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Transfer Walsh na 1♣: 1♥ (alert) belooft 4+ kaart ♠ en 6+ HCP (ontkent 4-kaart ♥, tenzij 5+ ♠ en 4 ♥ met 10+ HCP)",
+      "en": "Transfer Walsh over 1♣: 1♥ (alert) shows 4+ card ♠ and 6+ HCP (denies 4-card ♥, unless 5+ ♠ and 4 ♥ with 10+ HCP)",
+      "fr": "Transfer Walsh sur 1♣ : 1♥ (alerte) promet 4+ cartes à ♠ et 6+ PH (nie 4 cartes à ♥, sauf 5+ ♠ et 4 ♥ avec 10+ PH)"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } } },
+        { "hcp": { "min": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+    },
+    "bod": "1H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-antw-1s-geen-hoog",
+    "naam": {
+      "nl": "Transfer Walsh 1♠ na 1♣ (geen 4-kaart hoog, 6–11 HCP)",
+      "en": "Transfer Walsh 1♠ over 1♣ (no 4-card major, 6–11 HCP)",
+      "fr": "Transfer Walsh 1♠ sur 1♣ (sans majeure 4e, 6–11 PH)"
+    },
+    "beschrijving": {
+      "nl": "Transfer Walsh na 1♣: 1♠ (alert) ontkent een 4-kaart hoog (♥ en ♠ max 3) met 6–11 HCP (veelal ruitenlengte of ongeschikt voor direct 1SA)",
+      "en": "Transfer Walsh over 1♣: 1♠ (alert) denies a 4-card major (♥ and ♠ max 3) with 6–11 HCP (often diamond length or unsuitable for 1NT)",
+      "fr": "Transfer Walsh sur 1♣ : 1♠ (alerte) nie une majeure 4e (♥ et ♠ max 3) avec 6–11 PH (souvent longueur à ♦ ou inapte à 1SA)"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 6, "max": 11 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C(-PAS)?$"
+    },
+    "bod": "1S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1d-3h-fit-inv",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 3♥ na 1♣ – 1♦ (4-kaart ♥, 15–17 HCP)",
+      "en": "Transfer Walsh Rebid: 3♥ after 1♣ – 1♦ (4-card ♥, 15–17 HCP)",
+      "fr": "Redemande Transfer Walsh : 3♥ après 1♣ – 1♦ (4 cartes à ♥, 15–17 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♦ (transfer ♥): openaar springt inviterend naar 3♥ met 4-kaart ♥ en 15–17 HCP",
+      "en": "After 1♣ – 1♦ (transfer ♥): opener jump-raises invitingly to 3♥ with 4-card ♥ and 15–17 HCP",
+      "fr": "Après 1♣ – 1♦ (transfer ♥) : l'ouvreur soutient par saut propositionnel à 3♥ avec 4 cartes à ♥ et 15–17 PH"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": false,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1d-2h-fit-min",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 2♥ na 1♣ – 1♦ (4-kaart ♥, 12–14 HCP)",
+      "en": "Transfer Walsh Rebid: 2♥ after 1♣ – 1♦ (4-card ♥, 12–14 HCP)",
+      "fr": "Redemande Transfer Walsh : 2♥ après 1♣ – 1♦ (4 cartes à ♥, 12–14 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♦ (transfer ♥): openaar steunt direct naar 2♥ met 4-kaart ♥ en 12–14 HCP",
+      "en": "After 1♣ – 1♦ (transfer ♥): opener raises directly to 2♥ with 4-card ♥ and 12–14 HCP",
+      "fr": "Après 1♣ – 1♦ (transfer ♥) : l'ouvreur soutient directement à 2♥ avec 4 cartes à ♥ et 12–14 PH"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1d-1sa-18-19",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 1SA na 1♣ – 1♦ (18–19 HCP gebalanceerd)",
+      "en": "Transfer Walsh Rebid: 1NT after 1♣ – 1♦ (18–19 HCP balanced)",
+      "fr": "Redemande Transfer Walsh : 1SA après 1♣ – 1♦ (18–19 PH régulier)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♦ (transfer ♥): openaar weigert de transfer met 1SA (alert) voor 18–19 HCP gebalanceerd (max 3 ♥)",
+      "en": "After 1♣ – 1♦ (transfer ♥): opener declines the transfer with 1NT (alert) showing 18–19 HCP balanced (max 3 ♥)",
+      "fr": "Après 1♣ – 1♦ (transfer ♥) : l'ouvreur refuse le transfer par 1SA (alerte) avec 18–19 PH régulier (max 3 ♥)"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$"
+    },
+    "bod": "1SA",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1d-1h-accept",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 1♥ na 1♣ – 1♦ (acceptatie, 2–3 ♥, 12–14 HCP)",
+      "en": "Transfer Walsh Rebid: 1♥ after 1♣ – 1♦ (acceptance, 2–3 ♥, 12–14 HCP)",
+      "fr": "Redemande Transfer Walsh : 1♥ après 1♣ – 1♦ (acceptation, 2–3 ♥, 12–14 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♦ (transfer ♥): verplichte transfer-acceptatie 1♥ met 2–3 kaart ♥ en 12–14 HCP",
+      "en": "After 1♣ – 1♦ (transfer ♥): mandatory transfer acceptance 1♥ with 2–3 card ♥ and 12–14 HCP",
+      "fr": "Après 1♣ – 1♦ (transfer ♥) : acceptation obligatoire à 1♥ avec 2–3 cartes à ♥ et 12–14 PH"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "kleurLengte": { "harten": { "min": 2, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$"
+    },
+    "bod": "1H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1h-3s-fit-inv",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 3♠ na 1♣ – 1♥ (4-kaart ♠, 15–17 HCP)",
+      "en": "Transfer Walsh Rebid: 3♠ after 1♣ – 1♥ (4-card ♠, 15–17 HCP)",
+      "fr": "Redemande Transfer Walsh : 3♠ après 1♣ – 1♥ (4 cartes à ♠, 15–17 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♥ (transfer ♠): openaar springt inviterend naar 3♠ met 4-kaart ♠ en 15–17 HCP",
+      "en": "After 1♣ – 1♥ (transfer ♠): opener jump-raises invitingly to 3♠ with 4-card ♠ and 15–17 HCP",
+      "fr": "Après 1♣ – 1♥ (transfer ♠) : l'ouvreur soutient par saut propositionnel à 3♠ avec 4 cartes à ♠ et 15–17 PH"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": false,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1h-2s-fit-min",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 2♠ na 1♣ – 1♥ (4-kaart ♠, 12–14 HCP)",
+      "en": "Transfer Walsh Rebid: 2♠ after 1♣ – 1♥ (4-card ♠, 12–14 HCP)",
+      "fr": "Redemande Transfer Walsh : 2♠ après 1♣ – 1♥ (4 cartes à ♠, 12–14 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♥ (transfer ♠): openaar steunt direct naar 2♠ met 4-kaart ♠ en 12–14 HCP",
+      "en": "After 1♣ – 1♥ (transfer ♠): opener raises directly to 2♠ with 4-card ♠ and 12–14 HCP",
+      "fr": "Après 1♣ – 1♥ (transfer ♠) : l'ouvreur soutient directement à 2♠ avec 4 cartes à ♠ et 12–14 PH"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1h-1sa-18-19",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 1SA na 1♣ – 1♥ (18–19 HCP gebalanceerd)",
+      "en": "Transfer Walsh Rebid: 1NT after 1♣ – 1♥ (18–19 HCP balanced)",
+      "fr": "Redemande Transfer Walsh : 1SA après 1♣ – 1♥ (18–19 PH régulier)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♥ (transfer ♠): openaar weigert de transfer met 1SA (alert) voor 18–19 HCP gebalanceerd (max 3 ♠)",
+      "en": "After 1♣ – 1♥ (transfer ♠): opener declines the transfer with 1NT (alert) showing 18–19 HCP balanced (max 3 ♠)",
+      "fr": "Après 1♣ – 1♥ (transfer ♠) : l'ouvreur refuse le transfer par 1SA (alerte) avec 18–19 PH régulier (max 3 ♠)"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 18, "max": 19 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H(-PAS)?$"
+    },
+    "bod": "1SA",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "tw1c-rebid-1h-1s-accept",
+    "naam": {
+      "nl": "Transfer Walsh Herbieding: 1♠ na 1♣ – 1♥ (acceptatie, 2–3 ♠, 12–14 HCP)",
+      "en": "Transfer Walsh Rebid: 1♠ after 1♣ – 1♥ (acceptance, 2–3 ♠, 12–14 HCP)",
+      "fr": "Redemande Transfer Walsh : 1♠ après 1♣ – 1♥ (acceptation, 2–3 ♠, 12–14 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♥ (transfer ♠): verplichte transfer-acceptatie 1♠ met 2–3 kaart ♠ en 12–14 HCP",
+      "en": "After 1♣ – 1♥ (transfer ♠): mandatory transfer acceptance 1♠ with 2–3 card ♠ and 12–14 HCP",
+      "fr": "Après 1♣ – 1♥ (transfer ♠) : acceptation obligatoire à 1♠ avec 2–3 cartes à ♠ et 12–14 PH"
+    },
+    "familieId": "transfer-walsh-1c",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "kleurLengte": { "schoppen": { "min": 2, "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H(-PAS)?$"
+    },
+    "bod": "1S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

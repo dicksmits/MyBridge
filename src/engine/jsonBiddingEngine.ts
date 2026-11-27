@@ -233,6 +233,10 @@ export function controleerPerspectiefRollen(
   if (
     regel.id.startsWith('rebid-opener-') ||
     regel.id.startsWith('drury-opener-') ||
+    regel.id.startsWith('tw1c-rebid-') ||
+    regel.id.startsWith('2o1-jacoby-rebid-') ||
+    regel.id === 'niemeijer-na-4c-4d' ||
+    regel.id === 'niemeijer-na-4d-4h' ||
     regel.id === 'btv-leb-reverse-opener-3c'
   ) {
     return openerRol === 'eigen';

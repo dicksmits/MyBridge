@@ -106,8 +106,16 @@
   },
   {
     "id": "niemeijer-2sa",
-    "naam": "Niemeijer 3♣ na 2SA",
-    "beschrijving": "3♣ vraag naar 4- of 5-kaart hoog na 2SA: 3♦ (alert) = 4-kaart hoog (3♥/3♠/4♦ vervolgen), 3♥/3♠ = 5-kaart, 3SA = geen 4/5-kaart hoog",
+    "naam": {
+      "nl": "Niemeijer 3♣ na 2SA (incl. 3♠ & 4♣/4♦)",
+      "en": "Niemeijer 3♣ over 2NT (incl. 3♠ & 4♣/4♦)",
+      "fr": "Niemeijer 3♣ sur 2SA (incl. 3♠ & 4♣/4♦)"
+    },
+    "beschrijving": {
+      "nl": "3♣ vraag naar 4- of 5-kaart hoog na 2SA (3♦ = 4-krt hoog, 3♥/3♠ = 5-krt, 3SA = geen 4/5-krt hoog), aangevuld met 3♠ (5-5 laag) en South African Texas 4♣ (→ 4♦ → 4♥) / 4♦ (→ 4♥ → 4♠).",
+      "en": "3♣ ask for 4- or 5-card major over 2NT (3♦ = 4-card major, 3♥/3♠ = 5-card, 3NT = no 4/5-card major), extended with 3♠ (5-5 minors) and South African Texas 4♣ (→ 4♦ → 4♥) / 4♦ (→ 4♥ → 4♠).",
+      "fr": "3♣ demande de majeure 4e ou 5e sur 2SA (3♦ = majeure 4e, 3♥/3♠ = 5e, 3SA = sans majeure 4/5e), complété par 3♠ (5-5 mineures) et Texas Sud-Africain 4♣ (→ 4♦ → 4♥) / 4♦ (→ 4♥ → 4♠)."
+    },
     "categorie": "conventions",
     "exclusieveGroep": "stayman-2sa",
     "standaardActief": false
@@ -636,6 +644,50 @@
         "standaard": "two-way"
       }
     }
+  },
+  {
+    "id": "transfer-walsh-1c",
+    "naam": {
+      "nl": "Transfer Walsh na 1♣ (\"Amersfoort\")",
+      "en": "Transfer Walsh over 1♣",
+      "fr": "Transfer Walsh sur 1♣"
+    },
+    "beschrijving": {
+      "nl": "Transfer-antwoorden na 1♣: 1♦ (alert) = 4+ ♥; 1♥ (alert) = 4+ ♠; 1♠ (alert) = geen 4-krt hoog (6–11 HCP). Openaar accepteert 1♥/1♠ met 2–3 kaart (12–14 HCP), steunt op 2/3-niveau met 4-kaart fit of biedt 1SA (alert) met 18–19 HCP gebalanceerd.",
+      "en": "Transfer responses over 1♣: 1♦ (alert) = 4+ ♥; 1♥ (alert) = 4+ ♠; 1♠ (alert) = no 4-card major (6–11 HCP). Opener accepts 1♥/1♠ with 2–3 cards (12–14 HCP), raises to 2/3-level with 4-card support or bids 1NT (alert) with 18–19 HCP balanced.",
+      "fr": "Réponses en transfer sur 1♣ : 1♦ (alerte) = 4+ ♥ ; 1♥ (alerte) = 4+ ♠ ; 1♠ (alerte) = sans majeure 4e (6–11 PH). L'ouvreur accepte à 1♥/1♠ avec 2–3 cartes (12–14 PH), soutient au palier de 2/3 avec 4 atouts ou enchérit 1SA (alerte) avec 18–19 PH régulier."
+    },
+    "categorie": "responses",
+    "exclusieveGroep": "transfer-walsh-1c",
+    "standaardActief": false
+  },
+  {
+    "id": "twee-over-een-gf",
+    "naam": {
+      "nl": "2/1 Mancheforcing & Jacoby 2SA",
+      "en": "2/1 Game Forcing & Jacoby 2NT",
+      "fr": "2/1 Forcing de manche & Jacoby 2SA"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥/1♠: antwoorden op 2-niveau (2♣/2♦/2♥) zijn direct mancheforcing (12+ HCP); 1SA-antwoord (6–11 HCP) is instelbaar als forcing of semi-forcing; 2SA (Jacoby, alert) toont 4+ fit en 12+ HCP MF met kortheid-/kracht-herbiedingen.",
+      "en": "After 1♥/1♠: 2-level new-suit responses (2♣/2♦/2♥) are game forcing (12+ HCP); 1NT response (6–11 HCP) is configurable as forcing or semi-forcing; 2NT (Jacoby, alert) shows 4+ fit and 12+ HCP GF with shortness/strength rebids.",
+      "fr": "Après 1♥/1♠ : les réponses au palier de 2 (2♣/2♦/2♥) sont forcing de manche (12+ PH) ; 1SA (6–11 PH) est configurable en forcing ou semi-forcing ; 2SA (Jacoby, alerte) montre 4+ atouts et 12+ PH FM avec redemandes de courte/force."
+    },
+    "categorie": "responses",
+    "exclusieveGroep": "twee-over-een-gf",
+    "standaardActief": false,
+    "opties": {
+      "eenSaAntwoord": {
+        "label": {
+          "nl": "1SA-antwoord op 1♥ / 1♠",
+          "en": "1NT response over 1♥ / 1♠",
+          "fr": "Réponse 1SA sur 1♥ / 1♠"
+        },
+        "keuzes": ["semi-forcing", "forcing"],
+        "standaard": "semi-forcing"
+      }
+    }
   }
 ]
+
 

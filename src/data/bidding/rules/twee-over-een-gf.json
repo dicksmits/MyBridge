@@ -1,0 +1,432 @@
+[
+  {
+    "id": "2o1-1hs-2sa-jacoby",
+    "naam": {
+      "nl": "2/1 Jacoby 2SA na 1♥/1♠ (4+ fit, 12+ HCP, MF)",
+      "en": "2/1 Jacoby 2NT over 1♥/1♠ (4+ fit, 12+ HCP, GF)",
+      "fr": "2/1 Jacoby 2SA sur 1♥/1♠ (fit 4+, 12+ PH, FM)"
+    },
+    "beschrijving": {
+      "nl": "Jacoby 2SA (alert): mancheforcing 4+ kaart steun op 1♥ of 1♠ met 12+ HCP",
+      "en": "Jacoby 2NT (alert): game-forcing 4+ card support over 1♥ or 1♠ with 12+ HCP",
+      "fr": "Jacoby 2SA (alerte) : soutien 4+ cartes forcing de manche sur 1♥ ou 1♠ avec 12+ PH"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$",
+          "kleurLengte": { "harten": { "min": 4 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$",
+          "kleurLengte": { "schoppen": { "min": 4 } }
+        }
+      ]
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-1s-2h-gf",
+    "naam": {
+      "nl": "2/1 Mancheforcing 2♥ na 1♠ (5+ ♥, 12+ HCP)",
+      "en": "2/1 Game-Forcing 2♥ over 1♠ (5+ ♥, 12+ HCP)",
+      "fr": "2/1 Forcing de manche 2♥ sur 1♠ (5+ ♥, 12+ PH)"
+    },
+    "beschrijving": {
+      "nl": "2-over-1 antwoord na 1♠: 2♥ belooft 12+ HCP en minstens 5-kaart ♥, direct mancheforcing",
+      "en": "2-over-1 response over 1♠: 2♥ promises 12+ HCP and at least 5-card ♥, game forcing",
+      "fr": "Réponse 2 sur 1 sur 1♠ : 2♥ promet 12+ PH et au moins 5 cartes à ♥, forcing de manche"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-1s-2d-gf",
+    "naam": {
+      "nl": "2/1 Mancheforcing 2♦ na 1♠ (4+ ♦, 12+ HCP)",
+      "en": "2/1 Game-Forcing 2♦ over 1♠ (4+ ♦, 12+ HCP)",
+      "fr": "2/1 Forcing de manche 2♦ sur 1♠ (4+ ♦, 12+ PH)"
+    },
+    "beschrijving": {
+      "nl": "2-over-1 antwoord na 1♠: 2♦ belooft 12+ HCP en speelbare 4+ kaart ♦, direct mancheforcing",
+      "en": "2-over-1 response over 1♠: 2♦ promises 12+ HCP and playable 4+ card ♦, game forcing",
+      "fr": "Réponse 2 sur 1 sur 1♠ : 2♦ promet 12+ PH et au moins 4 cartes à ♦, forcing de manche"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "max": 4 }, "schoppen": { "max": 3 } },
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-1s-2c-gf",
+    "naam": {
+      "nl": "2/1 Mancheforcing 2♣ na 1♠ (4+ ♣, 12+ HCP)",
+      "en": "2/1 Game-Forcing 2♣ over 1♠ (4+ ♣, 12+ HCP)",
+      "fr": "2/1 Forcing de manche 2♣ sur 1♠ (4+ ♣, 12+ PH)"
+    },
+    "beschrijving": {
+      "nl": "2-over-1 antwoord na 1♠: 2♣ belooft 12+ HCP en speelbare 4+ kaart ♣, direct mancheforcing",
+      "en": "2-over-1 response over 1♠: 2♣ promises 12+ HCP and playable 4+ card ♣, game forcing",
+      "fr": "Réponse 2 sur 1 sur 1♠ : 2♣ promet 12+ PH et au moins 4 cartes à ♣, forcing de manche"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "harten": { "max": 4 }, "schoppen": { "max": 3 } },
+      "sterksteLageKleur": "klaveren",
+      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-1h-2d-gf",
+    "naam": {
+      "nl": "2/1 Mancheforcing 2♦ na 1♥ (4+ ♦, 12+ HCP)",
+      "en": "2/1 Game-Forcing 2♦ over 1♥ (4+ ♦, 12+ HCP)",
+      "fr": "2/1 Forcing de manche 2♦ sur 1♥ (4+ ♦, 12+ PH)"
+    },
+    "beschrijving": {
+      "nl": "2-over-1 antwoord na 1♥: 2♦ belooft 12+ HCP en 4+ kaart ♦ (ontkent 4+ ♠), direct mancheforcing",
+      "en": "2-over-1 response over 1♥: 2♦ promises 12+ HCP and 4+ card ♦ (denies 4+ ♠), game forcing",
+      "fr": "Réponse 2 sur 1 sur 1♥ : 2♦ promet 12+ PH et 4+ cartes à ♦ (nie 4+ ♠), forcing de manche"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-1h-2c-gf",
+    "naam": {
+      "nl": "2/1 Mancheforcing 2♣ na 1♥ (4+ ♣, 12+ HCP)",
+      "en": "2/1 Game-Forcing 2♣ over 1♥ (4+ ♣, 12+ HCP)",
+      "fr": "2/1 Forcing de manche 2♣ sur 1♥ (4+ ♣, 12+ PH)"
+    },
+    "beschrijving": {
+      "nl": "2-over-1 antwoord na 1♥: 2♣ belooft 12+ HCP en 4+ kaart ♣ (ontkent 4+ ♠), direct mancheforcing",
+      "en": "2-over-1 response over 1♥: 2♣ promises 12+ HCP and 4+ card ♣ (denies 4+ ♠), game forcing",
+      "fr": "Réponse 2 sur 1 sur 1♥ : 2♣ promet 12+ PH et 4+ cartes à ♣ (nie 4+ ♠), forcing de manche"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "sterksteLageKleur": "klaveren",
+      "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-1hs-1sa",
+    "naam": {
+      "nl": "2/1 Forcing 1SA na 1♥/1♠ (6–11 HCP)",
+      "en": "2/1 Forcing 1NT over 1♥/1♠ (6–11 HCP)",
+      "fr": "2/1 1SA Forcing sur 1♥/1♠ (6–11 PH)"
+    },
+    "beschrijving": {
+      "nl": "Forcing 1SA (alert) na 1♥/1♠: 6–11 HCP zonder 3+ troefsteun en zonder 4-kaart ♠ na 1♥ (forcing 1 ronde)",
+      "en": "Forcing 1NT (alert) over 1♥/1♠: 6–11 HCP without 3+ trump support and without 4-card ♠ over 1♥ (forcing 1 round)",
+      "fr": "1SA Forcing (alerte) sur 1♥/1♠ : 6–11 PH sans soutien 3+ et sans 4 cartes à ♠ sur 1♥ (forcing 1 tour)"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "familieOptie": { "eenSaAntwoord": "forcing" },
+      "hcp": { "min": 6, "max": 11 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$",
+          "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "max": 3 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$",
+          "kleurLengte": { "schoppen": { "max": 2 } }
+        }
+      ]
+    },
+    "bod": "1SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-1hs-1sa-semi",
+    "naam": {
+      "nl": "2/1 Semi-forcing 1SA na 1♥/1♠ (6–11 HCP)",
+      "en": "2/1 Semi-Forcing 1NT over 1♥/1♠ (6–11 HCP)",
+      "fr": "2/1 1SA Semi-forcing sur 1♥/1♠ (6–11 PH)"
+    },
+    "beschrijving": {
+      "nl": "Semi-forcing 1SA na 1♥/1♠: 6–11 HCP zonder 3+ troefsteun en zonder 4-kaart ♠ na 1♥ (openaar mag passen met een minimale 5-3-3-2)",
+      "en": "Semi-forcing 1NT over 1♥/1♠: 6–11 HCP without 3+ trump support and without 4-card ♠ over 1♥ (opener may pass with a minimum 5-3-3-2)",
+      "fr": "1SA Semi-forcing sur 1♥/1♠ : 6–11 PH sans soutien 3+ et sans 4 cartes à ♠ sur 1♥ (l'ouvreur peut passer avec un 5-3-3-2 minimum)"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "antwoord",
+    "prioriteit": 90,
+    "condities": {
+      "familieOptie": { "eenSaAntwoord": "semi-forcing" },
+      "hcp": { "min": 6, "max": 11 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$",
+          "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "max": 3 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$",
+          "kleurLengte": { "schoppen": { "max": 2 } }
+        }
+      ]
+    },
+    "bod": "1SA",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-3c-kort",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 3♣ (singleton/renonce ♣, 12–17 HCP)",
+      "en": "2/1 Jacoby Rebid: 3♣ (singleton/void ♣, 12–17 HCP)",
+      "fr": "2/1 Redemande Jacoby : 3♣ (singleton/chicane ♣, 12–17 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na Jacoby 2SA: openaar toont een singleton of renonce in ♣ (alert, 12–17 HCP)",
+      "en": "After Jacoby 2NT: opener shows a singleton or void in ♣ (alert, 12–17 HCP)",
+      "fr": "Après Jacoby 2SA : l'ouvreur montre un singleton ou une chicane à ♣ (alerte, 12–17 PH)"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 17 },
+      "kleurLengte": { "klaveren": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-3d-kort",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 3♦ (singleton/renonce ♦, 12–17 HCP)",
+      "en": "2/1 Jacoby Rebid: 3♦ (singleton/void ♦, 12–17 HCP)",
+      "fr": "2/1 Redemande Jacoby : 3♦ (singleton/chicane ♦, 12–17 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na Jacoby 2SA: openaar toont een singleton of renonce in ♦ (alert, 12–17 HCP)",
+      "en": "After Jacoby 2NT: opener shows a singleton or void in ♦ (alert, 12–17 HCP)",
+      "fr": "Après Jacoby 2SA : l'ouvreur montre un singleton ou une chicane à ♦ (alerte, 12–17 PH)"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 17 },
+      "kleurLengte": { "ruiten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-3h-kort",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 3♥ na 1♠ (singleton/renonce ♥, 12–17 HCP)",
+      "en": "2/1 Jacoby Rebid: 3♥ over 1♠ (singleton/void ♥, 12–17 HCP)",
+      "fr": "2/1 Redemande Jacoby : 3♥ sur 1♠ (singleton/chicane ♥, 12–17 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2SA Jacoby: openaar toont een singleton of renonce in ♥ (alert, 12–17 HCP)",
+      "en": "After 1♠ – 2NT Jacoby: opener shows a singleton or void in ♥ (alert, 12–17 HCP)",
+      "fr": "Après 1♠ – 2SA Jacoby : l'ouvreur montre un singleton ou une chicane à ♥ (alerte, 12–17 PH)"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 17 },
+      "kleurLengte": { "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-3s-kort",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 3♠ na 1♥ (singleton/renonce ♠, 12–17 HCP)",
+      "en": "2/1 Jacoby Rebid: 3♠ over 1♥ (singleton/void ♠, 12–17 HCP)",
+      "fr": "2/1 Redemande Jacoby : 3♠ sur 1♥ (singleton/chicane ♠, 12–17 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – 2SA Jacoby: openaar toont een singleton of renonce in ♠ (alert, 12–17 HCP)",
+      "en": "After 1♥ – 2NT Jacoby: opener shows a singleton or void in ♠ (alert, 12–17 HCP)",
+      "fr": "Après 1♥ – 2SA Jacoby : l'ouvreur montre un singleton ou une chicane à ♠ (alerte, 12–17 PH)"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 17 },
+      "kleurLengte": { "schoppen": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-3h-extra",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 3♥ (15+ HCP, zonder kortheid)",
+      "en": "2/1 Jacoby Rebid: 3♥ (15+ HCP, no shortness)",
+      "fr": "2/1 Redemande Jacoby : 3♥ (15+ PH, sans courte)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – 2SA Jacoby: extra kracht (15+ HCP) zonder kortheid, toont sleminteresse",
+      "en": "After 1♥ – 2NT Jacoby: extra values (15+ HCP) without shortness, showing slam interest",
+      "fr": "Après 1♥ – 2SA Jacoby : force supplémentaire (15+ PH) sans courte, avec intérêt de chelem"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 2 }, "ruiten": { "min": 2 }, "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-3s-extra",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 3♠ (15+ HCP, zonder kortheid)",
+      "en": "2/1 Jacoby Rebid: 3♠ (15+ HCP, no shortness)",
+      "fr": "2/1 Redemande Jacoby : 3♠ (15+ PH, sans courte)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2SA Jacoby: extra kracht (15+ HCP) zonder kortheid, toont sleminteresse",
+      "en": "After 1♠ – 2NT Jacoby: extra values (15+ HCP) without shortness, showing slam interest",
+      "fr": "Après 1♠ – 2SA Jacoby : force supplémentaire (15+ PH) sans courte, avec intérêt de chelem"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 2 }, "ruiten": { "min": 2 }, "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": false,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-4h-min",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 4♥ Minimum (12–14 HCP, zonder kortheid)",
+      "en": "2/1 Jacoby Rebid: 4♥ Minimum (12–14 HCP, no shortness)",
+      "fr": "2/1 Redemande Jacoby : 4♥ Minimum (12–14 PH, sans courte)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – 2SA Jacoby: minimum opening (12–14 HCP) zonder kortheid en zonder sleminteresse",
+      "en": "After 1♥ – 2NT Jacoby: minimum opening (12–14 HCP) without shortness and without slam interest",
+      "fr": "Après 1♥ – 2SA Jacoby : ouverture minimum (12–14 PH) sans courte ni intérêt de chelem"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "kleurLengte": { "klaveren": { "min": 2 }, "ruiten": { "min": 2 }, "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "2o1-jacoby-rebid-4s-min",
+    "naam": {
+      "nl": "2/1 Jacoby Herbieding: 4♠ Minimum (12–14 HCP, zonder kortheid)",
+      "en": "2/1 Jacoby Rebid: 4♠ Minimum (12–14 HCP, no shortness)",
+      "fr": "2/1 Redemande Jacoby : 4♠ Minimum (12–14 PH, sans courte)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2SA Jacoby: minimum opening (12–14 HCP) zonder kortheid en zonder sleminteresse",
+      "en": "After 1♠ – 2NT Jacoby: minimum opening (12–14 HCP) without shortness and without slam interest",
+      "fr": "Après 1♠ – 2SA Jacoby : ouverture minimum (12–14 PH) sans courte ni intérêt de chelem"
+    },
+    "familieId": "twee-over-een-gf",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "kleurLengte": { "klaveren": { "min": 2 }, "ruiten": { "min": 2 }, "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

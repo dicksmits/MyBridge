@@ -79,6 +79,8 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'checkback-nmf',
       'xy-sa',
       'drury',
+      'transfer-walsh-1c',
+      'twee-over-een-gf',
       'herbiedingen',
     ],
     customCategorieen: ['1-niveau', 'openingen', 'antwoorden', 'herbiedingen'],
@@ -490,6 +492,25 @@ export function berekenSysteemKarakteristiek(
             : 'Drury (Enkelvoudig)'
         : 'Drury (Two-Way)';
     conventies.push(druryLabel);
+  }
+  if (isActief('transfer-walsh-1c')) {
+    conventies.push('Transfer Walsh (1♣)');
+  }
+  if (isActief('twee-over-een-gf')) {
+    const eenSaKeuze = profiel.familieKeuzes?.['twee-over-een-gf']?.eenSaAntwoord ?? 'semi-forcing';
+    const gfLabel =
+      taal === 'en'
+        ? eenSaKeuze === 'forcing'
+          ? '2/1 GF (1NT Forcing)'
+          : '2/1 GF (1NT Semi-Forcing)'
+        : taal === 'fr'
+          ? eenSaKeuze === 'forcing'
+            ? '2/1 FM (1SA Forcing)'
+            : '2/1 FM (1SA Semi-forcing)'
+          : eenSaKeuze === 'forcing'
+            ? '2/1 Mancheforcing (1SA Forcing)'
+            : '2/1 Mancheforcing (1SA Semi-forcing)';
+    conventies.push(gfLabel);
   }
   if (isActief('negatief-doublet')) conventies.push('Negatief Doublet');
   if (isActief('steun-doublet')) conventies.push('Steundoublet');
@@ -1109,6 +1130,8 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'checkback-nmf',
       'xy-sa',
       'drury',
+      'transfer-walsh-1c',
+      'twee-over-een-gf',
       'herbiedingen',
       'reverse',
       'vierde-kleur',
@@ -1418,7 +1441,8 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   'stayman-klassiek': 'NBB Biedermeijer Groen & Blauw (Klassiek 2♣ Stayman na 1SA)',
   'puppet-stayman-1sa': 'NBB Biedermeijer Rood / Wedstrijdbridge (2♣ Puppet Stayman na 1SA)',
   'stayman-2sa-klassiek': 'NBB Biedermeijer Groen (Klassiek 3♣ Stayman na 2SA)',
-  'niemeijer-2sa': 'NBB Biedermeijer Blauw & Rood (3♣ Niemeijer Puppet Stayman na 2SA)',
+  'niemeijer-2sa':
+    'NBB Biedermeijer Blauw & Rood / Wedstrijdbridge (3♣ Niemeijer Puppet Stayman, 3♠ beide laag & 4♣/4♦ South African Texas na 2SA)',
   'jacoby-transfers': 'NBB Biedermeijer Groen & Blauw (Jacoby Transfers 2♦→2♥ / 2♥→2♠)',
   'texas-transfers': 'NBB Biedermeijer Blauw & Rood (Texas Transfers 4♦→4♥ / 4♥→4♠)',
   'minor-transfers-uit': 'NBB Biedermeijer Groen (2♠ na 1SA = manche-invite voor 3SA)',
@@ -1455,6 +1479,10 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   dont: 'Internationaal / Clubbridge (DONT verdediging tegen 1SA)',
   'strafdoublet-1sa': 'NBB Biedermeijer Groen (Klassiek Strafdoublet 16+ HCP tegen 1SA)',
   drury: 'Internationaal / Wedstrijdbridge (Two-Way & Enkelvoudige Drury na 3e/4e-hand 1♥/1♠)',
+  'transfer-walsh-1c':
+    'Moderne Nederlandse / Internationale Standaard (Transfer Walsh na 1♣ — o.a. Amersfoort: 1♦ = 4+ ♥, 1♥ = 4+ ♠, 1♠ = geen 4-krt hoog)',
+  'twee-over-een-gf':
+    'Moderne 2/1 Standaard (2-over-1 antwoorden direct mancheforcing, 1SA forcing/semi-forcing & Jacoby 2SA met kortheid-rebids)',
   'verdediging-multi-muiderberg':
     'NBB Biedermeijer Rood 3 (Officiële NBB-verdediging tegen Multi 2♦ & Muiderberg 2♥/2♠)',
   'truscott-jordan-2sa':

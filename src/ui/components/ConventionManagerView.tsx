@@ -265,6 +265,8 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'checkback-nmf',
       'xy-sa',
       'drury',
+      'transfer-walsh-1c',
+      'twee-over-een-gf',
       'herbiedingen',
       'reverse',
       'vierde-kleur',

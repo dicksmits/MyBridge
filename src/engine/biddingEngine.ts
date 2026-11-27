@@ -849,7 +849,9 @@ function bridgeBiedSysteemDefinitieNaarJson(
       fam.id === 'truscott-jordan-2sa' ||
       fam.id === 'landy' ||
       fam.id === 'cappelletti' ||
-      fam.id === 'drury'
+      fam.id === 'drury' ||
+      fam.id === 'transfer-walsh-1c' ||
+      fam.id === 'twee-over-een-gf'
     ) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {

@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **60 modulaire conventiefamilies** en **1308 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **62 modulaire conventiefamilies** en **1340 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -746,14 +746,14 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-stayman-2sa-opener-accept-6sa` | **6SA** | Opener 6SA na kwantitatieve 4SA (21–22 HCP) | 21–22 HCP | — | Nee | `non-forcing` | — |
 | `rebid-stayman-2sa-opener-pas-4sa` | **Pas** | Opener Pas op kwantitatieve 4SA (20 HCP) | 20–20 HCP | — | Nee | `non-forcing` | — |
 
-#### `niemeijer-2sa` — Niemeijer 3♣ na 2SA
+#### `niemeijer-2sa` — Niemeijer 3♣ na 2SA (incl. 3♠ & 4♣/4♦)
 
-- **NBB-herkomst / Kader:** NBB Biedermeijer Blauw & Rood (3♣ Niemeijer Puppet Stayman na 2SA)
+- **NBB-herkomst / Kader:** NBB Biedermeijer Blauw & Rood / Wedstrijdbridge (3♣ Niemeijer Puppet Stayman, 3♠ beide laag & 4♣/4♦ South African Texas na 2SA)
 - **Categorie:** Antwoorden & Herbiedingen
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `stayman-2sa`
 - **Wederzijds conflict met:** `stayman-2sa-klassiek`
-- **Beschrijving:** 3♣ vraag naar 4- of 5-kaart hoog na 2SA: 3♦ (alert) = 4-kaart hoog (3♥/3♠/4♦ vervolgen), 3♥/3♠ = 5-kaart, 3SA = geen 4/5-kaart hoog
+- **Beschrijving:** 3♣ vraag naar 4- of 5-kaart hoog na 2SA (3♦ = 4-krt hoog, 3♥/3♠ = 5-krt, 3SA = geen 4/5-krt hoog), aangevuld met 3♠ (5-5 laag) en South African Texas 4♣ (→ 4♦ → 4♥) / 4♦ (→ 4♥ → 4♠).
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -781,6 +781,11 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `niemeijer-antw-na-3d-3h3s-3sa-pas` | **Pas** | Niemeijer Antwoorder Pas na 3♦ – 3♥/3♠ – 3SA (4–10 HCP) | 4–10 HCP | — | Nee | `non-forcing` | — |
 | `niemeijer-opener-accept-4sa-6sa` | **6SA** | Niemeijer Opener 6SA na kwantitatieve 4SA (21–22 HCP) | 21–22 HCP | — | Nee | `non-forcing` | — |
 | `niemeijer-opener-pas-4sa` | **Pas** | Niemeijer Opener Pas op kwantitatieve 4SA (20 HCP) | 20–20 HCP | — | Nee | `non-forcing` | — |
+| `niemeijer-3s-beide-laag` | **3♠** | Niemeijer 3♠ na 2SA (5-5+ beide lage kleuren, sleminteresse) | 10–37 HCP | 5+ ♣ · 5+ ♦ | Ja (`[A]`) | `manche-forcing` | — |
+| `niemeijer-4c-transfer-h` | **4♣** | Niemeijer South African Texas 4♣ naar 4♥ (6+ ♥) | 4–37 HCP | 6+ ♥ | Ja (`[A]`) | `manche-forcing` | — |
+| `niemeijer-na-4c-4d` | **4♦** | Niemeijer Verplichte Acceptatie 4♦ na 2SA – 4♣ | — | — | Nee | `non-forcing` | — |
+| `niemeijer-4d-transfer-s` | **4♦** | Niemeijer South African Texas 4♦ naar 4♠ (6+ ♠) | 4–37 HCP | 6+ ♠ | Ja (`[A]`) | `manche-forcing` | — |
+| `niemeijer-na-4d-4h` | **4♥** | Niemeijer Verplichte Acceptatie 4♥ na 2SA – 4♦ | — | — | Nee | `non-forcing` | — |
 
 #### `jacoby-transfers` — Jacoby Transfers (2♦/2♥) & Super-Accept
 
@@ -1095,6 +1100,59 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `drury-opener-2s-min` | **2♠** | Drury Openaar Herbieding: 2♠ Minimum (10–12 HCP) | 10–12 HCP | — | Ja (`[A]`) | `non-forcing` | — |
 | `drury-opener-4h-accept` | **4♥** | Drury Openaar Herbieding: 4♥ Manche (13+ HCP) | 13–37 HCP | — | Nee | `non-forcing` | — |
 | `drury-opener-4s-accept` | **4♠** | Drury Openaar Herbieding: 4♠ Manche (13+ HCP) | 13–37 HCP | — | Nee | `non-forcing` | — |
+
+#### `transfer-walsh-1c` — Transfer Walsh na 1♣ ("Amersfoort")
+
+- **NBB-herkomst / Kader:** Moderne Nederlandse / Internationale Standaard (Transfer Walsh na 1♣ — o.a. Amersfoort: 1♦ = 4+ ♥, 1♥ = 4+ ♠, 1♠ = geen 4-krt hoog)
+- **Categorie:** Antwoorden & Herbiedingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `transfer-walsh-1c`
+- **Wederzijds conflict met:** Geen
+- **Beschrijving:** Transfer-antwoorden na 1♣: 1♦ (alert) = 4+ ♥; 1♥ (alert) = 4+ ♠; 1♠ (alert) = geen 4-krt hoog (6–11 HCP). Openaar accepteert 1♥/1♠ met 2–3 kaart (12–14 HCP), steunt op 2/3-niveau met 4-kaart fit of biedt 1SA (alert) met 18–19 HCP gebalanceerd.
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `tw1c-antw-1d-transfer-h` | **1♦** | Transfer Walsh 1♦ na 1♣ (4+ ♥, 6+ HCP) | 6–37 HCP | 4+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `tw1c-antw-1h-transfer-s` | **1♥** | Transfer Walsh 1♥ na 1♣ (4+ ♠, 6+ HCP) | 6–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `tw1c-antw-1s-geen-hoog` | **1♠** | Transfer Walsh 1♠ na 1♣ (geen 4-kaart hoog, 6–11 HCP) | 6–11 HCP | ≤3 ♥ · ≤3 ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `tw1c-rebid-1d-3h-fit-inv` | **3♥** | Transfer Walsh Herbieding: 3♥ na 1♣ – 1♦ (4-kaart ♥, 15–17 HCP) | 15–17 HCP | 4+ ♥ | Nee | `inviterend` | — |
+| `tw1c-rebid-1d-2h-fit-min` | **2♥** | Transfer Walsh Herbieding: 2♥ na 1♣ – 1♦ (4-kaart ♥, 12–14 HCP) | 12–14 HCP | 4+ ♥ | Nee | `non-forcing` | — |
+| `tw1c-rebid-1d-1sa-18-19` | **1SA** | Transfer Walsh Herbieding: 1SA na 1♣ – 1♦ (18–19 HCP gebalanceerd) | 18–19 HCP | ≤3 ♥ | Ja (`[A]`) | `non-forcing` | — |
+| `tw1c-rebid-1d-1h-accept` | **1♥** | Transfer Walsh Herbieding: 1♥ na 1♣ – 1♦ (acceptatie, 2–3 ♥, 12–14 HCP) | 12–14 HCP | 2–3 ♥ | Nee | `non-forcing` | — |
+| `tw1c-rebid-1h-3s-fit-inv` | **3♠** | Transfer Walsh Herbieding: 3♠ na 1♣ – 1♥ (4-kaart ♠, 15–17 HCP) | 15–17 HCP | 4+ ♠ | Nee | `inviterend` | — |
+| `tw1c-rebid-1h-2s-fit-min` | **2♠** | Transfer Walsh Herbieding: 2♠ na 1♣ – 1♥ (4-kaart ♠, 12–14 HCP) | 12–14 HCP | 4+ ♠ | Nee | `non-forcing` | — |
+| `tw1c-rebid-1h-1sa-18-19` | **1SA** | Transfer Walsh Herbieding: 1SA na 1♣ – 1♥ (18–19 HCP gebalanceerd) | 18–19 HCP | ≤3 ♠ | Ja (`[A]`) | `non-forcing` | — |
+| `tw1c-rebid-1h-1s-accept` | **1♠** | Transfer Walsh Herbieding: 1♠ na 1♣ – 1♥ (acceptatie, 2–3 ♠, 12–14 HCP) | 12–14 HCP | 2–3 ♠ | Nee | `non-forcing` | — |
+
+#### `twee-over-een-gf` — 2/1 Mancheforcing & Jacoby 2SA
+
+- **NBB-herkomst / Kader:** Moderne 2/1 Standaard (2-over-1 antwoorden direct mancheforcing, 1SA forcing/semi-forcing & Jacoby 2SA met kortheid-rebids)
+- **Categorie:** Antwoorden & Herbiedingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `twee-over-een-gf`
+- **Wederzijds conflict met:** Geen
+- **Beschrijving:** Na 1♥/1♠: antwoorden op 2-niveau (2♣/2♦/2♥) zijn direct mancheforcing (12+ HCP); 1SA-antwoord (6–11 HCP) is instelbaar als forcing of semi-forcing; 2SA (Jacoby, alert) toont 4+ fit en 12+ HCP MF met kortheid-/kracht-herbiedingen.
+- **Instelbare sub-opties:**
+  - `eenSaAntwoord` (*1SA-antwoord op 1♥ / 1♠*): keuzes `[semi-forcing, forcing]`, standaard = `"semi-forcing"`
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `2o1-1hs-2sa-jacoby` | **2SA** | 2/1 Jacoby 2SA na 1♥/1♠ (4+ fit, 12+ HCP, MF) | 12–37 HCP | — | Ja (`[A]`) | `manche-forcing` | — |
+| `2o1-1s-2h-gf` | **2♥** | 2/1 Mancheforcing 2♥ na 1♠ (5+ ♥, 12+ HCP) | 12–37 HCP | 5+ ♥ · ≤3 ♠ | Nee | `manche-forcing` | — |
+| `2o1-1s-2d-gf` | **2♦** | 2/1 Mancheforcing 2♦ na 1♠ (4+ ♦, 12+ HCP) | 12–37 HCP | 4+ ♦ · ≤4 ♥ · ≤3 ♠ | Nee | `manche-forcing` | — |
+| `2o1-1s-2c-gf` | **2♣** | 2/1 Mancheforcing 2♣ na 1♠ (4+ ♣, 12+ HCP) | 12–37 HCP | 4+ ♣ · ≤4 ♥ · ≤3 ♠ | Nee | `manche-forcing` | — |
+| `2o1-1h-2d-gf` | **2♦** | 2/1 Mancheforcing 2♦ na 1♥ (4+ ♦, 12+ HCP) | 12–37 HCP | 4+ ♦ · ≤3 ♥ · ≤3 ♠ | Nee | `manche-forcing` | — |
+| `2o1-1h-2c-gf` | **2♣** | 2/1 Mancheforcing 2♣ na 1♥ (4+ ♣, 12+ HCP) | 12–37 HCP | 4+ ♣ · ≤3 ♥ · ≤3 ♠ | Nee | `manche-forcing` | — |
+| `2o1-1hs-1sa` | **1SA** | 2/1 Forcing 1SA na 1♥/1♠ (6–11 HCP) | 6–11 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | `eenSaAntwoord=forcing` |
+| `2o1-1hs-1sa-semi` | **1SA** | 2/1 Semi-forcing 1SA na 1♥/1♠ (6–11 HCP) | 6–11 HCP | — | Nee | `non-forcing` | `eenSaAntwoord=semi-forcing` |
+| `2o1-jacoby-rebid-3c-kort` | **3♣** | 2/1 Jacoby Herbieding: 3♣ (singleton/renonce ♣, 12–17 HCP) | 12–17 HCP | ≤1 ♣ | Ja (`[A]`) | `manche-forcing` | — |
+| `2o1-jacoby-rebid-3d-kort` | **3♦** | 2/1 Jacoby Herbieding: 3♦ (singleton/renonce ♦, 12–17 HCP) | 12–17 HCP | ≤1 ♦ | Ja (`[A]`) | `manche-forcing` | — |
+| `2o1-jacoby-rebid-3h-kort` | **3♥** | 2/1 Jacoby Herbieding: 3♥ na 1♠ (singleton/renonce ♥, 12–17 HCP) | 12–17 HCP | ≤1 ♥ | Ja (`[A]`) | `manche-forcing` | — |
+| `2o1-jacoby-rebid-3s-kort` | **3♠** | 2/1 Jacoby Herbieding: 3♠ na 1♥ (singleton/renonce ♠, 12–17 HCP) | 12–17 HCP | ≤1 ♠ | Ja (`[A]`) | `manche-forcing` | — |
+| `2o1-jacoby-rebid-3h-extra` | **3♥** | 2/1 Jacoby Herbieding: 3♥ (15+ HCP, zonder kortheid) | 15–37 HCP | 2+ ♣ · 2+ ♦ · 2+ ♠ | Nee | `manche-forcing` | — |
+| `2o1-jacoby-rebid-3s-extra` | **3♠** | 2/1 Jacoby Herbieding: 3♠ (15+ HCP, zonder kortheid) | 15–37 HCP | 2+ ♣ · 2+ ♦ · 2+ ♥ | Nee | `manche-forcing` | — |
+| `2o1-jacoby-rebid-4h-min` | **4♥** | 2/1 Jacoby Herbieding: 4♥ Minimum (12–14 HCP, zonder kortheid) | 12–14 HCP | 2+ ♣ · 2+ ♦ · 2+ ♠ | Nee | `non-forcing` | — |
+| `2o1-jacoby-rebid-4s-min` | **4♠** | 2/1 Jacoby Herbieding: 4♠ Minimum (12–14 HCP, zonder kortheid) | 12–14 HCP | 2+ ♣ · 2+ ♦ · 2+ ♥ | Nee | `non-forcing` | — |
 
 #### `herbiedingen` — Herbiedingen Openaar & Antwoorder
 

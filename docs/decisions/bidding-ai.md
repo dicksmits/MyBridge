@@ -771,5 +771,17 @@ Status: actief
 Bron: sessie 246
 Besluit: `drury-opener-*` in `jsonBiddingEngine.ts` en `landy-*`/`cappelletti-*`/`drury-*` in `tracing.ts` expliciet gekoppeld.
 Reden: openaar-herbiedingen na Drury mogen uitsluitend voor de openaar gelden en de Biedinspector toont zo de daadwerkelijke conventieregel i.p.v. het generieke volgbod-label.
+
+### BID-S247-1
+Status: actief
+Bron: sessie 247
+Besluit: `transfer-walsh-1c` en `twee-over-een-gf` toegevoegd met `standaardActief: false` en unieke `exclusieveGroep`-waarden.
+Reden: ingebouwde NBB/Acol-profielen blijven ongewijzigd groen terwijl externe 2/1-profielen deze direct vanuit de standaardbibliotheek kunnen activeren.
+
+### BID-S247-2
+Status: actief
+Bron: sessie 247
+Besluit: Openaar-acceptaties `tw1c-rebid-*`, `2o1-jacoby-rebid-*`, `niemeijer-na-4c-4d` en `niemeijer-na-4d-4h` expliciet afgeschermd op `openerRol === 'eigen'` in `jsonBiddingEngine.ts` en behouden in `tracing.ts`.
+Reden: voorkomt dat tegenstanders of antwoorder openaar-rebids triggeren en behoudt de exacte conventie-uitleg in de Biedinspector.
 <!-- END GENERATED DECISIONS -->
 

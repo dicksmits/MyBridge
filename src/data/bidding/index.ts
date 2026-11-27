@@ -73,6 +73,8 @@ import truscottJordan2saData from './rules/truscott-jordan-2sa.json';
 import landyData from './rules/landy.json';
 import cappellettiData from './rules/cappelletti.json';
 import druryData from './rules/drury.json';
+import transferWalsh1cData from './rules/transfer-walsh-1c.json';
+import tweeOverEenGfData from './rules/twee-over-een-gf.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -158,6 +160,8 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(landyData as BiedRegel[]),
   ...(cappellettiData as BiedRegel[]),
   ...(druryData as BiedRegel[]),
+  ...(transferWalsh1cData as BiedRegel[]),
+  ...(tweeOverEenGfData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
