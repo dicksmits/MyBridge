@@ -953,9 +953,9 @@
         "fr": "Contrôle 4♣ après Fit Majeur"
       },
       "beschrijving": {
-        "nl": "Controle-cuebid in ♣ (Aas, Heer, singleton of renonce) bij sleminteresse (15+ HCP)",
-        "en": "Control cuebid in ♣ (Ace, King, singleton or void) with slam interest (15+ HCP)",
-        "fr": "Contrôle à ♣ (As, Roi, singleton ou chicane) avec intérêt de chelem (15+ H)"
+        "nl": "Controle-cuebid in ♣ (Aas, Heer, singleton of renonce) bij sleminteresse: 15+ HCP (of distributioneel 13–14 HCP met ≥ 31 Zar-punten)",
+        "en": "Control cuebid in ♣ (Ace, King, singleton or void) with slam interest: 15+ HCP (or distributional 13–14 HCP with ≥ 31 Zar points)",
+        "fr": "Contrôle à ♣ (As, Roi, singleton ou chicane) avec intérêt de chelem : 15+ H (ou distributionnel 13–14 H avec ≥ 31 points Zar)"
       },
       "prioriteit": 96
     },
@@ -966,9 +966,9 @@
         "fr": "Contrôle 4♦ après Fit Majeur"
       },
       "beschrijving": {
-        "nl": "Controle-cuebid in ♦ (Aas, Heer, singleton of renonce) bij sleminteresse (15+ HCP)",
-        "en": "Control cuebid in ♦ (Ace, King, singleton or void) with slam interest (15+ HCP)",
-        "fr": "Contrôle à ♦ (As, Roi, singleton ou chicane) avec intérêt de chelem (15+ H)"
+        "nl": "Controle-cuebid in ♦ (Aas, Heer, singleton of renonce) bij sleminteresse: 15+ HCP (of distributioneel 13–14 HCP met ≥ 31 Zar-punten)",
+        "en": "Control cuebid in ♦ (Ace, King, singleton or void) with slam interest: 15+ HCP (or distributional 13–14 HCP with ≥ 31 Zar points)",
+        "fr": "Contrôle à ♦ (As, Roi, singleton ou chicane) avec intérêt de chelem : 15+ H (ou distributionnel 13–14 H avec ≥ 31 points Zar)"
       },
       "prioriteit": 96
     },
@@ -979,9 +979,9 @@
         "fr": "Contrôle 4♥ après Fit à ♠"
       },
       "beschrijving": {
-        "nl": "Controle-cuebid in ♥ (Aas, Heer, singleton of renonce) na ♠-fit (15+ HCP)",
-        "en": "Control cuebid in ♥ (Ace, King, singleton or void) after ♠ fit (15+ HCP)",
-        "fr": "Contrôle à ♥ (As, Roi, singleton ou chicane) après fit à ♠ (15+ H)"
+        "nl": "Controle-cuebid in ♥ (Aas, Heer, singleton of renonce) na ♠-fit: 15+ HCP (of distributioneel 13–14 HCP met ≥ 31 Zar-punten)",
+        "en": "Control cuebid in ♥ (Ace, King, singleton or void) after ♠ fit: 15+ HCP (or distributional 13–14 HCP with ≥ 31 Zar points)",
+        "fr": "Contrôle à ♥ (As, Roi, singleton ou chicane) après fit à ♠ : 15+ H (ou distributionnel 13–14 H avec ≥ 31 points Zar)"
       },
       "prioriteit": 96
     }

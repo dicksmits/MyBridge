@@ -77,3 +77,44 @@ Pass
 [ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
  1  4 4S    S 11    650   -650
  3  2 4S    S 10    620   -620
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "5"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:A94.AK9762.T843. T852.4.Q95.KQ842 K73.QJ85.KJ2.A95 QJ6.T3.A76.JT763"]
+[Auction "N"]
+1H Pass 2NT Pass
+3C Pass 4H Pass
+Pass Pass
+[Contract "4H"]
+[Declarer "N"]
+[Result "10"]
+[Comment "Zar-opening (11 HCP, 32 Zar): met een 6-4-3-0 klaverenrenonce en 5 controls opent Noord met 11 HCP 1♥ (NBB Standaard Hoog & 5-kaart Hoog / 2/1) en speelt manche 4♥."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
+ 1  2 4H    N 11    650   -650
+ 3  4 4H    N 10    620   -620
+
+[Event "#"]
+[Site "#"]
+[Date "#"]
+[Board "6"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AK9875.4.AT873.K T6.T872.Q652.963 QJ4.AKQ95.94.A72 32.J63.KJ.QJT854"]
+[Auction "N"]
+1S Pass 2H Pass
+2S Pass 3S Pass
+4C Pass 4NT Pass
+5D Pass 6S Pass
+Pass Pass
+[Contract "6S"]
+[Declarer "N"]
+[Result "12"]
+[Comment "Zar-cuebid slem (14 HCP, 36 Zar): in 5-kaart Hoog / 2/1 (4♣ cuebid) en NBB Standaard Hoog (4♦ cuebid) doet Noord na 3♠-fit een 4-niveau controlebod op weg naar 6♠."]
+[ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
+ 1  4 6S    N 12    980   -980
+ 3  2 4S    N 12    480   -480
+

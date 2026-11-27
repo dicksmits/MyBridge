@@ -1059,6 +1059,12 @@ Status: actief
 Bron: sessie 243
 Besluit: Centrale versieconfiguratie ondergebracht in `src/config/version.ts` en weergegeven op het Over-scherm in NL, EN en FR.
 Reden: biedt gebruikers op elk moment inzicht in de actieve buildversie conform Grondregel B16 en B17.
+
+### UI-S245-1
+Status: actief
+Bron: sessie 245
+Besluit: Vaste `12+ HCP · Zar 26+` weergave in `ConventionManagerView` vervangen door de meertalige i18n-sleutel `biedsysteem.volledigWeergave.openingskrachtWaarde`.
+Reden: garandeert volledige NL/EN/FR-consistentie conform Grondregel B16.
 <!-- END GENERATED DECISIONS -->
 
 

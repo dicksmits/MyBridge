@@ -261,5 +261,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 241 | Voorkeuren — Eigen Spelersnaam instellen & weergeven op Speeltafel, Analysetafel, Competitie en PBN-export | ui | 9 | – |
 | 242 | Bied-engine Fix — Montreal 4432 rebid na 1♣ - 1♦ relay (1SA i.p.v. 2♦) & Slagwinnaar-stabilisatie | bidding-ai | 9 | – |
 | 243 | Sessiegebonden Versienummer (Alpha 0.243) op het Over-scherm & Grondregel B17 vastleggen | ui | 2 | – |
+| 244 | Zar-punten weging, fit-kortheid en distributionele cuebids (Alpha 0.244 sync-record) | bidding-ai | 7 | Sync-record aangemaakt in werkruimte voor aaneensluitende sessienummering |
+| 245 | Documentatie & Voorbeeldspellen voor Zar-punten weging (Alpha 0.245) | bidding-ai | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -288,9 +288,9 @@ for (let i = 1; i < boardParts.length; i += 2) {
   const vulM = chunk.match(/Vuln&eacute;rable\s*:\s*([^<]+)|Vulnérable\s*:\s*([^<]+)/i);
   const vulRaw = decodeEntities((vulM?.[1] || vulM?.[2] || '').trim()).toLowerCase();
   let vulnab = 'None';
-  if (vulRaw.includes('tous') || vulRaw.includes('all')) vulnab = 'All';
-  else if (vulRaw.includes('nord') && vulRaw.includes('sud')) vulnab = 'NS';
-  else if (vulRaw.includes('est') && vulRaw.includes('ouest')) vulnab = 'EW';
+  if (/\b(tous|all)\b/.test(vulRaw)) vulnab = 'All';
+  else if (/\b(ns|n\/s|nord.*sud)\b/.test(vulRaw)) vulnab = 'NS';
+  else if (/\b(eo|ew|e\/o|e\/w|est.*ouest)\b/.test(vulRaw)) vulnab = 'EW';
 
   // 4 handen: in volgorde Noord, West, Oost, Zuid
   const handBlocks = [...chunk.matchAll(/<div class="col[^"]*text-left">([\s\S]*?<span class="trefle"[\s\S]*?)<\/div>/gi)];

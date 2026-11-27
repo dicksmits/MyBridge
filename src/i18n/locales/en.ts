@@ -221,6 +221,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       onsSysteemSub: 'Active for North and South at the table',
       tegenpartijSub: 'Active for East and West at the table',
       openingskracht: 'Opening Strength',
+      openingskrachtWaarde:
+        '{minHcp}+ HCP (or distributional from 11 HCP with ≥ 28 Zar points) · Zar ≥ 26',
       systeemstatus: 'System Status',
       standaardsjabloon: 'Standard template',
       gerberConventie: 'Gerber 4♣ Convention',

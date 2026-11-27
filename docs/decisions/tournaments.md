@@ -121,5 +121,11 @@ Status: actief
 Bron: sessie 217
 Besluit: De 6 ontmoetingen die binnen een lijn hetzelfde bord spelen worden in de frequentiestaat op rondevolgorde genummerd als `T1` t/m `T6`.
 Reden: in een Multiplex-schema ligt elke spelset fysiek op één tafelnummer over 6 ronden, waardoor zonder hernummering alle 6 rijen `T1` toonden.
+
+### TRN-S245-1
+Status: actief
+Bron: sessie 245
+Besluit: In `test/teamsImpTournament.test.ts` (regels 60 en 70) het verwachte aantal spellen voor `voorbeeld-viertallen-imp.pbn` bewust bijgewerkt van `4` naar `6` (conform Grondregel B6, zonder verzwakking).
+Reden: door het toevoegen van Zar-voorbeeldborden 5 en 6 in Sessie 245 bevat het toernooibestand nu exact 6 spellen.
 <!-- END GENERATED DECISIONS -->
 

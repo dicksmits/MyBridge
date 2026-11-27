@@ -6,8 +6,8 @@ Deze map bevat kant-en-klare voorbeeldtoernooien in het standaard **PBN 2.1**-fo
 
 | Bestand | Vorm | Aantal spellen | Beschrijving |
 | --- | --- | :---: | --- |
-| `voorbeeld-paren-clubavond.pbn` | Paren (MP) | 5 | Compacte clubavond met frequentiestaten en zaalresultaten (`[ScoreTable]`). |
-| `voorbeeld-viertallen-imp.pbn` | Viertallen (IMP) | 4 | Compacte viertallenwedstrijd met vergelijking tussen Open en Gesloten kamer (`[ScoreTable]`). |
+| `voorbeeld-paren-clubavond.pbn` | Paren (MP) | 7 | Compacte clubavond met frequentiestaten en zaalresultaten (`[ScoreTable]`), inclusief Zar-voorbeeldspellen. |
+| `voorbeeld-viertallen-imp.pbn` | Viertallen (IMP) | 6 | Compacte viertallenwedstrijd met vergelijking tussen Open en Gesloten kamer (`[ScoreTable]`), inclusief Zar-voorbeeldspellen. |
 
 ## Gebruik in de app
 

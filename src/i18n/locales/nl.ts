@@ -215,6 +215,8 @@ export const nlVertalingen = {
       onsSysteemSub: 'Actief voor Noord en Zuid aan de speeltafel',
       tegenpartijSub: 'Actief voor Oost en West aan de speeltafel',
       openingskracht: 'Openingskracht',
+      openingskrachtWaarde:
+        '{minHcp}+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten) · Zar ≥ 26',
       systeemstatus: 'Systeemstatus',
       standaardsjabloon: 'Standaardsjabloon',
       gerberConventie: 'Gerber 4♣ Conventie',

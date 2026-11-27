@@ -58,7 +58,7 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
     category: 'NBB_LESSONS',
     categoryLabel: 'NBB Lesbrieven',
     status: 'implemented',
-    description: 'Natuurlijke openingen op 1-niveau: 15-17 SA met evenwichtige hand, of 12-19 HCP met 4/5-kaart in kleur.',
+    description: 'Natuurlijke openingen op 1-niveau: 15-17 SA met evenwichtige hand, of 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten) tot 19 HCP met 4/5-kaart in kleur.',
     source: 'NBB Biedermeijer Groen lesbrief 1',
     ruleCode: 'NBB_GROEN_1_OPENING',
     implementedSession: 89,
@@ -157,7 +157,7 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
     category: 'NBB_LESSONS',
     categoryLabel: 'NBB Lesbrieven',
     status: 'implemented',
-    description: 'Eerste en tweede controle (Aas, Heer, Singleton, Renonce) bieden op 4-niveau na vaststellen van een troeffit.',
+    description: 'Eerste en tweede controle (Aas, Heer, Singleton, Renonce) bieden op 4-niveau na vaststellen van een troeffit bij sleminteresse: 15+ HCP (of distributioneel 13–14 HCP met ≥ 31 Zar-punten).',
     source: 'NBB Biedermeijer Groen lesbrief 5',
     ruleCode: 'NBB_GROEN_5_CONTROLEBIEDINGEN',
     implementedSession: 109,
@@ -226,7 +226,7 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
     category: 'EVALUATION',
     categoryLabel: 'Waarderingsmethodes',
     status: 'implemented',
-    description: 'Zar Petkov formule: HCP + controls + (L1 + L2) + (L1 - L4). Geeft geavanceerd inzicht in distributiekracht bij openingen (26+ ZAR).',
+    description: 'Zar Petkov formule: HCP + controls + (L1 + L2) + (L1 - L4). Weegt distributiekracht mee bij 1-openingen (12+ HCP, of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten) en bij controlebiedingen na troef-fit (15+ HCP, of distributioneel 13–14 HCP met ≥ 31 Zar-punten).',
     source: 'Zar Points Bridge Valuation System',
     ruleCode: 'ZAR_POINTS_EVAL',
     implementedSession: 104,
@@ -533,7 +533,7 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
     NBB_GROEN_1_OPENING: {
       name: 'NBB Biedermeijer Green 1 — 1-of-a-Suit & 1NT Openings',
       categoryLabel: 'NBB Lessons',
-      description: 'Natural 1-level openings: 15-17 NT with a balanced hand, or 12-19 HCP with a 4/5-card suit.',
+      description: 'Natural 1-level openings: 15-17 NT with a balanced hand, or 12+ HCP (or distributional from 11 HCP with ≥ 28 Zar points) up to 19 HCP with a 4/5-card suit.',
       source: 'NBB Biedermeijer Green Lesson 1',
     },
     NBB_GROEN_2_ANTWOORDEN: {
@@ -587,7 +587,7 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
     NBB_GROEN_5_CONTROLEBIEDINGEN: {
       name: 'NBB Biedermeijer Green 5 — Mixed Control Bids (Cuebids)',
       categoryLabel: 'NBB Lessons',
-      description: 'Bidding first- and second-round controls (Ace, King, singleton, void) at the 4-level once a trump fit is established.',
+      description: 'Bidding first- and second-round controls (Ace, King, singleton, void) at the 4-level once a trump fit is established with slam interest: 15+ HCP (or distributional 13–14 HCP with ≥ 31 Zar points).',
       source: 'NBB Biedermeijer Green Lesson 5',
     },
     NBB_GROEN_5_KWANTITATIEF_4SA: {
@@ -623,7 +623,7 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
     ZAR_POINTS_EVAL: {
       name: 'ZAR Points Valuation',
       categoryLabel: 'Evaluation Methods',
-      description: 'Zar Petkov formula: HCP + controls + (L1 + L2) + (L1 - L4). Provides advanced insight into distributional opening strength (26+ ZAR).',
+      description: 'Zar Petkov formula: HCP + controls + (L1 + L2) + (L1 - L4). Weights distributional strength for 1-level openings (12+ HCP, or distributional from 11 HCP with ≥ 28 Zar points) and control cuebids after a trump fit (15+ HCP, or distributional 13–14 HCP with ≥ 31 Zar points).',
       source: 'Zar Points Bridge Valuation System',
     },
     EVAL_RULE_2_3: {
@@ -775,7 +775,7 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
     NBB_GROEN_1_OPENING: {
       name: 'NBB Biedermeijer Vert 1 — Ouvertures au palier de 1 & 1SA',
       categoryLabel: 'Leçons NBB',
-      description: 'Ouvertures naturelles au palier de 1 : 15-17 SA avec main régulière, ou 12-19 H avec une couleur 4e/5e.',
+      description: 'Ouvertures naturelles au palier de 1 : 15-17 SA avec main régulière, ou 12+ H (ou distributionnel dès 11 H avec ≥ 28 points Zar) jusqu’à 19 H avec une couleur 4e/5e.',
       source: 'NBB Biedermeijer Vert leçon 1',
     },
     NBB_GROEN_2_ANTWOORDEN: {
@@ -829,7 +829,7 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
     NBB_GROEN_5_CONTROLEBIEDINGEN: {
       name: 'NBB Biedermeijer Vert 5 — Enchères de Contrôle Mixtes (Cue-bids)',
       categoryLabel: 'Leçons NBB',
-      description: 'Annonce des contrôles du premier et du second tour (As, Roi, singleton, chicane) au palier de 4 après fixation du fit.',
+      description: 'Annonce des contrôles du premier et du second tour (As, Roi, singleton, chicane) au palier de 4 après fixation du fit avec intérêt de chelem : 15+ H (ou distributionnel 13–14 H avec ≥ 31 points Zar).',
       source: 'NBB Biedermeijer Vert leçon 5',
     },
     NBB_GROEN_5_KWANTITATIEF_4SA: {
@@ -865,7 +865,7 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
     ZAR_POINTS_EVAL: {
       name: 'Évaluation en Points ZAR',
       categoryLabel: "Méthodes d'évaluation",
-      description: 'Formule de Zar Petkov : H + contrôles + (L1 + L2) + (L1 - L4). Mesure précise de la force distributionnelle à l’ouverture (26+ ZAR).',
+      description: 'Formule de Zar Petkov : H + contrôles + (L1 + L2) + (L1 - L4). Pondère la force distributionnelle pour les ouvertures au palier de 1 (12+ H, ou distributionnel dès 11 H avec ≥ 28 points Zar) et les contrôles après fit (15+ H, ou distributionnel 13–14 H avec ≥ 31 points Zar).',
       source: 'Zar Points Bridge Valuation System',
     },
     EVAL_RULE_2_3: {

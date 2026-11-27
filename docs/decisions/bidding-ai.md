@@ -747,5 +747,17 @@ Status: actief
 Bron: sessie 242
 Besluit: Vlakke `4333`-verdeling uitgesloten bij `rebid-opener-steun-2d-na-1c` en `rebid-opener-sprongsteun-3d-na-1c` in `rebids.json`.
 Reden: buiten Montreal verkiest een gebalanceerde `4-3-3-3` hand na `1♣ - 1♦` het natuurlijke `1SA`-rebid boven een vlakke ruitenverhoging.
+
+### BID-S244-1
+Status: actief
+Bron: sessie 244
+Besluit: Distributionele opwaardering via `berekenEffectieveHcp` (vanaf 11 HCP met ≥ 28 Zar voor 1-openingen en 13–14 HCP met ≥ 31 Zar voor controlebiedingen) behoudt strikte vangrails voor 1SA en Zwakke Twee.
+Reden: verbetert deelname op distributionele handen zonder evenwichtige of zwakke grenzen te verstoren.
+
+### BID-S245-1
+Status: actief
+Bron: sessie 245
+Besluit: Biedregels, JSON-condities en engine-code (`evaluator.ts`, `biddingEngine.ts`, `jsonBiddingEngine.ts`) ongemoeid gelaten en uitsluitend overzichts-/helpteksten in NL/EN/FR en aanvullende voorbeeldborden toegevoegd.
+Reden: de Zar-weging was al op `Alpha 0.244` gevalideerd en bestaande voorbeelden mochten niet worden overschreven.
 <!-- END GENERATED DECISIONS -->
 

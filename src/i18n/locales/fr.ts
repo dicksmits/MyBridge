@@ -221,6 +221,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       onsSysteemSub: 'Actif pour Nord et Sud à la table',
       tegenpartijSub: 'Actif pour Est et Ouest à la table',
       openingskracht: 'Force d\'ouverture',
+      openingskrachtWaarde:
+        '{minHcp}+ H (ou distributionnel dès 11 H avec ≥ 28 points Zar) · Zar ≥ 26',
       systeemstatus: 'Statut du système',
       standaardsjabloon: 'Modèle standard',
       gerberConventie: 'Convention Gerber 4♣',

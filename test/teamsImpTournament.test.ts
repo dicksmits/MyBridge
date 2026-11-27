@@ -57,7 +57,7 @@ describe('Opdracht 177 — Viertallen (IMP-Telling): Open vs Gesloten Kamer', ()
 
     const standing = berekenTeamsMatchStanding(tournament, {});
     expect(standing.isViertallen).toBe(true);
-    expect(standing.totalBoards).toBe(4);
+    expect(standing.totalBoards).toBe(6);
     expect(standing.playedBoardsCount).toBe(0);
     expect(standing.jouwTeamImps).toBe(0);
     expect(standing.tegenstanderImps).toBe(0);
@@ -66,8 +66,8 @@ describe('Opdracht 177 — Viertallen (IMP-Telling): Open vs Gesloten Kamer', ()
     expect(standing.origTegenstanderImps).toBe(0);
     expect(standing.origSaldoImps).toBe(0);
 
-    // Alle 4 borden zijn initieel ongespeeld en tonen geen gelekte kamerdata
-    expect(standing.boardComparisons).toHaveLength(4);
+    // Alle 6 borden zijn initieel ongespeeld en tonen geen gelekte kamerdata
+    expect(standing.boardComparisons).toHaveLength(6);
     const bord1 = standing.boardComparisons[0];
     expect(bord1.boardNumber).toBe(1);
     expect(bord1.isPlayedByUser).toBe(false);

@@ -1441,7 +1441,8 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   avarelli: 'NBB / Clubvariant (Avarelli 4SA sleminvite + azenvraag 3041 / 1430)',
   gerber: 'NBB Biedermeijer Blauw (Gerber 4♣ azenvraag en 5♣ herenvraag direct na 1SA/2SA)',
   'kwantitatief-4sa': 'NBB Biedermeijer Blauw (Kwantitatieve 4SA sleminvite na 1SA/2SA)',
-  'gemengde-cuebids': 'NBB Biedermeijer Rood (1e- en 2e-ronde controlebiedingen / cuebids op 4-niveau)',
+  'gemengde-cuebids':
+    'NBB Biedermeijer Rood (1e- en 2e-ronde controlebiedingen / cuebids op 4-niveau, 15+ HCP of distributioneel 13–14 HCP met ≥ 31 Zar-punten)',
   'lightner-doublet': 'Wedstrijdbridge (Lightner Doublet op slemcontract vraagt ongebruikelijke uitkomst)',
 };
 

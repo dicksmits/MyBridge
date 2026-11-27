@@ -3327,7 +3327,9 @@ export function ConventionManagerView({
               {t('biedsysteem.volledigWeergave.openingskracht')}
             </span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {systeem.basisParameters.minHcpVoorOpening ?? 12}+ HCP · Zar 26+
+              {t('biedsysteem.volledigWeergave.openingskrachtWaarde', {
+                minHcp: systeem.basisParameters.minHcpVoorOpening ?? 12,
+              })}
             </span>
           </div>
           <div className="bg-white dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/40">

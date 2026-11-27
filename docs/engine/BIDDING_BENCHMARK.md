@@ -26,7 +26,7 @@ Elk spel in de benchmark bevat:
 3. **Detectie van onbedoelde fallbacks:**
    - Elke biedstap registreert het gekozen `regelId`, `familieId` en `forcingStatus`.
    - Een `law-18a-pas-fallback` wordt gemarkeerd als **onbedoelde fallback** wanneer:
-     - een speler in de openingsfase met 12+ HCP geen openingsregel matcht;
+     - een speler in de openingsfase met 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten) geen openingsregel matcht;
      - partner een forcing bod (`forcing-1-ronde` of `manche-forcing`) of informatiedoublet (`X`) deed en de speler zonder tussenbod van RHO via `law-18a-pas-fallback` past;
      - een antwoorder met 6+ HCP op een 1-niveau kleuropening van partner zonder tussenbod via `law-18a-pas-fallback` past;
      - een nood-fallbackregel (bijv. `info-double-antwoord-fallback-*`) wordt geactiveerd.

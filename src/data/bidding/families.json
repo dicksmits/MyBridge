@@ -2,7 +2,11 @@
   {
     "id": "opening-1-vijfkaart-hoog",
     "naam": "5-Kaart Hoog Opening (1♥/1♠ = 5+)",
-    "beschrijving": "1♥/1♠ belooft 5+ kaart; 1♦/1♣ langste lage kleur (4♦-3♣ → 1♦, 3♦-4♣ → 1♣, 3-3 → 1♣)",
+    "beschrijving": {
+      "nl": "1♥/1♠ belooft 5+ kaart; 1♦/1♣ langste lage kleur (4♦-3♣ → 1♦, 3♦-4♣ → 1♣, 3-3 → 1♣). Openingskracht: 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten).",
+      "en": "1♥/1♠ promises 5+ cards; 1♦/1♣ longest minor (4♦-3♣ → 1♦, 3♦-4♣ → 1♣, 3-3 → 1♣). Opening strength: 12+ HCP (or distributional from 11 HCP with ≥ 28 Zar points).",
+      "fr": "1♥/1♠ promet 5+ cartes ; 1♦/1♣ mineure la plus longue (4♦-3♣ → 1♦, 3♦-4♣ → 1♣, 3-3 → 1♣). Force d'ouverture : 12+ H (ou distributionnel dès 11 H avec ≥ 28 points Zar)."
+    },
     "categorie": "openings",
     "exclusieveGroep": "opening-1-stijl",
     "standaardActief": false
@@ -10,7 +14,11 @@
   {
     "id": "opening-1-montreal-4432",
     "naam": "Montreal 1♣ (4432) & 1♦ = 4+ ♦",
-    "beschrijving": "5-kaart hoog; 1♣ opent voorbereidend met alle 4-4-3-2/4-3-3-3 en ♣-handen; 1♦ belooft echte 4+ ♦; 1♣–1♦ kunstmatig relais",
+    "beschrijving": {
+      "nl": "5-kaart hoog; 1♣ opent voorbereidend met alle 4-4-3-2/4-3-3-3 en ♣-handen; 1♦ belooft echte 4+ ♦; 1♣–1♦ kunstmatig relais. Openingskracht: 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten).",
+      "en": "5-card majors; 1♣ opens preparatory with all 4-4-3-2/4-3-3-3 and ♣ hands; 1♦ promises a real 4+ ♦ suit; 1♣–1♦ artificial relay. Opening strength: 12+ HCP (or distributional from 11 HCP with ≥ 28 Zar points).",
+      "fr": "Majeures 5es ; 1♣ préparatoire avec toute main 4-4-3-2/4-3-3-3 ou à ♣ ; 1♦ promet 4+ ♦ ; 1♣–1♦ relais artificiel. Force d'ouverture : 12+ H (ou distributionnel dès 11 H avec ≥ 28 points Zar)."
+    },
     "categorie": "openings",
     "exclusieveGroep": "opening-1-stijl",
     "standaardActief": false
@@ -18,7 +26,11 @@
   {
     "id": "opening-1-vierkaart-hoog",
     "naam": "4-Kaart Hoog Opening (1♥/1♠ = 4+)",
-    "beschrijving": "Klassieke 4-kaart hoog openingen (NBB Biedermeijer Groen & Acol) met natuurlijke 1-over-1 en 2-over-1 antwoorden",
+    "beschrijving": {
+      "nl": "Klassieke 4-kaart hoog openingen (NBB Biedermeijer Groen & Acol) met natuurlijke 1-over-1 en 2-over-1 antwoorden. Openingskracht: 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten).",
+      "en": "Classic 4-card major openings (NBB Biedermeijer Green & Acol) with natural 1-over-1 and 2-over-1 responses. Opening strength: 12+ HCP (or distributional from 11 HCP with ≥ 28 Zar points).",
+      "fr": "Ouvertures classiques en majeure 4e (NBB Biedermeijer Vert & Acol) avec réponses naturelles 1-sur-1 et 2-sur-1. Force d'ouverture : 12+ H (ou distributionnel dès 11 H avec ≥ 28 points Zar)."
+    },
     "categorie": "openings",
     "exclusieveGroep": "opening-1-stijl",
     "standaardActief": true
@@ -521,7 +533,11 @@
   {
     "id": "gemengde-cuebids",
     "naam": "Gemengde Controlebiedingen (Cuebids)",
-    "beschrijving": "4-niveau controlebiedingen (Aas, Heer, singleton of renonce) na vastgestelde troefkleur bij sleminteresse",
+    "beschrijving": {
+      "nl": "4-niveau controlebiedingen (Aas, Heer, singleton of renonce) na vastgestelde troefkleur bij sleminteresse: 15+ HCP (of distributioneel 13–14 HCP met ≥ 31 Zar-punten).",
+      "en": "4-level control cuebids (Ace, King, singleton or void) after an agreed trump fit with slam interest: 15+ HCP (or distributional 13–14 HCP with ≥ 31 Zar points).",
+      "fr": "Contrôles au palier de 4 (As, Roi, singleton ou chicane) après fit d'atout établi avec intérêt de chelem : 15+ H (ou distributionnel 13–14 H avec ≥ 31 points Zar)."
+    },
     "categorie": "slam",
     "standaardActief": true
   },

@@ -63,7 +63,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `opening-1-stijl`
 - **Wederzijds conflict met:** `opening-1-montreal-4432`, `opening-1-vierkaart-hoog`
-- **Beschrijving:** 1♥/1♠ belooft 5+ kaart; 1♦/1♣ langste lage kleur (4♦-3♣ → 1♦, 3♦-4♣ → 1♣, 3-3 → 1♣)
+- **Beschrijving:** 1♥/1♠ belooft 5+ kaart; 1♦/1♣ langste lage kleur (4♦-3♣ → 1♦, 3♦-4♣ → 1♣, 3-3 → 1♣). Openingskracht: 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten).
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -93,7 +93,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `opening-1-stijl`
 - **Wederzijds conflict met:** `opening-1-vijfkaart-hoog`, `opening-1-vierkaart-hoog`
-- **Beschrijving:** 5-kaart hoog; 1♣ opent voorbereidend met alle 4-4-3-2/4-3-3-3 en ♣-handen; 1♦ belooft echte 4+ ♦; 1♣–1♦ kunstmatig relais
+- **Beschrijving:** 5-kaart hoog; 1♣ opent voorbereidend met alle 4-4-3-2/4-3-3-3 en ♣-handen; 1♦ belooft echte 4+ ♦; 1♣–1♦ kunstmatig relais. Openingskracht: 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten).
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -144,7 +144,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Standaard actief in basisprofiel:** Ja
 - **Exclusieve groep:** `opening-1-stijl`
 - **Wederzijds conflict met:** `opening-1-vijfkaart-hoog`, `opening-1-montreal-4432`
-- **Beschrijving:** Klassieke 4-kaart hoog openingen (NBB Biedermeijer Groen & Acol) met natuurlijke 1-over-1 en 2-over-1 antwoorden
+- **Beschrijving:** Klassieke 4-kaart hoog openingen (NBB Biedermeijer Groen & Acol) met natuurlijke 1-over-1 en 2-over-1 antwoorden. Openingskracht: 12+ HCP (of distributioneel vanaf 11 HCP met ≥ 28 Zar-punten).
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -2024,12 +2024,12 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 
 #### `gemengde-cuebids` — Gemengde Controlebiedingen (Cuebids)
 
-- **NBB-herkomst / Kader:** NBB Biedermeijer Rood (1e- en 2e-ronde controlebiedingen / cuebids op 4-niveau)
+- **NBB-herkomst / Kader:** NBB Biedermeijer Rood (1e- en 2e-ronde controlebiedingen / cuebids op 4-niveau, 15+ HCP of distributioneel 13–14 HCP met ≥ 31 Zar-punten)
 - **Categorie:** Slem
 - **Standaard actief in basisprofiel:** Ja
 - **Exclusieve groep:** Geen (vrij combineerbaar)
 - **Wederzijds conflict met:** Geen
-- **Beschrijving:** 4-niveau controlebiedingen (Aas, Heer, singleton of renonce) na vastgestelde troefkleur bij sleminteresse
+- **Beschrijving:** 4-niveau controlebiedingen (Aas, Heer, singleton of renonce) na vastgestelde troefkleur bij sleminteresse: 15+ HCP (of distributioneel 13–14 HCP met ≥ 31 Zar-punten).
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
