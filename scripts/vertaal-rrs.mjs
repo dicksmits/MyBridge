@@ -29,11 +29,6 @@ loadEnvFile(path.resolve(process.cwd(), '.env'));
 loadEnvFile(path.resolve(import.meta.dirname, '../.env'));
 
 const API_KEY = process.env.GEMINI_API_KEY;
-if (!API_KEY) {
-  console.error('❌ GEMINI_API_KEY niet gevonden in .env of environment.');
-  process.exit(1);
-}
-
 const MODEL = process.env.GEMINI_TRANSLATE_MODEL || 'gemini-3.5-flash-lite';
 const DELAY_MS = Number(process.env.TRANSLATE_DELAY_MS || 450); // vriendelijk voor gratis tier
 
@@ -52,15 +47,20 @@ function preprocessFrenchComment(raw) {
   return text;
 }
 
-function finalizeRrsComment(text, lang = "nl") {
+function finalizeRrsComment(text, lang = 'nl') {
   if (!text) return '';
   const cleaned = text
     .replace(/\r?\n+/g, '^')
     .replace(/\^{2,}/g, '^')
     .replace(/^\^+|\^+$/g, '')
     .trim();
-  const normalized = lang === "en" ? cleaned.replace(/\b([1-7])SA\b/g, "$1NT") : cleaned;
+  const normalized = lang === 'en' ? cleaned.replace(/\b([1-7])SA\b/g, '$1NT') : cleaned;
   return normalized ? `${normalized}^^` : '';
+}
+
+function formatCleanedFrenchComment(rawFr) {
+  const prepared = preprocessFrenchComment(rawFr);
+  return finalizeRrsComment(prepared, 'fr');
 }
 
 // --- 3. Ko Vijn Jargon-instructie + Gemini aanroep ---
@@ -118,8 +118,11 @@ VERPLICHT NEDERLANDS BRIDGE-JARGON (Ko Vijn woordenlijst):
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function translateFrenchToNlAndEn(frenchRaw) {
+  if (!API_KEY) {
+    throw new Error('GEMINI_API_KEY niet gevonden in .env of environment.');
+  }
   const prepared = preprocessFrenchComment(frenchRaw);
-  if (!prepared) return { nl: '', en: '' };
+  if (!prepared) return { nl: '', en: '', fr: '' };
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     MODEL
@@ -178,8 +181,9 @@ async function translateFrenchToNlAndEn(frenchRaw) {
 
     const parsed = JSON.parse(rawJson);
     return {
-      nl: finalizeRrsComment(parsed.nl, "nl"),
-      en: finalizeRrsComment(parsed.en, "en"),
+      nl: finalizeRrsComment(parsed.nl, 'nl'),
+      en: finalizeRrsComment(parsed.en, 'en'),
+      fr: finalizeRrsComment(prepared, 'fr'),
     };
   }
 
@@ -187,7 +191,7 @@ async function translateFrenchToNlAndEn(frenchRaw) {
 }
 
 // --- 4. Verwerk één .rrs-bestand ---
-async function processRrsFile(filePath, { force = false } = {}) {
+async function processRrsFile(filePath, { force = false, fixFrOnly = false } = {}) {
   const rawContent = fs.readFileSync(filePath, 'utf8');
   const lines = rawContent.split(/\r?\n/);
 
@@ -198,10 +202,10 @@ async function processRrsFile(filePath, { force = false } = {}) {
     return;
   }
 
-  // Groepeer regels per [Board N]-blok zodat we veilig comment_NL en comment_EN kunnen invoegen/updaten
   const outputLines = [];
   let i = 0;
   let translatedCount = 0;
+  let fixedFrCount = 0;
   let skippedCount = 0;
 
   while (i < lines.length) {
@@ -238,33 +242,62 @@ async function processRrsFile(filePath, { force = false } = {}) {
     }
 
     const hasFrText = commentFr.replace(/\^/g, '').trim().length > 0;
+    const cleanedFr = hasFrText ? formatCleanedFrenchComment(commentFr) : commentFr;
+    const frChanged = frLineIdx !== -1 && cleanedFr !== commentFr;
+
+    // Alleen bestaande comment_FR opschonen zonder API-vertaling
+    if (fixFrOnly) {
+      if (frChanged) {
+        const updatedBlock = blockLines.map((bLine, idx) =>
+          idx === frLineIdx ? `comment_FR=${cleanedFr}` : bLine
+        );
+        outputLines.push(...updatedBlock);
+        fixedFrCount++;
+      } else {
+        skippedCount++;
+        outputLines.push(...blockLines);
+      }
+      continue;
+    }
+
     const alreadyDone =
       !force &&
       commentNl.replace(/\^/g, '').trim().length > 0 &&
       commentEn.replace(/\^/g, '').trim().length > 0;
 
     if (!hasFrText || alreadyDone) {
-      skippedCount++;
-      outputLines.push(...blockLines);
+      // Ook als NL/EN al klaar waren, werken we een nog niet opgeschoonde comment_FR direct bij
+      if (frChanged) {
+        const updatedBlock = blockLines.map((bLine, idx) =>
+          idx === frLineIdx ? `comment_FR=${cleanedFr}` : bLine
+        );
+        outputLines.push(...updatedBlock);
+        fixedFrCount++;
+      } else {
+        skippedCount++;
+        outputLines.push(...blockLines);
+      }
       continue;
     }
 
     const boardHeader = blockLines[0].trim();
     process.stdout.write(`  🔄 ${path.basename(filePath)} ${boardHeader}... `);
-    const { nl, en } = await translateFrenchToNlAndEn(commentFr);
+    const { nl, en, fr } = await translateFrenchToNlAndEn(commentFr);
     console.log('✓');
 
-    // Filter oude comment_NL / comment_EN uit het blok en zet ze netjes direct onder comment_FR
+    // Update comment_FR en plaats comment_NL / comment_EN direct daaronder; laat gewone comment= ongemoeid
     const updatedBlock = [];
     let inserted = false;
     for (let idx = 0; idx < blockLines.length; idx++) {
       const bLine = blockLines[idx];
       if (/^comment_(NL|EN)=/i.test(bLine)) continue;
-      updatedBlock.push(bLine);
       if (idx === frLineIdx) {
+        updatedBlock.push(`comment_FR=${fr}`);
         updatedBlock.push(`comment_NL=${nl}`);
         updatedBlock.push(`comment_EN=${en}`);
         inserted = true;
+      } else {
+        updatedBlock.push(bLine);
       }
     }
     if (!inserted && frLineIdx === -1) {
@@ -280,19 +313,32 @@ async function processRrsFile(filePath, { force = false } = {}) {
     await sleep(DELAY_MS);
   }
 
-  if (translatedCount > 0) {
+  if (translatedCount > 0 || fixedFrCount > 0) {
     fs.writeFileSync(filePath, outputLines.join('\r\n'), 'utf8');
   }
-  console.log(
-    `✅ ${path.basename(filePath)}: ${translatedCount} borden vertaald, ${skippedCount} overgeslagen.`
-  );
+
+  if (fixFrOnly) {
+    console.log(
+      `🧹 ${path.basename(filePath)}: ${fixedFrCount}x comment_FR opgeschoond, ${skippedCount} ongewijzigd.`
+    );
+  } else {
+    console.log(
+      `✅ ${path.basename(filePath)}: ${translatedCount} borden vertaald, ${fixedFrCount}x comment_FR opgeschoond, ${skippedCount} overgeslagen.`
+    );
+  }
 }
 
 // --- 5. CLI-aanroep ---
 async function main() {
   const args = process.argv.slice(2);
   const force = args.includes('--force');
+  const fixFrOnly = args.includes('--fix-fr');
   const targets = args.filter((a) => !a.startsWith('--'));
+
+  if (!fixFrOnly && !API_KEY) {
+    console.error('❌ GEMINI_API_KEY niet gevonden in .env of environment.');
+    process.exit(1);
+  }
 
   let files = [];
   if (targets.length === 0) {
@@ -322,13 +368,18 @@ async function main() {
   }
 
   if (files.length === 0) {
-    console.log('Geen .rrs-bestanden gevonden om te vertalen.');
+    console.log('Geen .rrs-bestanden gevonden.');
     return;
   }
 
-  console.log(`🚀 Start vertaling van ${files.length} bestand(en) met model ${MODEL}...`);
+  if (fixFrOnly) {
+    console.log(`🧹 Opschonen van comment_FR in ${files.length} bestand(en)...`);
+  } else {
+    console.log(`🚀 Start vertaling van ${files.length} bestand(en) met model ${MODEL}...`);
+  }
+
   for (const file of files) {
-    await processRrsFile(file, { force });
+    await processRrsFile(file, { force, fixFrOnly });
   }
   console.log('🎉 Klaar!');
 }

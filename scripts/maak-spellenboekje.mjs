@@ -70,7 +70,7 @@ const I18N = {
     bidding: 'Biedverloop',
     comment: 'Commentaar',
     freqTitle: 'Veldresultaten',
-    freqCols: ['Sc.', 'Score NZ', 'Score OW', 'Perc NZ', 'D-imp NZ', 'P-imp NZ'],
+    freqCols: ['Fr.', 'NZ', 'OW', '%', 'D-imp', 'P-imp'],
     pairs: 'paren',
     boards: 'spellen',
     printBtn: 'Afdrukken / Opslaan als PDF',
@@ -92,7 +92,7 @@ const I18N = {
     bidding: 'Bidding',
     comment: 'Commentary',
     freqTitle: 'Frequencies',
-    freqCols: ['Fr.', 'Score NS', 'Score EW', 'Perc NS', 'D-imp NS', 'P-imp NS'],
+    freqCols: ['Fr.', 'NS', 'EW', '%', 'D-imp', 'P-imp'],
     pairs: 'pairs',
     boards: 'boards',
     printBtn: 'Print / Save as PDF',
@@ -114,7 +114,7 @@ const I18N = {
     bidding: 'Enchères',
     comment: 'Commentaire',
     freqTitle: 'Fréquences',
-    freqCols: ['Fr.', 'Score NS', 'Score EO', 'Perc NS', 'D-imp NS', 'P-imp NS'],
+    freqCols: ['Fr.', 'NS', 'EO', '%', 'D-imp', 'P-imp'],
     pairs: 'paires',
     boards: 'donnes',
     printBtn: 'Imprimer / Enregistrer en PDF',
@@ -468,6 +468,42 @@ function renderBiddingTable(dealer, bids) {
   `;
 }
 
+function calcDealHcp(dealStr) {
+  const hcp = { N: 0, E: 0, S: 0, W: 0 };
+  const clean = (dealStr || "").trim();
+  if (!clean) return hcp;
+  const colonIdx = clean.indexOf(":");
+  const startSeat = colonIdx !== -1 ? clean.slice(0, colonIdx).trim().toUpperCase() : "N";
+  const handsPart = colonIdx !== -1 ? clean.slice(colonIdx + 1).trim() : clean;
+  const parts = handsPart.split(/\s+/);
+  const order = ["N", "E", "S", "W"];
+  const startIdx = Math.max(0, order.indexOf(startSeat));
+  const pts = { A: 4, K: 3, Q: 2, J: 1 };
+
+  for (let i = 0; i < 4 && i < parts.length; i++) {
+    const seat = order[(startIdx + i) % 4];
+    let sum = 0;
+    for (const ch of parts[i].toUpperCase()) {
+      if (pts[ch]) sum += pts[ch];
+    }
+    hcp[seat] = sum;
+  }
+  return hcp;
+}
+
+function renderHcpCompass(hcp) {
+  return `
+    <div class="hcp-compass" title="HCP">
+      <div class="hc-top">${hcp.N}</div>
+      <div class="hc-mid">
+        <span>${hcp.W}</span>
+        <span>${hcp.E}</span>
+      </div>
+      <div class="hc-bot">${hcp.S}</div>
+    </div>
+  `;
+}
+
 function renderCompass(dealer, vul) {
   const nsVul = vul === 'NS' || vul === 'All' ? 'vul' : 'nvul';
   const ewVul = vul === 'EW' || vul === 'All' ? 'vul' : 'nvul';
@@ -496,31 +532,49 @@ function renderHandBlock(suits, extraClass = '') {
   `;
 }
 
-function renderBoardCard(board, headerLine) {
-  const hands = parseDealString(board.deal);
-  const dealerLabel = T.compass[board.dealer] || board.dealer;
-  const vulLabel = T.vul[board.vul] || '--';
-  const contractHtml = formatContract(board.contract, board.declarer);
-  const leadHtml = formatLead(board.lead);
-  const resStr = formatResult(board.contract, board.nrTricks);
-
-  const freqRows = board.freqs
+function renderFreqRows(rows) {
+  return rows
     .map(
       (f) => `
       <tr>
         <td>${escHtml(f.sc)}</td>
         <td>${escHtml(f.scoreNS)}</td>
         <td>${escHtml(f.scoreEW)}</td>
-        <td>${escHtml(String(f.pctNS).replace('.', ','))}</td>
+        <td>${escHtml(String(f.pctNS).replace(".", ","))}</td>
         <td>${escHtml(f.dimpNS)}</td>
         <td>${escHtml(f.pimpNS)}</td>
       </tr>`
     )
-    .join('');
+    .join("");
+}
+
+function renderFreqTable(rows, extraClass = "") {
+  if (!rows || rows.length === 0) return "";
+  const thead = `<thead><tr>${T.freqCols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
+  return `
+    <table class="freq-table ${extraClass}">
+      ${thead}
+      <tbody>${renderFreqRows(rows)}</tbody>
+    </table>
+  `;
+}
+
+function renderBoardCard(board) {
+  const hands = parseDealString(board.deal);
+  const hcp = calcDealHcp(board.deal);
+  const dealerLabel = T.compass[board.dealer] || board.dealer;
+  const vulLabel = T.vul[board.vul] || "--";
+  const contractHtml = formatContract(board.contract, board.declarer);
+  const leadHtml = formatLead(board.lead);
+  const resStr = formatResult(board.contract, board.nrTricks);
+
+  const MAX_RIGHT_ROWS = 18;
+  const rightFreqs = board.freqs.slice(0, MAX_RIGHT_ROWS);
+  const overflowFreqs = board.freqs.slice(MAX_RIGHT_ROWS);
+  const rightDensity = rightFreqs.length > 14 ? "compact" : "";
 
   return `
     <section class="board-box">
-      <div class="tour-line">${escHtml(headerLine)}</div>
       <div class="top-grid">
         <div class="board-badge">
           <span class="b-num">${board.number}</span>
@@ -535,16 +589,16 @@ function renderBoardCard(board, headerLine) {
           <div class="cell-c">${renderCompass(board.dealer, board.vul)}</div>
           <div class="cell-e">${renderHandBlock(hands.E)}</div>
 
-          <div class="cell-empty"></div>
+          <div class="cell-hcp">${renderHcpCompass(hcp)}</div>
           <div class="cell-s">${renderHandBlock(hands.S)}</div>
           <div class="cell-empty"></div>
         </div>
         <div class="meta-box">
-          ${contractHtml ? `<div class="m-contract">${contractHtml}</div>` : ''}
-          ${leadHtml ? `<div>${T.lead} ${leadHtml}</div>` : ''}
-          ${resStr ? `<div class="m-res">${T.result}: ${escHtml(resStr)}</div>` : ''}
-          ${board.parNS !== '' ? `<div>${T.par}: ${escHtml(board.parNS)}</div>` : ''}
-          ${board.datNS !== '' ? `<div>${T.dat}: ${escHtml(board.datNS)}</div>` : ''}
+          ${contractHtml ? `<div class="m-contract">${contractHtml}</div>` : ""}
+          ${leadHtml ? `<div>${T.lead} ${leadHtml}</div>` : ""}
+          ${resStr ? `<div class="m-res">${T.result}: ${escHtml(resStr)}</div>` : ""}
+          ${board.parNS !== "" ? `<div>${T.par}: ${escHtml(board.parNS)}</div>` : ""}
+          ${board.datNS !== "" ? `<div>${T.dat}: ${escHtml(board.datNS)}</div>` : ""}
         </div>
       </div>
 
@@ -560,18 +614,22 @@ function renderBoardCard(board, headerLine) {
                    <div class="sec-title">${T.comment}</div>
                    <div class="comment-text">${formatCommentHtml(board.comment)}</div>
                  </div>`
-              : ''
+              : ""
+          }
+          ${
+            overflowFreqs.length > 0
+              ? `<div class="freq-overflow">
+                   ${renderFreqTable(overflowFreqs, "compact")}
+                 </div>`
+              : ""
           }
         </div>
         <div class="col-freq">
           ${
-            board.freqs.length > 0
+            rightFreqs.length > 0
               ? `<div class="sec-title">${T.freqTitle}</div>
-                 <table class="freq-table">
-                   <thead><tr>${T.freqCols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
-                   <tbody>${freqRows}</tbody>
-                 </table>`
-              : ''
+                 ${renderFreqTable(rightFreqs, rightDensity)}`
+              : ""
           }
         </div>
       </div>
@@ -580,11 +638,24 @@ function renderBoardCard(board, headerLine) {
 }
 
 function buildHtml(parsed) {
+  const totalPages = Math.ceil(parsed.boards.length / 2);
   const pages = [];
   for (let i = 0; i < parsed.boards.length; i += 2) {
-    const b1 = renderBoardCard(parsed.boards[i], parsed.headerLine);
-    const b2 = parsed.boards[i + 1] ? renderBoardCard(parsed.boards[i + 1], parsed.headerLine) : '';
-    pages.push(`<div class="page">${b1}${b2}</div>`);
+    const pageNum = Math.floor(i / 2) + 1;
+    const b1 = renderBoardCard(parsed.boards[i]);
+    const b2 = parsed.boards[i + 1] ? renderBoardCard(parsed.boards[i + 1]) : "";
+    pages.push(`
+      <div class="page">
+        <header class="page-header">
+          <span>${escHtml(parsed.headerLine)}</span>
+          <span>${pageNum} / ${totalPages}</span>
+        </header>
+        <div class="boards-stack">
+          ${b1}
+          ${b2}
+        </div>
+      </div>
+    `);
   }
 
   return `<!DOCTYPE html>
@@ -593,7 +664,7 @@ function buildHtml(parsed) {
   <meta charset="UTF-8" />
   <title>${escHtml(parsed.headerLine)}</title>
   <style>
-    @page { size: A4 portrait; margin: 8mm; }
+    @page { size: A4 portrait; margin: 7mm; }
     * { box-sizing: border-box; }
     body {
       font-family: Arial, Helvetica, sans-serif;
@@ -625,29 +696,45 @@ function buildHtml(parsed) {
     }
     .page {
       width: 210mm;
-      min-height: 297mm;
+      height: 297mm;
       margin: 10px auto;
       background: #fff;
-      padding: 7mm 8mm;
+      padding: 6mm 7mm;
       box-shadow: 0 2px 8px rgba(0,0,0,0.15);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       page-break-after: always;
     }
     .page:last-child { page-break-after: auto; }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.5pt;
+      color: #4b5563;
+      padding-bottom: 1.5mm;
+      margin-bottom: 1.5mm;
+      border-bottom: 1px solid #9ca3af;
+      flex-shrink: 0;
+    }
+    .boards-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
     .board-box {
-      height: 138mm;
+      height: 138.5mm;
       border-top: 1.5px solid #6b7280;
       padding-top: 2.5mm;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-    .tour-line {
-      font-size: 7.5pt;
-      color: #4b5563;
-      margin-bottom: 1.5mm;
+    .board-box:first-child {
+      border-top: none;
+      padding-top: 1mm;
     }
     .top-grid {
       display: grid;
@@ -657,14 +744,13 @@ function buildHtml(parsed) {
       padding-bottom: 2.5mm;
       border-bottom: 1px solid #cbd5e1;
       margin-bottom: 2.5mm;
+      flex-shrink: 0;
     }
     .board-badge {
       font-size: 11pt;
       font-weight: bold;
     }
     .b-num { font-size: 13pt; margin-right: 4px; }
-
-    /* Strak 3x3 grid voor kaarsrechte uitlijning van de 4 handen + windroos */
     .diagram-grid {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -689,7 +775,6 @@ function buildHtml(parsed) {
     .suit.h { color: #dc2626; }
     .suit.d { color: #ea580c; }
     .suit.c { color: #15803d; }
-
     .compass {
       width: 15mm;
       height: 15mm;
@@ -707,7 +792,24 @@ function buildHtml(parsed) {
     .vul { color: #dc2626; }
     .nvul { color: #15803d; }
     .dealer { text-decoration: underline; }
-
+    .cell-hcp { justify-self: end; align-self: end; padding-right: 1.5mm; }
+    .hcp-compass {
+      width: 11.5mm;
+      height: 11.5mm;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 6.5pt;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1;
+      padding: 1px;
+    }
+    .hc-mid { width: 100%; display: flex; justify-content: space-between; padding: 0 1.5px; }
     .meta-box {
       font-size: 8.5pt;
       line-height: 1.35;
@@ -715,24 +817,26 @@ function buildHtml(parsed) {
     }
     .m-contract { font-weight: bold; font-size: 9.5pt; }
     .m-res { margin-top: 2px; }
-
-    /* Onderste sectie met duidelijke scheidingslijnen */
     .bottom-grid {
       display: grid;
       grid-template-columns: 1fr 70mm;
       gap: 0;
       flex: 1;
+      min-height: 0;
       overflow: hidden;
     }
     .col-left {
-      padding-right: 4mm;
+      padding-right: 3.5mm;
       border-right: 1px solid #cbd5e1;
       display: flex;
       flex-direction: column;
+      min-height: 0;
       overflow: hidden;
     }
     .col-freq {
-      padding-left: 4mm;
+      padding-left: 3.5mm;
+      padding-right: 0.5mm;
+      min-height: 0;
       overflow: hidden;
     }
     .sec-title {
@@ -745,9 +849,10 @@ function buildHtml(parsed) {
     }
     .bidding-section {
       margin-bottom: 2.5mm;
+      flex-shrink: 0;
     }
     .bid-table {
-      width: 60mm;
+      width: 58mm;
       border-collapse: collapse;
       font-size: 8.2pt;
       border: 1px solid #cbd5e1;
@@ -768,41 +873,67 @@ function buildHtml(parsed) {
     }
     .comment-section {
       border-top: 1px solid #cbd5e1;
-      padding-top: 2mm;
-      flex: 1;
-      overflow: hidden;
+      padding-top: 1.8mm;
+      flex-shrink: 0;
+    }
+    .freq-overflow {
+      margin-top: 2.5mm;
+      width: 72mm;
+      flex-shrink: 0;
     }
     .comment-text {
-      font-size: 7.9pt;
-      line-height: 1.28;
+      font-size: 7.8pt;
+      line-height: 1.26;
       text-align: justify;
     }
     .freq-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 7.1pt;
-      border: 1px solid #cbd5e1;
+      font-size: 6.9pt;
+      border: 1px solid #94a3b8;
     }
     .freq-table th {
       background: #f1f5f9;
+      border: 1px solid #cbd5e1;
       border-bottom: 1px solid #94a3b8;
-      border-right: 1px solid #e2e8f0;
-      padding: 1.5px 2px;
+      padding: 1.4px 3px;
       text-align: right;
     }
     .freq-table td {
-      padding: 0.9px 2px;
+      padding: 0.8px 3px;
       text-align: right;
-      border-bottom: 1px solid #e2e8f0;
-      border-right: 1px solid #f1f5f9;
+      border: 1px solid #e2e8f0;
     }
     .freq-table tbody tr:nth-child(even) {
       background: #f8fafc;
     }
+    .freq-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2mm;
+      align-items: start;
+    }
+    .freq-table.compact {
+      font-size: 6.3pt;
+    }
+    .freq-table.compact th,
+    .freq-table.compact td {
+      padding: 0.8px 1.2px;
+      white-space: nowrap;
+    }
     @media print {
       body { background: #fff; }
       .toolbar { display: none; }
-      .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        width: 100%;
+        height: 283mm;
+        padding: 0;
+      }
+      .board-box {
+        height: 136mm;
+      }
     }
   </style>
 </head>
@@ -811,7 +942,7 @@ function buildHtml(parsed) {
     <span><strong>MyBridge Spellenboekje</strong> — ${escHtml(parsed.headerLine)}</span>
     <button onclick="window.print()">🖨️ ${escHtml(T.printBtn)}</button>
   </div>
-  ${pages.join('\n')}
+  ${pages.join("\n")}
 </body>
 </html>`;
 }
