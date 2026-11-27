@@ -210,6 +210,19 @@ export function evaluerenHand(
   };
 }
 
+/**
+ * Berekent effectieve HCP door Zar-punten mee te wegen voor ongebalanceerde handen
+ * met minstens 8 HCP (26 Zar = 12 HCP, elke +2 Zar = +1 virtuele HCP).
+ * Evenwichtige handen (SA-bereiken) en handen onder 8 HCP behouden strikt hun zuivere HCP.
+ */
+export function berekenEffectieveHcp(beoord: HandBeoordeling): number {
+  if (beoord.evenwichtig || beoord.hcp < 11 || beoord.zarPunten < 28) {
+    return beoord.hcp;
+  }
+  const zarEquivalentHcp = 12 + Math.floor((beoord.zarPunten - 28) / 2);
+  return Math.max(beoord.hcp, zarEquivalentHcp);
+}
+
 const ALLE_KLEUREN: readonly Kleur[] = [
   Kleur.Schoppen,
   Kleur.Harten,

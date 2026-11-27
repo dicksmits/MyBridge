@@ -17,14 +17,46 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(1SA|2SA|1SA(-PAS)?-2C(-PAS)?-(2R|2D))(-PAS)?-4SA(-PAS)?$",
       "anyOf": [
-        { "hcp": { "min": 17, "max": 37 } },
         {
-          "hcp": { "min": 16, "max": 16 },
+          "hcp": {
+            "min": 17,
+            "max": 37
+          }
+        },
+        {
+          "hcp": {
+            "min": 16,
+            "max": 16
+          },
           "anyOf": [
-            { "kleurLengte": { "schoppen": { "min": 5 } } },
-            { "kleurLengte": { "harten": { "min": 5 } } },
-            { "kleurLengte": { "ruiten": { "min": 5 } } },
-            { "kleurLengte": { "klaveren": { "min": 5 } } }
+            {
+              "kleurLengte": {
+                "schoppen": {
+                  "min": 5
+                }
+              }
+            },
+            {
+              "kleurLengte": {
+                "harten": {
+                  "min": 5
+                }
+              }
+            },
+            {
+              "kleurLengte": {
+                "ruiten": {
+                  "min": 5
+                }
+              }
+            },
+            {
+              "kleurLengte": {
+                "klaveren": {
+                  "min": 5
+                }
+              }
+            }
           ]
         }
       ]
@@ -57,18 +89,70 @@
   },
   {
     "id": "cuebid-4c-na-major-fit",
-    "naam": "Gemengd Controlebod 4♣",
-    "beschrijving": "Gemengd controlebod (cuebid) in ♣: toont 1e/2e controle bij sleminteresse (15+ HCP)",
+    "naam": {
+      "nl": "Gemengd Controlebod 4♣",
+      "en": "Mixed Cuebid 4♣",
+      "fr": "Contrôle mixte 4♣"
+    },
+    "beschrijving": {
+      "nl": "Gemengd controlebod (cuebid) in ♣: toont 1e/2e controle bij sleminteresse (15+ HCP of 13+ HCP met 31+ Zar-punten)",
+      "en": "Mixed cuebid in ♣: shows 1st/2nd round control with slam interest (15+ HCP or 13+ HCP with 31+ Zar points)",
+      "fr": "Contrôle mixte à ♣ : montre un contrôle de 1er/2e tour avec intérêt de chelem (15+ H ou 13+ H avec 31+ points Zar)"
+    },
     "familieId": "gemengde-cuebids",
     "biedFase": "slem",
     "prioriteit": 92,
     "condities": {
-      "hcp": { "min": 15, "max": 37 },
       "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$",
-      "anyOf": [
-        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
-        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
-        { "kleurLengte": { "klaveren": { "max": 1 } } }
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "hcp": {
+                "min": 15,
+                "max": 37
+              }
+            },
+            {
+              "hcp": {
+                "min": 13,
+                "max": 37
+              },
+              "zarPunten": {
+                "min": 31
+              }
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "honourKwaliteit": {
+                "klaveren": {
+                  "vereistePlaatjes": [
+                    "A"
+                  ]
+                }
+              }
+            },
+            {
+              "honourKwaliteit": {
+                "klaveren": {
+                  "vereistePlaatjes": [
+                    "K"
+                  ]
+                }
+              }
+            },
+            {
+              "kleurLengte": {
+                "klaveren": {
+                  "max": 1
+                }
+              }
+            }
+          ]
+        }
       ]
     },
     "bod": "4C",
@@ -78,18 +162,70 @@
   },
   {
     "id": "cuebid-4d-na-major-fit",
-    "naam": "Gemengd Controlebod 4♦",
-    "beschrijving": "Gemengd controlebod (cuebid) in ♦: toont 1e/2e controle bij sleminteresse (15+ HCP)",
+    "naam": {
+      "nl": "Gemengd Controlebod 4♦",
+      "en": "Mixed Cuebid 4♦",
+      "fr": "Contrôle mixte 4♦"
+    },
+    "beschrijving": {
+      "nl": "Gemengd controlebod (cuebid) in ♦: toont 1e/2e controle bij sleminteresse (15+ HCP of 13+ HCP met 31+ Zar-punten)",
+      "en": "Mixed cuebid in ♦: shows 1st/2nd round control with slam interest (15+ HCP or 13+ HCP with 31+ Zar points)",
+      "fr": "Contrôle mixte à ♦ : montre un contrôle de 1er/2e tour avec intérêt de chelem (15+ H ou 13+ H avec 31+ points Zar)"
+    },
     "familieId": "gemengde-cuebids",
     "biedFase": "slem",
     "prioriteit": 91,
     "condities": {
-      "hcp": { "min": 15, "max": 37 },
       "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$",
-      "anyOf": [
-        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
-        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
-        { "kleurLengte": { "ruiten": { "max": 1 } } }
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "hcp": {
+                "min": 15,
+                "max": 37
+              }
+            },
+            {
+              "hcp": {
+                "min": 13,
+                "max": 37
+              },
+              "zarPunten": {
+                "min": 31
+              }
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "honourKwaliteit": {
+                "ruiten": {
+                  "vereistePlaatjes": [
+                    "A"
+                  ]
+                }
+              }
+            },
+            {
+              "honourKwaliteit": {
+                "ruiten": {
+                  "vereistePlaatjes": [
+                    "K"
+                  ]
+                }
+              }
+            },
+            {
+              "kleurLengte": {
+                "ruiten": {
+                  "max": 1
+                }
+              }
+            }
+          ]
+        }
       ]
     },
     "bod": "4D",
@@ -99,18 +235,70 @@
   },
   {
     "id": "cuebid-4h-na-schoppen-fit",
-    "naam": "Gemengd Controlebod 4♥",
-    "beschrijving": "Gemengd controlebod (cuebid) in ♥ na 1♠ - 3♠: toont 1e/2e controle bij sleminteresse (15+ HCP)",
+    "naam": {
+      "nl": "Gemengd Controlebod 4♥",
+      "en": "Mixed Cuebid 4♥",
+      "fr": "Contrôle mixte 4♥"
+    },
+    "beschrijving": {
+      "nl": "Gemengd controlebod (cuebid) in ♥ na 1♠ - 3♠: toont 1e/2e controle bij sleminteresse (15+ HCP of 13+ HCP met 31+ Zar-punten)",
+      "en": "Mixed cuebid in ♥ after 1♠ - 3♠: shows 1st/2nd round control with slam interest (15+ HCP or 13+ HCP with 31+ Zar points)",
+      "fr": "Contrôle mixte à ♥ après 1♠ - 3♠ : montre un contrôle de 1er/2e tour avec intérêt de chelem (15+ H ou 13+ H avec 31+ points Zar)"
+    },
     "familieId": "gemengde-cuebids",
     "biedFase": "slem",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 15, "max": 37 },
       "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$",
-      "anyOf": [
-        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
-        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
-        { "kleurLengte": { "harten": { "max": 1 } } }
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "hcp": {
+                "min": 15,
+                "max": 37
+              }
+            },
+            {
+              "hcp": {
+                "min": 13,
+                "max": 37
+              },
+              "zarPunten": {
+                "min": 31
+              }
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "honourKwaliteit": {
+                "harten": {
+                  "vereistePlaatjes": [
+                    "A"
+                  ]
+                }
+              }
+            },
+            {
+              "honourKwaliteit": {
+                "harten": {
+                  "vereistePlaatjes": [
+                    "K"
+                  ]
+                }
+              }
+            },
+            {
+              "kleurLengte": {
+                "harten": {
+                  "max": 1
+                }
+              }
+            }
+          ]
+        }
       ]
     },
     "bod": "4H",
@@ -126,8 +314,15 @@
     "biedFase": "slem",
     "prioriteit": 89,
     "condities": {
-      "hcp": { "min": 16, "max": 20 },
-      "verdeling": ["4333", "4432", "5332"],
+      "hcp": {
+        "min": 16,
+        "max": 20
+      },
+      "verdeling": [
+        "4333",
+        "4432",
+        "5332"
+      ],
       "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?$"
     },
     "bod": "4SA",

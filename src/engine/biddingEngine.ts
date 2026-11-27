@@ -1438,13 +1438,29 @@ function bepaalPartnerForcingStatus(
       openerRol === 'eigen' ||
       (openerRol === 'onbekend' && (verloop.length - eersteBodIdx) % 2 === 0);
 
-    // 3a. Sterke 2♣-opening door ons paar: manche-forcing zolang geen manche is bereikt
+    // 3a. Sterke 2♣-opening of eerder manche-forcing bod door ons paar:
+    // blijft manche-forcing zolang nog geen manche (3SA / 4♥ / 4♠ / 5♣ / 5♦) is bereikt
+    const heeftEerderMancheForcing = verloop.some((b, idx) => {
+      if (b.type !== BodType.Bod) return false;
+      const rol = bepaalBiederRol(verloop, idx, context.speler);
+      const vanOnsPaar =
+        rol === 'partner' ||
+        rol === 'eigen' ||
+        (rol === 'onbekend' && (verloop.length - idx) % 2 === 0);
+      if (!vanOnsPaar) return false;
+      const rId = b.analyse?.herkomst?.regelId;
+      if (!rId) return false;
+      const r = alleRegels.find((reg) => reg.id === rId);
+      return r?.forcingStatus === 'manche-forcing';
+    });
+
     if (
-      onsPaarOpende &&
-      eersteBod?.type === BodType.Bod &&
-      eersteBod.niveau === 2 &&
-      eersteBod.kleur === BiedKleur.Klaveren &&
-      !isMancheOfHoger
+      !isMancheOfHoger &&
+      (heeftEerderMancheForcing ||
+        (onsPaarOpende &&
+          eersteBod?.type === BodType.Bod &&
+          eersteBod.niveau === 2 &&
+          eersteBod.kleur === BiedKleur.Klaveren))
     ) {
       return 'manche-forcing';
     }

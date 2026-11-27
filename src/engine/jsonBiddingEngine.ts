@@ -17,6 +17,8 @@ import type { BiedContext, Bieding, Speler } from '../types/bidding';
 import { Kleur, Rang, type Hand } from '../types/cards';
 import {
   evaluerenHand,
+  berekenEffectieveHcp,
+  berekenGorenFitPunten,
   berekenKleurlengtes,
   berekenHcp,
   berekenSpeelslagen,
@@ -868,17 +870,42 @@ export function evalueerConditieMetReden(
   const h = hand ?? [];
   const beoord = beoordeling ?? evaluerenHand(h);
 
-  // 1. HCP evaluatie
+  // 1. HCP evaluatie (met Zar-weging bij opening >= 11 HCP & Zar >= 28 + fit-kortheid na vastgestelde troef)
   if (conditie.hcp) {
-    const hcp = beoord.hcp;
+    const ruweHcp = beoord.hcp;
+    const isZwakkeCap =
+      conditie.hcp.max !== undefined &&
+      conditie.hcp.max <= 10 &&
+      (conditie.hcp.min === undefined || conditie.hcp.min <= 6);
+    const isOpeningsFase = context.biedverloop.every(
+      (b: any) => String((b.bod ?? b).type).toUpperCase().startsWith('PAS')
+    );
+    const isSaSequentie = context.biedverloop.some((b: any) => {
+      const bod = b.bod ?? b;
+      const kl = String(bod.kleur ?? '');
+      return (kl === 'SansAtout' || kl === 'SA' || kl === 'notrump') && (bod.niveau === 1 || bod.niveau === 2);
+    });
+    const troef = !isOpeningsFase && !isSaSequentie ? bepaalVastgesteldeTroef(context) : null;
+    const heeftTroefSteun = troef !== null && (beoord.kleurlengtes?.[troef] ?? 0) >= 4 && beoord.zarPunten >= 29;
+
+    let effectieveHcp = ruweHcp;
+    if (!conditie.zarPunten && !isZwakkeCap) {
+      if (isOpeningsFase) {
+        effectieveHcp = berekenEffectieveHcp(beoord);
+      } else if (heeftTroefSteun && troef && ruweHcp >= 10 && (conditie.hcp.min ?? 0) >= 10 && (conditie.hcp.min ?? 0) <= 13) {
+        const fitBonus = Math.min(2, berekenGorenFitPunten(h, troef));
+        effectieveHcp = ruweHcp + fitBonus;
+      }
+    }
+
     if (
-      (conditie.hcp.min !== undefined && hcp < conditie.hcp.min) ||
-      (conditie.hcp.max !== undefined && hcp > conditie.hcp.max)
+      (conditie.hcp.min !== undefined && effectieveHcp < conditie.hcp.min) ||
+      (conditie.hcp.max !== undefined && ruweHcp > conditie.hcp.max)
     ) {
       return {
         matched: false,
         failedCheck: 'hcp',
-        rejectionReason: `HCP ${hcp} buiten bereik ${formatBereikTekst(conditie.hcp)}`,
+        rejectionReason: `HCP ${ruweHcp} (eff. ${effectieveHcp}) buiten bereik ${formatBereikTekst(conditie.hcp)}`,
       };
     }
   }

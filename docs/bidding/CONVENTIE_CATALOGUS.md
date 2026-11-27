@@ -2033,9 +2033,9 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
-| `cuebid-4c-na-major-fit` | **4♣** | Gemengd Controlebod 4♣ | 15–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
-| `cuebid-4d-na-major-fit` | **4♦** | Gemengd Controlebod 4♦ | 15–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
-| `cuebid-4h-na-schoppen-fit` | **4♥** | Gemengd Controlebod 4♥ | 15–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cuebid-4c-na-major-fit` | **4♣** | Gemengd Controlebod 4♣ | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cuebid-4d-na-major-fit` | **4♦** | Gemengd Controlebod 4♦ | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cuebid-4h-na-schoppen-fit` | **4♥** | Gemengd Controlebod 4♥ | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 
 #### `lightner-doublet` — Lightner Doublet (Slem-uitkomstdoublet)
 
