@@ -115,14 +115,23 @@
   },
   {
     "id": "rebid-opener-sprongsteun-3d-na-1c",
-    "naam": "Opener sprongverhoging 3♦ na 1♣ – 1♦",
-    "beschrijving": "Opener verhoogt antwoorders 1♦ naar 3♦ met 16-18 HCP en 4+ kaart ruitensteun (inviterend)",
+    "naam": {
+      "nl": "Opener sprongverhoging 3♦ na 1♣ – 1♦",
+      "en": "Opener Jump Raise 3♦ after 1♣ – 1♦",
+      "fr": "Soutien à saut 3♦ de l'ouvreur après 1♣ – 1♦"
+    },
+    "beschrijving": {
+      "nl": "Opener verhoogt antwoorders 1♦ naar 3♦ met 16-18 HCP en 4+ kaart ruitensteun (inviterend, niet 4-3-3-3)",
+      "en": "Opener jump-raises responder's 1♦ to 3♦ with 16-18 HCP and 4+ card diamond support (invitational, not 4-3-3-3)",
+      "fr": "L'ouvreur soutient 1♦ à 3♦ avec 16-18 H et 4+ cartes à carreau (invitant, pas 4-3-3-3)"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
-    "prioriteit": 90,
+    "prioriteit": 87,
     "condities": {
       "hcp": { "min": 16, "max": 18 },
       "kleurLengte": { "ruiten": { "min": 4 } },
+      "not": { "verdeling": ["4333"] },
       "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$"
     },
     "bod": "3D",
@@ -188,8 +197,16 @@
   },
   {
     "id": "rebid-opener-steun-2d-na-1c",
-    "naam": "Opener enkelvoudige verhoging 2♦ na 1♣ – 1♦",
-    "beschrijving": "Opener verhoogt antwoorders 1♦ naar 2♦ met 12-15 HCP (of 8-11 HCP + Zar >= 26) en 4+ kaart ruitensteun",
+    "naam": {
+      "nl": "Opener enkelvoudige verhoging 2♦ na 1♣ – 1♦",
+      "en": "Opener Single Raise 2♦ after 1♣ – 1♦",
+      "fr": "Soutien simple 2♦ de l'ouvreur après 1♣ – 1♦"
+    },
+    "beschrijving": {
+      "nl": "Opener verhoogt antwoorders 1♦ naar 2♦ met 12-15 HCP (of 8-11 HCP + Zar >= 26) en 4+ kaart ruitensteun (niet met vlakke 4-3-3-3 hand)",
+      "en": "Opener raises responder's 1♦ to 2♦ with 12-15 HCP (or 8-11 HCP + Zar >= 26) and 4+ card diamond support (not with flat 4-3-3-3 hand)",
+      "fr": "L'ouvreur soutient 1♦ à 2♦ avec 12-15 H (ou 8-11 H + Zar >= 26) et 4+ cartes à carreau (pas avec une main plate 4-3-3-3)"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 86,
@@ -199,6 +216,7 @@
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
       ],
       "kleurLengte": { "ruiten": { "min": 4 } },
+      "not": { "verdeling": ["4333"] },
       "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$"
     },
     "bod": "2D",

@@ -241,7 +241,7 @@ Reden: deze toetsten door S239 vervangen klassen/groottes (`w-10 h-14` -> `64×9
 ### PRC-S242-1
 Status: actief
 Bron: sessie 242
-Besluit: Regressietests `test/play-ui-windroos.test.tsx` (`Speler (jij)` conform Sessie 241) en `test/laatste-slag-pauze.test.tsx` (`centrale-bekijk-resultaat-btn` en `bekijk-resultaat-btn` zonder gele banner conform Sessie 240) bijgewerkt conform B6.
-Reden: de oude tests controleerden op het verouderde label met hoofdletter 'J' en op de in Sessie 240 verwijderde gele banner.
+Besluit: Regressietests `test/play-ui-windroos.test.tsx`, `test/laatste-slag-pauze.test.tsx` en `test/sessie210VrijSpelTellerReset.test.tsx` (controle op het permanente sessierecord `docs/sessions/S210.md` i.p.v. de dynamische backlog `docs/backlog/BUGS.md`) bijgewerkt conform B6.
+Reden: oude tests controleerden op verouderde UI-elementen en op een afgehandelde regel in `BUGS.md` die bij het opschonen van de buglijst verwijderd wordt.
 <!-- END GENERATED DECISIONS -->
 

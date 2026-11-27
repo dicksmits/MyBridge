@@ -1051,14 +1051,8 @@ Reden: meest logische en direct zichtbare plek voor de gebruiker.
 ### UI-S242-1
 Status: actief
 Bron: sessie 242
-Besluit: Slagwinnaar-aankondiging verplaatst van een breed tekstvak midden op tafel naar een visuele gouden highlight en badge (`slagGewonnenBadge`) direct bij het spelersvak van de winnaar.
-Reden: voorkomt tekstomloop en verticale verschuiving van de Zuid-hand bij het voltooien van een slag.
-
-### UI-S242-2
-Status: actief
-Bron: sessie 242
-Besluit: Seat-headers en de centrale `h-7`-actieruimte strikt op vaste hoogte (`h-6` resp. `h-7` met `absolute` positionering voor de actieknop) gezet.
-Reden: garandeert 100% pixel-identieke tafelhoogte voor, tijdens en na elke slag op Desktop, iPad en Smartphone.
+Besluit: Slagwinnaar-aankondiging verplaatst naar een visuele gouden highlight en badge (`slagGewonnenBadge`) direct bij het spelersvak van de winnaar met vaste `h-6`/`h-7` containers.
+Reden: voorkomt verticale verschuiving van de Zuid-hand bij het voltooien van een slag.
 <!-- END GENERATED DECISIONS -->
 
 

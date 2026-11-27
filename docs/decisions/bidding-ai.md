@@ -735,5 +735,17 @@ Status: actief
 Bron: sessie 236
 Besluit: Enumreferenties (`BodType.Double`/`Redouble`), hand-HCP's (`12`/`15`/`16` HCP) en `bouwSysteemkaartPdfData`-aanroep (`{ taal }` + `families`) in `test/truscottConvention.test.ts` gecorrigeerd (Grondregel B6).
 Reden: initiële testschets gebruikte niet-bestaande enum-/API-velden en te lage hand-HCP's.
+
+### BID-S242-1
+Status: actief
+Bron: sessie 242
+Besluit: Prioriteiten van het Montreal 4432 rebid-schema na `1♣ - 1♦` (`montreal-rebid-2c`: 89, `montreal-rebid-1sa`: 88) boven `rebid-opener-steun-2d-na-1c` (86) en `rebid-opener-sprongsteun-3d-na-1c` (87) geplaatst.
+Reden: `1♦` is in Montreal 4432 een kunstmatige relay en belooft geen ruiten, waardoor opener nooit natuurlijk `2♦` mag steunen.
+
+### BID-S242-2
+Status: actief
+Bron: sessie 242
+Besluit: Vlakke `4333`-verdeling uitgesloten bij `rebid-opener-steun-2d-na-1c` en `rebid-opener-sprongsteun-3d-na-1c` in `rebids.json`.
+Reden: buiten Montreal verkiest een gebalanceerde `4-3-3-3` hand na `1♣ - 1♦` het natuurlijke `1SA`-rebid boven een vlakke ruitenverhoging.
 <!-- END GENERATED DECISIONS -->
 

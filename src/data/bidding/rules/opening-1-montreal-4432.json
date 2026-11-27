@@ -436,8 +436,16 @@
   },
   {
     "id": "montreal-rebid-2sa",
-    "naam": "Montreal Opener 2SA na 1♣ - 1♦ (18-19 HCP evenwichtig)",
-    "beschrijving": "18-19 HCP evenwichtig na Montreal 1♣ - 1♦ (mag een 4-kaart hoog bevatten; voorrang boven 1♥/1♠)",
+    "naam": {
+      "nl": "Montreal Opener 2SA na 1♣ - 1♦ (18-19 HCP evenwichtig)",
+      "en": "Montreal Opener 2NT after 1♣ - 1♦ (18-19 HCP balanced)",
+      "fr": "Montreal Ouvreur 2SA après 1♣ - 1♦ (18-19 H régulier)"
+    },
+    "beschrijving": {
+      "nl": "18-19 HCP evenwichtig na Montreal 1♣ - 1♦ (mag een 4-kaart hoog bevatten; voorrang boven 1♥/1♠)",
+      "en": "18-19 HCP balanced after Montreal 1♣ - 1♦ relay (may contain a 4-card major; priority over 1♥/1♠)",
+      "fr": "18-19 H régulier après le relais Montreal 1♣ - 1♦ (peut contenir une majeure 4ème ; priorité sur 1♥/1♠)"
+    },
     "familieId": "opening-1-montreal-4432",
     "biedFase": "herbieding",
     "prioriteit": 92,
@@ -452,8 +460,16 @@
   },
   {
     "id": "montreal-rebid-1h",
-    "naam": "Montreal Opener 1♥ na 1♣ - 1♦ (4-kaart ♥)",
-    "beschrijving": "Openaar toont 4-kaart ♥ na Montreal 1♣ - 1♦ (bij 4♥+4♠ altijd eerst 1♥; ook met Zar >= 26)",
+    "naam": {
+      "nl": "Montreal Opener 1♥ na 1♣ - 1♦ (4-kaart ♥)",
+      "en": "Montreal Opener 1♥ after 1♣ - 1♦ (4-card ♥)",
+      "fr": "Montreal Ouvreur 1♥ après 1♣ - 1♦ (4 cartes à ♥)"
+    },
+    "beschrijving": {
+      "nl": "Openaar toont 4-kaart ♥ na Montreal 1♣ - 1♦ (bij 4♥+4♠ altijd eerst 1♥; ook met Zar >= 26)",
+      "en": "Opener shows 4-card ♥ after Montreal 1♣ - 1♦ relay (with 4♥+4♠ always 1♥ first; also with Zar >= 26)",
+      "fr": "L'ouvreur montre 4 cartes à ♥ après le relais Montreal 1♣ - 1♦ (avec 4♥+4♠ toujours 1♥ d'abord ; aussi avec Zar >= 26)"
+    },
     "familieId": "opening-1-montreal-4432",
     "biedFase": "herbieding",
     "prioriteit": 91,
@@ -471,8 +487,16 @@
   },
   {
     "id": "montreal-rebid-1s",
-    "naam": "Montreal Opener 1♠ na 1♣ - 1♦ (4-kaart ♠)",
-    "beschrijving": "Openaar toont 4-kaart ♠ zonder 4-kaart ♥ na Montreal 1♣ - 1♦ (ook met Zar >= 26)",
+    "naam": {
+      "nl": "Montreal Opener 1♠ na 1♣ - 1♦ (4-kaart ♠)",
+      "en": "Montreal Opener 1♠ after 1♣ - 1♦ (4-card ♠)",
+      "fr": "Montreal Ouvreur 1♠ après 1♣ - 1♦ (4 cartes à ♠)"
+    },
+    "beschrijving": {
+      "nl": "Openaar toont 4-kaart ♠ zonder 4-kaart ♥ na Montreal 1♣ - 1♦ (ook met Zar >= 26)",
+      "en": "Opener shows 4-card ♠ without 4-card ♥ after Montreal 1♣ - 1♦ relay (also with Zar >= 26)",
+      "fr": "L'ouvreur montre 4 cartes à ♠ sans 4 cartes à ♥ après le relais Montreal 1♣ - 1♦ (aussi avec Zar >= 26)"
+    },
     "familieId": "opening-1-montreal-4432",
     "biedFase": "herbieding",
     "prioriteit": 90,
@@ -490,11 +514,19 @@
   },
   {
     "id": "montreal-rebid-2c",
-    "naam": "Montreal Opener 2♣ na 1♣ - 1♦ (6+ ♣, geen 4-kaart hoog)",
-    "beschrijving": "Openaar herbiedt echte 6+ ♣ zonder 4-kaart hoog na Montreal 1♣ - 1♦ (12-15 HCP of Zar >= 26)",
+    "naam": {
+      "nl": "Montreal Opener 2♣ na 1♣ - 1♦ (6+ ♣, geen 4-kaart hoog)",
+      "en": "Montreal Opener 2♣ after 1♣ - 1♦ (6+ ♣, no 4-card major)",
+      "fr": "Montreal Ouvreur 2♣ après 1♣ - 1♦ (6+ ♣, sans majeure 4ème)"
+    },
+    "beschrijving": {
+      "nl": "Openaar herbiedt echte 6+ ♣ zonder 4-kaart hoog na Montreal 1♣ - 1♦ (12-15 HCP of Zar >= 26)",
+      "en": "Opener rebids real 6+ ♣ without a 4-card major after Montreal 1♣ - 1♦ relay (12-15 HCP or Zar >= 26)",
+      "fr": "L'ouvreur répète 6+ ♣ sans majeure 4ème après le relais Montreal 1♣ - 1♦ (12-15 H ou Zar >= 26)"
+    },
     "familieId": "opening-1-montreal-4432",
     "biedFase": "herbieding",
-    "prioriteit": 87,
+    "prioriteit": 89,
     "condities": {
       "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
@@ -509,11 +541,19 @@
   },
   {
     "id": "montreal-rebid-1sa",
-    "naam": "Montreal Opener 1SA na 1♣ - 1♦ (12-14 / Zar >= 26, geen 4M)",
-    "beschrijving": "Openaar herbiedt 1SA zonder 4-kaart hoog en < 6♣ na Montreal 1♣ - 1♦ (12-14 HCP of Zar >= 26)",
+    "naam": {
+      "nl": "Montreal Opener 1SA na 1♣ - 1♦ (12-14 / Zar >= 26, geen 4M)",
+      "en": "Montreal Opener 1NT after 1♣ - 1♦ (12-14 / Zar >= 26, no 4M)",
+      "fr": "Montreal Ouvreur 1SA après 1♣ - 1♦ (12-14 / Zar >= 26, sans 4M)"
+    },
+    "beschrijving": {
+      "nl": "Openaar herbiedt 1SA zonder 4-kaart hoog en < 6♣ na Montreal 1♣ - 1♦ (12-14 HCP of Zar >= 26)",
+      "en": "Opener rebids 1NT without a 4-card major and < 6♣ after Montreal 1♣ - 1♦ relay (12-14 HCP or Zar >= 26)",
+      "fr": "L'ouvreur redemande 1SA sans majeure 4ème et < 6♣ après le relais Montreal 1♣ - 1♦ (12-14 H ou Zar >= 26)"
+    },
     "familieId": "opening-1-montreal-4432",
     "biedFase": "herbieding",
-    "prioriteit": 85,
+    "prioriteit": 88,
     "condities": {
       "kleurLengte": { "klaveren": { "max": 5 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",

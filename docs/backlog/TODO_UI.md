@@ -4,7 +4,10 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 ## Open
 
-Geen openstaande items.
+| Datum      | Wens | Prio |
+| ---------- | ---- | :--: |
+| 2026-11-26 | IPAD/Safari/P&L: Als NZ speelt dan kan je noet op de kaarten van N klikken. visueel worden ze niet gespeeld. In de engine wel. | 2 |
+| 2026-11-26 | Smartphone/Android/Firefox: P&L: Schermisrommelig en onleesbaar.Kaarten in een waaier half doorschijnened werkt helemaal niet. Aparteset voor mobile? | 3 |
 
 ## Klaar ✅
 

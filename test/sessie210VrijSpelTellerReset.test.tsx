@@ -200,11 +200,9 @@ describe('Sessie 210 — Doorlopende spelteller bij Vrij Spel + subtiele Reset &
     expect(localStorageMock.getItem(FREE_PLAY_BOARD_NUMBER_KEY)).toBe('1');
   });
 
-  it('3. Markering in docs/backlog/BUGS.md bevat de vereiste Opgelost (Sessie 210) status zonder de regel te verwijderen', () => {
-    const bugsMd = readFileSync(resolve(process.cwd(), 'docs/backlog/BUGS.md'), 'utf-8');
-    expect(bugsMd).toContain('De speeltafel begint bij vrij spelen elk spel als spel 1');
-    expect(bugsMd).toContain(
-      '**Status:** Opgelost (Sessie 210) — Vrij spelen gebruikt nu een doorlopende spelteller (met 16-spellen gever/kwetsbaarheid-cyclus) en een subtiele resetknop naar Spel 1.'
-    );
+  it('3. Sessierecord docs/sessions/S210.md documenteert de oplossing voor de doorlopende spelteller uit BUGS.md', () => {
+    const s210Md = readFileSync(resolve(process.cwd(), 'docs/sessions/S210.md'), 'utf-8');
+    expect(s210Md).toContain('Doorlopende spelteller bij Vrij Spel');
+    expect(s210Md).toContain('docs/backlog/BUGS.md');
   });
 });
