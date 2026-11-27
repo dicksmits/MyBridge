@@ -851,7 +851,11 @@ function bridgeBiedSysteemDefinitieNaarJson(
       fam.id === 'cappelletti' ||
       fam.id === 'drury' ||
       fam.id === 'transfer-walsh-1c' ||
-      fam.id === 'twee-over-een-gf'
+      fam.id === 'twee-over-een-gf' ||
+      fam.id === 'sef-sterke-opening' ||
+      fam.id === 'roudi' ||
+      fam.id === 'derde-kleur-forcing' ||
+      fam.id === 'benji-2c-2d'
     ) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {

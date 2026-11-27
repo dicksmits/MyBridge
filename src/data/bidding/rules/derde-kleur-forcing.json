@@ -1,0 +1,140 @@
+[
+  {
+    "id": "3k-forcing-2d-na-1c-1h-2c",
+    "naam": {
+      "nl": "3e Kleur Forcing 2♦ na 1♣ – 1♥ – 2♣ (11+ HCP)",
+      "en": "Third Suit Forcing 2♦ after 1♣ – 1♥ – 2♣ (11+ HCP)",
+      "fr": "3e Couleur Forcing 2♦ après 1♣ – 1♥ – 2♣ (11+ PH)"
+    },
+    "beschrijving": {
+      "nl": "3e kleur forcing 2♦ (alert, 1 ronde forcing) na 1♣ – 1♥ – 2♣ met 11+ HCP: vraagt openaar om 3-kaart ♥-steun of dekking in de ongeboden kleur (♠) voor SA.",
+      "en": "Third suit forcing 2♦ (alert, forcing 1 round) after 1♣ – 1♥ – 2♣ with 11+ HCP: asks opener for 3-card ♥ support or a stopper in the unbid suit (♠) for NT.",
+      "fr": "3e couleur forcing 2♦ (alerte, forcing 1 tour) après 1♣ – 1♥ – 2♣ avec 11+ PH : demande à l'ouvreur un soutien 3e à ♥ ou un arrêt dans la couleur non nommée (♠) pour SA."
+    },
+    "familieId": "derde-kleur-forcing",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "3k-forcing-2d-na-1c-1h-1s",
+    "naam": {
+      "nl": "3e Kleur Forcing 2♦ na 1♣ – 1♥ – 1♠ (11+ HCP)",
+      "en": "Third Suit Forcing 2♦ after 1♣ – 1♥ – 1♠ (11+ HCP)",
+      "fr": "3e Couleur Forcing 2♦ après 1♣ – 1♥ – 1♠ (11+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Kunstmatige 2♦ (alert, 1 ronde forcing) na 1♣ – 1♥ – 1♠ met 11+ HCP zonder 4-kaart ♠-steun.",
+      "en": "Artificial 2♦ (alert, forcing 1 round) after 1♣ – 1♥ – 1♠ with 11+ HCP without 4-card ♠ support.",
+      "fr": "Enchère artificielle 2♦ (alerte, forcing 1 tour) après 1♣ – 1♥ – 1♠ avec 11+ PH sans fit de 4 cartes à ♠."
+    },
+    "familieId": "derde-kleur-forcing",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?1S(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "3k-forcing-opener-steun-2h",
+    "naam": {
+      "nl": "Opener 2♥ (3-kaart steun) na 3e Kleur Forcing 2♦",
+      "en": "Opener 2♥ (3-card support) after Third Suit Forcing 2♦",
+      "fr": "Ouvreur 2♥ (soutien 3e) après 3e Couleur Forcing 2♦"
+    },
+    "beschrijving": {
+      "nl": "Na 3e kleur forcing 2♦ toont openaar met 2♥ bij voorrang 3+ kaart steun in antwoorders hartenkleur.",
+      "en": "After third suit forcing 2♦ opener prioritizes showing 3+ card support in responder's heart suit with 2♥.",
+      "fr": "Après la 3e couleur forcing 2♦, l'ouvreur montre en priorité 3+ cartes à ♥ par 2♥."
+    },
+    "familieId": "derde-kleur-forcing",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?(1S|2C)-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": false,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "3k-forcing-opener-steun-2s",
+    "naam": {
+      "nl": "Opener 2♠ (3-kaart steun) na 3e Kleur Forcing 2♦",
+      "en": "Opener 2♠ (3-card support) after Third Suit Forcing 2♦",
+      "fr": "Ouvreur 2♠ (soutien 3e) après 3e Couleur Forcing 2♦"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♠ – 2♣ – 2♦ toont openaar met 2♠ 3+ kaart steun in schoppen.",
+      "en": "After 1♣ – 1♠ – 2♣ – 2♦ opener shows 3+ card spade support with 2♠.",
+      "fr": "Après 1♣ – 1♠ – 2♣ – 2♦, l'ouvreur montre un soutien de 3+ cartes à ♠ par 2♠."
+    },
+    "familieId": "derde-kleur-forcing",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1S-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": false,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "3k-forcing-opener-2sa-stop",
+    "naam": {
+      "nl": "Opener 2SA (stop in ongeboden kleur) na 3e Kleur Forcing 2♦",
+      "en": "Opener 2NT (stopper in unbid suit) after Third Suit Forcing 2♦",
+      "fr": "Ouvreur 2SA (arrêt non nommé) après 3e Couleur Forcing 2♦"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart steun toont openaar met 2SA (12–14 HCP) een degelijke stop in de ongeboden kleur.",
+      "en": "Without 3-card support opener bids 2NT (12–14 HCP) showing a stopper in the unbid suit.",
+      "fr": "Sans soutien 3e, l'ouvreur enchérit 2SA (12–14 PH) avec un arrêt dans la couleur non nommée."
+    },
+    "familieId": "derde-kleur-forcing",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "max": 2 } },
+          "stopperInKleur": { "schoppen": true },
+          "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "harten": { "max": 2 } },
+          "stopperInKleur": { "ruiten": true },
+          "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?1S-(PAS-)?(2R|2D)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "max": 2 } },
+          "stopperInKleur": { "harten": true },
+          "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1S-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2SA",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

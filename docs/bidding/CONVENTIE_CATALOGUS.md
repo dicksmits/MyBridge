@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **62 modulaire conventiefamilies** en **1340 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1359 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -39,7 +39,8 @@ Onderstaande conflictgroepen worden gedeeld tussen deze catalogus en `detecteerS
 | `opening-1-stijl` | `conflict-1-openingsstijl` | `opening-1-vijfkaart-hoog`, `opening-1-montreal-4432`, `opening-1-vierkaart-hoog` | Conflict bij 1-openingsstijl: meerdere 1-openingsvarianten tegelijk actief |
 | `minor-raises` | `conflict-minor-raises` | `minor-raises-natuurlijk`, `inverted-minors` | Conflict bij steun op lage kleur: Natuurlijk én Inverted Minors tegelijk actief |
 | `major-raises` | `conflict-major-raises` | `major-raises-standaard`, `bergen-raises` | Conflict bij steun op hoge kleur: Standaard én Bergen Raises tegelijk actief |
-| `checkback-1sa` | `conflict-checkback-1sa` | `checkback-uit`, `checkback-nmf`, `xy-sa` | Conflict bij Checkback na 1SA-herbieding: meerdere varianten tegelijk actief |
+| `sterke-2-openingen` | `conflict-sterke-2-openingen` | `sterke-2klaver`, `sef-sterke-opening`, `benji-2c-2d` | Conflict bij sterke 2-openingen: meerdere sterke 2♣/2♦-stijlen tegelijk actief |
+| `checkback-1sa` | `conflict-checkback-1sa` | `checkback-uit`, `checkback-nmf`, `xy-sa`, `roudi` | Conflict bij Checkback na 1SA-herbieding: meerdere varianten tegelijk actief |
 | `tweekleuren-volgbiedingen` | `conflict-tweekleuren-volgbiedingen` | `michaels-unusual-2sa`, `ghestem` | Conflict bij tweekleuren-volgbiedingen: Michaels/Unusual 2SA én Ghestem tegelijk actief |
 | `sprongvolgbiedingen` | `conflict-sprongvolgbiedingen` | `zwakke-sprongvolgbiedingen`, `intermediate-sprongvolgbiedingen` | Conflict bij sprongvolgbiedingen: Zwak én Intermediate tegelijk actief |
 
@@ -268,8 +269,8 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **NBB-herkomst / Kader:** NBB Biedermeijer Blauw (Sterke 2♣ 22+ HCP / 8,5+ speelslagen)
 - **Categorie:** Openingen
 - **Standaard actief in basisprofiel:** Ja
-- **Exclusieve groep:** Geen (vrij combineerbaar)
-- **Wederzijds conflict met:** Geen
+- **Exclusieve groep:** `sterke-2-openingen`
+- **Wederzijds conflict met:** `sef-sterke-opening`, `benji-2c-2d`
 - **Beschrijving:** Kunstmatige sterke opening (22+ HCP of speelsterkte)
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
@@ -328,6 +329,39 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-2c-2sa-3sa-6sa` | **6SA** | Antwoorder 6SA na 2♣ – 2SA – (3♣ – 3♦ –) 3SA (10–13 bal) | 10–13 HCP | — | Nee | `non-forcing` | — |
 | `rebid-2c-2sa-3sa-pas` | **Pas** | Antwoorder Pas na 2♣ – 2SA – (3♣ – 3♦ –) 3SA (8–9 HCP) | 8–9 HCP | — | Nee | `non-forcing` | — |
 | `rebid-2c-2d-2h-pas-bust` | **Pas** | Antwoorder Pas op 2♣ – 2♦ – 2♥ (0–3 HCP bust) | 0–3 HCP | ≤1 ♥ · ≤4 ♠ · ≤4 ♦ · ≤4 ♣ | Nee | `non-forcing` | — |
+
+#### `sef-sterke-opening` — SEF Sterke 2♣ / 2♦ Openingen (Frans)
+
+- **NBB-herkomst / Kader:** Frans SEF (2♣ Fort Indéterminé 22–23 bal / 8–8,5 slagen & 2♦ Forcing de Manche 24+)
+- **Categorie:** Openingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `sterke-2-openingen`
+- **Wederzijds conflict met:** `sterke-2klaver`, `benji-2c-2d`
+- **Beschrijving:** Franse SEF-openingen: 2♣ (alert, 1 ronde forcing) voor 22–23 HCP gebalanceerd of 20–23 HL / 8–8,5 speelslagen (2♦-relais → 2SA), en 2♦ (alert, mancheforcing) voor 24+ HCP of 9+ speelslagen (2♥-relais).
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `sef-2c-fort-indetermine` | **2♣** | SEF 2♣ Fort Indéterminé (22–23 HCP gebalanceerd / 8–8,5 speelslagen) | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `sef-2c-antw-2d-relais` | **2♦** | SEF 2♦ Relais na 2♣ (0–7 HCP, max 0 Aas & 1 Heer) | 0–7 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `sef-2c-rebid-2sa-22-23` | **2SA** | SEF Opener 2SA na 2♣ – 2♦ (22–23 HCP gebalanceerd) | 22–23 HCP | — | Nee | `non-forcing` | — |
+| `sef-2d-forcing-manche` | **2♦** | SEF 2♦ Forcing de Manche (24+ HCP / 9+ speelslagen) | — | — | Ja (`[A]`) | `manche-forcing` | — |
+| `sef-2d-antw-2h-relais` | **2♥** | SEF 2♥ Relais na 2♦ (0–7 HCP, max 0 Aas & 1 Heer) | 0–7 HCP | — | Ja (`[A]`) | `manche-forcing` | — |
+
+#### `benji-2c-2d` — Benji Acol 2♣ / 2♦ (Sterke Openingen)
+
+- **NBB-herkomst / Kader:** Engels Benjaminised Acol (2♣ sterk 19–22 bal / 8–8,5 slagen & 2♦ mancheforcing 23+ / 9+ slagen)
+- **Categorie:** Openingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `sterke-2-openingen`
+- **Wederzijds conflict met:** `sterke-2klaver`, `sef-sterke-opening`
+- **Beschrijving:** Benjaminised Acol: 2♣ (alert, 1 ronde forcing) toont 19–22 HCP gebalanceerd of 8–8,5 speelslagen (2♦-relais); 2♦ (alert, direct mancheforcing) toont 23+ HCP of 9+ speelslagen (2♥-relais).
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `benji-2c-sterk` | **2♣** | Benji 2♣ Sterk (19–22 HCP gebalanceerd / 8–8,5 speelslagen) | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `benji-2c-antw-2d-relais` | **2♦** | Benji 2♦ Relais na 2♣ (0–7 HCP) | 0–7 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `benji-2d-mancheforcing` | **2♦** | Benji 2♦ Mancheforcing (23+ HCP / 9+ speelslagen) | — | — | Ja (`[A]`) | `manche-forcing` | — |
+| `benji-2d-antw-2h-relais` | **2♥** | Benji 2♥ Relais na 2♦ (0–7 HCP) | 0–7 HCP | — | Ja (`[A]`) | `manche-forcing` | — |
 
 #### `zwakke-twee` — Zwakke Twee Openingen
 
@@ -647,7 +681,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 
 ### Categorie 2: Antwoorden & Herbiedingen
 
-*Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Raises (Inverted Minors, Bergen, Jacoby 2SA & Splinters), Checkback NMF / XY-SA, Herbiedingen, Reverse, Vierde Kleur Forcing en Lebensohl*
+*Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Raises (Inverted Minors, Bergen, Jacoby 2SA & Splinters), Checkback NMF / XY-SA / Roudi, Herbiedingen, Reverse, 3e & 4e Kleur Forcing en Lebensohl*
 
 #### `stayman-klassiek` — Klassiek Stayman 2♣ na 1SA
 
@@ -1027,7 +1061,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Categorie:** Antwoorden & Herbiedingen
 - **Standaard actief in basisprofiel:** Ja
 - **Exclusieve groep:** `checkback-1sa`
-- **Wederzijds conflict met:** `checkback-nmf`, `xy-sa`
+- **Wederzijds conflict met:** `checkback-nmf`, `xy-sa`, `roudi`
 - **Beschrijving:** Natuurlijke herbiedingen door antwoorder na 1SA-herbieding van openaar (zonder kunstmatig 2♣/2♦ Checkback)
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
@@ -1048,7 +1082,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Categorie:** Antwoorden & Herbiedingen
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `checkback-1sa`
-- **Wederzijds conflict met:** `checkback-uit`, `xy-sa`
+- **Wederzijds conflict met:** `checkback-uit`, `xy-sa`, `roudi`
 - **Beschrijving:** Kunstmatig bod in de ongeboden lage kleur (11+ HCP) om te vragen naar 3-kaart steun in antwoorders hoge kleur of een tweede 4-kaart hoog
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
@@ -1068,7 +1102,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Categorie:** Antwoorden & Herbiedingen
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `checkback-1sa`
-- **Wederzijds conflict met:** `checkback-uit`, `checkback-nmf`
+- **Wederzijds conflict met:** `checkback-uit`, `checkback-nmf`, `roudi`
 - **Beschrijving:** Na 1x–1y–1SA: 2♣ is verplicht 2♦-relais voor inviterende handen (10-11 HCP) of ♦ sign-off; 2♦ is kunstmatig mancheforcing (12+ HCP)
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
@@ -1079,6 +1113,23 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `xy-sa-opener-2h-na-2d-gf` | **2♥** | XY-SA Opener 2♥ na 2♦ (3-krt ♥ steun of 4-krt ♥) | — | — | Nee | `manche-forcing` | — |
 | `xy-sa-opener-2s-na-2d-gf` | **2♠** | XY-SA Opener 2♠ na 2♦ (3-krt ♠ steun of 4-krt ♠) | — | — | Nee | `manche-forcing` | — |
 | `xy-sa-opener-2sa-na-2d-gf` | **2SA** | XY-SA Opener 2SA na 2♦ (geen steun/hoog) | — | — | Nee | `manche-forcing` | — |
+
+#### `roudi` — Roudi 2♣ (Franse Checkback na 1x – 1y – 1SA)
+
+- **NBB-herkomst / Kader:** Frans SEF (Roudi 2♣ Checkback na 1x – 1♥/1♠ – 1SA)
+- **Categorie:** Antwoorden & Herbiedingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `checkback-1sa`
+- **Wederzijds conflict met:** `checkback-uit`, `checkback-nmf`, `xy-sa`
+- **Beschrijving:** Franse Checkback na 1x – 1♥/1♠ – 1SA: antwoorder vraagt met 2♣ (alert, 11+ HCP). Openaar toont 2♦ (12–13, geen fit), 2♥ (12–13, 3+ fit), 2♠ (14 max, 3+ fit) of 2SA (14 max, geen fit).
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `roudi-2c-vraag` | **2♣** | Roudi 2♣ na 1x – 1♥/1♠ – 1SA (11+ HCP) | 11–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `roudi-opener-2d-min-geen-fit` | **2♦** | Roudi Opener 2♦ (12–13 HCP, zonder 3-kaart fit) | 12–13 HCP | — | Ja (`[A]`) | `non-forcing` | — |
+| `roudi-opener-2h-min-fit` | **2♥** | Roudi Opener 2♥ (12–13 HCP, 3+ kaart fit) | 12–13 HCP | — | Ja (`[A]`) | `non-forcing` | — |
+| `roudi-opener-2s-max-fit` | **2♠** | Roudi Opener 2♠ (14 HCP maximum, 3+ kaart fit) | 14–14 HCP | — | Ja (`[A]`) | `inviterend` | — |
+| `roudi-opener-2sa-max-geen-fit` | **2SA** | Roudi Opener 2SA (14 HCP maximum, zonder fit) | 14–14 HCP | — | Ja (`[A]`) | `inviterend` | — |
 
 #### `drury` — Drury (3e/4e-hand steun op 1♥ / 1♠)
 
@@ -1126,13 +1177,14 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 
 #### `twee-over-een-gf` — 2/1 Mancheforcing & Jacoby 2SA
 
-- **NBB-herkomst / Kader:** Moderne 2/1 Standaard (2-over-1 antwoorden direct mancheforcing, 1SA forcing/semi-forcing & Jacoby 2SA met kortheid-rebids)
+- **NBB-herkomst / Kader:** Moderne 2/1 Standaard & Acol 2-over-1 (2-over-1 MF of 1-ronde forcing 10+, 1SA forcing/semi-forcing & Jacoby 2SA)
 - **Categorie:** Antwoorden & Herbiedingen
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `twee-over-een-gf`
 - **Wederzijds conflict met:** Geen
 - **Beschrijving:** Na 1♥/1♠: antwoorden op 2-niveau (2♣/2♦/2♥) zijn direct mancheforcing (12+ HCP); 1SA-antwoord (6–11 HCP) is instelbaar als forcing of semi-forcing; 2SA (Jacoby, alert) toont 4+ fit en 12+ HCP MF met kortheid-/kracht-herbiedingen.
 - **Instelbare sub-opties:**
+  - `kracht` (*Kracht 2-over-1 antwoord*): keuzes `[manche-forcing, 1-ronde-forcing]`, standaard = `"manche-forcing"`
   - `eenSaAntwoord` (*1SA-antwoord op 1♥ / 1♠*): keuzes `[semi-forcing, forcing]`, standaard = `"semi-forcing"`
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
@@ -1153,6 +1205,23 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `2o1-jacoby-rebid-3s-extra` | **3♠** | 2/1 Jacoby Herbieding: 3♠ (15+ HCP, zonder kortheid) | 15–37 HCP | 2+ ♣ · 2+ ♦ · 2+ ♥ | Nee | `manche-forcing` | — |
 | `2o1-jacoby-rebid-4h-min` | **4♥** | 2/1 Jacoby Herbieding: 4♥ Minimum (12–14 HCP, zonder kortheid) | 12–14 HCP | 2+ ♣ · 2+ ♦ · 2+ ♠ | Nee | `non-forcing` | — |
 | `2o1-jacoby-rebid-4s-min` | **4♠** | 2/1 Jacoby Herbieding: 4♠ Minimum (12–14 HCP, zonder kortheid) | 12–14 HCP | 2+ ♣ · 2+ ♦ · 2+ ♥ | Nee | `non-forcing` | — |
+
+#### `derde-kleur-forcing` — 3e Kleur Forcing (na 1♣ – 1♥/1♠ – 2♣ / 1♠)
+
+- **NBB-herkomst / Kader:** Frans SEF / Klassiek (3e Kleur Forcing 2♦ na 1♣ – 1♥/1♠ – 2♣ / 1♠)
+- **Categorie:** Antwoorden & Herbiedingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `derde-kleur-forcing`
+- **Wederzijds conflict met:** Geen
+- **Beschrijving:** Na 1♣ – 1♥/1♠ – 2♣ of 1♣ – 1♥ – 1♠ is het ongeboden 2♦-bod (11+ HCP, alert) 1 ronde forcing om naar 3-kaart hoge-kleur steun of een stop in de ongeboden kleur voor 2SA/3SA te vragen.
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `3k-forcing-2d-na-1c-1h-2c` | **2♦** | 3e Kleur Forcing 2♦ na 1♣ – 1♥ – 2♣ (11+ HCP) | 11–37 HCP | 4+ ♦ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `3k-forcing-2d-na-1c-1h-1s` | **2♦** | 3e Kleur Forcing 2♦ na 1♣ – 1♥ – 1♠ (11+ HCP) | 11–37 HCP | ≤3 ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `3k-forcing-opener-steun-2h` | **2♥** | Opener 2♥ (3-kaart steun) na 3e Kleur Forcing 2♦ | — | 3+ ♥ | Nee | `forcing-1-ronde` | — |
+| `3k-forcing-opener-steun-2s` | **2♠** | Opener 2♠ (3-kaart steun) na 3e Kleur Forcing 2♦ | — | 3+ ♠ | Nee | `forcing-1-ronde` | — |
+| `3k-forcing-opener-2sa-stop` | **2SA** | Opener 2SA (stop in ongeboden kleur) na 3e Kleur Forcing 2♦ | 12–14 HCP | — | Nee | `non-forcing` | — |
 
 #### `herbiedingen` — Herbiedingen Openaar & Antwoorder
 

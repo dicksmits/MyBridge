@@ -1,0 +1,162 @@
+[
+  {
+    "id": "roudi-2c-vraag",
+    "naam": {
+      "nl": "Roudi 2♣ na 1x – 1♥/1♠ – 1SA (11+ HCP)",
+      "en": "Roudi 2♣ over 1x – 1♥/1♠ – 1NT (11+ HCP)",
+      "fr": "Roudi 2♣ après 1x – 1♥/1♠ – 1SA (11+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Franse Roudi 2♣ (alert, forcing 1 ronde) na 1x – 1♥/1♠ – 1SA: vraagt met 11+ HCP naar openaars kracht (minimum/maximum) en 3-kaart steun in partners hoge kleur.",
+      "en": "French Roudi 2♣ (alert, forcing 1 round) after 1x – 1♥/1♠ – 1NT: with 11+ HCP asks opener for strength (min/max) and 3-card support in responder's major.",
+      "fr": "Roudi 2♣ (alerte, forcing 1 tour) après 1x – 1♥/1♠ – 1SA : avec 11+ PH demande à l'ouvreur sa force (min/max) et un soutien de 3 cartes dans la majeure."
+    },
+    "familieId": "roudi",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "roudi-opener-2d-min-geen-fit",
+    "naam": {
+      "nl": "Roudi Opener 2♦ (12–13 HCP, zonder 3-kaart fit)",
+      "en": "Roudi Opener 2♦ (12–13 HCP, no 3-card fit)",
+      "fr": "Roudi Ouvreur 2♦ (12–13 PH, sans fit 3e)"
+    },
+    "beschrijving": {
+      "nl": "Na Roudi 2♣ toont openaar met 2♦ (alert) een minimum (12–13 HCP) zonder 3-kaart steun in antwoorders hoge kleur.",
+      "en": "After Roudi 2♣ opener bids 2♦ (alert) to show a minimum (12–13 HCP) without 3-card support in responder's major.",
+      "fr": "Après Roudi 2♣, l'ouvreur répond 2♦ (alerte) avec un minimum (12–13 PH) sans soutien de 3 cartes."
+    },
+    "familieId": "roudi",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 12, "max": 13 },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "max": 2 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "max": 2 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "roudi-opener-2h-min-fit",
+    "naam": {
+      "nl": "Roudi Opener 2♥ (12–13 HCP, 3+ kaart fit)",
+      "en": "Roudi Opener 2♥ (12–13 HCP, 3+ card fit)",
+      "fr": "Roudi Ouvreur 2♥ (12–13 PH, fit 3+ cartes)"
+    },
+    "beschrijving": {
+      "nl": "Na Roudi 2♣ toont openaar met 2♥ (alert) een minimum (12–13 HCP) mét 3+ kaart steun in antwoorders hoge kleur.",
+      "en": "After Roudi 2♣ opener bids 2♥ (alert) to show a minimum (12–13 HCP) with 3+ card support in responder's major.",
+      "fr": "Après Roudi 2♣, l'ouvreur répond 2♥ (alerte) avec un minimum (12–13 PH) et un soutien de 3+ cartes dans la majeure."
+    },
+    "familieId": "roudi",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 13 },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "roudi-opener-2s-max-fit",
+    "naam": {
+      "nl": "Roudi Opener 2♠ (14 HCP maximum, 3+ kaart fit)",
+      "en": "Roudi Opener 2♠ (14 HCP maximum, 3+ card fit)",
+      "fr": "Roudi Ouvreur 2♠ (14 PH maximum, fit 3+ cartes)"
+    },
+    "beschrijving": {
+      "nl": "Na Roudi 2♣ toont openaar met 2♠ (alert, inviterend) een maximum (14 HCP) mét 3+ kaart steun in antwoorders hoge kleur.",
+      "en": "After Roudi 2♣ opener bids 2♠ (alert, invitational) to show a maximum (14 HCP) with 3+ card support in responder's major.",
+      "fr": "Après Roudi 2♣, l'ouvreur répond 2♠ (alerte, propositionnel) avec un maximum (14 PH) et un soutien de 3+ cartes dans la majeure."
+    },
+    "familieId": "roudi",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 14, "max": 14 },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "roudi-opener-2sa-max-geen-fit",
+    "naam": {
+      "nl": "Roudi Opener 2SA (14 HCP maximum, zonder fit)",
+      "en": "Roudi Opener 2NT (14 HCP maximum, no fit)",
+      "fr": "Roudi Ouvreur 2SA (14 PH maximum, sans fit)"
+    },
+    "beschrijving": {
+      "nl": "Na Roudi 2♣ toont openaar met 2SA (alert, inviterend) een maximum (14 HCP) zonder 3-kaart steun in antwoorders hoge kleur.",
+      "en": "After Roudi 2♣ opener bids 2NT (alert, invitational) to show a maximum (14 HCP) without 3-card support in responder's major.",
+      "fr": "Après Roudi 2♣, l'ouvreur répond 2SA (alerte, propositionnel) avec un maximum (14 PH) sans soutien de 3 cartes."
+    },
+    "familieId": "roudi",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 14, "max": 14 },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "max": 2 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "max": 2 } },
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  }
+]

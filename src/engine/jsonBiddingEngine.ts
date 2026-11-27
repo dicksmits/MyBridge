@@ -235,6 +235,9 @@ export function controleerPerspectiefRollen(
     regel.id.startsWith('drury-opener-') ||
     regel.id.startsWith('tw1c-rebid-') ||
     regel.id.startsWith('2o1-jacoby-rebid-') ||
+    regel.id.startsWith('sef-2c-rebid-') ||
+    regel.id.startsWith('roudi-opener-') ||
+    regel.id.startsWith('3k-forcing-opener-') ||
     regel.id === 'niemeijer-na-4c-4d' ||
     regel.id === 'niemeijer-na-4d-4h' ||
     regel.id === 'btv-leb-reverse-opener-3c'
@@ -243,6 +246,8 @@ export function controleerPerspectiefRollen(
   }
   if (
     regel.id.startsWith('rebid-responder-') ||
+    regel.id === 'roudi-2c-vraag' ||
+    regel.id.startsWith('3k-forcing-2d-') ||
     (regel.id.startsWith('btv-leb-reverse-') && regel.id !== 'btv-leb-reverse-opener-3c')
   ) {
     return openerRol === 'partner';
@@ -455,7 +460,12 @@ const OPENING_1_STIJL_FAMILIE_IDS = new Set([
 ]);
 const MINOR_RAISES_FAMILIE_IDS = new Set(['minor-raises-natuurlijk', 'inverted-minors']);
 const MAJOR_RAISES_FAMILIE_IDS = new Set(['major-raises-standaard', 'bergen-raises']);
-const CHECKBACK_1SA_FAMILIE_IDS = new Set(['checkback-uit', 'checkback-nmf', 'xy-sa']);
+const CHECKBACK_1SA_FAMILIE_IDS = new Set(['checkback-uit', 'checkback-nmf', 'xy-sa', 'roudi']);
+const STERKE_2_OPENINGEN_FAMILIE_IDS = new Set([
+  'sterke-2klaver',
+  'sef-sterke-opening',
+  'benji-2c-2d',
+]);
 const VERDEDIGING_1SA_FAMILIE_IDS = new Set([
   'multi-landy',
   'landy',
@@ -545,8 +555,19 @@ export function isFamilieActiefVoorSysteem(
     const heeftCheckbackSleutel =
       actieve['checkback-uit'] !== undefined ||
       actieve['checkback-nmf'] !== undefined ||
-      actieve['xy-sa'] !== undefined;
+      actieve['xy-sa'] !== undefined ||
+      actieve['roudi'] !== undefined;
     if (heeftCheckbackSleutel) {
+      return actieve[familieId] ?? false;
+    }
+  }
+
+  if (STERKE_2_OPENINGEN_FAMILIE_IDS.has(familieId)) {
+    const heeftSterke2Sleutel =
+      actieve['sterke-2klaver'] !== undefined ||
+      actieve['sef-sterke-opening'] !== undefined ||
+      actieve['benji-2c-2d'] !== undefined;
+    if (heeftSterke2Sleutel) {
       return actieve[familieId] ?? false;
     }
   }
@@ -1539,6 +1560,14 @@ export function pasRegelOverrideToe(
   };
 }
 
+const ACOL_2O1_EEN_RONDE_FORCING_IDS = new Set([
+  '2o1-1s-2h-gf',
+  '2o1-1s-2d-gf',
+  '2o1-1s-2c-gf',
+  '2o1-1h-2d-gf',
+  '2o1-1h-2c-gf',
+]);
+
 /**
  * Voegt basisregels (inclusief delta-overrides) samen met `customRegels` / `customRules` zonder inputmutatie.
  */
@@ -1547,9 +1576,26 @@ export function voegSysteemRegelsSamen(
   basisRegels: BiedRegel[]
 ): { samengevoegdeBasis: BiedRegel[]; alleRegels: BiedRegel[]; customIds: Set<string> } {
   const overrides = systeem.ruleOverrides ?? {};
-  const samengevoegdeBasis = basisRegels.map((r) =>
-    pasRegelOverrideToe(r, overrides[r.id])
-  );
+  const isAcolEenRondeForcing =
+    systeem.familieKeuzes?.['twee-over-een-gf']?.kracht === '1-ronde-forcing';
+
+  const samengevoegdeBasis = basisRegels.map((r) => {
+    const metOptie =
+      isAcolEenRondeForcing && ACOL_2O1_EEN_RONDE_FORCING_IDS.has(r.id)
+        ? {
+            ...r,
+            forcingStatus: 'forcing-1-ronde' as const,
+            condities: {
+              ...r.condities,
+              hcp: {
+                ...(r.condities.hcp ?? {}),
+                min: 10,
+              },
+            },
+          }
+        : r;
+    return pasRegelOverrideToe(metOptie, overrides[r.id]);
+  });
   const customLijst = [...(systeem.customRegels ?? []), ...(systeem.customRules ?? [])];
   const customIds = new Set(customLijst.map((r) => r.id));
 

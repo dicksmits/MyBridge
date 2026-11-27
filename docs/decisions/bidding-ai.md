@@ -783,5 +783,17 @@ Status: actief
 Bron: sessie 247
 Besluit: Openaar-acceptaties `tw1c-rebid-*`, `2o1-jacoby-rebid-*`, `niemeijer-na-4c-4d` en `niemeijer-na-4d-4h` expliciet afgeschermd op `openerRol === 'eigen'` in `jsonBiddingEngine.ts` en behouden in `tracing.ts`.
 Reden: voorkomt dat tegenstanders of antwoorder openaar-rebids triggeren en behoudt de exacte conventie-uitleg in de Biedinspector.
+
+### BID-S248-1
+Status: actief
+Bron: sessie 248
+Besluit: `sef-sterke-opening`, `benji-2c-2d` en `sterke-2klaver` samengebracht in `exclusieveGroep: "sterke-2-openingen"` (en `roudi` in `"checkback-1sa"`).
+Reden: voorkomt dat twee sterke 2-openingssystemen of checkback-conventies elkaar overlappen wanneer externe SEF- of Benji-profielen geactiveerd worden.
+
+### BID-S248-2
+Status: actief
+Bron: sessie 248
+Besluit: Schakeloptie `twee-over-een-gf.opties.kracht` geïmplementeerd als conditionele override in `voegSysteemRegelsSamen` in plaats van aparte duplicaatregels.
+Reden: houdt de 16 basisregels in `twee-over-een-gf.json` eenduidig en garandeert één bron van waarheid voor zowel MF (12+) als Acol 1-ronde-forcing (10+).
 <!-- END GENERATED DECISIONS -->
 

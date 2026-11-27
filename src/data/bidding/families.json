@@ -258,6 +258,7 @@
     "naam": "Sterke 2 Klaveren Opening",
     "beschrijving": "Kunstmatige sterke opening (22+ HCP of speelsterkte)",
     "categorie": "openings",
+    "exclusieveGroep": "sterke-2-openingen",
     "standaardActief": true
   },
   {
@@ -677,6 +678,15 @@
     "exclusieveGroep": "twee-over-een-gf",
     "standaardActief": false,
     "opties": {
+      "kracht": {
+        "label": {
+          "nl": "Kracht 2-over-1 antwoord",
+          "en": "2-over-1 response strength",
+          "fr": "Force des réponses 2 sur 1"
+        },
+        "keuzes": ["manche-forcing", "1-ronde-forcing"],
+        "standaard": "manche-forcing"
+      },
       "eenSaAntwoord": {
         "label": {
           "nl": "1SA-antwoord op 1♥ / 1♠",
@@ -687,6 +697,70 @@
         "standaard": "semi-forcing"
       }
     }
+  },
+  {
+    "id": "sef-sterke-opening",
+    "naam": {
+      "nl": "SEF Sterke 2♣ / 2♦ Openingen (Frans)",
+      "en": "SEF Strong 2♣ / 2♦ Openings (French)",
+      "fr": "SEF Ouvertures Fortes 2♣ / 2♦"
+    },
+    "beschrijving": {
+      "nl": "Franse SEF-openingen: 2♣ (alert, 1 ronde forcing) voor 22–23 HCP gebalanceerd of 20–23 HL / 8–8,5 speelslagen (2♦-relais → 2SA), en 2♦ (alert, mancheforcing) voor 24+ HCP of 9+ speelslagen (2♥-relais).",
+      "en": "French SEF openings: 2♣ (alert, forcing 1 round) for 22–23 HCP balanced or 20–23 total points / 8–8.5 playing tricks (2♦ relay → 2NT), and 2♦ (alert, game forcing) for 24+ HCP or 9+ playing tricks (2♥ relay).",
+      "fr": "Ouvertures françaises SEF : 2♣ (alerte, forcing 1 tour) pour 22–23 PH régulier ou 20–23 HL / 8–8,5 levées (relais 2♦ → 2SA), et 2♦ (alerte, forcing de manche) pour 24+ PH ou 9+ levées (relais 2♥)."
+    },
+    "categorie": "openings",
+    "exclusieveGroep": "sterke-2-openingen",
+    "standaardActief": false
+  },
+  {
+    "id": "roudi",
+    "naam": {
+      "nl": "Roudi 2♣ (Franse Checkback na 1x – 1y – 1SA)",
+      "en": "Roudi 2♣ (French Checkback after 1x – 1y – 1NT)",
+      "fr": "Roudi 2♣ (Checkback après 1x – 1y – 1SA)"
+    },
+    "beschrijving": {
+      "nl": "Franse Checkback na 1x – 1♥/1♠ – 1SA: antwoorder vraagt met 2♣ (alert, 11+ HCP). Openaar toont 2♦ (12–13, geen fit), 2♥ (12–13, 3+ fit), 2♠ (14 max, 3+ fit) of 2SA (14 max, geen fit).",
+      "en": "French Checkback after 1x – 1♥/1♠ – 1NT: responder asks with 2♣ (alert, 11+ HCP). Opener shows 2♦ (12–13, no fit), 2♥ (12–13, 3+ fit), 2♠ (14 max, 3+ fit) or 2NT (14 max, no fit).",
+      "fr": "Checkback français après 1x – 1♥/1♠ – 1SA : le répondant demande à 2♣ (alerte, 11+ PH). L'ouvreur répond 2♦ (12–13, sans fit), 2♥ (12–13, fit 3+), 2♠ (14 max, fit 3+) ou 2SA (14 max, sans fit)."
+    },
+    "categorie": "rebids",
+    "exclusieveGroep": "checkback-1sa",
+    "standaardActief": false
+  },
+  {
+    "id": "derde-kleur-forcing",
+    "naam": {
+      "nl": "3e Kleur Forcing (na 1♣ – 1♥/1♠ – 2♣ / 1♠)",
+      "en": "Third Suit Forcing (after 1♣ – 1♥/1♠ – 2♣ / 1♠)",
+      "fr": "3e Couleur Forcing (après 1♣ – 1♥/1♠ – 2♣ / 1♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣ – 1♥/1♠ – 2♣ of 1♣ – 1♥ – 1♠ is het ongeboden 2♦-bod (11+ HCP, alert) 1 ronde forcing om naar 3-kaart hoge-kleur steun of een stop in de ongeboden kleur voor 2SA/3SA te vragen.",
+      "en": "After 1♣ – 1♥/1♠ – 2♣ or 1♣ – 1♥ – 1♠, an unbid 2♦ call (11+ HCP, alert) is forcing 1 round asking opener for 3-card major support or a stopper in the unbid suit for 2NT/3NT.",
+      "fr": "Après 1♣ – 1♥/1♠ – 2♣ ou 1♣ – 1♥ – 1♠, l'enchère de 2♦ (11+ PH, alerte) est forcing 1 tour pour demander un soutien 3e ou un arrêt dans la couleur non nommée vers 2SA/3SA."
+    },
+    "categorie": "rebids",
+    "exclusieveGroep": "derde-kleur-forcing",
+    "standaardActief": false
+  },
+  {
+    "id": "benji-2c-2d",
+    "naam": {
+      "nl": "Benji Acol 2♣ / 2♦ (Sterke Openingen)",
+      "en": "Benji Acol 2♣ / 2♦ (Strong Openings)",
+      "fr": "Benji Acol 2♣ / 2♦ (Ouvertures Fortes)"
+    },
+    "beschrijving": {
+      "nl": "Benjaminised Acol: 2♣ (alert, 1 ronde forcing) toont 19–22 HCP gebalanceerd of 8–8,5 speelslagen (2♦-relais); 2♦ (alert, direct mancheforcing) toont 23+ HCP of 9+ speelslagen (2♥-relais).",
+      "en": "Benjaminised Acol: 2♣ (alert, forcing 1 round) shows 19–22 HCP balanced or 8–8.5 playing tricks (2♦ relay); 2♦ (alert, game forcing) shows 23+ HCP or 9+ playing tricks (2♥ relay).",
+      "fr": "Benji Acol : 2♣ (alerte, forcing 1 tour) montre 19–22 PH régulier ou 8–8,5 levées (relais 2♦) ; 2♦ (alerte, forcing de manche) montre 23+ PH ou 9+ levées (relais 2♥)."
+    },
+    "categorie": "openings",
+    "exclusieveGroep": "sterke-2-openingen",
+    "standaardActief": false
   }
 ]
 

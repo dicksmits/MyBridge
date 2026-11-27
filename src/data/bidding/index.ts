@@ -75,6 +75,10 @@ import cappellettiData from './rules/cappelletti.json';
 import druryData from './rules/drury.json';
 import transferWalsh1cData from './rules/transfer-walsh-1c.json';
 import tweeOverEenGfData from './rules/twee-over-een-gf.json';
+import sefSterkeOpeningData from './rules/sef-sterke-opening.json';
+import roudiData from './rules/roudi.json';
+import derdeKleurForcingData from './rules/derde-kleur-forcing.json';
+import benji2c2dData from './rules/benji-2c-2d.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -162,6 +166,10 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(druryData as BiedRegel[]),
   ...(transferWalsh1cData as BiedRegel[]),
   ...(tweeOverEenGfData as BiedRegel[]),
+  ...(sefSterkeOpeningData as BiedRegel[]),
+  ...(roudiData as BiedRegel[]),
+  ...(derdeKleurForcingData as BiedRegel[]),
+  ...(benji2c2dData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

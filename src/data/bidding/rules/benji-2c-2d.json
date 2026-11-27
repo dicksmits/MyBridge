@@ -1,0 +1,109 @@
+[
+  {
+    "id": "benji-2c-sterk",
+    "naam": {
+      "nl": "Benji 2♣ Sterk (19–22 HCP gebalanceerd / 8–8,5 speelslagen)",
+      "en": "Benji 2♣ Strong (19–22 HCP balanced / 8–8.5 playing tricks)",
+      "fr": "Benji 2♣ Fort (19–22 PH régulier / 8–8,5 levées de jeu)"
+    },
+    "beschrijving": {
+      "nl": "Benjaminised Acol 2♣ (alert, 1 ronde forcing): 19–22 HCP gebalanceerd of een sterke een-/tweekleurenhand met 8–8,5 speelslagen.",
+      "en": "Benjaminised Acol 2♣ (alert, forcing 1 round): 19–22 HCP balanced or a strong single/two-suited hand with 8–8.5 playing tricks.",
+      "fr": "Benji Acol 2♣ (alerte, forcing 1 tour) : 19–22 PH régulier ou main forte avec 8–8,5 levées de jeu."
+    },
+    "familieId": "benji-2c-2d",
+    "biedFase": "opening",
+    "prioriteit": 97,
+    "condities": {
+      "anyOf": [
+        {
+          "hcp": { "min": 19, "max": 22 },
+          "verdeling": ["4333", "4432", "5332"]
+        },
+        {
+          "speelslagen": { "min": 8, "max": 8.5 }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "benji-2c-antw-2d-relais",
+    "naam": {
+      "nl": "Benji 2♦ Relais na 2♣ (0–7 HCP)",
+      "en": "Benji 2♦ Relay over 2♣ (0–7 HCP)",
+      "fr": "Benji Relais 2♦ sur 2♣ (0–7 PH)"
+    },
+    "beschrijving": {
+      "nl": "Standaard negatief/wachtrelais 2♦ (alert) na Benji 2♣ met 0–7 HCP.",
+      "en": "Standard negative/waiting relay 2♦ (alert) over Benji 2♣ with 0–7 HCP.",
+      "fr": "Relais négatif/d'attente 2♦ (alerte) sur Benji 2♣ avec 0–7 PH."
+    },
+    "familieId": "benji-2c-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "benji-2d-mancheforcing",
+    "naam": {
+      "nl": "Benji 2♦ Mancheforcing (23+ HCP / 9+ speelslagen)",
+      "en": "Benji 2♦ Game Forcing (23+ HCP / 9+ playing tricks)",
+      "fr": "Benji 2♦ Forcing de Manche (23+ PH / 9+ levées de jeu)"
+    },
+    "beschrijving": {
+      "nl": "Benjaminised Acol 2♦ (alert, direct mancheforcing): 23+ HCP gebalanceerd/ongebalanceerd of 9+ speelslagen.",
+      "en": "Benjaminised Acol 2♦ (alert, game forcing): 23+ HCP balanced/unbalanced or 9+ playing tricks.",
+      "fr": "Benji Acol 2♦ (alerte, forcing de manche) : 23+ PH ou 9+ levées de jeu."
+    },
+    "familieId": "benji-2c-2d",
+    "biedFase": "opening",
+    "prioriteit": 98,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 23, "max": 37 } },
+        { "speelslagen": { "min": 9 } }
+      ],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "benji-2d-antw-2h-relais",
+    "naam": {
+      "nl": "Benji 2♥ Relais na 2♦ (0–7 HCP)",
+      "en": "Benji 2♥ Relay over 2♦ (0–7 HCP)",
+      "fr": "Benji Relais 2♥ sur 2♦ (0–7 PH)"
+    },
+    "beschrijving": {
+      "nl": "Kunstmatig relais/negatief antwoord 2♥ (alert) na Benji 2♦ mancheforcing met 0–7 HCP.",
+      "en": "Artificial relay/negative response 2♥ (alert) over Benji 2♦ game forcing with 0–7 HCP.",
+      "fr": "Relais artificiel/négatif 2♥ (alerte) sur Benji 2♦ forcing de manche avec 0–7 PH."
+    },
+    "familieId": "benji-2c-2d",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  }
+]

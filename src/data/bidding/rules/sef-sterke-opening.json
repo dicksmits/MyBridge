@@ -1,0 +1,146 @@
+[
+  {
+    "id": "sef-2c-fort-indetermine",
+    "naam": {
+      "nl": "SEF 2♣ Fort Indéterminé (22–23 HCP gebalanceerd / 8–8,5 speelslagen)",
+      "en": "SEF 2♣ Fort Indéterminé (22–23 HCP balanced / 8–8.5 playing tricks)",
+      "fr": "SEF 2♣ Fort indéterminé (22–23 PH régulier / 8–8,5 levées de jeu)"
+    },
+    "beschrijving": {
+      "nl": "Franse SEF-opening 2♣ (alert, 1 ronde forcing): 22–23 HCP gebalanceerd of ongebalanceerd met 20–23 HL / 8–8,5 speelslagen.",
+      "en": "French SEF 2♣ opening (alert, forcing 1 round): 22–23 HCP balanced or unbalanced with 20–23 total points / 8–8.5 playing tricks.",
+      "fr": "Ouverture SEF 2♣ (alerte, forcing 1 tour) : 22–23 PH régulier ou irrégulier avec 20–23 HL / 8–8,5 levées de jeu."
+    },
+    "familieId": "sef-sterke-opening",
+    "biedFase": "opening",
+    "prioriteit": 97,
+    "condities": {
+      "anyOf": [
+        {
+          "hcp": { "min": 22, "max": 23 },
+          "verdeling": ["4333", "4432", "5332"]
+        },
+        {
+          "verdeling": ["ongebalanceerd"],
+          "hcp": { "min": 16, "max": 23 },
+          "speelslagen": { "min": 8, "max": 8.5 }
+        },
+        {
+          "verdeling": ["ongebalanceerd"],
+          "hcp": { "min": 18, "max": 23 },
+          "totaalPunten": { "min": 20, "max": 23 }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "sef-2c-antw-2d-relais",
+    "naam": {
+      "nl": "SEF 2♦ Relais na 2♣ (0–7 HCP, max 0 Aas & 1 Heer)",
+      "en": "SEF 2♦ Relay over 2♣ (0–7 HCP, max 0 Aces & 1 King)",
+      "fr": "SEF Relais 2♦ sur 2♣ (0–7 PH, max 0 As & 1 Roi)"
+    },
+    "beschrijving": {
+      "nl": "Verwachtings-/negatief relais 2♦ (alert) na SEF 2♣-opening met 0–7 HCP en hoogstens 1 Heer (geen Azen).",
+      "en": "Waiting/negative relay 2♦ (alert) after SEF 2♣ opening with 0–7 HCP and at most 1 King (no Aces).",
+      "fr": "Relais d'attente/négatif 2♦ (alerte) sur l'ouverture SEF de 2♣ avec 0–7 PH et au plus 1 Roi (sans As)."
+    },
+    "familieId": "sef-sterke-opening",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "aantalAzen": { "max": 0 },
+      "aantalHeren": { "max": 1 },
+      "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "sef-2c-rebid-2sa-22-23",
+    "naam": {
+      "nl": "SEF Opener 2SA na 2♣ – 2♦ (22–23 HCP gebalanceerd)",
+      "en": "SEF Opener 2NT after 2♣ – 2♦ (22–23 HCP balanced)",
+      "fr": "SEF Ouvreur 2SA après 2♣ – 2♦ (22–23 PH régulier)"
+    },
+    "beschrijving": {
+      "nl": "Na SEF 2♣ – 2♦ herbiedt openaar natuurlijk 2SA met 22–23 HCP gebalanceerd.",
+      "en": "After SEF 2♣ – 2♦ opener rebids a natural 2NT showing 22–23 HCP balanced.",
+      "fr": "Après SEF 2♣ – 2♦, l'ouvreur redemande naturellement à 2SA avec 22–23 PH régulier."
+    },
+    "familieId": "sef-sterke-opening",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 22, "max": 23 },
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sef-2d-forcing-manche",
+    "naam": {
+      "nl": "SEF 2♦ Forcing de Manche (24+ HCP / 9+ speelslagen)",
+      "en": "SEF 2♦ Game Forcing (24+ HCP / 9+ playing tricks)",
+      "fr": "SEF 2♦ Forcing de Manche (24+ PH / 9+ levées de jeu)"
+    },
+    "beschrijving": {
+      "nl": "Franse SEF-opening 2♦ (alert, direct mancheforcing): 24+ HCP, 9+ speelslagen of 24+ totaalpunten (met minstens 21 HCP).",
+      "en": "French SEF 2♦ opening (alert, game forcing): 24+ HCP, 9+ playing tricks or 24+ total points (with at least 21 HCP).",
+      "fr": "Ouverture SEF 2♦ (alerte, forcing de manche) : 24+ PH, 9+ levées de jeu ou 24+ HL (avec au moins 21 PH)."
+    },
+    "familieId": "sef-sterke-opening",
+    "biedFase": "opening",
+    "prioriteit": 98,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 24, "max": 37 } },
+        { "speelslagen": { "min": 9 } },
+        { "hcp": { "min": 21, "max": 37 }, "totaalPunten": { "min": 24 } }
+      ],
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sef-2d-antw-2h-relais",
+    "naam": {
+      "nl": "SEF 2♥ Relais na 2♦ (0–7 HCP, max 0 Aas & 1 Heer)",
+      "en": "SEF 2♥ Relay over 2♦ (0–7 HCP, max 0 Aces & 1 King)",
+      "fr": "SEF Relais 2♥ sur 2♦ (0–7 PH, max 0 As & 1 Roi)"
+    },
+    "beschrijving": {
+      "nl": "Kunstmatig relais/negatief antwoord 2♥ (alert) na SEF 2♦ mancheforcing opening met 0–7 HCP en hoogstens 1 Heer (geen Azen).",
+      "en": "Artificial relay/negative response 2♥ (alert) after SEF 2♦ game-forcing opening with 0–7 HCP and at most 1 King (no Aces).",
+      "fr": "Relais artificiel/négatif 2♥ (alerte) sur l'ouverture SEF 2♦ forcing de manche avec 0–7 PH et au plus 1 Roi (sans As)."
+    },
+    "familieId": "sef-sterke-opening",
+    "biedFase": "antwoord",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 0, "max": 7 },
+      "aantalAzen": { "max": 0 },
+      "aantalHeren": { "max": 1 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  }
+]

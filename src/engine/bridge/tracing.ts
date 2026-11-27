@@ -738,7 +738,11 @@ export function createBiddingTrace(
         herkomstRegelId.startsWith('drury-') ||
         herkomstRegelId.startsWith('tw1c-') ||
         herkomstRegelId.startsWith('2o1-') ||
-        herkomstRegelId.startsWith('niemeijer-'))
+        herkomstRegelId.startsWith('niemeijer-') ||
+        herkomstRegelId.startsWith('sef-') ||
+        herkomstRegelId.startsWith('roudi-') ||
+        herkomstRegelId.startsWith('3k-forcing-') ||
+        herkomstRegelId.startsWith('benji-'))
   );
 
   if (isAdvancerOpInformatiedoublet && herkomstRegelId) {

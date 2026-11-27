@@ -78,9 +78,11 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'checkback-uit',
       'checkback-nmf',
       'xy-sa',
+      'roudi',
       'drury',
       'transfer-walsh-1c',
       'twee-over-een-gf',
+      'derde-kleur-forcing',
       'herbiedingen',
     ],
     customCategorieen: ['1-niveau', 'openingen', 'antwoorden', 'herbiedingen'],
@@ -92,6 +94,8 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
     subtitelSleutel: 'systeemkaart.hoofdstuk2Subtitel',
     familieIds: [
       'sterke-2klaver',
+      'sef-sterke-opening',
+      'benji-2c-2d',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
       'muiderberg',
@@ -432,6 +436,16 @@ export function berekenSysteemKarakteristiek(
     if (isActief('sterke-2klaver')) {
       tweeDelen.push(`${formatBod('2C', taal)} ${t('biedsysteem.sterkKort', undefined, taal)}`);
     }
+    if (isActief('sef-sterke-opening')) {
+      tweeDelen.push(
+        `SEF ${formatBod('2C', taal)}/${formatBod('2D', taal)} (${t('biedsysteem.sterkKort', undefined, taal)})`
+      );
+    }
+    if (isActief('benji-2c-2d')) {
+      tweeDelen.push(
+        `Benji ${formatBod('2C', taal)}/${formatBod('2D', taal)} (${t('biedsysteem.sterkKort', undefined, taal)})`
+      );
+    }
     if (isActief('muiderberg')) {
       tweeDelen.push(`Muiderberg ${formatBod('2H', taal)}/${formatBod('2S', taal)}`);
     }
@@ -462,6 +476,7 @@ export function berekenSysteemKarakteristiek(
   if (isActief('bergen-raises')) conventies.push('Bergen Raises');
   if (isActief('checkback-nmf')) conventies.push('Checkback NMF');
   if (isActief('xy-sa')) conventies.push('XY-SA');
+  if (isActief('roudi')) conventies.push('Roudi');
   if (isActief('stayman-klassiek')) conventies.push('Stayman');
   if (isActief('puppet-stayman-1sa')) conventies.push('Puppet Stayman 1SA');
   if (isActief('niemeijer-2sa')) conventies.push('Niemeijer 2SA');
@@ -471,6 +486,15 @@ export function berekenSysteemKarakteristiek(
   if (isActief('minor-transfers-four-suit')) conventies.push('Four-Suit Transfers');
   if (isActief('vierde-kleur')) {
     conventies.push(t('biedsysteem.vierdeKleurKort', undefined, taal));
+  }
+  if (isActief('derde-kleur-forcing')) {
+    conventies.push(
+      taal === 'en'
+        ? 'Third Suit Forcing'
+        : taal === 'fr'
+          ? '3e Couleur Forcing'
+          : '3e Kleur Forcing'
+    );
   }
   if (isActief('zwakke-sprongvolgbiedingen')) conventies.push('Zwakke sprongvolgbiedingen');
   if (isActief('intermediate-sprongvolgbiedingen')) conventies.push('Intermediate sprongvolgbiedingen');
@@ -498,18 +522,25 @@ export function berekenSysteemKarakteristiek(
   }
   if (isActief('twee-over-een-gf')) {
     const eenSaKeuze = profiel.familieKeuzes?.['twee-over-een-gf']?.eenSaAntwoord ?? 'semi-forcing';
+    const krachtKeuze = profiel.familieKeuzes?.['twee-over-een-gf']?.kracht ?? 'manche-forcing';
     const gfLabel =
-      taal === 'en'
-        ? eenSaKeuze === 'forcing'
-          ? '2/1 GF (1NT Forcing)'
-          : '2/1 GF (1NT Semi-Forcing)'
-        : taal === 'fr'
+      krachtKeuze === '1-ronde-forcing'
+        ? taal === 'en'
+          ? '2-over-1 (1-Round Forcing)'
+          : taal === 'fr'
+            ? '2 sur 1 (Forcing 1 tour)'
+            : '2-over-1 (1-ronde forcing)'
+        : taal === 'en'
           ? eenSaKeuze === 'forcing'
-            ? '2/1 FM (1SA Forcing)'
-            : '2/1 FM (1SA Semi-forcing)'
-          : eenSaKeuze === 'forcing'
-            ? '2/1 Mancheforcing (1SA Forcing)'
-            : '2/1 Mancheforcing (1SA Semi-forcing)';
+            ? '2/1 GF (1NT Forcing)'
+            : '2/1 GF (1NT Semi-Forcing)'
+          : taal === 'fr'
+            ? eenSaKeuze === 'forcing'
+              ? '2/1 FM (1SA Forcing)'
+              : '2/1 FM (1SA Semi-forcing)'
+            : eenSaKeuze === 'forcing'
+              ? '2/1 Mancheforcing (1SA Forcing)'
+              : '2/1 Mancheforcing (1SA Semi-forcing)';
     conventies.push(gfLabel);
   }
   if (isActief('negatief-doublet')) conventies.push('Negatief Doublet');
@@ -1098,6 +1129,8 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'opening-2sa',
       'gambling-3sa',
       'sterke-2klaver',
+      'sef-sterke-opening',
+      'benji-2c-2d',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
       'muiderberg',
@@ -1111,7 +1144,7 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
     id: 'antwoorden-herbiedingen',
     titel: 'Antwoorden & Herbiedingen',
     subtitel:
-      'Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Raises (Inverted Minors, Bergen, Jacoby 2SA & Splinters), Checkback NMF / XY-SA, Herbiedingen, Reverse, Vierde Kleur Forcing en Lebensohl',
+      'Stayman / Puppet Stayman, Niemeijer, Jacoby / Texas / Minor Transfers, Raises (Inverted Minors, Bergen, Jacoby 2SA & Splinters), Checkback NMF / XY-SA / Roudi, Herbiedingen, Reverse, 3e & 4e Kleur Forcing en Lebensohl',
     familieIds: [
       'stayman-klassiek',
       'puppet-stayman-1sa',
@@ -1129,9 +1162,11 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'checkback-uit',
       'checkback-nmf',
       'xy-sa',
+      'roudi',
       'drury',
       'transfer-walsh-1c',
       'twee-over-een-gf',
+      'derde-kleur-forcing',
       'herbiedingen',
       'reverse',
       'vierde-kleur',
@@ -1289,12 +1324,20 @@ export const CONVENTIE_CONFLICT_MATRIX: readonly ConventieConflictGroepDefinitie
     familieIds: ['major-raises-standaard', 'bergen-raises'],
   },
   {
+    exclusieveGroep: 'sterke-2-openingen',
+    conflictId: 'conflict-sterke-2-openingen',
+    titel: 'Conflict bij sterke 2-openingen: meerdere sterke 2♣/2♦-stijlen tegelijk actief',
+    uitlegSjabloon: (namen) =>
+      `Meerdere exclusieve sterke 2-openingstijlen staan tegelijk actief (${namen}). Kies één eenduidige afspraak (Standaard 2♣, SEF 2♣/2♦ of Benji 2♣/2♦).`,
+    familieIds: ['sterke-2klaver', 'sef-sterke-opening', 'benji-2c-2d'],
+  },
+  {
     exclusieveGroep: 'checkback-1sa',
     conflictId: 'conflict-checkback-1sa',
     titel: 'Conflict bij Checkback na 1SA-herbieding: meerdere varianten tegelijk actief',
     uitlegSjabloon: (namen) =>
       `Meerdere exclusieve Checkback-afspraken na 1SA-herbieding staan actief (${namen}). Kies één eenduidige Checkback-variant.`,
-    familieIds: ['checkback-uit', 'checkback-nmf', 'xy-sa'],
+    familieIds: ['checkback-uit', 'checkback-nmf', 'xy-sa', 'roudi'],
   },
   {
     exclusieveGroep: 'tweekleuren-volgbiedingen',
@@ -1432,6 +1475,10 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   'gambling-3sa':
     'NBB / Wedstrijdbridge (Gambling 3SA: dichte 7/8-kaart ♣ of ♦ zonder neven-Aas/Heer in 1e/2e hand + 4♣ pass-or-correct & 4♦ slemvraag)',
   'sterke-2klaver': 'NBB Biedermeijer Blauw (Sterke 2♣ 22+ HCP / 8,5+ speelslagen)',
+  'sef-sterke-opening':
+    'Frans SEF (2♣ Fort Indéterminé 22–23 bal / 8–8,5 slagen & 2♦ Forcing de Manche 24+)',
+  'benji-2c-2d':
+    'Engels Benjaminised Acol (2♣ sterk 19–22 bal / 8–8,5 slagen & 2♦ mancheforcing 23+ / 9+ slagen)',
   'zwakke-twee': 'NBB Biedermeijer Blauw (Zwakke Twee 2♦/2♥/2♠, 6-kaart 6–10 HCP + 2SA feature)',
   'zwakke-twee-5-6-ogust': 'NBB / Acol Variant (Semiforcing 2♦ + Zwakke 5/6-kaart 2♥/2♠ met 2SA Ogust)',
   muiderberg: 'NBB Biedermeijer Rood 2 (Muiderberg 2♥/2♠: 5-kaart hoog + 4+ lage kleur, 6–10 HCP)',
@@ -1456,9 +1503,12 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   'checkback-uit': 'NBB Biedermeijer Groen (Natuurlijk vervolg na 1SA-herbieding)',
   'checkback-nmf': 'NBB Biedermeijer Blauw (Checkback Stayman / New Minor Forcing 2♣)',
   'xy-sa': 'NBB Biedermeijer Rood / Wedstrijdbridge (XY-SA / Two-Way Checkback 2♣ & 2♦)',
+  roudi: 'Frans SEF (Roudi 2♣ Checkback na 1x – 1♥/1♠ – 1SA)',
   herbiedingen: 'NBB Biedermeijer Groen & Blauw (Standaard herbiedingen openaar & antwoorder)',
   reverse: 'NBB Biedermeijer Blauw (Reverse 17+ HCP door openaar)',
   'vierde-kleur': 'NBB Biedermeijer Blauw (Vierde Kleur Forcing)',
+  'derde-kleur-forcing':
+    'Frans SEF / Klassiek (3e Kleur Forcing 2♦ na 1♣ – 1♥/1♠ – 2♣ / 1♠)',
   lebensohl: 'NBB Biedermeijer Blauw & Rood (Lebensohl 2SA-relais na tussenbod op 1SA)',
   volgbieden: 'NBB Biedermeijer Groen & Blauw (1- en 2-niveau kleurvolgbod + 1SA-volgbod)',
   'zwakke-sprongvolgbiedingen':
@@ -1482,7 +1532,7 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   'transfer-walsh-1c':
     'Moderne Nederlandse / Internationale Standaard (Transfer Walsh na 1♣ — o.a. Amersfoort: 1♦ = 4+ ♥, 1♥ = 4+ ♠, 1♠ = geen 4-krt hoog)',
   'twee-over-een-gf':
-    'Moderne 2/1 Standaard (2-over-1 antwoorden direct mancheforcing, 1SA forcing/semi-forcing & Jacoby 2SA met kortheid-rebids)',
+    'Moderne 2/1 Standaard & Acol 2-over-1 (2-over-1 MF of 1-ronde forcing 10+, 1SA forcing/semi-forcing & Jacoby 2SA)',
   'verdediging-multi-muiderberg':
     'NBB Biedermeijer Rood 3 (Officiële NBB-verdediging tegen Multi 2♦ & Muiderberg 2♥/2♠)',
   'truscott-jordan-2sa':
