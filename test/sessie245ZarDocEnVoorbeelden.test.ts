@@ -17,7 +17,7 @@ import {
   type BenchmarkDeal,
 } from '../src/engine/biddingBenchmark';
 import clubspelersSys from '../bidding-systems/nbb-standaard-hoog-clubspelers.json';
-import { APP_VERSION } from '../src/config/version';
+import { APP_SESSION, APP_VERSION } from '../src/config/version';
 import { Kleur, Rang, type Deal, type Kaart } from '../src/types/cards';
 
 function vindFamilie(id: string) {
@@ -60,8 +60,9 @@ function dealNaarPbnString(deal: Deal): string {
 }
 
 describe('Sessie 245 (Alpha 0.245) — Documentatie & Voorbeeldspellen voor Zar-punten weging', () => {
-  it('1. Versie staat op Alpha 0.245 conform Grondregel B17', () => {
-    expect(APP_VERSION).toBe('Alpha 0.245');
+  it('1. Versie volgt sessienummer (minimaal Alpha 0.245) conform Grondregel B17', () => {
+    expect(APP_SESSION).toBeGreaterThanOrEqual(245);
+    expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
   });
 
   describe('2. Systeemoverzichten & helpteksten nuanceren 1-openingen en cuebids drietalig (NL / EN / FR)', () => {

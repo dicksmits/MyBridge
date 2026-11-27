@@ -1,0 +1,200 @@
+[
+  {
+    "id": "drury-2c-enkelvoudig",
+    "naam": {
+      "nl": "Drury Enkelvoudig 2♣ (3+ kaart steun, 10–11 HCP in 3e/4e hand)",
+      "en": "Single-Way Drury 2♣ (3+ card support, 10–11 HCP in 3rd/4th seat)",
+      "fr": "Drury simple 2♣ (soutien 3+ cartes, 10–11 PH en 3e/4e position)"
+    },
+    "beschrijving": {
+      "nl": "Enkelvoudige Drury na 3e/4e-hand 1♥/1♠: 2♣ (alert) toont maximale pas (10–11 HCP) en 3+ kaart troefsteun",
+      "en": "Single-way Drury after 3rd/4th-seat 1♥/1♠: 2♣ (alert) shows maximum passed hand (10–11 HCP) with 3+ card trump support",
+      "fr": "Drury simple après 1♥/1♠ en 3e/4e position : 2♣ (alerte) montre un passe maximum (10–11 PH) avec 3+ atouts"
+    },
+    "familieId": "drury",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "familieOptie": { "variant": "enkelvoudig" },
+      "hcp": { "min": 10, "max": 11 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-){2,3}1H-PAS$",
+          "kleurLengte": { "harten": { "min": 3 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-){2,3}1S-PAS$",
+          "kleurLengte": { "schoppen": { "min": 3 } }
+        }
+      ]
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "drury-2c-two-way-3krt",
+    "naam": {
+      "nl": "Two-Way Drury 2♣ (exact 3-kaart steun, 10–11 HCP in 3e/4e hand)",
+      "en": "Two-Way Drury 2♣ (exact 3-card support, 10–11 HCP in 3rd/4th seat)",
+      "fr": "Drury Two-Way 2♣ (soutien exactement 3 cartes, 10–11 PH en 3e/4e position)"
+    },
+    "beschrijving": {
+      "nl": "Two-Way Drury na 3e/4e-hand 1♥/1♠: 2♣ (alert) toont maximale pas (10–11 HCP) met exact 3-kaart troefsteun",
+      "en": "Two-Way Drury after 3rd/4th-seat 1♥/1♠: 2♣ (alert) shows maximum passed hand (10–11 HCP) with exact 3-card trump support",
+      "fr": "Drury Two-Way après 1♥/1♠ en 3e/4e position : 2♣ (alerte) montre un passe maximum (10–11 PH) avec exactement 3 atouts"
+    },
+    "familieId": "drury",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "familieOptie": { "variant": "two-way" },
+      "hcp": { "min": 10, "max": 11 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-){2,3}1H-PAS$",
+          "kleurLengte": { "harten": { "min": 3, "max": 3 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-){2,3}1S-PAS$",
+          "kleurLengte": { "schoppen": { "min": 3, "max": 3 } }
+        }
+      ]
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "drury-2d-two-way-4krt",
+    "naam": {
+      "nl": "Two-Way Drury 2♦ (4+ kaart steun, 10–11 HCP in 3e/4e hand)",
+      "en": "Two-Way Drury 2♦ (4+ card support, 10–11 HCP in 3rd/4th seat)",
+      "fr": "Drury Two-Way 2♦ (soutien 4+ cartes, 10–11 PH en 3e/4e position)"
+    },
+    "beschrijving": {
+      "nl": "Two-Way Drury na 3e/4e-hand 1♥/1♠: 2♦ (alert) toont maximale pas (10–11 HCP) met 4+ kaart troefsteun",
+      "en": "Two-Way Drury after 3rd/4th-seat 1♥/1♠: 2♦ (alert) shows maximum passed hand (10–11 HCP) with 4+ card trump support",
+      "fr": "Drury Two-Way après 1♥/1♠ en 3e/4e position : 2♦ (alerte) montre un passe maximum (10–11 PH) avec 4+ atouts"
+    },
+    "familieId": "drury",
+    "biedFase": "antwoord",
+    "prioriteit": 93,
+    "condities": {
+      "familieOptie": { "variant": "two-way" },
+      "hcp": { "min": 10, "max": 11 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-){2,3}1H-PAS$",
+          "kleurLengte": { "harten": { "min": 4 } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-){2,3}1S-PAS$",
+          "kleurLengte": { "schoppen": { "min": 4 } }
+        }
+      ]
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "drury-opener-2h-min",
+    "naam": {
+      "nl": "Drury Openaar Herbieding: 2♥ Minimum (10–12 HCP)",
+      "en": "Drury Opener Rebid: 2♥ Minimum (10–12 HCP)",
+      "fr": "Redemande Ouvreur Drury : 2♥ Minimum (10–12 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na Drury 2♣/2♦ op 1♥: openaar herbiedt 2♥ (alert) om een lichte 3e/4e-hand opening (10–12 HCP) te tonen",
+      "en": "After Drury 2♣/2♦ over 1♥: opener rebids 2♥ (alert) showing a sub-minimum or minimum 3rd/4th-seat opening (10–12 HCP)",
+      "fr": "Après Drury 2♣/2♦ sur 1♥ : l'ouvreur redemande 2♥ (alerte) pour indiquer une ouverture légère en 3e/4e (10–12 PH)"
+    },
+    "familieId": "drury",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "biedverloopPatroon": "^(PAS-){2,3}1H-PAS-(2C|2R|2D)-PAS$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "drury-opener-2s-min",
+    "naam": {
+      "nl": "Drury Openaar Herbieding: 2♠ Minimum (10–12 HCP)",
+      "en": "Drury Opener Rebid: 2♠ Minimum (10–12 HCP)",
+      "fr": "Redemande Ouvreur Drury : 2♠ Minimum (10–12 PH)"
+    },
+    "beschrijving": {
+      "nl": "Na Drury 2♣/2♦ op 1♠: openaar herbiedt 2♠ (alert) om een lichte 3e/4e-hand opening (10–12 HCP) te tonen",
+      "en": "After Drury 2♣/2♦ over 1♠: opener rebids 2♠ (alert) showing a sub-minimum or minimum 3rd/4th-seat opening (10–12 HCP)",
+      "fr": "Après Drury 2♣/2♦ sur 1♠ : l'ouvreur redemande 2♠ (alerte) pour indiquer une ouverture légère en 3e/4e (10–12 PH)"
+    },
+    "familieId": "drury",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 10, "max": 12 },
+      "biedverloopPatroon": "^(PAS-){2,3}1S-PAS-(2C|2R|2D)-PAS$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "drury-opener-4h-accept",
+    "naam": {
+      "nl": "Drury Openaar Herbieding: 4♥ Manche (13+ HCP)",
+      "en": "Drury Opener Rebid: 4♥ Game (13+ HCP)",
+      "fr": "Redemande Ouvreur Drury : 4♥ Manche (13+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Na Drury 2♣/2♦ op 1♥: openaar biedt direct 4♥ met een volwaardige opening (13+ HCP)",
+      "en": "After Drury 2♣/2♦ over 1♥: opener bids 4♥ directly with a full opening (13+ HCP)",
+      "fr": "Après Drury 2♣/2♦ sur 1♥ : l'ouvreur enchérit directement 4♥ avec une ouverture complète (13+ PH)"
+    },
+    "familieId": "drury",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "biedverloopPatroon": "^(PAS-){2,3}1H-PAS-(2C|2R|2D)-PAS$"
+    },
+    "bod": "4H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "drury-opener-4s-accept",
+    "naam": {
+      "nl": "Drury Openaar Herbieding: 4♠ Manche (13+ HCP)",
+      "en": "Drury Opener Rebid: 4♠ Game (13+ HCP)",
+      "fr": "Redemande Ouvreur Drury : 4♠ Manche (13+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Na Drury 2♣/2♦ op 1♠: openaar biedt direct 4♠ met een volwaardige opening (13+ HCP)",
+      "en": "After Drury 2♣/2♦ over 1♠: opener bids 4♠ directly with a full opening (13+ HCP)",
+      "fr": "Après Drury 2♣/2♦ sur 1♠ : l'ouvreur enchérit directement 4♠ avec une ouverture complète (13+ PH)"
+    },
+    "familieId": "drury",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "biedverloopPatroon": "^(PAS-){2,3}1S-PAS-(2C|2R|2D)-PAS$"
+    },
+    "bod": "4S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

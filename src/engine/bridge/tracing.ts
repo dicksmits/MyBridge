@@ -732,7 +732,10 @@ export function createBiddingTrace(
     herkomstRegelId &&
       (herkomstRegelId.startsWith('info-double-antwoord-') ||
         herkomstRegelId.startsWith('heropenings-doublet-antw-') ||
-        herkomstRegelId.startsWith('GAMBLING_3NT_'))
+        herkomstRegelId.startsWith('GAMBLING_3NT_') ||
+        herkomstRegelId.startsWith('landy-') ||
+        herkomstRegelId.startsWith('cappelletti-') ||
+        herkomstRegelId.startsWith('drury-'))
   );
 
   if (isAdvancerOpInformatiedoublet && herkomstRegelId) {

@@ -78,6 +78,7 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'checkback-uit',
       'checkback-nmf',
       'xy-sa',
+      'drury',
       'herbiedingen',
     ],
     customCategorieen: ['1-niveau', 'openingen', 'antwoorden', 'herbiedingen'],
@@ -141,6 +142,8 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'reverse',
       'vierde-kleur',
       'multi-landy',
+      'landy',
+      'cappelletti',
       'dont',
       'strafdoublet-1sa',
       'lebensohl',
@@ -472,8 +475,22 @@ export function berekenSysteemKarakteristiek(
   if (isActief('michaels-unusual-2sa')) conventies.push('Michaels & Unusual 2SA');
   if (isActief('ghestem')) conventies.push('Ghestem');
   if (isActief('multi-landy')) conventies.push('Multi-Landy');
+  if (isActief('landy')) conventies.push('Landy');
+  if (isActief('cappelletti')) conventies.push('Cappelletti');
   if (isActief('dont')) conventies.push('DONT');
   if (isActief('strafdoublet-1sa')) conventies.push('Strafdoublet 1SA');
+  if (isActief('drury')) {
+    const druryVariant = profiel.familieKeuzes?.['drury']?.variant ?? 'two-way';
+    const druryLabel =
+      druryVariant === 'enkelvoudig'
+        ? taal === 'en'
+          ? 'Drury (Single-Way)'
+          : taal === 'fr'
+            ? 'Drury (Simple)'
+            : 'Drury (Enkelvoudig)'
+        : 'Drury (Two-Way)';
+    conventies.push(druryLabel);
+  }
   if (isActief('negatief-doublet')) conventies.push('Negatief Doublet');
   if (isActief('steun-doublet')) conventies.push('Steundoublet');
   if (isActief('responsief-doublet')) conventies.push('Responsief Doublet');
@@ -1091,6 +1108,7 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'checkback-uit',
       'checkback-nmf',
       'xy-sa',
+      'drury',
       'herbiedingen',
       'reverse',
       'vierde-kleur',
@@ -1102,7 +1120,7 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
     id: 'competitief-verdediging',
     titel: 'Competitief & Verdediging',
     subtitel:
-      'Kleur- en sprongvolgbiedingen, Michaels & Unusual 2SA, Ghestem, Informatie-/Negatief-/Steun-/Responsief-/Heropenings-/Maximaal Doublet, Multi-Landy, DONT, Strafdoublet 1SA en Verdediging tegen Multi & Muiderberg',
+      'Kleur- en sprongvolgbiedingen, Michaels & Unusual 2SA, Ghestem, Informatie-/Negatief-/Steun-/Responsief-/Heropenings-/Maximaal Doublet, Multi-Landy, Landy, Cappelletti, DONT, Strafdoublet 1SA en Verdediging tegen Multi & Muiderberg',
     familieIds: [
       'volgbieden',
       'zwakke-sprongvolgbiedingen',
@@ -1116,6 +1134,8 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'heropenings-doublet',
       'maximaal-doublet',
       'multi-landy',
+      'landy',
+      'cappelletti',
       'dont',
       'strafdoublet-1sa',
       'verdediging-multi-muiderberg',
@@ -1155,7 +1175,7 @@ export const CONVENTIE_CONFLICT_MATRIX: readonly ConventieConflictGroepDefinitie
     titel: 'Conflict bij verdediging tegen 1SA: meerdere verdedigingsconventies tegelijk actief',
     uitlegSjabloon: (namen) =>
       `Meerdere exclusieve 1SA-verdedigingen staan tegelijk actief (${namen}). Deze kennen verschillende betekenissen toe aan X en 2♣/2♦/2♥/2♠ na 1SA. Kies één eenduidige verdediging.`,
-    familieIds: ['multi-landy', 'dont', 'strafdoublet-1sa'],
+    familieIds: ['multi-landy', 'landy', 'cappelletti', 'dont', 'strafdoublet-1sa'],
   },
   {
     exclusieveGroep: 'twee-openingen',
@@ -1430,8 +1450,11 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
   'heropenings-doublet': 'NBB Biedermeijer Blauw (Heropeningsdoublet in uitpaspositie vanaf 10 HCP)',
   'maximaal-doublet': 'Wedstrijdbridge (Maximaal / Game-try Doublet bij ruimtegebrek)',
   'multi-landy': 'NBB Biedermeijer Blauw & Rood (Multi-Landy / Woolsey verdediging tegen 1SA)',
+  landy: 'Internationaal / Klassiek Wedstrijdbridge (Landy 2♣ voor beide hoge kleuren tegen 1SA)',
+  cappelletti: 'Internationaal / Amerikaans Wedstrijdbridge (Cappelletti / Hamilton verdediging tegen 1SA)',
   dont: 'Internationaal / Clubbridge (DONT verdediging tegen 1SA)',
   'strafdoublet-1sa': 'NBB Biedermeijer Groen (Klassiek Strafdoublet 16+ HCP tegen 1SA)',
+  drury: 'Internationaal / Wedstrijdbridge (Two-Way & Enkelvoudige Drury na 3e/4e-hand 1♥/1♠)',
   'verdediging-multi-muiderberg':
     'NBB Biedermeijer Rood 3 (Officiële NBB-verdediging tegen Multi 2♦ & Muiderberg 2♥/2♠)',
   'truscott-jordan-2sa':

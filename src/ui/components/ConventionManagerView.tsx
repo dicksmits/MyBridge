@@ -264,6 +264,7 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'checkback-uit',
       'checkback-nmf',
       'xy-sa',
+      'drury',
       'herbiedingen',
       'reverse',
       'vierde-kleur',
@@ -301,8 +302,8 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
     nummer: 4,
     id: 'verdediging-1sa',
     titel: 'Verdediging tegen 1SA',
-    subtitel: 'Multi-Landy, DONT, Strafdoublet tegen 1SA en Lebensohl na tussenbod op 1SA',
-    familieIds: ['multi-landy', 'dont', 'strafdoublet-1sa', 'lebensohl'],
+    subtitel: 'Multi-Landy, Landy, Cappelletti, DONT, Strafdoublet tegen 1SA en Lebensohl na tussenbod op 1SA',
+    familieIds: ['multi-landy', 'landy', 'cappelletti', 'dont', 'strafdoublet-1sa', 'lebensohl'],
   },
   {
     nummer: 5,

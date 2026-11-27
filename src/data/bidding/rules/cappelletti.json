@@ -1,0 +1,197 @@
+[
+  {
+    "id": "cappelletti-2d",
+    "naam": {
+      "nl": "Cappelletti 2♦ (Beide Hoge Kleuren 5-4+)",
+      "en": "Cappelletti 2♦ (Both Majors 5-4+)",
+      "fr": "Cappelletti 2♦ (Les deux majeures 5-4+)"
+    },
+    "beschrijving": {
+      "nl": "Cappelletti 2♦ tegen vijandelijke 1SA-opening: beide hoge kleuren (minstens 5-4 in ♥ en ♠), 8–15 HCP",
+      "en": "Cappelletti 2♦ over opponents' 1NT opening: both majors (at least 5-4 in ♥ and ♠), 8–15 HCP",
+      "fr": "Cappelletti 2♦ sur ouverture adverse de 1SA : les deux majeures (au moins 5-4 en ♥ et ♠), 8–15 PH"
+    },
+    "familieId": "cappelletti",
+    "biedFase": "volgbod",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 8, "max": 15 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } },
+        { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cappelletti-2c",
+    "naam": {
+      "nl": "Cappelletti 2♣ (Onbekend Eénkleurenspel 6+)",
+      "en": "Cappelletti 2♣ (Any 6+ Single-Suiter)",
+      "fr": "Cappelletti 2♣ (Unicolore quelconque 6+)"
+    },
+    "beschrijving": {
+      "nl": "Cappelletti 2♣ tegen vijandelijke 1SA-opening: willekeurig éénkleurenspel (6+ ♣, ♦, ♥ of ♠), vraagt partner 2♦ relais, 9–15 HCP",
+      "en": "Cappelletti 2♣ over opponents' 1NT opening: any single-suited hand (6+ ♣, ♦, ♥ or ♠), forcing partner to relay 2♦, 9–15 HCP",
+      "fr": "Cappelletti 2♣ sur ouverture adverse de 1SA : tout unicolore (6+ ♣, ♦, ♥ ou ♠), force le relais à 2♦, 9–15 PH"
+    },
+    "familieId": "cappelletti",
+    "biedFase": "volgbod",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 9, "max": 15 },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 6 } } },
+        { "kleurLengte": { "ruiten": { "min": 6 } } },
+        { "kleurLengte": { "harten": { "min": 6 } } },
+        { "kleurLengte": { "schoppen": { "min": 6 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cappelletti-2sa",
+    "naam": {
+      "nl": "Cappelletti 2SA (Beide Lage Kleuren 5-5+)",
+      "en": "Cappelletti 2NT (Both Minors 5-5+)",
+      "fr": "Cappelletti 2SA (Les deux mineures 5-5+)"
+    },
+    "beschrijving": {
+      "nl": "Cappelletti 2SA tegen vijandelijke 1SA-opening: beide lage kleuren (minstens 5-5 in ♣ en ♦), 8–14 HCP",
+      "en": "Cappelletti 2NT over opponents' 1NT opening: both minors (at least 5-5 in ♣ and ♦), 8–14 HCP",
+      "fr": "Cappelletti 2SA sur ouverture adverse de 1SA : les deux mineures (au moins 5-5 en ♣ et ♦), 8–14 PH"
+    },
+    "familieId": "cappelletti",
+    "biedFase": "volgbod",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cappelletti-2h",
+    "naam": {
+      "nl": "Cappelletti 2♥ (5+ ♥ en 4+ Lage Kleur)",
+      "en": "Cappelletti 2♥ (5+ ♥ and 4+ Minor)",
+      "fr": "Cappelletti 2♥ (5+ ♥ et 4+ mineure)"
+    },
+    "beschrijving": {
+      "nl": "Cappelletti 2♥ tegen vijandelijke 1SA-opening: 5+ ♥ en een 4+ lage kleur (♣ of ♦), maximaal 3 ♠, 8–14 HCP",
+      "en": "Cappelletti 2♥ over opponents' 1NT opening: 5+ ♥ and a 4+ minor (♣ or ♦), at most 3 ♠, 8–14 HCP",
+      "fr": "Cappelletti 2♥ sur ouverture adverse de 1SA : 5+ ♥ et une mineure 4+ (♣ ou ♦), au maximum 3 ♠, 8–14 PH"
+    },
+    "familieId": "cappelletti",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "cappelletti-2s",
+    "naam": {
+      "nl": "Cappelletti 2♠ (5+ ♠ en 4+ Lage Kleur)",
+      "en": "Cappelletti 2♠ (5+ ♠ and 4+ Minor)",
+      "fr": "Cappelletti 2♠ (5+ ♠ et 4+ mineure)"
+    },
+    "beschrijving": {
+      "nl": "Cappelletti 2♠ tegen vijandelijke 1SA-opening: 5+ ♠ en een 4+ lage kleur (♣ of ♦), maximaal 3 ♥, 8–14 HCP",
+      "en": "Cappelletti 2♠ over opponents' 1NT opening: 5+ ♠ and a 4+ minor (♣ or ♦), at most 3 ♥, 8–14 HCP",
+      "fr": "Cappelletti 2♠ sur ouverture adverse de 1SA : 5+ ♠ et une mineure 4+ (♣ ou ♦), au maximum 3 ♥, 8–14 PH"
+    },
+    "familieId": "cappelletti",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 3 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "min": 4 } } },
+        { "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "cappelletti-x-straf",
+    "naam": {
+      "nl": "Cappelletti Strafdoublet (X) tegen 1SA (16+ HCP)",
+      "en": "Cappelletti Penalty Double (X) over 1NT (16+ HCP)",
+      "fr": "Contre punitif Cappelletti (X) sur 1SA (16+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Strafdoublet (16+ HCP) tegen vijandelijke 1SA-opening binnen Cappelletti",
+      "en": "Penalty double (16+ HCP) against opponents' 1NT opening within Cappelletti",
+      "fr": "Contre punitif (16+ PH) contre l'ouverture adverse de 1SA dans Cappelletti"
+    },
+    "familieId": "cappelletti",
+    "biedFase": "volgbod",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "cappelletti-antw-2d-relais",
+    "naam": {
+      "nl": "Cappelletti Antwoord: 2♦ Relais na 2♣ (vraag éénkleurenspel)",
+      "en": "Cappelletti Response: 2♦ Relay after 2♣ (asks single-suiter)",
+      "fr": "Réponse Cappelletti : 2♦ Relais après 2♣ (demande l'unicolore)"
+    },
+    "beschrijving": {
+      "nl": "Verplicht 2♦-relais na partners Cappelletti 2♣ zodat de volgbieder zijn lange kleur kan bieden (of passen met ♦)",
+      "en": "Mandatory 2♦ relay after partner's Cappelletti 2♣ allowing overcaller to name their long suit (or pass with ♦)",
+      "fr": "Relais obligatoire à 2♦ après le 2♣ Cappelletti du partenaire pour qu'il nomme sa longue couleur (ou passe avec ♦)"
+    },
+    "familieId": "cappelletti",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 0, "max": 15 },
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  }
+]

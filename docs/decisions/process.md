@@ -249,5 +249,11 @@ Status: actief
 Bron: sessie 243
 Besluit: Grondregel B17 toegevoegd aan de bindende projectgrondregels in `docs/protocol/PROTOCOL.md`.
 Reden: garandeert dat het versienummer en de builddatum bij elke afgeronde sessie systematisch worden bijgewerkt.
+
+### PRC-S246-1
+Status: actief
+Bron: sessie 246
+Besluit: In `test/sessie245ZarDocEnVoorbeelden.test.ts` (regels 63–66) de harde verwachting `APP_VERSION === 'Alpha 0.245'` bewust aangepast naar `APP_SESSION >= 245` en `APP_VERSION === 'Alpha 0.' + APP_SESSION` (conform Grondregel B6).
+Reden: Grondregel B17 schrijft voor dat `src/config/version.ts` elke sessie naar `Alpha 0.<sessienummer>` (nu `Alpha 0.246`) wordt opgehoogd, waardoor een vaste oudere versiestring in een historische sessietest foutief faalt; `test/version.test.ts` blijft de exacte actuele versie (`Alpha 0.246`) afdwingen.
 <!-- END GENERATED DECISIONS -->
 

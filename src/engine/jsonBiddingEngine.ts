@@ -129,6 +129,8 @@ export function controleerPerspectiefRollen(
     regel.familieId === 'michaels-unusual-2sa' ||
     regel.familieId === 'ghestem' ||
     regel.familieId === 'multi-landy' ||
+    regel.familieId === 'landy' ||
+    regel.familieId === 'cappelletti' ||
     regel.familieId === 'dont' ||
     regel.familieId === 'strafdoublet-1sa' ||
     regel.familieId === 'verdediging-multi-muiderberg'
@@ -183,6 +185,8 @@ export function controleerPerspectiefRollen(
       regel.id.startsWith('ghestem-antw-') ||
       regel.id.startsWith('vmm-2sa-antw-') ||
       regel.id.startsWith('vmm-muid-antw-cue-') ||
+      regel.id.startsWith('landy-antw-') ||
+      regel.id === 'cappelletti-antw-2d-relais' ||
       (regel.id.startsWith('dont-resp-') && regel.id !== 'dont-resp-x-relais-2c')
     ) {
       let volgbodIndex = -1;
@@ -226,7 +230,11 @@ export function controleerPerspectiefRollen(
   if (regel.biedFase === 'herbieding' && isTegenstanderOpening) {
     return false;
   }
-  if (regel.id.startsWith('rebid-opener-') || regel.id === 'btv-leb-reverse-opener-3c') {
+  if (
+    regel.id.startsWith('rebid-opener-') ||
+    regel.id.startsWith('drury-opener-') ||
+    regel.id === 'btv-leb-reverse-opener-3c'
+  ) {
     return openerRol === 'eigen';
   }
   if (
@@ -444,7 +452,13 @@ const OPENING_1_STIJL_FAMILIE_IDS = new Set([
 const MINOR_RAISES_FAMILIE_IDS = new Set(['minor-raises-natuurlijk', 'inverted-minors']);
 const MAJOR_RAISES_FAMILIE_IDS = new Set(['major-raises-standaard', 'bergen-raises']);
 const CHECKBACK_1SA_FAMILIE_IDS = new Set(['checkback-uit', 'checkback-nmf', 'xy-sa']);
-const VERDEDIGING_1SA_FAMILIE_IDS = new Set(['multi-landy', 'dont', 'strafdoublet-1sa']);
+const VERDEDIGING_1SA_FAMILIE_IDS = new Set([
+  'multi-landy',
+  'landy',
+  'cappelletti',
+  'dont',
+  'strafdoublet-1sa',
+]);
 const TWEEKLEUREN_VOLGBOD_FAMILIE_IDS = new Set(['michaels-unusual-2sa', 'ghestem']);
 const SPRONGVOLGBIEDINGEN_FAMILIE_IDS = new Set([
   'zwakke-sprongvolgbiedingen',
@@ -536,6 +550,8 @@ export function isFamilieActiefVoorSysteem(
   if (VERDEDIGING_1SA_FAMILIE_IDS.has(familieId)) {
     const heeft1saVerdedigingSleutel =
       actieve['multi-landy'] !== undefined ||
+      actieve['landy'] !== undefined ||
+      actieve['cappelletti'] !== undefined ||
       actieve['dont'] !== undefined ||
       actieve['strafdoublet-1sa'] !== undefined;
     if (heeft1saVerdedigingSleutel) {

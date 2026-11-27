@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **57 modulaire conventiefamilies** en **1284 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **60 modulaire conventiefamilies** en **1308 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -28,7 +28,7 @@ Onderstaande conflictgroepen worden gedeeld tussen deze catalogus en `detecteerS
 
 | Exclusieve groep | Conflict-ID | Wederzijds uitsluitende families | Omschrijving |
 | :--- | :--- | :--- | :--- |
-| `verdediging-1sa` | `conflict-1sa-verdediging` | `multi-landy`, `dont`, `strafdoublet-1sa` | Conflict bij verdediging tegen 1SA: meerdere verdedigingsconventies tegelijk actief |
+| `verdediging-1sa` | `conflict-1sa-verdediging` | `multi-landy`, `landy`, `cappelletti`, `dont`, `strafdoublet-1sa` | Conflict bij verdediging tegen 1SA: meerdere verdedigingsconventies tegelijk actief |
 | `twee-openingen` | `conflict-2-openingen` | `zwakke-twee`, `zwakke-twee-5-6-ogust`, `muiderberg`, `multi-2d` | Overlap op 2-niveau: meerdere 2-openingconventies tegelijk actief |
 | `opening-1sa-range` | `conflict-1sa-ranges` | `opening-1sa-15-17`, `opening-1sa-12-14` | Dubbele 1SA-openingsrange actief (12–14 én 15–17 HCP) |
 | `stayman-1sa` | `conflict-stayman-1sa` | `stayman-klassiek`, `puppet-stayman-1sa` | Conflict bij 2♣ na 1SA: Klassiek Stayman én Puppet Stayman tegelijk actief |
@@ -1075,6 +1075,27 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `xy-sa-opener-2s-na-2d-gf` | **2♠** | XY-SA Opener 2♠ na 2♦ (3-krt ♠ steun of 4-krt ♠) | — | — | Nee | `manche-forcing` | — |
 | `xy-sa-opener-2sa-na-2d-gf` | **2SA** | XY-SA Opener 2SA na 2♦ (geen steun/hoog) | — | — | Nee | `manche-forcing` | — |
 
+#### `drury` — Drury (3e/4e-hand steun op 1♥ / 1♠)
+
+- **NBB-herkomst / Kader:** Internationaal / Wedstrijdbridge (Two-Way & Enkelvoudige Drury na 3e/4e-hand 1♥/1♠)
+- **Categorie:** Antwoorden & Herbiedingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `drury`
+- **Wederzijds conflict met:** Geen
+- **Beschrijving:** Na een 3e- of 4e-hand opening 1♥/1♠ vraagt de gepaste partner met 10–11 HCP en fit of openaar volwaardig is (Two-Way: 2♣ = 3-kaart, 2♦ = 4+ kaart; Enkelvoudig: 2♣ = 3+ kaart). Openaar herbiedt 2♥/2♠ met een lichte opening (10–12 HCP) of biedt direct 4♥/4♠ (13+ HCP).
+- **Instelbare sub-opties:**
+  - `variant` (*Drury-variant*): keuzes `[enkelvoudig, two-way]`, standaard = `"two-way"`
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `drury-2c-enkelvoudig` | **2♣** | Drury Enkelvoudig 2♣ (3+ kaart steun, 10–11 HCP in 3e/4e hand) | 10–11 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | `variant=enkelvoudig` |
+| `drury-2c-two-way-3krt` | **2♣** | Two-Way Drury 2♣ (exact 3-kaart steun, 10–11 HCP in 3e/4e hand) | 10–11 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | `variant=two-way` |
+| `drury-2d-two-way-4krt` | **2♦** | Two-Way Drury 2♦ (4+ kaart steun, 10–11 HCP in 3e/4e hand) | 10–11 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | `variant=two-way` |
+| `drury-opener-2h-min` | **2♥** | Drury Openaar Herbieding: 2♥ Minimum (10–12 HCP) | 10–12 HCP | — | Ja (`[A]`) | `non-forcing` | — |
+| `drury-opener-2s-min` | **2♠** | Drury Openaar Herbieding: 2♠ Minimum (10–12 HCP) | 10–12 HCP | — | Ja (`[A]`) | `non-forcing` | — |
+| `drury-opener-4h-accept` | **4♥** | Drury Openaar Herbieding: 4♥ Manche (13+ HCP) | 13–37 HCP | — | Nee | `non-forcing` | — |
+| `drury-opener-4s-accept` | **4♠** | Drury Openaar Herbieding: 4♠ Manche (13+ HCP) | 13–37 HCP | — | Nee | `non-forcing` | — |
+
 #### `herbiedingen` — Herbiedingen Openaar & Antwoorder
 
 - **NBB-herkomst / Kader:** NBB Biedermeijer Groen & Blauw (Standaard herbiedingen openaar & antwoorder)
@@ -1253,7 +1274,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 
 ### Categorie 3: Competitief & Verdediging
 
-*Kleur- en sprongvolgbiedingen, Michaels & Unusual 2SA, Ghestem, Informatie-/Negatief-/Steun-/Responsief-/Heropenings-/Maximaal Doublet, Multi-Landy, DONT, Strafdoublet 1SA en Verdediging tegen Multi & Muiderberg*
+*Kleur- en sprongvolgbiedingen, Michaels & Unusual 2SA, Ghestem, Informatie-/Negatief-/Steun-/Responsief-/Heropenings-/Maximaal Doublet, Multi-Landy, Landy, Cappelletti, DONT, Strafdoublet 1SA en Verdediging tegen Multi & Muiderberg*
 
 #### `volgbieden` — Kleurvolgbiedingen & 1SA Volgbod
 
@@ -1695,7 +1716,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Categorie:** Competitief & Verdediging
 - **Standaard actief in basisprofiel:** Ja
 - **Exclusieve groep:** `verdediging-1sa`
-- **Wederzijds conflict met:** `dont`, `strafdoublet-1sa`
+- **Wederzijds conflict met:** `dont`, `strafdoublet-1sa`, `landy`, `cappelletti`
 - **Beschrijving:** 2♣ (5-4+ hoog), 2♦ (6-krt hoog), 2♥/2♠ (5 hoog + 4+ laag), 2SA (beide lage kleuren) en X (15+ HCP straf) tegen 1SA
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
@@ -1707,13 +1728,54 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `multi-landy-2s` | **2♠** | Multi-Landy 2♠ (5+ ♠ en 4+ Lage Kleur) | 6–10 HCP | 5+ ♠ · ≤3 ♥ | Ja (`[A]`) | `non-forcing` | — |
 | `multi-landy-x-straf` | **D** | Multi-Landy Strafdoublet (X) tegen 1SA (16+ HCP) | 16–37 HCP | — | Nee | `non-forcing` | — |
 
+#### `landy` — Landy (Verdediging tegen 1SA)
+
+- **NBB-herkomst / Kader:** Internationaal / Klassiek Wedstrijdbridge (Landy 2♣ voor beide hoge kleuren tegen 1SA)
+- **Categorie:** Competitief & Verdediging
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `verdediging-1sa`
+- **Wederzijds conflict met:** `multi-landy`, `dont`, `strafdoublet-1sa`, `cappelletti`
+- **Beschrijving:** 2♣ (alert, 8–16 HCP) toont beide hoge kleuren (minstens 5-4 in ♠ en ♥) met 2♦-relais en 2♥/2♠ voorkeur; 2♦/2♥/2♠ zijn natuurlijk (6+ kaart), 2SA toont 5-5 laag en X is straf (16+ HCP).
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `landy-2c` | **2♣** | Landy 2♣ (Beide Hoge Kleuren 5-4+) | 8–16 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `landy-2sa` | **2SA** | Landy Unusual 2SA (Beide Lage Kleuren 5-5+) | 8–15 HCP | 5+ ♣ · 5+ ♦ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `landy-2d` | **2♦** | Landy Natuurlijk 2♦ (6+ ♦) | 8–14 HCP | 6+ ♦ | Nee | `non-forcing` | — |
+| `landy-2h` | **2♥** | Landy Natuurlijk 2♥ (6+ ♥) | 8–14 HCP | 6+ ♥ | Nee | `non-forcing` | — |
+| `landy-2s` | **2♠** | Landy Natuurlijk 2♠ (6+ ♠) | 8–14 HCP | 6+ ♠ | Nee | `non-forcing` | — |
+| `landy-x-straf` | **D** | Landy Strafdoublet (X) tegen 1SA (16+ HCP) | 16–37 HCP | — | Nee | `non-forcing` | — |
+| `landy-antw-2sa-invite` | **2SA** | Landy Antwoord: 2SA Manche-invite (11–12 HCP, 3+ ♥/♠) | 11–12 HCP | — | Nee | `inviterend` | — |
+| `landy-antw-2d-relais` | **2♦** | Landy Antwoord: 2♦ Relais (vraag langste hoge kleur) | 0–11 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `landy-antw-2h` | **2♥** | Landy Antwoord: 2♥ Voorkeur (3+ ♥, langer dan ♠) | 0–10 HCP | — | Nee | `non-forcing` | — |
+| `landy-antw-2s` | **2♠** | Landy Antwoord: 2♠ Voorkeur (3+ ♠, langer dan ♥) | 0–10 HCP | — | Nee | `non-forcing` | — |
+
+#### `cappelletti` — Cappelletti (Verdediging tegen 1SA)
+
+- **NBB-herkomst / Kader:** Internationaal / Amerikaans Wedstrijdbridge (Cappelletti / Hamilton verdediging tegen 1SA)
+- **Categorie:** Competitief & Verdediging
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** `verdediging-1sa`
+- **Wederzijds conflict met:** `multi-landy`, `dont`, `strafdoublet-1sa`, `landy`
+- **Beschrijving:** Verdediging tegen 1SA: 2♣ = onbekend 6+ éénkleurenspel (vraagt 2♦-relais); 2♦ = beide hoge kleuren (5-4+); 2♥/2♠ = 5-kaart hoog + 4+ lage kleur; 2SA = 5-5 laag; X = straf (16+ HCP).
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `cappelletti-2d` | **2♦** | Cappelletti 2♦ (Beide Hoge Kleuren 5-4+) | 8–15 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cappelletti-2c` | **2♣** | Cappelletti 2♣ (Onbekend Eénkleurenspel 6+) | 9–15 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cappelletti-2sa` | **2SA** | Cappelletti 2SA (Beide Lage Kleuren 5-5+) | 8–14 HCP | 5+ ♣ · 5+ ♦ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cappelletti-2h` | **2♥** | Cappelletti 2♥ (5+ ♥ en 4+ Lage Kleur) | 8–14 HCP | 5+ ♥ · ≤3 ♠ | Ja (`[A]`) | `non-forcing` | — |
+| `cappelletti-2s` | **2♠** | Cappelletti 2♠ (5+ ♠ en 4+ Lage Kleur) | 8–14 HCP | 5+ ♠ · ≤3 ♥ | Ja (`[A]`) | `non-forcing` | — |
+| `cappelletti-x-straf` | **D** | Cappelletti Strafdoublet (X) tegen 1SA (16+ HCP) | 16–37 HCP | — | Nee | `non-forcing` | — |
+| `cappelletti-antw-2d-relais` | **2♦** | Cappelletti Antwoord: 2♦ Relais na 2♣ (vraag éénkleurenspel) | 0–15 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+
 #### `dont` — DONT (Verdediging tegen 1SA)
 
 - **NBB-herkomst / Kader:** Internationaal / Clubbridge (DONT verdediging tegen 1SA)
 - **Categorie:** Competitief & Verdediging
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `verdediging-1sa`
-- **Wederzijds conflict met:** `multi-landy`, `strafdoublet-1sa`
+- **Wederzijds conflict met:** `multi-landy`, `strafdoublet-1sa`, `landy`, `cappelletti`
 - **Beschrijving:** Disturb Opponents Notrump: Doublet (6+ één kleur), 2♣/2♦ (klaveren/ruiten + hogere kleur), 2♥ (5-4+ hoog) en 2♠ (6+ ♠)
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
@@ -1741,7 +1803,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 - **Categorie:** Competitief & Verdediging
 - **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
 - **Exclusieve groep:** `verdediging-1sa`
-- **Wederzijds conflict met:** `multi-landy`, `dont`
+- **Wederzijds conflict met:** `multi-landy`, `dont`, `landy`, `cappelletti`
 - **Beschrijving:** Doublet (15+ HCP) voor straf tegen 1SA naast natuurlijke 2-niveau kleurvolgbiedingen
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |

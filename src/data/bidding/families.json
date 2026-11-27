@@ -577,5 +577,65 @@
     },
     "categorie": "overcalls",
     "standaardActief": false
+  },
+  {
+    "id": "landy",
+    "naam": {
+      "nl": "Landy (Verdediging tegen 1SA)",
+      "en": "Landy (Defense over 1NT)",
+      "fr": "Landy (Défense contre 1SA)"
+    },
+    "beschrijving": {
+      "nl": "2♣ (alert, 8–16 HCP) toont beide hoge kleuren (minstens 5-4 in ♠ en ♥) met 2♦-relais en 2♥/2♠ voorkeur; 2♦/2♥/2♠ zijn natuurlijk (6+ kaart), 2SA toont 5-5 laag en X is straf (16+ HCP).",
+      "en": "2♣ (alert, 8–16 HCP) shows both majors (at least 5-4 in ♠ and ♥) with 2♦ relay and 2♥/2♠ preference; 2♦/2♥/2♠ are natural (6+ card), 2NT shows 5-5 minors and X is penalty (16+ HCP).",
+      "fr": "2♣ (alerte, 8–16 PH) montre les deux majeures (au moins 5-4 en ♠ et ♥) avec relais 2♦ et préférence 2♥/2♠ ; 2♦/2♥/2♠ sont naturelles (6+ cartes), 2SA montre 5-5 mineures et X est punitif (16+ PH)."
+    },
+    "categorie": "overcalls",
+    "exclusieveGroep": "verdediging-1sa",
+    "standaardActief": false
+  },
+  {
+    "id": "cappelletti",
+    "naam": {
+      "nl": "Cappelletti (Verdediging tegen 1SA)",
+      "en": "Cappelletti (Defense over 1NT)",
+      "fr": "Cappelletti (Défense contre 1SA)"
+    },
+    "beschrijving": {
+      "nl": "Verdediging tegen 1SA: 2♣ = onbekend 6+ éénkleurenspel (vraagt 2♦-relais); 2♦ = beide hoge kleuren (5-4+); 2♥/2♠ = 5-kaart hoog + 4+ lage kleur; 2SA = 5-5 laag; X = straf (16+ HCP).",
+      "en": "Defense over 1NT: 2♣ = any 6+ single-suiter (forces 2♦ relay); 2♦ = both majors (5-4+); 2♥/2♠ = 5-card major + 4+ minor; 2NT = 5-5 minors; X = penalty (16+ HCP).",
+      "fr": "Défense contre 1SA : 2♣ = unicolore 6+ quelconque (force le relais 2♦) ; 2♦ = les deux majeures (5-4+) ; 2♥/2♠ = majeure 5e + mineure 4+ ; 2SA = 5-5 mineures ; X = punitif (16+ PH)."
+    },
+    "categorie": "overcalls",
+    "exclusieveGroep": "verdediging-1sa",
+    "standaardActief": false
+  },
+  {
+    "id": "drury",
+    "naam": {
+      "nl": "Drury (3e/4e-hand steun op 1♥ / 1♠)",
+      "en": "Drury (3rd/4th-seat support over 1♥ / 1♠)",
+      "fr": "Drury (Soutien en 3e/4e sur 1♥ / 1♠)"
+    },
+    "beschrijving": {
+      "nl": "Na een 3e- of 4e-hand opening 1♥/1♠ vraagt de gepaste partner met 10–11 HCP en fit of openaar volwaardig is (Two-Way: 2♣ = 3-kaart, 2♦ = 4+ kaart; Enkelvoudig: 2♣ = 3+ kaart). Openaar herbiedt 2♥/2♠ met een lichte opening (10–12 HCP) of biedt direct 4♥/4♠ (13+ HCP).",
+      "en": "After a 3rd- or 4th-seat 1♥/1♠ opening, a passed partner with 10–11 HCP and trump fit checks opener's strength (Two-Way: 2♣ = 3-card, 2♦ = 4+ card; Single-Way: 2♣ = 3+ card). Opener rebids 2♥/2♠ with a light opening (10–12 HCP) or bids 4♥/4♠ directly (13+ HCP).",
+      "fr": "Après une ouverture d'1♥/1♠ en 3e ou 4e position, le partenaire passé avec 10–11 PH et fit vérifie la force de l'ouvreur (Two-Way : 2♣ = 3 cartes, 2♦ = 4+ cartes ; Simple : 2♣ = 3+ cartes). L'ouvreur redemande 2♥/2♠ avec une ouverture légère (10–12 PH) ou 4♥/4♠ directement (13+ PH)."
+    },
+    "categorie": "responses",
+    "exclusieveGroep": "drury",
+    "standaardActief": false,
+    "opties": {
+      "variant": {
+        "label": {
+          "nl": "Drury-variant",
+          "en": "Drury variant",
+          "fr": "Variante Drury"
+        },
+        "keuzes": ["enkelvoudig", "two-way"],
+        "standaard": "two-way"
+      }
+    }
   }
 ]
+

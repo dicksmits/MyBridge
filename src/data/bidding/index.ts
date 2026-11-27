@@ -70,6 +70,9 @@ import michaelsUnusual2saData from './rules/michaels-unusual-2sa.json';
 import ghestemData from './rules/ghestem.json';
 import verdedigingMultiMuiderbergData from './rules/verdediging-multi-muiderberg.json';
 import truscottJordan2saData from './rules/truscott-jordan-2sa.json';
+import landyData from './rules/landy.json';
+import cappellettiData from './rules/cappelletti.json';
+import druryData from './rules/drury.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -152,6 +155,9 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(ghestemData as BiedRegel[]),
   ...(verdedigingMultiMuiderbergData as BiedRegel[]),
   ...(truscottJordan2saData as BiedRegel[]),
+  ...(landyData as BiedRegel[]),
+  ...(cappellettiData as BiedRegel[]),
+  ...(druryData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

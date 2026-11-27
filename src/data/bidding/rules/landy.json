@@ -1,0 +1,278 @@
+[
+  {
+    "id": "landy-2c",
+    "naam": {
+      "nl": "Landy 2♣ (Beide Hoge Kleuren 5-4+)",
+      "en": "Landy 2♣ (Both Majors 5-4+)",
+      "fr": "Landy 2♣ (Les deux majeures 5-4+)"
+    },
+    "beschrijving": {
+      "nl": "Landy 2♣ tegen vijandelijke 1SA-opening: beide hoge kleuren (minstens 5-4 verdeling in ♠ en ♥), 8–16 HCP",
+      "en": "Landy 2♣ over opponents' 1NT opening: both majors (at least 5-4 distribution in ♠ and ♥), 8–16 HCP",
+      "fr": "Landy 2♣ sur ouverture adverse de 1SA : les deux majeures (au moins 5-4 en ♠ et ♥), 8–16 PH"
+    },
+    "familieId": "landy",
+    "biedFase": "volgbod",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 8, "max": 16 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } } },
+        { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } } }
+      ],
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-2sa",
+    "naam": {
+      "nl": "Landy Unusual 2SA (Beide Lage Kleuren 5-5+)",
+      "en": "Landy Unusual 2NT (Both Minors 5-5+)",
+      "fr": "Landy 2SA bicolore (Les deux mineures 5-5+)"
+    },
+    "beschrijving": {
+      "nl": "Unusual 2SA tegen vijandelijke 1SA-opening: minstens 5-5 in beide lage kleuren (♣ en ♦), 8–15 HCP",
+      "en": "Unusual 2NT over opponents' 1NT opening: at least 5-5 in both minors (♣ and ♦), 8–15 HCP",
+      "fr": "2SA bicolore sur ouverture adverse de 1SA : au moins 5-5 dans les deux mineures (♣ et ♦), 8–15 PH"
+    },
+    "familieId": "landy",
+    "biedFase": "volgbod",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 15 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-2d",
+    "naam": {
+      "nl": "Landy Natuurlijk 2♦ (6+ ♦)",
+      "en": "Landy Natural 2♦ (6+ ♦)",
+      "fr": "Landy Naturel 2♦ (6+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 2♦-volgbod tegen vijandelijke 1SA-opening: minstens 6-kaart ♦, 8–14 HCP",
+      "en": "Natural 2♦ overcall over opponents' 1NT opening: at least 6-card ♦, 8–14 HCP",
+      "fr": "Intervention naturelle à 2♦ sur ouverture adverse de 1SA : au moins 6 cartes à ♦, 8–14 PH"
+    },
+    "familieId": "landy",
+    "biedFase": "volgbod",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2D",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-2h",
+    "naam": {
+      "nl": "Landy Natuurlijk 2♥ (6+ ♥)",
+      "en": "Landy Natural 2♥ (6+ ♥)",
+      "fr": "Landy Naturel 2♥ (6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 2♥-volgbod tegen vijandelijke 1SA-opening: minstens 6-kaart ♥, 8–14 HCP",
+      "en": "Natural 2♥ overcall over opponents' 1NT opening: at least 6-card ♥, 8–14 HCP",
+      "fr": "Intervention naturelle à 2♥ sur ouverture adverse de 1SA : au moins 6 cartes à ♥, 8–14 PH"
+    },
+    "familieId": "landy",
+    "biedFase": "volgbod",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-2s",
+    "naam": {
+      "nl": "Landy Natuurlijk 2♠ (6+ ♠)",
+      "en": "Landy Natural 2♠ (6+ ♠)",
+      "fr": "Landy Naturel 2♠ (6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Natuurlijk 2♠-volgbod tegen vijandelijke 1SA-opening: minstens 6-kaart ♠, 8–14 HCP",
+      "en": "Natural 2♠ overcall over opponents' 1NT opening: at least 6-card ♠, 8–14 HCP",
+      "fr": "Intervention naturelle à 2♠ sur ouverture adverse de 1SA : au moins 6 cartes à ♠, 8–14 PH"
+    },
+    "familieId": "landy",
+    "biedFase": "volgbod",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 8, "max": 14 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "2S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-x-straf",
+    "naam": {
+      "nl": "Landy Strafdoublet (X) tegen 1SA (16+ HCP)",
+      "en": "Landy Penalty Double (X) over 1NT (16+ HCP)",
+      "fr": "Contre punitif Landy (X) sur 1SA (16+ PH)"
+    },
+    "beschrijving": {
+      "nl": "Strafdoublet (16+ HCP) tegen vijandelijke 1SA-opening naast het Landy 2♣-volgbod",
+      "en": "Penalty double (16+ HCP) against opponents' 1NT opening alongside the Landy 2♣ overcall",
+      "fr": "Contre punitif (16+ PH) contre l'ouverture adverse de 1SA en complément du Landy 2♣"
+    },
+    "familieId": "landy",
+    "biedFase": "volgbod",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "nietInFase": ["eerste_antwoord"],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-antw-2sa-invite",
+    "naam": {
+      "nl": "Landy Antwoord: 2SA Manche-invite (11–12 HCP, 3+ ♥/♠)",
+      "en": "Landy Response: 2NT Game Invite (11–12 HCP, 3+ ♥/♠)",
+      "fr": "Réponse Landy : 2SA Proposition de manche (11–12 PH, 3+ ♥/♠)"
+    },
+    "beschrijving": {
+      "nl": "Na Landy 2♣: 2SA nodigt uit naar manche met 11–12 HCP en minstens 3-kaart ♥ of ♠",
+      "en": "After Landy 2♣: 2NT invites game with 11–12 HCP and at least 3-card ♥ or ♠",
+      "fr": "Après Landy 2♣ : 2SA propose la manche avec 11–12 PH et au moins 3 cartes à ♥ ou ♠"
+    },
+    "familieId": "landy",
+    "biedFase": "antwoord",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 11, "max": 12 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 } } },
+        { "kleurLengte": { "schoppen": { "min": 3 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS$"
+    },
+    "bod": "2SA",
+    "alert": false,
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-antw-2d-relais",
+    "naam": {
+      "nl": "Landy Antwoord: 2♦ Relais (vraag langste hoge kleur)",
+      "en": "Landy Response: 2♦ Relay (asks longest major)",
+      "fr": "Réponse Landy : 2♦ Relais (demande la majeure la plus longue)"
+    },
+    "beschrijving": {
+      "nl": "Na Landy 2♣: 2♦ vraagt de volgbieder om zijn langste hoge kleur te bieden bij gelijke of korte hoge kleuren (≤2/≤2, 3-3 of 4-4)",
+      "en": "After Landy 2♣: 2♦ asks the overcaller to bid their longest major with equal or short majors (≤2/≤2, 3-3 or 4-4)",
+      "fr": "Après Landy 2♣ : 2♦ demande à l'intervenant de nommer sa majeure la plus longue en cas d'égalité ou de majeures courtes (≤2/≤2, 3-3 ou 4-4)"
+    },
+    "familieId": "landy",
+    "biedFase": "antwoord",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 0, "max": 11 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "max": 2 } } },
+        { "kleurLengte": { "harten": { "min": 3, "max": 3 }, "schoppen": { "min": 3, "max": 3 } } },
+        { "kleurLengte": { "harten": { "min": 4, "max": 4 }, "schoppen": { "min": 4, "max": 4 } } },
+        { "kleurLengte": { "harten": { "min": 5, "max": 5 }, "schoppen": { "min": 5, "max": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS$"
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-antw-2h",
+    "naam": {
+      "nl": "Landy Antwoord: 2♥ Voorkeur (3+ ♥, langer dan ♠)",
+      "en": "Landy Response: 2♥ Preference (3+ ♥, longer than ♠)",
+      "fr": "Réponse Landy : 2♥ Préférence (3+ ♥, plus longue que ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na Landy 2♣: 2♥ toont voorkeur voor harten (3+ ♥ en langer dan ♠, 0–10 HCP)",
+      "en": "After Landy 2♣: 2♥ shows preference for hearts (3+ ♥ and longer than ♠, 0–10 HCP)",
+      "fr": "Après Landy 2♣ : 2♥ montre une préférence pour les cœurs (3+ ♥ et plus longue que ♠, 0–10 PH)"
+    },
+    "familieId": "landy",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 3 }, "schoppen": { "max": 2 } } },
+        { "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 3 } } },
+        { "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 4 } } },
+        { "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS$"
+    },
+    "bod": "2H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "landy-antw-2s",
+    "naam": {
+      "nl": "Landy Antwoord: 2♠ Voorkeur (3+ ♠, langer dan ♥)",
+      "en": "Landy Response: 2♠ Preference (3+ ♠, longer than ♥)",
+      "fr": "Réponse Landy : 2♠ Préférence (3+ ♠, plus longue que ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na Landy 2♣: 2♠ toont voorkeur voor schoppen (3+ ♠ en langer dan ♥, 0–10 HCP)",
+      "en": "After Landy 2♣: 2♠ shows preference for spades (3+ ♠ and longer than ♥, 0–10 HCP)",
+      "fr": "Après Landy 2♣ : 2♠ montre une préférence pour les piques (3+ ♠ et plus longue que ♥, 0–10 PH)"
+    },
+    "familieId": "landy",
+    "biedFase": "antwoord",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 0, "max": 10 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 3 }, "harten": { "max": 2 } } },
+        { "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 3 } } },
+        { "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } } },
+        { "kleurLengte": { "schoppen": { "min": 6 }, "harten": { "max": 5 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C-PAS$"
+    },
+    "bod": "2S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

@@ -759,5 +759,17 @@ Status: actief
 Bron: sessie 245
 Besluit: Biedregels, JSON-condities en engine-code (`evaluator.ts`, `biddingEngine.ts`, `jsonBiddingEngine.ts`) ongemoeid gelaten en uitsluitend overzichts-/helpteksten in NL/EN/FR en aanvullende voorbeeldborden toegevoegd.
 Reden: de Zar-weging was al op `Alpha 0.244` gevalideerd en bestaande voorbeelden mochten niet worden overschreven.
+
+### BID-S246-1
+Status: actief
+Bron: sessie 246
+Besluit: `landy`, `cappelletti` en `drury` toegevoegd met `standaardActief: false` en `landy`/`cappelletti` opgenomen in `VERDEDIGING_1SA_FAMILIE_IDS` én `CONVENTIE_CONFLICT_MATRIX`.
+Reden: bestaande NBB/Acol-profielen blijven ongewijzigd en gebruikers kunnen per 1SA-verdediging exclusief kiezen.
+
+### BID-S246-2
+Status: actief
+Bron: sessie 246
+Besluit: `drury-opener-*` in `jsonBiddingEngine.ts` en `landy-*`/`cappelletti-*`/`drury-*` in `tracing.ts` expliciet gekoppeld.
+Reden: openaar-herbiedingen na Drury mogen uitsluitend voor de openaar gelden en de Biedinspector toont zo de daadwerkelijke conventieregel i.p.v. het generieke volgbod-label.
 <!-- END GENERATED DECISIONS -->
 
