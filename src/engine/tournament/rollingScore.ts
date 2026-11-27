@@ -2,6 +2,9 @@ import type { HistoricalBoard, HistoricalTournament } from './historicalTourname
 import { evaluateScoreAgainstFrequency } from './historicalTournament';
 import { formatHandNaarPbn } from '../pbn';
 import { haalSpelerPositieVoorBord, type SpelerLijn } from './multiplexClubRotation';
+import { berekenMatchpoints, impVerschil } from '../tournament';
+
+export type PlayerCompassSeat = 'N' | 'S' | 'E' | 'W';
 
 export interface BoardPlayResult {
   boardNumber: number;
@@ -9,12 +12,51 @@ export interface BoardPlayResult {
   scoreEw: number;
   matchpointPctNs: number;
   matchpointPctEw: number;
+  impNs?: number;
+  playerSeat?: PlayerCompassSeat;
   playedLine?: SpelerLijn;
+  playerScore?: number;
+  playerPct?: number;
+  playerImp?: number;
   contract?: string;
   declarer?: 'N' | 'S' | 'E' | 'W';
   tricks?: number;
   playedAt?: string;
   rankSummary: string;
+}
+
+export interface RollingBoardScoreInput {
+  boardNumber: number;
+  playerScoreNs: number;
+  fieldScoresNs: readonly number[];
+  playerSeat?: PlayerCompassSeat;
+  playedLine?: SpelerLijn;
+  contract?: string;
+  declarer?: 'N' | 'S' | 'E' | 'W';
+  tricks?: number;
+}
+
+export interface RollingBoardEvaluatedRow {
+  boardNumber: number;
+  playerSeat: PlayerCompassSeat;
+  playedLine: SpelerLijn;
+  playerScoreNs: number;
+  playerScore: number;
+  matchpointPctNs: number;
+  playerPct: number;
+  impNs: number;
+  playerImp: number;
+  fieldCount: number;
+  contract?: string;
+  declarer?: 'N' | 'S' | 'E' | 'W';
+  tricks?: number;
+}
+
+export interface RollingMatchpointStandSummary {
+  boards: RollingBoardEvaluatedRow[];
+  rollingPercentage: number;
+  rollingImpTotal: number;
+  rollingImpAverage: number;
 }
 
 export interface RollingTournamentStanding {
@@ -29,10 +71,30 @@ export interface RollingTournamentStanding {
   performanceRating: string;
 }
 
+function normalizeZero(n: number): number {
+  return n === 0 || Object.is(n, -0) ? 0 : n;
+}
+
+export function bepaalSpelerStoelVoorBord(
+  result: Pick<BoardPlayResult, 'boardNumber' | 'playerSeat' | 'playedLine'>,
+  spelerPaarNummer?: number
+): PlayerCompassSeat {
+  if (result.playerSeat) return result.playerSeat;
+  if (result.playedLine) return result.playedLine === 'EW' ? 'W' : 'S';
+  if (spelerPaarNummer !== undefined) {
+    const pos = haalSpelerPositieVoorBord(spelerPaarNummer, result.boardNumber);
+    return pos.lijn === 'EW' ? 'W' : 'S';
+  }
+  return 'S';
+}
+
 function bepaalResultaatLijn(
-  result: Pick<BoardPlayResult, 'boardNumber' | 'playedLine'>,
+  result: Pick<BoardPlayResult, 'boardNumber' | 'playerSeat' | 'playedLine'>,
   spelerPaarNummer?: number
 ): SpelerLijn {
+  if (result.playerSeat) {
+    return result.playerSeat === 'E' || result.playerSeat === 'W' ? 'EW' : 'NS';
+  }
   if (result.playedLine) return result.playedLine;
   if (spelerPaarNummer !== undefined) {
     return haalSpelerPositieVoorBord(spelerPaarNummer, result.boardNumber).lijn;
@@ -40,11 +102,122 @@ function bepaalResultaatLijn(
   return 'NS';
 }
 
+/**
+ * Berekent per spel de persoonlijke waarden (playerScore, playerPct, playerImp) op basis van playerSeat ('N' | 'S' | 'E' | 'W')
+ * en het toernooigemiddelde over de persoonlijke playerPct-waarden per gespeeld spel (nooit achteraf 100 - gemiddelde(pctNZ)).
+ * // Law 78A (Matchpoint Scoring) & Law 78B (International Matchpoint Scoring)
+ */
+export function berekenPersoonlijkeSpelWaarden(input: {
+  scoreNs: number;
+  pctNs: number;
+  impNs?: number;
+  playerSeat?: PlayerCompassSeat;
+  playedLine?: SpelerLijn;
+}): {
+  playerSeat: PlayerCompassSeat;
+  playedLine: SpelerLijn;
+  isEW: boolean;
+  playerScore: number;
+  playerPct: number;
+  playerImp: number;
+} {
+  const seat: PlayerCompassSeat =
+    input.playerSeat ?? (input.playedLine === 'EW' ? 'W' : 'S');
+  const isEW = seat === 'E' || seat === 'W';
+  const playedLine: SpelerLijn = isEW ? 'EW' : 'NS';
+  const playerScore = normalizeZero(isEW ? -input.scoreNs : input.scoreNs);
+  const playerPct = isEW
+    ? Number((100 - input.pctNs).toFixed(1))
+    : Number(input.pctNs.toFixed(1));
+  const rawImpNs = input.impNs ?? 0;
+  const playerImp = normalizeZero(
+    Number((isEW ? -rawImpNs : rawImpNs).toFixed(2))
+  );
+  return {
+    playerSeat: seat,
+    playedLine,
+    isEW,
+    playerScore,
+    playerPct,
+    playerImp,
+  };
+}
+
+/**
+ * Berekent de lopende en eindstand over een reeks borden met mogelijk wisselende windrichtingen per ronde.
+ * // Law 78A (Matchpoint Scoring) & Law 78B (International Matchpoint Scoring)
+ */
+export function berekenRollingMatchpointStand(
+  inputs: readonly RollingBoardScoreInput[]
+): RollingMatchpointStandSummary {
+  const boards: RollingBoardEvaluatedRow[] = inputs.map((item) => {
+    const mpNs =
+      item.fieldScoresNs.length > 0
+        ? berekenMatchpoints([item.playerScoreNs, ...item.fieldScoresNs])[0]!
+        : { percentage: 50.0 };
+    const pctNs = Number(mpNs.percentage.toFixed(1));
+    const fieldCount = item.fieldScoresNs.length;
+    const rawImpNs =
+      fieldCount > 0
+        ? item.fieldScoresNs.reduce(
+            (sum, refScore) => sum + impVerschil(item.playerScoreNs, refScore),
+            0
+          ) / fieldCount
+        : 0;
+    const impNs = normalizeZero(Number(rawImpNs.toFixed(2)));
+    const pers = berekenPersoonlijkeSpelWaarden({
+      scoreNs: item.playerScoreNs,
+      pctNs,
+      impNs,
+      playerSeat: item.playerSeat,
+      playedLine: item.playedLine,
+    });
+
+    return {
+      boardNumber: item.boardNumber,
+      playerSeat: pers.playerSeat,
+      playedLine: pers.playedLine,
+      playerScoreNs: item.playerScoreNs,
+      playerScore: pers.playerScore,
+      matchpointPctNs: pctNs,
+      playerPct: pers.playerPct,
+      impNs,
+      playerImp: pers.playerImp,
+      fieldCount,
+      ...(item.contract ? { contract: item.contract } : {}),
+      ...(item.declarer ? { declarer: item.declarer } : {}),
+      ...(item.tricks !== undefined ? { tricks: item.tricks } : {}),
+    };
+  });
+
+  const count = boards.length;
+  const sumPlayerPct = boards.reduce((acc, b) => acc + b.playerPct, 0);
+  const rollingPercentage =
+    count > 0 ? Number((sumPlayerPct / count).toFixed(1)) : 50.0;
+  const rollingImpTotal = normalizeZero(
+    Number(boards.reduce((acc, b) => acc + b.playerImp, 0).toFixed(2))
+  );
+  const rollingImpAverage =
+    count > 0
+      ? normalizeZero(Number((rollingImpTotal / count).toFixed(2)))
+      : 0;
+
+  return {
+    boards,
+    rollingPercentage,
+    rollingImpTotal,
+    rollingImpAverage,
+  };
+}
+
 function berekenMatchpointSomVoorStand(
   playedBoards: readonly BoardPlayResult[],
   spelerPaarNummer?: number
 ): number {
   return playedBoards.reduce((acc, r) => {
+    if (typeof r.playerPct === 'number' && Number.isFinite(r.playerPct)) {
+      return acc + r.playerPct;
+    }
     const lijn = bepaalResultaatLijn(r, spelerPaarNummer);
     return acc + (lijn === 'EW' ? r.matchpointPctEw : r.matchpointPctNs);
   }, 0);
@@ -103,23 +276,40 @@ export function recordBoardResult(
     contract?: string;
     declarer?: 'N' | 'S' | 'E' | 'W';
     tricks?: number;
+    playerSeat?: PlayerCompassSeat;
     playedLine?: SpelerLijn;
   }
 ): RollingTournamentStanding {
   const evalResult = evaluateScoreAgainstFrequency(board, scoreNs);
-  const resolvedLine =
-    details?.playedLine ??
-    (standing.spelerPaarNummer !== undefined
-      ? haalSpelerPositieVoorBord(standing.spelerPaarNummer, board.boardNumber).lijn
-      : undefined);
+  const resolvedSeat: PlayerCompassSeat | undefined =
+    details?.playerSeat ??
+    (details?.playedLine
+      ? details.playedLine === 'EW'
+        ? 'W'
+        : 'S'
+      : standing.spelerPaarNummer !== undefined
+        ? haalSpelerPositieVoorBord(standing.spelerPaarNummer, board.boardNumber).lijn === 'EW'
+          ? 'W'
+          : 'S'
+        : undefined);
+  const pers = berekenPersoonlijkeSpelWaarden({
+    scoreNs,
+    pctNs: evalResult.matchpointPctNs,
+    playerSeat: resolvedSeat,
+    playedLine: details?.playedLine,
+  });
 
   const newResult: BoardPlayResult = {
     boardNumber: board.boardNumber,
     scoreNs,
-    scoreEw: -scoreNs,
+    scoreEw: normalizeZero(-scoreNs),
     matchpointPctNs: evalResult.matchpointPctNs,
     matchpointPctEw: evalResult.matchpointPctEw,
-    ...(resolvedLine ? { playedLine: resolvedLine } : {}),
+    playerSeat: pers.playerSeat,
+    playedLine: pers.playedLine,
+    playerScore: pers.playerScore,
+    playerPct: pers.playerPct,
+    playerImp: pers.playerImp,
     contract: details?.contract ?? board.contract,
     declarer: details?.declarer ?? board.declarer,
     tricks: details?.tricks,

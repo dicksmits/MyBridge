@@ -351,7 +351,7 @@ function losEffectieveLeadsConfigOp(
       uitkomstKleurStijl:
         normUitkomsten.troefUitkomst === 'eerste-derde-vijfde' ? '1-3-5' : '4e-van-boven',
       uitkomstSAStijl: '4e-van-boven',
-      ahTegenKleur: 'aas-van-ah',
+      ahTegenKleur: 'heer-van-ah',
       aanloopStijl: normUitkomsten.signaleren.aanAf,
       afwerpStijl: normUitkomsten.signaleren.aanAf,
       tellenStijl:
@@ -369,7 +369,7 @@ function losEffectieveLeadsConfigOp(
   return {
     uitkomstKleurStijl: '4e-van-boven',
     uitkomstSAStijl: '4e-van-boven',
-    ahTegenKleur: 'aas-van-ah',
+    ahTegenKleur: 'heer-van-ah',
     aanloopStijl: isSchiedams ? 'schiedams' : 'hoog-aan',
     afwerpStijl: isSchiedams ? 'schiedams' : 'hoog-aan',
     tellenStijl: 'hoog-even',
@@ -1935,6 +1935,48 @@ function evalueerUitkomstOfVoorspelen(
     };
   }
 
+  // 0b2. Partners actieve switchkleur in een latere slag naspelen i.p.v. eerste uitkomstkleur
+  if (
+    partnerSeat &&
+    context.gespeeldeSlagen &&
+    context.gespeeldeSlagen.length >= 2
+  ) {
+    const uitkomstKleurSlag1 = context.gespeeldeSlagen[0]?.voorgespeeldeKleur;
+    for (let i = context.gespeeldeSlagen.length - 1; i >= 1; i--) {
+      const slag = context.gespeeldeSlagen[i];
+      const uitkomer = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
+      const switchKleur = slag.voorgespeeldeKleur;
+      if (
+        uitkomer === partnerSeat &&
+        switchKleur !== uitkomstKleurSlag1 &&
+        switchKleur !== troef &&
+        !discouragedSuits.has(switchKleur) &&
+        perKleur[switchKleur].length > 0 &&
+        !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, switchKleur)
+      ) {
+        const lijst = perKleur[switchKleur];
+        const gekozen =
+          lijst.length === 2 || rangWaarde(lijst[0].rang) <= 10
+            ? lijst[0]
+            : lijst[lijst.length - 1];
+        return {
+          kaart: gekozen,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Speel partners actieve switchkleur (${formatSuitSymbol(switchKleur)}) na met ${formatCardToTraceString(gekozen)}.`,
+          developerSummary: `Defense continues partner's active switch suit ${switchKleur} with ${formatCardToTraceString(gekozen)}.`,
+          candidates: bouwKandidaten(
+            legaleKaarten,
+            gekozen,
+            'DEF_FOLLOW_PARTNER_SIGNAL',
+            'Partners switchkleur naspelen'
+          ),
+        };
+      }
+    }
+  }
+
   // 0c. Vrijgespeelde meesterkaart (Heer/Vrouw/Boer/lengtekaart) in een vervolgslag direct incasseren
   if ((context.gespeeldeSlagen?.length ?? 0) > 0) {
     const vrijgespeeldeWinnaars = gesorteerdAflopend.filter(
@@ -2090,7 +2132,7 @@ function evalueerUitkomstOfVoorspelen(
         }
       } else if (dummyZitRechts) {
         // Voorspeler zit achter leider en speelt naar dummy (4e hand) toe: vermijd dummy's tenaces/honneurs en kies dummy's zwakke kleur
-        const dummyHeeftSterkeKleur = kandidaatKleuren.some((kl) =>
+        const dummyHeeftSterkeKleur = ALLE_KLEUREN.some((kl) =>
           dummyPerKleur[kl].some((k) => rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw))
         );
         const zwakkeDummyKleuren = kandidaatKleuren.filter(
@@ -2241,14 +2283,28 @@ function evalueerUitkomstOfVoorspelen(
       );
       if (kleuren4Plus.length > 0) {
         const besteKleur = kleuren4Plus[0];
-        const vierde = perKleur[besteKleur][3];
+        const kaarten = perKleur[besteKleur];
+        const heeftHonneur = kaarten.some((k) => rangWaarde(k.rang) >= 11);
+        if (!heeftHonneur) {
+          const tweede = kaarten[1];
+          return {
+            kaart: tweede,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'LEAD_SECOND_FROM_BAD_SUIT',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Kom uit met de 2e van boven (${formatCardToTraceString(tweede)}) uit uw slechte kleur zonder honneur (${formatSuitSymbol(besteKleur)}).`,
+            developerSummary: `Opening lead 2nd highest from bad suit ${besteKleur} without honor.`,
+            candidates: bouwKandidaten(legaleKaarten, tweede, 'LEAD_SECOND_FROM_BAD_SUIT', '2e van boven uit slechte kleur'),
+          };
+        }
+        const vierde = kaarten[3];
         return {
           kaart: vierde,
           decisionSource: 'RULE_BASED',
           matchedRuleId: 'LEAD_FOURTH_FROM_LONGEST',
           signalMeaning: 'NONE',
           trainerExplanation: `Kom uit met ${formatCardToTraceString(vierde)}, de 4e van boven uit uw langste en sterkste kleur (${formatSuitSymbol(besteKleur)}).`,
-          developerSummary: `Opening lead 4th highest from longest suit ${besteKleur} (length ${perKleur[besteKleur].length}).`,
+          developerSummary: `Opening lead 4th highest from longest suit ${besteKleur} (length ${kaarten.length}).`,
           candidates: bouwKandidaten(legaleKaarten, vierde, 'LEAD_FOURTH_FROM_LONGEST', '4e van boven'),
         };
       }
@@ -2258,6 +2314,19 @@ function evalueerUitkomstOfVoorspelen(
       if (kleuren3.length > 0) {
         const besteKleur = kleuren3[0];
         const kaarten = perKleur[besteKleur];
+        const heeftHonneur = kaarten.some((k) => rangWaarde(k.rang) >= 11);
+        if (!heeftHonneur) {
+          const tweede = kaarten[1];
+          return {
+            kaart: tweede,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'LEAD_SECOND_FROM_BAD_SUIT',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Kom uit met de 2e van boven (${formatCardToTraceString(tweede)}) uit uw 3-kaart zonder honneur (${formatSuitSymbol(besteKleur)}).`,
+            developerSummary: `Opening lead 2nd highest from bad 3-card suit ${besteKleur}.`,
+            candidates: bouwKandidaten(legaleKaarten, tweede, 'LEAD_SECOND_FROM_BAD_SUIT', '2e van boven uit slechte 3-kaart'),
+          };
+        }
         const gekozen = kaarten[kaarten.length - 1];
         return {
           kaart: gekozen,
@@ -2345,21 +2414,56 @@ function evalueerUitkomstOfVoorspelen(
 
     if (kleuren4Plus.length > 0) {
       const besteKleur = kleuren4Plus[0];
-      const vierde = perKleur[besteKleur][3];
+      const kaarten = perKleur[besteKleur];
+      const heeftHonneur = kaarten.some((k) => rangWaarde(k.rang) >= 11);
+      if (!heeftHonneur) {
+        const tweede = kaarten[1];
+        return {
+          kaart: tweede,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_SECOND_FROM_BAD_SUIT',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Kom tegen SA uit met de 2e van boven (${formatCardToTraceString(tweede)}) uit uw slechte kleur zonder honneur (${formatSuitSymbol(besteKleur)}).`,
+          developerSummary: `NT opening lead 2nd highest from bad suit ${besteKleur} without honor.`,
+          candidates: bouwKandidaten(legaleKaarten, tweede, 'LEAD_SECOND_FROM_BAD_SUIT', '2e van boven uit slechte kleur'),
+        };
+      }
+      const vierde = kaarten[3];
       return {
         kaart: vierde,
         decisionSource: 'RULE_BASED',
         matchedRuleId: 'LEAD_FOURTH_FROM_LONGEST',
         signalMeaning: 'NONE',
         trainerExplanation: `Kom uit met ${formatCardToTraceString(vierde)}, de 4e van boven uit uw langste en sterkste kleur (${formatSuitSymbol(besteKleur)}).`,
-        developerSummary: `Opening lead 4th highest from longest suit ${besteKleur} (length ${perKleur[besteKleur].length}).`,
+        developerSummary: `Opening lead 4th highest from longest suit ${besteKleur} (length ${kaarten.length}).`,
         candidates: bouwKandidaten(legaleKaarten, vierde, 'LEAD_FOURTH_FROM_LONGEST', '4e van boven'),
       };
     }
+
+    const kleuren3 = gesorteerdeKandidaatKleuren.filter(
+      (kl) => perKleur[kl].length === 3
+    );
+    if (kleuren3.length > 0) {
+      const besteKleur = kleuren3[0];
+      const kaarten = perKleur[besteKleur];
+      const heeftHonneur = kaarten.some((k) => rangWaarde(k.rang) >= 11);
+      if (!heeftHonneur) {
+        const tweede = kaarten[1];
+        return {
+          kaart: tweede,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'LEAD_SECOND_FROM_BAD_SUIT',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Kom tegen SA uit met de 2e van boven (${formatCardToTraceString(tweede)}) uit uw 3-kaart zonder honneur (${formatSuitSymbol(besteKleur)}).`,
+          developerSummary: `NT opening lead 2nd highest from bad 3-card suit ${besteKleur}.`,
+          candidates: bouwKandidaten(legaleKaarten, tweede, 'LEAD_SECOND_FROM_BAD_SUIT', '2e van boven uit slechte 3-kaart'),
+        };
+      }
+    }
   }
 
-  // 7. Hoogste van een doubleton tegen een troefcontract
-  if (troef && isMeerkleurigeHand) {
+  // 7. Hoogste van een doubleton tegen een troefcontract (of bij gebrek aan langere kleur)
+  if (troef || isMeerkleurigeHand || aanwezigeKleuren.length === 1) {
     for (const kleur of veiligeLengteKleuren) {
       const kaarten = perKleur[kleur];
       if (kaarten.length === 2 && kaarten[0].rang !== Rang.Aas) {
@@ -2558,8 +2662,14 @@ function evalueerSmithEchoOfTellen(
 ): InternalPlayDecision | undefined {
   const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
   const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
+  const heeftExplicieteSignaalContext =
+    context.uitkomenEnSignaleren !== undefined ||
+    context.uitkomsten !== undefined ||
+    context.tegenspel !== undefined ||
+    context.signalSystem !== undefined ||
+    (context.positie !== undefined && context.leiderPositie !== undefined);
   if (
-    context.uitkomenEnSignaleren === undefined ||
+    !heeftExplicieteSignaalContext ||
     !isDefender ||
     voorgespeeld === context.troef ||
     spotKaarten.length < 2
@@ -2904,11 +3014,16 @@ function evalueerLaag2Beslissing(
           // geeft de 3e hand een aan- of afsignaal (Standaard Hoog-Laag vs Schiedams).
           const spotKaarten = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
           const isDefender = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
+          const isStandaardHoogAanAfSituatie =
+            context.positie !== undefined &&
+            context.leiderPositie !== undefined &&
+            (partnerKaart.rang === Rang.Aas || partnerKaart.rang === Rang.Heer);
           if (
             (context.signalSystem !== undefined ||
               context.uitkomenEnSignaleren !== undefined ||
               context.uitkomsten !== undefined ||
-              context.tegenspel !== undefined) &&
+              context.tegenspel !== undefined ||
+              isStandaardHoogAanAfSituatie) &&
             isDefender &&
             spotKaarten.length >= 2
           ) {

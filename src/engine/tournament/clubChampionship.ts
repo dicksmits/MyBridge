@@ -91,6 +91,13 @@ export interface ClubSpelerBordResultaat {
   readonly openingLead?: string;
   readonly tricksMade?: number;
   readonly scoreNs: number;
+  readonly pctNs?: number;
+  readonly impNs?: number;
+  readonly playerSeat?: 'N' | 'S' | 'E' | 'W';
+  readonly playedLine?: SpelerLijn;
+  readonly playerScore?: number;
+  readonly playerPct?: number;
+  readonly playerImp?: number;
   readonly spelerLijn: SpelerLijn;
   readonly matchpoints: number;
   readonly matchpointPct: number;
@@ -1510,8 +1517,13 @@ export function registreerClubSpelResultaat(
     const spelerTafel = bijgewerkteTafels.find((t) => t.isSpelerTafel)!;
     const isNs = bord.spelerLijn === 'NS';
     const matchpoints = (isNs ? spelerTafel.matchpointsNs : spelerTafel.matchpointsEw) ?? 5;
+    const pctNs = spelerTafel.matchpointPctNs ?? 50;
     const matchpointPct =
       (isNs ? spelerTafel.matchpointPctNs : spelerTafel.matchpointPctEw) ?? 50;
+    const isEW = !isNs || bord.spelerPositieNl === 'West';
+    const playerSeat: 'N' | 'S' | 'E' | 'W' = isEW ? 'W' : 'S';
+    const playerScore = isEW ? -input.scoreNs : input.scoreNs;
+    const playerPct = isEW ? Number((100 - pctNs).toFixed(1)) : Number(pctNs.toFixed(1));
 
     return {
       ...bord,
@@ -1521,6 +1533,11 @@ export function registreerClubSpelResultaat(
         openingLead: input.openingLead,
         tricksMade: input.tricksMade,
         scoreNs: input.scoreNs,
+        pctNs,
+        playerSeat,
+        playedLine: bord.spelerLijn,
+        playerScore: playerScore === 0 ? 0 : playerScore,
+        playerPct,
         spelerLijn: bord.spelerLijn,
         matchpoints,
         matchpointPct,
@@ -2175,3 +2192,154 @@ export function importeerClubCompetitieJson(jsonString: string): ClubCompetitieS
   slaClubCompetitieStateOp(state);
   return state;
 }
+
+export interface CompactClubRondeBordResultaat {
+  readonly contract: string;
+  readonly declarer?: string;
+  readonly tricks?: number;
+  readonly scoreNs: number;
+  readonly pctNs?: number;
+  readonly impNs?: number;
+  readonly playerSeat?: 'N' | 'S' | 'E' | 'W';
+  readonly playedLine?: SpelerLijn;
+  readonly spelerLijn?: SpelerLijn;
+  readonly playerScore?: number;
+  readonly playerPct?: number;
+  readonly playerImp?: number;
+  readonly matchpointPct?: number;
+}
+
+export interface CompactClubRonde {
+  readonly rondeNummer: number;
+  readonly borden: readonly {
+    readonly boardNumber: number;
+    readonly spelerLijn?: SpelerLijn;
+    readonly spelerPositieNl?: 'Zuid' | 'West';
+    readonly spelerResultaat: CompactClubRondeBordResultaat | null;
+  }[];
+}
+
+export interface CompactClubCompetitie {
+  readonly naam: string;
+  readonly aantalRondes: number;
+  readonly spellenPerRonde: number;
+  readonly seed: number;
+  readonly rondes: readonly CompactClubRonde[];
+}
+
+export function maakNieuweClubCompetitie(opties?: {
+  naam?: string;
+  aantalRondes?: number;
+  spellenPerRonde?: number;
+  seed?: number;
+}): CompactClubCompetitie {
+  const naam = opties?.naam ?? 'Clubcompetitie';
+  const aantalRondes = Math.max(1, opties?.aantalRondes ?? 2);
+  const spellenPerRonde = Math.max(1, opties?.spellenPerRonde ?? 4);
+  const seed = opties?.seed ?? 250;
+  let boardCounter = 1;
+  const rondes: CompactClubRonde[] = Array.from({ length: aantalRondes }, (_, rIdx) => {
+    const isEvenRonde = rIdx % 2 === 1;
+    const spelerLijn: SpelerLijn = isEvenRonde ? 'NS' : 'EW';
+    const spelerPositieNl: 'Zuid' | 'West' = isEvenRonde ? 'Zuid' : 'West';
+    const borden = Array.from({ length: spellenPerRonde }, () => {
+      const boardNumber = boardCounter++;
+      return {
+        boardNumber,
+        spelerLijn,
+        spelerPositieNl,
+        spelerResultaat: null,
+      };
+    });
+    return {
+      rondeNummer: rIdx + 1,
+      borden,
+    };
+  });
+  return {
+    naam,
+    aantalRondes,
+    spellenPerRonde,
+    seed,
+    rondes,
+  };
+}
+
+/**
+ * Berekent voor een clubcompetitie (zowel CompactClubCompetitie als ClubCompetitieState)
+ * de persoonlijke tussenstand over alle gespeelde borden met wisselende stoelen per ronde.
+ * // Law 78A (Matchpoint Scoring)
+ */
+export function berekenClubCompetitieTussenstand(
+  competitie: CompactClubCompetitie | ClubCompetitieState
+): {
+  gespeeldeBorden: number;
+  gemiddeldPct: number;
+  totaalImp: number;
+  gemiddeldImp: number;
+} {
+  const resultaten: CompactClubRondeBordResultaat[] = [];
+  if ('rondes' in competitie) {
+    for (const r of competitie.rondes) {
+      for (const b of r.borden) {
+        if (b.spelerResultaat) {
+          resultaten.push(b.spelerResultaat);
+        }
+      }
+    }
+  } else {
+    for (const b of competitie.huidigeZitting.borden) {
+      if (b.spelerResultaat) {
+        resultaten.push(b.spelerResultaat);
+      }
+    }
+  }
+
+  const gespeeldeBorden = resultaten.length;
+  if (gespeeldeBorden === 0) {
+    return {
+      gespeeldeBorden: 0,
+      gemiddeldPct: 50.0,
+      totaalImp: 0,
+      gemiddeldImp: 0,
+    };
+  }
+
+  let somPct = 0;
+  let somImp = 0;
+  for (const res of resultaten) {
+    const seat: 'N' | 'S' | 'E' | 'W' =
+      res.playerSeat ??
+      ((res.playedLine ?? res.spelerLijn) === 'EW' ? 'W' : 'S');
+    const isEW = seat === 'E' || seat === 'W';
+    const pct =
+      typeof res.playerPct === 'number'
+        ? res.playerPct
+        : typeof res.pctNs === 'number'
+          ? isEW
+            ? Number((100 - res.pctNs).toFixed(1))
+            : Number(res.pctNs.toFixed(1))
+          : (res.matchpointPct ?? 50);
+    const imp =
+      typeof res.playerImp === 'number'
+        ? res.playerImp
+        : typeof res.impNs === 'number'
+          ? isEW
+            ? -res.impNs
+            : res.impNs
+          : 0;
+    somPct += pct;
+    somImp += imp;
+  }
+
+  const gemiddeldPct = Number((somPct / gespeeldeBorden).toFixed(1));
+  const totaalImp = Number(somImp.toFixed(2));
+  const gemiddeldImp = Number((somImp / gespeeldeBorden).toFixed(2));
+  return {
+    gespeeldeBorden,
+    gemiddeldPct,
+    totaalImp: totaalImp === 0 ? 0 : totaalImp,
+    gemiddeldImp: gemiddeldImp === 0 ? 0 : gemiddeldImp,
+  };
+}
+

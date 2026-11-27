@@ -78,7 +78,47 @@ export interface PlayTableProps {
   kaartSpeelModus?: 'twee-tik' | 'een-tik';
   eindscoreOverlayContent?: ReactElement | null;
   renderedInsideGameTable?: boolean;
+  taal?: 'nl' | 'en' | 'fr';
 }
+
+const BOT_SYSTEEMKAART_TEKSTEN = {
+  nl: {
+    knopLabel: 'Bot-systeemkaart: Standaard Hoog',
+    knopKort: 'Bot-systeemkaart: Standaard Hoog',
+    tooltipSamenvatting:
+      'Bot-systeemkaart: Standaard Hoog (NBB) — Uitkomst: 4e van boven (met honneur), 2e van boven (slechte kleur zonder honneur), hoogste van dubbelton/serie, Heer van AH tegen troef (4e tegen SA). Bijspelen: Hoog = aan / laag = af op uitkomst partner; Hoog-laag = even op voorspelen leider. Eerste afgooi: Hoog = aan / laag = af.',
+    regels: [
+      'Uitkomst (Troef & SA): 4e van boven met honneur (H962 → 2), 2e van boven uit slechte kleur zonder honneur (9742 → 7, 853 → 5), hoogste van dubbelton (84 → 8) en serie (HV9 → H, 1097 → 10).',
+      'Uit AHx(x): Heer tegen troef; 4e van boven tegen SA.',
+      'Bijspelen: Hoog = aan / laag = af op uitkomst partner; Hoog-laag = even / laag-hoog = oneven op voorspelen leider.',
+      'Eerste afgooi: Hoog = aan (aanmoedigend), laag = af.',
+    ],
+  },
+  en: {
+    knopLabel: 'Bot System Card: Standard High',
+    knopKort: 'Bot System Card: Standard High',
+    tooltipSamenvatting:
+      'Bot System Card: Standard High — Leads: 4th best (from honor), 2nd best (from bad suit without honor), top of doubleton/sequence, King from AK vs trump (4th vs NT). Signals: High = encourage / low = discourage on partner’s lead; High-low = even count on declarer’s lead. First discard: High = encourage / low = discourage.',
+    regels: [
+      'Leads (Trump & NT): 4th best with honor (K962 → 2), 2nd best from bad suit without honor (9742 → 7, 853 → 5), top of doubleton (84 → 8) and sequence (KQ9 → K, 1097 → 10).',
+      'From AKx(x): King vs trump; 4th best vs NT.',
+      'Following suit: High = encourage / low = discourage on partner’s lead; High-low = even / low-high = odd on declarer’s lead.',
+      'First discard: High = encourage, low = discourage.',
+    ],
+  },
+  fr: {
+    knopLabel: 'Carte de système Bot : Standard Haut',
+    knopKort: 'Carte de système Bot : Standard Haut',
+    tooltipSamenvatting:
+      'Carte de système Bot : Standard Haut — Entames : 4e meilleure (avec honneur), 2e meilleure (mauvaise couleur sans honneur), tête de doubleton/séquence, Roi de AR contre atout (4e contre SA). Signaux : Haut = appel / bas = refus sur entame du partenaire ; Pair-impair (haut-bas = nombre pair) sur jeu du déclarant. Première défausse : Haut = appel / bas = refus.',
+    regels: [
+      'Entames (Atout & SA) : 4e meilleure avec honneur (R962 → 2), 2e meilleure d’une mauvaise couleur sans honneur (9742 → 7, 853 → 5), tête de doubleton (84 → 8) et de séquence (RD9 → R, 1097 → 10).',
+      'De ARx(x) : Roi contre atout ; 4e meilleure contre SA.',
+      'Fournir : Haut = appel / bas = refus sur entame du partenaire ; Haut-bas = pair / bas-haut = impair sur jeu du déclarant.',
+      'Première défausse : Haut = appel, bas = refus.',
+    ],
+  },
+} as const;
 
 export function SpelKwetsbaarheidBadge({
   boardNumber = 1,
@@ -627,8 +667,10 @@ export function PlayTable({
   kaartSpeelModus = 'een-tik',
   eindscoreOverlayContent = null,
   renderedInsideGameTable = false,
+  taal: taalProp,
 }: PlayTableProps): ReactElement {
-  const { t, taal } = useTranslation();
+  const { t, taal: i18nTaal } = useTranslation();
+  const taal = taalProp ?? i18nTaal;
   const displayContract = contract ?? t('speeltafel.geenContractIngesteld');
   const formatSpelerNaam = (speler: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
     formatWindrichting(SPELER_NL_TO_EN[speler], taal, { volledig: true });
@@ -1396,11 +1438,54 @@ export function PlayTable({
             spelerLijnBadge={spelerLijnBadge}
             compact={isCompactLandscapeMode}
           />
-          <div
-            data-testid="laken-hoek-slagen-badge"
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl bg-[#102b18]/90 border border-[#388e53]/80 shadow-md text-[11px] sm:text-xs font-mono font-bold text-emerald-100 backdrop-blur-xs shrink-0"
-          >
-            <span>{isMobielOfTablet ? slagentellerWijZijTekst : slagentellerDesktopTekst}</span>
+          <div className="inline-flex items-center gap-1.5 shrink-0">
+            <div className="relative group">
+              <button
+                type="button"
+                data-testid="bot-systeemkaart-standaard-hoog-btn"
+                title={
+                  (BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl)
+                    .tooltipSamenvatting
+                }
+                aria-label={
+                  (BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl)
+                    .knopLabel
+                }
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-[#102b18]/90 hover:bg-[#143820] border border-[#388e53]/80 shadow-md text-[10px] sm:text-[11px] font-semibold text-emerald-100 backdrop-blur-xs cursor-help transition-colors"
+              >
+                <span aria-hidden="true">🛡️</span>
+                <span>
+                  {
+                    (BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl)
+                      .knopLabel
+                  }
+                </span>
+              </button>
+              <div
+                data-testid="bot-systeemkaart-standaard-hoog-tooltip"
+                className="hidden group-hover:block group-focus-within:block absolute right-0 top-full mt-1.5 z-50 w-72 sm:w-80 p-2.5 rounded-xl bg-slate-950/95 border border-emerald-500/40 shadow-xl text-[11px] text-emerald-50 space-y-1.5 pointer-events-none"
+              >
+                <div className="font-bold text-emerald-300 border-b border-emerald-800/60 pb-1">
+                  {
+                    (BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl)
+                      .knopLabel
+                  }
+                </div>
+                <ul className="list-disc pl-3.5 space-y-1 text-slate-200 leading-snug">
+                  {(
+                    BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl
+                  ).regels.map((regel, idx) => (
+                    <li key={idx}>{regel}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div
+              data-testid="laken-hoek-slagen-badge"
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl bg-[#102b18]/90 border border-[#388e53]/80 shadow-md text-[11px] sm:text-xs font-mono font-bold text-emerald-100 backdrop-blur-xs shrink-0"
+            >
+              <span>{isMobielOfTablet ? slagentellerWijZijTekst : slagentellerDesktopTekst}</span>
+            </div>
           </div>
         </div>
 

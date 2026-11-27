@@ -99,6 +99,12 @@ const CLUB_TEKSTEN = {
     kolomScoreNs: 'Score NZ',
     kolomPctNs: '% NZ',
     kolomPctOw: '% OW',
+    kolomLijn: 'Lijn',
+    kolomPersoonlijkeScore: 'Score',
+    kolomJouwPct: 'Jouw %',
+    lijnNzKort: 'NZ',
+    lijnOwKort: 'OW',
+    zittingSpellenOverzichtTitel: 'Speloverzicht van deze zitting',
     jijEnPartner: 'Jij & Partner',
     standenTitel: 'Standenoverzicht per Lijn',
     kolomRang: '#',
@@ -185,6 +191,12 @@ const CLUB_TEKSTEN = {
     kolomScoreNs: 'Score NS',
     kolomPctNs: '% NS',
     kolomPctOw: '% EW',
+    kolomLijn: 'Line',
+    kolomPersoonlijkeScore: 'Score',
+    kolomJouwPct: 'Your %',
+    lijnNzKort: 'NS',
+    lijnOwKort: 'EW',
+    zittingSpellenOverzichtTitel: 'Session Board Overview',
     jijEnPartner: 'You & Partner',
     standenTitel: 'Division Standings',
     kolomRang: '#',
@@ -271,6 +283,12 @@ const CLUB_TEKSTEN = {
     kolomScoreNs: 'Score NS',
     kolomPctNs: '% NS',
     kolomPctOw: '% EO',
+    kolomLijn: 'Ligne',
+    kolomPersoonlijkeScore: 'Score',
+    kolomJouwPct: 'Votre %',
+    lijnNzKort: 'NS',
+    lijnOwKort: 'EO',
+    zittingSpellenOverzichtTitel: 'Aperçu des donnes de cette séance',
     jijEnPartner: 'Vous & Partenaire',
     standenTitel: 'Classement par Division',
     kolomRang: '#',
@@ -340,6 +358,9 @@ export interface ClubCompetitieViewProps {
   clubState?: ClubCompetitieState;
   onClubStateChange?: (state: ClubCompetitieState) => void;
   initialBordIndex?: number;
+  onBack?: () => void;
+  onStartBord?: (boardNumber: number) => void;
+  taal?: 'nl' | 'en' | 'fr';
   onSpeelClubBordAanTafel?: (
     board: HistoricalBoard,
     clubContext: {
@@ -357,10 +378,12 @@ export function ClubCompetitieView({
   clubState: externalState,
   onClubStateChange,
   initialBordIndex,
+  taal: taalProp,
   onSpeelClubBordAanTafel,
   onReplayClubBordInAnalysetafel,
 }: ClubCompetitieViewProps = {}): ReactElement {
-  const { taal } = useTranslation();
+  const { taal: i18nTaal } = useTranslation();
+  const taal = taalProp ?? i18nTaal;
   const txt = CLUB_TEKSTEN[taal] ?? CLUB_TEKSTEN.nl;
 
   const [internalState, setInternalState] = useState<ClubCompetitieState>(() =>
@@ -1003,8 +1026,28 @@ export function ClubCompetitieView({
                 <strong className="text-emerald-700 dark:text-emerald-400">
                   {formatClubContractVoorTaal(actiefBord.spelerResultaat.contract, taal)}
                 </strong>{' '}
-                ({actiefBord.spelerResultaat.scoreNs > 0 ? `+${actiefBord.spelerResultaat.scoreNs}` : actiefBord.spelerResultaat.scoreNs} ·{' '}
-                <strong>{formatPct(actiefBord.spelerResultaat.matchpointPct)}%</strong>)
+                {(() => {
+                  const res = actiefBord.spelerResultaat;
+                  const isEW =
+                    res.playerSeat !== undefined
+                      ? res.playerSeat === 'E' || res.playerSeat === 'W'
+                      : (res.playedLine ?? res.spelerLijn) === 'EW';
+                  const pScore =
+                    res.playerScore !== undefined
+                      ? res.playerScore
+                      : isEW
+                        ? -res.scoreNs
+                        : res.scoreNs;
+                  const pPct =
+                    res.playerPct !== undefined ? res.playerPct : res.matchpointPct;
+                  const lijnKort = isEW ? txt.lijnOwKort : txt.lijnNzKort;
+                  return (
+                    <>
+                      ({lijnKort} · {pScore > 0 ? `+${pScore}` : pScore} ·{' '}
+                      <strong>{formatPct(pPct)}%</strong>)
+                    </>
+                  );
+                })()}
               </span>
               <span className="text-slate-400">·</span>
               <span className="text-slate-600 dark:text-slate-300">
@@ -1123,6 +1166,76 @@ export function ClubCompetitieView({
           </div>
         </div>
       )}
+
+      {/* 2b. Speloverzicht van deze zitting: Lijn (NZ/OW), Score (vanuit speler) en Jouw % */}
+      <div
+        data-testid="club-zitting-speloverzicht"
+        className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs space-y-2.5"
+      >
+        <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+          {txt.zittingSpellenOverzichtTitel}
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                <th className="py-1.5 px-2">{txt.bordPrefix}</th>
+                <th className="py-1.5 px-2">{txt.kolomLijn}</th>
+                <th className="py-1.5 px-2">{txt.kolomContract}</th>
+                <th className="py-1.5 px-2 text-right">{txt.kolomPersoonlijkeScore}</th>
+                <th className="py-1.5 px-2 text-right">{txt.kolomJouwPct}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.huidigeZitting.borden.map((b, idx) => {
+                const res = b.spelerResultaat;
+                const isEW =
+                  res?.playerSeat !== undefined
+                    ? res.playerSeat === 'E' || res.playerSeat === 'W'
+                    : b.spelerLijn === 'EW';
+                const lijnKort = isEW ? txt.lijnOwKort : txt.lijnNzKort;
+                const pScore = res
+                  ? (res.playerScore ?? (isEW ? -res.scoreNs : res.scoreNs))
+                  : null;
+                const pPct = res ? (res.playerPct ?? res.matchpointPct) : null;
+                return (
+                  <tr
+                    key={b.boardNumber}
+                    onClick={() => setActieveBordIndex(idx)}
+                    className={`border-b border-slate-100 dark:border-slate-800 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                      idx === veiligeBordIndex ? 'bg-emerald-50/50 dark:bg-emerald-950/30 font-semibold' : ''
+                    }`}
+                  >
+                    <td className="py-1.5 px-2 font-mono">
+                      {txt.bordPrefix} {b.boardNumber}
+                    </td>
+                    <td className="py-1.5 px-2">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
+                          isEW
+                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200'
+                            : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200'
+                        }`}
+                      >
+                        {lijnKort}
+                      </span>
+                    </td>
+                    <td className="py-1.5 px-2">
+                      {res ? formatClubContractVoorTaal(res.contract, taal) : txt.open}
+                    </td>
+                    <td className="py-1.5 px-2 text-right font-mono">
+                      {pScore !== null ? (pScore > 0 ? `+${pScore}` : pScore) : '—'}
+                    </td>
+                    <td className="py-1.5 px-2 text-right font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                      {pPct !== null ? `${formatPct(pPct)}%` : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {/* 3. Standenoverzicht per Lijn (tabs voor alle actieve lijnen A t/m E) */}
       <div

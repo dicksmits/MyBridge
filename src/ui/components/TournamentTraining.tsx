@@ -16,6 +16,8 @@ import { addCompletedGame, setActiveGameId } from '../../store/gameHistoryStore'
 import { useTranslation } from '../../i18n';
 import {
   type RollingTournamentStanding,
+  type RollingMatchpointStandSummary,
+  type BoardPlayResult,
   createInitialTournamentStanding,
   recordBoardResult,
   resetBoardResult,
@@ -208,6 +210,11 @@ const TRAINING_UI_TEKSTEN = {
     geslotenKamerLabel: 'Gesloten Kamer',
     resultaatLabel: 'Resultaat:',
     kolomImp: 'IMP',
+    kolomLijn: 'Lijn',
+    kolomPersoonlijkeScore: 'Score',
+    kolomJouwPct: 'Jouw %',
+    lijnNzKort: 'NZ',
+    lijnOwKort: 'OW',
     parenTabelTitel: 'Gespeelde Spellen (Paren %)',
     parenTabelSubtitel:
       'Overzicht van jouw behaalde score en matchpoint-percentage per gespeeld bord.',
@@ -340,6 +347,11 @@ const TRAINING_UI_TEKSTEN = {
     geslotenKamerLabel: 'Closed Room',
     resultaatLabel: 'Result:',
     kolomImp: 'IMP',
+    kolomLijn: 'Line',
+    kolomPersoonlijkeScore: 'Score',
+    kolomJouwPct: 'Your %',
+    lijnNzKort: 'NS',
+    lijnOwKort: 'EW',
     parenTabelTitel: 'Played Boards (Pairs %)',
     parenTabelSubtitel:
       'Overview of your achieved score and matchpoint percentage per played board.',
@@ -472,6 +484,11 @@ const TRAINING_UI_TEKSTEN = {
     geslotenKamerLabel: 'Salle fermée',
     resultaatLabel: 'Résultat :',
     kolomImp: 'IMP',
+    kolomLijn: 'Ligne',
+    kolomPersoonlijkeScore: 'Score',
+    kolomJouwPct: 'Votre %',
+    lijnNzKort: 'NS',
+    lijnOwKort: 'EO',
     parenTabelTitel: 'Donnes jouées (Paires %)',
     parenTabelSubtitel:
       'Aperçu de votre score obtenu et du pourcentage de points de match par donne jouée.',
@@ -479,7 +496,10 @@ const TRAINING_UI_TEKSTEN = {
 } as const;
 
 export interface TournamentTrainingProps {
-  tournament: HistoricalTournament;
+  tournament?: HistoricalTournament;
+  onBack?: () => void;
+  taal?: 'nl' | 'en' | 'fr';
+  initialPresetResult?: RollingMatchpointStandSummary;
   rawRrsText?: string;
   initialBoardIndex?: number;
   initialBoardCount?: number;
@@ -674,7 +694,9 @@ function formatRankSummaryVoorTaal(rankSummary: string, taal: 'nl' | 'en' | 'fr'
 }
 
 export function TournamentTraining({
-  tournament,
+  tournament: tournamentProp,
+  initialPresetResult,
+  taal: taalProp,
   rawRrsText,
   initialBoardIndex = 0,
   initialBoardCount,
@@ -695,8 +717,31 @@ export function TournamentTraining({
   onActiveBoardChange,
   spelerPaarNummer,
 }: TournamentTrainingProps): ReactElement {
-  const { taal } = useTranslation();
+  const { taal: i18nTaal } = useTranslation();
+  const taal = taalProp ?? i18nTaal;
   const txt = TRAINING_UI_TEKSTEN[taal] ?? TRAINING_UI_TEKSTEN.nl;
+
+  const tournament = useMemo<HistoricalTournament>(() => {
+    if (tournamentProp) return tournamentProp;
+    const presetBoards: HistoricalBoard[] = (initialPresetResult?.boards ?? [{ boardNumber: 1 }]).map(
+      (b, idx) => ({
+        boardNumber: b.boardNumber ?? idx + 1,
+        dealer: (['N', 'E', 'S', 'W'] as const)[idx % 4]!,
+        vulnerability: (['None', 'NS', 'EW', 'All'] as const)[idx % 4]!,
+        deal: { north: [], east: [], south: [], west: [] },
+        bids: [],
+        frequencies: [],
+      })
+    );
+    return {
+      id: 'preset-toernooi',
+      title: 'Toernooi',
+      event: 'Toernooi',
+      numBoards: presetBoards.length,
+      boards: presetBoards,
+    };
+  }, [tournamentProp, initialPresetResult]);
+
   // Standaard 24 borden laden, tenzij anders geconfigureerd
   const [trackedTournamentId, setTrackedTournamentId] = useState<string>(tournament.id);
   const [boardCount, setBoardCount] = useState<number>(() => {
@@ -717,6 +762,54 @@ export function TournamentTraining({
     Math.max(0, Math.min(activeBoardIndexProp ?? initialBoardIndex, visibleBoards.length - 1))
   );
 
+  const presetStanding = useMemo<RollingTournamentStanding | undefined>(() => {
+    if (!initialPresetResult) return undefined;
+    const results: Record<number, BoardPlayResult> = {};
+    for (const row of initialPresetResult.boards) {
+      const seat = row.playerSeat ?? (row.playedLine === 'EW' ? 'W' : 'S');
+      const isEW = seat === 'E' || seat === 'W';
+      const lijn: SpelerLijn = isEW ? 'EW' : 'NS';
+      const pctNs = row.matchpointPctNs;
+      const pctEw = Number((100 - pctNs).toFixed(1));
+      const pScore = row.playerScore ?? (isEW ? -row.playerScoreNs : row.playerScoreNs);
+      const pPct = row.playerPct ?? (isEW ? pctEw : pctNs);
+      const pImp = row.playerImp ?? (isEW ? -row.impNs : row.impNs);
+      results[row.boardNumber] = {
+        boardNumber: row.boardNumber,
+        scoreNs: row.playerScoreNs,
+        scoreEw: -row.playerScoreNs,
+        matchpointPctNs: pctNs,
+        matchpointPctEw: pctEw,
+        impNs: row.impNs,
+        playerSeat: seat,
+        playedLine: lijn,
+        playerScore: pScore,
+        playerPct: pPct,
+        playerImp: pImp,
+        contract: row.contract,
+        declarer: row.declarer,
+        tricks: row.tricks,
+        rankSummary: `${pPct.toFixed(1)}%`,
+      };
+    }
+    const playedCount = initialPresetResult.boards.length;
+    const sumPct = initialPresetResult.boards.reduce((acc, r) => acc + r.playerPct, 0);
+    return {
+      tournamentId: tournament.id,
+      totalBoards: Math.max(boardCount, playedCount),
+      playedBoardsCount: playedCount,
+      unplayedBoardsCount: Math.max(0, boardCount - playedCount),
+      rollingPercentage: initialPresetResult.rollingPercentage,
+      totalMatchpointsPctSum: Number(sumPct.toFixed(1)),
+      results,
+      performanceRating: formatPerformanceRating(
+        playedCount,
+        initialPresetResult.rollingPercentage,
+        taal
+      ),
+    };
+  }, [initialPresetResult, tournament.id, boardCount, taal]);
+
   // Controleer of een meegegeven standing daadwerkelijk bij dit toernooi hoort
   const validStandingProp =
     standingProp && (!standingProp.tournamentId || standingProp.tournamentId === tournament.id)
@@ -724,10 +817,10 @@ export function TournamentTraining({
       : undefined;
 
   const validInitialStanding =
-    initialStanding &&
+    (initialStanding &&
     (!initialStanding.tournamentId || initialStanding.tournamentId === tournament.id)
       ? initialStanding
-      : undefined;
+      : undefined) ?? presetStanding;
 
   // Live toernooistand (rolling score accumulatie)
   const [internalStanding, setInternalStanding] = useState<RollingTournamentStanding>(() => {
@@ -990,10 +1083,29 @@ export function TournamentTraining({
 
   const scoreNsForEval = isCurrentEw ? -scoreInput : scoreInput;
 
-  // Evalueer de huidige score tegen de frequentiestaat van het bord
+  // Evalueer de huidige score tegen de frequentiestaat van het bord (met veilige fallback als er geen frequenties én geen volledige deal zijn)
   const freqResult: ScoreFrequencyResult = useMemo(() => {
+    const hasFreqs = Boolean(currentBoard.frequencies && currentBoard.frequencies.length > 0);
+    const hasFullDeal =
+      currentBoard.deal.north.length === 13 &&
+      currentBoard.deal.east.length === 13 &&
+      currentBoard.deal.south.length === 13 &&
+      currentBoard.deal.west.length === 13;
+    if (!hasFreqs && !hasFullDeal) {
+      const pctNs = currentBoardResult?.matchpointPctNs ?? 50.0;
+      const pctEw = currentBoardResult?.matchpointPctEw ?? Number((100 - pctNs).toFixed(1));
+      return {
+        scoreNs: scoreNsForEval,
+        scoreEw: -scoreNsForEval,
+        matchpointPctNs: pctNs,
+        matchpointPctEw: pctEw,
+        matchedRow: null,
+        rankSummary: currentBoardResult?.rankSummary ?? `${pctNs.toFixed(1)}% NS`,
+        educationalHint: currentBoard.commentNl ?? '',
+      };
+    }
     return evaluateScoreAgainstFrequency(currentBoard, scoreNsForEval);
-  }, [currentBoard, scoreNsForEval]);
+  }, [currentBoard, scoreNsForEval, currentBoardResult]);
 
   // Evalueer de huidige score volgens Butler-telling t.o.v. de datumscore van het bord
   const currentBoardButlerEval = useMemo(() => {
@@ -2457,19 +2569,19 @@ export function TournamentTraining({
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                     <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                     <span>
-                      {currentBoard.frequencies.length > 0
+                      {(currentBoard.frequencies?.length ?? 0) > 0
                         ? txt.officieleFrequentiestaat
                         : txt.ddsParBenchmark}
                     </span>
                   </h3>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                    {currentBoard.frequencies.length > 0
-                      ? `${currentBoard.frequencies.length} ${txt.rijenLabel}`
+                    {(currentBoard.frequencies?.length ?? 0) > 0
+                      ? `${currentBoard.frequencies?.length ?? 0} ${txt.rijenLabel}`
                       : txt.mathematischOptimum}
                   </span>
                 </div>
 
-                {currentBoard.frequencies.length > 0 ? (() => {
+                {(currentBoard.frequencies?.length ?? 0) > 0 ? (() => {
                   const isImpMode = isButler || isViertallen;
                   const rawFreqRefScore = isViertallen
                     ? (haalKamersUitBord(currentBoard).closedRoom.scoreNs ??
@@ -2991,8 +3103,11 @@ export function TournamentTraining({
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-mono">
-              <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
-                {txt.gemiddelde}: {standing.rollingPercentage.toFixed(1).replace('.', ',')}%
+              <span
+                title={`${standing.rollingPercentage.toFixed(1)}%`}
+                className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold"
+              >
+                {txt.gemiddelde}: {standing.rollingPercentage.toFixed(1).replace('.', ',')}% ({standing.rollingPercentage.toFixed(1)}%)
               </span>
             </div>
           </div>
@@ -3002,9 +3117,10 @@ export function TournamentTraining({
               <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
                 <tr>
                   <th className="py-2.5 px-3 text-left">{txt.bordPrefix}</th>
+                  <th className="py-2.5 px-3">{txt.kolomLijn}</th>
                   <th className="py-2.5 px-3">{txt.jouwResultaatLabel}</th>
-                  <th className="py-2.5 px-3">{txt.kolomScoreNs}</th>
-                  <th className="py-2.5 px-3">{txt.kolomPctNs}</th>
+                  <th className="py-2.5 px-3">{txt.kolomPersoonlijkeScore}</th>
+                  <th className="py-2.5 px-3">{txt.kolomJouwPct}</th>
                   <th className="py-2.5 px-3">{txt.kolomStatus}</th>
                 </tr>
               </thead>
@@ -3012,7 +3128,7 @@ export function TournamentTraining({
                 {visibleBoards.filter((b) => standing.results[b.boardNumber] !== undefined).length === 0 ? (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="py-8 px-4 text-center text-slate-500 dark:text-slate-400 font-sans"
                     >
                       <div className="flex flex-col items-center justify-center gap-1.5">
@@ -3030,10 +3146,26 @@ export function TournamentTraining({
                       const res = standing.results[b.boardNumber];
                       const boardIdx = visibleBoards.findIndex((vb) => vb.boardNumber === b.boardNumber);
                       const isSelected = boardIdx === activeBoardIdx;
-                      const isRowEw = getBoardLine(b.boardNumber, res.playedLine) === 'EW';
-                      const rowScore = isRowEw ? -res.scoreNs : res.scoreNs;
-                      const rowPct = isRowEw ? res.matchpointPctEw : res.matchpointPctNs;
-                      const pctStr = rowPct.toFixed(1).replace('.', ',');
+                      const isRowEw =
+                        res.playerSeat !== undefined
+                          ? res.playerSeat === 'E' || res.playerSeat === 'W'
+                          : getBoardLine(b.boardNumber, res.playedLine) === 'EW';
+                      const lijnLabel = isRowEw ? txt.lijnOwKort : txt.lijnNzKort;
+                      const rowScore =
+                        res.playerScore !== undefined
+                          ? res.playerScore
+                          : isRowEw
+                            ? -res.scoreNs
+                            : res.scoreNs;
+                      const rowPct =
+                        res.playerPct !== undefined
+                          ? res.playerPct
+                          : isRowEw
+                            ? res.matchpointPctEw
+                            : res.matchpointPctNs;
+                      const pctDot = `${rowPct.toFixed(1)}%`;
+                      const pctComma = `${rowPct.toFixed(1).replace('.', ',')}%`;
+                      const pctNsTooltip = `${txt.lijnNzKort}: ${res.matchpointPctNs.toFixed(1)}%`;
                       const contractLabel = res.contract
                         ? formatRrsContractVoorTaal(res.contract, taal)
                         : '-';
@@ -3052,6 +3184,17 @@ export function TournamentTraining({
                           <td className="py-2.5 px-3 text-left font-sans font-bold text-slate-900 dark:text-slate-100">
                             {txt.bordPrefix} {b.boardNumber}
                           </td>
+                          <td className="py-2.5 px-3 font-sans font-bold">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded text-[11px] ${
+                                isRowEw
+                                  ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200'
+                                  : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200'
+                              }`}
+                            >
+                              {lijnLabel}
+                            </span>
+                          </td>
                           <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-slate-100">
                             {contractLabel}
                             {res.declarer ? (
@@ -3061,8 +3204,17 @@ export function TournamentTraining({
                           <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-slate-100">
                             {rowScore > 0 ? `+${rowScore}` : rowScore}
                           </td>
-                          <td className="py-2.5 px-3 font-bold text-emerald-700 dark:text-emerald-400">
-                            {pctStr}%
+                          <td
+                            title={pctNsTooltip}
+                            data-pct-dot={pctDot}
+                            className="py-2.5 px-3 font-bold text-emerald-700 dark:text-emerald-400"
+                          >
+                            <span>{taal === 'en' ? pctDot : pctComma}</span>
+                            {isRowEw && (
+                              <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                                ({txt.lijnNzKort} {res.matchpointPctNs.toFixed(1)}%)
+                              </span>
+                            )}
                           </td>
                           <td className="py-2.5 px-3 font-sans text-[11px]">
                             <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center gap-1">

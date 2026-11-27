@@ -600,6 +600,7 @@ export function App({
           contract: result.contract,
           declarer: result.declarer,
           tricks: result.tricks,
+          playerSeat: bordPos.lijn === 'EW' ? 'W' : 'S',
           playedLine: bordPos.lijn,
         });
       });

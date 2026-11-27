@@ -261,5 +261,11 @@ Status: actief
 Bron: sessie 249
 Besluit: Conform Grondregel B6 zijn in `test/bridgeTvSystem.test.ts` en `test/persistentStorage.test.ts` de asserties voor geactiveerde bibliotheekfamilies en het aantal `customFamilies` (`3` i.p.v. `10`) bewust bijgewerkt.
 Reden: de 7 voorheen losse custom families zijn in Opdracht Sessie 249 ondergebracht in de standaardbibliotheekfamilies.
+
+### PRC-S250-1
+Status: actief
+Bron: sessie 250
+Besluit: `test/version.test.ts` bijgewerkt naar `APP_SESSION = 250` en `'Alpha 0.250'`.
+Reden: borgt synchrone versieverificatie conform Grondregel B17.
 <!-- END GENERATED DECISIONS -->
 

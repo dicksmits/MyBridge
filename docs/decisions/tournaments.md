@@ -127,5 +127,11 @@ Status: actief
 Bron: sessie 245
 Besluit: In `test/teamsImpTournament.test.ts` (regels 60 en 70) het verwachte aantal spellen voor `voorbeeld-viertallen-imp.pbn` bewust bijgewerkt van `4` naar `6` (conform Grondregel B6, zonder verzwakking).
 Reden: door het toevoegen van Zar-voorbeeldborden 5 en 6 in Sessie 245 bevat het toernooibestand nu exact 6 spellen.
+
+### TRN-S250-1
+Status: actief
+Bron: sessie 250
+Besluit: Totaalstand middelt per-spel `playerPct`-waarden met ongewijzigde NZ-opslag (WBF Law 78A/78B).
+Reden: voorkomt foutieve `100 - gemiddelde(pctNZ)` bij wisselende windrichtingen per ronde.
 <!-- END GENERATED DECISIONS -->
 

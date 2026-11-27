@@ -391,6 +391,18 @@ Status: actief
 Bron: sessie 234
 Besluit: Synchrone PBN-matrixcache (in-memory) en asynchrone BoardTable-koppeling (analyseStore.ts) met meertalige laadindicatie (ddsExactBezig in NL/EN/FR).
 Reden: identieke spellen resolveren in 0 ms, terwijl de Kaartentafel direct de TypeScript-baseline toont en naadloos overschakelt zodra de exacte 20-cellen WASM-matrix gereed is.
+
+### PLAY-S250-1
+Status: actief
+Bron: sessie 250
+Besluit: Standaard `ahTegenKleur: 'heer-van-ah'` in `losEffectieveLeadsConfigOp` geplaatst i.p.v. `normaliseerUitkomenEnSignaleren`.
+Reden: behoudt systeem-defaults terwijl bots zonder expliciet profiel NBB Standaard Hoog spelen.
+
+### PLAY-S250-2
+Status: actief
+Bron: sessie 250
+Besluit: Actieve kleurwissel van partner (`i >= 1`, `uitkomer === partnerSeat`, `voorgespeeldeKleur !== trick1Suit`) krijgt voorrang op terugkeer naar eerste uitkomstkleur.
+Reden: verhelpt 3SA-tegenspel waarbij dummy een lange dreigkleur bezit.
 <!-- END GENERATED DECISIONS -->
 
 ---

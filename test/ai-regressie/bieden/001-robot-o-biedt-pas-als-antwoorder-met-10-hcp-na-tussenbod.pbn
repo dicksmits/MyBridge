@@ -1,0 +1,33 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.11.27"]
+[Board "4"]
+[West "nummer100"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "MyBridge Bot (Z)"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:AK97.AK632.T97.4 64.QT9.AKJ53.652 Q32.J874.642.T93 JT85.5.Q8.AKQJ87"]
+[Declarer "W"]
+[Contract "3C"]
+[Result "11"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=MyBridge Bot (Z) (AI-robot), West=nummer100 (Mens)"]
+[Auction "W"]
+1C 1H Pass 2H
+3C Pass Pass Pass
+*
+[Play "N"]
+SA S4 S3 S5
+S7 S6 SQ S8
+S2 ST SK C2
+C5 C3 CA C4
+CK S9 C6 C9
+CQ H6 H9 CT
+SJ DT HT D6
+*
+{
+Fout: Robot heeft geen goede biedregel voor competatief bieden
+Verwacht: 1SA, 2R
+Verboden: PAS
+}

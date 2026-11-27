@@ -1,0 +1,25 @@
+% PBN 2.1
+% Regressiespel Sessie 250 — 3SA tegenspel: partner-switch naspelen i.p.v. eerste uitkomstkleur
+[Event "MyBridge AI Regressie Tegenspel"]
+[Site "MyBridge"]
+[Date "2026.11.27"]
+[Board "1"]
+[West "Bot West"]
+[North "Bot Noord"]
+[East "Bot Oost"]
+[South "Speler Zuid"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQ3.K92.AK853.Q4 KJ87.QT753.94.72 64.J4.QJT72.K963 T952.A86.6.AJT85"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "3NT"]
+[Result "8"]
+[Auction "S"]
+1NT Pass 3NT Pass
+Pass Pass
+[Play "W"]
+H5 H4 HA H2
+C5 CQ C2 C3
+D3 D4 DQ D6
+*

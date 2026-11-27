@@ -1,0 +1,28 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.11.27"]
+[Board "5"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "nummer100"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AKQT52.AKT6.K.AQ 64.QJ93.A84.K862 J973.54.97632.94 8.872.QJT5.JT753"]
+[Declarer "N"]
+[Contract "6S"]
+[Result "12"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=nummer100 (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "N"]
+2D Pass 2H Pass
+2S Pass 4S Pass
+6S
+*
+[Play "E"]
+HQ
+*
+{
+Fout: Diep zoeken naa vrijtroeven lange lage ruiten
+Verwacht: Ruiten heer
+Verboden: Alleandere kaarten van N
+}
