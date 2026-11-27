@@ -357,12 +357,25 @@ for (let i = 1; i < boardParts.length; i += 2) {
   let lastActionIdx = rawBids.length - 1;
   while (lastActionIdx >= startCol && rawBids[lastActionIdx] === 'p') lastActionIdx--;
 
-  // Neem alle biedingen vanaf de gever t/m het laatste echte bod + de 3 afsluitende passen
-  // (of 4 passen bij een rondpas)
-  const cleanBids =
-    lastActionIdx >= startCol
-      ? rawBids.slice(startCol, Math.min(rawBids.length, lastActionIdx + 4))
-      : ['p', 'p', 'p', 'p'];
+  // Neem alle biedingen vanaf de gever t/m het laatste echte bod + altijd exact 3 afsluitende passen
+  // (en voorkom 4+ passen op rij halverwege een uitpas-sequentie)
+  let cleanBids;
+  if (lastActionIdx >= startCol) {
+    cleanBids = [];
+    let consecutivePasses = 0;
+    for (const bid of rawBids.slice(startCol, lastActionIdx + 1)) {
+      if (bid === 'p') {
+        consecutivePasses++;
+        if (consecutivePasses <= 3) cleanBids.push('p');
+      } else {
+        consecutivePasses = 0;
+        cleanBids.push(bid);
+      }
+    }
+    cleanBids.push('p', 'p', 'p');
+  } else {
+    cleanBids = ['p', 'p', 'p', 'p'];
+  }
 
   // Bepaal lead-in carets in .rrs (N=^^, E=^^^, S='', W=^)
   const caretPrefix = { N: '^^', E: '^^^', S: '', W: '^' }[dealer] ?? '';
