@@ -31,116 +31,87 @@ export function getCardBackPath(rug: KaartRugOptie = 'blauw_grijs'): string {
 }
 
 /**
- * Converteert een Kaart + set + taal naar een SVG bestandspad.
+ * Converteert een Kaart + set + taal naar een uniform SVG bestandspad:
+ * /cards/<set>/<taal>/<KLEUR>_<RANG_IN_TAAL>.svg (bijv. /cards/set3-2color/nl/S_H.svg).
  */
 export function getCardAssetPath(
   kaart: Kaart,
   set: KaartSetOptie = 'set1-2color',
   taal: TaalOptie = 'nl'
 ): string {
-  if (set === 'set1-2color' || set === 'set2-4color') {
-    const kleurCodeMap: Record<Kleur, string> = {
-      [Kleur.Schoppen]: 'S',
-      [Kleur.Harten]: 'H',
-      [Kleur.Ruiten]: 'D',
-      [Kleur.Klaveren]: 'C',
-    };
-    const kleurCode = kleurCodeMap[kaart.kleur] || 'S';
-
-    const rangCodeMap: Record<TaalOptie, Record<Rang, string>> = {
-      nl: {
-        [Rang.Aas]: 'A',
-        [Rang.Heer]: 'H',
-        [Rang.Vrouw]: 'V',
-        [Rang.Boer]: 'B',
-        [Rang.Tien]: '10',
-        [Rang.Negen]: '9',
-        [Rang.Acht]: '8',
-        [Rang.Zeven]: '7',
-        [Rang.Zes]: '6',
-        [Rang.Vijf]: '5',
-        [Rang.Vier]: '4',
-        [Rang.Drie]: '3',
-        [Rang.Twee]: '2',
-      },
-      en: {
-        [Rang.Aas]: 'A',
-        [Rang.Heer]: 'K',
-        [Rang.Vrouw]: 'Q',
-        [Rang.Boer]: 'J',
-        [Rang.Tien]: '10',
-        [Rang.Negen]: '9',
-        [Rang.Acht]: '8',
-        [Rang.Zeven]: '7',
-        [Rang.Zes]: '6',
-        [Rang.Vijf]: '5',
-        [Rang.Vier]: '4',
-        [Rang.Drie]: '3',
-        [Rang.Twee]: '2',
-      },
-      de: {
-        [Rang.Aas]: 'A',
-        [Rang.Heer]: 'K',
-        [Rang.Vrouw]: 'D',
-        [Rang.Boer]: 'B',
-        [Rang.Tien]: '10',
-        [Rang.Negen]: '9',
-        [Rang.Acht]: '8',
-        [Rang.Zeven]: '7',
-        [Rang.Zes]: '6',
-        [Rang.Vijf]: '5',
-        [Rang.Vier]: '4',
-        [Rang.Drie]: '3',
-        [Rang.Twee]: '2',
-      },
-      fr: {
-        [Rang.Aas]: 'A',
-        [Rang.Heer]: 'R',
-        [Rang.Vrouw]: 'D',
-        [Rang.Boer]: 'V',
-        [Rang.Tien]: '10',
-        [Rang.Negen]: '9',
-        [Rang.Acht]: '8',
-        [Rang.Zeven]: '7',
-        [Rang.Zes]: '6',
-        [Rang.Vijf]: '5',
-        [Rang.Vier]: '4',
-        [Rang.Drie]: '3',
-        [Rang.Twee]: '2',
-      },
-    };
-
-    const langMap = rangCodeMap[taal] || rangCodeMap.nl;
-    const rangCode = langMap[kaart.rang] || String(kaart.rang);
-
-    return `/cards/${set}/${taal}/${kleurCode}_${rangCode}.svg`;
-  }
-
-  // Voor set3-2color en set4-4color: spades_ace.svg, hearts_king.svg, etc.
-  const suitNameMap: Record<Kleur, string> = {
-    [Kleur.Schoppen]: 'spades',
-    [Kleur.Harten]: 'hearts',
-    [Kleur.Ruiten]: 'diamonds',
-    [Kleur.Klaveren]: 'clubs',
+  const kleurCodeMap: Record<Kleur, string> = {
+    [Kleur.Schoppen]: 'S',
+    [Kleur.Harten]: 'H',
+    [Kleur.Ruiten]: 'D',
+    [Kleur.Klaveren]: 'C',
   };
-  const suitName = suitNameMap[kaart.kleur] || 'spades';
+  const kleurCode = kleurCodeMap[kaart.kleur] || 'S';
 
-  const rankNameMap: Record<Rang, string> = {
-    [Rang.Aas]: 'ace',
-    [Rang.Heer]: 'king',
-    [Rang.Vrouw]: 'queen',
-    [Rang.Boer]: 'jack',
-    [Rang.Tien]: '10',
-    [Rang.Negen]: '9',
-    [Rang.Acht]: '8',
-    [Rang.Zeven]: '7',
-    [Rang.Zes]: '6',
-    [Rang.Vijf]: '5',
-    [Rang.Vier]: '4',
-    [Rang.Drie]: '3',
-    [Rang.Twee]: '2',
+  const rangCodeMap: Record<TaalOptie, Record<Rang, string>> = {
+    nl: {
+      [Rang.Aas]: 'A',
+      [Rang.Heer]: 'H',
+      [Rang.Vrouw]: 'V',
+      [Rang.Boer]: 'B',
+      [Rang.Tien]: '10',
+      [Rang.Negen]: '9',
+      [Rang.Acht]: '8',
+      [Rang.Zeven]: '7',
+      [Rang.Zes]: '6',
+      [Rang.Vijf]: '5',
+      [Rang.Vier]: '4',
+      [Rang.Drie]: '3',
+      [Rang.Twee]: '2',
+    },
+    en: {
+      [Rang.Aas]: 'A',
+      [Rang.Heer]: 'K',
+      [Rang.Vrouw]: 'Q',
+      [Rang.Boer]: 'J',
+      [Rang.Tien]: '10',
+      [Rang.Negen]: '9',
+      [Rang.Acht]: '8',
+      [Rang.Zeven]: '7',
+      [Rang.Zes]: '6',
+      [Rang.Vijf]: '5',
+      [Rang.Vier]: '4',
+      [Rang.Drie]: '3',
+      [Rang.Twee]: '2',
+    },
+    de: {
+      [Rang.Aas]: 'A',
+      [Rang.Heer]: 'K',
+      [Rang.Vrouw]: 'D',
+      [Rang.Boer]: 'B',
+      [Rang.Tien]: '10',
+      [Rang.Negen]: '9',
+      [Rang.Acht]: '8',
+      [Rang.Zeven]: '7',
+      [Rang.Zes]: '6',
+      [Rang.Vijf]: '5',
+      [Rang.Vier]: '4',
+      [Rang.Drie]: '3',
+      [Rang.Twee]: '2',
+    },
+    fr: {
+      [Rang.Aas]: 'A',
+      [Rang.Heer]: 'R',
+      [Rang.Vrouw]: 'D',
+      [Rang.Boer]: 'V',
+      [Rang.Tien]: '10',
+      [Rang.Negen]: '9',
+      [Rang.Acht]: '8',
+      [Rang.Zeven]: '7',
+      [Rang.Zes]: '6',
+      [Rang.Vijf]: '5',
+      [Rang.Vier]: '4',
+      [Rang.Drie]: '3',
+      [Rang.Twee]: '2',
+    },
   };
-  const rankName = rankNameMap[kaart.rang] || String(kaart.rang);
 
-  return `/cards/${set}/${taal}/${suitName}_${rankName}.svg`;
+  const langMap = rangCodeMap[taal] || rangCodeMap.nl;
+  const rangCode = langMap[kaart.rang] || String(kaart.rang);
+
+  return `/cards/${set}/${taal}/${kleurCode}_${rangCode}.svg`;
 }
