@@ -70,19 +70,19 @@ describe('Sessie 61 — Visuele Kaartset & Kaartrug Selector (cardAssets)', () =
     it('1b. genereert correct pad voor Set 3 (2-kleuren klassiek) en Set 4 (4-kleuren klassiek)', () => {
       expect(
         getCardAssetPath({ kleur: Kleur.Schoppen, rang: Rang.Aas }, 'set3-2color', 'nl')
-      ).toBe('/cards/set3-2color/nl/spades_ace.svg');
+      ).toBe('/cards/set3-2color/nl/S_A.svg');
 
       expect(
         getCardAssetPath({ kleur: Kleur.Harten, rang: Rang.Heer }, 'set3-2color', 'nl')
-      ).toBe('/cards/set3-2color/nl/hearts_king.svg');
+      ).toBe('/cards/set3-2color/nl/H_H.svg');
 
       expect(
         getCardAssetPath({ kleur: Kleur.Ruiten, rang: Rang.Vrouw }, 'set4-4color', 'en')
-      ).toBe('/cards/set4-4color/en/diamonds_queen.svg');
+      ).toBe('/cards/set4-4color/en/D_Q.svg');
 
       expect(
         getCardAssetPath({ kleur: Kleur.Klaveren, rang: Rang.Boer }, 'set4-4color', 'de')
-      ).toBe('/cards/set4-4color/de/clubs_jack.svg');
+      ).toBe('/cards/set4-4color/de/C_B.svg');
     });
 
     it('1c. genereert correct pad voor alle 4 kaartruggen', () => {

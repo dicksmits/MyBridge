@@ -31,8 +31,7 @@ export function getCardBackPath(rug: KaartRugOptie = 'blauw_grijs'): string {
 }
 
 /**
- * Converteert een Kaart + set + taal naar een uniform SVG bestandspad:
- * /cards/<set>/<taal>/<KLEUR>_<RANG_IN_TAAL>.svg (bijv. /cards/set3-2color/nl/S_H.svg).
+ * Converteert een Kaart + set + taal naar een SVG bestandspad.
  */
 export function getCardAssetPath(
   kaart: Kaart,

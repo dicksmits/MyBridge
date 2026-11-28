@@ -303,5 +303,11 @@ Status: actief
 Bron: sessie 255
 Besluit: test/version.test.ts bijgewerkt naar Alpha 0.255 en sessie254/layout-tests geüpdatet volgens Grondregel B6 en B17.
 Reden: historische sessietests mogen niet breken op nieuwe versieverhogingen of bewuste UI-proportiewijzigingen.
+
+### PRC-S256-1
+Status: actief
+Bron: sessie 256
+Besluit: Verouderde asset-assertions in test/card-assets.test.tsx, test/sessie205VoorkeurenUi.test.tsx en test/version.test.ts expliciet bijgewerkt conform Grondregel B6 en B17.
+Reden: de oude spades_ace.svg-bestanden bestaan niet meer na vervanging van de assets en Alpha 0.256 markeert Sessie 256.
 <!-- END GENERATED DECISIONS -->
 

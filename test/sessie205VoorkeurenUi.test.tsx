@@ -78,10 +78,10 @@ describe('Sessie 205 — Herontwerp Voorkeuren-scherm met 4 Tabbladen & Verbeter
     expect(html).toContain('/cards/set2-4color/nl/H_V.svg');
     expect(html).toContain('/cards/set2-4color/nl/D_B.svg');
     expect(html).toContain('/cards/set2-4color/nl/C_A.svg');
-    expect(html).toContain('/cards/set4-4color/nl/spades_king.svg');
-    expect(html).toContain('/cards/set4-4color/nl/hearts_queen.svg');
-    expect(html).toContain('/cards/set4-4color/nl/diamonds_jack.svg');
-    expect(html).toContain('/cards/set4-4color/nl/clubs_ace.svg');
+    expect(html).toContain('/cards/set4-4color/nl/S_H.svg');
+    expect(html).toContain('/cards/set4-4color/nl/H_V.svg');
+    expect(html).toContain('/cards/set4-4color/nl/D_B.svg');
+    expect(html).toContain('/cards/set4-4color/nl/C_A.svg');
 
     // Vergrote kaartrug-previews met realistische speelkaartverhoudingen en witte rand
     expect(html).toContain('data-testid="kaartrug-preview-blauw_grijs"');

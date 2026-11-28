@@ -1107,6 +1107,12 @@ Status: actief
 Bron: sessie 255
 Besluit: BoardTable buitengrid verruimd naar lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,410px)] met compactere slagarena (216px, size="sm").
 Reden: geeft West en Oost ca. 40px extra ruimte en verbetert de visuele balans tussen tafel en inspectiepaneel.
+
+### UI-S256-1
+Status: actief
+Bron: sessie 256
+Besluit: getCardAssetPath in src/utils/cardAssets.ts uniform gemaakt voor set1-2color, set2-4color, set3-2color en set4-4color op het formaat {KleurCode}_{RangCode}.svg.
+Reden: de nieuwe kaartassets in public/cards/set3-2color en public/cards/set4-4color gebruiken voortaan voor alle talen (nl, en, fr, de) deze eenduidige naamgeving.
 <!-- END GENERATED DECISIONS -->
 
 

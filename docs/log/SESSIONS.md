@@ -273,5 +273,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 253 | Volledige 3-taligheid (NL / EN / FR) voor Systeemkaart, Alerts & Biedconventies (Alpha 0.253) | bidding-ai | 9 | – |
 | 254 | Herziening Navigatie & Responsive Analysetafel (Alpha 0.254) | ui | 7 | – |
 | 255 | Proportionele Kaartschaal, Dynamische Overlap Lange Kleuren & Tafelverhouding (Alpha 0.255) | ui | 6 | – |
+| 256 | Uniforme Kaartbestandsnamen voor alle Kaartsets (Alpha 0.256) | ui | 2 | – |
 <!-- END GENERATED SESSIONS -->
 
