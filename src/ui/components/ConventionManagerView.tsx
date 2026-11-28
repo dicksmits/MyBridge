@@ -1279,11 +1279,11 @@ export function ConventionManagerView({
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-                  {profiel.naam}
+                  {resolveBiedTekst(profiel.naam, taal)}
                 </h3>
                 {tooltipTekst && (
                   <InfoTooltip
-                    titel={profiel.naam}
+                    titel={resolveBiedTekst(profiel.naam, taal)}
                     tekst={tooltipTekst}
                     testId={`info-tooltip-systeem-${profiel.id}`}
                   />
@@ -1814,7 +1814,7 @@ export function ConventionManagerView({
                   >
                     {alleBeschikbareSystemen.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.naam}
+                        {resolveBiedTekst(s.naam, taal)}
                       </option>
                     ))}
                   </select>
@@ -1836,7 +1836,7 @@ export function ConventionManagerView({
                   >
                     {alleBeschikbareSystemen.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.naam}
+                        {resolveBiedTekst(s.naam, taal)}
                       </option>
                     ))}
                   </select>
@@ -2034,10 +2034,10 @@ export function ConventionManagerView({
             <div className="space-y-1.5 flex-1">
               {isStandaardSysteem ? (
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">{jsonSysteem.naam}</h2>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">{resolveBiedTekst(jsonSysteem.naam, taal)}</h2>
                   {jsonSysteem.beschrijving && (
                     <InfoTooltip
-                      titel={jsonSysteem.naam}
+                      titel={resolveBiedTekst(jsonSysteem.naam, taal)}
                       tekst={resolveBiedTekst(jsonSysteem.beschrijving, taal)}
                       testId="info-tooltip-detail-systeem"
                     />
@@ -2563,7 +2563,7 @@ export function ConventionManagerView({
                       onClick={() =>
                         handleKloonVanuitId(
                           jsonSysteem.id,
-                          `${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`,
+                          `${resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal)} ${t('biedsysteem.kopieSuffix')}`,
                           true
                         )
                       }
@@ -3126,7 +3126,7 @@ export function ConventionManagerView({
                 <optgroup label={t('biedsysteem.volledigWeergave.standaardGroep')}>
                   {INGEBOUWDE_JSON_SYSTEMEN.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.naam} ({t('biedsysteem.standaardBadge')})
+                      {resolveBiedTekst(s.naamI18n ?? s.naam, taal)} ({t('biedsysteem.standaardBadge')})
                     </option>
                   ))}
                 </optgroup>
@@ -3134,7 +3134,7 @@ export function ConventionManagerView({
                   <optgroup label={t('biedsysteem.volledigWeergave.eigenGroep')}>
                     {eigenSystemen.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.naam} ({t('biedsysteem.eigenBadgeKort')})
+                        {resolveBiedTekst(s.naamI18n ?? s.naam, taal)} ({t('biedsysteem.eigenBadgeKort')})
                       </option>
                     ))}
                   </optgroup>
@@ -3151,7 +3151,7 @@ export function ConventionManagerView({
               >
                 {BESCHIKBARE_BIEDSYSTEMEN.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.naam}
+                    {resolveBiedTekst(s.naam, taal)}
                   </option>
                 ))}
               </select>
@@ -3164,7 +3164,7 @@ export function ConventionManagerView({
               type="button"
               data-testid="btn-klone-systeem"
               onClick={() => {
-                setKloonNaam(`${jsonSysteem.naam} ${t('biedsysteem.kopieSuffix')}`);
+                setKloonNaam(`${resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal)} ${t('biedsysteem.kopieSuffix')}`);
                 setToonKloonInvoer((v) => !v);
               }}
               className="px-3 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
@@ -3280,7 +3280,7 @@ export function ConventionManagerView({
             >
               {alleBeschikbareSystemen.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.naam}
+                  {resolveBiedTekst(s.naamI18n ?? s.naam, taal)}
                 </option>
               ))}
             </select>
@@ -3304,7 +3304,7 @@ export function ConventionManagerView({
             >
               {alleBeschikbareSystemen.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.naam}
+                  {resolveBiedTekst(s.naamI18n ?? s.naam, taal)}
                 </option>
               ))}
             </select>
@@ -3486,7 +3486,7 @@ export function ConventionManagerView({
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {t('biedsysteem.volledigWeergave.systeemkaartHeader', { naam: jsonSysteem.naam })}
+                {t('biedsysteem.volledigWeergave.systeemkaartHeader', { naam: resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal) })}
               </h3>
             </div>
             <button
@@ -3556,7 +3556,7 @@ export function ConventionManagerView({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {t('biedsysteem.volledigWeergave.systeemkaart5Fasen', { naam: jsonSysteem.naam })}
+                  {t('biedsysteem.volledigWeergave.systeemkaart5Fasen', { naam: resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal) })}
                 </h3>
                 <span
                   data-testid="json-validatie-badge"
@@ -3879,7 +3879,7 @@ export function ConventionManagerView({
                 <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   {t('biedsysteem.volledigWeergave.eigenRegelToevoegenAan', {
-                    naam: jsonSysteem.naam,
+                    naam: resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal),
                   })}
                 </h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -4032,7 +4032,7 @@ export function ConventionManagerView({
       {/* Overzicht Conventiebundels (snelschakelaars voor 1SA-behandeling, Muiderberg, etc.) */}
       <div>
         <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
-          {t('biedsysteem.volledigWeergave.sneloverzichtBasisbundels', { naam: systeem.naam })}
+          {t('biedsysteem.volledigWeergave.sneloverzichtBasisbundels', { naam: resolveBiedTekst(systeem.naam, taal) })}
         </h3>
         <div className="space-y-2.5">
           {systeem.families.map((familie: ConventieFamilie) => {
@@ -4056,7 +4056,7 @@ export function ConventionManagerView({
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
                         familie.ingeschakeld ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
                       }`}
-                      aria-label={`Toggle ${familie.naam}`}
+                      aria-label={`Toggle ${resolveBiedTekst(familie.naam, taal)}`}
                     >
                       <span
                         className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -4067,7 +4067,7 @@ export function ConventionManagerView({
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-slate-900 dark:text-white text-sm">
-                          {familie.naam}
+                          {resolveBiedTekst(familie.naam, taal)}
                         </span>
                         <span className="text-xs text-slate-500 dark:text-slate-400">
                           ·{' '}
@@ -4077,7 +4077,7 @@ export function ConventionManagerView({
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        {familie.beschrijving}
+                        {resolveBiedTekst(familie.beschrijving, taal)}
                       </p>
                     </div>
                   </div>
@@ -4106,7 +4106,7 @@ export function ConventionManagerView({
                       >
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-slate-800 dark:text-slate-200">
-                            {regel.naam}
+                            {resolveBiedTekst(regel.naam, taal)}
                           </span>
                           {regel.alert && (
                             <span className="text-amber-700 dark:text-amber-300 text-2xs font-semibold">
@@ -4115,7 +4115,7 @@ export function ConventionManagerView({
                           )}
                         </div>
                         <div className="text-slate-500 dark:text-slate-400 flex items-center gap-2 text-2xs">
-                          {regel.uitleg && <span>{regel.uitleg}</span>}
+                          {regel.uitleg && <span>{resolveBiedTekst(regel.uitleg, taal)}</span>}
                           <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
                             {t('biedsysteem.volledigWeergave.bodPrefix')} {regel.bod.niveau}{' '}
                             {regel.bod.kleur ?? t('biedsysteem.volledigWeergave.pasTekst')}

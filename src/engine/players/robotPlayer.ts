@@ -15,6 +15,7 @@ import type { Hand, Kaart, Kleur, Speler } from '../../types/cards';
 import type { CardPlayTrace, SignalSystem } from '../../types/cardPlayTracing';
 import {
   bepaalSignalSystemUitConfig,
+  resolveBiedTekst,
   type SysteemUitkomstenConfig,
   type UitkomenEnSignalerenConfig,
 } from '../biddingSchema';
@@ -170,7 +171,7 @@ export class RobotSpeler implements SpelerInterface {
                 r.bod.kleur === bodMetUitleg.kleur &&
                 r.uitleg
               ) {
-                bodMetUitleg.uitleg = r.uitleg;
+                bodMetUitleg.uitleg = resolveBiedTekst(r.uitleg);
                 break;
               }
             }

@@ -54,14 +54,14 @@ const RHO_MAP: Record<Speler, Speler> = {
  * in `biedverloop` ten opzichte van de huidige speler aan bod (conform WBF Law 17E / Law 19A).
  */
 export function bepaalBiederRol(
-  biedverloop: Bieding[],
+  biedverloop: (Bieding | string)[],
   index: number,
   huidigeSpeler?: Speler
 ): BiederRol {
   const item = biedverloop[index];
   if (!item) return 'onbekend';
 
-  if (item.speler && huidigeSpeler) {
+  if (typeof item !== 'string' && item.speler && huidigeSpeler) {
     if (item.speler === huidigeSpeler) return 'eigen';
     if (item.speler === PARTNER_MAP[huidigeSpeler]) return 'partner';
     if (item.speler === LHO_MAP[huidigeSpeler]) return 'lho';
@@ -91,7 +91,14 @@ export function controleerPerspectiefRollen(
   context: BiedContext
 ): boolean {
   const verloop = context.biedverloop ?? [];
-  const openIndex = verloop.findIndex((b) => b.type === 'bod');
+  const openIndex = verloop.findIndex((b) => {
+    const raw = b as unknown;
+    if (typeof raw === 'string') {
+      const u = raw.toUpperCase();
+      return u !== 'PAS' && u !== 'PASS' && u !== 'X' && u !== 'XX';
+    }
+    return b.type === 'bod';
+  });
   if (openIndex === -1) return true;
 
   const openerRol = bepaalBiederRol(verloop, openIndex, context.speler);
@@ -1491,10 +1498,11 @@ function leidFaseAfUitVerloop(
   return 'herbieding';
 }
 
-export function formatBiedverloop(biedverloop: Bieding[]): string {
+export function formatBiedverloop(biedverloop: (Bieding | string)[]): string {
   if (!biedverloop || biedverloop.length === 0) return '';
   return biedverloop
     .map((b) => {
+      if (typeof b === 'string') return b.toUpperCase();
       if (b.type === 'pas') return 'PAS';
       if (b.type === 'double') return 'X';
       if (b.type === 'redouble') return 'XX';

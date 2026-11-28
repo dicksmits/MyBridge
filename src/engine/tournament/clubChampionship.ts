@@ -228,7 +228,7 @@ export function haalActiefSpelerBiedSysteem(): BiedSysteemProfiel {
 export function haalClubSysteemNaam(
   systeemIdOfNaam: string | undefined,
   taal: OndersteundeTaal = 'nl',
-  fallbackNaam?: string
+  fallbackNaam?: string | Parameters<typeof resolveBiedTekst>[0]
 ): string {
   if (systeemIdOfNaam) {
     const profiel =
@@ -237,10 +237,10 @@ export function haalClubSysteemNaam(
     if (profiel) {
       return (profiel.ingebouwd || profiel.isStandaard) && profiel.naamI18n
         ? resolveBiedTekst(profiel.naamI18n, taal)
-        : profiel.naam;
+        : resolveBiedTekst(profiel.naam, taal);
     }
   }
-  return fallbackNaam ?? systeemIdOfNaam ?? INGEBOUWDE_JSON_SYSTEMEN[0].naam;
+  return resolveBiedTekst(fallbackNaam ?? systeemIdOfNaam ?? INGEBOUWDE_JSON_SYSTEMEN[0].naam, taal);
 }
 
 function kiesWillekeurigIngebouwdSysteem(rng: () => number): BiedSysteemProfiel {

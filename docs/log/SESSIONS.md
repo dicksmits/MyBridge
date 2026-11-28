@@ -269,5 +269,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 249 | Harmonisatie & Modularisatie van alle Biedsystemen (NBB, Acol, Precision & Bridge TV) (Alpha 0.249) | bidding-ai | 4 | – |
 | 250 | Speler-perspectief per ronde & Tegenspelsysteem "Standaard Hoog" (Alpha 0.250) | play-ai-dds | 11 | – |
 | 251 | Volledige 3-taligheid (NL / EN / FR) voor UI, windrichtingen & gebruikersmeldingen (Alpha 0.251) | ui | 12 | – |
+| 252 | Audit Systeemkaart, Alerts & Biedconventies Meertaligheid (Alpha 0.252) | bidding-ai | 0 | – |
+| 253 | Volledige 3-taligheid (NL / EN / FR) voor Systeemkaart, Alerts & Biedconventies (Alpha 0.253) | bidding-ai | 9 | – |
 <!-- END GENERATED SESSIONS -->
 

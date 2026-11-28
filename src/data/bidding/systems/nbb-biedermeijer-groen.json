@@ -1,7 +1,16 @@
 {
   "id": "nbb-biedermeijer-groen",
   "naam": "NBB Biedermeijer Groen",
-  "beschrijving": "Standaard Nederlands club Systeem met 4-kaart hoog en 15-17 HCP 1SA",
+  "naamI18n": {
+    "nl": "NBB Biedermeijer Groen",
+    "en": "NBB Biedermeijer Green",
+    "fr": "NBB Biedermeijer Vert"
+  },
+  "beschrijving": {
+    "nl": "Standaard Nederlands club Systeem met 4-kaart hoog en 15-17 HCP 1SA",
+    "en": "Standard Dutch club system with 4-card majors and 15-17 HCP 1NT",
+    "fr": "Système standard néerlandais de club avec majeures 4èmes et 1SA 15-17 H"
+  },
   "versie": "1.0",
   "schemaVersie": 1,
   "auteur": "NBB / MyBridge",

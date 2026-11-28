@@ -90,7 +90,10 @@ export function valideerBiedSysteemData(data: {
     const naam =
       typeof customFamilie.naam === 'string'
         ? customFamilie.naam.trim()
-        : customFamilie.naam?.nl?.trim() ?? '';
+        : customFamilie.naam?.nl?.trim() ??
+          customFamilie.naam?.en?.trim() ??
+          customFamilie.naam?.fr?.trim() ??
+          '';
     if (!naam) {
       fouten.push(`Eigen familie "${customFamilie.id || 'onbekend'}" mist een geldige "naam".`);
     }

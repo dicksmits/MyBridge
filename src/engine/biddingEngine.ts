@@ -15,6 +15,7 @@ import {
 import { Kleur as CardsKleur, type Hand } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
 import { resolveBiedTekst, type BiedFamilie, type BiedSysteem } from './biddingSchema';
+import { haalActieveTaalOp, type OndersteundeTaal } from '../i18n';
 import { checkBiedLegaliteit } from './bidding';
 import {
   bepaalBiederRol,
@@ -483,48 +484,100 @@ export function bepaalBiedContext(
 
 export const FAMILIE_1SA_ANTWOORDEN: ConventieFamilie = {
   id: '1sa_antwoorden',
-  naam: '1SA-Behandeling',
-  beschrijving: 'Stayman 2♣ en Jacoby Transfers over partner’s 1SA opening',
+  naam: {
+    nl: '1SA-Behandeling',
+    en: '1NT Responses',
+    fr: 'Réponses à 1SA',
+  },
+  beschrijving: {
+    nl: 'Stayman 2♣ en Jacoby Transfers over partner’s 1SA opening',
+    en: 'Stayman 2♣ and Jacoby Transfers over partner’s 1NT opening',
+    fr: 'Stayman 2♣ et Texas Transferts sur l’ouverture de 1SA du partenaire',
+  },
   categorie: 'sa_antwoorden',
   ingeschakeld: true,
   regels: [
     {
       id: 'stayman-2c',
-      naam: 'Stayman 2♣',
-      beschrijving: 'Vraagt naar een 4-kaart hoog na partner 1SA opening (8+ HCP)',
+      naam: {
+        nl: 'Stayman 2♣',
+        en: 'Stayman 2♣',
+        fr: 'Stayman 2♣',
+      },
+      beschrijving: {
+        nl: 'Vraagt naar een 4-kaart hoog na partner 1SA opening (8+ HCP)',
+        en: 'Asks for a 4-card major after partner 1NT opening (8+ HCP)',
+        fr: 'Demande une majeure 4ème après l’ouverture de 1SA du partenaire (8+ H)',
+      },
       prioriteit: 90,
       voorwaarden: { minHcp: 8, minVierkaartenHoog: 1 },
       bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Klaveren, alert: true },
       alert: true,
-      uitleg: 'Stayman 2♣: vraagt naar een 4-kaart hoog',
+      uitleg: {
+        nl: 'Stayman 2♣: vraagt naar een 4-kaart hoog',
+        en: 'Stayman 2♣: asks for a 4-card major',
+        fr: 'Stayman 2♣ : demande une majeure 4ème',
+      },
     },
     {
       id: 'jacoby-2d-harten',
-      naam: 'Jacoby Transfer 2♦ (→ ♥)',
-      beschrijving: 'Transfer naar 2♥ met 5+ Harten na partner 1SA opening',
+      naam: {
+        nl: 'Jacoby Transfer 2♦ (→ ♥)',
+        en: 'Jacoby Transfer 2♦ (→ ♥)',
+        fr: 'Texas Transfert 2♦ (→ ♥)',
+      },
+      beschrijving: {
+        nl: 'Transfer naar 2♥ met 5+ Harten na partner 1SA opening',
+        en: 'Transfer to 2♥ with 5+ Hearts after partner 1NT opening',
+        fr: 'Transfert vers 2♥ avec 5+ Cœurs après l’ouverture de 1SA',
+      },
       prioriteit: 88,
       voorwaarden: { minKleurlengtes: { harten: 5 } },
       bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Ruiten, alert: true },
       alert: true,
-      uitleg: 'Jacoby Transfer naar Harten',
+      uitleg: {
+        nl: 'Jacoby Transfer naar Harten',
+        en: 'Jacoby Transfer to Hearts',
+        fr: 'Texas Transfert vers les Cœurs',
+      },
     },
     {
       id: 'jacoby-2h-schoppen',
-      naam: 'Jacoby Transfer 2♥ (→ ♠)',
-      beschrijving: 'Transfer naar 2♠ met 5+ Schoppen na partner 1SA opening',
+      naam: {
+        nl: 'Jacoby Transfer 2♥ (→ ♠)',
+        en: 'Jacoby Transfer 2♥ (→ ♠)',
+        fr: 'Texas Transfert 2♥ (→ ♠)',
+      },
+      beschrijving: {
+        nl: 'Transfer naar 2♠ met 5+ Schoppen na partner 1SA opening',
+        en: 'Transfer to 2♠ with 5+ Spades after partner 1NT opening',
+        fr: 'Transfert vers 2♠ avec 5+ Piques après l’ouverture de 1SA',
+      },
       prioriteit: 88,
       voorwaarden: { minKleurlengtes: { schoppen: 5 } },
       bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, alert: true },
       alert: true,
-      uitleg: 'Jacoby Transfer naar Schoppen',
+      uitleg: {
+        nl: 'Jacoby Transfer naar Schoppen',
+        en: 'Jacoby Transfer to Spades',
+        fr: 'Texas Transfert vers les Piques',
+      },
     },
   ],
 };
 
 export const FAMILIE_TWEEKLEUREN: ConventieFamilie = {
   id: 'tweekleuren',
-  naam: 'Tweekleurenpakket (Muiderberg)',
-  beschrijving: 'Muiderberg 2-openingen (5-kaart hoog + 4+ minor, 6-10 HCP)',
+  naam: {
+    nl: 'Tweekleurenpakket (Muiderberg)',
+    en: 'Two-Suited Openings (Muiderberg)',
+    fr: 'Ouvertures Bicolores (Muiderberg)',
+  },
+  beschrijving: {
+    nl: 'Muiderberg 2-openingen (5-kaart hoog + 4+ minor, 6-10 HCP)',
+    en: 'Muiderberg 2-openings (5-card major + 4+ minor, 6-10 HCP)',
+    fr: 'Ouvertures de 2 Muiderberg (majeure 5ème + mineure 4ème+, 6-10 H)',
+  },
   categorie: 'tweekleuren',
   ingeschakeld: true,
   regels: [],
@@ -532,68 +585,144 @@ export const FAMILIE_TWEEKLEUREN: ConventieFamilie = {
 
 export const FAMILIE_DONT: ConventieFamilie = {
   id: 'dont',
-  naam: 'DONT (Verdediging tegen 1SA)',
-  beschrijving: 'Disturb Opponents Notrump: Doublet (6+ één kleur), 2♣/2♦/2♥ (tweekleuren), 2♠ (6+ ♠)',
+  naam: {
+    nl: 'DONT (Verdediging tegen 1SA)',
+    en: 'DONT (Defense vs 1NT)',
+    fr: 'DONT (Défense contre 1SA)',
+  },
+  beschrijving: {
+    nl: 'Disturb Opponents Notrump: Doublet (6+ één kleur), 2♣/2♦/2♥ (tweekleuren), 2♠ (6+ ♠)',
+    en: 'Disturb Opponents Notrump: Double (6+ single suit), 2♣/2♦/2♥ (two-suiters), 2♠ (6+ ♠)',
+    fr: 'Disturb Opponents Notrump : Contre (monocolore 6+), 2♣/2♦/2♥ (bicolores), 2♠ (6+ ♠)',
+  },
   categorie: 'verdediging',
   ingeschakeld: false,
   regels: [
     {
       id: 'dont-doublet',
-      naam: 'DONT Doublet (éénkleurspakket)',
-      beschrijving: '6+ kaart in één kleur na 1SA opening van tegenpartij',
+      naam: {
+        nl: 'DONT Doublet (éénkleurspakket)',
+        en: 'DONT Double (single-suited)',
+        fr: 'DONT Contre (monocolore)',
+      },
+      beschrijving: {
+        nl: '6+ kaart in één kleur na 1SA opening van tegenpartij',
+        en: '6+ card in a single suit over opponent 1NT opening',
+        fr: 'Couleur 6ème+ sur ouverture adverse de 1SA',
+      },
       prioriteit: 90,
       voorwaarden: { minHcp: 8 },
       bod: { type: BodType.Double, alert: true },
       alert: true,
-      uitleg: 'DONT Doublet: 6+ kaart éénkleurspakket, verplicht 2♣ relais van partner',
+      uitleg: {
+        nl: 'DONT Doublet: 6+ kaart éénkleurspakket, verplicht 2♣ relais van partner',
+        en: 'DONT Double: 6+ single-suited hand, partner relays 2♣',
+        fr: 'DONT Contre : monocolore 6+, relais obligatoire à 2♣ du partenaire',
+      },
     },
     {
       id: 'dont-2c',
-      naam: 'DONT 2♣ (♣ + hogere kleur)',
-      beschrijving: 'Minimaal 5♣ en 4+ in een hogere kleur tegen 1SA',
+      naam: {
+        nl: 'DONT 2♣ (♣ + hogere kleur)',
+        en: 'DONT 2♣ (♣ + higher suit)',
+        fr: 'DONT 2♣ (♣ + couleur supérieure)',
+      },
+      beschrijving: {
+        nl: 'Minimaal 5♣ en 4+ in een hogere kleur tegen 1SA',
+        en: 'At least 5♣ and 4+ in a higher suit vs 1NT',
+        fr: 'Au moins 5♣ et 4+ dans une couleur supérieure contre 1SA',
+      },
       prioriteit: 94,
       voorwaarden: { minHcp: 8, minKleurlengtes: { klaveren: 5 } },
       bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Klaveren, alert: true },
       alert: true,
-      uitleg: 'DONT 2♣: Klaveren + hogere kleur (minstens 5-4)',
+      uitleg: {
+        nl: 'DONT 2♣: Klaveren + hogere kleur (minstens 5-4)',
+        en: 'DONT 2♣: Clubs + higher suit (at least 5-4)',
+        fr: 'DONT 2♣ : Trèfles + couleur supérieure (au moins 5-4)',
+      },
     },
     {
       id: 'dont-2d',
-      naam: 'DONT 2♦ (♦ + hoge kleur)',
-      beschrijving: 'Minimaal 5♦ en 4+ ♥/♠ tegen 1SA',
+      naam: {
+        nl: 'DONT 2♦ (♦ + hoge kleur)',
+        en: 'DONT 2♦ (♦ + major suit)',
+        fr: 'DONT 2♦ (♦ + majeure)',
+      },
+      beschrijving: {
+        nl: 'Minimaal 5♦ en 4+ ♥/♠ tegen 1SA',
+        en: 'At least 5♦ and 4+ ♥/♠ vs 1NT',
+        fr: 'Au moins 5♦ et 4+ ♥/♠ contre 1SA',
+      },
       prioriteit: 95,
       voorwaarden: { minHcp: 8, minKleurlengtes: { ruiten: 5 } },
       bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Ruiten, alert: true },
       alert: true,
-      uitleg: 'DONT 2♦: Ruiten + hoge kleur (minstens 5-4)',
+      uitleg: {
+        nl: 'DONT 2♦: Ruiten + hoge kleur (minstens 5-4)',
+        en: 'DONT 2♦: Diamonds + major suit (at least 5-4)',
+        fr: 'DONT 2♦ : Carreaux + majeure (au moins 5-4)',
+      },
     },
     {
       id: 'dont-2h',
-      naam: 'DONT 2♥ (♥ + ♠)',
-      beschrijving: 'Minimaal 5♥ en 4+ ♠ tegen 1SA',
+      naam: {
+        nl: 'DONT 2♥ (♥ + ♠)',
+        en: 'DONT 2♥ (♥ + ♠)',
+        fr: 'DONT 2♥ (♥ + ♠)',
+      },
+      beschrijving: {
+        nl: 'Minimaal 5♥ en 4+ ♠ tegen 1SA',
+        en: 'At least 5♥ and 4+ ♠ vs 1NT',
+        fr: 'Au moins 5♥ et 4+ ♠ contre 1SA',
+      },
       prioriteit: 96,
       voorwaarden: { minHcp: 8, minKleurlengtes: { harten: 5, schoppen: 4 } },
       bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Harten, alert: true },
       alert: true,
-      uitleg: 'DONT 2♥: Beide hoge kleuren (5♥ + 4+ ♠)',
+      uitleg: {
+        nl: 'DONT 2♥: Beide hoge kleuren (5♥ + 4+ ♠)',
+        en: 'DONT 2♥: Both majors (5♥ + 4+ ♠)',
+        fr: 'DONT 2♥ : Les deux majeures (5♥ + 4+ ♠)',
+      },
     },
     {
       id: 'dont-2s',
-      naam: 'DONT 2♠ (6+ ♠)',
-      beschrijving: 'Natuurlijke 6+ kaart schoppen tegen 1SA',
+      naam: {
+        nl: 'DONT 2♠ (6+ ♠)',
+        en: 'DONT 2♠ (6+ ♠)',
+        fr: 'DONT 2♠ (6+ ♠)',
+      },
+      beschrijving: {
+        nl: 'Natuurlijke 6+ kaart schoppen tegen 1SA',
+        en: 'Natural 6+ spades vs 1NT',
+        fr: 'Naturel 6+ piques contre 1SA',
+      },
       prioriteit: 93,
       voorwaarden: { minHcp: 8, minKleurlengtes: { schoppen: 6 } },
       bod: { type: BodType.Bod, niveau: 2, kleur: BiedKleur.Schoppen, alert: true },
       alert: true,
-      uitleg: 'DONT 2♠: 6+ kaart schoppen',
+      uitleg: {
+        nl: 'DONT 2♠: 6+ kaart schoppen',
+        en: 'DONT 2♠: 6+ spades',
+        fr: 'DONT 2♠ : 6+ piques',
+      },
     },
   ],
 };
 
 const FAMILIE_PREEMPTS_META: ConventieFamilie = {
   id: 'preempts',
-  naam: 'Zwakke Twee & 3-Niveau Speropeningen',
-  beschrijving: 'Zwakke 2-openingen (6-kaart) en 3-niveau speropeningen (7-kaart)',
+  naam: {
+    nl: 'Zwakke Twee & 3-Niveau Speropeningen',
+    en: 'Weak Two & 3-Level Preempts',
+    fr: 'Deux Faibles & Barrages au Palier de 3',
+  },
+  beschrijving: {
+    nl: 'Zwakke 2-openingen (6-kaart) en 3-niveau speropeningen (7-kaart)',
+    en: 'Weak 2-openings (6-card) and 3-level preempts (7-card)',
+    fr: 'Ouvertures de 2 faibles (6 cartes) et barrages au palier de 3 (7 cartes)',
+  },
   categorie: 'openingen',
   ingeschakeld: true,
   regels: [],
@@ -601,8 +730,16 @@ const FAMILIE_PREEMPTS_META: ConventieFamilie = {
 
 const FAMILIE_VOLGBODEN_META: ConventieFamilie = {
   id: 'volgboden',
-  naam: 'Kleurvolgbiedingen',
-  beschrijving: 'Eenvoudige en sprong-kleurvolgbiedingen conform Regel van 2 en 3',
+  naam: {
+    nl: 'Kleurvolgbiedingen',
+    en: 'Suit Overcalls',
+    fr: 'Interventions en Couleur',
+  },
+  beschrijving: {
+    nl: 'Eenvoudige en sprong-kleurvolgbiedingen conform Regel van 2 en 3',
+    en: 'Simple and jump suit overcalls per Rule of 2 and 3',
+    fr: 'Interventions simples et à saut selon la Règle de 2 et 3',
+  },
   categorie: 'volgboden',
   ingeschakeld: true,
   regels: [],
@@ -610,8 +747,16 @@ const FAMILIE_VOLGBODEN_META: ConventieFamilie = {
 
 const FAMILIE_INFODOUBLET_META: ConventieFamilie = {
   id: 'informatiedoublet',
-  naam: 'Informatiedoublet (Take-out)',
-  beschrijving: 'Take-out doublet na 1-kleuropening en reacties van partner',
+  naam: {
+    nl: 'Informatiedoublet (Take-out)',
+    en: 'Take-out Double',
+    fr: 'Contre d’Appel',
+  },
+  beschrijving: {
+    nl: 'Take-out doublet na 1-kleuropening en reacties van partner',
+    en: 'Take-out double after 1-level opening and partner responses',
+    fr: 'Contre d’appel sur ouverture au palier de 1 et réponses du partenaire',
+  },
   categorie: 'volgboden',
   ingeschakeld: true,
   regels: [],
@@ -619,8 +764,16 @@ const FAMILIE_INFODOUBLET_META: ConventieFamilie = {
 
 const FAMILIE_SLEM_META: ConventieFamilie = {
   id: 'slemconventies',
-  naam: 'Blackwood / RKC 1430 & Slembieden',
-  beschrijving: '4SA azenvraag, 5SA Herenvraag en Gemengde Cuebids',
+  naam: {
+    nl: 'Blackwood / RKC 1430 & Slembieden',
+    en: 'Blackwood / RKC 1430 & Slam Bidding',
+    fr: 'Blackwood / RKC 1430 & Enchères de Chelem',
+  },
+  beschrijving: {
+    nl: '4SA azenvraag, 5SA Herenvraag en Gemengde Cuebids',
+    en: '4NT Ace inquiry, 5NT King inquiry and Mixed Cuebids',
+    fr: '4SA demande d’As, 5SA demande de Rois et Contrôles Mixtes',
+  },
   categorie: 'slemconventies',
   ingeschakeld: true,
   regels: [],
@@ -628,8 +781,16 @@ const FAMILIE_SLEM_META: ConventieFamilie = {
 
 export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
   id: 'biedermeijer_rood',
-  naam: 'Biedermeijer Rood',
-  beschrijving: 'Standaard Nederlands biedsysteem met 5-kaart hoog en een sterke 1SA (15-17 HCP)',
+  naam: {
+    nl: 'Biedermeijer Rood',
+    en: 'Biedermeijer Red',
+    fr: 'Biedermeijer Rouge',
+  },
+  beschrijving: {
+    nl: 'Standaard Nederlands biedsysteem met 5-kaart hoog en een sterke 1SA (15-17 HCP)',
+    en: 'Standard Dutch bidding system with 5-card majors and a strong 1NT (15-17 HCP)',
+    fr: 'Système standard néerlandais avec majeures 5èmes et un 1SA fort (15-17 H)',
+  },
   basisParameters: {
     vierKaartHoog: false,
     saMinHcp: 15,
@@ -650,8 +811,16 @@ export const STANDAARD_BIEDERMEIJER_ROOD: BiedSysteemDefinitie = {
 
 export const STANDAARD_SAYC: BiedSysteemDefinitie = {
   id: 'sayc',
-  naam: 'Standard American (SAYC)',
-  beschrijving: 'Internationaal Amerikaans standaardsysteem met 5-kaart hoog en 15-17 1SA',
+  naam: {
+    nl: 'Standard American (SAYC)',
+    en: 'Standard American (SAYC)',
+    fr: 'Standard American (SAYC)',
+  },
+  beschrijving: {
+    nl: 'Internationaal Amerikaans standaardsysteem met 5-kaart hoog en 15-17 1SA',
+    en: 'International American standard system with 5-card majors and 15-17 1NT',
+    fr: 'Système standard américain avec majeures 5èmes et 1SA 15-17',
+  },
   basisParameters: {
     vierKaartHoog: false,
     saMinHcp: 15,
@@ -671,8 +840,16 @@ export const STANDAARD_SAYC: BiedSysteemDefinitie = {
 
 export const STANDAARD_ACOL: BiedSysteemDefinitie = {
   id: 'acol',
-  naam: 'Acol',
-  beschrijving: 'Brits Acol-systeem met 4-kaart hoog en een zwakke 1SA (12-14 HCP)',
+  naam: {
+    nl: 'Acol',
+    en: 'Acol',
+    fr: 'Acol',
+  },
+  beschrijving: {
+    nl: 'Brits Acol-systeem met 4-kaart hoog en een zwakke 1SA (12-14 HCP)',
+    en: 'British Acol system with 4-card majors and a weak 1NT (12-14 HCP)',
+    fr: 'Système britannique Acol avec majeures 4èmes et 1SA faible (12-14 H)',
+  },
   basisParameters: {
     vierKaartHoog: true,
     saMinHcp: 12,
@@ -1188,8 +1365,19 @@ export function vindMatchendeJsonRegel(
   bod: Bieding,
   hand: Hand,
   context: BiedContext,
-  systeem?: string | BiedSysteemDefinitie | BiedSysteem
-): { regelId: string; regelNaam: string; familieId: string; familieNaam: string; systeemId: string; systeemNaam: string; beschrijving: string } | null {
+  systeem?: string | BiedSysteemDefinitie | BiedSysteem,
+  taal: OndersteundeTaal = haalActieveTaalOp()
+): {
+  regelId: string;
+  regelNaam: string;
+  familieId: string;
+  familieNaam: string;
+  systeemId: string;
+  systeemNaam: string;
+  beschrijving: string;
+  uitleg?: string;
+  alert?: boolean;
+} | null {
   const jsonSysteem = resolveJsonSysteem(systeem, undefined, context.speler, context);
   if (!jsonSysteem || hand.length === 0) return null;
 
@@ -1210,15 +1398,22 @@ export function vindMatchendeJsonRegel(
     const parsed = parseJsonBodNaarBieding(kandidaat.regel.bod);
     if (zijnBiedingenGelijk(parsed, bod)) {
       const familie = alleFamilies.find((f) => f.id === kandidaat.regel.familieId);
-      const regelNaam = resolveBiedTekst(kandidaat.regel.naam);
+      const regelNaam = resolveBiedTekst(kandidaat.regel.naam, taal);
+      const uitleg =
+        resolveBiedTekst(
+          kandidaat.regel.uitleg ?? (kandidaat.regel as any).alertUitleg ?? kandidaat.regel.beschrijving,
+          taal
+        ) || regelNaam;
       return {
         regelId: kandidaat.regel.id,
         regelNaam,
         familieId: kandidaat.regel.familieId,
-        familieNaam: familie ? resolveBiedTekst(familie.naam) : kandidaat.regel.familieId,
+        familieNaam: familie ? resolveBiedTekst(familie.naam, taal) : kandidaat.regel.familieId,
         systeemId: jsonSysteem.id,
-        systeemNaam: jsonSysteem.naam,
-        beschrijving: resolveBiedTekst(kandidaat.regel.beschrijving) || regelNaam,
+        systeemNaam: resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal),
+        beschrijving: resolveBiedTekst(kandidaat.regel.beschrijving, taal) || regelNaam,
+        uitleg,
+        alert: kandidaat.regel.alert,
       };
     }
   }
@@ -1263,7 +1458,8 @@ export function bepaalBieding(
   for (const kandidaat of jsonRes.kandidaatRegels) {
     const regel = kandidaat.regel;
     const regelNaam = resolveBiedTekst(regel.naam);
-    const uitlegTekst = resolveBiedTekst(regel.beschrijving) || regelNaam;
+    const uitlegTekst =
+      resolveBiedTekst(regel.uitleg ?? (regel as any).alertUitleg ?? regel.beschrijving) || regelNaam;
     const kandidaatBod = parseJsonBodNaarBieding(
       regel.bod,
       regel.alert,
@@ -1276,6 +1472,7 @@ export function bepaalBieding(
     }
 
     const familie = alleFamilies.find((f) => f.id === regel.familieId);
+    const systeemNaam = resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam);
     const analyse: BiedAnalyse = {
       speler: spelerNaam,
       hand: [...hand],
@@ -1287,8 +1484,8 @@ export function bepaalBieding(
         familieId: regel.familieId,
         familieNaam: familie ? resolveBiedTekst(familie.naam) : regel.familieId,
         systeemId: jsonSysteem.id,
-        systeemNaam: jsonSysteem.naam,
-        beschrijving: `Regel "${regelNaam}" (${regel.id}) gematcht met prioriteit ${kandidaat.score} in ${jsonSysteem.naam}.`,
+        systeemNaam,
+        beschrijving: `Regel "${regelNaam}" (${regel.id}) gematcht met prioriteit ${kandidaat.score} in ${systeemNaam}.`,
         niveau: 1,
       },
       alert: regel.alert,
@@ -1331,8 +1528,8 @@ export function bepaalBieding(
       familieId: 'pas-fallback',
       familieNaam: 'WBF Law 18A',
       systeemId: jsonSysteem.id,
-      systeemNaam: jsonSysteem.naam,
-      beschrijving: `Geen matchende legale regel in ${jsonSysteem.naam}; speler past conform WBF Law 18A.`,
+      systeemNaam: resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam),
+      beschrijving: `Geen matchende legale regel in ${resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam)}; speler past conform WBF Law 18A.`,
       niveau: 1,
     },
   };
@@ -1624,7 +1821,7 @@ function bepaalForcingVangnetBieding(
         familieId: 'forcing-vangnet',
         familieNaam: 'Forcing-vangnet',
         systeemId: jsonSysteem.id,
-        systeemNaam: jsonSysteem.naam,
+        systeemNaam: resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam),
         beschrijving: `${regelNaam} (${regelId}): partner deed een forcing bod (${forcingStatus}); vangnet voorkomt onbedoelde pas.`,
         niveau: 1,
       },

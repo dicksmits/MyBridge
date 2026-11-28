@@ -170,13 +170,13 @@ export interface EnkeleBiedRegelVoorwaarden {
 
 export interface EnkeleBiedRegel {
   id: string;
-  naam: string;
-  beschrijving?: string;
+  naam: string | MeertaligeBiedTekst;
+  beschrijving?: string | MeertaligeBiedTekst;
   prioriteit: number; // hogere prioriteit wint bij conflict
   voorwaarden: EnkeleBiedRegelVoorwaarden;
   bod: Bieding;
   alert?: boolean;
-  uitleg?: string;
+  uitleg?: string | MeertaligeBiedTekst;
 }
 
 // Niveau 2: Conventie Familie (Bundel van atomaire regels)
@@ -191,8 +191,8 @@ export type ConventieCategorie =
 
 export interface ConventieFamilie {
   id: string;
-  naam: string;
-  beschrijving: string;
+  naam: string | MeertaligeBiedTekst;
+  beschrijving: string | MeertaligeBiedTekst;
   categorie: ConventieCategorie;
   ingeschakeld: boolean;
   regels: EnkeleBiedRegel[];
@@ -217,6 +217,7 @@ import type {
   DrieKaartKleinUitkomst,
   UitkomstAanAfSignaal,
   UitkomstDistributieSignaal,
+  MeertaligeBiedTekst,
 } from '../engine/biddingSchema';
 
 export type {
@@ -228,12 +229,13 @@ export type {
   DrieKaartKleinUitkomst,
   UitkomstAanAfSignaal,
   UitkomstDistributieSignaal,
+  MeertaligeBiedTekst,
 };
 
 export interface BiedSysteemDefinitie {
   id: string;
-  naam: string;
-  beschrijving: string;
+  naam: string | MeertaligeBiedTekst;
+  beschrijving: string | MeertaligeBiedTekst;
   basisParameters: BiedSysteemBasisParameters;
   families: ConventieFamilie[];
   uitkomsten?: SysteemUitkomstenConfig;

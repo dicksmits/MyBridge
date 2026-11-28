@@ -279,5 +279,17 @@ Status: actief
 Bron: sessie 251
 Besluit: Versie-assertie in `test/sessie250SpelerPerspectiefEnStandaardHoog.test.tsx` aangepast naar `toBeGreaterThanOrEqual(250)`.
 Reden: hardcoded 'Alpha 0.250' brak onterecht bij de sessie-ophoging naar Alpha 0.251 conform Grondregel B6 en B17.
+
+### PRC-S252-1
+Status: actief
+Bron: sessie 252
+Besluit: Audit afgerond zonder code-wijzigingen ter voorbereiding op de implementatie in Sessie 253.
+Reden: sessie-isolatie en test-first discipline conform Grondregel B1 en B2.
+
+### PRC-S253-1
+Status: actief
+Bron: sessie 253
+Besluit: Versie en documentatie gesynchroniseerd naar Sessie 253 / Alpha 0.253 conform Grondregel B1 en B17.
+Reden: borgen van audit-traceability en CI-integriteit.
 <!-- END GENERATED DECISIONS -->
 

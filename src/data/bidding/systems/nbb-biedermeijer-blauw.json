@@ -1,7 +1,16 @@
 {
   "id": "nbb-biedermeijer-blauw",
   "naam": "NBB Biedermeijer Blauw",
-  "beschrijving": "Systeem met 5-kaart hoog openingen en 15-17 HCP 1SA",
+  "naamI18n": {
+    "nl": "NBB Biedermeijer Blauw",
+    "en": "NBB Biedermeijer Blue",
+    "fr": "NBB Biedermeijer Bleu"
+  },
+  "beschrijving": {
+    "nl": "Systeem met 5-kaart hoog openingen en 15-17 HCP 1SA",
+    "en": "System with 5-card major openings and 15-17 HCP 1NT",
+    "fr": "Système avec ouvertures en majeure 5ème et 1SA 15-17 H"
+  },
   "versie": "1.0",
   "schemaVersie": 1,
   "auteur": "NBB / MyBridge",

@@ -1,8 +1,21 @@
 [
   {
     "id": "stayman-2c",
-    "naam": "Stayman 2♣ na 1SA",
-    "beschrijving": "Klassiek Stayman 2♣: vraagt om 4-kaart hoog na partner's 1SA opening (8+ HCP)",
+    "naam": {
+      "nl": "Stayman 2♣ na 1SA",
+      "en": "Stayman 2♣ after 1NT",
+      "fr": "Stayman 2♣ après 1SA"
+    },
+    "beschrijving": {
+      "nl": "Klassiek Stayman 2♣: vraagt om 4-kaart hoog na partner's 1SA opening (8+ HCP)",
+      "en": "Classic Stayman 2♣: asks for 4-card major after partner's 1NT opening (8+ HCP)",
+      "fr": "Stayman classique 2♣ : demande une majeure 4ème après ouverture 1SA du partenaire (8+ H)"
+    },
+    "uitleg": {
+      "nl": "Stayman 2♣: vraagt naar 4-kaart hoog na 1SA (min. 8 HCP)",
+      "en": "Stayman 2♣: asks for 4-card major after 1NT (min. 8 HCP)",
+      "fr": "Stayman 2♣ : demande une majeure 4ème après 1SA (min. 8 H)"
+    },
     "familieId": "stayman-klassiek",
     "biedFase": "antwoord",
     "prioriteit": 80,

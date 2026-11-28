@@ -22,6 +22,7 @@ import {
   vindMatchendeJsonRegel,
 } from './biddingEngine';
 import type { OndersteundeTaal } from '../i18n';
+import { resolveBiedTekst } from './biddingSchema';
 import { formatBod } from '../i18n/bridgeFormat';
 import { localizeBiddingFamilyName } from './bridge/biddingRuleCatalog';
 
@@ -531,19 +532,23 @@ export function genereerBiedAnalyse(
   );
 
   const jsonSysteem = getActiefJsonSysteem(context.speler, context);
-  const jsonMatch = vindMatchendeJsonRegel(bod, hand, context, systeem ?? jsonSysteem);
+  const jsonMatch = vindMatchendeJsonRegel(bod, hand, context, systeem ?? jsonSysteem, taal);
+  const effectiefSysteemNaam = resolveBiedTekst(
+    (jsonSysteem as any)?.naamI18n ?? jsonSysteem?.naam ?? effectiefSysteem.naam,
+    taal
+  );
   const verrijkteHerkomst: BiedHerkomst = {
     ...herkomst,
     regelId: jsonMatch?.regelId ?? herkomst.regelId,
     systeemId: jsonMatch?.systeemId ?? jsonSysteem?.id ?? effectiefSysteem.id,
-    systeemNaam: jsonMatch?.systeemNaam ?? jsonSysteem?.naam ?? effectiefSysteem.naam,
+    systeemNaam: jsonMatch?.systeemNaam ?? effectiefSysteemNaam,
   };
 
-  const isAlert = bod.alert ?? (verrijkteHerkomst.type === 'conventie');
+  const isAlert = bod.alert ?? jsonMatch?.alert ?? (verrijkteHerkomst.type === 'conventie');
   const uitleg =
-    taal === 'nl'
-      ? (bod.uitleg ?? (verrijkteHerkomst.type === 'conventie' ? verrijkteHerkomst.beschrijving : undefined))
-      : (verrijkteHerkomst.type === 'conventie' ? verrijkteHerkomst.beschrijving : undefined);
+    jsonMatch?.uitleg ??
+    (bod.uitleg ? resolveBiedTekst(bod.uitleg, taal) : undefined) ??
+    (verrijkteHerkomst.type === 'conventie' ? verrijkteHerkomst.beschrijving : undefined);
 
   return {
     speler,

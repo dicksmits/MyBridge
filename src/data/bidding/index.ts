@@ -7,8 +7,8 @@ import {
   normaliseerSysteemUitkomsten,
   type BiedFamilie,
   type BiedRegel,
-  type BiedSysteem,
   type BiedSysteemProfiel,
+  type MeertaligeBiedTekst,
   type ValidatieResultaat,
 } from '../../engine/biddingSchema';
 import { valideerBiedSysteemData } from '../../engine/biddingValidator';
@@ -88,17 +88,24 @@ import standaardHoogClubspelersSysData from '../../../bidding-systems/nbb-standa
 
 const STANDAARD_LAATST_GEWIJZIGD = '2026-11-14T00:00:00.000Z';
 
-function normaliseerStandaardSysteem(raw: BiedSysteem): BiedSysteemProfiel {
+function normaliseerStandaardSysteem(raw: unknown): BiedSysteemProfiel {
+  const r = raw as Record<string, unknown>;
+  const naamI18n =
+    (r.naamI18n as MeertaligeBiedTekst) ??
+    (typeof r.naam === 'object' && r.naam !== null ? (r.naam as MeertaligeBiedTekst) : undefined);
+  const naamStr = typeof r.naam === 'string' ? r.naam : (r.naam as any)?.nl ?? 'Biedsysteem';
   return {
-    ...raw,
+    ...(r as any),
+    naam: naamStr,
+    ...(naamI18n ? { naamI18n } : {}),
     ingebouwd: true,
     isStandaard: true,
     isReadOnly: true,
-    schemaVersie: raw.schemaVersie ?? 1,
-    laatstGewijzigd: raw.laatstGewijzigd ?? STANDAARD_LAATST_GEWIJZIGD,
+    schemaVersie: (r.schemaVersie as number) ?? 1,
+    laatstGewijzigd: (r.laatstGewijzigd as string) ?? STANDAARD_LAATST_GEWIJZIGD,
     uitkomsten: normaliseerSysteemUitkomsten(
-      raw.uitkomsten ?? raw.tegenspel,
-      raw.uitkomenEnSignaleren
+      (r.uitkomsten ?? r.tegenspel) as any,
+      r.uitkomenEnSignaleren as any
     ),
   };
 }
@@ -173,11 +180,11 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
-  normaliseerStandaardSysteem(groenSysData as BiedSysteem),
-  normaliseerStandaardSysteem(blauwSysData as BiedSysteem),
-  normaliseerStandaardSysteem(standaardHoogSysData as unknown as BiedSysteem),
-  normaliseerStandaardSysteem(standaardHoogClubspelersSysData as unknown as BiedSysteem),
-  normaliseerStandaardSysteem(acolSysData as BiedSysteem),
+  normaliseerStandaardSysteem(groenSysData),
+  normaliseerStandaardSysteem(blauwSysData),
+  normaliseerStandaardSysteem(standaardHoogSysData),
+  normaliseerStandaardSysteem(standaardHoogClubspelersSysData),
+  normaliseerStandaardSysteem(acolSysData),
 ];
 
 export interface OpgelosteSysteemRegels {

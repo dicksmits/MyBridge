@@ -348,5 +348,11 @@ Status: actief
 Bron: sessie 251
 Besluit: `getForcingStatusLabel` en `taal`-parameter toegevoegd aan `learningModeHelper.ts` en `ddsOptimalContract.ts`.
 Reden: voorkomt dat Nederlandse forcing- en DDS-strings doorlekken naar anderstalige gebruikers.
+
+### ENG-S253-1
+Status: actief
+Bron: sessie 253
+Besluit: haalClubSysteemNaam, biddingEngine.ts en ConventionManagerView gebruiken resolveBiedTekst(naamI18n ?? naam, taal).
+Reden: toont in NL/EN/FR steeds de juiste vertaalde systeemnaam zonder React child rendering-fouten.
 <!-- END GENERATED DECISIONS -->
 

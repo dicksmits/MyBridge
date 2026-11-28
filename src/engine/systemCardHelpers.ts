@@ -745,7 +745,11 @@ export function bouwSysteemkaartPdfData(
   const isActief = (fid: string) =>
     isFamilieActiefVoorSysteem(profiel, fid, alleSysteemFamilies);
   const eenOpeningenTekst = isActief('prec-1c-sterk')
-    ? '1♣ 16+ HCP kunstmatig forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ kaart)'
+    ? (taal === 'en'
+        ? '1♣ 16+ HCP artificial forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ card)'
+        : taal === 'fr'
+        ? '1♣ 16+ H artificiel forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ cartes)'
+        : '1♣ 16+ HCP kunstmatig forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ kaart)')
     : isActief('opening-1-montreal-4432')
       ? `Montreal 1♣ (4432) & 1♦ (4+) · ${karakteristiek.hogeKleuren}`
       : karakteristiek.hogeKleuren;
@@ -759,7 +763,7 @@ export function bouwSysteemkaartPdfData(
 
   return {
     systeemId: profiel.id,
-    systeemNaam: profiel.naamI18n ? resolveBiedTekst(profiel.naamI18n, taal) : profiel.naam,
+    systeemNaam: resolveBiedTekst(profiel.naamI18n ?? profiel.naam, taal),
     beschrijving: resolveBiedTekst(profiel.beschrijving, taal),
     ...(attributie ? { attributie } : {}),
     isStandaard: isStandaardBiedSysteem(profiel),
@@ -1617,7 +1621,7 @@ export function bouwConventieCatalogus(
       ).map((fam) => fam.id);
       return {
         id: sys.id,
-        naam: sys.naamI18n ? resolveBiedTekst(sys.naamI18n, taal) : sys.naam,
+        naam: resolveBiedTekst(sys.naamI18n ?? sys.naam, taal),
         beschrijving: resolveBiedTekst(sys.beschrijving, taal),
         karakteristiek: berekenSysteemKarakteristiek(sys, taal),
         actieveFamilieIds,

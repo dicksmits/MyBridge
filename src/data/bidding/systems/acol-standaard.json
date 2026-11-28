@@ -1,7 +1,16 @@
 {
   "id": "acol-standaard",
   "naam": "ACOL Standaard",
-  "beschrijving": "Britse Acol standaard met zwakke 1SA (12-14 HCP) en 4-kaart hoog",
+  "naamI18n": {
+    "nl": "ACOL Standaard",
+    "en": "Acol Standard",
+    "fr": "Acol Standard"
+  },
+  "beschrijving": {
+    "nl": "Britse Acol standaard met zwakke 1SA (12-14 HCP) en 4-kaart hoog",
+    "en": "British Acol standard with weak 1NT (12-14 HCP) and 4-card majors",
+    "fr": "Standard britannique Acol avec 1SA faible (12-14 H) et majeures 4èmes"
+  },
   "categorie": "internationaal",
   "secundair": true,
   "versie": "1.0",

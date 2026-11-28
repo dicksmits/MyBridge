@@ -801,5 +801,35 @@ Status: actief
 Bron: sessie 249
 Besluit: Alle 7 systeem-JSON's gestandaardiseerd op `customRules` (`schemaVersie: 1`) en overtollige `customFamilies` vervangen door de 66 standaardbibliotheekfamilies + `ruleOverrides`.
 Reden: elimineert gedupliceerde conventieregels en borgt één bron van waarheid.
+
+### BID-S252-1
+Status: actief
+Bron: sessie 252
+Besluit: Inventarisatie van alert- en systeemteksten vastgelegd als basis voor Sessie 253.
+Reden: Grondregel B16 vereist volledige meertaligheid (NL, EN, FR) zonder hardcoded Nederlandse strings in de biedmotor.
+
+### BID-S253-1
+Status: actief
+Bron: sessie 253
+Besluit: Built-in conventies en alerts in biddingEngine.ts 3-talig gemaakt via MeertaligeBiedTekst { nl, en, fr }.
+Reden: garandeert dat alert-uitleg aan tafel consistent meeschakelt naar de gebruikerstaal (NL/FR: SA, EN: NT) conform Grondregel B16.
+
+### BID-S253-2
+Status: actief
+Bron: sessie 253
+Besluit: Canoniek BiedSysteem-schema gehandhaafd met naam (string) + naamI18n ({ nl, en, fr }) in alle 7 systeem-JSONs, en test/sessie253 bewust gecorrigeerd (Grondregel B6).
+Reden: UserBiddingSystemStore.importeerSysteemUitJson en bestaande systeemtests vereisen naam als niet-lege string; naamI18n verzorgt de 3-talige UI/PDF-weergave.
+
+### BID-S253-3
+Status: actief
+Bron: sessie 253
+Besluit: Stayman 2♣ uitleg in stayman-klassiek.json behoudt "Stayman 2♣" in NL/EN/FR.
+Reden: borgt herkenbare conventienaam in biedanalyse en tafelalerts.
+
+### BID-S253-4
+Status: actief
+Bron: sessie 253
+Besluit: formatBiedverloop, controleerPerspectiefRollen en bepaalBiederRol ondersteunen zowel Bieding-objecten als strings.
+Reden: robuuste evaluatie van biedverlopen ongeacht het dataformaat.
 <!-- END GENERATED DECISIONS -->
 
