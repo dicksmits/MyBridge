@@ -118,8 +118,8 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(frHtml).toContain('À propos de MyBridge &amp; Crédits');
     });
 
-    it('toont de knop "Open Bidding Inspector" op Kaart 3 alleen wanneer Developer-modus actief is', () => {
-      // Speler-modus ('off') -> geen Bidding Inspector knop op Kaart 3
+    it('toont de knop "Open Biedanalyse" op Kaart 3 alleen wanneer Developer-modus actief is', () => {
+      // Speler-modus ('off') -> geen Biedanalyse-knop op Kaart 3
       const spelerHtml = renderToStaticMarkup(
         <StartHub
           onStartVrijSpel={() => {}}
@@ -131,11 +131,12 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
         />
       );
       expect(spelerHtml).not.toContain('data-testid="start-hub-verder-btn"');
+      expect(spelerHtml).not.toContain('Open Biedanalyse');
       expect(spelerHtml).not.toContain('Bidding Inspector');
       expect(spelerHtml).toContain('data-testid="start-hub-hervat-spel-btn"');
       expect(spelerHtml).toContain('data-testid="start-hub-geschiedenis-btn"');
 
-      // Trainer-modus ('trainer') -> ook geen Bidding Inspector knop op Kaart 3
+      // Trainer-modus ('trainer') -> ook geen Biedanalyse-knop op Kaart 3
       const trainerPrefs = { ...DEFAULT_PREFERENCES, inspectieModus: 'trainer' as const };
       savePreferences(trainerPrefs);
       userPreferencesStore.werkVoorkeurenBij(trainerPrefs);
@@ -149,9 +150,10 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
         />
       );
       expect(trainerHtml).not.toContain('data-testid="start-hub-verder-btn"');
+      expect(trainerHtml).not.toContain('Open Biedanalyse');
       expect(trainerHtml).not.toContain('Bidding Inspector');
 
-      // Developer-modus ('developer') -> toont wél de Bidding Inspector knop
+      // Developer-modus ('developer') -> toont wél de Open Biedanalyse-knop
       const devPrefs = { ...DEFAULT_PREFERENCES, inspectieModus: 'developer' as const };
       savePreferences(devPrefs);
       userPreferencesStore.werkVoorkeurenBij(devPrefs);
@@ -165,7 +167,8 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
         />
       );
       expect(devHtml).toContain('data-testid="start-hub-verder-btn"');
-      expect(devHtml).toContain('Bidding Inspector');
+      expect(devHtml).toContain('Open Biedanalyse');
+      expect(devHtml).not.toContain('Bidding Inspector');
     });
   });
 

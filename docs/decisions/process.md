@@ -291,5 +291,11 @@ Status: actief
 Bron: sessie 253
 Besluit: Versie en documentatie gesynchroniseerd naar Sessie 253 / Alpha 0.253 conform Grondregel B1 en B17.
 Reden: borgen van audit-traceability en CI-integriteit.
+
+### PRC-S254-1
+Status: actief
+Bron: sessie 254
+Besluit: test/version.test.ts bijgewerkt naar Alpha 0.254 en bestaande UI-tests bewust aangepast op gewijzigde labels en verwijderde legacy containers (Grondregel B6 & B17).
+Reden: versienummercontrole en UI-tests moeten de goedgekeurde navigatie- en analysetafelherziening volgen zonder gedragscontroles te verzwakken.
 <!-- END GENERATED DECISIONS -->
 

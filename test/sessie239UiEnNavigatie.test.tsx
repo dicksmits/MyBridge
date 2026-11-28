@@ -416,7 +416,8 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
       const handHtml = renderToStaticMarkup(
         <HandView hand={handen.Zuid} windrichting="Zuid" opEenRij={true} />
       );
-      expect(handHtml).toContain('w-11 h-16');
+      expect(handHtml).toContain('w-9 h-[52px]');
+      expect(handHtml).toContain('sm:w-11 sm:h-16');
       expect(handHtml).not.toContain('w-9 h-13');
 
       const boardHtml = renderToStaticMarkup(<BoardTable initialDeal={maakTestDeal()} />);
@@ -430,18 +431,18 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
     it.each([
       {
         taal: 'nl' as const,
-        tabs: ['Tafel &amp; Slagen', 'DDS &amp; Par', 'Biedverloop'],
+        tabs: ['Bieden', 'Slagen', 'Uitleg &amp; DD'],
       },
       {
         taal: 'en' as const,
-        tabs: ['Table &amp; Tricks', 'DDS &amp; Par', 'Auction'],
+        tabs: ['Bidding', 'Tricks', 'Notes &amp; DD'],
       },
       {
         taal: 'fr' as const,
-        tabs: ['Table &amp; Levées', 'DDS &amp; Par', 'Enchères'],
+        tabs: ['Enchères', 'Levées', 'Explications &amp; DD'],
       },
     ])(
-      'rendert compacte sectie-tabs onder 1280px ($taal) zonder DDS/Sidebar op desktop (>= 1280px) te verbergen',
+      'rendert verenigde AnalyseSidebar-tabs ($taal) met DDS-sectie & responsive grid zonder dubbele mobiele tabstrook',
       ({ taal, tabs }) => {
         stelActieveTaalIn(taal);
         const boardHtml = renderToStaticMarkup(
@@ -450,17 +451,16 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
           </I18nProvider>
         );
 
-        expect(boardHtml).toContain('data-testid="analysetafel-mobiele-tabs"');
-        const tabsBlok = boardHtml
-          .split('data-testid="analysetafel-mobiele-tabs"')[1]
-          .split('data-testid="analyse-layout-grid"')[0];
+        expect(boardHtml).not.toContain('data-testid="analysetafel-mobiele-tabs"');
+        expect(boardHtml).toContain('data-testid="analyse-layout-grid"');
+        expect(boardHtml).toContain('data-testid="analyse-sidebar"');
+        const sidebarBlok = boardHtml.split('data-testid="analyse-sidebar"')[1];
         for (const tabLabel of tabs) {
-          expect(tabsBlok).toContain(tabLabel);
+          expect(sidebarBlok).toContain(tabLabel);
         }
 
-        // DDS & Sidebar blijven zichtbaar op xl (>= 1280px) terwijl ze op mobiel/tablet achter hun compacte tab zitten
         expect(boardHtml).toContain('data-testid="dds-optimaal-contract-sectie"');
-        expect(boardHtml).toContain('xl:block');
+        expect(boardHtml).toContain('xl:grid-cols-[minmax(0,1fr)_400px]');
       }
     );
   });

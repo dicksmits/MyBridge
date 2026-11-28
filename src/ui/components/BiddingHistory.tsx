@@ -313,12 +313,12 @@ export function BiddingHistory({
                           isActiveSlot ? 'bg-emerald-50 dark:bg-emerald-950/60 ring-1 ring-inset ring-emerald-400 dark:ring-emerald-600' : ''
                         }`}
                       >
-                        <div className="inline-flex items-center justify-center gap-1">
+                        <div className="inline-flex items-center justify-center gap-1 w-full">
                           <button
                             type="button"
                             data-testid="bod-analyse-trigger"
                             onClick={() => handleBodClick(slot)}
-                            className="inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer"
+                            className="w-full min-h-[38px] px-1.5 py-1 inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer rounded"
                           >
                             <span className="underline-offset-2 group-hover/btn:underline">
                               {info.tekst}

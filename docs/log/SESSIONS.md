@@ -271,5 +271,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 251 | Volledige 3-taligheid (NL / EN / FR) voor UI, windrichtingen & gebruikersmeldingen (Alpha 0.251) | ui | 12 | – |
 | 252 | Audit Systeemkaart, Alerts & Biedconventies Meertaligheid (Alpha 0.252) | bidding-ai | 0 | – |
 | 253 | Volledige 3-taligheid (NL / EN / FR) voor Systeemkaart, Alerts & Biedconventies (Alpha 0.253) | bidding-ai | 9 | – |
+| 254 | Herziening Navigatie & Responsive Analysetafel (Alpha 0.254) | ui | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

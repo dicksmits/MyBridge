@@ -64,7 +64,7 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
     > = {
       nl: {
         spelen: 'Spelen',
-        analyse: 'Analyse &amp; Handwerkplaats',
+        analyse: 'Analyse',
         biedsysteem: 'Biedsysteem',
         voorkeuren: 'Voorkeuren',
         systeemPrefix: 'Systeem:',
@@ -76,7 +76,7 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
       },
       en: {
         spelen: 'Play',
-        analyse: 'Analysis &amp; Workshop',
+        analyse: 'Analysis',
         biedsysteem: 'Bidding System',
         voorkeuren: 'Preferences',
         systeemPrefix: 'System:',
@@ -88,7 +88,7 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
       },
       fr: {
         spelen: 'Jouer',
-        analyse: 'Analyse &amp; Atelier',
+        analyse: 'Analyse',
         biedsysteem: 'Système d&#x27;enchères',
         voorkeuren: 'Préférences',
         systeemPrefix: 'Système:',
@@ -337,7 +337,8 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
 
     const appHtml = renderToStaticMarkup(<App initieleTab="voorkeuren" />);
     expect(appHtml).toContain('Jouer');
-    expect(appHtml).toContain('Analyse &amp; Atelier');
+    expect(appHtml).toContain('Analyse');
+    expect(appHtml).not.toContain('Analyse &amp; Atelier');
     expect(appHtml).toContain('Préférences');
     expect(appHtml).toContain('Préférences du joueur &amp; Jeux de cartes');
     expect(appHtml).toContain('🇳🇱 Nederlands');

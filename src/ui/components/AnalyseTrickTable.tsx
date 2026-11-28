@@ -155,7 +155,7 @@ export function AnalyseTrickTable({
                       title={t('analysetafel.trickTable.springNaarSlag', {
                         nr: slag.slagNummer,
                       })}
-                      className={`px-1.5 py-0.5 rounded font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                      className={`min-w-[36px] min-h-[40px] px-2 py-1 rounded font-mono text-xs font-bold transition-colors cursor-pointer ${
                         isRowActive
                           ? 'bg-emerald-700 text-white'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
@@ -232,7 +232,7 @@ export function AnalyseTrickTable({
                           ]
                             .filter(Boolean)
                             .join(' · ')}
-                          className={`w-full py-1 px-1.5 rounded-md font-mono text-xs inline-flex items-center justify-center gap-0.5 transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
+                          className={`w-full min-h-[40px] py-1.5 px-1.5 rounded-md font-mono text-xs inline-flex items-center justify-center gap-0.5 transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
                             isSelected
                               ? 'ring-2 ring-emerald-600 dark:ring-emerald-500 bg-emerald-100/80 dark:bg-emerald-950/70 border-emerald-400 dark:border-emerald-600 font-bold'
                               : isWinnaar

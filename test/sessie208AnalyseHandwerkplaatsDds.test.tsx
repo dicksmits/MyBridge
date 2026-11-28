@@ -194,7 +194,7 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       expect(trainerHtml).toContain('data-testid="kaartentafel-tab-container"');
     });
 
-    it('toont Bidding Inspector en 4-koloms biedtabel met leidende — cellen in Developer-modus (NL / EN / FR)', () => {
+    it('toont verenigde Analysetafel met 3 subtabs en 4-koloms biedtabel met leidende — cellen in AnalyseSidebar (NL / EN / FR)', () => {
       const devPrefs = { ...DEFAULT_PREFERENCES, inspectieModus: 'developer' as const };
       savePreferences(devPrefs);
       userPreferencesStore.werkVoorkeurenBij(devPrefs);
@@ -203,47 +203,55 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       addCompletedGame(game);
       setActiveGameId(game.id);
 
-      // NL: N O Z W + gever Zuid -> 2 leidende '—' cellen (N en O)
+      // NL: Noord Oost Zuid West + gever Zuid -> 2 leidende '—' cellen (Noord en Oost)
       stelActieveTaalIn('nl');
       const nlHtml = renderToStaticMarkup(
         <AnalyseAndComposerView actieveSubTab="inspector" />
       );
-      expect(nlHtml).toContain('data-testid="tab-bidding-inspector"');
-      expect(nlHtml).toContain('data-testid="bidding-inspector-container"');
-      expect(nlHtml).toContain('data-testid="inspector-bidding-table"');
-      expect(nlHtml).toContain('>N<');
-      expect(nlHtml).toContain('>O<');
-      expect(nlHtml).toContain('>Z<');
-      expect(nlHtml).toContain('>W<');
+      expect(nlHtml).not.toContain('data-testid="tab-bidding-inspector"');
+      expect(nlHtml).not.toContain('data-testid="bidding-inspector-container"');
+      expect(nlHtml).toContain('data-testid="kaartentafel-tab-container"');
+      expect(nlHtml).toContain('data-testid="analyse-sidebar"');
+      expect(nlHtml).toContain('data-testid="bidding-history-table"');
+      expect(nlHtml).toContain('>Noord<');
+      expect(nlHtml).toContain('>Oost<');
+      expect(nlHtml).toContain('>Zuid<');
+      expect(nlHtml).toContain('>West<');
+      expect(nlHtml).toContain('>—<');
       expect(nlHtml).toContain('1SA');
       expect(nlHtml).toContain('Pas');
-      expect(nlHtml).toContain('data-testid="inspector-bid-btn-0"');
+      expect(nlHtml).toContain('data-testid="bod-analyse-trigger"');
       expect(nlHtml).toContain('Analysetafel');
-      expect(nlHtml).toContain('Handen &amp; PBN-editor');
+      expect(nlHtml).toContain('Handwerkplaats');
       expect(nlHtml).toContain('Spelgeschiedenis');
 
-      // EN: N E S W, NT, Pass
+      // EN: North East South West, NT, Pass
       stelActieveTaalIn('en');
       const enHtml = renderToStaticMarkup(
         <AnalyseAndComposerView actieveSubTab="inspector" />
       );
       expect(enHtml).toContain('Analysis Table');
-      expect(enHtml).toContain('Hands &amp; PBN Editor');
+      expect(enHtml).toContain('Hand Workshop');
       expect(enHtml).toContain('Hand History');
-      expect(enHtml).toContain('>E<');
-      expect(enHtml).toContain('>S<');
+      expect(enHtml).toContain('>North<');
+      expect(enHtml).toContain('>East<');
+      expect(enHtml).toContain('>South<');
+      expect(enHtml).toContain('>West<');
       expect(enHtml).toContain('1NT');
       expect(enHtml).toContain('Pass');
 
-      // FR: N E S O, SA, Passe
+      // FR: Nord Est Sud Ouest, SA, Passe
       stelActieveTaalIn('fr');
       const frHtml = renderToStaticMarkup(
         <AnalyseAndComposerView actieveSubTab="inspector" />
       );
       expect(frHtml).toContain('Table d&#x27;analyse');
-      expect(frHtml).toContain('Mains &amp; Éditeur PBN');
+      expect(frHtml).toContain('Atelier de donnes');
       expect(frHtml).toContain('Historique des donnes');
-      expect(frHtml).toContain('>O<');
+      expect(frHtml).toContain('>Nord<');
+      expect(frHtml).toContain('>Est<');
+      expect(frHtml).toContain('>Sud<');
+      expect(frHtml).toContain('>Ouest<');
       expect(frHtml).toContain('1SA');
       expect(frHtml).toContain('Passe');
     });

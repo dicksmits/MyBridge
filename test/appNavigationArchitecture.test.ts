@@ -102,7 +102,7 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     clearGameHistory();
   });
 
-  it('1. toont een vaste hoofdnavigatie met 4 pijlers (Spelen, Analyse & Handwerkplaats, Biedsysteem, Voorkeuren), actieve systeemstatuspil, wedstrijdregels-toggle en secundaire Over & Spelregels-knop', () => {
+  it('1. toont een vaste hoofdnavigatie met 4 pijlers (Spelen, Analyse, Biedsysteem, Voorkeuren), actieve systeemstatuspil, wedstrijdregels-toggle en secundaire Over & Spelregels-knop', () => {
     const headerHtml = renderToStaticMarkup(
       React.createElement(Header, {
         actieveTab: 'spelen',
@@ -116,7 +116,7 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(headerHtml).toContain('Spelen');
 
     expect(headerHtml).toContain('data-testid="nav-analyse-btn"');
-    expect(headerHtml).toContain('Analyse &amp; Handwerkplaats');
+    expect(headerHtml).toContain('Analyse');
 
     expect(headerHtml).toContain('data-testid="nav-biedsystemen-btn"');
     expect(headerHtml).toContain('Biedsysteem');
@@ -186,7 +186,7 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(scoreHtml).toContain('data-testid="bekijk-biedverloop-analyse-btn"');
     expect(scoreHtml).toContain('Bekijk biedverloop &amp; analyse');
 
-    // 2c. Bidding Inspector preloaded met recent gespeeld spel (zichtbaar in Developer-modus conform Sessie 208)
+    // 2c. Legacy 'inspector'-route opent in Sessie 254 direct de verenigde Analysetafel met Bieden-zijbalk voorgeladen
     const testGame = maakTestCompletedGame('game-test-160');
     addCompletedGame(testGame);
     expect(getCompletedGames()).toHaveLength(1);
@@ -199,13 +199,18 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
       })
     );
 
-    expect(analyseViewHtml).toContain('data-testid="tab-bidding-inspector"');
+    expect(analyseViewHtml).not.toContain('data-testid="tab-bidding-inspector"');
+    expect(analyseViewHtml).not.toContain('data-testid="bidding-inspector-container"');
+    expect(analyseViewHtml).toContain('data-testid="tab-kaartentafel-replay"');
+    expect(analyseViewHtml).toContain('data-testid="tab-spelgeschiedenis"');
     expect(analyseViewHtml).toContain('data-testid="tab-scenario-composer"');
-    expect(analyseViewHtml).toContain('data-testid="bidding-inspector-container"');
+    expect(analyseViewHtml).toContain('data-testid="kaartentafel-tab-container"');
+    expect(analyseViewHtml).toContain('data-testid="analyse-sidebar"');
+    expect(analyseViewHtml).toContain('data-testid="bidding-history-table"');
     expect(analyseViewHtml).toContain('4♥ door Zuid');
   });
 
-  it('3. biedt in de Scenario Composer directe knoppen "Speel deze deal aan tafel" en "Test biedverloop in Inspector"', () => {
+  it('3. biedt in de Handwerkplaats directe knoppen "Speel deze deal aan tafel" en "Analyseer biedverloop"', () => {
     const dummyDeal = {
       north: [k(CardsKleur.Schoppen, Rang.Aas)],
       east: [k(CardsKleur.Harten, Rang.Heer)],
@@ -225,6 +230,6 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(composerHtml).toContain('Speel deze deal aan tafel');
 
     expect(composerHtml).toContain('data-testid="composer-test-inspector-btn"');
-    expect(composerHtml).toContain('Test biedverloop in Inspector');
+    expect(composerHtml).toContain('Analyseer biedverloop');
   });
 });

@@ -212,7 +212,7 @@ describe('Opdracht 173 — Kaartentafel Slagenverloop, DDS-Labels & PBN Robot-Ta
       expect(html).toContain('Contractniveau');
       expect(html).toContain('Noord-Zuid optimum:');
       expect(html).toContain('Oost-West optimum:');
-      expect(html).toContain('inline-flex items-baseline justify-center gap-1 whitespace-nowrap');
+      expect(html).toContain('inline-flex items-baseline justify-center gap-0.5 whitespace-nowrap');
       expect(html).not.toContain('inline-flex flex-col items-center leading-tight');
     });
   });

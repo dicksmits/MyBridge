@@ -374,7 +374,7 @@ describe('Opdracht 172 — Licht/Donker/Systeem Thema & Handwerkplaats / PBN-Edi
       expect(html).toContain('data-testid="werkplaats-comment-input"');
       expect(html).toContain('Exporteer als PBN (.pbn)');
       expect(html).toContain('Speel dit spel aan tafel');
-      expect(html).toContain('Analyseer in Bidding Inspector');
+      expect(html).toContain('Analyseer biedverloop');
       expect(html).toContain('Standaard verhoging naar de 4-kaart fit');
 
       savePreferences({ ...DEFAULT_PREFERENCES, inspectieModus: 'developer' });
@@ -394,8 +394,11 @@ describe('Opdracht 172 — Licht/Donker/Systeem Thema & Handwerkplaats / PBN-Edi
         />
       );
 
-      expect(inspectHtml).toContain('Handen &amp; PBN-editor');
-      expect(inspectHtml).toContain('Biedreeks (8 biedingen)');
+      expect(inspectHtml).toContain('Handwerkplaats');
+      expect(inspectHtml).toContain('data-testid="analyse-sidebar"');
+      expect(inspectHtml).toContain('data-testid="bidding-history-table"');
+      expect(inspectHtml).toContain('1♠');
+      expect(inspectHtml).toContain('4♠');
       expect(inspectHtml).toContain('Standaard verhoging naar de 4-kaart fit');
     });
   });

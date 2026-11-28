@@ -1071,6 +1071,24 @@ Status: actief
 Bron: sessie 251
 Besluit: `formatLijn` toegevoegd aan `bridgeFormat.ts` voor korte en volledige lijnweergave in NL (`NZ`/`OW`), EN (`NS`/`EW`) en FR (`NS`/`EO`).
 Reden: scheidt interne canonieke codes van de UI-weergave conform Grondregel B16.
+
+### UI-S254-1
+Status: actief
+Bron: sessie 254
+Besluit: Hoofdnavigatie vereenvoudigd tot Analyse/Analysis/Analyse en analysesubnavigatie beperkt tot Analysetafel, Spelgeschiedenis en Handwerkplaats.
+Reden: voorkomt dubbele menulagen, verwijdert onvertaalde "Bidding Inspector"-labels en houdt de mobiele header overzichtelijk.
+
+### UI-S254-2
+Status: actief
+Bron: sessie 254
+Besluit: BiddingTracePanel, speelplan en DDS-overzicht volledig geïntegreerd in AnalyseSidebar (Bieden | Slagen | Uitleg & DD) zonder aparte mobiele tabstrip.
+Reden: elimineert gefragmenteerde layouts en voorkomt horizontale overflow op smartphone en tablet.
+
+### UI-S254-3
+Status: actief
+Bron: sessie 254
+Besluit: HandView gebruikt responsieve kaartmaten (w-9 h-[52px] op mobiel, sm:w-11 sm:h-16 op tablet) met flex-nowrap op enkele rij.
+Reden: voorkomt regelafbreking en afkapping van 13-kaarts handen op smalle schermen (375px).
 <!-- END GENERATED DECISIONS -->
 
 

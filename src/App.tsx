@@ -505,12 +505,9 @@ export function App({
   };
 
   const handleBekijkAnalyse = (gameId: string) => {
-    const prefs = userPreferencesStore.haalVoorkeurenOp();
-    const isDev =
-      prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer';
     setActiveGameId(gameId);
     setActieveTab('analyse');
-    setAnalyseSubTab(isDev ? 'inspector' : 'kaartentafel');
+    setAnalyseSubTab('kaartentafel');
   };
 
   const handleSpeelHistorischBord = (board: HistoricalBoard, boardIndex?: number) => {
@@ -747,13 +744,9 @@ export function App({
                     setSpeelModus('toernooi');
                   }}
                   onOpenInspectorMetSpel={(gameId) => {
-                    const prefs = userPreferencesStore.haalVoorkeurenOp();
-                    const isDev =
-                      prefs.inspectieModus === 'developer' ||
-                      prefs.analyseModus === 'developer';
                     if (gameId) setActiveGameId(gameId);
                     setActieveTab('analyse');
-                    setAnalyseSubTab(isDev ? 'inspector' : 'kaartentafel');
+                    setAnalyseSubTab('kaartentafel');
                   }}
                   onOpenGeschiedenis={() => {
                     setActieveTab('analyse');
