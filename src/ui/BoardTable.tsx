@@ -1476,10 +1476,10 @@ export function BoardTable({
         </div>
       </div>
 
-      {/* Eenduidige Responsive Layout: Tafel + Replay links/boven, Verenigde Analyse-Sidebar rechts (xl+) of direct eronder (< xl) */}
+      {/* Eenduidige Responsive Layout: Tafel + Replay links/boven, Verenigde Analyse-Sidebar rechts (lg+) of direct eronder (< lg) */}
       <div
         data-testid="analyse-layout-grid"
-        className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px] gap-4 xl:gap-5 items-start"
+        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,410px)] gap-4 xl:gap-5 items-start"
       >
         {/* LINKERKOLOM: Contractstrook, Vaste Groene Vilt-tafel & Replay */}
         <div className="min-w-0 space-y-3 sm:space-y-4">
@@ -1590,12 +1590,12 @@ export function BoardTable({
           )}
 
           {/* Groene Vilt-tafel (#0F5132) met kompas-indeling: Noord boven (op 1 rij), West-Slagarena-Oost midden, Zuid onder (op 1 rij) */}
-          <div className="relative p-2.5 sm:p-5 rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden">
-            <div className="relative z-10 space-y-3 sm:space-y-4">
+          <div className="relative p-2.5 sm:p-4 rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden">
+            <div className="relative z-10 space-y-2.5 sm:space-y-3">
               {/* Noord (bovenaan, kaarten op 1 rij net als op de Speeltafel) */}
               <div
                 data-testid="kaartentafel-hand-north"
-                className="max-w-3xl mx-auto"
+                className="max-w-2xl mx-auto"
               >
                 <HandView
                   hand={displayDeal.north}
@@ -1614,7 +1614,7 @@ export function BoardTable({
               </div>
 
               {/* Middenrij: West - Centrale Slagzone & Kompas - Oost (op sm/mobiel blijft DOM-volgorde intact en staat arena gecentreerd erboven via CSS order) */}
-              <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_256px_minmax(0,1fr)] gap-2 sm:gap-3 items-center">
+              <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_216px_minmax(0,1fr)] gap-2 sm:gap-3 items-center">
                 <div
                   data-testid="kaartentafel-hand-west"
                   className="min-w-0 order-2 md:order-1"
@@ -1622,6 +1622,7 @@ export function BoardTable({
                   <HandView
                     hand={displayDeal.west}
                     windrichting="West"
+                    compact={true}
                     actief={spelerAanZet === 'west'}
                     rolLabel={getRoleForSeat('West')}
                     kaartSet={kaartSet}
@@ -1638,9 +1639,9 @@ export function BoardTable({
                 <div className="col-span-2 md:col-span-1 order-1 md:order-2 flex flex-col items-center justify-center">
                   <div
                     data-testid="actieve-slag-arena"
-                    className="w-full max-w-[256px] h-[228px] md:h-[256px] p-2.5 sm:p-3 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
+                    className="w-full max-w-[216px] h-[204px] md:h-[224px] p-2 sm:p-2.5 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
                   >
-                    <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200 border-b border-emerald-800/80 pb-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200 border-b border-emerald-800/80 pb-1">
                       <span className="font-bold text-white">
                         {activeGame
                           ? activeGame.contractString
@@ -1657,12 +1658,12 @@ export function BoardTable({
                     </div>
 
                     {/* Altijd 4 ruimtelijke slots (N boven, W links, O/E rechts, Z/S onder) */}
-                    <div className="grid grid-cols-3 gap-1.5 items-center justify-items-center my-auto py-1">
+                    <div className="grid grid-cols-3 gap-1 items-center justify-items-center my-auto py-0.5">
                       <div />
                       {/* Noord */}
                       <div
                         data-testid="slag-arena-slot-north"
-                        className="flex flex-col items-center justify-center min-h-[72px]"
+                        className="flex flex-col items-center justify-center min-h-[54px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
@@ -1674,9 +1675,9 @@ export function BoardTable({
                           {formatWindrichting('north', taal)}
                         </span>
                         {trickCardForSeat('north') ? (
-                          <CardComponent kaart={trickCardForSeat('north')!.kaart} size="md" />
+                          <CardComponent kaart={trickCardForSeat('north')!.kaart} size="sm" />
                         ) : (
-                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                       </div>
                       <div />
@@ -1684,7 +1685,7 @@ export function BoardTable({
                       {/* West */}
                       <div
                         data-testid="slag-arena-slot-west"
-                        className="flex flex-col items-center justify-center min-h-[72px]"
+                        className="flex flex-col items-center justify-center min-h-[54px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
@@ -1696,21 +1697,21 @@ export function BoardTable({
                           {formatWindrichting('west', taal)}
                         </span>
                         {trickCardForSeat('west') ? (
-                          <CardComponent kaart={trickCardForSeat('west')!.kaart} size="md" />
+                          <CardComponent kaart={trickCardForSeat('west')!.kaart} size="sm" />
                         ) : (
-                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                       </div>
 
                       {/* Midden Kompas-badge */}
-                      <div className="w-10 h-10 rounded-full bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-[10px] font-mono font-bold text-emerald-200">
+                      <div className="w-8 h-8 rounded-full bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-[10px] font-mono font-bold text-emerald-200">
                         {activeGame ? `${currentTrickCards.length}/4` : `#${boardNumber}`}
                       </div>
 
                       {/* Oost */}
                       <div
                         data-testid="slag-arena-slot-east"
-                        className="flex flex-col items-center justify-center min-h-[72px]"
+                        className="flex flex-col items-center justify-center min-h-[54px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
@@ -1722,9 +1723,9 @@ export function BoardTable({
                           {formatWindrichting('east', taal)}
                         </span>
                         {trickCardForSeat('east') ? (
-                          <CardComponent kaart={trickCardForSeat('east')!.kaart} size="md" />
+                          <CardComponent kaart={trickCardForSeat('east')!.kaart} size="sm" />
                         ) : (
-                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                       </div>
 
@@ -1732,12 +1733,12 @@ export function BoardTable({
                       {/* Zuid */}
                       <div
                         data-testid="slag-arena-slot-south"
-                        className="flex flex-col items-center justify-center min-h-[72px]"
+                        className="flex flex-col items-center justify-center min-h-[54px]"
                       >
                         {trickCardForSeat('south') ? (
-                          <CardComponent kaart={trickCardForSeat('south')!.kaart} size="md" />
+                          <CardComponent kaart={trickCardForSeat('south')!.kaart} size="sm" />
                         ) : (
-                          <div className="w-10 h-14 rounded-md border border-emerald-700/50 bg-emerald-950/30" />
+                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
                         )}
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mt-0.5 ${
@@ -1771,6 +1772,7 @@ export function BoardTable({
                   <HandView
                     hand={displayDeal.east}
                     windrichting="Oost"
+                    compact={true}
                     actief={spelerAanZet === 'east'}
                     rolLabel={getRoleForSeat('Oost')}
                     kaartSet={kaartSet}
@@ -1787,7 +1789,7 @@ export function BoardTable({
               {/* Zuid (onderaan, kaarten op 1 rij net als op de Speeltafel) */}
               <div
                 data-testid="kaartentafel-hand-south"
-                className="max-w-3xl mx-auto"
+                className="max-w-2xl mx-auto"
               >
                 <HandView
                   hand={displayDeal.south}
@@ -1807,7 +1809,7 @@ export function BoardTable({
             </div>
 
             {/* Vaste hoogtereservering voor DDS Kaartinspectie Strip (voorkomt layout-shift bij hover/klik) */}
-            <div className="h-11 mt-3 shrink-0 relative z-10">
+            <div className="h-11 mt-2.5 shrink-0 relative z-10">
               {actieveInspectieEvaluatie ? (
                 <div
                   data-testid="dds-kaart-inspectie"
@@ -2126,8 +2128,8 @@ export function BoardTable({
           )}
         </div>
 
-        {/* RECHTERKOLOM (400px op xl+ / direct onder replay op < xl): Verenigde Analyse-Sidebar (Bieden | Slagen | Uitleg & DD) */}
-        <div className="w-full xl:sticky xl:top-20">
+        {/* RECHTERKOLOM (350-410px op lg+ / direct onder replay op < lg): Verenigde Analyse-Sidebar (Bieden | Slagen | Uitleg & DD) */}
+        <div className="w-full lg:sticky lg:top-20">
           <AnalyseSidebar
             game={
               customPlayedCards !== null && activeGame

@@ -297,5 +297,11 @@ Status: actief
 Bron: sessie 254
 Besluit: test/version.test.ts bijgewerkt naar Alpha 0.254 en bestaande UI-tests bewust aangepast op gewijzigde labels en verwijderde legacy containers (Grondregel B6 & B17).
 Reden: versienummercontrole en UI-tests moeten de goedgekeurde navigatie- en analysetafelherziening volgen zonder gedragscontroles te verzwakken.
+
+### PRC-S255-1
+Status: actief
+Bron: sessie 255
+Besluit: test/version.test.ts bijgewerkt naar Alpha 0.255 en sessie254/layout-tests geüpdatet volgens Grondregel B6 en B17.
+Reden: historische sessietests mogen niet breken op nieuwe versieverhogingen of bewuste UI-proportiewijzigingen.
 <!-- END GENERATED DECISIONS -->
 

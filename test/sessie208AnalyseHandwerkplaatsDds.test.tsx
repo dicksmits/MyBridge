@@ -306,8 +306,13 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       expect(composerEn).toContain('Dealer:');
       expect(composerEn).toContain('Vulnerability:');
       expect(composerEn).toContain('Export as PBN (.pbn)');
-      expect(composerEn).toContain('13 cards');
-      expect(composerEn).toContain('Unbalanced hand');
+      expect(composerEn).toContain('Unbalanced');
+
+      const handEn = renderToStaticMarkup(
+        <HandView hand={deal.north} windrichting="Noord" rolLabel="Leider" opEenRij={true} />
+      );
+      expect(handEn).toContain('(13 cards)');
+      expect(handEn).toContain('Unbalanced hand');
 
       const historyEn = renderToStaticMarkup(
         <HandHistoryView
@@ -327,15 +332,15 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       expect(composerFr).toContain('Donneur');
       expect(composerFr).toContain('Vulnérabilité');
       expect(composerFr).toContain('Exporter en PBN (.pbn)');
-      expect(composerFr).toContain('13 cartes');
-      expect(composerFr).toContain('Main irrégulière');
+      expect(composerFr).toContain('Irrégulière');
 
       const handFr = renderToStaticMarkup(
-        <HandView hand={deal.north} windrichting="Noord" rolLabel="Leider" />
+        <HandView hand={deal.north} windrichting="Noord" rolLabel="Leider" opEenRij={true} />
       );
       expect(handFr).toContain('Nord');
       expect(handFr).toContain('Déclarant');
       expect(handFr).toContain('(13 cartes)');
+      expect(handFr).toContain('Main irrégulière');
 
       const historyFr = renderToStaticMarkup(
         <HandHistoryView

@@ -1107,7 +1107,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       kaartenCount: '({count} cards)',
       evenwichtig: 'Balanced hand',
       onregelmatig: 'Unbalanced hand',
+      evenwichtigKort: 'Balanced',
+      onregelmatigKort: 'Unbalanced',
       lengteZar: 'Length: +{lengte} · ZAR: {zar}',
+      lengteZarKort: 'Length +{lengte} · ZAR {zar}',
       rangVanKleur: '{rang} of {kleur}',
     },
     status: {

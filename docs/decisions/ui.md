@@ -1089,6 +1089,24 @@ Status: actief
 Bron: sessie 254
 Besluit: HandView gebruikt responsieve kaartmaten (w-9 h-[52px] op mobiel, sm:w-11 sm:h-16 op tablet) met flex-nowrap op enkele rij.
 Reden: voorkomt regelafbreking en afkapping van 13-kaarts handen op smalle schermen (375px).
+
+### UI-S255-1
+Status: actief
+Bron: sessie 255
+Besluit: 4-rijenmodus van HandView standaard compacter gemaakt met progressieve negatieve overlap tot -space-x-6.5 en strakke rijhoogtes zonder vaste buitenhoogte.
+Reden: voorkomt afkapping van 5- t/m 8+-kaarten in West en Oost op 375px, 768px en 1440px en laat het gehele speelveld rustiger in één scherm passen.
+
+### UI-S255-2
+Status: actief
+Bron: sessie 255
+Besluit: Compacte 3-talige voetlabels (evenwichtigKort, onregelmatigKort, lengteZarKort) zonder truncate toegevoegd en (13 kaarten) in compacte 4-rijenmodus verborgen.
+Reden: voorkomt afkapping (Onregelma...) en header-botsingen met DUMMY/LEIDER en HCP in smalle kolommen (Grondregel B16).
+
+### UI-S255-3
+Status: actief
+Bron: sessie 255
+Besluit: BoardTable buitengrid verruimd naar lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,410px)] met compactere slagarena (216px, size="sm").
+Reden: geeft West en Oost ca. 40px extra ruimte en verbetert de visuele balans tussen tafel en inspectiepaneel.
 <!-- END GENERATED DECISIONS -->
 
 

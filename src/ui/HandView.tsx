@@ -32,6 +32,7 @@ export interface HandViewProps {
   kaartSet?: KaartSetOptie;
   rolLabel?: 'Leider' | 'Dummy' | null;
   opEenRij?: boolean;
+  compact?: boolean;
 }
 
 function normalizeRang(rang: Rang | string): Rang {
@@ -51,7 +52,9 @@ export function HandView({
   kaartSet,
   rolLabel = null,
   opEenRij = false,
+  compact,
 }: HandViewProps): ReactElement {
+  const isCompact = compact ?? !opEenRij;
   const { t, taal } = useTranslation();
   const [storedPrefs, setStoredPrefs] = useState(() =>
     userPreferencesStore.haalVoorkeurenOp()
@@ -156,6 +159,10 @@ export function HandView({
             ? 'bg-orange-600 text-white'
             : 'bg-slate-600 text-white';
 
+    const kaartMaatClass = isCompact
+      ? 'w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px]'
+      : 'w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px]';
+
     return (
       <button
         key={`${k.kleur}-${k.rang}`}
@@ -165,7 +172,7 @@ export function HandView({
         onMouseLeave={() => onKaartHover?.(null)}
         disabled={!onKaartKlik && !onKaartHover}
         data-testid={`kaart-knop-${k.kleur}-${k.rang}`}
-        className={`relative w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px] shrink-0 rounded-md border bg-white overflow-hidden select-none transition-transform hover:z-30 ${
+        className={`relative ${kaartMaatClass} shrink-0 rounded-md border bg-white overflow-hidden select-none transition-transform hover:z-30 ${
           isSelected
             ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-0.5 shadow-md z-20'
             : isHovered
@@ -180,7 +187,9 @@ export function HandView({
       >
         {/* Fallback-tekst achter de SVG */}
         <span
-          className={`absolute top-0.5 left-1 z-0 flex flex-col items-center leading-none font-bold text-[10px] ${suitColorClass}`}
+          className={`absolute top-0.5 ${
+            isCompact ? 'left-0.5 text-[9px]' : 'left-1 text-[10px]'
+          } z-0 flex flex-col items-center leading-none font-bold ${suitColorClass}`}
         >
           <span>{gelokaliseerdeRangLetter}</span>
           <span>{symbool}</span>
@@ -208,12 +217,12 @@ export function HandView({
   };
 
   const bepaalKleurRijOverlapClass = (aantal: number): string => {
-    if (aantal <= 3) return 'gap-0.5 sm:gap-1';
-    if (aantal === 4) return '-space-x-2.5 sm:space-x-0 sm:gap-1';
-    if (aantal === 5) return '-space-x-4 sm:-space-x-3.5 md:-space-x-3';
-    if (aantal === 6) return '-space-x-5 sm:-space-x-4.5 md:-space-x-4';
-    if (aantal === 7) return '-space-x-5.5 sm:-space-x-5 md:-space-x-4.5';
-    return '-space-x-6.5 sm:-space-x-6 md:-space-x-5';
+    if (aantal <= 3) return 'gap-1';
+    if (aantal === 4) return '-space-x-2 sm:-space-x-2.5';
+    if (aantal === 5) return '-space-x-3.5 sm:-space-x-4';
+    if (aantal === 6) return '-space-x-4.5 sm:-space-x-5';
+    if (aantal === 7) return '-space-x-5.5 sm:-space-x-6';
+    return '-space-x-6 sm:-space-x-6.5';
   };
 
   const gelokaliseerdeWindrichting = formatWindrichting(
@@ -230,18 +239,18 @@ export function HandView({
 
   return (
     <div
-      className={`rounded-xl border p-2 sm:p-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs transition-colors min-w-0 ${
-        opEenRij ? '' : 'min-h-[220px] sm:min-h-[296px]'
-      } flex flex-col justify-between ${
+      className={`rounded-xl border ${
+        isCompact ? 'p-2 sm:p-2.5' : 'p-2 sm:p-3'
+      } bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs transition-colors min-w-0 flex flex-col justify-between ${
         actief
           ? 'border-emerald-600 dark:border-emerald-500 shadow-md ring-1 ring-emerald-500/20'
           : 'border-slate-200 dark:border-slate-700 shadow-xs'
       }`}
     >
       <div>
-        {/* Compacte header met windrichting, rol en HCP */}
-        <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
+        {/* Compacte, botsingsvrije header met windrichting, rol en HCP */}
+        <div className="flex flex-wrap items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 gap-x-2 gap-y-0.5">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
             <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm tracking-tight">
               {windrichting === 'Zuid'
                 ? `${gelokaliseerdeWindrichting} (${getWeergaveSpelerNaam(storedPrefs, activeTaal)})`
@@ -258,11 +267,13 @@ export function HandView({
                 {gelokaliseerdeRolLabel}
               </span>
             )}
-            <span className="text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
-              {t('handWerkplaats.handView.kaartenCount', { count: hand.length })}
-            </span>
+            {(!isCompact || hand.length !== 13) && (
+              <span className="text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
+                {t('handWerkplaats.handView.kaartenCount', { count: hand.length })}
+              </span>
+            )}
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap">
+          <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap shrink-0">
             <span>
               <strong className="text-slate-900 dark:text-slate-100">{beoordeling.hcp}</strong> HCP
             </span>
@@ -274,10 +285,10 @@ export function HandView({
         </div>
 
         {opEenRij ? (
-          /* Kaarten op 1 rij naast elkaar (op smartphone compact gewaaierd, vanaf sm ruim naast elkaar) */
+          /* Kaarten op 1 rij naast elkaar met gelijkmatige waaier-overlap binnen max-w-2xl */
           <div
             data-testid={`handview-een-rij-${windrichting.toLowerCase()}`}
-            className="flex items-center justify-center flex-nowrap -space-x-3.5 sm:space-x-0 sm:gap-1 md:gap-1.5 sm:flex-wrap py-0.5 min-h-[54px] sm:min-h-[68px] overflow-hidden"
+            className="flex items-center justify-center flex-nowrap -space-x-3 sm:-space-x-2 lg:-space-x-1.5 py-0.5 min-h-[54px] sm:min-h-[64px] max-w-2xl mx-auto overflow-hidden"
           >
             {alleKaartenGesorteerd.length === 0 ? (
               <span className="text-slate-400 font-mono text-xs">-</span>
@@ -288,10 +299,10 @@ export function HandView({
             )}
           </div>
         ) : (
-          /* Kaartenweergave in 4 rijen met vaste rijhoogte en waaier-overlap bij >4 kaarten zodat een kleur nooit naar een 2e regel omslaat */
+          /* Kaartenweergave in 4 rijen met compacte rijhoogte en dynamische waaier-overlap zodat lange kleuren nooit afbreken */
           <div
             data-testid={`handview-vier-rijen-${windrichting.toLowerCase()}`}
-            className="space-y-1.5 text-sm"
+            className="space-y-1 text-sm"
           >
             {KLEUR_VOLGORDE.map((kleur) => {
               const kaarten = kaartenPerKleur[kleur];
@@ -306,7 +317,7 @@ export function HandView({
               return (
                 <div
                   key={kleur}
-                  className="flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 rounded min-h-[52px] sm:min-h-[64px] overflow-hidden"
+                  className="flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 rounded min-h-[46px] sm:min-h-[54px] overflow-hidden"
                 >
                   <span
                     className={`w-4 shrink-0 text-center font-bold text-sm leading-none select-none ${suitColorClass}`}
@@ -336,17 +347,26 @@ export function HandView({
       </div>
 
       {/* Evaluatiemetrieken onderaan */}
-      <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 gap-2">
-        <span className="truncate">
-          {beoordeling.evenwichtig
-            ? t('handWerkplaats.handView.evenwichtig')
-            : t('handWerkplaats.handView.onregelmatig')}
+      <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 gap-x-2 gap-y-0.5">
+        <span className="whitespace-nowrap">
+          {isCompact
+            ? beoordeling.evenwichtig
+              ? t('handWerkplaats.handView.evenwichtigKort')
+              : t('handWerkplaats.handView.onregelmatigKort')
+            : beoordeling.evenwichtig
+              ? t('handWerkplaats.handView.evenwichtig')
+              : t('handWerkplaats.handView.onregelmatig')}
         </span>
         <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-          {t('handWerkplaats.handView.lengteZar', {
-            lengte: beoordeling.lengtepunten,
-            zar: beoordeling.zarPunten,
-          })}
+          {t(
+            isCompact
+              ? 'handWerkplaats.handView.lengteZarKort'
+              : 'handWerkplaats.handView.lengteZar',
+            {
+              lengte: beoordeling.lengtepunten,
+              zar: beoordeling.zarPunten,
+            }
+          )}
         </span>
       </div>
     </div>

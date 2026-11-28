@@ -277,9 +277,9 @@ describe('Sessie 254 (Alpha 0.254) — Herziening Navigatie & Responsive Analyse
   });
 
   describe('D. Versienummer (Grondregel B17)', () => {
-    it('staat op Alpha 0.254', () => {
-      expect(APP_SESSION).toBe(254);
-      expect(APP_VERSION).toBe('Alpha 0.254');
+    it('staat op minimaal Alpha 0.254', () => {
+      expect(APP_SESSION).toBeGreaterThanOrEqual(254);
+      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
     });
   });
 });

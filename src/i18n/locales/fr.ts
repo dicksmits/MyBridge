@@ -1111,7 +1111,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       kaartenCount: '({count} cartes)',
       evenwichtig: 'Main régulière',
       onregelmatig: 'Main irrégulière',
+      evenwichtigKort: 'Régulière',
+      onregelmatigKort: 'Irrégulière',
       lengteZar: 'Longueur : +{lengte} · ZAR : {zar}',
+      lengteZarKort: 'Long. +{lengte} · ZAR {zar}',
       rangVanKleur: '{rang} de {kleur}',
     },
     status: {

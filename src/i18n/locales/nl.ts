@@ -1101,7 +1101,10 @@ export const nlVertalingen = {
       kaartenCount: '({count} kaarten)',
       evenwichtig: 'Evenwichtige verdeling',
       onregelmatig: 'Onregelmatige verdeling',
+      evenwichtigKort: 'Evenwichtig',
+      onregelmatigKort: 'Onregelmatig',
       lengteZar: 'Lengte: +{lengte} · ZAR: {zar}',
+      lengteZarKort: 'Lengte +{lengte} · ZAR {zar}',
       rangVanKleur: '{rang} van {kleur}',
     },
     status: {

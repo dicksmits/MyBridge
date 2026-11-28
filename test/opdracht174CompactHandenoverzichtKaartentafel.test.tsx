@@ -94,14 +94,14 @@ describe('Opdracht 174 — Analysetafel (Kaartentafel): Noord- en Zuid-handen el
     expect(html).toContain('data-testid="handview-vier-rijen-west"');
     expect(html).toContain('data-testid="handview-vier-rijen-oost"');
 
-    // Centrale slag-arena, naspeel-navigatiebalk, slagenverloop en DDS-sectie zijn ongewijzigd aanwezig
-    expect(html).toContain('h-[256px]');
+    // Centrale slag-arena, naspeel-navigatiebalk, slagenverloop en DDS-sectie zijn aanwezig
+    expect(html).toContain('h-[204px] md:h-[224px]');
     expect(html).toContain('data-testid="naspeel-navigatiebalk"');
     expect(html).toContain('data-testid="slagenverloop-sectie"');
     expect(html).toContain('data-testid="dds-optimaal-contract-sectie"');
   });
 
-  it('2) HandView met opEenRij=true plaatst alle 13 kaarten horizontaal op 1 rij zonder min-h-[296px], terwijl opEenRij=false de 4 kleurrijen behoudt', () => {
+  it('2) HandView met opEenRij=true plaatst alle 13 kaarten horizontaal op 1 rij zonder min-h-[296px], terwijl opEenRij=false de 4 kleurrijen behoudt zonder vaste buitenhoogte', () => {
     const htmlEenRij = renderToStaticMarkup(
       <HandView
         hand={TEST_DEAL.south}
@@ -123,7 +123,8 @@ describe('Opdracht 174 — Analysetafel (Kaartentafel): Noord- en Zuid-handen el
     );
 
     expect(htmlVierRijen).toContain('data-testid="handview-vier-rijen-west"');
-    expect(htmlVierRijen).toContain('min-h-[296px]');
+    expect(htmlVierRijen).not.toContain('min-h-[296px]');
+    expect(htmlVierRijen).toContain('min-h-[46px] sm:min-h-[54px]');
   });
 
   it('3) Oost en West voorkomen een extra regel bij >4 kaarten in één kleur door de kaarten als waaier (flex-nowrap met negatieve ruimte) op 1 regel te schikken', () => {

@@ -165,7 +165,7 @@ describe('Sessie 115 — Analyse-scherm UX Overhaul: Stabiele Speeltafel, Speler
     savePreferences({ ...DEFAULT_PREFERENCES, kaartSet: 'set1-2color' });
   });
 
-  it('1) Analyse-scherm gebruikt vaste 2-koloms grid (minmax(0,1fr) 400px op xl), vaste arena-hoogte en scrollbare sidebar', () => {
+  it('1) Analyse-scherm gebruikt vaste 2-koloms grid (1.75fr / 350-410px op lg+), vaste arena-hoogte en scrollbare sidebar', () => {
     const game = maakTestGame(2);
     addCompletedGame(game);
     setActiveGameId(game.id);
@@ -173,7 +173,7 @@ describe('Sessie 115 — Analyse-scherm UX Overhaul: Stabiele Speeltafel, Speler
 
     const html = renderToStaticMarkup(<BoardTable />);
 
-    expect(html).toContain('xl:grid-cols-[minmax(0,1fr)_400px]');
+    expect(html).toContain('lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,410px)]');
     expect(html).toContain('overflow-y-auto');
     expect(html).toContain('data-testid="actieve-slag-arena"');
     expect(html).toContain('data-testid="naspeel-navigatiebalk"');
