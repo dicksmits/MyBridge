@@ -9,6 +9,7 @@
 import { genereerHowellSchema } from '../../engine/howell-movements';
 import { genereerMitchellSchema } from '../../engine/pair-movements';
 import { genereerMultiplexNbb93Schema } from '../../engine/multiplex-nbb93-movements';
+import type { OndersteundeTaal } from '../../i18n';
 
 export type LoopschemaType = 'howell' | 'mitchell' | 'multiplex' | 'aangepast';
 
@@ -400,14 +401,30 @@ export function valideerLoopschemaData(raw: unknown): LoopschemaData {
 /**
  * Parset en valideert een JSON-loopschema.
  */
-export function parseLoopschemaJson(jsonTekst: string): LoopschemaData {
+export function valideerLoopschemaJson(
+  jsonTekst: string,
+  taal: OndersteundeTaal = 'nl'
+): LoopschemaData {
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonTekst);
   } catch {
+    if (taal === 'en') {
+      throw new Error('Invalid JSON movement schema: check JSON syntax.');
+    }
+    if (taal === 'fr') {
+      throw new Error('Schéma de mouvement JSON non valide : vérifiez la syntaxe JSON.');
+    }
     throw new Error('Ongeldig JSON-loopschema: controleer de JSON-syntaxis.');
   }
   return valideerLoopschemaData(parsed);
+}
+
+export function parseLoopschemaJson(
+  jsonTekst: string,
+  taal: OndersteundeTaal = 'nl'
+): LoopschemaData {
+  return valideerLoopschemaJson(jsonTekst, taal);
 }
 
 function parseSpelGroepToken(
@@ -474,13 +491,22 @@ function parseSpelGroepToken(
  * - Variant A: Compact NBB-schemaformaat (`<paren> <tafels> <ronden> <spelgroepen> [type] [spellenPerRonde]` + `NZ-OW Groep` per ronde + optioneel `Qf`/`Qo`).
  * - Variant B: Uitgeschreven NBB-rekenprogramma tabel/rapport (`Ronde 1` + `Tafel 1: NZ 1 - OW 2 (Spellen 1-4)`).
  */
-export function parseLoopschemaNbb(nbbTekst: string): LoopschemaData {
+export function parseLoopschemaNbb(
+  nbbTekst: string,
+  taal: OndersteundeTaal = 'nl'
+): LoopschemaData {
   const ruweRegels = nbbTekst
     .split(/\r?\n/)
     .map((r) => r.trim())
     .filter((r) => r.length > 0 && !r.startsWith('#') && !r.startsWith('//'));
 
   if (ruweRegels.length === 0) {
+    if (taal === 'en') {
+      throw new Error('Invalid NBB movement schema: file is empty.');
+    }
+    if (taal === 'fr') {
+      throw new Error('Schéma NBB non valide : le fichier est vide.');
+    }
     throw new Error('Ongeldig NBB-loopschema: het bestand is leeg.');
   }
 
@@ -699,17 +725,36 @@ export function parseLoopschemaNbb(nbbTekst: string): LoopschemaData {
 }
 
 /**
- * Parset automatisch een JSON- of NBB-rekenprogramma loopschema bestand.
+ * Importeert en parset een JSON- of NBB-rekenprogramma loopschema bestand met taalspecifieke foutmeldingen.
  */
-export function parseLoopschema(tekst: string): LoopschemaData {
+export function importeerLoopschemaUitTekst(
+  tekst: string,
+  taal: OndersteundeTaal = 'nl'
+): LoopschemaData {
   const trimmed = tekst.trim();
   if (!trimmed) {
+    if (taal === 'en') {
+      throw new Error('Please enter a valid movement schema (.json or NBB text format, empty file provided).');
+    }
+    if (taal === 'fr') {
+      throw new Error('Veuillez saisir un schéma de mouvement valide (.json ou format texte NBB, fichier vide fourni).');
+    }
     throw new Error('Voer een geldig loopschema (.json of NBB-tekstformaat) in.');
   }
   if (trimmed.startsWith('{')) {
-    return parseLoopschemaJson(trimmed);
+    return valideerLoopschemaJson(trimmed, taal);
   }
-  return parseLoopschemaNbb(trimmed);
+  return parseLoopschemaNbb(trimmed, taal);
+}
+
+/**
+ * Parset automatisch een JSON- of NBB-rekenprogramma loopschema bestand.
+ */
+export function parseLoopschema(
+  tekst: string,
+  taal: OndersteundeTaal = 'nl'
+): LoopschemaData {
+  return importeerLoopschemaUitTekst(tekst, taal);
 }
 
 /**

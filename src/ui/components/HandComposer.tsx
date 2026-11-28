@@ -1155,7 +1155,7 @@ export function HandComposer({
 
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] text-slate-400">Min:</span>
+                          <span className="text-[10px] text-slate-400">{t('algemeen.min')}</span>
                           <input
                             type="number"
                             min={0}
@@ -1172,7 +1172,7 @@ export function HandComposer({
                           />
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] text-slate-400">Max:</span>
+                          <span className="text-[10px] text-slate-400">{t('algemeen.max')}</span>
                           <input
                             type="number"
                             min={0}

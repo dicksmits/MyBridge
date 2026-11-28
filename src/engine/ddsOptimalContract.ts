@@ -174,7 +174,8 @@ export function formatParOptimumSamenvatting(
 function evalueerPartijContracten(
   dd: DoubleDummyResultaat,
   partij: Partij,
-  kwetsbaarheid: Vulnerability
+  kwetsbaarheid: Vulnerability,
+  taal: OndersteundeTaal = 'nl'
 ): PartijOptimaalContract {
   const spelers: readonly Speler[] =
     partij === 'Noord-Zuid' ? ['north', 'south'] : ['east', 'west'];
@@ -202,7 +203,10 @@ function evalueerPartijContracten(
     let contractTekst = '-';
 
     if (isMaakbaar && niveau >= 1 && niveau <= 7) {
-      contractTekst = `${niveau}${info.symbool} door ${leiderNl}`;
+      const sym = getDenomSymboolPerTaal(denom, taal);
+      const door = getDoorWoordPerTaal(taal);
+      const leiderNaam = formatWindrichting(besteSpeler, taal, { volledig: true });
+      contractTekst = `${niveau}${sym} ${door} ${leiderNaam}`;
       const contractObj: FinalContract = {
         bod: {
           bieder: besteSpeler,
@@ -245,10 +249,16 @@ function evalueerPartijContracten(
   }
 
   if (maakbareLijst.length === 0) {
+    const geenTekst =
+      taal === 'en'
+        ? 'No makeable contract (< 7 tricks)'
+        : taal === 'fr'
+          ? 'Aucun contrat faisable (< 7 levées)'
+          : 'Geen contract maakbaar (< 7 slagen)';
     return {
       partij,
       besteContract: null,
-      samenvatting: `Geen contract maakbaar (< 7 slagen)`,
+      samenvatting: geenTekst,
       contractenPerKleur,
     };
   }
@@ -270,7 +280,9 @@ function evalueerPartijContracten(
   });
 
   const besteContract = maakbareLijst[0];
-  const samenvatting = `${besteContract.contractTekst} (${besteContract.slagen} slagen, +${besteContract.score})`;
+  const slagenWoord =
+    taal === 'en' ? 'tricks' : taal === 'fr' ? 'levées' : 'slagen';
+  const samenvatting = `${besteContract.contractTekst} (${besteContract.slagen} ${slagenWoord}, +${besteContract.score})`;
 
   return {
     partij,
@@ -286,14 +298,15 @@ function evalueerPartijContracten(
  */
 export function bepaalOptimaalContract(
   dd: DoubleDummyResultaat,
-  kwetsbaarheid: Vulnerability = 'None'
+  kwetsbaarheid: Vulnerability = 'None',
+  taal: OndersteundeTaal = 'nl'
 ): DealOptimaalResultaat {
-  const noordZuid = evalueerPartijContracten(dd, 'Noord-Zuid', kwetsbaarheid);
-  const oostWest = evalueerPartijContracten(dd, 'Oost-West', kwetsbaarheid);
+  const noordZuid = evalueerPartijContracten(dd, 'Noord-Zuid', kwetsbaarheid, taal);
+  const oostWest = evalueerPartijContracten(dd, 'Oost-West', kwetsbaarheid, taal);
   const par = berekenGedetailleerdeParVanMatrix(dd, kwetsbaarheid);
 
   const parContracten: ParOptimumContractInfo[] = par.details.map((d) => {
-    const sym = getDenomSymboolPerTaal(d.denom, 'nl');
+    const sym = getDenomSymboolPerTaal(d.denom, taal);
     const dbl = d.isDouble ? 'X' : '';
     const diffStr =
       d.tricksDiff > 0
@@ -301,6 +314,8 @@ export function bepaalOptimaalContract(
         : d.tricksDiff < 0
           ? ` ${d.tricksDiff}`
           : '';
+    const door = getDoorWoordPerTaal(taal);
+    const leider = formatWindrichting(d.declarer, taal, { volledig: true });
     return {
       niveau: d.level,
       denominatie: d.denom,
@@ -310,22 +325,28 @@ export function bepaalOptimaalContract(
       slagen: d.tricksMade,
       tricksDiff: d.tricksDiff,
       scoreNs: d.scoreNs,
-      contractTekst: `${d.level}${sym}${dbl}${diffStr} door ${SPELER_EN_TO_NL[d.declarer]}`,
+      contractTekst: `${d.level}${sym}${dbl}${diffStr} ${door} ${leider}`,
     };
   });
 
   let algemeenOptimum: AlgemeenOptimum;
 
   if (par.isRondgepast || parContracten.length === 0) {
+    const rondTekst =
+      taal === 'en'
+        ? 'Passed out / No makeable contract (0)'
+        : taal === 'fr'
+          ? 'Passe général / Aucun contrat faisable (0)'
+          : 'Rondgepast / Geen contract maakbaar (0)';
     algemeenOptimum = {
       partij: 'Niemand',
-      contractTekst: 'Rondgepast',
+      contractTekst: taal === 'en' ? 'Passed out' : taal === 'fr' ? 'Passe général' : 'Rondgepast',
       score: 0,
       parScoreNs: 0,
       isOffer: false,
       isRondgepast: true,
       parContracten: [],
-      samenvatting: 'Rondgepast / Geen contract maakbaar',
+      samenvatting: rondTekst,
     };
   } else {
     const primair = parContracten[0];
@@ -333,10 +354,15 @@ export function bepaalOptimaalContract(
       par.parScoreWaarde >= 0 ? 'Noord-Zuid' : 'Oost-West';
     const absScore = Math.abs(par.parScoreWaarde);
     const isOffer = primair.isDouble;
+    const partijLabel = taal === 'nl' ? 'NZ' : 'NS';
     const scoreNsLabel =
       par.parScoreWaarde > 0
-        ? `+${par.parScoreWaarde}`
-        : `${par.parScoreWaarde}`;
+        ? `+${par.parScoreWaarde} ${partijLabel}`
+        : `${par.parScoreWaarde} ${partijLabel}`;
+
+    const samenvattingPrefix = isOffer
+      ? (taal === 'en' ? 'Par contract (Sacrifice): ' : taal === 'fr' ? 'Contrat Par (Sacrifice) : ' : 'Par-contract (Offer): ')
+      : (taal === 'en' ? 'Optimal contract: ' : taal === 'fr' ? 'Contrat optimal : ' : 'Optimaal contract: ');
 
     algemeenOptimum = {
       partij: winnendePartij,
@@ -346,9 +372,7 @@ export function bepaalOptimaalContract(
       isOffer,
       isRondgepast: false,
       parContracten,
-      samenvatting: isOffer
-        ? `Par-contract (Offer): ${primair.contractTekst} (${scoreNsLabel} NZ)`
-        : `Optimaal contract: ${primair.contractTekst} (${scoreNsLabel} NZ)`,
+      samenvatting: `${samenvattingPrefix}${primair.contractTekst} (${scoreNsLabel})`,
     };
   }
 
@@ -364,8 +388,9 @@ export function bepaalOptimaalContract(
  */
 export function bepaalOptimaalContractVanDeal(
   deal: Deal,
-  kwetsbaarheid: Vulnerability = 'None'
+  kwetsbaarheid: Vulnerability = 'None',
+  taal: OndersteundeTaal = 'nl'
 ): DealOptimaalResultaat {
   const dd = berekenDoubleDummySlagen(deal);
-  return bepaalOptimaalContract(dd, kwetsbaarheid);
+  return bepaalOptimaalContract(dd, kwetsbaarheid, taal);
 }

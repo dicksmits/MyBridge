@@ -40,6 +40,7 @@ import { evalueerSpeelKaartSync, type GespeeldeSlagInfo } from './ai/playPipelin
 import { magKaartSpelen } from './play';
 import type { Kaart as PlayKaart, Kleur as PlayKleur, Rang as PlayRang } from '../types/play';
 import { KLEUR_SYMBOLEN, RANG_NEDERLANDS } from '../ui/bridgeConstants';
+import type { OndersteundeTaal } from '../i18n';
 
 export type TafelSpelerNl = 'Noord' | 'Oost' | 'Zuid' | 'West';
 
@@ -67,12 +68,61 @@ const BIED_KLEUR_SYMBOOL: Readonly<Record<BiedKleur, string>> = {
 
 type RegelForcingStatus = NonNullable<BiedRegel['forcingStatus']>;
 
-const FORCING_LABELS: Readonly<Record<RegelForcingStatus, string>> = {
+export const FORCING_LABELS: Readonly<Record<RegelForcingStatus, string>> = {
   'non-forcing': 'Non-forcing (NF)',
   inviterend: 'Inviterend (INV)',
   'forcing-1-ronde': 'Ronde-forcing (1RF)',
   'manche-forcing': 'Mancheforcing (GF)',
 };
+
+/**
+ * Geeft het geformatteerde forcing status label per taal (NL/EN/FR).
+ */
+export function getForcingStatusLabel(
+  status: RegelForcingStatus | string,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  const norm = String(status).trim().toLowerCase();
+  if (
+    norm === 'forcing-1-ronde' ||
+    norm === '1rf' ||
+    norm.includes('ronde-forcing') ||
+    norm.includes('one-round') ||
+    norm.includes('1 tour')
+  ) {
+    if (taal === 'en') return 'One-round forcing (1RF)';
+    if (taal === 'fr') return 'Forcing 1 tour (1RF)';
+    return 'Ronde-forcing (1RF)';
+  }
+  if (
+    norm === 'manche-forcing' ||
+    norm === 'gf' ||
+    norm.includes('mancheforcing') ||
+    norm.includes('game forcing') ||
+    norm.includes('forcing de manche')
+  ) {
+    if (taal === 'en') return 'Game forcing (GF)';
+    if (taal === 'fr') return 'Forcing de manche (GF)';
+    return 'Mancheforcing (GF)';
+  }
+  if (
+    norm === 'inviterend' ||
+    norm === 'inv' ||
+    norm.includes('invit') ||
+    norm.includes('propositionnel')
+  ) {
+    if (taal === 'en') return 'Invitational (INV)';
+    if (taal === 'fr') return 'Propositionnel (INV)';
+    return 'Inviterend (INV)';
+  }
+  if (norm === 'non-forcing' || norm === 'nf' || norm.includes('non-forcing') || norm.includes('non forcing')) {
+    if (taal === 'fr') return 'Non forcing (NF)';
+    return 'Non-forcing (NF)';
+  }
+  if (taal === 'en') return 'System agreement (see explanation)';
+  if (taal === 'fr') return 'Convention de système (voir explication)';
+  return 'Systeemafspraak (zie toelichting)';
+}
 
 export interface BiedHintResultaat {
   aanbevolenBod: Bid;
@@ -99,6 +149,7 @@ export interface BerekenBiedHintOpties {
   systeemIdNZ?: string;
   systeemIdOW?: string;
   systeemOverride?: BiedSysteemProfiel;
+  taal?: OndersteundeTaal;
 }
 
 export function formatteerBodLabel(bod: Bid): string {
@@ -156,32 +207,37 @@ export function berekenBiedHint(opties: BerekenBiedHintOpties): BiedHintResultaa
   const { alleRegels } = voegSysteemRegelsSamen(actiefSysteem, ALLE_BASIS_REGELS);
   const gematchteJsonRegel = alleRegels.find((r) => r.id === regelId);
 
+  const taal = opties.taal ?? 'nl';
   const humanExplanation = trace.selectedBid.humanExplanation ?? '';
   const regelBeschrijving = gematchteJsonRegel
-    ? resolveBiedTekst(gematchteJsonRegel.uitleg ?? gematchteJsonRegel.beschrijving)
+    ? resolveBiedTekst(gematchteJsonRegel.uitleg ?? gematchteJsonRegel.beschrijving, taal)
     : '';
   const uitlegLower = `${humanExplanation} ${regelBeschrijving}`.toLowerCase();
 
   const forcingKey = gematchteJsonRegel?.forcingStatus;
-  const forcingStatus = forcingKey
-    ? FORCING_LABELS[forcingKey]
+  const rawStatus = forcingKey
+    ? forcingKey
     : aanbevolenBod.type === BodType.Pas
-    ? 'Non-forcing (NF)'
+    ? 'non-forcing'
     : uitlegLower.includes('mancheforcing') ||
       uitlegLower.includes('manche-forcing') ||
+      uitlegLower.includes('game forcing') ||
+      uitlegLower.includes('forcing de manche') ||
       uitlegLower.includes('gf')
-    ? 'Mancheforcing (GF)'
-    : uitlegLower.includes('invit')
-    ? 'Inviterend (INV)'
+    ? 'manche-forcing'
+    : uitlegLower.includes('invit') || uitlegLower.includes('propositionnel')
+    ? 'inviterend'
     : uitlegLower.includes('forcing') ||
       uitlegLower.includes('transfer') ||
       Boolean(gematchteJsonRegel?.alert)
-    ? 'Ronde-forcing (1RF)'
-    : 'Systeemafspraak (zie toelichting)';
+    ? 'forcing-1-ronde'
+    : 'systeemafspraak';
+
+  const forcingStatus = getForcingStatusLabel(rawStatus, taal);
 
   const regelNaam =
     trace.selectedBid.triggeringRuleName ??
-    (gematchteJsonRegel ? resolveBiedTekst(gematchteJsonRegel.naam) : undefined) ??
+    (gematchteJsonRegel ? resolveBiedTekst(gematchteJsonRegel.naam, taal) : undefined) ??
     resolvedInfo?.ruleName ??
     regelId;
   const familieId =
@@ -191,7 +247,7 @@ export function berekenBiedHint(opties: BerekenBiedHintOpties): BiedHintResultaa
   const familieNaam =
     trace.selectedBid.familieNaam ??
     resolvedInfo?.familieNaam ??
-    'Algemene biedlogica';
+    (taal === 'en' ? 'General Bidding Logic' : taal === 'fr' ? 'Logique générale des enchères' : 'Algemene biedlogica');
 
   const uitleg =
     aanbevolenBod.uitleg ??
@@ -204,16 +260,21 @@ export function berekenBiedHint(opties: BerekenBiedHintOpties): BiedHintResultaa
   const gesorteerd = [...distribution].sort((a, b) => b - a).join('');
   const isBalanced =
     gesorteerd === '4333' || gesorteerd === '4432' || gesorteerd === '5332';
-  const balansStr = isBalanced ? 'evenwichtig' : 'onevenwichtig';
+  const balansStr = isBalanced
+    ? (taal === 'en' ? 'balanced' : taal === 'fr' ? 'régulière' : 'evenwichtig')
+    : (taal === 'en' ? 'unbalanced' : taal === 'fr' ? 'irrégulière' : 'onevenwichtig');
+  const verdelingLabel =
+    taal === 'en' ? 'distribution' : taal === 'fr' ? 'distribution' : 'verdeling';
 
   const fitDelen: string[] = [];
-  if (sLen >= 4) fitDelen.push(`${sLen}-kaart ♠`);
-  if (hLen >= 4) fitDelen.push(`${hLen}-kaart ♥`);
-  if (dLen >= 4) fitDelen.push(`${dLen}-kaart ♦`);
-  if (cLen >= 4) fitDelen.push(`${cLen}-kaart ♣`);
+  const kaartSuffix = taal === 'en' ? '-card' : taal === 'fr' ? ' cartes' : '-kaart';
+  if (sLen >= 4) fitDelen.push(`${sLen}${kaartSuffix} ♠`);
+  if (hLen >= 4) fitDelen.push(`${hLen}${kaartSuffix} ♥`);
+  if (dLen >= 4) fitDelen.push(`${dLen}${kaartSuffix} ♦`);
+  if (cLen >= 4) fitDelen.push(`${cLen}${kaartSuffix} ♣`);
   const kleurSamenvatting = fitDelen.length > 0 ? ` (${fitDelen.join(', ')})` : '';
 
-  const handSamenvatting = `${hcp} HCP · verdeling ${verdelingStr} (${balansStr})${kleurSamenvatting}`;
+  const handSamenvatting = `${hcp} HCP · ${verdelingLabel} ${verdelingStr} (${balansStr})${kleurSamenvatting}`;
 
   return {
     aanbevolenBod,

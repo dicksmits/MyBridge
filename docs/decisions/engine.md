@@ -342,5 +342,11 @@ Status: actief
 Bron: sessie 249
 Besluit: In `pasRegelOverrideToe` (`src/engine/jsonBiddingEngine.ts`) vervangt een override met een eigen `biedverloopPatroon` het `condities`-object van de basisregel.
 Reden: voorkomt dat restcondities uit een basisregel blijven hangen bij een patroon-override.
+
+### ENG-S251-1
+Status: actief
+Bron: sessie 251
+Besluit: `getForcingStatusLabel` en `taal`-parameter toegevoegd aan `learningModeHelper.ts` en `ddsOptimalContract.ts`.
+Reden: voorkomt dat Nederlandse forcing- en DDS-strings doorlekken naar anderstalige gebruikers.
 <!-- END GENERATED DECISIONS -->
 

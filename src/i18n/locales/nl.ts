@@ -17,6 +17,13 @@ export const nlVertalingen = {
     bevestigen: 'Bevestigen',
     ja: 'Ja',
     nee: 'Nee',
+    min: 'Min:',
+    max: 'Max:',
+    minPlaceholder: 'Min',
+    maxPlaceholder: 'Max',
+  },
+  nav: {
+    mobieleNavigatie: 'Mobiele navigatie',
   },
   navigatie: {
     speeltafel: 'Speeltafel',
@@ -396,6 +403,7 @@ export const nlVertalingen = {
     weigerKnop: 'Weiger & speel uit',
   },
   speeltafel: {
+    spelerJij: 'Speler (jij)',
     laatsteSlagGespeeld: 'Laatste slag gespeeld',
     klikLakenOfKnopResultaat: 'Klik op het laken of op de knop om het resultaat te bekijken.',
     bekijkResultaat: 'Bekijk resultaat',

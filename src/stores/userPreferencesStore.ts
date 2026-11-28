@@ -462,21 +462,44 @@ export class UserPreferencesStore {
 
   public async herstelVolledigProfielUitJson(
     jsonString: string,
-    modus: ProfielHerstelModus = 'samenvoegen'
+    modus: ProfielHerstelModus = 'samenvoegen',
+    taal: OndersteundeTaal = 'nl'
   ): Promise<MyBridgeProfielBundel> {
     let ruw: unknown;
     try {
       ruw = JSON.parse(jsonString);
     } catch {
+      if (taal === 'en') {
+        throw new Error('Invalid JSON file: unable to parse the profile file.');
+      }
+      if (taal === 'fr') {
+        throw new Error('Fichier JSON non valide : impossible d’analyser le fichier de profil.');
+      }
       throw new Error('Ongeldig JSON-bestand: kan het profielbestand niet parseren.');
     }
 
     if (!ruw || typeof ruw !== 'object' || Array.isArray(ruw)) {
+      if (taal === 'en') {
+        throw new Error('Invalid profile file: root structure must be a JSON object.');
+      }
+      if (taal === 'fr') {
+        throw new Error('Fichier de profil non valide : la structure principale doit être un objet JSON.');
+      }
       throw new Error('Ongeldig profielbestand: hoofdstructuur moet een JSON-object zijn.');
     }
 
     const obj = ruw as Record<string, unknown>;
     if (obj.versie !== 1) {
+      if (taal === 'en') {
+        throw new Error(
+          `Invalid profile file: unsupported profile version "${String(obj.versie)}".`
+        );
+      }
+      if (taal === 'fr') {
+        throw new Error(
+          `Fichier de profil non valide : version de profil non prise en charge "${String(obj.versie)}".`
+        );
+      }
       throw new Error(
         `Ongeldig profielbestand: niet-ondersteunde profielversie "${String(obj.versie)}".`
       );
@@ -487,29 +510,73 @@ export class UserPreferencesStore {
       typeof obj.voorkeuren !== 'object' ||
       Array.isArray(obj.voorkeuren)
     ) {
+      if (taal === 'en') {
+        throw new Error('Invalid profile file: section "voorkeuren" is missing or invalid.');
+      }
+      if (taal === 'fr') {
+        throw new Error('Fichier de profil non valide : la section "voorkeuren" est manquante ou non valide.');
+      }
       throw new Error('Ongeldig profielbestand: sectie "voorkeuren" ontbreekt of is ongeldig.');
     }
 
     if (!Array.isArray(obj.systemen)) {
+      if (taal === 'en') {
+        throw new Error('Invalid profile file: section "systemen" must be an array.');
+      }
+      if (taal === 'fr') {
+        throw new Error('Fichier de profil non valide : la section "systemen" doit être une liste.');
+      }
       throw new Error('Ongeldig profielbestand: sectie "systemen" moet een lijst zijn.');
     }
 
     const gevalideerdeSystemen: BiedSysteemProfiel[] = [];
     for (const item of obj.systemen) {
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        if (taal === 'en') {
+          throw new Error('Invalid profile file: one of the bidding systems is not a valid object.');
+        }
+        if (taal === 'fr') {
+          throw new Error('Fichier de profil non valide : l’un des systèmes d’enchères n’est pas un objet valide.');
+        }
         throw new Error('Ongeldig profielbestand: een van de biedsystemen is geen geldig object.');
       }
       const kandidaat = item as BiedSysteemProfiel;
       if (typeof kandidaat.id !== 'string' || !kandidaat.id.trim()) {
+        if (taal === 'en') {
+          throw new Error('Invalid profile file: bidding system is missing a valid "id".');
+        }
+        if (taal === 'fr') {
+          throw new Error('Fichier de profil non valide : le système d’enchères n’a pas d’"id" valide.');
+        }
         throw new Error('Ongeldig profielbestand: biedsysteem mist een geldig "id".');
       }
       if (typeof kandidaat.naam !== 'string' || !kandidaat.naam.trim()) {
+        if (taal === 'en') {
+          throw new Error(
+            `Invalid profile file: bidding system "${kandidaat.id}" is missing a valid name.`
+          );
+        }
+        if (taal === 'fr') {
+          throw new Error(
+            `Fichier de profil non valide : le système d’enchères "${kandidaat.id}" n’a pas de nom valide.`
+          );
+        }
         throw new Error(
           `Ongeldig profielbestand: biedsysteem "${kandidaat.id}" mist een geldige naam.`
         );
       }
       const { validatie } = resolveBiedSysteemRegels(kandidaat);
       if (!validatie.isGeldig) {
+        if (taal === 'en') {
+          throw new Error(
+            `Invalid bidding system "${kandidaat.naam}" in profile file: ${validatie.fouten.join('; ')}`
+          );
+        }
+        if (taal === 'fr') {
+          throw new Error(
+            `Système d’enchères non valide "${kandidaat.naam}" dans le fichier de profil : ${validatie.fouten.join('; ')}`
+          );
+        }
         throw new Error(
           `Ongeldig biedsysteem "${kandidaat.naam}" in profielbestand: ${validatie.fouten.join('; ')}`
         );
@@ -614,7 +681,9 @@ export function exporteerVolledigProfielNaarJson(nu?: Date): string {
 
 export function herstelVolledigProfielUitJson(
   jsonString: string,
-  modus: ProfielHerstelModus = 'samenvoegen'
+  modus: ProfielHerstelModus = 'samenvoegen',
+  taal: OndersteundeTaal = 'nl'
 ): Promise<MyBridgeProfielBundel> {
-  return userPreferencesStore.herstelVolledigProfielUitJson(jsonString, modus);
+  return userPreferencesStore.herstelVolledigProfielUitJson(jsonString, modus, taal);
 }
+

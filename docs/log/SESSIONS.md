@@ -268,5 +268,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 248 | Conventiebibliotheek completeren voor Frans SEF & Engels Benji/Acol (Alpha 0.248) | bidding-ai | 9 | – |
 | 249 | Harmonisatie & Modularisatie van alle Biedsystemen (NBB, Acol, Precision & Bridge TV) (Alpha 0.249) | bidding-ai | 4 | – |
 | 250 | Speler-perspectief per ronde & Tegenspelsysteem "Standaard Hoog" (Alpha 0.250) | play-ai-dds | 11 | – |
+| 251 | Volledige 3-taligheid (NL / EN / FR) voor UI, windrichtingen & gebruikersmeldingen (Alpha 0.251) | ui | 12 | – |
 <!-- END GENERATED SESSIONS -->
 

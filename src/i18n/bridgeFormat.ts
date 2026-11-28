@@ -286,3 +286,49 @@ export function formatWindrichting(
   const map = WINDRICHTING_KORT_MAP[taal] ?? WINDRICHTING_KORT_MAP.nl;
   return map[speler];
 }
+
+const LIJN_KORT_MAP: Readonly<
+  Record<OndersteundeTaal, Readonly<Record<'NS' | 'EW', string>>>
+> = {
+  nl: { NS: 'NZ', EW: 'OW' },
+  en: { NS: 'NS', EW: 'EW' },
+  fr: { NS: 'NS', EW: 'EO' },
+};
+
+const LIJN_VOLLEDIG_MAP: Readonly<
+  Record<OndersteundeTaal, Readonly<Record<'NS' | 'EW', string>>>
+> = {
+  nl: { NS: 'Noord-Zuid', EW: 'Oost-West' },
+  en: { NS: 'North-South', EW: 'East-West' },
+  fr: { NS: 'Nord-Sud', EW: 'Est-Ouest' },
+};
+
+/**
+ * Formatteert een lijn (`'NS'` of `'EW'`) naar taalafhankelijke notatie:
+ * - NL: `NZ / OW` (of volledig: `Noord-Zuid / Oost-West`)
+ * - EN: `NS / EW` (of volledig: `North-South / East-West`)
+ * - FR: `NS / EO` (of volledig: `Nord-Sud / Est-Ouest`)
+ */
+export function formatLijn(
+  lijn: 'NS' | 'EW' | string,
+  taal: OndersteundeTaal = STANDAARD_TAAL,
+  opties?: { volledig?: boolean }
+): string {
+  const norm = String(lijn).trim().toUpperCase();
+  const canon: 'NS' | 'EW' =
+    norm === 'NZ' ||
+    norm === 'NS' ||
+    norm.includes('NOORD') ||
+    norm.includes('NORTH') ||
+    norm.includes('NORD')
+      ? 'NS'
+      : 'EW';
+
+  if (opties?.volledig) {
+    const map = LIJN_VOLLEDIG_MAP[taal] ?? LIJN_VOLLEDIG_MAP.nl;
+    return map[canon];
+  }
+  const map = LIJN_KORT_MAP[taal] ?? LIJN_KORT_MAP.nl;
+  return map[canon];
+}
+

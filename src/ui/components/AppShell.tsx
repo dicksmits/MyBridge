@@ -156,7 +156,7 @@ export function AppShell({
       {!isSpeeltafelActief && (
         <nav
           data-testid="mobile-bottom-tab-bar"
-          aria-label="Mobile navigation"
+          aria-label={t('nav.mobieleNavigatie')}
           className="xl:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 px-2 pb-[env(safe-area-inset-bottom,0px)] shadow-lg"
         >
           <div className="grid grid-cols-4 h-[52px] max-w-2xl mx-auto">

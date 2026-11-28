@@ -12,6 +12,7 @@ import {
   persistentStorage,
   type PersistentStorageService,
 } from '../services/persistentStorage';
+import type { OndersteundeTaal } from '../i18n';
 
 export const USER_BIDDING_SYSTEMS_STORAGE_KEY = 'mybridge_user_bidding_systems';
 
@@ -461,16 +462,33 @@ export class UserBiddingSystemStore {
    */
   importeerSysteemUitJson(
     jsonString: string,
-    opties?: { nieuwId?: string; nieuweNaam?: string; nu?: Date }
+    opties?: { nieuwId?: string; nieuweNaam?: string; nu?: Date; taal?: OndersteundeTaal }
   ): BiedSysteemProfiel {
+    const taal = opties?.taal ?? 'nl';
     let geparseerd: unknown;
     try {
       geparseerd = JSON.parse(jsonString);
     } catch {
+      if (taal === 'en') {
+        throw new Error('Invalid JSON input: unable to parse the file.');
+      }
+      if (taal === 'fr') {
+        throw new Error('Entrée JSON non valide : le fichier n’a pas pu être analysé.');
+      }
       throw new Error('Ongeldige JSON-invoer: het bestand kon niet worden geparseerd.');
     }
 
     if (!isGeldigProfielStructuur(geparseerd)) {
+      if (taal === 'en') {
+        throw new Error(
+          'Invalid system format: "naam" and valid "actieveFamilies" are required.'
+        );
+      }
+      if (taal === 'fr') {
+        throw new Error(
+          'Format de système non valide : "naam" et des "actieveFamilies" valides sont obligatoires.'
+        );
+      }
       throw new Error(
         'Ongeldig systeemformaat: "naam" en geldige "actieveFamilies" zijn verplicht.'
       );
@@ -500,6 +518,16 @@ export class UserBiddingSystemStore {
 
     const { validatie } = resolveBiedSysteemRegels(kandidaat);
     if (!validatie.isGeldig) {
+      if (taal === 'en') {
+        throw new Error(
+          `Invalid bidding system in JSON file: ${validatie.fouten.join('; ')}`
+        );
+      }
+      if (taal === 'fr') {
+        throw new Error(
+          `Système d’enchères non valide dans le fichier JSON : ${validatie.fouten.join('; ')}`
+        );
+      }
       throw new Error(
         `Ongeldig biedsysteem in JSON-bestand: ${validatie.fouten.join('; ')}`
       );
@@ -543,7 +571,7 @@ export function exporteerSysteemNaarJson(id: string): string {
 
 export function importeerSysteemUitJson(
   jsonString: string,
-  opties?: { nieuwId?: string; nieuweNaam?: string; nu?: Date }
+  opties?: { nieuwId?: string; nieuweNaam?: string; nu?: Date; taal?: OndersteundeTaal }
 ): BiedSysteemProfiel {
   return userBiddingSystemStore.importeerSysteemUitJson(jsonString, opties);
 }

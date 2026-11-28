@@ -135,5 +135,11 @@ Status: actief
 Bron: sessie 241
 Besluit: PBN-export vult `[South "<Naam>"]` en de spelersnotitie met de gekozen spelersnaam indien niet leeg.
 Reden: conformeert PBN-bestanden aan de identiteit van de speler.
+
+### IMP-S251-1
+Status: actief
+Bron: sessie 251
+Besluit: Import- en validatiemethodes uitgebreid met optionele `taal`-parameter en meertalige foutmeldingen in NL/EN/FR.
+Reden: garandeert dat gebruikers importfouten in hun eigen taal te zien krijgen.
 <!-- END GENERATED DECISIONS -->
 

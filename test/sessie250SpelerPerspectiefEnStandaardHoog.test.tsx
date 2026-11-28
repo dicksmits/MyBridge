@@ -17,7 +17,7 @@ import {
 import { PlayTable } from '../src/ui/components/PlayTable';
 import { TournamentTraining } from '../src/ui/components/TournamentTraining';
 import { ClubCompetitieView } from '../src/ui/components/ClubCompetitieView';
-import { APP_VERSION } from '../src/config/version';
+import { APP_SESSION, APP_VERSION } from '../src/config/version';
 
 const k = (kleur: Kleur, rang: Rang): Kaart => ({ kleur, rang });
 
@@ -643,8 +643,9 @@ describe('Sessie 250 (Alpha 0.250) — Speler-perspectief per ronde & Tegenspels
   });
 
   describe('C. Versienummer (Grondregel B17)', () => {
-    it('staat op Alpha 0.250', () => {
-      expect(APP_VERSION).toBe('Alpha 0.250');
+    it('staat op minimaal Alpha 0.250', () => {
+      expect(APP_SESSION).toBeGreaterThanOrEqual(250);
+      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
     });
   });
 });

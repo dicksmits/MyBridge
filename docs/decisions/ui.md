@@ -1065,6 +1065,12 @@ Status: actief
 Bron: sessie 245
 Besluit: Vaste `12+ HCP · Zar 26+` weergave in `ConventionManagerView` vervangen door de meertalige i18n-sleutel `biedsysteem.volledigWeergave.openingskrachtWaarde`.
 Reden: garandeert volledige NL/EN/FR-consistentie conform Grondregel B16.
+
+### UI-S251-1
+Status: actief
+Bron: sessie 251
+Besluit: `formatLijn` toegevoegd aan `bridgeFormat.ts` voor korte en volledige lijnweergave in NL (`NZ`/`OW`), EN (`NS`/`EW`) en FR (`NS`/`EO`).
+Reden: scheidt interne canonieke codes van de UI-weergave conform Grondregel B16.
 <!-- END GENERATED DECISIONS -->
 
 

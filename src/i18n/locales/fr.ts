@@ -23,6 +23,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bevestigen: 'Confirmer',
     ja: 'Oui',
     nee: 'Non',
+    min: 'Min :',
+    max: 'Max :',
+    minPlaceholder: 'Min',
+    maxPlaceholder: 'Max',
+  },
+  nav: {
+    mobieleNavigatie: 'Navigation mobile',
   },
   navigatie: {
     speeltafel: 'Table de jeu',
@@ -402,6 +409,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     weigerKnop: 'Refuser & jouer',
   },
   speeltafel: {
+    spelerJij: 'Joueur (vous)',
     laatsteSlagGespeeld: 'Dernière levée jouée',
     klikLakenOfKnopResultaat: 'Cliquez sur le tapis ou le bouton pour voir le résultat.',
     bekijkResultaat: 'Voir le résultat',

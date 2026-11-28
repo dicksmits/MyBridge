@@ -719,14 +719,14 @@ export function ConventieJsonEditor({
               <div className="flex gap-1.5">
                 <input
                   type="number"
-                  placeholder="Min"
+                  placeholder={t('algemeen.minPlaceholder')}
                   value={schoppenMin}
                   onChange={(e) => setSchoppenMin(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
-                  placeholder="Max"
+                  placeholder={t('algemeen.maxPlaceholder')}
                   value={schoppenMax}
                   onChange={(e) => setSchoppenMax(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
@@ -738,14 +738,14 @@ export function ConventieJsonEditor({
               <div className="flex gap-1.5">
                 <input
                   type="number"
-                  placeholder="Min"
+                  placeholder={t('algemeen.minPlaceholder')}
                   value={hartenMin}
                   onChange={(e) => setHartenMin(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
-                  placeholder="Max"
+                  placeholder={t('algemeen.maxPlaceholder')}
                   value={hartenMax}
                   onChange={(e) => setHartenMax(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
@@ -757,14 +757,14 @@ export function ConventieJsonEditor({
               <div className="flex gap-1.5">
                 <input
                   type="number"
-                  placeholder="Min"
+                  placeholder={t('algemeen.minPlaceholder')}
                   value={ruitenMin}
                   onChange={(e) => setRuitenMin(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
-                  placeholder="Max"
+                  placeholder={t('algemeen.maxPlaceholder')}
                   value={ruitenMax}
                   onChange={(e) => setRuitenMax(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
@@ -776,14 +776,14 @@ export function ConventieJsonEditor({
               <div className="flex gap-1.5">
                 <input
                   type="number"
-                  placeholder="Min"
+                  placeholder={t('algemeen.minPlaceholder')}
                   value={klaverenMin}
                   onChange={(e) => setKlaverenMin(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"
                 />
                 <input
                   type="number"
-                  placeholder="Max"
+                  placeholder={t('algemeen.maxPlaceholder')}
                   value={klaverenMax}
                   onChange={(e) => setKlaverenMax(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white"

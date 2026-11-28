@@ -267,5 +267,17 @@ Status: actief
 Bron: sessie 250
 Besluit: `test/version.test.ts` bijgewerkt naar `APP_SESSION = 250` en `'Alpha 0.250'`.
 Reden: borgt synchrone versieverificatie conform Grondregel B17.
+
+### PRC-S251-1
+Status: actief
+Bron: sessie 251
+Besluit: `test/version.test.ts` en `src/config/version.ts` bijgewerkt naar `APP_SESSION = 251` en `'Alpha 0.251'`.
+Reden: borgt synchrone versieverificatie conform Grondregel B17.
+
+### PRC-S251-2
+Status: actief
+Bron: sessie 251
+Besluit: Versie-assertie in `test/sessie250SpelerPerspectiefEnStandaardHoog.test.tsx` aangepast naar `toBeGreaterThanOrEqual(250)`.
+Reden: hardcoded 'Alpha 0.250' brak onterecht bij de sessie-ophoging naar Alpha 0.251 conform Grondregel B6 en B17.
 <!-- END GENERATED DECISIONS -->
 
