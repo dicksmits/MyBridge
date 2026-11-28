@@ -5,6 +5,7 @@ Dit document verzamelt gewenste functies en verbeteringen die bewust zijn gepark
 ---
 
 ## 1. Instelbare Biedagressiviteit (`Verdedigend` / `Normaal` / `Agressief`)
+
 * **Doel:** De biedstijl van het systeem en/of de AI-robots instelbaar maken op 3 niveaus: **Verdedigend** (conservatief), **Normaal** (clubstandaard) en **Agressief** (wedstrijdbridge).
 * **Bestaande haakjes in codebase:**
   * `src/data/bidding/families.json` & `src/data/bidding/rules/preempts-agressief.json`: er bestaat al een exclusieve conventiefamilie `preempts-normaal` vs. `preempts-agressief`.
@@ -12,22 +13,24 @@ Dit document verzamelt gewenste functies en verbeteringen die bewust zijn gepark
   * `src/ui/components/PlayerPreferencesModal.tsx`: optionele override voor de stijl van de AI-robots aan tafel.
 * **Beoogde uitwerking in `jsonBiddingEngine.ts` / `biddingEngine.ts`:**
 
-| Situatie | Verdedigend | Normaal | Agressief |
-| :--- | :--- | :--- | :--- |
-| **1-openingen** | Strikt 12+ HCP (geen Regel van 20 met 11 HCP) | Standaard systeem (12+ HCP / Regel van 20) | 11 HCP met Regel van 20 / 5-kaart hoog (1e/2e/3e hand) |
+| Situatie                       | Verdedigend                                         | Normaal                                         | Agressief                                                         |
+|:------------------------------ |:--------------------------------------------------- |:----------------------------------------------- |:----------------------------------------------------------------- |
+| **1-openingen**                | Strikt 12+ HCP (geen Regel van 20 met 11 HCP)       | Standaard systeem (12+ HCP / Regel van 20)      | 11 HCP met Regel van 20 / 5-kaart hoog (1e/2e/3e hand)            |
 | **Volgbieden (1- & 2-hoogte)** | 1-hoogte: 9+ HCP (goede 5-kaart); 2-hoogte: 11+ HCP | Standaard (1-hoogte: 8+ HCP; 2-hoogte: 10+ HCP) | 1-hoogte: vanaf 7 HCP (goede 5-kaart); 2-hoogte: 9+ HCP (6-kaart) |
-| **Informatiedoublet** | 12+ HCP (of 11 HCP met ideale 4-4-4-1) | 11+ HCP met steun voor ongeboden kleuren | 10+ HCP (niet-kwetsbaar) met juiste verdeling |
-| **Preëmpts** | `preempts-normaal` (strikte honneurs) | `preempts-normaal` | `preempts-agressief` (Regel van 2 & 3, 5–9 HCP) |
-| **Heropenen (4e hand)** | Geen lichte balancing op 1-hoogte (10+ HCP) | Standaard balancing (vanaf 8 HCP) | Actief balancing vanaf 7 HCP op 1-/2-hoogte |
+| **Informatiedoublet**          | 12+ HCP (of 11 HCP met ideale 4-4-4-1)              | 11+ HCP met steun voor ongeboden kleuren        | 10+ HCP (niet-kwetsbaar) met juiste verdeling                     |
+| **Preëmpts**                   | `preempts-normaal` (strikte honneurs)               | `preempts-normaal`                              | `preempts-agressief` (Regel van 2 & 3, 5–9 HCP)                   |
+| **Heropenen (4e hand)**        | Geen lichte balancing op 1-hoogte (10+ HCP)         | Standaard balancing (vanaf 8 HCP)               | Actief balancing vanaf 7 HCP op 1-/2-hoogte                       |
 
 ---
 
 ## 2. Cardplay-AI & Regressiesuite (`test/ai-regressie/`)
+
 * **Doel:** Zodra 10–15 praktijkspellen zijn verzameld via `scripts/log-fout.mjs` onder `test/ai-regressie/`, een Vitest-runner bouwen en de cardplay-heuristieken (o.a. partners switch-kleur volgen in SA en *Standaard Hoog*-signalen) structureel bijwerken.
 
 ---
 
 ## 3. Bundeling & Distributie van `tools/` en `examples/` (Desktop & Web)
+
 * **Doel:** Zorgen dat alle CLI-hulpscripts (`tools/`) en voorbeeldbestanden (`examples/`) uniform georganiseerd, 3-talig gedocumenteerd (`NL / EN / FR`) en automatisch meegeleverd worden in zowel de desktop-apps (Windows, macOS, Linux) als de web-versie.
 * **Huidige situatie (uit inventarisatie):**
   * `electron-builder.yml` pakt nu alleen `dist/**/*`, `electron/main.cjs` en `package.json` mee (`extraResources` ontbreekt, dus `examples/` en `tools/` zitten nog niet in de desktop-app).
@@ -47,7 +50,10 @@ Dit document verzamelt gewenste functies en verbeteringen die bewust zijn gepark
      * Upload in `.github/workflows/desktop-test-build.yml` bij een `v*`-tag ook `dist/downloads/mybridge-tools.zip` en `dist/downloads/mybridge-examples.zip` als losse release-assets.
      * Borg deze configuratie in `test/desktop-build-config.test.ts`.
 
-## Custom MyBridge.nl kaartdeck (Schoppen Aas branding)
+ ## 4. Custom MyBridge.nl kaartdeck (Schoppen Aas branding)
+
+
+
 - **Doel:** Een eigen MyBridge-variant genereren op basis van de CC0 RevK® SVG-kaartenset (`tools/bridgekaarten-generator/build_revk_sets.py`).
 - **Aanpassingen op Schoppen Aas (`S_A.svg`):**
   - Tekst/branding **MyBridge.nl** toevoegen op de Schoppen Aas.

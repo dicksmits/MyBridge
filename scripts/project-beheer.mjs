@@ -8,6 +8,7 @@ const BUGS_PATH = path.join(ROOT, 'docs', 'backlog', 'BUGS.md');
 const BUGS_ARCHIVE_PATH = path.join(ROOT, 'docs', 'archive', 'BUGS_ARCHIVE.md');
 const TODO_UI_PATH = path.join(ROOT, 'docs', 'backlog', 'TODO_UI.md');
 const TODO_CONV_PATH = path.join(ROOT, 'docs', 'backlog', 'TODO_CONVENTIES.md');
+const POST_ALPHA_PATH = path.join(ROOT, 'docs', 'backlog', 'post-alpha.md');
 const PORT = 4321;
 
 function vandaag() {
@@ -74,7 +75,7 @@ function parseBugs() {
     }
     if (!inTable) {
       inTable = true;
-      continue; // header
+      continue;
     }
     if (isSeparatorRow(cells)) continue;
 
@@ -313,6 +314,60 @@ function saveTodoConventies({ open, klaar }) {
   fs.writeFileSync(TODO_CONV_PATH, lines.join('\n'), 'utf8');
 }
 
+// --- post-alpha.md PARSER & WRITER ---
+
+function parsePostAlpha() {
+  if (!fs.existsSync(POST_ALPHA_PATH)) return [];
+  const content = fs.readFileSync(POST_ALPHA_PATH, 'utf8');
+  const lines = content.split(/\r?\n/);
+  const items = [];
+  let current = null;
+
+  for (const line of lines) {
+    const m = line.match(/^\s*##\s+(?:(\d+)\.\s*)?(.+)$/);
+    if (m) {
+      if (current) {
+        current.inhoud = current.inhoud.replace(/(?:\r?\n---\s*)+$/g, '').trim();
+        items.push(current);
+      }
+      current = {
+        id: items.length,
+        titel: m[2].trim(),
+        inhoud: '',
+      };
+    } else if (current) {
+      current.inhoud += (current.inhoud ? '\n' : '') + line;
+    }
+  }
+
+  if (current) {
+    current.inhoud = current.inhoud.replace(/(?:\r?\n---\s*)+$/g, '').trim();
+    items.push(current);
+  }
+
+  return items;
+}
+
+function savePostAlpha(items) {
+  const header = [
+    '# Post-Alpha Backlog & Uitbreidingen',
+    '',
+    'Dit document verzamelt gewenste functies en verbeteringen die bewust zijn geparkeerd voor **na de alpha-release**, zodat de huidige focus op stabiliteit, 3-taligheid en kernfunctionaliteit blijft.',
+  ];
+
+  const blocks = items.map((item, idx) => {
+    const schoneTitel = item.titel.replace(/^\d+\.\s*/, '').trim();
+    const schoneInhoud = String(item.inhoud ?? '')
+      .replace(/(?:\r?\n---\s*)+$/g, '')
+      .trim();
+    return ['', '---', '', `## ${idx + 1}. ${schoneTitel}`, '', schoneInhoud].join('\n');
+  });
+
+  const output = [...header, ...blocks, ''].join('\n');
+  fs.mkdirSync(path.dirname(POST_ALPHA_PATH), { recursive: true });
+  fs.writeFileSync(POST_ALPHA_PATH, output, 'utf8');
+}
+
 // --- HTTP SERVER & WEB UI ---
 
 const HTML = `<!DOCTYPE html>
@@ -382,6 +437,11 @@ const HTML = `<!DOCTYPE html>
     }
     .row-form.todo-form { grid-template-columns: 1fr 110px auto; }
     .row-form.conv-form { grid-template-columns: 220px 160px 1fr 110px auto; }
+    .post-alpha-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, textarea, select {
       width: 100%;
@@ -392,6 +452,11 @@ const HTML = `<!DOCTYPE html>
       font-size: 0.92rem;
     }
     textarea { min-height: 58px; resize: vertical; }
+    textarea.md-editor {
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+    }
     button {
       padding: 7px 12px;
       border-radius: 6px;
@@ -405,7 +470,10 @@ const HTML = `<!DOCTYPE html>
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-hover); }
     button.warn { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+    button.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    button.danger:hover { background: #fee2e2; }
     .action-stack { display: flex; flex-direction: column; gap: 5px; }
+    .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td {
       text-align: left;
@@ -415,7 +483,7 @@ const HTML = `<!DOCTYPE html>
     }
     th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
     tr.opgelost { background: var(--done-bg); }
-    tr.editing { background: var(--edit-bg); }
+    tr.editing, .pa-item.editing { background: var(--edit-bg); }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -426,6 +494,38 @@ const HTML = `<!DOCTYPE html>
     .badge.open { background: #fef3c7; color: #92400e; }
     .badge.done { background: #d1fae5; color: #065f46; }
     .badge.cat { background: #e0f2fe; color: #075985; }
+    .pa-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .pa-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .pa-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+    .pa-body {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      background: #f9fbfa;
+      border: 1px solid #e6ece9;
+      border-radius: 6px;
+      padding: 10px 12px;
+      overflow-x: auto;
+    }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -455,6 +555,7 @@ const HTML = `<!DOCTYPE html>
         <button class="tab active" id="tab-bugs" onclick="switchTab('bugs')">BUGS.md</button>
         <button class="tab" id="tab-todo" onclick="switchTab('todo')">TODO_UI.md</button>
         <button class="tab" id="tab-conv" onclick="switchTab('conv')">TODO_CONVENTIES.md</button>
+        <button class="tab" id="tab-post" onclick="switchTab('post')">post-alpha.md</button>
       </div>
     </header>
 
@@ -639,13 +740,39 @@ const HTML = `<!DOCTYPE html>
         </table>
       </div>
     </div>
+
+    <div id="view-post" style="display:none;">
+      <div class="card">
+        <h3 style="margin-top:0">Nieuw Post-Alpha item toevoegen aan <code>docs/backlog/post-alpha.md</code></h3>
+        <div class="post-alpha-form">
+          <div>
+            <label>Titel van het onderwerp (nummering wordt automatisch bijgewerkt)</label>
+            <input type="text" id="pa-titel" placeholder="Bijv. Online multiplayer / P2P tafel" />
+          </div>
+          <div>
+            <label>Specificatie (Markdown: bullets, tabellen, codeblokken)</label>
+            <textarea class="md-editor" id="pa-inhoud" placeholder="* **Doel:** ...&#10;* **Beoogde uitwerking:**&#10;  * ..."></textarea>
+          </div>
+          <div>
+            <button class="primary" onclick="addPostAlpha()">+ Toevoegen aan post-alpha.md</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <strong id="pa-summary">Laden...</strong>
+        </div>
+        <div id="pa-list"></div>
+      </div>
+    </div>
   </div>
   <div class="toast" id="toast"></div>
 
   <script>
     const CATEGORIEEN = ['Opening', 'Antwoord', 'Competitief', 'Verdediging 1SA', 'Vervolgbieden', 'Slem'];
-    let state = { bugs: [], todo: { open: [], klaar: [] }, conv: { open: [], klaar: [] } };
-    let editing = { bugs: null, todoOpen: null, todoKlaar: null, convOpen: null, convKlaar: null };
+    let state = { bugs: [], todo: { open: [], klaar: [] }, conv: { open: [], klaar: [] }, postAlpha: [] };
+    let editing = { bugs: null, todoOpen: null, todoKlaar: null, convOpen: null, convKlaar: null, postAlpha: null };
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -658,9 +785,11 @@ const HTML = `<!DOCTYPE html>
       document.getElementById('view-bugs').style.display = tab === 'bugs' ? 'block' : 'none';
       document.getElementById('view-todo').style.display = tab === 'todo' ? 'block' : 'none';
       document.getElementById('view-conv').style.display = tab === 'conv' ? 'block' : 'none';
+      document.getElementById('view-post').style.display = tab === 'post' ? 'block' : 'none';
       document.getElementById('tab-bugs').classList.toggle('active', tab === 'bugs');
       document.getElementById('tab-todo').classList.toggle('active', tab === 'todo');
       document.getElementById('tab-conv').classList.toggle('active', tab === 'conv');
+      document.getElementById('tab-post').classList.toggle('active', tab === 'post');
     }
 
     async function api(url, body) {
@@ -680,6 +809,7 @@ const HTML = `<!DOCTYPE html>
       renderBugs();
       renderTodo();
       renderConv();
+      renderPostAlpha();
     }
 
     function escHtml(s) {
@@ -1005,6 +1135,86 @@ const HTML = `<!DOCTYPE html>
       toast('TODO_CONVENTIES.md bijgewerkt');
     }
 
+    // --- post-alpha.md ---
+
+    function renderPostAlpha() {
+      const items = state.postAlpha || [];
+      document.getElementById('pa-summary').textContent =
+        \`Totaal: \${items.length} post-alpha item(s) in docs/backlog/post-alpha.md\`;
+
+      document.getElementById('pa-list').innerHTML = items.map((item, idx) => {
+        if (editing.postAlpha === item.id) {
+          return \`
+            <div class="pa-item editing">
+              <div style="margin-bottom:10px;">
+                <label>Titel (nummer \${idx + 1} wordt automatisch toegevoegd)</label>
+                <input type="text" id="edit-pa-titel-\${item.id}" value="\${escHtml(item.titel)}" />
+              </div>
+              <div style="margin-bottom:10px;">
+                <label>Specificatie (Markdown)</label>
+                <textarea class="md-editor" id="edit-pa-inhoud-\${item.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditPostAlpha(\${item.id})">\${escHtml(item.inhoud)}</textarea>
+              </div>
+              <div class="action-row">
+                <button class="primary" onclick="saveEditPostAlpha(\${item.id})">💾 Opslaan</button>
+                <button onclick="editing.postAlpha=null;renderPostAlpha()">Annuleren</button>
+              </div>
+            </div>
+          \`;
+        }
+        return \`
+          <div class="pa-item">
+            <div class="pa-header">
+              <h4 class="pa-title">\${idx + 1}. \${escHtml(item.titel)}</h4>
+              <div class="action-row">
+                \${idx > 0 ? \`<button title="Omhoog" onclick="movePostAlpha(\${item.id}, -1)">↑</button>\` : ''}
+                \${idx < items.length - 1 ? \`<button title="Omlaag" onclick="movePostAlpha(\${item.id}, 1)">↓</button>\` : ''}
+                <button onclick="editing.postAlpha=\${item.id};renderPostAlpha()">✎ Bewerken</button>
+                <button class="danger" onclick="deletePostAlpha(\${item.id}, '\${escHtml(item.titel).replace(/'/g, "\\\\'")}')">🗑 Verwijderen</button>
+              </div>
+            </div>
+            <pre class="pa-body">\${escHtml(item.inhoud)}</pre>
+          </div>
+        \`;
+      }).join('');
+    }
+
+    async function addPostAlpha() {
+      const titel = document.getElementById('pa-titel').value.trim();
+      const inhoud = document.getElementById('pa-inhoud').value.trim();
+      if (!titel) return toast('Vul eerst een titel in.');
+      if (!inhoud) return toast('Vul eerst een omschrijving in.');
+      await api('/api/post-alpha/add', { titel, inhoud });
+      document.getElementById('pa-titel').value = '';
+      document.getElementById('pa-inhoud').value = '';
+      await loadAll();
+      toast('Item toegevoegd aan docs/backlog/post-alpha.md');
+    }
+
+    async function saveEditPostAlpha(id) {
+      const titel = document.getElementById(\`edit-pa-titel-\${id}\`).value.trim();
+      const inhoud = document.getElementById(\`edit-pa-inhoud-\${id}\`).value.trim();
+      if (!titel) return toast('Titel mag niet leeg zijn.');
+      if (!inhoud) return toast('Specificatie mag niet leeg zijn.');
+      editing.postAlpha = null;
+      await api('/api/post-alpha/update', { id, titel, inhoud });
+      await loadAll();
+      toast('post-alpha.md bijgewerkt');
+    }
+
+    async function movePostAlpha(id, direction) {
+      await api('/api/post-alpha/update', { id, direction });
+      await loadAll();
+      toast('Volgorde in post-alpha.md bijgewerkt');
+    }
+
+    async function deletePostAlpha(id, titel) {
+      if (!confirm(\`Weet je zeker dat je "\${titel}" wilt verwijderen uit post-alpha.md?\`)) return;
+      if (editing.postAlpha === id) editing.postAlpha = null;
+      await api('/api/post-alpha/delete', { id });
+      await loadAll();
+      toast('Item verwijderd uit docs/backlog/post-alpha.md');
+    }
+
     loadAll();
   </script>
 </body>
@@ -1040,6 +1250,7 @@ const server = http.createServer(async (req, res) => {
           bugs: parseBugs(),
           todo: parseTodoUi(),
           conv: parseTodoConventies(),
+          postAlpha: parsePostAlpha(),
         })
       );
       return;
@@ -1185,6 +1396,53 @@ const server = http.createServer(async (req, res) => {
           }
         }
         saveTodoConventies(conv);
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    if (req.method === 'POST' && req.url === '/api/post-alpha/add') {
+      const { titel, inhoud } = await readBody(req);
+      const items = parsePostAlpha();
+      items.push({
+        id: items.length,
+        titel: String(titel ?? '').trim(),
+        inhoud: String(inhoud ?? '').trim(),
+      });
+      savePostAlpha(items);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    if (req.method === 'POST' && req.url === '/api/post-alpha/update') {
+      const { id, titel, inhoud, direction } = await readBody(req);
+      const items = parsePostAlpha();
+      const idx = items.findIndex((item) => item.id === id);
+      if (idx !== -1) {
+        if (typeof titel === 'string' && titel.trim()) items[idx].titel = titel.trim();
+        if (typeof inhoud === 'string' && inhoud.trim()) items[idx].inhoud = inhoud.trim();
+        if (typeof direction === 'number') {
+          const targetIdx = idx + direction;
+          if (targetIdx >= 0 && targetIdx < items.length) {
+            const [moved] = items.splice(idx, 1);
+            items.splice(targetIdx, 0, moved);
+          }
+        }
+        savePostAlpha(items);
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    if (req.method === 'POST' && req.url === '/api/post-alpha/delete') {
+      const { id } = await readBody(req);
+      const items = parsePostAlpha();
+      const filtered = items.filter((item) => item.id !== id);
+      if (filtered.length !== items.length) {
+        savePostAlpha(filtered);
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true }));
