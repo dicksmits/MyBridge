@@ -102,7 +102,9 @@ export function Card({
           ? { width: `${customDimensions.widthPx}px`, height: `${customDimensions.heightPx}px` }
           : undefined
       }
-      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between border font-bold transition-all select-none overflow-hidden shrink-0 ${sizeClasses} ${colorClass} ${randClass} ${
+      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between border font-bold transition-all select-none shrink-0 ${
+        afbeeldingFout ? 'overflow-hidden' : 'overflow-visible'
+      } ${sizeClasses} ${colorClass} ${randClass} ${
         dimmed ? 'opacity-40' : 'opacity-100'
       } ${
         disabled

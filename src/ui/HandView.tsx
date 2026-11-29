@@ -186,7 +186,9 @@ export function HandView({
         onMouseLeave={() => onKaartHover?.(null)}
         disabled={!onKaartKlik && !onKaartHover}
         data-testid={`kaart-knop-${k.kleur}-${k.rang}`}
-        className={`relative ${kaartMaatClass} shrink-0 rounded-md border overflow-hidden select-none transition-transform hover:z-30 ${randClass} ${
+        className={`relative ${kaartMaatClass} shrink-0 rounded-md border select-none transition-transform hover:z-30 ${
+          isAfbeeldingFout ? 'overflow-hidden' : 'overflow-visible'
+        } ${randClass} ${
           isNietLegaal ? 'opacity-45' : ''
         } ${
           isInteractief
