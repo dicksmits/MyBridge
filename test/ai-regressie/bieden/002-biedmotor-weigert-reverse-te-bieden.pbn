@@ -1,0 +1,40 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.11.28"]
+[Board "7"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "Dick"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "N:J52.T63.AK8754.A 863.A2.JT9.QJ874 AKQT.KQ984.Q63.3 974.J75.2.KT9652"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "12"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=Dick (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "S"]
+1H Pass 2D Pass
+2S Pass 4S Pass
+Pass Pass
+*
+[Play "W"]
+D2 DA D9 D3
+S2 S3 SA S4
+ST S7 SJ S6
+CA C4 C3 C6
+H3 H2 HQ H5
+SK S9 S5 S8
+SQ CT H6 C8
+DQ C9 D4 DT
+D6 C2 DK DJ
+D8 C7 H4 C5
+D7 CJ H8 H7
+D5 CQ H9 HJ
+HT HA HK CK
+*
+{
+Fout: 16HCP,5/4 in hartenn/schoppen. Na 1H,pas,2R,pas advies is 2H. Dit is zker manchefocing en reverse bieden is prima
+Verwacht: 2S
+Verboden: 2H, 2SA
+}
