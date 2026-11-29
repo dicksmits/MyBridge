@@ -307,6 +307,12 @@ Reden: historische sessietests mogen niet breken op nieuwe versieverhogingen of 
 ### PRC-S256-1
 Status: actief
 Bron: sessie 256
+Besluit: dev- en start-scripts in package.json en preview-config in vite.config.ts omgezet naar de gebundelde build (vite preview op poort 3000).
+Reden: in Vite dev-modus veroorzaakten 202 losse ESM-requests HTTP 429-blokkades achter de AI Studio-proxy; gebundeld zijn dat er 3 zonder functionaliteitsverlies omdat HMR in AI Studio al uitstaat.
+
+### PRC-S256-2
+Status: actief
+Bron: sessie 256
 Besluit: Verouderde asset-assertions in test/card-assets.test.tsx, test/sessie205VoorkeurenUi.test.tsx en test/version.test.ts expliciet bijgewerkt conform Grondregel B6 en B17.
 Reden: de oude spades_ace.svg-bestanden bestaan niet meer na vervanging van de assets en Alpha 0.256 markeert Sessie 256.
 <!-- END GENERATED DECISIONS -->

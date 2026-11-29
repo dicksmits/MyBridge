@@ -1113,6 +1113,12 @@ Status: actief
 Bron: sessie 256
 Besluit: getCardAssetPath in src/utils/cardAssets.ts uniform gemaakt voor set1-2color, set2-4color, set3-2color en set4-4color op het formaat {KleurCode}_{RangCode}.svg.
 Reden: de nieuwe kaartassets in public/cards/set3-2color en public/cards/set4-4color gebruiken voortaan voor alle talen (nl, en, fr, de) deze eenduidige naamgeving.
+
+### UI-S257-1
+Status: actief
+Bron: sessie 257
+Besluit: Card.tsx gebruikt nu net als HandView.tsx object-fill bg-white, alt="" en aria-hidden="true" op de <img>-tag.
+Reden: voorkomt rand-afsnijding bij 240x336 RevK-kaarten (set3-2color/set4-4color) en voorkomt dat alt-tekst over de kaart tekent voordat onError vuurt, terwijl button aria-label toegankelijkheid bewaakt.
 <!-- END GENERATED DECISIONS -->
 
 

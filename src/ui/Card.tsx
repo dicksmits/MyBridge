@@ -101,8 +101,9 @@ export function Card({
     >
       <img
         src={assetPath}
-        alt={kaartLabel}
-        className="w-full h-full object-cover pointer-events-none absolute inset-0 z-10 rounded"
+        alt=""
+        aria-hidden="true"
+        className="w-full h-full object-fill bg-white pointer-events-none absolute inset-0 z-10 rounded"
         onError={(e) => {
           // Soft fallback to CSS text layout if SVG image fails
           e.currentTarget.style.display = 'none';
