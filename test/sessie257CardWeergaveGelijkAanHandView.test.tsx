@@ -39,7 +39,7 @@ describe('Sessie 257 — Card.tsx kaartweergave gelijkgetrokken aan HandView.tsx
     stelActieveTaalIn('nl');
   });
 
-  it('rendert het <img>-element in Card met object-fill bg-white, alt="" en aria-hidden="true" zonder object-cover', () => {
+  it('rendert het <img>-element in Card met object-fill bg-transparent, alt="" en aria-hidden="true" zonder object-cover', () => {
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <Card
@@ -56,7 +56,8 @@ describe('Sessie 257 — Card.tsx kaartweergave gelijkgetrokken aan HandView.tsx
 
     expect(imgTag).toContain('src="/cards/set4-4color/nl/S_A.svg"');
     expect(imgTag).toContain('object-fill');
-    expect(imgTag).toContain('bg-white');
+    expect(imgTag).toContain('bg-transparent');
+    expect(imgTag).not.toContain('bg-white');
     expect(imgTag).not.toContain('object-cover');
     expect(imgTag).toContain('alt=""');
     expect(imgTag).toContain('aria-hidden="true"');

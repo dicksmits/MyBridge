@@ -1119,6 +1119,18 @@ Status: actief
 Bron: sessie 257
 Besluit: Card.tsx gebruikt nu net als HandView.tsx object-fill bg-white, alt="" en aria-hidden="true" op de <img>-tag.
 Reden: voorkomt rand-afsnijding bij 240x336 RevK-kaarten (set3-2color/set4-4color) en voorkomt dat alt-tekst over de kaart tekent voordat onError vuurt, terwijl button aria-label toegankelijkheid bewaakt.
+
+### UI-S258-1
+Status: actief
+Bron: sessie 258
+Besluit: Card.tsx, HandView.tsx en PlayerPreferencesModal.tsx gebruiken bg-transparent op zowel wrapper als <img> (en opacity-0 op CSS-fallbacktekst tot onError) i.p.v. bg-white.
+Reden: bg-white tekende een wit vlak/kader achter afgeronde SVG-hoeken op het groene laken; test/sessie257CardWeergaveGelijkAanHandView.test.tsx is conform Grondregel B6 aangepast van bg-white naar bg-transparent.
+
+### UI-S258-2
+Status: actief
+Bron: sessie 258
+Besluit: In test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx is de HTML-matcher voor mybridge-hand-fan attribuutvolgorde-onafhankelijk gemaakt.
+Reden: React serialiseert style vóór class (Grondregel B6).
 <!-- END GENERATED DECISIONS -->
 
 

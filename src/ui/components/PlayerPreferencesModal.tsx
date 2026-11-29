@@ -674,14 +674,14 @@ export function PlayerPreferencesModal({
                               return (
                                 <div
                                   key={`${opt.key}-${kaart.kleur}-${kaart.rang}`}
-                                  className={`w-10 aspect-[5/7] bg-white rounded-md border border-slate-300 shadow-md overflow-hidden shrink-0 transition-transform ${
+                                  className={`w-10 aspect-[5/7] bg-transparent rounded-md border-0 overflow-hidden shrink-0 transition-transform ${
                                     idx > 0 ? '-ml-3.5' : ''
                                   } ${transformClass}`}
                                 >
                                   <img
                                     src={pad}
                                     alt={`${opt.label} ${formatKaart(kaart, appTaal)}`}
-                                    className="w-full h-full object-contain pointer-events-none"
+                                    className="w-full h-full object-fill bg-transparent pointer-events-none"
                                   />
                                 </div>
                               );

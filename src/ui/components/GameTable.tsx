@@ -2397,7 +2397,7 @@ export function GameTable({
 
           <span
             data-testid="topbar-contract-badge"
-            className="inline-flex items-center h-7 px-2 rounded-lg bg-[#143820] border border-[#388e53]/70 text-[11px] font-mono font-bold text-amber-300 shrink-0 whitespace-nowrap"
+            className="inline-flex items-center h-7 px-2 rounded-lg bg-[#143820] border border-[#388e53]/70 text-[11px] font-mono font-bold tabular-nums text-amber-300 shrink-0 whitespace-nowrap"
           >
             {topbarContractTekst}
           </span>
@@ -2912,7 +2912,7 @@ export function GameTable({
                       {!responsiveLayout.isCompactLandscape && (
                         <div
                           data-single-row-fan="true"
-                          className="flex items-center justify-center flex-nowrap px-2 py-0.5 rounded-xl bg-[#143820]/75 border border-[#2d6a42]/50"
+                          className="flex items-center justify-center flex-nowrap px-2 py-0.5"
                         >
                           {bovenHandKaarten.map((_, idx) => (
                             <div
@@ -3015,14 +3015,14 @@ export function GameTable({
                             </>
                           )}
                         </span>
-                        <span className="text-[11px] text-emerald-200/80 font-mono shrink-0">
+                        <span className="text-[11px] text-emerald-200/80 font-mono tabular-nums shrink-0">
                           {t('speeltafel.aantalKaarten', { aantal: gesorteerdeBiedHand.length })}
                         </span>
                       </div>
                       <div
                         data-single-row-fan="true"
                         style={{ height: `${biedWaaier.cardHeightPx + 12}px` }}
-                        className="mybridge-hand-fan flex items-center justify-center flex-nowrap overflow-x-visible bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 px-1.5 py-1"
+                        className="mybridge-hand-fan flex items-center justify-center flex-nowrap overflow-x-visible px-1.5 py-1"
                       >
                         {gesorteerdeBiedHand.map((k, idx) => (
                           <div
@@ -3139,7 +3139,7 @@ export function GameTable({
                             </>
                           )}
                         </span>
-                        <span className="text-xs text-emerald-200/80 font-mono flex items-center gap-2">
+                        <span className="text-xs text-emerald-200/80 font-mono tabular-nums flex items-center gap-2">
                           <span>{t('speeltafel.aantalKaarten', { aantal: handen[mensPositie]?.length ?? 0 })}</span>
                           <span className="text-[10px] text-emerald-300/60 uppercase">
                             ({preferences.sorteervolgorde})
@@ -3147,7 +3147,7 @@ export function GameTable({
                         </span>
                       </div>
                       <div
-                        className={`flex items-center justify-center flex-wrap bg-[#1b4d29]/90 rounded-xl border border-[#388e53]/60 transition-all duration-200 ${
+                        className={`flex items-center justify-center flex-wrap transition-all duration-200 ${
                           isVergroteBiedHand ? 'gap-2 sm:gap-2.5 p-4' : 'gap-1.5 p-3'
                         }`}
                       >

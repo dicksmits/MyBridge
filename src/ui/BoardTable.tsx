@@ -1641,13 +1641,13 @@ export function BoardTable({
                     data-testid="actieve-slag-arena"
                     className="w-full max-w-[216px] h-[204px] md:h-[224px] p-2 sm:p-2.5 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
                   >
-                    <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200 border-b border-emerald-800/80 pb-1">
-                      <span className="font-bold text-white">
+                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-emerald-200 border-b border-emerald-800/80 pb-1">
+                      <span className="font-bold text-white truncate">
                         {activeGame
                           ? activeGame.contractString
                           : t('analysetafel.bordHash', { board: boardNumber })}
                       </span>
-                      <span>
+                      <span className="shrink-0">
                         {t('analysetafel.geverKort', {
                           gever: formatWindrichting(
                             activeGame ? activeGame.gever : boardInfo.dealer,
@@ -1657,16 +1657,16 @@ export function BoardTable({
                       </span>
                     </div>
 
-                    {/* Altijd 4 ruimtelijke slots (N boven, W links, O/E rechts, Z/S onder) */}
+                    {/* Altijd 4 ruimtelijke slots (N boven, W links, O/E rechts, Z/S onder) met exacte kaartsleuven */}
                     <div className="grid grid-cols-3 gap-1 items-center justify-items-center my-auto py-0.5">
                       <div />
                       {/* Noord */}
                       <div
                         data-testid="slag-arena-slot-north"
-                        className="flex flex-col items-center justify-center min-h-[54px]"
+                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
                       >
                         <span
-                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
+                          className={`text-[10px] font-mono font-bold leading-tight px-1.5 rounded mb-0.5 ${
                             !activeGame && isNsKwetsbaar
                               ? 'bg-red-600 text-white'
                               : 'text-emerald-200'
@@ -1674,21 +1674,23 @@ export function BoardTable({
                         >
                           {formatWindrichting('north', taal)}
                         </span>
-                        {trickCardForSeat('north') ? (
-                          <CardComponent kaart={trickCardForSeat('north')!.kaart} size="sm" />
-                        ) : (
-                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                        )}
+                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                          {trickCardForSeat('north') ? (
+                            <CardComponent kaart={trickCardForSeat('north')!.kaart} size="sm" />
+                          ) : (
+                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                          )}
+                        </div>
                       </div>
                       <div />
 
                       {/* West */}
                       <div
                         data-testid="slag-arena-slot-west"
-                        className="flex flex-col items-center justify-center min-h-[54px]"
+                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
                       >
                         <span
-                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
+                          className={`text-[10px] font-mono font-bold leading-tight px-1.5 rounded mb-0.5 ${
                             !activeGame && isOwKwetsbaar
                               ? 'bg-red-600 text-white'
                               : 'text-emerald-200'
@@ -1696,25 +1698,27 @@ export function BoardTable({
                         >
                           {formatWindrichting('west', taal)}
                         </span>
-                        {trickCardForSeat('west') ? (
-                          <CardComponent kaart={trickCardForSeat('west')!.kaart} size="sm" />
-                        ) : (
-                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                        )}
+                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                          {trickCardForSeat('west') ? (
+                            <CardComponent kaart={trickCardForSeat('west')!.kaart} size="sm" />
+                          ) : (
+                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                          )}
+                        </div>
                       </div>
 
                       {/* Midden Kompas-badge */}
-                      <div className="w-8 h-8 rounded-full bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-[10px] font-mono font-bold text-emerald-200">
+                      <div className="w-8 h-8 rounded-full bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-[10px] font-mono font-bold tabular-nums text-emerald-200 shrink-0">
                         {activeGame ? `${currentTrickCards.length}/4` : `#${boardNumber}`}
                       </div>
 
                       {/* Oost */}
                       <div
                         data-testid="slag-arena-slot-east"
-                        className="flex flex-col items-center justify-center min-h-[54px]"
+                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
                       >
                         <span
-                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mb-0.5 ${
+                          className={`text-[10px] font-mono font-bold leading-tight px-1.5 rounded mb-0.5 ${
                             !activeGame && isOwKwetsbaar
                               ? 'bg-red-600 text-white'
                               : 'text-emerald-200'
@@ -1722,26 +1726,30 @@ export function BoardTable({
                         >
                           {formatWindrichting('east', taal)}
                         </span>
-                        {trickCardForSeat('east') ? (
-                          <CardComponent kaart={trickCardForSeat('east')!.kaart} size="sm" />
-                        ) : (
-                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                        )}
+                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                          {trickCardForSeat('east') ? (
+                            <CardComponent kaart={trickCardForSeat('east')!.kaart} size="sm" />
+                          ) : (
+                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                          )}
+                        </div>
                       </div>
 
                       <div />
                       {/* Zuid */}
                       <div
                         data-testid="slag-arena-slot-south"
-                        className="flex flex-col items-center justify-center min-h-[54px]"
+                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
                       >
-                        {trickCardForSeat('south') ? (
-                          <CardComponent kaart={trickCardForSeat('south')!.kaart} size="sm" />
-                        ) : (
-                          <div className="w-7 h-10 rounded border border-emerald-700/50 bg-emerald-950/30" />
-                        )}
+                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                          {trickCardForSeat('south') ? (
+                            <CardComponent kaart={trickCardForSeat('south')!.kaart} size="sm" />
+                          ) : (
+                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                          )}
+                        </div>
                         <span
-                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded mt-0.5 ${
+                          className={`text-[10px] font-mono font-bold leading-tight px-1.5 rounded mt-0.5 ${
                             !activeGame && isNsKwetsbaar
                               ? 'bg-red-600 text-white'
                               : 'text-emerald-200'
@@ -1753,7 +1761,7 @@ export function BoardTable({
                       <div />
                     </div>
 
-                    <div className="text-[10px] text-emerald-100/90 font-medium pt-1 border-t border-emerald-800/80 truncate">
+                    <div className="h-5 min-h-5 flex items-center justify-center text-[10px] text-emerald-100/90 font-medium pt-1 border-t border-emerald-800/80 truncate">
                       {activeGame
                         ? t('analysetafel.aanZet', {
                             speler: formatWindrichting(spelerAanZet, taal, {

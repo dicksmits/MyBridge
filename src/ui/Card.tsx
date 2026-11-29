@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { KLEUR_VERTALINGEN, Rang, type Kaart } from '../types/cards';
 import { KLEUR_SYMBOLEN, isRodeKleur } from './bridgeConstants';
 import { getStoredPreferences, type KaartSetOptie, type TaalOptie } from '../utils/playerPreferences';
@@ -56,6 +56,11 @@ export function Card({
   });
 
   const assetPath = getCardAssetPath(kaart, activeSet, assetLanguage);
+  const [afbeeldingFout, setAfbeeldingFout] = useState(false);
+
+  useEffect(() => {
+    setAfbeeldingFout(false);
+  }, [assetPath]);
 
   const sizeClasses = customDimensions
     ? customDimensions.widthPx >= 62
@@ -73,6 +78,18 @@ export function Card({
     (customDimensions && customDimensions.widthPx >= 60) || (!customDimensions && size === 'lg');
 
   const colorClass = isRood ? 'text-red-600' : 'text-slate-900';
+  const isInteractief = !disabled && Boolean(onClick);
+  const randClass = afbeeldingFout
+    ? selected
+      ? 'bg-white border-amber-500 ring-2 ring-amber-400 shadow-xs -translate-y-1'
+      : isInteractief
+        ? 'bg-white border-slate-300 shadow-xs hover:ring-2 hover:ring-emerald-500'
+        : 'bg-white border-slate-300 shadow-xs'
+    : selected
+      ? 'bg-transparent border-transparent ring-2 ring-amber-400 -translate-y-1'
+      : isInteractief
+        ? 'bg-transparent border-transparent hover:ring-2 hover:ring-emerald-500'
+        : 'bg-transparent border-transparent';
 
   return (
     <button
@@ -85,11 +102,7 @@ export function Card({
           ? { width: `${customDimensions.widthPx}px`, height: `${customDimensions.heightPx}px` }
           : undefined
       }
-      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between bg-white border font-bold transition-all select-none shadow-xs overflow-hidden shrink-0 ${sizeClasses} ${colorClass} ${
-        selected
-          ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-1'
-          : 'border-slate-300 hover:border-slate-400'
-      } ${
+      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between border font-bold transition-all select-none overflow-hidden shrink-0 ${sizeClasses} ${colorClass} ${randClass} ${
         dimmed ? 'opacity-40' : 'opacity-100'
       } ${
         disabled
@@ -103,24 +116,25 @@ export function Card({
         src={assetPath}
         alt=""
         aria-hidden="true"
-        className="w-full h-full object-fill bg-white pointer-events-none absolute inset-0 z-10 rounded"
+        className="w-full h-full object-fill bg-transparent pointer-events-none absolute inset-0 z-10 rounded-[inherit]"
         onError={(e) => {
           // Soft fallback to CSS text layout if SVG image fails
           e.currentTarget.style.display = 'none';
+          setAfbeeldingFout(true);
         }}
       />
 
-      {/* CSS Text Fallback (visible behind SVG or if SVG fails to load) */}
-      <div className="w-full flex items-center justify-between leading-none p-1">
+      {/* CSS Text Fallback (verborgen tot onError zodat geen wit vlak of tekst buiten afgeronde SVG-hoeken zichtbaar is) */}
+      <div className={`w-full flex items-center justify-between leading-none p-1 ${afbeeldingFout ? 'opacity-100' : 'opacity-0'}`}>
         <span className="font-mono tracking-tighter">{rangLetter}</span>
         <span className={`${isGroteKaart ? 'text-xs' : 'text-[10px]'} leading-none`} aria-hidden="true">
           {symbool}
         </span>
       </div>
-      <div className={`text-center ${isGroteKaart ? 'text-xl' : 'text-lg'} leading-none my-auto`} aria-hidden="true">
+      <div className={`text-center ${isGroteKaart ? 'text-xl' : 'text-lg'} leading-none my-auto ${afbeeldingFout ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">
         {symbool}
       </div>
-      <div className="w-full flex items-center justify-between leading-none rotate-180 p-1">
+      <div className={`w-full flex items-center justify-between leading-none rotate-180 p-1 ${afbeeldingFout ? 'opacity-100' : 'opacity-0'}`}>
         <span className="font-mono tracking-tighter">{rangLetter}</span>
         <span className={`${isGroteKaart ? 'text-xs' : 'text-[10px]'} leading-none`} aria-hidden="true">
           {symbool}

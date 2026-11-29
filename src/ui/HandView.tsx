@@ -59,6 +59,7 @@ export function HandView({
   const [storedPrefs, setStoredPrefs] = useState(() =>
     userPreferencesStore.haalVoorkeurenOp()
   );
+  const [mislukteAssets, setMislukteAssets] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setStoredPrefs(userPreferencesStore.haalVoorkeurenOp());
@@ -162,6 +163,19 @@ export function HandView({
     const kaartMaatClass = isCompact
       ? 'w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px]'
       : 'w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px]';
+    const isAfbeeldingFout = Boolean(mislukteAssets[assetPath]);
+    const isInteractief = Boolean(onKaartKlik || onKaartHover);
+    const randClass = isAfbeeldingFout
+      ? isSelected
+        ? 'bg-white border-amber-500 ring-2 ring-amber-400 -translate-y-0.5 shadow-md z-20'
+        : isHovered
+          ? 'bg-white border-emerald-500 ring-2 ring-emerald-500 -translate-y-0.5 shadow-sm z-20'
+          : 'bg-white border-slate-300 shadow-2xs'
+      : isSelected
+        ? 'bg-transparent border-transparent ring-2 ring-amber-400 -translate-y-0.5 shadow-md z-20'
+        : isHovered
+          ? 'bg-transparent border-transparent ring-2 ring-emerald-500 -translate-y-0.5 shadow-sm z-20'
+          : 'bg-transparent border-transparent';
 
     return (
       <button
@@ -172,24 +186,22 @@ export function HandView({
         onMouseLeave={() => onKaartHover?.(null)}
         disabled={!onKaartKlik && !onKaartHover}
         data-testid={`kaart-knop-${k.kleur}-${k.rang}`}
-        className={`relative ${kaartMaatClass} shrink-0 rounded-md border bg-white overflow-hidden select-none transition-transform hover:z-30 ${
-          isSelected
-            ? 'border-amber-500 ring-2 ring-amber-400 -translate-y-0.5 shadow-md z-20'
-            : isHovered
-              ? 'border-emerald-500 ring-2 ring-emerald-400 -translate-y-0.5 shadow-sm z-20'
-              : 'border-slate-300 shadow-2xs'
-        } ${isNietLegaal ? 'opacity-45' : ''} ${
-          onKaartKlik || onKaartHover
-            ? 'cursor-pointer hover:-translate-y-0.5 hover:border-emerald-500'
+        className={`relative ${kaartMaatClass} shrink-0 rounded-md border overflow-hidden select-none transition-transform hover:z-30 ${randClass} ${
+          isNietLegaal ? 'opacity-45' : ''
+        } ${
+          isInteractief
+            ? 'cursor-pointer hover:-translate-y-0.5 hover:ring-2 hover:ring-emerald-500'
             : 'cursor-default'
         }`}
         title={knopTitel}
       >
-        {/* Fallback-tekst achter de SVG */}
+        {/* Fallback-tekst achter de SVG (verborgen tot onError) */}
         <span
           className={`absolute top-0.5 ${
             isCompact ? 'left-0.5 text-[9px]' : 'left-1 text-[10px]'
-          } z-0 flex flex-col items-center leading-none font-bold ${suitColorClass}`}
+          } z-0 flex flex-col items-center leading-none font-bold ${suitColorClass} ${
+            isAfbeeldingFout ? 'opacity-100' : 'opacity-0'
+          }`}
         >
           <span>{gelokaliseerdeRangLetter}</span>
           <span>{symbool}</span>
@@ -199,9 +211,10 @@ export function HandView({
           src={assetPath}
           alt=""
           aria-hidden="true"
-          className="w-full h-full object-fill bg-white pointer-events-none block relative z-10"
+          className="w-full h-full object-fill bg-transparent pointer-events-none block relative z-10"
           onError={(e) => {
             e.currentTarget.style.display = 'none';
+            setMislukteAssets((prev) => (prev[assetPath] ? prev : { ...prev, [assetPath]: true }));
           }}
         />
 
@@ -253,9 +266,9 @@ export function HandView({
     >
       <div>
         {/* Compacte, botsingsvrije header met windrichting, rol en HCP */}
-        <div className="flex flex-wrap items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 gap-x-2 gap-y-0.5">
+        <div className="flex flex-wrap md:flex-nowrap items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 gap-x-2 gap-y-0.5 min-h-[26px]">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm tracking-tight">
+            <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm tracking-tight whitespace-nowrap">
               {windrichting === 'Zuid'
                 ? `${gelokaliseerdeWindrichting} (${getWeergaveSpelerNaam(storedPrefs, activeTaal)})`
                 : gelokaliseerdeWindrichting}
@@ -289,10 +302,14 @@ export function HandView({
         </div>
 
         {opEenRij ? (
-          /* Kaarten op 1 rij naast elkaar met gelijkmatige waaier-overlap binnen max-w-2xl */
+          /* Kaarten op 1 rij naast elkaar met gelijkmatige waaier-overlap binnen max-w-2xl en vaste kaarthoogte (Zero Layout Shift) */
           <div
             data-testid={`handview-een-rij-${windrichting.toLowerCase()}`}
-            className="flex items-center justify-center flex-nowrap -space-x-3 sm:-space-x-2 lg:-space-x-1.5 py-0.5 min-h-[54px] sm:min-h-[64px] max-w-2xl mx-auto overflow-hidden"
+            className={`flex items-center justify-center flex-nowrap -space-x-3 sm:-space-x-2 lg:-space-x-1.5 py-0.5 ${
+              isCompact
+                ? 'h-[50px] sm:h-[56px] lg:h-[62px]'
+                : 'h-[56px] sm:h-[68px] md:h-[72px]'
+            } max-w-2xl mx-auto overflow-hidden`}
           >
             {alleKaartenGesorteerd.length === 0 ? (
               <span className="text-slate-400 font-mono text-xs">-</span>
@@ -303,7 +320,7 @@ export function HandView({
             )}
           </div>
         ) : (
-          /* Kaartenweergave in 4 rijen met compacte rijhoogte en dynamische waaier-overlap zodat lange kleuren nooit afbreken */
+          /* Kaartenweergave in 4 rijen met vaste rijhoogte gelijk aan de kaarthoogte ook bij 0 kaarten (Zero Layout Shift) */
           <div
             data-testid={`handview-vier-rijen-${windrichting.toLowerCase()}`}
             className="space-y-1 text-sm"
@@ -317,11 +334,17 @@ export function HandView({
                 KLEUR_NAMEN[kleur];
               const isWaaier = kaarten.length > 4;
               const overlapClass = bepaalKleurRijOverlapClass(kaarten.length);
+              const kleurRijHoogteClass = isCompact
+                ? 'h-[46px] sm:h-[52px] lg:h-[58px]'
+                : 'h-[52px] sm:h-16 md:h-[68px]';
+              const buitenRijMinHoogteClass = isCompact
+                ? 'min-h-[46px] sm:min-h-[54px] lg:min-h-[62px]'
+                : 'min-h-[56px] sm:min-h-[68px] md:min-h-[72px]';
 
               return (
                 <div
                   key={kleur}
-                  className="flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 rounded min-h-[46px] sm:min-h-[54px] overflow-hidden"
+                  className={`flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 rounded ${buitenRijMinHoogteClass} overflow-hidden`}
                 >
                   <span
                     className={`w-4 shrink-0 text-center font-bold text-sm leading-none select-none ${suitColorClass}`}
@@ -333,7 +356,7 @@ export function HandView({
                   <div
                     data-testid={`kleur-rij-${kleur}`}
                     data-waaier={isWaaier ? 'true' : undefined}
-                    className={`flex items-center flex-nowrap ${overlapClass}`}
+                    className={`flex items-center flex-nowrap ${kleurRijHoogteClass} ${overlapClass}`}
                   >
                     {kaarten.length === 0 ? (
                       <span className="text-slate-400 font-mono text-xs">-</span>
