@@ -237,7 +237,8 @@ describe('Sessie 116 — Analyse Startpositie (zetIndex = 0) & Sluitende Replay/
       expect(html).toContain('Aan zet:');
       expect(html).toContain('Begin');
       expect(html).toContain('Einde');
-      expect(html).toContain('(13 kaarten)');
+      expect(html).not.toContain('(13 kaarten)');
+      expect(html).toContain('data-suit-group="schoppen"');
 
       // Springen naar einde en terug naar begin blijft werken
       gaNaarEinde();

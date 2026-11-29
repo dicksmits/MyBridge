@@ -17,9 +17,13 @@ import type { Hand, Deal } from '../../types/cards';
 
 export interface BiddingBoxProps {
   huidigeBiedingHistorie: readonly Bid[];
-  aanDeBeurt: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  aanDeBeurt: 'Noord' | 'Oost' | 'Zuid' | 'West' | string;
   onDoeBod: (bod: Bid) => void;
-  gever?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  gever?: 'Noord' | 'Oost' | 'Zuid' | 'West' | string;
+  boardNumber?: number;
+  vulnerability?: 'None' | 'NS' | 'EW' | 'All';
+  onResetSpelNummer?: () => void;
+  spelerLijnBadge?: string;
   isVergrendeld?: boolean;
   handen?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', Hand>>;
   deal?: Deal;
@@ -52,6 +56,16 @@ const WINDRICHTINGEN_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
   'West',
 ];
 
+function normaliseerWindNl(
+  speler: string | undefined
+): 'Noord' | 'Oost' | 'Zuid' | 'West' {
+  const s = (speler ?? 'Noord').trim().toLowerCase();
+  if (s === 'oost' || s === 'east' || s === 'est' || s === 'e' || s === 'o') return 'Oost';
+  if (s === 'zuid' || s === 'south' || s === 'sud' || s === 's' || s === 'z') return 'Zuid';
+  if (s === 'west' || s === 'ouest' || s === 'w') return 'West';
+  return 'Noord';
+}
+
 function spelerNlNaarEn(
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West'
 ): 'north' | 'east' | 'south' | 'west' {
@@ -72,6 +86,10 @@ export function BiddingBox({
   aanDeBeurt,
   onDoeBod,
   gever = 'Noord',
+  boardNumber,
+  vulnerability,
+  onResetSpelNummer,
+  spelerLijnBadge,
   isVergrendeld = false,
   handen,
   deal,
@@ -89,12 +107,11 @@ export function BiddingBox({
   initialSelectedOpponentBidIndex = null,
 }: BiddingBoxProps): ReactElement {
   const { t, taal } = useTranslation();
+  const normGever = normaliseerWindNl(gever);
+  const normAanDeBeurt = normaliseerWindNl(aanDeBeurt);
   const isLandscapeFloating = isFloatingLaken && (isLandscapeLayout ?? isCompactLandscape);
   const [weergaveModus, setWeergaveModus] = useState<'standaard' | 'compact'>(
     initialWeergave ?? (isCompactLandscape || isFloatingLaken ? 'compact' : 'standaard')
-  );
-  const [heeftHandmatigGekozen, setHeeftHandmatigGekozen] = useState<boolean>(
-    initialWeergave !== undefined
   );
   const [geselecteerdNiveau, setGeselecteerdNiveau] = useState<number | null>(null);
   const [geselecteerdTegenstanderBodIdx, setGeselecteerdTegenstanderBodIdx] = useState<number | null>(
@@ -102,26 +119,28 @@ export function BiddingBox({
   );
 
   useEffect(() => {
-    if (!heeftHandmatigGekozen) {
-      if (isCompactLandscape || isFloatingLaken) {
-        setWeergaveModus('compact');
-        return;
-      }
-      if (typeof window !== 'undefined') {
-        const updateModus = () => {
-          if (
-            window.innerWidth < 900 ||
-            window.innerHeight <= 820
-          ) {
-            setWeergaveModus('compact');
-          }
-        };
-        updateModus();
-        window.addEventListener('resize', updateModus);
-        return () => window.removeEventListener('resize', updateModus);
-      }
+    if (initialWeergave !== undefined) {
+      setWeergaveModus(initialWeergave);
+      return;
     }
-  }, [heeftHandmatigGekozen, isCompactLandscape, isFloatingLaken]);
+    if (isCompactLandscape || isFloatingLaken) {
+      setWeergaveModus('compact');
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      const updateModus = () => {
+        if (window.innerWidth < 1280 || window.innerHeight <= 540) {
+          setWeergaveModus('compact');
+        } else {
+          setWeergaveModus('standaard');
+        }
+      };
+      updateModus();
+      window.addEventListener('resize', updateModus);
+      return () => window.removeEventListener('resize', updateModus);
+    }
+    setWeergaveModus('standaard');
+  }, [initialWeergave, isCompactLandscape, isFloatingLaken]);
 
   const denominaties = useMemo(
     () => [
@@ -175,11 +194,11 @@ export function BiddingBox({
   const rdblBod: Bid = { type: BodType.Redouble };
 
   const spelerEn =
-    aanDeBeurt === 'Oost'
+    normAanDeBeurt === 'Oost'
       ? 'east'
-      : aanDeBeurt === 'West'
+      : normAanDeBeurt === 'West'
       ? 'west'
-      : aanDeBeurt === 'Zuid'
+      : normAanDeBeurt === 'Zuid'
       ? 'south'
       : 'north';
   const isPasLegaal = !isVergrendeld && checkBiedLegaliteit(pasBod, context) === 'legaal';
@@ -224,7 +243,7 @@ export function BiddingBox({
       return null;
     }
     const bod = huidigeBiedingHistorie[geselecteerdTegenstanderBodIdx];
-    const startIdx = WINDRICHTINGEN_NL.indexOf(gever);
+    const startIdx = WINDRICHTINGEN_NL.indexOf(normGever);
     const spelerNl = WINDRICHTINGEN_NL[(startIdx + geselecteerdTegenstanderBodIdx) % 4];
     const mensNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
     const isMensNz = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensNorm);
@@ -277,7 +296,7 @@ export function BiddingBox({
   }, [
     geselecteerdTegenstanderBodIdx,
     huidigeBiedingHistorie,
-    gever,
+    normGever,
     mensPositie,
     taal,
     tegenstandersSysteemNaam,
@@ -308,34 +327,37 @@ export function BiddingBox({
       data-floating-landscape={isLandscapeFloating ? 'true' : undefined}
       className={
         isLandscapeFloating
-          ? 'grid grid-cols-1 sm:grid-cols-[minmax(190px,0.9fr)_minmax(0,1.15fr)] gap-2.5 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-2.5 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-2xl mx-auto'
+          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-3xl mx-auto'
           : isFloatingLaken
-            ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-md mx-auto'
+            ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-lg mx-auto'
             : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs'
       }
     >
       {/* In zwevende laken-modus: compacte 4-koloms veilinghistorie BOVEN (portrait) of NAAST (landscape) de biedknoppen */}
       {isFloatingLaken && (
         <div className="space-y-1.5 min-w-0">
-          <div className={isLandscapeFloating ? 'max-h-[128px] overflow-y-auto' : undefined}>
-            <BiddingHistory
-              biedingen={huidigeBiedingHistorie}
-              gever={gever}
-              aanDeBeurt={aanDeBeurt}
-              isCompact={true}
-              handen={handen}
-              deal={deal}
-              inlineSelectionMode={true}
-              selectedBidIndex={geselecteerdTegenstanderBodIdx}
-              onSelectBod={handleSelectBodMetPopover}
-              onInspectBod={onInspectBod}
-              mensPositie={mensPositie}
-              isSpelVoltooid={isSpelVoltooid}
-              isAnalyseTafel={isAnalyseTafel}
-              tegenstandersSysteemNaam={tegenstandersSysteemNaam}
-              eigenSysteemNaam={eigenSysteemNaam}
-            />
-          </div>
+          <BiddingHistory
+            biedingen={huidigeBiedingHistorie}
+            gever={normGever}
+            aanDeBeurt={normAanDeBeurt}
+            isCompact={true}
+            isCompactLandscape={isLandscapeFloating}
+            boardNumber={boardNumber}
+            vulnerability={vulnerability}
+            onResetSpelNummer={onResetSpelNummer}
+            spelerLijnBadge={spelerLijnBadge}
+            handen={handen}
+            deal={deal}
+            inlineSelectionMode={true}
+            selectedBidIndex={geselecteerdTegenstanderBodIdx}
+            onSelectBod={handleSelectBodMetPopover}
+            onInspectBod={onInspectBod}
+            mensPositie={mensPositie}
+            isSpelVoltooid={isSpelVoltooid}
+            isAnalyseTafel={isAnalyseTafel}
+            tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+            eigenSysteemNaam={eigenSysteemNaam}
+          />
 
           {actieveTegenstanderPopover && (
             <div
@@ -375,11 +397,11 @@ export function BiddingBox({
         </div>
       )}
 
-      {/* Biedbox Matrix (Standaard of 3-rijen Compact) */}
-      <div className={isFloatingLaken ? 'space-y-1.5' : 'lg:col-span-7 space-y-2.5'}>
-        <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-wrap">
+      {/* Biedbox Matrix (Standaard op Desktop of 3-rijen Compact op Tablet & Mobile) — 50/50 op Desktop */}
+      <div className={isFloatingLaken ? 'space-y-1.5' : 'lg:col-span-6 space-y-2.5'}>
+        <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-wrap min-h-[26px]">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {t('biddingBox.titel')}
             </span>
             <span className="text-xs text-slate-400">·</span>
@@ -395,60 +417,12 @@ export function BiddingBox({
               </span>
             )}
           </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <div
-              data-testid="bidding-box-mode-toggle"
-              className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700"
-            >
-              <button
-                type="button"
-                data-testid="bidding-mode-standaard"
-                aria-pressed={weergaveModus === 'standaard'}
-                onClick={() => {
-                  setHeeftHandmatigGekozen(true);
-                  setWeergaveModus('standaard');
-                }}
-                className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
-                  weergaveModus === 'standaard'
-                    ? 'bg-emerald-600 text-white shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {t('biddingBox.weergaveStandaard')}
-              </button>
-              <button
-                type="button"
-                data-testid="bidding-mode-compact"
-                aria-pressed={weergaveModus === 'compact'}
-                onClick={() => {
-                  setHeeftHandmatigGekozen(true);
-                  setWeergaveModus('compact');
-                }}
-                className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
-                  weergaveModus === 'compact'
-                    ? 'bg-emerald-600 text-white shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {t('biddingBox.weergaveCompact')}
-              </button>
-            </div>
-
-            <span
-              data-testid="actief-biedsysteem-badge"
-              className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
-              title={t('biddingBox.actiefSysteemTooltip', { id: actiefJsonSysteem.id })}
-            >
-              {t('biddingBox.systeemPrefix')} {actiefJsonSysteem.naam}
-            </span>
-          </div>
         </div>
 
         {weergaveModus === 'compact' ? (
           <div data-testid="bidding-box-compact-rows" className="space-y-1.5">
             {/* Rij 1: Niveau 1 t/m 7 */}
-            <div className="grid grid-cols-7 gap-1 font-mono">
+            <div className="grid grid-cols-7 gap-1 font-mono tabular-nums">
               {[1, 2, 3, 4, 5, 6, 7].map((niveau) => {
                 const isLegaal = niveauLegaliteit[niveau];
                 const isGeselecteerd = isLegaal && actiefCompactNiveau === niveau;
@@ -575,7 +549,7 @@ export function BiddingBox({
             </div>
 
             {/* Biedmatrix: 7 rijen (niveaus 1 t/m 7) over 5 kolommen (♣, ♦, ♥, ♠, SA/NT) */}
-            <div className="space-y-1 font-mono">
+            <div className="space-y-1 font-mono tabular-nums">
               {[1, 2, 3, 4, 5, 6, 7].map((niveau) => (
                 <div key={niveau} className="grid grid-cols-5 gap-1">
                   {denominaties.map((denom) => {
@@ -618,14 +592,18 @@ export function BiddingBox({
         )}
       </div>
 
-      {/* Rechter kolom (alleen buiten floating laken modus): Biedhistorie */}
+      {/* Rechter kolom (alleen buiten floating laken modus): 50/50 Veilinghistorie */}
       {!isFloatingLaken && (
-        <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
+        <div className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
           <BiddingHistory
             biedingen={huidigeBiedingHistorie}
-            gever={gever}
-            aanDeBeurt={aanDeBeurt}
-            isCompact={true}
+            gever={normGever}
+            aanDeBeurt={normAanDeBeurt}
+            isCompact={false}
+            boardNumber={boardNumber}
+            vulnerability={vulnerability}
+            onResetSpelNummer={onResetSpelNummer}
+            spelerLijnBadge={spelerLijnBadge}
             handen={handen}
             deal={deal}
             onSelectBod={onSelectBod}

@@ -18,7 +18,13 @@ Dit document bevat de vaste project- en ontwikkelafspraken voor alle sessies in 
   - **Sessiedocumentatie (B1/B8):** schrijf `docs/sessions/S###.md` en draai `npm run docs && npm run docs:check`.
   - **Poortwachters (B4):** `tsc --noEmit`, `npm test` en `npm run build` moeten foutloos slagen.
 
-## 3. Harde UI-architectuurregel — NOOIT verspringende schermen (Zero Layout Shift)
+## 3. Harde UI-architectuurregel & UI-Ontwerpstandaard (`docs/ui-standaard.md`)
+
+- Lees en volg bij elke UI-wijziging **`docs/ui-standaard.md`** (geldend voor Biedscherm, Speeltafel, Analysetafel en overige schermen op alle 5 viewports: Desktop, Tablet Portrait/Landscape, Mobile Portrait/Landscape):
+  - **Zero Layout Shift:** schermen mogen nooit verspringen.
+  - **Rustige, contextuele bovenbalk:** één enkele regel met alleen acties die bij de huidige spelfase horen.
+  - **Kaartweergave & handspacing:** `border-transparent` / `bg-transparent` bij actieve SVG-kaarten, groepering per kleur (♠, ♥, ♦, ♣) met extra ruimte tussen verschillende kleuren, en rustige windlabels (`Zuid` + subtiele `Aan zet` indicator zonder `13 kaarten` of `(STANDAARD)`).
+  - **Strikte scheiding Speler- vs. Trainer-profiel:** in het **Speler**-profiel worden nooit automatische trainertoelichtingen of spoilers getoond.
 
 Bij élke huidige en toekomstige UI-wijziging in MyBridge geldt de strikte eis dat schermen tijdens spelen, bieden, analyseren of navigeren **nooit** verspringen (geen Cumulative Layout Shift / reflow van omliggende containers):
 

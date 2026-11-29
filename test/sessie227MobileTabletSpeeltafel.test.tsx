@@ -205,16 +205,14 @@ describe('Sessie 227 — Mobiele & Tablet Speeltafel UI: 100dvh, Enkele Kaartwaa
         </I18nProvider>
       );
 
-      // Noord bovenaan, Zwevende Biedbox in het midden van het laken, Zuid-kaartwaaier onderaan
-      expect(html).toContain('data-testid="bidding-laken-noord-hand"');
+      // Conform Sessie 259 Deel B.2: geen gesloten Noord-hand tijdens bieden op Mobiel/Tablet; Zwevende Biedbox boven Zuid-kaartwaaier
+      expect(html).not.toContain('data-testid="bidding-laken-noord-hand"');
       expect(html).toContain('data-testid="floating-laken-bidding-box"');
       expect(html).toContain('data-testid="zuid-biedhand-vergroot"');
 
-      const posNoord = html.indexOf('data-testid="bidding-laken-noord-hand"');
       const posBiedbox = html.indexOf('data-testid="floating-laken-bidding-box"');
       const posZuid = html.indexOf('data-testid="zuid-biedhand-vergroot"');
-      expect(posNoord).toBeGreaterThan(-1);
-      expect(posBiedbox).toBeGreaterThan(posNoord);
+      expect(posBiedbox).toBeGreaterThan(-1);
       expect(posZuid).toBeGreaterThan(posBiedbox);
 
       // Tegenstander-bod popover in BiddingBox toont publieke systeemuitleg zonder tegenstanderkaarten

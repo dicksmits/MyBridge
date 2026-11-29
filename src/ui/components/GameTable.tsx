@@ -26,7 +26,8 @@ import { sorteerKaarten, KLEUR_SYMBOLEN } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { BiddingHistory } from './BiddingHistory';
-import { PlayTable, SpelKwetsbaarheidBadge, DichteKaart } from './PlayTable';
+import { PlayTable } from './PlayTable';
+import { groepeerKaartenPerKleur } from '../HandView';
 import { ScoreScreen } from './ScoreScreen';
 import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
@@ -104,7 +105,6 @@ import {
 } from '../../utils/handHistory';
 import { berekenTeamsImpVoorBord } from '../../engine/tournament/teamsImpTournament';
 import {
-  bepaalTafelPosities,
   formatSpelerLijnTekst,
   formatSpelerPaarTekst,
 } from '../../engine/tournament/multiplexClubRotation';
@@ -631,8 +631,7 @@ export function GameTable({
     });
   };
 
-  const isTrainerModus =
-    preferences.inspectieModus === 'trainer' || preferences.analyseModus === 'trainer';
+  const isTrainerModus = preferences.inspectieModus === 'trainer';
 
   const korteTrainerSamenvatting = useMemo<string | null>(() => {
     if (!isTrainerModus) return null;
@@ -2317,7 +2316,15 @@ export function GameTable({
       return t('speeltafel.rondgepastBadge');
     }
     if (!effectiefFinalContract) {
-      return `#${boardNumber}`;
+      const kwetsTekst =
+        vulnerability === 'NS'
+          ? t('speeltafel.kwetsbaarheidNS')
+          : vulnerability === 'EW'
+            ? t('speeltafel.kwetsbaarheidEW')
+            : vulnerability === 'All'
+              ? t('speeltafel.kwetsbaarheidAll')
+              : t('speeltafel.kwetsbaarheidNone');
+      return `#${boardNumber} · ${kwetsTekst}`;
     }
     if (!responsiveLayout.isMobielOfTablet && veilingStatus.bevestigingContractTekst) {
       return veilingStatus.bevestigingContractTekst;
@@ -2342,6 +2349,7 @@ export function GameTable({
     veilingStatus.bevestigingContractTekst,
     responsiveLayout.isMobielOfTablet,
     boardNumber,
+    vulnerability,
     taal,
     t,
   ]);
@@ -2501,25 +2509,27 @@ export function GameTable({
             </button>
           )}
 
-          <button
-            type="button"
-            data-testid="toggle-laatste-slag-btn"
-            aria-expanded={isMobielLaatsteSlagOpen}
-            disabled={laatsteSlag.length === 0}
-            onClick={() => setIsMobielLaatsteSlagOpen((prev) => !prev)}
-            className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap ${
-              isMobielLaatsteSlagOpen
-                ? 'bg-emerald-600 text-white border-emerald-500 cursor-pointer'
-                : laatsteSlag.length > 0
-                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
-                  : 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
-            }`}
-            title={t('speeltafel.laatsteSlagTooltip')}
-            aria-label={t('speeltafel.laatsteSlagKnop')}
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span className="hidden md:inline">{t('speeltafel.laatsteSlagKnop')}</span>
-          </button>
+          {(isSpelVoltooid || veilingStatus.status.fase !== 'bidding') && (
+            <button
+              type="button"
+              data-testid="toggle-laatste-slag-btn"
+              aria-expanded={isMobielLaatsteSlagOpen}
+              disabled={laatsteSlag.length === 0}
+              onClick={() => setIsMobielLaatsteSlagOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap ${
+                isMobielLaatsteSlagOpen
+                  ? 'bg-emerald-600 text-white border-emerald-500 cursor-pointer'
+                  : laatsteSlag.length > 0
+                    ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
+                    : 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
+              }`}
+              title={t('speeltafel.laatsteSlagTooltip')}
+              aria-label={t('speeltafel.laatsteSlagKnop')}
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span className="hidden md:inline">{t('speeltafel.laatsteSlagKnop')}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -2737,27 +2747,6 @@ export function GameTable({
         {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
         {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
           <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 flex flex-col' : 'space-y-4'}>
-            {!responsiveLayout.isMobielOfTablet && (
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <SpelKwetsbaarheidBadge
-                    boardNumber={boardNumber}
-                    vulnerability={vulnerability}
-                    onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
-                    mensPositie={mensPositie}
-                  />
-                  {spelerLijnBadge && (
-                    <span
-                      data-testid="gametable-speler-lijn-badge"
-                      className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-xs font-bold shadow-2xs"
-                    >
-                      {spelerLijnBadge}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
             {actieveBiedHint && (
               <div
                 data-testid="learning-bidding-hint-card"
@@ -2839,97 +2828,31 @@ export function GameTable({
                   getoondeSlag.length === 0 &&
                   slagenStand.nz + slagenStand.ow === 0;
                 const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
-                const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
-                const kompasPosities = bepaalTafelPosities(mensPositie);
-                const kortLabel = (p: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
-                  formatWindrichting(SPELER_NL_TO_EN[p], taal);
                 const gesorteerdeBiedHand = sorteerHand(handen[mensPositie] ?? [], preferences);
-                const biedKaartBreedte = berekenIdealeKaartBreedte(
+                const kleurGroepen = groepeerKaartenPerKleur(gesorteerdeBiedHand);
+                const basisKaartBreedte = berekenIdealeKaartBreedte(
                   responsiveLayout.width,
                   responsiveLayout.isCompactLandscape,
                   responsiveLayout.height
                 );
+                const biedKaartBreedte = responsiveLayout.isCompactLandscape
+                  ? Math.min(36, basisKaartBreedte)
+                  : basisKaartBreedte;
                 const biedWaaier = berekenEnkeleRijKaartWaaier(
-                  Math.max(260, responsiveLayout.width - 28),
+                  Math.max(240, responsiveLayout.width - 36),
                   Math.max(1, gesorteerdeBiedHand.length),
                   biedKaartBreedte
                 );
-                const bovenHandKaarten = handen[kompasPosities.boven] ?? [];
+                const isZuidAanZet = !isWachtenOpStartSpelen && actieveSpeler === mensPositie;
                 return (
                   <div
                     data-testid="speeltafel-laken"
-                    className="relative flex-1 min-h-0 flex flex-col justify-between p-2 sm:p-2.5 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl overflow-hidden transition-all duration-200"
+                    className="relative flex-1 min-h-0 flex flex-col justify-between gap-1.5 p-2 sm:p-2.5 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl overflow-hidden transition-all duration-200"
                   >
-                    {/* Noord / Partner bovenaan het laken + Kwetsbaarheidsbadge + Kompas-overzicht */}
-                    <div
-                      data-testid="bidding-laken-noord-hand"
-                      data-fixed-seat-row="true"
-                      className="space-y-1 shrink-0"
-                    >
-                      <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                        <SpelKwetsbaarheidBadge
-                          boardNumber={boardNumber}
-                          vulnerability={vulnerability}
-                          onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
-                          mensPositie={mensPositie}
-                          spelerLijnBadge={spelerLijnBadge}
-                        />
-                        <div
-                          data-testid="bidding-table-kompas-preview"
-                          aria-label={t('speeltafel.kompasTafelOverzicht')}
-                          className="flex-1 flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#143820]/90 border border-[#388e53]/60 text-[11px] text-emerald-100 min-w-[200px]"
-                        >
-                          {(
-                            [
-                              { rol: 'boven', speler: kompasPosities.boven },
-                              { rol: 'links', speler: kompasPosities.links },
-                              { rol: 'rechts', speler: kompasPosities.rechts },
-                              { rol: 'onder', speler: kompasPosities.onder },
-                            ] as const
-                          ).map(({ rol, speler }) => {
-                            const isAanBeurt = actieveSpeler === speler;
-                            const isGeverSeat = gever === speler;
-                            return (
-                              <span
-                                key={rol}
-                                data-windrichting={speler}
-                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap ${
-                                  isAanBeurt
-                                    ? 'bg-emerald-400 text-slate-950 font-bold ring-1 ring-emerald-200'
-                                    : 'bg-[#1b4d29] text-emerald-100 border border-[#2d6a42]/60'
-                                }`}
-                              >
-                                <span>{kortLabel(speler)}</span>
-                                {isGeverSeat && (
-                                  <span className="text-[9px] uppercase opacity-80 font-mono">(D)</span>
-                                )}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {!responsiveLayout.isCompactLandscape && (
-                        <div
-                          data-single-row-fan="true"
-                          className="flex items-center justify-center flex-nowrap px-2 py-0.5"
-                        >
-                          {bovenHandKaarten.map((_, idx) => (
-                            <div
-                              key={`boven-dicht-${idx}`}
-                              style={idx > 0 ? { marginLeft: '-14px' } : undefined}
-                            >
-                              <DichteKaart size="sm" />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
                     {/* Zwevende Biedbox of Eindcontract-bevestiging + 4-koloms Veilinghistorie midden op het laken */}
                     <div
                       data-testid="floating-laken-bidding-box"
-                      className="relative z-10 flex-1 min-h-0 flex items-center justify-center py-0.5"
+                      className="relative z-10 flex-1 min-h-0 flex items-center justify-center py-0.5 overflow-hidden"
                     >
                       {isWachtenOpStartSpelen && veilingStatus.bevestigingContractTekst ? (
                         <div
@@ -2946,6 +2869,7 @@ export function GameTable({
                               gever={gever}
                               aanDeBeurt={actieveSpeler}
                               isCompact={true}
+                              isCompactLandscape={responsiveLayout.isCompactLandscape}
                               handen={handen}
                               deal={deal}
                               mensPositie={mensPositie}
@@ -2953,6 +2877,10 @@ export function GameTable({
                               isAnalyseTafel={false}
                               tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                               eigenSysteemNaam={actieveEigenSysteemNaam}
+                              boardNumber={boardNumber}
+                              vulnerability={vulnerability}
+                              onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+                              spelerLijnBadge={spelerLijnBadge}
                             />
                           </div>
                           <div className="flex flex-col items-center justify-center text-center gap-2 p-2.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
@@ -2990,58 +2918,71 @@ export function GameTable({
                           isAnalyseTafel={false}
                           tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                           eigenSysteemNaam={actieveEigenSysteemNaam}
-                          isCompactLandscape={true}
+                          isCompactLandscape={responsiveLayout.isCompactLandscape}
                           isFloatingLaken={true}
                           isLandscapeLayout={isLandscapeViewport}
+                          boardNumber={boardNumber}
+                          vulnerability={vulnerability}
+                          onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+                          spelerLijnBadge={spelerLijnBadge}
                         />
                       )}
                     </div>
 
-                    {/* Zuid (menselijke speler) onderaan het laken op 1 enkele horizontale rij */}
+                    {/* Zuid (menselijke speler) onderaan het laken op 1 enkele horizontale rij gegroepeerd per kleur */}
                     <div
                       data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
                       data-fixed-seat-row="true"
-                      className="space-y-1 shrink-0"
+                      className="space-y-0.5 shrink-0"
                     >
-                      <div className="flex items-center justify-between flex-nowrap gap-1 px-1 min-h-[18px]">
-                        <span className="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider truncate">
-                          {t('speeltafel.handVan', { speler: mensNaam })}
-                          {!isWachtenOpStartSpelen && (
-                            <>
-                              {' '}
-                              {actieveSpeler === mensPositie
-                                ? t('speeltafel.jouwBeurtBod')
-                                : t('speeltafel.wachtenOpBod', { speler: actieveNaam })}
-                            </>
-                          )}
-                        </span>
-                        <span className="text-[11px] text-emerald-200/80 font-mono tabular-nums shrink-0">
-                          {t('speeltafel.aantalKaarten', { aantal: gesorteerdeBiedHand.length })}
-                        </span>
+                      <div className="flex items-center justify-between flex-nowrap gap-1.5 px-1 min-h-[18px]">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-[11px] font-bold text-emerald-100 uppercase tracking-wider truncate">
+                            {mensNaam}
+                          </span>
+                          <span
+                            data-testid="hand-aan-zet-indicator"
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-400 text-slate-950 transition-opacity ${
+                              isZuidAanZet ? '' : 'invisible'
+                            }`}
+                          >
+                            {t('speeltafel.aanZetLabel')}
+                          </span>
+                        </div>
                       </div>
                       <div
                         data-single-row-fan="true"
-                        style={{ height: `${biedWaaier.cardHeightPx + 12}px` }}
-                        className="mybridge-hand-fan flex items-center justify-center flex-nowrap overflow-x-visible px-1.5 py-1"
+                        style={{
+                          height: `${biedWaaier.cardHeightPx + (responsiveLayout.isCompactLandscape ? 4 : 10)}px`,
+                        }}
+                        className="mybridge-hand-fan flex items-center justify-center flex-nowrap gap-1.5 sm:gap-2 overflow-x-visible px-1 py-0.5"
                       >
-                        {gesorteerdeBiedHand.map((k, idx) => (
+                        {kleurGroepen.map((groep) => (
                           <div
-                            key={`${k.kleur}-${k.rang}`}
-                            style={
-                              idx > 0
-                                ? { marginLeft: `${biedWaaier.overlapMarginLeftPx}px` }
-                                : undefined
-                            }
-                            className="inline-flex"
+                            key={groep.kleur}
+                            data-suit-group={groep.kleur}
+                            className="inline-flex items-center flex-nowrap"
                           >
-                            <CardComponent
-                              kaart={k}
-                              size="md"
-                              customDimensions={{
-                                widthPx: biedWaaier.cardWidthPx,
-                                heightPx: biedWaaier.cardHeightPx,
-                              }}
-                            />
+                            {groep.kaarten.map((k, idx) => (
+                              <div
+                                key={`${k.kleur}-${k.rang}`}
+                                style={
+                                  idx > 0
+                                    ? { marginLeft: `${Math.min(-8, biedWaaier.overlapMarginLeftPx)}px` }
+                                    : undefined
+                                }
+                                className="inline-flex"
+                              >
+                                <CardComponent
+                                  kaart={k}
+                                  size="md"
+                                  customDimensions={{
+                                    widthPx: biedWaaier.cardWidthPx,
+                                    heightPx: biedWaaier.cardHeightPx,
+                                  }}
+                                />
+                              </div>
+                            ))}
                           </div>
                         ))}
                       </div>
@@ -3051,13 +2992,13 @@ export function GameTable({
               })()
             ) : (
               <>
-                {/* Oorspronkelijke Desktop & Standaard Weergave: Eindcontract-bevestiging of BiddingBox */}
+                {/* Desktop Weergave: 50/50 Eindcontract-bevestiging of BiddingBox */}
                 {isWachtenOpStartSpelen && veilingStatus.bevestigingContractTekst ? (
                   <div
                     data-testid="bieding-eindcontract-bevestiging"
                     className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border-2 border-emerald-500/80 dark:border-emerald-600 shadow-md items-center"
                   >
-                    <div className="lg:col-span-7 flex flex-col items-center justify-center text-center gap-3 p-4 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+                    <div className="lg:col-span-6 flex flex-col items-center justify-center text-center gap-3 p-4 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
                       <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                         {t('speeltafel.eindcontractTitel')}
                       </span>
@@ -3080,12 +3021,12 @@ export function GameTable({
                         {t('speeltafel.bevestigStartSpelenHint')}
                       </span>
                     </div>
-                    <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
+                    <div className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
                       <BiddingHistory
                         biedingen={biedingen}
                         gever={gever}
                         aanDeBeurt={actieveSpeler}
-                        isCompact={true}
+                        isCompact={false}
                         handen={handen}
                         deal={deal}
                         mensPositie={mensPositie}
@@ -3093,6 +3034,10 @@ export function GameTable({
                         isAnalyseTafel={false}
                         tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                         eigenSysteemNaam={actieveEigenSysteemNaam}
+                        boardNumber={boardNumber}
+                        vulnerability={vulnerability}
+                        onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+                        spelerLijnBadge={spelerLijnBadge}
                       />
                     </div>
                   </div>
@@ -3111,57 +3056,72 @@ export function GameTable({
                     tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                     eigenSysteemNaam={actieveEigenSysteemNaam}
                     isCompactLandscape={responsiveLayout.isCompactLandscape}
+                    boardNumber={boardNumber}
+                    vulnerability={vulnerability}
+                    onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+                    spelerLijnBadge={spelerLijnBadge}
                   />
                 )}
 
-                {/* Kaarten van de menselijke speler tijdens de veiling (volledige breedte met originele lg-kaarten) */}
+                {/* Kaarten van de menselijke speler tijdens de veiling (gegroepeerd per kleur met rustig windlabel) */}
                 {(() => {
                   const isVergroteBiedHand =
                     veilingStatus.status.fase === 'bidding' &&
                     getoondeSlag.length === 0 &&
                     slagenStand.nz + slagenStand.ow === 0;
                   const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
-                  const actieveNaam = formatWindrichting(SPELER_NL_TO_EN[actieveSpeler], taal, { volledig: true });
+                  const gesorteerdeBiedHand = sorteerHand(handen[mensPositie] ?? [], preferences);
+                  const kleurGroepen = groepeerKaartenPerKleur(gesorteerdeBiedHand);
+                  const isZuidAanZet = !isWachtenOpStartSpelen && actieveSpeler === mensPositie;
                   return (
                     <div
                       data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
-                      className="p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-3 transition-all duration-200"
+                      className="p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-2.5 transition-all duration-200"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
-                          {t('speeltafel.handVan', { speler: mensNaam })}
-                          {!isWachtenOpStartSpelen && (
-                            <>
-                              {' '}
-                              {actieveSpeler === mensPositie
-                                ? t('speeltafel.jouwBeurtBod')
-                                : t('speeltafel.wachtenOpBod', { speler: actieveNaam })}
-                            </>
-                          )}
-                        </span>
-                        <span className="text-xs text-emerald-200/80 font-mono tabular-nums flex items-center gap-2">
-                          <span>{t('speeltafel.aantalKaarten', { aantal: handen[mensPositie]?.length ?? 0 })}</span>
-                          <span className="text-[10px] text-emerald-300/60 uppercase">
-                            ({preferences.sorteervolgorde})
+                      <div className="flex items-center justify-between min-h-[24px]">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-emerald-100 uppercase tracking-wider">
+                            {mensNaam}
                           </span>
-                        </span>
+                          <span
+                            data-testid="hand-aan-zet-indicator"
+                            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-400 text-slate-950 transition-opacity ${
+                              isZuidAanZet ? '' : 'invisible'
+                            }`}
+                          >
+                            {t('speeltafel.aanZetLabel')}
+                          </span>
+                        </div>
                       </div>
                       <div
-                        className={`flex items-center justify-center flex-wrap transition-all duration-200 ${
-                          isVergroteBiedHand ? 'gap-2 sm:gap-2.5 p-4' : 'gap-1.5 p-3'
+                        className={`flex items-center justify-center flex-wrap transition-all duration-200 min-h-[112px] ${
+                          isVergroteBiedHand ? 'gap-3 sm:gap-4 p-3' : 'gap-2.5 p-2.5'
                         }`}
                       >
-                        {sorteerHand(handen[mensPositie] ?? [], preferences).map((k) => (
-                          <CardComponent
-                            key={`${k.kleur}-${k.rang}`}
-                            kaart={k}
-                            size={isVergroteBiedHand ? 'lg' : 'md'}
-                            customDimensions={
-                              isVergroteBiedHand
-                                ? { widthPx: 72, heightPx: 102 }
-                                : { widthPx: 64, heightPx: 92 }
-                            }
-                          />
+                        {kleurGroepen.map((groep) => (
+                          <div
+                            key={groep.kleur}
+                            data-suit-group={groep.kleur}
+                            className="inline-flex items-center flex-nowrap"
+                          >
+                            {groep.kaarten.map((k, idx) => (
+                              <div
+                                key={`${k.kleur}-${k.rang}`}
+                                style={idx > 0 ? { marginLeft: '-14px' } : undefined}
+                                className="inline-flex"
+                              >
+                                <CardComponent
+                                  kaart={k}
+                                  size={isVergroteBiedHand ? 'lg' : 'md'}
+                                  customDimensions={
+                                    isVergroteBiedHand
+                                      ? { widthPx: 72, heightPx: 102 }
+                                      : { widthPx: 64, heightPx: 92 }
+                                  }
+                                />
+                              </div>
+                            ))}
+                          </div>
                         ))}
                       </div>
                     </div>

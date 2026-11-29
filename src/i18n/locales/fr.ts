@@ -445,6 +445,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     handevaluatieEnFit: 'Évaluation & Fit',
     handVan: 'Main de {speler}',
     jouwBeurtBod: '(À vous d\'enchérir)',
+    aanZetLabel: 'À vous',
     wachtenOpBod: '(En attente de l\'enchère de {speler})',
     aantalKaarten: '{aantal} cartes',
     claimGoedgekeurd: 'Demande acceptée',

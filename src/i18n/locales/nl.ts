@@ -439,6 +439,7 @@ export const nlVertalingen = {
     handevaluatieEnFit: 'Handevaluatie & Fit',
     handVan: 'Hand van {speler}',
     jouwBeurtBod: '(Jouw beurt voor bod)',
+    aanZetLabel: 'Aan zet',
     wachtenOpBod: '(Wachten op bod van {speler})',
     aantalKaarten: '{aantal} kaarten',
     claimGoedgekeurd: 'Claim Goedgekeurd',

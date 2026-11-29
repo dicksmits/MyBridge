@@ -1,0 +1,38 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.11.29"]
+[Board "8"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "nummer100"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:Q8.853.AQ653.KT4 T754.QT9.K8.J765 A32.64.942.AQ983 KJ96.AKJ72.JT7.2"]
+[Declarer "W"]
+[Contract "2H"]
+[Result "6"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=nummer100 (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "W"]
+1H 2D 2H Pass
+Pass Pass
+*
+[Play "N"]
+C4 C5 CQ C2
+C3 S6 CK C6
+DA D8 D2 D7
+CT C7 C8 H2
+HA H3 H9 H4
+HK H5 HT H6
+HJ H8 HQ S2
+S4 S3 SJ SQ
+D3 DK D4 DT
+S5 SA S9 S8
+CA DJ D6 CJ
+D9 SK DQ S7
+D5 ST C9 H7
+*
+{
+Fout: de biedmotor selecteert de regel "volgbod" i.p.v. steun partners kleur bij een fit. De prioriteiten zitten niet goed
+Verwacht: 2H
+}

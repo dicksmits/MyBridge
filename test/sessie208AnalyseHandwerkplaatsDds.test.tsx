@@ -311,7 +311,10 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       const handEn = renderToStaticMarkup(
         <HandView hand={deal.north} windrichting="Noord" rolLabel="Leider" opEenRij={true} />
       );
-      expect(handEn).toContain('(13 cards)');
+      expect(handEn).toContain('North');
+      expect(handEn).toContain('Declarer');
+      expect(handEn).toContain('Your turn');
+      expect(handEn).not.toContain('(13 cards)');
       expect(handEn).toContain('Unbalanced hand');
 
       const historyEn = renderToStaticMarkup(
@@ -339,7 +342,8 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       );
       expect(handFr).toContain('Nord');
       expect(handFr).toContain('Déclarant');
-      expect(handFr).toContain('(13 cartes)');
+      expect(handFr).toContain('À vous');
+      expect(handFr).not.toContain('(13 cartes)');
       expect(handFr).toContain('Main irrégulière');
 
       const historyFr = renderToStaticMarkup(

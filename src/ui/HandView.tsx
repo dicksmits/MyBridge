@@ -35,6 +35,31 @@ export interface HandViewProps {
   compact?: boolean;
 }
 
+export interface KleurKaartGroep {
+  kleur: Kleur;
+  kaarten: Kaart[];
+}
+
+/**
+ * Groepeert een reeds gesorteerde (of ongesorteerde) hand in niet-lege groepen per kleur
+ * met behoud van de volgorde waarin de kleuren in de hand voorkomen (of KLEUR_VOLGORDE).
+ */
+export function groepeerKaartenPerKleur(hand: readonly Kaart[]): KleurKaartGroep[] {
+  const groepen: KleurKaartGroep[] = [];
+  const map = new Map<Kleur, Kaart[]>();
+
+  for (const kaart of hand) {
+    let lijst = map.get(kaart.kleur);
+    if (!lijst) {
+      lijst = [];
+      map.set(kaart.kleur, lijst);
+      groepen.push({ kleur: kaart.kleur, kaarten: lijst });
+    }
+    lijst.push(kaart);
+  }
+  return groepen;
+}
+
 function normalizeRang(rang: Rang | string): Rang {
   return rang === 'T' ? Rang.Tien : (rang as Rang);
 }
@@ -105,6 +130,7 @@ export function HandView({
   const alleKaartenGesorteerd: Kaart[] = KLEUR_VOLGORDE.flatMap(
     (kleur) => kaartenPerKleur[kleur]
   );
+  const kleurGroepenOpRij = groepeerKaartenPerKleur(alleKaartenGesorteerd);
 
   const renderKaartKnop = (k: Kaart, isOverlappedRight = false) => {
     const normRang = normalizeRang(k.rang);
@@ -267,7 +293,7 @@ export function HandView({
       }`}
     >
       <div>
-        {/* Compacte, botsingsvrije header met windrichting, rol en HCP */}
+        {/* Rustige, botsingsvrije header met windrichting, subtiele Aan zet indicator, rol en HCP */}
         <div className="flex flex-wrap md:flex-nowrap items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 gap-x-2 gap-y-0.5 min-h-[26px]">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
             <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm tracking-tight whitespace-nowrap">
@@ -286,11 +312,19 @@ export function HandView({
                 {gelokaliseerdeRolLabel}
               </span>
             )}
-            {(!isCompact || hand.length !== 13) && (
-              <span className="text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
-                {t('handWerkplaats.handView.kaartenCount', { count: hand.length })}
+            {hand.length < 13 && (
+              <span className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                ({t('speeltafel.aantalKaarten', { aantal: hand.length })})
               </span>
             )}
+            <span
+              data-testid="hand-aan-zet-indicator"
+              className={`px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 whitespace-nowrap ${
+                actief ? '' : 'invisible'
+              }`}
+            >
+              {t('speeltafel.aanZetLabel')}
+            </span>
           </div>
           <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap shrink-0">
             <span>
@@ -304,21 +338,29 @@ export function HandView({
         </div>
 
         {opEenRij ? (
-          /* Kaarten op 1 rij naast elkaar met gelijkmatige waaier-overlap binnen max-w-2xl en vaste kaarthoogte (Zero Layout Shift) */
+          /* Kaarten op 1 rij gegroepeerd per kleur (♠, ♥, ♦, ♣): dichter op elkaar binnen dezelfde kleur, duidelijke ruimte tussen kleuren */
           <div
             data-testid={`handview-een-rij-${windrichting.toLowerCase()}`}
-            className={`flex items-center justify-center flex-nowrap -space-x-3 sm:-space-x-2 lg:-space-x-1.5 py-0.5 ${
+            className={`flex items-center justify-center flex-nowrap gap-1.5 sm:gap-2.5 py-0.5 ${
               isCompact
                 ? 'h-[50px] sm:h-[56px] lg:h-[62px]'
                 : 'h-[56px] sm:h-[68px] md:h-[72px]'
             } max-w-2xl mx-auto overflow-hidden`}
           >
-            {alleKaartenGesorteerd.length === 0 ? (
+            {kleurGroepenOpRij.length === 0 ? (
               <span className="text-slate-400 font-mono text-xs">-</span>
             ) : (
-              alleKaartenGesorteerd.map((k, idx) =>
-                renderKaartKnop(k, idx < alleKaartenGesorteerd.length - 1)
-              )
+              kleurGroepenOpRij.map((groep) => (
+                <div
+                  key={groep.kleur}
+                  data-suit-group={groep.kleur}
+                  className="inline-flex items-center flex-nowrap -space-x-3 sm:-space-x-2 lg:-space-x-1.5"
+                >
+                  {groep.kaarten.map((k, idx) =>
+                    renderKaartKnop(k, idx < groep.kaarten.length - 1)
+                  )}
+                </div>
+              ))
             )}
           </div>
         ) : (
@@ -346,6 +388,7 @@ export function HandView({
               return (
                 <div
                   key={kleur}
+                  data-suit-group={kleur}
                   className={`flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 rounded ${buitenRijMinHoogteClass} overflow-hidden`}
                 >
                   <span

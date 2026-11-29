@@ -276,5 +276,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 256 | Uniforme Kaartbestandsnamen voor alle Kaartsets (Alpha 0.256) | ui | 2 | – |
 | 257 | Kaartweergave in Card.tsx gelijkgetrokken aan HandView.tsx (Alpha 0.257) | ui | 2 | – |
 | 258 | Geen kaders rond speelkaarten, Zero Layout Shift & structurele UI-richtlijn (Alpha 0.258) | ui | 9 | – |
+| 259 | UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm (Desktop, Tablet & Mobile) (Alpha 0.259) | ui | 10 | – |
 <!-- END GENERATED SESSIONS -->
 

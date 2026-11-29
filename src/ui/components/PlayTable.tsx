@@ -24,6 +24,7 @@ import {
   berekenEnkeleRijKaartWaaier,
   berekenIdealeKaartBreedte,
 } from '../responsiveLayout';
+import { groepeerKaartenPerKleur } from '../HandView';
 
 export interface PlayTableProps {
   huidigeSlag: readonly { speler: string; kaart: Card }[];
@@ -1057,7 +1058,7 @@ export function PlayTable({
   const bovenWaaier = useMemo(
     () =>
       berekenEnkeleRijKaartWaaier(
-        Math.max(260, containerBreedtePx - 24),
+        Math.max(240, containerBreedtePx - 42),
         Math.max(1, bovenKaarten.length),
         idealeKaartBreedte
       ),
@@ -1066,7 +1067,7 @@ export function PlayTable({
   const onderWaaier = useMemo(
     () =>
       berekenEnkeleRijKaartWaaier(
-        Math.max(260, containerBreedtePx - 24),
+        Math.max(240, containerBreedtePx - 42),
         Math.max(1, gesorteerdeOnderHand.length),
         idealeKaartBreedte
       ),
@@ -1573,7 +1574,7 @@ export function PlayTable({
                     style={{
                       height: `${bovenKaartDims.heightPx + (isCompactLandscapeMode ? 6 : 12)}px`,
                     }}
-                    className={`flex items-center justify-center px-1.5 ${
+                    className={`flex items-center justify-center gap-1.5 sm:gap-2.5 lg:gap-3 px-1.5 ${
                       isCompactLandscapeMode ? 'py-0.5' : 'py-1'
                     } flex-nowrap overflow-x-visible`}
                   >
@@ -1582,53 +1583,60 @@ export function PlayTable({
                         {t('speeltafel.geenKaartenMeer')}
                       </div>
                     ) : (
-                      gefilterdeAlleHanden[boven].map((k, idx) => {
-                        const isActieveHand = aanDeBeurt === boven;
-                        const legaal = isMensAanZetVoorBoven && isKaartLegaalVoorSpeler(k, boven);
-                        const isDimmed = isActieveHand && !legaal;
-                        const isHinted =
-                          isActieveHand &&
-                          hintedKaart !== null &&
-                          hintedKaart.kleur === k.kleur &&
-                          hintedKaart.rang === k.rang;
-                        const isGeselecteerd =
-                          selectedKaart !== null &&
-                          selectedKaart.kleur === k.kleur &&
-                          selectedKaart.rang === k.rang;
-                        return (
-                          <div
-                            key={`${k.kleur}-${k.rang}`}
-                            data-testid={isHinted ? 'learning-hinted-card' : undefined}
-                            data-selected-lift={isGeselecteerd ? 'true' : undefined}
-                            style={{
-                              ...(idx > 0 && bovenWaaier.overlapMarginLeftPx < 0
-                                ? { marginLeft: `${bovenWaaier.overlapMarginLeftPx}px` }
-                                : idx > 0
-                                ? { marginLeft: `${Math.min(4, Math.max(0, bovenWaaier.overlapMarginLeftPx))}px` }
-                                : {}),
-                              ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
-                            }}
-                            className={`relative inline-flex flex-col items-center transition-transform ${
-                              isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
-                            }`}
-                          >
-                            {isHinted && (
-                              <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
-                                {t('speeltafel.hintLabel')}
-                              </span>
-                            )}
-                            <CardComponent
-                              kaart={k}
-                              size="md"
-                              customDimensions={bovenKaartDims}
-                              selected={isHinted || isGeselecteerd}
-                              disabled={!legaal}
-                              dimmed={isDimmed}
-                              onClick={isMensAanZetVoorBoven && legaal ? () => handleKaartKlik(k, boven) : undefined}
-                            />
-                          </div>
-                        );
-                      })
+                      groepeerKaartenPerKleur(gefilterdeAlleHanden[boven]).map((groep) => (
+                        <div
+                          key={`boven-groep-${groep.kleur}`}
+                          data-suit-group={groep.kleur}
+                          className="inline-flex items-center flex-nowrap"
+                        >
+                          {groep.kaarten.map((k, idx) => {
+                            const isActieveHand = aanDeBeurt === boven;
+                            const legaal = isMensAanZetVoorBoven && isKaartLegaalVoorSpeler(k, boven);
+                            const isDimmed = isActieveHand && !legaal;
+                            const isHinted =
+                              isActieveHand &&
+                              hintedKaart !== null &&
+                              hintedKaart.kleur === k.kleur &&
+                              hintedKaart.rang === k.rang;
+                            const isGeselecteerd =
+                              selectedKaart !== null &&
+                              selectedKaart.kleur === k.kleur &&
+                              selectedKaart.rang === k.rang;
+                            const intraSuitMarginPx = isMobielOfTablet
+                              ? Math.min(-6, bovenWaaier.overlapMarginLeftPx)
+                              : -14;
+                            return (
+                              <div
+                                key={`${k.kleur}-${k.rang}`}
+                                data-testid={isHinted ? 'learning-hinted-card' : undefined}
+                                data-selected-lift={isGeselecteerd ? 'true' : undefined}
+                                style={{
+                                  ...(idx > 0 ? { marginLeft: `${intraSuitMarginPx}px` } : {}),
+                                  ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
+                                }}
+                                className={`relative inline-flex flex-col items-center transition-transform ${
+                                  isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
+                                }`}
+                              >
+                                {isHinted && (
+                                  <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                                    {t('speeltafel.hintLabel')}
+                                  </span>
+                                )}
+                                <CardComponent
+                                  kaart={k}
+                                  size="md"
+                                  customDimensions={bovenKaartDims}
+                                  selected={isHinted || isGeselecteerd}
+                                  disabled={!legaal}
+                                  dimmed={isDimmed}
+                                  onClick={isMensAanZetVoorBoven && legaal ? () => handleKaartKlik(k, boven) : undefined}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))
                     )}
                   </div>
                 ) : (
@@ -2170,7 +2178,7 @@ export function PlayTable({
                 style={{
                   height: `${onderKaartDims.heightPx + (isCompactLandscapeMode ? 8 : 14)}px`,
                 }}
-                className={`mybridge-hand-fan flex items-center justify-center px-1.5 ${
+                className={`mybridge-hand-fan flex items-center justify-center gap-1.5 sm:gap-2.5 lg:gap-3 px-1.5 ${
                   isCompactLandscapeMode ? 'py-0.5' : 'py-1'
                 } flex-nowrap overflow-x-visible`}
               >
@@ -2179,53 +2187,60 @@ export function PlayTable({
                     {t('speeltafel.geenKaartenMeer')}
                   </div>
                 ) : (
-                  gesorteerdeOnderHand.map((k, idx) => {
-                    const isActieveHand = aanDeBeurt === onder;
-                    const legaal = isMensAanZetVoorOnder && isKaartLegaalVoorSpeler(k, onder);
-                    const isDimmed = isActieveHand && !legaal;
-                    const isHinted =
-                      isActieveHand &&
-                      hintedKaart !== null &&
-                      hintedKaart.kleur === k.kleur &&
-                      hintedKaart.rang === k.rang;
-                    const isGeselecteerd =
-                      selectedKaart !== null &&
-                      selectedKaart.kleur === k.kleur &&
-                      selectedKaart.rang === k.rang;
-                    return (
-                      <div
-                        key={`${k.kleur}-${k.rang}`}
-                        data-testid={isHinted ? 'learning-hinted-card' : undefined}
-                        data-selected-lift={isGeselecteerd ? 'true' : undefined}
-                        style={{
-                          ...(idx > 0 && onderWaaier.overlapMarginLeftPx < 0
-                            ? { marginLeft: `${onderWaaier.overlapMarginLeftPx}px` }
-                            : idx > 0
-                            ? { marginLeft: `${Math.min(4, Math.max(0, onderWaaier.overlapMarginLeftPx))}px` }
-                            : {}),
-                          ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
-                        }}
-                        className={`relative inline-flex flex-col items-center transition-transform ${
-                          isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
-                        }`}
-                      >
-                        {isHinted && (
-                          <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
-                            {t('speeltafel.hintLabel')}
-                          </span>
-                        )}
-                        <CardComponent
-                          kaart={k}
-                          size="md"
-                          customDimensions={onderKaartDims}
-                          selected={isHinted || isGeselecteerd}
-                          disabled={!legaal}
-                          dimmed={isDimmed}
-                          onClick={isMensAanZetVoorOnder && legaal ? () => handleKaartKlik(k, onder) : undefined}
-                        />
-                      </div>
-                    );
-                  })
+                  groepeerKaartenPerKleur(gesorteerdeOnderHand).map((groep) => (
+                    <div
+                      key={`onder-groep-${groep.kleur}`}
+                      data-suit-group={groep.kleur}
+                      className="inline-flex items-center flex-nowrap"
+                    >
+                      {groep.kaarten.map((k, idx) => {
+                        const isActieveHand = aanDeBeurt === onder;
+                        const legaal = isMensAanZetVoorOnder && isKaartLegaalVoorSpeler(k, onder);
+                        const isDimmed = isActieveHand && !legaal;
+                        const isHinted =
+                          isActieveHand &&
+                          hintedKaart !== null &&
+                          hintedKaart.kleur === k.kleur &&
+                          hintedKaart.rang === k.rang;
+                        const isGeselecteerd =
+                          selectedKaart !== null &&
+                          selectedKaart.kleur === k.kleur &&
+                          selectedKaart.rang === k.rang;
+                        const intraSuitMarginPx = isMobielOfTablet
+                          ? Math.min(-6, onderWaaier.overlapMarginLeftPx)
+                          : -14;
+                        return (
+                          <div
+                            key={`${k.kleur}-${k.rang}`}
+                            data-testid={isHinted ? 'learning-hinted-card' : undefined}
+                            data-selected-lift={isGeselecteerd ? 'true' : undefined}
+                            style={{
+                              ...(idx > 0 ? { marginLeft: `${intraSuitMarginPx}px` } : {}),
+                              ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
+                            }}
+                            className={`relative inline-flex flex-col items-center transition-transform ${
+                              isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
+                            }`}
+                          >
+                            {isHinted && (
+                              <span className="absolute -top-4 z-20 px-1.5 py-0.5 rounded bg-indigo-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                                {t('speeltafel.hintLabel')}
+                              </span>
+                            )}
+                            <CardComponent
+                              kaart={k}
+                              size="md"
+                              customDimensions={onderKaartDims}
+                              selected={isHinted || isGeselecteerd}
+                              disabled={!legaal}
+                              dimmed={isDimmed}
+                              onClick={isMensAanZetVoorOnder && legaal ? () => handleKaartKlik(k, onder) : undefined}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))
                 )}
               </div>
             </div>

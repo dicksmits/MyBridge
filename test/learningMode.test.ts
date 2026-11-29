@@ -263,7 +263,8 @@ describe('Opdracht 159 — Training / Learning Modus (Schakelaar, Hint-knop & Un
     expect(biedTafelHtml).toContain('10 HCP');
     expect(biedTafelHtml).toContain('data-testid="learning-apply-hint-btn"');
     // Controleer dat Zuid nog steeds aan de beurt is (het hint-bod is niet automatisch geplaatst)
-    expect(biedTafelHtml).toContain('Jouw beurt voor bod');
+    expect(biedTafelHtml).toContain('data-testid="hand-aan-zet-indicator"');
+    expect(biedTafelHtml).toContain('Aan zet');
 
     // 2c. Hint tijdens het afspelen / tegenspelen: markeert de aanbevolen kaart en toont tactische toelichting zonder automatisch te spelen
     const speelHint = berekenSpeelHint({

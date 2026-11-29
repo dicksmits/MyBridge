@@ -127,7 +127,7 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
           autoStartVeiling={false}
         />
       );
-      expect(htmlNl).toContain('data-testid="speeltafel-spel-kwetsbaarheid"');
+      expect(htmlNl).toContain('data-testid="bidding-history-meta"');
       expect(htmlNl).toContain('Spel 5');
       expect(htmlNl).toContain('NZ kwetsbaar');
 
@@ -246,14 +246,12 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
   });
 
   describe('4. Compactere Bidding Box, Standaard/Compact-schakelaar & 3-rijen layout (NL / EN / FR)', () => {
-    it('toont een Standaard / Compact modus-schakelaar en localiseert SA (NL/FR) vs NT (EN)', () => {
+    it('verwijdert de Standaard / Compact modus-schakelaar uit de Biedbox (Sessie 259) en localiseert SA (NL/FR) vs NT (EN)', () => {
       stelActieveTaalIn('nl');
       const nlHtml = renderToStaticMarkup(
         <BiddingBox huidigeBiedingHistorie={[]} aanDeBeurt="Zuid" onDoeBod={() => {}} />
       );
-      expect(nlHtml).toContain('data-testid="bidding-box-mode-toggle"');
-      expect(nlHtml).toContain('Standaard');
-      expect(nlHtml).toContain('Compact');
+      expect(nlHtml).not.toContain('data-testid="bidding-box-mode-toggle"');
       expect(nlHtml).toContain('1SA');
       expect(nlHtml).toContain('Pas');
 
@@ -261,8 +259,7 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
       const enHtml = renderToStaticMarkup(
         <BiddingBox huidigeBiedingHistorie={[]} aanDeBeurt="Zuid" onDoeBod={() => {}} />
       );
-      expect(enHtml).toContain('Standard');
-      expect(enHtml).toContain('Compact');
+      expect(enHtml).not.toContain('data-testid="bidding-box-mode-toggle"');
       expect(enHtml).toContain('1NT');
       expect(enHtml).toContain('Pass');
 
@@ -270,8 +267,7 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
       const frHtml = renderToStaticMarkup(
         <BiddingBox huidigeBiedingHistorie={[]} aanDeBeurt="Zuid" onDoeBod={() => {}} />
       );
-      expect(frHtml).toContain('Standard');
-      expect(frHtml).toContain('Compact');
+      expect(frHtml).not.toContain('data-testid="bidding-box-mode-toggle"');
       expect(frHtml).toContain('1SA');
       expect(frHtml).toContain('Passe');
     });

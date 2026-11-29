@@ -341,6 +341,7 @@ export function PlayerPreferencesModal({
       kaartRug,
       slagDelayModus,
       inspectieModus,
+      analyseModus: inspectieModus === 'off' ? 'speler' : inspectieModus,
       wedstrijdregels,
       theme,
       playerName: playerName.trim().slice(0, 28),

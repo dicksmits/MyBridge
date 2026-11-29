@@ -211,7 +211,8 @@ describe('Sessie 213 — Echte Clubavond-rotatie (NBB 12-paren Multiplex + Tafel
         boardNumber={17}
       />
     );
-    expect(htmlGameBidding).toContain('Hand van West');
+    expect(htmlGameBidding).toContain('West');
+    expect(htmlGameBidding).toContain('data-testid="hand-aan-zet-indicator"');
     expect(htmlGameBidding).toContain('Jij speelt OW (West)');
     expect(htmlGameBidding).toContain('data-testid="gametable-speler-lijn-badge"');
   });

@@ -121,7 +121,8 @@ describe('Sessie 221 — Dynamische Responsieve Schaling: Tablet (Landscape/Port
       expect(htmlBieden).toContain('data-testid="gametable-viewport-container"');
       expect(htmlBieden).toContain('data-compact-landscape="true"');
       expect(htmlBieden).toContain('data-bidding-layout="side-by-side"');
-      expect(htmlBieden).toContain('data-testid="bidding-table-kompas-preview"');
+      expect(htmlBieden).not.toContain('data-testid="bidding-table-kompas-preview"');
+      expect(htmlBieden).toContain('data-testid="bidding-history-meta"');
       expect(htmlBieden).toContain('data-testid="zuid-biedhand-vergroot"');
       expect(htmlBieden).toContain('data-testid="bidding-box-compact"');
 

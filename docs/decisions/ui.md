@@ -1131,6 +1131,18 @@ Status: actief
 Bron: sessie 258
 Besluit: In test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx is de HTML-matcher voor mybridge-hand-fan attribuutvolgorde-onafhankelijk gemaakt.
 Reden: React serialiseert style vóór class (Grondregel B6).
+
+### UI-S259-1
+Status: actief
+Bron: sessie 259
+Besluit: De 4 universele UI-principes zijn vastgelegd in `docs/ui-standaard.md` en verankerd in `AGENTS.md`.
+Reden: borgt consistente vormgeving en Zero Layout Shift op Biedscherm, Speeltafel en Analysetafel.
+
+### UI-S259-2
+Status: actief
+Bron: sessie 259
+Besluit: Conform Grondregel B6 zijn verouderde test-asserties op de in Sessie 259 herontworpen UI-elementen bewust bijgewerkt: `test/sessie207SpeeltafelBiddingBox.test.tsx` (`bidding-history-meta`, geen `bidding-box-mode-toggle`), `test/json-bidding-phase4.test.tsx` (geen `actief-biedsysteem-badge` in `BiddingBox`), `test/sessie221ResponsiveScaling.test.tsx` (geen `bidding-table-kompas-preview`), `test/sessie227MobileTabletSpeeltafel.test.tsx` (geen `bidding-laken-noord-hand`), `test/sessie213MultiplexTafelrotatie.test.tsx`, `test/game-flow.test.tsx` & `test/learningMode.test.ts` (rustig windlabel + `Aan zet`), en `test/analyse-replay-desync.test.tsx` & `test/sessie208AnalyseHandwerkplaatsDds.test.tsx` (geen `(13 kaarten/cards/cartes)`).
+Reden: deze UI-elementen zijn op verzoek van de architect verwijderd.
 <!-- END GENERATED DECISIONS -->
 
 

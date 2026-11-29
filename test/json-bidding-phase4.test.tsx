@@ -438,8 +438,8 @@ describe('Sessie 126 — Subproject Biedsystemen (Fase 4): Competitief bieden, h
           onDoeBod={() => {}}
         />
       );
-      expect(boxHtml).toContain('data-testid="actief-biedsysteem-badge"');
-      expect(boxHtml).toContain('NBB Biedermeijer Groen');
+      // Conform Sessie 259 Deel B.2: geen systeem-badge in de Biedbox zelf (hoort in Voorkeuren/menu en Analyse-modal)
+      expect(boxHtml).not.toContain('data-testid="actief-biedsysteem-badge"');
       // Conform Opdracht 188: geen regel-ID badge of uitlegtekst op de Biedbox bij een niet-gealerteerd bod
       expect(boxHtml).not.toContain('data-testid="laatste-bod-regel-badge"');
       expect(boxHtml).not.toContain('opening-1sa-15-17');

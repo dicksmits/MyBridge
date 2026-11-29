@@ -16,9 +16,14 @@ import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface BiddingHistoryProps {
   biedingen: readonly Bid[];
-  gever?: 'Noord' | 'Oost' | 'Zuid' | 'West';
-  aanDeBeurt?: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  gever?: 'Noord' | 'Oost' | 'Zuid' | 'West' | string;
+  aanDeBeurt?: 'Noord' | 'Oost' | 'Zuid' | 'West' | string;
   isCompact?: boolean;
+  isCompactLandscape?: boolean;
+  boardNumber?: number;
+  vulnerability?: 'None' | 'NS' | 'EW' | 'All';
+  onResetSpelNummer?: () => void;
+  spelerLijnBadge?: string;
   handen?: Partial<Record<'Noord' | 'Oost' | 'Zuid' | 'West', Hand>>;
   deal?: Deal;
   kaartSet?: KaartSetOptie;
@@ -47,6 +52,16 @@ const WINDRICHTINGEN: ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
   'Zuid',
   'West',
 ];
+
+function normaliseerWindNl(
+  speler: string | undefined
+): 'Noord' | 'Oost' | 'Zuid' | 'West' {
+  const s = (speler ?? 'Noord').trim().toLowerCase();
+  if (s === 'oost' || s === 'east' || s === 'est' || s === 'e' || s === 'o') return 'Oost';
+  if (s === 'zuid' || s === 'south' || s === 'sud' || s === 's' || s === 'z') return 'Zuid';
+  if (s === 'west' || s === 'ouest' || s === 'w') return 'West';
+  return 'Noord';
+}
 
 function spelerNaarEngels(
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West'
@@ -106,6 +121,11 @@ export function BiddingHistory({
   gever = 'Noord',
   aanDeBeurt,
   isCompact = true,
+  isCompactLandscape = false,
+  boardNumber,
+  vulnerability,
+  onResetSpelNummer,
+  spelerLijnBadge,
   handen,
   deal,
   kaartSet,
@@ -120,6 +140,8 @@ export function BiddingHistory({
   eigenSysteemNaam,
 }: BiddingHistoryProps): ReactElement {
   const { t, taal } = useTranslation();
+  const normGever = normaliseerWindNl(gever);
+  const normAanDeBeurt = aanDeBeurt ? normaliseerWindNl(aanDeBeurt) : undefined;
   const [geselecteerdBod, setGeselecteerdBod] = useState<{
     bod: Bid;
     speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
@@ -128,9 +150,18 @@ export function BiddingHistory({
 
   const cellPadding = isCompact ? 'py-1 px-1.5' : 'py-2 px-2';
 
+  const kwetsbaarheidTekst =
+    vulnerability === 'NS'
+      ? t('speeltafel.kwetsbaarheidNS')
+      : vulnerability === 'EW'
+        ? t('speeltafel.kwetsbaarheidEW')
+        : vulnerability === 'All'
+          ? t('speeltafel.kwetsbaarheidAll')
+          : t('speeltafel.kwetsbaarheidNone');
+
   // Bouw de veilingtabel per windrichting
   const veilingRijen = useMemo(() => {
-    const startIdx = WINDRICHTINGEN.indexOf(gever);
+    const startIdx = WINDRICHTINGEN.indexOf(normGever);
     const slots: (BodSlotItem | null)[] = [];
 
     // Vul eventuele lege plekken vóór de gever aan
@@ -153,18 +184,18 @@ export function BiddingHistory({
       rijen.push(rij);
     }
     return rijen;
-  }, [biedingen, gever]);
+  }, [biedingen, normGever]);
 
   // Law 40 (Partnership Understandings): toon alleen uitleg bij daadwerkelijk gealerteerde biedingen (alert === true)
   const gealerteerdeBiedingen = useMemo(() => {
-    const startIdx = WINDRICHTINGEN.indexOf(gever);
+    const startIdx = WINDRICHTINGEN.indexOf(normGever);
     return biedingen
       .map((bod, idx) => {
         const speler = WINDRICHTINGEN[(startIdx + idx) % 4];
         return { bod, speler, index: idx };
       })
       .filter((item) => Boolean(item.bod.alert));
-  }, [biedingen, gever]);
+  }, [biedingen, normGever]);
 
   const handleBodClick = (
     item: BodSlotItem
@@ -247,29 +278,90 @@ export function BiddingHistory({
   return (
     <div
       data-testid="bidding-history-table"
-      className="flex flex-col gap-2.5 w-full relative"
+      className="flex flex-col gap-2 w-full relative"
     >
-      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
-        <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          {t('biddingHistory.titel')}
-        </span>
-        <span className="text-[11px] text-slate-400 font-mono">
-          {t('biddingHistory.geverPrefix', {
-            gever: formatWindrichting(spelerNaarEngels(gever), taal, { volledig: true }),
-          })}
-        </span>
+      <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            {t('biddingHistory.titel')}
+          </span>
+          {spelerLijnBadge && (
+            <span
+              data-testid="gametable-speler-lijn-badge"
+              className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-[11px] font-bold shadow-2xs"
+            >
+              {spelerLijnBadge}
+            </span>
+          )}
+        </div>
+        <div
+          data-testid="bidding-history-meta"
+          className="inline-flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums"
+        >
+          {boardNumber !== undefined && (
+            <>
+              <span className="font-bold text-slate-800 dark:text-slate-100">
+                {t('speeltafel.spelNummer', { nummer: boardNumber })}
+              </span>
+              {onResetSpelNummer && boardNumber > 1 && (
+                <button
+                  type="button"
+                  data-testid="reset-spelnummer-btn"
+                  onClick={onResetSpelNummer}
+                  title={t('speeltafel.resetSpelNummerTooltip')}
+                  aria-label={t('speeltafel.resetSpelNummerTooltip')}
+                  className="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700 cursor-pointer transition-colors"
+                >
+                  ↺
+                </button>
+              )}
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                ·
+              </span>
+            </>
+          )}
+          {vulnerability !== undefined && (
+            <>
+              <span
+                className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-sans font-semibold ${
+                  vulnerability === 'None'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200'
+                    : 'bg-red-600 text-white'
+                }`}
+              >
+                {kwetsbaarheidTekst}
+              </span>
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                ·
+              </span>
+            </>
+          )}
+          <span>
+            {t('biddingHistory.geverPrefix', {
+              gever: formatWindrichting(spelerNaarEngels(normGever), taal, { volledig: true }),
+            })}
+          </span>
+        </div>
       </div>
 
-      {/* Scrollbare overzichtscontainer voor langere veilingen */}
-      <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 max-h-52 overflow-y-auto">
-        <table className="w-full text-center text-xs border-collapse">
+      {/* Vaste scrollbare overzichtscontainer zodat extra biedrondes de layout nooit verschuiven (Zero Layout Shift) */}
+      <div
+        className={`border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 ${
+          isCompactLandscape
+            ? 'h-28 max-h-52'
+            : isCompact
+              ? 'h-36 sm:h-44 max-h-52'
+              : 'h-48 max-h-52'
+        } overflow-y-auto`}
+      >
+        <table className="w-full text-center text-xs sm:text-sm border-collapse tabular-nums">
           <thead className="sticky top-0 z-10">
             <tr className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
               {WINDRICHTINGEN.map((w) => (
                 <th
                   key={w}
-                  className={`py-1.5 px-1 font-sans text-[11px] ${
-                    aanDeBeurt === w
+                  className={`py-1.5 px-1 font-sans text-[11px] sm:text-xs ${
+                    normAanDeBeurt === w
                       ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 font-bold'
                       : ''
                   }`}
@@ -297,7 +389,7 @@ export function BiddingHistory({
                       return (
                         <td
                           key={sIdx}
-                          className={`${cellPadding} text-slate-300 dark:text-slate-600 select-none text-xs`}
+                          className={`${cellPadding} text-slate-300 dark:text-slate-600 select-none text-xs sm:text-sm`}
                         >
                           —
                         </td>
@@ -309,7 +401,7 @@ export function BiddingHistory({
                     return (
                       <td
                         key={sIdx}
-                        className={`${cellPadding} font-semibold text-xs ${info.kleurCode ?? ''} ${
+                        className={`${cellPadding} font-bold text-sm sm:text-base ${info.kleurCode ?? ''} ${
                           isActiveSlot ? 'bg-emerald-50 dark:bg-emerald-950/60 ring-1 ring-inset ring-emerald-400 dark:ring-emerald-600' : ''
                         }`}
                       >
@@ -318,7 +410,7 @@ export function BiddingHistory({
                             type="button"
                             data-testid="bod-analyse-trigger"
                             onClick={() => handleBodClick(slot)}
-                            className="w-full min-h-[38px] px-1.5 py-1 inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer rounded"
+                            className="w-full min-h-[34px] sm:min-h-[38px] px-1.5 py-0.5 inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer rounded"
                           >
                             <span className="underline-offset-2 group-hover/btn:underline">
                               {info.tekst}
