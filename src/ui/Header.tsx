@@ -27,6 +27,7 @@ export interface HeaderProps {
   actiefSysteemNaam?: string;
   wedstrijdregels?: boolean;
   onToggleWedstrijdregels?: () => void;
+  isStartscherm?: boolean;
 }
 
 export function Header({
@@ -37,6 +38,7 @@ export function Header({
   actiefSysteemNaam,
   wedstrijdregels: propWedstrijdregels,
   onToggleWedstrijdregels,
+  isStartscherm = false,
 }: HeaderProps): ReactElement {
   const { t } = useTranslation();
   const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
@@ -158,98 +160,100 @@ export function Header({
           </button>
         </nav>
 
-        {/* Zone 3: Desktop Acties & Mobile Menu Trigger */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Desktop secundaire acties + status */}
-          <div className="hidden lg:flex items-center gap-2">
-            <button
-              type="button"
-              data-testid="nav-active-system-pill"
-              onClick={() => handleNavClick('biedsystemen')}
-              title={t('header.systeemPilTooltip')}
-              className="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer whitespace-nowrap max-w-[220px] truncate"
-            >
-              <span className="truncate">{t('header.systeemPrefix')} {effectieveSysteemNaam}</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="nav-wedstrijdregels-toggle"
-              aria-pressed={isWedstrijdregels}
-              onClick={handleToggleWedstrijdregels}
-              title={
-                isWedstrijdregels
-                  ? t('header.wedstrijdregelsAanTooltip')
-                  : t('header.wedstrijdregelsUitTooltip')
-              }
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
-                isWedstrijdregels
-                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-bold'
-                  : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <ShieldCheck
-                className={`w-3.5 h-3.5 ${isWedstrijdregels ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}`}
-              />
-              <span>
-                {isWedstrijdregels
-                  ? t('header.wedstrijdregelsAan')
-                  : t('header.wedstrijdregelsUit')}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="nav-info-over-btn"
-              onClick={() => handleNavClick('over')}
-              title={t('header.overEnSpelregelsTooltip')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                actieveTab === 'over'
-                  ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-bold'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              <Info className="w-3.5 h-3.5" />
-              <span>{t('header.overEnSpelregels')}</span>
-            </button>
-
-            {onOpenPbn && (
+        {/* Zone 3: Desktop Acties & Mobile Menu Trigger (verborgen op het rustige Startscherm) */}
+        {!isStartscherm && (
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Desktop secundaire acties + status */}
+            <div className="hidden lg:flex items-center gap-2">
               <button
                 type="button"
-                data-testid="global-import-btn"
-                onClick={onOpenPbn}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shadow-xs cursor-pointer"
-                title={t('header.importeerSpelTooltip')}
+                data-testid="nav-active-system-pill"
+                onClick={() => handleNavClick('biedsystemen')}
+                title={t('header.systeemPilTooltip')}
+                className="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer whitespace-nowrap max-w-[220px] truncate"
               >
-                <FolderInput className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                <span>{t('header.importeerSpel')}</span>
+                <span className="truncate">{t('header.systeemPrefix')} {effectieveSysteemNaam}</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="nav-wedstrijdregels-toggle"
+                aria-pressed={isWedstrijdregels}
+                onClick={handleToggleWedstrijdregels}
+                title={
+                  isWedstrijdregels
+                    ? t('header.wedstrijdregelsAanTooltip')
+                    : t('header.wedstrijdregelsUitTooltip')
+                }
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+                  isWedstrijdregels
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-bold'
+                    : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <ShieldCheck
+                  className={`w-3.5 h-3.5 ${isWedstrijdregels ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}`}
+                />
+                <span>
+                  {isWedstrijdregels
+                    ? t('header.wedstrijdregelsAan')
+                    : t('header.wedstrijdregelsUit')}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="nav-info-over-btn"
+                onClick={() => handleNavClick('over')}
+                title={t('header.overEnSpelregelsTooltip')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  actieveTab === 'over'
+                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-bold'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Info className="w-3.5 h-3.5" />
+                <span>{t('header.overEnSpelregels')}</span>
+              </button>
+
+              {onOpenPbn && (
+                <button
+                  type="button"
+                  data-testid="global-import-btn"
+                  onClick={onOpenPbn}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+                  title={t('header.importeerSpelTooltip')}
+                >
+                  <FolderInput className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                  <span>{t('header.importeerSpel')}</span>
+                </button>
+              )}
+            </div>
+
+            {/* Primaire actie altijd direct bereikbaar */}
+            {onNieuwSpel && (
+              <button
+                type="button"
+                onClick={onNieuwSpel}
+                className="min-h-[40px] px-3.5 py-1.5 text-xs font-bold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+              >
+                {t('header.nieuweDeal')}
               </button>
             )}
-          </div>
 
-          {/* Primaire actie altijd direct bereikbaar */}
-          {onNieuwSpel && (
+            {/* Mobiel / Tablet drawer-trigger (< lg) */}
             <button
               type="button"
-              onClick={onNieuwSpel}
-              className="min-h-[40px] px-3.5 py-1.5 text-xs font-bold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+              data-testid="header-mobile-menu-btn"
+              aria-expanded={isMobileMenuOpen}
+              aria-label={isMobileMenuOpen ? t('header.menuSluiten') : t('header.menuOpenen')}
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              className="lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
             >
-              {t('header.nieuweDeal')}
+              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
-          )}
-
-          {/* Mobiel / Tablet drawer-trigger (< lg) */}
-          <button
-            type="button"
-            data-testid="header-mobile-menu-btn"
-            aria-expanded={isMobileMenuOpen}
-            aria-label={isMobileMenuOpen ? t('header.menuSluiten') : t('header.menuOpenen')}
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-          >
-            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Compacte 4-koloms hoofdnavigatie voor mobiel/tablet wanneer Header direct gebruikt wordt (< lg) */}

@@ -70,7 +70,15 @@ describe('Opdracht 182 — Bescheiden Ko-fi Steunknop & Credits/Bronvermeldingen
     expect(html).toContain('rel="noopener noreferrer"');
   });
 
-  it('4. integreert de bescheiden steunknop in de StartHub en het Over-venster van App', () => {
+  it('4. integreert de bescheiden steunknop eenmalig in de voettekst van het Startscherm en het Over-venster van App', () => {
+    const startHtml = renderToStaticMarkup(
+      createElement<AppProps>(App, { initieleTab: 'spelen' })
+    );
+    expect(startHtml).toContain('data-testid="kofi-support-link"');
+    expect(startHtml).toContain('rel="noopener noreferrer"');
+    expect(startHtml).toContain('Steun dit hobbyproject (Ko-fi)');
+
+    // Geen dubbele Ko-fi link meer onder de kaarten in StartHub zelf (Sessie 260)
     const hubHtml = renderToStaticMarkup(
       createElement(
         I18nProvider,
@@ -82,9 +90,7 @@ describe('Opdracht 182 — Bescheiden Ko-fi Steunknop & Credits/Bronvermeldingen
         })
       )
     );
-    expect(hubHtml).toContain('data-testid="kofi-support-link"');
-    expect(hubHtml).toContain('rel="noopener noreferrer"');
-    expect(hubHtml).toContain('Steun dit hobbyproject (Ko-fi)');
+    expect(hubHtml).not.toContain('data-testid="kofi-support-link"');
 
     const overHtml = renderToStaticMarkup(
       createElement<AppProps>(App, { initieleTab: 'over' })

@@ -9,8 +9,9 @@ import { StartHub } from './ui/components/StartHub';
 import { AnalyseAndComposerView, type AnalyseSubTab } from './ui/components/AnalyseAndComposerView';
 import { PlayerPreferencesModal } from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
-import { BookOpen, CheckCircle, ChevronLeft } from 'lucide-react';
+import { BookOpen, CheckCircle, ChevronLeft, Info, MessageSquare } from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
+import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -188,14 +189,23 @@ function OverMyBridgeView(): ReactElement {
   );
 }
 
-function AppFooterContent(): ReactElement {
+function AppFooterContent({
+  onOpenOver,
+  onOpenFeedback,
+}: {
+  onOpenOver: () => void;
+  onOpenFeedback: () => void;
+}): ReactElement {
   const { t } = useTranslation();
 
   return (
-    <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-6 text-xs text-slate-500 dark:text-slate-400 transition-colors">
+    <footer
+      data-testid="app-footer"
+      className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2.5 px-4 sm:py-3 sm:px-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs text-slate-500 dark:text-slate-400 transition-colors"
+    >
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span>MyBridge</span>
+          <span className="font-semibold text-slate-700 dark:text-slate-200">MyBridge</span>
           <span aria-hidden="true">·</span>
           <span className="font-mono text-slate-400">
             <span className="text-slate-900 dark:text-slate-100">♠</span>{' '}
@@ -204,8 +214,27 @@ function AppFooterContent(): ReactElement {
             <span className="text-slate-900 dark:text-slate-100">♣</span>
           </span>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <span>{t('overScherm.footerSubtitel')}</span>
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            data-testid="footer-over-btn"
+            onClick={onOpenOver}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Info className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('header.overEnSpelregels')}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="alpha-feedback-trigger-btn"
+            onClick={onOpenFeedback}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('alphaFeedback.triggerKnop')}</span>
+          </button>
+
           <KofiSupportLink compact />
         </div>
       </div>
@@ -292,6 +321,7 @@ export function App({
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
+  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
 
   const { games } = useGameHistory();
   const persistedHistory = usePersistentHandHistory();
@@ -680,6 +710,9 @@ export function App({
 
   const isSpeeltafelActief =
     (actieveTab === 'spelen' || actieveTab === 'speeltafel') && speelModus === 'tafel';
+  const isStartschermActief =
+    (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
+    speelModus === 'hub';
   const terugDoel: 'competitie' | 'toernooi' | 'overzicht' =
     activeClubBordContext !== null
       ? 'competitie'
@@ -701,15 +734,17 @@ export function App({
           actieveTab={actieveTab}
           onTabWissel={handleTabWissel}
           isSpeeltafelActief={isSpeeltafelActief}
-          onNieuwSpel={handleNieuwSpel}
-          onOpenPbn={() => setIsPbnModalOpen(true)}
+          isStartscherm={isStartschermActief}
+          onNieuwSpel={isStartschermActief ? undefined : handleNieuwSpel}
+          onOpenPbn={isStartschermActief ? undefined : () => setIsPbnModalOpen(true)}
         >
           <div className="hidden xl:block">
             <Header
               actieveTab={actieveTab}
               onTabWissel={handleTabWissel}
-              onNieuwSpel={handleNieuwSpel}
-              onOpenPbn={() => setIsPbnModalOpen(true)}
+              isStartscherm={isStartschermActief}
+              onNieuwSpel={isStartschermActief ? undefined : handleNieuwSpel}
+              onOpenPbn={isStartschermActief ? undefined : () => setIsPbnModalOpen(true)}
             />
           </div>
 
@@ -722,11 +757,18 @@ export function App({
             onImporteerLoopschema={handleImporteerLoopschema}
           />
 
+          <AlphaFeedbackModal
+            isOpen={isFeedbackModalOpen}
+            onClose={() => setIsFeedbackModalOpen(false)}
+          />
+
           <main
             className={
               isSpeeltafelActief
                 ? 'flex-1 min-h-0 w-full mx-auto p-1 sm:p-1.5 xl:max-w-7xl xl:px-6 xl:py-3 flex flex-col overflow-hidden xl:overflow-visible'
-                : 'flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8'
+                : isStartschermActief
+                  ? 'flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
+                  : 'flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8'
             }
           >
             {/* Pijler 1: Spelen (Start-Hub, Speeltafel of Toernooien) */}
@@ -947,9 +989,14 @@ export function App({
             {actieveTab === 'over' && <OverMyBridgeView />}
           </main>
 
-          <div className="hidden xl:block mt-auto">
-            <AppFooterContent />
-          </div>
+          {!isSpeeltafelActief && (
+            <div className="mt-auto">
+              <AppFooterContent
+                onOpenOver={() => handleTabWissel('over')}
+                onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+              />
+            </div>
+          )}
         </AppShell>
       </div>
     </I18nProvider>

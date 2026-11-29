@@ -40,20 +40,14 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(nlHtml).not.toMatch(/Individuele Bridge Hub/i);
       expect(nlHtml).toContain('data-testid="start-hub-logo-slot"');
       expect(nlHtml).toContain('data-testid="start-hub-hero-banner"');
-      expect(nlHtml).toContain('Welkom bij MyBridge');
-      expect(nlHtml).toContain(
-        'Jouw persoonlijke bridgetafel om te oefenen, toernooien te spelen en elk spel te doorgronden.'
-      );
-      expect(nlHtml).toContain(
-        'Kies hieronder hoe je wilt beginnen: speel direct een vrij spel met jouw eigen biedsysteem, stap in een volledig toernooi met krachtenvergelijking, of pak je laatste spel weer op.'
-      );
-      expect(nlHtml).toContain('Vrij Spel / Oefenen');
+      expect(nlHtml).toContain('MyBridge');
+      expect(nlHtml).toContain('Oefen, speel toernooien en analyseer elk spel.');
+      expect(nlHtml).toContain('Vrij Spel');
       expect(nlHtml).toContain('Toernooien &amp; Competitie');
-      expect(nlHtml).toContain('Verder waar je gebleven was');
-      expect(nlHtml).toContain('Hervat Lopend Spel');
-      expect(nlHtml).toContain('Spelgeschiedenis');
-      expect(nlHtml).toContain('Steun dit hobbyproject (Ko-fi)');
-      expect(nlHtml).toContain('Over MyBridge &amp; Credits');
+      expect(nlHtml).toContain('Verder spelen');
+      expect(nlHtml).toContain('Hervat Spel');
+      expect(nlHtml).toContain('Geschiedenis (3)');
+      expect(nlHtml).not.toContain('data-testid="start-hub-over-credits-btn"');
 
       // EN
       stelActieveTaalIn('en');
@@ -73,18 +67,13 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       );
 
       expect(enHtml).not.toMatch(/Individuele Bridge Hub/i);
-      expect(enHtml).toContain('Welcome to MyBridge');
-      expect(enHtml).toContain(
-        'Your personal bridge table to practice, play tournaments, and analyze every deal.'
-      );
-      expect(enHtml).toContain(
-        'Choose how you want to start below: jump straight into a free deal with your own bidding system, play a full duplicate tournament, or resume your latest board.'
-      );
-      expect(enHtml).toContain('Free Play / Practice');
+      expect(enHtml).toContain('MyBridge');
+      expect(enHtml).toContain('Practice, play tournaments, and analyze every deal.');
+      expect(enHtml).toContain('Free Play');
       expect(enHtml).toContain('Tournaments &amp; Club Play');
-      expect(enHtml).toContain('Resume Your Game');
-      expect(enHtml).toContain('Support this hobby project (Ko-fi)');
-      expect(enHtml).toContain('About MyBridge &amp; Credits');
+      expect(enHtml).toContain('Continue Playing');
+      expect(enHtml).toContain('Resume Game');
+      expect(enHtml).toContain('History (3)');
 
       // FR
       stelActieveTaalIn('fr');
@@ -104,21 +93,18 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       );
 
       expect(frHtml).not.toMatch(/Individuele Bridge Hub/i);
-      expect(frHtml).toContain('Bienvenue sur MyBridge');
+      expect(frHtml).toContain('MyBridge');
       expect(frHtml).toContain(
-        'Votre table de bridge personnelle pour vous entraîner, jouer des tournois et analyser chaque donne.'
+        'Entraînez-vous, jouez des tournois et analysez chaque donne.'
       );
-      expect(frHtml).toContain(
-        'Choisissez comment commencer ci-dessous : lancez directement une donne libre avec votre système d&#x27;enchères, participez à un tournoi complet ou reprenez votre dernière donne.'
-      );
-      expect(frHtml).toContain('Donne libre / Entraînement');
+      expect(frHtml).toContain('Donne libre');
       expect(frHtml).toContain('Tournois &amp; Compétition');
-      expect(frHtml).toContain('Reprendre votre partie');
-      expect(frHtml).toContain('Soutenir ce projet passion (Ko-fi)');
-      expect(frHtml).toContain('À propos de MyBridge &amp; Crédits');
+      expect(frHtml).toContain('Continuer');
+      expect(frHtml).toContain('Reprendre');
+      expect(frHtml).toContain('Historique (3)');
     });
 
-    it('toont de knop "Open Biedanalyse" op Kaart 3 alleen wanneer Developer-modus actief is', () => {
+    it('toont de knop "Biedanalyse" op Kaart 3 alleen wanneer Developer-modus actief is', () => {
       // Speler-modus ('off') -> geen Biedanalyse-knop op Kaart 3
       const spelerHtml = renderToStaticMarkup(
         <StartHub
@@ -131,7 +117,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
         />
       );
       expect(spelerHtml).not.toContain('data-testid="start-hub-verder-btn"');
-      expect(spelerHtml).not.toContain('Open Biedanalyse');
+      expect(spelerHtml).not.toContain('Biedanalyse');
       expect(spelerHtml).not.toContain('Bidding Inspector');
       expect(spelerHtml).toContain('data-testid="start-hub-hervat-spel-btn"');
       expect(spelerHtml).toContain('data-testid="start-hub-geschiedenis-btn"');
@@ -150,10 +136,10 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
         />
       );
       expect(trainerHtml).not.toContain('data-testid="start-hub-verder-btn"');
-      expect(trainerHtml).not.toContain('Open Biedanalyse');
+      expect(trainerHtml).not.toContain('Biedanalyse');
       expect(trainerHtml).not.toContain('Bidding Inspector');
 
-      // Developer-modus ('developer') -> toont wél de Open Biedanalyse-knop
+      // Developer-modus ('developer') -> toont wél de Biedanalyse-knop
       const devPrefs = { ...DEFAULT_PREFERENCES, inspectieModus: 'developer' as const };
       savePreferences(devPrefs);
       userPreferencesStore.werkVoorkeurenBij(devPrefs);
@@ -167,7 +153,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
         />
       );
       expect(devHtml).toContain('data-testid="start-hub-verder-btn"');
-      expect(devHtml).toContain('Open Biedanalyse');
+      expect(devHtml).toContain('Biedanalyse');
       expect(devHtml).not.toContain('Bidding Inspector');
     });
   });

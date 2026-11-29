@@ -277,5 +277,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 257 | Kaartweergave in Card.tsx gelijkgetrokken aan HandView.tsx (Alpha 0.257) | ui | 2 | – |
 | 258 | Geen kaders rond speelkaarten, Zero Layout Shift & structurele UI-richtlijn (Alpha 0.258) | ui | 9 | – |
 | 259 | UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm (Desktop, Tablet & Mobile) (Alpha 0.259) | ui | 10 | – |
+| 260 | Strak Startscherm, Schone Bovenbalk & Alphatester-feedback (Alpha 0.260) | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

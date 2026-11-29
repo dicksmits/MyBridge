@@ -156,7 +156,7 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     );
 
     expect(startHubHtml).toContain('data-testid="start-hub-vrij-spel-btn"');
-    expect(startHubHtml).toContain('Vrij Spel / Oefenen');
+    expect(startHubHtml).toContain('Vrij Spel');
 
     expect(startHubHtml).toContain('data-testid="start-hub-toernooi-btn"');
     expect(startHubHtml).toContain('Toernooien &amp; Competitie');

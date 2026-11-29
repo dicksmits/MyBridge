@@ -1143,6 +1143,24 @@ Status: actief
 Bron: sessie 259
 Besluit: Conform Grondregel B6 zijn verouderde test-asserties op de in Sessie 259 herontworpen UI-elementen bijgewerkt in `test/opdracht171UiVerbeteringen.test.tsx` & `test/sessie239UiEnNavigatie.test.tsx` (`80×114px` Desktop biedhand), `test/sessie207SpeeltafelBiddingBox.test.tsx`, `test/json-bidding-phase4.test.tsx`, `test/sessie221ResponsiveScaling.test.tsx`, `test/sessie227MobileTabletSpeeltafel.test.tsx`, `test/sessie213MultiplexTafelrotatie.test.tsx`, `test/game-flow.test.tsx`, `test/learningMode.test.ts`, `test/analyse-replay-desync.test.tsx` & `test/sessie208AnalyseHandwerkplaatsDds.test.tsx`.
 Reden: deze UI-elementen zijn op verzoek van de architect aangepast naar `80×114px`, `hand-beurt-indicator` en rustige headers.
+
+### UI-S260-1
+Status: actief
+Bron: sessie 260
+Besluit: Op het Startscherm (`isStartscherm`) toont de bovenbalk alleen het MyBridge-logo en de 4 hoofdpijlers; `Over & Spelregels`, `Feedback (Alpha)` en `Ko-fi` staan eenmalig in de universele voettekst.
+Reden: voorkomt dubbele links en onrustige knoppen op alle viewports.
+
+### UI-S260-2
+Status: actief
+Bron: sessie 260
+Besluit: Alphatester-feedback gebruikt een directe `<a href="mailto:mybridge@toughnet.net?...">`-knop (zonder `window.open`) en een klembord-kopieerknop met automatische technische context.
+Reden: betrouwbaar client-side met én zonder desktop-mailclient.
+
+### UI-S260-3
+Status: actief
+Bron: sessie 260
+Besluit: Conform Grondregel B6 zijn verouderde StartHub-asserties bijgewerkt in `test/appNavigationArchitecture.test.ts`, `test/supportAndCredits.test.ts` en `test/sessie209HoofdschermEnOverCredits.test.tsx`.
+Reden: kaarttitels, knoppen en dubbele links zijn op verzoek van de architect ingekort en geconsolideerd.
 <!-- END GENERATED DECISIONS -->
 
 
