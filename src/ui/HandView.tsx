@@ -197,8 +197,12 @@ export function HandView({
 
         <img
           src={assetPath}
-          alt={kaartNaam}
-          className="w-full h-full object-cover pointer-events-none block relative z-10"
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-fill bg-white pointer-events-none block relative z-10"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
         />
 
         {toonDdsMarkering && ddsEval && ddsEval.isLegaal && (
