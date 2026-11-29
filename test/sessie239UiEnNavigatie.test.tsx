@@ -375,7 +375,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         />
       );
       const biedBlok = biedHtml.split('data-testid="zuid-biedhand-vergroot"')[1];
-      expect(biedBlok).toContain('width:72px;height:102px');
+      expect(biedBlok).toContain('width:80px;height:114px');
 
       const speelHtml = renderToStaticMarkup(
         <GameTable

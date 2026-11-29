@@ -44,6 +44,7 @@ import {
   type SlagDelayModus,
   type InspectieModus,
   type ThemeOptie,
+  type BiedboxWeergaveOptie,
   DEFAULT_PREFERENCES,
 } from '../../utils/playerPreferences';
 import {
@@ -232,6 +233,9 @@ export function PlayerPreferencesModal({
   const [theme, setTheme] = useState<ThemeOptie>(
     preferences.theme ?? 'system'
   );
+  const [biedboxWeergave, setBiedboxWeergave] = useState<BiedboxWeergaveOptie>(
+    preferences.biedboxWeergave ?? 'auto'
+  );
   const [playerName, setPlayerName] = useState<string>(
     preferences.playerName ?? ''
   );
@@ -298,6 +302,7 @@ export function PlayerPreferencesModal({
           setInspectieModus(p.inspectieModus ?? 'off');
           setWedstrijdregels(Boolean(p.wedstrijdregels));
           setTheme(p.theme ?? 'system');
+          setBiedboxWeergave(p.biedboxWeergave ?? 'auto');
           if (p.taal === 'nl' || p.taal === 'en' || p.taal === 'fr') {
             setActieveAppTaal(p.taal);
           }
@@ -344,6 +349,7 @@ export function PlayerPreferencesModal({
       analyseModus: inspectieModus === 'off' ? 'speler' : inspectieModus,
       wedstrijdregels,
       theme,
+      biedboxWeergave,
       playerName: playerName.trim().slice(0, 28),
     });
     onClose();
@@ -1029,6 +1035,70 @@ export function PlayerPreferencesModal({
                       {t('voorkeuren.sortering.wedstrijdregelsAanOptie')}
                     </span>
                     {wedstrijdregels && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 6. Biedbox-weergave (Automatisch, Altijd uitgeklapt, Altijd compact) */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  {t('voorkeuren.sortering.biedboxWeergaveLabel')}
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="biedbox-weergave-option-auto"
+                    onClick={() => setBiedboxWeergave('auto')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                      biedboxWeergave === 'auto'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-bold">
+                      {t('voorkeuren.sortering.biedboxAuto')}
+                    </span>
+                    {biedboxWeergave === 'auto' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="biedbox-weergave-option-uitgeklapt"
+                    onClick={() => setBiedboxWeergave('uitgeklapt')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                      biedboxWeergave === 'uitgeklapt'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-bold">
+                      {t('voorkeuren.sortering.biedboxUitgeklapt')}
+                    </span>
+                    {biedboxWeergave === 'uitgeklapt' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="biedbox-weergave-option-compact"
+                    onClick={() => setBiedboxWeergave('compact')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                      biedboxWeergave === 'compact'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-bold">
+                      {t('voorkeuren.sortering.biedboxCompact')}
+                    </span>
+                    {biedboxWeergave === 'compact' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
                   </button>

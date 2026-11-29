@@ -278,7 +278,7 @@ export function BiddingHistory({
   return (
     <div
       data-testid="bidding-history-table"
-      className="flex flex-col gap-2 w-full relative"
+      className="flex flex-col gap-2 w-full max-w-full min-w-0 relative"
     >
       <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -354,7 +354,7 @@ export function BiddingHistory({
               : 'h-48 max-h-52'
         } overflow-y-auto`}
       >
-        <table className="w-full text-center text-xs sm:text-sm border-collapse tabular-nums">
+        <table className="w-full table-fixed text-center text-xs sm:text-sm border-collapse tabular-nums">
           <thead className="sticky top-0 z-10">
             <tr className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
               {WINDRICHTINGEN.map((w) => (

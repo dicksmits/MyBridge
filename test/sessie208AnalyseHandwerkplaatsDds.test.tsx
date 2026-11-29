@@ -313,7 +313,7 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       );
       expect(handEn).toContain('North');
       expect(handEn).toContain('Declarer');
-      expect(handEn).toContain('Your turn');
+      expect(handEn).toContain('data-testid="hand-beurt-indicator"');
       expect(handEn).not.toContain('(13 cards)');
       expect(handEn).toContain('Unbalanced hand');
 
@@ -342,7 +342,7 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       );
       expect(handFr).toContain('Nord');
       expect(handFr).toContain('Déclarant');
-      expect(handFr).toContain('À vous');
+      expect(handFr).toContain('data-testid="hand-beurt-indicator"');
       expect(handFr).not.toContain('(13 cartes)');
       expect(handFr).toContain('Main irrégulière');
 

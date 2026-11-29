@@ -146,11 +146,11 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
         <GameTable initialHanden={dummyHanden} gever="Noord" mensPositie="Noord" />
       );
 
-      // De kaarten van Noord (Schoppen A t/m 2) moeten zichtbaar zijn tijdens de veiling met rustig windlabel Noord en Aan zet-indicator
+      // De kaarten van Noord (Schoppen A t/m 2) moeten zichtbaar zijn tijdens de veiling met rustig windlabel Noord en beurt-indicator
       expect(html).toContain('Aas van Schoppen');
       expect(html).toContain('Heer van Schoppen');
       expect(html).toContain('Noord');
-      expect(html).toContain('data-testid="hand-aan-zet-indicator"');
+      expect(html).toContain('data-testid="hand-beurt-indicator"');
     });
 
     it('Punt 2: Kaarten renderen met zuivere symbolen zonder gebroken img/asset-tags', () => {

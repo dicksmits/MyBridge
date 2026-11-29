@@ -809,6 +809,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
         'Désactivées (Mode entraînement) : affiche le bouton Indice (enchères & jeu) et « Annuler l\'action ».\nActivées (Jeu officiel) : désactive complètement les indices et l\'annulation.',
       wedstrijdregelsUitOptie: 'Règles de tournoi : Désactivées (Entraînement)',
       wedstrijdregelsAanOptie: 'Règles de tournoi : Activées (Jeu officiel)',
+      biedboxWeergaveLabel: 'Affichage de la boîte à enchères',
+      biedboxAuto: 'Automatique (compact sur tablette/mobile)',
+      biedboxUitgeklapt: 'Toujours dépliée',
+      biedboxCompact: 'Toujours compacte',
     },
     niveau: {
       titel: 'Niveau d\'enchères & de jeu',

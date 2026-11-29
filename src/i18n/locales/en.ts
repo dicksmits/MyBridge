@@ -807,6 +807,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
         'Off (Practice mode): enables the Hint button (bidding & play) and "Undo action".\nOn (Official play): disables hints and undo completely.',
       wedstrijdregelsUitOptie: 'Tournament Rules: Off (Practice mode)',
       wedstrijdregelsAanOptie: 'Tournament Rules: On (Official play)',
+      biedboxWeergaveLabel: 'Bidding Box Display',
+      biedboxAuto: 'Automatic (compact on tablet/mobile)',
+      biedboxUitgeklapt: 'Always expanded',
+      biedboxCompact: 'Always compact',
     },
     niveau: {
       titel: 'Bidding & Play Level',

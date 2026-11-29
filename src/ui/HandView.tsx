@@ -288,15 +288,28 @@ export function HandView({
         isCompact ? 'p-2 sm:p-2.5' : 'p-2 sm:p-3'
       } bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs transition-colors min-w-0 flex flex-col justify-between ${
         actief
-          ? 'border-emerald-600 dark:border-emerald-500 shadow-md ring-1 ring-emerald-500/20'
-          : 'border-slate-200 dark:border-slate-700 shadow-xs'
+          ? 'border-amber-500/80 dark:border-amber-400/70 shadow-md ring-1 ring-amber-400/50'
+          : 'border-slate-200 dark:border-slate-700 shadow-xs ring-1 ring-transparent'
       }`}
     >
       <div>
-        {/* Rustige, botsingsvrije header met windrichting, subtiele Aan zet indicator, rol en HCP */}
+        {/* Rustige, botsingsvrije header met windrichting, subtiele visuele beurt-indicator (goud statuspuntje), rol en HCP */}
         <div className="flex flex-wrap md:flex-nowrap items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 gap-x-2 gap-y-0.5 min-h-[26px]">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm tracking-tight whitespace-nowrap">
+            <span
+              data-testid="hand-beurt-indicator"
+              aria-hidden="true"
+              className={`inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0 transition-opacity ${
+                actief ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+            <span
+              className={`text-xs sm:text-sm tracking-tight whitespace-nowrap ${
+                actief
+                  ? 'font-bold text-amber-700 dark:text-amber-300'
+                  : 'font-semibold text-slate-900 dark:text-slate-100'
+              }`}
+            >
               {windrichting === 'Zuid'
                 ? `${gelokaliseerdeWindrichting} (${getWeergaveSpelerNaam(storedPrefs, activeTaal)})`
                 : gelokaliseerdeWindrichting}
@@ -317,14 +330,6 @@ export function HandView({
                 ({t('speeltafel.aantalKaarten', { aantal: hand.length })})
               </span>
             )}
-            <span
-              data-testid="hand-aan-zet-indicator"
-              className={`px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 whitespace-nowrap ${
-                actief ? '' : 'invisible'
-              }`}
-            >
-              {t('speeltafel.aanZetLabel')}
-            </span>
           </div>
           <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap shrink-0">
             <span>

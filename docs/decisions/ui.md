@@ -1135,14 +1135,14 @@ Reden: React serialiseert style vóór class (Grondregel B6).
 ### UI-S259-1
 Status: actief
 Bron: sessie 259
-Besluit: De 4 universele UI-principes zijn vastgelegd in `docs/ui-standaard.md` en verankerd in `AGENTS.md`.
-Reden: borgt consistente vormgeving en Zero Layout Shift op Biedscherm, Speeltafel en Analysetafel.
+Besluit: De 4 universele UI-principes (met NBB-term **beurt** i.p.v. *Aan zet*) zijn vastgelegd in `docs/ui-standaard.md` en `AGENTS.md`.
+Reden: borgt consistente vormgeving en Zero Layout Shift.
 
 ### UI-S259-2
 Status: actief
 Bron: sessie 259
-Besluit: Conform Grondregel B6 zijn verouderde test-asserties op de in Sessie 259 herontworpen UI-elementen bewust bijgewerkt: `test/sessie207SpeeltafelBiddingBox.test.tsx` (`bidding-history-meta`, geen `bidding-box-mode-toggle`), `test/json-bidding-phase4.test.tsx` (geen `actief-biedsysteem-badge` in `BiddingBox`), `test/sessie221ResponsiveScaling.test.tsx` (geen `bidding-table-kompas-preview`), `test/sessie227MobileTabletSpeeltafel.test.tsx` (geen `bidding-laken-noord-hand`), `test/sessie213MultiplexTafelrotatie.test.tsx`, `test/game-flow.test.tsx` & `test/learningMode.test.ts` (rustig windlabel + `Aan zet`), en `test/analyse-replay-desync.test.tsx` & `test/sessie208AnalyseHandwerkplaatsDds.test.tsx` (geen `(13 kaarten/cards/cartes)`).
-Reden: deze UI-elementen zijn op verzoek van de architect verwijderd.
+Besluit: Conform Grondregel B6 zijn verouderde test-asserties op de in Sessie 259 herontworpen UI-elementen bijgewerkt in `test/opdracht171UiVerbeteringen.test.tsx` & `test/sessie239UiEnNavigatie.test.tsx` (`80×114px` Desktop biedhand), `test/sessie207SpeeltafelBiddingBox.test.tsx`, `test/json-bidding-phase4.test.tsx`, `test/sessie221ResponsiveScaling.test.tsx`, `test/sessie227MobileTabletSpeeltafel.test.tsx`, `test/sessie213MultiplexTafelrotatie.test.tsx`, `test/game-flow.test.tsx`, `test/learningMode.test.ts`, `test/analyse-replay-desync.test.tsx` & `test/sessie208AnalyseHandwerkplaatsDds.test.tsx`.
+Reden: deze UI-elementen zijn op verzoek van de architect aangepast naar `80×114px`, `hand-beurt-indicator` en rustige headers.
 <!-- END GENERATED DECISIONS -->
 
 

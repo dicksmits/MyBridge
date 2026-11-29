@@ -20,6 +20,7 @@ export type ThemeOptie = 'light' | 'dark' | 'system';
 
 export type InspectieModus = 'off' | 'trainer' | 'developer';
 export type AnalyseSidebarModus = 'speler' | 'trainer' | 'developer';
+export type BiedboxWeergaveOptie = 'auto' | 'uitgeklapt' | 'compact';
 
 export interface PlayerPreferences {
   playerName?: string;
@@ -41,6 +42,7 @@ export interface PlayerPreferences {
   standaardSpelerPositie?: StandaardSpelerPositieOptie;
   wedstrijdregels?: boolean;
   theme?: ThemeOptie;
+  biedboxWeergave?: BiedboxWeergaveOptie;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -57,6 +59,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   signalSystem: 'STANDARD_HIGH_LOW',
   wedstrijdregels: false,
   theme: 'system',
+  biedboxWeergave: 'auto',
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -215,6 +218,12 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system'
           ? parsed.theme
           : DEFAULT_PREFERENCES.theme,
+      biedboxWeergave:
+        parsed.biedboxWeergave === 'uitgeklapt' ||
+        parsed.biedboxWeergave === 'compact' ||
+        parsed.biedboxWeergave === 'auto'
+          ? parsed.biedboxWeergave
+          : DEFAULT_PREFERENCES.biedboxWeergave,
     };
 
     const isDeveloper =

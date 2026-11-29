@@ -23,7 +23,7 @@ Dit document bevat de vaste project- en ontwikkelafspraken voor alle sessies in 
 - Lees en volg bij elke UI-wijziging **`docs/ui-standaard.md`** (geldend voor Biedscherm, Speeltafel, Analysetafel en overige schermen op alle 5 viewports: Desktop, Tablet Portrait/Landscape, Mobile Portrait/Landscape):
   - **Zero Layout Shift:** schermen mogen nooit verspringen.
   - **Rustige, contextuele bovenbalk:** één enkele regel met alleen acties die bij de huidige spelfase horen.
-  - **Kaartweergave & handspacing:** `border-transparent` / `bg-transparent` bij actieve SVG-kaarten, groepering per kleur (♠, ♥, ♦, ♣) met extra ruimte tussen verschillende kleuren, en rustige windlabels (`Zuid` + subtiele `Aan zet` indicator zonder `13 kaarten` of `(STANDAARD)`).
+  - **Kaartweergave & handspacing:** `border-transparent` / `bg-transparent` bij actieve SVG-kaarten, groepering per kleur (♠, ♥, ♦, ♣) met extra ruimte tussen verschillende kleuren, en rustige windlabels (`Zuid` met subtiele gouden beurt-indicatie wanneer de speler **aan de beurt** is, zonder extra tekstbadge, `13 kaarten` of `(STANDAARD)`).
   - **Strikte scheiding Speler- vs. Trainer-profiel:** in het **Speler**-profiel worden nooit automatische trainertoelichtingen of spoilers getoond.
 
 Bij élke huidige en toekomstige UI-wijziging in MyBridge geldt de strikte eis dat schermen tijdens spelen, bieden, analyseren of navigeren **nooit** verspringen (geen Cumulative Layout Shift / reflow van omliggende containers):

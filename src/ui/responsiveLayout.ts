@@ -198,6 +198,77 @@ export function berekenEnkeleRijKaartWaaier(
 }
 
 /**
+ * Berekent dynamisch de kaartbreedte en horizontale overlap binnen kleurgroepen
+ * voor een per kleur (♠, ♥, ♦, ♣) gegroepeerde hand op 1 rij (bijv. Zuid op Tablet/Mobiel),
+ * zodat alle 13 kaarten inclusief de (G - 1) tussenruimtes tussen verschillende kleuren
+ * gegarandeerd 100% binnen containerBreedtePx passen zonder dat de eerste of laatste kaart buiten beeld valt.
+ */
+export function berekenGegroepeerdeHandWaaier(
+  containerBreedtePx: number,
+  aantalKaarten: number,
+  aantalKleurGroepen = 4,
+  basisKaartBreedtePx = 48,
+  interSuitGapPx = 6
+): EnkeleRijKaartWaaierGeometrie {
+  const aantal = clampGetal(Math.round(aantalKaarten), 1, 13);
+  const groepen = clampGetal(
+    Math.round(aantalKleurGroepen),
+    1,
+    Math.min(4, aantal)
+  );
+  const gapTotaal = (groepen - 1) * Math.max(0, interSuitGapPx);
+  const veiligeContainer = Math.max(200, Math.floor(containerBreedtePx));
+  const nettoBreedte = Math.max(160, veiligeContainer - gapTotaal);
+
+  const aantalOverlappend = aantal - groepen;
+  if (aantalOverlappend <= 0) {
+    const cardWidthPx = Math.max(
+      32,
+      Math.min(basisKaartBreedtePx, Math.floor(nettoBreedte / groepen))
+    );
+    const cardHeightPx = Math.round(cardWidthPx * 1.42);
+    return {
+      cardWidthPx,
+      cardHeightPx,
+      overlapMarginLeftPx: 0,
+      zichtbareHoekBreedtePx: cardWidthPx,
+      totaleRijBreedtePx: groepen * cardWidthPx + gapTotaal,
+    };
+  }
+
+  const minZichtbareHoek = veiligeContainer < 340 ? 14 : 16;
+  // Zorg dat groepen * cardWidthPx + aantalOverlappend * minZichtbareHoek <= nettoBreedte
+  const maxKaartVoorContainer = Math.floor(
+    (nettoBreedte - aantalOverlappend * minZichtbareHoek) / groepen
+  );
+  const cardWidthPx = clampGetal(
+    Math.min(basisKaartBreedtePx, maxKaartVoorContainer),
+    32,
+    basisKaartBreedtePx
+  );
+  const cardHeightPx = Math.round(cardWidthPx * 1.42);
+
+  const resterendVoorOverlap = Math.max(
+    aantalOverlappend * 10,
+    nettoBreedte - groepen * cardWidthPx
+  );
+  const ruweStap = Math.floor(resterendVoorOverlap / aantalOverlappend);
+  const stapBreedte = clampGetal(ruweStap, 10, cardWidthPx);
+  const overlapMarginLeftPx = stapBreedte - cardWidthPx;
+  const zichtbareHoekBreedtePx = stapBreedte;
+  const totaleRijBreedtePx =
+    groepen * cardWidthPx + aantalOverlappend * stapBreedte + gapTotaal;
+
+  return {
+    cardWidthPx,
+    cardHeightPx,
+    overlapMarginLeftPx,
+    zichtbareHoekBreedtePx,
+    totaleRijBreedtePx,
+  };
+}
+
+/**
  * Berekent deterministisch de responsieve schaling en geometrie van de Speeltafel
  * voor elke viewport (smartphone portrait/landscape, tablet landscape/portrait, desktop).
  * Puur en synchroon (Grondregel B10).

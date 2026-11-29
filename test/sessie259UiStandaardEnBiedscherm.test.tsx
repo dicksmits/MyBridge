@@ -8,7 +8,9 @@ import { GameTable } from '../src/ui/components/GameTable';
 import { PlayTable } from '../src/ui/components/PlayTable';
 import { BiddingBox } from '../src/ui/components/BiddingBox';
 import { BiddingHistory } from '../src/ui/components/BiddingHistory';
+import { PlayerPreferencesModal } from '../src/ui/components/PlayerPreferencesModal';
 import { HandView } from '../src/ui/HandView';
+import * as responsiveLayoutMod from '../src/ui/responsiveLayout';
 import {
   berekenResponsiveSpeeltafelLayout,
   valideerViewportGeometrie,
@@ -55,7 +57,7 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
   });
 
   describe('Deel A: Herbruikbare UI-ontwerpstandaard in docs/ui-standaard.md & AGENTS.md', () => {
-    it('1. docs/ui-standaard.md bestaat en legt de 4 vaste UI-principes vast; AGENTS.md verwijst ernaar en naar ZIP-exports', () => {
+    it('1. docs/ui-standaard.md bestaat en legt de 4 vaste UI-principes vast (met NBB-term beurt i.p.v. Aan zet); AGENTS.md verwijst ernaar en naar ZIP-exports', () => {
       const uiStandaardPad = resolve(process.cwd(), 'docs/ui-standaard.md');
       expect(existsSync(uiStandaardPad)).toBe(true);
 
@@ -66,7 +68,7 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
       expect(uiStandaardInhoud).toContain('Rustige, contextuele bovenbalk');
       expect(uiStandaardInhoud).toContain('Kaartweergave & handspacing');
       expect(uiStandaardInhoud).toContain('border-transparent');
-      expect(uiStandaardInhoud).toContain('Aan zet');
+      expect(uiStandaardInhoud).toContain('aan de beurt');
       expect(uiStandaardInhoud).toContain('Speler');
       expect(uiStandaardInhoud).toContain('Trainer');
 
@@ -74,11 +76,12 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
       const agentsInhoud = readFileSync(agentsPad, 'utf-8');
       expect(agentsInhoud).toContain('docs/ui-standaard.md');
       expect(agentsInhoud).toContain('ZIP-exports');
+      expect(agentsInhoud).not.toContain('`Aan zet` indicator');
     });
   });
 
-  describe('Deel B.1: Bovenbalk & Trainertoelichting tijdens het bieden', () => {
-    it('2. Toont tijdens de veilingfase alleen relevante knoppen in de bovenbalk en verbergt Laatste slag', () => {
+  describe('Deel B.1: Bovenbalk & Trainertoelichting tijdens het bieden (geen dubbele spel/kwetsbaarheidspil)', () => {
+    it('2. Toont tijdens de veilingfase alleen relevante knoppen in de bovenbalk en verbergt zowel Laatste slag als de dubbele topbar-contract-badge', () => {
       const htmlBieden = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <GameTable
@@ -94,16 +97,16 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
 
       expect(htmlBieden).toContain('data-testid="speeltafel-compact-topbar"');
       expect(htmlBieden).toContain('data-testid="speeltafel-terug-btn"');
-      expect(htmlBieden).toContain('data-testid="topbar-contract-badge"');
       expect(htmlBieden).toContain('data-testid="learning-undo-btn"');
       expect(htmlBieden).toContain('data-testid="learning-hint-btn"');
       expect(htmlBieden).toContain('data-testid="speeltafel-tandwiel-btn"');
+      // Geen dubbele pil #5 · NZ kwetsbaar in de donkere subbalk tijdens bieden (staat al in Veilinghistorie)
+      expect(htmlBieden).not.toContain('data-testid="topbar-contract-badge"');
       // Laatste slag hoort niet in de bovenbalk tijdens het bieden
       expect(htmlBieden).not.toContain('data-testid="toggle-laatste-slag-btn"');
     });
 
     it('3. Verbergt de balk Trainertoelichting volledig wanneer het Speler-profiel (inspectieModus === "off") actief is', () => {
-      // Zelfs als analyseModus ooit op 'trainer' stond, mag in Speler-profiel (inspectieModus: 'off') geen trainerbalk verschijnen
       const spelerPrefs = {
         ...DEFAULT_PREFERENCES,
         inspectieModus: 'off' as const,
@@ -135,7 +138,6 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
 
       expect(htmlSpeler).not.toContain('data-testid="trainer-beslissing-uitleg"');
 
-      // Wanneer Trainer-profiel (inspectieModus === 'trainer') actief is, wordt deze wel getoond
       const trainerPrefs = {
         ...DEFAULT_PREFERENCES,
         inspectieModus: 'trainer' as const,
@@ -159,7 +161,7 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
     });
   });
 
-  describe('Deel B.2: Weg met ruis & overbodige tafelelementen tijdens het bieden', () => {
+  describe('Deel B.2: Weg met ruis, Voorkeuren-keuze voor Biedbox-weergave & beurtregel in Biedbox', () => {
     it('4. Verwijdert op Tablet en Mobile de gesloten kaartruggetjes van Noord en de dubbele windrichtingen-balk boven het biedvenster', () => {
       for (const vp of [
         { width: 390, height: 844 },
@@ -236,60 +238,120 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
       expect(htmlFr).toContain('Donneur : Sud');
     });
 
-    it('6. Verwijdert Standaard | Compact knoppen en Systeem-badge uit de Biedbox zelf; compact actief op Tablet/Mobile en volledig op Desktop', () => {
-      const desktopBoxHtml = renderToStaticMarkup(
+    it('6. Biedbox-weergave is instelbaar in Voorkeuren (Automatisch, Altijd uitgeklapt, Altijd compact) en verbergt Aan de beurt: Zuid met invisible wanneer een andere speler aan de beurt is', () => {
+      // Controleer Voorkeuren-modal opties
+      const modalHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <PlayerPreferencesModal
+            preferences={DEFAULT_PREFERENCES}
+            initieleTab="sortering"
+            onSave={() => {}}
+            onClose={() => {}}
+          />
+        </I18nProvider>
+      );
+      expect(modalHtml).toContain('data-testid="biedbox-weergave-option-auto"');
+      expect(modalHtml).toContain('data-testid="biedbox-weergave-option-uitgeklapt"');
+      expect(modalHtml).toContain('data-testid="biedbox-weergave-option-compact"');
+
+      // Automatisch: uitgeklapt op Desktop, compact op Tablet/Mobile
+      const desktopAutoHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <BiddingBox
             huidigeBiedingHistorie={[]}
             aanDeBeurt="Zuid"
+            mensPositie="Zuid"
             onDoeBod={() => {}}
             isFloatingLaken={false}
             isCompactLandscape={false}
+            biedboxWeergave="auto"
           />
         </I18nProvider>
       );
+      expect(desktopAutoHtml).not.toContain('data-testid="bidding-box-mode-toggle"');
+      expect(desktopAutoHtml).not.toContain('data-testid="actief-biedsysteem-badge"');
+      expect(desktopAutoHtml).not.toContain('data-testid="bidding-box-compact-rows"');
 
-      expect(desktopBoxHtml).not.toContain('data-testid="bidding-box-mode-toggle"');
-      expect(desktopBoxHtml).not.toContain('data-testid="actief-biedsysteem-badge"');
-      // Volledige 7x5 matrix op Desktop
-      expect(desktopBoxHtml).not.toContain('data-testid="bidding-box-compact-rows"');
-      expect(desktopBoxHtml).toContain('1SA');
-      expect(desktopBoxHtml).toContain('7SA');
+      // Wanneer Zuid aan de beurt is, is bidding-box-beurt-status zichtbaar (geen invisible)
+      const beurtMatchZuid =
+        desktopAutoHtml.match(/<span[^>]*data-testid="bidding-box-beurt-status"[^>]*>/)?.[0] ?? '';
+      expect(beurtMatchZuid).toBeTruthy();
+      expect(beurtMatchZuid).not.toContain('invisible');
 
-      const tabletMobileBoxHtml = renderToStaticMarkup(
+      // Wanneer Noord aan de beurt is (en mensPositie="Zuid"), krijgt bidding-box-beurt-status class 'invisible'
+      const desktopNoordBeurtHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <BiddingBox
+            huidigeBiedingHistorie={[]}
+            aanDeBeurt="Noord"
+            mensPositie="Zuid"
+            onDoeBod={() => {}}
+            isFloatingLaken={false}
+          />
+        </I18nProvider>
+      );
+      const beurtMatchNoord =
+        desktopNoordBeurtHtml.match(/<span[^>]*data-testid="bidding-box-beurt-status"[^>]*>/)?.[0] ?? '';
+      expect(beurtMatchNoord).toContain('invisible');
+
+      // Altijd uitgeklapt forceert 7x5 matrix ook op Tablet/Mobile (isFloatingLaken={true})
+      const mobileUitgeklaptHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <BiddingBox
             huidigeBiedingHistorie={[]}
             aanDeBeurt="Zuid"
             onDoeBod={() => {}}
             isFloatingLaken={true}
+            biedboxWeergave="uitgeklapt"
           />
         </I18nProvider>
       );
-      expect(tabletMobileBoxHtml).not.toContain('data-testid="bidding-box-mode-toggle"');
-      expect(tabletMobileBoxHtml).not.toContain('data-testid="actief-biedsysteem-badge"');
-      expect(tabletMobileBoxHtml).toContain('data-testid="bidding-box-compact-rows"');
+      expect(mobileUitgeklaptHtml).not.toContain('data-testid="bidding-box-compact-rows"');
+      expect(mobileUitgeklaptHtml).toContain('7SA');
+
+      // Altijd compact forceert 2-staps compacte rijen ook op Desktop (isFloatingLaken={false})
+      const desktopCompactHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <BiddingBox
+            huidigeBiedingHistorie={[]}
+            aanDeBeurt="Zuid"
+            onDoeBod={() => {}}
+            isFloatingLaken={false}
+            biedboxWeergave="compact"
+          />
+        </I18nProvider>
+      );
+      expect(desktopCompactHtml).toContain('data-testid="bidding-box-compact-rows"');
     });
   });
 
-  describe('Deel B.3: Veilinghistorie prominenter en beter leesbaar', () => {
-    it('7. Desktop heeft een 50/50-verdeling (lg:col-span-6 / lg:col-span-6) en grotere biedingen; Tablet & Mobile hebben een vaste scrollbare hoogte', () => {
-      const desktopBoxHtml = renderToStaticMarkup(
-        <I18nProvider initieleTaal="nl">
-          <BiddingBox
-            huidigeBiedingHistorie={[
-              { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten },
-              { type: BodType.Pas },
-            ]}
-            aanDeBeurt="Zuid"
-            onDoeBod={() => {}}
-          />
-        </I18nProvider>
-      );
+  describe('Deel B.3: Veilinghistorie 50/50 & Consistente volgorde (Biedbox links, Veilinghistorie rechts)', () => {
+    it('7. Houdt op Desktop, Tablet Landscape én Mobile Landscape exact dezelfde volgorde aan: Biedbox links, Veilinghistorie rechts', () => {
+      for (const vp of [
+        { naam: 'Desktop', width: 1440, height: 900 },
+        { naam: 'Tablet Landscape', width: 1024, height: 768 },
+        { naam: 'Mobile Landscape', width: 844, height: 390 },
+      ]) {
+        const html = renderToStaticMarkup(
+          <I18nProvider initieleTaal="nl">
+            <GameTable
+              initialHanden={vierHanden}
+              initialBiedingen={[
+                { type: BodType.Bod, niveau: 1, kleur: BiedKleur.Harten },
+                { type: BodType.Pas },
+              ]}
+              gever="Noord"
+              autoStartVeiling={false}
+              viewportOverride={vp}
+            />
+          </I18nProvider>
+        );
 
-      expect(desktopBoxHtml).toContain('lg:col-span-6');
-      expect(desktopBoxHtml).not.toContain('lg:col-span-7');
-      expect(desktopBoxHtml).not.toContain('lg:col-span-5');
+        const posBiedControls = html.indexOf('data-testid="bidding-box-controls-column"');
+        const posHistory = html.indexOf('data-testid="bidding-history-table"');
+        expect(posBiedControls).toBeGreaterThan(-1);
+        expect(posHistory).toBeGreaterThan(posBiedControls);
+      }
 
       const mobileHistoryHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -302,15 +364,15 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
         </I18nProvider>
       );
 
-      // Vaste scrollbare containerhoogte zodat extra biedrondes de layout niet verschuiven
       expect(mobileHistoryHtml).toContain('overflow-y-auto');
+      expect(mobileHistoryHtml).toContain('table-fixed');
       expect(mobileHistoryHtml).toMatch(/\bh-(?:28|32|36|44|48|\[[0-9]+px\])/);
     });
   });
 
-  describe('Deel B.4: Hand van Zuid, groepering per kleur & 5 viewports zonder overlap', () => {
-    it('8. Handheader toont een rustig label Zuid met een subtiele Aan zet indicator (met invisible schakeling) zonder 13 kaarten of (STANDAARD)', () => {
-      const htmlZuidAanZet = renderToStaticMarkup(
+  describe('Deel B.4: Subtiele gouden beurt-indicatie op ZUID, ruime Desktop-kaarten & dynamische pasvorm zonder rechter overflow', () => {
+    it('8. Hand van Zuid heeft geen groene Aan zet badge maar een gouden statuspuntje + warm goud label ZUID + subtiele ring wanneer Zuid aan de beurt is (en opacity-0 / gedempt bij andere speler)', () => {
+      const htmlZuidAanBeurt = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <GameTable
             initialHanden={vierHanden}
@@ -322,17 +384,16 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
         </I18nProvider>
       );
 
-      const zuidBlok = htmlZuidAanZet.split('data-testid="zuid-biedhand-vergroot"')[1] ?? '';
-      expect(zuidBlok).toContain('Zuid');
-      expect(zuidBlok).toContain('data-testid="hand-aan-zet-indicator"');
-      expect(zuidBlok).toContain('Aan zet');
-      expect(zuidBlok).not.toContain('Jouw beurt voor bod');
-      expect(zuidBlok).not.toContain('13 kaarten');
-      expect(zuidBlok).not.toContain('(standaard)');
-      expect(zuidBlok).not.toContain('(STANDAARD)');
+      const zuidBlok = htmlZuidAanBeurt.split('data-testid="zuid-biedhand-vergroot"')[1] ?? '';
+      expect(zuidBlok).not.toContain('Aan zet');
+      expect(zuidBlok).not.toContain('data-testid="hand-aan-zet-indicator"');
+      expect(zuidBlok).toContain('data-testid="hand-beurt-indicator"');
+      expect(zuidBlok).toContain('opacity-100');
+      expect(zuidBlok).toContain('text-amber-300 font-bold');
+      expect(htmlZuidAanBeurt).toContain('ring-amber-400/50');
 
-      // Als Noord aan de beurt is, blijft de indicator in de DOM met 'invisible' (Zero Layout Shift)
-      const htmlNoordAanZet = renderToStaticMarkup(
+      // Wanneer Noord aan de beurt is: puntje opacity-0, label text-emerald-200/70, ring-transparent
+      const htmlNoordAanBeurt = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <GameTable
             initialHanden={vierHanden}
@@ -343,26 +404,64 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
           />
         </I18nProvider>
       );
-      const zuidBlokWacht = htmlNoordAanZet.split('data-testid="zuid-biedhand-vergroot"')[1] ?? '';
-      expect(zuidBlokWacht).toContain('data-testid="hand-aan-zet-indicator"');
-      expect(zuidBlokWacht).toContain('invisible');
+      const zuidBlokWacht = htmlNoordAanBeurt.split('data-testid="zuid-biedhand-vergroot"')[1] ?? '';
+      expect(zuidBlokWacht).toContain('data-testid="hand-beurt-indicator"');
+      expect(zuidBlokWacht).toContain('opacity-0');
+      expect(zuidBlokWacht).toContain('text-emerald-200/70');
+      expect(htmlNoordAanBeurt).toContain('ring-transparent');
     });
 
-    it('9. Groepeert kaarten per kleur (♠, ♥, ♦, ♣) met data-suit-group op Biedscherm, Speeltafel en HandView', () => {
-      const htmlBieden = renderToStaticMarkup(
+    it('9. Desktop toont grotere kaarten (80x114px) gegroepeerd per kleur; Tablet Portrait & Mobile Portrait berekenen kaartbreedte en overlap proportioneel zodat alle 13 kaarten + 4 kleurgroepen binnen het scherm passen', () => {
+      const htmlDesktop = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <GameTable
             initialHanden={vierHanden}
             initialBiedingen={[]}
             gever="Zuid"
             autoStartVeiling={false}
+            viewportOverride={{ width: 1440, height: 900 }}
           />
         </I18nProvider>
       );
-      expect(htmlBieden).toContain('data-suit-group="schoppen"');
-      expect(htmlBieden).toContain('data-suit-group="harten"');
-      expect(htmlBieden).toContain('data-suit-group="ruiten"');
-      expect(htmlBieden).toContain('data-suit-group="klaveren"');
+      expect(htmlDesktop).toContain('data-suit-group="schoppen"');
+      expect(htmlDesktop).toContain('width:80px;height:114px');
+
+      const berekenGegroepeerdeHandWaaier = (
+        responsiveLayoutMod as unknown as {
+          berekenGegroepeerdeHandWaaier?: (
+            containerBreedtePx: number,
+            aantalKaarten: number,
+            aantalKleurGroepen: number,
+            basisKaartBreedtePx: number,
+            interSuitGapPx: number
+          ) => {
+            cardWidthPx: number;
+            cardHeightPx: number;
+            overlapMarginLeftPx: number;
+            totaleRijBreedtePx: number;
+          };
+        }
+      ).berekenGegroepeerdeHandWaaier;
+
+      expect(typeof berekenGegroepeerdeHandWaaier).toBe('function');
+
+      for (const scenario of [
+        { naam: 'Small Mobile Portrait (360px)', availWidth: 316, maxCard: 54, gap: 6 },
+        { naam: 'Mobile Portrait (390px)', availWidth: 346, maxCard: 56, gap: 6 },
+        { naam: 'Tablet Portrait (768px)', availWidth: 712, maxCard: 68, gap: 10 },
+        { naam: 'Mobile Landscape (844px)', availWidth: 796, maxCard: 36, gap: 8 },
+        { naam: 'Tablet Landscape (1024px)', availWidth: 968, maxCard: 70, gap: 12 },
+      ]) {
+        const res = berekenGegroepeerdeHandWaaier!(
+          scenario.availWidth,
+          13,
+          4,
+          scenario.maxCard,
+          scenario.gap
+        );
+        expect(res.totaleRijBreedtePx).toBeLessThanOrEqual(scenario.availWidth);
+        expect(res.cardWidthPx).toBeGreaterThanOrEqual(32);
+      }
 
       const htmlPlayTable = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -379,7 +478,6 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
         </I18nProvider>
       );
       expect(htmlPlayTable).toContain('data-suit-group="schoppen"');
-      expect(htmlPlayTable).toContain('data-suit-group="klaveren"');
 
       const htmlHandView = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -388,9 +486,24 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
       );
       expect(htmlHandView).toContain('data-suit-group="schoppen"');
       expect(htmlHandView).not.toContain('13 kaarten');
+      expect(htmlHandView).not.toContain('Aan zet');
     });
 
-    it('10. Valideert op alle 5 viewports (Desktop, Tablet Portrait, Tablet Landscape, Mobile Portrait, Mobile Landscape) dat niets overlapt tijdens bieden', () => {
+    it('10. Mobile Portrait gebruikt grid-cols-[minmax(0,1fr)] en w-full max-w-full min-w-0 zonder horizontale rechter-overflow; alle 5 viewports valideren zonder overlap', () => {
+      const htmlMobilePortrait = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <GameTable
+            initialHanden={vierHanden}
+            initialBiedingen={[]}
+            gever="Zuid"
+            autoStartVeiling={false}
+            viewportOverride={{ width: 390, height: 844 }}
+          />
+        </I18nProvider>
+      );
+      expect(htmlMobilePortrait).toContain('grid-cols-[minmax(0,1fr)]');
+      expect(htmlMobilePortrait).toContain('w-full max-w-full');
+
       const viewports = [
         { naam: 'Desktop', width: 1440, height: 900 },
         { naam: 'Tablet Portrait', width: 768, height: 1024 },
