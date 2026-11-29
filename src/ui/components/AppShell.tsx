@@ -150,7 +150,7 @@ export function AppShell({
         className={
           isSpeeltafelActief
             ? 'xl:contents flex-1 min-h-0 flex flex-col overflow-hidden'
-            : 'xl:contents flex-1 min-h-0 pb-[calc(54px+env(safe-area-inset-bottom,0px))]'
+            : 'xl:contents flex-1 min-h-0 flex flex-col pb-[calc(54px+env(safe-area-inset-bottom,0px))]'
         }
       >
         {children}

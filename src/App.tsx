@@ -767,13 +767,21 @@ export function App({
               isSpeeltafelActief
                 ? 'flex-1 min-h-0 w-full mx-auto p-1 sm:p-1.5 xl:max-w-7xl xl:px-6 xl:py-3 flex flex-col overflow-hidden xl:overflow-visible'
                 : isStartschermActief
-                  ? 'flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
+                  ? 'flex-1 flex flex-col max-w-7xl w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
                   : 'flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8'
             }
           >
             {/* Pijler 1: Spelen (Start-Hub, Speeltafel of Toernooien) */}
             {(actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') && (
-              <div className={isSpeeltafelActief ? 'flex-1 min-h-0 flex flex-col xl:block' : undefined}>
+              <div
+                className={
+                  isSpeeltafelActief
+                    ? 'flex-1 min-h-0 flex flex-col xl:block'
+                    : isStartschermActief
+                      ? 'flex-1 flex flex-col'
+                      : undefined
+                }
+              >
               {speelModus === 'hub' && (
                 <StartHub
                   onStartVrijSpel={() => {

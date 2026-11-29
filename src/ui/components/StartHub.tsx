@@ -52,15 +52,18 @@ export function StartHub({
   return (
     <div
       data-testid="start-hub-container"
-      className="max-w-5xl mx-auto space-y-3 sm:space-y-5 py-1 sm:py-3 [@media(orientation:landscape)_and_(max-height:520px)]:space-y-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-0.5"
+      className="w-full max-w-5xl mx-auto flex-1 flex flex-col space-y-3 sm:space-y-5 pt-1 pb-24 sm:py-3 [@media(orientation:landscape)_and_(max-height:520px)]:space-y-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-0.5"
     >
-      {/* Compacte eenregelige introductiebalk */}
+      {/* Compacte eenregelige introductiebalk (titel/slogan vanaf lg+, op tablet/mobiel alleen compacte statusstrook) */}
       <div
         data-testid="start-hub-hero-banner"
-        className="start-hub-hero-banner relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 px-3.5 py-2.5 sm:px-5 sm:py-3.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 shadow-xs bg-[image:var(--mybridge-hero-bg-image,none)] bg-cover bg-center"
+        className="start-hub-hero-banner relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 px-3.5 py-2 sm:px-5 sm:py-3 [@media(orientation:landscape)_and_(max-height:520px)]:px-3 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 shadow-xs bg-[image:var(--mybridge-hero-bg-image,none)] bg-cover bg-center"
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 [@media(orientation:landscape)_and_(max-height:520px)]:flex-row [@media(orientation:landscape)_and_(max-height:520px)]:items-center">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 lg:gap-4 [@media(orientation:landscape)_and_(max-height:520px)]:flex-row [@media(orientation:landscape)_and_(max-height:520px)]:items-center">
+          <div
+            data-testid="start-hub-intro-brand"
+            className="hidden lg:flex items-center gap-3 min-w-0"
+          >
             {/* Groot groen kaarticoon verborgen op Mobile Portrait & Mobile Landscape */}
             <div
               data-testid="start-hub-logo-slot"
@@ -82,20 +85,20 @@ export function StartHub({
               <span className="hidden sm:inline text-slate-300 dark:text-slate-600" aria-hidden="true">
                 —
               </span>
-              <p className="text-xs sm:text-sm [@media(orientation:landscape)_and_(max-height:520px)]:text-xs text-slate-600 dark:text-slate-400 truncate">
+              <p className="text-xs sm:text-sm [@media(orientation:landscape)_and_(max-height:520px)]:text-xs text-slate-600 dark:text-slate-400">
                 {t('startHub.welkomSubtitel')}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs shrink-0 tabular-nums">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start lg:justify-end lg:ml-auto gap-x-3 gap-y-1 text-[11px] sm:text-xs shrink-0 tabular-nums">
             <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
               {t('startHub.actiefBiedsysteemLabel')}{' '}
               <strong className="text-slate-900 dark:text-slate-100">
                 {weergaveSysteemNaam}
               </strong>
             </span>
-            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">
               ·
             </span>
             <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">

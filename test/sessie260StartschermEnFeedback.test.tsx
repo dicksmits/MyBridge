@@ -321,4 +321,38 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     expect(APP_SESSION).toBe(260);
     expect(APP_VERSION).toBe('Alpha 0.260');
   });
+
+  it('7. Polish 260B: geen dubbele MyBridge-titel onder lg, geen truncate op Mobile Landscape, flex-1/mt-auto voettekstuitlijning en pb-24 onderaan op Mobile Portrait', () => {
+    const appHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
+
+    // 1) Titel & slogan in introductiekaart verborgen onder lg (hidden lg:flex), zonder truncate-afkapping
+    const brandBlok =
+      appHtml.match(/<div[^>]*data-testid="start-hub-intro-brand"[^>]*>/)?.[0] ?? '';
+    expect(brandBlok).toContain('hidden');
+    expect(brandBlok).toContain('lg:flex');
+
+    const heroBanner =
+      appHtml.match(/<div[^>]*data-testid="start-hub-hero-banner"[\s\S]*?<\/div>\s*<div[^>]*data-testid="start-hub-cards-grid"/)?.[0] ?? '';
+    expect(heroBanner).not.toContain('truncate');
+
+    // 2) Hoofdcontainer en AppShell-content gebruiken flex-1 flex-col, voettekst gebruikt mt-auto
+    const appShellHtml = appHtml.match(/<div[^>]*data-testid="appshell-container"[\s\S]*/)?.[0] ?? '';
+    expect(appShellHtml).toContain('flex-1 min-h-0 flex flex-col pb-[calc(54px+env(safe-area-inset-bottom,0px))]');
+
+    const startHubTag =
+      appHtml.match(/<div[^>]*data-testid="start-hub-container"[^>]*>/)?.[0] ?? '';
+    expect(startHubTag).toContain('flex-1');
+    expect(startHubTag).toContain('flex-col');
+
+    const mainTag = appHtml.match(/<main[^>]*>/)?.[0] ?? '';
+    expect(mainTag).toContain('flex-1');
+    expect(mainTag).toContain('flex');
+    expect(mainTag).toContain('flex-col');
+
+    const footerTag = appHtml.match(/<footer[^>]*data-testid="app-footer"[^>]*>/)?.[0] ?? '';
+    expect(footerTag).toContain('mt-auto');
+
+    // 3) Mobile Portrait onderste marge pb-24 boven vaste tabbalk
+    expect(startHubTag).toContain('pb-24');
+  });
 });
