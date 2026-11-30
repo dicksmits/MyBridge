@@ -68,8 +68,8 @@ describe('Sessie 97 — Dynamische Claim-Slider & Restrictie aan de Kaartentafel
       expect(html).toContain('4 (Alles)');
       expect(html).toContain('0 (Afstaan)');
 
-      // Verifieer duidelijke contexttermen
-      expect(html).toContain('Speeltafel');
+      // Verifieer duidelijke contexttermen (Sessie 267: zonder losse gele Speeltafel-badge)
+      expect(html).not.toContain('Speeltafel');
       expect(html).toContain('Slagen claimen');
       expect(html).toContain('Automatische controle');
       expect(html).toContain('resterende slagen');

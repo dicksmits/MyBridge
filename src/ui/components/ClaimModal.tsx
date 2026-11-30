@@ -73,14 +73,9 @@ export function ClaimModal({
               <Flag className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 id="claim-modal-title" className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  {t('claimModal.titel')}
-                </h2>
-                <span className="text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full">
-                  {t('claimModal.badge')}
-                </span>
-              </div>
+              <h2 id="claim-modal-title" className="text-base font-bold text-slate-900 dark:text-slate-100">
+                {t('claimModal.titel')}
+              </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t('claimModal.subtitel')}
               </p>
@@ -129,9 +124,9 @@ export function ClaimModal({
 
           {/* Slider sectie */}
           <div className="space-y-2">
-            <label htmlFor="claim-range" className="text-xs font-bold text-slate-700 dark:text-slate-300 flex justify-between">
+            <label htmlFor="claim-range" className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
               <span>{t('claimModal.vraagAantal', { aantal: veiligeResterendeSlagen })}</span>
-              <span className="text-amber-700 dark:text-amber-400 font-mono text-sm">
+              <span className="text-amber-700 dark:text-amber-400 font-mono text-sm tabular-nums shrink-0">
                 {t('claimModal.aantalVan', {
                   geclaimd: actueleGeclaimdeSlagen,
                   totaal: veiligeResterendeSlagen,
@@ -155,11 +150,11 @@ export function ClaimModal({
               aria-label={t('claimModal.sliderAria', { aantal: veiligeResterendeSlagen })}
             />
 
-            <div className="flex justify-between text-[11px] text-slate-400 font-mono">
+            <div
+              data-testid="claim-slider-labels"
+              className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums pt-0.5"
+            >
               <span>0 ({t('claimModal.concessie')})</span>
-              <span className="text-[10px] text-slate-400 italic">
-                {t('claimModal.sliderBereik', { totaal: veiligeResterendeSlagen })}
-              </span>
               <span>
                 {veiligeResterendeSlagen} ({t('claimModal.alles')})
               </span>

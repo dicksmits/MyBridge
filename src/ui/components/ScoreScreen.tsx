@@ -73,48 +73,48 @@ export function ResultaatSlagenOverzicht({
     <section
       data-testid="resultaat-slagenoverzicht"
       aria-label={t('scoreScreen.slagenoverzichtTitel')}
-      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col"
+      className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden flex flex-col"
     >
-      {/* Rustige kaartkop */}
-      <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+      {/* Duidelijke kaartkop */}
+      <div className="px-4 py-3 bg-slate-100 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <ListOrdered className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+          <ListOrdered className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">
             {t('scoreScreen.slagenoverzichtTitel')}
           </h3>
         </div>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
           {t('scoreScreen.slagenAantalKort', { count: slagen.length })}
         </span>
       </div>
 
       {/* Tabel met vaste kolombreedtes */}
       {slagen.length === 0 ? (
-        <div className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div className="px-4 py-8 text-center text-xs text-slate-600 dark:text-slate-400">
           {t('scoreScreen.geenSlagenGespeeld')}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full table-fixed border-collapse text-xs tabular-nums">
             <thead>
-              <tr className="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                <th className="py-2 px-1.5 w-8 text-center font-mono text-slate-400 dark:text-slate-500">
+              <tr className="bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">
+                <th className="py-2.5 px-1.5 w-8 text-center font-mono text-slate-600 dark:text-slate-300">
                   #
                 </th>
-                <th className="py-2 px-1 w-9 text-center">
+                <th className="py-2.5 px-1 w-9 text-center">
                   {t('scoreScreen.uitkomstKolom')}
                 </th>
                 {SLAGEN_KOLOMMEN.map((speler) => (
-                  <th key={speler} className="py-2 px-1 text-center font-semibold">
+                  <th key={speler} className="py-2.5 px-1 text-center font-bold">
                     {formatWindrichting(speler, taal)}
                   </th>
                 ))}
-                <th className="py-2 px-1 w-10 text-center">
+                <th className="py-2.5 px-1 w-11 text-center">
                   {t('scoreScreen.winnaarKolom')}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 bg-white dark:bg-slate-900">
               {slagen.map((slag) => {
                 const uitkomstSpeler = slag.uitkomst ?? slag.kaarten[0]?.speler;
                 const uitkomstKort = uitkomstSpeler
@@ -125,12 +125,12 @@ export function ResultaatSlagenOverzicht({
                 return (
                   <tr
                     key={slag.slagNummer}
-                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                    className="odd:bg-white even:bg-slate-50/70 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors"
                   >
-                    <td className="py-1.5 px-1.5 text-center font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                    <td className="py-2 px-1.5 text-center font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                       {slag.slagNummer}
                     </td>
-                    <td className="py-1.5 px-1 text-center font-semibold text-slate-600 dark:text-slate-300">
+                    <td className="py-2 px-1 text-center font-bold text-slate-700 dark:text-slate-200">
                       {uitkomstKort}
                     </td>
                     {SLAGEN_KOLOMMEN.map((speler) => {
@@ -139,7 +139,7 @@ export function ResultaatSlagenOverzicht({
                         return (
                           <td
                             key={speler}
-                            className="py-1.5 px-1 text-center text-slate-300 dark:text-slate-600"
+                            className="py-2 px-1 text-center text-slate-400 dark:text-slate-600"
                           >
                             –
                           </td>
@@ -159,15 +159,15 @@ export function ResultaatSlagenOverzicht({
                           key={speler}
                           title={`${spelerVolledig}: ${suitSymbool} ${rangVolledig}`}
                           aria-label={`${spelerVolledig}: ${suitSymbool} ${rangVolledig}`}
-                          className={`py-1.5 px-1 text-center ${
+                          className={`py-2 px-1 text-center ${
                             isWinnaar
-                              ? 'bg-emerald-50/90 dark:bg-emerald-950/40 font-bold'
-                              : 'font-medium'
+                              ? 'bg-emerald-100/80 dark:bg-emerald-950/60 font-bold ring-1 ring-inset ring-emerald-300/80 dark:ring-emerald-700/70'
+                              : 'font-semibold text-slate-800 dark:text-slate-100'
                           }`}
                         >
                           <span
                             className={`inline-flex items-center justify-center gap-0.5 ${suitKleur} ${
-                              isUitkomst ? 'underline decoration-slate-300 dark:decoration-slate-600 underline-offset-2' : ''
+                              isUitkomst ? 'underline decoration-slate-400 dark:decoration-slate-500 underline-offset-2' : ''
                             }`}
                           >
                             <span>{suitSymbool}</span>
@@ -176,8 +176,10 @@ export function ResultaatSlagenOverzicht({
                         </td>
                       );
                     })}
-                    <td className="py-1.5 px-1 text-center font-bold text-emerald-700 dark:text-emerald-400">
-                      {winnaarKort}
+                    <td className="py-2 px-1 text-center">
+                      <span className="inline-flex items-center justify-center min-w-[1.5rem] px-1.5 py-0.5 rounded bg-emerald-100/90 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-bold text-[11px]">
+                        {winnaarKort}
+                      </span>
                     </td>
                   </tr>
                 );
@@ -188,7 +190,7 @@ export function ResultaatSlagenOverzicht({
       )}
 
       {/* Subtiele honneurlegenda in de actieve taal */}
-      <div className="px-3 py-2 bg-slate-50/80 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 text-center">
+      <div className="px-3 py-2 bg-slate-100/70 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300 text-center">
         {t('scoreScreen.honneurLegenda')}
       </div>
     </section>

@@ -1251,6 +1251,24 @@ Status: actief
 Bron: sessie 266
 Besluit: Conform Grondregel B6 zijn 4 verouderde pre-Sessie-266 asserties bewust bijgewerkt: `test/analyse-screen-ui.test.tsx` (test 5 controleert nu zowel Speler-`resultaat-slagenoverzicht` als Trainer-`analyse-sidebar`), `test/laatste-slag-pauze.test.tsx` (test 4 gebruikt Trainer-profiel voor `bekijk-laatste-slag-btn` op `GameTable`), `test/sessie240SpeeltafelStabilisatieEnWaaier.test.tsx` (test 2 geeft 4-kaarts `initialHuidigeSlag` mee voor de slag-13 pauze op de speeltafel), en `test/sessie265SpeeltafelDummySymmetrieEindfase.test.tsx` (`APP_SESSION >= 265`).
 Reden: die tests legden het vorige ontwerp of de vorige sessieversie vast.
+
+### UI-S267-1
+Status: actief
+Bron: sessie 267
+Besluit: Robot-claim wordt op alle viewports (ook Desktop) als rustige lichte `absolute`-overlay gecentreerd over het speelveld getoond in plaats van in normale flow boven het tafelkleed.
+Reden: voorkomt dat de tafel omlaag schuift en Zuid's hand onderaan wordt afgesneden (Zero Layout Shift).
+
+### UI-S267-2
+Status: actief
+Bron: sessie 267
+Besluit: De term `adjudicator` is volledig vervangen door `scheidsrechter` (NL), `arbiter` (EN) en `arbitre` (FR).
+Reden: natuurlijkere, consistentere bridgeterminologie zonder Engels jargon in Nederlandse meldingen.
+
+### UI-S267-3
+Status: actief
+Bron: sessie 267
+Besluit: Conform Grondregel B6 is `test/claim-slider.test.tsx` (regel 72) bewust bijgewerkt om te controleren dat de losse gele `Speeltafel`-badge niet langer naast de titel van `ClaimModal` verschijnt.
+Reden: die assertie legde de verwijderde badge uit Sessie 97 vast.
 <!-- END GENERATED DECISIONS -->
 
 

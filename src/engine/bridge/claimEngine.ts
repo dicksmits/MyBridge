@@ -3,7 +3,7 @@
  *
  * // Law 68A (Claim of Tricks): A claim is a statement that a player will win a set number of remaining tricks.
  * // Law 69 (Concession of Tricks): A concession is an agreement to give remaining tricks to opponents.
- * // Law 70 (Contested Claim): Contested claims are adjudicated objectively by the DDS tournament director.
+ * // Law 70 (Contested Claim): Contested claims are ruled objectively by the DDS arbiter.
  * // Law 71 (Concession Cancelled): Concessions made under clear misconception can be cancelled.
  */
 
@@ -529,8 +529,8 @@ export function berekenGarandeerdeSlagen(
 }
 
 /**
- * Formatteert de adjudicatie-toelichting van een claim/concessie in NL, EN of FR.
- * Behoudt de exacte canonieke Nederlandse teksten wanneer taal === 'nl'.
+ * Formatteert de scheidsrechter-toelichting van een claim/concessie in NL, EN of FR.
+ * Behoudt de canonieke Nederlandse teksten wanneer taal === 'nl'.
  * // Law 68A (Claim of Tricks), Law 69 (Concession of Tricks), Law 70 (Contested Claim)
  */
 export function formatClaimToelichting(
@@ -570,31 +570,31 @@ export function formatClaimToelichting(
   if (reden === 'watertight_claim') {
     if (taal === 'en') {
       const partijEn = isNs ? 'NS' : 'EW';
-      return `Claim approved (Law 68A/70): DDS adjudicator confirms that ${partijEn} is guaranteed at least ${geclaimdeSlagen} of the ${R} remaining tricks.`;
+      return `Claim approved (Law 68A/70): DDS arbiter confirms that ${partijEn} is guaranteed at least ${geclaimdeSlagen} of the ${R} remaining tricks.`;
     }
     if (taal === 'fr') {
       const partijFr = isNs ? 'NS' : 'EO';
       return `Tablée acceptée (Law 68A/70) : L'arbitre DDS confirme que ${partijFr} s'assure au moins ${geclaimdeSlagen} des ${R} levées restantes.`;
     }
     const claimendePartij = isNs ? 'NS' : 'EW';
-    return `Claim goedgekeurd (Law 68A/70): DDS-adjudicator bevestigt dat ${claimendePartij} gegarandeerd minstens ${geclaimdeSlagen} van de ${R} resterende slagen haalt.`;
+    return `Claim goedgekeurd (Law 68A/70): DDS-scheidsrechter bevestigt dat ${claimendePartij} gegarandeerd minstens ${geclaimdeSlagen} van de ${R} resterende slagen haalt.`;
   }
 
   const verdedigingSlagen = Math.max(0, R - ddsGarandeertSlagen);
   if (taal === 'en') {
     const partijEn = isNs ? 'NS' : 'EW';
-    return `Claim rejected (Law 70): DDS adjudicator determines that the defense can still win at least ${verdedigingSlagen} tricks with best play (${partijEn} wins at most ${ddsGarandeertSlagen} tricks).`;
+    return `Claim rejected (Law 70): DDS arbiter determines that the defense can still win at least ${verdedigingSlagen} tricks with best play (${partijEn} wins at most ${ddsGarandeertSlagen} tricks).`;
   }
   if (taal === 'fr') {
     const partijFr = isNs ? 'NS' : 'EO';
     return `Tablée refusée (Law 70) : L'arbitre DDS établit que le flanc peut encore réaliser au moins ${verdedigingSlagen} levées avec la meilleure défense (${partijFr} réalise au maximum ${ddsGarandeertSlagen} levées).`;
   }
   const claimendePartij = isNs ? 'NS' : 'EW';
-  return `Claim afgewezen (Law 70): DDS-adjudicator stelt vast dat de verdediging onder optimale tegenweer nog minstens ${verdedigingSlagen} slagen kan incasseren (${claimendePartij} haalt max ${ddsGarandeertSlagen} slagen).`;
+  return `Claim afgewezen (Law 70): DDS-scheidsrechter stelt vast dat de verdediging onder optimale tegenweer nog minstens ${verdedigingSlagen} slagen kan incasseren (${claimendePartij} haalt max ${ddsGarandeertSlagen} slagen).`;
 }
 
 /**
- * Adjudiceert een claim/concessie verzoek conform WBF Law 68-71.
+ * Beoordeelt een claim/concessie verzoek conform WBF Law 68-71.
  */
 export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
   const {

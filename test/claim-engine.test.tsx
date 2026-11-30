@@ -36,7 +36,7 @@ describe('Sessie 88 — Claim-Engine & DDS-Adjudicatie (WBF Law 68-71)', () => {
     ],
   };
 
-  describe('1) Law 68A & 70: Waterdichte claims worden goedgekeurd door de DDS-adjudicator', () => {
+  describe('1) Law 68A & 70: Waterdichte claims worden goedgekeurd door de DDS-scheidsrechter', () => {
     it('a) keurt een claim van 3 slagen door Noord goed bij onverslaanbare tophonleurs', () => {
       const verzoek: ClaimVerzoek = {
         claimendeSpeler: 'north',

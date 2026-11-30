@@ -284,5 +284,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 264 | Audit Scoringslaag — 1♥ gedubbeld +1 (kwetsbaar) bevestigd op +360 (WBF Law 77) | engine | 0 | – |
 | 265 | Speeltafel — Dummy zonder kleursymbolen, Symmetrie, Tegenstander-popover & Eindfase (Alpha 0.265) | ui | 7 | – |
 | 266 | Herontwerp Resultaatscherm — Licht Thema, Rolbewust Slagenoverzicht & NL/EN/FR (Alpha 0.266) | ui | 7 | – |
+| 267 | Claim-flow & Resultaatscherm Verfijnen — Zero-Shift Robot-Claim, Sterker Slagenoverzicht & Scheidsrechter (Alpha 0.267) | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 
