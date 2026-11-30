@@ -1269,6 +1269,30 @@ Status: actief
 Bron: sessie 267
 Besluit: Conform Grondregel B6 is `test/claim-slider.test.tsx` (regel 72) bewust bijgewerkt om te controleren dat de losse gele `Speeltafel`-badge niet langer naast de titel van `ClaimModal` verschijnt.
 Reden: die assertie legde de verwijderde badge uit Sessie 97 vast.
+
+### UI-S268-1
+Status: actief
+Bron: sessie 268
+Besluit: De 3-tab werkplek-balk (`Analysetafel · Spelgeschiedenis · Handwerkplaats`) verhuist naar het overkoepelende `geschiedenis`-/`composer`-niveau; op de actieve Analysetafel volstaat één kopstrook met `← Spelgeschiedenis` en één `Exporteer PBN`-knop.
+Reden: elimineert dubbele koppen en houdt focus op het geanalyseerde spel.
+
+### UI-S268-2
+Status: actief
+Bron: sessie 268
+Besluit: In `Speler`-modus worden DDS-badges, DDS-slagenteller, `Uitleg & DD`-tab en technische traces volledig verborgen; ze zijn exclusief voor `Trainer` en `Developer`.
+Reden: strikte profielscheiding conform `docs/ui-standaard.md` zonder cognitieve ruis voor spelers.
+
+### UI-S268-3
+Status: actief
+Bron: sessie 268
+Besluit: De 2-koloms Desktop-layout op de Analysetafel schakelt bij `xl:` (`minmax(0,1.7fr)_minmax(380px,430px)`) met `212px` slag-arena en rustige verticale stapeling op Tablet/Mobile.
+Reden: optimale leesbaarheid van 4 open handen naast het paneel op Desktop zonder gepropte Tablet-kolommen.
+
+### UI-S268-4
+Status: actief
+Bron: sessie 268
+Besluit: Conform B6 zijn 16 pre-Sessie-268 Analysetafel-tests bijgewerkt (`analyse-replay-desync`, `analyse-ux-dds`, `dds-mapping-en-replay`, `dds-mid-trick`, `ddsWasmWorker`, `kaartentafel-analyse`, `kaartentafel-dds-markering`, `kaartentafel-dds-optimaal`, `kaartentafel-history`, `opdracht173`, `opdracht174`, `sessie208`, `sessie239`, `sessie254`, `sessie255`, `appNavigationArchitecture`) voor `initialAnalyseModus="trainer"`, de werkplek-balk op `geschiedenis`-niveau, de gebundelde kopstrook en het `xl:`/`212px`-grid.
+Reden: de oude tests legden DDS in Speler-modus en de oude balk-/gridstructuur vast.
 <!-- END GENERATED DECISIONS -->
 
 

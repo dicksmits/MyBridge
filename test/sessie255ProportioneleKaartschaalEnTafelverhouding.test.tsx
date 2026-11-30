@@ -298,11 +298,11 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
         </I18nProvider>
       );
 
-      // Buitenste 2-kolomsverhouding lg+
-      expect(html).toContain('lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,410px)]');
-      // Middenrij & compacte slagarena (216px)
-      expect(html).toContain('md:grid-cols-[minmax(0,1fr)_216px_minmax(0,1fr)]');
-      expect(html).toContain('max-w-[216px]');
+      // Buitenste 2-kolomsverhouding xl+ (Desktop-first)
+      expect(html).toContain('xl:grid-cols-[minmax(0,1.7fr)_minmax(380px,430px)]');
+      // Middenrij & compacte slagarena (212px)
+      expect(html).toContain('md:grid-cols-[minmax(0,1fr)_212px_minmax(0,1fr)]');
+      expect(html).toContain('max-w-[212px]');
       expect(html).toContain('h-[204px] md:h-[224px]');
       // Noord & Zuid compactere container max-w-2xl
       expect(html).toContain('max-w-2xl mx-auto');

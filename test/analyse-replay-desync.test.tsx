@@ -560,7 +560,7 @@ describe('Sessie 116 — Analyse Startpositie (zetIndex = 0) & Sluitende Replay/
       addCompletedGame(game);
       setActiveGameId(game.id);
 
-      const html = renderToStaticMarkup(<BoardTable />);
+      const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
       expect(html).toContain('Aan zet: Zuid');
       expect(html).toContain('data-testid="dds-slagentelling-balk"');
       expect(html).toContain('Contract 3SA door Oost:');

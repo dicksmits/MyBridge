@@ -221,18 +221,26 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       expect(nlHtml).toContain('1SA');
       expect(nlHtml).toContain('Pas');
       expect(nlHtml).toContain('data-testid="bod-analyse-trigger"');
-      expect(nlHtml).toContain('Analysetafel');
-      expect(nlHtml).toContain('Handwerkplaats');
       expect(nlHtml).toContain('Spelgeschiedenis');
+      const nlGeschiedenisHtml = renderToStaticMarkup(
+        <AnalyseAndComposerView actieveSubTab="geschiedenis" />
+      );
+      expect(nlGeschiedenisHtml).toContain('Analysetafel');
+      expect(nlGeschiedenisHtml).toContain('Handwerkplaats');
+      expect(nlGeschiedenisHtml).toContain('Spelgeschiedenis');
 
       // EN: North East South West, NT, Pass
       stelActieveTaalIn('en');
       const enHtml = renderToStaticMarkup(
         <AnalyseAndComposerView actieveSubTab="inspector" />
       );
-      expect(enHtml).toContain('Analysis Table');
-      expect(enHtml).toContain('Hand Workshop');
       expect(enHtml).toContain('Hand History');
+      const enGeschiedenisHtml = renderToStaticMarkup(
+        <AnalyseAndComposerView actieveSubTab="geschiedenis" />
+      );
+      expect(enGeschiedenisHtml).toContain('Analysis Table');
+      expect(enGeschiedenisHtml).toContain('Hand Workshop');
+      expect(enGeschiedenisHtml).toContain('Hand History');
       expect(enHtml).toContain('>North<');
       expect(enHtml).toContain('>East<');
       expect(enHtml).toContain('>South<');
@@ -245,9 +253,13 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       const frHtml = renderToStaticMarkup(
         <AnalyseAndComposerView actieveSubTab="inspector" />
       );
-      expect(frHtml).toContain('Table d&#x27;analyse');
-      expect(frHtml).toContain('Atelier de donnes');
       expect(frHtml).toContain('Historique des donnes');
+      const frGeschiedenisHtml = renderToStaticMarkup(
+        <AnalyseAndComposerView actieveSubTab="geschiedenis" />
+      );
+      expect(frGeschiedenisHtml).toContain('Table d&#x27;analyse');
+      expect(frGeschiedenisHtml).toContain('Atelier de donnes');
+      expect(frGeschiedenisHtml).toContain('Historique des donnes');
       expect(frHtml).toContain('>Nord<');
       expect(frHtml).toContain('>Est<');
       expect(frHtml).toContain('>Sud<');
@@ -265,24 +277,24 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       setReplayCursor(4);
 
       stelActieveTaalIn('nl');
-      const nlHtml = renderToStaticMarkup(<BoardTable />);
+      const nlHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
       expect(nlHtml).not.toContain('data-testid="toggle-kaartkleuren-btn"');
       expect(nlHtml).not.toMatch(/WBF\s+Law/i);
       expect(nlHtml).toContain('Slag 1 van 13');
       expect(nlHtml).toContain('SA');
 
       stelActieveTaalIn('en');
-      const enHtml = renderToStaticMarkup(<BoardTable />);
+      const enHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
       expect(enHtml).not.toContain('data-testid="toggle-kaartkleuren-btn"');
       expect(enHtml).not.toMatch(/WBF\s+Law/i);
       expect(enHtml).toContain('Analysis');
-      expect(enHtml).toContain('Declarer:');
+      expect(enHtml).toContain('Declarer');
       expect(enHtml).toContain('Trick 1 of 13');
       expect(enHtml).toContain('>NT<');
       expect(enHtml).toContain('Par Contract');
 
       stelActieveTaalIn('fr');
-      const frHtml = renderToStaticMarkup(<BoardTable />);
+      const frHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
       expect(frHtml).not.toContain('data-testid="toggle-kaartkleuren-btn"');
       expect(frHtml).not.toMatch(/WBF\s+Law/i);
       expect(frHtml).toContain('Analyse');

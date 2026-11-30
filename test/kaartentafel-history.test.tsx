@@ -104,8 +104,9 @@ describe('Sessie 72 — Kaartentafel als Analyse- en Evaluatiehub: Spelhistorie 
 
     const html = renderToStaticMarkup(<BoardTable />);
 
-    // Bevat contract- en score-samenvatting
-    expect(html).toContain('Analyse Spel: 4♥ door Zuid');
+    // Bevat gebundelde contract- en score-samenvatting in de kopstrook
+    expect(html).toContain('data-testid="analysetafel-spel-samenvatting"');
+    expect(html).toContain('4♥ door Zuid');
     expect(html).toContain('+620');
     // Bevat slagenverloop component
     expect(html).toContain('data-testid="slagenverloop-sectie"');

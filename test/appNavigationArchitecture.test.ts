@@ -201,13 +201,21 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
 
     expect(analyseViewHtml).not.toContain('data-testid="tab-bidding-inspector"');
     expect(analyseViewHtml).not.toContain('data-testid="bidding-inspector-container"');
-    expect(analyseViewHtml).toContain('data-testid="tab-kaartentafel-replay"');
-    expect(analyseViewHtml).toContain('data-testid="tab-spelgeschiedenis"');
-    expect(analyseViewHtml).toContain('data-testid="tab-scenario-composer"');
+    expect(analyseViewHtml).toContain('data-testid="analysetafel-terug-geschiedenis-btn"');
     expect(analyseViewHtml).toContain('data-testid="kaartentafel-tab-container"');
     expect(analyseViewHtml).toContain('data-testid="analyse-sidebar"');
     expect(analyseViewHtml).toContain('data-testid="bidding-history-table"');
     expect(analyseViewHtml).toContain('4♥ door Zuid');
+
+    const geschiedenisHtml = renderToStaticMarkup(
+      React.createElement(AnalyseAndComposerView, {
+        actieveSubTab: 'geschiedenis',
+        onSubTabWissel: () => {},
+      })
+    );
+    expect(geschiedenisHtml).toContain('data-testid="tab-kaartentafel-replay"');
+    expect(geschiedenisHtml).toContain('data-testid="tab-spelgeschiedenis"');
+    expect(geschiedenisHtml).toContain('data-testid="tab-scenario-composer"');
   });
 
   it('3. biedt in de Handwerkplaats directe knoppen "Speel deze deal aan tafel" en "Analyseer biedverloop"', () => {

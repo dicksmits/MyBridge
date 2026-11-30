@@ -33,6 +33,7 @@ export interface HandViewProps {
   rolLabel?: 'Leider' | 'Dummy' | null;
   opEenRij?: boolean;
   compact?: boolean;
+  rustigeWeergave?: boolean;
 }
 
 export interface KleurKaartGroep {
@@ -78,6 +79,7 @@ export function HandView({
   rolLabel = null,
   opEenRij = false,
   compact,
+  rustigeWeergave = false,
 }: HandViewProps): ReactElement {
   const isCompact = compact ?? !opEenRij;
   const { t, taal } = useTranslation();
@@ -310,7 +312,7 @@ export function HandView({
                   : 'font-semibold text-slate-900 dark:text-slate-100'
               }`}
             >
-              {windrichting === 'Zuid'
+              {windrichting === 'Zuid' && !rustigeWeergave
                 ? `${gelokaliseerdeWindrichting} (${getWeergaveSpelerNaam(storedPrefs, activeTaal)})`
                 : gelokaliseerdeWindrichting}
             </span>
@@ -325,7 +327,7 @@ export function HandView({
                 {gelokaliseerdeRolLabel}
               </span>
             )}
-            {hand.length < 13 && (
+            {!rustigeWeergave && hand.length < 13 && (
               <span className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500 whitespace-nowrap">
                 ({t('speeltafel.aantalKaarten', { aantal: hand.length })})
               </span>
@@ -335,10 +337,14 @@ export function HandView({
             <span>
               <strong className="text-slate-900 dark:text-slate-100">{beoordeling.hcp}</strong> HCP
             </span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
-              ·
-            </span>
-            <span>{beoordeling.vorm}</span>
+            {!rustigeWeergave && (
+              <>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                  ·
+                </span>
+                <span>{beoordeling.vorm}</span>
+              </>
+            )}
           </div>
         </div>
 
@@ -423,29 +429,31 @@ export function HandView({
         )}
       </div>
 
-      {/* Evaluatiemetrieken onderaan */}
-      <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 gap-x-2 gap-y-0.5">
-        <span className="whitespace-nowrap">
-          {isCompact
-            ? beoordeling.evenwichtig
-              ? t('handWerkplaats.handView.evenwichtigKort')
-              : t('handWerkplaats.handView.onregelmatigKort')
-            : beoordeling.evenwichtig
-              ? t('handWerkplaats.handView.evenwichtig')
-              : t('handWerkplaats.handView.onregelmatig')}
-        </span>
-        <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-          {t(
-            isCompact
-              ? 'handWerkplaats.handView.lengteZarKort'
-              : 'handWerkplaats.handView.lengteZar',
-            {
-              lengte: beoordeling.lengtepunten,
-              zar: beoordeling.zarPunten,
-            }
-          )}
-        </span>
-      </div>
+      {/* Evaluatiemetrieken onderaan (alleen buiten rustige Analysetafel-weergave) */}
+      {!rustigeWeergave && (
+        <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 gap-x-2 gap-y-0.5">
+          <span className="whitespace-nowrap">
+            {isCompact
+              ? beoordeling.evenwichtig
+                ? t('handWerkplaats.handView.evenwichtigKort')
+                : t('handWerkplaats.handView.onregelmatigKort')
+              : beoordeling.evenwichtig
+                ? t('handWerkplaats.handView.evenwichtig')
+                : t('handWerkplaats.handView.onregelmatig')}
+          </span>
+          <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
+            {t(
+              isCompact
+                ? 'handWerkplaats.handView.lengteZarKort'
+                : 'handWerkplaats.handView.lengteZar',
+              {
+                lengte: beoordeling.lengtepunten,
+                zar: beoordeling.zarPunten,
+              }
+            )}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

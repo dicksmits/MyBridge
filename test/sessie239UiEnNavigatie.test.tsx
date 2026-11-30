@@ -447,7 +447,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         stelActieveTaalIn(taal);
         const boardHtml = renderToStaticMarkup(
           <I18nProvider initieleTaal={taal}>
-            <BoardTable initialDeal={maakTestDeal()} />
+            <BoardTable initialDeal={maakTestDeal()} initialAnalyseModus="trainer" />
           </I18nProvider>
         );
 
@@ -460,7 +460,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         }
 
         expect(boardHtml).toContain('data-testid="dds-optimaal-contract-sectie"');
-        expect(boardHtml).toContain('lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,410px)]');
+        expect(boardHtml).toContain('xl:grid-cols-[minmax(0,1.7fr)_minmax(380px,430px)]');
       }
     );
   });

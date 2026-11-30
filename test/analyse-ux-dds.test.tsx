@@ -173,7 +173,7 @@ describe('Sessie 115 — Analyse-scherm UX Overhaul: Stabiele Speeltafel, Speler
 
     const html = renderToStaticMarkup(<BoardTable />);
 
-    expect(html).toContain('lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,410px)]');
+    expect(html).toContain('xl:grid-cols-[minmax(0,1.7fr)_minmax(380px,430px)]');
     expect(html).toContain('overflow-y-auto');
     expect(html).toContain('data-testid="actieve-slag-arena"');
     expect(html).toContain('data-testid="naspeel-navigatiebalk"');
@@ -282,7 +282,7 @@ describe('Sessie 115 — Analyse-scherm UX Overhaul: Stabiele Speeltafel, Speler
     setActiveGameId(game.id);
     gaNaarSlag(1, 1);
 
-    const html = renderToStaticMarkup(<BoardTable />);
+    const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
     expect(html).toContain('data-testid="dds-slagentelling-balk"');
     expect(html).toContain('Behaald:');
     expect(html).toContain('Nog te gaan (DDS):');

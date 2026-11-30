@@ -38,7 +38,7 @@ import { Kleur } from '../src/types/cards';
 import { laadSpelVoorAnalyse, resetAnalyse, useAnalyse } from '../src/store/analyseStore';
 import { addCompletedGame, clearGameHistory, setActiveGameId } from '../src/store/gameHistoryStore';
 import { stelActieveTaalIn, I18nProvider } from '../src/i18n';
-import { BoardTable } from '../src/ui/BoardTable';
+import { BoardTable, type BoardTableProps } from '../src/ui/BoardTable';
 
 const PBN_BORD_2 =
   'N:KT6.T9.8765.A864 AQJ532.A6.KT32.K 94.KQ832.Q.QT975 87.J754.AJ94.J32';
@@ -205,7 +205,7 @@ describe('Sessie 234 — Single-Threaded Bo Haglund WASM in Standaard Web Worker
       return React.createElement(
         'div',
         { 'data-bron': analyse.exacteDdsBron ?? 'none' },
-        React.createElement(BoardTable)
+        React.createElement<BoardTableProps>(BoardTable, { initialAnalyseModus: 'trainer' })
       );
     }
 

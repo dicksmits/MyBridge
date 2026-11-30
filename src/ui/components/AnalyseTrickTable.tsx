@@ -62,6 +62,19 @@ function vindTraceVoorZet(
   );
 }
 
+const VOLLEDIGE_RANG_NAAM: Readonly<
+  Record<'nl' | 'en' | 'fr', Readonly<Record<string, string>>>
+> = {
+  nl: { A: 'Aas', K: 'Heer', Q: 'Vrouw', J: 'Boer', T: '10', '10': '10' },
+  en: { A: 'Ace', K: 'King', Q: 'Queen', J: 'Jack', T: '10', '10': '10' },
+  fr: { A: 'As', K: 'Roi', Q: 'Dame', J: 'Valet', T: '10', '10': '10' },
+};
+
+function formatVolledigeRangNaam(rang: string, taal: 'nl' | 'en' | 'fr'): string {
+  const code = String(rang).trim().toUpperCase();
+  return VOLLEDIGE_RANG_NAAM[taal]?.[code] ?? code;
+}
+
 export function AnalyseTrickTable({
   slagen,
   cardPlayTraces,
@@ -89,9 +102,9 @@ export function AnalyseTrickTable({
   return (
     <div
       data-testid="analyse-trick-table"
-      className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900"
+      className="border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900"
     >
-      <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-[11px]">
+      <div className="px-3 py-2 bg-slate-100/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-[11px]">
         <span className="font-bold text-slate-800 dark:text-slate-100">
           {t('analysetafel.trickTable.kop', { count: slagen.length })}
         </span>
@@ -99,24 +112,24 @@ export function AnalyseTrickTable({
           {t('analysetafel.trickTable.klikTip')}
         </span>
       </div>
-      <div className="max-h-72 overflow-y-auto">
-        <table className="w-full text-center text-xs border-collapse">
+      <div className="max-h-80 overflow-y-auto">
+        <table className="w-full table-fixed text-center text-xs border-collapse">
           <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold">
             <tr>
-              <th className="py-2 px-2 w-10 text-center font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              <th className="py-2 px-1.5 w-11 text-center font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 #
               </th>
               {SEAT_COLUMNS.map((col) => (
                 <th
                   key={col.code}
-                  className="py-2 px-2 w-1/4 text-center font-sans text-[11px] tracking-wide"
+                  className="py-2 px-1.5 text-center font-sans text-[11px] tracking-wide"
                 >
                   {formatWindrichting(col.speler, taal)}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
+          <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 bg-white dark:bg-slate-900">
             {slagen.map((slag) => {
               const uitkomstSpeler = slag.uitkomst ?? slag.kaarten[0]?.speler;
               const isRowActive = activeTrickNumber === slag.slagNummer;
@@ -145,9 +158,13 @@ export function AnalyseTrickTable({
                 <tr
                   key={slag.slagNummer}
                   data-testid={`trick-row-${slag.slagNummer}`}
-                  className={isRowActive ? 'bg-slate-50/90 dark:bg-slate-800/70' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/40'}
+                  className={
+                    isRowActive
+                      ? 'bg-emerald-50/50 dark:bg-slate-800/80'
+                      : 'even:bg-slate-50/60 dark:even:bg-slate-800/30 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                  }
                 >
-                  <td className="py-1.5 px-1.5 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums border-r border-slate-100 dark:border-slate-800">
+                  <td className="py-1.5 px-1 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums border-r border-slate-100 dark:border-slate-800">
                     <button
                       type="button"
                       data-testid={`trick-jump-btn-${slag.slagNummer}`}
@@ -155,7 +172,7 @@ export function AnalyseTrickTable({
                       title={t('analysetafel.trickTable.springNaarSlag', {
                         nr: slag.slagNummer,
                       })}
-                      className={`min-w-[36px] min-h-[40px] px-2 py-1 rounded font-mono text-xs font-bold transition-colors cursor-pointer ${
+                      className={`min-w-[36px] min-h-[40px] px-2 py-1 rounded font-mono text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                         isRowActive
                           ? 'bg-emerald-700 text-white'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
@@ -206,6 +223,10 @@ export function AnalyseTrickTable({
                     );
                     const suitSymbol = getSuitSymbol(kaartItem.kaart.kleur);
                     const rankLetter = formatHonneur(kaartItem.kaart.rang, taal);
+                    const rankVolledig = formatVolledigeRangNaam(
+                      kaartItem.kaart.rang,
+                      taal
+                    );
                     const spelerVolledig = formatWindrichting(col.speler, taal, {
                       volledig: true,
                     });
@@ -226,12 +247,13 @@ export function AnalyseTrickTable({
                             })
                           }
                           title={[
-                            `${t('analysetafel.slagKnop')} ${slag.slagNummer} · ${spelerVolledig}: ${suitSymbol}${rankLetter}`,
+                            `${t('analysetafel.slagKnop')} ${slag.slagNummer} · ${spelerVolledig}: ${suitSymbol} ${rankVolledig}`,
                             isUitkomst ? t('analysetafel.trickTable.uitkomst') : '',
                             isWinnaar ? t('analysetafel.trickTable.slagwinnaar') : '',
                           ]
                             .filter(Boolean)
                             .join(' · ')}
+                          aria-label={`${spelerVolledig}: ${suitSymbol} ${rankVolledig}`}
                           className={`w-full min-h-[40px] py-1.5 px-1.5 rounded-md font-mono text-xs inline-flex items-center justify-center gap-0.5 transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
                             isSelected
                               ? 'ring-2 ring-emerald-600 dark:ring-emerald-500 bg-emerald-100/80 dark:bg-emerald-950/70 border-emerald-400 dark:border-emerald-600 font-bold'

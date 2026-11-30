@@ -77,7 +77,7 @@ describe('Sessie 73 — Kaartentafel Analysehub: DDS-tabel & Optimaal Contract',
     addCompletedGame(mockCompletedGame);
     setActiveGameId('game-historie-dds');
 
-    const html = renderToStaticMarkup(<BoardTable />);
+    const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
 
     expect(html).toContain('data-testid="dds-optimaal-contract-sectie"');
     expect(html).toContain('Double Dummy Solver (DDS)');
@@ -96,7 +96,7 @@ describe('Sessie 73 — Kaartentafel Analysehub: DDS-tabel & Optimaal Contract',
 
   it('3) BoardTable toont ook op de vrije Kaartentafel direct de DDS-analyse voor het huidige board', () => {
     setActiveGameId(null);
-    const html = renderToStaticMarkup(<BoardTable initialBoard={1} />);
+    const html = renderToStaticMarkup(<BoardTable initialBoard={1} initialAnalyseModus="trainer" />);
 
     expect(html).toContain('data-testid="dds-optimaal-contract-sectie"');
     expect(html).toContain('Optimaal contract');

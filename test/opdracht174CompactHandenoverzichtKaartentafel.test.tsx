@@ -71,7 +71,7 @@ describe('Opdracht 174 — Analysetafel (Kaartentafel): Noord- en Zuid-handen el
     setActiveGameId(mockGame.id);
     setReplayCursor(0);
 
-    const html = renderToStaticMarkup(<BoardTable />);
+    const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
 
     // Noord boven, West - Actieve Slag Arena - Oost in het midden (md:grid-cols-3), Zuid onder
     const idxNorth = html.indexOf('data-testid="kaartentafel-hand-north"');

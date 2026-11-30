@@ -101,7 +101,7 @@ describe('Sessie 74 — Kaartentafel UI Integratie: Dynamische Kaartmarkering & 
     addCompletedGame(mockCompletedGame);
     setActiveGameId('game-historie-markering');
 
-    const html = renderToStaticMarkup(<BoardTable />);
+    const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
 
     // De speelbare kaarten dragen de dynamische DDS-markering
     expect(html).toContain('data-testid="dds-kaart-badge"');

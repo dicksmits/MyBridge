@@ -10,7 +10,7 @@ import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../src/types/ca
 import { BodType, Kleur as BiedKleur } from '../src/types/bidding';
 import type { CompletedGame, CompletedTrick, SpelerWindrichting } from '../src/types/gameHistory';
 import { parseDealFromPbn } from '../src/engine/double-dummy';
-import { BoardTable } from '../src/ui/BoardTable';
+import { BoardTable, type BoardTableProps } from '../src/ui/BoardTable';
 import {
   addCompletedGame,
   clearGameHistory,
@@ -591,24 +591,24 @@ describe('DDS consistentie over alle 13 slagen (reproductie 2♥ door Noord, Res
 
     // Start (kaart 0/52)
     gaNaarBegin();
-    const htmlStart = renderToStaticMarkup(React.createElement(BoardTable));
+    const htmlStart = renderToStaticMarkup(React.createElement<BoardTableProps>(BoardTable, { initialAnalyseModus: 'trainer' }));
     expect(htmlStart).toContain('Contract 2♥ door Noord: =');
     expect(htmlStart).not.toContain('Contract 2♥ door Noord: -2');
 
     // Einde slag 7 / start slag 8 (R = 6) -> =
     gaNaarSlag(7, 4);
-    const htmlSlag8 = renderToStaticMarkup(React.createElement(BoardTable));
+    const htmlSlag8 = renderToStaticMarkup(React.createElement<BoardTableProps>(BoardTable, { initialAnalyseModus: 'trainer' }));
     expect(htmlSlag8).toContain('Contract 2♥ door Noord: =');
 
     // Slag 11, zet 2 (na N ♣5 en O ♣7 -> Zuid aan zet met C9/CQ voor 8 slagen =)
     gaNaarSlag(11, 2);
-    const htmlSlag11NaC7 = renderToStaticMarkup(React.createElement(BoardTable));
+    const htmlSlag11NaC7 = renderToStaticMarkup(React.createElement<BoardTableProps>(BoardTable, { initialAnalyseModus: 'trainer' }));
     expect(htmlSlag11NaC7).toContain('Contract 2♥ door Noord: =');
     expect(htmlSlag11NaC7).toMatch(/Aan zet:\s*<strong[^>]*>Zuid<\/strong>/);
 
     // Einde slag 11 / start slag 12 -> =
     gaNaarSlag(11, 4);
-    const htmlSlag12 = renderToStaticMarkup(React.createElement(BoardTable));
+    const htmlSlag12 = renderToStaticMarkup(React.createElement<BoardTableProps>(BoardTable, { initialAnalyseModus: 'trainer' }));
     expect(htmlSlag12).toContain('Contract 2♥ door Noord: =');
   });
 });

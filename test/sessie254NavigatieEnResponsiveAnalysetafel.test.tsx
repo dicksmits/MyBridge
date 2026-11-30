@@ -153,7 +153,7 @@ describe('Sessie 254 (Alpha 0.254) — Herziening Navigatie & Responsive Analyse
         stelActieveTaalIn(taal);
         const html = renderToStaticMarkup(
           <I18nProvider initieleTaal={taal}>
-            <AnalyseAndComposerView actieveSubTab="kaartentafel" />
+            <AnalyseAndComposerView actieveSubTab="geschiedenis" />
           </I18nProvider>
         );
 
@@ -163,6 +163,13 @@ describe('Sessie 254 (Alpha 0.254) — Herziening Navigatie & Responsive Analyse
         expect(html).not.toContain('data-testid="tab-bidding-inspector"');
         expect(html).not.toContain('Bidding Inspector');
         expect(html).not.toContain('speeltafel.kwetsbaarheid.');
+
+        const tafelHtml = renderToStaticMarkup(
+          <I18nProvider initieleTaal={taal}>
+            <AnalyseAndComposerView actieveSubTab="kaartentafel" />
+          </I18nProvider>
+        );
+        expect(tafelHtml).toContain('data-testid="analysetafel-terug-geschiedenis-btn"');
       }
 
       expect(nl.analyseView.tabs.analysetafel).toBe('Analysetafel');
@@ -213,7 +220,7 @@ describe('Sessie 254 (Alpha 0.254) — Herziening Navigatie & Responsive Analyse
 
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <BoardTable />
+          <BoardTable initialAnalyseModus="trainer" />
         </I18nProvider>
       );
 

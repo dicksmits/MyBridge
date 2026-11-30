@@ -194,7 +194,7 @@ describe('Opdracht 173 — Kaartentafel Slagenverloop, DDS-Labels & PBN Robot-Ta
       setActiveGameId(game.id);
       setReplayCursor(4); // Slag 1 voltooid
 
-      const html = renderToStaticMarkup(<BoardTable />);
+      const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
 
       // Verbeterde naspeelbesturing
       expect(html).toContain('Eerste slag');

@@ -100,7 +100,7 @@ describe('Sessie 82 — Stroomlijnen Kaartenscherm als Analysehub (DDS & Naspeel
     addCompletedGame(mockCompletedGame);
     setActiveGameId('game-analyse-82');
 
-    const html = renderToStaticMarkup(<BoardTable />);
+    const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
 
     // Visuele DDS markeringen en analyse sectie
     expect(html).toContain('data-testid="dds-optimaal-contract-sectie"');
