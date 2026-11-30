@@ -286,5 +286,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 266 | Herontwerp Resultaatscherm — Licht Thema, Rolbewust Slagenoverzicht & NL/EN/FR (Alpha 0.266) | ui | 7 | – |
 | 267 | Claim-flow & Resultaatscherm Verfijnen — Zero-Shift Robot-Claim, Sterker Slagenoverzicht & Scheidsrechter (Alpha 0.267) | ui | 6 | – |
 | 268 | Herontwerp Analysetafel — Rustig Speelvlak, Rolbewuste Analyse & PBN-export (Alpha 0.268) | ui | 9 | – |
+| 269 | Analysetafel Verfijnen — Rustige Header, Werkplek-navigatie, Rol-DDS & Ruimte voor Tafel (Alpha 0.269) | ui | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

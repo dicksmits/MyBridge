@@ -201,8 +201,8 @@ describe('Opdracht 173 — Kaartentafel Slagenverloop, DDS-Labels & PBN Robot-Ta
       expect(html).toContain('Vorige');
       expect(html).toContain('Volgende');
       expect(html).toContain('Laatste slag');
-      expect(html).toContain('Slag 1 van 13');
-      expect(html).toContain('Aan slag');
+      expect(html).toContain('Slag 1 van 2');
+      expect(html).toContain('Aan de beurt');
 
       // Verduidelijkte Nederlandse DDS-labels en horizontale weergave (slagen + contract erachter, niet eronder)
       expect(html).toContain('data-testid="dds-optimaal-contract-sectie"');

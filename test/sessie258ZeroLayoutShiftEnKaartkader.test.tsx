@@ -391,17 +391,17 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
         .split('data-testid="actieve-slag-arena"')[1]
         .split('data-testid="kaartentafel-hand-east"')[0];
 
-      // Elk slot heeft minimaal hoogte voor label + w-7 h-10 kaart
+      // Elk slot heeft vaste hoogte voor label + w-10 h-14 kaart (size="md")
       const slotTags = [...arenaBlok.matchAll(/data-testid="slag-arena-slot-(?:north|west|east|south)"[^>]*>/g)].map(
         (m) => m[0]
       );
       expect(slotTags).toHaveLength(4);
       for (const slot of slotTags) {
-        expect(slot).toContain('h-[58px]');
+        expect(slot).toContain('h-[74px]');
       }
 
-      // Lege slots gebruiken dezelfde size="sm" afmetingen inclusief mybridge-card-fluid-sm
-      expect(arenaBlok).toContain('w-7 h-10 mybridge-card-fluid-sm');
+      // Lege slots gebruiken dezelfde size="md" afmetingen inclusief mybridge-card-fluid-md
+      expect(arenaBlok).toContain('w-10 h-14 mybridge-card-fluid-md');
     });
 
     it('geeft elke kleurrij (♠ ♥ ♦ ♣) en 1-rij hand in HandView een vaste kaarthoogte ook bij 0 kaarten', () => {

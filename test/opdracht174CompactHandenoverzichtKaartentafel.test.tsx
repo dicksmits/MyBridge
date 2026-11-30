@@ -95,7 +95,7 @@ describe('Opdracht 174 — Analysetafel (Kaartentafel): Noord- en Zuid-handen el
     expect(html).toContain('data-testid="handview-vier-rijen-oost"');
 
     // Centrale slag-arena, naspeel-navigatiebalk, slagenverloop en DDS-sectie zijn aanwezig
-    expect(html).toContain('h-[204px] md:h-[224px]');
+    expect(html).toContain('h-[236px] md:h-[264px]');
     expect(html).toContain('data-testid="naspeel-navigatiebalk"');
     expect(html).toContain('data-testid="slagenverloop-sectie"');
     expect(html).toContain('data-testid="dds-optimaal-contract-sectie"');

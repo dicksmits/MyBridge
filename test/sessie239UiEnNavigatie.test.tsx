@@ -424,8 +424,8 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
       const arenaDeel = boardHtml
         .split('data-testid="actieve-slag-arena"')[1]
         .split('data-testid="kaartentafel-hand-east"')[0];
-      expect(arenaDeel).toContain('w-7 h-10');
-      expect(arenaDeel).not.toContain('w-10 h-14');
+      expect(arenaDeel).toContain('w-10 h-14');
+      expect(arenaDeel).not.toContain('w-7 h-10');
     });
 
     it.each([
@@ -460,7 +460,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         }
 
         expect(boardHtml).toContain('data-testid="dds-optimaal-contract-sectie"');
-        expect(boardHtml).toContain('xl:grid-cols-[minmax(0,1.7fr)_minmax(380px,430px)]');
+        expect(boardHtml).toContain('xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]');
       }
     );
   });

@@ -298,21 +298,21 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
         </I18nProvider>
       );
 
-      // Buitenste 2-kolomsverhouding xl+ (Desktop-first)
-      expect(html).toContain('xl:grid-cols-[minmax(0,1.7fr)_minmax(380px,430px)]');
-      // Middenrij & compacte slagarena (212px)
-      expect(html).toContain('md:grid-cols-[minmax(0,1fr)_212px_minmax(0,1fr)]');
-      expect(html).toContain('max-w-[212px]');
-      expect(html).toContain('h-[204px] md:h-[224px]');
-      // Noord & Zuid compactere container max-w-2xl
-      expect(html).toContain('max-w-2xl mx-auto');
+      // Buitenste 2-kolomsverhouding xl+ (Desktop-first, Sessie 269: meer ruimte voor tafel)
+      expect(html).toContain('xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]');
+      // Middenrij & ruimer middenvierkant (248px / 264px)
+      expect(html).toContain('md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)]');
+      expect(html).toContain('max-w-[248px]');
+      expect(html).toContain('h-[236px] md:h-[264px]');
+      // Noord & Zuid container max-w-3xl voor ademruimte
+      expect(html).toContain('max-w-3xl mx-auto');
 
-      // 4 slots gebruiken size="sm" (w-7 h-10) in plaats van size="md" (w-10 h-14)
+      // 4 slots gebruiken size="md" (w-10 h-14) voor goed leesbare kaarten in het middenvierkant
       const arenaHtml = html
         .split('data-testid="actieve-slag-arena"')[1]
         .split('data-testid="kaartentafel-hand-east"')[0];
-      expect(arenaHtml).toContain('w-7 h-10');
-      expect(arenaHtml).not.toContain('w-10 h-14');
+      expect(arenaHtml).toContain('w-10 h-14');
+      expect(arenaHtml).not.toContain('w-7 h-10');
     });
   });
 

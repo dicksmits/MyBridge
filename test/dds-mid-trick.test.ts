@@ -604,7 +604,7 @@ describe('DDS consistentie over alle 13 slagen (reproductie 2♥ door Noord, Res
     gaNaarSlag(11, 2);
     const htmlSlag11NaC7 = renderToStaticMarkup(React.createElement<BoardTableProps>(BoardTable, { initialAnalyseModus: 'trainer' }));
     expect(htmlSlag11NaC7).toContain('Contract 2♥ door Noord: =');
-    expect(htmlSlag11NaC7).toMatch(/Aan zet:\s*<strong[^>]*>Zuid<\/strong>/);
+    expect(htmlSlag11NaC7).toMatch(/Aan de beurt:\s*<strong[^>]*>Zuid<\/strong>/);
 
     // Einde slag 11 / start slag 12 -> =
     gaNaarSlag(11, 4);

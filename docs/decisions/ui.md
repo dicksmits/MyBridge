@@ -1293,6 +1293,30 @@ Status: actief
 Bron: sessie 268
 Besluit: Conform B6 zijn 16 pre-Sessie-268 Analysetafel-tests bijgewerkt (`analyse-replay-desync`, `analyse-ux-dds`, `dds-mapping-en-replay`, `dds-mid-trick`, `ddsWasmWorker`, `kaartentafel-analyse`, `kaartentafel-dds-markering`, `kaartentafel-dds-optimaal`, `kaartentafel-history`, `opdracht173`, `opdracht174`, `sessie208`, `sessie239`, `sessie254`, `sessie255`, `appNavigationArchitecture`) voor `initialAnalyseModus="trainer"`, de werkplek-balk op `geschiedenis`-niveau, de gebundelde kopstrook en het `xl:`/`212px`-grid.
 Reden: de oude tests legden DDS in Speler-modus en de oude balk-/gridstructuur vast.
+
+### UI-S269-1
+Status: actief
+Bron: sessie 269
+Besluit: De rustige onderstreep-subnavigatie (`Analysetafel · Spelgeschiedenis · Handwerkplaats`) staat altijd direct onder de hoofdheader van `Analyse`, terwijl secundaire headeracties op Analyse worden verborgen.
+Reden: houdt de hoofdheader rustig en voorkomt dat `Handwerkplaats` onvindbaar wordt.
+
+### UI-S269-2
+Status: actief
+Bron: sessie 269
+Besluit: De Speler-hint voor DDS gebruikt een vast gereserveerd `w-5 h-5` info-icoon met `absolute` tooltip in de `AnalyseSidebar`-kop.
+Reden: geeft heldere wegwijzer naar de Trainer-rol met nul pixels layout shift.
+
+### UI-S269-3
+Status: actief
+Bron: sessie 269
+Besluit: De voortgangsteller berekent het totaalaantal slagen uit `maxReplaySteps` en het middenvierkant schaalt naar `248px`/`264px` met `size="md"` kaarten in een `1.95fr / 340-380px` desktopverhouding.
+Reden: voorkomt tegenstrijdige tellers na claims en geeft de groene tafel en middenkaarten meer leesbaarheid.
+
+### UI-S269-4
+Status: actief
+Bron: sessie 269
+Besluit: Conform B6 zijn 14 pre-Sessie-269 tests bijgewerkt (`pbn-import-hub`, `sessie268AnalysetafelHerontwerp`, `appNavigationArchitecture`, `sessie254`, `analyse-replay-desync`, `dds-mapping-en-replay`, `dds-mid-trick`, `opdracht173`, `sessie208`, `analyse-ux-dds`, `sessie239`, `opdracht174`, `sessie255`, `sessie258`) voor verborgen importknop op Analyse, blijvende werkplek-balk, `Aan de beurt`, dynamische slagentelling en de nieuwe tafel-/arena-maten.
+Reden: deze tests legden de oude header-, balk-, tekst- en gridwaarden vast.
 <!-- END GENERATED DECISIONS -->
 
 

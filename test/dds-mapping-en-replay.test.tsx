@@ -240,7 +240,7 @@ describe('Sessie 116 — Hotfix TypeScript DDS-fallback, Analyse Startpositie & 
       setActiveGameId(game.id);
 
       const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
-      expect(html).toContain('Aan zet: Zuid');
+      expect(html).toContain('Aan de beurt: Zuid');
       expect(html).toContain('data-testid="dds-slagentelling-balk"');
       expect(html).toContain('Contract 3SA door Oost:');
       expect(html).toContain('>-3<');

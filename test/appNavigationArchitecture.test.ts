@@ -201,7 +201,10 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
 
     expect(analyseViewHtml).not.toContain('data-testid="tab-bidding-inspector"');
     expect(analyseViewHtml).not.toContain('data-testid="bidding-inspector-container"');
-    expect(analyseViewHtml).toContain('data-testid="analysetafel-terug-geschiedenis-btn"');
+    expect(analyseViewHtml).toContain('data-testid="analyse-werkplek-balk"');
+    expect(analyseViewHtml).toContain('data-testid="tab-kaartentafel-replay"');
+    expect(analyseViewHtml).toContain('data-testid="tab-spelgeschiedenis"');
+    expect(analyseViewHtml).toContain('data-testid="tab-scenario-composer"');
     expect(analyseViewHtml).toContain('data-testid="kaartentafel-tab-container"');
     expect(analyseViewHtml).toContain('data-testid="analyse-sidebar"');
     expect(analyseViewHtml).toContain('data-testid="bidding-history-table"');

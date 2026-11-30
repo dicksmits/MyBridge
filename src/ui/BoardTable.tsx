@@ -1628,20 +1628,20 @@ export function BoardTable({
         </div>
       </div>
 
-      {/* Desktop-prioriteit: 2-koloms splitsing op Desktop (xl+), nette verticale stapeling op Tablet en Mobile (< xl) */}
+      {/* Desktop-prioriteit: ruim speelvlak naast compacte rechter analysekolom op Desktop (xl+), nette verticale stapeling op Tablet en Mobile (< xl) */}
       <div
         data-testid="analyse-layout-grid"
-        className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.7fr)_minmax(380px,430px)] gap-4 xl:gap-5 items-start"
+        className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)] gap-4 xl:gap-5 items-start"
       >
         {/* LINKERKOLOM: Rustige Groene Vilt-tafel & Strakke Slag-navigatie */}
         <div className="min-w-0 space-y-3 sm:space-y-4">
           {/* Groene Vilt-tafel (#0F5132) met ruime kompas-indeling */}
-          <div className="relative p-3 sm:p-4 rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden">
-            <div className="relative z-10 space-y-3">
+          <div className="relative p-3.5 sm:p-5 rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden">
+            <div className="relative z-10 space-y-3.5">
               {/* Noord (bovenaan, kaarten op 1 rij) */}
               <div
                 data-testid="kaartentafel-hand-north"
-                className="max-w-2xl mx-auto"
+                className="max-w-3xl mx-auto"
               >
                 <HandView
                   hand={displayDeal.north}
@@ -1666,8 +1666,8 @@ export function BoardTable({
                 />
               </div>
 
-              {/* Middenrij: West - Centrale Slagzone & Kompas - Oost */}
-              <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_212px_minmax(0,1fr)] gap-2.5 sm:gap-3 items-center">
+              {/* Middenrij: West - Ruime Centrale Slagzone & Kompas - Oost */}
+              <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] gap-3 sm:gap-3.5 items-center">
                 <div
                   data-testid="kaartentafel-hand-west"
                   className="min-w-0 order-2 md:order-1"
@@ -1695,11 +1695,11 @@ export function BoardTable({
                   />
                 </div>
 
-                {/* Centrale Slagzone & Bordkompas */}
+                {/* Ruime Centrale Slagzone & Bordkompas */}
                 <div className="col-span-2 md:col-span-1 order-1 md:order-2 flex flex-col items-center justify-center">
                   <div
                     data-testid="actieve-slag-arena"
-                    className="w-full max-w-[212px] h-[204px] md:h-[224px] p-2 sm:p-2.5 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
+                    className="w-full max-w-[248px] lg:max-w-[264px] h-[236px] md:h-[264px] p-2.5 sm:p-3 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-emerald-200 border-b border-emerald-800/80 pb-1">
                       <span className="font-bold text-white truncate">
@@ -1717,13 +1717,13 @@ export function BoardTable({
                       </span>
                     </div>
 
-                    {/* Altijd 4 ruimtelijke slots (N boven, W links, O/E rechts, Z/S onder) met exacte kaartsleuven */}
-                    <div className="grid grid-cols-3 gap-1 items-center justify-items-center my-auto py-0.5">
+                    {/* Altijd 4 ruimtelijke slots (N boven, W links, O/E rechts, Z/S onder) met vaste size="md" kaartsleuven (Zero Layout Shift) */}
+                    <div className="grid grid-cols-3 gap-1.5 items-center justify-items-center my-auto py-0.5">
                       <div />
                       {/* Noord */}
                       <div
                         data-testid="slag-arena-slot-north"
-                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
+                        className="flex flex-col items-center justify-center min-w-[52px] h-[74px] min-h-[74px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold leading-tight px-1.5 rounded mb-0.5 ${
@@ -1734,11 +1734,11 @@ export function BoardTable({
                         >
                           {formatWindrichting('north', taal)}
                         </span>
-                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                        <div className="w-10 h-14 mybridge-card-fluid-md shrink-0 flex items-center justify-center">
                           {trickCardForSeat('north') ? (
-                            <CardComponent kaart={trickCardForSeat('north')!.kaart} size="sm" />
+                            <CardComponent kaart={trickCardForSeat('north')!.kaart} size="md" />
                           ) : (
-                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                            <div className="w-10 h-14 mybridge-card-fluid-md rounded-md border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
                           )}
                         </div>
                       </div>
@@ -1747,7 +1747,7 @@ export function BoardTable({
                       {/* West */}
                       <div
                         data-testid="slag-arena-slot-west"
-                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
+                        className="flex flex-col items-center justify-center min-w-[52px] h-[74px] min-h-[74px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold leading-tight px-1.5 rounded mb-0.5 ${
@@ -1758,24 +1758,24 @@ export function BoardTable({
                         >
                           {formatWindrichting('west', taal)}
                         </span>
-                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                        <div className="w-10 h-14 mybridge-card-fluid-md shrink-0 flex items-center justify-center">
                           {trickCardForSeat('west') ? (
-                            <CardComponent kaart={trickCardForSeat('west')!.kaart} size="sm" />
+                            <CardComponent kaart={trickCardForSeat('west')!.kaart} size="md" />
                           ) : (
-                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                            <div className="w-10 h-14 mybridge-card-fluid-md rounded-md border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
                           )}
                         </div>
                       </div>
 
                       {/* Midden Kompas-badge */}
-                      <div className="w-8 h-8 rounded-full bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-[10px] font-mono font-bold tabular-nums text-emerald-200 shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-[11px] font-mono font-bold tabular-nums text-emerald-200 shrink-0">
                         {activeGame ? `${currentTrickCards.length}/4` : `#${boardNumber}`}
                       </div>
 
                       {/* Oost */}
                       <div
                         data-testid="slag-arena-slot-east"
-                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
+                        className="flex flex-col items-center justify-center min-w-[52px] h-[74px] min-h-[74px]"
                       >
                         <span
                           className={`text-[10px] font-mono font-bold leading-tight px-1.5 rounded mb-0.5 ${
@@ -1786,11 +1786,11 @@ export function BoardTable({
                         >
                           {formatWindrichting('east', taal)}
                         </span>
-                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                        <div className="w-10 h-14 mybridge-card-fluid-md shrink-0 flex items-center justify-center">
                           {trickCardForSeat('east') ? (
-                            <CardComponent kaart={trickCardForSeat('east')!.kaart} size="sm" />
+                            <CardComponent kaart={trickCardForSeat('east')!.kaart} size="md" />
                           ) : (
-                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                            <div className="w-10 h-14 mybridge-card-fluid-md rounded-md border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
                           )}
                         </div>
                       </div>
@@ -1799,13 +1799,13 @@ export function BoardTable({
                       {/* Zuid */}
                       <div
                         data-testid="slag-arena-slot-south"
-                        className="flex flex-col items-center justify-center min-w-[40px] h-[58px] min-h-[58px]"
+                        className="flex flex-col items-center justify-center min-w-[52px] h-[74px] min-h-[74px]"
                       >
-                        <div className="w-7 h-10 mybridge-card-fluid-sm shrink-0 flex items-center justify-center">
+                        <div className="w-10 h-14 mybridge-card-fluid-md shrink-0 flex items-center justify-center">
                           {trickCardForSeat('south') ? (
-                            <CardComponent kaart={trickCardForSeat('south')!.kaart} size="sm" />
+                            <CardComponent kaart={trickCardForSeat('south')!.kaart} size="md" />
                           ) : (
-                            <div className="w-7 h-10 mybridge-card-fluid-sm rounded border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
+                            <div className="w-10 h-14 mybridge-card-fluid-md rounded-md border border-emerald-700/50 bg-emerald-950/30 shrink-0" />
                           )}
                         </div>
                         <span
@@ -1864,7 +1864,7 @@ export function BoardTable({
               {/* Zuid (onderaan, kaarten op 1 rij) */}
               <div
                 data-testid="kaartentafel-hand-south"
-                className="max-w-2xl mx-auto"
+                className="max-w-3xl mx-auto"
               >
                 <HandView
                   hand={displayDeal.south}
@@ -1964,14 +1964,23 @@ export function BoardTable({
                   data-testid="replay-counter"
                   className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                 >
-                  {t('analysetafel.slagTeller', {
-                    slag: Math.min(
-                      13,
-                      Math.floor(Math.max(0, currentReplayStep - 1) / 4) + 1
-                    ),
-                    stap: currentReplayStep,
-                    max: maxReplaySteps,
-                  })}
+                  {(() => {
+                    const totaalSlagen =
+                      maxReplaySteps > 0 ? Math.max(1, Math.ceil(maxReplaySteps / 4)) : 0;
+                    const huidigeSlag =
+                      maxReplaySteps > 0
+                        ? Math.min(
+                            totaalSlagen,
+                            Math.floor(Math.max(0, currentReplayStep - 1) / 4) + 1
+                          )
+                        : 0;
+                    return t('analysetafel.slagTeller', {
+                      slag: huidigeSlag,
+                      totaal: totaalSlagen,
+                      stap: currentReplayStep,
+                      max: maxReplaySteps,
+                    });
+                  })()}
                 </span>
                 <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                   ·

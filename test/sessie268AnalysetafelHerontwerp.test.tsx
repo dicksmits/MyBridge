@@ -189,9 +189,10 @@ describe('Sessie 268 — Herontwerp Analysetafel (Rustig Speelvlak, Rolbewuste A
           <AnalyseAndComposerView actieveSubTab="kaartentafel" />
         </I18nProvider>
       );
-      expect(tafelHtml).not.toContain('data-testid="analyse-werkplek-balk"');
-      expect(tafelHtml).not.toContain('data-testid="tab-scenario-composer"');
-      expect(tafelHtml).toContain('data-testid="analysetafel-terug-geschiedenis-btn"');
+      expect(tafelHtml).toContain('data-testid="analyse-werkplek-balk"');
+      expect(tafelHtml).toContain('data-testid="tab-kaartentafel-replay"');
+      expect(tafelHtml).toContain('data-testid="tab-spelgeschiedenis"');
+      expect(tafelHtml).toContain('data-testid="tab-scenario-composer"');
 
       const geschiedenisHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">

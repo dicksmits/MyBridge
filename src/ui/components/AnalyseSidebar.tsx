@@ -9,6 +9,7 @@ import {
   MessageSquareText,
   BarChart2,
   MessageSquare,
+  Info,
 } from 'lucide-react';
 import type { CompletedGame, SpelerWindrichting } from '../../types/gameHistory';
 import type { Deal, Speler } from '../../types/cards';
@@ -143,6 +144,7 @@ export function AnalyseSidebar({
   );
   const [localTraceId, setLocalTraceId] = useState<string | null>(null);
   const [localMode, setLocalMode] = useState<AnalyseSidebarModus | null>(null);
+  const [isSpelerDdsHintOpen, setIsSpelerDdsHintOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (requestedTab && requestedTabVersion > 0) {
@@ -315,9 +317,45 @@ export function AnalyseSidebar({
       {/* Rustige lichte Sidebar Header met rolkiezer (Speler | Trainer | Developer) */}
       <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 space-y-2 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
-            {t('analysetafel.sidebar.titel')}
-          </h2>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+              {t('analysetafel.sidebar.titel')}
+            </h2>
+            <div className="relative inline-flex items-center group shrink-0">
+              <button
+                type="button"
+                data-testid="speler-dds-hint-trigger"
+                aria-label={t('analysetafel.sidebar.spelerDdsHint')}
+                title={t('analysetafel.sidebar.spelerDdsHint')}
+                aria-expanded={isSpelerModus ? isSpelerDdsHintOpen : undefined}
+                aria-hidden={!isSpelerModus}
+                tabIndex={isSpelerModus ? 0 : -1}
+                onClick={() => {
+                  if (isSpelerModus) {
+                    setIsSpelerDdsHintOpen((prev) => !prev);
+                  }
+                }}
+                className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition-opacity cursor-pointer shrink-0 ${
+                  isSpelerModus ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              >
+                <Info className="w-3.5 h-3.5" />
+              </button>
+              {isSpelerModus && (
+                <div
+                  role="tooltip"
+                  data-testid="speler-dds-hint-tooltip"
+                  className={`absolute left-0 top-full mt-1.5 z-30 w-64 p-2.5 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-[11px] leading-snug shadow-lg border border-slate-700 transition-opacity ${
+                    isSpelerDdsHintOpen
+                      ? 'opacity-100 pointer-events-auto'
+                      : 'opacity-0 pointer-events-none group-hover:opacity-100 group-focus-within:opacity-100'
+                  }`}
+                >
+                  {t('analysetafel.sidebar.spelerDdsHint')}
+                </div>
+              )}
+            </div>
+          </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate font-medium tabular-nums">
             {composedMeta
               ? `${t('analysetafel.bordHash', { board: composedMeta.boardNumber ?? 1 })}${

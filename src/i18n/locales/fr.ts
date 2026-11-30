@@ -936,7 +936,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     origineleLijnTip:
       'Cliquez sur une carte du joueur au trait pour tester une ligne de jeu alternative.',
     origineleLijnBadge: 'Ligne originale',
-    slagTeller: 'Levée {slag} sur 13 · Carte {stap}/{max}',
+    slagTeller: 'Levée {slag} sur {totaal} · Carte {stap}/{max}',
     aanSlagLabel: 'Au trait :',
     eersteSlag: 'Première levée',
     eersteSlagTitle: 'Première levée (Début du jeu, coup 0)',
@@ -993,6 +993,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       speler: 'Joueur',
       trainer: 'Entraîneur',
       developer: 'Développeur',
+      spelerDdsHint:
+        'L\'analyse à cartes ouvertes (DDS) et le contrat Par sont disponibles dans le rôle Entraîneur.',
       tabSlagen: 'Levées',
       tabBieden: 'Enchères',
       tabOverzicht: 'Explications & DD',

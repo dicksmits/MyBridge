@@ -169,7 +169,10 @@ describe('Sessie 254 (Alpha 0.254) — Herziening Navigatie & Responsive Analyse
             <AnalyseAndComposerView actieveSubTab="kaartentafel" />
           </I18nProvider>
         );
-        expect(tafelHtml).toContain('data-testid="analysetafel-terug-geschiedenis-btn"');
+        expect(tafelHtml).toContain('data-testid="analyse-werkplek-balk"');
+        expect(tafelHtml).toContain('data-testid="tab-kaartentafel-replay"');
+        expect(tafelHtml).toContain('data-testid="tab-spelgeschiedenis"');
+        expect(tafelHtml).toContain('data-testid="tab-scenario-composer"');
       }
 
       expect(nl.analyseView.tabs.analysetafel).toBe('Analysetafel');

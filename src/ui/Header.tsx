@@ -29,6 +29,7 @@ export interface HeaderProps {
   onToggleWedstrijdregels?: () => void;
   isStartscherm?: boolean;
   isSpeeltafelActief?: boolean;
+  isAnalysetafelActief?: boolean;
 }
 
 export function Header({
@@ -41,6 +42,7 @@ export function Header({
   onToggleWedstrijdregels,
   isStartscherm = false,
   isSpeeltafelActief = false,
+  isAnalysetafelActief = false,
 }: HeaderProps): ReactElement {
   const { t } = useTranslation();
   const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
@@ -86,6 +88,9 @@ export function Header({
   };
 
   const isSpeeltafelModus = isSpeeltafelActief || actieveTab === 'speeltafel';
+  const isAnalysetafelModus =
+    isAnalysetafelActief || actieveTab === 'analyse' || actieveTab === 'kaartentafel';
+  const verbergSecundaireHeaderActies = isSpeeltafelModus || isAnalysetafelModus;
 
   return (
     <header className="mybridge-header-bar bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
@@ -171,8 +176,8 @@ export function Header({
         {/* Zone 3: Desktop Acties & Mobile Menu Trigger (verborgen op het rustige Startscherm) */}
         {!isStartscherm && (
           <div className="flex items-center gap-2 shrink-0">
-            {/* Desktop secundaire acties + status (verborgen tijdens actief spelen voor rustige, royale speeltafel) */}
-            {!isSpeeltafelModus && (
+            {/* Desktop secundaire acties + status (verborgen op Speeltafel en Analysetafel voor een rustige header) */}
+            {!verbergSecundaireHeaderActies && (
             <div className="hidden lg:flex items-center gap-2">
               <button
                 type="button"

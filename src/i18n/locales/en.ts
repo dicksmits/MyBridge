@@ -933,8 +933,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     origineleLijnTip:
       'Click any card of the player on turn to explore an alternative line of play.',
     origineleLijnBadge: 'Original line',
-    slagTeller: 'Trick {slag} of 13 · Card {stap}/{max}',
-    aanSlagLabel: 'On lead / Turn:',
+    slagTeller: 'Trick {slag} of {totaal} · Card {stap}/{max}',
+    aanSlagLabel: 'On turn:',
     eersteSlag: 'First trick',
     eersteSlagTitle: 'First trick (Start of play, move 0)',
     beginSr: 'Start',
@@ -990,6 +990,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       speler: 'Player',
       trainer: 'Trainer',
       developer: 'Developer',
+      spelerDdsHint:
+        'Double-dummy open-card analysis (DDS) and par contract are available in the Trainer role.',
       tabSlagen: 'Tricks',
       tabBieden: 'Bidding',
       tabOverzicht: 'Notes & DD',

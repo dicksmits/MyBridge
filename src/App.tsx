@@ -711,6 +711,8 @@ export function App({
   const isSpeeltafelActief =
     (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
     speelModus === 'tafel';
+  const isAnalysetafelActief =
+    actieveTab === 'analyse' || actieveTab === 'kaartentafel' || actieveTab === 'composer';
   const isStartschermActief =
     (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
     speelModus === 'hub';
@@ -735,6 +737,7 @@ export function App({
           actieveTab={actieveTab}
           onTabWissel={handleTabWissel}
           isSpeeltafelActief={isSpeeltafelActief}
+          isAnalysetafelActief={isAnalysetafelActief}
           isStartscherm={isStartschermActief}
           onNieuwSpel={isStartschermActief ? undefined : handleNieuwSpel}
           onOpenPbn={isStartschermActief ? undefined : () => setIsPbnModalOpen(true)}
@@ -745,6 +748,7 @@ export function App({
               onTabWissel={handleTabWissel}
               isStartscherm={isStartschermActief}
               isSpeeltafelActief={isSpeeltafelActief}
+              isAnalysetafelActief={isAnalysetafelActief}
               onNieuwSpel={isStartschermActief ? undefined : handleNieuwSpel}
               onOpenPbn={isStartschermActief ? undefined : () => setIsPbnModalOpen(true)}
             />
@@ -770,7 +774,9 @@ export function App({
                 ? 'flex-1 min-h-0 w-full mx-auto p-1 sm:p-1.5 xl:max-w-7xl xl:px-6 xl:py-3 flex flex-col overflow-hidden xl:overflow-visible'
                 : isStartschermActief
                   ? 'flex-1 flex flex-col max-w-7xl w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
-                  : 'flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8'
+                  : isAnalysetafelActief
+                    ? 'flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3.5'
+                    : 'flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8'
             }
           >
             {/* Pijler 1: Spelen (Start-Hub, Speeltafel of Toernooien) */}

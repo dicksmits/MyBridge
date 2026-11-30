@@ -98,65 +98,67 @@ export function AnalyseAndComposerView({
   return (
     <div
       data-testid="analyse-and-composer-view"
-      className="space-y-4 max-w-7xl mx-auto py-2 sm:py-3"
+      className="space-y-3 max-w-[1440px] mx-auto"
     >
-      {/* Werkplek-balk (Analysetafel · Spelgeschiedenis · Handwerkplaats) op het overkoepelende geschiedenis-/werkplaatsniveau, niet op de actieve analysetafel */}
-      {effectieveSubTab !== 'kaartentafel' && (
+      {/* Rustige subnavigatiebalk direct onder de hoofdheader van Analyse voor directe toegang tot Analysetafel, Spelgeschiedenis en Handwerkplaats */}
+      <div
+        data-testid="analyse-werkplek-balk"
+        className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800"
+      >
         <div
-          data-testid="analyse-werkplek-balk"
-          className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5"
+          role="tablist"
+          aria-label={t('header.analyseWerkplaats')}
+          className="inline-flex flex-wrap items-center gap-1 sm:gap-2 max-w-full"
         >
-          <div
-            role="tablist"
-            aria-label={t('header.analyseWerkplaats')}
-            className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 max-w-full"
+          <button
+            type="button"
+            role="tab"
+            aria-selected={effectieveSubTab === 'kaartentafel'}
+            data-testid="tab-kaartentafel-replay"
+            onClick={() => handleKiesSubTab('kaartentafel')}
+            className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
+              effectieveSubTab === 'kaartentafel'
+                ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+            }`}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={false}
-              data-testid="tab-kaartentafel-replay"
-              onClick={() => handleKiesSubTab('kaartentafel')}
-              className="min-h-[40px] inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-700/70"
-            >
-              <Layers className="w-4 h-4 shrink-0" />
-              <span>{t('analyseView.tabs.analysetafel')}</span>
-            </button>
+            <Layers className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('analyseView.tabs.analysetafel')}</span>
+          </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={effectieveSubTab === 'geschiedenis'}
-              data-testid="tab-spelgeschiedenis"
-              onClick={() => handleKiesSubTab('geschiedenis')}
-              className={`min-h-[40px] inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                effectieveSubTab === 'geschiedenis'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-700/70'
-              }`}
-            >
-              <History className="w-4 h-4 shrink-0" />
-              <span>{t('analyseView.tabs.geschiedenis')}</span>
-            </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={effectieveSubTab === 'geschiedenis'}
+            data-testid="tab-spelgeschiedenis"
+            onClick={() => handleKiesSubTab('geschiedenis')}
+            className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
+              effectieveSubTab === 'geschiedenis'
+                ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+            }`}
+          >
+            <History className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('analyseView.tabs.geschiedenis')}</span>
+          </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={effectieveSubTab === 'composer'}
-              data-testid="tab-scenario-composer"
-              onClick={() => handleKiesSubTab('composer')}
-              className={`min-h-[40px] inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                effectieveSubTab === 'composer'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-700/70'
-              }`}
-            >
-              <Sliders className="w-4 h-4 shrink-0" />
-              <span>{t('analyseView.tabs.composer')}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={effectieveSubTab === 'composer'}
+            data-testid="tab-scenario-composer"
+            onClick={() => handleKiesSubTab('composer')}
+            className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
+              effectieveSubTab === 'composer'
+                ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+            }`}
+          >
+            <Sliders className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('analyseView.tabs.composer')}</span>
+          </button>
         </div>
-      )}
+      </div>
 
       {/* Tab 1: Analysetafel (direct gefocust op het te analyseren spel) */}
       {effectieveSubTab === 'kaartentafel' && (
@@ -171,7 +173,6 @@ export function AnalyseAndComposerView({
             initialBoard={composedInspectie?.boardNumber}
             initialSidebarTab={openInBiedenTab ? 'bidding' : undefined}
             composedInspectie={composedInspectie}
-            onOpenGeschiedenis={() => handleKiesSubTab('geschiedenis')}
             onClearComposedInspectie={() => {
               setComposedInspectie(null);
               setOpenInBiedenTab(false);

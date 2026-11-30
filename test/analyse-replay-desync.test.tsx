@@ -234,7 +234,7 @@ describe('Sessie 116 — Analyse Startpositie (zetIndex = 0) & Sluitende Replay/
       // UI toont Kaart 0/52, West aan zet, alle 52 kaarten en duidelijke Begin/Einde knoppen
       const html = renderToStaticMarkup(<BoardTable />);
       expect(html).toContain('Kaart 0/52');
-      expect(html).toContain('Aan zet:');
+      expect(html).toContain('Aan de beurt:');
       expect(html).toContain('Begin');
       expect(html).toContain('Einde');
       expect(html).not.toContain('(13 kaarten)');
@@ -561,7 +561,7 @@ describe('Sessie 116 — Analyse Startpositie (zetIndex = 0) & Sluitende Replay/
       setActiveGameId(game.id);
 
       const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
-      expect(html).toContain('Aan zet: Zuid');
+      expect(html).toContain('Aan de beurt: Zuid');
       expect(html).toContain('data-testid="dds-slagentelling-balk"');
       expect(html).toContain('Contract 3SA door Oost:');
       expect(html).toContain('>=<');

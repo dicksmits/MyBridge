@@ -280,7 +280,7 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       const nlHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
       expect(nlHtml).not.toContain('data-testid="toggle-kaartkleuren-btn"');
       expect(nlHtml).not.toMatch(/WBF\s+Law/i);
-      expect(nlHtml).toContain('Slag 1 van 13');
+      expect(nlHtml).toContain('Slag 1 van 1');
       expect(nlHtml).toContain('SA');
 
       stelActieveTaalIn('en');
@@ -289,7 +289,7 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       expect(enHtml).not.toMatch(/WBF\s+Law/i);
       expect(enHtml).toContain('Analysis');
       expect(enHtml).toContain('Declarer');
-      expect(enHtml).toContain('Trick 1 of 13');
+      expect(enHtml).toContain('Trick 1 of 1');
       expect(enHtml).toContain('>NT<');
       expect(enHtml).toContain('Par Contract');
 
@@ -299,7 +299,7 @@ describe('Sessie 208 — Analyse & Handwerkplaats, PBN-Editor en DDS Par-resulta
       expect(frHtml).not.toMatch(/WBF\s+Law/i);
       expect(frHtml).toContain('Analyse');
       expect(frHtml).toContain('Déclarant');
-      expect(frHtml).toContain('Levée 1 sur 13');
+      expect(frHtml).toContain('Levée 1 sur 1');
       expect(frHtml).toContain('>SA<');
       expect(frHtml).toContain('Contrat Par');
     });
