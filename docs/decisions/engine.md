@@ -354,5 +354,11 @@ Status: actief
 Bron: sessie 253
 Besluit: haalClubSysteemNaam, biddingEngine.ts en ConventionManagerView gebruiken resolveBiedTekst(naamI18n ?? naam, taal).
 Reden: toont in NL/EN/FR steeds de juiste vertaalde systeemnaam zonder React child rendering-fouten.
+
+### ENG-S264-1
+Status: actief
+Bron: sessie 264
+Besluit: De berekening `+360` voor `1♥ gedubbeld +1` (kwetsbaar) in `src/engine/scoring.ts` blijft ongewijzigd.
+Reden: de som van 60 contractpunten, 50 deelscorebonus, 50 insult-bonus en 200 kwetsbare gedubbelde overslag is exact conform WBF Law 77.
 <!-- END GENERATED DECISIONS -->
 

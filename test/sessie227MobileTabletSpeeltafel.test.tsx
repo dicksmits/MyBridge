@@ -107,10 +107,11 @@ describe('Sessie 227 — Mobiele & Tablet Speeltafel UI: 100dvh, Enkele Kaartwaa
         </I18nProvider>
       );
 
-      // Slanke topbalk (~42px) met terugknop, Claim, Systeemkaart en tandwiel-menu (geen Laatste slag / Biedverloop / dubbele contractpil sinds Sessie 263)
+      // Slanke topbalk (~42px) met terugknop, Claim en tandwiel-menu (Systeemkaart verplaatst naar tegenstander-popover in Sessie 265)
       expect(html).toContain('data-testid="speeltafel-compact-topbar"');
       expect(html).toContain('data-testid="speeltafel-terug-btn"');
-      expect(html).toContain('data-testid="topbar-systeemkaart-btn"');
+      expect(html).not.toContain('data-testid="topbar-systeemkaart-btn"');
+      expect(html).toContain('data-testid="tegenstander-systeemkaart-trigger-west"');
       expect(html).toContain('data-testid="speeltafel-tandwiel-btn"');
       expect(html).toContain('data-testid="speeltafel-tandwiel-menu"');
       expect(html).not.toContain('data-testid="topbar-biedverloop-btn"');

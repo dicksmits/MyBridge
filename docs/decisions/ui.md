@@ -1215,6 +1215,24 @@ Status: actief
 Bron: sessie 263
 Besluit: Conform Grondregel B6 zijn verouderde UI-asserties bewust bijgewerkt naar de Sessie 263-standaard in `test/game-flow.test.tsx`, `test/play-ui-koppeling.test.tsx`, `test/play-ui-windroos.test.tsx`, `test/sessie207SpeeltafelBiddingBox.test.tsx`, `test/sessie227MobileTabletSpeeltafel.test.tsx`, `test/sessie230TabletMobileRedesign.test.tsx`, `test/sessie237SpeeltafelFix.test.tsx`, `test/sessie261SpeeltafelHerontwerp.test.tsx` (gecombineerd tafelblok / opgeschoonde topbar), `test/opdracht171UiVerbeteringen.test.tsx`, `test/sessie-49-play-stabilisatie.test.tsx`, `test/sessie239UiEnNavigatie.test.tsx`, `test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx` (`90×128px` Desktop-kaarten) en `test/speeltafelSlagwinnaarStabilisatie.test.tsx` (winnende kaartring zonder gouden seat-tekst + `286px` windroos).
 Reden: die asserties legden het vorige ontwerp vast.
+
+### UI-S265-1
+Status: actief
+Bron: sessie 265
+Besluit: Dummy-rijen in `OwDummyHand` tonen geen losse kleursymbolen of streepjes en delen exact dezelfde vaste kaartmaat (`speelKaartDims`) als Zuid over alle spelfases (13 t/m 0 kaarten).
+Reden: rustiger tafelbeeld en Zero Layout Shift, ook twee slagen voor het eind.
+
+### UI-S265-2
+Status: actief
+Bron: sessie 265
+Besluit: De bot-systeemkaart verhuist van een losse bovenbalkknop naar een `absolute` tooltip/popover op de tegenstander-indicatoren (`West`/`Oost`, hover + tap in NL/EN/FR).
+Reden: minder knoppen in de topbalk en contextuele toegang direct bij de tegenstanders zonder layout-shift.
+
+### UI-S265-3
+Status: actief
+Bron: sessie 265
+Besluit: Conform Grondregel B6 zijn verouderde asserties bewust bijgewerkt in `test/play-ui-koppeling.test.tsx`, `test/sessie227MobileTabletSpeeltafel.test.tsx`, `test/sessie250SpelerPerspectiefEnStandaardHoog.test.tsx`, `test/sessie261SpeeltafelHerontwerp.test.tsx`, `test/sessie263SpeeltafelAfronding.test.tsx` (verplaatsing `topbar-systeemkaart-btn` naar tegenstander-popover) en `test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx` (OW-dummy desktophoogte `80px` -> `128px`).
+Reden: die tests legden het vorige ontwerp vast.
 <!-- END GENERATED DECISIONS -->
 
 

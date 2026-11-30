@@ -239,8 +239,9 @@ describe('Sessie 263 — Speeltafel afronden (Rustige Balken, Speler-profiel, Ve
         expect(topbarBlok).not.toContain('data-testid="toggle-laatste-slag-btn"');
         expect(topbarBlok).not.toContain('data-testid="topbar-biedverloop-btn"');
         expect(topbarBlok).toContain('data-testid="claim-btn"');
-        expect(topbarBlok).toContain('data-testid="topbar-systeemkaart-btn"');
+        expect(topbarBlok).not.toContain('data-testid="topbar-systeemkaart-btn"');
         expect(topbarBlok).toContain('data-testid="speeltafel-tandwiel-btn"');
+        expect(html).toContain('data-testid="tegenstander-systeemkaart-trigger-west"');
       }
     });
 

@@ -184,9 +184,10 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
         expect(tafelBadge).toContain('#2');
         expect(tafelBadge).toContain(contractVerwacht);
         expect(tafelBadge).not.toContain('truncate');
-        // On-demand Systeemkaart-knop in bovenbalk
-        expect(topbarBlok).toContain('data-testid="topbar-systeemkaart-btn"');
-        expect(topbarBlok).toContain(systeemkaartLabel);
+        // On-demand Systeemkaart verplaatst naar interactieve tegenstander-popover (Sessie 265)
+        expect(topbarBlok).not.toContain('data-testid="topbar-systeemkaart-btn"');
+        expect(lakenBlok).toContain('data-testid="tegenstander-systeemkaart-trigger-west"');
+        expect(lakenBlok).toContain(systeemkaartLabel);
         // Permanente badge Bot-systeemkaart is van het groene tafelkleed gehaald
         expect(html).not.toContain('data-testid="bot-systeemkaart-standaard-hoog-btn"');
       }
@@ -220,7 +221,8 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
       const claimBtn = topbarBlok.match(/<button[^>]*data-testid="claim-btn"[^>]*>/)?.[0] ?? '';
       expect(claimBtn).toContain('bg-slate-800');
       expect(claimBtn).not.toContain('bg-amber-500');
-      expect(topbarBlok).toContain('data-testid="topbar-systeemkaart-btn"');
+      expect(topbarBlok).not.toContain('data-testid="topbar-systeemkaart-btn"');
+      expect(lakenBlok).toContain('data-testid="tegenstander-systeemkaart-trigger-west"');
     });
   });
 

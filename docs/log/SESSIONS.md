@@ -281,5 +281,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 261 | Herontwerp & Polish Speeltafel — Desktop, Tablet & Mobile (Alpha 0.261) | ui | 13 | – |
 | 262 | Hotfix — Verwijder wit achtergrondschild en dubbel kader rond kaarten (Alpha 0.262) | ui | 5 | – |
 | 263 | Speeltafel afronden — Rustige balken, Speler-profiel, Verhoudingen & Mobiel (Alpha 0.263) | ui | 9 | – |
+| 264 | Audit Scoringslaag — 1♥ gedubbeld +1 (kwetsbaar) bevestigd op +360 (WBF Law 77) | engine | 0 | – |
+| 265 | Speeltafel — Dummy zonder kleursymbolen, Symmetrie, Tegenstander-popover & Eindfase (Alpha 0.265) | ui | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

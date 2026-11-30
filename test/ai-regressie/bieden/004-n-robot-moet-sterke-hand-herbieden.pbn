@@ -1,0 +1,39 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.11.30"]
+[Board "7"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "Dick"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "N:KQ62.AK963.KQ.97 A7543.T.T65.AT52 JT.J7542.AJ983.3 98.Q8.742.KQJ864"]
+[Declarer "N"]
+[Contract "2H"]
+[Result "12"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=Dick (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "S"]
+Pass Pass 1H 1S
+2H Pass Pass Pass
+*
+[Play "E"]
+DT D3 D7 DQ
+HA HT H2 H8
+HK S7 H4 HQ
+DK D5 D8 D4
+S2 S3 ST S8
+DA D2 C7 D6
+DJ C8 C9 C2
+D9 S9 S6 C5
+SJ C4 SQ SA
+S4 C3 C6 SK
+H3 CT H5 CJ
+H7 CQ H6 S5
+HJ CK H9 CA
+*
+{
+Fout: Noord robot past met 17 HCP na 1H, pas, 2H. Minimaal 3H biedenmet 2 doubletons, N heeft Zar 35 punten!
+Verwacht: pas
+Verboden: 3H, 4H
+}

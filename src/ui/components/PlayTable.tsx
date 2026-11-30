@@ -254,9 +254,9 @@ function OwDummyHand({
     kaartDimsOverride ??
     (isCompactMobiel
       ? isCompactLandscape
-        ? { widthPx: 28, heightPx: 40 }
-        : { widthPx: 38, heightPx: 54 }
-      : { widthPx: 56, heightPx: 80 });
+        ? { widthPx: 34, heightPx: 48 }
+        : { widthPx: 60, heightPx: 85 }
+      : { widthPx: 90, heightPx: 128 });
 
   const effectieveMaxRijBreedte =
     maxRijBreedtePx ?? (isCompactMobiel ? (isCompactLandscape ? 200 : 136) : 340);
@@ -266,8 +266,8 @@ function OwDummyHand({
       data-testid="ow-dummy-4-rijen"
       className={
         isCompactMobiel
-          ? 'space-y-0.5 w-full min-w-0 px-1 py-0.5'
-          : 'space-y-1.5 w-full min-w-0 p-1.5'
+          ? 'space-y-0.5 w-full min-w-0 px-0.5 py-0.5'
+          : 'space-y-1 w-full min-w-0 p-1'
       }
     >
       {suits.map((kleur) => {
@@ -287,41 +287,33 @@ function OwDummyHand({
             style={{
               height: `${cardDims.heightPx}px`,
               minHeight: `${cardDims.heightPx}px`,
+              minWidth: `${cardDims.widthPx}px`,
             }}
-            className="flex items-center gap-1 min-w-0"
+            className="flex items-center min-w-0"
           >
-            <span
-              className={`w-3.5 text-center font-bold text-xs shrink-0 ${
-                isRodeKleur(kleur) ? 'text-red-400' : 'text-emerald-200'
-              }`}
-            >
-              {KLEUR_SYMBOLEN[kleur]}
-            </span>
             <div className="flex items-center flex-nowrap min-w-0">
-              {suitKaarten.length === 0 ? (
-                <span className="text-[11px] text-emerald-300/40 font-mono">-</span>
-              ) : (
-                suitKaarten.map((k, idx) => {
-                  const isActieveHand = speler === aanDeBeurt;
-                  const legaal = isMensAanZet && isKaartLegaal?.(k, speler);
-                  const isDimmed = isActieveHand && !legaal;
-                  return (
-                    <div
-                      key={`${k.kleur}-${k.rang}`}
-                      style={idx > 0 ? { marginLeft: `${overlapMarginPx}px` } : undefined}
-                    >
-                      <CardComponent
-                        kaart={k}
-                        size="md"
-                        customDimensions={cardDims}
-                        disabled={!legaal}
-                        dimmed={isDimmed}
-                        onClick={legaal ? () => onKaartKlik?.(k, speler) : undefined}
-                      />
-                    </div>
-                  );
-                })
-              )}
+              {suitKaarten.length === 0
+                ? null
+                : suitKaarten.map((k, idx) => {
+                    const isActieveHand = speler === aanDeBeurt;
+                    const legaal = isMensAanZet && isKaartLegaal?.(k, speler);
+                    const isDimmed = isActieveHand && !legaal;
+                    return (
+                      <div
+                        key={`${k.kleur}-${k.rang}`}
+                        style={idx > 0 ? { marginLeft: `${overlapMarginPx}px` } : undefined}
+                      >
+                        <CardComponent
+                          kaart={k}
+                          size="md"
+                          customDimensions={cardDims}
+                          disabled={!legaal}
+                          dimmed={isDimmed}
+                          onClick={legaal ? () => onKaartKlik?.(k, speler) : undefined}
+                        />
+                      </div>
+                    );
+                  })}
             </div>
           </div>
         );
@@ -402,40 +394,35 @@ function CompacteGeslotenHand({
     >
       <div
         style={{ width: `${stapelBreedte}px`, height: `${stapelHoogte}px` }}
-        className={`relative flex items-center justify-center ${
-          aantalKaarten === 0 ? 'opacity-20' : 'opacity-100'
-        } transition-opacity`}
+        className="relative flex items-center justify-center"
       >
-        {zichtbareLagen === 0 ? (
-          <div
-            style={{ width: `${kaartDims.widthPx}px`, height: `${kaartDims.heightPx}px` }}
-            className="rounded-md border border-dashed border-emerald-200/25 bg-transparent"
-          />
-        ) : (
-          Array.from({ length: zichtbareLagen }).map((_, idx) => {
-            const offset = idx - (zichtbareLagen - 1) / 2;
-            const translateX = Math.round(offset * 5);
-            const rotateDeg = Math.round(offset * 6);
-            return (
-              <div
-                key={`stapel-${speler}-${idx}`}
-                style={{
-                  transform: `translateX(${translateX}px) rotate(${rotateDeg}deg)`,
-                  zIndex: idx + 1,
-                }}
-                className="absolute shadow-md rounded-md"
-              >
-                <DichteKaart size="sm" customDimensions={kaartDims} kaartRug={kaartRug} />
-              </div>
-            );
-          })
+        {aantalKaarten === 0 ? null : (
+          <>
+            {Array.from({ length: zichtbareLagen }).map((_, idx) => {
+              const offset = idx - (zichtbareLagen - 1) / 2;
+              const translateX = Math.round(offset * 5);
+              const rotateDeg = Math.round(offset * 6);
+              return (
+                <div
+                  key={`stapel-${speler}-${idx}`}
+                  style={{
+                    transform: `translateX(${translateX}px) rotate(${rotateDeg}deg)`,
+                    zIndex: idx + 1,
+                  }}
+                  className="absolute shadow-md rounded-md"
+                >
+                  <DichteKaart size="sm" customDimensions={kaartDims} kaartRug={kaartRug} />
+                </div>
+              );
+            })}
+            <span
+              data-testid={`gesloten-hand-teller-${speler.toLowerCase()}`}
+              className="absolute -bottom-1 -right-1 z-20 inline-flex items-center justify-center min-w-[22px] h-[18px] px-1 rounded-full bg-[#102b18]/95 border border-emerald-400/50 text-[10px] font-mono font-bold tabular-nums text-emerald-50 shadow-sm"
+            >
+              {aantalKaarten}
+            </span>
+          </>
         )}
-        <span
-          data-testid={`gesloten-hand-teller-${speler.toLowerCase()}`}
-          className="absolute -bottom-1 -right-1 z-20 inline-flex items-center justify-center min-w-[22px] h-[18px] px-1 rounded-full bg-[#102b18]/95 border border-emerald-400/50 text-[10px] font-mono font-bold tabular-nums text-emerald-50 shadow-sm"
-        >
-          {aantalKaarten}
-        </span>
       </div>
     </div>
   );
@@ -486,6 +473,51 @@ function SeatLabel({
       >
         {displayTekst}
       </span>
+    </div>
+  );
+}
+
+function TegenstanderSysteemkaartPopover({
+  speler,
+  zijde,
+  taal,
+  isOpen,
+  onSluit,
+}: {
+  speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  zijde: 'links' | 'rechts';
+  taal: 'nl' | 'en' | 'fr';
+  isOpen: boolean;
+  onSluit: () => void;
+}): ReactElement {
+  const tekst = BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl;
+  return (
+    <div
+      role="tooltip"
+      data-testid={`bot-systeemkaart-popover-${speler.toLowerCase()}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (isOpen) {
+          onSluit();
+        }
+      }}
+      className={`absolute top-full mt-1.5 z-40 w-64 sm:w-72 p-3 rounded-xl bg-slate-950/95 border border-emerald-500/40 shadow-2xl text-left text-[11px] text-emerald-50 space-y-1.5 transition-opacity duration-150 ${
+        zijde === 'links' ? 'left-0' : 'right-0'
+      } ${
+        isOpen
+          ? 'opacity-100 pointer-events-auto'
+          : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
+      }`}
+    >
+      <div className="flex items-center gap-1.5 font-bold text-emerald-300 border-b border-emerald-800/60 pb-1">
+        <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+        <span>{tekst.knopLabel}</span>
+      </div>
+      <ul className="list-disc pl-4 space-y-1 text-slate-200 leading-snug">
+        {tekst.regels.map((regel, idx) => (
+          <li key={idx}>{regel}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -665,7 +697,9 @@ export function PlayTable({
     slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
   );
   const [isLaatsteSlagOpen, setIsLaatsteSlagOpen] = useState<boolean>(false);
-  const [isStandaloneSysteemkaartOpen, setIsStandaloneSysteemkaartOpen] = useState<boolean>(false);
+  const [openSysteemkaartSpeler, setOpenSysteemkaartSpeler] = useState<
+    'Noord' | 'Oost' | 'Zuid' | 'West' | null
+  >(null);
   const [selectedKaart, setSelectedKaart] = useState<Card | null>(initialSelectedKaart);
 
   const handleKiesTrickDelay = (ms: number) => {
@@ -1202,35 +1236,6 @@ export function PlayTable({
               )}
             </div>
           )}
-          <div className="relative">
-            <button
-              type="button"
-              data-testid="topbar-systeemkaart-btn"
-              onClick={() => setIsStandaloneSysteemkaartOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
-              title={t('speeltafel.systeemkaartTooltip')}
-            >
-              <Shield className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{t('speeltafel.systeemkaartKnop')}</span>
-            </button>
-            {isStandaloneSysteemkaartOpen && (
-              <div
-                data-testid="bot-systeemkaart-modal"
-                className="absolute left-0 top-full mt-1.5 z-50 w-80 p-3 rounded-xl bg-slate-950/95 border border-emerald-500/40 shadow-xl text-xs text-emerald-50 space-y-1.5"
-              >
-                <div className="font-bold text-emerald-300 border-b border-emerald-800/60 pb-1">
-                  {(BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl).knopLabel}
-                </div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-200 leading-snug">
-                  {(BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl).regels.map(
-                    (regel, idx) => (
-                      <li key={idx}>{regel}</li>
-                    )
-                  )}
-                </ul>
-              </div>
-            )}
-          </div>
           {onOpenBiedverloop && (
             <button
               type="button"
@@ -1526,7 +1531,14 @@ export function PlayTable({
       <div
         data-testid="speeltafel-laken"
         data-eindscore-open-handen={eindscoreOverlayContent ? 'true' : undefined}
-        onClick={isLaatsteSlag && onBekijkResultaat ? onBekijkResultaat : undefined}
+        onClick={() => {
+          if (openSysteemkaartSpeler !== null) {
+            setOpenSysteemkaartSpeler(null);
+          }
+          if (isLaatsteSlag && onBekijkResultaat) {
+            onBekijkResultaat();
+          }
+        }}
         title={isLaatsteSlag && onBekijkResultaat ? t('speeltafel.klikLakenOfKnopResultaat') : undefined}
         className={`mybridge-laken-fluid relative ${
           isMobielOfTablet
@@ -1615,12 +1627,9 @@ export function PlayTable({
                       isCompactLandscapeMode ? 'py-0.5' : 'py-1'
                     } flex-nowrap overflow-x-visible`}
                   >
-                    {bovenKaarten.length === 0 ? (
-                      <div className="text-xs text-emerald-300/60 italic py-2">
-                        {t('speeltafel.geenKaartenMeer')}
-                      </div>
-                    ) : (
-                      bovenGroepen.map((groep) => (
+                    {bovenKaarten.length === 0
+                      ? null
+                      : bovenGroepen.map((groep) => (
                         <div
                           key={`boven-groep-${groep.kleur}`}
                           data-suit-group={groep.kleur}
@@ -1670,8 +1679,7 @@ export function PlayTable({
                             );
                           })}
                         </div>
-                      ))
-                    )}
+                      ))}
                   </div>
                 ) : (
                   <div
@@ -1696,6 +1704,7 @@ export function PlayTable({
 
           {/* Midden: Links Seat + Centrale Slag (of Eindscore-overlay) + Rechts Seat */}
           <div
+            data-testid="midden-symmetrie-grid"
             className={
               isMobielOfTablet
                 ? `w-full flex-1 min-h-0 grid items-center gap-1 sm:gap-2 ${
@@ -1705,90 +1714,167 @@ export function PlayTable({
                         ? 'grid-cols-[auto_auto_minmax(0,1fr)]'
                         : 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
                   }`
-                : `w-full grid grid-cols-1 items-center gap-2 lg:gap-3 ${
-                    isLinksOpenOwDummy
-                      ? 'md:grid-cols-[minmax(0,1.4fr)_auto_minmax(0,0.8fr)]'
-                      : isRechtsOpenOwDummy
-                        ? 'md:grid-cols-[minmax(0,0.8fr)_auto_minmax(0,1.4fr)]'
-                        : 'md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
-                  }`
+                : 'w-full grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-3'
             }
           >
-            {/* Linker Seat */}
+            {/* Linker Seat (tegenstander: interactieve systeemkaart-tooltip/popover op hover & tap) */}
             <div
               data-seat-positie="links"
               data-windrichting={links}
               data-winnaar-seat={slagResultaat?.winnaar === links ? 'true' : undefined}
               data-compact-side-seat={isMobielOfTablet ? 'links' : undefined}
-              className={
-                isLinksOpenOwDummy
-                  ? 'flex flex-col items-start justify-center min-w-0 w-full space-y-1'
-                  : 'flex flex-col items-center justify-center min-w-0 space-y-1'
-              }
+              className={`flex flex-col justify-center min-w-0 w-full space-y-1 ${
+                isLinksOpenOwDummy ? 'items-start' : 'items-center'
+              } ${!eindscoreOverlayContent ? (isCompactLandscapeMode ? 'pb-6' : 'pb-8') : ''}`}
             >
-              <SeatLabel
-                speler={links}
-                displayTekst={getSeatDisplayLabel(links)}
-                isAanDeBeurt={aanDeBeurt === links && !slagResultaat && !isLaatsteSlag && !alleHandenOpen}
-                compactLandscape={isCompactLandscapeMode}
-              />
-              {gefilterdeAlleHanden?.[links] && (
-                isLinksOpenOwDummy ? (
-                  <OwDummyHand
-                    kaarten={gefilterdeAlleHanden[links]}
-                    isMensAanZet={isMensAanDeBeurt}
-                    isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, links)}
-                    onKaartKlik={(k) => handleKaartKlik(k, links)}
-                    speler={links}
-                    aanDeBeurt={aanDeBeurt}
-                    troef={troef}
-                    isCompactMobiel={isMobielOfTablet}
-                    isCompactLandscape={isCompactLandscapeMode}
-                    maxRijBreedtePx={owDummyMaxRijBreedtePx}
-                  />
-                ) : isHandOpenOpTafel({
-                  speler: links,
-                  mensPositie: effectieveMensPositie,
-                  leider: effectieveLeider,
-                  dummy: effectieveDummy,
-                  isDummyOpen: dummyIsGeopend,
-                  alleHandenOpen,
-                }) ? (
-                  isMobielOfTablet ? (
-                    <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
-                      <CompactOpenZijHand kaarten={gefilterdeAlleHanden[links]} taal={taal} />
+              {(() => {
+                const linksKaarten = gefilterdeAlleHanden?.[links];
+                const isLinksOpenHand =
+                  Boolean(linksKaarten) &&
+                  (isLinksOpenOwDummy ||
+                    isHandOpenOpTafel({
+                      speler: links,
+                      mensPositie: effectieveMensPositie,
+                      leider: effectieveLeider,
+                      dummy: effectieveDummy,
+                      isDummyOpen: dummyIsGeopend,
+                      alleHandenOpen,
+                    }));
+                const isLinksSysteemkaartOpen = openSysteemkaartSpeler === links;
+                const toggleLinksSysteemkaart = () =>
+                  setOpenSysteemkaartSpeler((prev) => (prev === links ? null : links));
+
+                if (!isLinksOpenHand && linksKaarten) {
+                  return (
+                    <div
+                      className="relative group inline-flex flex-col items-center"
+                      onMouseLeave={() => {
+                        if (isLinksSysteemkaartOpen) {
+                          setOpenSysteemkaartSpeler(null);
+                        }
+                      }}
+                    >
+                      <button
+                        type="button"
+                        data-testid={`tegenstander-systeemkaart-trigger-${links.toLowerCase()}`}
+                        aria-expanded={isLinksSysteemkaartOpen}
+                        aria-label={`${getSeatDisplayLabel(links)} — ${t('speeltafel.systeemkaartKnop')}`}
+                        title={t('speeltafel.systeemkaartTooltip')}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleLinksSysteemkaart();
+                        }}
+                        className="inline-flex flex-col items-center justify-center space-y-1 bg-transparent border-0 p-0 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      >
+                        <SeatLabel
+                          speler={links}
+                          displayTekst={getSeatDisplayLabel(links)}
+                          isAanDeBeurt={
+                            aanDeBeurt === links && !slagResultaat && !isLaatsteSlag && !alleHandenOpen
+                          }
+                          compactLandscape={isCompactLandscapeMode}
+                        />
+                        <CompacteGeslotenHand
+                          speler={links}
+                          aantalKaarten={linksKaarten.length}
+                          compact={isMobielOfTablet}
+                          compactLandscape={isCompactLandscapeMode}
+                          ariaAantalTekst={t('speeltafel.aantalKaarten', {
+                            aantal: linksKaarten.length,
+                          })}
+                        />
+                      </button>
+                      <TegenstanderSysteemkaartPopover
+                        speler={links}
+                        zijde="links"
+                        taal={taal}
+                        isOpen={isLinksSysteemkaartOpen}
+                        onSluit={() => setOpenSysteemkaartSpeler(null)}
+                      />
                     </div>
-                  ) : (
-                    <div className="flex items-start justify-center content-start gap-1 flex-wrap max-w-sm w-full min-h-[116px]">
-                      {gefilterdeAlleHanden[links].map((k) => {
-                        const isActieveHand = aanDeBeurt === links;
-                        const legaal = isKaartLegaalVoorSpeler(k, links);
-                        const isDimmed = isActieveHand && !legaal;
-                        return (
-                          <CardComponent
-                            key={`${k.kleur}-${k.rang}`}
-                            kaart={k}
-                            size="md"
-                            customDimensions={zijdeKaartDims}
-                            disabled={!legaal}
-                            dimmed={isDimmed}
-                          />
-                        );
-                      })}
+                  );
+                }
+
+                return (
+                  <>
+                    <div
+                      className="relative group inline-flex flex-col items-center"
+                      onMouseLeave={() => {
+                        if (isLinksSysteemkaartOpen) {
+                          setOpenSysteemkaartSpeler(null);
+                        }
+                      }}
+                    >
+                      <button
+                        type="button"
+                        data-testid={`tegenstander-systeemkaart-trigger-${links.toLowerCase()}`}
+                        aria-expanded={isLinksSysteemkaartOpen}
+                        aria-label={`${getSeatDisplayLabel(links)} — ${t('speeltafel.systeemkaartKnop')}`}
+                        title={t('speeltafel.systeemkaartTooltip')}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleLinksSysteemkaart();
+                        }}
+                        className="inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      >
+                        <SeatLabel
+                          speler={links}
+                          displayTekst={getSeatDisplayLabel(links)}
+                          isAanDeBeurt={
+                            aanDeBeurt === links && !slagResultaat && !isLaatsteSlag && !alleHandenOpen
+                          }
+                          compactLandscape={isCompactLandscapeMode}
+                        />
+                      </button>
+                      <TegenstanderSysteemkaartPopover
+                        speler={links}
+                        zijde="links"
+                        taal={taal}
+                        isOpen={isLinksSysteemkaartOpen}
+                        onSluit={() => setOpenSysteemkaartSpeler(null)}
+                      />
                     </div>
-                  )
-                ) : (
-                  <CompacteGeslotenHand
-                    speler={links}
-                    aantalKaarten={gefilterdeAlleHanden[links].length}
-                    compact={isMobielOfTablet}
-                    compactLandscape={isCompactLandscapeMode}
-                    ariaAantalTekst={t('speeltafel.aantalKaarten', {
-                      aantal: gefilterdeAlleHanden[links].length,
-                    })}
-                  />
-                )
-              )}
+                    {linksKaarten &&
+                      (isLinksOpenOwDummy ? (
+                        <OwDummyHand
+                          kaarten={linksKaarten}
+                          isMensAanZet={isMensAanDeBeurt}
+                          isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, links)}
+                          onKaartKlik={(k) => handleKaartKlik(k, links)}
+                          speler={links}
+                          aanDeBeurt={aanDeBeurt}
+                          troef={troef}
+                          isCompactMobiel={isMobielOfTablet}
+                          isCompactLandscape={isCompactLandscapeMode}
+                          maxRijBreedtePx={owDummyMaxRijBreedtePx}
+                          kaartDimsOverride={speelKaartDims}
+                        />
+                      ) : isMobielOfTablet ? (
+                        <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
+                          <CompactOpenZijHand kaarten={linksKaarten} taal={taal} />
+                        </div>
+                      ) : (
+                        <div className="flex items-start justify-center content-start gap-1 flex-wrap max-w-sm w-full min-h-[116px]">
+                          {linksKaarten.map((k) => {
+                            const isActieveHand = aanDeBeurt === links;
+                            const legaal = isKaartLegaalVoorSpeler(k, links);
+                            const isDimmed = isActieveHand && !legaal;
+                            return (
+                              <CardComponent
+                                key={`${k.kleur}-${k.rang}`}
+                                kaart={k}
+                                size="md"
+                                customDimensions={zijdeKaartDims}
+                                disabled={!legaal}
+                                dimmed={isDimmed}
+                              />
+                            );
+                          })}
+                        </div>
+                      ))}
+                  </>
+                );
+              })()}
             </div>
 
             {/* Centrale Slag (Trick Area) of Eindscore-overlay midden op het laken */}
@@ -1939,10 +2025,11 @@ export function PlayTable({
                   </div>
                 </div>
 
-                {/* Vaste niet-verspringende ruimte voor actieknop zodat de tafel nooit verspringt */}
+                {/* Vaste niet-verspringende ruimte onder windroos-slag voor actieknop (nooit over slagkaarten) */}
                 <div
+                  data-testid="centrale-slag-actiestrook"
                   className={`relative flex items-center justify-center w-full shrink-0 overflow-visible ${
-                    isCompactLandscapeMode ? 'h-5 min-h-5 max-h-5' : 'h-7 min-h-7 max-h-7'
+                    isCompactLandscapeMode ? 'mt-0.5 h-5 min-h-5 max-h-5' : 'mt-1 h-7 min-h-7 max-h-7'
                   }`}
                 >
                   {slagResultaat && ((isLaatsteSlag && onBekijkResultaat) || onVolgendeSlag) && (
@@ -1980,81 +2067,164 @@ export function PlayTable({
               </div>
             )}
 
-            {/* Rechter Seat */}
+            {/* Rechter Seat (tegenstander: interactieve systeemkaart-tooltip/popover op hover & tap) */}
             <div
               data-seat-positie="rechts"
               data-windrichting={rechts}
               data-winnaar-seat={slagResultaat?.winnaar === rechts ? 'true' : undefined}
               data-compact-side-seat={isMobielOfTablet ? 'rechts' : undefined}
-              className={
-                isRechtsOpenOwDummy
-                  ? 'flex flex-col items-end justify-center min-w-0 w-full space-y-1'
-                  : 'flex flex-col items-center justify-center min-w-0 space-y-1'
-              }
+              className={`flex flex-col justify-center min-w-0 w-full space-y-1 ${
+                isRechtsOpenOwDummy ? 'items-end' : 'items-center'
+              } ${!eindscoreOverlayContent ? (isCompactLandscapeMode ? 'pb-6' : 'pb-8') : ''}`}
             >
-              <SeatLabel
-                speler={rechts}
-                displayTekst={getSeatDisplayLabel(rechts)}
-                isAanDeBeurt={aanDeBeurt === rechts && !slagResultaat && !isLaatsteSlag && !alleHandenOpen}
-                compactLandscape={isCompactLandscapeMode}
-              />
-              {gefilterdeAlleHanden?.[rechts] && (
-                isRechtsOpenOwDummy ? (
-                  <OwDummyHand
-                    kaarten={gefilterdeAlleHanden[rechts]}
-                    isMensAanZet={isMensAanDeBeurt}
-                    isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, rechts)}
-                    onKaartKlik={(k) => handleKaartKlik(k, rechts)}
-                    speler={rechts}
-                    aanDeBeurt={aanDeBeurt}
-                    troef={troef}
-                    isCompactMobiel={isMobielOfTablet}
-                    isCompactLandscape={isCompactLandscapeMode}
-                    maxRijBreedtePx={owDummyMaxRijBreedtePx}
-                  />
-                ) : isHandOpenOpTafel({
-                  speler: rechts,
-                  mensPositie: effectieveMensPositie,
-                  leider: effectieveLeider,
-                  dummy: effectieveDummy,
-                  isDummyOpen: dummyIsGeopend,
-                  alleHandenOpen,
-                }) ? (
-                  isMobielOfTablet ? (
-                    <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
-                      <CompactOpenZijHand kaarten={gefilterdeAlleHanden[rechts]} taal={taal} />
+              {(() => {
+                const rechtsKaarten = gefilterdeAlleHanden?.[rechts];
+                const isRechtsOpenHand =
+                  Boolean(rechtsKaarten) &&
+                  (isRechtsOpenOwDummy ||
+                    isHandOpenOpTafel({
+                      speler: rechts,
+                      mensPositie: effectieveMensPositie,
+                      leider: effectieveLeider,
+                      dummy: effectieveDummy,
+                      isDummyOpen: dummyIsGeopend,
+                      alleHandenOpen,
+                    }));
+                const isRechtsSysteemkaartOpen = openSysteemkaartSpeler === rechts;
+                const toggleRechtsSysteemkaart = () =>
+                  setOpenSysteemkaartSpeler((prev) => (prev === rechts ? null : rechts));
+
+                if (!isRechtsOpenHand && rechtsKaarten) {
+                  return (
+                    <div
+                      className="relative group inline-flex flex-col items-center"
+                      onMouseLeave={() => {
+                        if (isRechtsSysteemkaartOpen) {
+                          setOpenSysteemkaartSpeler(null);
+                        }
+                      }}
+                    >
+                      <button
+                        type="button"
+                        data-testid={`tegenstander-systeemkaart-trigger-${rechts.toLowerCase()}`}
+                        aria-expanded={isRechtsSysteemkaartOpen}
+                        aria-label={`${getSeatDisplayLabel(rechts)} — ${t('speeltafel.systeemkaartKnop')}`}
+                        title={t('speeltafel.systeemkaartTooltip')}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleRechtsSysteemkaart();
+                        }}
+                        className="inline-flex flex-col items-center justify-center space-y-1 bg-transparent border-0 p-0 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      >
+                        <SeatLabel
+                          speler={rechts}
+                          displayTekst={getSeatDisplayLabel(rechts)}
+                          isAanDeBeurt={
+                            aanDeBeurt === rechts && !slagResultaat && !isLaatsteSlag && !alleHandenOpen
+                          }
+                          compactLandscape={isCompactLandscapeMode}
+                        />
+                        <CompacteGeslotenHand
+                          speler={rechts}
+                          aantalKaarten={rechtsKaarten.length}
+                          compact={isMobielOfTablet}
+                          compactLandscape={isCompactLandscapeMode}
+                          ariaAantalTekst={t('speeltafel.aantalKaarten', {
+                            aantal: rechtsKaarten.length,
+                          })}
+                        />
+                      </button>
+                      <TegenstanderSysteemkaartPopover
+                        speler={rechts}
+                        zijde="rechts"
+                        taal={taal}
+                        isOpen={isRechtsSysteemkaartOpen}
+                        onSluit={() => setOpenSysteemkaartSpeler(null)}
+                      />
                     </div>
-                  ) : (
-                    <div className="flex items-start justify-center content-start gap-1 flex-wrap max-w-sm w-full min-h-[116px]">
-                      {gefilterdeAlleHanden[rechts].map((k) => {
-                        const isActieveHand = aanDeBeurt === rechts;
-                        const legaal = isKaartLegaalVoorSpeler(k, rechts);
-                        const isDimmed = isActieveHand && !legaal;
-                        return (
-                          <CardComponent
-                            key={`${k.kleur}-${k.rang}`}
-                            kaart={k}
-                            size="md"
-                            customDimensions={zijdeKaartDims}
-                            disabled={!legaal}
-                            dimmed={isDimmed}
-                          />
-                        );
-                      })}
+                  );
+                }
+
+                return (
+                  <>
+                    <div
+                      className="relative group inline-flex flex-col items-center"
+                      onMouseLeave={() => {
+                        if (isRechtsSysteemkaartOpen) {
+                          setOpenSysteemkaartSpeler(null);
+                        }
+                      }}
+                    >
+                      <button
+                        type="button"
+                        data-testid={`tegenstander-systeemkaart-trigger-${rechts.toLowerCase()}`}
+                        aria-expanded={isRechtsSysteemkaartOpen}
+                        aria-label={`${getSeatDisplayLabel(rechts)} — ${t('speeltafel.systeemkaartKnop')}`}
+                        title={t('speeltafel.systeemkaartTooltip')}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleRechtsSysteemkaart();
+                        }}
+                        className="inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      >
+                        <SeatLabel
+                          speler={rechts}
+                          displayTekst={getSeatDisplayLabel(rechts)}
+                          isAanDeBeurt={
+                            aanDeBeurt === rechts && !slagResultaat && !isLaatsteSlag && !alleHandenOpen
+                          }
+                          compactLandscape={isCompactLandscapeMode}
+                        />
+                      </button>
+                      <TegenstanderSysteemkaartPopover
+                        speler={rechts}
+                        zijde="rechts"
+                        taal={taal}
+                        isOpen={isRechtsSysteemkaartOpen}
+                        onSluit={() => setOpenSysteemkaartSpeler(null)}
+                      />
                     </div>
-                  )
-                ) : (
-                  <CompacteGeslotenHand
-                    speler={rechts}
-                    aantalKaarten={gefilterdeAlleHanden[rechts].length}
-                    compact={isMobielOfTablet}
-                    compactLandscape={isCompactLandscapeMode}
-                    ariaAantalTekst={t('speeltafel.aantalKaarten', {
-                      aantal: gefilterdeAlleHanden[rechts].length,
-                    })}
-                  />
-                )
-              )}
+                    {rechtsKaarten &&
+                      (isRechtsOpenOwDummy ? (
+                        <OwDummyHand
+                          kaarten={rechtsKaarten}
+                          isMensAanZet={isMensAanDeBeurt}
+                          isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, rechts)}
+                          onKaartKlik={(k) => handleKaartKlik(k, rechts)}
+                          speler={rechts}
+                          aanDeBeurt={aanDeBeurt}
+                          troef={troef}
+                          isCompactMobiel={isMobielOfTablet}
+                          isCompactLandscape={isCompactLandscapeMode}
+                          maxRijBreedtePx={owDummyMaxRijBreedtePx}
+                          kaartDimsOverride={speelKaartDims}
+                        />
+                      ) : isMobielOfTablet ? (
+                        <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
+                          <CompactOpenZijHand kaarten={rechtsKaarten} taal={taal} />
+                        </div>
+                      ) : (
+                        <div className="flex items-start justify-center content-start gap-1 flex-wrap max-w-sm w-full min-h-[116px]">
+                          {rechtsKaarten.map((k) => {
+                            const isActieveHand = aanDeBeurt === rechts;
+                            const legaal = isKaartLegaalVoorSpeler(k, rechts);
+                            const isDimmed = isActieveHand && !legaal;
+                            return (
+                              <CardComponent
+                                key={`${k.kleur}-${k.rang}`}
+                                kaart={k}
+                                size="md"
+                                customDimensions={zijdeKaartDims}
+                                disabled={!legaal}
+                                dimmed={isDimmed}
+                              />
+                            );
+                          })}
+                        </div>
+                      ))}
+                  </>
+                );
+              })()}
             </div>
           </div>
 
@@ -2091,12 +2261,9 @@ export function PlayTable({
                   isCompactLandscapeMode ? 'py-0.5' : 'py-1'
                 } flex-nowrap overflow-x-visible`}
               >
-                {gesorteerdeOnderHand.length === 0 ? (
-                  <div className="text-xs text-emerald-300/60 italic py-2">
-                    {t('speeltafel.geenKaartenMeer')}
-                  </div>
-                ) : (
-                  onderGroepen.map((groep) => (
+                {gesorteerdeOnderHand.length === 0
+                  ? null
+                  : onderGroepen.map((groep) => (
                     <div
                       key={`onder-groep-${groep.kleur}`}
                       data-suit-group={groep.kleur}
@@ -2146,8 +2313,7 @@ export function PlayTable({
                         );
                       })}
                     </div>
-                  ))
-                )}
+                  ))}
               </div>
             </div>
           </div>

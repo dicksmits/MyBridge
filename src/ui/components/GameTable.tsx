@@ -26,10 +26,10 @@ import { sorteerKaarten, KLEUR_SYMBOLEN } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { BiddingHistory } from './BiddingHistory';
-import { PlayTable, BOT_SYSTEEMKAART_TEKSTEN } from './PlayTable';
+import { PlayTable } from './PlayTable';
 import { groepeerKaartenPerKleur } from '../HandView';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Eye, Flag, Lightbulb, Undo2, Shield, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
+import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -494,7 +494,6 @@ export function GameTable({
     [systeemIdNZ, systeemIdOW]
   );
   const [isBiedverloopHudOpen, setIsBiedverloopHudOpen] = useState<boolean>(false);
-  const [isSysteemkaartModalOpen, setIsSysteemkaartModalOpen] = useState<boolean>(false);
 
   const leadsNZ = useMemo(() => {
     return bepaalStandaardUitkomenEnSignaleren(sysNZ);
@@ -2471,25 +2470,6 @@ export function GameTable({
             </button>
           )}
 
-          {(isSpelVoltooid || veilingStatus.status.fase !== 'bidding') && (
-            <button
-              type="button"
-              data-testid="topbar-systeemkaart-btn"
-              aria-expanded={isSysteemkaartModalOpen}
-              onClick={() => setIsSysteemkaartModalOpen((prev) => !prev)}
-              className={`inline-flex items-center justify-center gap-1 h-7 w-7 lg:w-auto px-0 lg:px-2 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                isSysteemkaartModalOpen
-                  ? 'bg-emerald-600 text-white border-emerald-500'
-                  : 'bg-slate-800 hover:bg-slate-700 text-emerald-200 border-slate-700'
-              }`}
-              title={t('speeltafel.systeemkaartTooltip')}
-              aria-label={t('speeltafel.systeemkaartKnop')}
-            >
-              <Shield className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden lg:inline">{t('speeltafel.systeemkaartKnop')}</span>
-            </button>
-          )}
-
           {isDeveloperTraceZichtbaar && (
             <button
               type="button"
@@ -3638,46 +3618,6 @@ export function GameTable({
               tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
               eigenSysteemNaam={actieveEigenSysteemNaam}
             />
-          </div>
-        </div>
-      )}
-
-      {/* Systeemkaart modal (robots) op aanvraag vanuit de bovenbalk */}
-      {isSysteemkaartModalOpen && (
-        <div
-          data-testid="bot-systeemkaart-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setIsSysteemkaartModalOpen(false);
-            }
-          }}
-        >
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                  {(BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl).knopLabel}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsSysteemkaartModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                title={t('algemeen.sluiten')}
-                aria-label={t('algemeen.sluiten')}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="list-disc pl-4 space-y-2 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-              {(BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl).regels.map(
-                (regel, idx) => (
-                  <li key={idx}>{regel}</li>
-                )
-              )}
-            </ul>
           </div>
         </div>
       )}

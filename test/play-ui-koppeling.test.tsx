@@ -251,7 +251,7 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
       expect(html).toContain('data-testid="windroos-slag"');
       expect(html).toContain('1♠ N');
       expect(html).toContain('data-testid="speeltafel-contract-kort"');
-      expect(html).toContain('data-testid="topbar-systeemkaart-btn"');
+      expect(html).toContain('data-testid="tegenstander-systeemkaart-trigger-west"');
     });
   });
 });

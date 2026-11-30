@@ -361,11 +361,11 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
         </I18nProvider>
       );
 
-      // Lege en gevulde dummy-rijen behouden exact 80px hoogte op desktop (Sessie 261)
+      // Lege en gevulde dummy-rijen behouden exact 128px hoogte op desktop (gelijk aan Zuid in Sessie 265)
       const rijen = [...dummyHtml.matchAll(/data-testid="ow-dummy-rij-[^"]+"[^>]*>/g)].map((m) => m[0]);
       expect(rijen).toHaveLength(4);
       for (const rijTag of rijen) {
-        expect(rijTag).toContain('80px');
+        expect(rijTag).toContain('128px');
       }
 
       // Compacte gesloten OW-leider stapel behoudt vaste dimensies zonder layout-shift

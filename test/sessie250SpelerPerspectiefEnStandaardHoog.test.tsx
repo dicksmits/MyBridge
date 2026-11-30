@@ -636,10 +636,10 @@ describe('Sessie 250 (Alpha 0.250) — Speler-perspectief per ronde & Tegenspels
         </I18nProvider>
       );
 
-      expect(htmlNl).toContain('data-testid="topbar-systeemkaart-btn"');
-      expect(htmlNl).toContain('Systeemkaart');
-      expect(htmlEn).toContain('System Card');
-      expect(htmlFr).toContain('Carte de système');
+      expect(htmlNl).toContain('data-testid="bot-systeemkaart-popover-west"');
+      expect(htmlNl).toContain('Bot-systeemkaart: Standaard Hoog');
+      expect(htmlEn).toContain('Bot System Card: Standard High');
+      expect(htmlFr).toContain('Carte de système Bot : Standard Haut');
 
       expect(BOT_SYSTEEMKAART_TEKSTEN.nl.knopLabel).toBe('Bot-systeemkaart: Standaard Hoog');
       expect(BOT_SYSTEEMKAART_TEKSTEN.en.knopLabel).toBe('Bot System Card: Standard High');
