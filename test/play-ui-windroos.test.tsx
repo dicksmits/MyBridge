@@ -73,8 +73,8 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
     });
   });
 
-  describe('2. Robot-identificatie vs Menselijke Speler', () => {
-    it('toont subtiele "Robot" labels bij Noord, Oost en West, en "Speler (Jij)" bij Zuid', () => {
+  describe('2. Rustige windlabels & beurt-indicatie (Sessie 261)', () => {
+    it('toont rustige windlabels bij alle 4 stoelen zonder drukke Robot- of Speler (Jij)-badges', () => {
       const html = renderToStaticMarkup(
         <PlayTable
           huidigeSlag={[]}
@@ -86,15 +86,15 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
         />
       );
 
-      // Zuid is de menselijke speler
-      expect(html).toContain('Speler (jij)');
-
-      // Noord, Oost en West zijn robots
-      expect(html).toContain('Robot');
-      const robotMatches = html.match(/Robot/g);
-      expect(robotMatches).not.toBeNull();
-      // Moet minimaal 3 keer voorkomen (voor Noord, Oost, West)
-      expect(robotMatches!.length).toBeGreaterThanOrEqual(3);
+      // Alle 4 windrichtingen worden rustig weergegeven zonder Robot/Speler (Jij) badges
+      expect(html).toContain('Noord');
+      expect(html).toContain('Oost');
+      expect(html).toContain('Zuid');
+      expect(html).toContain('West');
+      expect(html).not.toContain('Speler (jij)');
+      expect(html).not.toContain('>Robot<');
+      const zuidDot = html.match(/<span[^>]*data-testid="seat-beurt-indicator-zuid"[^>]*>/)?.[0] ?? '';
+      expect(zuidDot).toContain('opacity-100');
     });
   });
 
@@ -118,13 +118,11 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
       expect(html).toContain('Noord');
       expect(html).toContain('Zuid');
 
-      // Noord is de leider, Zuid is de dummy
-      expect(html).toContain('Leider');
-      expect(html).toContain('Dummy');
-
-      // Omdat Noord leider is en de mens Zuid is, wordt de hand van Noord bediend door de mens
-      expect(html).toContain('Hand van Noord');
-      expect(html).toContain('Bediening door jou');
+      // Noord is aan de beurt en speelbaar (open hand bovenaan met speelbare kaarten)
+      const noordDot = html.match(/<span[^>]*data-testid="seat-beurt-indicator-noord"[^>]*>/)?.[0] ?? '';
+      expect(noordDot).toContain('opacity-100');
+      expect(html).toContain('data-testid="noord-seat-hand"');
+      expect(html).toContain('Aas van Schoppen');
     });
 
     it('laat de mens via GameTable een kaart spelen wanneer Noord leider is', async () => {
@@ -165,9 +163,9 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
         />
       );
 
-      expect(html).toContain('1SA door Noord');
-      expect(html).toContain('Speler (jij)');
-      expect(html).toContain('Robot');
+      expect(html).toContain('1SA (N)');
+      expect(html).toContain('data-testid="topbar-contract-badge"');
+      expect(html).toContain('data-testid="windroos-slag"');
     });
   });
 });

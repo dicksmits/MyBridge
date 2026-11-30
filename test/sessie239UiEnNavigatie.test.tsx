@@ -388,10 +388,10 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         />
       );
       const zuidSpeelBlok = speelHtml.split('data-testid="zuid-seat-hand"')[1];
-      expect(zuidSpeelBlok).toContain('width:64px;height:92px');
+      expect(zuidSpeelBlok).toContain('width:84px;height:120px');
       expect(zuidSpeelBlok).not.toContain('w-10 h-14');
 
-      // Trick cards in PlayTable zijn groter dan w-7 h-10
+      // Trick cards in PlayTable hebben op Desktop exact dezelfde ruime kaartmaat als de hand (84x120)
       const slagHtml = renderToStaticMarkup(
         <PlayTable
           renderedInsideGameTable={true}
@@ -406,7 +406,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
       const windroosBlok = slagHtml
         .split('data-testid="windroos-slag"')[1]
         .split('data-seat-positie="rechts"')[0];
-      expect(windroosBlok).toContain('width:54px;height:76px');
+      expect(windroosBlok).toContain('width:84px;height:120px');
     });
   });
 

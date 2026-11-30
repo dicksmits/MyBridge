@@ -269,6 +269,28 @@ export function berekenGegroepeerdeHandWaaier(
 }
 
 /**
+ * Berekent dynamisch de horizontale marginLeft (overlap in px) voor één kleurrij in Dummy
+ * zodat alle kaarten in die kleur (ook bij lange 6–8 kaarts kleuren) gegarandeerd 100% binnen
+ * maxRijBreedtePx passen zonder rechts te worden afgesneden.
+ */
+export function berekenDummyRijOverlap(
+  maxRijBreedtePx: number,
+  aantalKaartenInKleur: number,
+  kaartBreedtePx: number
+): number {
+  const aantal = Math.max(0, Math.round(aantalKaartenInKleur));
+  if (aantal <= 1) {
+    return 0;
+  }
+  const veiligeMaxBreedte = Math.max(kaartBreedtePx, Math.floor(maxRijBreedtePx));
+  const beschikbareStapRuimte = veiligeMaxBreedte - kaartBreedtePx;
+  const maxStapBreedte = Math.floor(beschikbareStapRuimte / (aantal - 1));
+  const voorkeursStap = Math.min(kaartBreedtePx + 3, maxStapBreedte);
+  const stapBreedte = clampGetal(voorkeursStap, Math.min(12, maxStapBreedte), kaartBreedtePx + 3);
+  return stapBreedte - kaartBreedtePx;
+}
+
+/**
  * Berekent deterministisch de responsieve schaling en geometrie van de Speeltafel
  * voor elke viewport (smartphone portrait/landscape, tablet landscape/portrait, desktop).
  * Puur en synchroon (Grondregel B10).

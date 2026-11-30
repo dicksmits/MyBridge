@@ -521,6 +521,8 @@ export const nlVertalingen = {
     bevestigStartSpelenHint: 'Bevestig om het afspelen te starten (of druk op Enter / Spatie)',
     claimVerbodenHalveSlagTooltip: 'Claimen is pas mogelijk na het afronden van de huidige slag',
     claimNietAanDeBeurtTooltip: 'Claimen is mogelijk wanneer jij of dummy aan de beurt is (Law 68)',
+    systeemkaartKnop: 'Systeemkaart',
+    systeemkaartTooltip: 'Bekijk de systeemkaart van de robots (uitkomst en signalen)',
   },
   appShell: {
     navSpelen: 'Spelen',

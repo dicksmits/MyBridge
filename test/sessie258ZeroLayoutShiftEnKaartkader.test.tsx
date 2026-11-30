@@ -138,8 +138,8 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
       const imgTag = standaardHtml.match(/<img\b[^>]*>/)?.[0] ?? '';
       expect(btnTag).toContain('border');
       expect(btnTag).toContain('border-transparent');
-      expect(btnTag).toContain('bg-transparent');
-      expect(btnTag).not.toContain('bg-white');
+      expect(btnTag).toContain('bg-white');
+      expect(btnTag).toContain('opacity-100');
       expect(imgTag).toContain('bg-transparent');
       expect(imgTag).not.toContain('bg-white');
       expect(btnTag).not.toContain('shadow-xs');
@@ -328,7 +328,7 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
         .split('data-testid="windroos-slag"')[1]
         .split('data-testid="centrale-slag-melding"')[0];
       expect(windroosBlok).not.toContain('p-0.5');
-      expect(windroosBlok).toContain('width:54px;height:76px');
+      expect(windroosBlok).toContain('width:84px;height:120px');
       expect(gewonnenSlagHtml).toContain('tabular-nums');
     });
 
@@ -355,16 +355,16 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
         </I18nProvider>
       );
 
-      // Lege en gevulde dummy-rijen behouden exact 68px hoogte op desktop
+      // Lege en gevulde dummy-rijen behouden exact 80px hoogte op desktop (Sessie 261)
       const rijen = [...dummyHtml.matchAll(/data-testid="ow-dummy-rij-[^"]+"[^>]*>/g)].map((m) => m[0]);
       expect(rijen).toHaveLength(4);
       for (const rijTag of rijen) {
-        expect(rijTag).toContain('68px');
+        expect(rijTag).toContain('80px');
       }
 
-      // Gesloten OW-leider rijen hebben vaste h-10 (40px) hoogte gelijk aan DichteKaart size="sm"
-      const leiderBlok = dummyHtml.split('data-testid="ow-leider-4-rijen-gesloten"')[1] ?? '';
-      expect(leiderBlok).toContain('h-10');
+      // Compacte gesloten OW-leider stapel behoudt vaste dimensies zonder layout-shift
+      const leiderBlok = dummyHtml.split('data-testid="gesloten-hand-stapel-oost"')[1] ?? '';
+      expect(leiderBlok).toContain('height:64px');
     });
   });
 

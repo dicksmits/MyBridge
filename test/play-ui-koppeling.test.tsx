@@ -91,9 +91,10 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
         />
       );
 
-      // Dummy is Noord, na openingsuitkomst moet dummy open liggen (Law 41D)
-      expect(html).toContain('Open tafel');
+      // Dummy is Noord, na openingsuitkomst moet dummy open liggen (Law 41D) met rustig label "Dummy" zonder "(Open tafel)"
       expect(html).toContain('Dummy');
+      expect(html).not.toContain('Open tafel');
+      expect(html).toContain('Aas van Schoppen');
     });
 
     it('markeert de actieve speler aan zet duidelijk in de UI', () => {
@@ -108,7 +109,8 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
       );
 
       expect(html).toContain('Aan de beurt: <strong>Oost</strong>');
-      expect(html).toContain('Oost (Aan de beurt)');
+      const oostDot = html.match(/<span[^>]*data-testid="seat-beurt-indicator-oost"[^>]*>/)?.[0] ?? '';
+      expect(oostDot).toContain('opacity-100');
     });
   });
 
@@ -245,11 +247,11 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
         />
       );
 
-      // Contract 1♠ door Noord is voltooid -> weergave moet in de speelfase staan
-      expect(html).toContain('Slagenspel');
-      expect(html).toContain('1♠ door Noord');
-      expect(html).toContain('Dummy');
-      expect(html).toContain('Leider');
+      // Contract 1♠ door Noord is voltooid -> weergave moet in de speelfase staan met compact contract-pil en windroos
+      expect(html).toContain('data-testid="windroos-slag"');
+      expect(html).toContain('1♠ (N)');
+      expect(html).toContain('data-testid="topbar-contract-badge"');
+      expect(html).toContain('data-testid="topbar-systeemkaart-btn"');
     });
   });
 });

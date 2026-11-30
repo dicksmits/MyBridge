@@ -88,19 +88,22 @@ describe('Sessie 101 — UI Bugfixes: Renonce-weergave & Kaartentafel Dim-logica
         />
       );
 
-      // Harten Vrouw in Zuid's hand is illegaal en moet gedimd worden (opacity-40)
+      // Harten Vrouw in Zuid's hand is illegaal en wordt ondoorzichtig gedimd (brightness-[0.82], altijd opacity-100)
       const hartenMatch = html.match(/<button[^>]*aria-label="Vrouw van Harten"[^>]*>/);
       expect(hartenMatch).toBeDefined();
       if (hartenMatch) {
-        expect(hartenMatch[0]).toContain('opacity-40');
+        expect(hartenMatch[0]).toContain('opacity-100');
+        expect(hartenMatch[0]).toContain('brightness-[0.82]');
+        expect(hartenMatch[0]).not.toContain('opacity-40');
       }
 
       // Schoppen Heer in Zuid's hand is legaal en mag NIET gedimd worden
       const schoppenMatch = html.match(/<button[^>]*aria-label="Heer van Schoppen"[^>]*>/);
       expect(schoppenMatch).toBeDefined();
       if (schoppenMatch) {
+        expect(schoppenMatch[0]).toContain('opacity-100');
+        expect(schoppenMatch[0]).not.toContain('brightness-[0.82]');
         expect(schoppenMatch[0]).not.toContain('opacity-40');
-        expect(schoppenMatch[0]).not.toContain('opacity-35');
       }
     });
   });

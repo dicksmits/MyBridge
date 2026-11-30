@@ -14,7 +14,7 @@ import {
   berekenClubCompetitieTussenstand,
   maakNieuweClubCompetitie,
 } from '../src/engine/tournament/clubChampionship';
-import { PlayTable } from '../src/ui/components/PlayTable';
+import { BOT_SYSTEEMKAART_TEKSTEN, PlayTable } from '../src/ui/components/PlayTable';
 import { TournamentTraining } from '../src/ui/components/TournamentTraining';
 import { ClubCompetitieView } from '../src/ui/components/ClubCompetitieView';
 import { APP_SESSION, APP_VERSION } from '../src/config/version';
@@ -577,7 +577,7 @@ describe('Sessie 250 (Alpha 0.250) — Speler-perspectief per ronde & Tegenspels
       expect(resSlag4.kaart).toEqual(k(Kleur.Schoppen, Rang.Negen));
     });
 
-    it('7. toont aan de speeltafel (PlayTable) de compacte meertalige infoknop "Bot-systeemkaart: Standaard Hoog" (NL/EN/FR)', () => {
+    it('7. toont aan de speeltafel (PlayTable) de compacte meertalige knop "Systeemkaart" op aanvraag en biedt NL/EN/FR teksten voor Standaard Hoog', () => {
       const testHanden = {
         Noord: [k(Kleur.Schoppen, Rang.Aas)],
         Oost: [k(Kleur.Schoppen, Rang.Heer)],
@@ -636,9 +636,14 @@ describe('Sessie 250 (Alpha 0.250) — Speler-perspectief per ronde & Tegenspels
         </I18nProvider>
       );
 
-      expect(htmlNl).toContain('Bot-systeemkaart: Standaard Hoog');
-      expect(htmlEn).toContain('Bot System Card: Standard High');
-      expect(htmlFr).toContain('Carte de système Bot : Standard Haut');
+      expect(htmlNl).toContain('data-testid="topbar-systeemkaart-btn"');
+      expect(htmlNl).toContain('Systeemkaart');
+      expect(htmlEn).toContain('System Card');
+      expect(htmlFr).toContain('Carte de système');
+
+      expect(BOT_SYSTEEMKAART_TEKSTEN.nl.knopLabel).toBe('Bot-systeemkaart: Standaard Hoog');
+      expect(BOT_SYSTEEMKAART_TEKSTEN.en.knopLabel).toBe('Bot System Card: Standard High');
+      expect(BOT_SYSTEEMKAART_TEKSTEN.fr.knopLabel).toBe('Carte de système Bot : Standard Haut');
     });
   });
 

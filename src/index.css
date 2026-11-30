@@ -100,21 +100,15 @@ html.dark {
 
   .mybridge-slag-box-fluid {
     height: auto;
-    min-height: 92px;
-    max-height: 152px;
-    padding: 0.15rem;
+    padding: 0;
   }
 
   .mybridge-windroos-fluid {
-    width: clamp(104px, 28dvh, 140px);
-    height: clamp(92px, 25dvh, 132px);
-    padding: 0.1rem;
+    padding: 0;
   }
 
   .mybridge-hand-fan {
-    gap: 0.15rem;
-    padding: 0.2rem 0.5rem;
-    min-height: 48px;
+    padding: 0.125rem 0.25rem;
   }
 }
 

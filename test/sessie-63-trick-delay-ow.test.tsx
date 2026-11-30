@@ -117,7 +117,7 @@ describe('Sessie 63 — Ergonomie: Slagdelay & OW-spel Weergave', () => {
   });
 
   describe('4. OW-Spel Weergave - Leider (Gesloten) in 4 rijen met willekeurige herschikking', () => {
-    it('rendert de gesloten OW-leider in 4 rijen met willekeurig geschikte dichte kaarten', () => {
+    it('rendert de gesloten OW-leider als compacte gedekte kaartstapel met kaartteller (Sessie 261)', () => {
       const leiderKaarten: Card[] = Array.from({ length: 13 }, (_, i) => ({
         kleur: i < 4 ? Kleur.Schoppen : i < 7 ? Kleur.Harten : i < 10 ? Kleur.Ruiten : Kleur.Klaveren,
         rang: Rang.Twee,
@@ -142,7 +142,9 @@ describe('Sessie 63 — Ergonomie: Slagdelay & OW-spel Weergave', () => {
         />
       );
 
-      expect(html).toContain('data-testid="ow-leider-4-rijen-gesloten"');
+      expect(html).toContain('data-testid="gesloten-hand-stapel-oost"');
+      expect(html).toContain('data-testid="gesloten-hand-teller-oost"');
+      expect(html).toContain('tabular-nums');
     });
   });
 });

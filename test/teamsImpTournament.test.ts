@@ -176,6 +176,7 @@ describe('Opdracht 177 — Viertallen (IMP-Telling): Open vs Gesloten Kamer', ()
     );
 
     // De Speeltafel bevindt zich in de veilingfase en heeft nog geen afgerond contract
-    expect(htmlTable).toContain('Veilingfase');
+    expect(htmlTable).toContain('data-testid="zuid-biedhand-vergroot"');
+    expect(htmlTable).not.toContain('data-testid="topbar-contract-badge"');
   });
 });

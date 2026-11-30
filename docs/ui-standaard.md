@@ -22,22 +22,34 @@ Schermen mogen tijdens bieden, spelen, analyseren of wisselen van beurt **nooit*
 - **Eén enkele compacte regel:** Elke spelfase toont één compacte navigatie-/actiebalk (`42px`) zonder dubbele rijen.
 - **Alleen fase-relevante acties (geen dubbele metadata):** Toon uitsluitend knoppen die bij de huidige spelfase horen:
   - *Tijdens het bieden:* `Terug`, `Ongedaan maken`, `Hint` en het compacte instellingen-/menu-icoon (`Tandwiel`). Omdat `Spel # · Kwetsbaarheid · Gever` al in de kop van de **Veilinghistorie** staat, wordt in de donkere subbalk tijdens het bieden geen dubbele spel-/kwetsbaarheidspil getoond, en blijven afspeelknoppen zoals `Laatste slag` of `Claim` verborgen.
-  - *Tijdens het afspelen:* `Terug`, actief contract, `Claim`, `Ongedaan maken`, `Hint`, `Laatste slag`, `Biedverloop` en het instellingen-/menu-icoon.
+  - *Tijdens het afspelen:* `Terug`, compacte contractpil met uitsluitend contract + leider (`2♠ (N)`, zonder dubbel spelnummer/kwetsbaarheid en zonder `truncate`, zonder overlappende `SLAGENSPEL`-fase-pil), rustige donkere `Claim`-knop, `Ongedaan maken`, `Hint`, `Laatste slag`, `Biedverloop`, `Systeemkaart` (on-demand robot-systeemkaart, niet permanent op het groene laken) en het instellingen-/menu-icoon. Op Desktop verbergt de witte hoofdheader tijdens actief spelen secundaire detailacties (`Over & Spelregels`, `Importeer Spel`) en toont alleen de hoofdnavigatie + `Nieuwe Deal`.
 
 ---
 
 ## 3. Kaartweergave & handspacing (gedeelde componenten)
 
-- **Geen dubbele kaartkaders:** Gebruik `border-transparent` en `bg-transparent` op zowel de kaart-`<button>` als het `<img>`-element wanneer een SVG-kaartafbeelding actief is, en toon alleen een `ring-2` bij hover of selectie. Zo tekenen afgeronde SVG-kaarten direct op het groene laken zonder wit onderliggend rechthoekje.
+- **100% ondoorzichtige speelkaarten zonder dubbel kader:** Elke speelkaart (`Card.tsx`) gebruikt een 100% ondoorzichtige witte achtergrond (`bg-white opacity-100`, `overflow-hidden`) met `border-transparent` en toont alleen een `ring-2` bij hover of selectie. Gebruik nooit `opacity-40` of semi-transparantie op speelkaarten (ook niet voor niet-speelbare kaarten; gebruik hooguit een ondoorzichtig filter zoals `brightness-[0.82]`), zodat overlappende kaarten nooit door elkaar heen schijnen.
 - **Groepering per kleur (♠, ♥, ♦, ♣) & proportionele pasvorm:** Groepeer kaarten in een hand altijd zichtbaar per kleur (`data-suit-group`):
   - Kaarten *binnen dezelfde kleur* staan dichter op elkaar (of dakpansgewijs overlappend op smalle schermen zodat de linker indexkolom met rang en kleursymbool scherp zichtbaar en aantikbaar blijft, zonder afgesneden hoekcijfers).
   - Tussen *verschillende kleuren* zit duidelijke extra tussenruimte zodat de kleurverdeling in één oogopslag leesbaar is op Biedscherm, Speeltafel, Analysetafel en HandView.
   - Op Tablet en Mobile wordt de kaartbreedte en horizontale overlap proportioneel berekend inclusief de tussenruimtes tussen de vier kleurgroepen, zodat alle 13 kaarten altijd 100% binnen de schermbreedte passen zonder afgesneden buitenste kaarten.
-- **Rustige windlabels met subtiele visuele beurt-indicatie (NBB-term "beurt"):** Toon geen ruisteksten zoals `13 kaarten`, `(STANDAARD)`, `HAND VAN ZUID (JOUW BEURT VOOR BOD)` of een losse tekstbadge achter het windlabel. Gebruik overal de NBB-term **beurt** (*aan de beurt*) en geef de beurt-indicatie subtiel op het windlabel (`ZUID`) zelf: warm goud (`text-amber-300 font-bold`) met een klein goud statuspuntje ervoor (`opacity-100` vs. `opacity-0`) en een subtiele `ring-1 ring-amber-400/50` (`ring-transparent` wanneer een andere speler aan de beurt is).
+- **Rustige windlabels met subtiele visuele beurt-indicatie (NBB-term "beurt"):** Toon geen ruisteksten zoals `13 kaarten`, `(STANDAARD)`, `HAND VAN ZUID (JOUW BEURT VOOR BOD)`, `DUMMY (OPEN TAFEL)`, `(AAN DE BEURT)`, `LEIDER`, `Robot` of een losse tekstbadge achter het windlabel. Gebruik overal de NBB-term **beurt** (*aan de beurt*) en geef de beurt-indicatie subtiel op het windlabel (`Noord`, `Oost`, `Zuid`, `West`, of `Noord (Dummy)` / `Zuid (Dummy)` voor de open hand) zelf: warm goud (`text-amber-300 font-bold`) met een klein goud statuspuntje ervoor (`opacity-100` vs. `opacity-0`) en een subtiele `ring-1 ring-amber-400/50` (`ring-transparent` wanneer een andere speler aan de beurt is).
 
 ---
 
 ## 4. Strikte scheiding Speler- vs. Trainer-profiel
 
-- **Speler-profiel (`inspectieModus === 'off'`):** Toon tijdens het bieden en spelen **nooit** automatische trainertoelichtingen (`Trainertoelichting`) of spoilers over biedingen en slagen. Uitleg verschijnt uitsluitend op expliciet verzoek van de speler (bijvoorbeeld via de `Hint`-knop of het aantikken van een bod).
+- **Speler-profiel (`inspectieModus === 'off'`):** Toon tijdens het bieden en spelen **nooit** automatische trainertoelichtingen (`Trainertoelichting`), debug/trace-knoppen (`Bied- & Speelplan Trace` / `>_`), `Biedverloop & Traces` in `Tafel-instellingen` of spoilers over biedingen en slagen. Uitleg verschijnt uitsluitend op expliciet verzoek van de speler (bijvoorbeeld via de `Hint`-knop of het aantikken van een bod).
 - **Trainer-profiel (`inspectieModus === 'trainer'`):** Toont wel directe didactische toelichtingen bij bied- en afspeelbeslissingen.
+
+---
+
+## 5. Speeltafel-conventies (alle 5 viewports)
+
+- **Identieke kaartmaat voor Noord, Zuid en het middenvierkant:** Noord, Zuid en de gespeelde kaarten (inclusief de lege kaartslots) in het centrale slag-kruis gebruiken op alle 5 viewports exact dezelfde ruime, vaste kaartafmetingen (op Desktop `84×120px`, op Tablet en Mobile proportioneel berekend zodat alle 13 kaarten, 4 kleurgroepen en het centrale slag-kruis 100% binnen het viewport passen zonder afsnijden of overlap).
+- **Compacte gesloten handen (tegenstanders):** Gesloten handen worden weergegeven als een strakke, compacte kaartstapel met een vaste `tabular-nums`-teller voor het aantal resterende kaarten in plaats van 13 losse kaartruggen.
+- **Uniforme, vaste slagenteller:** De slagenteller staat op alle 5 viewports (inclusief Mobile Portrait) op een vaste zichtbare positie in de bovenste HUD-strook met `tabular-nums` en uniforme paarnotatie (`NZ: X | OW: Y` in NL, `NS: X | EW: Y` in EN, `NS: X | EO: Y` in FR).
+- **Rustige slagwinnaar-indicatie (Zero Layout Shift):** De winnende kaart in het centrale slag-kruis wordt rustig gemarkeerd met een subtiele gouden ring (`ring-2 ring-amber-400/75`) zonder felle achtergronddoos (`bg-amber-400/20`) en zonder verticaal opwippen (`translateY` / `-translate-y-*`).
+- **Compacte `Tafel-instellingen` modal:** Gebruikt `max-h-[85dvh] overflow-y-auto`, strakke verticale marges en een 3-koloms grid (`sm:grid-cols-3`) voor `Biedbox-weergave` zodat de modal op alle viewports (ook Mobile Landscape) comfortabel past.
+
+

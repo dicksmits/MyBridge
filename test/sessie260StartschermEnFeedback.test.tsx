@@ -317,9 +317,9 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     expect(cardsGridTag).toContain('[@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-3');
   });
 
-  it('6. Versienummer is bijgewerkt naar Alpha 0.260 (B17)', () => {
-    expect(APP_SESSION).toBe(260);
-    expect(APP_VERSION).toBe('Alpha 0.260');
+  it('6. Versienummer is minimaal Alpha 0.260 (B17)', () => {
+    expect(APP_SESSION).toBeGreaterThanOrEqual(260);
+    expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
   });
 
   it('7. Polish 260B: geen dubbele MyBridge-titel onder lg, geen truncate op Mobile Landscape, flex-1/mt-auto voettekstuitlijning en pb-24 onderaan op Mobile Portrait', () => {

@@ -26,10 +26,10 @@ import { sorteerKaarten, KLEUR_SYMBOLEN } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
 import { BiddingBox } from './BiddingBox';
 import { BiddingHistory } from './BiddingHistory';
-import { PlayTable } from './PlayTable';
+import { PlayTable, BOT_SYSTEEMKAART_TEKSTEN } from './PlayTable';
 import { groepeerKaartenPerKleur } from '../HandView';
 import { ScoreScreen } from './ScoreScreen';
-import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
+import { RotateCcw, Eye, Flag, Lightbulb, Undo2, Shield, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -495,6 +495,7 @@ export function GameTable({
     [systeemIdNZ, systeemIdOW]
   );
   const [isBiedverloopHudOpen, setIsBiedverloopHudOpen] = useState<boolean>(false);
+  const [isSysteemkaartModalOpen, setIsSysteemkaartModalOpen] = useState<boolean>(false);
 
   const leadsNZ = useMemo(() => {
     return bepaalStandaardUitkomenEnSignaleren(sysNZ);
@@ -675,10 +676,11 @@ export function GameTable({
   const [gespeeldeSlagenVoorPlan, setGespeeldeSlagenVoorPlan] = useState<
     readonly GespeeldeSlagInfo[]
   >(initialGespeeldeSlagen ?? []);
+  const isSpelerProfiel = (preferences.inspectieModus ?? 'off') === 'off';
   const isDeveloperTraceZichtbaar =
+    !isSpelerProfiel &&
     devBiddingTraceEnabled &&
-    (preferences.inspectieModus === 'developer' ||
-      preferences.analyseModus === 'developer');
+    preferences.inspectieModus === 'developer';
 
   const mensSpelerRef = useRef<MensSpeler | null>(null);
   const engineTafelRef = useRef<EngineGameTable | null>(engineTable ?? null);
@@ -2311,23 +2313,24 @@ export function GameTable({
 
   const isClaimKnopActief = kanClaimInTopbar && isMensOfDummyAanBeurt;
 
-  const topbarContractTekst = useMemo(() => {
+  const kwetsbaarheidTopbarTekst = useMemo(() => {
+    if (vulnerability === 'NS') return t('speeltafel.kwetsbaarheidNS');
+    if (vulnerability === 'EW') return t('speeltafel.kwetsbaarheidEW');
+    if (vulnerability === 'All') return t('speeltafel.kwetsbaarheidAll');
+    return t('speeltafel.kwetsbaarheidNone');
+  }, [vulnerability, t]);
+
+  const { topbarContractTekst, topbarContractTekstVolledig } = useMemo(() => {
     if (veilingStatus.isRondgepast) {
-      return t('speeltafel.rondgepastBadge');
+      const rondgepast = t('speeltafel.rondgepastBadge');
+      return { topbarContractTekst: rondgepast, topbarContractTekstVolledig: rondgepast };
     }
     if (!effectiefFinalContract) {
-      const kwetsTekst =
-        vulnerability === 'NS'
-          ? t('speeltafel.kwetsbaarheidNS')
-          : vulnerability === 'EW'
-            ? t('speeltafel.kwetsbaarheidEW')
-            : vulnerability === 'All'
-              ? t('speeltafel.kwetsbaarheidAll')
-              : t('speeltafel.kwetsbaarheidNone');
-      return `#${boardNumber} · ${kwetsTekst}`;
-    }
-    if (!responsiveLayout.isMobielOfTablet && veilingStatus.bevestigingContractTekst) {
-      return veilingStatus.bevestigingContractTekst;
+      const basis = `${t('speeltafel.spelNummer', { nummer: boardNumber })} · ${kwetsbaarheidTopbarTekst}`;
+      return {
+        topbarContractTekst: responsiveLayout.width < 640 ? `#${boardNumber} · ${kwetsbaarheidTopbarTekst}` : basis,
+        topbarContractTekstVolledig: basis,
+      };
     }
     const suitSym: Record<BodKleur, string> = {
       spades: '♠',
@@ -2342,14 +2345,17 @@ export function GameTable({
         ? ' X'
         : '';
     const declarerKort = formatWindrichting(effectiefFinalContract.declarer, taal);
-    return `${effectiefFinalContract.level}${suitSym[effectiefFinalContract.suit]}${dbl} · ${declarerKort}`;
+    const contractKort = `${effectiefFinalContract.level}${suitSym[effectiefFinalContract.suit]}${dbl} (${declarerKort})`;
+    const volledig = `${t('speeltafel.spelNummer', { nummer: boardNumber })} · ${contractKort} · ${kwetsbaarheidTopbarTekst}`;
+    return {
+      topbarContractTekst: contractKort,
+      topbarContractTekstVolledig: volledig,
+    };
   }, [
     effectiefFinalContract,
     veilingStatus.isRondgepast,
-    veilingStatus.bevestigingContractTekst,
-    responsiveLayout.isMobielOfTablet,
     boardNumber,
-    vulnerability,
+    kwetsbaarheidTopbarTekst,
     taal,
     t,
   ]);
@@ -2388,37 +2394,27 @@ export function GameTable({
         data-testid="speeltafel-compact-topbar"
         className="mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 box-border h-[42px] min-h-[42px] max-h-[42px] px-2 sm:px-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 shadow-sm shrink-0"
       >
-        {/* Links: Contextgevoelige terugknop + Compacte Contract-badge (alleen buiten de veilingfase, omdat Veilinghistorie Spel # · Kwetsbaarheid · Gever al toont) */}
-        <div className="flex items-center gap-1.5 min-w-0">
+        {/* Links: Contextgevoelige terugknop + Compacte Contractpil zonder truncate */}
+        <div className="flex items-center gap-1.5 min-w-0 shrink-0">
           <button
             type="button"
             data-testid="speeltafel-terug-btn"
             onClick={handleCompactTerug}
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-[11px] font-bold cursor-pointer transition-colors min-w-0 shrink-0"
+            className="inline-flex items-center justify-center gap-1 h-7 w-7 sm:w-auto px-0 sm:px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-[11px] font-bold cursor-pointer transition-colors shrink-0"
             title={compactTerugLabel}
             aria-label={compactTerugLabel}
           >
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-            <span className="sm:hidden">{t('speeltafel.terugKnop')}</span>
-            <span className="hidden sm:inline truncate max-w-[170px]">{compactTerugLabel}</span>
+            <span className="hidden sm:inline truncate max-w-[160px]">{compactTerugLabel}</span>
           </button>
 
           {(isSpelVoltooid || veilingStatus.status.fase !== 'bidding') && (
             <span
               data-testid="topbar-contract-badge"
-              className="inline-flex items-center h-7 px-2 rounded-lg bg-[#143820] border border-[#388e53]/70 text-[11px] font-mono font-bold tabular-nums text-amber-300 shrink-0 whitespace-nowrap"
+              title={topbarContractTekstVolledig}
+              className="inline-flex items-center h-7 px-2 rounded-lg bg-[#143820] border border-[#388e53]/70 text-[11px] font-mono font-bold tabular-nums text-amber-300 whitespace-nowrap shrink-0"
             >
-              {topbarContractTekst}
-            </span>
-          )}
-
-          {!responsiveLayout.isMobielOfTablet && (
-            <span className="hidden xl:inline-flex items-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap px-1">
-              {isSpelVoltooid && !veilingStatus.isRondgepast
-                ? t('speeltafel.faseVoltooid')
-                : veilingStatus.status.fase === 'bidding'
-                  ? t('speeltafel.faseVeiling')
-                  : t('speeltafel.faseSpelen')}
+              <span>{topbarContractTekst}</span>
             </span>
           )}
 
@@ -2434,7 +2430,7 @@ export function GameTable({
           )}
         </div>
 
-        {/* Rechts: Claim, Undo, Hint, Laatste slag, Biedverloop & Traces, Nieuw spel & Tandwiel-instellingen */}
+        {/* Rechts: Claim, Undo, Hint, Laatste slag, Biedverloop, Systeemkaart & Tandwiel-instellingen */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {kanClaimInTopbar ? (
             <button
@@ -2446,10 +2442,10 @@ export function GameTable({
                   setIsClaimModalOpen(true);
                 }
               }}
-              className={`inline-flex items-center gap-1 h-7 px-2 sm:px-2.5 rounded-lg font-bold text-[11px] transition-colors shadow-xs shrink-0 whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 h-7 px-1.5 sm:px-2.5 rounded-lg border font-semibold text-[11px] transition-colors shrink-0 whitespace-nowrap ${
                 !isClaimKnopActief
-                  ? 'bg-amber-500/45 text-slate-900/70 cursor-not-allowed opacity-65'
-                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
+                  ? 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
               }`}
               title={
                 !isClaimKnopActief
@@ -2480,7 +2476,7 @@ export function GameTable({
               data-undo-enabled={kanUndo ? 'true' : 'false'}
               disabled={!kanUndo}
               onClick={handleUndo}
-              className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-bold transition-colors border whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1 h-7 w-7 lg:w-auto px-0 lg:px-2 rounded-lg text-[11px] font-bold transition-colors border whitespace-nowrap shrink-0 ${
                 kanUndo
                   ? 'bg-indigo-950 text-indigo-200 border-indigo-700 hover:bg-indigo-900 cursor-pointer'
                   : 'bg-slate-800/60 text-slate-500 border-slate-800 cursor-not-allowed opacity-60'
@@ -2488,7 +2484,7 @@ export function GameTable({
               title={t('speeltafel.undoTooltip')}
               aria-label={t('speeltafel.undoKnop')}
             >
-              <Undo2 className="w-3.5 h-3.5" />
+              <Undo2 className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden lg:inline">{t('speeltafel.undoKnop')}</span>
             </button>
           )}
@@ -2498,7 +2494,7 @@ export function GameTable({
               type="button"
               data-testid="learning-hint-btn"
               onClick={() => setIsHintOpen((prev) => !prev)}
-              className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1 h-7 w-7 sm:w-auto px-0 sm:px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
                 isHintOpen
                   ? 'bg-amber-400 text-slate-950 border-amber-500'
                   : 'bg-amber-500/20 text-amber-200 border-amber-500/40 hover:bg-amber-500/30'
@@ -2506,7 +2502,7 @@ export function GameTable({
               title={t('speeltafel.hintTooltip')}
               aria-label={t('speeltafel.hintKnop')}
             >
-              <Lightbulb className="w-3.5 h-3.5" />
+              <Lightbulb className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{t('speeltafel.hintKnop')}</span>
             </button>
           )}
@@ -2518,7 +2514,7 @@ export function GameTable({
               aria-expanded={isMobielLaatsteSlagOpen}
               disabled={laatsteSlag.length === 0}
               onClick={() => setIsMobielLaatsteSlagOpen((prev) => !prev)}
-              className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1 h-7 w-7 md:w-auto px-0 md:px-2 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                 isMobielLaatsteSlagOpen
                   ? 'bg-emerald-600 text-white border-emerald-500 cursor-pointer'
                   : laatsteSlag.length > 0
@@ -2528,7 +2524,7 @@ export function GameTable({
               title={t('speeltafel.laatsteSlagTooltip')}
               aria-label={t('speeltafel.laatsteSlagKnop')}
             >
-              <RotateCcw className="w-3 h-3" />
+              <RotateCcw className="w-3 h-3 shrink-0" />
               <span className="hidden md:inline">{t('speeltafel.laatsteSlagKnop')}</span>
             </button>
           )}
@@ -2538,13 +2534,31 @@ export function GameTable({
               type="button"
               data-testid="topbar-biedverloop-btn"
               onClick={() => setIsBiedverloopHudOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1 h-7 px-1.5 md:px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
               title={t('speeltafel.biedverloopEnTracesTooltip')}
               aria-label={t('speeltafel.biedverloopKort')}
             >
               <span className="md:hidden font-mono text-[10px]">1♣</span>
-              <span className="hidden md:inline xl:hidden">{t('speeltafel.biedverloopKort')}</span>
-              <span className="hidden xl:inline">{t('speeltafel.biedverloopEnTraces')}</span>
+              <span className="hidden md:inline">{t('speeltafel.biedverloopKort')}</span>
+            </button>
+          )}
+
+          {(isSpelVoltooid || veilingStatus.status.fase !== 'bidding') && (
+            <button
+              type="button"
+              data-testid="topbar-systeemkaart-btn"
+              aria-expanded={isSysteemkaartModalOpen}
+              onClick={() => setIsSysteemkaartModalOpen((prev) => !prev)}
+              className={`inline-flex items-center justify-center gap-1 h-7 w-7 lg:w-auto px-0 lg:px-2 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                isSysteemkaartModalOpen
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : 'bg-slate-800 hover:bg-slate-700 text-emerald-200 border-slate-700'
+              }`}
+              title={t('speeltafel.systeemkaartTooltip')}
+              aria-label={t('speeltafel.systeemkaartKnop')}
+            >
+              <Shield className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden lg:inline">{t('speeltafel.systeemkaartKnop')}</span>
             </button>
           )}
 
@@ -2566,7 +2580,7 @@ export function GameTable({
                   return next;
                 });
               }}
-              className={`hidden sm:inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold rounded-lg transition-colors cursor-pointer border whitespace-nowrap ${
+              className={`hidden sm:inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold rounded-lg transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
                 isTracePanelOpen
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
                   : 'bg-amber-950/60 text-amber-200 border-amber-700 hover:bg-amber-900/60'
@@ -2576,15 +2590,6 @@ export function GameTable({
               <span className="hidden xl:inline">{t('biddingTrace.biedEnSpeelplanKnop')}</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={handleNieuwSpel}
-            className="hidden xl:inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
-          </button>
 
           <button
             type="button"
@@ -2613,9 +2618,9 @@ export function GameTable({
           titel={t('speeltafel.instellingenMenuTitel')}
           testId="speeltafel-tandwiel-menu"
         >
-          <div className="space-y-4 text-xs">
+          <div className="space-y-2.5 text-xs">
             {/* Slagpauze 0s - 3s + Handmatig */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
                 {t('speeltafel.slagPauzeLabel')}
               </span>
@@ -2634,7 +2639,7 @@ export function GameTable({
                       setActueleTrickDelay(opt.value);
                       handleSavePreferences({ ...preferences, slagDelayModus: 'automatisch' });
                     }}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer border ${
+                    className={`px-2 py-1 rounded-lg text-xs font-mono font-bold cursor-pointer border ${
                       preferences.slagDelayModus !== 'handmatig' && actueleTrickDelay === opt.value
                         ? 'bg-emerald-600 text-white border-emerald-600'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -2648,7 +2653,7 @@ export function GameTable({
                   onClick={() =>
                     handleSavePreferences({ ...preferences, slagDelayModus: 'handmatig' })
                   }
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
+                  className={`px-2 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
                     preferences.slagDelayModus === 'handmatig'
                       ? 'bg-emerald-600 text-white border-emerald-600'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -2660,11 +2665,11 @@ export function GameTable({
             </div>
 
             {/* Biedbox-weergave (Automatisch, Altijd uitgeklapt, Altijd compact) */}
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
                 {t('voorkeuren.sortering.biedboxWeergaveLabel')}
               </span>
-              <div className="grid grid-cols-1 gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                 {(
                   [
                     { key: 'auto', label: t('voorkeuren.sortering.biedboxAuto') },
@@ -2681,7 +2686,7 @@ export function GameTable({
                       onClick={() =>
                         handleSavePreferences({ ...preferences, biedboxWeergave: opt.key })
                       }
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left cursor-pointer border flex items-center justify-between ${
+                      className={`px-2 py-1.5 rounded-lg text-[11px] leading-tight font-semibold text-left cursor-pointer border flex items-center justify-between gap-1 ${
                         actief
                           ? 'bg-emerald-600 text-white border-emerald-600'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -2696,13 +2701,13 @@ export function GameTable({
             </div>
 
             {/* Wedstrijdregels aan/uit */}
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 data-testid="toggle-wedstrijdregels-btn"
                 aria-pressed={isWedstrijdregels}
                 onClick={handleToggleWedstrijdregels}
-                className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer border ${
+                className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer border ${
                   isWedstrijdregels
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -2717,25 +2722,33 @@ export function GameTable({
               </button>
             </div>
 
-            {/* Biedverloop & Traces + Nieuw Spel */}
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
+            {/* Biedverloop & Traces (verborgen in Speler-profiel) + Nieuw Spel */}
+            <div
+              className={`pt-2 border-t border-slate-200 dark:border-slate-800 grid gap-2 ${
+                isSpelerProfiel ? 'grid-cols-1' : 'grid-cols-2'
+              }`}
+            >
+              {!isSpelerProfiel && (
+                <button
+                  type="button"
+                  data-testid="tandwiel-biedverloop-traces-btn"
+                  onClick={() => {
+                    setIsTandwielMenuOpen(false);
+                    setIsBiedverloopHudOpen(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                >
+                  <span>{t('speeltafel.biedverloopEnTraces')}</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  setIsTandwielMenuOpen(false);
-                  setIsBiedverloopHudOpen(true);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
-              >
-                <span>{t('speeltafel.biedverloopEnTraces')}</span>
-              </button>
-              <button
-                type="button"
+                data-testid="tandwiel-nieuw-spel-btn"
                 onClick={() => {
                   setIsTandwielMenuOpen(false);
                   handleNieuwSpel();
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-700 text-white hover:bg-emerald-600 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-700 text-white hover:bg-emerald-600 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t('speeltafel.nieuwSpelHerstarten')}</span>
@@ -3716,6 +3729,46 @@ export function GameTable({
               tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
               eigenSysteemNaam={actieveEigenSysteemNaam}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Systeemkaart modal (robots) op aanvraag vanuit de bovenbalk */}
+      {isSysteemkaartModalOpen && (
+        <div
+          data-testid="bot-systeemkaart-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsSysteemkaartModalOpen(false);
+            }
+          }}
+        >
+          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                  {(BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl).knopLabel}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSysteemkaartModalOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                title={t('algemeen.sluiten')}
+                aria-label={t('algemeen.sluiten')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <ul className="list-disc pl-4 space-y-2 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+              {(BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl).regels.map(
+                (regel, idx) => (
+                  <li key={idx}>{regel}</li>
+                )
+              )}
+            </ul>
           </div>
         </div>
       )}

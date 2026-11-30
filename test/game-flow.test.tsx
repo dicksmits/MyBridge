@@ -82,11 +82,11 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     expect(html).toContain('data-testid="centrale-slag-box"');
     expect(html).toContain('data-testid="windroos-slag"');
     expect(html).toContain('data-testid="topbar-contract-badge"');
-    expect(html).toContain('1♠ door Noord');
-    expect(html).toContain('Slagenspel');
+    expect(html).toContain('1♠ (N)');
 
     // Leider is Noord -> linker tegenstander van Noord is Oost (Law 44A: opening lead)
-    expect(html).toContain('Oost (Aan de beurt)');
+    const oostDot1 = html.match(/<span[^>]*data-testid="seat-beurt-indicator-oost"[^>]*>/)?.[0] ?? '';
+    expect(oostDot1).toContain('opacity-100');
   });
 
   it('Randgeval 3: Complexe veiling met Double en overbieding bepaalt correcte leider en uitkomer conform Law 40', () => {
@@ -111,10 +111,11 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
       />
     );
 
-    expect(html).toContain('2♥ door Noord');
+    expect(html).toContain('2♥ (N)');
     expect(html).toContain('data-testid="windroos-slag"');
     // Oost leidt uit tegen contract van Noord
-    expect(html).toContain('Oost (Aan de beurt)');
+    const oostDot2 = html.match(/<span[^>]*data-testid="seat-beurt-indicator-oost"[^>]*>/)?.[0] ?? '';
+    expect(oostDot2).toContain('opacity-100');
   });
 
   it('Randgeval 4: Rondgepast (4x Pas vanaf begin conform Law 22) toont rondgepast status', () => {
@@ -184,8 +185,9 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
 
       // Oost leidt uit: Oost's kaarten (robot) blijven gesloten conform Law 16
       expect(html).not.toContain('Aas van Harten');
-      // De beurtindicator toont wel dat Oost aan de beurt is
-      expect(html).toContain('Oost (Aan de beurt)');
+      // De subtiele beurtindicator toont wel dat Oost aan de beurt is (zonder tekstbadge)
+      const oostDot = html.match(/<span[^>]*data-testid="seat-beurt-indicator-oost"[^>]*>/)?.[0] ?? '';
+      expect(oostDot).toContain('opacity-100');
     });
 
     it('Punt 4: Handen van open spelers (zoals Noord als leider) worden correct gesorteerd (Law 18E / bridge-sort)', () => {

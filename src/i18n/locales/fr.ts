@@ -527,6 +527,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bevestigStartSpelenHint: 'Confirmez pour démarrer le jeu (ou appuyez sur Entrée / Espace)',
     claimVerbodenHalveSlagTooltip: 'Il n’est possible de tabler qu’une fois la levée en cours terminée',
     claimNietAanDeBeurtTooltip: 'Tabler est autorisé lorsque vous ou le mort avez le trait (Law 68)',
+    systeemkaartKnop: 'Carte de système',
+    systeemkaartTooltip: 'Consulter la carte de système des robots (entames et signaux)',
   },
   appShell: {
     navSpelen: 'Jouer',

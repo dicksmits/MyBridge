@@ -1161,6 +1161,30 @@ Status: actief
 Bron: sessie 260
 Besluit: Conform Grondregel B6 zijn verouderde StartHub-asserties bijgewerkt in `test/appNavigationArchitecture.test.ts`, `test/supportAndCredits.test.ts` en `test/sessie209HoofdschermEnOverCredits.test.tsx`.
 Reden: kaarttitels, knoppen en dubbele links zijn op verzoek van de architect ingekort en geconsolideerd.
+
+### UI-S261-1
+Status: actief
+Bron: sessie 261
+Besluit: Speelkaarten zijn altijd `bg-white opacity-100` (met ondoorzichtige `brightness-[0.82]` bij niet-speelbare kaarten) en nooit `opacity-40`.
+Reden: voorkomt doorschijnende overlap bij Zuid/Dummy.
+
+### UI-S261-2
+Status: actief
+Bron: sessie 261
+Besluit: Topbar toont uitsluitend contract + leider zonder `truncate`, rustige donkere `Claim`-knop en geen trace/debug-acties in het Speler-profiel.
+Reden: rustig, volledig leesbaar op alle 5 viewports.
+
+### UI-S261-3
+Status: actief
+Bron: sessie 261
+Besluit: Noord, Zuid en middenvierkant delen identieke kaartmaten (`84×120` op Desktop, compact niet-overlappend kruis op alle viewports).
+Reden: evenwichtige kaartverhoudingen zonder overlap of verspringing.
+
+### UI-S261-4
+Status: actief
+Bron: sessie 261
+Besluit: Conform Grondregel B6 zijn verouderde pre-Sessie-261 asserties bewust bijgewerkt in 14 testbestanden: `game-flow`, `play-ui-koppeling`, `play-ui-windroos`, `opdracht171UiVerbeteringen`, `sessie-49-play-stabilisatie`, `sessie-63-trick-delay-ow`, `sessie-101-ui-bugfixes`, `sessie227MobileTabletSpeeltafel`, `sessie239UiEnNavigatie`, `sessie250SpelerPerspectiefEnStandaardHoog`, `sessie258ZeroLayoutShiftEnKaartkader`, `sessie260StartschermEnFeedback`, `speeltafelSlagwinnaarStabilisatie` en `teamsImpTournament`.
+Reden: asserties toetsten oude fase-pil, `opacity-40`, oude kaartmaten, tekstbadges, permanente systeemkaart of exacte versie `260`.
 <!-- END GENERATED DECISIONS -->
 
 

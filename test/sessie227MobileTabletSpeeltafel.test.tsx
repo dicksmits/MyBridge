@@ -76,22 +76,22 @@ describe('Sessie 227 — Mobiele & Tablet Speeltafel UI: 100dvh, Enkele Kaartwaa
     const verwachtingen = [
       {
         taal: 'nl' as const,
-        slagenTekst: 'Wij: 7 / Zij: 4',
-        contractTekst: '3SA · N',
+        slagenTekst: 'NZ: 7 | OW: 4',
+        contractTekst: '3SA (N)',
         laatsteSlagTekst: 'Laatste slag',
         biedverloopTekst: 'Biedverloop',
       },
       {
         taal: 'en' as const,
-        slagenTekst: 'We: 7 / They: 4',
-        contractTekst: '3NT · N',
+        slagenTekst: 'NS: 7 | EW: 4',
+        contractTekst: '3NT (N)',
         laatsteSlagTekst: 'Last trick',
         biedverloopTekst: 'Auction',
       },
       {
         taal: 'fr' as const,
-        slagenTekst: 'Nous: 7 / Eux: 4',
-        contractTekst: '3SA · N',
+        slagenTekst: 'NS: 7 | EO: 4',
+        contractTekst: '3SA (N)',
         laatsteSlagTekst: 'Dernière levée',
         biedverloopTekst: 'Enchères',
       },

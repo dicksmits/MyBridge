@@ -41,19 +41,19 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
   it.each([
     {
       taal: 'nl' as const,
-      verwachtBadge: 'Slag gewonnen',
+      verwachtDummyLabel: 'Noord (Dummy)',
     },
     {
       taal: 'en' as const,
-      verwachtBadge: 'Trick won',
+      verwachtDummyLabel: 'North (Dummy)',
     },
     {
       taal: 'fr' as const,
-      verwachtBadge: 'Levée remportée',
+      verwachtDummyLabel: 'Nord (Mort)',
     },
   ])(
-    'toont visuele slagwinnaar-indicatie ($verwachtBadge) direct op het spelersvak van de winnaar in $taal',
-    ({ taal, verwachtBadge }) => {
+    'toont rustige gouden slagwinnaar-indicatie direct op het spelersvak en de winnende kaart zonder tekstbadge in $taal (Sessie 261)',
+    ({ taal, verwachtDummyLabel }) => {
       const handen = maakTestHanden();
 
       // Slag waarin Noord wint met Schoppen Aas (voorgespeelde kleur)
@@ -84,27 +84,25 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
         </I18nProvider>
       );
 
-      // Boven (Noord) moet gemarkeerd zijn als slagwinnaar met data-winnaar-seat="true" en het badge bevatten
+      // Boven (Noord) is rustig gemarkeerd als slagwinnaar met data-winnaar-seat="true" en gouden label
       const bovenSeatBlok = html.split('data-seat-positie="boven"')[1].split('data-seat-positie="links"')[0];
       expect(bovenSeatBlok).toContain('data-winnaar-seat="true"');
-      expect(bovenSeatBlok).toContain(verwachtBadge);
+      expect(bovenSeatBlok).toContain('text-amber-300');
+      expect(bovenSeatBlok).toContain(verwachtDummyLabel);
 
       // Links (West), Rechts (Oost) en Onder (Zuid) mogen NIET als winnaar gemarkeerd zijn
       const linksSeatBlok = html.split('data-seat-positie="links"')[1].split('data-testid="centrale-slag-box"')[0];
       expect(linksSeatBlok).not.toContain('data-winnaar-seat="true"');
-      expect(linksSeatBlok).not.toContain(verwachtBadge);
 
       const rechtsSeatBlok = html.split('data-seat-positie="rechts"')[1].split('data-seat-positie="onder"')[0];
       expect(rechtsSeatBlok).not.toContain('data-winnaar-seat="true"');
-      expect(rechtsSeatBlok).not.toContain(verwachtBadge);
 
       const onderSeatBlok = html.split('data-seat-positie="onder"')[1];
       expect(onderSeatBlok).not.toContain('data-winnaar-seat="true"');
-      expect(onderSeatBlok).not.toContain(verwachtBadge);
     }
   );
 
-  it('toont visuele slagwinnaar-indicatie op Zuid wanneer Zuid de slag wint', () => {
+  it('toont rustige gouden slagwinnaar-indicatie op Zuid wanneer Zuid de slag wint', () => {
     const handen = maakTestHanden();
 
     // Slag waarin Zuid wint met Klaveren Aas
@@ -137,7 +135,7 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
 
     const onderSeatBlok = html.split('data-seat-positie="onder"')[1];
     expect(onderSeatBlok).toContain('data-winnaar-seat="true"');
-    expect(onderSeatBlok).toContain('Slag gewonnen');
+    expect(onderSeatBlok).toContain('text-amber-300');
 
     const bovenSeatBlok = html.split('data-seat-positie="boven"')[1].split('data-seat-positie="links"')[0];
     expect(bovenSeatBlok).not.toContain('data-winnaar-seat="true"');
@@ -184,13 +182,13 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
       </I18nProvider>
     );
 
-    // centrale-slag-box behoudt vaste afmeting (w-60 shrink-0) zowel leeg als voltooid
+    // centrale-slag-box behoudt exact dezelfde vaste breedte en shrink-0 zowel leeg als voltooid
     const slagBoxLeeg = htmlLeeg.split('data-testid="centrale-slag-box"')[1].split('data-seat-positie="rechts"')[0];
     const slagBoxVoltooid = htmlVoltooid.split('data-testid="centrale-slag-box"')[1].split('data-seat-positie="rechts"')[0];
 
-    expect(slagBoxLeeg).toContain('w-60');
+    expect(slagBoxLeeg).toContain('width:268px');
     expect(slagBoxLeeg).toContain('shrink-0');
-    expect(slagBoxVoltooid).toContain('w-60');
+    expect(slagBoxVoltooid).toContain('width:268px');
     expect(slagBoxVoltooid).toContain('shrink-0');
 
     // Beide hebben de gereserveerde vaste hoogte h-7

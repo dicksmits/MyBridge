@@ -743,6 +743,7 @@ export function App({
               actieveTab={actieveTab}
               onTabWissel={handleTabWissel}
               isStartscherm={isStartschermActief}
+              isSpeeltafelActief={isSpeeltafelActief}
               onNieuwSpel={isStartschermActief ? undefined : handleNieuwSpel}
               onOpenPbn={isStartschermActief ? undefined : () => setIsPbnModalOpen(true)}
             />

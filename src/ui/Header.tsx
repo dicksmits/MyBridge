@@ -28,6 +28,7 @@ export interface HeaderProps {
   wedstrijdregels?: boolean;
   onToggleWedstrijdregels?: () => void;
   isStartscherm?: boolean;
+  isSpeeltafelActief?: boolean;
 }
 
 export function Header({
@@ -39,6 +40,7 @@ export function Header({
   wedstrijdregels: propWedstrijdregels,
   onToggleWedstrijdregels,
   isStartscherm = false,
+  isSpeeltafelActief = false,
 }: HeaderProps): ReactElement {
   const { t } = useTranslation();
   const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
@@ -85,7 +87,11 @@ export function Header({
 
   return (
     <header className="mybridge-header-bar bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div
+        className={`max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-3 ${
+          isSpeeltafelActief ? 'py-1.5' : 'py-2.5'
+        }`}
+      >
         {/* Zone 1: Wordmark */}
         <div className="flex items-center gap-2 shrink-0">
           <button
@@ -163,7 +169,8 @@ export function Header({
         {/* Zone 3: Desktop Acties & Mobile Menu Trigger (verborgen op het rustige Startscherm) */}
         {!isStartscherm && (
           <div className="flex items-center gap-2 shrink-0">
-            {/* Desktop secundaire acties + status */}
+            {/* Desktop secundaire acties + status (verborgen tijdens actief spelen voor rustige, royale speeltafel) */}
+            {!isSpeeltafelActief && (
             <div className="hidden lg:flex items-center gap-2">
               <button
                 type="button"
@@ -229,6 +236,7 @@ export function Header({
                 </button>
               )}
             </div>
+            )}
 
             {/* Primaire actie altijd direct bereikbaar */}
             {onNieuwSpel && (

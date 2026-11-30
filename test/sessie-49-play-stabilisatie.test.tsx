@@ -65,10 +65,10 @@ describe('Sessie 49 — Slag-delay OW, Vaste Spelende Handen N&Z, en Zuivere Sla
       expect(html).toContain('data-testid="noord-seat-hand"');
       expect(html).toContain('data-testid="zuid-seat-hand"');
 
-      // Noord moet dezelfde brede spelende hand styling (max-w-4xl) hebben als Zuid
-      expect(html).toContain('max-w-4xl mx-auto w-full');
-      // Noord-hand kaarten hebben sinds Sessie 239 groot formaat (64x92), NIET "sm"
-      expect(html).toContain('width:64px;height:92px');
+      // Noord moet dezelfde brede spelende hand styling (max-w-5xl) hebben als Zuid
+      expect(html).toContain('max-w-5xl mx-auto w-full');
+      // Noord-hand kaarten hebben sinds Sessie 261 ruim formaat (84x120), gelijk aan Zuid
+      expect(html).toContain('width:84px;height:120px');
     });
 
     it('behoudt size="md" voor Noord zelfs wanneer Noord NIET aan de beurt is (geen verspringing of verandering van beeld)', () => {
@@ -88,10 +88,10 @@ describe('Sessie 49 — Slag-delay OW, Vaste Spelende Handen N&Z, en Zuivere Sla
         />
       );
 
-      // Kaarten van Noord moeten nog steeds in de brede speelhand zitten met max-w-4xl
+      // Kaarten van Noord moeten nog steeds in de brede speelhand zitten met max-w-5xl
       expect(html).toContain('data-testid="noord-seat-hand"');
-      expect(html).toContain('max-w-4xl mx-auto w-full');
-      // Dummy Noord ligt open en kaarten behouden 64x92, geen toggling naar sm
+      expect(html).toContain('max-w-5xl mx-auto w-full');
+      // Dummy Noord ligt open en kaarten behouden 74x106, geen toggling naar sm
       expect(html).toContain('Aas van Schoppen');
     });
   });

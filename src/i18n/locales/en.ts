@@ -527,6 +527,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     bevestigStartSpelenHint: 'Confirm to begin play (or press Enter / Space)',
     claimVerbodenHalveSlagTooltip: 'Claiming is only allowed once the current trick is completed',
     claimNietAanDeBeurtTooltip: 'Claiming is allowed when you or dummy are to play (Law 68)',
+    systeemkaartKnop: 'System Card',
+    systeemkaartTooltip: 'View the robot system card (leads and signals)',
   },
   appShell: {
     navSpelen: 'Play',
