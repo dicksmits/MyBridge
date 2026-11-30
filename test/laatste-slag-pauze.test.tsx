@@ -6,6 +6,8 @@ import { ScoreScreen } from '../src/ui/components/ScoreScreen';
 import { Kleur, Rang } from '../src/types/cards';
 import { BodType, Kleur as BiedKleur, type Bid, type FinalContract } from '../src/types/bidding';
 import { t } from '../src/i18n';
+import { DEFAULT_PREFERENCES, savePreferences } from '../src/utils/playerPreferences';
+import { userPreferencesStore } from '../src/stores/userPreferencesStore';
 
 const slag13 = [
   { speler: 'West', kaart: { kleur: Kleur.Schoppen, rang: Rang.Twee } },
@@ -151,7 +153,7 @@ describe('Bugfix UX Speeltafel — Laatste slag (slag 13) zichtbaar houden tot k
     expect(html).not.toContain('data-testid="volgende-slag-btn"');
   });
 
-  it('4. ScoreScreen en GameTable (na klikken op Bekijk resultaat) tonen de knop "Bekijk laatste slag"', () => {
+  it('4. ScoreScreen en GameTable (Trainer-profiel, na klikken op Bekijk resultaat) tonen de knop "Bekijk laatste slag"', () => {
     const scoreHtml = renderToStaticMarkup(
       <ScoreScreen
         contract={contract4S}
@@ -165,27 +167,36 @@ describe('Bugfix UX Speeltafel — Laatste slag (slag 13) zichtbaar houden tot k
     expect(scoreHtml).toContain('data-testid="bekijk-laatste-slag-btn"');
     expect(scoreHtml).toContain(t('speeltafel.bekijkLaatsteSlag'));
 
-    const gameResultaatHtml = renderToStaticMarkup(
-      <GameTable
-        initialHanden={{
-          Noord: [],
-          Oost: [],
-          Zuid: [],
-          West: [],
-        }}
-        initialBiedingen={biedingen4S}
-        gever="Zuid"
-        autoStartVeiling={false}
-        initialSlagenStand={{ nz: 10, ow: 3 }}
-        initialFinalContract={contract4S}
-        initialHuidigeSlag={slag13}
-        initialResultaatGeopend={true}
-      />
-    );
+    const trainerPrefs = { ...DEFAULT_PREFERENCES, inspectieModus: 'trainer' as const };
+    savePreferences(trainerPrefs);
+    userPreferencesStore.werkVoorkeurenBij(trainerPrefs);
 
-    expect(gameResultaatHtml).toContain('data-testid="scorescreen-container"');
-    expect(gameResultaatHtml).toContain('data-testid="bekijk-laatste-slag-btn"');
-    expect(gameResultaatHtml).toContain(t('speeltafel.bekijkLaatsteSlag'));
+    try {
+      const gameResultaatHtml = renderToStaticMarkup(
+        <GameTable
+          initialHanden={{
+            Noord: [],
+            Oost: [],
+            Zuid: [],
+            West: [],
+          }}
+          initialBiedingen={biedingen4S}
+          gever="Zuid"
+          autoStartVeiling={false}
+          initialSlagenStand={{ nz: 10, ow: 3 }}
+          initialFinalContract={contract4S}
+          initialHuidigeSlag={slag13}
+          initialResultaatGeopend={true}
+        />
+      );
+
+      expect(gameResultaatHtml).toContain('data-testid="scorescreen-container"');
+      expect(gameResultaatHtml).toContain('data-testid="bekijk-laatste-slag-btn"');
+      expect(gameResultaatHtml).toContain(t('speeltafel.bekijkLaatsteSlag'));
+    } finally {
+      savePreferences(DEFAULT_PREFERENCES);
+      userPreferencesStore.werkVoorkeurenBij(DEFAULT_PREFERENCES);
+    }
   });
 
   it('5. i18n vertaalsleutels voor speeltafel-eindfase zijn beschikbaar in nl, en en fr', () => {

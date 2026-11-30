@@ -1881,7 +1881,7 @@ export function PlayTable({
             {eindscoreOverlayContent ? (
               <div
                 data-testid="laken-eindscore-overlay"
-                className="flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl bg-slate-900/95 border-2 border-amber-400/70 shadow-2xl text-slate-100 w-full max-w-sm mx-auto max-h-[340px] overflow-y-auto"
+                className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-2xl text-slate-900 dark:text-slate-100 w-full max-w-sm mx-auto max-h-[340px] overflow-y-auto"
               >
                 {eindscoreOverlayContent}
               </div>

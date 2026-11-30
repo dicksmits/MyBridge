@@ -50,12 +50,19 @@ Dit document verzamelt gewenste functies en verbeteringen die bewust zijn gepark
      * Upload in `.github/workflows/desktop-test-build.yml` bij een `v*`-tag ook `dist/downloads/mybridge-tools.zip` en `dist/downloads/mybridge-examples.zip` als losse release-assets.
      * Borg deze configuratie in `test/desktop-build-config.test.ts`.
 
- ## 4. Custom MyBridge.nl kaartdeck (Schoppen Aas branding)
+---
 
-
+## 4. Custom MyBridge.nl kaartdeck (Schoppen Aas branding)
 
 - **Doel:** Een eigen MyBridge-variant genereren op basis van de CC0 RevK® SVG-kaartenset (`tools/bridgekaarten-generator/build_revk_sets.py`).
 - **Aanpassingen op Schoppen Aas (`S_A.svg`):**
   - Tekst/branding **MyBridge.nl** toevoegen op de Schoppen Aas.
   - De bestaande QR-code op de Schoppen Aas uit de RevK-set vervangen door een werkende QR-code die verwijst naar `https://mybridge.nl`.
 - **Scope:** Automatisch meegenereren voor alle 4 talen (`nl`, `en`, `de`, `fr`) en zowel de 2-kleuren- als 4-kleurenset.
+
+---
+
+## 5. alerteren - toekomst wanneer mensen en robots allebei aan tafel zitten
+
+1. Alerteren richting robot tegenpartij? En neemt die dat dan ook meein zijn begrip vaan de biedingen.
+2. Eigen biedingen alerteren als er mensen aan tafel zitten (a la stepbridge)

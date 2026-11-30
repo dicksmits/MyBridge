@@ -57,4 +57,12 @@ Schermen mogen tijdens bieden, spelen, analyseren of wisselen van beurt **nooit*
 - **Schone eindfase zonder `Geen kaarten meer in hand` of vage `0`:** Lege handen tonen geen tekst (`Geen kaarten meer in hand` is verwijderd) en bij gesloten handen met `0` kaarten verdwijnen zowel de `0`-teller als het spookkader volledig met behoud van de vaste gereserveerde afmetingen (Zero Layout Shift); na de laatste slag blijft het middenvierkant rustig zonder zwevende elementen over de slagkaarten (`Bekijk resultaat` staat in de vaste strook onder het slag-kruis; eindscore blijft op het aparte `ScoreScreen`).
 - **Compacte `Tafel-instellingen` modal:** Gebruikt `max-h-[85dvh] overflow-y-auto`, strakke verticale marges en een 3-koloms grid (`sm:grid-cols-3`) voor `Biedbox-weergave` zodat de modal op alle viewports (ook Mobile Landscape) comfortabel past.
 
+---
 
+## 6. Resultaatscherm (Licht thema & rolbewust Slagenoverzicht)
+
+- **Licht, rustig kaartthema:** De hoofdkaart van het Resultaatscherm (`ScoreScreen`, inclusief de laken-eindscore-overlay op Tablet/Mobile) gebruikt het lichte MyBridge-thema (`bg-white border-slate-200 text-slate-900` met donkere variant voor dark mode), vaste uitlijning en `tabular-nums` op alle cijfers, slagen en scores (Zero Layout Shift).
+- **Opgeschoonde bovenbalk & geïntegreerde claim-status:** Zodra het Resultaatscherm actief is, verdwijnt de overbodige knop `Bekijk resultaat` / `View result` uit de bovenbalk. Een geaccepteerde claim wordt rustig als badge en toelichting in het kopblok van het resultaat geïntegreerd; de losse groene claim-banner onderaan de pagina wordt op het Resultaatscherm onderdrukt.
+- **Rolbewust rechterpaneel (Speler vs. Trainer/Developer):**
+  - *Speler-profiel (`inspectieModus === 'off'`):* Toont een rustig, licht **Slagenoverzicht** (`ResultaatSlagenOverzicht`, `table-fixed` met vaste kolombreedtes voor `#`, `Uit`, `N/O/Z/W` en `Win`, kleursymbolen `♠♥♦♣`, gelokaliseerde honneurletters met volledige honneurnamen `Heer`/`Vrouw`/`Boer` in NL, `King`/`Queen`/`Jack` in EN en `Roi`/`Dame`/`Valet` in FR) zonder rol-kiezers, sub-tabs of DDS-analyse. Onderaan staan uitsluitend **`Nieuw Spel`** en **`Analyse`** (plus `Terug naar Toernooioverzicht` in toernooimodus).
+  - *Trainer- / Developer-profiel (`inspectieModus === 'trainer' | 'developer'`):* Behoudt de uitgebreide `AnalyseSidebar` met bied-, speel- en inspectietabs en de knop `Bekijk laatste slag`.

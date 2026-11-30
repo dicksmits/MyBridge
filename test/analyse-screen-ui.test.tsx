@@ -420,35 +420,41 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
     expect(trainerHtml).not.toContain('Geëvalueerde regels');
   });
 
-  it('5) GameTable toont na slag 13 naast ScoreScreen ook direct de geïntegreerde AnalyseSidebar met traces', () => {
+  it('5) GameTable toont na slag 13 naast ScoreScreen rolbewust het Slagenoverzicht (Speler) of de AnalyseSidebar (Trainer)', () => {
     const deal = maakMockDeal();
-    const html = renderToStaticMarkup(
-      <GameTable
-        initialHanden={{
-          Noord: deal.north,
-          Oost: deal.east,
-          Zuid: deal.south,
-          West: deal.west,
-        }}
-        initialFinalContract={{
-          bod: { bieder: 'south', niveau: 4, kleur: 'hearts' },
-          level: 4,
-          suit: 'hearts',
-          declarer: 'south',
-          isDouble: false,
-          isRedouble: false,
-        }}
-        initialSlagenStand={{ nz: 10, ow: 3 }}
-        initialBiedingen={[
-          { type: BodType.Bod, niveau: 4, kleur: Kleur.Harten, speler: 'south' },
-          { type: BodType.Pas, speler: 'west' },
-          { type: BodType.Pas, speler: 'north' },
-          { type: BodType.Pas, speler: 'east' },
-        ]}
-      />
-    );
+    const commonProps = {
+      initialHanden: {
+        Noord: deal.north,
+        Oost: deal.east,
+        Zuid: deal.south,
+        West: deal.west,
+      },
+      initialFinalContract: {
+        bod: { bieder: 'south' as const, niveau: 4 as const, kleur: 'hearts' as const },
+        level: 4 as const,
+        suit: 'hearts' as const,
+        declarer: 'south' as const,
+        isDouble: false,
+        isRedouble: false,
+      },
+      initialSlagenStand: { nz: 10, ow: 3 },
+      initialBiedingen: [
+        { type: BodType.Bod, niveau: 4 as const, kleur: BiedKleur.Harten, speler: 'south' as const },
+        { type: BodType.Pas, speler: 'west' as const },
+        { type: BodType.Pas, speler: 'north' as const },
+        { type: BodType.Pas, speler: 'east' as const },
+      ],
+    };
 
-    expect(html).toContain('data-testid="scorescreen-container"');
-    expect(html).toContain('data-testid="analyse-sidebar"');
+    // Speler-profiel (standaard): rustig Slagenoverzicht zonder AnalyseSidebar
+    const spelerHtml = renderToStaticMarkup(<GameTable {...commonProps} />);
+    expect(spelerHtml).toContain('data-testid="scorescreen-container"');
+    expect(spelerHtml).toContain('data-testid="resultaat-slagenoverzicht"');
+
+    // Trainer-profiel: geïntegreerde AnalyseSidebar met traces
+    savePreferences({ ...DEFAULT_PREFERENCES, inspectieModus: 'trainer', analyseModus: 'trainer' });
+    const trainerHtml = renderToStaticMarkup(<GameTable {...commonProps} />);
+    expect(trainerHtml).toContain('data-testid="scorescreen-container"');
+    expect(trainerHtml).toContain('data-testid="analyse-sidebar"');
   });
 });

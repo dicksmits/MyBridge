@@ -28,7 +28,7 @@ import { BiddingBox } from './BiddingBox';
 import { BiddingHistory } from './BiddingHistory';
 import { PlayTable } from './PlayTable';
 import { groepeerKaartenPerKleur } from '../HandView';
-import { ScoreScreen } from './ScoreScreen';
+import { ScoreScreen, ResultaatSlagenOverzicht } from './ScoreScreen';
 import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
@@ -170,6 +170,8 @@ export interface GameTableProps {
   initialTandwielOpen?: boolean;
   autoStartMetInitialBiedingen?: boolean;
   initialGespeeldeSlagen?: readonly GespeeldeSlagInfo[];
+  initialCompletedSlagen?: readonly CompletedTrick[];
+  initialClaimMelding?: ClaimEvaluatieResultaat | null;
   initialBiedingBevestigd?: boolean;
   onBoardNumberChange?: (
     boardNumber: number,
@@ -408,6 +410,8 @@ export function GameTable({
   initialTandwielOpen = false,
   autoStartMetInitialBiedingen = false,
   initialGespeeldeSlagen,
+  initialCompletedSlagen,
+  initialClaimMelding = null,
   initialBiedingBevestigd = false,
   onBoardNumberChange,
   viewportOverride,
@@ -447,7 +451,9 @@ export function GameTable({
   const vulnerability = actieveVulnerability;
 
   const spelIdRef = useRef<string>(`game-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
-  const voltooideSlagenRef = useRef<CompletedTrick[]>([]);
+  const voltooideSlagenRef = useRef<CompletedTrick[]>(
+    initialCompletedSlagen ? [...initialCompletedSlagen] : []
+  );
   const engineSlagenRef = useRef<SlagVoltooid[]>([]);
   const heeftSpelOpgeslagenRef = useRef<boolean>(false);
 
@@ -561,8 +567,12 @@ export function GameTable({
   const actieveTegenstandersSysteemNaam = isMensNZ ? sysOWNaam : sysNZNaam;
   const actieveEigenSysteemNaam = isMensNZ ? sysNZNaam : sysOWNaam;
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
-  const [ claimMelding, setClaimMelding ] = useState<ClaimEvaluatieResultaat | null>(null);
-  const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(false);
+  const [claimMelding, setClaimMelding] = useState<ClaimEvaluatieResultaat | null>(
+    initialClaimMelding
+  );
+  const [isClaimVoltooid, setIsClaimVoltooid] = useState<boolean>(
+    Boolean(initialClaimMelding?.isGoedgekeurd)
+  );
   const [isRobotClaimAfgewezen, setIsRobotClaimAfgewezen] = useState<boolean>(false);
   const robotClaimAfgewezenRef = useRef<boolean>(false);
 
@@ -2419,7 +2429,9 @@ export function GameTable({
               <Flag className="w-3 h-3 shrink-0" />
               <span>{t('speeltafel.claimKnop')}</span>
             </button>
-          ) : (isSpelVoltooid || slagenStand.nz + slagenStand.ow >= 13) && !veilingStatus.isRondgepast ? (
+          ) : !toonResultaatScherm &&
+            (isSpelVoltooid || slagenStand.nz + slagenStand.ow >= 13) &&
+            !veilingStatus.isRondgepast ? (
             <button
               type="button"
               data-testid="bekijk-resultaat-btn"
@@ -3109,188 +3121,251 @@ export function GameTable({
           </div>
         )}
 
-        {/* Fase 3: Eindscherm & Scoretelling + Geïntegreerde Analyse-Sidebar */}
-        {toonResultaatScherm && effectiefFinalContract && (
-          <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 flex flex-col' : 'space-y-4'}>
-            {responsiveLayout.isMobielOfTablet ? (
-              (() => {
-                const eindScore = calculateScore(
-                  effectiefFinalContract,
-                  slagenVoorLeider,
-                  vulnerability
-                );
-                const benodigdeSlagen = effectiefFinalContract.level + 6;
-                const verschilSlagen = slagenVoorLeider - benodigdeSlagen;
-                const leiderNaam = formatWindrichting(
-                  effectiefFinalContract.declarer,
-                  taal,
-                  { volledig: true }
-                );
-                return (
-                  <>
-                    <PlayTable
-                      huidigeSlag={getoondeSlag}
-                      handSpeler={deal.south}
-                      aanDeBeurt={actieveSpeler}
-                      onSpeelKaart={() => {}}
-                      troef={veilingStatus.troef}
-                      alleHanden={{
-                        Noord: deal.north,
-                        Oost: deal.east,
-                        Zuid: deal.south,
-                        West: deal.west,
-                      }}
-                      deal={deal}
-                      slagenStand={slagenStand}
-                      contract={veilingStatus.contractString}
-                      leider={veilingStatus.status.contract?.leider}
-                      dummy={
-                        veilingStatus.status.contract?.dummy ??
-                        (veilingStatus.status.contract?.leider
-                          ? PARTNER_NL[veilingStatus.status.contract.leider]
-                          : undefined)
-                      }
-                      isMensAanDeBeurt={false}
-                      mensPositie={mensPositie}
-                      toonDds={false}
-                      alleHandenOpen={true}
-                      boardNumber={boardNumber}
-                      vulnerability={vulnerability}
-                      spelerLijnBadge={spelerLijnBadge}
-                      isMobielOfTablet={true}
-                      renderedInsideGameTable={true}
-                      containerBreedtePx={responsiveLayout.width}
-                      containerHoogtePx={responsiveLayout.height}
-                      eindscoreOverlayContent={
-                        <div className="space-y-2 text-center w-full">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                            {t('scoreScreen.einduitslagBadge')}
+        {/* Fase 3: Eindscherm & Scoretelling + Rolbewust Rechterpaneel */}
+        {toonResultaatScherm && effectiefFinalContract && (() => {
+          const resultaatClaimStatus = claimMelding?.isGoedgekeurd
+            ? {
+                isGoedgekeurd: true,
+                toelichting: formatClaimToelichting(
+                  claimMelding,
+                  claimMelding.resterendeSlagen ?? berekenResterendeSlagen(slagenStand),
+                  taal
+                ).replace(/\s*\((?:WBF\s+)?Law\s+[^)]+\)/gi, ''),
+              }
+            : null;
+          const resultaatSlagen = postGameAnalyseModel?.slagen ?? voltooideSlagenRef.current;
+
+          return (
+            <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 flex flex-col' : 'space-y-4'}>
+              {responsiveLayout.isMobielOfTablet ? (
+                (() => {
+                  const eindScore = calculateScore(
+                    effectiefFinalContract,
+                    slagenVoorLeider,
+                    vulnerability
+                  );
+                  const benodigdeSlagen = effectiefFinalContract.level + 6;
+                  const verschilSlagen = slagenVoorLeider - benodigdeSlagen;
+                  const leiderNaam = formatWindrichting(
+                    effectiefFinalContract.declarer,
+                    taal,
+                    { volledig: true }
+                  );
+                  return (
+                    <>
+                      <PlayTable
+                        huidigeSlag={getoondeSlag}
+                        handSpeler={deal.south}
+                        aanDeBeurt={actieveSpeler}
+                        onSpeelKaart={() => {}}
+                        troef={veilingStatus.troef}
+                        alleHanden={{
+                          Noord: deal.north,
+                          Oost: deal.east,
+                          Zuid: deal.south,
+                          West: deal.west,
+                        }}
+                        deal={deal}
+                        slagenStand={slagenStand}
+                        contract={veilingStatus.contractString}
+                        leider={veilingStatus.status.contract?.leider}
+                        dummy={
+                          veilingStatus.status.contract?.dummy ??
+                          (veilingStatus.status.contract?.leider
+                            ? PARTNER_NL[veilingStatus.status.contract.leider]
+                            : undefined)
+                        }
+                        isMensAanDeBeurt={false}
+                        mensPositie={mensPositie}
+                        toonDds={false}
+                        alleHandenOpen={true}
+                        boardNumber={boardNumber}
+                        vulnerability={vulnerability}
+                        spelerLijnBadge={spelerLijnBadge}
+                        isMobielOfTablet={true}
+                        renderedInsideGameTable={true}
+                        containerBreedtePx={responsiveLayout.width}
+                        containerHoogtePx={responsiveLayout.height}
+                        eindscoreOverlayContent={
+                          <div className="space-y-2 text-center w-full tabular-nums">
+                            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                                {t('scoreScreen.einduitslagBadge')}
+                              </span>
+                              {resultaatClaimStatus && (
+                                <span
+                                  data-testid="scorescreen-claim-status"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70"
+                                >
+                                  <Flag className="w-2.5 h-2.5" />
+                                  <span>{t('scoreScreen.claimGeaccepteerdBadge')}</span>
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-sm font-bold text-slate-900 dark:text-white">
+                              {veilingStatus.contractString} ({leiderNaam}) · {slagenVoorLeider} / {benodigdeSlagen}
+                            </div>
+                            <div className="flex items-center justify-center gap-3 text-xs font-mono">
+                              <span
+                                className={`font-black text-base ${
+                                  verschilSlagen >= 0
+                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    : 'text-rose-600 dark:text-rose-400'
+                                }`}
+                              >
+                                {eindScore.score >= 0 ? `+${eindScore.score}` : eindScore.score}
+                              </span>
+                              <span className="text-slate-600 dark:text-slate-300">
+                                {t('speeltafel.paarNZ')}: {eindScore.nsScore >= 0 ? `+${eindScore.nsScore}` : eindScore.nsScore} · {t('speeltafel.paarOW')}: {eindScore.ewScore >= 0 ? `+${eindScore.ewScore}` : eindScore.ewScore}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                              <button
+                                type="button"
+                                data-testid="eindscore-volgend-spel-btn"
+                                onClick={handleNieuwSpel}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>
+                                  {isSpelerProfiel
+                                    ? t('scoreScreen.nieuwSpelKort')
+                                    : t('speeltafel.volgendSpelKnop')}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                data-testid="eindscore-analyse-dds-btn"
+                                onClick={() => onBekijkAnalyse?.(spelIdRef.current)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer shadow-xs transition-colors"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>
+                                  {isSpelerProfiel
+                                    ? t('scoreScreen.analyseKnop')
+                                    : t('speeltafel.analyseEnDdsKnop')}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                data-testid="eindscore-scoreverloop-drawer-btn"
+                                onClick={() => setIsScoreverloopDrawerOpen(true)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
+                              >
+                                <BarChart3 className="w-3.5 h-3.5" />
+                                <span>
+                                  {isSpelerProfiel
+                                    ? t('scoreScreen.slagenoverzichtTitel')
+                                    : t('speeltafel.detailsEnScoreverloop')}
+                                </span>
+                              </button>
+                            </div>
                           </div>
-                          <div className="text-sm font-bold text-white">
-                            {veilingStatus.contractString} ({leiderNaam}) · {slagenVoorLeider} / {benodigdeSlagen}
-                          </div>
-                          <div className="flex items-center justify-center gap-3 text-xs font-mono">
-                            <span
-                              className={`font-black text-base ${
-                                verschilSlagen >= 0 ? 'text-emerald-300' : 'text-red-300'
-                              }`}
-                            >
-                              {eindScore.score >= 0 ? `+${eindScore.score}` : eindScore.score}
-                            </span>
-                            <span className="text-emerald-200/80">
-                              {t('speeltafel.paarNZ')}: {eindScore.nsScore >= 0 ? `+${eindScore.nsScore}` : eindScore.nsScore} · {t('speeltafel.paarOW')}: {eindScore.ewScore >= 0 ? `+${eindScore.ewScore}` : eindScore.ewScore}
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-                            <button
-                              type="button"
-                              data-testid="eindscore-volgend-spel-btn"
-                              onClick={handleNieuwSpel}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer shadow-sm transition-colors"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>{t('speeltafel.volgendSpelKnop')}</span>
-                            </button>
-                            <button
-                              type="button"
-                              data-testid="eindscore-analyse-dds-btn"
-                              onClick={() => onBekijkAnalyse?.(spelIdRef.current)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-xs cursor-pointer shadow-sm transition-colors"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>{t('speeltafel.analyseEnDdsKnop')}</span>
-                            </button>
-                            <button
-                              type="button"
-                              data-testid="eindscore-scoreverloop-drawer-btn"
-                              onClick={() => setIsScoreverloopDrawerOpen(true)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold text-xs cursor-pointer shadow-sm transition-colors"
-                            >
-                              <BarChart3 className="w-3.5 h-3.5" />
-                              <span>{t('speeltafel.detailsEnScoreverloop')}</span>
-                            </button>
-                          </div>
+                        }
+                      />
+                      <ResponsiveDrawer
+                        isOpen={isScoreverloopDrawerOpen}
+                        onClose={() => setIsScoreverloopDrawerOpen(false)}
+                        titel={
+                          isSpelerProfiel
+                            ? t('scoreScreen.slagenoverzichtTitel')
+                            : t('speeltafel.detailsEnScoreverloop')
+                        }
+                        maxWidthClass="max-w-2xl"
+                        testId="scoreverloop-drawer"
+                      >
+                        <div className="space-y-4">
+                          <ScoreScreen
+                            contract={effectiefFinalContract}
+                            tricksMade={slagenVoorLeider}
+                            vulnerability={vulnerability}
+                            boardNumber={boardNumber}
+                            claimStatus={resultaatClaimStatus}
+                            isSpelerProfiel={isSpelerProfiel}
+                            onNieuwSpel={handleNieuwSpel}
+                            onBekijkAnalyse={
+                              onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined
+                            }
+                            onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
+                            isToernooiModus={kanTerugNaarToernooi}
+                            onBekijkLaatsteSlag={
+                              !isSpelerProfiel && !isClaimVoltooid && getoondeSlag.length === 4
+                                ? () => {
+                                    setIsScoreverloopDrawerOpen(false);
+                                    setIsResultaatGeopend(false);
+                                  }
+                                : undefined
+                            }
+                          />
+                          {isSpelerProfiel ? (
+                            <ResultaatSlagenOverzicht
+                              slagen={resultaatSlagen}
+                              kaartSet={preferences.kaartSet}
+                            />
+                          ) : (
+                            <AnalyseSidebar
+                              game={postGameAnalyseModel}
+                              biddingTraces={postGameAnalyseModel?.biddingTraces}
+                              cardPlayTraces={cardPlayTracing.traces}
+                              mode={preferences.analyseModus ?? 'speler'}
+                              onToggleMode={(newMode) =>
+                                handleSavePreferences({ ...preferences, analyseModus: newMode })
+                              }
+                              kaartSet={preferences.kaartSet}
+                              signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
+                            />
+                          )}
                         </div>
+                      </ResponsiveDrawer>
+                    </>
+                  );
+                })()
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
+                  <div className="min-w-0">
+                    <ScoreScreen
+                      contract={effectiefFinalContract}
+                      tricksMade={slagenVoorLeider}
+                      vulnerability={vulnerability}
+                      boardNumber={boardNumber}
+                      claimStatus={resultaatClaimStatus}
+                      isSpelerProfiel={isSpelerProfiel}
+                      onNieuwSpel={handleNieuwSpel}
+                      onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
+                      onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
+                      isToernooiModus={kanTerugNaarToernooi}
+                      onBekijkLaatsteSlag={
+                        !isSpelerProfiel && !isClaimVoltooid && getoondeSlag.length === 4
+                          ? () => setIsResultaatGeopend(false)
+                          : undefined
                       }
                     />
-                    <ResponsiveDrawer
-                      isOpen={isScoreverloopDrawerOpen}
-                      onClose={() => setIsScoreverloopDrawerOpen(false)}
-                      titel={t('speeltafel.detailsEnScoreverloop')}
-                      maxWidthClass="max-w-2xl"
-                      testId="scoreverloop-drawer"
-                    >
-                      <div className="space-y-4">
-                        <ScoreScreen
-                          contract={effectiefFinalContract}
-                          tricksMade={slagenVoorLeider}
-                          vulnerability={vulnerability}
-                          onNieuwSpel={handleNieuwSpel}
-                          onBekijkAnalyse={
-                            onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined
-                          }
-                          onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
-                          isToernooiModus={kanTerugNaarToernooi}
-                          onBekijkLaatsteSlag={
-                            !isClaimVoltooid && getoondeSlag.length === 4
-                              ? () => {
-                                  setIsScoreverloopDrawerOpen(false);
-                                  setIsResultaatGeopend(false);
-                                }
-                              : undefined
-                          }
-                        />
-                        <AnalyseSidebar
-                          game={postGameAnalyseModel}
-                          biddingTraces={postGameAnalyseModel?.biddingTraces}
-                          cardPlayTraces={cardPlayTracing.traces}
-                          mode={preferences.analyseModus ?? 'speler'}
-                          onToggleMode={(newMode) =>
-                            handleSavePreferences({ ...preferences, analyseModus: newMode })
-                          }
-                          kaartSet={preferences.kaartSet}
-                          signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
-                        />
-                      </div>
-                    </ResponsiveDrawer>
-                  </>
-                );
-              })()
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
-                <div className="min-w-0">
-                  <ScoreScreen
-                    contract={effectiefFinalContract}
-                    tricksMade={slagenVoorLeider}
-                    vulnerability={vulnerability}
-                    onNieuwSpel={handleNieuwSpel}
-                    onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
-                    onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
-                    isToernooiModus={kanTerugNaarToernooi}
-                    onBekijkLaatsteSlag={
-                      !isClaimVoltooid && getoondeSlag.length === 4
-                        ? () => setIsResultaatGeopend(false)
-                        : undefined
-                    }
-                  />
+                  </div>
+                  <div className="w-full">
+                    {isSpelerProfiel ? (
+                      <ResultaatSlagenOverzicht
+                        slagen={resultaatSlagen}
+                        kaartSet={preferences.kaartSet}
+                      />
+                    ) : (
+                      <AnalyseSidebar
+                        game={postGameAnalyseModel}
+                        biddingTraces={postGameAnalyseModel?.biddingTraces}
+                        cardPlayTraces={cardPlayTracing.traces}
+                        mode={preferences.analyseModus ?? 'speler'}
+                        onToggleMode={(newMode) =>
+                          handleSavePreferences({ ...preferences, analyseModus: newMode })
+                        }
+                        kaartSet={preferences.kaartSet}
+                        signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
+                      />
+                    )}
+                  </div>
                 </div>
-                <div className="w-full">
-                  <AnalyseSidebar
-                    game={postGameAnalyseModel}
-                    biddingTraces={postGameAnalyseModel?.biddingTraces}
-                    cardPlayTraces={cardPlayTracing.traces}
-                    mode={preferences.analyseModus ?? 'speler'}
-                    onToggleMode={(newMode) =>
-                      handleSavePreferences({ ...preferences, analyseModus: newMode })
-                    }
-                    kaartSet={preferences.kaartSet}
-                    signalSystem={preferences.signalSystem ?? 'STANDARD_HIGH_LOW'}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          );
+        })()}
 
         {/* Fase 2: Slagenspel (PlayTable) + Optionele Robot-Claim Banner */}
         {!toonResultaatScherm &&
@@ -3492,8 +3567,8 @@ export function GameTable({
           </div>
         )}
 
-        {/* Claim Adjudication Toast Banner */}
-        {claimMelding && (
+        {/* Claim Adjudication Toast Banner (verborgen op resultaatscherm bij geaccepteerde claim; daar geïntegreerd in kopblok) */}
+        {claimMelding && !(toonResultaatScherm && claimMelding.isGoedgekeurd) && (
           <div
             data-testid="claim-adjudication-banner"
             className={`${

@@ -152,6 +152,13 @@ describe('Sessie 240 — Speeltafel Stabilisatie, Waaier-overlap & Claimen bij D
         { type: BodType.Pas, speler: 'east' },
       ];
 
+      const slag13 = [
+        { speler: 'West', kaart: maakTestKaart(Kleur.Schoppen, Rang.Twee) },
+        { speler: 'Noord', kaart: maakTestKaart(Kleur.Schoppen, Rang.Aas) },
+        { speler: 'Oost', kaart: maakTestKaart(Kleur.Schoppen, Rang.Vier) },
+        { speler: 'Zuid', kaart: maakTestKaart(Kleur.Schoppen, Rang.Drie) },
+      ];
+
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <GameTable
@@ -162,13 +169,14 @@ describe('Sessie 240 — Speeltafel Stabilisatie, Waaier-overlap & Claimen bij D
             autoStartVeiling={false}
             initialBiedingBevestigd={true}
             initialSlagenStand={{ nz: 9, ow: 4 }}
+            initialHuidigeSlag={slag13}
           />
         </I18nProvider>
       );
 
       // Er mag GEEN gele banner meer verschijnen die de tafel omlaag duwt
       expect(html).not.toContain('data-testid="laatste-slag-banner"');
-      // Knop Bekijk resultaat staat direct in de compacte topbar
+      // Knop Bekijk resultaat staat direct in de compacte topbar tijdens slag-13 pauze op de speeltafel
       expect(html).toContain('data-testid="bekijk-resultaat-btn"');
       expect(html).toContain('Bekijk resultaat');
     });

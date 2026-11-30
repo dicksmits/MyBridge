@@ -1233,6 +1233,24 @@ Status: actief
 Bron: sessie 265
 Besluit: Conform Grondregel B6 zijn verouderde asserties bewust bijgewerkt in `test/play-ui-koppeling.test.tsx`, `test/sessie227MobileTabletSpeeltafel.test.tsx`, `test/sessie250SpelerPerspectiefEnStandaardHoog.test.tsx`, `test/sessie261SpeeltafelHerontwerp.test.tsx`, `test/sessie263SpeeltafelAfronding.test.tsx` (verplaatsing `topbar-systeemkaart-btn` naar tegenstander-popover) en `test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx` (OW-dummy desktophoogte `80px` -> `128px`).
 Reden: die tests legden het vorige ontwerp vast.
+
+### UI-S266-1
+Status: actief
+Bron: sessie 266
+Besluit: In het Speler-profiel toont het resultaatscherm rechts het lichte `ResultaatSlagenOverzicht` in plaats van `AnalyseSidebar`, en onderaan alleen `Nieuw Spel` en `Analyse`.
+Reden: rustiger overzicht zonder rol-kiezers, sub-tabs of DDS (DDS hoort op het Analysescherm).
+
+### UI-S266-2
+Status: actief
+Bron: sessie 266
+Besluit: De bovenbalk verbergt `Bekijk resultaat` zodra het resultaatscherm geopend is en geaccepteerde claims staan in het resultaatkopblok in plaats van in een losse groene banner onderaan.
+Reden: voorkomt dubbele navigatie en visuele onrust.
+
+### UI-S266-3
+Status: actief
+Bron: sessie 266
+Besluit: Conform Grondregel B6 zijn 4 verouderde pre-Sessie-266 asserties bewust bijgewerkt: `test/analyse-screen-ui.test.tsx` (test 5 controleert nu zowel Speler-`resultaat-slagenoverzicht` als Trainer-`analyse-sidebar`), `test/laatste-slag-pauze.test.tsx` (test 4 gebruikt Trainer-profiel voor `bekijk-laatste-slag-btn` op `GameTable`), `test/sessie240SpeeltafelStabilisatieEnWaaier.test.tsx` (test 2 geeft 4-kaarts `initialHuidigeSlag` mee voor de slag-13 pauze op de speeltafel), en `test/sessie265SpeeltafelDummySymmetrieEindfase.test.tsx` (`APP_SESSION >= 265`).
+Reden: die tests legden het vorige ontwerp of de vorige sessieversie vast.
 <!-- END GENERATED DECISIONS -->
 
 
