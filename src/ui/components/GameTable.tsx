@@ -35,7 +35,6 @@ import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
 import {
   type PlayerPreferences,
-  getStoredPreferences,
   getWeergaveSpelerNaam,
   savePreferences,
   sorteerHand,
@@ -528,7 +527,7 @@ export function GameTable({
   isBiedingBevestigdRef.current = isBiedingBevestigd;
 
   const [preferences, setPreferences] = useState<PlayerPreferences>(() =>
-    getStoredPreferences()
+    userPreferencesStore.haalVoorkeurenOp()
   );
   const preferencesRef = useRef<PlayerPreferences>(preferences);
   preferencesRef.current = preferences;
@@ -596,7 +595,7 @@ export function GameTable({
 
   useEffect(() => {
     return userPreferencesStore.abonneer(() => {
-      setPreferences(getStoredPreferences());
+      setPreferences(userPreferencesStore.haalVoorkeurenOp());
     });
   }, []);
 
@@ -1210,7 +1209,6 @@ export function GameTable({
   }, [veilingStatus.status, onStatusChange]);
 
   const [isTandwielMenuOpen, setIsTandwielMenuOpen] = useState<boolean>(initialTandwielOpen);
-  const [isMobielLaatsteSlagOpen, setIsMobielLaatsteSlagOpen] = useState<boolean>(false);
   const [isScoreverloopDrawerOpen, setIsScoreverloopDrawerOpen] = useState<boolean>(false);
 
   const responsiveLayout = useResponsiveSpeeltafelLayout(
@@ -2313,24 +2311,12 @@ export function GameTable({
 
   const isClaimKnopActief = kanClaimInTopbar && isMensOfDummyAanBeurt;
 
-  const kwetsbaarheidTopbarTekst = useMemo(() => {
-    if (vulnerability === 'NS') return t('speeltafel.kwetsbaarheidNS');
-    if (vulnerability === 'EW') return t('speeltafel.kwetsbaarheidEW');
-    if (vulnerability === 'All') return t('speeltafel.kwetsbaarheidAll');
-    return t('speeltafel.kwetsbaarheidNone');
-  }, [vulnerability, t]);
-
-  const { topbarContractTekst, topbarContractTekstVolledig } = useMemo(() => {
+  const tafelContractKort = useMemo<string | undefined>(() => {
     if (veilingStatus.isRondgepast) {
-      const rondgepast = t('speeltafel.rondgepastBadge');
-      return { topbarContractTekst: rondgepast, topbarContractTekstVolledig: rondgepast };
+      return t('speeltafel.rondgepastBadge');
     }
     if (!effectiefFinalContract) {
-      const basis = `${t('speeltafel.spelNummer', { nummer: boardNumber })} · ${kwetsbaarheidTopbarTekst}`;
-      return {
-        topbarContractTekst: responsiveLayout.width < 640 ? `#${boardNumber} · ${kwetsbaarheidTopbarTekst}` : basis,
-        topbarContractTekstVolledig: basis,
-      };
+      return undefined;
     }
     const suitSym: Record<BodKleur, string> = {
       spades: '♠',
@@ -2345,20 +2331,8 @@ export function GameTable({
         ? ' X'
         : '';
     const declarerKort = formatWindrichting(effectiefFinalContract.declarer, taal);
-    const contractKort = `${effectiefFinalContract.level}${suitSym[effectiefFinalContract.suit]}${dbl} (${declarerKort})`;
-    const volledig = `${t('speeltafel.spelNummer', { nummer: boardNumber })} · ${contractKort} · ${kwetsbaarheidTopbarTekst}`;
-    return {
-      topbarContractTekst: contractKort,
-      topbarContractTekstVolledig: volledig,
-    };
-  }, [
-    effectiefFinalContract,
-    veilingStatus.isRondgepast,
-    boardNumber,
-    kwetsbaarheidTopbarTekst,
-    taal,
-    t,
-  ]);
+    return `${effectiefFinalContract.level}${suitSym[effectiefFinalContract.suit]}${dbl} ${declarerKort}`;
+  }, [effectiefFinalContract, veilingStatus.isRondgepast, taal, t]);
 
   const bevestigingLeiderUitkomerTekst = useMemo(() => {
     if (!veilingStatus.finalContract || !veilingStatus.uitkomerNl) {
@@ -2394,7 +2368,7 @@ export function GameTable({
         data-testid="speeltafel-compact-topbar"
         className="mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 box-border h-[42px] min-h-[42px] max-h-[42px] px-2 sm:px-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 shadow-sm shrink-0"
       >
-        {/* Links: Contextgevoelige terugknop + Compacte Contractpil zonder truncate */}
+        {/* Links: Alleen contextgevoelige terugknop (spel/kwetsbaarheid/contract staat eenmalig linksboven op het groene laken) */}
         <div className="flex items-center gap-1.5 min-w-0 shrink-0">
           <button
             type="button"
@@ -2407,16 +2381,6 @@ export function GameTable({
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline truncate max-w-[160px]">{compactTerugLabel}</span>
           </button>
-
-          {(isSpelVoltooid || veilingStatus.status.fase !== 'bidding') && (
-            <span
-              data-testid="topbar-contract-badge"
-              title={topbarContractTekstVolledig}
-              className="inline-flex items-center h-7 px-2 rounded-lg bg-[#143820] border border-[#388e53]/70 text-[11px] font-mono font-bold tabular-nums text-amber-300 whitespace-nowrap shrink-0"
-            >
-              <span>{topbarContractTekst}</span>
-            </span>
-          )}
 
           {!toonResultaatScherm && kanTerugNaarToernooi && (
             <button
@@ -2504,42 +2468,6 @@ export function GameTable({
             >
               <Lightbulb className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{t('speeltafel.hintKnop')}</span>
-            </button>
-          )}
-
-          {(isSpelVoltooid || veilingStatus.status.fase !== 'bidding') && (
-            <button
-              type="button"
-              data-testid="toggle-laatste-slag-btn"
-              aria-expanded={isMobielLaatsteSlagOpen}
-              disabled={laatsteSlag.length === 0}
-              onClick={() => setIsMobielLaatsteSlagOpen((prev) => !prev)}
-              className={`inline-flex items-center justify-center gap-1 h-7 w-7 md:w-auto px-0 md:px-2 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap shrink-0 ${
-                isMobielLaatsteSlagOpen
-                  ? 'bg-emerald-600 text-white border-emerald-500 cursor-pointer'
-                  : laatsteSlag.length > 0
-                    ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
-                    : 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
-              }`}
-              title={t('speeltafel.laatsteSlagTooltip')}
-              aria-label={t('speeltafel.laatsteSlagKnop')}
-            >
-              <RotateCcw className="w-3 h-3 shrink-0" />
-              <span className="hidden md:inline">{t('speeltafel.laatsteSlagKnop')}</span>
-            </button>
-          )}
-
-          {(isSpelVoltooid || veilingStatus.status.fase !== 'bidding') && (
-            <button
-              type="button"
-              data-testid="topbar-biedverloop-btn"
-              onClick={() => setIsBiedverloopHudOpen((prev) => !prev)}
-              className="inline-flex items-center justify-center gap-1 h-7 px-1.5 md:px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
-              title={t('speeltafel.biedverloopEnTracesTooltip')}
-              aria-label={t('speeltafel.biedverloopKort')}
-            >
-              <span className="md:hidden font-mono text-[10px]">1♣</span>
-              <span className="hidden md:inline">{t('speeltafel.biedverloopKort')}</span>
             </button>
           )}
 
@@ -2756,26 +2684,6 @@ export function GameTable({
             </div>
           </div>
         </ResponsiveDrawer>
-
-        {/* Laatste slag popover vanuit compacte werkbalk */}
-        {isMobielLaatsteSlagOpen && laatsteSlag.length > 0 && (
-          <div
-            data-testid="mobiel-laatste-slag-popover"
-            onClick={() => setIsMobielLaatsteSlagOpen(false)}
-            className="absolute right-12 top-full mt-1.5 z-50 p-2.5 rounded-xl bg-[#143820] border border-[#388e53] shadow-2xl text-emerald-50 cursor-pointer"
-          >
-            <div className="flex items-center justify-center gap-1.5">
-              {laatsteSlag.map((item, idx) => (
-                <div key={`mob-prev-${idx}`} className="flex flex-col items-center gap-0.5">
-                  <span className="text-[10px] font-bold text-emerald-200">
-                    {formatWindrichting(SPELER_NL_TO_EN[item.speler], taal)}
-                  </span>
-                  <CardComponent kaart={item.kaart} size="md" customDimensions={{ widthPx: 44, heightPx: 62 }} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Vaste speeltafel-inhoud (Rij 2 van het 100dvh grid op mobiel/tablet zodat er nul verticale verschuiving is) */}
@@ -3529,6 +3437,7 @@ export function GameTable({
               deal={deal}
               slagenStand={slagenStand}
               contract={veilingStatus.contractString}
+              contractKort={tafelContractKort}
               leider={veilingStatus.status.contract?.leider}
               dummy={veilingStatus.status.contract?.dummy ?? (veilingStatus.status.contract?.leider ? PARTNER_NL[veilingStatus.status.contract.leider] : undefined)}
               isMensAanDeBeurt={isMensAanDeBeurt && !actieveRobotClaim && !isSpelVoltooid}
@@ -3773,18 +3682,20 @@ export function GameTable({
         </div>
       )}
 
-      {/* Developer Bied- & Speelplan Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan) */}
-      <BiddingTracePanel
-        enabled={isDeveloperTraceZichtbaar && isTracePanelOpen}
-        panelId="gametable-trace-panel"
-        trace={activeDevTrace}
-        bids={biedingen}
-        selectedIndex={activeDevTraceIndex}
-        onSelectBidIndex={(idx) => setDevTraceIndex(idx)}
-        speelplan={speelplanOverzicht}
-        isSpelVoltooid={isSpelVoltooid}
-        mensPositie={mensPositie}
-      />
+      {/* Developer Bied- & Speelplan Trace Paneel (alleen zichtbaar wanneer zowel Developer-modus als Developer Trace aan staan; nooit in Speler-profiel) */}
+      {isDeveloperTraceZichtbaar && (
+        <BiddingTracePanel
+          enabled={isTracePanelOpen}
+          panelId="gametable-trace-panel"
+          trace={activeDevTrace}
+          bids={biedingen}
+          selectedIndex={activeDevTraceIndex}
+          onSelectBidIndex={(idx) => setDevTraceIndex(idx)}
+          speelplan={speelplanOverzicht}
+          isSpelVoltooid={isSpelVoltooid}
+          mensPositie={mensPositie}
+        />
+      )}
       </div>
     </div>
   );

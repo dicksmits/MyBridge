@@ -709,7 +709,8 @@ export function App({
   );
 
   const isSpeeltafelActief =
-    (actieveTab === 'spelen' || actieveTab === 'speeltafel') && speelModus === 'tafel';
+    (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
+    speelModus === 'tafel';
   const isStartschermActief =
     (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
     speelModus === 'hub';

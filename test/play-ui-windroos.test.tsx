@@ -163,8 +163,8 @@ describe('Sessie 45 — Visuele Herindeling Speeltafel (WBF Art. 65) & Flexibel 
         />
       );
 
-      expect(html).toContain('1SA (N)');
-      expect(html).toContain('data-testid="topbar-contract-badge"');
+      expect(html).toContain('1SA N');
+      expect(html).toContain('data-testid="speeltafel-contract-kort"');
       expect(html).toContain('data-testid="windroos-slag"');
     });
   });

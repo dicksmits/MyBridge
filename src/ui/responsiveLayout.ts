@@ -145,7 +145,7 @@ export function berekenIdealeKaartBreedte(
   if (breedte >= 640) {
     return clampGetal(Math.round(breedte * 0.095), 66, 78);
   }
-  return clampGetal(Math.round(breedte * 0.142), 52, 62);
+  return clampGetal(Math.round(breedte * 0.155), 56, 66);
 }
 
 /**
@@ -236,7 +236,7 @@ export function berekenGegroepeerdeHandWaaier(
     };
   }
 
-  const minZichtbareHoek = veiligeContainer < 340 ? 14 : 16;
+  const minZichtbareHoek = veiligeContainer < 430 ? 13 : 16;
   // Zorg dat groepen * cardWidthPx + aantalOverlappend * minZichtbareHoek <= nettoBreedte
   const maxKaartVoorContainer = Math.floor(
     (nettoBreedte - aantalOverlappend * minZichtbareHoek) / groepen

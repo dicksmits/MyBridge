@@ -132,33 +132,30 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
   });
 
   describe('1. Bovenbalk opschonen & geen overlappende knoppen', () => {
-    it('verbergt SLAGENSPEL fase-pil, toont alleen compact contract+leider zonder dubbel spelnummer of truncate, en een on-demand Systeemkaart-knop in NL/EN/FR', () => {
+    it('verbergt SLAGENSPEL fase-pil, toont gecombineerd spel-/kwetsbaarheids-/contractblok op de tafel zonder dubbel spelnummer in topbar, en een on-demand Systeemkaart-knop in NL/EN/FR', () => {
       const handen = maakTestHanden();
       const talen = [
         {
           taal: 'nl' as const,
           faseSpelen: 'Slagenspel',
-          contractVerwacht: '1SA (W)',
-          verbodenHerhaling: 'Spel 2',
+          contractVerwacht: '1SA W',
           systeemkaartLabel: 'Systeemkaart',
         },
         {
           taal: 'en' as const,
           faseSpelen: 'Card Play',
-          contractVerwacht: '1NT (W)',
-          verbodenHerhaling: 'Board 2',
+          contractVerwacht: '1NT W',
           systeemkaartLabel: 'System Card',
         },
         {
           taal: 'fr' as const,
           faseSpelen: 'Jeu de la carte',
-          contractVerwacht: '1SA (O)',
-          verbodenHerhaling: 'Donne 2',
+          contractVerwacht: '1SA O',
           systeemkaartLabel: 'Carte de système',
         },
       ];
 
-      for (const { taal, faseSpelen, contractVerwacht, verbodenHerhaling, systeemkaartLabel } of talen) {
+      for (const { taal, faseSpelen, contractVerwacht, systeemkaartLabel } of talen) {
         const html = renderToStaticMarkup(
           <I18nProvider initieleTaal={taal}>
             <GameTable
@@ -175,15 +172,18 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
 
         const topbarBlok =
           html.split('data-testid="speeltafel-compact-topbar"')[1]?.split('data-testid="speeltafel-laken"')[0] ?? '';
+        const lakenBlok = html.split('data-testid="speeltafel-laken"')[1] ?? '';
 
-        // Geen overlappende fase-pil SLAGENSPEL
+        // Geen overlappende fase-pil SLAGENSPEL en geen dubbele contractpil in de donkere balk (Sessie 263)
         expect(topbarBlok).not.toContain(faseSpelen);
-        // Compact contract + leider links zonder dubbel spelnummer/kwetsbaarheid en zonder truncate
-        const badgeFull = topbarBlok.match(/<span[^>]*data-testid="topbar-contract-badge"[^>]*><span>([^<]*)<\/span><\/span>/) ?? null;
-        expect(badgeFull).not.toBeNull();
-        expect(badgeFull![0]).not.toContain('truncate');
-        expect(badgeFull![1]).toBe(contractVerwacht);
-        expect(badgeFull![1]).not.toContain(verbodenHerhaling);
+        expect(topbarBlok).not.toContain('data-testid="topbar-contract-badge"');
+
+        // Gecombineerd blok linksboven op de tafel met #2 en compact contract + leider zonder truncate
+        const tafelBadge =
+          lakenBlok.split('data-testid="speeltafel-spel-kwetsbaarheid"')[1]?.split('data-testid="laken-hoek-slagen-badge"')[0] ?? '';
+        expect(tafelBadge).toContain('#2');
+        expect(tafelBadge).toContain(contractVerwacht);
+        expect(tafelBadge).not.toContain('truncate');
         // On-demand Systeemkaart-knop in bovenbalk
         expect(topbarBlok).toContain('data-testid="topbar-systeemkaart-btn"');
         expect(topbarBlok).toContain(systeemkaartLabel);
@@ -192,7 +192,7 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
       }
     });
 
-    it('voorkomt overlap en afkapte contractpil op Mobile Portrait (390×844) en geeft Claim een rustige donkere stijl', () => {
+    it('voorkomt overlap op Mobile Portrait (390×844) en geeft Claim een rustige donkere stijl', () => {
       const handen = maakTestHanden();
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -210,11 +210,11 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
 
       const topbarBlok =
         html.split('data-testid="speeltafel-compact-topbar"')[1]?.split('data-testid="speeltafel-laken"')[0] ?? '';
+      const lakenBlok = html.split('data-testid="speeltafel-laken"')[1] ?? '';
 
-      const badgeTag = topbarBlok.match(/<span[^>]*data-testid="topbar-contract-badge"[^>]*>.*?<\/span>/)?.[0] ?? '';
-      expect(badgeTag).toContain('1SA (W)');
-      expect(badgeTag).not.toContain('#2');
-      expect(badgeTag).not.toContain('truncate');
+      expect(topbarBlok).not.toContain('data-testid="topbar-contract-badge"');
+      expect(lakenBlok).toContain('#2');
+      expect(lakenBlok).toContain('1SA W');
 
       // Claim-knop heeft rustige donkere stijl (geen felle amber achtergrond)
       const claimBtn = topbarBlok.match(/<button[^>]*data-testid="claim-btn"[^>]*>/)?.[0] ?? '';

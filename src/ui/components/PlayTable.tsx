@@ -44,6 +44,7 @@ export interface PlayTableProps {
     ow: number;
   };
   contract?: string;
+  contractKort?: string;
   onVolgendeSlag?: () => void;
   deal?: Deal;
   initialDdsOpen?: boolean;
@@ -125,21 +126,20 @@ export const BOT_SYSTEEMKAART_TEKSTEN = {
 export function SpelKwetsbaarheidBadge({
   boardNumber = 1,
   vulnerability = 'None',
+  contractKort,
   onResetSpelNummer,
-  mensPositie = 'Zuid',
   spelerLijnBadge,
   compact = false,
 }: {
   boardNumber?: number;
   vulnerability?: Vulnerability;
+  contractKort?: string;
   onResetSpelNummer?: () => void;
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   spelerLijnBadge?: string;
   compact?: boolean;
 }): ReactElement {
-  const { t, taal } = useTranslation();
-  const isNsVul = vulnerability === 'NS' || vulnerability === 'All';
-  const isEwVul = vulnerability === 'EW' || vulnerability === 'All';
+  const { t } = useTranslation();
 
   const kwetsbaarheidTekst =
     vulnerability === 'NS'
@@ -150,134 +150,68 @@ export function SpelKwetsbaarheidBadge({
           ? t('speeltafel.kwetsbaarheidAll')
           : t('speeltafel.kwetsbaarheidNone');
 
-  const posities = bepaalTafelPosities(mensPositie);
-  const labelVoor = (p: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
-    formatWindrichting(SPELER_NL_TO_EN[p], taal);
-  const isVulVoor = (p: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
-    p === 'Noord' || p === 'Zuid' ? isNsVul : isEwVul;
-
-  if (compact) {
-    return (
-      <div
-        data-testid="speeltafel-spel-kwetsbaarheid"
-        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#143820]/95 border border-[#388e53]/70 shadow-xs text-[11px] text-emerald-50 select-none shrink-0"
-      >
-        <span className="font-bold text-white whitespace-nowrap">
-          #{boardNumber}
-        </span>
-        <span className="text-emerald-300/60" aria-hidden="true">
-          ·
-        </span>
-        <span
-          className={`inline-flex items-center px-1.5 py-0 rounded text-[10px] font-semibold whitespace-nowrap ${
-            vulnerability === 'None'
-              ? 'bg-emerald-700/90 text-emerald-100'
-              : 'bg-red-600 text-white'
-          }`}
-        >
-          {kwetsbaarheidTekst}
-        </span>
-        {spelerLijnBadge && (
-          <span
-            data-testid="playtable-speler-lijn-badge"
-            className="inline-flex items-center px-1 py-0 rounded bg-amber-400/20 text-amber-200 border border-amber-400/40 text-[10px] font-bold whitespace-nowrap"
-          >
-            {spelerLijnBadge}
-          </span>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div
       data-testid="speeltafel-spel-kwetsbaarheid"
-      className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#143820]/95 border border-[#388e53]/70 shadow-md text-xs text-emerald-50 select-none"
+      className={`inline-flex items-center gap-1.5 rounded-lg bg-[#143820]/95 border border-[#388e53]/70 shadow-xs text-emerald-50 select-none shrink-0 tabular-nums ${
+        compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
+      }`}
     >
-      {/* Mini windroos met kleuraccenten per kwetsbaarheid (meegedraaid met spelerpositie) */}
-      <div
-        className="grid grid-cols-3 grid-rows-3 gap-0.5 w-8 h-8 items-center justify-items-center shrink-0"
-        aria-hidden="true"
+      <span className="font-bold text-white whitespace-nowrap tabular-nums">
+        #{boardNumber}
+      </span>
+      <span className="text-emerald-300/60" aria-hidden="true">
+        ·
+      </span>
+      <span
+        className={`inline-flex items-center px-1.5 py-0 rounded font-semibold whitespace-nowrap ${
+          compact ? 'text-[10px]' : 'text-[11px]'
+        } ${
+          vulnerability === 'None'
+            ? 'bg-emerald-700/90 text-emerald-100'
+            : 'bg-red-600 text-white'
+        }`}
       >
-        <span
-          className={`col-start-2 row-start-1 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
-            isVulVoor(posities.boven)
-              ? 'bg-red-600 text-white border-red-400'
-              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
-          }`}
-        >
-          {labelVoor(posities.boven)}
-        </span>
-        <span
-          className={`col-start-1 row-start-2 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
-            isVulVoor(posities.links)
-              ? 'bg-red-600 text-white border-red-400'
-              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
-          }`}
-        >
-          {labelVoor(posities.links)}
-        </span>
-        <span className="col-start-2 row-start-2 w-1.5 h-1.5 rounded-full bg-emerald-200/70" />
-        <span
-          className={`col-start-3 row-start-2 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
-            isVulVoor(posities.rechts)
-              ? 'bg-red-600 text-white border-red-400'
-              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
-          }`}
-        >
-          {labelVoor(posities.rechts)}
-        </span>
-        <span
-          className={`col-start-2 row-start-3 w-2.5 h-2.5 rounded-[2px] text-[7px] font-black leading-none flex items-center justify-center border ${
-            isVulVoor(posities.onder)
-              ? 'bg-red-600 text-white border-red-400'
-              : 'bg-emerald-700/90 text-emerald-100 border-emerald-500/60'
-          }`}
-        >
-          {labelVoor(posities.onder)}
-        </span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 leading-tight">
-        <span className="font-bold text-white whitespace-nowrap">
-          {t('speeltafel.spelNummer', { nummer: boardNumber })}
-        </span>
-        <span className="text-emerald-300/60" aria-hidden="true">
-          ·
-        </span>
-        <span
-          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap ${
-            vulnerability === 'None'
-              ? 'bg-emerald-700/90 text-emerald-100'
-              : 'bg-red-600 text-white'
-          }`}
-        >
-          {kwetsbaarheidTekst}
-        </span>
-        {spelerLijnBadge && (
-          <span
-            data-testid="playtable-speler-lijn-badge"
-            className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 border border-amber-400/40 text-[11px] font-bold whitespace-nowrap"
-          >
-            {spelerLijnBadge}
+        {kwetsbaarheidTekst}
+      </span>
+      {contractKort && (
+        <>
+          <span className="text-emerald-300/60" aria-hidden="true">
+            ·
           </span>
-        )}
-        {boardNumber > 1 && onResetSpelNummer && (
-          <button
-            type="button"
-            data-testid="reset-spelnummer-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              onResetSpelNummer();
-            }}
-            title={t('speeltafel.resetSpelNummerTooltip')}
-            aria-label={t('speeltafel.resetSpelNummerTooltip')}
-            className="ml-0.5 p-1 rounded-md text-emerald-200/75 hover:text-white hover:bg-emerald-700/70 transition-colors cursor-pointer"
+          <span
+            data-testid="speeltafel-contract-kort"
+            className="font-mono font-bold text-amber-300 whitespace-nowrap tabular-nums"
           >
-            <RotateCcw className="w-3 h-3" aria-hidden="true" />
-          </button>
-        )}
-      </div>
+            {contractKort}
+          </span>
+        </>
+      )}
+      {spelerLijnBadge && (
+        <span
+          data-testid="playtable-speler-lijn-badge"
+          className={`inline-flex items-center px-1.5 py-0 rounded bg-amber-400/20 text-amber-200 border border-amber-400/40 font-bold whitespace-nowrap ${
+            compact ? 'text-[10px]' : 'text-[11px]'
+          }`}
+        >
+          {spelerLijnBadge}
+        </span>
+      )}
+      {!compact && boardNumber > 1 && onResetSpelNummer && (
+        <button
+          type="button"
+          data-testid="reset-spelnummer-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onResetSpelNummer();
+          }}
+          title={t('speeltafel.resetSpelNummerTooltip')}
+          aria-label={t('speeltafel.resetSpelNummerTooltip')}
+          className="ml-0.5 p-0.5 rounded-md text-emerald-200/75 hover:text-white hover:bg-emerald-700/70 transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3 h-3" aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
@@ -521,13 +455,11 @@ function SeatLabel({
   speler,
   displayTekst,
   isAanDeBeurt,
-  isSlagWinnaar,
   compactLandscape = false,
 }: {
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
   displayTekst: string;
   isAanDeBeurt: boolean;
-  isSlagWinnaar: boolean;
   compactLandscape?: boolean;
 }): ReactElement {
   return (
@@ -547,7 +479,7 @@ function SeatLabel({
         className={`${
           compactLandscape ? 'text-[10px]' : 'text-[11px]'
         } uppercase tracking-wider whitespace-nowrap transition-colors ${
-          isAanDeBeurt || isSlagWinnaar
+          isAanDeBeurt
             ? 'text-amber-300 font-bold'
             : 'text-emerald-200/75 font-semibold'
         }`}
@@ -682,6 +614,7 @@ export function PlayTable({
   alleHanden,
   slagenStand = { nz: 0, ow: 0 },
   contract,
+  contractKort,
   onVolgendeSlag,
   deal,
   initialDdsOpen,
@@ -1078,11 +1011,11 @@ export function PlayTable({
     : isCompactLandscapeMode
       ? 8
       : containerBreedtePx < 640
-        ? 6
+        ? 4
         : 10;
   const suitGapClass =
-    suitGapPx === 6
-      ? 'gap-1.5'
+    suitGapPx === 4
+      ? 'gap-1'
       : suitGapPx === 8
         ? 'gap-2'
         : suitGapPx === 10
@@ -1090,16 +1023,16 @@ export function PlayTable({
           : 'gap-3';
 
   const beschikbareHandBreedtePx = !isMobielOfTablet
-    ? 940
+    ? 990
     : Math.max(
         220,
-        containerBreedtePx - (containerBreedtePx < 640 ? 32 : 48)
+        containerBreedtePx - (containerBreedtePx < 640 ? 18 : 48)
       );
 
   // Gelijke, vaste kaartmaat voor zowel Zuid, Dummy én het middenvierkant (nooit verspringend van 13 -> 0 kaarten)
   const speelKaartDims = useMemo(() => {
     if (!isMobielOfTablet) {
-      return { widthPx: 84, heightPx: 120 };
+      return { widthPx: 90, heightPx: 128 };
     }
     if (isCompactLandscapeMode) {
       const basisLandscapeBreedte = Math.min(
@@ -1155,7 +1088,7 @@ export function PlayTable({
       return 0;
     }
     if (!isMobielOfTablet) {
-      return -20;
+      return -24;
     }
     const waaier = berekenGegroepeerdeHandWaaier(
       beschikbareHandBreedtePx,
@@ -1179,7 +1112,13 @@ export function PlayTable({
   const bovenKaartDims = speelKaartDims;
   const onderKaartDims = speelKaartDims;
   const slagKaartDims = speelKaartDims;
-  const windroosGapX = isCompactLandscapeMode ? 8 : isMobielOfTablet ? 10 : 16;
+  const windroosGapX = !isMobielOfTablet
+    ? 16
+    : isCompactLandscapeMode
+      ? 8
+      : containerBreedtePx < 640
+        ? 8
+        : 10;
   const windroosGapY = isCompactLandscapeMode ? 6 : isMobielOfTablet ? 8 : 12;
   const windroosBreedtePx = slagKaartDims.widthPx * 3 + windroosGapX;
   const windroosHoogtePx = slagKaartDims.heightPx * 2 + windroosGapY;
@@ -1212,6 +1151,20 @@ export function PlayTable({
   };
 
   const slagentellerTekst = `${t('speeltafel.paarNZ')}: ${slagenStand.nz} | ${t('speeltafel.paarOW')}: ${slagenStand.ow}`;
+
+  const effectiefContractKort = useMemo(() => {
+    if (contractKort) return contractKort;
+    if (!contract) return undefined;
+    const match = contract
+      .trim()
+      .match(/^([1-7]\s*(?:♠|♥|♦|♣|SA|NT)(?:\s*(?:XX|X))?)/i);
+    if (!match) return undefined;
+    const basis = match[1]
+      .replace(/\s+/g, '')
+      .replace(/NT|SA/i, taal === 'en' ? 'NT' : 'SA');
+    const leiderKort = effectieveLeider ? formatSpelerKort(effectieveLeider) : '';
+    return leiderKort ? `${basis} ${leiderKort}` : basis;
+  }, [contractKort, contract, effectieveLeider, taal]);
 
   return (
     <div className={isMobielOfTablet ? 'h-full min-h-0 flex flex-col' : 'space-y-3'}>
@@ -1430,10 +1383,10 @@ export function PlayTable({
                     onClaimClick();
                   }
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 shadow-xs transition-colors whitespace-nowrap shrink-0 ${
                   !isClaimKnopActief
-                    ? 'bg-amber-600/45 text-amber-100/75 cursor-not-allowed opacity-65'
-                    : 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer'
+                    ? 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
                 }`}
                 title={
                   !isClaimKnopActief
@@ -1577,15 +1530,15 @@ export function PlayTable({
         title={isLaatsteSlag && onBekijkResultaat ? t('speeltafel.klikLakenOfKnopResultaat') : undefined}
         className={`mybridge-laken-fluid relative ${
           isMobielOfTablet
-            ? 'p-2 sm:p-2.5 flex-1 min-h-0 h-full flex flex-col'
-            : 'p-4 sm:p-5 min-h-[540px]'
-        } rounded-2xl bg-[#246637] border-4 border-[#184524] shadow-2xl overflow-hidden ${
+            ? 'p-1.5 sm:p-2.5 flex-1 min-h-0 h-full flex flex-col border-2 sm:border-4'
+            : 'p-4 sm:p-5 min-h-[540px] border-4'
+        } rounded-2xl bg-[#246637] border-[#184524] shadow-2xl overflow-hidden ${
           isLaatsteSlag && onBekijkResultaat ? 'cursor-pointer ring-2 ring-amber-400/70' : ''
         }`}
       >
         <div className="absolute inset-0 bg-radial from-[#318549]/70 via-[#246637]/80 to-[#184524]/90 pointer-events-none" />
 
-        {/* Bovenste HUD-strook in normale flow: Spelbadge + Uniforme Slagentelling (altijd zichtbaar op alle 5 viewports) */}
+        {/* Bovenste HUD-strook in normale flow: Gecombineerde Spel-/Contractbadge + Uniforme Slagentelling (alle 5 viewports) */}
         <div
           className={`relative z-20 flex items-center justify-between gap-2 w-full min-w-0 shrink-0 ${
             isCompactLandscapeMode ? 'mb-0.5' : isMobielOfTablet ? 'mb-1' : 'mb-2'
@@ -1594,6 +1547,7 @@ export function PlayTable({
           <SpelKwetsbaarheidBadge
             boardNumber={boardNumber}
             vulnerability={vulnerability}
+            contractKort={effectiefContractKort}
             onResetSpelNummer={onResetSpelNummer}
             mensPositie={effectieveMensPositie}
             spelerLijnBadge={spelerLijnBadge}
@@ -1629,8 +1583,7 @@ export function PlayTable({
               <SeatLabel
                 speler={boven}
                 displayTekst={getSeatDisplayLabel(boven)}
-                isAanDeBeurt={aanDeBeurt === boven && !slagResultaat}
-                isSlagWinnaar={slagResultaat?.winnaar === boven}
+                isAanDeBeurt={aanDeBeurt === boven && !slagResultaat && !isLaatsteSlag && !alleHandenOpen}
                 compactLandscape={isCompactLandscapeMode}
               />
             </div>
@@ -1776,8 +1729,7 @@ export function PlayTable({
               <SeatLabel
                 speler={links}
                 displayTekst={getSeatDisplayLabel(links)}
-                isAanDeBeurt={aanDeBeurt === links && !slagResultaat}
-                isSlagWinnaar={slagResultaat?.winnaar === links}
+                isAanDeBeurt={aanDeBeurt === links && !slagResultaat && !isLaatsteSlag && !alleHandenOpen}
                 compactLandscape={isCompactLandscapeMode}
               />
               {gefilterdeAlleHanden?.[links] && (
@@ -2043,8 +1995,7 @@ export function PlayTable({
               <SeatLabel
                 speler={rechts}
                 displayTekst={getSeatDisplayLabel(rechts)}
-                isAanDeBeurt={aanDeBeurt === rechts && !slagResultaat}
-                isSlagWinnaar={slagResultaat?.winnaar === rechts}
+                isAanDeBeurt={aanDeBeurt === rechts && !slagResultaat && !isLaatsteSlag && !alleHandenOpen}
                 compactLandscape={isCompactLandscapeMode}
               />
               {gefilterdeAlleHanden?.[rechts] && (
@@ -2121,8 +2072,7 @@ export function PlayTable({
               <SeatLabel
                 speler={onder}
                 displayTekst={getSeatDisplayLabel(onder)}
-                isAanDeBeurt={aanDeBeurt === onder && !slagResultaat}
-                isSlagWinnaar={slagResultaat?.winnaar === onder}
+                isAanDeBeurt={aanDeBeurt === onder && !slagResultaat && !isLaatsteSlag && !alleHandenOpen}
                 compactLandscape={isCompactLandscapeMode}
               />
             </div>

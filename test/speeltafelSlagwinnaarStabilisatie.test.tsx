@@ -84,11 +84,13 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
         </I18nProvider>
       );
 
-      // Boven (Noord) is rustig gemarkeerd als slagwinnaar met data-winnaar-seat="true" en gouden label
+      // Boven (Noord) is gemarkeerd als slagwinnaar met data-winnaar-seat="true" en gouden ring op de winnende kaart in het midden (Sessie 263: windlabel licht alleen goud op bij actieve beurt)
       const bovenSeatBlok = html.split('data-seat-positie="boven"')[1].split('data-seat-positie="links"')[0];
       expect(bovenSeatBlok).toContain('data-winnaar-seat="true"');
-      expect(bovenSeatBlok).toContain('text-amber-300');
       expect(bovenSeatBlok).toContain(verwachtDummyLabel);
+      const windroosBlok = html.split('data-testid="windroos-slag"')[1].split('data-seat-positie="rechts"')[0];
+      expect(windroosBlok).toContain('data-windrichting="Noord" data-slag-winnaar="true"');
+      expect(windroosBlok).toContain('ring-amber-400/75');
 
       // Links (West), Rechts (Oost) en Onder (Zuid) mogen NIET als winnaar gemarkeerd zijn
       const linksSeatBlok = html.split('data-seat-positie="links"')[1].split('data-testid="centrale-slag-box"')[0];
@@ -135,7 +137,9 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
 
     const onderSeatBlok = html.split('data-seat-positie="onder"')[1];
     expect(onderSeatBlok).toContain('data-winnaar-seat="true"');
-    expect(onderSeatBlok).toContain('text-amber-300');
+    const windroosBlok = html.split('data-testid="windroos-slag"')[1].split('data-seat-positie="rechts"')[0];
+    expect(windroosBlok).toContain('data-windrichting="Zuid" data-slag-winnaar="true"');
+    expect(windroosBlok).toContain('ring-amber-400/75');
 
     const bovenSeatBlok = html.split('data-seat-positie="boven"')[1].split('data-seat-positie="links"')[0];
     expect(bovenSeatBlok).not.toContain('data-winnaar-seat="true"');
@@ -186,9 +190,9 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
     const slagBoxLeeg = htmlLeeg.split('data-testid="centrale-slag-box"')[1].split('data-seat-positie="rechts"')[0];
     const slagBoxVoltooid = htmlVoltooid.split('data-testid="centrale-slag-box"')[1].split('data-seat-positie="rechts"')[0];
 
-    expect(slagBoxLeeg).toContain('width:268px');
+    expect(slagBoxLeeg).toContain('width:286px');
     expect(slagBoxLeeg).toContain('shrink-0');
-    expect(slagBoxVoltooid).toContain('width:268px');
+    expect(slagBoxVoltooid).toContain('width:286px');
     expect(slagBoxVoltooid).toContain('shrink-0');
 
     // Beide hebben de gereserveerde vaste hoogte h-7

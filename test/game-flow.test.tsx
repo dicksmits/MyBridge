@@ -81,8 +81,8 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
     // PlayTable is verschenen na bevestiging met compacte midden-slagarena en geïntegreerde topbar
     expect(html).toContain('data-testid="centrale-slag-box"');
     expect(html).toContain('data-testid="windroos-slag"');
-    expect(html).toContain('data-testid="topbar-contract-badge"');
-    expect(html).toContain('1♠ (N)');
+    expect(html).toContain('data-testid="speeltafel-contract-kort"');
+    expect(html).toContain('1♠ N');
 
     // Leider is Noord -> linker tegenstander van Noord is Oost (Law 44A: opening lead)
     const oostDot1 = html.match(/<span[^>]*data-testid="seat-beurt-indicator-oost"[^>]*>/)?.[0] ?? '';
@@ -111,7 +111,7 @@ describe('Sessie 32 — Automatische Overgang van Biedbox naar Speeltafel', () =
       />
     );
 
-    expect(html).toContain('2♥ (N)');
+    expect(html).toContain('2♥ N');
     expect(html).toContain('data-testid="windroos-slag"');
     // Oost leidt uit tegen contract van Noord
     const oostDot2 = html.match(/<span[^>]*data-testid="seat-beurt-indicator-oost"[^>]*>/)?.[0] ?? '';

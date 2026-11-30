@@ -334,7 +334,7 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
         .split('data-testid="windroos-slag"')[1]
         .split('data-testid="centrale-slag-melding"')[0];
       expect(windroosBlok).not.toContain('p-0.5');
-      expect(windroosBlok).toContain('width:84px;height:120px');
+      expect(windroosBlok).toContain('width:90px;height:128px');
       expect(gewonnenSlagHtml).toContain('tabular-nums');
     });
 

@@ -280,5 +280,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 260 | Strak Startscherm, Schone Bovenbalk & Alphatester-feedback (Alpha 0.260) | ui | 7 | – |
 | 261 | Herontwerp & Polish Speeltafel — Desktop, Tablet & Mobile (Alpha 0.261) | ui | 13 | – |
 | 262 | Hotfix — Verwijder wit achtergrondschild en dubbel kader rond kaarten (Alpha 0.262) | ui | 5 | – |
+| 263 | Speeltafel afronden — Rustige balken, Speler-profiel, Verhoudingen & Mobiel (Alpha 0.263) | ui | 9 | – |
 <!-- END GENERATED SESSIONS -->
 

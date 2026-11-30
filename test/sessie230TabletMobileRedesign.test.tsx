@@ -186,10 +186,11 @@ describe('Sessie 230 — Tablet (iPad) & Smartphone UI Redesign (NL / EN / FR)',
         expect(html).toContain('data-testid="speeltafel-terug-btn"');
         expect(html).toContain(ctx[taal]);
 
-        // Claim-knop is altijd direct zichtbaar in de compacte topbar op iPad/tablet & mobiel
+        // Claim-knop is altijd direct zichtbaar in de compacte topbar; contract+leider staat eenmalig in het tafelblok linksboven op het laken
         const topbarBlok = html.split('data-testid="speeltafel-compact-topbar"')[1]?.split('data-testid="speeltafel-laken"')[0] ?? '';
         expect(topbarBlok).toContain('data-testid="claim-btn"');
-        expect(topbarBlok).toContain('data-testid="topbar-contract-badge"');
+        expect(topbarBlok).not.toContain('data-testid="topbar-contract-badge"');
+        expect(html).toContain('data-testid="speeltafel-contract-kort"');
       }
     }
   });

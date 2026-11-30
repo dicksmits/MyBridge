@@ -282,8 +282,9 @@ describe('Sessie 237 — Speeltafel: Claim-knop, Enkele Slagenteller zonder Over
           </I18nProvider>
         );
 
-        // Eén contract-badge (in topbar), niet dubbel op het laken
-        expect(html.match(/data-testid="topbar-contract-badge"/g) ?? []).toHaveLength(1);
+        // Eén contract-indicator (gecombineerd linksboven op het laken), niet dubbel in de topbar
+        expect(html.match(/data-testid="speeltafel-contract-kort"/g) ?? []).toHaveLength(1);
+        expect(html).not.toContain('data-testid="topbar-contract-badge"');
         expect(html).not.toContain('data-testid="laken-hoek-contract-badge"');
 
         // Eén slagenteller (in normale flow bovenaan het laken, niet absolute bottom-2)

@@ -81,7 +81,7 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
         />
       );
       expect(nlHtml).toContain('data-testid="speeltafel-spel-kwetsbaarheid"');
-      expect(nlHtml).toContain('Spel 7');
+      expect(nlHtml).toContain('#7');
       expect(nlHtml).toContain('OW kwetsbaar');
       expect(nlHtml).toContain('bg-red-600');
 
@@ -97,7 +97,7 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
           vulnerability="All"
         />
       );
-      expect(enHtml).toContain('Board 12');
+      expect(enHtml).toContain('#12');
       expect(enHtml).toContain('All Vul');
 
       // FR: Donne 3 · Personne vulnérable (None -> groen/neutraal)
@@ -112,7 +112,7 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
           vulnerability="None"
         />
       );
-      expect(frHtml).toContain('Donne 3');
+      expect(frHtml).toContain('#3');
       expect(frHtml).toContain('Personne vulnérable');
     });
 

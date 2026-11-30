@@ -247,10 +247,10 @@ describe('Sessie 44 — Koppeling van de Speelfase en Hand-weergave aan de UI', 
         />
       );
 
-      // Contract 1♠ door Noord is voltooid -> weergave moet in de speelfase staan met compact contract-pil en windroos
+      // Contract 1♠ door Noord is voltooid -> weergave moet in de speelfase staan met gecombineerd tafelblok en windroos
       expect(html).toContain('data-testid="windroos-slag"');
-      expect(html).toContain('1♠ (N)');
-      expect(html).toContain('data-testid="topbar-contract-badge"');
+      expect(html).toContain('1♠ N');
+      expect(html).toContain('data-testid="speeltafel-contract-kort"');
       expect(html).toContain('data-testid="topbar-systeemkaart-btn"');
     });
   });

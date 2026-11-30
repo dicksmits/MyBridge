@@ -77,23 +77,17 @@ describe('Sessie 227 — Mobiele & Tablet Speeltafel UI: 100dvh, Enkele Kaartwaa
       {
         taal: 'nl' as const,
         slagenTekst: 'NZ: 7 | OW: 4',
-        contractTekst: '3SA (N)',
-        laatsteSlagTekst: 'Laatste slag',
-        biedverloopTekst: 'Biedverloop',
+        contractTekst: '3SA N',
       },
       {
         taal: 'en' as const,
         slagenTekst: 'NS: 7 | EW: 4',
-        contractTekst: '3NT (N)',
-        laatsteSlagTekst: 'Last trick',
-        biedverloopTekst: 'Auction',
+        contractTekst: '3NT N',
       },
       {
         taal: 'fr' as const,
         slagenTekst: 'NS: 7 | EO: 4',
-        contractTekst: '3SA (N)',
-        laatsteSlagTekst: 'Dernière levée',
-        biedverloopTekst: 'Enchères',
+        contractTekst: '3SA N',
       },
     ];
 
@@ -113,23 +107,24 @@ describe('Sessie 227 — Mobiele & Tablet Speeltafel UI: 100dvh, Enkele Kaartwaa
         </I18nProvider>
       );
 
-      // Slanke topbalk (~42px) met terugknop, Hint/Undo, Laatste slag, Biedverloop en tandwiel-menu
+      // Slanke topbalk (~42px) met terugknop, Claim, Systeemkaart en tandwiel-menu (geen Laatste slag / Biedverloop / dubbele contractpil sinds Sessie 263)
       expect(html).toContain('data-testid="speeltafel-compact-topbar"');
       expect(html).toContain('data-testid="speeltafel-terug-btn"');
-      expect(html).toContain('data-testid="topbar-biedverloop-btn"');
+      expect(html).toContain('data-testid="topbar-systeemkaart-btn"');
       expect(html).toContain('data-testid="speeltafel-tandwiel-btn"');
       expect(html).toContain('data-testid="speeltafel-tandwiel-menu"');
+      expect(html).not.toContain('data-testid="topbar-biedverloop-btn"');
+      expect(html).not.toContain('data-testid="toggle-laatste-slag-btn"');
 
-      // Enkele Contract & Leider badge in de topbar (geen dubbele laken-hoek-contract-badge)
-      expect(html).toContain('data-testid="topbar-contract-badge"');
+      // Eén gecombineerd spel-, kwetsbaarheids- en contractblok linksboven op het laken
+      expect(html).not.toContain('data-testid="topbar-contract-badge"');
+      expect(html).toContain('data-testid="speeltafel-contract-kort"');
       expect(html).not.toContain('data-testid="laken-hoek-contract-badge"');
       expect(html).toContain(item.contractTekst);
 
-      // Enkele Slagenteller op het laken (Wij: X / Zij: Y · We: X / They: Y · Nous: X / Eux: Y)
+      // Enkele Slagenteller op het laken
       expect(html).toContain('data-testid="laken-hoek-slagen-badge"');
       expect(html).toContain(item.slagenTekst);
-      expect(html).toContain(item.laatsteSlagTekst);
-      expect(html).toContain(item.biedverloopTekst);
     }
   });
 

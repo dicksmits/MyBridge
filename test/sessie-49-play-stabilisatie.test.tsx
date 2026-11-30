@@ -67,8 +67,8 @@ describe('Sessie 49 — Slag-delay OW, Vaste Spelende Handen N&Z, en Zuivere Sla
 
       // Noord moet dezelfde brede spelende hand styling (max-w-5xl) hebben als Zuid
       expect(html).toContain('max-w-5xl mx-auto w-full');
-      // Noord-hand kaarten hebben sinds Sessie 261 ruim formaat (84x120), gelijk aan Zuid
-      expect(html).toContain('width:84px;height:120px');
+      // Noord-hand kaarten hebben sinds Sessie 263 royaal formaat (90x128), gelijk aan Zuid
+      expect(html).toContain('width:90px;height:128px');
     });
 
     it('behoudt size="md" voor Noord zelfs wanneer Noord NIET aan de beurt is (geen verspringing of verandering van beeld)', () => {

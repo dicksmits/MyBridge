@@ -1197,6 +1197,24 @@ Status: actief
 Bron: sessie 262
 Besluit: Conform Grondregel B6 zijn verouderde asserties (`bg-white`, `border-transparent`, `ring-emerald-500` en exacte versie `261`) in `test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx` en `test/sessie261SpeeltafelHerontwerp.test.tsx` bewust bijgewerkt naar de Sessie 262-standaard (`>= 261`).
 Reden: die asserties legden het foutieve `bg-white`, het dubbele kader of een hardgecodeerd oud sessienummer vast.
+
+### UI-S263-1
+Status: actief
+Bron: sessie 263
+Besluit: Spelnummer, kwetsbaarheid en contract+leider worden uniform over alle 5 viewports samengevoegd in één compact blok linksboven op het laken (`#4 · Allen kwetsbaar · 2♠ Z`), zodat de donkere knopbalk rustig blijft met alleen `Terug` en kernacties.
+Reden: elimineert herhaling en voorkomt drukte op smalle schermen.
+
+### UI-S263-2
+Status: actief
+Bron: sessie 263
+Besluit: `Laatste slag`, `Biedverloop` en alle `DEV Trace`-elementen zijn voor het Speler-profiel uit de actieve speelweergave verwijderd; `SeatLabel` kleurt alleen goud bij een daadwerkelijke beurt.
+Reden: strikte scheiding Speler- vs. Trainer/Developer-profiel en heldere beurt-aanduiding.
+
+### UI-S263-3
+Status: actief
+Bron: sessie 263
+Besluit: Conform Grondregel B6 zijn verouderde UI-asserties bewust bijgewerkt naar de Sessie 263-standaard in `test/game-flow.test.tsx`, `test/play-ui-koppeling.test.tsx`, `test/play-ui-windroos.test.tsx`, `test/sessie207SpeeltafelBiddingBox.test.tsx`, `test/sessie227MobileTabletSpeeltafel.test.tsx`, `test/sessie230TabletMobileRedesign.test.tsx`, `test/sessie237SpeeltafelFix.test.tsx`, `test/sessie261SpeeltafelHerontwerp.test.tsx` (gecombineerd tafelblok / opgeschoonde topbar), `test/opdracht171UiVerbeteringen.test.tsx`, `test/sessie-49-play-stabilisatie.test.tsx`, `test/sessie239UiEnNavigatie.test.tsx`, `test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx` (`90×128px` Desktop-kaarten) en `test/speeltafelSlagwinnaarStabilisatie.test.tsx` (winnende kaartring zonder gouden seat-tekst + `286px` windroos).
+Reden: die asserties legden het vorige ontwerp vast.
 <!-- END GENERATED DECISIONS -->
 
 
