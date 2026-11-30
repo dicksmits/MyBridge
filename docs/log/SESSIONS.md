@@ -279,5 +279,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 259 | UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm (Desktop, Tablet & Mobile) (Alpha 0.259) | ui | 10 | – |
 | 260 | Strak Startscherm, Schone Bovenbalk & Alphatester-feedback (Alpha 0.260) | ui | 7 | – |
 | 261 | Herontwerp & Polish Speeltafel — Desktop, Tablet & Mobile (Alpha 0.261) | ui | 13 | – |
+| 262 | Hotfix — Verwijder wit achtergrondschild en dubbel kader rond kaarten (Alpha 0.262) | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

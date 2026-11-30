@@ -81,15 +81,15 @@ export function Card({
   const isInteractief = !disabled && Boolean(onClick);
   const randClass = afbeeldingFout
     ? selected
-      ? 'bg-white border-amber-500 ring-2 ring-amber-400 shadow-xs -translate-y-1'
+      ? 'bg-white border border-amber-500 ring-2 ring-amber-400 shadow-xs -translate-y-1'
       : isInteractief
-        ? 'bg-white border-slate-300 shadow-xs hover:ring-2 hover:ring-emerald-500'
-        : 'bg-white border-slate-300 shadow-xs'
+        ? 'bg-white border border-slate-300 shadow-xs hover:ring-2 hover:ring-amber-400'
+        : 'bg-white border border-slate-300 shadow-xs'
     : selected
-      ? 'bg-white border-transparent ring-2 ring-amber-400 -translate-y-1'
+      ? 'bg-transparent border-0 p-0 ring-2 ring-amber-400 -translate-y-1'
       : isInteractief
-        ? 'bg-white border-transparent hover:ring-2 hover:ring-emerald-500'
-        : 'bg-white border-transparent';
+        ? 'bg-transparent border-0 p-0 hover:ring-2 hover:ring-amber-400'
+        : 'bg-transparent border-0 p-0';
 
   return (
     <button
@@ -102,7 +102,7 @@ export function Card({
           ? { width: `${customDimensions.widthPx}px`, height: `${customDimensions.heightPx}px` }
           : undefined
       }
-      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between border font-bold transition-all select-none shrink-0 overflow-hidden ${sizeClasses} ${colorClass} ${randClass} opacity-100 ${
+      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between font-bold transition-all select-none shrink-0 overflow-hidden ${sizeClasses} ${colorClass} ${randClass} opacity-100 ${
         dimmed ? 'brightness-[0.82] saturate-75' : ''
       } ${
         disabled

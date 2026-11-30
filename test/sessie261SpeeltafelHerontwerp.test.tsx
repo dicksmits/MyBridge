@@ -464,7 +464,7 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
   });
 
   describe('5. Documentatie & sessieversie', () => {
-    it('documenteert de Speeltafel-standaard in docs/ui-standaard.md en zet versie op Alpha 0.261', () => {
+    it('documenteert de Speeltafel-standaard in docs/ui-standaard.md en zet versie op minimaal Alpha 0.261', () => {
       const uiStandaard = fs.readFileSync(
         path.resolve(process.cwd(), 'docs/ui-standaard.md'),
         'utf-8'
@@ -472,8 +472,8 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
       expect(uiStandaard).toContain('Speeltafel');
       expect(uiStandaard).toContain('Systeemkaart');
       expect(uiStandaard).toContain('ring-2 ring-amber-400/75');
-      expect(APP_SESSION).toBe(261);
-      expect(APP_VERSION).toBe('Alpha 0.261');
+      expect(APP_SESSION).toBeGreaterThanOrEqual(261);
+      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
     });
   });
 
@@ -498,7 +498,7 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
       expect(html).not.toContain('data-testid="global-import-btn"');
     });
 
-    it('rendert alle speelkaarten 100% ondoorzichtig (bg-white opacity-100, nooit opacity-40), ook wanneer niet-speelbaar/dimmed', () => {
+    it('rendert alle speelkaarten 100% ondoorzichtig (bg-transparent border-0 p-0 opacity-100, nooit opacity-40 of bg-white), ook wanneer niet-speelbaar/dimmed', () => {
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <CardComponent
@@ -510,10 +510,12 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
       );
 
       const btnTag = html.match(/<button\b[^>]*>/)?.[0] ?? '';
-      expect(btnTag).toContain('bg-white');
+      expect(btnTag).toContain('bg-transparent');
+      expect(btnTag).toContain('border-0');
+      expect(btnTag).toContain('p-0');
       expect(btnTag).toContain('opacity-100');
       expect(btnTag).not.toContain('opacity-40');
-      expect(btnTag).not.toContain('bg-transparent');
+      expect(btnTag).not.toContain('bg-white');
     });
 
     it('geeft het middenvierkant exact dezelfde kaartgrootte als Noord/Zuid op alle 5 viewports en vergroot Desktop-kaarten (>= 80×114)', () => {

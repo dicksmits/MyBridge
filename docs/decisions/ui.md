@@ -1185,6 +1185,18 @@ Status: actief
 Bron: sessie 261
 Besluit: Conform Grondregel B6 zijn verouderde pre-Sessie-261 asserties bewust bijgewerkt in 14 testbestanden: `game-flow`, `play-ui-koppeling`, `play-ui-windroos`, `opdracht171UiVerbeteringen`, `sessie-49-play-stabilisatie`, `sessie-63-trick-delay-ow`, `sessie-101-ui-bugfixes`, `sessie227MobileTabletSpeeltafel`, `sessie239UiEnNavigatie`, `sessie250SpelerPerspectiefEnStandaardHoog`, `sessie258ZeroLayoutShiftEnKaartkader`, `sessie260StartschermEnFeedback`, `speeltafelSlagwinnaarStabilisatie` en `teamsImpTournament`.
 Reden: asserties toetsten oude fase-pil, `opacity-40`, oude kaartmaten, tekstbadges, permanente systeemkaart of exacte versie `260`.
+
+### UI-S262-1
+Status: actief
+Bron: sessie 262
+Besluit: Kaartknoppen rond SVG-assets gebruiken `bg-transparent border-0 p-0 opacity-100` met `ring-2 ring-amber-400` bij hover/selectie; de SVG zelf tekent het witte kaartvlak met afgeronde hoeken.
+Reden: voorkomt dat rechthoekige `bg-white` hoeken achter elkaar samensmelten tot een wit schild per kleurgroep en heft het dubbele buitenkader op.
+
+### UI-S262-2
+Status: actief
+Bron: sessie 262
+Besluit: Conform Grondregel B6 zijn verouderde asserties (`bg-white`, `border-transparent`, `ring-emerald-500` en exacte versie `261`) in `test/sessie258ZeroLayoutShiftEnKaartkader.test.tsx` en `test/sessie261SpeeltafelHerontwerp.test.tsx` bewust bijgewerkt naar de Sessie 262-standaard (`>= 261`).
+Reden: die asserties legden het foutieve `bg-white`, het dubbele kader of een hardgecodeerd oud sessienummer vast.
 <!-- END GENERATED DECISIONS -->
 
 

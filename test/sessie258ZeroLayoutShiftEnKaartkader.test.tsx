@@ -124,7 +124,7 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
   });
 
   describe('2. Geen dubbel kaartkader in Card.tsx en HandView.tsx & geen binnenvak om Zuid-hand', () => {
-    it('rendert Card zonder border-slate-300 en gebruikt border-transparent met ring-2 voor selectie en hover', () => {
+    it('rendert Card zonder border-slate-300 of bg-white en gebruikt bg-transparent border-0 p-0 met ring-2 ring-amber-400 voor selectie en hover', () => {
       const standaardHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <Card
@@ -136,16 +136,17 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
       );
       const btnTag = standaardHtml.match(/<button\b[^>]*>/)?.[0] ?? '';
       const imgTag = standaardHtml.match(/<img\b[^>]*>/)?.[0] ?? '';
-      expect(btnTag).toContain('border');
-      expect(btnTag).toContain('border-transparent');
-      expect(btnTag).toContain('bg-white');
+      expect(btnTag).toContain('bg-transparent');
+      expect(btnTag).toContain('border-0');
+      expect(btnTag).toContain('p-0');
       expect(btnTag).toContain('opacity-100');
+      expect(btnTag).not.toContain('bg-white');
       expect(imgTag).toContain('bg-transparent');
       expect(imgTag).not.toContain('bg-white');
       expect(btnTag).not.toContain('shadow-xs');
       expect(btnTag).not.toContain('border-slate-300');
       expect(btnTag).toContain('hover:ring-2');
-      expect(btnTag).toContain('hover:ring-emerald-500');
+      expect(btnTag).toContain('hover:ring-amber-400');
 
       const geselecteerdHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -158,13 +159,16 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
         </I18nProvider>
       );
       const selectedBtn = geselecteerdHtml.match(/<button\b[^>]*>/)?.[0] ?? '';
-      expect(selectedBtn).toContain('border-transparent');
+      expect(selectedBtn).toContain('bg-transparent');
+      expect(selectedBtn).toContain('border-0');
+      expect(selectedBtn).toContain('p-0');
       expect(selectedBtn).toContain('ring-2');
       expect(selectedBtn).toContain('ring-amber-400');
+      expect(selectedBtn).not.toContain('bg-white');
       expect(selectedBtn).not.toContain('border-amber-500');
     });
 
-    it('rendert HandView-kaarten zonder border-slate-300 en gebruikt border-transparent met ring-2 bij selectie en hover', () => {
+    it('rendert HandView-kaarten zonder border-slate-300 of bg-white en gebruikt bg-transparent border-0 p-0 met ring-2 ring-amber-400 bij selectie en hover', () => {
       const hand = [k(Kleur.Schoppen, Rang.Aas), k(Kleur.Harten, Rang.Heer)];
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -181,18 +185,20 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
 
       const kaartAas = html.match(/<button[^>]*data-testid="kaart-knop-schoppen-A"[^>]*>/)?.[0] ?? '';
       const kaartHeer = html.match(/<button[^>]*data-testid="kaart-knop-harten-K"[^>]*>/)?.[0] ?? '';
-      expect(kaartAas).toContain('border-transparent');
       expect(kaartAas).toContain('bg-transparent');
+      expect(kaartAas).toContain('border-0');
+      expect(kaartAas).toContain('p-0');
       expect(kaartAas).toContain('ring-2');
       expect(kaartAas).toContain('ring-amber-400');
       expect(kaartAas).not.toContain('bg-white');
       expect(kaartAas).not.toContain('border-amber-500');
       expect(kaartAas).not.toContain('border-slate-300');
 
-      expect(kaartHeer).toContain('border-transparent');
       expect(kaartHeer).toContain('bg-transparent');
+      expect(kaartHeer).toContain('border-0');
+      expect(kaartHeer).toContain('p-0');
       expect(kaartHeer).toContain('ring-2');
-      expect(kaartHeer).toContain('ring-emerald-500');
+      expect(kaartHeer).toContain('ring-amber-400');
       expect(kaartHeer).not.toContain('bg-white');
       expect(kaartHeer).not.toContain('border-emerald-500');
       expect(kaartHeer).not.toContain('border-slate-300');

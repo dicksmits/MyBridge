@@ -193,15 +193,15 @@ export function HandView({
     const isInteractief = Boolean(onKaartKlik || onKaartHover);
     const randClass = isAfbeeldingFout
       ? isSelected
-        ? 'bg-white border-amber-500 ring-2 ring-amber-400 -translate-y-0.5 shadow-md z-20'
+        ? 'bg-white border border-amber-500 ring-2 ring-amber-400 -translate-y-0.5 z-20'
         : isHovered
-          ? 'bg-white border-emerald-500 ring-2 ring-emerald-500 -translate-y-0.5 shadow-sm z-20'
-          : 'bg-white border-slate-300 shadow-2xs'
+          ? 'bg-white border border-amber-400 ring-2 ring-amber-400 -translate-y-0.5 z-20'
+          : 'bg-white border border-slate-300 shadow-2xs'
       : isSelected
-        ? 'bg-transparent border-transparent ring-2 ring-amber-400 -translate-y-0.5 shadow-md z-20'
+        ? 'bg-transparent border-0 p-0 ring-2 ring-amber-400 -translate-y-0.5 z-20'
         : isHovered
-          ? 'bg-transparent border-transparent ring-2 ring-emerald-500 -translate-y-0.5 shadow-sm z-20'
-          : 'bg-transparent border-transparent';
+          ? 'bg-transparent border-0 p-0 ring-2 ring-amber-400 -translate-y-0.5 z-20'
+          : 'bg-transparent border-0 p-0';
 
     return (
       <button
@@ -212,13 +212,13 @@ export function HandView({
         onMouseLeave={() => onKaartHover?.(null)}
         disabled={!onKaartKlik && !onKaartHover}
         data-testid={`kaart-knop-${k.kleur}-${k.rang}`}
-        className={`relative ${kaartMaatClass} shrink-0 rounded-md border select-none transition-transform hover:z-30 ${
+        className={`relative ${kaartMaatClass} shrink-0 rounded-md select-none transition-transform hover:z-30 opacity-100 ${
           isAfbeeldingFout ? 'overflow-hidden' : 'overflow-visible'
         } ${randClass} ${
-          isNietLegaal ? 'opacity-45' : ''
+          isNietLegaal ? 'brightness-[0.82] saturate-75' : ''
         } ${
           isInteractief
-            ? 'cursor-pointer hover:-translate-y-0.5 hover:ring-2 hover:ring-emerald-500'
+            ? 'cursor-pointer hover:-translate-y-0.5 hover:ring-2 hover:ring-amber-400'
             : 'cursor-default'
         }`}
         title={knopTitel}
@@ -239,7 +239,7 @@ export function HandView({
           src={assetPath}
           alt=""
           aria-hidden="true"
-          className="w-full h-full object-fill bg-transparent pointer-events-none block relative z-10"
+          className="w-full h-full object-fill bg-transparent pointer-events-none block relative z-10 rounded-[inherit]"
           onError={(e) => {
             e.currentTarget.style.display = 'none';
             setMislukteAssets((prev) => (prev[assetPath] ? prev : { ...prev, [assetPath]: true }));
@@ -394,7 +394,7 @@ export function HandView({
                 <div
                   key={kleur}
                   data-suit-group={kleur}
-                  className={`flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 rounded ${buitenRijMinHoogteClass} overflow-hidden`}
+                  className={`flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 ${buitenRijMinHoogteClass} overflow-hidden`}
                 >
                   <span
                     className={`w-4 shrink-0 text-center font-bold text-sm leading-none select-none ${suitColorClass}`}
