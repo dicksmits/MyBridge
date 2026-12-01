@@ -230,7 +230,23 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
       const paarA1 = overzicht.paren.find((p) => p.lijn === 'A' && p.paarLabel === '1');
       expect(paarA1).toBeDefined();
 
-      // Controleer dat de UI lijnkiezer, paarkiezer en exact de borden van Paar 1 (Lijn A) rendert
+      // Zonder gekozen paar toont de UI lijnkiezer en compacte paarkiezer
+      const openKiezerHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <TournamentView
+            tournament={multiLijnTour}
+            initialSubTab="clubavond"
+            selectedClubavondLijn="A"
+            selectedClubavondPaarId={null}
+          />
+        </I18nProvider>
+      );
+
+      expect(openKiezerHtml).toContain('data-testid="clubavond-lijn-kiezer"');
+      expect(openKiezerHtml).toContain('data-testid="clubavond-paar-kiezer"');
+      expect(openKiezerHtml).toContain('data-testid="clubavond-paar-optie-A-1"');
+
+      // Met gekozen paar klapt het overzicht in (Sessie 274) en toont exact de borden van Paar 1 (Lijn A)
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <TournamentView
@@ -242,9 +258,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         </I18nProvider>
       );
 
-      expect(html).toContain('data-testid="clubavond-lijn-kiezer"');
-      expect(html).toContain('data-testid="clubavond-paar-kiezer"');
-      expect(html).toContain('data-testid="clubavond-paar-optie-A-1"');
+      expect(html).toContain('data-testid="clubavond-actief-paar-balk"');
       expect(html).toContain('Jansen - De Vries');
       expect(html).toContain('data-testid="clubavond-speel-bord-1"');
       expect(html).toContain('data-testid="clubavond-speel-bord-2"');

@@ -15,6 +15,9 @@ import {
   type ComposedSidebarMeta,
 } from './components/AnalyseSidebar';
 import type { TrickPlaySelection } from './components/AnalyseTrickTable';
+import { ClubavondVergelijkingKaart } from './components/ClubavondVergelijkingKaart';
+import { calculateScore } from '../engine/scoring';
+import type { ClubavondEigenResultaatInvoer } from '../engine/tournament/clubavondReplay';
 import { Card as CardComponent } from './Card';
 import type { Bid } from '../types/bidding';
 import { useDevBiddingTraceEnabled } from '../utils/devMode';
@@ -2810,7 +2813,101 @@ export function BoardTable({
         </div>
 
         {/* RECHTERKOLOM (380-430px op Desktop xl+ / direct onder replay op Tablet & Mobile): Rolbewuste Analyse-Sidebar */}
-        <div className="w-full xl:sticky xl:top-20">
+        <div className="w-full xl:sticky xl:top-20 space-y-3">
+          {activeGame?.clubavondReferentie && (() => {
+            let eigenResultaat: ClubavondEigenResultaatInvoer | null = null;
+            const declarerCode: 'N' | 'E' | 'S' | 'W' | undefined =
+              activeGame.leider === 'Noord'
+                ? 'N'
+                : activeGame.leider === 'Oost'
+                  ? 'E'
+                  : activeGame.leider === 'Zuid'
+                    ? 'S'
+                    : activeGame.leider === 'West'
+                      ? 'W'
+                      : activeGame.contract?.declarer
+                        ? (activeGame.contract.declarer[0].toUpperCase() as
+                            | 'N'
+                            | 'E'
+                            | 'S'
+                            | 'W')
+                        : undefined;
+
+            const isDeclarerEw = declarerCode === 'E' || declarerCode === 'W';
+
+            if (activeGame.isRondgepast) {
+              eigenResultaat = {
+                contract: 'PASS',
+                scoreNs: 0,
+              };
+            } else if (
+              customPlayedCards !== null &&
+              replayState.voltooideSlagen.length === 13 &&
+              activeGame.contract
+            ) {
+              const leiderSlagen = replayState.voltooideSlagen.filter((s) => {
+                const winIsEw = s.winnaar === 'Oost' || s.winnaar === 'West';
+                return isDeclarerEw ? winIsEw : !winIsEw;
+              }).length;
+              try {
+                const scoreObj = calculateScore(
+                  activeGame.contract,
+                  leiderSlagen,
+                  activeGame.vulnerability
+                );
+                eigenResultaat = {
+                  contract: activeGame.contractString,
+                  declarer: declarerCode,
+                  tricksMade: leiderSlagen,
+                  scoreNs: scoreObj.nsScore,
+                };
+              } catch {
+                eigenResultaat = null;
+              }
+            } else if (activeGame.contract && activeGame.tricksMade !== undefined) {
+              try {
+                const scoreObj = calculateScore(
+                  activeGame.contract,
+                  activeGame.tricksMade,
+                  activeGame.vulnerability
+                );
+                eigenResultaat = {
+                  contract: activeGame.contractString,
+                  declarer: declarerCode,
+                  tricksMade: activeGame.tricksMade,
+                  scoreNs: scoreObj.nsScore,
+                };
+              } catch {
+                eigenResultaat = {
+                  contract: activeGame.contractString,
+                  declarer: declarerCode,
+                  tricksMade: activeGame.tricksMade,
+                  scoreNs: isDeclarerEw ? -activeGame.score : activeGame.score,
+                };
+              }
+            } else if (
+              activeGame.tricksMade !== undefined ||
+              (activeGame.contractString &&
+                activeGame.contractString.trim() !== '' &&
+                activeGame.contractString.trim() !== '-')
+            ) {
+              eigenResultaat = {
+                contract: activeGame.contractString,
+                declarer: declarerCode,
+                tricksMade: activeGame.tricksMade,
+                scoreNs: isDeclarerEw ? -activeGame.score : activeGame.score,
+              };
+            }
+
+            return (
+              <ClubavondVergelijkingKaart
+                referentie={activeGame.clubavondReferentie}
+                eigenResultaat={eigenResultaat}
+                testId="analysetafel-clubavond-vergelijking"
+              />
+            );
+          })()}
+
           <AnalyseSidebar
             game={
               customPlayedCards !== null && activeGame

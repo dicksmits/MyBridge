@@ -139,5 +139,11 @@ Status: actief
 Bron: sessie 273
 Besluit: `Clubavond Naspelen` gebruikt een pure engine (`clubavondReplay.ts`) die `[ScoreTable]` en `[Section]` zonder mutatie omzet in paar-/lijnkeuzes met automatische `NZ (Zuid)` / `OW (West)` oriëntatie.
 Reden: voldoet aan B10 en ondersteunt zowel NBB/club-PBN's als losse bestanden.
+
+### TRN-S274-1
+Status: actief
+Bron: sessie 274
+Besluit: De PBN-frequentietabel (`bouwClubavondFrequentiestaat`) filtert `[ScoreTable]`-rijen eerst op de gekozen lijn (`Section`/`Lijn`) voordat matchpoint-percentages en rangnummer worden berekend.
+Reden: bij meerlijns clubavonden hoort een paar met de eigen lijn vergeleken te worden.
 <!-- END GENERATED DECISIONS -->
 

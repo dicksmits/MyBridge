@@ -59,4 +59,5 @@ export interface CompletedGame {
   systeemNaamOW?: string;
   impResultaat?: number;
   toernooiNaam?: string;
+  clubavondReferentie?: import('../engine/tournament/clubavondReplay').ClubavondSpelReferentie;
 }

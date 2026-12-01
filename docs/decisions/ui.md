@@ -1377,6 +1377,18 @@ Status: actief
 Bron: sessie 273
 Besluit: `Competitie Simulator` is verborgen voor Speler/Trainer maar bereikbaar voor Developer (`subtab-simulator-dev-btn`) en via `/#toernooi/simulator`.
 Reden: houdt het toernooioverzicht gefocust op echte spelersfuncties.
+
+### UI-S274-1
+Status: actief
+Bron: sessie 274
+Besluit: Het paaroverzicht klapt automatisch in zodra een paar gekozen is en blijft altijd heropenbaar via `Wijzig paar`.
+Reden: brengt de spellenlijst direct in beeld zonder scrollen en zonder layout-shift.
+
+### UI-S274-2
+Status: actief
+Bron: sessie 274
+Besluit: Op de spellenlijst worden clubavondcontract en -vergelijking pas na het spelen getoond (en frequentietabel alleen op verzoek via de knop).
+Reden: voorkomt spoilers vóórdat de gebruiker het spel zelf heeft gespeeld.
 <!-- END GENERATED DECISIONS -->
 
 

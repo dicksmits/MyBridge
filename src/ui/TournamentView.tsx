@@ -167,6 +167,10 @@ export interface TournamentViewProps {
     board: HistoricalBoard,
     context: ClubavondSpeelContext
   ) => void;
+  onReplayClubavondBordInAnalysetafel?: (
+    board: HistoricalBoard,
+    context: ClubavondSpeelContext
+  ) => void;
   importedLoopschema?: LoopschemaData | null;
   initialSelectedPaar?: number;
   onImportLoopschema?: (schema: LoopschemaData) => void;
@@ -195,6 +199,7 @@ export function TournamentView({
   selectedClubavondPaarId: selectedClubavondPaarIdProp,
   onSelectedClubavondPaarIdChange,
   onSpeelClubavondBordAanTafel,
+  onReplayClubavondBordInAnalysetafel,
   importedLoopschema = null,
   initialSelectedPaar = 1,
   onImportLoopschema,
@@ -816,6 +821,7 @@ export function TournamentView({
             }
           }}
           onReplayBoardInAnalysetafel={onReplayBoardInAnalysetafel}
+          onReplayClubavondBordInAnalysetafel={onReplayClubavondBordInAnalysetafel}
         />
       ) : activeSubTab === 'clubcompetitie' ? (
         <ClubCompetitieView

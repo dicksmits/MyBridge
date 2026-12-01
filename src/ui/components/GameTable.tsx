@@ -29,6 +29,11 @@ import { BiddingHistory } from './BiddingHistory';
 import { PlayTable } from './PlayTable';
 import { groepeerKaartenPerKleur } from '../HandView';
 import { ScoreScreen, ResultaatSlagenOverzicht } from './ScoreScreen';
+import { ClubavondVergelijkingKaart } from './ClubavondVergelijkingKaart';
+import {
+  maakClubavondReferentie,
+  type ClubavondSpeelContext,
+} from '../../engine/tournament/clubavondReplay';
 import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
@@ -183,6 +188,7 @@ export interface GameTableProps {
     width: number;
     height: number;
   };
+  clubavondContext?: ClubavondSpeelContext | null;
 }
 
 export const AUTO_SINGLETON_DELAY_MS = 400;
@@ -506,6 +512,7 @@ export function GameTable({
   initialBiedingBevestigd = false,
   onBoardNumberChange,
   viewportOverride,
+  clubavondContext = null,
 }: GameTableProps): ReactElement {
   const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
   const initieelBord =
@@ -2294,6 +2301,9 @@ export function GameTable({
         systeemNaamOW: sysOW.naam,
         ...(impResultaat !== undefined ? { impResultaat } : {}),
         ...(toernooiNaam ? { toernooiNaam } : {}),
+        ...(clubavondContext
+          ? { clubavondReferentie: maakClubavondReferentie(clubavondContext) }
+          : {}),
       };
       addCompletedGame(completedGame);
       saveHandHistoryRecord(
@@ -2328,6 +2338,7 @@ export function GameTable({
     isToernooiModus,
     systeemIdNZ,
     systeemIdOW,
+    clubavondContext,
   ]);
 
   if (dealFout) {
@@ -3468,6 +3479,37 @@ export function GameTable({
                                 : undefined
                             }
                           />
+                          {clubavondContext && (() => {
+                            let scoreNsEigen = 0;
+                            try {
+                              scoreNsEigen = calculateScore(
+                                effectiefFinalContract,
+                                slagenVoorLeider,
+                                vulnerability
+                              ).nsScore;
+                            } catch {
+                              scoreNsEigen = 0;
+                            }
+                            const declLetter = effectiefFinalContract.declarer
+                              ? (effectiefFinalContract.declarer[0].toUpperCase() as
+                                  | 'N'
+                                  | 'S'
+                                  | 'E'
+                                  | 'W')
+                              : undefined;
+                            return (
+                              <ClubavondVergelijkingKaart
+                                referentie={maakClubavondReferentie(clubavondContext)}
+                                eigenResultaat={{
+                                  contract: veilingStatus.contractString,
+                                  declarer: declLetter,
+                                  tricksMade: slagenVoorLeider,
+                                  scoreNs: scoreNsEigen,
+                                }}
+                                testId="speeltafel-clubavond-vergelijking-mobiel"
+                              />
+                            );
+                          })()}
                           {isSpelerProfiel ? (
                             <ResultaatSlagenOverzicht
                               slagen={resultaatSlagen}
@@ -3493,7 +3535,7 @@ export function GameTable({
                 })()
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-4">
                     <ScoreScreen
                       contract={effectiefFinalContract}
                       tricksMade={slagenVoorLeider}
@@ -3511,6 +3553,37 @@ export function GameTable({
                           : undefined
                       }
                     />
+                    {clubavondContext && (() => {
+                      let scoreNsEigen = 0;
+                      try {
+                        scoreNsEigen = calculateScore(
+                          effectiefFinalContract,
+                          slagenVoorLeider,
+                          vulnerability
+                        ).nsScore;
+                      } catch {
+                        scoreNsEigen = 0;
+                      }
+                      const declLetter = effectiefFinalContract.declarer
+                        ? (effectiefFinalContract.declarer[0].toUpperCase() as
+                            | 'N'
+                            | 'S'
+                            | 'E'
+                            | 'W')
+                        : undefined;
+                      return (
+                        <ClubavondVergelijkingKaart
+                          referentie={maakClubavondReferentie(clubavondContext)}
+                          eigenResultaat={{
+                            contract: veilingStatus.contractString,
+                            declarer: declLetter,
+                            tricksMade: slagenVoorLeider,
+                            scoreNs: scoreNsEigen,
+                          }}
+                          testId="speeltafel-clubavond-vergelijking"
+                        />
+                      );
+                    })()}
                   </div>
                   <div className="w-full">
                     {isSpelerProfiel ? (

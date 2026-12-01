@@ -333,5 +333,11 @@ Status: actief
 Bron: sessie 273
 Besluit: Conform B6 zijn twee verouderde UI-tests bijgewerkt: `test/pbn-import-hub.test.tsx` (test `Header` Zone 3 op `biedsystemen` i.p.v. `toernooien`) en `test/sessie211ToernooiDashboardRrs.test.tsx` (controleert 3 standaardmodi + `Competitie Simulator` via `isDeveloper={true}`).
 Reden: Sessie 273 verbergt `Importeer Spel` in de toernooi-header en `Competitie Simulator` voor Speler/Trainer.
+
+### PRC-S274-1
+Status: actief
+Bron: sessie 274
+Besluit: Conform B6 is test 2.4 in `test/sessie273ToernooioverzichtEnClubavond.test.tsx` bewust bijgewerkt zodat de paarkiezer wordt geverifieerd bij `selectedClubavondPaarId={null}` en de ingeklapte samenvattingsbalk + spellenlijst bij gekozen paar.
+Reden: Sessie 274 klapt het parenoverzicht bewust in zodra een paar is geselecteerd.
 <!-- END GENERATED DECISIONS -->
 

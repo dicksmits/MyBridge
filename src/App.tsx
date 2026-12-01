@@ -64,7 +64,10 @@ import {
   isViertallenTournament,
   haalKamersUitBord,
 } from './engine/tournament/teamsImpTournament';
-import type { ClubavondSpeelContext } from './engine/tournament/clubavondReplay';
+import {
+  maakClubavondReferentie,
+  type ClubavondSpeelContext,
+} from './engine/tournament/clubavondReplay';
 import {
   duwBrowserHistorie,
   isGeldigeNavigatieSnapshot,
@@ -701,6 +704,53 @@ export function App({
     setRefreshKey((prev) => prev + 1);
   };
 
+  const handleReplayClubavondBordInAnalysetafel = (
+    board: HistoricalBoard,
+    context: ClubavondSpeelContext
+  ) => {
+    setActiveTournamentBoardIndex(context.boardIndex);
+    const basis = historicalBoardToCompletedGame(board, context.toernooiTitel);
+    const standingResult =
+      tournamentStanding &&
+      (!tournamentStanding.tournamentId ||
+        tournamentStanding.tournamentId === importedTournament?.id)
+        ? tournamentStanding.results[board.boardNumber]
+        : undefined;
+    const leiderUitStanding: 'Noord' | 'Oost' | 'Zuid' | 'West' | null =
+      standingResult?.declarer === 'N'
+        ? 'Noord'
+        : standingResult?.declarer === 'E'
+          ? 'Oost'
+          : standingResult?.declarer === 'S'
+            ? 'Zuid'
+            : standingResult?.declarer === 'W'
+              ? 'West'
+              : basis.leider;
+    const scoreUitStanding =
+      standingResult !== undefined
+        ? leiderUitStanding === 'Oost' || leiderUitStanding === 'West'
+          ? -standingResult.scoreNs
+          : standingResult.scoreNs
+        : basis.score;
+    const completed = {
+      ...basis,
+      ...(standingResult
+        ? {
+            contractString: standingResult.contract ?? basis.contractString,
+            leider: leiderUitStanding,
+            tricksMade: standingResult.tricks ?? basis.tricksMade,
+            score: scoreUitStanding,
+          }
+        : {}),
+      clubavondReferentie: maakClubavondReferentie(context),
+    };
+    addCompletedGame(completed);
+    setActiveGameId(completed.id);
+    setActieveTab('analyse');
+    setAnalyseSubTab('kaartentafel');
+    setRefreshKey((prev) => prev + 1);
+  };
+
   const handleSpeelComposerDealAanTafel = (payload: ComposerSessionPayload) => {
     setActiveTournamentBoard(null);
     setActueleSpelState({
@@ -978,6 +1028,7 @@ export function App({
                         : undefined
                     }
                     terugDoel={terugDoel}
+                    clubavondContext={activeClubavondContext}
                     onTerugNaarOverzicht={() => setSpeelModus('hub')}
                     onBoardNumberChange={(nieuwBord, nieuweDealer, nieuweVul) => {
                       setActueleSpelState((prev) => ({
@@ -1019,6 +1070,7 @@ export function App({
                     onOpenAtGameTable={handleSpeelHistorischBord}
                     onOpenAtBoardTable={handleSpeelHistorischBord}
                     onReplayBoardInAnalysetafel={handleReplayBoardInAnalysetafel}
+                    onReplayClubavondBordInAnalysetafel={handleReplayClubavondBordInAnalysetafel}
                   />
                 </div>
               )}
