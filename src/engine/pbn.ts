@@ -1,9 +1,21 @@
 import type { PbnDeal, PbnPlayers, PbnScoreTableRow, PbnTag, SpelState } from '../types/pbn';
 import { Kleur, Rang, type Deal, type Kaart } from '../types/cards';
-import type { CompletedGame } from '../types/gameHistory';
-import { BodType, type Bid } from '../types/bidding';
+import type {
+  CompletedGame,
+  CompletedTrick,
+  CompletedTrickCard,
+  SpelerWindrichting,
+} from '../types/gameHistory';
+import {
+  BodType,
+  Kleur as BiedKleur,
+  type Bid,
+  type FinalContract as BiddingFinalContract,
+  type Speler as BiddingSpeler,
+} from '../types/bidding';
 import { calculateScore } from './scoring';
 import type { FinalContract, Speler as ScoringSpeler } from '../types/scoring';
+import type { Vulnerability } from '../types/dealer';
 import { getStoredPreferences } from '../utils/playerPreferences';
 
 /**
@@ -1219,5 +1231,573 @@ export function exportCompletedGameNaarPbn(game: CompletedGame): string {
 
   return exportNaarPbn(spelState);
 }
+
+/**
+ * Exporteert meerdere CompletedGames (een hele zitting) naar één PBN 2.1 string.
+ */
+export function exportCompletedGamesNaarPbn(
+  games: readonly CompletedGame[]
+): string {
+  return (
+    games
+      .map((game) => exportCompletedGameNaarPbn(game).trimEnd())
+      .filter((block) => block.length > 0)
+      .join('\n\n') + '\n'
+  );
+}
+
+const PBN_RICHTING_NAAR_NL: Readonly<
+  Record<'N' | 'E' | 'S' | 'W', SpelerWindrichting>
+> = {
+  N: 'Noord',
+  E: 'Oost',
+  S: 'Zuid',
+  W: 'West',
+};
+
+const PBN_RICHTING_NAAR_EN: Readonly<
+  Record<'N' | 'E' | 'S' | 'W', BiddingSpeler>
+> = {
+  N: 'north',
+  E: 'east',
+  S: 'south',
+  W: 'west',
+};
+
+const NL_VOLGORDE_KLOK: readonly SpelerWindrichting[] = [
+  'Noord',
+  'Oost',
+  'Zuid',
+  'West',
+] as const;
+
+export function parsePbnKaartToken(token: string): Kaart | null {
+  const cleaned = token.trim().toUpperCase();
+  if (!cleaned || cleaned === '-' || cleaned === '*' || cleaned.length < 2) {
+    return null;
+  }
+  const kLetter = cleaned[0];
+  let kleur: Kleur | null = null;
+  if (kLetter === 'S' || kLetter === '♠') kleur = Kleur.Schoppen;
+  else if (kLetter === 'H' || kLetter === '♥') kleur = Kleur.Harten;
+  else if (kLetter === 'D' || kLetter === '♦') kleur = Kleur.Ruiten;
+  else if (kLetter === 'C' || kLetter === '♣') kleur = Kleur.Klaveren;
+  if (!kleur) return null;
+
+  const rPart = cleaned.slice(1);
+  const rang = CHAR_NAAR_RANG[rPart];
+  if (!rang) return null;
+
+  return { kleur, rang };
+}
+
+function parsePbnBodTokenVoorAnalyse(
+  token: string,
+  speler: BiddingSpeler
+): Bid {
+  const clean = token.trim().toUpperCase();
+  if (clean === 'PASS' || clean === 'P' || clean === 'PAS' || clean === 'AP') {
+    return { type: BodType.Pas, speler };
+  }
+  if (clean === 'X' || clean === 'DBL' || clean === 'D') {
+    return { type: BodType.Double, speler };
+  }
+  if (clean === 'XX' || clean === 'RDBL' || clean === 'R') {
+    return { type: BodType.Redouble, speler };
+  }
+
+  const m = /^([1-7])(NT|SA|N|S|H|D|C|♠|♥|♦|♣)$/.exec(clean);
+  if (!m) {
+    return { type: BodType.Pas, speler };
+  }
+
+  const niveau = parseInt(m[1], 10);
+  const kleurToken = m[2];
+  let kleur = BiedKleur.SansAtout;
+  let isSansAtout = false;
+
+  if (kleurToken === 'NT' || kleurToken === 'SA' || kleurToken === 'N') {
+    kleur = BiedKleur.SansAtout;
+    isSansAtout = true;
+  } else if (kleurToken === 'S' || kleurToken === '♠') {
+    kleur = BiedKleur.Schoppen;
+  } else if (kleurToken === 'H' || kleurToken === '♥') {
+    kleur = BiedKleur.Harten;
+  } else if (kleurToken === 'D' || kleurToken === '♦') {
+    kleur = BiedKleur.Ruiten;
+  } else if (kleurToken === 'C' || kleurToken === '♣') {
+    kleur = BiedKleur.Klaveren;
+  }
+
+  return {
+    type: BodType.Bod,
+    niveau,
+    kleur,
+    isSansAtout,
+    speler,
+  };
+}
+
+function bepaalSlagWinnaarUitKaarten(
+  kaarten: readonly CompletedTrickCard[],
+  leadKleur: Kleur,
+  troefKleur: Kleur | null
+): SpelerWindrichting {
+  // Law 44E (Tricks Containing Trumps) & Law 44F (Tricks Not Containing Trumps)
+  let beste = kaarten[0];
+  for (let i = 1; i < kaarten.length; i++) {
+    const kandidaat = kaarten[i];
+    const besteIsTroef = troefKleur !== null && beste.kaart.kleur === troefKleur;
+    const kandidaatIsTroef =
+      troefKleur !== null && kandidaat.kaart.kleur === troefKleur;
+
+    if (kandidaatIsTroef && !besteIsTroef) {
+      beste = kandidaat;
+    } else if (kandidaatIsTroef && besteIsTroef) {
+      if (
+        (RANG_VOLGORDE_MAP[kandidaat.kaart.rang] ?? 0) >
+        (RANG_VOLGORDE_MAP[beste.kaart.rang] ?? 0)
+      ) {
+        beste = kandidaat;
+      }
+    } else if (!besteIsTroef && kandidaat.kaart.kleur === leadKleur) {
+      if (
+        beste.kaart.kleur !== leadKleur ||
+        (RANG_VOLGORDE_MAP[kandidaat.kaart.rang] ?? 0) >
+          (RANG_VOLGORDE_MAP[beste.kaart.rang] ?? 0)
+      ) {
+        beste = kandidaat;
+      }
+    }
+  }
+  return beste.speler;
+}
+
+/**
+ * Reconstrueert de gespeelde slagen (CompletedTrick[]) uit een PBN [Play]-sectie.
+ * Werkt zowel voor vaste PBN 2.1 kolomvolgorde als voor chronologisch geroteerde slagregels
+ * door elke gespeelde kaart op te zoeken in de 4 handen van de deal.
+ */
+export function reconstrueerSlagenUitPbnPlay(
+  play: SpelState['play'],
+  deal: Deal,
+  troefKleur: Kleur | null,
+  leiderNl: SpelerWindrichting | null
+): CompletedTrick[] {
+  if (!play || !play.lines || play.lines.length === 0) {
+    return [];
+  }
+
+  // Kaart-eigenaar tabel op basis van de initiële deal
+  const eigenaarPerKaart = new Map<string, SpelerWindrichting>();
+  const registreerHand = (kaarten: readonly Kaart[], speler: SpelerWindrichting) => {
+    for (const k of kaarten) {
+      eigenaarPerKaart.set(`${k.kleur}:${k.rang}`, speler);
+    }
+  };
+  registreerHand(deal.north ?? [], 'Noord');
+  registreerHand(deal.east ?? [], 'Oost');
+  registreerHand(deal.south ?? [], 'Zuid');
+  registreerHand(deal.west ?? [], 'West');
+
+  // Law 44A: speler links van de leider komt uit op slag 1
+  const leiderUitkomstNl: SpelerWindrichting = leiderNl
+    ? NL_VOLGORDE_KLOK[(NL_VOLGORDE_KLOK.indexOf(leiderNl) + 1) % 4]
+    : play.leader
+      ? PBN_RICHTING_NAAR_NL[play.leader]
+      : 'West';
+
+  const eersteKolomNl: SpelerWindrichting = play.leader
+    ? PBN_RICHTING_NAAR_NL[play.leader]
+    : leiderUitkomstNl;
+  const kolomStartIdx = NL_VOLGORDE_KLOK.indexOf(eersteKolomNl);
+
+  let huidigeUitkomerNl: SpelerWindrichting = play.leader
+    ? PBN_RICHTING_NAAR_NL[play.leader]
+    : leiderUitkomstNl;
+
+  const slagen: CompletedTrick[] = [];
+
+  for (const rawLine of play.lines) {
+    const tokens = rawLine
+      .replace(/\{[^}]*\}/g, '')
+      .trim()
+      .split(/\s+/)
+      .filter((t) => t.length > 0 && t !== '*');
+    if (tokens.length === 0) continue;
+
+    const ruweKaarten: CompletedTrickCard[] = [];
+    const gebruikteSpelers = new Set<SpelerWindrichting>();
+
+    for (let colIdx = 0; colIdx < tokens.length && colIdx < 4; colIdx++) {
+      const parsedKaart = parsePbnKaartToken(tokens[colIdx]);
+      if (!parsedKaart) continue;
+
+      const key = `${parsedKaart.kleur}:${parsedKaart.rang}`;
+      const eigenaar = eigenaarPerKaart.get(key);
+      const fallbackSpeler = NL_VOLGORDE_KLOK[(kolomStartIdx + colIdx) % 4];
+      const speler =
+        eigenaar && !gebruikteSpelers.has(eigenaar) ? eigenaar : fallbackSpeler;
+
+      gebruikteSpelers.add(speler);
+      ruweKaarten.push({ speler, kaart: parsedKaart });
+    }
+
+    if (ruweKaarten.length === 0) continue;
+
+    // Roteer kaarten chronologisch vanaf huidigeUitkomerNl (Law 44B & Law 44G)
+    const uitkomerIdx = NL_VOLGORDE_KLOK.indexOf(huidigeUitkomerNl);
+    const verwachteVolgorde: SpelerWindrichting[] = [
+      NL_VOLGORDE_KLOK[uitkomerIdx],
+      NL_VOLGORDE_KLOK[(uitkomerIdx + 1) % 4],
+      NL_VOLGORDE_KLOK[(uitkomerIdx + 2) % 4],
+      NL_VOLGORDE_KLOK[(uitkomerIdx + 3) % 4],
+    ];
+
+    const geordend: CompletedTrickCard[] = [];
+    const gebruiktIdx = new Set<number>();
+    for (const verwachteSpeler of verwachteVolgorde) {
+      const foundIdx = ruweKaarten.findIndex(
+        (c, idx) => !gebruiktIdx.has(idx) && c.speler === verwachteSpeler
+      );
+      if (foundIdx >= 0) {
+        gebruiktIdx.add(foundIdx);
+        geordend.push(ruweKaarten[foundIdx]);
+      }
+    }
+    for (let i = 0; i < ruweKaarten.length; i++) {
+      if (!gebruiktIdx.has(i)) {
+        geordend.push(ruweKaarten[i]);
+      }
+    }
+
+    const leadKleur = geordend[0].kaart.kleur;
+    const winnaar = bepaalSlagWinnaarUitKaarten(geordend, leadKleur, troefKleur);
+
+    slagen.push({
+      slagNummer: slagen.length + 1,
+      leadKleur,
+      troefKleur,
+      uitkomst: huidigeUitkomerNl,
+      winnaar,
+      kaarten: geordend,
+    });
+
+    huidigeUitkomerNl = winnaar;
+  }
+
+  return slagen;
+}
+
+/**
+ * Converteert een geparste SpelState (uit PBN) naar een volledig CompletedGame object
+ * voor gebruik in de Analysetafel en gameHistoryStore.
+ */
+export function converteerSpelStateNaarCompletedGame(
+  state: SpelState,
+  index = 0
+): CompletedGame {
+  const boardNumber = state.board ?? index + 1;
+  const dealerPbn: 'N' | 'E' | 'S' | 'W' = state.dealer ?? 'N';
+  const gever: SpelerWindrichting = PBN_RICHTING_NAAR_NL[dealerPbn];
+  const vulnerability: Vulnerability = state.vulnerable ?? 'None';
+
+  const volgordeEn: readonly BiddingSpeler[] = ['north', 'east', 'south', 'west'];
+  const dealerEnIdx = volgordeEn.indexOf(PBN_RICHTING_NAAR_EN[dealerPbn]);
+
+  const biedverloop: Bid[] = (state.bids ?? []).map((token, idx) => {
+    const speler = volgordeEn[(dealerEnIdx + idx) % 4];
+    return parsePbnBodTokenVoorAnalyse(token, speler);
+  });
+
+  // Bepaal contract & leider uit tags of uit het biedverloop
+  const rawContract = (state.contract ?? '').trim().toUpperCase();
+  const isExplicietPas =
+    rawContract === 'PASS' ||
+    rawContract === 'P' ||
+    rawContract === 'ALL PASS' ||
+    rawContract === 'AP';
+
+  let contract: BiddingFinalContract | null = null;
+  let leider: SpelerWindrichting | null = state.declarer
+    ? PBN_RICHTING_NAAR_NL[state.declarer]
+    : null;
+  let troefKleur: Kleur | null = null;
+  let contractString = '';
+
+  const contractMatch =
+    /^([1-7])(NT|SA|N|S|H|D|C|♠|♥|♦|♣)(XX|X|R|D)?$/i.exec(rawContract);
+
+  if (!isExplicietPas && contractMatch) {
+    const level = parseInt(contractMatch[1], 10) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    const strainToken = contractMatch[2].toUpperCase();
+    const dblToken = (contractMatch[3] ?? '').toUpperCase();
+
+    let suit: BiddingFinalContract['suit'] = 'notrump';
+    let strain: NonNullable<BiddingFinalContract['strain']> = 'SA';
+    let symbool = 'SA';
+
+    if (strainToken === 'S' || strainToken === '♠') {
+      suit = 'spades';
+      strain = 'schoppen';
+      troefKleur = Kleur.Schoppen;
+      symbool = '♠';
+    } else if (strainToken === 'H' || strainToken === '♥') {
+      suit = 'hearts';
+      strain = 'harten';
+      troefKleur = Kleur.Harten;
+      symbool = '♥';
+    } else if (strainToken === 'D' || strainToken === '♦') {
+      suit = 'diamonds';
+      strain = 'ruiten';
+      troefKleur = Kleur.Ruiten;
+      symbool = '♦';
+    } else if (strainToken === 'C' || strainToken === '♣') {
+      suit = 'clubs';
+      strain = 'klaveren';
+      troefKleur = Kleur.Klaveren;
+      symbool = '♣';
+    }
+
+    const declarerPbn: 'N' | 'E' | 'S' | 'W' = state.declarer ?? dealerPbn;
+    const declarerEn: BiddingSpeler = PBN_RICHTING_NAAR_EN[declarerPbn];
+    leider = PBN_RICHTING_NAAR_NL[declarerPbn];
+
+    const isDouble = dblToken === 'X' || dblToken === 'D';
+    const isRedouble = dblToken === 'XX' || dblToken === 'R';
+    const dblSuffix = isRedouble ? 'XX' : isDouble ? 'X' : '';
+
+    contract = {
+      bod: {
+        bieder: declarerEn,
+        niveau: level,
+        kleur: suit,
+      },
+      declarer: declarerEn,
+      isDouble,
+      isRedouble,
+      level,
+      suit,
+      strain,
+    };
+
+    contractString = `${level}${symbool}${dblSuffix} door ${leider}`;
+  } else if (!isExplicietPas && biedverloop.some((b) => b.type === BodType.Bod)) {
+    // Leid contract en leider (Law 35: eerste bieder van de denominatie aan winnende zijde) af uit het biedverloop
+    let laatsteBodIdx = -1;
+    for (let i = biedverloop.length - 1; i >= 0; i--) {
+      if (
+        biedverloop[i].type === BodType.Bod &&
+        biedverloop[i].niveau &&
+        biedverloop[i].kleur
+      ) {
+        laatsteBodIdx = i;
+        break;
+      }
+    }
+    const laatsteBod = laatsteBodIdx >= 0 ? biedverloop[laatsteBodIdx] : undefined;
+    if (laatsteBod && laatsteBod.niveau && laatsteBod.kleur) {
+      const level = laatsteBod.niveau as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+      let suit: BiddingFinalContract['suit'] = 'notrump';
+      let strain: NonNullable<BiddingFinalContract['strain']> = 'SA';
+      let symbool = 'SA';
+
+      if (laatsteBod.kleur === BiedKleur.Schoppen) {
+        suit = 'spades';
+        strain = 'schoppen';
+        troefKleur = Kleur.Schoppen;
+        symbool = '♠';
+      } else if (laatsteBod.kleur === BiedKleur.Harten) {
+        suit = 'hearts';
+        strain = 'harten';
+        troefKleur = Kleur.Harten;
+        symbool = '♥';
+      } else if (laatsteBod.kleur === BiedKleur.Ruiten) {
+        suit = 'diamonds';
+        strain = 'ruiten';
+        troefKleur = Kleur.Ruiten;
+        symbool = '♦';
+      } else if (laatsteBod.kleur === BiedKleur.Klaveren) {
+        suit = 'clubs';
+        strain = 'klaveren';
+        troefKleur = Kleur.Klaveren;
+        symbool = '♣';
+      }
+
+      const winnendSpeler = laatsteBod.speler ?? 'south';
+      const isWinnendNz =
+        winnendSpeler === 'north' || winnendSpeler === 'south';
+      const eersteVanKleurBijPartij = biedverloop.find((b) => {
+        if (b.type !== BodType.Bod || b.kleur !== laatsteBod.kleur || !b.speler) {
+          return false;
+        }
+        const bIsNz = b.speler === 'north' || b.speler === 'south';
+        return bIsNz === isWinnendNz;
+      });
+
+      const declarerEn: BiddingSpeler =
+        (state.declarer
+          ? PBN_RICHTING_NAAR_EN[state.declarer]
+          : eersteVanKleurBijPartij?.speler ?? laatsteBod.speler) ?? 'south';
+      const enNaarNl: Record<BiddingSpeler, SpelerWindrichting> = {
+        north: 'Noord',
+        east: 'Oost',
+        south: 'Zuid',
+        west: 'West',
+      };
+      leider = enNaarNl[declarerEn];
+
+      const naLaatsteBod = biedverloop.slice(laatsteBodIdx + 1);
+      const isRedouble = naLaatsteBod.some((b) => b.type === BodType.Redouble);
+      const isDouble =
+        !isRedouble && naLaatsteBod.some((b) => b.type === BodType.Double);
+      const dblSuffix = isRedouble ? 'XX' : isDouble ? 'X' : '';
+
+      contract = {
+        bod: {
+          bieder: declarerEn,
+          niveau: level,
+          kleur: suit,
+        },
+        declarer: declarerEn,
+        isDouble,
+        isRedouble,
+        level,
+        suit,
+        strain,
+      };
+      contractString = `${level}${symbool}${dblSuffix} door ${leider}`;
+    }
+  }
+
+  // Alleen rondgepast als expliciet [Contract "Pass"] of als er een biedverloop met >= 4 passen is
+  const isRondgepast =
+    contract === null &&
+    (isExplicietPas ||
+      (biedverloop.length >= 4 &&
+        biedverloop.every((b) => b.type === BodType.Pas)));
+
+  if (isRondgepast) {
+    contractString = 'Rondgepast';
+  }
+
+  const slagen = reconstrueerSlagenUitPbnPlay(
+    state.play,
+    state.deal,
+    troefKleur,
+    leider
+  );
+
+  const resRaw = (state.result ?? '').trim();
+  const heeftResultaatTag = resRaw !== '' && resRaw !== '-' && resRaw !== '?';
+  const heeftSlagen = slagen.length > 0;
+
+  // Bepaal tricksMade uit [Result] tag of uit gereconstrueerde slagen (alleen als resultaat of slagen aanwezig zijn)
+  let tricksMade = 0;
+  if (!isRondgepast && contract && (heeftResultaatTag || heeftSlagen)) {
+    const parsedNum = parseInt(resRaw, 10);
+    if (resRaw === '=') {
+      tricksMade = contract.level + 6;
+    } else if (
+      (resRaw.startsWith('+') || resRaw.startsWith('-')) &&
+      !Number.isNaN(parsedNum)
+    ) {
+      tricksMade = Math.max(0, Math.min(13, contract.level + 6 + parsedNum));
+    } else if (!Number.isNaN(parsedNum) && parsedNum >= 0 && parsedNum <= 13) {
+      tricksMade = parsedNum;
+    } else if (heeftSlagen) {
+      const leiderIsNz = leider === 'Noord' || leider === 'Zuid';
+      tricksMade = slagen.filter((s) => {
+        const winIsNz = s.winnaar === 'Noord' || s.winnaar === 'Zuid';
+        return winIsNz === leiderIsNz;
+      }).length;
+    }
+  }
+
+  let score = 0;
+  if (!isRondgepast && contract && (heeftResultaatTag || heeftSlagen)) {
+    const declarerPbn: 'N' | 'E' | 'S' | 'W' =
+      leider === 'Noord'
+        ? 'N'
+        : leider === 'Oost'
+          ? 'E'
+          : leider === 'Zuid'
+            ? 'S'
+            : 'W';
+    const berekend = berekenScoreUitContractEnSlagen(
+      `${contract.level}${
+        contract.suit === 'notrump'
+          ? 'NT'
+          : contract.suit === 'spades'
+            ? 'S'
+            : contract.suit === 'hearts'
+              ? 'H'
+              : contract.suit === 'diamonds'
+                ? 'D'
+                : 'C'
+      }${contract.isRedouble ? 'XX' : contract.isDouble ? 'X' : ''}`,
+      declarerPbn,
+      tricksMade,
+      vulnerability
+    );
+    if (berekend !== undefined) {
+      score = berekend;
+    }
+  }
+
+  return {
+    id: `pbn-zitting-board-${boardNumber}-${index}`,
+    timestamp: Date.now(),
+    boardNumber,
+    contract,
+    contractString,
+    leider,
+    tricksMade,
+    score,
+    vulnerability,
+    isRondgepast,
+    deal: {
+      north: [...(state.deal.north ?? [])],
+      east: [...(state.deal.east ?? [])],
+      south: [...(state.deal.south ?? [])],
+      west: [...(state.deal.west ?? [])],
+    },
+    biedverloop,
+    slagen,
+    gever,
+    spelers: state.players ? { ...state.players } : undefined,
+    toernooiNaam: state.event,
+  };
+}
+
+/**
+ * Parset een PBN-bestand (enkel spel of volledige multi-board zitting) en geeft
+ * een gevalideerde lijst van CompletedGame-objecten terug voor de Analysetafel.
+ * Gooit een duidelijke Error wanneer het bestand leeg of ongeldig is.
+ */
+export function importeerPbnZittingVoorAnalyse(
+  pbnString: string
+): CompletedGame[] {
+  const states = importeerAlleVanPbn(pbnString);
+
+  const geldigeStates = states.filter((st) => {
+    const n = st.deal.north?.length ?? 0;
+    const e = st.deal.east?.length ?? 0;
+    const s = st.deal.south?.length ?? 0;
+    const w = st.deal.west?.length ?? 0;
+    return n === 13 && e === 13 && s === 13 && w === 13;
+  });
+
+  if (geldigeStates.length === 0) {
+    throw new Error(
+      'Ongeldig PBN-bestand of geen geldige spellen met 4×13 kaarten gevonden.'
+    );
+  }
+
+  return geldigeStates.map((st, idx) =>
+    converteerSpelStateNaarCompletedGame(st, idx)
+  );
+}
+
 
 

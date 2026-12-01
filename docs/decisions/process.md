@@ -321,5 +321,11 @@ Status: actief
 Bron: sessie 258
 Besluit: AGENTS.md toegevoegd met ZIP-export sync-workflow en permanente Zero Layout Shift UI-richtlijn.
 Reden: borgt herhaalbare UI-kwaliteit en synchronisatie.
+
+### PRC-S271-1
+Status: actief
+Bron: sessie 271
+Besluit: In `test/sessie270BiedschermEnAutoSingleton.test.tsx` (en `test/sessie271MultiBoardPbnEnNavigatie.test.tsx`) is de sessiecheck conform Grondregel B6/B17 bijgewerkt naar `toBeGreaterThanOrEqual(270)` en `Alpha 0.${APP_SESSION}`, terwijl `test/version.test.ts` het exacte actuele sessienummer (`271`) bewaakt.
+Reden: de versie-ophoging naar `Alpha 0.271` volgens B17 maakte de hardgecodeerde `270`-check verouderd.
 <!-- END GENERATED DECISIONS -->
 

@@ -141,5 +141,17 @@ Status: actief
 Bron: sessie 251
 Besluit: Import- en validatiemethodes uitgebreid met optionele `taal`-parameter en meertalige foutmeldingen in NL/EN/FR.
 Reden: garandeert dat gebruikers importfouten in hun eigen taal te zien krijgen.
+
+### IMP-S271-1
+Status: actief
+Bron: sessie 271
+Besluit: `reconstrueerSlagenUitPbnPlay` koppelt gespeelde kaarten via de 4×13 handverdeling aan hun eigenaar en ordent elke slag chronologisch vanaf de actuele uitkomer (Law 44A/B/G).
+Reden: ondersteunt zowel vaste PBN 2.1 kolomnotatie als chronologisch geroteerde `[Play]`-regels.
+
+### IMP-S271-2
+Status: actief
+Bron: sessie 271
+Besluit: Bij het ontbreken van zowel `[Contract]` als `[Auction]` in een PBN-bord blijft `contractString = ''` en `isRondgepast = false`; bij aanwezige `[Auction]` wordt het eindcontract met leider (Law 35) of `Rondgepast` (bij 4× Pas) getoond.
+Reden: een PBN zonder bieddata is niet rondgepast en toont enkel `Spel X / N`.
 <!-- END GENERATED DECISIONS -->
 

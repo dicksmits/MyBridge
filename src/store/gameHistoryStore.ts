@@ -97,6 +97,37 @@ export function clearGameHistory(): void {
   emitChange();
 }
 
+/**
+ * Laadt een volledige geïmporteerde PBN-zitting (1 of meerdere spellen) in natuurlijke bordvolgorde
+ * in de spelhistorie en activeert direct het eerste spel op de Analysetafel.
+ */
+export function laadPbnZittingInGameHistory(
+  importedGames: readonly CompletedGame[]
+): void {
+  if (importedGames.length === 0) {
+    return;
+  }
+  const eersteSpel = importedGames[0];
+  state = {
+    games: [...importedGames],
+    activeGameId: eersteSpel.id,
+  };
+  laadSpelVoorAnalyse(eersteSpel, { cursor: 0 });
+  emitChange();
+}
+
+export function getGameHistory(): CompletedGame[] {
+  return state.games;
+}
+
+export function getActiveHistoryGame(): CompletedGame | undefined {
+  return state.games.find((g) => g.id === state.activeGameId);
+}
+
+export function selectGameForAnalysis(id: string | null): void {
+  setActiveGameId(id);
+}
+
 export function useGameHistory(): {
   games: CompletedGame[];
   activeGameId: string | null;

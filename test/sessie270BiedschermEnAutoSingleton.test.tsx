@@ -460,9 +460,9 @@ describe('Sessie 270 — Biedscherm (Zero-Shift Hint & Biedverloop-hoogte) & Spe
   });
 
   describe('4. Versienummer & UI-standaard documentatie (Alpha 0.270)', () => {
-    it('heeft APP_SESSION 270 (Alpha 0.270) en documenteert de zero-shift biedhint, biedverloop-hoogte en auto-singleton in docs/ui-standaard.md', () => {
-      expect(APP_SESSION).toBe(270);
-      expect(APP_VERSION).toBe('Alpha 0.270');
+    it('heeft APP_SESSION >= 270 en documenteert de zero-shift biedhint, biedverloop-hoogte en auto-singleton in docs/ui-standaard.md', () => {
+      expect(APP_SESSION).toBeGreaterThanOrEqual(270);
+      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
 
       const uiStandaard = fs.readFileSync(
         path.resolve(__dirname, '../docs/ui-standaard.md'),

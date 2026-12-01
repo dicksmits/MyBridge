@@ -121,6 +121,7 @@ export interface FinalContract {
   isRedouble: boolean;
   level: number; // 1-7
   suit: BodKleur;
+  strain?: 'SA' | 'schoppen' | 'harten' | 'ruiten' | 'klaveren';
 }
 
 /**

@@ -1341,6 +1341,12 @@ Status: actief
 Bron: sessie 270
 Besluit: Conform B6 is `test/sessie-58-gecomprimeerde-biedbox.test.tsx` bijgewerkt van `max-h-52` naar `max-h-72`.
 Reden: deze test controleerde nog de oude krappere maximumhoogte van het biedverloop vóór de verhoging naar 5 tot 6 zichtbare biedrondes in Sessie 270.
+
+### UI-S271-1
+Status: actief
+Bron: sessie 271
+Besluit: De gecombineerde PBN-actiegroep opent het import/exportmenu en foutmeldingen in een zwevende `absolute z-50` popover (`analysetafel-pbn-popover`).
+Reden: garandeert Zero Layout Shift op de analysetafel.
 <!-- END GENERATED DECISIONS -->
 
 

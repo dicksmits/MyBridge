@@ -362,9 +362,14 @@ export function AnalyseSidebar({
                   composedMeta.contract ? ` · ${composedMeta.contract}` : ''
                 }`
               : game
-                ? `${game.contractString}${
-                    game.isRondgepast ? ` (${t('analysetafel.sidebar.rondgepast')})` : ''
-                  }`
+                ? game.contractString
+                  ? `${game.contractString}${
+                      game.isRondgepast &&
+                      !game.contractString.toLowerCase().includes('rondgepast')
+                        ? ` (${t('analysetafel.sidebar.rondgepast')})`
+                        : ''
+                    }`
+                  : t('analysetafel.bordHash', { board: game.boardNumber ?? 1 })
                 : t('analysetafel.sidebar.vrijBord')}
           </p>
         </div>
@@ -841,11 +846,16 @@ export function AnalyseSidebar({
                       }`}
                     >
                       <span className="truncate">
-                        #{allGames.length - idx} · {g.contractString}
+                        #{allGames.length - idx}
+                        {g.contractString ? ` · ${g.contractString}` : ''}
                       </span>
-                      <span className="font-mono tabular-nums shrink-0">
-                        {g.score >= 0 ? `+${g.score}` : g.score}
-                      </span>
+                      {!g.isRondgepast &&
+                        Boolean(g.contractString) &&
+                        (g.tricksMade > 0 || g.score !== 0 || g.slagen.length > 0) && (
+                          <span className="font-mono tabular-nums shrink-0">
+                            {g.score >= 0 ? `+${g.score}` : g.score}
+                          </span>
+                        )}
                     </button>
                   );
                 })}

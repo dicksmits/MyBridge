@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, useRef, type ReactElement, type ChangeEvent } from 'react';
 import type { Deal, Hand, Kaart, Speler } from '../types/cards';
 import { Kleur } from '../types/cards';
 import { getBoardInfo } from '../engine/dealer';
@@ -28,6 +28,8 @@ import {
   History,
   BarChart2,
   Download,
+  Upload,
+  X,
   Play,
   Pause,
   SkipBack,
@@ -43,7 +45,10 @@ import {
   type SpeelplanTraceOverzicht,
 } from '../engine/ai/planVanAanpak';
 import type { GespeeldeSlagInfo } from '../engine/ai/playPipeline';
-import { useGameHistory } from '../store/gameHistoryStore';
+import {
+  useGameHistory,
+  laadPbnZittingInGameHistory,
+} from '../store/gameHistoryStore';
 import {
   useAnalyse,
   setReplayCursor,
@@ -76,7 +81,11 @@ import {
   formatParOptimumSamenvatting,
   formatPartijOptimumSamenvatting,
 } from '../engine/ddsOptimalContract';
-import { exportCompletedGameNaarPbn } from '../engine/pbn';
+import {
+  exportCompletedGameNaarPbn,
+  exportCompletedGamesNaarPbn,
+  importeerPbnZittingVoorAnalyse,
+} from '../engine/pbn';
 import type { CompletedGame, SpelerWindrichting } from '../types/gameHistory';
 import {
   berekenAnalyseDdsSlagenStatus,
@@ -105,10 +114,13 @@ export interface BoardTableProps {
   initialDeal?: Deal;
   initialBoard?: number;
   initialAnalyseModus?: AnalyseSidebarModus;
+  userRole?: AnalyseSidebarModus;
   initialSidebarTab?: AnalyseSidebarTab;
   composedInspectie?: ComposedSidebarMeta | null;
   onClearComposedInspectie?: () => void;
   onOpenGeschiedenis?: () => void;
+  initialPbnMenuOpen?: boolean;
+  initialPbnFoutmelding?: string | null;
 }
 
 const PARTNER_NL: Readonly<Record<SpelerWindrichting, SpelerWindrichting>> = {
@@ -142,20 +154,31 @@ export function BoardTable({
   initialDeal,
   initialBoard,
   initialAnalyseModus,
+  userRole,
   initialSidebarTab,
   composedInspectie = null,
   onClearComposedInspectie,
   onOpenGeschiedenis,
+  initialPbnMenuOpen = false,
+  initialPbnFoutmelding = null,
 }: BoardTableProps = {}): ReactElement {
+  const effectiveInitialModus = initialAnalyseModus ?? userRole;
   const { t, taal } = useTranslation();
   const { games, activeGameId, activeGame: storeActiveGame, setActiveGameId } = useGameHistory();
   const activeGame = composedInspectie ? null : storeActiveGame;
   const analyse = useAnalyse();
 
+  const [pbnMenuOpen, setPbnMenuOpen] = useState<boolean>(initialPbnMenuOpen);
+  const [pbnPlakTekst, setPbnPlakTekst] = useState<string>('');
+  const [pbnFoutmelding, setPbnFoutmelding] = useState<string | null>(
+    initialPbnFoutmelding
+  );
+  const pbnFileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [preferences, setPreferences] = useState(() => {
     const stored = userPreferencesStore.haalVoorkeurenOp();
-    return initialAnalyseModus
-      ? { ...stored, analyseModus: initialAnalyseModus }
+    return effectiveInitialModus
+      ? { ...stored, analyseModus: effectiveInitialModus }
       : stored;
   });
 
@@ -163,12 +186,12 @@ export function BoardTable({
     return userPreferencesStore.abonneer(() => {
       const stored = userPreferencesStore.haalVoorkeurenOp();
       setPreferences(
-        initialAnalyseModus
-          ? { ...stored, analyseModus: initialAnalyseModus }
+        effectiveInitialModus
+          ? { ...stored, analyseModus: effectiveInitialModus }
           : stored
       );
     });
-  }, [initialAnalyseModus]);
+  }, [effectiveInitialModus]);
 
   const kaartSet: KaartSetOptie = preferences.kaartSet ?? 'set1-2color';
   const fourColorActive = isFourColorDeck(kaartSet);
@@ -621,6 +644,18 @@ export function BoardTable({
     setBiedHistorie([]);
   };
 
+  const downloadPbnString = (pbnTekst: string, bestandsnaam: string) => {
+    const blob = new Blob([pbnTekst], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = bestandsnaam;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const handleExporteerPbn = () => {
     let targetGame: CompletedGame;
     if (activeGame) {
@@ -651,15 +686,88 @@ export function BoardTable({
 
     const pbnTekst = exportCompletedGameNaarPbn(targetGame);
     const bestandsnaam = `mybridge-board-${targetGame.boardNumber ?? boardNumber}.pbn`;
-    const blob = new Blob([pbnTekst], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = bestandsnaam;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadPbnString(pbnTekst, bestandsnaam);
+  };
+
+  const handleExporteerHeleZittingPbn = () => {
+    if (games.length === 0) {
+      handleExporteerPbn();
+      return;
+    }
+    const pbnTekst = exportCompletedGamesNaarPbn(games);
+    const bestandsnaam = `mybridge-zitting-${games.length}-spellen.pbn`;
+    downloadPbnString(pbnTekst, bestandsnaam);
+    setPbnMenuOpen(false);
+  };
+
+  const verwerkPbnInhoudVoorZitting = (rawText: string) => {
+    try {
+      const importedGames = importeerPbnZittingVoorAnalyse(rawText);
+      onClearComposedInspectie?.();
+      laadPbnZittingInGameHistory(importedGames);
+      setBranchReplayStep(0);
+      setCustomPlayedCards(null);
+      setCustomCardPlayTraces(null);
+      setIsAutoPlaying(false);
+      setPbnFoutmelding(null);
+      setPbnPlakTekst('');
+      setPbnMenuOpen(false);
+    } catch {
+      setPbnFoutmelding(t('analysetafel.pbnFoutOngeldigBestand'));
+    }
+  };
+
+  const handlePbnBestandGekozen = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const inhoud = typeof reader.result === 'string' ? reader.result : '';
+      verwerkPbnInhoudVoorZitting(inhoud);
+    };
+    reader.onerror = () => {
+      setPbnFoutmelding(t('analysetafel.pbnFoutOngeldigBestand'));
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const actieveSpelIndex = useMemo(() => {
+    if (!activeGame) return -1;
+    return games.findIndex((g) => g.id === activeGame.id);
+  }, [activeGame, games]);
+
+  const handleSelecteerSpelUitZitting = (gameId: string | null) => {
+    onClearComposedInspectie?.();
+    setActiveGameId(gameId);
+    setBranchReplayStep(0);
+    setCustomPlayedCards(null);
+    setCustomCardPlayTraces(null);
+    setIsAutoPlaying(false);
+  };
+
+  const handleVorigSpelInZitting = () => {
+    if (games.length === 0) return;
+    const targetIdx =
+      actieveSpelIndex > 0 ? actieveSpelIndex - 1 : 0;
+    const target = games[targetIdx];
+    if (target) {
+      handleSelecteerSpelUitZitting(target.id);
+    }
+  };
+
+  const handleVolgendSpelInZitting = () => {
+    if (games.length === 0) return;
+    const targetIdx =
+      actieveSpelIndex >= 0 && actieveSpelIndex < games.length - 1
+        ? actieveSpelIndex + 1
+        : actieveSpelIndex === -1
+          ? 0
+          : games.length - 1;
+    const target = games[targetIdx];
+    if (target) {
+      handleSelecteerSpelUitZitting(target.id);
+    }
   };
 
   const handleKaartKlikNaspeel = (kaart: Kaart, clickedSeat: Speler) => {
@@ -1421,10 +1529,10 @@ export function BoardTable({
 
   return (
     <div className="w-full max-w-full overflow-x-hidden space-y-3 sm:space-y-4">
-      {/* Eén overzichtelijke kopstrook: spelkeuze, contract/leider/kwetsbaarheid, score en Exporteer PBN (geen dubbele statusbalken) */}
+      {/* Eén overzichtelijke kopstrook: spelkeuze + zitting-navigatie, contract/leider/kwetsbaarheid, score en Gecombineerde PBN-actie (geen dubbele statusbalken, Zero Layout Shift) */}
       <div
         data-testid="analysetafel-kopstrook"
-        className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs"
+        className="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs"
       >
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
           {onOpenGeschiedenis && (
@@ -1440,39 +1548,86 @@ export function BoardTable({
           )}
 
           {games.length > 0 && (
-            <div className="flex items-center gap-1.5 min-w-0 max-w-full">
-              <History className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-              <label htmlFor="spelhistorie-select" className="sr-only">
-                {t('analysetafel.spelhistorieLabel')}
-              </label>
-              <select
-                id="spelhistorie-select"
-                data-testid="spelhistorie-selector"
-                value={composedInspectie ? 'vrij' : activeGameId ?? 'vrij'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  onClearComposedInspectie?.();
-                  setActiveGameId(val === 'vrij' ? null : val);
-                  setBranchReplayStep(0);
-                  setCustomPlayedCards(null);
-                  setCustomCardPlayTraces(null);
-                  setIsAutoPlaying(false);
-                }}
-                className="min-h-[38px] max-w-[210px] sm:max-w-[260px] px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-600 cursor-pointer truncate tabular-nums"
+            <div
+              data-testid="analysetafel-zitting-navigatie"
+              className="flex items-center gap-1 min-w-0 max-w-full"
+            >
+              <button
+                type="button"
+                data-testid="analysetafel-vorig-spel-btn"
+                onClick={handleVorigSpelInZitting}
+                disabled={actieveSpelIndex <= 0}
+                aria-label={t('analysetafel.vorigSpelAria')}
+                className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
               >
-                <option value="vrij">
-                  {t('analysetafel.vrijBordOptie', { board: boardNumber })}
-                </option>
-                {games.map((g, idx) => (
-                  <option key={g.id} value={g.id}>
-                    {t('analysetafel.spelOptie', {
-                      nr: games.length - idx,
-                      contract: g.contractString,
-                      score: g.score >= 0 ? `+${g.score}` : g.score,
-                    })}
+                {t('analysetafel.vorigSpelKnop')}
+              </button>
+
+              <div className="flex items-center gap-1.5 min-w-0">
+                <History className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 hidden sm:inline" />
+                <label htmlFor="spelhistorie-select" className="sr-only">
+                  {t('analysetafel.spelhistorieLabel')}
+                </label>
+                <select
+                  id="spelhistorie-select"
+                  data-testid="spelhistorie-selector"
+                  value={composedInspectie ? 'vrij' : activeGameId ?? 'vrij'}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    handleSelecteerSpelUitZitting(val === 'vrij' ? null : val);
+                  }}
+                  className="min-h-[38px] max-w-[220px] sm:max-w-[270px] px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-600 cursor-pointer truncate tabular-nums"
+                >
+                  <option value="vrij">
+                    {t('analysetafel.vrijBordOptie', { board: boardNumber })}
                   </option>
-                ))}
-              </select>
+                  {games.map((g, idx) => {
+                    const heeftBiedInfo = Boolean(
+                      g.contractString &&
+                        g.contractString.trim() !== '' &&
+                        g.contractString.trim() !== '-'
+                    );
+                    const heeftScoreOfSlagen =
+                      !g.isRondgepast &&
+                      (g.tricksMade > 0 || g.score !== 0 || g.slagen.length > 0);
+                    const optieLabel = !heeftBiedInfo
+                      ? t('analysetafel.spelOptieZonderBiedinfo', {
+                          nr: idx + 1,
+                          totaal: games.length,
+                        })
+                      : !heeftScoreOfSlagen
+                        ? t('analysetafel.spelOptieZonderScore', {
+                            nr: idx + 1,
+                            totaal: games.length,
+                            contract: g.contractString,
+                          })
+                        : t('analysetafel.spelOptie', {
+                            nr: idx + 1,
+                            totaal: games.length,
+                            contract: g.contractString,
+                            score: g.score >= 0 ? `+${g.score}` : g.score,
+                          });
+                    return (
+                      <option key={g.id} value={g.id}>
+                        {optieLabel}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                data-testid="analysetafel-volgend-spel-btn"
+                onClick={handleVolgendSpelInZitting}
+                disabled={
+                  actieveSpelIndex >= 0 && actieveSpelIndex >= games.length - 1
+                }
+                aria-label={t('analysetafel.volgendSpelAria')}
+                className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+              >
+                {t('analysetafel.volgendSpelKnop')}
+              </button>
             </div>
           )}
 
@@ -1507,37 +1662,61 @@ export function BoardTable({
           >
             {activeGame ? (
               <>
-                <span className="font-bold text-slate-900 dark:text-slate-100">
-                  {activeGame.contractString}
-                </span>
-                {leiderNl && (
+                {activeGame.contractString &&
+                activeGame.contractString.trim() !== '' &&
+                activeGame.contractString.trim() !== '-' ? (
                   <>
+                    <span className="font-bold text-slate-900 dark:text-slate-100">
+                      {activeGame.contractString}
+                    </span>
+                    {leiderNl && (
+                      <>
+                        <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                          ·
+                        </span>
+                        <span>
+                          {t('analysetafel.leiderLabel')}{' '}
+                          <strong className="text-slate-900 dark:text-slate-100">
+                            {formatWindrichting(leiderNl, taal, { volledig: true })}
+                          </strong>
+                        </span>
+                      </>
+                    )}
                     <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                       ·
                     </span>
+                  </>
+                ) : (
+                  <>
                     <span>
-                      {t('analysetafel.leiderLabel')}{' '}
+                      {t('analysetafel.geverLabel')}{' '}
                       <strong className="text-slate-900 dark:text-slate-100">
-                        {formatWindrichting(leiderNl, taal, { volledig: true })}
+                        {formatWindrichting(activeGame.gever, taal)}
                       </strong>
+                    </span>
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                      ·
                     </span>
                   </>
                 )}
-                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
-                  ·
-                </span>
                 <span>{actieveKwetsbaarheidTekst}</span>
-                <span
-                  className={`px-2 py-0.5 rounded-md font-mono font-bold text-xs tabular-nums border whitespace-nowrap ${
-                    activeGame.score >= 0
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                      : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
-                  }`}
-                >
-                  {activeGame.score >= 0
-                    ? `+${activeGame.score}`
-                    : activeGame.score}
-                </span>
+                {!activeGame.isRondgepast &&
+                  Boolean(activeGame.contractString && activeGame.contractString.trim() !== '') &&
+                  (activeGame.tricksMade > 0 ||
+                    activeGame.score !== 0 ||
+                    activeGame.slagen.length > 0) && (
+                    <span
+                      className={`px-2 py-0.5 rounded-md font-mono font-bold text-xs tabular-nums border whitespace-nowrap ${
+                        activeGame.score >= 0
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+                      }`}
+                    >
+                      {activeGame.score >= 0
+                        ? `+${activeGame.score}`
+                        : activeGame.score}
+                    </span>
+                  )}
               </>
             ) : composedInspectie ? (
               <>
@@ -1589,16 +1768,143 @@ export function BoardTable({
             </button>
           )}
 
-          <button
-            type="button"
-            data-testid={activeGame ? 'export-pbn-btn' : 'export-pbn-btn-free'}
-            onClick={handleExporteerPbn}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-            title={t('analysetafel.exporteerPbnTitle')}
+          {/* Gecombineerde PBN-actie: Importeer PBN (enkel spel of hele zitting) + Exporteer PBN */}
+          <div
+            data-testid="analysetafel-pbn-actie-groep"
+            className="relative inline-flex items-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xs"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-            <span>{t('analysetafel.exporteerPbn')}</span>
-          </button>
+            <input
+              ref={pbnFileInputRef}
+              type="file"
+              accept=".pbn,.txt,text/plain"
+              data-testid="analysetafel-pbn-file-input"
+              onChange={handlePbnBestandGekozen}
+              className="hidden"
+            />
+            <button
+              type="button"
+              data-testid="import-pbn-btn"
+              aria-expanded={pbnMenuOpen}
+              onClick={() => setPbnMenuOpen((prev) => !prev)}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-l-lg border-r border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+              title={t('analysetafel.importeerPbnTitle')}
+            >
+              <Upload className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <span>{t('analysetafel.importeerPbn')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid={activeGame ? 'export-pbn-btn' : 'export-pbn-btn-free'}
+              onClick={handleExporteerPbn}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-r-lg transition-colors cursor-pointer whitespace-nowrap"
+              title={t('analysetafel.exporteerPbnTitle')}
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <span>{t('analysetafel.exporteerPbn')}</span>
+            </button>
+
+            {pbnMenuOpen && (
+              <div
+                data-testid="analysetafel-pbn-popover"
+                role="dialog"
+                aria-label={t('analysetafel.pbnMenuTitel')}
+                className="absolute right-0 top-full mt-2 z-50 w-[320px] sm:w-[380px] p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl space-y-3 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">
+                    {t('analysetafel.pbnMenuTitel')}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={t('analysetafel.pbnSluitMenuAria')}
+                    onClick={() => setPbnMenuOpen(false)}
+                    className="p-1 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {pbnFoutmelding && (
+                  <div
+                    data-testid="analysetafel-pbn-foutmelding"
+                    role="alert"
+                    className="px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-medium"
+                  >
+                    {pbnFoutmelding}
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    data-testid="analysetafel-pbn-kies-bestand-btn"
+                    onClick={() => pbnFileInputRef.current?.click()}
+                    className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t('analysetafel.pbnKiesBestandKnop')}</span>
+                  </button>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="analysetafel-pbn-textarea"
+                      className="block text-[11px] font-medium text-slate-600 dark:text-slate-300"
+                    >
+                      {t('analysetafel.pbnPlakLabel')}
+                    </label>
+                    <textarea
+                      id="analysetafel-pbn-textarea"
+                      data-testid="analysetafel-pbn-plak-textarea"
+                      rows={4}
+                      value={pbnPlakTekst}
+                      onChange={(e) => setPbnPlakTekst(e.target.value)}
+                      placeholder={t('analysetafel.pbnPlakPlaceholder')}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-mono text-[11px] focus:outline-hidden focus:ring-2 focus:ring-emerald-600"
+                    />
+                    <button
+                      type="button"
+                      data-testid="analysetafel-pbn-laad-tekst-btn"
+                      onClick={() => verwerkPbnInhoudVoorZitting(pbnPlakTekst)}
+                      className="w-full min-h-[34px] px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-semibold transition-colors cursor-pointer"
+                    >
+                      {t('analysetafel.pbnLaadZittingKnop')}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="analysetafel-pbn-export-huidig-btn"
+                    onClick={() => {
+                      handleExporteerPbn();
+                      setPbnMenuOpen(false);
+                    }}
+                    className="w-full min-h-[34px] px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                    <span>{t('analysetafel.pbnExportHuidigKnop')}</span>
+                  </button>
+                  {games.length > 0 && (
+                    <button
+                      type="button"
+                      data-testid="analysetafel-pbn-export-zitting-btn"
+                      onClick={handleExporteerHeleZittingPbn}
+                      className="w-full min-h-[34px] px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums"
+                    >
+                      <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                      <span>
+                        {t('analysetafel.pbnExportZittingKnop', {
+                          count: games.length,
+                        })}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
 
           {activeGame || composedInspectie ? (
             <button
@@ -1703,9 +2009,11 @@ export function BoardTable({
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-emerald-200 border-b border-emerald-800/80 pb-1">
                       <span className="font-bold text-white truncate">
-                        {activeGame
+                        {activeGame?.contractString
                           ? activeGame.contractString
-                          : t('analysetafel.bordHash', { board: boardNumber })}
+                          : t('analysetafel.bordHash', {
+                              board: activeGame?.boardNumber ?? boardNumber,
+                            })}
                       </span>
                       <span className="shrink-0">
                         {t('analysetafel.geverKort', {
