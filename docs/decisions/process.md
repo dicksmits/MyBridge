@@ -339,5 +339,11 @@ Status: actief
 Bron: sessie 274
 Besluit: Conform B6 is test 2.4 in `test/sessie273ToernooioverzichtEnClubavond.test.tsx` bewust bijgewerkt zodat de paarkiezer wordt geverifieerd bij `selectedClubavondPaarId={null}` en de ingeklapte samenvattingsbalk + spellenlijst bij gekozen paar.
 Reden: Sessie 274 klapt het parenoverzicht bewust in zodra een paar is geselecteerd.
+
+### PRC-S275-1
+Status: actief
+Bron: sessie 275
+Besluit: Conform B6 zijn test 1 in `test/sessie211ToernooiDashboardRrs.test.tsx` en test 2.1 in `test/sessie273ToernooioverzichtEnClubavond.test.tsx` bewust bijgewerkt naar `Clubzitting Naspelen` (EN: `Replay Club Session`, FR: `Rejouer Séance Club`).
+Reden: gebruiker vroeg expliciet om consequente benaming `Clubzitting` op het toernooischerm.
 <!-- END GENERATED DECISIONS -->
 

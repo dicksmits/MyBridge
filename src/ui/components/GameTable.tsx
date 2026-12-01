@@ -2531,7 +2531,11 @@ export function GameTable({
               onClick={onTerugNaarToernooi}
               className="hidden xl:inline-flex items-center gap-1 h-7 px-2.5 text-[11px] font-semibold text-amber-200 bg-amber-950/70 border border-amber-700/70 rounded-lg hover:bg-amber-900/70 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>{t('speeltafel.terugNaarToernooi')}</span>
+              <span>
+                {clubavondContext
+                  ? t('scoreScreen.terugNaarClubzittingKnop')
+                  : t('speeltafel.terugNaarToernooi')}
+              </span>
             </button>
           )}
         </div>
@@ -3470,6 +3474,11 @@ export function GameTable({
                             }
                             onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
                             isToernooiModus={kanTerugNaarToernooi}
+                            isClubzitting={Boolean(clubavondContext)}
+                            spelerLijn={
+                              clubavondContext?.richting ??
+                              (mensPositie === 'Oost' || mensPositie === 'West' ? 'EW' : 'NS')
+                            }
                             onBekijkLaatsteSlag={
                               !isSpelerProfiel && !isClaimVoltooid && getoondeSlag.length === 4
                                 ? () => {
@@ -3497,11 +3506,25 @@ export function GameTable({
                                   | 'E'
                                   | 'W')
                               : undefined;
+                            const suitCodeMap: Record<BodKleur, string> = {
+                              clubs: 'C',
+                              diamonds: 'D',
+                              hearts: 'H',
+                              spades: 'S',
+                              notrump: 'NT',
+                            };
+                            const canonContract = `${effectiefFinalContract.level}${suitCodeMap[effectiefFinalContract.suit]}${
+                              effectiefFinalContract.isRedouble
+                                ? 'XX'
+                                : effectiefFinalContract.isDouble
+                                  ? 'X'
+                                  : ''
+                            }`;
                             return (
                               <ClubavondVergelijkingKaart
                                 referentie={maakClubavondReferentie(clubavondContext)}
                                 eigenResultaat={{
-                                  contract: veilingStatus.contractString,
+                                  contract: canonContract,
                                   declarer: declLetter,
                                   tricksMade: slagenVoorLeider,
                                   scoreNs: scoreNsEigen,
@@ -3547,6 +3570,11 @@ export function GameTable({
                       onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
                       onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
                       isToernooiModus={kanTerugNaarToernooi}
+                      isClubzitting={Boolean(clubavondContext)}
+                      spelerLijn={
+                        clubavondContext?.richting ??
+                        (mensPositie === 'Oost' || mensPositie === 'West' ? 'EW' : 'NS')
+                      }
                       onBekijkLaatsteSlag={
                         !isSpelerProfiel && !isClaimVoltooid && getoondeSlag.length === 4
                           ? () => setIsResultaatGeopend(false)
@@ -3571,11 +3599,25 @@ export function GameTable({
                             | 'E'
                             | 'W')
                         : undefined;
+                      const suitCodeMap: Record<BodKleur, string> = {
+                        clubs: 'C',
+                        diamonds: 'D',
+                        hearts: 'H',
+                        spades: 'S',
+                        notrump: 'NT',
+                      };
+                      const canonContract = `${effectiefFinalContract.level}${suitCodeMap[effectiefFinalContract.suit]}${
+                        effectiefFinalContract.isRedouble
+                          ? 'XX'
+                          : effectiefFinalContract.isDouble
+                            ? 'X'
+                            : ''
+                      }`;
                       return (
                         <ClubavondVergelijkingKaart
                           referentie={maakClubavondReferentie(clubavondContext)}
                           eigenResultaat={{
-                            contract: veilingStatus.contractString,
+                            contract: canonContract,
                             declarer: declLetter,
                             tricksMade: slagenVoorLeider,
                             scoreNs: scoreNsEigen,

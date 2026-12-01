@@ -72,7 +72,7 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     const htmlNl = renderToStaticMarkup(<TournamentView />);
     expect(htmlNl).toContain('data-testid="toernooi-compacte-bovenbalk"');
     expect(htmlNl).toContain('Historische Toernooien');
-    expect(htmlNl).toContain('Clubavond Naspelen');
+    expect(htmlNl).toContain('Clubzitting Naspelen');
     expect(htmlNl).toContain('Clubcompetitie');
     expect(htmlNl).toContain('Paren (%)');
     expect(htmlNl).toContain('Butler (IMP)');
@@ -85,7 +85,7 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     const htmlEn = renderToStaticMarkup(<TournamentView />);
     expect(htmlEn).toContain('data-testid="toernooi-compacte-bovenbalk"');
     expect(htmlEn).toContain('Historical Tournaments');
-    expect(htmlEn).toContain('Replay Club Evening');
+    expect(htmlEn).toContain('Replay Club Session');
     expect(htmlEn).toContain('Club Championship');
     expect(htmlEn).toContain('Pairs (%)');
     expect(htmlEn).toContain('Butler (IMP)');
@@ -98,7 +98,7 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     const htmlFr = renderToStaticMarkup(<TournamentView />);
     expect(htmlFr).toContain('data-testid="toernooi-compacte-bovenbalk"');
     expect(htmlFr).toContain('Tournois historiques');
-    expect(htmlFr).toContain('Rejouer Soirée Club');
+    expect(htmlFr).toContain('Rejouer Séance Club');
     expect(htmlFr).toContain('Championnat de Club');
     expect(htmlFr).toContain('Paires (%)');
     expect(htmlFr).toContain('Butler (IMP)');

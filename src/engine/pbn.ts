@@ -310,7 +310,7 @@ export function berekenScoreUitContractEnSlagen(
 function parseScoreTableRow(
   line: string,
   columns: string[],
-  vulnerability: 'None' | 'NS' | 'EW' | 'All' = 'None'
+  vulnerability?: 'None' | 'NS' | 'EW' | 'All'
 ): PbnScoreTableRow | null {
   const tokens = tokenizeScoreTableLine(line);
   if (tokens.length === 0) return null;
@@ -362,6 +362,20 @@ function parseScoreTableRow(
       if (!Number.isNaN(numVal)) row.scoreNs = Math.round(numVal);
     } else if (colUpper === 'SCORE_EW' || colUpper === 'SCOREEW') {
       if (!Number.isNaN(numVal)) row.scoreEw = Math.round(numVal);
+    } else if (colUpper === 'SCORE') {
+      const ewMatch = /^(?:EW|OW)\s*([+-]?\d+)$/i.exec(val);
+      const nsMatch = /^(?:NS|NZ)\s*([+-]?\d+)$/i.exec(val);
+      if (ewMatch) {
+        const ewScore = parseInt(ewMatch[1], 10);
+        row.scoreEw = ewScore;
+        row.scoreNs = -ewScore;
+      } else if (nsMatch) {
+        const nsScore = parseInt(nsMatch[1], 10);
+        row.scoreNs = nsScore;
+        row.scoreEw = -nsScore;
+      } else if (!Number.isNaN(numVal)) {
+        row.scoreNs = Math.round(numVal);
+      }
     } else if (colUpper === 'MP_NS' || colUpper === 'MPNS') {
       if (!Number.isNaN(numVal)) row.mpNs = numVal;
     } else if (colUpper === 'MP_EW' || colUpper === 'MPEW') {
@@ -387,14 +401,18 @@ function parseScoreTableRow(
     }
   }
 
-  // Normaliseer ontbrekende scoreNs / scoreEw
-  if (row.scoreNs === undefined && row.scoreEw !== undefined) {
+  // Normaliseer ontbrekende of tweekoloms-scoreNs / scoreEw (bijv. Score_NS=0, Score_EW=50 -> scoreNs=-50, scoreEw=50)
+  if (row.scoreNs === 0 && row.scoreEw !== undefined && row.scoreEw !== 0) {
+    row.scoreNs = -row.scoreEw;
+  } else if (row.scoreEw === 0 && row.scoreNs !== undefined && row.scoreNs !== 0) {
+    row.scoreEw = -row.scoreNs;
+  } else if (row.scoreNs === undefined && row.scoreEw !== undefined) {
     row.scoreNs = -row.scoreEw;
   } else if (row.scoreEw === undefined && row.scoreNs !== undefined) {
     row.scoreEw = -row.scoreNs;
   }
 
-  if (row.scoreNs === undefined && row.contract) {
+  if (row.scoreNs === undefined && row.contract && vulnerability !== undefined) {
     const berekend = berekenScoreUitContractEnSlagen(
       row.contract,
       row.declarer,

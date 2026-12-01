@@ -57,7 +57,7 @@ import { useTranslation } from '../i18n';
 const TOERNOOI_VIEW_TEKSTEN = {
   nl: {
     modusHistorisch: 'Historische Toernooien',
-    modusClubavond: 'Clubavond Naspelen',
+    modusClubavond: 'Clubzitting Naspelen',
     modusClubcompetitie: 'Clubcompetitie',
     modusSimulator: 'Competitie Simulator',
     devBadge: 'Dev',
@@ -79,7 +79,7 @@ const TOERNOOI_VIEW_TEKSTEN = {
   },
   en: {
     modusHistorisch: 'Historical Tournaments',
-    modusClubavond: 'Replay Club Evening',
+    modusClubavond: 'Replay Club Session',
     modusClubcompetitie: 'Club Championship',
     modusSimulator: 'Competition Simulator',
     devBadge: 'Dev',
@@ -101,7 +101,7 @@ const TOERNOOI_VIEW_TEKSTEN = {
   },
   fr: {
     modusHistorisch: 'Tournois historiques',
-    modusClubavond: 'Rejouer Soirée Club',
+    modusClubavond: 'Rejouer Séance Club',
     modusClubcompetitie: 'Championnat de Club',
     modusSimulator: 'Simulateur de compétition',
     devBadge: 'Dev',

@@ -1389,6 +1389,12 @@ Status: actief
 Bron: sessie 274
 Besluit: Op de spellenlijst worden clubavondcontract en -vergelijking pas na het spelen getoond (en frequentietabel alleen op verzoek via de knop).
 Reden: voorkomt spoilers vóórdat de gebruiker het spel zelf heeft gespeeld.
+
+### UI-S275-1
+Status: actief
+Bron: sessie 275
+Besluit: Bij een clubzitting tonen de toernooiknop `Clubzitting Naspelen`, de terugknop `Terug naar de clubzitting` en het spelerlabel op `ScoreScreen` de gespeelde lijn (`NZ` of `OW`).
+Reden: consequente clubzitting-terminologie en heldere lijn-/navigatiecontext.
 <!-- END GENERATED DECISIONS -->
 
 

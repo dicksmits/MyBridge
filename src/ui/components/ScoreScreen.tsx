@@ -31,6 +31,8 @@ export interface ScoreScreenProps {
   onBekijkAnalyse?: () => void;
   onTerugNaarToernooi?: () => void;
   isToernooiModus?: boolean;
+  isClubzitting?: boolean;
+  spelerLijn?: 'NS' | 'EW';
   onBekijkLaatsteSlag?: () => void;
 }
 
@@ -214,6 +216,8 @@ export function ScoreScreen({
   onBekijkAnalyse,
   onTerugNaarToernooi,
   isToernooiModus,
+  isClubzitting = false,
+  spelerLijn = 'NS',
   onBekijkLaatsteSlag,
 }: ScoreScreenProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -378,11 +382,17 @@ export function ScoreScreen({
           </span>
           <div className="text-xs font-mono pt-1 space-y-1 tabular-nums">
             <div className="flex justify-between px-2 text-emerald-700 dark:text-emerald-300">
-              <span>{t('scoreScreen.noordZuid')} ({weergaveSpelerNaam})</span>
+              <span>
+                {t('scoreScreen.noordZuid')}
+                {spelerLijn !== 'EW' ? ` (${weergaveSpelerNaam})` : ''}
+              </span>
               <strong>{berekend.nsScore > 0 ? `+${berekend.nsScore}` : berekend.nsScore}</strong>
             </div>
             <div className="flex justify-between px-2 text-amber-700 dark:text-amber-300">
-              <span>{t('scoreScreen.oostWest')}</span>
+              <span>
+                {t('scoreScreen.oostWest')}
+                {spelerLijn === 'EW' ? ` (${weergaveSpelerNaam})` : ''}
+              </span>
               <strong>{berekend.ewScore > 0 ? `+${berekend.ewScore}` : berekend.ewScore}</strong>
             </div>
           </div>
@@ -502,7 +512,11 @@ export function ScoreScreen({
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm rounded-xl transition-colors shadow-xs cursor-pointer"
           >
             <Trophy className="w-4 h-4" />
-            <span>{t('scoreScreen.terugNaarToernooiKnop')}</span>
+            <span>
+              {isClubzitting
+                ? t('scoreScreen.terugNaarClubzittingKnop')
+                : t('scoreScreen.terugNaarToernooiKnop')}
+            </span>
           </button>
         )}
 

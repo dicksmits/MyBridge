@@ -145,5 +145,11 @@ Status: actief
 Bron: sessie 274
 Besluit: De PBN-frequentietabel (`bouwClubavondFrequentiestaat`) filtert `[ScoreTable]`-rijen eerst op de gekozen lijn (`Section`/`Lijn`) voordat matchpoint-percentages en rangnummer worden berekend.
 Reden: bij meerlijns clubavonden hoort een paar met de eigen lijn vergeleken te worden.
+
+### TRN-S275-1
+Status: actief
+Bron: sessie 275
+Besluit: `berekenPlaatsingInFrequentiestaat` gebruikt exacte Law 78A Matchpoints (`slechterAantal / totaalParen`) voor tussenliggende scores in plaats van lineaire interpolatie.
+Reden: matchpoints hangen af van het aantal verslagen paren, niet van de numerieke score-afstand.
 <!-- END GENERATED DECISIONS -->
 

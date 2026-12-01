@@ -2,7 +2,6 @@ import type { PbnScoreTableRow } from '../../types/pbn';
 import type { RrsFrequencyRow } from '../../utils/importers/rrsImporter';
 import {
   bouwFrequentiestaatUitZaalResultaten,
-  evaluateScoreAgainstFrequency,
   type HistoricalBoard,
   type HistoricalTournament,
 } from './historicalTournament';
@@ -228,8 +227,9 @@ export function bouwClubavondFrequentiestaat(
 }
 
 /**
- * Berekent de plaatsing (rangnummer, totaal paren en matchpoint-percentage) van een score
- * in een gegeven frequentietabel vanuit het perspectief van NS of EW.
+ * Berekent de plaatsing (rangnummer, totaal paren en matchpoint-percentage conform Law 78A)
+ * van een score in een gegeven frequentietabel vanuit het perspectief van NS of EW.
+ * // Law 78A (Matchpoint Scoring)
  */
 export function berekenPlaatsingInFrequentiestaat(
   frequenties: readonly RrsFrequencyRow[],
@@ -241,34 +241,39 @@ export function berekenPlaatsingInFrequentiestaat(
   const totaalParen = frequenties.reduce((sum, r) => sum + Math.max(0, r.freq), 0);
   if (totaalParen <= 0) return undefined;
 
-  const fakeBoard = {
-    boardNumber: 1,
-    deal: { north: [], east: [], south: [], west: [] },
-    dealer: 'N' as const,
-    vulnerability: 'None' as const,
-    bids: [],
-    frequencies: [...frequenties],
-  };
-  const evalRes = evaluateScoreAgainstFrequency(fakeBoard, scoreNs);
-  const eigenPct =
-    richting === 'EW' ? evalRes.matchpointPctEw : evalRes.matchpointPctNs;
   const eigenScore = richting === 'EW' ? -scoreNs : scoreNs;
 
   let beterAantal = 0;
   let gedeeldAantal = 0;
+  let slechterAantal = 0;
+  let exactMatchRow: RrsFrequencyRow | undefined;
+
   for (const row of frequenties) {
+    const freq = Math.max(0, row.freq);
     if (row.scoreNs === scoreNs) {
-      gedeeldAantal += row.freq;
+      gedeeldAantal += freq;
+      exactMatchRow = row;
     } else if (richting === 'NS' ? row.scoreNs > scoreNs : row.scoreNs < scoreNs) {
-      beterAantal += row.freq;
+      beterAantal += freq;
+    } else {
+      slechterAantal += freq;
     }
   }
+
+  // Law 78A (Matchpoint Scoring):
+  // - Exacte match in de frequentietabel: gebruik het officiële percentage van die rij
+  // - Tussenliggende of betere/slechtere score: 2 MP per verslagen paar op 2 * totaalParen
+  const eigenPct = exactMatchRow
+    ? richting === 'EW'
+      ? exactMatchRow.pctEw
+      : exactMatchRow.pctNs
+    : Math.round((slechterAantal / totaalParen) * 1000) / 10;
 
   return {
     eigenScore,
     scoreNs,
     eigenPct,
-    rangNummer: beterAantal + 1,
+    rangNummer: Math.min(beterAantal + 1, totaalParen),
     totaalParen,
     gedeeldAantal,
   };
@@ -279,15 +284,24 @@ function bouwOrigineelResultaatUitRij(
   richting: SpelerLijn,
   frequenties: readonly RrsFrequencyRow[]
 ): ClubavondOrigineelResultaat | undefined {
+  const genormNs =
+    row.scoreNs === 0 && row.scoreEw !== undefined && row.scoreEw !== 0
+      ? -row.scoreEw
+      : row.scoreNs;
+  const genormEw =
+    row.scoreEw === 0 && row.scoreNs !== undefined && row.scoreNs !== 0
+      ? -row.scoreNs
+      : row.scoreEw;
+
   const scoreNs =
-    row.scoreNs !== undefined
-      ? row.scoreNs
-      : row.scoreEw !== undefined
-        ? -row.scoreEw
+    genormNs !== undefined
+      ? genormNs
+      : genormEw !== undefined
+        ? -genormEw
         : undefined;
   const scoreEw =
-    row.scoreEw !== undefined
-      ? row.scoreEw
+    genormEw !== undefined
+      ? genormEw
       : scoreNs !== undefined
         ? -scoreNs
         : undefined;

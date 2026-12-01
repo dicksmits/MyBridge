@@ -135,7 +135,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
   });
 
   describe('2. Drie duidelijke modi & nieuw Clubavond Naspelen (engine + UI + NL/EN/FR)', () => {
-    it('toont exact de 3 hoofdmodi (Historische Toernooien, Clubavond Naspelen, Clubcompetitie) in NL, EN en FR', () => {
+    it('toont exact de 3 hoofdmodi (Historische Toernooien, Clubzitting Naspelen, Clubcompetitie) in NL, EN en FR', () => {
       const nlHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <TournamentView />
@@ -145,7 +145,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
       expect(nlHtml).toContain('data-testid="subtab-clubavond-btn"');
       expect(nlHtml).toContain('data-testid="subtab-clubcompetitie-btn"');
       expect(nlHtml).toContain('Historische Toernooien');
-      expect(nlHtml).toContain('Clubavond Naspelen');
+      expect(nlHtml).toContain('Clubzitting Naspelen');
       expect(nlHtml).toContain('Clubcompetitie');
 
       const enHtml = renderToStaticMarkup(
@@ -154,7 +154,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         </I18nProvider>
       );
       expect(enHtml).toContain('Historical Tournaments');
-      expect(enHtml).toContain('Replay Club Evening');
+      expect(enHtml).toContain('Replay Club Session');
       expect(enHtml).toContain('Club Championship');
 
       const frHtml = renderToStaticMarkup(
@@ -163,7 +163,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         </I18nProvider>
       );
       expect(frHtml).toContain('Tournois historiques');
-      expect(frHtml).toContain('Rejouer Soirée Club');
+      expect(frHtml).toContain('Rejouer Séance Club');
       expect(frHtml).toContain('Championnat de Club');
     });
 

@@ -159,5 +159,11 @@ Status: actief
 Bron: sessie 272
 Besluit: Wanneer een PBN-bord wel `[Contract]` maar geen `[Declarer]` en geen `[Auction]` bevat, blijft `contract = null` en `leider = null` in plaats van de gever als leider aan te nemen.
 Reden: voorkomt een verzonnen leider zodat `heeftOnvolledigeBiedOfContractInfo` dit zuiver detecteert en de gebruiker bewust de leider kan kiezen.
+
+### IMP-S275-1
+Status: actief
+Bron: sessie 275
+Besluit: Tweekoloms PBN `[ScoreTable]`-notaties met `Score_NS = 0` en positieve `Score_EW` (en vice versa) worden direct genormaliseerd naar getekende NZ/OW-scores (`scoreNs = -scoreEw`).
+Reden: NBB/BridgeMate-exports noteren downscores als `0` bij NZ en `+50` bij OW; zonder normalisatie werden downscores als `0` verwerkt.
 <!-- END GENERATED DECISIONS -->
 

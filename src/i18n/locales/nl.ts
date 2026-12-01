@@ -610,6 +610,7 @@ export const nlVertalingen = {
     strafpuntenDown: 'Strafpunten (down)',
     nieuwSpelKnop: 'Nieuw Spel / Opnieuw Delen',
     terugNaarToernooiKnop: 'Terug naar Toernooioverzicht',
+    terugNaarClubzittingKnop: 'Terug naar de clubzitting',
     bekijkBiedverloopAnalyseKnop: 'Bekijk biedverloop & analyse',
     bekijkAnalyseSr: 'Bekijk Analyse',
     spelLabel: 'Spel',

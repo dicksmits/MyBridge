@@ -616,6 +616,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     strafpuntenDown: 'Undertrick Penalty',
     nieuwSpelKnop: 'New Deal / Redeal',
     terugNaarToernooiKnop: 'Back to Tournament Overview',
+    terugNaarClubzittingKnop: 'Back to Club Session',
     bekijkBiedverloopAnalyseKnop: 'View auction & analysis',
     bekijkAnalyseSr: 'View Analysis',
     spelLabel: 'Board',

@@ -292,5 +292,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 272 | Voorkeuren (Singleton & Biedbox) & PBN-Contractkeuze op Analysescherm (Alpha 0.272) | ui | 6 | – |
 | 273 | Toernooioverzicht Herontwerpen, Competitie Simulator Verbergen & Clubavond Naspelen (Alpha 0.273) | ui | 10 | – |
 | 274 | Clubavond Naspelen — Compacte Paarkeuze, Inklapbaar Overzicht & Vergelijking met Clubavondresultaat (Alpha 0.274) | ui | 6 | – |
+| 275 | Verfijning Clubzitting Resultaatscherm — Clubzitting, Terugknop & OW/NZ Scorevergelijking (Alpha 0.275) | ui | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

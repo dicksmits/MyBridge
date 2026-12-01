@@ -14,15 +14,15 @@ import { formatBod, formatLijn, formatWindrichting } from '../../i18n/bridgeForm
 
 const VERGELIJKING_TEKSTEN = {
   nl: {
-    titel: 'Vergelijking met clubavond',
+    titel: 'Vergelijking met clubzitting',
     paarPrefix: 'Paar',
     lijnPrefix: 'Lijn',
     jouwResultaat: 'Jouw resultaat',
-    clubavondResultaat: 'Clubavondresultaat',
+    clubzittingResultaat: 'Clubzittingresultaat',
     slagenKort: 'sl.',
     plaats: 'Plaats',
     geenEigenResultaat: 'Speel dit spel of kies een contract om te vergelijken.',
-    geenClubResultaat: 'Geen originele paarscore in dit bestand.',
+    geenClubResultaat: 'Geen originele paarscore in deze clubzitting.',
     rondgepast: 'Rondgepast',
     statusBeter: 'Beter',
     statusGelijk: 'Gelijk',
@@ -34,18 +34,18 @@ const VERGELIJKING_TEKSTEN = {
     pctNs: '% NZ',
     pctOw: '% OW',
     jijBadge: 'Jij',
-    clubBadge: 'Club',
+    clubBadge: 'Zitting',
   },
   en: {
-    titel: 'Club Evening Comparison',
+    titel: 'Club Session Comparison',
     paarPrefix: 'Pair',
     lijnPrefix: 'Section',
     jouwResultaat: 'Your result',
-    clubavondResultaat: 'Club evening result',
+    clubzittingResultaat: 'Club session result',
     slagenKort: 'tr.',
     plaats: 'Rank',
     geenEigenResultaat: 'Play this board or choose a contract to compare.',
-    geenClubResultaat: 'No original pair score in this file.',
+    geenClubResultaat: 'No original pair score in this club session.',
     rondgepast: 'Passed out',
     statusBeter: 'Better',
     statusGelijk: 'Equal',
@@ -57,18 +57,18 @@ const VERGELIJKING_TEKSTEN = {
     pctNs: '% NS',
     pctOw: '% EW',
     jijBadge: 'You',
-    clubBadge: 'Club',
+    clubBadge: 'Session',
   },
   fr: {
-    titel: 'Comparaison soirée club',
+    titel: 'Comparaison séance club',
     paarPrefix: 'Paire',
     lijnPrefix: 'Ligne',
     jouwResultaat: 'Votre résultat',
-    clubavondResultaat: 'Résultat soirée club',
+    clubzittingResultaat: 'Résultat séance club',
     slagenKort: 'lev.',
     plaats: 'Rang',
     geenEigenResultaat: 'Jouez cette donne ou choisissez un contrat pour comparer.',
-    geenClubResultaat: 'Aucun score de paire original dans ce fichier.',
+    geenClubResultaat: 'Aucun score de paire original dans cette séance club.',
     rondgepast: 'Passe générale',
     statusBeter: 'Mieux',
     statusGelijk: 'Égal',
@@ -80,7 +80,7 @@ const VERGELIJKING_TEKSTEN = {
     pctNs: '% NS',
     pctOw: '% EO',
     jijBadge: 'Vous',
-    clubBadge: 'Club',
+    clubBadge: 'Séance',
   },
 } as const;
 
@@ -90,12 +90,23 @@ export function formatClubavondScore(score: number | undefined): string {
   return String(score);
 }
 
+export function formatClubavondPctVerschil(verschilPct: number | undefined): string | null {
+  if (verschilPct === undefined || Number.isNaN(verschilPct) || Math.abs(verschilPct) < 0.05) {
+    return null;
+  }
+  return verschilPct > 0 ? `+${verschilPct.toFixed(1)}%` : `${verschilPct.toFixed(1)}%`;
+}
+
 export function formatClubavondContract(
   contract: string | undefined,
   taal: OndersteundeTaal
 ): string {
   if (!contract) return '—';
-  const schoon = contract.trim();
+  // Strip eventuele 'door Noord' / 'by North' / 'par Nord' toevoeging zodat leider nooit dubbel staat
+  const schoon = contract
+    .trim()
+    .replace(/\s+(?:door|by|par)\s+\S+$/i, '')
+    .trim();
   if (!schoon || schoon === '-' || schoon === '?') return '—';
   const upper = schoon.toUpperCase();
   if (upper === 'PASS' || upper === 'PAS' || upper === 'PASSE' || upper === 'AP') {
@@ -152,6 +163,47 @@ export function ClubavondFrequentietabel({
 
   if (frequenties.length === 0) return null;
 
+  const heeftExacteEigenRij =
+    eigenScoreNs !== undefined && frequenties.some((r) => r.scoreNs === eigenScoreNs);
+
+  interface TabelRij {
+    key: string;
+    scoreNs: number;
+    freq: number | null;
+    pctNs: number;
+    pctEw: number;
+    isEigen: boolean;
+    isClub: boolean;
+  }
+
+  const basisRijen: TabelRij[] = frequenties.map((row) => ({
+    key: `f-${row.scoreNs}-${row.freq}`,
+    scoreNs: row.scoreNs,
+    freq: row.freq,
+    pctNs: row.pctNs,
+    pctEw: row.pctEw,
+    isEigen: eigenScoreNs !== undefined && row.scoreNs === eigenScoreNs,
+    isClub: clubavondScoreNs !== undefined && row.scoreNs === clubavondScoreNs,
+  }));
+
+  if (eigenScoreNs !== undefined && !heeftExacteEigenRij) {
+    const plaatsingNs = berekenPlaatsingInFrequentiestaat(frequenties, eigenScoreNs, 'NS');
+    const plaatsingEw = berekenPlaatsingInFrequentiestaat(frequenties, eigenScoreNs, 'EW');
+    if (plaatsingNs && plaatsingEw) {
+      basisRijen.push({
+        key: `eigen-${eigenScoreNs}`,
+        scoreNs: eigenScoreNs,
+        freq: null,
+        pctNs: plaatsingNs.eigenPct,
+        pctEw: plaatsingEw.eigenPct,
+        isEigen: true,
+        isClub: false,
+      });
+    }
+  }
+
+  const gesorteerdeRijen = [...basisRijen].sort((a, b) => b.scoreNs - a.scoreNs);
+
   return (
     <div
       data-testid={testId}
@@ -168,17 +220,15 @@ export function ClubavondFrequentietabel({
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-          {frequenties.map((row) => {
-            const isEigen = eigenScoreNs !== undefined && row.scoreNs === eigenScoreNs;
-            const isClub = clubavondScoreNs !== undefined && row.scoreNs === clubavondScoreNs;
-            const rowBg = isEigen
+          {gesorteerdeRijen.map((row) => {
+            const rowBg = row.isEigen
               ? 'bg-emerald-50/80 dark:bg-emerald-950/40 font-semibold'
-              : isClub
+              : row.isClub
                 ? 'bg-indigo-50/70 dark:bg-indigo-950/35'
                 : 'bg-white dark:bg-slate-900';
 
             return (
-              <tr key={`${row.scoreNs}-${row.freq}`} className={rowBg}>
+              <tr key={row.key} className={rowBg}>
                 <td
                   className={`py-1.5 px-2 text-right ${
                     richting === 'NS'
@@ -187,12 +237,12 @@ export function ClubavondFrequentietabel({
                   }`}
                 >
                   <span className="inline-flex items-center justify-end gap-1">
-                    {isEigen && (
+                    {row.isEigen && (
                       <span className="px-1 py-0.25 rounded text-[9px] font-bold bg-emerald-700 text-white">
                         {txt.jijBadge}
                       </span>
                     )}
-                    {isClub && (
+                    {row.isClub && (
                       <span className="px-1 py-0.25 rounded text-[9px] font-bold bg-indigo-600 text-white">
                         {txt.clubBadge}
                       </span>
@@ -210,7 +260,7 @@ export function ClubavondFrequentietabel({
                   {formatClubavondScore(-row.scoreNs)}
                 </td>
                 <td className="py-1.5 px-2 text-center text-slate-700 dark:text-slate-300">
-                  {row.freq}×
+                  {row.freq !== null ? `${row.freq}×` : '—'}
                 </td>
                 <td
                   className={`py-1.5 px-2 text-right ${
@@ -291,6 +341,7 @@ export function ClubavondVergelijkingKaart({
         : club.scoreNs
       : undefined);
   const clubEigenPct = club?.eigenPct ?? clubPlaatsing?.eigenPct;
+  const pctDeltaTekst = formatClubavondPctVerschil(vergelijking?.verschilPct);
 
   return (
     <section
@@ -321,18 +372,21 @@ export function ClubavondVergelijkingKaart({
           >
             <span>{haalVergelijkingStatusLabel(vergelijking.status, taal)}</span>
             {vergelijking.verschilScore !== undefined && vergelijking.verschilScore !== 0 && (
-              <span>({formatClubavondScore(vergelijking.verschilScore)})</span>
+              <span>
+                ({formatClubavondScore(vergelijking.verschilScore)}
+                {pctDeltaTekst ? ` · ${pctDeltaTekst}` : ''})
+              </span>
             )}
           </span>
         )}
       </div>
 
-      {/* Twee-koloms vergelijking: Jouw resultaat vs. Clubavondresultaat */}
+      {/* Twee-koloms vergelijking: Jouw resultaat vs. Clubzittingresultaat */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {/* Jouw resultaat */}
         <div className="p-2.5 rounded-lg border border-emerald-200/80 dark:border-emerald-900/70 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-1 min-h-[76px]">
           <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            {txt.jouwResultaat}
+            {txt.jouwResultaat} ({richtingLabel})
           </div>
           {vergelijking ? (
             <>
@@ -374,10 +428,10 @@ export function ClubavondVergelijkingKaart({
           )}
         </div>
 
-        {/* Origineel clubavondresultaat */}
+        {/* Origineel clubzittingresultaat */}
         <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 space-y-1 min-h-[76px]">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            {txt.clubavondResultaat}
+            {txt.clubzittingResultaat} ({richtingLabel})
           </div>
           {club ? (
             <>
@@ -410,7 +464,7 @@ export function ClubavondVergelijkingKaart({
         </div>
       </div>
 
-      {/* Uitklapbare frequentietabel uit PBN */}
+      {/* Uitklapbare frequentietabel uit de clubzitting */}
       {referentie.frequenties.length > 0 && (
         <div className="space-y-2">
           <button
