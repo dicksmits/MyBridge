@@ -294,5 +294,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 274 | Clubavond Naspelen — Compacte Paarkeuze, Inklapbaar Overzicht & Vergelijking met Clubavondresultaat (Alpha 0.274) | ui | 6 | – |
 | 275 | Verfijning Clubzitting Resultaatscherm — Clubzitting, Terugknop & OW/NZ Scorevergelijking (Alpha 0.275) | ui | 7 | – |
 | 276 | Opschonen Historische Toernooien — Onafhankelijke Wedstrijden, Minder Ruis & Beter Contrast (Alpha 0.276) | ui | 5 | – |
+| 277 | Opschonen Over- & Credits-scherm — Minder Dubbel, Nieuwe Bronnen & Voorbeeldsystemen (Alpha 0.277) | ui | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

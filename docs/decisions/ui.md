@@ -1407,6 +1407,18 @@ Status: actief
 Bron: sessie 276
 Besluit: Secundaire labels, tabelkoppen, metadata en voettekstlinks op lichte achtergronden gebruiken minimaal `text-slate-700` met `tabular-nums`.
 Reden: betere leesbaarheid op lichte thema-achtergronden zonder zware visuele nadruk.
+
+### UI-S277-1
+Status: actief
+Bron: sessie 277
+Besluit: Navigatielabel en tooltip gebruiken overal `Over MyBridge & Credits`, de header op `Over MyBridge` verbergt Zone 3 (systeem, regels, Over, Importeer, Nieuwe Deal) en de dubbele Ko-fi knop in `CreditsSection` is verwijderd.
+Reden: rustigere pagina zonder dubbele knoppen of onjuiste verwijzing naar spelregels.
+
+### UI-S277-2
+Status: actief
+Bron: sessie 277
+Besluit: Voorbeeldsystemen (`Modern Standard Precision (1♣)` en `Bridge TV-systeem`) staan gebundeld in één sectie met gecentraliseerde externe links in `src/config/support.ts`.
+Reden: overzichtelijk, veilig (`noopener noreferrer`) en zonder dubbele tekst.
 <!-- END GENERATED DECISIONS -->
 
 

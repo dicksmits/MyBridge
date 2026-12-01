@@ -64,16 +64,16 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
 
     // Geen dubbele links onder de kaarten in StartHub
     expect(appHtml).not.toContain('data-testid="start-hub-over-credits-btn"');
-    expect(appHtml).not.toContain('Over MyBridge &amp; Credits');
 
     // Exact één Ko-fi link op het startscherm (in de voettekst)
     const kofiMatches = appHtml.match(/data-testid="kofi-support-link"/g) ?? [];
     expect(kofiMatches).toHaveLength(1);
 
-    // Exact één Over & Spelregels knop op het startscherm (in de voettekst)
+    // Exact één Over MyBridge & Credits knop op het startscherm (in de voettekst)
     const overFooterMatches = appHtml.match(/data-testid="footer-over-btn"/g) ?? [];
     expect(overFooterMatches).toHaveLength(1);
-    expect(appHtml).toContain('Over &amp; Spelregels');
+    const overLabelMatches = appHtml.match(/Over MyBridge &amp; Credits/g) ?? [];
+    expect(overLabelMatches).toHaveLength(1);
 
     // Exact één Feedback (Alpha) knop in de voettekst
     const feedbackMatches = appHtml.match(/data-testid="alpha-feedback-trigger-btn"/g) ?? [];

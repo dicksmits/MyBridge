@@ -93,6 +93,8 @@ export function Header({
   const isAnalysetafelModus =
     isAnalysetafelActief || actieveTab === 'analyse' || actieveTab === 'kaartentafel';
   const isToernooiModus = isToernooiActief || actieveTab === 'toernooien';
+  const isOverModus = actieveTab === 'over';
+  const verbergZone3Volledig = isStartscherm || isOverModus;
   const verbergSecundaireHeaderActies =
     isSpeeltafelModus || isAnalysetafelModus || isToernooiModus;
 
@@ -177,8 +179,8 @@ export function Header({
           </button>
         </nav>
 
-        {/* Zone 3: Desktop Acties & Mobile Menu Trigger (verborgen op het rustige Startscherm) */}
-        {!isStartscherm && (
+        {/* Zone 3: Desktop Acties & Mobile Menu Trigger (verborgen op het rustige Startscherm en Over MyBridge) */}
+        {!verbergZone3Volledig && (
           <div className="flex items-center gap-2 shrink-0">
             {/* Desktop secundaire acties + status (verborgen op Speeltafel en Analysetafel voor een rustige header) */}
             {!verbergSecundaireHeaderActies && (
@@ -224,11 +226,7 @@ export function Header({
                 data-testid="nav-info-over-btn"
                 onClick={() => handleNavClick('over')}
                 title={t('header.overEnSpelregelsTooltip')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                  actieveTab === 'over'
-                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-bold'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <Info className="w-3.5 h-3.5" />
                 <span>{t('header.overEnSpelregels')}</span>
@@ -304,7 +302,7 @@ export function Header({
       </nav>
 
       {/* Uitklapbare secundaire acties op mobiel/tablet */}
-      {isMobileMenuOpen && (
+      {!verbergZone3Volledig && isMobileMenuOpen && (
         <div
           data-testid="header-mobile-drawer"
           className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-3 space-y-2"

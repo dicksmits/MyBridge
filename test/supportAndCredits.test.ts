@@ -51,7 +51,7 @@ describe('Opdracht 182 — Bescheiden Ko-fi Steunknop & Credits/Bronvermeldingen
     expect(htmlFr).toContain('rel="noopener noreferrer"');
   });
 
-  it('3. toont Credits & Bronnen met erkenning voor C.C. Wei en Ko Vijn naast de veilige steunknop', () => {
+  it('3. toont Credits & Bronnen met erkenning voor C.C. Wei, Ko Vijn en Adrian Kennard zonder dubbele Ko-fi knop', () => {
     const html = renderToStaticMarkup(
       createElement(
         I18nProvider,
@@ -66,7 +66,8 @@ describe('Opdracht 182 — Bescheiden Ko-fi Steunknop & Credits/Bronvermeldingen
     expect(html).toContain('Precision');
     expect(html).toContain('Ko Vijn');
     expect(html).toContain('.rrs');
-    expect(html).toContain(`href="${KOFI_SUPPORT_URL}"`);
+    expect(html).toContain('Adrian Kennard');
+    expect(html).not.toContain('data-testid="kofi-support-link"');
     expect(html).toContain('rel="noopener noreferrer"');
   });
 

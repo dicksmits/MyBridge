@@ -640,9 +640,12 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       'MyBridge est un projet personnel et sans publicité, réalisé par un passionné de bridge. Vous trouvez l\'application utile ? Une petite contribution est très appréciée.',
     creditsTitel: 'Crédits & Sources',
     ccWeiNaam: 'C.C. Wei',
-    ccWeiRol: 'Créateur du système d’enchères Précision (1969), source d’inspiration du système d’exemple Modern Standard Precision.',
+    ccWeiRol: 'Créateur du système d’enchères Précision (1969).',
     koVijnNaam: 'Ko Vijn',
     koVijnRol: 'Concepteur du format de tournoi .rrs et compilateur des archives de tournois RRS/PBN (Roy René / Bridge+).',
+    adrianKennardNaam: 'Adrian Kennard',
+    adrianKennardRol: 'Mise à disposition des fichiers vectoriels (SVG) des cartes à jouer.',
+    adrianKennardLinkLabel: 'me.uk/cards',
     dickSmitsNaam: 'Développement & Conception - Dick Smits',
     dickSmitsRol:
       'MyBridge a été conçu et développé comme un projet personnel par passion pour le bridge — pour tous ceux qui souhaitent s\'entraîner à leur rythme, jouer des tournois et approfondir leurs enchères et leur jeu de la carte.',
@@ -756,8 +759,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       'Mode tournoi officiel actif (Indices & Annulation désactivés) — cliquez pour vous entraîner',
     wedstrijdregelsUitTooltip:
       'Mode entraînement actif (avec Indices & Annulation) — cliquez pour les Règles de tournoi',
-    overEnSpelregels: 'À propos & Règles',
-    overEnSpelregelsTooltip: 'À propos de MyBridge, Règles WBF 2017 & Crédits',
+    overEnSpelregels: 'À propos de MyBridge & Crédits',
+    overEnSpelregelsTooltip: 'À propos de MyBridge, systèmes d\'exemple & crédits',
     importeerSpel: 'Importer une donne',
     importeerSpelTooltip: 'Importer des donnes PBN/DLM/LIN',
     nieuweDeal: 'Nouvelle donne',
@@ -1300,10 +1303,14 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     punt4Titel: 'Respectueux de la vie privée & Indépendant',
     punt4Tekst:
       'Fonctionne entièrement en local dans votre navigateur sans compte obligatoire, pistage ni publicité, avec prise en charge du néerlandais, de l\'anglais et du français.',
-    precisionTitel:
-      'Système d\'exemple « Modern Standard Precision » (1♣ fort) — C.C. Wei (1969)',
-    precisionTekst:
-      'Inspiré du système Trèfle Précision conçu par C.C. Wei (1969). Implémentation standard moderne et indépendante à usage éducatif et récréatif dans MyBridge.',
+    voorbeeldsystemenTitel: 'Systèmes d\'enchères d\'exemple',
+    precisionNaam: 'Modern Standard Precision (1♣)',
+    precisionKorteInfo:
+      'Système d\'enchères 1♣ fort inspiré de C.C. Wei (1969), conçu pour un usage éducatif et récréatif.',
+    bridgeTvNaam: 'Système Bridge TV',
+    bridgeTvKorteInfo:
+      'Système d\'enchères néerlandais moderne de Tim Verbeek et Simon de Wijs.',
+    bridgeTvLinkLabel: 'bridgewijs.nl',
     footerSubtitel: 'Table personnelle d\'entraînement, d\'analyse et de tournoi',
   },
   kaartNotatie: {

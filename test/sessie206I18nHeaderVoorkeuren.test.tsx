@@ -70,7 +70,7 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
         systeemPrefix: 'Systeem:',
         regelsUit: 'Wedstrijdregels: Uit',
         regelsAan: 'Wedstrijdregels: Aan',
-        over: 'Over &amp; Spelregels',
+        over: 'Over MyBridge &amp; Credits',
         importeer: 'Importeer Spel',
         nieuweDeal: 'Nieuwe Deal',
       },
@@ -82,7 +82,7 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
         systeemPrefix: 'System:',
         regelsUit: 'Tournament Rules: Off',
         regelsAan: 'Tournament Rules: On',
-        over: 'About &amp; Rules',
+        over: 'About MyBridge &amp; Credits',
         importeer: 'Import Deal',
         nieuweDeal: 'New Deal',
       },
@@ -94,7 +94,7 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
         systeemPrefix: 'Système:',
         regelsUit: 'Règles de tournoi : Désactivées',
         regelsAan: 'Règles de tournoi : Activées',
-        over: 'À propos &amp; Règles',
+        over: 'À propos de MyBridge &amp; Crédits',
         importeer: 'Importer une donne',
         nieuweDeal: 'Nouvelle donne',
       },
@@ -128,10 +128,10 @@ describe('Sessie 206 — Meertalige UI (NL / EN / FR) voor algemene header en Vo
 
       if (taal === 'en') {
         expect(htmlUit).toContain('Click to change bidding system or conventions');
-        expect(htmlUit).toContain('About MyBridge, WBF Laws 2017 &amp; Credits');
+        expect(htmlUit).toContain('About MyBridge, example systems &amp; credits');
       } else if (taal === 'fr') {
         expect(htmlUit).toContain('Cliquez pour changer de système d&#x27;enchères ou de conventions');
-        expect(htmlUit).toContain('À propos de MyBridge, Règles WBF 2017 &amp; Crédits');
+        expect(htmlUit).toContain('À propos de MyBridge, systèmes d&#x27;exemple &amp; crédits');
       }
 
       const htmlAan = renderToStaticMarkup(

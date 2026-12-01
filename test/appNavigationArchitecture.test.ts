@@ -132,9 +132,9 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(headerHtml).toContain('data-testid="nav-wedstrijdregels-toggle"');
     expect(headerHtml).toContain('Wedstrijdregels: Uit');
 
-    // Subtiel info-icoon Over & Spelregels (niet langer een primaire navigatieknop)
+    // Subtiel info-icoon Over MyBridge & Credits (niet langer een primaire navigatieknop)
     expect(headerHtml).toContain('data-testid="nav-info-over-btn"');
-    expect(headerHtml).toContain('Over &amp; Spelregels');
+    expect(headerHtml).toContain('Over MyBridge &amp; Credits');
 
     // Volledige App integreert Header en Start-Hub
     const appHtml = renderToStaticMarkup(React.createElement(App));

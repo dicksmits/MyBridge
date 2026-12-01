@@ -109,7 +109,7 @@ export function AppShell({
             </span>
           </button>
 
-          {!isStartscherm && (
+          {!isStartscherm && actieveTab !== 'over' && (
             <div className="flex items-center gap-1.5">
               {!isAnalysetafelActief && !isPijlerAnalyse && !isToernooiActief && actieveTab !== 'toernooien' && (
                 <>
@@ -117,11 +117,7 @@ export function AppShell({
                     type="button"
                     onClick={() => onTabWissel('over')}
                     aria-label={t('header.overEnSpelregels')}
-                    className={`inline-flex items-center justify-center h-7 w-7 rounded-lg transition-colors cursor-pointer ${
-                      actieveTab === 'over'
-                        ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200'
-                        : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
+                    className="inline-flex items-center justify-center h-7 w-7 rounded-lg transition-colors cursor-pointer text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <Info className="w-4 h-4" />
                   </button>

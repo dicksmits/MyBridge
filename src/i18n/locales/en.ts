@@ -640,9 +640,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       'MyBridge is an independent, ad-free hobby project by an enthusiastic bridge player. Find the app useful? A small contribution is greatly appreciated.',
     creditsTitel: 'Credits & Sources',
     ccWeiNaam: 'C.C. Wei',
-    ccWeiRol: 'Creator of the Precision bidding system (1969), inspiring the Modern Standard Precision example system.',
+    ccWeiRol: 'Creator of the Precision bidding system (1969).',
     koVijnNaam: 'Ko Vijn',
     koVijnRol: 'Creator of the .rrs tournament format and curator of the RRS/PBN tournament archive (Roy René / Bridge+).',
+    adrianKennardNaam: 'Adrian Kennard',
+    adrianKennardRol: 'Provided the vector graphics (SVG) files for the playing cards.',
+    adrianKennardLinkLabel: 'me.uk/cards',
     dickSmitsNaam: 'Development & Concept - Dick Smits',
     dickSmitsRol:
       'MyBridge was designed and built as a personal hobby project out of a passion for bridge — for anyone who wants to practice at their own pace, play tournaments, and deepen their bidding and card play.',
@@ -755,8 +758,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       'Official play active (Hints & Undo disabled) — click to practice',
     wedstrijdregelsUitTooltip:
       'Practice and training mode active (with Hints & Undo) — click for Tournament Rules',
-    overEnSpelregels: 'About & Rules',
-    overEnSpelregelsTooltip: 'About MyBridge, WBF Laws 2017 & Credits',
+    overEnSpelregels: 'About MyBridge & Credits',
+    overEnSpelregelsTooltip: 'About MyBridge, example systems & credits',
     importeerSpel: 'Import Deal',
     importeerSpelTooltip: 'Import PBN/DLM/LIN deals',
     nieuweDeal: 'New Deal',
@@ -1296,10 +1299,14 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     punt4Titel: 'Privacy-Friendly & Independent',
     punt4Tekst:
       'Runs entirely locally in your browser without mandatory accounts, tracking, or ads, with full support for Dutch, English, and French.',
-    precisionTitel:
-      'Example System "Modern Standard Precision" (Strong 1♣) — C.C. Wei (1969)',
-    precisionTekst:
-      'Inspired by the Precision Club system invented by C.C. Wei (1969). Independent modern standard implementation for educational and recreational use in MyBridge.',
+    voorbeeldsystemenTitel: 'Example Bidding Systems',
+    precisionNaam: 'Modern Standard Precision (1♣)',
+    precisionKorteInfo:
+      'Strong 1♣ bidding system inspired by C.C. Wei (1969), built for educational and recreational play.',
+    bridgeTvNaam: 'Bridge TV System',
+    bridgeTvKorteInfo:
+      'Modern Dutch bidding system by Tim Verbeek and Simon de Wijs.',
+    bridgeTvLinkLabel: 'bridgewijs.nl',
     footerSubtitel: 'Personal practice, analysis, and tournament table',
   },
   kaartNotatie: {

@@ -345,5 +345,11 @@ Status: actief
 Bron: sessie 275
 Besluit: Conform B6 zijn test 1 in `test/sessie211ToernooiDashboardRrs.test.tsx` en test 2.1 in `test/sessie273ToernooioverzichtEnClubavond.test.tsx` bewust bijgewerkt naar `Clubzitting Naspelen` (EN: `Replay Club Session`, FR: `Rejouer Séance Club`).
 Reden: gebruiker vroeg expliciet om consequente benaming `Clubzitting` op het toernooischerm.
+
+### PRC-S277-1
+Status: actief
+Bron: sessie 277
+Besluit: Conform B6 zijn verouderde asserties in `test/appNavigationArchitecture.test.ts`, `test/sessie206I18nHeaderVoorkeuren.test.tsx`, `test/sessie260StartschermEnFeedback.test.tsx` (`Over & Spelregels`) en `test/supportAndCredits.test.ts` (dubbele Ko-fi knop in `CreditsSection`) bewust bijgewerkt.
+Reden: de opdracht hernoemt naar `Over MyBridge & Credits` en verwijdert de dubbele Ko-fi knop.
 <!-- END GENERATED DECISIONS -->
 
