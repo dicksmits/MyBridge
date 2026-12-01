@@ -16,6 +16,7 @@ export interface AppShellProps {
   onTabWissel: (tab: ActieveTab) => void;
   isSpeeltafelActief: boolean;
   isAnalysetafelActief?: boolean;
+  isToernooiActief?: boolean;
   isStartscherm?: boolean;
   onNieuwSpel?: () => void;
   onOpenPbn?: () => void;
@@ -33,6 +34,7 @@ export function AppShell({
   onTabWissel,
   isSpeeltafelActief,
   isAnalysetafelActief = false,
+  isToernooiActief = false,
   isStartscherm = false,
   onNieuwSpel,
   onOpenPbn,
@@ -109,7 +111,7 @@ export function AppShell({
 
           {!isStartscherm && (
             <div className="flex items-center gap-1.5">
-              {!isAnalysetafelActief && !isPijlerAnalyse && (
+              {!isAnalysetafelActief && !isPijlerAnalyse && !isToernooiActief && actieveTab !== 'toernooien' && (
                 <>
                   <button
                     type="button"

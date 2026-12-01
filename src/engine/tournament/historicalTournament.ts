@@ -76,6 +76,7 @@ export interface HistoricalBoard {
   parContract?: string;
   commentary?: string;
   players?: PbnPlayers;
+  section?: string;
   tableResults?: PbnScoreTableRow[];
   frequencies: RrsFrequencyRow[];
 }
@@ -812,6 +813,12 @@ export function createHistoricalTournamentFromPbn(
     const commentTag =
       getTag('COMMENT') ?? d.tags.find((t) => t.name.toLowerCase().includes('comment'))?.value;
 
+    const sectionTag = getTag('SECTION') ?? getTag('LIJN') ?? getTag('LINE');
+    const cleanSection =
+      sectionTag && sectionTag.trim() !== '' && sectionTag.trim() !== '-' && sectionTag.trim() !== '#'
+        ? sectionTag.trim()
+        : undefined;
+
     return {
       boardNumber,
       deal,
@@ -825,6 +832,7 @@ export function createHistoricalTournamentFromPbn(
       commentFr: commentTag,
       commentNl: opmakenEducatiefCommentaar(commentTag),
       players: d.players,
+      section: cleanSection,
       tableResults,
       frequencies,
     };

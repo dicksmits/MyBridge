@@ -327,5 +327,11 @@ Status: actief
 Bron: sessie 271
 Besluit: In `test/sessie270BiedschermEnAutoSingleton.test.tsx` (en `test/sessie271MultiBoardPbnEnNavigatie.test.tsx`) is de sessiecheck conform Grondregel B6/B17 bijgewerkt naar `toBeGreaterThanOrEqual(270)` en `Alpha 0.${APP_SESSION}`, terwijl `test/version.test.ts` het exacte actuele sessienummer (`271`) bewaakt.
 Reden: de versie-ophoging naar `Alpha 0.271` volgens B17 maakte de hardgecodeerde `270`-check verouderd.
+
+### PRC-S273-1
+Status: actief
+Bron: sessie 273
+Besluit: Conform B6 zijn twee verouderde UI-tests bijgewerkt: `test/pbn-import-hub.test.tsx` (test `Header` Zone 3 op `biedsystemen` i.p.v. `toernooien`) en `test/sessie211ToernooiDashboardRrs.test.tsx` (controleert 3 standaardmodi + `Competitie Simulator` via `isDeveloper={true}`).
+Reden: Sessie 273 verbergt `Importeer Spel` in de toernooi-header en `Competitie Simulator` voor Speler/Trainer.
 <!-- END GENERATED DECISIONS -->
 

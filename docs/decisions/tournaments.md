@@ -133,5 +133,11 @@ Status: actief
 Bron: sessie 250
 Besluit: Totaalstand middelt per-spel `playerPct`-waarden met ongewijzigde NZ-opslag (WBF Law 78A/78B).
 Reden: voorkomt foutieve `100 - gemiddelde(pctNZ)` bij wisselende windrichtingen per ronde.
+
+### TRN-S273-1
+Status: actief
+Bron: sessie 273
+Besluit: `Clubavond Naspelen` gebruikt een pure engine (`clubavondReplay.ts`) die `[ScoreTable]` en `[Section]` zonder mutatie omzet in paar-/lijnkeuzes met automatische `NZ (Zuid)` / `OW (West)` oriëntatie.
+Reden: voldoet aan B10 en ondersteunt zowel NBB/club-PBN's als losse bestanden.
 <!-- END GENERATED DECISIONS -->
 

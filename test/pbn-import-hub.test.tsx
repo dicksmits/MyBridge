@@ -22,7 +22,7 @@ describe('Sessie 80 Uitbreiding — Import- & BestandsHub', () => {
   it('1) Header toont de gerichte "Importeer Spel" knop in Zone 3', () => {
     const html = renderToStaticMarkup(
       <Header
-        actieveTab="toernooien"
+        actieveTab="biedsystemen"
         onTabWissel={() => {}}
         onNieuwSpel={() => {}}
         onOpenPbn={() => {}}

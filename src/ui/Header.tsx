@@ -30,6 +30,7 @@ export interface HeaderProps {
   isStartscherm?: boolean;
   isSpeeltafelActief?: boolean;
   isAnalysetafelActief?: boolean;
+  isToernooiActief?: boolean;
 }
 
 export function Header({
@@ -43,6 +44,7 @@ export function Header({
   isStartscherm = false,
   isSpeeltafelActief = false,
   isAnalysetafelActief = false,
+  isToernooiActief = false,
 }: HeaderProps): ReactElement {
   const { t } = useTranslation();
   const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
@@ -90,7 +92,9 @@ export function Header({
   const isSpeeltafelModus = isSpeeltafelActief || actieveTab === 'speeltafel';
   const isAnalysetafelModus =
     isAnalysetafelActief || actieveTab === 'analyse' || actieveTab === 'kaartentafel';
-  const verbergSecundaireHeaderActies = isSpeeltafelModus || isAnalysetafelModus;
+  const isToernooiModus = isToernooiActief || actieveTab === 'toernooien';
+  const verbergSecundaireHeaderActies =
+    isSpeeltafelModus || isAnalysetafelModus || isToernooiModus;
 
   return (
     <header className="mybridge-header-bar bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">

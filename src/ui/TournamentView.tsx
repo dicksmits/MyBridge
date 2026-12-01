@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, type ReactElement, type ChangeEvent } from 'react';
+import { useState, useMemo, useRef, useEffect, type ReactElement, type ChangeEvent } from 'react';
 import { genereerMitchellSchema } from '../engine/pair-movements';
 import { genereerHowellSchema } from '../engine/howell-movements';
 import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movements';
@@ -18,10 +18,15 @@ import {
   FileUp,
   CheckCircle2,
   Sparkles,
+  CalendarClock,
 } from 'lucide-react';
 import { TournamentTraining } from './components/TournamentTraining';
 import { ClubCompetitieView } from './components/ClubCompetitieView';
+import { ClubavondReplayPanel } from './components/ClubavondReplayPanel';
 import type { ClubCompetitieState } from '../engine/tournament/clubChampionship';
+import type { ClubavondSpeelContext } from '../engine/tournament/clubavondReplay';
+import type { ToernooiSubTab } from '../utils/navigationHistory';
+import { userPreferencesStore } from '../stores/userPreferencesStore';
 import type { ToernooiTelMethode } from '../engine/butlerScoring';
 import { isViertallenTournament } from '../engine/tournament/teamsImpTournament';
 import {
@@ -52,19 +57,21 @@ import { useTranslation } from '../i18n';
 const TOERNOOI_VIEW_TEKSTEN = {
   nl: {
     modusHistorisch: 'Historische Toernooien',
+    modusClubavond: 'Clubavond Naspelen',
     modusClubcompetitie: 'Clubcompetitie',
     modusSimulator: 'Competitie Simulator',
+    devBadge: 'Dev',
     telmethodeLabel: 'Telmethode:',
     parenPct: 'Paren (%)',
     butlerImp: 'Butler (IMP)',
     viertallenImp: 'Viertallen (IMP)',
     geenActiefToernooi: 'Geen actief toernooi geladen',
     geenActiefSubtitel:
-      'Start een nieuw toernooi door een lokaal .rrs-bestand te laden, een ander toernooibestand (.pbn, .lin) te selecteren, een kant-en-klaar voorbeeldtoernooi te openen, of een loopschema te maken in de simulator.',
+      'Laad een toernooi- of zittingsbestand (.pbn, .lin, .rrs of .dlm) om de spellen mee te spelen en je score te vergelijken met het veld.',
     laadBestandBtn: 'Toernooibestand laden (.pbn / .lin / .rrs / .dlm)',
+    ofProbeerVoorbeeld: 'Of probeer een voorbeeld:',
     laadVoorbeeldParen: 'Voorbeeldtoernooi laden (Paren)',
     laadVoorbeeldViertallen: 'Voorbeeld Viertallen (IMP)',
-    naarSimulatorBtn: 'Naar Loopschema Simulator',
     toernooiGeladen: 'Toernooi succesvol geladen:',
     spellen: 'spellen',
     telling: 'Telling:',
@@ -72,19 +79,21 @@ const TOERNOOI_VIEW_TEKSTEN = {
   },
   en: {
     modusHistorisch: 'Historical Tournaments',
+    modusClubavond: 'Replay Club Evening',
     modusClubcompetitie: 'Club Championship',
     modusSimulator: 'Competition Simulator',
+    devBadge: 'Dev',
     telmethodeLabel: 'Scoring:',
     parenPct: 'Pairs (%)',
     butlerImp: 'Butler (IMP)',
     viertallenImp: 'Teams (IMP)',
     geenActiefToernooi: 'No active tournament loaded',
     geenActiefSubtitel:
-      'Start a new tournament by loading a local .rrs file, selecting another tournament file (.pbn, .lin), opening a ready-made sample tournament, or creating a movement schedule in the simulator.',
+      'Load a tournament or session file (.pbn, .lin, .rrs or .dlm) to play along and compare your score against the field.',
     laadBestandBtn: 'Load tournament file (.pbn / .lin / .rrs / .dlm)',
+    ofProbeerVoorbeeld: 'Or try a sample:',
     laadVoorbeeldParen: 'Load Sample Tournament (Pairs)',
     laadVoorbeeldViertallen: 'Sample Teams (IMP)',
-    naarSimulatorBtn: 'Go to Movement Simulator',
     toernooiGeladen: 'Tournament loaded:',
     spellen: 'boards',
     telling: 'Scoring:',
@@ -92,19 +101,21 @@ const TOERNOOI_VIEW_TEKSTEN = {
   },
   fr: {
     modusHistorisch: 'Tournois historiques',
+    modusClubavond: 'Rejouer Soirée Club',
     modusClubcompetitie: 'Championnat de Club',
     modusSimulator: 'Simulateur de compétition',
+    devBadge: 'Dev',
     telmethodeLabel: 'Calcul :',
     parenPct: 'Paires (%)',
     butlerImp: 'Butler (IMP)',
     viertallenImp: 'Quatre (IMP)',
     geenActiefToernooi: 'Aucun tournoi actif chargé',
     geenActiefSubtitel:
-      "Démarrez un nouveau tournoi en chargeant un fichier .rrs local, en sélectionnant un autre fichier de tournoi (.pbn, .lin), en ouvrant un tournoi d'exemple prêt à l'emploi ou en créant un mouvement dans le simulateur.",
+      'Chargez un fichier de tournoi ou de séance (.pbn, .lin, .rrs ou .dlm) pour rejouer les donnes et comparer votre score au champ.',
     laadBestandBtn: 'Charger un fichier de tournoi (.pbn / .lin / .rrs / .dlm)',
+    ofProbeerVoorbeeld: 'Ou essayez un exemple :',
     laadVoorbeeldParen: "Charger un tournoi d'exemple (Paires)",
     laadVoorbeeldViertallen: 'Exemple Quatre (IMP)',
-    naarSimulatorBtn: 'Vers le simulateur de mouvement',
     toernooiGeladen: 'Tournoi chargé avec succès :',
     spellen: 'donnes',
     telling: 'Calcul :',
@@ -133,8 +144,9 @@ export function bepaalActiefToernooi({
 export interface TournamentViewProps {
   tournament?: HistoricalTournament;
   initialBoardCount?: number;
-  initialSubTab?: 'training' | 'simulator' | 'clubcompetitie';
-  onSubTabChange?: (subTab: 'training' | 'simulator' | 'clubcompetitie') => void;
+  initialSubTab?: ToernooiSubTab;
+  onSubTabChange?: (subTab: ToernooiSubTab) => void;
+  isDeveloper?: boolean;
   clubState?: ClubCompetitieState;
   onClubStateChange?: (state: ClubCompetitieState) => void;
   onSpeelClubBordAanTafel?: (
@@ -146,6 +158,14 @@ export interface TournamentViewProps {
       toernooiTitel: string;
       tegenstanderSysteemId?: string;
     }
+  ) => void;
+  selectedClubavondLijn?: string | null;
+  onSelectedClubavondLijnChange?: (lijn: string | null) => void;
+  selectedClubavondPaarId?: string | null;
+  onSelectedClubavondPaarIdChange?: (paarId: string | null) => void;
+  onSpeelClubavondBordAanTafel?: (
+    board: HistoricalBoard,
+    context: ClubavondSpeelContext
   ) => void;
   importedLoopschema?: LoopschemaData | null;
   initialSelectedPaar?: number;
@@ -166,9 +186,15 @@ export function TournamentView({
   initialBoardCount,
   initialSubTab = 'training',
   onSubTabChange,
+  isDeveloper: isDeveloperProp,
   clubState,
   onClubStateChange,
   onSpeelClubBordAanTafel,
+  selectedClubavondLijn: selectedClubavondLijnProp,
+  onSelectedClubavondLijnChange,
+  selectedClubavondPaarId: selectedClubavondPaarIdProp,
+  onSelectedClubavondPaarIdChange,
+  onSpeelClubavondBordAanTafel,
   importedLoopschema = null,
   initialSelectedPaar = 1,
   onImportLoopschema,
@@ -191,12 +217,55 @@ export function TournamentView({
         ? t('speeltafel.paarOW')
         : richting;
 
-  const [activeSubTab, setActiveSubTabState] = useState<
-    'training' | 'simulator' | 'clubcompetitie'
-  >(importedLoopschema ? 'simulator' : initialSubTab);
-  const setActiveSubTab = (tab: 'training' | 'simulator' | 'clubcompetitie') => {
+  const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
+  useEffect(() => {
+    return userPreferencesStore.abonneer(() => {
+      setStorePrefs(userPreferencesStore.haalVoorkeurenOp());
+    });
+  }, []);
+
+  const isDeveloperRol =
+    isDeveloperProp ??
+    (storePrefs.inspectieModus === 'developer' || storePrefs.analyseModus === 'developer');
+
+  const [activeSubTab, setActiveSubTabState] = useState<ToernooiSubTab>(
+    importedLoopschema ? 'simulator' : initialSubTab
+  );
+  useEffect(() => {
+    if (!importedLoopschema) {
+      setActiveSubTabState(initialSubTab);
+    }
+  }, [initialSubTab, importedLoopschema]);
+
+  const setActiveSubTab = (tab: ToernooiSubTab) => {
     setActiveSubTabState(tab);
     onSubTabChange?.(tab);
+  };
+
+  const [internalClubavondLijn, setInternalClubavondLijn] = useState<string | null>(
+    selectedClubavondLijnProp ?? null
+  );
+  const [internalClubavondPaarId, setInternalClubavondPaarId] = useState<string | null>(
+    selectedClubavondPaarIdProp ?? null
+  );
+
+  const actieveClubavondLijn =
+    selectedClubavondLijnProp !== undefined ? selectedClubavondLijnProp : internalClubavondLijn;
+  const actiefClubavondPaarId =
+    selectedClubavondPaarIdProp !== undefined
+      ? selectedClubavondPaarIdProp
+      : internalClubavondPaarId;
+
+  const handleSelectClubavondLijn = (lijn: string | null) => {
+    setInternalClubavondLijn(lijn);
+    onSelectedClubavondLijnChange?.(lijn);
+    setInternalClubavondPaarId(null);
+    onSelectedClubavondPaarIdChange?.(null);
+  };
+
+  const handleSelectClubavondPaarId = (paarId: string) => {
+    setInternalClubavondPaarId(paarId);
+    onSelectedClubavondPaarIdChange?.(paarId);
   };
   const [bewegingType, setBewegingType] = useState<
     'mitchell' | 'howell' | 'multiplex-nbb-93' | 'geimporteerd'
@@ -449,14 +518,24 @@ export function TournamentView({
 
   return (
     <div className="space-y-4">
-      {/* Compacte bovenbalk: Modus & Telmethode samen op één slanke horizontale regel */}
+      {/* Verborgen bestandsinvoer gedeeld tussen Historische Toernooien en Clubavond Naspelen */}
+      <input
+        ref={bestandInputRef}
+        type="file"
+        accept=".pbn,.lin,.rrs,.dlm,.txt"
+        onChange={handleBestandSelectie}
+        className="hidden"
+      />
+
+      {/* Compacte bovenbalk: 3 duidelijke modi + contextuele telmethode op één rustige regel */}
       <div
         data-testid="toernooi-compacte-bovenbalk"
-        className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs"
+        className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs"
       >
-        <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+        <div className="inline-flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
           <button
             type="button"
+            data-testid="subtab-historisch-btn"
             onClick={() => setActiveSubTab('training')}
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'training'
@@ -464,8 +543,22 @@ export function TournamentView({
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span>{txt.modusHistorisch}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="subtab-clubavond-btn"
+            onClick={() => setActiveSubTab('clubavond')}
+            className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+              activeSubTab === 'clubavond'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+            <span>{txt.modusClubavond}</span>
           </button>
 
           <button
@@ -478,82 +571,90 @@ export function TournamentView({
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Trophy className="w-3.5 h-3.5" />
+            <Trophy className="w-3.5 h-3.5 shrink-0" />
             <span>{txt.modusClubcompetitie}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('simulator')}
-            className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
-              activeSubTab === 'simulator'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>{txt.modusSimulator}</span>
-          </button>
+          {isDeveloperRol && (
+            <button
+              type="button"
+              data-testid="subtab-simulator-dev-btn"
+              onClick={() => setActiveSubTab('simulator')}
+              className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+                activeSubTab === 'simulator'
+                  ? 'bg-slate-800 dark:bg-slate-600 text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5 shrink-0" />
+              <span>{txt.modusSimulator}</span>
+              <span className="text-[10px] font-mono uppercase px-1 py-0.2 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                {txt.devBadge}
+              </span>
+            </button>
+          )}
         </div>
 
-        <div
-          data-testid="telmethode-schakelaar"
-          className="inline-flex items-center gap-1.5"
-        >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hidden sm:inline">
-            {txt.telmethodeLabel}
-          </span>
-          <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-            <button
-              type="button"
-              data-testid="telmethode-matchpoints-btn"
-              title={t('toernooiTelling.parenMatchpoints')}
-              onClick={() => {
-                setScoringFormat('matchpoints');
-                setActiveSubTab('training');
-              }}
-              className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
-                scoringFormat === 'matchpoints'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {txt.parenPct}
-            </button>
-            <button
-              type="button"
-              data-testid="telmethode-butler-btn"
-              title={t('toernooiTelling.butlerImp')}
-              onClick={() => {
-                setScoringFormat('butler');
-                setActiveSubTab('training');
-              }}
-              className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
-                scoringFormat === 'butler'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {txt.butlerImp}
-            </button>
-            <button
-              type="button"
-              data-testid="telmethode-viertallen-btn"
-              title={t('toernooiTelling.viertallenImp')}
-              onClick={() => {
-                setScoringFormat('viertallen');
-                setActiveSubTab('training');
-              }}
-              className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
-                scoringFormat === 'viertallen'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {txt.viertallenImp}
-            </button>
+        {activeSubTab === 'training' && (
+          <div
+            data-testid="telmethode-schakelaar"
+            className="inline-flex items-center gap-1.5"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hidden sm:inline">
+              {txt.telmethodeLabel}
+            </span>
+            <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+              <button
+                type="button"
+                data-testid="telmethode-matchpoints-btn"
+                title={t('toernooiTelling.parenMatchpoints')}
+                onClick={() => {
+                  setScoringFormat('matchpoints');
+                  setActiveSubTab('training');
+                }}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                  scoringFormat === 'matchpoints'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {txt.parenPct}
+              </button>
+              <button
+                type="button"
+                data-testid="telmethode-butler-btn"
+                title={t('toernooiTelling.butlerImp')}
+                onClick={() => {
+                  setScoringFormat('butler');
+                  setActiveSubTab('training');
+                }}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                  scoringFormat === 'butler'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {txt.butlerImp}
+              </button>
+              <button
+                type="button"
+                data-testid="telmethode-viertallen-btn"
+                title={t('toernooiTelling.viertallenImp')}
+                onClick={() => {
+                  setScoringFormat('viertallen');
+                  setActiveSubTab('training');
+                }}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                  scoringFormat === 'viertallen'
+                    ? 'bg-amber-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {txt.viertallenImp}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {activeSubTab === 'training' ? (
@@ -601,7 +702,7 @@ export function TournamentView({
           ) : (
             <div
               data-testid="toernooi-lege-staat"
-              className="p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center space-y-6"
+              className="p-6 sm:p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center space-y-6"
             >
               <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                 <Trophy className="w-7 h-7" />
@@ -622,87 +723,100 @@ export function TournamentView({
                 </div>
               )}
 
-              <input
-                ref={bestandInputRef}
-                type="file"
-                accept=".pbn,.lin,.rrs,.dlm,.txt"
-                onChange={handleBestandSelectie}
-                className="hidden"
-              />
-
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              {/* Duidelijke hoofdactie */}
+              <div className="flex justify-center">
                 <button
                   type="button"
                   data-testid="btn-laad-toernooibestand"
                   onClick={() => bestandInputRef.current?.click()}
-                  className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+                  className="px-5 py-3 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
                 >
-                  <FileUp className="w-4 h-4" />
+                  <FileUp className="w-4 h-4 shrink-0" />
                   <span>{txt.laadBestandBtn}</span>
                 </button>
-
-              <div className="inline-flex items-center rounded-xl shadow-xs overflow-hidden border border-slate-900 dark:border-slate-700">
-                <button
-                  type="button"
-                  data-testid="btn-laad-voorbeeldtoernooi"
-                  onClick={() => handleLaadVoorbeeldToernooi('paren')}
-                  className="px-4 py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2"
-                >
-                  <Sparkles className="w-4 h-4 text-amber-400" />
-                  <span>{txt.laadVoorbeeldParen}</span>
-                </button>
-                <button
-                  type="button"
-                  data-testid="btn-download-voorbeeld-paren"
-                  onClick={() => {
-                    const ex = haalVoorbeeldToernooi('paren');
-                    if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
-                  }}
-                  title={t('toernooiSimulator.downloadVoorbeeldParen')}
-                  className="px-2.5 py-2.5 bg-slate-800 dark:bg-slate-800 hover:bg-slate-700 dark:hover:bg-slate-600 text-slate-300 border-l border-slate-700 text-xs transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span className="text-[10px] hidden sm:inline">PBN</span>
-                </button>
               </div>
 
-              <div className="inline-flex items-center rounded-xl shadow-xs overflow-hidden border border-slate-300 dark:border-slate-600">
-                <button
-                  type="button"
-                  data-testid="btn-laad-voorbeeld-viertallen"
-                  onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
-                  className="px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
-                >
-                  <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                  <span>{txt.laadVoorbeeldViertallen}</span>
-                </button>
-                <button
-                  type="button"
-                  data-testid="btn-download-voorbeeld-viertallen"
-                  onClick={() => {
-                    const ex = haalVoorbeeldToernooi('viertallen');
-                    if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
-                  }}
-                  title={t('toernooiSimulator.downloadVoorbeeldViertallen')}
-                  className="px-2.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-l border-slate-300 dark:border-slate-600 text-xs transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span className="text-[10px] hidden sm:inline">PBN</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveSubTab('simulator')}
-                className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+              {/* Subtiele secundaire voorbeeldlinkjes onderaan de laadkaart */}
+              <div
+                data-testid="toernooi-voorbeelden-voettekst"
+                className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400"
               >
-                <Sliders className="w-4 h-4" />
-                <span>{txt.naarSimulatorBtn}</span>
-              </button>
+                <span>{txt.ofProbeerVoorbeeld}</span>
+
+                <span className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    data-testid="btn-laad-voorbeeldtoernooi"
+                    onClick={() => handleLaadVoorbeeldToernooi('paren')}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                    <span>{txt.laadVoorbeeldParen}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="btn-download-voorbeeld-paren"
+                    onClick={() => {
+                      const ex = haalVoorbeeldToernooi('paren');
+                      if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
+                    }}
+                    title={t('toernooiSimulator.downloadVoorbeeldParen')}
+                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+
+                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+
+                <span className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    data-testid="btn-laad-voorbeeld-viertallen"
+                    onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
+                  >
+                    <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>{txt.laadVoorbeeldViertallen}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="btn-download-voorbeeld-viertallen"
+                    onClick={() => {
+                      const ex = haalVoorbeeldToernooi('viertallen');
+                      if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
+                    }}
+                    title={t('toernooiSimulator.downloadVoorbeeldViertallen')}
+                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              </div>
             </div>
-          </div>
-        )}
+          )}
         </div>
+      ) : activeSubTab === 'clubavond' ? (
+        <ClubavondReplayPanel
+          tournament={activeTournament}
+          standing={standing}
+          importFout={importFout}
+          selectedLijn={actieveClubavondLijn}
+          onSelectLijn={handleSelectClubavondLijn}
+          selectedPaarId={actiefClubavondPaarId}
+          onSelectPaarId={handleSelectClubavondPaarId}
+          onTriggerBestandLaden={() => bestandInputRef.current?.click()}
+          onLaadVoorbeeldClubavond={() => handleLaadVoorbeeldToernooi('paren')}
+          onSluitToernooi={handleSluitToernooi}
+          onSpeelBord={(board, ctx) => {
+            if (onSpeelClubavondBordAanTafel) {
+              onSpeelClubavondBordAanTafel(board, ctx);
+            } else {
+              (onOpenAtGameTable ?? onOpenAtBoardTable)?.(board, ctx.boardIndex);
+            }
+          }}
+          onReplayBoardInAnalysetafel={onReplayBoardInAnalysetafel}
+        />
       ) : activeSubTab === 'clubcompetitie' ? (
         <ClubCompetitieView
           clubState={clubState}

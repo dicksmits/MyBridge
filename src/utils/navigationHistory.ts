@@ -1,7 +1,7 @@
 import type { ActieveTab } from '../ui/Header';
 import type { AnalyseSubTab } from '../ui/components/AnalyseAndComposerView';
 
-export type ToernooiSubTab = 'training' | 'simulator' | 'clubcompetitie';
+export type ToernooiSubTab = 'training' | 'clubavond' | 'clubcompetitie' | 'simulator';
 export type SpeelModus = 'hub' | 'tafel' | 'toernooi';
 export type ActiefBordContextType = 'vrij' | 'toernooi' | 'club' | null;
 
@@ -46,8 +46,9 @@ const GELDIGE_ANALYSE_TABS: readonly AnalyseSubTab[] = [
 ];
 const GELDIGE_TOERNOOI_TABS: readonly ToernooiSubTab[] = [
   'training',
-  'simulator',
+  'clubavond',
   'clubcompetitie',
+  'simulator',
 ];
 
 function normaliseerActieveTab(tab: ActieveTab): ActieveTab {
@@ -172,6 +173,20 @@ export function parseSnapshotUitHash(
       };
     }
     return { actieveTab: 'spelen', speelModus: 'hub' };
+  }
+
+  if (hoofd === 'toernooi') {
+    const toernooiSubTab: ToernooiSubTab = GELDIGE_TOERNOOI_TABS.includes(
+      sub as ToernooiSubTab
+    )
+      ? (sub as ToernooiSubTab)
+      : 'training';
+    return {
+      actieveTab: 'spelen',
+      speelModus: 'toernooi',
+      toernooiSubTab,
+      bordActief: null,
+    };
   }
 
   if (hoofd === 'analyse') {

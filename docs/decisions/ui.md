@@ -1365,6 +1365,18 @@ Status: actief
 Bron: sessie 272
 Besluit: De gebruikersgerichte DDS-term `Uitschot` op de Analysetafel is op verzoek van de architect in NL/EN/FR vervangen door `Slagverlies (Kost {verschil} slag/slagen)` (`Trick loss`, `Perte de levée`) en de bijbehorende tooltip-check in `test/dds-card-evaluation.test.ts` is conform B6 bijgewerkt naar `slagverlies`.
 Reden: duidelijke en correcte bridgeterminologie.
+
+### UI-S273-1
+Status: actief
+Bron: sessie 273
+Besluit: In Toernooimodus verbergen `Header` en `AppShell` dezelfde secundaire acties als op de Analysetafel (`Over & Spelregels`, `Importeer Spel`, systeem-/wedstrijdregel-pills).
+Reden: consistente, rustige bovenbalk.
+
+### UI-S273-2
+Status: actief
+Bron: sessie 273
+Besluit: `Competitie Simulator` is verborgen voor Speler/Trainer maar bereikbaar voor Developer (`subtab-simulator-dev-btn`) en via `/#toernooi/simulator`.
+Reden: houdt het toernooioverzicht gefocust op echte spelersfuncties.
 <!-- END GENERATED DECISIONS -->
 
 
