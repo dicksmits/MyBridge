@@ -29,32 +29,103 @@ loadEnvFile(path.resolve(process.cwd(), '.env'));
 loadEnvFile(path.resolve(import.meta.dirname, '../.env'));
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_TRANSLATE_MODEL || 'gemini-3.5-flash-lite';
-const DELAY_MS = Number(process.env.TRANSLATE_DELAY_MS || 450); // vriendelijk voor gratis tier
+const MODEL = process.env.GEMINI_TRANSLATE_MODEL || 'gemini-3.1-flash-lite';
+//const MODEL = process.env.GEMINI_TRANSLATE_MODEL || 'gemini-3.8-flash';
+const DELAY_MS = Number(process.env.TRANSLATE_DELAY_MS || 450);
 
 // --- 2. Voorbewerking van Franse .rrs-commentaren ---
 function preprocessFrenchComment(raw) {
-  let text = raw.replace(/\^+$/, '').trim();
-  // Vervang .rrs-kleursymbolen in biedingen en kaartnotaties:
-  // $ -> ♠, # of > -> ♥, @ of < -> ♦, ! -> ♣ (alleen bij biedniveau 1-7 of kaartnotatie, niet gewone uitroeptekens)
+  if (!raw) return '';
+
+  // Verwijder carriage returns (\r) en afsluitende ^-tekens aan het einde van de regel
+  let text = String(raw).replace(/\r/g, '').replace(/\^+$/, '').trim();
+
+  // Herstel bekende .rrs-coderingen voor œ / Œ en spatie/interpunctie-restjes
+  text = text
+    .replace(/C<9c>ur/gi, 'cœur')
+    .replace(/<9c>/g, 'œ')
+    .replace(/<8c>/g, 'Œ');
+
+  // Vervang .rrs-kleursymbolen:
+  // $ -> ♠, # of > -> ♥, @ of < -> ♦, ! -> ♣ (bij kaart-/biednotatie of "un !" / "le !")
   text = text
     .replace(/\$/g, '♠')
     .replace(/#/g, '♥')
     .replace(/@/g, '♦')
     .replace(/([1-7]|(?:\b[ARDV10]{1,2}))!/g, '$1♣')
+    .replace(/(?:\b(?:un|le|la|du)\s+)!(?=\s|$|[.,;?!^])/gi, (m) =>
+      m.replace(/!$/, '♣')
+    )
     .replace(/([1-7])>/g, '$1♥')
     .replace(/([1-7])</g, '$1♦');
+
   return text;
 }
 
-function finalizeRrsComment(text, lang = 'nl') {
-  if (!text) return '';
-  const cleaned = text
-    .replace(/\r?\n+/g, '^')
+function countCarets(str) {
+  return (String(str || '').match(/\^/g) || []).length;
+}
+
+function alignCaretCount(translatedText, expectedCarets) {
+  let result = String(translatedText || '')
+    .replace(/\r/g, '')
+    .replace(/\n+/g, '^')
     .replace(/\^{2,}/g, '^')
     .replace(/^\^+|\^+$/g, '')
     .trim();
-  const normalized = lang === 'en' ? cleaned.replace(/\b([1-7])SA\b/g, '$1NT') : cleaned;
+
+  if (expectedCarets <= 0) {
+    return result.replace(/\^+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  }
+
+  const currentCarets = countCarets(result);
+  if (currentCarets === expectedCarets) {
+    return result;
+  }
+
+  // Als het model minder ^ heeft geplaatst, vul dan ontbrekende ^ aan op zins-/puntgrenzen
+  if (currentCarets < expectedCarets) {
+    const needed = expectedCarets - currentCarets;
+    let added = 0;
+    result = result.replace(/([.!?])\s+(?=[A-Z♠♥♦♣])/g, (match, punct) => {
+      if (added < needed) {
+        added++;
+        return `${punct}^`;
+      }
+      return match;
+    });
+    while (countCarets(result) < expectedCarets) {
+      result += '^';
+    }
+  }
+
+  // Als het model te veel ^ heeft geplaatst, voeg overtollige ^ samen
+  while (countCarets(result) > expectedCarets) {
+    result = result.replace(/\^(?!.*\^)/, ' ');
+  }
+
+  return result.replace(/\s{2,}/g, ' ').trim();
+}
+
+function finalizeRrsComment(text, lang = 'nl', expectedCarets = null) {
+  if (!text) return '';
+  let cleaned = String(text)
+    .replace(/\r/g, '')
+    .replace(/\^{2,}/g, '^')
+    .replace(/^\^+|\^+$/g, '')
+    .trim();
+
+  if (typeof expectedCarets === 'number') {
+    cleaned = alignCaretCount(cleaned, expectedCarets);
+  } else {
+    cleaned = cleaned.replace(/\r?\n+/g, '^').replace(/\^{2,}/g, '^');
+  }
+
+  const normalized =
+    lang === 'en'
+      ? cleaned.replace(/\b([1-7])SA\b/g, '$1NT')
+      : cleaned.replace(/\b([1-7])NT\b/g, '$1SA');
+
   return normalized ? `${normalized}^^` : '';
 }
 
@@ -63,14 +134,33 @@ function formatCleanedFrenchComment(rawFr) {
   return finalizeRrsComment(prepared, 'fr');
 }
 
-// --- 3. Ko Vijn Jargon-instructie + Gemini aanroep ---
-const SYSTEM_INSTRUCTION = `Je bent een deskundige bridge-vertaler. Je vertaalt Franse bridge-spelanalyses (uit .rrs-toernooibestanden) tegelijk naar natuurlijk, idiomatisch Nederlands bridge-jargon én natuurlijk Engels bridge-jargon.
+function auditDutchTranslation(nlText) {
+  const issues = [];
+  const plain = String(nlText || '').replace(/\^+$/g, '');
 
-STRIKTE REGELS VOOR OPMAAK:
-1. Het teken "^" staat voor een alinea-/regelscheiding. Behoud het exacte aantal en de exacte positie van alle "^"-tekens in zowel de Nederlandse als de Engelse vertaling! Voeg géén extra enters toe en sluit niet zelf af met "^^".
-2. Gebruik voor kaartkleuren de symbolen ♠, ♥, ♦, ♣ (zoals 2♣, 4♠, 4♥, 5♦).
-3. In het Nederlands gebruik je "SA" voor Sans Atout (bijv. 3SA) en in het Engels "NT" (bijv. 3NT).
-4. Geef UITSLUITEND geldig JSON terug met exact de sleutels "nl" en "en".
+  if (/<[0-9a-fA-F]{2}>/.test(plain)) {
+    issues.push('resterende hex/codering zoals <9c>');
+  }
+  if (/pour cardiaque/i.test(plain)) {
+    issues.push('letterlijke vertaling "pour cardiaque"');
+  }
+  if (/\b(sans majeure|jeu régulier|enchère|déclarant|levée|levées|trèfle|trèfles|carreau|carreaux|pique|piques|cœur|coeurs|impasse|chute|acceptée|proposition)\b/i.test(plain)) {
+    issues.push('mogelijk onvertaalde Franse termen/zinnen');
+  }
+
+  return issues;
+}
+
+// --- 3. Ko Vijn Jargon-instructie + Gemini aanroep ---
+const SYSTEM_INSTRUCTION = `Je bent een deskundige bridge-vertaler. Je vertaalt Franse bridge-spelanalyses (uit .rrs-toernooibestanden) volledig naar natuurlijk, idiomatisch Nederlands bridge-jargon én natuurlijk Engels bridge-jargon.
+
+STRIKTE REGELS VOOR VERTALING & OPMAAK:
+1. Vertaal ALLES volledig naar het Nederlands ("nl") en het Engels ("en"). Laat NOOIT hele Franse zinnen of Franse biedverklaringen onvertaald staan in "nl" (bijv. vertaal "sans majeure quatrième, pas forcément un jeu régulier" als "zonder vierkaart hoge kleur, niet per se een regelmatige hand", en "Proposition acceptée !" als "Voorstel geaccepteerd !").
+2. Het teken "^" staat voor een regel-/alineascheiding. Behoud het exacte aantal en de positie van alle "^"-tekens in zowel "nl" als "en"! Voeg géén extra enters toe en sluit zelf niet af met "^^".
+3. Gebruik voor kaartkleuren de symbolen ♠, ♥, ♦, ♣ (zoals 2♣, 4♠, 4♥, 5♦).
+4. In het Nederlands gebruik je "SA" voor Sans Atout (bijv. 3SA) en in het Engels "NT" (bijv. 3NT).
+5. Vermijd letterlijke vertalingen zoals "pour cardiaque" (gebruik "voor harten" / "harten-dwang").
+6. Geef UITSLUITEND geldig JSON terug met exact de sleutels "nl" en "en".
 
 VERPLICHT NEDERLANDS BRIDGE-JARGON (Ko Vijn woordenlijst):
 - atout: troef
@@ -122,8 +212,9 @@ async function translateFrenchToNlAndEn(frenchRaw) {
     throw new Error('GEMINI_API_KEY niet gevonden in .env of environment.');
   }
   const prepared = preprocessFrenchComment(frenchRaw);
-  if (!prepared) return { nl: '', en: '', fr: '' };
+  if (!prepared) return { nl: '', en: '', fr: '', warnings: [] };
 
+  const expectedCarets = countCarets(prepared);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     MODEL
   )}:generateContent?key=${encodeURIComponent(API_KEY)}`;
@@ -135,7 +226,7 @@ async function translateFrenchToNlAndEn(frenchRaw) {
         role: 'user',
         parts: [
           {
-            text: `Vertaal deze Franse bridge-analyse naar Nederlands ("nl") en Engels ("en") volgens de regels:\n\n${prepared}`,
+            text: `Vertaal deze Franse bridge-analyse volledig naar natuurlijk Nederlands ("nl") en Engels ("en") volgens alle regels. Behoud exact ${expectedCarets} "^"-tekens:\n\n${prepared}`,
           },
         ],
       },
@@ -180,11 +271,12 @@ async function translateFrenchToNlAndEn(frenchRaw) {
     }
 
     const parsed = JSON.parse(rawJson);
-    return {
-      nl: finalizeRrsComment(parsed.nl, 'nl'),
-      en: finalizeRrsComment(parsed.en, 'en'),
-      fr: finalizeRrsComment(prepared, 'fr'),
-    };
+    const nl = finalizeRrsComment(parsed.nl, 'nl', expectedCarets);
+    const en = finalizeRrsComment(parsed.en, 'en', expectedCarets);
+    const fr = finalizeRrsComment(prepared, 'fr', expectedCarets);
+    const warnings = auditDutchTranslation(nl);
+
+    return { nl, en, fr, warnings };
   }
 
   throw new Error('Vertaling mislukt na 5 pogingen door rate-limits.');
@@ -192,10 +284,9 @@ async function translateFrenchToNlAndEn(frenchRaw) {
 
 // --- 4. Verwerk één .rrs-bestand ---
 async function processRrsFile(filePath, { force = false, fixFrOnly = false } = {}) {
-  const rawContent = fs.readFileSync(filePath, 'utf8');
-  const lines = rawContent.split(/\r?\n/);
+  const rawContent = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = rawContent.split('\n');
 
-  // Controleer of het bestand minstens één geldige kaartverdeling (deal=) bevat
   const hasValidDeal = /^deal=[NESW]:.*[AKQJT2-9]/im.test(rawContent);
   if (!hasValidDeal) {
     console.log(`⏭️  ${path.basename(filePath)}: geen geldige kaartverdelingen gevonden, overgeslagen.`);
@@ -216,7 +307,6 @@ async function processRrsFile(filePath, { force = false, fixFrOnly = false } = {
       continue;
     }
 
-    // Verzamel alle regels van dit [Board N]-blok tot aan het volgende [Board ...]
     const blockLines = [line];
     i++;
     while (i < lines.length && !/^\[Board\s+\d+\]/i.test(lines[i].trim())) {
@@ -241,11 +331,10 @@ async function processRrsFile(filePath, { force = false, fixFrOnly = false } = {
       }
     }
 
-    const hasFrText = commentFr.replace(/\^/g, '').trim().length > 0;
+    const hasFrText = commentFr.replace(/\^|\r/g, '').trim().length > 0;
     const cleanedFr = hasFrText ? formatCleanedFrenchComment(commentFr) : commentFr;
     const frChanged = frLineIdx !== -1 && cleanedFr !== commentFr;
 
-    // Alleen bestaande comment_FR opschonen zonder API-vertaling
     if (fixFrOnly) {
       if (frChanged) {
         const updatedBlock = blockLines.map((bLine, idx) =>
@@ -262,11 +351,10 @@ async function processRrsFile(filePath, { force = false, fixFrOnly = false } = {
 
     const alreadyDone =
       !force &&
-      commentNl.replace(/\^/g, '').trim().length > 0 &&
-      commentEn.replace(/\^/g, '').trim().length > 0;
+      commentNl.replace(/\^|\r/g, '').trim().length > 0 &&
+      commentEn.replace(/\^|\r/g, '').trim().length > 0;
 
     if (!hasFrText || alreadyDone) {
-      // Ook als NL/EN al klaar waren, werken we een nog niet opgeschoonde comment_FR direct bij
       if (frChanged) {
         const updatedBlock = blockLines.map((bLine, idx) =>
           idx === frLineIdx ? `comment_FR=${cleanedFr}` : bLine
@@ -282,10 +370,12 @@ async function processRrsFile(filePath, { force = false, fixFrOnly = false } = {
 
     const boardHeader = blockLines[0].trim();
     process.stdout.write(`  🔄 ${path.basename(filePath)} ${boardHeader}... `);
-    const { nl, en, fr } = await translateFrenchToNlAndEn(commentFr);
+    const { nl, en, fr, warnings } = await translateFrenchToNlAndEn(commentFr);
     console.log('✓');
+    if (warnings.length > 0) {
+      console.warn(`     ⚠️  Let op (${boardHeader}): ${warnings.join('; ')}`);
+    }
 
-    // Update comment_FR en plaats comment_NL / comment_EN direct daaronder; laat gewone comment= ongemoeid
     const updatedBlock = [];
     let inserted = false;
     for (let idx = 0; idx < blockLines.length; idx++) {
@@ -308,7 +398,6 @@ async function processRrsFile(filePath, { force = false, fixFrOnly = false } = {
     outputLines.push(...updatedBlock);
     translatedCount++;
 
-    // Schrijf tussentijds weg zodat voortgang nooit verloren gaat
     fs.writeFileSync(filePath, outputLines.concat(lines.slice(i)).join('\r\n'), 'utf8');
     await sleep(DELAY_MS);
   }
