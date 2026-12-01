@@ -1395,6 +1395,18 @@ Status: actief
 Bron: sessie 275
 Besluit: Bij een clubzitting tonen de toernooiknop `Clubzitting Naspelen`, de terugknop `Terug naar de clubzitting` en het spelerlabel op `ScoreScreen` de gespeelde lijn (`NZ` of `OW`).
 Reden: consequente clubzitting-terminologie en heldere lijn-/navigatiecontext.
+
+### UI-S276-1
+Status: actief
+Bron: sessie 276
+Besluit: Secundaire blokken op Historische Toernooien (handmatige registratie, zaalresultaten per tafel, commentaar en onderstaande spellenlijst) worden standaard ingeklapt in native `<details>`-elementen zonder `open`-attribuut.
+Reden: de bordkaart en `Speel aan Speeltafel` blijven direct centraal met nul layout-shift en behoud van toetsenbordtoegankelijkheid en bestaande regressietests.
+
+### UI-S276-2
+Status: actief
+Bron: sessie 276
+Besluit: Secundaire labels, tabelkoppen, metadata en voettekstlinks op lichte achtergronden gebruiken minimaal `text-slate-700` met `tabular-nums`.
+Reden: betere leesbaarheid op lichte thema-achtergronden zonder zware visuele nadruk.
 <!-- END GENERATED DECISIONS -->
 
 

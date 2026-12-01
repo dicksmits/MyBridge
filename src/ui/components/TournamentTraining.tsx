@@ -56,6 +56,7 @@ import {
   Users,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Search,
 } from 'lucide-react';
 import {
@@ -218,6 +219,7 @@ const TRAINING_UI_TEKSTEN = {
     parenTabelTitel: 'Gespeelde Spellen (Paren %)',
     parenTabelSubtitel:
       'Overzicht van jouw behaalde score en matchpoint-percentage per gespeeld bord.',
+    handmatigOptioneel: 'Handmatige invoer',
   },
   en: {
     bordPrefix: 'Board',
@@ -355,6 +357,7 @@ const TRAINING_UI_TEKSTEN = {
     parenTabelTitel: 'Played Boards (Pairs %)',
     parenTabelSubtitel:
       'Overview of your achieved score and matchpoint percentage per played board.',
+    handmatigOptioneel: 'Manual entry',
   },
   fr: {
     bordPrefix: 'Donne',
@@ -492,6 +495,7 @@ const TRAINING_UI_TEKSTEN = {
     parenTabelTitel: 'Donnes jouées (Paires %)',
     parenTabelSubtitel:
       'Aperçu de votre score obtenu et du pourcentage de points de match par donne jouée.',
+    handmatigOptioneel: 'Saisie manuelle',
   },
 } as const;
 
@@ -1551,20 +1555,20 @@ export function TournamentTraining({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="px-3 py-1.5 bg-slate-800/90 border border-slate-700/80 rounded-lg flex items-center gap-3">
+            <div className="px-3 py-1.5 bg-slate-800/90 border border-slate-700/80 rounded-lg flex items-center gap-3 tabular-nums">
               <div className="text-center">
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-mono text-slate-200 uppercase tracking-wider block">
                   {txt.gemiddelde}
                 </span>
-                <div className="text-lg font-black font-mono text-emerald-400">
+                <div className="text-lg font-black font-mono text-emerald-300">
                   {standing.rollingPercentage.toFixed(1).replace('.', ',')}%
                 </div>
               </div>
-              <div className="text-[11px] text-slate-300 border-l border-slate-700 pl-3">
+              <div className="text-[11px] text-slate-200 border-l border-slate-700 pl-3">
                 <div className="font-semibold text-white">
                   {formatPerformanceRating(standing.playedBoardsCount, standing.rollingPercentage, taal)}
                 </div>
-                <div className="text-[10px] text-slate-400 font-mono">
+                <div className="text-[10px] text-slate-300 font-mono">
                   MP%: {standing.totalMatchpointsPctSum.toFixed(1).replace('.', ',')}%
                 </div>
               </div>
@@ -1780,7 +1784,7 @@ export function TournamentTraining({
       {/* Elegante Bord-stepper op één slanke regel (◀ · Bord X / Y select · ▶ · Speel aan Speeltafel) */}
       <div
         data-testid="bord-stepper-balk"
-        className="px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3"
+        className="px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3 tabular-nums"
       >
         <div
           data-testid="bord-selector-grid"
@@ -1806,7 +1810,7 @@ export function TournamentTraining({
             aria-label={`${txt.bordPrefix} ${currentBoard.boardNumber} / ${visibleBoards.length}`}
             value={activeBoardIdx}
             onChange={(e) => handleSelectBoard(Number(e.target.value))}
-            className="px-3 py-1.5 rounded-lg border border-emerald-600/50 dark:border-emerald-500/50 bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 cursor-pointer focus:outline-hidden focus:border-emerald-600"
+            className="px-3 py-1.5 rounded-lg border border-emerald-700/50 dark:border-emerald-500/50 bg-emerald-50/80 dark:bg-emerald-950/40 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 cursor-pointer focus:outline-hidden focus:border-emerald-700 tabular-nums"
           >
             {visibleBoards.map((b, idx) => {
               const playRes = standing.results[b.boardNumber];
@@ -1864,7 +1868,7 @@ export function TournamentTraining({
           </span>
 
           {/* Gever & Kwetsbaarheid badge van actief bord */}
-          <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+          <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200">
             <span>
               {txt.gever}: <strong className="text-slate-900 dark:text-white">{txt.windLang[currentBoard.dealer]}</strong>
             </span>
@@ -1872,8 +1876,8 @@ export function TournamentTraining({
             <strong
               className={
                 currentBoard.vulnerability === 'None'
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-rose-600 dark:text-rose-400'
+                  ? 'text-emerald-800 dark:text-emerald-400'
+                  : 'text-rose-700 dark:text-rose-400'
               }
             >
               {txt.kwetsbaarMap[currentBoard.vulnerability]}
@@ -1883,16 +1887,16 @@ export function TournamentTraining({
           {/* Compacte Bord-Aantal Selector */}
           <div
             data-testid="borden-aantal-selector"
-            className="inline-flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 rounded-lg"
+            className="inline-flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-700 px-2 py-1 rounded-lg"
           >
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+            <span className="text-[11px] text-slate-700 dark:text-slate-300 font-semibold">
               {txt.toernooilengte}
             </span>
             <select
               aria-label={t('toernooiTrainingExtra.aantalBordenAria')}
               value={boardCount}
               onChange={(e) => handleBoardCountChange(Number(e.target.value))}
-              className="text-xs font-mono font-bold bg-transparent text-slate-900 dark:text-slate-100 cursor-pointer focus:outline-hidden"
+              className="text-xs font-mono font-bold bg-transparent text-slate-900 dark:text-slate-100 cursor-pointer focus:outline-hidden tabular-nums"
             >
               {[8, 12, 16, 20, 24, 28, 32, 40]
                 .filter((n) => n <= tournament.boards.length)
@@ -1908,15 +1912,15 @@ export function TournamentTraining({
 
         {/* Rechts in dezelfde balk: Voortgang & primaire actieknop Speel aan Speeltafel */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="hidden sm:flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
+          <div className="hidden sm:flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 font-mono font-semibold tabular-nums">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block" />
               <span>
                 {txt.gespeeld} ({standing.playedBoardsCount})
               </span>
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500 inline-block" />
               <span>
                 {txt.open} ({standing.unplayedBoardsCount})
               </span>
@@ -1927,7 +1931,7 @@ export function TournamentTraining({
             type="button"
             data-testid="speel-aan-speeltafel-btn"
             onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard, activeBoardIdx)}
-            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
             title={t('toernooiTrainingExtra.openAanSpeeltafelTitle')}
           >
             <PlayCircle className="w-3.5 h-3.5" />
@@ -2390,160 +2394,176 @@ export function TournamentTraining({
             )}
           </div>
 
-          {/* Interactieve Score Invoer & Vergelijker */}
-          <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+          {/* Interactieve Score Invoer & Vergelijker — standaard ingeklapt voor rustige hoofdpagina */}
+          <details
+            data-testid="historisch-handmatige-invoer-uitklap"
+            className="group bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs overflow-hidden"
+          >
+            <summary className="list-none [&::-webkit-details-marker]:hidden px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors select-none">
+              <div className="flex items-center gap-2 min-w-0">
+                <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">
                   {isCurrentEw ? txt.resultaatRegistratieTitelEw : txt.resultaatRegistratieTitel}
                 </h3>
               </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                  {currentBoardResult
+                    ? `${(isCurrentEw ? -currentBoardResult.scoreNs : currentBoardResult.scoreNs) >= 0 ? '+' : ''}${isCurrentEw ? -currentBoardResult.scoreNs : currentBoardResult.scoreNs}`
+                    : txt.handmatigOptioneel}
+                </span>
+                <ChevronDown className="w-4 h-4 text-slate-700 dark:text-slate-300 transition-transform group-open:rotate-180" />
+              </div>
+            </summary>
+
+            <div className="px-4 pb-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-4">
               {currentBoardResult && (
-                <button
-                  type="button"
-                  data-testid="wis-bordresultaat-btn"
-                  onClick={handleResetCurrentBoard}
-                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 flex items-center gap-1 cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>{txt.wisOpgeslagenScore}</span>
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-              {/* Score Input */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
-                <label
-                  htmlFor="score-ns-input"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider block"
-                >
-                  {isCurrentEw ? txt.behaaldeScoreLabelEw : txt.behaaldeScoreLabel}
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="score-ns-input"
-                    type="number"
-                    value={scoreInput}
-                    onChange={(e) => setScoreInput(Number(e.target.value))}
-                    className="w-28 px-3 py-1.5 text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900 dark:text-slate-100"
-                    placeholder={isCurrentEw ? 'Score OW' : 'Score NS'}
-                  />
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                    pt ({scoreInput >= 0 ? `+${scoreInput}` : scoreInput})
-                  </span>
-                </div>
-              </div>
-
-              {/* Contract & Leider Invoer */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
-                <label
-                  htmlFor="contract-input"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider block"
-                >
-                  {txt.contractEnLeiderLabel}
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="contract-input"
-                    type="text"
-                    value={contractInput}
-                    onChange={(e) => setContractInput(e.target.value)}
-                    className="w-24 px-2 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900 dark:text-slate-100"
-                    placeholder={txt.contractPlaceholder}
-                  />
-                  <select
-                    value={declarerInput}
-                    onChange={(e) => setDeclarerInput(e.target.value as 'N' | 'S' | 'E' | 'W')}
-                    aria-label={txt.kolomLeider}
-                    className="px-2 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-600 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    data-testid="wis-bordresultaat-btn"
+                    onClick={handleResetCurrentBoard}
+                    className="text-xs font-semibold text-rose-700 dark:text-rose-400 hover:text-rose-900 dark:hover:text-rose-300 flex items-center gap-1 cursor-pointer"
                   >
-                    <option value="S">{txt.windLang.S}</option>
-                    <option value="N">{txt.windLang.N}</option>
-                    <option value="E">{txt.windLang.E}</option>
-                    <option value="W">{txt.windLang.W}</option>
-                  </select>
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{txt.wisOpgeslagenScore}</span>
+                  </button>
                 </div>
-              </div>
+              )}
 
-              {/* Matchpoint Evaluatie & Opslaan Knop */}
-              <div className="p-4 bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl space-y-2">
-                <div className="flex items-center justify-between">
-                  {isCurrentBoardRevealed ? (
-                    <div className="flex items-center gap-2">
-                      <Award className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                      <div>
-                        <div className="text-base font-bold font-mono text-emerald-950 dark:text-emerald-100">
-                          {isViertallen
-                            ? (() => {
-                                const closedScore = haalKamersUitBord(currentBoard).closedRoom.scoreNs ?? 0;
-                                const diffImps = isCurrentEw
-                                  ? impVerschil(scoreInput, -closedScore)
-                                  : impVerschil(scoreInput, closedScore);
-                                return diffImps > 0 ? `+${diffImps} IMP` : `${diffImps} IMP`;
-                              })()
-                            : isButler
-                            ? `${formatButlerImp(currentBoardButlerEval.imps)} (${formatDatumScore(currentBoardButlerEval.datumScore)})`
-                            : `${(isCurrentEw ? freqResult.matchpointPctEw : freqResult.matchpointPctNs)
-                                .toFixed(1)
-                                .replace('.', ',')}% ${
-                                isCurrentEw ? (taal === 'nl' ? 'OW' : taal === 'fr' ? 'EO' : 'EW') : 'NS'
-                              }`}
-                        </div>
-                        <div className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
-                          {formatRankSummaryVoorTaal(freqResult.rankSummary, taal)}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2" data-testid="mp-badge-shielded">
-                      <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-                      <div>
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                          {txt.matchpuntenEnRang}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                          {txt.wordtBerekendNaOpslaan}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                {/* Score Input */}
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
+                  <label
+                    htmlFor="score-ns-input"
+                    className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider block"
+                  >
+                    {isCurrentEw ? txt.behaaldeScoreLabelEw : txt.behaaldeScoreLabel}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="score-ns-input"
+                      type="number"
+                      value={scoreInput}
+                      onChange={(e) => setScoreInput(Number(e.target.value))}
+                      className="w-28 px-3 py-1.5 text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-700 focus:outline-hidden text-slate-900 dark:text-slate-100 tabular-nums"
+                      placeholder={isCurrentEw ? 'Score OW' : 'Score NS'}
+                    />
+                    <span className="text-xs text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+                      pt ({scoreInput >= 0 ? `+${scoreInput}` : scoreInput})
+                    </span>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  data-testid="sla-resultaat-op-btn"
-                  onClick={handleSaveResult}
-                  className="w-full py-1.5 px-3 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-xs"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{txt.slaResultaatOp}</span>
-                </button>
+                {/* Contract & Leider Invoer */}
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
+                  <label
+                    htmlFor="contract-input"
+                    className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider block"
+                  >
+                    {txt.contractEnLeiderLabel}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="contract-input"
+                      type="text"
+                      value={contractInput}
+                      onChange={(e) => setContractInput(e.target.value)}
+                      className="w-24 px-2 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-700 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                      placeholder={txt.contractPlaceholder}
+                    />
+                    <select
+                      value={declarerInput}
+                      onChange={(e) => setDeclarerInput(e.target.value as 'N' | 'S' | 'E' | 'W')}
+                      aria-label={txt.kolomLeider}
+                      className="px-2 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-700 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                    >
+                      <option value="S">{txt.windLang.S}</option>
+                      <option value="N">{txt.windLang.N}</option>
+                      <option value="E">{txt.windLang.E}</option>
+                      <option value="W">{txt.windLang.W}</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Matchpoint Evaluatie & Opslaan Knop */}
+                <div className="p-4 bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300/80 dark:border-emerald-800 rounded-xl space-y-2">
+                  <div className="flex items-center justify-between">
+                    {isCurrentBoardRevealed ? (
+                      <div className="flex items-center gap-2">
+                        <Award className="w-5 h-5 text-emerald-800 dark:text-emerald-400 shrink-0" />
+                        <div>
+                          <div className="text-base font-bold font-mono text-emerald-950 dark:text-emerald-100 tabular-nums">
+                            {isViertallen
+                              ? (() => {
+                                  const closedScore = haalKamersUitBord(currentBoard).closedRoom.scoreNs ?? 0;
+                                  const diffImps = isCurrentEw
+                                    ? impVerschil(scoreInput, -closedScore)
+                                    : impVerschil(scoreInput, closedScore);
+                                  return diffImps > 0 ? `+${diffImps} IMP` : `${diffImps} IMP`;
+                                })()
+                              : isButler
+                              ? `${formatButlerImp(currentBoardButlerEval.imps)} (${formatDatumScore(currentBoardButlerEval.datumScore)})`
+                              : `${(isCurrentEw ? freqResult.matchpointPctEw : freqResult.matchpointPctNs)
+                                  .toFixed(1)
+                                  .replace('.', ',')}% ${
+                                  isCurrentEw ? (taal === 'nl' ? 'OW' : taal === 'fr' ? 'EO' : 'EW') : 'NS'
+                                }`}
+                          </div>
+                          <div className="text-[11px] text-emerald-900 dark:text-emerald-300 font-medium">
+                            {formatRankSummaryVoorTaal(freqResult.rankSummary, taal)}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2" data-testid="mp-badge-shielded">
+                        <Lock className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0" />
+                        <div>
+                          <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                            {txt.matchpuntenEnRang}
+                          </div>
+                          <div className="text-[11px] text-slate-700 dark:text-slate-300 font-medium">
+                            {txt.wordtBerekendNaOpslaan}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    data-testid="sla-resultaat-op-btn"
+                    onClick={handleSaveResult}
+                    className="w-full py-1.5 px-3 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{txt.slaResultaatOp}</span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          </details>
         </div>
 
-        {/* Kolom 3: Frequentiestaat & Educatief Commentaar (Spoiler-Vrij) */}
-        <div className="space-y-6">
+        {/* Kolom 3: Frequentiestaat & Inklapbare Secundaire Details (Spoiler-Vrij) */}
+        <div className="space-y-4">
           {!isCurrentBoardRevealed ? (
             <div
               data-testid="spoiler-afscherming-banner"
-              className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4 text-center"
+              className="p-6 bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs space-y-4 text-center"
             >
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-xs">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-400 shadow-xs">
                 <Lock className="w-6 h-6" />
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                   {txt.frequentiestaatAfgeschermdTitel}
                 </h3>
-                <div className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+                <div className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800">
                   {txt.afgeschermdWegensTrainingswaarde}
                 </div>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto">
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed max-w-sm mx-auto">
                 {txt.spoilerUitleg}
               </p>
               <div className="pt-2 flex flex-col items-center justify-center gap-2">
@@ -2551,7 +2571,7 @@ export function TournamentTraining({
                   type="button"
                   data-testid="onthul-spoilers-btn"
                   onClick={handleRevealCurrentBoard}
-                  className="px-3.5 py-1.5 text-xs text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 font-medium border border-slate-200 dark:border-slate-700"
+                  className="px-3.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 font-semibold border border-slate-300 dark:border-slate-700"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>{txt.toonToernooiUitslagToch}</span>
@@ -2563,9 +2583,9 @@ export function TournamentTraining({
               {/* Frequentiestaat Tabel Sectie / DDS Benchmark Fallback */}
               <div
                 data-testid="frequentiestaat-sectie"
-                className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3"
+                className="p-4 bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs space-y-3"
               >
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                     <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                     <span>
@@ -2574,7 +2594,7 @@ export function TournamentTraining({
                         : txt.ddsParBenchmark}
                     </span>
                   </h3>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 font-mono tabular-nums">
                     {(currentBoard.frequencies?.length ?? 0) > 0
                       ? `${currentBoard.frequencies?.length ?? 0} ${txt.rijenLabel}`
                       : txt.mathematischOptimum}
@@ -2591,9 +2611,9 @@ export function TournamentTraining({
                   const freqRefForPlayer = isCurrentEw ? -rawFreqRefScore : rawFreqRefScore;
 
                   return (
-                    <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 max-h-72 overflow-y-auto">
-                      <table className="w-full text-center text-xs border-collapse">
-                        <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
+                    <div className="border border-slate-300/80 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 max-h-72 overflow-y-auto">
+                      <table className="w-full text-center text-xs border-collapse tabular-nums">
+                        <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-300/80 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
                           <tr>
                             <th className="py-2 px-2">{txt.kolomFreq}</th>
                             <th className="py-2 px-2">{txt.kolomScoreNs}</th>
@@ -2602,8 +2622,8 @@ export function TournamentTraining({
                               {...(!isImpMode && !isCurrentEw ? { 'data-active-kolom': 'pct-ns' } : {})}
                               className={`py-2 px-2 ${
                                 !isImpMode && !isCurrentEw
-                                  ? 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold'
-                                  : 'text-slate-600 dark:text-slate-400'
+                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 font-bold'
+                                  : 'text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               {txt.kolomPctNs}
@@ -2612,8 +2632,8 @@ export function TournamentTraining({
                               {...(!isImpMode && isCurrentEw ? { 'data-active-kolom': 'pct-ew' } : {})}
                               className={`py-2 px-2 ${
                                 !isImpMode && isCurrentEw
-                                  ? 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold'
-                                  : 'text-slate-600 dark:text-slate-400'
+                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 font-bold'
+                                  : 'text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               {txt.kolomPctEw}
@@ -2622,15 +2642,15 @@ export function TournamentTraining({
                               {...(isImpMode ? { 'data-active-kolom': 'imp' } : {})}
                               className={`py-2 px-2 ${
                                 isImpMode
-                                  ? 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold'
-                                  : 'text-slate-600 dark:text-slate-400'
+                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 font-bold'
+                                  : 'text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               {txt.kolomImp}
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+                        <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 font-mono">
                           {currentBoard.frequencies.map((row, idx) => {
                             const isMatched =
                               freqResult.matchedRow === row || row.scoreNs === scoreNsForEval;
@@ -2646,7 +2666,7 @@ export function TournamentTraining({
                                 className={`hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors ${
                                   isMatched
                                     ? 'bg-emerald-100/80 dark:bg-emerald-950/50 font-bold text-emerald-950 dark:text-emerald-200'
-                                    : 'text-slate-800 dark:text-slate-200'
+                                    : 'text-slate-900 dark:text-slate-200'
                                 }`}
                                 title={txt.klikScoreOvernemenTooltip}
                               >
@@ -2654,14 +2674,14 @@ export function TournamentTraining({
                                 <td className="py-1.5 px-2 font-bold">
                                   {row.scoreNs >= 0 ? `+${row.scoreNs}` : row.scoreNs}
                                 </td>
-                                <td className="py-1.5 px-2 text-slate-600 dark:text-slate-400">
+                                <td className="py-1.5 px-2 text-slate-700 dark:text-slate-300">
                                   {row.scoreEw >= 0 ? `+${row.scoreEw}` : row.scoreEw}
                                 </td>
                                 <td
                                   className={`py-1.5 px-2 ${
                                     !isImpMode && !isCurrentEw
-                                      ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 font-bold'
-                                      : 'text-slate-600 dark:text-slate-400'
+                                      ? 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 font-bold'
+                                      : 'text-slate-700 dark:text-slate-300'
                                   }`}
                                 >
                                   {row.pctNs.toFixed(1).replace('.', ',')}%
@@ -2669,8 +2689,8 @@ export function TournamentTraining({
                                 <td
                                   className={`py-1.5 px-2 ${
                                     !isImpMode && isCurrentEw
-                                      ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 font-bold'
-                                      : 'text-slate-600 dark:text-slate-400'
+                                      ? 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 font-bold'
+                                      : 'text-slate-700 dark:text-slate-300'
                                   }`}
                                 >
                                   {row.pctEw.toFixed(1).replace('.', ',')}%
@@ -2678,14 +2698,14 @@ export function TournamentTraining({
                                 <td
                                   className={`py-1.5 px-2 ${
                                     isImpMode
-                                      ? `bg-emerald-50/70 dark:bg-emerald-950/30 font-bold ${
+                                      ? `bg-emerald-50/80 dark:bg-emerald-950/30 font-bold ${
                                           rowImp > 0
-                                            ? 'text-emerald-700 dark:text-emerald-400'
+                                            ? 'text-emerald-800 dark:text-emerald-300'
                                             : rowImp < 0
-                                            ? 'text-rose-600 dark:text-rose-400'
-                                            : 'text-slate-700 dark:text-slate-300'
+                                            ? 'text-rose-700 dark:text-rose-400'
+                                            : 'text-slate-800 dark:text-slate-300'
                                         }`
-                                      : 'text-slate-600 dark:text-slate-400'
+                                      : 'text-slate-700 dark:text-slate-300'
                                   }`}
                                 >
                                   {rowImpText}
@@ -2702,24 +2722,24 @@ export function TournamentTraining({
                     data-testid="dds-benchmark-card"
                     className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2.5"
                   >
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
                       {txt.ddsTitel}
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                       {txt.ddsUitleg}
                     </p>
-                    <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs space-y-1.5 font-mono">
+                    <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs space-y-1.5 font-mono tabular-nums">
                       <div className="flex justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">{txt.optimumContractLabel}</span>
+                        <span className="text-slate-700 dark:text-slate-300">{txt.optimumContractLabel}</span>
                         <span className="font-bold text-slate-900 dark:text-slate-100">
                           {freqResult.ddsOptimumText ?? txt.zieAnalyse}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="text-slate-700 dark:text-slate-300">
                           {isCurrentEw ? txt.ddsParScoreEwLabel : txt.ddsParScoreNsLabel}
                         </span>
-                        <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                        <span className="font-bold text-emerald-800 dark:text-emerald-400">
                           {freqResult.ddsParScoreNs !== undefined
                             ? (() => {
                                 const par = isCurrentEw ? -freqResult.ddsParScoreNs : freqResult.ddsParScoreNs;
@@ -2729,7 +2749,7 @@ export function TournamentTraining({
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="text-slate-700 dark:text-slate-300">
                           {isCurrentEw ? txt.jouwBehaaldeScoreLabelEw : txt.jouwBehaaldeScoreLabel}
                         </span>
                         <span className="font-bold text-slate-900 dark:text-slate-100">
@@ -2741,111 +2761,153 @@ export function TournamentTraining({
                 )}
               </div>
 
-              {/* Zaalresultaten / ScoreTable Sectie (PBN [ScoreTable] of LIN zaalresultaten) */}
+              {/* Zaalresultaten / ScoreTable Sectie — standaard ingeklapt voor rustigere weergave */}
               {currentBoard.tableResults && currentBoard.tableResults.length > 0 && (
-                <div
-                  data-testid="zaalresultaten-tabel"
-                  className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3"
+                <details
+                  data-testid="historisch-zaalresultaten-uitklap"
+                  className="group bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs overflow-hidden"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                  <summary className="list-none [&::-webkit-details-marker]:hidden px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors select-none">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                      <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                       <span>{txt.zaalresultatenTitel}</span>
                     </h3>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                      {currentBoard.tableResults.length} {txt.tafelsLabel}
-                    </span>
-                  </div>
-                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 max-h-60 overflow-y-auto">
-                    <table className="w-full text-center text-xs border-collapse">
-                      <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
-                        <tr>
-                          <th className="py-1.5 px-2">{txt.kolomNzOw}</th>
-                          <th className="py-1.5 px-2">{txt.kolomContract}</th>
-                          <th className="py-1.5 px-2">{txt.kolomLeider}</th>
-                          <th className="py-1.5 px-2">{txt.kolomSlagen}</th>
-                          <th className="py-1.5 px-2">{txt.kolomScoreNs}</th>
-                          <th className="py-1.5 px-2">{txt.kolomPctNs}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
-                        {currentBoard.tableResults.map((tr, idx) => (
-                          <tr
-                            key={idx}
-                            onClick={() => {
-                              if (tr.scoreNs !== undefined) {
-                                setScoreInput(isCurrentEw ? -tr.scoreNs : tr.scoreNs);
-                              }
-                            }}
-                            className="hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors text-slate-800 dark:text-slate-200"
-                          >
-                            <td className="py-1.5 px-2 font-sans text-[11px] text-slate-600 dark:text-slate-400">
-                              {tr.pairNs ?? '-'} / {tr.pairEw ?? '-'}
-                            </td>
-                            <td className="py-1.5 px-2 font-semibold">{tr.contract ?? '-'}</td>
-                            <td className="py-1.5 px-2">{tr.declarer ?? '-'}</td>
-                            <td className="py-1.5 px-2">{tr.result ?? '-'}</td>
-                            <td className="py-1.5 px-2 font-bold">
-                              {tr.scoreNs !== undefined
-                                ? tr.scoreNs >= 0
-                                  ? `+${tr.scoreNs}`
-                                  : tr.scoreNs
-                                : '-'}
-                            </td>
-                            <td className="py-1.5 px-2 text-emerald-700 dark:text-emerald-400 font-semibold">
-                              {tr.percentageNs !== undefined
-                                ? `${tr.percentageNs.toFixed(1).replace('.', ',')}%`
-                                : '-'}
-                            </td>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+                        {currentBoard.tableResults.length} {txt.tafelsLabel}
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-slate-700 dark:text-slate-300 transition-transform group-open:rotate-180" />
+                    </div>
+                  </summary>
+                  <div
+                    data-testid="zaalresultaten-tabel"
+                    className="px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800"
+                  >
+                    <div className="border border-slate-300/80 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 max-h-60 overflow-y-auto">
+                      <table className="w-full text-center text-xs border-collapse tabular-nums">
+                        <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-300/80 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+                          <tr>
+                            <th className="py-1.5 px-2">{txt.kolomNzOw}</th>
+                            <th className="py-1.5 px-2">{txt.kolomContract}</th>
+                            <th className="py-1.5 px-2">{txt.kolomLeider}</th>
+                            <th className="py-1.5 px-2">{txt.kolomSlagen}</th>
+                            <th className="py-1.5 px-2">{txt.kolomScoreNs}</th>
+                            <th className="py-1.5 px-2">{txt.kolomPctNs}</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 font-mono">
+                          {currentBoard.tableResults.map((tr, idx) => (
+                            <tr
+                              key={idx}
+                              onClick={() => {
+                                if (tr.scoreNs !== undefined) {
+                                  setScoreInput(isCurrentEw ? -tr.scoreNs : tr.scoreNs);
+                                }
+                              }}
+                              className="hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors text-slate-900 dark:text-slate-200"
+                            >
+                              <td className="py-1.5 px-2 font-sans text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                                {tr.pairNs ?? '-'} / {tr.pairEw ?? '-'}
+                              </td>
+                              <td className="py-1.5 px-2 font-semibold">{tr.contract ?? '-'}</td>
+                              <td className="py-1.5 px-2">{tr.declarer ?? '-'}</td>
+                              <td className="py-1.5 px-2">{tr.result ?? '-'}</td>
+                              <td className="py-1.5 px-2 font-bold">
+                                {tr.scoreNs !== undefined
+                                  ? tr.scoreNs >= 0
+                                    ? `+${tr.scoreNs}`
+                                    : tr.scoreNs
+                                  : '-'}
+                              </td>
+                              <td className="py-1.5 px-2 text-emerald-800 dark:text-emerald-300 font-bold">
+                                {tr.percentageNs !== undefined
+                                  ? `${tr.percentageNs.toFixed(1).replace('.', ',')}%`
+                                  : '-'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
+                </details>
               )}
 
-              {/* Educatief Commentaar Sectie (Alleen tonen bij niet-RRS toernooien; bij RRS staat het commentaar al in het RRS-infoblok) */}
+              {/* Educatief Commentaar Sectie — standaard ingeklapt (Alleen bij niet-RRS toernooien) */}
               {!isRrsTournament && (
-                <div
-                  data-testid="educatief-commentaar-sectie"
-                  className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3"
+                <details
+                  data-testid="historisch-commentaar-uitklap"
+                  className="group bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs overflow-hidden"
                 >
-                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-                    <BookOpen className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                      {txt.toelichtingCommentaar}
+                  <summary className="list-none [&::-webkit-details-marker]:hidden px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors select-none">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                      <span>{txt.toelichtingCommentaar}</span>
                     </h3>
+                    <ChevronDown className="w-4 h-4 text-slate-700 dark:text-slate-300 transition-transform group-open:rotate-180 shrink-0" />
+                  </summary>
+                  <div
+                    data-testid="educatief-commentaar-sectie"
+                    className="px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800"
+                  >
+                    <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2 text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-sans whitespace-pre-line">
+                      {bepaalEducatiefCommentaarVoorTaal(currentBoard, taal)}
+                    </div>
                   </div>
-
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-sans whitespace-pre-line">
-                    {bepaalEducatiefCommentaarVoorTaal(currentBoard, taal)}
-                  </div>
-                </div>
+                </details>
               )}
             </>
           )}
         </div>
       </div>
 
-      {/* Overzichtstabel onderaan (identieke paginapositie voor alle drie telmethodes) */}
+      {/* Overzichtstabel onderaan — standaard ingeklapt als compacte uitklapsectie onder de vouw */}
+      <details
+        data-testid="historisch-gespeelde-spellen-uitklap"
+        className="group bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs overflow-hidden"
+      >
+        <summary className="list-none [&::-webkit-details-marker]:hidden px-4 py-3 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors select-none tabular-nums">
+          <div className="flex items-center gap-2 min-w-0">
+            {isViertallen ? (
+              <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+            ) : (
+              <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+            )}
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">
+              {isViertallen
+                ? txt.viertallenTabelTitel
+                : isButler
+                ? t('toernooiTelling.butlerTabelTitel')
+                : txt.parenTabelTitel}
+            </h3>
+          </div>
+          <div className="flex items-center gap-2.5 shrink-0 text-xs font-mono">
+            <span className="text-slate-700 dark:text-slate-300 font-semibold">
+              {standing.playedBoardsCount} / {standing.totalBoards} {txt.gespeeld.toLowerCase()}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300/80 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-bold">
+              {isViertallen
+                ? `${txt.saldoImpsLabel} ${teamsStanding.saldoImps >= 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP`
+                : isButler
+                ? `${t('toernooiTelling.cumulatiefImpLabel')}: ${formatButlerImp(butlerStanding.totaalImps)}`
+                : `${txt.gemiddelde}: ${standing.rollingPercentage.toFixed(1).replace('.', ',')}%`}
+            </span>
+            <ChevronDown className="w-4 h-4 text-slate-700 dark:text-slate-300 transition-transform group-open:rotate-180" />
+          </div>
+        </summary>
+
+        <div className="px-4 pb-4 pt-3 border-t border-slate-200 dark:border-slate-800">
       {isViertallen ? (
         <div
           data-testid="viertallen-vergelijking-tabel"
-          className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4"
+          className="space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                <span>{txt.viertallenTabelTitel}</span>
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {txt.viertallenTabelSubtitel}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-mono">
-              <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {txt.viertallenTabelSubtitel}
+            </p>
+            <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
+              <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-bold">
                 {txt.saldoImpsLabel} {teamsStanding.saldoImps >= 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
               </span>
             </div>
@@ -2964,28 +3026,22 @@ export function TournamentTraining({
       ) : isButler ? (
         <div
           data-testid="butler-spellenlijst-tabel"
-          className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4"
+          className="space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                <span>{t('toernooiTelling.butlerTabelTitel')}</span>
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {t('toernooiTelling.butlerTabelSubtitel')}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-mono">
-              <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {t('toernooiTelling.butlerTabelSubtitel')}
+            </p>
+            <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
+              <span className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-bold">
                 {t('toernooiTelling.cumulatiefImpLabel')}: {formatButlerImp(butlerStanding.totaalImps)}
               </span>
             </div>
           </div>
 
-          <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 overflow-x-auto">
-            <table className="w-full text-center text-xs border-collapse">
-              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
+          <div className="border border-slate-300/80 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 overflow-x-auto">
+            <table className="w-full text-center text-xs border-collapse tabular-nums">
+              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-300/80 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
                 <tr>
                   <th className="py-2.5 px-3 text-left">{t('toernooiTelling.kolomSpel')}</th>
                   <th className="py-2.5 px-3">{t('toernooiTelling.kolomJouwResultaat')}</th>
@@ -3090,31 +3146,25 @@ export function TournamentTraining({
       ) : (
         <div
           data-testid="paren-spellenlijst-tabel"
-          className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4"
+          className="space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                <span>{txt.parenTabelTitel}</span>
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {txt.parenTabelSubtitel}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {txt.parenTabelSubtitel}
+            </p>
+            <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
               <span
                 title={`${standing.rollingPercentage.toFixed(1)}%`}
-                className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold"
+                className="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-bold"
               >
                 {txt.gemiddelde}: {standing.rollingPercentage.toFixed(1).replace('.', ',')}% ({standing.rollingPercentage.toFixed(1)}%)
               </span>
             </div>
           </div>
 
-          <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 overflow-x-auto">
-            <table className="w-full text-center text-xs border-collapse">
-              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200">
+          <div className="border border-slate-300/80 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 overflow-x-auto">
+            <table className="w-full text-center text-xs border-collapse tabular-nums">
+              <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-300/80 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
                 <tr>
                   <th className="py-2.5 px-3 text-left">{txt.bordPrefix}</th>
                   <th className="py-2.5 px-3">{txt.kolomLijn}</th>
@@ -3124,16 +3174,16 @@ export function TournamentTraining({
                   <th className="py-2.5 px-3">{txt.kolomStatus}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+              <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 font-mono">
                 {visibleBoards.filter((b) => standing.results[b.boardNumber] !== undefined).length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-8 px-4 text-center text-slate-500 dark:text-slate-400 font-sans"
+                      className="py-6 px-4 text-center text-slate-700 dark:text-slate-300 font-sans"
                     >
                       <div className="flex flex-col items-center justify-center gap-1.5">
-                        <BarChart3 className="w-6 h-6 text-slate-400 dark:text-slate-500 mb-1" />
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                        <BarChart3 className="w-6 h-6 text-slate-600 dark:text-slate-400 mb-1" />
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {txt.nogGeenSpellenVoltooid}
                         </span>
                       </div>
@@ -3178,7 +3228,7 @@ export function TournamentTraining({
                             if (boardIdx >= 0) handleSelectBoard(boardIdx);
                           }}
                           className={`hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors ${
-                            isSelected ? 'bg-emerald-50/60 dark:bg-emerald-950/30' : ''
+                            isSelected ? 'bg-emerald-50/70 dark:bg-emerald-950/30' : ''
                           }`}
                         >
                           <td className="py-2.5 px-3 text-left font-sans font-bold text-slate-900 dark:text-slate-100">
@@ -3198,7 +3248,7 @@ export function TournamentTraining({
                           <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-slate-100">
                             {contractLabel}
                             {res.declarer ? (
-                              <span className="ml-1 text-slate-500">({txt.windKort[['N', 'E', 'S', 'W'].indexOf(res.declarer)]})</span>
+                              <span className="ml-1 text-slate-700 dark:text-slate-300">({txt.windKort[['N', 'E', 'S', 'W'].indexOf(res.declarer)]})</span>
                             ) : null}
                           </td>
                           <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-slate-100">
@@ -3207,17 +3257,17 @@ export function TournamentTraining({
                           <td
                             title={pctNsTooltip}
                             data-pct-dot={pctDot}
-                            className="py-2.5 px-3 font-bold text-emerald-700 dark:text-emerald-400"
+                            className="py-2.5 px-3 font-bold text-emerald-800 dark:text-emerald-300"
                           >
                             <span>{taal === 'en' ? pctDot : pctComma}</span>
                             {isRowEw && (
-                              <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                              <span className="ml-1 text-[11px] font-medium text-slate-700 dark:text-slate-300">
                                 ({txt.lijnNzKort} {res.matchpointPctNs.toFixed(1)}%)
                               </span>
                             )}
                           </td>
                           <td className="py-2.5 px-3 font-sans text-[11px]">
-                            <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center gap-1">
+                            <span className="text-emerald-800 dark:text-emerald-300 font-bold flex items-center justify-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>{txt.jouwUitslagLabel}</span>
                             </span>
@@ -3231,6 +3281,8 @@ export function TournamentTraining({
           </div>
         </div>
       )}
+        </div>
+      </details>
     </div>
   );
 }

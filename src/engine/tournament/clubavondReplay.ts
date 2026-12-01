@@ -9,6 +9,11 @@ import {
   haalSpelerPositieVoorBord,
   type SpelerLijn,
 } from './multiplexClubRotation';
+import {
+  createInitialTournamentStanding,
+  recordBoardResult,
+  type RollingTournamentStanding,
+} from './rollingScore';
 
 export interface ClubavondOrigineelResultaat {
   readonly contract?: string;
@@ -706,5 +711,181 @@ export function maakClubavondReferentie(
     richting: context.richting,
     origineelResultaat: context.origineelResultaat,
     frequenties: context.frequenties,
+  };
+}
+
+export interface GescheidenToernooiSessie {
+  readonly tournament: HistoricalTournament | null;
+  readonly standing?: RollingTournamentStanding;
+  readonly activeBoardIndex: number;
+}
+
+export interface ClubzittingSessie extends GescheidenToernooiSessie {
+  readonly selectedLijn: string | null;
+  readonly selectedPaarId: string | null;
+}
+
+export interface ToernooiModusSessies {
+  readonly historisch: GescheidenToernooiSessie;
+  readonly clubzitting: ClubzittingSessie;
+}
+
+/**
+ * Maakt de initiële gescheiden staat voor Historische Toernooien en Clubzitting Naspelen.
+ */
+export function maakInitieleToernooiSessies(): ToernooiModusSessies {
+  return {
+    historisch: {
+      tournament: null,
+      standing: undefined,
+      activeBoardIndex: 0,
+    },
+    clubzitting: {
+      tournament: null,
+      standing: undefined,
+      activeBoardIndex: 0,
+      selectedLijn: null,
+      selectedPaarId: null,
+    },
+  };
+}
+
+/**
+ * Laadt een historisch toernooi zonder de actieve clubzitting aan te raken.
+ */
+export function laadHistorischToernooiInSessies(
+  sessies: ToernooiModusSessies,
+  tournament: HistoricalTournament,
+  spelerPaarNummer?: number
+): ToernooiModusSessies {
+  const initialCount = Math.min(24, Math.max(1, tournament.boards.length));
+  return {
+    ...sessies,
+    historisch: {
+      tournament,
+      standing: createInitialTournamentStanding(initialCount, tournament.id, {
+        spelerPaarNummer,
+      }),
+      activeBoardIndex: 0,
+    },
+  };
+}
+
+/**
+ * Sluit uitsluitend het actieve historische toernooi; de clubzitting blijft ongemoeid.
+ */
+export function sluitHistorischToernooiInSessies(
+  sessies: ToernooiModusSessies
+): ToernooiModusSessies {
+  return {
+    ...sessies,
+    historisch: {
+      tournament: null,
+      standing: undefined,
+      activeBoardIndex: 0,
+    },
+  };
+}
+
+/**
+ * Laadt een clubzitting zonder het actieve historische toernooi aan te raken.
+ */
+export function laadClubzittingInSessies(
+  sessies: ToernooiModusSessies,
+  tournament: HistoricalTournament
+): ToernooiModusSessies {
+  const boardCount = Math.max(1, tournament.boards.length);
+  return {
+    ...sessies,
+    clubzitting: {
+      tournament,
+      standing: createInitialTournamentStanding(boardCount, tournament.id),
+      activeBoardIndex: 0,
+      selectedLijn: null,
+      selectedPaarId: null,
+    },
+  };
+}
+
+/**
+ * Sluit uitsluitend de actieve clubzitting; het historische toernooi blijft ongemoeid.
+ */
+export function sluitClubzittingInSessies(
+  sessies: ToernooiModusSessies
+): ToernooiModusSessies {
+  return {
+    ...sessies,
+    clubzitting: {
+      tournament: null,
+      standing: undefined,
+      activeBoardIndex: 0,
+      selectedLijn: null,
+      selectedPaarId: null,
+    },
+  };
+}
+
+/**
+ * Registreert een gespeeld bordresultaat strikt in de gekozen wedstrijdsessie
+ * ('historisch' of 'clubzitting') zonder de andere wedstrijd te beïnvloeden.
+ */
+export function registreerBordResultaatInSessies(
+  sessies: ToernooiModusSessies,
+  doel: 'historisch' | 'clubzitting',
+  board: HistoricalBoard,
+  scoreNs: number,
+  options?: {
+    contract?: string;
+    declarer?: 'N' | 'S' | 'E' | 'W';
+    tricks?: number;
+    playerSeat?: 'N' | 'E' | 'S' | 'W';
+    playedLine?: SpelerLijn;
+    fallbackPaarNummer?: number;
+  }
+): ToernooiModusSessies {
+  const doelSessie = doel === 'clubzitting' ? sessies.clubzitting : sessies.historisch;
+  const activeTourId = doelSessie.tournament?.id ?? (doel === 'clubzitting' ? 'clubzitting' : 'simultaan-08');
+  const defaultCount = doelSessie.tournament
+    ? doel === 'clubzitting'
+      ? Math.max(1, doelSessie.tournament.boards.length)
+      : Math.min(24, Math.max(1, doelSessie.tournament.boards.length))
+    : 24;
+
+  const baseStanding =
+    doelSessie.standing &&
+    (!doelSessie.standing.tournamentId || doelSessie.standing.tournamentId === activeTourId)
+      ? doelSessie.standing
+      : createInitialTournamentStanding(defaultCount, activeTourId, {
+          spelerPaarNummer: options?.fallbackPaarNummer,
+        });
+
+  const lijn: SpelerLijn =
+    options?.playedLine ??
+    haalSpelerPositieVoorBord(baseStanding.spelerPaarNummer, board.boardNumber).lijn;
+
+  const nextStanding = recordBoardResult(baseStanding, board, scoreNs, {
+    contract: options?.contract,
+    declarer: options?.declarer,
+    tricks: options?.tricks,
+    playerSeat: options?.playerSeat ?? (lijn === 'EW' ? 'W' : 'S'),
+    playedLine: lijn,
+  });
+
+  if (doel === 'clubzitting') {
+    return {
+      ...sessies,
+      clubzitting: {
+        ...sessies.clubzitting,
+        standing: nextStanding,
+      },
+    };
+  }
+
+  return {
+    ...sessies,
+    historisch: {
+      ...sessies.historisch,
+      standing: nextStanding,
+    },
   };
 }

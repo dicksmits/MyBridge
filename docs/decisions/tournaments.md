@@ -151,5 +151,11 @@ Status: actief
 Bron: sessie 275
 Besluit: `berekenPlaatsingInFrequentiestaat` gebruikt exacte Law 78A Matchpoints (`slechterAantal / totaalParen`) voor tussenliggende scores in plaats van lineaire interpolatie.
 Reden: matchpoints hangen af van het aantal verslagen paren, niet van de numerieke score-afstand.
+
+### TRN-S276-1
+Status: actief
+Bron: sessie 276
+Besluit: De wedstrijdstaat van Historische Toernooien en Clubzitting Naspelen wordt gemodelleerd als twee volledig onafhankelijke velden in een pure `ToernooiModusSessies`-structuur.
+Reden: een gebruiker kan tegelijk een historisch toernooi en een clubzitting open hebben en ertussen schakelen zonder elkaars stand, bestand of spelregels te overschrijven.
 <!-- END GENERATED DECISIONS -->
 

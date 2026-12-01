@@ -19,11 +19,7 @@ import {
   type HistoricalTournament,
 } from './engine/tournament/historicalTournament';
 import type { LoopschemaData } from './utils/importers/loopschemaImporter';
-import {
-  createInitialTournamentStanding,
-  recordBoardResult,
-  type RollingTournamentStanding,
-} from './engine/tournament/rollingScore';
+import type { RollingTournamentStanding } from './engine/tournament/rollingScore';
 import {
   kiesWillekeurigPaarNummer,
   haalSpelerPositieVoorBord,
@@ -66,7 +62,14 @@ import {
 } from './engine/tournament/teamsImpTournament';
 import {
   maakClubavondReferentie,
+  maakInitieleToernooiSessies,
+  laadHistorischToernooiInSessies,
+  sluitHistorischToernooiInSessies,
+  laadClubzittingInSessies,
+  sluitClubzittingInSessies,
+  registreerBordResultaatInSessies,
   type ClubavondSpeelContext,
+  type ToernooiModusSessies,
 } from './engine/tournament/clubavondReplay';
 import {
   duwBrowserHistorie,
@@ -376,13 +379,64 @@ export function App({
     };
   }, []);
 
-  const [importedTournament, setImportedTournament] = useState<HistoricalTournament | null>(null);
+  const [toernooiSessies, setToernooiSessies] = useState<ToernooiModusSessies>(() =>
+    maakInitieleToernooiSessies()
+  );
+  const importedTournament = toernooiSessies.historisch.tournament;
+  const tournamentStanding = toernooiSessies.historisch.standing;
+  const activeTournamentBoardIndex = toernooiSessies.historisch.activeBoardIndex;
+  const clubzittingTournament = toernooiSessies.clubzitting.tournament;
+  const clubzittingStanding = toernooiSessies.clubzitting.standing;
+  const selectedClubavondLijn = toernooiSessies.clubzitting.selectedLijn;
+  const selectedClubavondPaarId = toernooiSessies.clubzitting.selectedPaarId;
+
+  const setTournamentStanding = (
+    updater:
+      | RollingTournamentStanding
+      | undefined
+      | ((prev: RollingTournamentStanding | undefined) => RollingTournamentStanding | undefined)
+  ) => {
+    setToernooiSessies((prev) => ({
+      ...prev,
+      historisch: {
+        ...prev.historisch,
+        standing: typeof updater === 'function' ? updater(prev.historisch.standing) : updater,
+      },
+    }));
+  };
+
+  const setActiveTournamentBoardIndex = (index: number) => {
+    setToernooiSessies((prev) => ({
+      ...prev,
+      historisch: {
+        ...prev.historisch,
+        activeBoardIndex: index,
+      },
+    }));
+  };
+
+  const setSelectedClubavondLijn = (lijn: string | null) => {
+    setToernooiSessies((prev) => ({
+      ...prev,
+      clubzitting: {
+        ...prev.clubzitting,
+        selectedLijn: lijn,
+      },
+    }));
+  };
+
+  const setSelectedClubavondPaarId = (paarId: string | null) => {
+    setToernooiSessies((prev) => ({
+      ...prev,
+      clubzitting: {
+        ...prev.clubzitting,
+        selectedPaarId: paarId,
+      },
+    }));
+  };
+
   const [importedLoopschema, setImportedLoopschema] = useState<LoopschemaData | null>(null);
   const [tournamentSessionKey, setTournamentSessionKey] = useState<number>(0);
-  const [tournamentStanding, setTournamentStanding] = useState<
-    RollingTournamentStanding | undefined
-  >(undefined);
-  const [activeTournamentBoardIndex, setActiveTournamentBoardIndex] = useState<number>(0);
   const [activeTournamentBoard, setActiveTournamentBoard] = useState<HistoricalBoard | null>(null);
   const [activeTournamentSubTab, setActiveTournamentSubTab] = useState<ToernooiSubTab>(
     hashInit?.toernooiSubTab ?? 'training'
@@ -399,8 +453,6 @@ export function App({
   } | null>(null);
   const [activeClubavondContext, setActiveClubavondContext] =
     useState<ClubavondSpeelContext | null>(null);
-  const [selectedClubavondLijn, setSelectedClubavondLijn] = useState<string | null>(null);
-  const [selectedClubavondPaarId, setSelectedClubavondPaarId] = useState<string | null>(null);
 
   const isApplyingPopstateRef = useRef<boolean>(false);
   const hasMountedNavRef = useRef<boolean>(false);
@@ -525,32 +577,36 @@ export function App({
   };
 
   const handleImporteerToernooi = (tournament: HistoricalTournament) => {
-    const initialCount = Math.min(24, Math.max(1, tournament.boards.length));
-    setImportedTournament(tournament);
-    setTournamentStanding(
-      createInitialTournamentStanding(initialCount, tournament.id, {
-        spelerPaarNummer: kiesWillekeurigPaarNummer(),
-      })
+    setToernooiSessies((prev) =>
+      laadHistorischToernooiInSessies(prev, tournament, kiesWillekeurigPaarNummer())
     );
-    setActiveTournamentBoardIndex(0);
     setActiveTournamentBoard(null);
-    setActiveClubavondContext(null);
-    setSelectedClubavondLijn(null);
-    setSelectedClubavondPaarId(null);
-    setTournamentSessionKey((prev) => prev + 1);
+    setActiveTournamentSubTab('training');
     setActieveTab('spelen');
     setSpeelModus('toernooi');
   };
 
   const handleSluitToernooi = () => {
-    setImportedTournament(null);
-    setTournamentStanding(undefined);
-    setActiveTournamentBoardIndex(0);
-    setActiveTournamentBoard(null);
+    setToernooiSessies((prev) => sluitHistorischToernooiInSessies(prev));
+    if (!activeClubavondContext) {
+      setActiveTournamentBoard(null);
+    }
+  };
+
+  const handleImporteerClubzitting = (tournament: HistoricalTournament) => {
+    setToernooiSessies((prev) => laadClubzittingInSessies(prev, tournament));
     setActiveClubavondContext(null);
-    setSelectedClubavondLijn(null);
-    setSelectedClubavondPaarId(null);
-    setTournamentSessionKey((prev) => prev + 1);
+    setActiveTournamentSubTab('clubavond');
+    setActieveTab('spelen');
+    setSpeelModus('toernooi');
+  };
+
+  const handleSluitClubzitting = () => {
+    setToernooiSessies((prev) => sluitClubzittingInSessies(prev));
+    if (activeClubavondContext) {
+      setActiveClubavondContext(null);
+      setActiveTournamentBoard(null);
+    }
   };
 
   const handleImporteerLoopschema = (schema: LoopschemaData) => {
@@ -570,6 +626,7 @@ export function App({
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
     setActiveTournamentBoard(board);
+    setActiveTournamentSubTab('training');
     if (boardIndex !== undefined) {
       setActiveTournamentBoardIndex(boardIndex);
     }
@@ -595,7 +652,13 @@ export function App({
     setActiveClubBordContext(null);
     setActiveClubavondContext(context);
     setActiveTournamentBoard(board);
-    setActiveTournamentBoardIndex(context.boardIndex);
+    setToernooiSessies((prev) => ({
+      ...prev,
+      clubzitting: {
+        ...prev.clubzitting,
+        activeBoardIndex: context.boardIndex,
+      },
+    }));
     setActiveTournamentSubTab('clubavond');
     setActueleSpelState({
       event: context.toernooiTitel,
@@ -657,33 +720,40 @@ export function App({
       );
       return;
     }
+    if (activeClubavondContext && activeTournamentBoard) {
+      setToernooiSessies((prev) =>
+        registreerBordResultaatInSessies(
+          prev,
+          'clubzitting',
+          activeTournamentBoard,
+          result.scoreNs,
+          {
+            contract: result.contract,
+            declarer: result.declarer,
+            tricks: result.tricks,
+            playerSeat: activeClubavondContext.richting === 'EW' ? 'W' : 'S',
+            playedLine: activeClubavondContext.richting,
+            fallbackPaarNummer: activeClubavondContext.spelerPaarNummer,
+          }
+        )
+      );
+      return;
+    }
     if (activeTournamentBoard) {
-      const activeTourId = importedTournament?.id ?? 'simultaan-08';
-      const defaultCount = importedTournament
-        ? Math.min(24, Math.max(1, importedTournament.boards.length))
-        : 24;
-      setTournamentStanding((prev) => {
-        const baseStanding =
-          prev && (!prev.tournamentId || prev.tournamentId === activeTourId)
-            ? prev
-            : createInitialTournamentStanding(defaultCount, activeTourId, {
-                spelerPaarNummer:
-                  activeClubavondContext?.spelerPaarNummer ?? kiesWillekeurigPaarNummer(),
-              });
-        const lijn =
-          activeClubavondContext?.richting ??
-          haalSpelerPositieVoorBord(
-            baseStanding.spelerPaarNummer,
-            activeTournamentBoard.boardNumber
-          ).lijn;
-        return recordBoardResult(baseStanding, activeTournamentBoard, result.scoreNs, {
-          contract: result.contract,
-          declarer: result.declarer,
-          tricks: result.tricks,
-          playerSeat: lijn === 'EW' ? 'W' : 'S',
-          playedLine: lijn,
-        });
-      });
+      setToernooiSessies((prev) =>
+        registreerBordResultaatInSessies(
+          prev,
+          'historisch',
+          activeTournamentBoard,
+          result.scoreNs,
+          {
+            contract: result.contract,
+            declarer: result.declarer,
+            tricks: result.tricks,
+            fallbackPaarNummer: kiesWillekeurigPaarNummer(),
+          }
+        )
+      );
     }
   };
 
@@ -708,13 +778,19 @@ export function App({
     board: HistoricalBoard,
     context: ClubavondSpeelContext
   ) => {
-    setActiveTournamentBoardIndex(context.boardIndex);
+    setToernooiSessies((prev) => ({
+      ...prev,
+      clubzitting: {
+        ...prev.clubzitting,
+        activeBoardIndex: context.boardIndex,
+      },
+    }));
     const basis = historicalBoardToCompletedGame(board, context.toernooiTitel);
     const standingResult =
-      tournamentStanding &&
-      (!tournamentStanding.tournamentId ||
-        tournamentStanding.tournamentId === importedTournament?.id)
-        ? tournamentStanding.results[board.boardNumber]
+      clubzittingStanding &&
+      (!clubzittingStanding.tournamentId ||
+        clubzittingStanding.tournamentId === clubzittingTournament?.id)
+        ? clubzittingStanding.results[board.boardNumber]
         : undefined;
     const leiderUitStanding: 'Noord' | 'Oost' | 'Zuid' | 'West' | null =
       standingResult?.declarer === 'N'
@@ -974,7 +1050,7 @@ export function App({
                     })()}
                     boardNumber={actueleSpelState.board ?? 1}
                     spelModus={
-                      activeClubBordContext !== null
+                      activeClubBordContext !== null || activeClubavondContext !== null
                         ? 'Paren'
                         : activeTournamentBoard !== null
                           ? importedTournament && isViertallenTournament(importedTournament)
@@ -993,6 +1069,7 @@ export function App({
                     }
                     closedRoomScoreNs={
                       activeTournamentBoard !== null &&
+                      activeClubavondContext === null &&
                       importedTournament &&
                       isViertallenTournament(importedTournament)
                         ? haalKamersUitBord(activeTournamentBoard).closedRoom.scoreNs
@@ -1047,7 +1124,7 @@ export function App({
                   <TopTerugBalk modus="toernooi" onTerug={() => setSpeelModus('hub')} />
 
                   <TournamentView
-                    key={`tour-${importedTournament?.id ?? 'default'}-${importedLoopschema?.id ?? 'std'}-${tournamentSessionKey}`}
+                    key={`tour-${importedLoopschema?.id ?? 'std'}-${tournamentSessionKey}`}
                     tournament={importedTournament ?? undefined}
                     initialSubTab={activeTournamentSubTab}
                     onSubTabChange={setActiveTournamentSubTab}
@@ -1058,6 +1135,10 @@ export function App({
                     onSelectedClubavondLijnChange={setSelectedClubavondLijn}
                     selectedClubavondPaarId={selectedClubavondPaarId}
                     onSelectedClubavondPaarIdChange={setSelectedClubavondPaarId}
+                    clubzittingTournament={clubzittingTournament}
+                    clubzittingStanding={clubzittingStanding}
+                    onLoadClubzittingTournament={handleImporteerClubzitting}
+                    onCloseClubzittingTournament={handleSluitClubzitting}
                     onSpeelClubavondBordAanTafel={handleSpeelClubavondBord}
                     importedLoopschema={importedLoopschema}
                     onImportLoopschema={setImportedLoopschema}

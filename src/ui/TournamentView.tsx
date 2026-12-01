@@ -163,6 +163,10 @@ export interface TournamentViewProps {
   onSelectedClubavondLijnChange?: (lijn: string | null) => void;
   selectedClubavondPaarId?: string | null;
   onSelectedClubavondPaarIdChange?: (paarId: string | null) => void;
+  clubzittingTournament?: HistoricalTournament | null;
+  clubzittingStanding?: RollingTournamentStanding;
+  onLoadClubzittingTournament?: (tournament: HistoricalTournament) => void;
+  onCloseClubzittingTournament?: () => void;
   onSpeelClubavondBordAanTafel?: (
     board: HistoricalBoard,
     context: ClubavondSpeelContext
@@ -198,6 +202,10 @@ export function TournamentView({
   onSelectedClubavondLijnChange,
   selectedClubavondPaarId: selectedClubavondPaarIdProp,
   onSelectedClubavondPaarIdChange,
+  clubzittingTournament,
+  clubzittingStanding,
+  onLoadClubzittingTournament,
+  onCloseClubzittingTournament,
   onSpeelClubavondBordAanTafel,
   onReplayClubavondBordInAnalysetafel,
   importedLoopschema = null,
@@ -303,6 +311,7 @@ export function TournamentView({
     });
   };
 
+  // 1) Onafhankelijke staat voor Historische Toernooien
   const [loadedTournament, setLoadedTournament] = useState<HistoricalTournament | null>(null);
   const [closedPropTournamentId, setClosedPropTournamentId] = useState<string | null>(null);
   const [sessionPaarNummer, setSessionPaarNummer] = useState<number | undefined>(undefined);
@@ -313,6 +322,33 @@ export function TournamentView({
     loadedTournament,
     closedPropTournamentId,
   });
+
+  // 2) Volledig gescheiden staat voor Clubzitting Naspelen
+  const [loadedClubzittingTournament, setLoadedClubzittingTournament] =
+    useState<HistoricalTournament | null>(null);
+  const [closedPropClubzittingId, setClosedPropClubzittingId] = useState<string | null>(null);
+  const [clubzittingImportFout, setClubzittingImportFout] = useState<string | null>(null);
+  const clubzittingBestandInputRef = useRef<HTMLInputElement | null>(null);
+  const isClubzittingApartAangestuurd =
+    clubzittingTournament !== undefined ||
+    onLoadClubzittingTournament !== undefined ||
+    onCloseClubzittingTournament !== undefined;
+  const effectivePropClubzitting: HistoricalTournament | undefined = isClubzittingApartAangestuurd
+    ? (clubzittingTournament ?? undefined)
+    : initialSubTab === 'clubavond'
+      ? tournament
+      : undefined;
+  const activeClubzittingTournament = bepaalActiefToernooi({
+    propTournament: effectivePropClubzitting,
+    loadedTournament: loadedClubzittingTournament,
+    closedPropTournamentId: closedPropClubzittingId,
+  });
+  const effectiveClubzittingStanding =
+    clubzittingStanding !== undefined
+      ? clubzittingStanding
+      : !isClubzittingApartAangestuurd && initialSubTab === 'clubavond'
+        ? standing
+        : undefined;
 
   const bepaalStandaardTelmethode = (tour: HistoricalTournament | null): ToernooiTelMethode => {
     if (!tour) return 'matchpoints';
@@ -349,6 +385,19 @@ export function TournamentView({
     onCloseTournament?.();
   };
 
+  const handleSluitClubzitting = () => {
+    setLoadedClubzittingTournament(null);
+    if (effectivePropClubzitting) {
+      setClosedPropClubzittingId(effectivePropClubzitting.id);
+    }
+    setClubzittingImportFout(null);
+    setInternalClubavondLijn(null);
+    setInternalClubavondPaarId(null);
+    onSelectedClubavondLijnChange?.(null);
+    onSelectedClubavondPaarIdChange?.(null);
+    onCloseClubzittingTournament?.();
+  };
+
   const handleLaadVoorbeeldToernooi = (type: 'paren' | 'viertallen' = 'paren') => {
     setImportFout(null);
     try {
@@ -369,24 +418,52 @@ export function TournamentView({
     }
   };
 
+  const handleLaadVoorbeeldClubzitting = () => {
+    setClubzittingImportFout(null);
+    try {
+      const voorbeeld = haalVoorbeeldToernooi('paren');
+      if (!voorbeeld) {
+        throw new Error(t('toernooiSimulator.voorbeeldNietGevonden', { type: 'paren' }));
+      }
+      const res = analyseerEnParseImportBestand(voorbeeld.pbnRaw, {
+        bestandsnaam: voorbeeld.bestandsnaam,
+      });
+      setClosedPropClubzittingId(null);
+      setLoadedClubzittingTournament(res.tournament);
+      setInternalClubavondLijn(null);
+      setInternalClubavondPaarId(null);
+      onSelectedClubavondLijnChange?.(null);
+      onSelectedClubavondPaarIdChange?.(null);
+      onLoadClubzittingTournament?.(res.tournament);
+    } catch (err) {
+      setClubzittingImportFout(
+        err instanceof Error ? err.message : t('toernooiSimulator.voorbeeldLadenFout')
+      );
+    }
+  };
+
+  const leesImportBestandAlsToernooi = async (file: File) => {
+    const fileName = file.name.toLowerCase();
+    let tekst: string;
+    if (fileName.endsWith('.rrs') || fileName.endsWith('.txt')) {
+      const buffer = await file.arrayBuffer();
+      tekst = decodeRrsBytes(buffer);
+    } else {
+      tekst =
+        typeof file.arrayBuffer === 'function'
+          ? decodeDlmBytes(await file.arrayBuffer())
+          : await file.text();
+    }
+    return analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
+  };
+
   const handleBestandSelectie = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setImportFout(null);
     try {
-      const fileName = file.name.toLowerCase();
-      let tekst: string;
-      if (fileName.endsWith('.rrs') || fileName.endsWith('.txt')) {
-        const buffer = await file.arrayBuffer();
-        tekst = decodeRrsBytes(buffer);
-      } else {
-        tekst =
-          typeof file.arrayBuffer === 'function'
-            ? decodeDlmBytes(await file.arrayBuffer())
-            : await file.text();
-      }
-      const res = analyseerEnParseImportBestand(tekst, { bestandsnaam: file.name });
+      const res = await leesImportBestandAlsToernooi(file);
       setClosedPropTournamentId(null);
       if (res.formaat === 'rrs') {
         setRrsBevestiging({
@@ -403,6 +480,27 @@ export function TournamentView({
       onLoadTournament?.(res.tournament);
     } catch (err) {
       setImportFout(
+        err instanceof Error ? err.message : t('pbnModal.foutBestandLezen')
+      );
+    }
+  };
+
+  const handleClubzittingBestandSelectie = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setClubzittingImportFout(null);
+    try {
+      const res = await leesImportBestandAlsToernooi(file);
+      setClosedPropClubzittingId(null);
+      setLoadedClubzittingTournament(res.tournament);
+      setInternalClubavondLijn(null);
+      setInternalClubavondPaarId(null);
+      onSelectedClubavondLijnChange?.(null);
+      onSelectedClubavondPaarIdChange?.(null);
+      onLoadClubzittingTournament?.(res.tournament);
+    } catch (err) {
+      setClubzittingImportFout(
         err instanceof Error ? err.message : t('pbnModal.foutBestandLezen')
       );
     }
@@ -523,7 +621,7 @@ export function TournamentView({
 
   return (
     <div className="space-y-4">
-      {/* Verborgen bestandsinvoer gedeeld tussen Historische Toernooien en Clubavond Naspelen */}
+      {/* Gescheiden bestandsinvoer voor Historische Toernooien en Clubzitting Naspelen */}
       <input
         ref={bestandInputRef}
         type="file"
@@ -531,11 +629,18 @@ export function TournamentView({
         onChange={handleBestandSelectie}
         className="hidden"
       />
+      <input
+        ref={clubzittingBestandInputRef}
+        type="file"
+        accept=".pbn,.lin,.rrs,.dlm,.txt"
+        onChange={handleClubzittingBestandSelectie}
+        className="hidden"
+      />
 
       {/* Compacte bovenbalk: 3 duidelijke modi + contextuele telmethode op één rustige regel */}
       <div
         data-testid="toernooi-compacte-bovenbalk"
-        className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs"
+        className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-xl shadow-xs"
       >
         <div className="inline-flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
           <button
@@ -545,11 +650,20 @@ export function TournamentView({
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'training'
                 ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span>{txt.modusHistorisch}</span>
+            {activeTournament && (
+              <span
+                data-testid="subtab-historisch-actief-stip"
+                aria-hidden="true"
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  activeSubTab === 'training' ? 'bg-emerald-200' : 'bg-emerald-600 dark:bg-emerald-400'
+                }`}
+              />
+            )}
           </button>
 
           <button
@@ -559,11 +673,20 @@ export function TournamentView({
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'clubavond'
                 ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <CalendarClock className="w-3.5 h-3.5 shrink-0" />
             <span>{txt.modusClubavond}</span>
+            {activeClubzittingTournament && (
+              <span
+                data-testid="subtab-clubavond-actief-stip"
+                aria-hidden="true"
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  activeSubTab === 'clubavond' ? 'bg-emerald-200' : 'bg-emerald-600 dark:bg-emerald-400'
+                }`}
+              />
+            )}
           </button>
 
           <button
@@ -573,7 +696,7 @@ export function TournamentView({
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'clubcompetitie'
                 ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Trophy className="w-3.5 h-3.5 shrink-0" />
@@ -588,12 +711,12 @@ export function TournamentView({
               className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
                 activeSubTab === 'simulator'
                   ? 'bg-slate-800 dark:bg-slate-600 text-white shadow-xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Sliders className="w-3.5 h-3.5 shrink-0" />
               <span>{txt.modusSimulator}</span>
-              <span className="text-[10px] font-mono uppercase px-1 py-0.2 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+              <span className="text-[10px] font-mono uppercase px-1 py-0.2 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">
                 {txt.devBadge}
               </span>
             </button>
@@ -605,7 +728,7 @@ export function TournamentView({
             data-testid="telmethode-schakelaar"
             className="inline-flex items-center gap-1.5"
           >
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hidden sm:inline">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 hidden sm:inline">
               {txt.telmethodeLabel}
             </span>
             <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
@@ -620,7 +743,7 @@ export function TournamentView({
                 className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
                   scoringFormat === 'matchpoints'
                     ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {txt.parenPct}
@@ -635,8 +758,8 @@ export function TournamentView({
                 }}
                 className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
                   scoringFormat === 'butler'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-indigo-700 text-white shadow-xs'
+                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {txt.butlerImp}
@@ -651,8 +774,8 @@ export function TournamentView({
                 }}
                 className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
                   scoringFormat === 'viertallen'
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-amber-700 text-white shadow-xs'
+                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {txt.viertallenImp}
@@ -716,7 +839,7 @@ export function TournamentView({
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {txt.geenActiefToernooi}
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   {txt.geenActiefSubtitel}
                 </p>
               </div>
@@ -741,10 +864,10 @@ export function TournamentView({
                 </button>
               </div>
 
-              {/* Subtiele secundaire voorbeeldlinkjes onderaan de laadkaart */}
+              {/* Subtiele secundaire voorbeeldlinkjes onderaan de laadkaart met hoog contrast */}
               <div
                 data-testid="toernooi-voorbeelden-voettekst"
-                className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400"
+                className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-700 dark:text-slate-300"
               >
                 <span>{txt.ofProbeerVoorbeeld}</span>
 
@@ -753,9 +876,9 @@ export function TournamentView({
                     type="button"
                     data-testid="btn-laad-voorbeeldtoernooi"
                     onClick={() => handleLaadVoorbeeldToernooi('paren')}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span>{txt.laadVoorbeeldParen}</span>
                   </button>
                   <button
@@ -766,22 +889,22 @@ export function TournamentView({
                       if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
                     }}
                     title={t('toernooiSimulator.downloadVoorbeeldParen')}
-                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                    className="p-1 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                   </button>
                 </span>
 
-                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">·</span>
 
                 <span className="inline-flex items-center gap-1">
                   <button
                     type="button"
                     data-testid="btn-laad-voorbeeld-viertallen"
                     onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
                   >
-                    <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>{txt.laadVoorbeeldViertallen}</span>
                   </button>
                   <button
@@ -792,7 +915,7 @@ export function TournamentView({
                       if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
                     }}
                     title={t('toernooiSimulator.downloadVoorbeeldViertallen')}
-                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                    className="p-1 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                   </button>
@@ -803,16 +926,17 @@ export function TournamentView({
         </div>
       ) : activeSubTab === 'clubavond' ? (
         <ClubavondReplayPanel
-          tournament={activeTournament}
-          standing={standing}
-          importFout={importFout}
+          key={activeClubzittingTournament?.id ?? 'clubzitting-leeg'}
+          tournament={activeClubzittingTournament}
+          standing={effectiveClubzittingStanding}
+          importFout={clubzittingImportFout}
           selectedLijn={actieveClubavondLijn}
           onSelectLijn={handleSelectClubavondLijn}
           selectedPaarId={actiefClubavondPaarId}
           onSelectPaarId={handleSelectClubavondPaarId}
-          onTriggerBestandLaden={() => bestandInputRef.current?.click()}
-          onLaadVoorbeeldClubavond={() => handleLaadVoorbeeldToernooi('paren')}
-          onSluitToernooi={handleSluitToernooi}
+          onTriggerBestandLaden={() => clubzittingBestandInputRef.current?.click()}
+          onLaadVoorbeeldClubavond={handleLaadVoorbeeldClubzitting}
+          onSluitToernooi={handleSluitClubzitting}
           onSpeelBord={(board, ctx) => {
             if (onSpeelClubavondBordAanTafel) {
               onSpeelClubavondBordAanTafel(board, ctx);
