@@ -153,5 +153,11 @@ Status: actief
 Bron: sessie 271
 Besluit: Bij het ontbreken van zowel `[Contract]` als `[Auction]` in een PBN-bord blijft `contractString = ''` en `isRondgepast = false`; bij aanwezige `[Auction]` wordt het eindcontract met leider (Law 35) of `Rondgepast` (bij 4× Pas) getoond.
 Reden: een PBN zonder bieddata is niet rondgepast en toont enkel `Spel X / N`.
+
+### IMP-S272-1
+Status: actief
+Bron: sessie 272
+Besluit: Wanneer een PBN-bord wel `[Contract]` maar geen `[Declarer]` en geen `[Auction]` bevat, blijft `contract = null` en `leider = null` in plaats van de gever als leider aan te nemen.
+Reden: voorkomt een verzonnen leider zodat `heeftOnvolledigeBiedOfContractInfo` dit zuiver detecteert en de gebruiker bewust de leider kan kiezen.
 <!-- END GENERATED DECISIONS -->
 

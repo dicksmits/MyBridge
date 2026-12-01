@@ -48,6 +48,7 @@ import type { GespeeldeSlagInfo } from '../engine/ai/playPipeline';
 import {
   useGameHistory,
   laadPbnZittingInGameHistory,
+  pasContractEnLeiderToeOpActiefSpel,
 } from '../store/gameHistoryStore';
 import {
   useAnalyse,
@@ -84,7 +85,10 @@ import {
 import {
   exportCompletedGameNaarPbn,
   exportCompletedGamesNaarPbn,
+  heeftOnvolledigeBiedOfContractInfo,
   importeerPbnZittingVoorAnalyse,
+  type HandmatigContractDoublering,
+  type HandmatigContractTroef,
 } from '../engine/pbn';
 import type { CompletedGame, SpelerWindrichting } from '../types/gameHistory';
 import {
@@ -121,6 +125,7 @@ export interface BoardTableProps {
   onOpenGeschiedenis?: () => void;
   initialPbnMenuOpen?: boolean;
   initialPbnFoutmelding?: string | null;
+  initieelContractKiezerOpen?: boolean;
 }
 
 const PARTNER_NL: Readonly<Record<SpelerWindrichting, SpelerWindrichting>> = {
@@ -161,6 +166,7 @@ export function BoardTable({
   onOpenGeschiedenis,
   initialPbnMenuOpen = false,
   initialPbnFoutmelding = null,
+  initieelContractKiezerOpen = false,
 }: BoardTableProps = {}): ReactElement {
   const effectiveInitialModus = initialAnalyseModus ?? userRole;
   const { t, taal } = useTranslation();
@@ -174,6 +180,69 @@ export function BoardTable({
     initialPbnFoutmelding
   );
   const pbnFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const toonHandmatigeContractKiezer = useMemo(
+    () => Boolean(activeGame && heeftOnvolledigeBiedOfContractInfo(activeGame)),
+    [activeGame]
+  );
+
+  const [contractKiezerOpen, setContractKiezerOpen] = useState<boolean>(
+    initieelContractKiezerOpen
+  );
+  const [gekozenNiveau, setGekozenNiveau] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(3);
+  const [gekozenTroef, setGekozenTroef] = useState<HandmatigContractTroef>('SA');
+  const [gekozenDoublering, setGekozenDoublering] =
+    useState<HandmatigContractDoublering>('-');
+  const [gekozenLeider, setGekozenLeider] = useState<SpelerWindrichting>('Zuid');
+
+  useEffect(() => {
+    if (!activeGame) {
+      setContractKiezerOpen(false);
+      return;
+    }
+    if (activeGame.contract) {
+      const clampedLevel = Math.max(
+        1,
+        Math.min(7, Math.round(activeGame.contract.level))
+      ) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+      setGekozenNiveau(clampedLevel);
+      const suitToTroef: Record<string, HandmatigContractTroef> = {
+        clubs: 'klaveren',
+        diamonds: 'ruiten',
+        hearts: 'harten',
+        spades: 'schoppen',
+        notrump: 'SA',
+      };
+      setGekozenTroef(suitToTroef[activeGame.contract.suit] ?? 'SA');
+      setGekozenDoublering(
+        activeGame.contract.isRedouble
+          ? 'XX'
+          : activeGame.contract.isDouble
+            ? 'X'
+            : '-'
+      );
+    } else {
+      setGekozenNiveau(3);
+      setGekozenTroef('SA');
+      setGekozenDoublering('-');
+    }
+    setGekozenLeider(activeGame.leider ?? 'Zuid');
+  }, [activeGame?.id]);
+
+  const handlePasHandmatigContractToe = () => {
+    if (!activeGame) return;
+    pasContractEnLeiderToeOpActiefSpel(activeGame.id, {
+      niveau: gekozenNiveau,
+      troef: gekozenTroef,
+      doublering: gekozenDoublering,
+      leider: gekozenLeider,
+    });
+    setBranchReplayStep(0);
+    setCustomPlayedCards(null);
+    setCustomCardPlayTraces(null);
+    setIsAutoPlaying(false);
+    setContractKiezerOpen(false);
+  };
 
   const [preferences, setPreferences] = useState(() => {
     const stored = userPreferencesStore.haalVoorkeurenOp();
@@ -1689,9 +1758,9 @@ export function BoardTable({
                 ) : (
                   <>
                     <span>
-                      {t('analysetafel.geverLabel')}{' '}
+                      {t('analysetafel.sidebar.geverLabel')}{' '}
                       <strong className="text-slate-900 dark:text-slate-100">
-                        {formatWindrichting(activeGame.gever, taal)}
+                        {formatWindrichting(activeGame.gever, taal, { volledig: true })}
                       </strong>
                     </span>
                     <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
@@ -1768,6 +1837,218 @@ export function BoardTable({
             </button>
           )}
 
+          {toonHandmatigeContractKiezer && activeGame && (
+            <div
+              data-testid="analysetafel-contract-kiezer-groep"
+              className="relative inline-flex items-center"
+            >
+              <button
+                type="button"
+                data-testid="analysetafel-contract-kiezer-btn"
+                aria-expanded={contractKiezerOpen}
+                onClick={() => {
+                  setPbnMenuOpen(false);
+                  setContractKiezerOpen((prev) => !prev);
+                }}
+                className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                  !activeGame.contract || !activeGame.leider
+                    ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700 shadow-2xs'
+                    : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
+                }`}
+              >
+                <span>
+                  {!activeGame.contract || !activeGame.leider
+                    ? t('analysetafel.contractKiezer.knopKiezen')
+                    : t('analysetafel.contractKiezer.knopWijzigen')}
+                </span>
+              </button>
+
+              {contractKiezerOpen && (
+                <div
+                  data-testid="analysetafel-contract-kiezer-popover"
+                  role="dialog"
+                  aria-label={t('analysetafel.contractKiezer.titel')}
+                  className="absolute right-0 top-full mt-2 z-50 w-[300px] sm:w-[340px] p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl space-y-3 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span className="font-bold text-slate-900 dark:text-slate-100">
+                      {t('analysetafel.contractKiezer.titel')}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={t('analysetafel.contractKiezer.sluitenAria')}
+                      onClick={() => setContractKiezerOpen(false)}
+                      className="p-1 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    {t('analysetafel.contractKiezer.hintOntbrekend')}
+                  </p>
+
+                  {/* 1. Niveau (1-7) */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {t('analysetafel.contractKiezer.niveauLabel')}
+                    </span>
+                    <div className="grid grid-cols-7 gap-1">
+                      {([1, 2, 3, 4, 5, 6, 7] as const).map((lvl) => {
+                        const actief = gekozenNiveau === lvl;
+                        return (
+                          <button
+                            key={lvl}
+                            type="button"
+                            data-testid={`contract-kiezer-niveau-${lvl}`}
+                            aria-pressed={actief}
+                            onClick={() => setGekozenNiveau(lvl)}
+                            className={`h-8 rounded-lg border font-bold tabular-nums transition-colors cursor-pointer ${
+                              actief
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {lvl}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 2. Troefkleur (♣, ♦, ♥, ♠, SA/NT) */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {t('analysetafel.contractKiezer.troefLabel')}
+                    </span>
+                    <div className="grid grid-cols-5 gap-1">
+                      {(
+                        [
+                          { id: 'klaveren', label: '♣', isRood: false },
+                          { id: 'ruiten', label: '♦', isRood: true },
+                          { id: 'harten', label: '♥', isRood: true },
+                          { id: 'schoppen', label: '♠', isRood: false },
+                          {
+                            id: 'SA',
+                            label: t('analysetafel.contractKiezer.saKort'),
+                            isRood: false,
+                          },
+                        ] as const
+                      ).map((tr) => {
+                        const actief = gekozenTroef === tr.id;
+                        return (
+                          <button
+                            key={tr.id}
+                            type="button"
+                            data-testid={`contract-kiezer-troef-${tr.id}`}
+                            aria-pressed={actief}
+                            onClick={() => setGekozenTroef(tr.id)}
+                            className={`h-8 rounded-lg border font-bold text-sm transition-colors cursor-pointer ${
+                              actief
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : tr.isRood
+                                  ? 'bg-slate-50 dark:bg-slate-800 text-rose-600 dark:text-rose-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                  : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {tr.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 3. Doublering (-, X, XX) */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {t('analysetafel.contractKiezer.doubleringLabel')}
+                    </span>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(['-', 'X', 'XX'] as const).map((dbl) => {
+                        const actief = gekozenDoublering === dbl;
+                        return (
+                          <button
+                            key={dbl}
+                            type="button"
+                            data-testid={`contract-kiezer-dbl-${dbl}`}
+                            aria-pressed={actief}
+                            onClick={() => setGekozenDoublering(dbl)}
+                            className={`h-8 rounded-lg border font-bold transition-colors cursor-pointer ${
+                              actief
+                                ? dbl === 'X'
+                                  ? 'bg-rose-600 text-white border-rose-600'
+                                  : dbl === 'XX'
+                                    ? 'bg-indigo-600 text-white border-indigo-600'
+                                    : 'bg-emerald-700 text-white border-emerald-700'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {dbl}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 4. Leider (Noord, Oost, Zuid, West) */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {t('analysetafel.contractKiezer.leiderLabel')}
+                    </span>
+                    <div className="grid grid-cols-4 gap-1">
+                      {(['Noord', 'Oost', 'Zuid', 'West'] as const).map((seat) => {
+                        const actief = gekozenLeider === seat;
+                        return (
+                          <button
+                            key={seat}
+                            type="button"
+                            data-testid={`contract-kiezer-leider-${seat}`}
+                            aria-pressed={actief}
+                            onClick={() => setGekozenLeider(seat)}
+                            className={`h-8 rounded-lg border font-semibold text-[11px] transition-colors cursor-pointer truncate px-1 ${
+                              actief
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {formatWindrichting(seat, taal, { volledig: true })}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Preview + Toepassen */}
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums truncate">
+                      {gekozenNiveau}
+                      {gekozenTroef === 'klaveren'
+                        ? '♣'
+                        : gekozenTroef === 'ruiten'
+                          ? '♦'
+                          : gekozenTroef === 'harten'
+                            ? '♥'
+                            : gekozenTroef === 'schoppen'
+                              ? '♠'
+                              : t('analysetafel.contractKiezer.saKort')}
+                      {gekozenDoublering === '-' ? '' : gekozenDoublering}{' '}
+                      {t('analysetafel.contractKiezer.doorVerbinding')}{' '}
+                      {formatWindrichting(gekozenLeider, taal, { volledig: true })}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="contract-kiezer-toepassen-btn"
+                      onClick={handlePasHandmatigContractToe}
+                      className="min-h-[34px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      {t('analysetafel.contractKiezer.toepassenKnop')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Gecombineerde PBN-actie: Importeer PBN (enkel spel of hele zitting) + Exporteer PBN */}
           <div
             data-testid="analysetafel-pbn-actie-groep"
@@ -1785,7 +2066,10 @@ export function BoardTable({
               type="button"
               data-testid="import-pbn-btn"
               aria-expanded={pbnMenuOpen}
-              onClick={() => setPbnMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setContractKiezerOpen(false);
+                setPbnMenuOpen((prev) => !prev);
+              }}
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-l-lg border-r border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
               title={t('analysetafel.importeerPbnTitle')}
             >
@@ -2242,11 +2526,18 @@ export function BoardTable({
                         {actieveInspectieEvaluatie.evaluatie.isOptimaal
                           ? t('analysetafel.optimaal')
                           : actieveInspectieEvaluatie.evaluatie.isUitschot
-                            ? t('analysetafel.uitschot', {
-                                verschil:
-                                  actieveInspectieEvaluatie.evaluatie
-                                    .slagenVerschil,
-                              })
+                            ? Math.abs(
+                                actieveInspectieEvaluatie.evaluatie.slagenVerschil
+                              ) === 1
+                              ? t('analysetafel.uitschot', {
+                                  verschil: 1,
+                                })
+                              : t('analysetafel.uitschotMeervoud', {
+                                  verschil: Math.abs(
+                                    actieveInspectieEvaluatie.evaluatie
+                                      .slagenVerschil
+                                  ),
+                                })
                             : t('analysetafel.speelbaar')}
                       </span>
                     </div>

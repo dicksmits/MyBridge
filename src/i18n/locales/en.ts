@@ -828,6 +828,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       biedboxAuto: 'Automatic (compact on tablet/mobile)',
       biedboxUitgeklapt: 'Always expanded',
       biedboxCompact: 'Always compact',
+      speelSingletonAutomatischLabel: 'Auto-play singleton',
+      speelSingletonTooltipTitel: 'Auto-play singleton',
+      speelSingletonTooltipTekst:
+        'Yes: when following suit with only one legal card remaining (not when leading a trick), it is played automatically after ~400 ms.\nNo: you always click every card manually.',
     },
     niveau: {
       titel: 'Bidding & Play Level',
@@ -942,7 +946,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     bordHash: 'Board #{board}',
     aanZet: 'Turn: {speler}',
     optimaal: 'Optimal',
-    uitschot: 'Costly ({verschil} trick)',
+    uitschot: 'Trick loss (Costs {verschil} trick)',
+    uitschotMeervoud: 'Trick loss (Costs {verschil} tricks)',
     speelbaar: 'Playable',
     hoverTip:
       'Hover over or click a card on turn to see its impact on the result.',
@@ -1062,6 +1067,20 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       uitkomst: 'Lead',
       slagwinnaar: 'Trick winner',
       winnaarAria: 'Winner',
+    },
+    contractKiezer: {
+      knopKiezen: 'Choose contract',
+      knopWijzigen: 'Change contract',
+      titel: 'Choose contract & declarer',
+      sluitenAria: 'Close contract picker',
+      niveauLabel: 'Level',
+      troefLabel: 'Trump suit',
+      doubleringLabel: 'Doubling',
+      leiderLabel: 'Declarer',
+      toepassenKnop: 'Apply to analysis board',
+      doorVerbinding: 'by',
+      saKort: 'NT',
+      hintOntbrekend: 'No complete auction in PBN — set contract and declarer for analysis.',
     },
   },
   handWerkplaats: {

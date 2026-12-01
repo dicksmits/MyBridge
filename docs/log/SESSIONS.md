@@ -289,5 +289,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 269 | Analysetafel Verfijnen — Rustige Header, Werkplek-navigatie, Rol-DDS & Ruimte voor Tafel (Alpha 0.269) | ui | 8 | – |
 | 270 | Biedscherm (Zero-Shift Hint & Biedverloop-hoogte) & Speeltafel (Auto-Singleton) (Alpha 0.270) | ui | 6 | – |
 | 271 | Analysescherm — Multi-board PBN Import/Export & Spelnavigatie (Hele Zitting) (Alpha 0.271) | ui | 8 | – |
+| 272 | Voorkeuren (Singleton & Biedbox) & PBN-Contractkeuze op Analysescherm (Alpha 0.272) | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

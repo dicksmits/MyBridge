@@ -1048,7 +1048,7 @@ export function evalueerSpeelbareKaartenMetDds(
               const contractVerschil = totaalSlagenLeider - contractDoelSlagen;
               const badgeTekst = formateerContractVerschil(contractVerschil);
               const slagenverwachting = `${totaalSlagenLeider} slagen totaal (${badgeTekst})`;
-              const statusSuffix = isOptimaal ? 'optimaal' : 'uitschot';
+              const statusSuffix = isOptimaal ? 'optimaal' : 'slagverlies';
               const tooltip = `${totaalSlagenLeider} slagen totaal (${badgeTekst}, ${statusSuffix})`;
 
               return {
@@ -1076,7 +1076,7 @@ export function evalueerSpeelbareKaartenMetDds(
                 : `${Math.abs(impact)} slagen`;
             const tooltip = isOptimaal
               ? `${slagenverwachting} (optimaal)`
-              : `${slagenverwachting} (-${verliesTekst}, uitschot)`;
+              : `${slagenverwachting} (slagverlies, kost ${verliesTekst})`;
 
             return {
               kaart: e.kaart,
@@ -1265,7 +1265,7 @@ export function evalueerSpeelbareKaartenMetDds(
       const contractVerschil = e.totaalSlagenLeider - contractDoelSlagen;
       const badgeTekst = formateerContractVerschil(contractVerschil);
       const slagenverwachting = `${e.totaalSlagenLeider} slagen totaal (${badgeTekst})`;
-      const statusSuffix = isOptimaal ? 'optimaal' : 'uitschot';
+      const statusSuffix = isOptimaal ? 'optimaal' : 'slagverlies';
       const tooltip = `${e.totaalSlagenLeider} slagen totaal (${badgeTekst}, ${statusSuffix})`;
 
       return {
@@ -1300,7 +1300,7 @@ export function evalueerSpeelbareKaartenMetDds(
         Math.abs(slagenVerschil) === 1
           ? '1 slag'
           : `${Math.abs(slagenVerschil)} slagen`;
-      tooltip = `${slagenverwachting} (-${verliesTekst}, uitschot)`;
+      tooltip = `${slagenverwachting} (slagverlies, kost ${verliesTekst})`;
     }
 
     return {

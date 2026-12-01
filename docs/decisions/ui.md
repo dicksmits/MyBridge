@@ -1347,6 +1347,24 @@ Status: actief
 Bron: sessie 271
 Besluit: De gecombineerde PBN-actiegroep opent het import/exportmenu en foutmeldingen in een zwevende `absolute z-50` popover (`analysetafel-pbn-popover`).
 Reden: garandeert Zero Layout Shift op de analysetafel.
+
+### UI-S272-1
+Status: actief
+Bron: sessie 272
+Besluit: De handmatige contract- & leiderkiezer opent in een zwevende `absolute z-50` popover (`analysetafel-contract-kiezer-popover`) vanuit de kopstrook van de Analysetafel en sluit wederzijds de PBN-popover.
+Reden: garandeert Zero Layout Shift en houdt de vier handen volledig onverschoven.
+
+### UI-S272-2
+Status: actief
+Bron: sessie 272
+Besluit: Op Voorkeuren (`/#voorkeuren`) staan `Biedbox-weergave` en `Speel singleton automatisch` samen onder `Sortering & Spelverloop` en lezen/schrijven dezelfde `userPreferencesStore` als `Tafel-instellingen`.
+Reden: één bron van waarheid voor biedscherm en speeltafel zonder duplicatie of drift.
+
+### UI-S272-3
+Status: actief
+Bron: sessie 272
+Besluit: De gebruikersgerichte DDS-term `Uitschot` op de Analysetafel is op verzoek van de architect in NL/EN/FR vervangen door `Slagverlies (Kost {verschil} slag/slagen)` (`Trick loss`, `Perte de levée`) en de bijbehorende tooltip-check in `test/dds-card-evaluation.test.ts` is conform B6 bijgewerkt naar `slagverlies`.
+Reden: duidelijke en correcte bridgeterminologie.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import type { CompletedGame } from '../types/gameHistory';
 import {
+  pasHandmatigContractToeOpSpel,
+  type HandmatigContractKeuze,
+} from '../engine/pbn';
+import {
   activeerAnalyseNaSpel,
   laadSpelVoorAnalyse,
   resetAnalyse,
@@ -126,6 +130,31 @@ export function getActiveHistoryGame(): CompletedGame | undefined {
 
 export function selectGameForAnalysis(id: string | null): void {
   setActiveGameId(id);
+}
+
+/**
+ * Past een handmatig gekozen contract en leider toe op een spel in de spelhistorie / PBN-zitting
+ * en herlaadt direct de analysestore zodat alle analyse-onderdelen het nieuwe contract gebruiken.
+ */
+export function pasContractEnLeiderToeOpActiefSpel(
+  gameId: string,
+  keuze: HandmatigContractKeuze
+): CompletedGame | undefined {
+  const index = state.games.findIndex((g) => g.id === gameId);
+  if (index === -1) {
+    return undefined;
+  }
+  const bijgewerkt = pasHandmatigContractToeOpSpel(state.games[index], keuze);
+  const nieuweLijst = state.games.map((g, i) => (i === index ? bijgewerkt : g));
+  state = {
+    ...state,
+    games: nieuweLijst,
+  };
+  if (state.activeGameId === gameId) {
+    laadSpelVoorAnalyse(bijgewerkt, { cursor: 0 });
+  }
+  emitChange();
+  return bijgewerkt;
 }
 
 export function useGameHistory(): {

@@ -830,6 +830,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       biedboxAuto: 'Automatique (compact sur tablette/mobile)',
       biedboxUitgeklapt: 'Toujours dépliée',
       biedboxCompact: 'Toujours compacte',
+      speelSingletonAutomatischLabel: 'Jouer le singleton automatiquement',
+      speelSingletonTooltipTitel: 'Jouer le singleton automatiquement',
+      speelSingletonTooltipTekst:
+        'Oui : lorsque vous devez fournir à la couleur et qu\'il ne reste qu\'une seule carte légale (hors entame de levée), elle est jouée automatiquement après ~400 ms.\nNon : vous cliquez toujours manuellement sur chaque carte.',
     },
     niveau: {
       titel: 'Niveau d\'enchères & de jeu',
@@ -945,7 +949,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bordHash: 'Donne #{board}',
     aanZet: 'Au trait : {speler}',
     optimaal: 'Optimal',
-    uitschot: 'Coûteux ({verschil} levée)',
+    uitschot: 'Perte de levée (Coûte {verschil} levée)',
+    uitschotMeervoud: 'Perte de levée (Coûte {verschil} levées)',
     speelbaar: 'Jouable',
     hoverTip:
       'Survolez ou cliquez sur une carte du joueur au trait pour voir son impact.',
@@ -1066,6 +1071,20 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       uitkomst: 'Entame',
       slagwinnaar: 'Gagnant',
       winnaarAria: 'Gagnant',
+    },
+    contractKiezer: {
+      knopKiezen: 'Choisir contrat',
+      knopWijzigen: 'Modifier contrat',
+      titel: 'Choisir le contrat & le déclarant',
+      sluitenAria: 'Fermer le sélecteur de contrat',
+      niveauLabel: 'Palier',
+      troefLabel: 'Atout',
+      doubleringLabel: 'Contre',
+      leiderLabel: 'Déclarant',
+      toepassenKnop: 'Appliquer à la donne',
+      doorVerbinding: 'par',
+      saKort: 'SA',
+      hintOntbrekend: 'Enchères incomplètes dans le PBN — choisissez contrat et déclarant pour l\'analyse.',
     },
   },
   handWerkplaats: {

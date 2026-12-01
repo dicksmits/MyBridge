@@ -822,6 +822,10 @@ export const nlVertalingen = {
       biedboxAuto: 'Automatisch (compact op tablet/mobiel)',
       biedboxUitgeklapt: 'Altijd uitgeklapt',
       biedboxCompact: 'Altijd compact',
+      speelSingletonAutomatischLabel: 'Speel singleton automatisch',
+      speelSingletonTooltipTitel: 'Speel singleton automatisch',
+      speelSingletonTooltipTekst:
+        'Ja: wanneer je moet bekennen en nog maar één legale kaart in de gevraagde kleur hebt (niet bij uitkomen), wordt deze automatisch na ~400 ms bijgespeeld.\nNee: je klikt altijd zelf elke kaart aan.',
     },
     niveau: {
       titel: 'Bied- & Speelniveau',
@@ -935,7 +939,8 @@ export const nlVertalingen = {
     bordHash: 'Bord #{board}',
     aanZet: 'Aan de beurt: {speler}',
     optimaal: 'Optimaal',
-    uitschot: 'Uitschot ({verschil} slag)',
+    uitschot: 'Slagverlies (Kost {verschil} slag)',
+    uitschotMeervoud: 'Slagverlies (Kost {verschil} slagen)',
     speelbaar: 'Speelbaar',
     hoverTip:
       'Beweeg over of klik op een kaart van de speler aan de beurt om het effect op het resultaat te zien.',
@@ -1056,6 +1061,20 @@ export const nlVertalingen = {
       uitkomst: 'Uitkomst',
       slagwinnaar: 'Slagwinnaar',
       winnaarAria: 'Winnaar',
+    },
+    contractKiezer: {
+      knopKiezen: 'Contract kiezen',
+      knopWijzigen: 'Contract wijzigen',
+      titel: 'Contract & leider kiezen',
+      sluitenAria: 'Sluit contractkiezer',
+      niveauLabel: 'Niveau',
+      troefLabel: 'Troefkleur',
+      doubleringLabel: 'Doublering',
+      leiderLabel: 'Leider',
+      toepassenKnop: 'Toepassen op analysebord',
+      doorVerbinding: 'door',
+      saKort: 'SA',
+      hintOntbrekend: 'Geen compleet biedverloop in PBN — stel contract en leider in voor analyse.',
     },
   },
   handWerkplaats: {

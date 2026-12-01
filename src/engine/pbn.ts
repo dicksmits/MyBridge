@@ -1559,29 +1559,57 @@ export function converteerSpelStateNaarCompletedGame(
       symbool = '♣';
     }
 
-    const declarerPbn: 'N' | 'E' | 'S' | 'W' = state.declarer ?? dealerPbn;
-    const declarerEn: BiddingSpeler = PBN_RICHTING_NAAR_EN[declarerPbn];
-    leider = PBN_RICHTING_NAAR_NL[declarerPbn];
+    const heeftBiedingInPbn = biedverloop.some((b) => b.type === BodType.Bod);
+    if (state.declarer || heeftBiedingInPbn) {
+      let declarerPbn: 'N' | 'E' | 'S' | 'W' = state.declarer ?? dealerPbn;
+      if (!state.declarer && heeftBiedingInPbn) {
+        const laatsteBod = [...biedverloop]
+          .reverse()
+          .find((b) => b.type === BodType.Bod && b.speler);
+        if (laatsteBod?.speler) {
+          const winnendIsNz =
+            laatsteBod.speler === 'north' || laatsteBod.speler === 'south';
+          const eersteVanKleur = biedverloop.find((b) => {
+            if (b.type !== BodType.Bod || b.kleur !== laatsteBod.kleur || !b.speler) {
+              return false;
+            }
+            const bIsNz = b.speler === 'north' || b.speler === 'south';
+            return bIsNz === winnendIsNz;
+          });
+          const gekozenEn = eersteVanKleur?.speler ?? laatsteBod.speler;
+          declarerPbn =
+            gekozenEn === 'north'
+              ? 'N'
+              : gekozenEn === 'east'
+                ? 'E'
+                : gekozenEn === 'south'
+                  ? 'S'
+                  : 'W';
+        }
+      }
+      const declarerEn: BiddingSpeler = PBN_RICHTING_NAAR_EN[declarerPbn];
+      leider = PBN_RICHTING_NAAR_NL[declarerPbn];
 
-    const isDouble = dblToken === 'X' || dblToken === 'D';
-    const isRedouble = dblToken === 'XX' || dblToken === 'R';
-    const dblSuffix = isRedouble ? 'XX' : isDouble ? 'X' : '';
+      const isDouble = dblToken === 'X' || dblToken === 'D';
+      const isRedouble = dblToken === 'XX' || dblToken === 'R';
+      const dblSuffix = isRedouble ? 'XX' : isDouble ? 'X' : '';
 
-    contract = {
-      bod: {
-        bieder: declarerEn,
-        niveau: level,
-        kleur: suit,
-      },
-      declarer: declarerEn,
-      isDouble,
-      isRedouble,
-      level,
-      suit,
-      strain,
-    };
+      contract = {
+        bod: {
+          bieder: declarerEn,
+          niveau: level,
+          kleur: suit,
+        },
+        declarer: declarerEn,
+        isDouble,
+        isRedouble,
+        level,
+        suit,
+        strain,
+      };
 
-    contractString = `${level}${symbool}${dblSuffix} door ${leider}`;
+      contractString = `${level}${symbool}${dblSuffix} door ${leider}`;
+    }
   } else if (!isExplicietPas && biedverloop.some((b) => b.type === BodType.Bod)) {
     // Leid contract en leider (Law 35: eerste bieder van de denominatie aan winnende zijde) af uit het biedverloop
     let laatsteBodIdx = -1;
@@ -1798,6 +1826,155 @@ export function importeerPbnZittingVoorAnalyse(
     converteerSpelStateNaarCompletedGame(st, idx)
   );
 }
+
+export type HandmatigContractTroef =
+  | 'klaveren'
+  | 'ruiten'
+  | 'harten'
+  | 'schoppen'
+  | 'SA';
+
+export type HandmatigContractDoublering = '-' | 'X' | 'XX';
+
+export interface HandmatigContractKeuze {
+  niveau: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  troef: HandmatigContractTroef;
+  doublering: HandmatigContractDoublering;
+  leider: SpelerWindrichting;
+}
+
+/**
+ * Detecteert of een geladen (PBN-)spel ontbrekende of onvolledige bied- en/of contractinformatie heeft.
+ * Een expliciet rondgepast spel (isRondgepast === true) is wel compleet.
+ */
+export function heeftOnvolledigeBiedOfContractInfo(
+  game: CompletedGame | null | undefined
+): boolean {
+  if (!game || game.isRondgepast) {
+    return false;
+  }
+  const heeftContract =
+    game.contract !== null &&
+    Boolean(
+      game.contractString &&
+        game.contractString.trim() !== '' &&
+        game.contractString.trim() !== '-'
+    );
+  const heeftLeider = Boolean(game.leider);
+  const heeftBiedverloop =
+    Array.isArray(game.biedverloop) && game.biedverloop.length > 0;
+  return !heeftContract || !heeftLeider || !heeftBiedverloop;
+}
+
+/**
+ * Past een handmatig gekozen contract (niveau, troefkleur, doublering) en leider puur toe
+ * op een CompletedGame zonder het invoerobject te muteren (Grondregel B10).
+ */
+export function pasHandmatigContractToeOpSpel(
+  game: CompletedGame,
+  keuze: HandmatigContractKeuze
+): CompletedGame {
+  const nlNaarEn: Record<SpelerWindrichting, BiddingSpeler> = {
+    Noord: 'north',
+    Oost: 'east',
+    Zuid: 'south',
+    West: 'west',
+  };
+  const troefMap: Record<
+    HandmatigContractTroef,
+    {
+      suit: BiddingFinalContract['suit'];
+      troefKleur: Kleur | null;
+      symbool: string;
+      pbnCode: string;
+    }
+  > = {
+    klaveren: { suit: 'clubs', troefKleur: Kleur.Klaveren, symbool: '♣', pbnCode: 'C' },
+    ruiten: { suit: 'diamonds', troefKleur: Kleur.Ruiten, symbool: '♦', pbnCode: 'D' },
+    harten: { suit: 'hearts', troefKleur: Kleur.Harten, symbool: '♥', pbnCode: 'H' },
+    schoppen: { suit: 'spades', troefKleur: Kleur.Schoppen, symbool: '♠', pbnCode: 'S' },
+    SA: { suit: 'notrump', troefKleur: null, symbool: 'SA', pbnCode: 'NT' },
+  };
+
+  const info = troefMap[keuze.troef];
+  const declarerEn = nlNaarEn[keuze.leider];
+  const isDouble = keuze.doublering === 'X';
+  const isRedouble = keuze.doublering === 'XX';
+  const dblSuffix = isRedouble ? 'XX' : isDouble ? 'X' : '';
+
+  const nieuwContract: BiddingFinalContract = {
+    bod: {
+      bieder: declarerEn,
+      niveau: keuze.niveau,
+      kleur: info.suit,
+    },
+    declarer: declarerEn,
+    isDouble,
+    isRedouble,
+    level: keuze.niveau,
+    suit: info.suit,
+    strain: keuze.troef,
+  };
+
+  const contractString = `${keuze.niveau}${info.symbool}${dblSuffix} door ${keuze.leider}`;
+
+  // Herbereken eventuele bestaande slagen met de nieuwe troefkleur (Law 44E–44G)
+  const bijgewerkteSlagen: CompletedTrick[] = game.slagen.map((slag) => {
+    const kaarten = slag.kaarten.map((c) => ({ ...c, kaart: { ...c.kaart } }));
+    const leadKleur = kaarten[0]?.kaart.kleur ?? slag.leadKleur;
+    const winnaar =
+      kaarten.length > 0
+        ? bepaalSlagWinnaarUitKaarten(kaarten, leadKleur, info.troefKleur)
+        : slag.winnaar;
+
+    return {
+      ...slag,
+      leadKleur,
+      troefKleur: info.troefKleur,
+      winnaar,
+      kaarten,
+    };
+  });
+
+  let tricksMade = 0;
+  let score = 0;
+  if (bijgewerkteSlagen.length > 0) {
+    const leiderIsNz = keuze.leider === 'Noord' || keuze.leider === 'Zuid';
+    tricksMade = bijgewerkteSlagen.filter((s) => {
+      const winIsNz = s.winnaar === 'Noord' || s.winnaar === 'Zuid';
+      return winIsNz === leiderIsNz;
+    }).length;
+    const declarerPbn: 'N' | 'E' | 'S' | 'W' =
+      keuze.leider === 'Noord'
+        ? 'N'
+        : keuze.leider === 'Oost'
+          ? 'E'
+          : keuze.leider === 'Zuid'
+            ? 'S'
+            : 'W';
+    const berekend = berekenScoreUitContractEnSlagen(
+      `${keuze.niveau}${info.pbnCode}${dblSuffix}`,
+      declarerPbn,
+      tricksMade,
+      game.vulnerability
+    );
+    if (berekend !== undefined) {
+      score = berekend;
+    }
+  }
+
+  return {
+    ...game,
+    contract: nieuwContract,
+    contractString,
+    leider: keuze.leider,
+    isRondgepast: false,
+    slagen: bijgewerkteSlagen,
+    tricksMade,
+    score,
+  };
+}
+
 
 
 

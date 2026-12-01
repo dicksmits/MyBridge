@@ -99,7 +99,7 @@ describe('Sessie 74 — Kaartentafel Analysehub: Dynamische Kaartmarkering & DDS
       for (const uit of uitschot) {
         expect(uit.slagenVerschil).toBeLessThan(0);
         expect(uit.isOptimaal).toBe(false);
-        expect(uit.tooltip).toContain('uitschot');
+        expect(uit.tooltip).toContain('slagverlies');
       }
     }
   });

@@ -1,0 +1,39 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.12.01"]
+[Board "13"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "Dick"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:T72.K2.AQ732.AQJ AJ8.AJT963.J.T92 6.Q74.T964.K7643 KQ9543.85.K85.85"]
+[Declarer "W"]
+[Contract "2S"]
+[Result "9"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=Dick (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "N"]
+1NT 2H Pass 2S
+Pass Pass Pass
+*
+[Play "N"]
+HK HA H7 H5
+SA S6 S3 S2
+C2 C3 C8 CJ
+H2 H3 HQ H8
+DT D5 DA DJ
+D2 H6 D9 DK
+SK S7 S8 C4
+SQ ST SJ C6
+C5 CQ C9 C7
+D3 H9 D6 D8
+S4 D7 CT D4
+S5 DQ HT H4
+S9 CA HJ CK
+*
+{
+Fout: Claimde 6 slegen terwijl er maar 5 zeker zijn en 1 verloren gaat. DDS issue
+Verwacht: Claim 5 slagen
+Verboden: Claimen 6 slagen
+}
