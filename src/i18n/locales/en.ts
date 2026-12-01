@@ -477,6 +477,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     slagPauzeLabel: 'Trick pause:',
     slagPauzeAuto: 'Auto',
     slagPauzeHandmatig: 'Manual',
+    speelSingletonAutomatischLabel: 'Auto-play singleton:',
     slagentellerLabel: 'Tricks:',
     claimKnop: 'Claim',
     claimTooltip: 'Claim or concede remaining tricks',

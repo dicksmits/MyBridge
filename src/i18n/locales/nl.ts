@@ -471,6 +471,7 @@ export const nlVertalingen = {
     slagPauzeLabel: 'Slag-pauze:',
     slagPauzeAuto: 'Auto',
     slagPauzeHandmatig: 'Handmatig',
+    speelSingletonAutomatischLabel: 'Speel singleton automatisch:',
     slagentellerLabel: 'Slagenteller:',
     claimKnop: 'Claim',
     claimTooltip: 'Claim of concedeer resterende slagen',

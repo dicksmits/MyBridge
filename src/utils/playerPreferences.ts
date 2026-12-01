@@ -43,6 +43,7 @@ export interface PlayerPreferences {
   wedstrijdregels?: boolean;
   theme?: ThemeOptie;
   biedboxWeergave?: BiedboxWeergaveOptie;
+  speelSingletonAutomatisch?: boolean;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -60,6 +61,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   wedstrijdregels: false,
   theme: 'system',
   biedboxWeergave: 'auto',
+  speelSingletonAutomatisch: false,
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -224,6 +226,10 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.biedboxWeergave === 'auto'
           ? parsed.biedboxWeergave
           : DEFAULT_PREFERENCES.biedboxWeergave,
+      speelSingletonAutomatisch:
+        typeof parsed.speelSingletonAutomatisch === 'boolean'
+          ? parsed.speelSingletonAutomatisch
+          : Boolean(DEFAULT_PREFERENCES.speelSingletonAutomatisch),
     };
 
     const isDeveloper =

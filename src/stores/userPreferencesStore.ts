@@ -191,6 +191,16 @@ function normaliseerVoorkeuren(
         : (basis.standaardSpelerPositie ?? 'south'),
     wedstrijdregels,
     theme,
+    biedboxWeergave:
+      bron.biedboxWeergave === 'uitgeklapt' ||
+      bron.biedboxWeergave === 'compact' ||
+      bron.biedboxWeergave === 'auto'
+        ? bron.biedboxWeergave
+        : (basis.biedboxWeergave ?? 'auto'),
+    speelSingletonAutomatisch:
+      typeof bron.speelSingletonAutomatisch === 'boolean'
+        ? bron.speelSingletonAutomatisch
+        : Boolean(basis.speelSingletonAutomatisch),
     playerName:
       typeof bron.playerName === 'string'
         ? bron.playerName.trim().slice(0, 28)

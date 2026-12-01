@@ -1317,6 +1317,30 @@ Status: actief
 Bron: sessie 269
 Besluit: Conform B6 zijn 14 pre-Sessie-269 tests bijgewerkt (`pbn-import-hub`, `sessie268AnalysetafelHerontwerp`, `appNavigationArchitecture`, `sessie254`, `analyse-replay-desync`, `dds-mapping-en-replay`, `dds-mid-trick`, `opdracht173`, `sessie208`, `analyse-ux-dds`, `sessie239`, `opdracht174`, `sessie255`, `sessie258`) voor verborgen importknop op Analyse, blijvende werkplek-balk, `Aan de beurt`, dynamische slagentelling en de nieuwe tafel-/arena-maten.
 Reden: deze tests legden de oude header-, balk-, tekst- en gridwaarden vast.
+
+### UI-S270-1
+Status: actief
+Bron: sessie 270
+Besluit: De biedhint (`learning-bidding-hint-card`) wordt op alle viewports als `absolute z-30` popover boven de biedbox getoond.
+Reden: voorkomt dat de biedbox en kaarten omlaag verspringen bij het opvragen van een hint (Zero Layout Shift).
+
+### UI-S270-2
+Status: actief
+Bron: sessie 270
+Besluit: De scrollcontainer van `BiddingHistory` schaalt naar `h-64 sm:h-72 max-h-80` (Desktop) en `h-44 sm:h-60 max-h-72` (Tablet) met compacte celpadding `py-1 px-1.5`.
+Reden: maakt 5 tot 6 volledige biedrondes direct zichtbaar zonder scrollbalk.
+
+### UI-S270-3
+Status: actief
+Bron: sessie 270
+Besluit: `Speel singleton automatisch` (`Ja` / `Nee`, standaard `Nee`) speelt uitsluitend een gedwongen singleton bij kleur bekennen na `400 ms` (voor eigen hand én dummy) en nooit bij het uitkomen van een nieuwe slag of bij een renonce.
+Reden: versnelt gedwongen bijspelen natuurlijk zonder keuzevrijheid weg te nemen bij uitkomen of troeven/afgooien.
+
+### UI-S270-4
+Status: actief
+Bron: sessie 270
+Besluit: Conform B6 is `test/sessie-58-gecomprimeerde-biedbox.test.tsx` bijgewerkt van `max-h-52` naar `max-h-72`.
+Reden: deze test controleerde nog de oude krappere maximumhoogte van het biedverloop vóór de verhoging naar 5 tot 6 zichtbare biedrondes in Sessie 270.
 <!-- END GENERATED DECISIONS -->
 
 

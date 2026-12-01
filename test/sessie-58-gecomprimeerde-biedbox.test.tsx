@@ -112,8 +112,8 @@ describe('Sessie 58 — Gecomprimeerde Biedbox & Biedoverzicht', () => {
         />
       );
 
-      // Moet een overzichtelijke compacte container hebben met max-h limiter
-      expect(html).toContain('max-h-52');
+      // Moet een overzichtelijke container hebben met max-h limiter (vanaf Sessie 270 max-h-72 voor 5 tot 6 biedrondes)
+      expect(html).toContain('max-h-72');
       expect(html).toContain('overflow-y-auto');
     });
   });

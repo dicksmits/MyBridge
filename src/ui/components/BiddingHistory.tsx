@@ -346,12 +346,13 @@ export function BiddingHistory({
 
       {/* Vaste scrollbare overzichtscontainer zodat extra biedrondes de layout nooit verschuiven (Zero Layout Shift) */}
       <div
+        data-testid="bidding-history-scroll-container"
         className={`border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 ${
           isCompactLandscape
-            ? 'h-28 max-h-52'
+            ? 'h-32 sm:h-52 max-h-64'
             : isCompact
-              ? 'h-36 sm:h-44 max-h-52'
-              : 'h-48 max-h-52'
+              ? 'h-44 sm:h-60 max-h-72'
+              : 'h-64 sm:h-72 max-h-80'
         } overflow-y-auto`}
       >
         <table className="w-full table-fixed text-center text-xs sm:text-sm border-collapse tabular-nums">
@@ -410,7 +411,7 @@ export function BiddingHistory({
                             type="button"
                             data-testid="bod-analyse-trigger"
                             onClick={() => handleBodClick(slot)}
-                            className="w-full min-h-[34px] sm:min-h-[38px] px-1.5 py-0.5 inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer rounded"
+                            className="w-full min-h-[32px] sm:min-h-[34px] px-1.5 py-0.5 inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer rounded"
                           >
                             <span className="underline-offset-2 group-hover/btn:underline">
                               {info.tekst}

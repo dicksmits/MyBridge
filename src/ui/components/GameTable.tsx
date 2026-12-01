@@ -45,6 +45,7 @@ import {
 } from '../../utils/playerPreferences';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
 import {
+  bepaalLegaleSpeelKaarten,
   berekenBiedHint,
   berekenSpeelHint,
   herstelVeilingNaarLaatsteMensBeurt,
@@ -181,6 +182,96 @@ export interface GameTableProps {
   viewportOverride?: {
     width: number;
     height: number;
+  };
+}
+
+export const AUTO_SINGLETON_DELAY_MS = 400;
+
+export interface AutoSingletonOpties {
+  speelSingletonAutomatisch: boolean;
+  isPlayingFase: boolean;
+  isSpelVoltooid: boolean;
+  isClaimVoltooid?: boolean;
+  heeftActieveRobotClaim?: boolean;
+  isMensAanDeBeurt: boolean;
+  actieveSpeler: 'Noord' | 'Oost' | 'Zuid' | 'West';
+  hand: readonly Card[];
+  huidigeSlag: readonly { speler: string; kaart: Card }[];
+}
+
+/**
+ * Bepaalt of er een gedwongen singleton automatisch gespeeld moet worden (Law 44C: Requirement to Follow Suit).
+ * Geldt uitsluitend wanneer:
+ * - de voorkeur `speelSingletonAutomatisch` op Ja (true) staat,
+ * - het spel in de speelfase is en niet voltooid,
+ * - de menselijke speler aan de beurt is (voor eigen hand óf voor de dummy),
+ * - er al minstens 1 kaart (en minder dan 4) in de huidige slag ligt (dus nooit bij het uitkomen van een nieuwe slag),
+ * - de actieve speler nog geen kaart in deze slag heeft gespeeld, en
+ * - kleur bekennen in de voorgespeelde kleur exact 1 legale kaart overlaat (en geen renonce is).
+ */
+export function bepaalAutoSingletonKaart(opties: AutoSingletonOpties): Card | null {
+  if (
+    !opties.speelSingletonAutomatisch ||
+    !opties.isPlayingFase ||
+    opties.isSpelVoltooid ||
+    opties.isClaimVoltooid ||
+    opties.heeftActieveRobotClaim ||
+    !opties.isMensAanDeBeurt
+  ) {
+    return null;
+  }
+
+  if (opties.huidigeSlag.length < 1 || opties.huidigeSlag.length >= 4) {
+    return null;
+  }
+
+  if (opties.huidigeSlag.some((b) => b.speler === opties.actieveSpeler)) {
+    return null;
+  }
+
+  const resterendeHand = opties.hand.filter(
+    (k) =>
+      !opties.huidigeSlag.some(
+        (b) => b.kaart.kleur === k.kleur && b.kaart.rang === k.rang
+      )
+  );
+  if (resterendeHand.length === 0) {
+    return null;
+  }
+
+  const voorgespeeldeKleur = opties.huidigeSlag[0]?.kaart.kleur;
+  if (!voorgespeeldeKleur) {
+    return null;
+  }
+
+  const legaleKaarten = bepaalLegaleSpeelKaarten(resterendeHand, opties.huidigeSlag);
+  if (legaleKaarten.length === 1 && legaleKaarten[0].kleur === voorgespeeldeKleur) {
+    return legaleKaarten[0];
+  }
+
+  return null;
+}
+
+/**
+ * Plant het automatisch bijspelen van een gedwongen singleton na een korte, natuurlijke pauze (~400 ms).
+ * Retourneert een cleanup-functie waarmee een lopende timer geannuleerd kan worden, of `null` wanneer er geen singleton is.
+ */
+export function planAutoSingletonTimer(
+  opties: AutoSingletonOpties,
+  onSpeelSingleton: (kaart: Card) => void,
+  delayMs: number = AUTO_SINGLETON_DELAY_MS
+): (() => void) | null {
+  const singletonKaart = bepaalAutoSingletonKaart(opties);
+  if (!singletonKaart) {
+    return null;
+  }
+
+  const timer = setTimeout(() => {
+    onSpeelSingleton(singletonKaart);
+  }, delayMs);
+
+  return () => {
+    clearTimeout(timer);
   };
 }
 
@@ -1940,6 +2031,37 @@ export function GameTable({
     veilingStatus.status.fase === 'scored' ||
     isClaimVoltooid;
 
+  const handleSpeelKaartRef = useRef(handleSpeelKaart);
+  handleSpeelKaartRef.current = handleSpeelKaart;
+
+  // Speel gedwongen singleton automatisch bij kleur bekennen (voor eigen hand én dummy) na ~400 ms wanneer ingeschakeld
+  useEffect(() => {
+    const cleanup = planAutoSingletonTimer(
+      {
+        speelSingletonAutomatisch: Boolean(preferences.speelSingletonAutomatisch),
+        isPlayingFase: veilingStatus.status.fase === 'playing',
+        isSpelVoltooid,
+        isMensAanDeBeurt,
+        actieveSpeler,
+        hand: handen[actieveSpeler] ?? [],
+        huidigeSlag,
+      },
+      (singletonKaart) => {
+        handleSpeelKaartRef.current(singletonKaart);
+      },
+      AUTO_SINGLETON_DELAY_MS
+    );
+    return cleanup ?? undefined;
+  }, [
+    preferences.speelSingletonAutomatisch,
+    veilingStatus.status.fase,
+    isSpelVoltooid,
+    isMensAanDeBeurt,
+    actieveSpeler,
+    handen,
+    huidigeSlag,
+  ]);
+
   const effectiefFinalContract = veilingStatus.finalContract ?? initialFinalContract;
   const getoondeSlag =
     huidigeSlag.length === 4
@@ -2620,6 +2742,54 @@ export function GameTable({
               </div>
             </div>
 
+            {/* Speel singleton automatisch: Ja / Nee */}
+            <div
+              data-testid="tandwiel-auto-singleton-sectie"
+              className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800"
+            >
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {t('speeltafel.speelSingletonAutomatischLabel')}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-testid="tandwiel-auto-singleton-ja"
+                  aria-pressed={Boolean(preferences.speelSingletonAutomatisch)}
+                  onClick={() =>
+                    handleSavePreferences({
+                      ...preferences,
+                      speelSingletonAutomatisch: true,
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
+                    preferences.speelSingletonAutomatisch
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {t('algemeen.ja')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="tandwiel-auto-singleton-nee"
+                  aria-pressed={!preferences.speelSingletonAutomatisch}
+                  onClick={() =>
+                    handleSavePreferences({
+                      ...preferences,
+                      speelSingletonAutomatisch: false,
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
+                    !preferences.speelSingletonAutomatisch
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {t('algemeen.nee')}
+                </button>
+              </div>
+            </div>
+
             {/* Wedstrijdregels aan/uit */}
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
@@ -2699,15 +2869,15 @@ export function GameTable({
 
         {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
         {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
-          <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 flex flex-col' : 'space-y-4'}>
+          <div className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 flex flex-col' : 'relative space-y-4'}>
             {actieveBiedHint && (
               <div
                 data-testid="learning-bidding-hint-card"
                 className={`${
                   responsiveLayout.isMobielOfTablet
                     ? 'absolute inset-x-2 top-1/2 -translate-y-1/2 z-30 max-h-[75%] overflow-y-auto'
-                    : ''
-                } p-4 rounded-xl bg-indigo-950 text-indigo-50 border-2 border-indigo-400 shadow-xl space-y-3`}
+                    : 'absolute inset-x-4 top-2 z-30 max-w-2xl mx-auto'
+                } p-4 rounded-xl bg-indigo-950 text-indigo-50 border-2 border-indigo-400 shadow-2xl space-y-3`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
@@ -2736,6 +2906,7 @@ export function GameTable({
                     </button>
                     <button
                       type="button"
+                      data-testid="learning-close-hint-btn"
                       onClick={() => setIsHintOpen(false)}
                       className="px-2.5 py-1.5 bg-indigo-900 hover:bg-indigo-800 text-indigo-200 text-xs font-semibold rounded-lg border border-indigo-700 cursor-pointer"
                     >

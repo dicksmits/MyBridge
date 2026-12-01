@@ -477,6 +477,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     slagPauzeLabel: 'Pause levée :',
     slagPauzeAuto: 'Auto',
     slagPauzeHandmatig: 'Manuel',
+    speelSingletonAutomatischLabel: 'Jouer le singleton automatiquement :',
     slagentellerLabel: 'Levées :',
     claimKnop: 'Tabler',
     claimTooltip: 'Réclamer ou concéder les levées restantes',
