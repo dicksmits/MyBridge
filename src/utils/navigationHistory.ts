@@ -425,4 +425,34 @@ export function formatTerugLabelVoorSnapshot(
   return txt.startscherm;
 }
 
+export type SpeeltafelTerugDoel = 'overzicht' | 'competitie' | 'clubzitting' | 'toernooi';
+
+export interface ActieveToernooiTerugBestemming {
+  terugDoel: SpeeltafelTerugDoel;
+  toernooiSubTab: ToernooiSubTab | null;
+}
+
+/**
+ * Bepaalt voor de speeltafel en het gedeelde resultaatscherm exact het juiste overzicht
+ * (Clubcompetitie, Clubzitting of Historisch Toernooi) voor zowel de terugknop linksboven
+ * als de gele knop "Overzicht".
+ */
+export function bepaalActieveToernooiTerugBestemming(context: {
+  heeftClubCompetitieBord: boolean;
+  heeftClubzittingContext: boolean;
+  heeftHistorischToernooiBord: boolean;
+}): ActieveToernooiTerugBestemming {
+  if (context.heeftClubCompetitieBord) {
+    return { terugDoel: 'competitie', toernooiSubTab: 'clubcompetitie' };
+  }
+  if (context.heeftClubzittingContext) {
+    return { terugDoel: 'clubzitting', toernooiSubTab: 'clubavond' };
+  }
+  if (context.heeftHistorischToernooiBord) {
+    return { terugDoel: 'toernooi', toernooiSubTab: 'training' };
+  }
+  return { terugDoel: 'overzicht', toernooiSubTab: null };
+}
+
+
 

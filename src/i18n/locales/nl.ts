@@ -611,6 +611,7 @@ export const nlVertalingen = {
     nieuwSpelKnop: 'Nieuw Spel / Opnieuw Delen',
     terugNaarToernooiKnop: 'Terug naar Toernooioverzicht',
     terugNaarClubzittingKnop: 'Terug naar de clubzitting',
+    overzichtKnop: 'Overzicht',
     bekijkBiedverloopAnalyseKnop: 'Bekijk biedverloop & analyse',
     bekijkAnalyseSr: 'Bekijk Analyse',
     spelLabel: 'Spel',

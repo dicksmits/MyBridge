@@ -73,6 +73,7 @@ import {
   type ToernooiModusSessies,
 } from './engine/tournament/clubavondReplay';
 import {
+  bepaalActieveToernooiTerugBestemming,
   duwBrowserHistorie,
   duwOpNavigatieStapel,
   formatTerugLabelVoorSnapshot,
@@ -559,6 +560,7 @@ export function App({
       if (snapshot.speelModus !== 'tafel') {
         setActiveTournamentBoard(null);
         setActiveClubBordContext(null);
+        setActiveClubavondContext(null);
         setSpeelModus(snapshot.speelModus);
       } else if (
         (snapshot.bordActief === 'toernooi' && !hasActiefToernooiBordRef.current) ||
@@ -869,14 +871,29 @@ export function App({
     }
   };
 
+  const actieveToernooiTerugBestemming = bepaalActieveToernooiTerugBestemming({
+    heeftClubCompetitieBord: activeClubBordContext !== null,
+    heeftClubzittingContext: activeClubavondContext !== null,
+    heeftHistorischToernooiBord: activeTournamentBoard !== null,
+  });
+
   const handleTerugNaarToernooi = () => {
+    const doelSubTab = actieveToernooiTerugBestemming.toernooiSubTab;
     const vorige = haalVorigeNavigatieSnapshotOp(navigatieStapelRef.current);
-    if (vorige?.actieveTab === 'spelen' && vorige.speelModus === 'toernooi') {
+    if (
+      vorige?.actieveTab === 'spelen' &&
+      vorige.speelModus === 'toernooi' &&
+      (doelSubTab === null || vorige.toernooiSubTab === doelSubTab)
+    ) {
       handleGaTerug();
       return;
     }
     setActiveTournamentBoard(null);
     setActiveClubBordContext(null);
+    setActiveClubavondContext(null);
+    if (doelSubTab) {
+      setActiveTournamentSubTab(doelSubTab);
+    }
     setActieveTab('spelen');
     setSpeelModus('toernooi');
   };
@@ -1014,12 +1031,7 @@ export function App({
   const isStartschermActief =
     (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
     speelModus === 'hub';
-  const terugDoel: 'competitie' | 'toernooi' | 'overzicht' =
-    activeClubBordContext !== null
-      ? 'competitie'
-      : activeTournamentBoard !== null
-        ? 'toernooi'
-        : 'overzicht';
+  const terugDoel = actieveToernooiTerugBestemming.terugDoel;
 
   return (
     <I18nProvider initieleTaal={initieleAppTaal}>

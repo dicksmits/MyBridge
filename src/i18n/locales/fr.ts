@@ -617,6 +617,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     nieuwSpelKnop: 'Nouvelle donne / Redonner',
     terugNaarToernooiKnop: 'Retour au tournoi',
     terugNaarClubzittingKnop: 'Retour à la séance club',
+    overzichtKnop: 'Aperçu',
     bekijkBiedverloopAnalyseKnop: 'Voir enchères & analyse',
     bekijkAnalyseSr: 'Voir l\'analyse',
     spelLabel: 'Donne',

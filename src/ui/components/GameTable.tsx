@@ -161,7 +161,7 @@ export interface GameTableProps {
   }) => void;
   onTerugNaarToernooi?: () => void;
   onTerugNaarOverzicht?: () => void;
-  terugDoel?: 'overzicht' | 'competitie' | 'toernooi';
+  terugDoel?: 'overzicht' | 'competitie' | 'clubzitting' | 'toernooi';
   isToernooiModus?: boolean;
   spelerPaarNummer?: number;
   systeemIdNZ?: string;
@@ -2365,16 +2365,27 @@ export function GameTable({
     );
   }
 
-  const effectiefTerugDoel: 'overzicht' | 'competitie' | 'toernooi' =
-    terugDoel ?? (kanTerugNaarToernooi ? 'toernooi' : 'overzicht');
+  const effectiefTerugDoel: 'overzicht' | 'competitie' | 'clubzitting' | 'toernooi' =
+    terugDoel ??
+    (clubavondContext
+      ? 'clubzitting'
+      : kanTerugNaarToernooi
+        ? 'toernooi'
+        : 'overzicht');
   const compactTerugLabel =
     effectiefTerugDoel === 'competitie'
       ? t('speeltafel.terugNaarCompetitie')
-      : effectiefTerugDoel === 'toernooi'
-        ? t('speeltafel.terugNaarToernooiTitel')
-        : t('speeltafel.terugNaarOverzicht');
+      : effectiefTerugDoel === 'clubzitting'
+        ? t('scoreScreen.terugNaarClubzittingKnop')
+        : effectiefTerugDoel === 'toernooi'
+          ? t('speeltafel.terugNaarToernooiTitel')
+          : t('speeltafel.terugNaarOverzicht');
   const handleCompactTerug = () => {
-    if (effectiefTerugDoel === 'competitie' || effectiefTerugDoel === 'toernooi') {
+    if (
+      effectiefTerugDoel === 'competitie' ||
+      effectiefTerugDoel === 'clubzitting' ||
+      effectiefTerugDoel === 'toernooi'
+    ) {
       if (onTerugNaarToernooi) {
         onTerugNaarToernooi();
         return;

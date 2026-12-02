@@ -1431,6 +1431,18 @@ Status: actief
 Bron: sessie 281
 Besluit: De in-app navigatiestapel groepeert opeenvolgende subtab-wissels op schermniveau (`spelen:toernooi`, `analyse`, `spelen:tafel`) en toont contextuele teruglabels (`Terug naar Speeltafel`, `Terug naar Clubcompetitie`, `Terug naar Toernooi`, `Terug naar Startscherm` in NL/EN/FR) met veilige fallback naar Startscherm.
 Reden: voorspelbare desktop-/Electron-terugnavigatie langs de keten `Toernooi/Clubcompetitie -> Speeltafel -> Analyse` zonder lussen of misleidende "Terug naar Startscherm"-teksten.
+
+### UI-S282-1
+Status: actief
+Bron: sessie 282
+Besluit: De gele knop op het gedeelde resultaatscherm (`ScoreScreen`, `terug-naar-toernooi-btn`) draagt voortaan in alle drie de wedstrijdvormen het uniforme korte label `Overzicht` (`Overview` in EN, `Aperçu` in FR) en deelt via `bepaalActieveToernooiTerugBestemming` exact dezelfde modus-afhankelijke bestemming (`clubcompetitie` / `clubavond` / `training`) als de contextuele terugknop linksboven in de speeltafelbalk (`← Terug naar Competitie` / `← Terug naar de clubzitting` / `← Terug naar Toernooi`).
+Reden: voorkomt verwarring zoals "Terug naar Toernooioverzicht" tijdens Clubcompetitie en garandeert identiek navigatiegedrag in alle modi.
+
+### UI-S282-2
+Status: actief
+Bron: sessie 282
+Besluit: Bewuste testaanpassing conform Grondregel B6: twee verouderde label-assertions direct op `<ScoreScreen />` in `test/tournament-bridge-integration.test.tsx` en `test/sessie275ClubzittingResultaatscherm.test.tsx` zijn bijgewerkt naar `'Overzicht'` / `'Overview'` / `'Aperçu'`, terwijl de Oost-West spelerlabel-checks en de Desktop `GameTable`-check op `'Terug naar de clubzitting'` ongewijzigd zijn behouden.
+Reden: Opdracht 282 vervangt het oude knoplabel op het gedeelde resultaatscherm expliciet door het korte, uniforme `Overzicht`.
 <!-- END GENERATED DECISIONS -->
 
 

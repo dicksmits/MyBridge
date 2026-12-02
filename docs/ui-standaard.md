@@ -124,4 +124,6 @@ Schermen mogen tijdens bieden, spelen, analyseren of wisselen van beurt **nooit*
 - **Desktop-/Electron-vriendelijke in-app terugnavigatie (`navigationHistory.ts`, `TopTerugBalk`, `AnalyseAndComposerView`):**
   - Een in-app navigatiestapel onthoudt de werkelijke schermroute (bijv. `Clubcompetitie → Speeltafel → Analyse`), waarbij zijwaartse subtab-wissels binnen hetzelfde scherm de bovenste stap bijwerken zonder teruglus.
   - Terugknoppen tonen een contextueel doel in NL/EN/FR (zoals `Terug naar Speeltafel`, `Terug naar Clubcompetitie`, `Terug naar Clubzitting`, `Terug naar Toernooi` of veilige fallback `Terug naar Startscherm`), aangevuld met desktop-sneltoets **`Alt+←`** (`Alt+ArrowLeft`).
+- **Gele overzichtsknop op gedeeld resultaatscherm (`ScoreScreen`, Sessie 282):** De amber/gele knop (`terug-naar-toernooi-btn`) op het gedeelde resultaatscherm draagt in alle drie de modi (Clubcompetitie, Clubzitting en Historische Toernooien) het beknopte label **`Overzicht`** (EN: `Overview`, FR: `Aperçu`) en deelt via `bepaalActieveToernooiTerugBestemming` exact dezelfde modus-afhankelijke bestemming als de contextuele terugknop linksboven (`← Terug naar Competitie` / `← Terug naar de clubzitting` / `← Terug naar Toernooi`).
+
 

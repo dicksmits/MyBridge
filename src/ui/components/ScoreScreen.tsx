@@ -216,7 +216,6 @@ export function ScoreScreen({
   onBekijkAnalyse,
   onTerugNaarToernooi,
   isToernooiModus,
-  isClubzitting = false,
   spelerLijn = 'NS',
   onBekijkLaatsteSlag,
 }: ScoreScreenProps): ReactElement {
@@ -512,11 +511,7 @@ export function ScoreScreen({
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm rounded-xl transition-colors shadow-xs cursor-pointer"
           >
             <Trophy className="w-4 h-4" />
-            <span>
-              {isClubzitting
-                ? t('scoreScreen.terugNaarClubzittingKnop')
-                : t('scoreScreen.terugNaarToernooiKnop')}
-            </span>
+            <span>{t('scoreScreen.overzichtKnop')}</span>
           </button>
         )}
 

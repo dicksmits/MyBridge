@@ -1,0 +1,39 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.12.02"]
+[Board "1"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "Dick"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:863.42.QJT974.Q3 JT752.AT753.K62. 9.KQJ9.853.AJT97 AKQ4.86.A.K86542"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "9"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=Dick (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "N"]
+Pass 1S X 4D
+Pass 4S Pass Pass
+Pass
+*
+[Play "S"]
+HK H6 H2 HA
+SJ S9 S4 S3
+ST C7 SQ S6
+C2 C3 S2 C9
+S7 D3 SK S8
+C4 CQ S5 CT
+D2 D5 DA D7
+C5 DT H3 CJ
+HQ H8 H4 H5
+HJ C6 D9 H7
+H9 C8 D4 HT
+D6 D8 SA DJ
+CK DQ DK CA
+*
+{
+Verwacht: claim 2 slagen op dat punt
+Verboden: Robot claimt ten onrechte 2 slagen na slag 11
+}

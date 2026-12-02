@@ -617,6 +617,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     nieuwSpelKnop: 'New Deal / Redeal',
     terugNaarToernooiKnop: 'Back to Tournament Overview',
     terugNaarClubzittingKnop: 'Back to Club Session',
+    overzichtKnop: 'Overview',
     bekijkBiedverloopAnalyseKnop: 'View auction & analysis',
     bekijkAnalyseSr: 'View Analysis',
     spelLabel: 'Board',

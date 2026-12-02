@@ -175,7 +175,7 @@ describe('Sessie 275 — Verfijning Clubzitting Resultaatscherm (Clubzitting, Te
       expect(frHtml).toContain('Résultat séance club');
     });
 
-    it('toont "Terug naar de clubzitting" en plaatst spelerlabel op Oost-West op het resultaatscherm van een clubzitting (en behoudt Toernooioverzicht bij reguliere toernooien)', () => {
+    it('toont "Overzicht" (NL/EN/FR) op de gele ScoreScreen-knop en plaatst spelerlabel op Oost-West op het resultaatscherm van een clubzitting', () => {
       const nlClubHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <ScoreScreen
@@ -192,7 +192,7 @@ describe('Sessie 275 — Verfijning Clubzitting Resultaatscherm (Clubzitting, Te
         </I18nProvider>
       );
 
-      expect(nlClubHtml).toContain('Terug naar de clubzitting');
+      expect(nlClubHtml).toContain('<span>Overzicht</span>');
       expect(nlClubHtml).not.toContain('Terug naar Toernooioverzicht');
       expect(nlClubHtml).toContain('Oost-West: (Speler (jij))');
       expect(nlClubHtml).not.toContain('Noord-Zuid: (Speler (jij))');
@@ -213,7 +213,7 @@ describe('Sessie 275 — Verfijning Clubzitting Resultaatscherm (Clubzitting, Te
           />
         </I18nProvider>
       );
-      expect(enClubHtml).toContain('Back to Club Session');
+      expect(enClubHtml).toContain('<span>Overview</span>');
 
       const frClubHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="fr">
@@ -230,9 +230,9 @@ describe('Sessie 275 — Verfijning Clubzitting Resultaatscherm (Clubzitting, Te
           />
         </I18nProvider>
       );
-      expect(frClubHtml).toContain('Retour à la séance club');
+      expect(frClubHtml).toContain('<span>Aperçu</span>');
 
-      // Regulier toernooi (geen clubzitting) behoudt Terug naar Toernooioverzicht
+      // Regulier toernooi (geen clubzitting) gebruikt eveneens het beknopte label Overzicht (Sessie 282)
       const regulierHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <ScoreScreen
@@ -246,7 +246,8 @@ describe('Sessie 275 — Verfijning Clubzitting Resultaatscherm (Clubzitting, Te
           />
         </I18nProvider>
       );
-      expect(regulierHtml).toContain('Terug naar Toernooioverzicht');
+      expect(regulierHtml).toContain('<span>Overzicht</span>');
+      expect(regulierHtml).not.toContain('Terug naar Toernooioverzicht');
     });
 
     it('rendert op Desktop het GameTable-resultaatscherm voor een clubzitting met "Terug naar de clubzitting" en de OW-vergelijkingskaart', () => {

@@ -299,5 +299,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 279 | Vrijtroeven van lange lage ruiten & ♦Heer-prioriteit (Alpha 0.279) | play-ai-dds | 5 | – |
 | 280 | Partner-switch naspelen in 3SA (Alpha 0.280) | play-ai-dds | 5 | – |
 | 281 | Rustigere competitiekop & desktop-vriendelijke terugnavigatie (Alpha 0.281) | ui | 6 | – |
+| 282 | Gele Overzicht-knop op gedeeld resultaatscherm & modus-afhankelijke terugkeer (Alpha 0.282) | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -109,7 +109,7 @@ describe('Sessie 86 — Integratiebrug tussen Kaartentafel en Toernooischerm', (
       );
 
       expect(html).toContain('data-testid="terug-naar-toernooi-btn"');
-      expect(html).toContain('Terug naar Toernooioverzicht');
+      expect(html).toContain('Overzicht');
     });
   });
 
