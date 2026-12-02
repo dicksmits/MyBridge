@@ -169,9 +169,10 @@ function maakTranspositieSleutel(
 
 /**
  * Waterdichte O(1) Quick-Tricks ondergrens voor de speler aan slag (`huidigeSlag.length === 0`).
- * Garandeert dat partner niet overneemt en tegenstanders niet onverwacht kunnen aftroeven:
- * - Fase 1: zijkleur-toppers zolang beide tegenstanders minstens evenveel kaarten in die kleur hebben (geen aftroever).
- * - Fase 2: troef-toppers (incl. lengteslagen nadat vijandelijke troeven getrokken zijn).
+ * Gebruikt uitsluitend onbetwistbare topslagen van bovenaf zonder aannames over het verborgen
+ * zitsel tussen beide tegenstanders (`oppTotalLen` i.p.v. feitelijke verdeling):
+ * - Fase 1: zijkleur-toppers zolang niemand kan aftroeven en partner niet overneemt.
+ * - Fase 2: troef-toppers (incl. lengteslagen pas nadat ALLE vijandelijke troeven getrokken zijn).
  * - Fase 3: overige zijkleur-toppers/lengteslagen indien alle vijandelijke troeven in Fase 2 getrokken zijn.
  */
 function berekenDirecteQuickTricksVoorSpeler(
@@ -200,7 +201,7 @@ function berekenDirecteQuickTricksVoorSpeler(
   let totaal = 0;
   const fase1Gebruikt: Partial<Record<Kleur, number>> = {};
 
-  // Fase 1: Directe zijkleur-winnaars die niet afgetroefd kunnen worden
+  // Fase 1: Directe zijkleur-winnaars die bij géén enkel verborgen zitsel afgetroefd kunnen worden
   for (const kleur of ALLE_KLEUREN) {
     if (kleur === troef) continue;
     const myRanks = ranksDesc(aanZet, kleur);
@@ -211,15 +212,16 @@ function berekenDirecteQuickTricksVoorSpeler(
     const o1Ranks = ranksDesc(opp1, kleur);
     const o2Ranks = ranksDesc(opp2, kleur);
     const maxOpp = Math.max(o1Ranks[0] ?? 0, o2Ranks[0] ?? 0);
-    const oppMinLen = Math.min(o1Ranks.length, o2Ranks.length);
-    const oppMaxLen = Math.max(o1Ranks.length, o2Ranks.length);
+    const oppTotalLen = o1Ranks.length + o2Ranks.length;
+    // Duiventilprincipe: zelfs bij de meest scheve verdeling houdt elke tegenstander minstens (oppTotalLen - R) kaarten
+    const gegarandeerdeOppMinLen = Math.max(0, oppTotalLen - R);
 
     let count = 0;
     for (let i = 0; i < myRanks.length; i++) {
       if (myRanks[i] <= pMax) break;
       const oppSafe = hasOppTrumps
-        ? i < oppMinLen && myRanks[i] > maxOpp
-        : myRanks[i] > maxOpp || i >= oppMaxLen;
+        ? i < gegarandeerdeOppMinLen && i < pRanks.length && myRanks[i] > maxOpp
+        : myRanks[i] > maxOpp || i >= oppTotalLen;
       if (!oppSafe) break;
       count += 1;
     }
@@ -227,7 +229,7 @@ function berekenDirecteQuickTricksVoorSpeler(
     totaal += count;
   }
 
-  // Fase 2: Troefslagen & uittrekken van alle vijandelijke troeven
+  // Fase 2: Troefslagen & uittrekken van ALLE vijandelijke troeven (worst-case alles bij één tegenstander)
   let enemyTrumpsCleared = !hasOppTrumps;
   if (troef !== 'sans_atout') {
     const myTrumps = ranksDesc(aanZet, troef);
@@ -236,7 +238,7 @@ function berekenDirecteQuickTricksVoorSpeler(
     const o1Trumps = ranksDesc(opp1, troef);
     const o2Trumps = ranksDesc(opp2, troef);
     const maxOppTrump = Math.max(o1Trumps[0] ?? 0, o2Trumps[0] ?? 0);
-    const oppMaxTrumpLen = Math.max(o1Trumps.length, o2Trumps.length);
+    const oppTotalTrumpLen = o1Trumps.length + o2Trumps.length;
 
     let abovePartnerCount = 0;
     for (const r of myTrumps) {
@@ -246,19 +248,19 @@ function berekenDirecteQuickTricksVoorSpeler(
 
     let trumpTricks = 0;
     for (let i = 0; i < myTrumps.length; i++) {
-      const beatsOpp = myTrumps[i] > maxOppTrump || i >= oppMaxTrumpLen;
+      const beatsOpp = myTrumps[i] > maxOppTrump || i >= oppTotalTrumpLen;
       if (!beatsOpp) break;
       const keepsLead = myTrumps[i] > pMaxTrump || partnerClearsOnTopTrumps;
       if (!keepsLead) break;
       trumpTricks += 1;
     }
     totaal += trumpTricks;
-    if (trumpTricks >= oppMaxTrumpLen) {
+    if (trumpTricks >= oppTotalTrumpLen) {
       enemyTrumpsCleared = true;
     }
   }
 
-  // Fase 3: Resterende zijkleur-winnaars nadat alle vijandelijke troeven getrokken zijn
+  // Fase 3: Resterende zijkleur-winnaars nadat alle vijandelijke troeven gegarandeerd getrokken zijn
   if (troef !== 'sans_atout' && hasOppTrumps && enemyTrumpsCleared) {
     for (const kleur of ALLE_KLEUREN) {
       if (kleur === troef) continue;
@@ -271,11 +273,11 @@ function berekenDirecteQuickTricksVoorSpeler(
       const o1Ranks = ranksDesc(opp1, kleur);
       const o2Ranks = ranksDesc(opp2, kleur);
       const maxOpp = Math.max(o1Ranks[0] ?? 0, o2Ranks[0] ?? 0);
-      const oppMaxLen = Math.max(o1Ranks.length, o2Ranks.length);
+      const oppTotalLen = o1Ranks.length + o2Ranks.length;
 
       for (let i = startIdx; i < myRanks.length; i++) {
         if (myRanks[i] <= pMax) break;
-        if (myRanks[i] <= maxOpp && i < oppMaxLen) break;
+        if (myRanks[i] <= maxOpp && i < oppTotalLen) break;
         totaal += 1;
       }
     }
@@ -295,7 +297,7 @@ function solveMetGuardrails(
   huidigeSlag: PartialSlagKaart[],
   maxSteps: number,
   maxDurationMs: number
-): { nsSlagen: number; aborted: boolean } {
+): { nsSlagen: number; aborted: boolean; nodesBezocht: number } {
   const startMs = Date.now();
   let steps = 0;
   let aborted = false;
@@ -408,7 +410,7 @@ function solveMetGuardrails(
     (handen.west ?? []).length
   );
   const nsSlagen = solve(handen, aanZet, [...huidigeSlag], -1, maxSlagen + 1);
-  return { nsSlagen: aborted ? 0 : Math.max(0, nsSlagen), aborted };
+  return { nsSlagen: aborted ? 0 : Math.max(0, nsSlagen), aborted, nodesBezocht: steps };
 }
 
 function berekenExacteDoubleDummyStatus(
@@ -416,7 +418,7 @@ function berekenExacteDoubleDummyStatus(
   troef: Denominatie,
   aanZet: Speler,
   opties?: DdsSolverGuardrailOpties
-): { nsSlagen: number; resterendeSlagen: number; aborted: boolean } {
+): { nsSlagen: number; resterendeSlagen: number; aborted: boolean; nodesBezocht: number } {
   const huidigeSlag = opties?.huidigeSlag ?? [];
   const maxSteps = Math.max(1, opties?.maxSteps ?? DEFAULT_MAX_STEPS);
   const maxDurationMs = Math.max(1, opties?.maxDurationMs ?? DEFAULT_MAX_DURATION_MS);
@@ -427,7 +429,7 @@ function berekenExacteDoubleDummyStatus(
   const rWest = (handen.west ?? []).length;
 
   if (rNorth === 0 && rEast === 0 && rSouth === 0 && rWest === 0 && huidigeSlag.length === 0) {
-    return { nsSlagen: 0, resterendeSlagen: 0, aborted: false };
+    return { nsSlagen: 0, resterendeSlagen: 0, aborted: false, nodesBezocht: 0 };
   }
 
   // Snelle O(1) controle als de speler aan zet alle resterende slagen direct van bovenaf wint
@@ -444,6 +446,7 @@ function berekenExacteDoubleDummyStatus(
         nsSlagen: isNsSpeler(aanZet) ? rNorth : 0,
         resterendeSlagen: rNorth,
         aborted: false,
+        nodesBezocht: 1,
       };
     }
   }
@@ -462,6 +465,7 @@ function berekenExacteDoubleDummyStatus(
         nsSlagen: exact.nsSlagen,
         resterendeSlagen: exact.resterendeSlagen,
         aborted: false,
+        nodesBezocht: exact.nodesBezocht,
       };
     }
     // maxNodes bereikt: direct afbreken zonder combinatorische fallback
@@ -469,6 +473,7 @@ function berekenExacteDoubleDummyStatus(
       nsSlagen: 0,
       resterendeSlagen: (handen[aanZet] ?? []).length,
       aborted: true,
+      nodesBezocht: maxSteps,
     };
   }
 
@@ -479,6 +484,7 @@ function berekenExacteDoubleDummyStatus(
       nsSlagen: 0,
       resterendeSlagen: Math.max(rNorth, rSouth, rEast, rWest),
       aborted: true,
+      nodesBezocht: 0,
     };
   }
 
@@ -494,6 +500,7 @@ function berekenExacteDoubleDummyStatus(
     nsSlagen: fallback.nsSlagen,
     resterendeSlagen: Math.max(rNorth, rSouth, rEast, rWest),
     aborted: fallback.aborted,
+    nodesBezocht: fallback.nodesBezocht,
   };
 }
 
@@ -679,17 +686,56 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     }
   }
 
-  // Law 68A / Law 70: Directe O(1) DDS-verificatie (zonder combinatorische explosie)
+  // Law 68A / Law 70: Directe DDS-verificatie binnen totaal maxSteps/maxDurationMs budget
+  const startMs = Date.now();
+  const maxStepsBudget = Math.max(1, maxSteps ?? DEFAULT_MAX_STEPS);
+  const maxDurationBudget = Math.max(1, maxDurationMs ?? DEFAULT_MAX_DURATION_MS);
+
   const ddsStatus = berekenExacteDoubleDummyStatus(resterendeHanden, troef, aanZet, {
     huidigeSlag,
-    maxSteps,
-    maxDurationMs,
+    maxSteps: maxStepsBudget,
+    maxDurationMs: maxDurationBudget,
   });
-  const ddsGarandeertSlagen = ddsStatus.aborted
+  const ruweDdsSlagen = ddsStatus.aborted
     ? 0
     : claimendePartij === 'NS'
       ? ddsStatus.nsSlagen
       : ddsStatus.resterendeSlagen - ddsStatus.nsSlagen;
+
+  // Law 68A / Law 70: Anti-"Glazen Bol" vangnet — verwissel de twee vijandelijke handen om uit te
+  // sluiten dat de claim leunt op een verborgen snit of ligging van tegenstanderskaarten.
+  let ddsGarandeertSlagen = ruweDdsSlagen;
+  if (!ddsStatus.aborted && geclaimdeSlagen <= ruweDdsSlagen) {
+    const [opp1, opp2]: [Speler, Speler] = isNs ? ['east', 'west'] : ['north', 'south'];
+    const opp1Hand = resterendeHanden[opp1] ?? [];
+    const opp2Hand = resterendeHanden[opp2] ?? [];
+    const resterendeSteps = maxStepsBudget - ddsStatus.nodesBezocht;
+    const resterendeDurationMs = maxDurationBudget - (Date.now() - startMs);
+
+    if (
+      opp1Hand.length === opp2Hand.length &&
+      resterendeSteps > 0 &&
+      resterendeDurationMs > 0
+    ) {
+      const geswapteHanden: Deal = {
+        ...resterendeHanden,
+        [opp1]: opp2Hand,
+        [opp2]: opp1Hand,
+      };
+      const geswapteStatus = berekenExacteDoubleDummyStatus(geswapteHanden, troef, aanZet, {
+        huidigeSlag,
+        maxSteps: resterendeSteps,
+        maxDurationMs: resterendeDurationMs,
+      });
+      if (!geswapteStatus.aborted) {
+        const geswapteSlagen =
+          claimendePartij === 'NS'
+            ? geswapteStatus.nsSlagen
+            : geswapteStatus.resterendeSlagen - geswapteStatus.nsSlagen;
+        ddsGarandeertSlagen = Math.min(ruweDdsSlagen, geswapteSlagen);
+      }
+    }
+  }
 
   if (!ddsStatus.aborted && geclaimdeSlagen <= ddsGarandeertSlagen) {
     // Law 68A & Law 70: Waterdichte claim

@@ -307,7 +307,9 @@ export async function loadSingleThreadedDdsWasmModule(options?: {
  * Asynchrone loader voor de officiële DDS WebAssembly module.
  * Faalt nooit met een onbehandelde fout; retourneert null als WASM niet geladen kan worden.
  */
-export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
+export async function loadDdsWasmModule(options?: {
+  ignoreNodeCheck?: boolean;
+}): Promise<DdsWasmModule | null> {
   if (!wasmEnabled) {
     console.warn(
       '[DDS Loader] WebAssembly module is uitgeschakeld via instellingen. Schakelt over op TypeScript-fallback.'
@@ -315,14 +317,14 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
     return null;
   }
 
-  if (!isDdsEnvironmentSupported()) {
+  if (!isDdsEnvironmentSupported(options)) {
     console.warn(
       '[DDS Loader] WASM niet ondersteund in deze omgeving (of actieve testomgeving). Schakelt over op TypeScript-fallback.'
     );
     return null;
   }
 
-  const mod = await loadSingleThreadedDdsWasmModule();
+  const mod = await loadSingleThreadedDdsWasmModule(options);
   if (!mod) {
     console.warn(
       '[DDS Loader] WebAssembly module kon niet worden geladen; activering van TypeScript-fallback.'
@@ -334,11 +336,13 @@ export async function loadDdsWasmModule(): Promise<DdsWasmModule | null> {
 /**
  * Controleert of de WASM DDS solver gereed en beschikbaar is in de huidige omgeving.
  */
-export async function isWasmAvailable(): Promise<boolean> {
+export async function isWasmAvailable(options?: {
+  ignoreNodeCheck?: boolean;
+}): Promise<boolean> {
   if (!wasmEnabled) {
     return false;
   }
-  const mod = await loadDdsWasmModule();
+  const mod = await loadDdsWasmModule(options);
   return mod !== null;
 }
 

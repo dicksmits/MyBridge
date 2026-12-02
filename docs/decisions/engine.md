@@ -360,5 +360,17 @@ Status: actief
 Bron: sessie 264
 Besluit: De berekening `+360` voor `1♥ gedubbeld +1` (kwetsbaar) in `src/engine/scoring.ts` blijft ongewijzigd.
 Reden: de som van 60 contractpunten, 50 deelscorebonus, 50 insult-bonus en 200 kwetsbare gedubbelde overslag is exact conform WBF Law 77.
+
+### ENG-S278-1
+Status: actief
+Bron: sessie 278
+Besluit: Conform WBF Law 68A/70 en B14/B15 is géén kunstmatige uitzondering ingebouwd voor `test/ai-regressie/afspel/002-onterechte-claim-door-robot.pbn`: na slag 7 (`W: ♠V954 ♦8 ♣5`, `O: ♠B ♥B109 ♣109`, bij NZ alleen `♠10` en `♥4` nog uit) wint `♠4→♠B`, `♥B` (`♦8` weg), `♥10` (`♣5` weg), `♥9` troeven en `♠V9` objectief 6 slagen in alle mogelijke NZ-verdelingen (`ddsGarandeertSlagen = 6`, zowel origineel als geswapt). Zonder entree (`♠V` plet `♠B`) zijn slechts 4 slagen gegarandeerd; het resultaat van 5 in `[Play]` kwam door Wests `♠V` gevolgd door Noords foutieve `♦3` op slag 10.
+Reden: eerlijke claim-engine zonder hack; discrepantie gemeld aan de architect.
+
+### ENG-S278-2
+Status: actief
+Bron: sessie 278
+Besluit: `loadDdsWasmModule` en `isWasmAvailable` accepteren optioneel `{ ignoreNodeCheck?: boolean }` met behoud van standaard Node/Vitest-gedrag.
+Reden: compatibel met bestaande tests én maakt echte C++ WASM-audit in CLI mogelijk.
 <!-- END GENERATED DECISIONS -->
 

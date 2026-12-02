@@ -2897,8 +2897,10 @@ export async function berekenDDS(
 /**
  * Controleert of de WebAssembly DDS module beschikbaar en geladen is.
  */
-export async function isWasmDdsAvailable(): Promise<boolean> {
-  return isWasmAvailable();
+export async function isWasmDdsAvailable(options?: {
+  ignoreNodeCheck?: boolean;
+}): Promise<boolean> {
+  return isWasmAvailable(options);
 }
 
 /**
