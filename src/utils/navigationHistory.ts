@@ -262,3 +262,167 @@ export function duwBrowserHistorie(
     // Sommige sandboxed webviews / file-omgevingen weigeren history-mutaties; val terug zonder crash.
   }
 }
+
+export type NavigatieTaal = 'nl' | 'en' | 'fr';
+
+const FALLBACK_STARTSCHERM_SNAPSHOT: NavigatieSnapshot = maakNavigatieSnapshot({
+  actieveTab: 'spelen',
+  speelModus: 'hub',
+  analyseSubTab: 'kaartentafel',
+  toernooiSubTab: 'training',
+  bordActief: null,
+});
+
+function bepaalSchermSleutel(snapshot: NavigatieSnapshot): string {
+  if (snapshot.actieveTab === 'spelen') {
+    return `spelen:${snapshot.speelModus}`;
+  }
+  return snapshot.actieveTab;
+}
+
+/**
+ * Voegt een nieuw scherm toe aan de in-app navigatiestapel.
+ * Zijwaartse subtab-wissels binnen hetzelfde hoofdscherm (bijv. Historisch -> Clubcompetitie
+ * of Analysetafel -> Spelgeschiedenis) updaten de bovenste stap in plaats van een teruglus te maken.
+ */
+export function duwOpNavigatieStapel(
+  stapel: readonly NavigatieSnapshot[],
+  volgend: NavigatieSnapshot,
+  maxLengte = 30
+): NavigatieSnapshot[] {
+  if (stapel.length === 0) {
+    return [volgend];
+  }
+  const top = stapel[stapel.length - 1];
+  if (zijnNavigatieSnapshotsGelijk(top, volgend)) {
+    return [...stapel];
+  }
+  if (bepaalSchermSleutel(top) === bepaalSchermSleutel(volgend)) {
+    return [...stapel.slice(0, -1), volgend];
+  }
+  const uitgebreid = [...stapel, volgend];
+  return uitgebreid.length > maxLengte
+    ? uitgebreid.slice(uitgebreid.length - maxLengte)
+    : uitgebreid;
+}
+
+/**
+ * Haalt het vorige scherm uit de in-app navigatiestapel op (of null wanneer alleen het huidige scherm aanwezig is).
+ */
+export function haalVorigeNavigatieSnapshotOp(
+  stapel: readonly NavigatieSnapshot[]
+): NavigatieSnapshot | null {
+  return stapel.length >= 2 ? stapel[stapel.length - 2] : null;
+}
+
+/**
+ * Stapt één scherm terug in de in-app navigatiestapel met veilige fallback naar het Startscherm.
+ */
+export function popVanNavigatieStapel(stapel: readonly NavigatieSnapshot[]): {
+  doel: NavigatieSnapshot;
+  volgendeStapel: NavigatieSnapshot[];
+  wasFallback: boolean;
+} {
+  if (stapel.length >= 2) {
+    const volgendeStapel = stapel.slice(0, -1);
+    return {
+      doel: volgendeStapel[volgendeStapel.length - 1],
+      volgendeStapel,
+      wasFallback: false,
+    };
+  }
+  return {
+    doel: FALLBACK_STARTSCHERM_SNAPSHOT,
+    volgendeStapel: [FALLBACK_STARTSCHERM_SNAPSHOT],
+    wasFallback: true,
+  };
+}
+
+const TERUG_LABELS: Record<
+  NavigatieTaal,
+  {
+    startscherm: string;
+    speeltafel: string;
+    clubcompetitie: string;
+    clubzitting: string;
+    toernooi: string;
+    analyse: string;
+    geschiedenis: string;
+    composer: string;
+    biedsystemen: string;
+    voorkeuren: string;
+    algemeen: string;
+  }
+> = {
+  nl: {
+    startscherm: 'Terug naar Startscherm',
+    speeltafel: 'Terug naar Speeltafel',
+    clubcompetitie: 'Terug naar Clubcompetitie',
+    clubzitting: 'Terug naar Clubzitting',
+    toernooi: 'Terug naar Toernooi',
+    analyse: 'Terug naar Analyse',
+    geschiedenis: 'Terug naar Spelgeschiedenis',
+    composer: 'Terug naar Handwerkplaats',
+    biedsystemen: 'Terug naar Biedsysteem',
+    voorkeuren: 'Terug naar Voorkeuren',
+    algemeen: 'Terug',
+  },
+  en: {
+    startscherm: 'Back to Home',
+    speeltafel: 'Back to Play Table',
+    clubcompetitie: 'Back to Club Championship',
+    clubzitting: 'Back to Club Session',
+    toernooi: 'Back to Tournament',
+    analyse: 'Back to Analysis',
+    geschiedenis: 'Back to Game History',
+    composer: 'Back to Hand Workshop',
+    biedsystemen: 'Back to Bidding System',
+    voorkeuren: 'Back to Preferences',
+    algemeen: 'Back',
+  },
+  fr: {
+    startscherm: "Retour à l'accueil",
+    speeltafel: 'Retour à la table de jeu',
+    clubcompetitie: 'Retour au Championnat de Club',
+    clubzitting: 'Retour à la séance club',
+    toernooi: 'Retour au tournoi',
+    analyse: 'Retour à l’analyse',
+    geschiedenis: 'Retour à l’historique',
+    composer: 'Retour à l’atelier',
+    biedsystemen: 'Retour au système',
+    voorkeuren: 'Retour aux préférences',
+    algemeen: 'Retour',
+  },
+};
+
+export function formatTerugLabelVoorSnapshot(
+  snapshot: NavigatieSnapshot | null | undefined,
+  taal: NavigatieTaal = 'nl'
+): string {
+  const txt = TERUG_LABELS[taal] ?? TERUG_LABELS.nl;
+  if (!snapshot) return txt.startscherm;
+
+  if (snapshot.actieveTab === 'spelen') {
+    if (snapshot.speelModus === 'tafel') return txt.speeltafel;
+    if (snapshot.speelModus === 'toernooi') {
+      if (snapshot.toernooiSubTab === 'clubcompetitie') return txt.clubcompetitie;
+      if (snapshot.toernooiSubTab === 'clubavond') return txt.clubzitting;
+      return txt.toernooi;
+    }
+    return txt.startscherm;
+  }
+
+  if (snapshot.actieveTab === 'analyse') {
+    if (snapshot.analyseSubTab === 'geschiedenis') return txt.geschiedenis;
+    if (snapshot.analyseSubTab === 'composer') return txt.composer;
+    return txt.analyse;
+  }
+
+  if (snapshot.actieveTab === 'biedsystemen') return txt.biedsystemen;
+  if (snapshot.actieveTab === 'voorkeuren') return txt.voorkeuren;
+  if (snapshot.actieveTab === 'over') return txt.algemeen;
+
+  return txt.startscherm;
+}
+
+

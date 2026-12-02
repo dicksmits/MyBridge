@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, type ReactElement } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, type ReactElement } from 'react';
 import { Header, type ActieveTab } from './ui/Header';
 import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
@@ -74,9 +74,13 @@ import {
 } from './engine/tournament/clubavondReplay';
 import {
   duwBrowserHistorie,
+  duwOpNavigatieStapel,
+  formatTerugLabelVoorSnapshot,
+  haalVorigeNavigatieSnapshotOp,
   isGeldigeNavigatieSnapshot,
   maakNavigatieSnapshot,
   parseSnapshotUitHash,
+  popVanNavigatieStapel,
   vervangBrowserHistorie,
   type NavigatieSnapshot,
   type ToernooiSubTab,
@@ -291,34 +295,51 @@ const TOP_TERUG_BALK_TEKSTEN = {
     terugNaarStartscherm: 'Terug naar Startscherm',
     toernooimodus: 'Toernooimodus',
     speeltafelActief: 'Speeltafel Actief',
+    overMyBridge: 'Over MyBridge',
   },
   en: {
     terugNaarStartscherm: 'Back to Home',
     toernooimodus: 'Tournament Mode',
     speeltafelActief: 'Play Table Active',
+    overMyBridge: 'About MyBridge',
   },
   fr: {
     terugNaarStartscherm: "Retour à l'accueil",
     toernooimodus: 'Mode Tournoi',
     speeltafelActief: 'Table de jeu active',
+    overMyBridge: 'À propos de MyBridge',
   },
 } as const;
 
 export function TopTerugBalk({
   modus,
   onTerug,
+  terugLabel,
+  vorigeSnapshot,
 }: {
-  modus: 'tafel' | 'toernooi';
+  modus: 'tafel' | 'toernooi' | 'over';
   onTerug: () => void;
+  terugLabel?: string;
+  vorigeSnapshot?: NavigatieSnapshot | null;
 }): ReactElement {
   const { taal } = useTranslation();
   const txt = TOP_TERUG_BALK_TEKSTEN[taal] ?? TOP_TERUG_BALK_TEKSTEN.nl;
-  const label = modus === 'toernooi' ? txt.toernooimodus : txt.speeltafelActief;
+  const label =
+    modus === 'toernooi'
+      ? txt.toernooimodus
+      : modus === 'over'
+        ? txt.overMyBridge
+        : txt.speeltafelActief;
+  const effectiefTerugLabel =
+    terugLabel ??
+    (vorigeSnapshot !== undefined
+      ? formatTerugLabelVoorSnapshot(vorigeSnapshot, taal)
+      : txt.terugNaarStartscherm);
 
   return (
     <div
       data-testid="top-terug-balk"
-      className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800"
+      className="flex items-center justify-between min-h-[38px] pb-2 border-b border-slate-200 dark:border-slate-800"
     >
       <button
         type="button"
@@ -327,7 +348,7 @@ export function TopTerugBalk({
         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
       >
         <ChevronLeft className="w-3.5 h-3.5" />
-        <span>{txt.terugNaarStartscherm}</span>
+        <span>{effectiefTerugLabel}</span>
       </button>
       <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{label}</span>
     </div>
@@ -517,70 +538,125 @@ export function App({
     [actieveTab, speelModus, analyseSubTab, activeTournamentSubTab, huidigeBordContext]
   );
 
+  const [navigatieStapel, setNavigatieStapel] = useState<NavigatieSnapshot[]>(() => [
+    huidigeNavigatieSnapshot,
+  ]);
+  const navigatieStapelRef = useRef<NavigatieSnapshot[]>(navigatieStapel);
+  navigatieStapelRef.current = navigatieStapel;
+  const isApplyingBackNavRef = useRef<boolean>(false);
+
+  const vorigeNavigatieSnapshot = useMemo(
+    () => haalVorigeNavigatieSnapshotOp(navigatieStapel),
+    [navigatieStapel]
+  );
+
+  const pasNavigatieSnapshotToe = useCallback((snapshot: Partial<NavigatieSnapshot>) => {
+    isApplyingPopstateRef.current = true;
+    if (snapshot.actieveTab) {
+      setActieveTab(snapshot.actieveTab);
+    }
+    if (snapshot.speelModus) {
+      if (snapshot.speelModus !== 'tafel') {
+        setActiveTournamentBoard(null);
+        setActiveClubBordContext(null);
+        setSpeelModus(snapshot.speelModus);
+      } else if (
+        (snapshot.bordActief === 'toernooi' && !hasActiefToernooiBordRef.current) ||
+        (snapshot.bordActief === 'club' && !hasActiefClubBordRef.current)
+      ) {
+        setSpeelModus('toernooi');
+      } else {
+        setSpeelModus('tafel');
+      }
+    }
+    if (snapshot.analyseSubTab) {
+      setAnalyseSubTab(snapshot.analyseSubTab);
+    }
+    if (snapshot.toernooiSubTab) {
+      setActiveTournamentSubTab(snapshot.toernooiSubTab);
+    }
+  }, []);
+
+  const handleGaTerug = useCallback(() => {
+    const { doel, volgendeStapel } = popVanNavigatieStapel(navigatieStapelRef.current);
+    isApplyingBackNavRef.current = true;
+    navigatieStapelRef.current = volgendeStapel;
+    setNavigatieStapel(volgendeStapel);
+    pasNavigatieSnapshotToe(doel);
+    vervangBrowserHistorie(doel);
+  }, [pasNavigatieSnapshotToe]);
+
   useEffect(() => {
     if (typeof window === 'undefined') {
       return;
     }
     vervangBrowserHistorie(huidigeNavigatieSnapshot);
 
-    const pasSnapshotToe = (snapshot: Partial<NavigatieSnapshot>) => {
-      isApplyingPopstateRef.current = true;
-      if (snapshot.actieveTab) {
-        setActieveTab(snapshot.actieveTab);
-      }
-      if (snapshot.speelModus) {
-        if (snapshot.speelModus !== 'tafel') {
-          setActiveTournamentBoard(null);
-          setActiveClubBordContext(null);
-          setSpeelModus(snapshot.speelModus);
-        } else if (
-          (snapshot.bordActief === 'toernooi' && !hasActiefToernooiBordRef.current) ||
-          (snapshot.bordActief === 'club' && !hasActiefClubBordRef.current)
-        ) {
-          setSpeelModus('toernooi');
-        } else {
-          setSpeelModus('tafel');
-        }
-      }
-      if (snapshot.analyseSubTab) {
-        setAnalyseSubTab(snapshot.analyseSubTab);
-      }
-      if (snapshot.toernooiSubTab) {
-        setActiveTournamentSubTab(snapshot.toernooiSubTab);
-      }
-    };
-
     const handlePopstate = (event: PopStateEvent) => {
       if (isGeldigeNavigatieSnapshot(event.state)) {
-        pasSnapshotToe(event.state);
+        pasNavigatieSnapshotToe(event.state);
         return;
       }
       const parsed = parseSnapshotUitHash(window.location?.hash);
       if (parsed) {
-        pasSnapshotToe(parsed);
+        pasNavigatieSnapshotToe(parsed);
       }
     };
 
     const handleHashChange = () => {
       const parsed = parseSnapshotUitHash(window.location?.hash);
       if (parsed) {
-        pasSnapshotToe(parsed);
+        pasNavigatieSnapshotToe(parsed);
       }
+    };
+
+    const handleDesktopTerugSneltoets = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'ArrowLeft') return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const huidigeStapel = navigatieStapelRef.current;
+      const top = huidigeStapel[huidigeStapel.length - 1];
+      if (
+        huidigeStapel.length < 2 &&
+        top?.actieveTab === 'spelen' &&
+        top?.speelModus === 'hub'
+      ) {
+        return;
+      }
+      event.preventDefault();
+      handleGaTerug();
     };
 
     window.addEventListener('popstate', handlePopstate);
     window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('keydown', handleDesktopTerugSneltoets);
     return () => {
       window.removeEventListener('popstate', handlePopstate);
       window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('keydown', handleDesktopTerugSneltoets);
     };
-  }, []);
+  }, [handleGaTerug, pasNavigatieSnapshotToe]);
 
   useEffect(() => {
     if (!hasMountedNavRef.current) {
       hasMountedNavRef.current = true;
       return;
     }
+    if (isApplyingBackNavRef.current) {
+      isApplyingBackNavRef.current = false;
+      isApplyingPopstateRef.current = false;
+      return;
+    }
+    setNavigatieStapel((prev) => duwOpNavigatieStapel(prev, huidigeNavigatieSnapshot));
     if (isApplyingPopstateRef.current) {
       isApplyingPopstateRef.current = false;
       return;
@@ -794,6 +870,13 @@ export function App({
   };
 
   const handleTerugNaarToernooi = () => {
+    const vorige = haalVorigeNavigatieSnapshotOp(navigatieStapelRef.current);
+    if (vorige?.actieveTab === 'spelen' && vorige.speelModus === 'toernooi') {
+      handleGaTerug();
+      return;
+    }
+    setActiveTournamentBoard(null);
+    setActiveClubBordContext(null);
     setActieveTab('spelen');
     setSpeelModus('toernooi');
   };
@@ -1142,7 +1225,7 @@ export function App({
                     }
                     terugDoel={terugDoel}
                     clubavondContext={activeClubavondContext}
-                    onTerugNaarOverzicht={() => setSpeelModus('hub')}
+                    onTerugNaarOverzicht={handleGaTerug}
                     onBoardNumberChange={(nieuwBord, nieuweDealer, nieuweVul) => {
                       setActueleSpelState((prev) => ({
                         ...prev,
@@ -1157,7 +1240,11 @@ export function App({
 
               {speelModus === 'toernooi' && (
                 <div className="space-y-4">
-                  <TopTerugBalk modus="toernooi" onTerug={() => setSpeelModus('hub')} />
+                  <TopTerugBalk
+                    modus="toernooi"
+                    onTerug={handleGaTerug}
+                    vorigeSnapshot={vorigeNavigatieSnapshot}
+                  />
 
                   <TournamentView
                     key={`tour-${importedLoopschema?.id ?? 'std'}-${tournamentSessionKey}`}
@@ -1202,6 +1289,8 @@ export function App({
               onSubTabWissel={setAnalyseSubTab}
               onSpeelAanTafel={handleSpeelComposerDealAanTafel}
               huidigeDealFallback={actueleSpelState.deal}
+              onTerug={handleGaTerug}
+              vorigeSnapshot={vorigeNavigatieSnapshot}
             />
           )}
 
@@ -1231,13 +1320,22 @@ export function App({
                   userPreferencesStore.werkVoorkeurenBij(newPrefs);
                   setRefreshKey((prev) => prev + 1);
                 }}
-                onClose={() => setActieveTab('spelen')}
+                onClose={handleGaTerug}
               />
             </div>
           )}
 
             {/* Secundair: Over MyBridge & Credits */}
-            {actieveTab === 'over' && <OverMyBridgeView />}
+            {actieveTab === 'over' && (
+              <div className="space-y-4">
+                <TopTerugBalk
+                  modus="over"
+                  onTerug={handleGaTerug}
+                  vorigeSnapshot={vorigeNavigatieSnapshot}
+                />
+                <OverMyBridgeView />
+              </div>
+            )}
           </main>
 
           {!isSpeeltafelActief && (

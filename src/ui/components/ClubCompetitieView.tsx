@@ -7,6 +7,7 @@ import {
   PlayCircle,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ArrowUpCircle,
   ArrowDownCircle,
   CheckCircle2,
@@ -58,6 +59,7 @@ const CLUB_TEKSTEN = {
     zittingVoortgang: (z: number, totZ: number, b: number, totB: number) =>
       `Zitting ${z} / ${totZ} · Spel ${b} / ${totB}`,
     positieSamenvatting: (rang: number, pct: string) => `#${rang} van 12 · ${pct}%`,
+    beheerBtn: 'Beheer',
     nieuwSeizoenBtn: 'Nieuw Seizoen instellen',
     exportBtn: 'Exporteer Stand (.json)',
     importBtn: 'Importeer Stand',
@@ -150,6 +152,7 @@ const CLUB_TEKSTEN = {
     zittingVoortgang: (z: number, totZ: number, b: number, totB: number) =>
       `Session ${z} / ${totZ} · Board ${b} / ${totB}`,
     positieSamenvatting: (rang: number, pct: string) => `#${rang} of 12 · ${pct}%`,
+    beheerBtn: 'Manage',
     nieuwSeizoenBtn: 'Configure New Season',
     exportBtn: 'Export Standings (.json)',
     importBtn: 'Import Standings',
@@ -242,6 +245,7 @@ const CLUB_TEKSTEN = {
     zittingVoortgang: (z: number, totZ: number, b: number, totB: number) =>
       `Séance ${z} / ${totZ} · Donne ${b} / ${totB}`,
     positieSamenvatting: (rang: number, pct: string) => `#${rang} sur 12 · ${pct}%`,
+    beheerBtn: 'Gestion',
     nieuwSeizoenBtn: 'Configurer une nouvelle saison',
     exportBtn: 'Exporter le classement (.json)',
     importBtn: 'Importer le classement',
@@ -408,6 +412,12 @@ export function ClubCompetitieView({
   const [statusMelding, setStatusMelding] = useState<string | null>(null);
   const [foutMelding, setFoutMelding] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const beheerMenuRef = useRef<HTMLDetailsElement | null>(null);
+  const sluitBeheerMenu = () => {
+    if (beheerMenuRef.current) {
+      beheerMenuRef.current.open = false;
+    }
+  };
 
   const veiligeBordIndex = Math.max(
     0,
@@ -550,30 +560,33 @@ export function ClubCompetitieView({
 
   return (
     <div data-testid="clubcompetitie-view" className="space-y-4">
-      {/* 1. Compacte Competitie-header */}
+      {/* 1. Rustige, compacte Competitie-header (één regel metadata + zwevend Beheer-menu zonder layout-shift) */}
       <div
         data-testid="clubcompetitie-header"
-        className="px-4 py-3 bg-slate-900 text-white rounded-xl border border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3"
+        className="min-h-[48px] px-4 py-2.5 bg-slate-900 text-white rounded-xl border border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
       >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-1.5 font-bold text-sm text-emerald-400">
-            <Trophy className="w-4 h-4 shrink-0" />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300 tabular-nums min-w-0">
+          <div className="inline-flex items-center gap-1.5 font-bold text-sm text-white whitespace-nowrap shrink-0">
+            <Trophy className="w-4 h-4 shrink-0 text-emerald-400" aria-hidden="true" />
             <span>{txt.titel}</span>
           </div>
-          <span className="text-slate-600">·</span>
-          <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
-            {txt.rondeLabel(state.competitieRonde)}
-          </span>
+          <span className="text-slate-600" aria-hidden="true">·</span>
           <span
             data-testid="club-actieve-lijn-badge"
-            className="px-2.5 py-0.5 rounded-md bg-emerald-700/90 text-white text-xs font-bold"
+            className="font-bold text-emerald-300 whitespace-nowrap"
           >
             {txt.lijnLabel(state.spelerLijn)}
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-indigo-950/80 border border-indigo-700/60 text-indigo-200 text-xs font-bold">
+          <span className="text-slate-600" aria-hidden="true">·</span>
+          <span className="text-slate-200 font-medium whitespace-nowrap">
+            {txt.rondeLabel(state.competitieRonde)}
+          </span>
+          <span className="text-slate-600" aria-hidden="true">·</span>
+          <span className="text-slate-200 font-medium whitespace-nowrap">
             {formatSpelerPaarTekst(state.spelerPaarNummer, taal)}
           </span>
-          <span className="text-xs text-slate-300 font-medium">
+          <span className="text-slate-600" aria-hidden="true">·</span>
+          <span className="text-slate-300 whitespace-nowrap">
             {txt.zittingVoortgang(
               state.huidigeZitting.zittingNummer,
               state.config.zittingenPerRonde,
@@ -581,7 +594,8 @@ export function ClubCompetitieView({
               state.config.spellenPerZitting
             )}
           </span>
-          <span className="px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
+          <span className="text-slate-600" aria-hidden="true">·</span>
+          <span className="font-bold text-amber-300 whitespace-nowrap tabular-nums">
             {txt.positieSamenvatting(
               spelerRij?.rang ?? 1,
               formatPct(spelerRij?.gemiddeldePercentage ?? 50)
@@ -589,39 +603,70 @@ export function ClubCompetitieView({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            data-testid="club-nieuw-seizoen-btn"
-            onClick={() => {
-              setConfigDraft(state.config);
-              setToonSeizoenConfig((prev) => !prev);
-            }}
-            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+        <div className="flex items-center shrink-0">
+          <details
+            ref={beheerMenuRef}
+            data-testid="club-beheer-menu"
+            className="relative group"
           >
-            <Sliders className="w-3.5 h-3.5 text-emerald-400" />
-            <span>{txt.nieuwSeizoenBtn}</span>
-          </button>
+            <summary
+              data-testid="club-beheer-menu-btn"
+              className="list-none [&::-webkit-details-marker]:hidden min-h-[34px] px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-200 hover:text-white hover:bg-slate-800 border border-slate-700/80 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap select-none"
+            >
+              <Sliders className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+              <span>{txt.beheerBtn}</span>
+              <ChevronDown
+                className="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
 
-          <button
-            type="button"
-            data-testid="club-export-json-btn"
-            onClick={handleExportJson}
-            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <Download className="w-3.5 h-3.5 text-sky-400" />
-            <span>{txt.exportBtn}</span>
-          </button>
+            <div
+              data-testid="club-beheer-menu-paneel"
+              className="absolute right-0 top-full mt-1.5 z-30 w-60 rounded-xl bg-slate-900 border border-slate-700 shadow-lg p-1.5 space-y-0.5"
+            >
+              <button
+                type="button"
+                data-testid="club-nieuw-seizoen-btn"
+                onClick={() => {
+                  sluitBeheerMenu();
+                  setConfigDraft(state.config);
+                  setToonSeizoenConfig((prev) => !prev);
+                }}
+                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-100 hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <Sliders className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>{txt.nieuwSeizoenBtn}</span>
+              </button>
 
-          <button
-            type="button"
-            data-testid="club-import-json-btn"
-            onClick={() => fileInputRef.current?.click()}
-            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <Upload className="w-3.5 h-3.5 text-amber-400" />
-            <span>{txt.importBtn}</span>
-          </button>
+              <button
+                type="button"
+                data-testid="club-export-json-btn"
+                onClick={() => {
+                  sluitBeheerMenu();
+                  handleExportJson();
+                }}
+                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-100 hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-sky-400 shrink-0" aria-hidden="true" />
+                <span>{txt.exportBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="club-import-json-btn"
+                onClick={() => {
+                  sluitBeheerMenu();
+                  fileInputRef.current?.click();
+                }}
+                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-100 hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <Upload className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+                <span>{txt.importBtn}</span>
+              </button>
+            </div>
+          </details>
+
           <input
             ref={fileInputRef}
             type="file"

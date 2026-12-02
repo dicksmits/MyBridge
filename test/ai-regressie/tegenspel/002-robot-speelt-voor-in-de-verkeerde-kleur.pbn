@@ -1,0 +1,34 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.12.02"]
+[Board "5"]
+[West "Dick"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "MyBridge Bot (Z)"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T4.AKQJT3.9742.7 K7.2.QJT83.AJ532 QJ98652.8754.A5. A3.96.K6.KQT9864"]
+[Declarer "E"]
+[Contract "5C"]
+[Result "12"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=MyBridge Bot (Z) (AI-robot), West=Dick (Mens)"]
+[Auction "N"]
+Pass 1C 3S 5C
+Pass Pass Pass
+*
+[Play "S"]
+SQ S3 ST SK
+C2 S2 CK C7
+SA S4 S7 S5
+DK D2 D3 DA
+S6 CQ HT H2
+D6 D4 DQ D5
+DJ H4 H6 D7
+DT H5 H9 D9
+*
+{
+Fout: Robot neemt ruiten aas en speel daar na schoppen 6 in de dubbelrenonce. OW lan een verliezende harten lozen voor +1
+Verwacht: H8,H7,H5,H4
+Verboden: R5, slle schoppens
+}

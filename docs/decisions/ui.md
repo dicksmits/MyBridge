@@ -1419,6 +1419,18 @@ Status: actief
 Bron: sessie 277
 Besluit: Voorbeeldsystemen (`Modern Standard Precision (1♣)` en `Bridge TV-systeem`) staan gebundeld in één sectie met gecentraliseerde externe links in `src/config/support.ts`.
 Reden: overzichtelijk, veilig (`noopener noreferrer`) en zonder dubbele tekst.
+
+### UI-S281-1
+Status: actief
+Bron: sessie 281
+Besluit: In `ClubCompetitieView` zijn secundaire beheeracties (`Nieuw Seizoen instellen`, `Exporteer Stand (.json)`, `Importeer Stand`) samengebracht in een zwevend `<details>`-menu (`Beheer` / `Manage` / `Gestion`) en zijn de zes statuspills vervangen door één rustige `·`-gescheiden `tabular-nums`-metadataregel.
+Reden: minder visuele ruis boven het bordblok, nul layout-shift bij openen/sluiten en behoud van volledige DOM-toegankelijkheid en SSR-compatibiliteit.
+
+### UI-S281-2
+Status: actief
+Bron: sessie 281
+Besluit: De in-app navigatiestapel groepeert opeenvolgende subtab-wissels op schermniveau (`spelen:toernooi`, `analyse`, `spelen:tafel`) en toont contextuele teruglabels (`Terug naar Speeltafel`, `Terug naar Clubcompetitie`, `Terug naar Toernooi`, `Terug naar Startscherm` in NL/EN/FR) met veilige fallback naar Startscherm.
+Reden: voorspelbare desktop-/Electron-terugnavigatie langs de keten `Toernooi/Clubcompetitie -> Speeltafel -> Analyse` zonder lussen of misleidende "Terug naar Startscherm"-teksten.
 <!-- END GENERATED DECISIONS -->
 
 

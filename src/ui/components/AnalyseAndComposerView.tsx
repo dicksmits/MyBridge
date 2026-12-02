@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Sliders, Layers, History } from 'lucide-react';
+import { Sliders, Layers, History, ChevronLeft } from 'lucide-react';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { Deal } from '../../types/cards';
 import type { Bid } from '../../types/bidding';
@@ -14,6 +14,10 @@ import {
   type HandHistoryRecord,
 } from '../../utils/handHistory';
 import { useTranslation } from '../../i18n';
+import {
+  formatTerugLabelVoorSnapshot,
+  type NavigatieSnapshot,
+} from '../../utils/navigationHistory';
 
 export type AnalyseSubTab = 'inspector' | 'composer' | 'kaartentafel' | 'geschiedenis';
 
@@ -35,6 +39,9 @@ export interface AnalyseAndComposerViewProps {
   geselecteerdSpelId?: string | null;
   huidigeDealFallback?: Deal;
   initialComposedInspectie?: ComposedInspectieData | null;
+  onTerug?: () => void;
+  terugLabel?: string;
+  vorigeSnapshot?: NavigatieSnapshot | null;
 }
 
 export function AnalyseAndComposerView({
@@ -42,8 +49,13 @@ export function AnalyseAndComposerView({
   onSubTabWissel,
   onSpeelAanTafel,
   initialComposedInspectie = null,
+  onTerug,
+  terugLabel,
+  vorigeSnapshot,
 }: AnalyseAndComposerViewProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
+  const effectiefTerugLabel =
+    terugLabel ?? formatTerugLabelVoorSnapshot(vorigeSnapshot, taal);
 
   const [interneSubTab, setInterneSubTab] = useState<AnalyseSubTab>(actieveSubTab);
   const gewensteSubTab = onSubTabWissel ? actieveSubTab : interneSubTab;
@@ -158,6 +170,18 @@ export function AnalyseAndComposerView({
             <span>{t('analyseView.tabs.composer')}</span>
           </button>
         </div>
+
+        {onTerug && (
+          <button
+            type="button"
+            data-testid="analyse-terug-btn"
+            onClick={onTerug}
+            className="mb-1 shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{effectiefTerugLabel}</span>
+          </button>
+        )}
       </div>
 
       {/* Tab 1: Analysetafel (direct gefocust op het te analyseren spel) */}

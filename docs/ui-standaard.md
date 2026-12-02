@@ -116,3 +116,12 @@ Schermen mogen tijdens bieden, spelen, analyseren of wisselen van beurt **nooit*
 - **Geen dubbele vermeldingen & compacte opzet:** De losse dubbele Precision/C.C. Wei-banner is verwijderd; het versienummer gebruikt `tabular-nums` en alle kaarten gebruiken compacte padding (`p-5` / `p-3.5`) met hoog contrast (`text-slate-700`/`text-slate-900`).
 - **Gebundelde Voorbeeldsystemen (`over-voorbeeldsystemen-sectie`):** Toont in één overzichtelijk 2-koloms blok zowel **Modern Standard Precision (1♣)** (geïnspireerd op C.C. Wei, 1969) als het **Bridge TV-systeem** van **Tim Verbeek en Simon de Wijs** met veilige externe link naar `https://www.bridgewijs.nl/` (`bridgewijs.nl`, `target="_blank" rel="noopener noreferrer"`).
 - **Credits & Bronnen (`credits-bronnen-sectie`):** Compact 2×2-grid met **C.C. Wei**, **Ko Vijn**, **Adrian Kennard** (vectorbestanden van de speelkaarten met veilige externe link naar `https://www.me.uk/cards/`, `me.uk/cards`) en **Ontwikkeling & Idee - Dick Smits**; zonder dubbele Ko-fi knop (de Ko-fi steunknop staat eenmalig in de voettekst).
+
+## 10. Rustigere Clubcompetitie-kop & Desktop-terugnavigatie (Sessie 281)
+
+- **Rustige Clubcompetitie-kop (`clubcompetitie-header`):** Geen rij met losse gekleurde statuspills meer; seizoen-, lijn-, paar-, zitting-, spel- en standinformatie wordt compact op één typografische metadataregel getoond met `·`-scheidingstekens en `tabular-nums`.
+- **Beheeracties in zwevend menu (`club-beheer-menu`):** `Nieuw Seizoen instellen`, `Exporteer Stand (.json)` en `Importeer Stand` zijn gegroepeerd achter één compacte `Beheer` / `Manage` / `Gestion`-knop (`<details>` met `absolute right-0 top-full` paneel), met nul layout-shift en zonder visuele concurrentie met de primaire actie **`Speel aan Speeltafel`**.
+- **Desktop-/Electron-vriendelijke in-app terugnavigatie (`navigationHistory.ts`, `TopTerugBalk`, `AnalyseAndComposerView`):**
+  - Een in-app navigatiestapel onthoudt de werkelijke schermroute (bijv. `Clubcompetitie → Speeltafel → Analyse`), waarbij zijwaartse subtab-wissels binnen hetzelfde scherm de bovenste stap bijwerken zonder teruglus.
+  - Terugknoppen tonen een contextueel doel in NL/EN/FR (zoals `Terug naar Speeltafel`, `Terug naar Clubcompetitie`, `Terug naar Clubzitting`, `Terug naar Toernooi` of veilige fallback `Terug naar Startscherm`), aangevuld met desktop-sneltoets **`Alt+←`** (`Alt+ArrowLeft`).
+
