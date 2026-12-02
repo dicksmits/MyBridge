@@ -1605,6 +1605,90 @@ function berekenLeiderTopEnCrossRuffTroef(
     return maxSingleHandTrumps;
   }
 
+  // 1d. Singleton-honneur vrijtroef-structuur: >= 8 troeven met A-K-Q (lange troefhand >= 5)
+  //     en een blokkerende singleton Heer/Vrouw in de lange troefhand tegenover A-x-x(+) in de korte
+  //     troefhand, met nevenentree naar de korte hand en Aas-controle in de overige bijkleuren.
+  if (
+    totalSideTrumps >= 8 &&
+    maxSingleHandTrumps >= 5 &&
+    combTrumpRanksAll.has('A') &&
+    combTrumpRanksAll.has('K') &&
+    combTrumpRanksAll.has('Q')
+  ) {
+    const singletonRuffSuit = suits.find((s) => {
+      if (s === troef) return false;
+      const longCards = longTrumpHand.filter((c) => c.kleur === s);
+      const shortCards = shortTrumpHand.filter((c) => c.kleur === s);
+      if (longCards.length !== 1 || shortCards.length < 3) return false;
+      const longRank = normaliseerRangTeken(longCards[0].rang);
+      if (longRank !== 'K' && longRank !== 'Q') return false;
+      const shortRanks = shortCards.map((c) => normaliseerRangTeken(c.rang));
+      if (!shortRanks.includes('A')) return false;
+      const longVal = rangTekenNaarNummer(longRank);
+      const lowerInShort = shortRanks.filter((r) => rangTekenNaarNummer(r) < longVal).length;
+      return lowerInShort >= 2;
+    });
+
+    if (singletonRuffSuit) {
+      const overigeSuits = suits.filter((s) => s !== troef && s !== singletonRuffSuit);
+      const alleOverigeHebbenAas = overigeSuits.every((s) =>
+        [...decHand, ...dumHand].some(
+          (c) => c.kleur === s && normaliseerRangTeken(c.rang) === 'A'
+        )
+      );
+      const heeftEntreeNaarKorteHand =
+        heeftNevenEntreeNaarHand(shortTrumpHand, longTrumpHand, singletonRuffSuit) ||
+        overigeSuits.some((s) => {
+          const sCards = shortTrumpHand.filter((c) => c.kleur === s);
+          const lCards = longTrumpHand.filter((c) => c.kleur === s);
+          const sRanks = new Set(sCards.map((c) => normaliseerRangTeken(c.rang)));
+          const lRanks = new Set(lCards.map((c) => normaliseerRangTeken(c.rang)));
+          return (
+            (sRanks.has('K') && lRanks.has('A')) ||
+            (sRanks.has('Q') && lRanks.has('A') && lRanks.has('K'))
+          );
+        });
+
+      if (alleOverigeHebbenAas && heeftEntreeNaarKorteHand) {
+        const lhoTrumps = lhoHand.filter((c) => c.kleur === troef);
+        const rhoTrumps = rhoHand.filter((c) => c.kleur === troef);
+        const defHasProtectedTrumpJack =
+          !combTrumpRanksAll.has('J') &&
+          [lhoTrumps, rhoTrumps].some(
+            (tr) =>
+              tr.length >= 4 &&
+              tr.some((c) => normaliseerRangTeken(c.rang) === 'J')
+          );
+        const trumpLosers = defHasProtectedTrumpJack ? 1 : 0;
+
+        let overigeVerliezers = 0;
+        for (const s of overigeSuits) {
+          const decSuit = decHand.filter((c) => c.kleur === s);
+          const dumSuit = dumHand.filter((c) => c.kleur === s);
+          const minLen = Math.min(decSuit.length, dumSuit.length);
+          const combRanks = new Set(
+            [...decSuit, ...dumSuit].map((c) => normaliseerRangTeken(c.rang))
+          );
+          if (minLen >= 2 && !combRanks.has('K')) {
+            overigeVerliezers += 1;
+          } else if (minLen >= 3 && !combRanks.has('Q')) {
+            overigeVerliezers += 1;
+          }
+        }
+
+        const shortRuffLen = shortTrumpHand.filter((c) => c.kleur === singletonRuffSuit).length;
+        const extraRuffVerliezers = Math.max(0, shortRuffLen - 3);
+        const berekendeSlagen = Math.max(
+          0,
+          Math.min(13, 13 - trumpLosers - overigeVerliezers - extraRuffVerliezers)
+        );
+        if (berekendeSlagen >= 10) {
+          return berekendeSlagen;
+        }
+      }
+    }
+  }
+
   // 2. Sterke troefhand met volle controle in alle bijkleuren (zoals D04/D05/D06 in troef)
   let totalTricks = 0;
   let heeftFouteSnitInEnigeKleur = false;

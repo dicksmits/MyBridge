@@ -403,6 +403,12 @@ Status: actief
 Bron: sessie 250
 Besluit: Actieve kleurwissel van partner (`i >= 1`, `uitkomer === partnerSeat`, `voorgespeeldeKleur !== trick1Suit`) krijgt voorrang op terugkeer naar eerste uitkomstkleur.
 Reden: verhelpt 3SA-tegenspel waarbij dummy een lange dreigkleur bezit.
+
+### PLAY-S279-1
+Status: actief
+Bron: sessie 279
+Besluit: Architectbesluit B14/B15 gevolgd op `test/ai-regressie/afspel/001-robot-vindt-vrijtroeven-ruiten-niet-dds-ook-niet.pbn`: in het PBN-bestand heeft dummy Zuid `♦97632` (geen `♦A`, die zit bij Oost). `playPipeline.ts` ondersteunt daarom beide singleton-deblokkadevarianten (`A-x-x(+)` én `>= 5` lage kaarten met troefentrees), terwijl `double-dummy.ts` op het echte `001`-bord exact op `11` slagen blijft in lijn met Bo Haglund C++ WASM (troef-retour van Oost snijdt de 4e overgang af) en alleen objectief gegarandeerde vrijtroef-structuren (`singleton H/V` tegenover `A-x-x(+)`) naar `12` tilt.
+Reden: sterke speelkracht zonder afwijking tussen TS-fallback en C++ WASM.
 <!-- END GENERATED DECISIONS -->
 
 ---

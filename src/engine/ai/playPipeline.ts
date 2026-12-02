@@ -1401,6 +1401,70 @@ function evalueerUitkomstOfVoorspelen(
       overkantPositie,
     } = losLeiderEnDummyHandenOp(context, role);
 
+    // 0. Singleton-honneur deblokkade voor vrijtroeven (DEC_UNBLOCK_ENTRIES) vóór DEC_DRAW_TRUMPS:
+    //    Wanneer in een troefcontract een blokkerende singleton Heer of Vrouw in een nevenkleur
+    //    eerst moet worden gespeeld om lange/lage kaarten in die kleur aan de overkant vrij te troeven:
+    //    - Variant A: singleton H/V tegenover A-x-x(+) aan de overkant (>= 3 kaarten, met Aas en >= 2 lager).
+    //    - Variant B: singleton H/V tegenover een lange lage reeks (>= 5 kaarten, >= 4 lager) aan de
+    //      overkant terwijl de overkant voldoende troefentrees (>= 2) bezit om de kleur vrij te troeven.
+    if (troef && overkantHand.length > 0) {
+      const eigenTroeven = legaleKaarten.filter((k) => k.kleur === troef);
+      const overkantTroeven = overkantHand.filter((k) => k.kleur === troef);
+      const gecombineerdTroeven = eigenTroeven.length + overkantTroeven.length;
+
+      if (eigenTroeven.length >= 4 && gecombineerdTroeven >= 8) {
+        const perKleur = groepeerPerKleur(legaleKaarten);
+        const overkantPerKleur = groepeerPerKleur(overkantHand);
+
+        for (const kleur of ALLE_KLEUREN) {
+          if (kleur === troef) continue;
+          const eigenInKleur = perKleur[kleur];
+          const overkantInKleur = overkantPerKleur[kleur];
+          if (eigenInKleur.length !== 1 || overkantInKleur.length < 3) {
+            continue;
+          }
+
+          const singletonKaart = eigenInKleur[0];
+          const isSingletonHonneur =
+            singletonKaart.rang === Rang.Heer || singletonKaart.rang === Rang.Vrouw;
+          if (!isSingletonHonneur) {
+            continue;
+          }
+
+          const aantalLagerInOverkant = overkantInKleur.filter(
+            (k) => rangWaarde(k.rang) < rangWaarde(singletonKaart.rang)
+          ).length;
+          const overkantHeeftAas = overkantInKleur.some(
+            (k) => k.rang === Rang.Aas
+          );
+
+          const isAxxVrijtroef = overkantHeeftAas && aantalLagerInOverkant >= 2;
+          const isLangeLageVrijtroef =
+            !overkantHeeftAas &&
+            overkantInKleur.length >= 5 &&
+            aantalLagerInOverkant >= 4 &&
+            overkantTroeven.length >= 2;
+
+          if (isAxxVrijtroef || isLangeLageVrijtroef) {
+            return {
+              kaart: singletonKaart,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEC_UNBLOCK_ENTRIES',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Deblokkeer eerst singleton ${formatCardToTraceString(singletonKaart)} voordat je troef trekt, zodat je de ${formatSuitSymbol(kleur)}-kleur aan de overkant kunt vrijtroeven.`,
+              developerSummary: `Declarer singleton unblock for ruff (${isAxxVrijtroef ? 'A-x-x' : 'long-low-5+'}): play ${formatCardToTraceString(singletonKaart)} before drawing trumps (${eigenTroeven.length}+${overkantTroeven.length} trumps).`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                singletonKaart,
+                'DEC_UNBLOCK_ENTRIES',
+                'Singleton-honneur deblokkeren voor vrijtroeven'
+              ),
+            };
+          }
+        }
+      }
+    }
+
     // 1. Troef trekken indien Plan van Aanpak dat voorschrijft én de tegenpartij nog troeven heeft
     //    (maar stop wanneer tegenpartij nog slechts één troef heeft die hoger is dan alle troeven van leider + dummy).
     const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
