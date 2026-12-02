@@ -24,6 +24,13 @@ html.dark {
 }
 
 @layer base {
+  html,
+  body {
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+
   body {
     background-color: var(--mybridge-bg);
     color: var(--mybridge-text);
@@ -118,5 +125,12 @@ html.dark {
     height: 100%;
     max-height: 100dvh;
     overflow: hidden;
+  }
+}
+
+/* Sessie 283: Desktop viewport-guardrail bij lagere werkhoogte (bijv. 1920x1080 met taakbalk op 100% zoom) */
+@media (min-width: 1280px) and (max-height: 920px) {
+  .mybridge-laken-fluid {
+    min-height: 480px;
   }
 }

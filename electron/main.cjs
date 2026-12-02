@@ -8,12 +8,95 @@ const {
   BrowserWindow,
   Menu,
   dialog,
+  screen,
   session,
 } = require('electron');
 
 const DIST_DIR = path.resolve(__dirname, '../dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
 const ROOT_PUBLIC_FOLDERS = new Set(['cards', 'cardbacks', 'wasm']);
+
+const DEFAULT_WINDOW_WIDTH = 1440;
+const DEFAULT_WINDOW_HEIGHT = 920;
+const MIN_WINDOW_WIDTH = 1024;
+const MIN_WINDOW_HEIGHT = 680;
+const MIN_ZOOM_FACTOR = 0.6;
+const MAX_ZOOM_FACTOR = 1.5;
+const ZOOM_STEP = 0.1;
+
+function calculateInitialWindowBounds(workArea) {
+  const safeAreaWidth =
+    workArea && Number.isFinite(workArea.width) && workArea.width > 0
+      ? Math.floor(workArea.width)
+      : DEFAULT_WINDOW_WIDTH;
+  const safeAreaHeight =
+    workArea && Number.isFinite(workArea.height) && workArea.height > 0
+      ? Math.floor(workArea.height)
+      : DEFAULT_WINDOW_HEIGHT;
+
+  const width = Math.min(DEFAULT_WINDOW_WIDTH, safeAreaWidth);
+  const height = Math.min(DEFAULT_WINDOW_HEIGHT, safeAreaHeight);
+  const minWidth = Math.min(MIN_WINDOW_WIDTH, width);
+  const minHeight = Math.min(MIN_WINDOW_HEIGHT, height);
+
+  const bounds = {
+    width,
+    height,
+    minWidth,
+    minHeight,
+  };
+
+  if (workArea && Number.isFinite(workArea.x) && Number.isFinite(workArea.y)) {
+    bounds.x = Math.round(workArea.x + Math.max(0, (safeAreaWidth - width) / 2));
+    bounds.y = Math.round(workArea.y + Math.max(0, (safeAreaHeight - height) / 2));
+  }
+
+  return bounds;
+}
+
+function calculateRecommendedZoomFactor(workAreaHeight) {
+  if (!Number.isFinite(workAreaHeight) || workAreaHeight <= 0) {
+    return 1.0;
+  }
+  if (workAreaHeight <= 900) {
+    return 0.8;
+  }
+  if (workAreaHeight <= 1050) {
+    return 0.88;
+  }
+  return 1.0;
+}
+
+function clampZoomFactor(factor) {
+  const numeric = Number.isFinite(factor) ? factor : 1.0;
+  const clamped = Math.min(MAX_ZOOM_FACTOR, Math.max(MIN_ZOOM_FACTOR, numeric));
+  return Math.round(clamped * 100) / 100;
+}
+
+function stepZoomFactor(currentFactor, direction) {
+  const base = Number.isFinite(currentFactor) ? currentFactor : 1.0;
+  const delta = direction === 'in' ? ZOOM_STEP : -ZOOM_STEP;
+  return clampZoomFactor(base + delta);
+}
+
+function parseZoomShortcut(input) {
+  if (!input || input.type !== 'keyDown' || input.alt || (!input.control && !input.meta)) {
+    return null;
+  }
+  const key = typeof input.key === 'string' ? input.key : '';
+  const code = typeof input.code === 'string' ? input.code : '';
+
+  if (key === '+' || key === '=' || code === 'Equal' || code === 'NumpadAdd') {
+    return 'in';
+  }
+  if (key === '-' || key === '_' || code === 'Minus' || code === 'NumpadSubtract') {
+    return 'out';
+  }
+  if (key === '0' || code === 'Digit0' || code === 'Numpad0') {
+    return 'reset';
+  }
+  return null;
+}
 
 /**
  * Resolves root-relative public asset URLs (e.g. file:///cards/... or file:///C:/cards/...)
@@ -111,7 +194,7 @@ async function exportCurrentPageToPdf(win) {
   await fs.promises.writeFile(result.filePath, pdfBuffer);
 }
 
-function buildAppMenu(win) {
+function buildAppMenu(win, zoomActions) {
   const isMac = process.platform === 'darwin';
   const template = [
     ...(isMac
@@ -171,9 +254,21 @@ function buildAppMenu(win) {
       label: 'Beeld',
       submenu: [
         { role: 'reload', label: 'Opnieuw laden' },
-        { role: 'resetZoom', label: 'Ware grootte' },
-        { role: 'zoomIn', label: 'Inzoomen' },
-        { role: 'zoomOut', label: 'Uitzoomen' },
+        {
+          label: 'Aanbevolen schaal',
+          accelerator: 'CmdOrCtrl+0',
+          click: () => zoomActions?.resetZoom(),
+        },
+        {
+          label: 'Inzoomen',
+          accelerator: 'CmdOrCtrl+=',
+          click: () => zoomActions?.zoomIn(),
+        },
+        {
+          label: 'Uitzoomen',
+          accelerator: 'CmdOrCtrl+-',
+          click: () => zoomActions?.zoomOut(),
+        },
         { type: 'separator' },
         { role: 'togglefullscreen', label: 'Volledig scherm' },
       ],
@@ -204,11 +299,29 @@ function configureSessionHandlers(activeSession) {
 }
 
 function createMainWindow() {
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const primaryWorkAreaSize = primaryDisplay.workAreaSize;
+  const primaryWorkArea = primaryDisplay.workArea || {
+    x: 0,
+    y: 0,
+    width: primaryWorkAreaSize.width,
+    height: primaryWorkAreaSize.height,
+  };
+  const initialBounds = calculateInitialWindowBounds({
+    x: primaryWorkArea.x,
+    y: primaryWorkArea.y,
+    width: primaryWorkAreaSize.width,
+    height: primaryWorkAreaSize.height,
+  });
+
   const win = new BrowserWindow({
-    width: 1360,
-    height: 860,
-    minWidth: 1024,
-    minHeight: 700,
+    width: initialBounds.width,
+    height: initialBounds.height,
+    minWidth: initialBounds.minWidth,
+    minHeight: initialBounds.minHeight,
+    ...(Number.isFinite(initialBounds.x) && Number.isFinite(initialBounds.y)
+      ? { x: initialBounds.x, y: initialBounds.y }
+      : { center: true }),
     title: 'MyBridge',
     autoHideMenuBar: process.platform !== 'darwin',
     webPreferences: {
@@ -219,6 +332,79 @@ function createMainWindow() {
     },
   });
 
+  let hasManualZoomOverride = false;
+  let currentRecommendedZoom = calculateRecommendedZoomFactor(primaryWorkAreaSize.height);
+
+  const getRecommendedZoomForWindow = () => {
+    try {
+      const display =
+        !win.isDestroyed() && typeof screen.getDisplayMatching === 'function'
+          ? screen.getDisplayMatching(win.getBounds())
+          : screen.getPrimaryDisplay();
+      return calculateRecommendedZoomFactor(display?.workAreaSize?.height);
+    } catch {
+      return currentRecommendedZoom;
+    }
+  };
+
+  const applyZoomFactor = (nextFactor, { isManual }) => {
+    if (!win || win.isDestroyed()) {
+      return;
+    }
+    const clamped = clampZoomFactor(nextFactor);
+    hasManualZoomOverride = Boolean(isManual);
+    win.webContents.setZoomFactor(clamped);
+  };
+
+  const zoomActions = {
+    zoomIn: () => {
+      if (!win || win.isDestroyed()) return;
+      const current = win.webContents.getZoomFactor();
+      applyZoomFactor(stepZoomFactor(current, 'in'), { isManual: true });
+    },
+    zoomOut: () => {
+      if (!win || win.isDestroyed()) return;
+      const current = win.webContents.getZoomFactor();
+      applyZoomFactor(stepZoomFactor(current, 'out'), { isManual: true });
+    },
+    resetZoom: () => {
+      currentRecommendedZoom = getRecommendedZoomForWindow();
+      applyZoomFactor(currentRecommendedZoom, { isManual: false });
+    },
+  };
+
+  win.webContents.on('did-finish-load', () => {
+    currentRecommendedZoom = getRecommendedZoomForWindow();
+    if (!hasManualZoomOverride) {
+      applyZoomFactor(currentRecommendedZoom, { isManual: false });
+    }
+  });
+
+  win.on('moved', () => {
+    const nextRecommended = getRecommendedZoomForWindow();
+    if (nextRecommended !== currentRecommendedZoom) {
+      currentRecommendedZoom = nextRecommended;
+      if (!hasManualZoomOverride) {
+        applyZoomFactor(currentRecommendedZoom, { isManual: false });
+      }
+    }
+  });
+
+  win.webContents.on('before-input-event', (event, input) => {
+    const zoomAction = parseZoomShortcut(input);
+    if (!zoomAction) {
+      return;
+    }
+    event.preventDefault();
+    if (zoomAction === 'in') {
+      zoomActions.zoomIn();
+    } else if (zoomAction === 'out') {
+      zoomActions.zoomOut();
+    } else if (zoomAction === 'reset') {
+      zoomActions.resetZoom();
+    }
+  });
+
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
   win.webContents.on('will-navigate', (event, targetUrl) => {
@@ -227,7 +413,7 @@ function createMainWindow() {
     }
   });
 
-  buildAppMenu(win);
+  buildAppMenu(win, zoomActions);
 
   const devUrl = process.env.ELECTRON_START_URL;
   if (devUrl) {
@@ -262,4 +448,9 @@ module.exports = {
   resolveLocalDistAssetPath,
   isAllowedNavigation,
   getSaveFilters,
+  calculateInitialWindowBounds,
+  calculateRecommendedZoomFactor,
+  clampZoomFactor,
+  stepZoomFactor,
+  parseZoomShortcut,
 };

@@ -1443,6 +1443,12 @@ Status: actief
 Bron: sessie 282
 Besluit: Bewuste testaanpassing conform Grondregel B6: twee verouderde label-assertions direct op `<ScoreScreen />` in `test/tournament-bridge-integration.test.tsx` en `test/sessie275ClubzittingResultaatscherm.test.tsx` zijn bijgewerkt naar `'Overzicht'` / `'Overview'` / `'Aperçu'`, terwijl de Oost-West spelerlabel-checks en de Desktop `GameTable`-check op `'Terug naar de clubzitting'` ongewijzigd zijn behouden.
 Reden: Opdracht 282 vervangt het oude knoplabel op het gedeelde resultaatscherm expliciet door het korte, uniforme `Overzicht`.
+
+### UI-S283-1
+Status: actief
+Bron: sessie 283
+Besluit: De Electron desktop-app gebruikt `workAreaSize`-begrensde vensterafmetingen (`1440×920`, `minWidth: 1024`, `minHeight: 680`) en automatische `zoomFactor` (`0.8` bij `<= 900 px`, `0.88` bij `<= 1050 px`, `1.0` daarboven) met handmatige override via `Ctrl+` / `Ctrl-` en reset naar de schermschaal via `Ctrl+0`.
+Reden: op `1920×1080` Linux-schermen (~`1000–1040 px` werkhoogte) blijft zo de volledige speeltafel inclusief onderste hand en actiebalk direct zichtbaar zonder dat de window manager de onderkant afsnijdt.
 <!-- END GENERATED DECISIONS -->
 
 
