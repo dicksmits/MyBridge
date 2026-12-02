@@ -1970,6 +1970,65 @@ function evalueerUitkomstOfVoorspelen(
     Boolean(troef) &&
     !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, troef!);
 
+  const vindActievePartnerSwitch = (): Kleur | undefined => {
+    if (
+      !partnerSeat ||
+      !context.gespeeldeSlagen ||
+      context.gespeeldeSlagen.length < 2
+    ) {
+      return undefined;
+    }
+    const uitkomstKleurSlag1 = context.gespeeldeSlagen[0]?.voorgespeeldeKleur;
+    for (let i = context.gespeeldeSlagen.length - 1; i >= 1; i--) {
+      const slag = context.gespeeldeSlagen[i];
+      const uitkomer = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
+      const switchKleur = slag.voorgespeeldeKleur;
+      if (
+        uitkomer === partnerSeat &&
+        switchKleur !== uitkomstKleurSlag1 &&
+        switchKleur !== troef &&
+        (!troef || !discouragedSuits.has(switchKleur)) &&
+        perKleur[switchKleur].length > 0 &&
+        !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, switchKleur)
+      ) {
+        return switchKleur;
+      }
+    }
+    return undefined;
+  };
+
+  const bouwPartnerSwitchBeslissing = (
+    switchKleur: Kleur
+  ): InternalPlayDecision => {
+    const lijst = perKleur[switchKleur];
+    const gekozen =
+      lijst.length === 2 || rangWaarde(lijst[0].rang) <= 10
+        ? lijst[0]
+        : lijst[lijst.length - 1];
+    return {
+      kaart: gekozen,
+      decisionSource: 'RULE_BASED',
+      matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
+      signalMeaning: 'NONE',
+      trainerExplanation: `Speel partners actieve switchkleur (${formatSuitSymbol(switchKleur)}) na met ${formatCardToTraceString(gekozen)}.`,
+      developerSummary: `Defense continues partner's active switch suit ${switchKleur} with ${formatCardToTraceString(gekozen)}.`,
+      candidates: bouwKandidaten(
+        legaleKaarten,
+        gekozen,
+        'DEF_FOLLOW_PARTNER_SIGNAL',
+        'Partners switchkleur naspelen'
+      ),
+    };
+  };
+
+  const actievePartnerSwitch = vindActievePartnerSwitch();
+
+  // In SA (zonder troef) krijgt partners expliciete actieve switchkleur (i >= 1) voorrang
+  // op zwakkere afwerp-/aanloopsignalen in blok 0b en wordt deze niet door discouragedSuits geblokkeerd.
+  if (!troef && actievePartnerSwitch) {
+    return bouwPartnerSwitchBeslissing(actievePartnerSwitch);
+  }
+
   if (
     encouragedSuit &&
     encouragedSuit !== troef &&
@@ -1999,46 +2058,9 @@ function evalueerUitkomstOfVoorspelen(
     };
   }
 
-  // 0b2. Partners actieve switchkleur in een latere slag naspelen i.p.v. eerste uitkomstkleur
-  if (
-    partnerSeat &&
-    context.gespeeldeSlagen &&
-    context.gespeeldeSlagen.length >= 2
-  ) {
-    const uitkomstKleurSlag1 = context.gespeeldeSlagen[0]?.voorgespeeldeKleur;
-    for (let i = context.gespeeldeSlagen.length - 1; i >= 1; i--) {
-      const slag = context.gespeeldeSlagen[i];
-      const uitkomer = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
-      const switchKleur = slag.voorgespeeldeKleur;
-      if (
-        uitkomer === partnerSeat &&
-        switchKleur !== uitkomstKleurSlag1 &&
-        switchKleur !== troef &&
-        !discouragedSuits.has(switchKleur) &&
-        perKleur[switchKleur].length > 0 &&
-        !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, switchKleur)
-      ) {
-        const lijst = perKleur[switchKleur];
-        const gekozen =
-          lijst.length === 2 || rangWaarde(lijst[0].rang) <= 10
-            ? lijst[0]
-            : lijst[lijst.length - 1];
-        return {
-          kaart: gekozen,
-          decisionSource: 'RULE_BASED',
-          matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
-          signalMeaning: 'NONE',
-          trainerExplanation: `Speel partners actieve switchkleur (${formatSuitSymbol(switchKleur)}) na met ${formatCardToTraceString(gekozen)}.`,
-          developerSummary: `Defense continues partner's active switch suit ${switchKleur} with ${formatCardToTraceString(gekozen)}.`,
-          candidates: bouwKandidaten(
-            legaleKaarten,
-            gekozen,
-            'DEF_FOLLOW_PARTNER_SIGNAL',
-            'Partners switchkleur naspelen'
-          ),
-        };
-      }
-    }
+  // 0b2. Partners actieve switchkleur in een latere slag naspelen i.p.v. eerste uitkomstkleur (troefcontracten)
+  if (actievePartnerSwitch) {
+    return bouwPartnerSwitchBeslissing(actievePartnerSwitch);
   }
 
   // 0c. Vrijgespeelde meesterkaart (Heer/Vrouw/Boer/lengtekaart) in een vervolgslag direct incasseren

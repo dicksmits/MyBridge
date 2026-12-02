@@ -409,6 +409,12 @@ Status: actief
 Bron: sessie 279
 Besluit: Architectbesluit B14/B15 gevolgd op `test/ai-regressie/afspel/001-robot-vindt-vrijtroeven-ruiten-niet-dds-ook-niet.pbn`: in het PBN-bestand heeft dummy Zuid `♦97632` (geen `♦A`, die zit bij Oost). `playPipeline.ts` ondersteunt daarom beide singleton-deblokkadevarianten (`A-x-x(+)` én `>= 5` lage kaarten met troefentrees), terwijl `double-dummy.ts` op het echte `001`-bord exact op `11` slagen blijft in lijn met Bo Haglund C++ WASM (troef-retour van Oost snijdt de 4e overgang af) en alleen objectief gegarandeerde vrijtroef-structuren (`singleton H/V` tegenover `A-x-x(+)`) naar `12` tilt.
 Reden: sterke speelkracht zonder afwijking tussen TS-fallback en C++ WASM.
+
+### PLAY-S280-1
+Status: actief
+Bron: sessie 280
+Besluit: In SA-contracten (`!troef`) krijgt partners expliciete switchkleur uit een eerdere slag (`i >= 1`) voorrang boven blok `0b` (`encouragedSuit`) en wordt deze niet geblokkeerd door `discouragedSuits` uit latere gedwongen afwerpen, terwijl de renonce-guardrail (`!heeftSpelerRenonceGetoondInKleur`) actief blijft.
+Reden: een expliciete kleurwissel door partner aan slag weegt in 3SA zwaarder dan een bijkomend afwerpsignaal op de werkkleur van de leider; bij troefcontracten blijft blok `0b` (inclusief aftroevers) vóór `0b2`.
 <!-- END GENERATED DECISIONS -->
 
 ---

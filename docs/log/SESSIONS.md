@@ -297,5 +297,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 277 | Opschonen Over- & Credits-scherm — Minder Dubbel, Nieuwe Bronnen & Voorbeeldsystemen (Alpha 0.277) | ui | 7 | – |
 | 278 | Aanscherping Claim-Engine (Anti-Glazen Bol), DDS-Audit & WASM-Transparantie (Alpha 0.278) | engine | 7 | – |
 | 279 | Vrijtroeven van lange lage ruiten & ♦Heer-prioriteit (Alpha 0.279) | play-ai-dds | 5 | – |
+| 280 | Partner-switch naspelen in 3SA (Alpha 0.280) | play-ai-dds | 5 | – |
 <!-- END GENERATED SESSIONS -->
 
