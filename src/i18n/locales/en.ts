@@ -1104,6 +1104,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     nieuwSpel: 'New Deal',
     verwijderSpel: 'Delete Deal',
     exporteerPbn: 'Export as PBN (.pbn)',
+    pbnBestandenKnop: 'PBN File',
+    tabHandenCriteria: 'Hands & Criteria',
+    tabBiedverloopCommentaar: 'Auction & Notes',
+    biedoverzichtTitel: 'Auction Overview',
+    bewerkBiedverloop: 'Edit',
+    geverKort: 'Dealer',
     bordLabel: 'Board {nr}',
     pbnPlakPlaceholder:
       'Paste one or more PBN deals here (including [Deal "..."], [Auction "..."] and { comment })...',

@@ -1108,6 +1108,12 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     nieuwSpel: 'Nouvelle donne',
     verwijderSpel: 'Supprimer la donne',
     exporteerPbn: 'Exporter en PBN (.pbn)',
+    pbnBestandenKnop: 'Fichier PBN',
+    tabHandenCriteria: 'Mains & Critères',
+    tabBiedverloopCommentaar: 'Enchères & Notes',
+    biedoverzichtTitel: 'Séquence d\'enchères',
+    bewerkBiedverloop: 'Modifier',
+    geverKort: 'Donneur',
     bordLabel: 'Donne {nr}',
     pbnPlakPlaceholder:
       'Collez ici une ou plusieurs donnes PBN (avec [Deal "..."], [Auction "..."] et { commentaire })...',

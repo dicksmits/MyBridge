@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, type ReactElement } from 'react';
 import type { SpelState } from '../../types/pbn';
 import {
   analyseerEnParseImportBestand,
@@ -126,6 +126,18 @@ export function PbnModal({
   const [importTekst, setImportTekst] = useState<string>(initieleImportTekst);
   const [bestandsnaam, setBestandsnaam] = useState<string | undefined>(initieleBestandsnaam);
   const [foutmelding, setFoutmelding] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const gedetecteerdLoopschema = useMemo<LoopschemaData | null>(() => {
     if (!importTekst || importTekst.trim().length === 0) return null;
@@ -295,6 +307,9 @@ export function PbnModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pbn-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}

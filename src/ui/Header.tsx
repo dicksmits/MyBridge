@@ -58,6 +58,18 @@ export function Header({
     });
   }, []);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen || typeof window === 'undefined') return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileMenuOpen]);
+
   const isWedstrijdregels = propWedstrijdregels ?? Boolean(storePrefs.wedstrijdregels);
 
   const effectieveSysteemNaam =

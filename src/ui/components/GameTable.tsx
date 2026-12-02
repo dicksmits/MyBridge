@@ -2445,6 +2445,30 @@ export function GameTable({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isWachtenOpStartSpelen, isBiedverloopHudOpen, isTandwielMenuOpen]);
 
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      (!isBiedverloopHudOpen && !isTandwielMenuOpen && !isScoreverloopDrawerOpen)
+    ) {
+      return;
+    }
+    const handleOverlayEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (isBiedverloopHudOpen) {
+        event.preventDefault();
+        setIsBiedverloopHudOpen(false);
+      } else if (isScoreverloopDrawerOpen) {
+        event.preventDefault();
+        setIsScoreverloopDrawerOpen(false);
+      } else if (isTandwielMenuOpen) {
+        event.preventDefault();
+        setIsTandwielMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleOverlayEscape);
+    return () => window.removeEventListener('keydown', handleOverlayEscape);
+  }, [isBiedverloopHudOpen, isTandwielMenuOpen, isScoreverloopDrawerOpen]);
+
   const heeftOnafgemaakteSlag = huidigeSlag.length > 0 && huidigeSlag.length < 4;
   const isMensContract = (isMensNz && isNzContract) || (isMensOw && isOwContract);
   // // Law 68: Claim or Concession of Tricks
@@ -3994,6 +4018,8 @@ export function GameTable({
       {isBiedverloopHudOpen && (
         <div
           data-testid="biedverloop-hud-modal"
+          role="dialog"
+          aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
           onClick={(e) => {
             if (e.target === e.currentTarget) {

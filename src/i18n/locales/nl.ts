@@ -1098,6 +1098,12 @@ export const nlVertalingen = {
     nieuwSpel: 'Nieuw spel',
     verwijderSpel: 'Verwijder spel',
     exporteerPbn: 'Exporteer als PBN (.pbn)',
+    pbnBestandenKnop: 'PBN-bestand',
+    tabHandenCriteria: 'Handen & Criteria',
+    tabBiedverloopCommentaar: 'Biedverloop & Commentaar',
+    biedoverzichtTitel: 'Biedverloop',
+    bewerkBiedverloop: 'Bewerken',
+    geverKort: 'Gever',
     bordLabel: 'Bord {nr}',
     pbnPlakPlaceholder:
       'Plak hier een of meer PBN-spellen (inclusief [Deal "..."], [Auction "..."] en { commentaar })...',

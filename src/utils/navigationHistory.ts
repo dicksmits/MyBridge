@@ -338,6 +338,153 @@ export function popVanNavigatieStapel(stapel: readonly NavigatieSnapshot[]): {
   };
 }
 
+/**
+ * Synchroniseert de in-app navigatiestapel na een externe navigatie (`popstate` / `hashchange`).
+ * Als het doelscherm al eerder op de stapel stond, wordt de stapel netjes teruggesneden
+ * zodat er geen A -> B -> A teruglussen ontstaan.
+ */
+export function synchroniseerNavigatieStapelNaExterneNavigatie(
+  stapel: readonly NavigatieSnapshot[],
+  doel: NavigatieSnapshot,
+  maxLengte = 30
+): NavigatieSnapshot[] {
+  if (stapel.length === 0) {
+    return [doel];
+  }
+  for (let i = stapel.length - 1; i >= 0; i -= 1) {
+    if (zijnNavigatieSnapshotsGelijk(stapel[i], doel)) {
+      return stapel.slice(0, i + 1);
+    }
+  }
+  const doelSleutel = bepaalSchermSleutel(doel);
+  for (let i = stapel.length - 1; i >= 0; i -= 1) {
+    if (bepaalSchermSleutel(stapel[i]) === doelSleutel) {
+      return [...stapel.slice(0, i), doel];
+    }
+  }
+  return duwOpNavigatieStapel(stapel, doel, maxLengte);
+}
+
+export interface TabWisselDoel {
+  actieveTab: ActieveTab;
+  speelModus?: SpeelModus;
+  analyseSubTab?: AnalyseSubTab;
+  wisActieveBordContext: boolean;
+}
+
+/**
+ * Bepaalt de consistente schermtransitie voor klikken in de hoofdnavigatie (Header / AppShell).
+ * - `spelen` (incl. MyBridge-logo) keert altijd schoon terug naar het Startscherm (`hub`) en wist actieve bordcontext.
+ * - `toernooien` opent het Toernooi-/Competitieoverzicht en wist actieve bordcontext.
+ * - Overige pijlers (`analyse`, `biedsystemen`, `voorkeuren`, `over`) behouden een lopende tafel zodat Terug naadloos werkt.
+ */
+export function bepaalTabWisselDoel(tab: ActieveTab): TabWisselDoel {
+  if (tab === 'spelen') {
+    return {
+      actieveTab: 'spelen',
+      speelModus: 'hub',
+      wisActieveBordContext: true,
+    };
+  }
+  if (tab === 'speeltafel') {
+    return {
+      actieveTab: 'spelen',
+      speelModus: 'tafel',
+      wisActieveBordContext: false,
+    };
+  }
+  if (tab === 'toernooien') {
+    return {
+      actieveTab: 'spelen',
+      speelModus: 'toernooi',
+      wisActieveBordContext: true,
+    };
+  }
+  if (tab === 'composer') {
+    return {
+      actieveTab: 'analyse',
+      analyseSubTab: 'composer',
+      wisActieveBordContext: false,
+    };
+  }
+  if (tab === 'kaartentafel') {
+    return {
+      actieveTab: 'analyse',
+      analyseSubTab: 'kaartentafel',
+      wisActieveBordContext: false,
+    };
+  }
+  return {
+    actieveTab: tab,
+    wisActieveBordContext: false,
+  };
+}
+
+export type NavigatieSneltoetsActie = 'terug' | 'sluit-overlay' | 'geen';
+
+export interface NavigatieSneltoetsInput {
+  key: string;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  isInFormulierVeld: boolean;
+  heeftOpenOverlay: boolean;
+  opStartschermZonderGeschiedenis: boolean;
+}
+
+/**
+ * Pure beslisser voor veilige desktop-/browser-navigatiesneltoetsen zonder conflict met modals of invoervelden:
+ * - `Escape`: sluit alleen een open overlay/paneel.
+ * - `Alt+ArrowLeft` of `Meta+[` (macOS): navigeert terug, maar nooit wanneer een modal open is,
+ *   de cursor in een invoerveld staat of de gebruiker al op het Startscherm zonder geschiedenis is.
+ */
+export function bepaalNavigatieSneltoetsActie(
+  input: NavigatieSneltoetsInput
+): NavigatieSneltoetsActie {
+  if (
+    input.key === 'Escape' &&
+    !input.altKey &&
+    !input.ctrlKey &&
+    !input.metaKey &&
+    !input.shiftKey
+  ) {
+    return input.heeftOpenOverlay ? 'sluit-overlay' : 'geen';
+  }
+
+  const isAltTerug =
+    input.altKey && !input.ctrlKey && !input.metaKey && !input.shiftKey && input.key === 'ArrowLeft';
+  const isMacCmdTerug =
+    input.metaKey && !input.ctrlKey && !input.altKey && !input.shiftKey && input.key === '[';
+
+  if (!isAltTerug && !isMacCmdTerug) {
+    return 'geen';
+  }
+
+  if (
+    input.isInFormulierVeld ||
+    input.heeftOpenOverlay ||
+    input.opStartschermZonderGeschiedenis
+  ) {
+    return 'geen';
+  }
+
+  return 'terug';
+}
+
+export function isFormulierInvoerElement(target: EventTarget | null): boolean {
+  if (!target || typeof target !== 'object') return false;
+  const el = target as { tagName?: string; isContentEditable?: boolean };
+  const tag = typeof el.tagName === 'string' ? el.tagName.toUpperCase() : '';
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+}
+
+export function heeftOpenModalDialogInDom(doc?: Document | null): boolean {
+  const doelDoc = doc ?? (typeof document !== 'undefined' ? document : null);
+  if (!doelDoc || typeof doelDoc.querySelector !== 'function') return false;
+  return Boolean(doelDoc.querySelector('[role="dialog"][aria-modal="true"]'));
+}
+
 const TERUG_LABELS: Record<
   NavigatieTaal,
   {
@@ -345,12 +492,14 @@ const TERUG_LABELS: Record<
     speeltafel: string;
     clubcompetitie: string;
     clubzitting: string;
+    simulator: string;
     toernooi: string;
     analyse: string;
     geschiedenis: string;
     composer: string;
     biedsystemen: string;
     voorkeuren: string;
+    over: string;
     algemeen: string;
   }
 > = {
@@ -359,12 +508,14 @@ const TERUG_LABELS: Record<
     speeltafel: 'Terug naar Speeltafel',
     clubcompetitie: 'Terug naar Clubcompetitie',
     clubzitting: 'Terug naar Clubzitting',
+    simulator: 'Terug naar Competitie Simulator',
     toernooi: 'Terug naar Toernooi',
     analyse: 'Terug naar Analyse',
     geschiedenis: 'Terug naar Spelgeschiedenis',
     composer: 'Terug naar Handwerkplaats',
     biedsystemen: 'Terug naar Biedsysteem',
     voorkeuren: 'Terug naar Voorkeuren',
+    over: 'Terug naar Over MyBridge',
     algemeen: 'Terug',
   },
   en: {
@@ -372,12 +523,14 @@ const TERUG_LABELS: Record<
     speeltafel: 'Back to Play Table',
     clubcompetitie: 'Back to Club Championship',
     clubzitting: 'Back to Club Session',
+    simulator: 'Back to Competition Simulator',
     toernooi: 'Back to Tournament',
     analyse: 'Back to Analysis',
     geschiedenis: 'Back to Game History',
     composer: 'Back to Hand Workshop',
     biedsystemen: 'Back to Bidding System',
     voorkeuren: 'Back to Preferences',
+    over: 'Back to About MyBridge',
     algemeen: 'Back',
   },
   fr: {
@@ -385,12 +538,14 @@ const TERUG_LABELS: Record<
     speeltafel: 'Retour à la table de jeu',
     clubcompetitie: 'Retour au Championnat de Club',
     clubzitting: 'Retour à la séance club',
+    simulator: 'Retour au simulateur de compétition',
     toernooi: 'Retour au tournoi',
     analyse: 'Retour à l’analyse',
     geschiedenis: 'Retour à l’historique',
     composer: 'Retour à l’atelier',
     biedsystemen: 'Retour au système',
     voorkeuren: 'Retour aux préférences',
+    over: 'Retour à À propos de MyBridge',
     algemeen: 'Retour',
   },
 };
@@ -407,6 +562,7 @@ export function formatTerugLabelVoorSnapshot(
     if (snapshot.speelModus === 'toernooi') {
       if (snapshot.toernooiSubTab === 'clubcompetitie') return txt.clubcompetitie;
       if (snapshot.toernooiSubTab === 'clubavond') return txt.clubzitting;
+      if (snapshot.toernooiSubTab === 'simulator') return txt.simulator;
       return txt.toernooi;
     }
     return txt.startscherm;
@@ -420,7 +576,7 @@ export function formatTerugLabelVoorSnapshot(
 
   if (snapshot.actieveTab === 'biedsystemen') return txt.biedsystemen;
   if (snapshot.actieveTab === 'voorkeuren') return txt.voorkeuren;
-  if (snapshot.actieveTab === 'over') return txt.algemeen;
+  if (snapshot.actieveTab === 'over') return txt.over;
 
   return txt.startscherm;
 }

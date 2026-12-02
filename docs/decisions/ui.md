@@ -1461,6 +1461,30 @@ Status: actief
 Bron: sessie 284
 Besluit: De OW-dummy hoogtereservering op desktop wordt gekoppeld aan `isSideOpponentsContract` (constant over alle 13 slagen) in plaats van `dummyIsGeopend`.
 Reden: voorkomt verspringen wanneer dummy na de uitkomst open wordt gelegd (Zero Layout Shift).
+
+### UI-S285-1
+Status: actief
+Bron: sessie 285
+Besluit: Klikken op `Spelen` of `MyBridge` in `Header`/`AppShell` navigeert via `bepaalTabWisselDoel` altijd schoon naar het Startscherm (`hub`) en wist actieve toernooi-/clubbordcontexten.
+Reden: voorkomt vastlopende tafel-/toernooistates; hervatten van vrij spel blijft direct bereikbaar vanaf het Startscherm.
+
+### UI-S285-2
+Status: actief
+Bron: sessie 285
+Besluit: Electron-terugnavigatie (`Navigatie → Terug` en `browser-backward`) verstuurt een in-app `CustomEvent('mybridge:navigate-back')`.
+Reden: identieke modal-/formulierbeveiliging, stapelregels en Startscherm-fallback als in de browser met volledig behoud van `sandbox: true`.
+
+### UI-S286-1
+Status: actief
+Bron: sessie 286
+Besluit: De twee linker bewerktabs (`Handen & Criteria` en `Biedverloop & Commentaar`) en het `<details>` PBN-bestandsmenu blijven in de DOM met CSS `hidden` op het inactieve tabpaneel.
+Reden: directe tabwissel zonder remount-vertraging, nul verticaal scrollen op `1920x1080` én 100% achterwaartse compatibiliteit met bestaande SSR-tests zonder enige test te verzwakken (B6).
+
+### UI-S286-2
+Status: actief
+Bron: sessie 286
+Besluit: In de Handwerkplaats is `HandView` (SVG-kaarten) uitsluitend voor de Vierhanden Preview vervangen door het compacte symbooldiagram (`CompactDiagramHand`), terwijl `HandView` op Speeltafel en Analysetafel ongewijzigd blijft.
+Reden: alle vier handen plus biedoverzicht en actieknoppen passen zo gelijktijdig in één `1920x1080`-oogopslag.
 <!-- END GENERATED DECISIONS -->
 
 

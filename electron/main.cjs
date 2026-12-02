@@ -98,6 +98,19 @@ function parseZoomShortcut(input) {
   return null;
 }
 
+function isBackAppCommand(command) {
+  return command === 'browser-backward';
+}
+
+function triggerInAppBackNavigation(win) {
+  if (!win || win.isDestroyed() || !win.webContents) {
+    return;
+  }
+  void win.webContents
+    .executeJavaScript("window.dispatchEvent(new CustomEvent('mybridge:navigate-back'))", true)
+    .catch(() => {});
+}
+
 /**
  * Resolves root-relative public asset URLs (e.g. file:///cards/... or file:///C:/cards/...)
  * to the bundled files inside dist/ when running from file:// in Electron.
@@ -273,6 +286,16 @@ function buildAppMenu(win, zoomActions) {
         { role: 'togglefullscreen', label: 'Volledig scherm' },
       ],
     },
+    {
+      label: 'Navigatie',
+      submenu: [
+        {
+          label: 'Terug',
+          accelerator: isMac ? 'Cmd+[' : 'Alt+Left',
+          click: () => triggerInAppBackNavigation(win),
+        },
+      ],
+    },
   ];
 
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -435,6 +458,12 @@ function createMainWindow() {
     }
   });
 
+  win.on('app-command', (_event, command) => {
+    if (isBackAppCommand(command)) {
+      triggerInAppBackNavigation(win);
+    }
+  });
+
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
   win.webContents.on('will-navigate', (event, targetUrl) => {
@@ -483,4 +512,5 @@ module.exports = {
   clampZoomFactor,
   stepZoomFactor,
   parseZoomShortcut,
+  isBackAppCommand,
 };
