@@ -80,6 +80,33 @@ export interface ResponsiveSpeeltafelLayout {
   };
 }
 
+export interface DesktopSpeeltafelOpties {
+  hasOpenOwDummy?: boolean;
+  renderedInsideGameTable?: boolean;
+}
+
+export interface DesktopSpeeltafelMaten {
+  isCompactDesktop: boolean;
+  cardWidthPx: number;
+  cardHeightPx: number;
+  biddingCardWidthPx: number;
+  biddingCardHeightPx: number;
+  biddingCompactCardWidthPx: number;
+  biddingCompactCardHeightPx: number;
+  suitGapPx: number;
+  intraSuitOverlapPx: number;
+  windroosGapX: number;
+  windroosGapY: number;
+  windroosBreedtePx: number;
+  windroosHoogtePx: number;
+  handContainerExtraHoogtePx: number;
+  beschikbareHandBreedtePx: number;
+  owDummyMaxRijBreedtePx: number;
+  zijdeKaartDims: { widthPx: number; heightPx: number };
+  lakenMinHoogtePx: number;
+  geschatteTotaleHoogtePx: number;
+}
+
 export interface ViewportGeometrieValidatie {
   geenVerticaleScroll: boolean;
   binnenViewport: boolean;
@@ -288,6 +315,151 @@ export function berekenDummyRijOverlap(
   const voorkeursStap = Math.min(kaartBreedtePx + 3, maxStapBreedte);
   const stapBreedte = clampGetal(voorkeursStap, Math.min(12, maxStapBreedte), kaartBreedtePx + 3);
   return stapBreedte - kaartBreedtePx;
+}
+
+/**
+ * Berekent schaalbare, proportionele desktop-afmetingen voor de Speeltafel zonder transform:scale()-clipping.
+ * Op ruime desktop-viewports (bijv. 1440x900 of 1920x1040 zonder OW-dummy) blijven de kaarten
+ * op het vertrouwde ruime formaat (90x128px spelen, 80x114px bieden). Bij lagere werkhoogte
+ * (bijv. 1920x1080 bij 125%/150% schaling, geresized venster of OW-dummy met 4 gestapelde kleurrijen)
+ * schalen kaarten, windroos, paddings en overlaps deterministisch mee zodat de volledige tafel
+ * binnen de viewport en het groene laken blijft (Zero Layout Shift).
+ */
+export function berekenDesktopSpeeltafelMaten(
+  viewportBreedtePx: number,
+  viewportHoogtePx: number,
+  options?: DesktopSpeeltafelOpties
+): DesktopSpeeltafelMaten {
+  const breedte = Math.max(640, Math.round(viewportBreedtePx));
+  const hoogte = Math.max(480, Math.round(viewportHoogtePx));
+  const hasOpenOwDummy = Boolean(options?.hasOpenOwDummy);
+  const renderedInsideGameTable = options?.renderedInsideGameTable ?? true;
+
+  // Binnen <main xl:max-w-7xl (1280px) xl:px-6 (48px)>, laken p-4/5 border-4 (~48px), binnen-container max-w-5xl (1024px)
+  const lakenBinnenBreedtePx = Math.max(
+    320,
+    Math.min(1024, Math.min(1280, breedte) - 96)
+  );
+  const beschikbareHandBreedtePx = Math.max(300, lakenBinnenBreedtePx - 16);
+
+  // Vaste chrome boven het laken (Header ~56px + main padding ~24px + compacte werkbalk 42px + gap 10px)
+  const normaalBuitenLakenPx = renderedInsideGameTable ? 132 : 96;
+  const normaalLakenVastPx = hasOpenOwDummy ? 264 : 232;
+  const aantalKaartRijen = hasOpenOwDummy ? 6 : 4;
+  const ruimeTotaleHoogteMetVolleKaarten =
+    normaalBuitenLakenPx + normaalLakenVastPx + aantalKaartRijen * 128;
+
+  const isCompactDesktop =
+    hoogte < ruimeTotaleHoogteMetVolleKaarten || breedte < 1280;
+
+  const buitenLakenHoogtePx = renderedInsideGameTable
+    ? isCompactDesktop
+      ? 124
+      : 132
+    : isCompactDesktop
+      ? 84
+      : 96;
+  const lakenVastHoogtePx = isCompactDesktop
+    ? hasOpenOwDummy
+      ? 206
+      : 212
+    : normaalLakenVastPx;
+
+  const minKaartHoogte = hasOpenOwDummy ? 64 : 78;
+  const minKaartBreedte = hasOpenOwDummy ? 46 : 54;
+  const beschikbareKaartHoogteTotaal = Math.max(
+    aantalKaartRijen * minKaartHoogte,
+    hoogte - buitenLakenHoogtePx - lakenVastHoogtePx
+  );
+  const maxKaartHoogteOpHoogte = clampGetal(
+    Math.floor(beschikbareKaartHoogteTotaal / aantalKaartRijen),
+    minKaartHoogte,
+    128
+  );
+
+  const suitGapPx = isCompactDesktop && breedte < 1360 ? 10 : 12;
+  const voorkeursKaartBreedte =
+    maxKaartHoogteOpHoogte >= 128
+      ? 90
+      : clampGetal(Math.round(maxKaartHoogteOpHoogte / 1.4222), minKaartBreedte, 90);
+
+  const waaier13 = berekenGegroepeerdeHandWaaier(
+    beschikbareHandBreedtePx,
+    13,
+    4,
+    voorkeursKaartBreedte,
+    suitGapPx
+  );
+
+  const cardWidthPx = clampGetal(waaier13.cardWidthPx, minKaartBreedte, 90);
+  const cardHeightPx =
+    cardWidthPx === 90 && maxKaartHoogteOpHoogte >= 128
+      ? 128
+      : clampGetal(
+          Math.min(maxKaartHoogteOpHoogte, Math.round(cardWidthPx * 1.4222)),
+          minKaartHoogte,
+          128
+        );
+
+  const basisOverlap = cardWidthPx >= 86 ? -24 : -Math.max(14, Math.round(cardWidthPx * 0.27));
+  const intraSuitOverlapPx = Math.min(basisOverlap, waaier13.overlapMarginLeftPx);
+
+  const windroosGapX = isCompactDesktop ? 12 : 16;
+  const windroosGapY = isCompactDesktop ? 8 : 12;
+  const windroosBreedtePx = cardWidthPx * 3 + windroosGapX;
+  const windroosHoogtePx = cardHeightPx * 2 + windroosGapY;
+
+  const owDummyMaxRijBreedtePx = clampGetal(
+    Math.floor((lakenBinnenBreedtePx - windroosBreedtePx - 32) / 2),
+    180,
+    340
+  );
+
+  const zijdeKaartDims = {
+    widthPx: clampGetal(Math.round(cardWidthPx * 0.49), 34, 44),
+    heightPx: clampGetal(Math.round(cardHeightPx * 0.49), 48, 62),
+  };
+
+  const handContainerExtraHoogtePx = isCompactDesktop ? 8 : 12;
+  const lakenMinHoogtePx = isCompactDesktop
+    ? clampGetal(hoogte - buitenLakenHoogtePx - 12, 360, 520)
+    : 540;
+
+  // Biedfase desktop kaartmaat: 80x114 (vergroot) / 68x97 op >= 840px hoogte, proportioneel kleiner daaronder
+  const biedSchaal = hoogte >= 840 ? 1 : clampGetal((hoogte - 120) / 720, 0.72, 0.96);
+  const biddingCardWidthPx =
+    biedSchaal === 1 ? 80 : clampGetal(Math.round(80 * biedSchaal), 58, 78);
+  const biddingCardHeightPx =
+    biedSchaal === 1 ? 114 : clampGetal(Math.round(biddingCardWidthPx * 1.425), 82, 111);
+  const biddingCompactCardWidthPx =
+    biedSchaal === 1 ? 68 : clampGetal(Math.round(68 * biedSchaal), 50, 66);
+  const biddingCompactCardHeightPx =
+    biedSchaal === 1 ? 97 : clampGetal(Math.round(biddingCompactCardWidthPx * 1.426), 72, 94);
+
+  const geschatteTotaleHoogtePx =
+    buitenLakenHoogtePx + lakenVastHoogtePx + aantalKaartRijen * cardHeightPx;
+
+  return {
+    isCompactDesktop,
+    cardWidthPx,
+    cardHeightPx,
+    biddingCardWidthPx,
+    biddingCardHeightPx,
+    biddingCompactCardWidthPx,
+    biddingCompactCardHeightPx,
+    suitGapPx,
+    intraSuitOverlapPx,
+    windroosGapX,
+    windroosGapY,
+    windroosBreedtePx,
+    windroosHoogtePx,
+    handContainerExtraHoogtePx,
+    beschikbareHandBreedtePx,
+    owDummyMaxRijBreedtePx,
+    zijdeKaartDims,
+    lakenMinHoogtePx,
+    geschatteTotaleHoogtePx,
+  };
 }
 
 /**
@@ -573,9 +745,12 @@ export function useResponsiveSpeeltafelLayout(
     };
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleResize);
+    const visualVp = window.visualViewport;
+    visualVp?.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleResize);
+      visualVp?.removeEventListener('resize', handleResize);
     };
   }, [viewportOverride?.width, viewportOverride?.height]);
 

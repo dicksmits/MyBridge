@@ -1449,6 +1449,18 @@ Status: actief
 Bron: sessie 283
 Besluit: De Electron desktop-app gebruikt `workAreaSize`-begrensde vensterafmetingen (`1440×920`, `minWidth: 1024`, `minHeight: 680`) en automatische `zoomFactor` (`0.8` bij `<= 900 px`, `0.88` bij `<= 1050 px`, `1.0` daarboven) met handmatige override via `Ctrl+` / `Ctrl-` en reset naar de schermschaal via `Ctrl+0`.
 Reden: op `1920×1080` Linux-schermen (~`1000–1040 px` werkhoogte) blijft zo de volledige speeltafel inclusief onderste hand en actiebalk direct zichtbaar zonder dat de window manager de onderkant afsnijdt.
+
+### UI-S284-1
+Status: actief
+Bron: sessie 284
+Besluit: Desktop speeltafel-schaling wordt deterministisch berekend via `berekenDesktopSpeeltafelMaten` op basis van echte viewport-breedte en -hoogte (met behoud van `90×128 px` op ruime schermen zoals `1440×900` / `1920×1040` zonder OW-dummy) in plaats van `transform: scale()`.
+Reden: zo sluiten container-bounds, klikgebieden, kaartoverlaps en groen laken exact op elkaar aan zonder clipping of layout-shift.
+
+### UI-S284-2
+Status: actief
+Bron: sessie 284
+Besluit: De OW-dummy hoogtereservering op desktop wordt gekoppeld aan `isSideOpponentsContract` (constant over alle 13 slagen) in plaats van `dummyIsGeopend`.
+Reden: voorkomt verspringen wanneer dummy na de uitkomst open wordt gelegd (Zero Layout Shift).
 <!-- END GENERATED DECISIONS -->
 
 

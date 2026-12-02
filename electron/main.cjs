@@ -347,13 +347,28 @@ function createMainWindow() {
     }
   };
 
-  const applyZoomFactor = (nextFactor, { isManual }) => {
+  const applyZoomFactor = (nextFactor, { isManual, force = false }) => {
     if (!win || win.isDestroyed()) {
       return;
     }
     const clamped = clampZoomFactor(nextFactor);
     hasManualZoomOverride = Boolean(isManual);
-    win.webContents.setZoomFactor(clamped);
+    const current = win.webContents.getZoomFactor();
+    if (force || Math.abs(current - clamped) > 0.001) {
+      win.webContents.setZoomFactor(clamped);
+    }
+  };
+
+  const syncRecommendedZoom = ({ force = false } = {}) => {
+    if (!win || win.isDestroyed()) {
+      return;
+    }
+    const nextRecommended = getRecommendedZoomForWindow();
+    const changed = nextRecommended !== currentRecommendedZoom;
+    currentRecommendedZoom = nextRecommended;
+    if (!hasManualZoomOverride && (force || changed)) {
+      applyZoomFactor(currentRecommendedZoom, { isManual: false, force });
+    }
   };
 
   const zoomActions = {
@@ -369,24 +384,39 @@ function createMainWindow() {
     },
     resetZoom: () => {
       currentRecommendedZoom = getRecommendedZoomForWindow();
-      applyZoomFactor(currentRecommendedZoom, { isManual: false });
+      applyZoomFactor(currentRecommendedZoom, { isManual: false, force: true });
     },
   };
 
   win.webContents.on('did-finish-load', () => {
-    currentRecommendedZoom = getRecommendedZoomForWindow();
-    if (!hasManualZoomOverride) {
-      applyZoomFactor(currentRecommendedZoom, { isManual: false });
-    }
+    syncRecommendedZoom({ force: true });
   });
 
   win.on('moved', () => {
-    const nextRecommended = getRecommendedZoomForWindow();
-    if (nextRecommended !== currentRecommendedZoom) {
-      currentRecommendedZoom = nextRecommended;
-      if (!hasManualZoomOverride) {
-        applyZoomFactor(currentRecommendedZoom, { isManual: false });
-      }
+    syncRecommendedZoom();
+  });
+
+  win.on('resized', () => {
+    syncRecommendedZoom();
+  });
+
+  win.on('maximize', () => {
+    syncRecommendedZoom();
+  });
+
+  win.on('unmaximize', () => {
+    syncRecommendedZoom();
+  });
+
+  const handleDisplayMetricsChanged = () => {
+    syncRecommendedZoom();
+  };
+  if (typeof screen.on === 'function') {
+    screen.on('display-metrics-changed', handleDisplayMetricsChanged);
+  }
+  win.on('closed', () => {
+    if (typeof screen.removeListener === 'function') {
+      screen.removeListener('display-metrics-changed', handleDisplayMetricsChanged);
     }
   });
 

@@ -114,6 +114,7 @@ import {
   formatSpelerPaarTekst,
 } from '../../engine/tournament/multiplexClubRotation';
 import {
+  berekenDesktopSpeeltafelMaten,
   useResponsiveSpeeltafelLayout,
   berekenGegroepeerdeHandWaaier,
   berekenIdealeKaartBreedte,
@@ -3252,10 +3253,38 @@ export function GameTable({
                   const gesorteerdeBiedHand = sorteerHand(handen[mensPositie] ?? [], preferences);
                   const kleurGroepen = groepeerKaartenPerKleur(gesorteerdeBiedHand);
                   const isZuidAanZet = !isWachtenOpStartSpelen && actieveSpeler === mensPositie;
+                  const desktopBiedMaten = berekenDesktopSpeeltafelMaten(
+                    responsiveLayout.width,
+                    responsiveLayout.height
+                  );
+                  const biedKaartDims = isVergroteBiedHand
+                    ? {
+                        widthPx: desktopBiedMaten.biddingCardWidthPx,
+                        heightPx: desktopBiedMaten.biddingCardHeightPx,
+                      }
+                    : {
+                        widthPx: desktopBiedMaten.biddingCompactCardWidthPx,
+                        heightPx: desktopBiedMaten.biddingCompactCardHeightPx,
+                      };
+                  const biedSuitGapPx = isVergroteBiedHand
+                    ? desktopBiedMaten.isCompactDesktop
+                      ? 12
+                      : 16
+                    : 10;
+                  const biedWaaier = berekenGegroepeerdeHandWaaier(
+                    desktopBiedMaten.beschikbareHandBreedtePx,
+                    Math.max(1, gesorteerdeBiedHand.length),
+                    Math.max(1, kleurGroepen.length),
+                    biedKaartDims.widthPx,
+                    biedSuitGapPx
+                  );
+                  const biedOverlapPx = Math.min(-4, biedWaaier.overlapMarginLeftPx);
                   return (
                     <div
                       data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
-                      className={`p-4 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl space-y-2.5 transition-all duration-200 ring-1 ${
+                      className={`${
+                        desktopBiedMaten.isCompactDesktop ? 'p-3 space-y-1.5' : 'p-4 space-y-2.5'
+                      } bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
                         isZuidAanZet ? 'ring-amber-400/50' : 'ring-transparent'
                       }`}
                     >
@@ -3280,8 +3309,15 @@ export function GameTable({
                         </div>
                       </div>
                       <div
-                        className={`flex items-center justify-center flex-wrap transition-all duration-200 min-h-[124px] ${
-                          isVergroteBiedHand ? 'gap-3.5 sm:gap-4 p-3' : 'gap-2.5 p-2.5'
+                        style={{
+                          minHeight: `${biedKaartDims.heightPx + (desktopBiedMaten.isCompactDesktop ? 10 : 14)}px`,
+                        }}
+                        className={`flex items-center justify-center flex-nowrap transition-all duration-200 ${
+                          isVergroteBiedHand
+                            ? desktopBiedMaten.isCompactDesktop
+                              ? 'gap-3 p-1.5'
+                              : 'gap-3.5 sm:gap-4 p-3'
+                            : 'gap-2.5 p-2'
                         }`}
                       >
                         {kleurGroepen.map((groep) => (
@@ -3293,17 +3329,13 @@ export function GameTable({
                             {groep.kaarten.map((k, idx) => (
                               <div
                                 key={`${k.kleur}-${k.rang}`}
-                                style={idx > 0 ? { marginLeft: '-4px' } : undefined}
+                                style={idx > 0 ? { marginLeft: `${biedOverlapPx}px` } : undefined}
                                 className="inline-flex"
                               >
                                 <CardComponent
                                   kaart={k}
                                   size={isVergroteBiedHand ? 'lg' : 'md'}
-                                  customDimensions={
-                                    isVergroteBiedHand
-                                      ? { widthPx: 80, heightPx: 114 }
-                                      : { widthPx: 68, heightPx: 97 }
-                                  }
+                                  customDimensions={biedKaartDims}
                                 />
                               </div>
                             ))}

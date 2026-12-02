@@ -301,5 +301,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 281 | Rustigere competitiekop & desktop-vriendelijke terugnavigatie (Alpha 0.281) | ui | 6 | – |
 | 282 | Gele Overzicht-knop op gedeeld resultaatscherm & modus-afhankelijke terugkeer (Alpha 0.282) | ui | 4 | – |
 | 283 | Electron vensterhoogte, workAreaSize-begrenzing & automatische scherm-scaling (Alpha 0.283) | ui | 4 | – |
+| 284 | Herstel speeltafel-scaling op 1920x1080, tweede monitor & vensterresize (Alpha 0.284) | ui | 9 | – |
 <!-- END GENERATED SESSIONS -->
 
