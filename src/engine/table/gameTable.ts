@@ -213,6 +213,8 @@ export class GameTable {
   private isSpelfaseGestopt = false;
   private claimPauzePromise: Promise<void> | null = null;
   private claimPauzeResolver?: () => void;
+  private claimPauzePartij: 'NS' | 'EW' | null = null;
+  private geweigerdeClaimPartij: 'NS' | 'EW' | null = null;
   private events?: GameTableEvents;
   private systeemIdNZ?: string;
   private systeemIdOW?: string;
@@ -409,6 +411,8 @@ export class GameTable {
     this.isSpelfaseGestopt = false;
     this.claimPauzePromise = null;
     this.claimPauzeResolver = undefined;
+    this.claimPauzePartij = null;
+    this.geweigerdeClaimPartij = null;
 
     const troefKleur = TROEF_MAP[this.contract.suit];
 
@@ -525,6 +529,23 @@ export class GameTable {
           ? bepaalStandaardUitkomsten(actieveSysteemVoorSpeler)
           : undefined;
 
+        const actieveSpelerPartij: 'NS' | 'EW' =
+          actieveSpeler === 'north' || actieveSpeler === 'south' ? 'NS' : 'EW';
+        const geweigerdeClaimUitspel =
+          this.geweigerdeClaimPartij !== null &&
+          this.geweigerdeClaimPartij === actieveSpelerPartij &&
+          spelerHand.length <= 6
+            ? {
+                claimendePartij: this.geweigerdeClaimPartij,
+                resterendeHanden: {
+                  north: [...handen.north],
+                  east: [...handen.east],
+                  south: [...handen.south],
+                  west: [...handen.west],
+                },
+              }
+            : undefined;
+
         const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
           huidigeSlag.map((s) => s.kaart),
           legaleKaarten,
@@ -540,6 +561,7 @@ export class GameTable {
             biedverloop: omgezetteBiedingen,
             contract: contractLabel,
             trickNumber: slagNummer,
+            ...(geweigerdeClaimUitspel ? { geweigerdeClaimUitspel } : {}),
             ...(actieveLeads
               ? {
                   uitkomenEnSignaleren: actieveLeads,
@@ -689,7 +711,12 @@ export class GameTable {
    * // Law 68D (Suspension of Play): Pauzeert de spelfase vóór de start van een slag
    * zodat een actief claimvoorstel aan de speeltafel kan worden beoordeeld.
    */
-  pauzeerVoorClaim(): void {
+  pauzeerVoorClaim(claimendePartij?: 'NS' | 'EW'): void {
+    this.claimPauzePartij =
+      claimendePartij ??
+      (this.huidigeAanBeurt === 'north' || this.huidigeAanBeurt === 'south'
+        ? 'NS'
+        : 'EW');
     if (!this.claimPauzePromise) {
       this.claimPauzePromise = new Promise<void>((resolve) => {
         this.claimPauzeResolver = resolve;
@@ -698,9 +725,18 @@ export class GameTable {
   }
 
   /**
-   * // Law 68D / Law 70: Hervat het uitspelen van de resterende slagen nadat een claim is geweigerd.
+   * // Law 68D / Law 70 (Contested Claim or Concession): Hervat het uitspelen van de resterende slagen nadat een claim is geweigerd.
    */
-  hervatNaClaimWeigering(): void {
+  hervatNaClaimWeigering(claimendePartij?: 'NS' | 'EW'): void {
+    if (!this.isSpelfaseGestopt) {
+      this.geweigerdeClaimPartij =
+        claimendePartij ??
+        this.claimPauzePartij ??
+        (this.huidigeAanBeurt === 'north' || this.huidigeAanBeurt === 'south'
+          ? 'NS'
+          : 'EW');
+    }
+    this.claimPauzePartij = null;
     if (this.claimPauzeResolver) {
       const resolver = this.claimPauzeResolver;
       this.claimPauzeResolver = undefined;

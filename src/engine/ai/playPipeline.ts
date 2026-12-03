@@ -42,11 +42,14 @@ import {
   leidProfielenAfUitBiedverloop,
 } from './handCounting';
 import {
+  bouwHuidigeSlagVoorDds,
   evalueerKandidatenMetDds,
   evalueerMetPimc,
   groepeerEquivalenteKaarten,
   type DdsStrategieOpties,
 } from './ddsStrategy';
+import { evalueerKaartenMetExacteDds } from '../exactPartialDds';
+import type { Denominatie } from '../../types/double-dummy';
 
 export type AnalytischeKiezer = (
   context: SpeelContext
@@ -83,6 +86,14 @@ export interface SpeelContext {
   tegenspel?: SysteemUitkomstenConfig;
   contract?: string;
   trickNumber?: number;
+  /**
+   * Actief wanneer een claim van de eigen partij is geweigerd en de resterende eindspelslagen
+   * (<= 6) doelgericht en foutloos moeten worden uitgespeeld (Law 70).
+   */
+  geweigerdeClaimUitspel?: {
+    claimendePartij: 'NS' | 'EW';
+    resterendeHanden: Deal;
+  };
 }
 
 export interface PlayEvaluationResult {
@@ -3660,6 +3671,183 @@ async function verrijkTraceMetDds(
 }
 
 /**
+ * // Law 70 (Contested Claim or Concession): Na weigering van een claim speelt de claimende
+ * partij de resterende eindspelslagen (<= 6) exact en doelgericht uit via de partiële DDS-solver.
+ * Wanneer de leider-partij claimt, wordt tevens een anti-glazen-bol swapcheck over de twee
+ * onzichtbare verdedigershanden uitgevoerd zodat de gekozen kaart onder beide verdelingen
+ * maximaal gegarandeerde slagen veiligstelt.
+ */
+function kiesExacteKaartNaGeweigerdeClaim(
+  context: SpeelContext
+): InternalPlayDecision | null {
+  const claimCtx = context.geweigerdeClaimUitspel;
+  const positie = context.positie;
+  if (!claimCtx || !positie || context.legaleKaarten.length <= 1) {
+    return null;
+  }
+
+  const spelerPartij: 'NS' | 'EW' =
+    positie === 'north' || positie === 'south' ? 'NS' : 'EW';
+  if (spelerPartij !== claimCtx.claimendePartij) {
+    return null;
+  }
+
+  const spelerHand = claimCtx.resterendeHanden[positie] ?? [];
+  const remTricks = spelerHand.length;
+  if (remTricks === 0 || remTricks > 6) {
+    return null;
+  }
+
+  const troefDenom: Denominatie = context.troef ?? 'sans_atout';
+  const huidigeSlag =
+    context.huidigeSlagSpelers && context.huidigeSlagSpelers.length > 0
+      ? [...context.huidigeSlagSpelers]
+      : bouwHuidigeSlagVoorDds(context);
+
+  const basisEvaluaties = evalueerKaartenMetExacteDds({
+    deal: claimCtx.resterendeHanden,
+    troef: troefDenom,
+    aanZet: positie,
+    huidigeSlag,
+    maxNodes: 20_000,
+  });
+  if (!basisEvaluaties || basisEvaluaties.length === 0) {
+    return null;
+  }
+
+  // Anti-glazen-bol swapcheck voor de twee onzichtbare verdedigershanden wanneer leider/dummy claimt
+  const leiderPartij: 'NS' | 'EW' | null = context.leiderPositie
+    ? context.leiderPositie === 'north' || context.leiderPositie === 'south'
+      ? 'NS'
+      : 'EW'
+    : null;
+  let swapEvaluaties: typeof basisEvaluaties | null = null;
+  if (leiderPartij === claimCtx.claimendePartij) {
+    const opp1: Speler = claimCtx.claimendePartij === 'NS' ? 'east' : 'north';
+    const opp2: Speler = claimCtx.claimendePartij === 'NS' ? 'west' : 'south';
+    const handOpp1 = claimCtx.resterendeHanden[opp1];
+    const handOpp2 = claimCtx.resterendeHanden[opp2];
+    if (handOpp1.length === handOpp2.length) {
+      const geswapteDeal: Deal = {
+        ...claimCtx.resterendeHanden,
+        [opp1]: [...handOpp2],
+        [opp2]: [...handOpp1],
+      };
+      swapEvaluaties = evalueerKaartenMetExacteDds({
+        deal: geswapteDeal,
+        troef: troefDenom,
+        aanZet: positie,
+        huidigeSlag,
+        maxNodes: 20_000,
+      });
+    }
+  }
+
+  const eigenSlagenVan = (nsSlagen: number): number =>
+    spelerPartij === 'NS' ? nsSlagen : remTricks - nsSlagen;
+
+  const swapSlagenMap = new Map<string, number>();
+  if (swapEvaluaties) {
+    for (const ev of swapEvaluaties) {
+      if (ev.isLegaal) {
+        swapSlagenMap.set(
+          `${ev.kaart.kleur}:${ev.kaart.rang}`,
+          eigenSlagenVan(ev.nsSlagen)
+        );
+      }
+    }
+  }
+
+  const oppSeats: readonly Speler[] =
+    spelerPartij === 'NS' ? ['east', 'west'] : ['north', 'south'];
+  const vijandHeeftTroef =
+    context.troef !== undefined &&
+    oppSeats.some((sp) =>
+      claimCtx.resterendeHanden[sp].some((k) => k.kleur === context.troef)
+    );
+  const isUitkomst = huidigeSlag.length === 0;
+
+  interface ClaimKandidaat {
+    kaart: Kaart;
+    gegarandeerdeSlagen: number;
+    eigenSlagen: number;
+  }
+
+  const kandidaten: ClaimKandidaat[] = [];
+  for (const ev of basisEvaluaties) {
+    if (!ev.isLegaal) continue;
+    const legaleMatch = context.legaleKaarten.find((lk) =>
+      zijnKaartenGelijk(lk, ev.kaart)
+    );
+    if (!legaleMatch) continue;
+    const eigenSlagen = eigenSlagenVan(ev.nsSlagen);
+    const swapSlagen = swapSlagenMap.get(
+      `${ev.kaart.kleur}:${ev.kaart.rang}`
+    );
+    const gegarandeerdeSlagen =
+      swapSlagen !== undefined
+        ? Math.min(eigenSlagen, swapSlagen)
+        : eigenSlagen;
+    kandidaten.push({
+      kaart: legaleMatch,
+      gegarandeerdeSlagen,
+      eigenSlagen,
+    });
+  }
+
+  if (kandidaten.length === 0) {
+    return null;
+  }
+
+  kandidaten.sort((a, b) => {
+    if (b.gegarandeerdeSlagen !== a.gegarandeerdeSlagen) {
+      return b.gegarandeerdeSlagen - a.gegarandeerdeSlagen;
+    }
+    if (b.eigenSlagen !== a.eigenSlagen) {
+      return b.eigenSlagen - a.eigenSlagen;
+    }
+    if (isUitkomst) {
+      if (vijandHeeftTroef && context.troef) {
+        const aTroef = a.kaart.kleur === context.troef ? 1 : 0;
+        const bTroef = b.kaart.kleur === context.troef ? 1 : 0;
+        if (bTroef !== aTroef) {
+          return bTroef - aTroef;
+        }
+      }
+      return rangWaarde(b.kaart.rang) - rangWaarde(a.kaart.rang);
+    }
+    return rangWaarde(a.kaart.rang) - rangWaarde(b.kaart.rang);
+  });
+
+  const beste = kandidaten[0];
+  const cardStr = formatCardToTraceString(beste.kaart);
+  const candidateTraces: CandidatePlayTrace[] = kandidaten.map((cand) => ({
+    card: formatCardToTraceString(cand.kaart),
+    score:
+      cand.kaart === beste.kaart
+        ? 100
+        : Math.max(
+            10,
+            100 - (beste.gegarandeerdeSlagen - cand.gegarandeerdeSlagen) * 20 - 5
+          ),
+    ruleId: 'CLAIM_REJECTED_EXACT_PLAYOUT',
+    reason: `Zorgvuldig uitspelen na geweigerde claim: ${cand.gegarandeerdeSlagen} gegarandeerde resterende slagen.`,
+    expectedTricks: cand.eigenSlagen,
+  }));
+
+  return {
+    kaart: beste.kaart,
+    decisionSource: 'DDS_SIMULATION',
+    matchedRuleId: 'CLAIM_REJECTED_EXACT_PLAYOUT',
+    signalMeaning: 'NONE',
+    candidates: candidateTraces,
+    trainerExplanation: `Na de geweigerde claim speelt de robot het eindspel nauwkeurig uit met ${cardStr} (${beste.gegarandeerdeSlagen} resterende slagen veiliggesteld).`,
+    developerSummary: `Rejected-claim exact endgame playout chose ${cardStr} (${beste.gegarandeerdeSlagen}/${remTricks} guaranteed tricks, CLAIM_REJECTED_EXACT_PLAYOUT).`,
+    simulationSummary: `Geweigerde-claim eindspelanalyse: ${cardStr} (${beste.gegarandeerdeSlagen}/${remTricks} slagen)`,
+  };
+}
+
+/**
  * Evalueert de kaartkeuze volgens de 3-laags pipeline én genereert inline
  * de bijbehorende CardPlayTrace (Single Source of Truth).
  *
@@ -3701,6 +3889,28 @@ export async function evalueerSpeelKaartMetTrace(
       developerSummary: 'Layer 1 forced single legal card (SYS_FORCED_SINGLE_CARD).',
     };
     return { kaart: enigeKaart, trace };
+  }
+
+  // Eindspel-uitspelen na geweigerde claim (Law 70): doelgericht en foutloos uitspelen
+  const geweigerdeClaimBeslissing = kiesExacteKaartNaGeweigerdeClaim(context);
+  if (geweigerdeClaimBeslissing) {
+    const cardStr = formatCardToTraceString(geweigerdeClaimBeslissing.kaart);
+    const basisTrace: CardPlayTrace = {
+      id: traceId,
+      chosenCard: cardStr,
+      decisionSource: geweigerdeClaimBeslissing.decisionSource,
+      matchedRuleId: geweigerdeClaimBeslissing.matchedRuleId,
+      signalMeaning: geweigerdeClaimBeslissing.signalMeaning,
+      context: snapshot,
+      candidates: geweigerdeClaimBeslissing.candidates,
+      trainerExplanation: geweigerdeClaimBeslissing.trainerExplanation,
+      developerSummary: geweigerdeClaimBeslissing.developerSummary,
+      ...(geweigerdeClaimBeslissing.simulationSummary
+        ? { simulationSummary: geweigerdeClaimBeslissing.simulationSummary }
+        : {}),
+    };
+    const verrijkteTrace = await verrijkTraceMetDds(basisTrace, context);
+    return { kaart: geweigerdeClaimBeslissing.kaart, trace: verrijkteTrace };
   }
 
   // LAAG 3: Analytische Hook (WASM Double Dummy Solver / Monte Carlo)
@@ -3803,11 +4013,14 @@ export function evalueerSpeelKaartSync(context: SpeelContext): PlayEvaluationRes
     return { kaart: enigeKaart, trace };
   }
 
-  const beslissing = evalueerLaag2Beslissing(
-    context,
-    snapshot.role,
-    snapshot.activeSignalSystem
-  );
+  const geweigerdeClaimBeslissing = kiesExacteKaartNaGeweigerdeClaim(context);
+  const beslissing =
+    geweigerdeClaimBeslissing ??
+    evalueerLaag2Beslissing(
+      context,
+      snapshot.role,
+      snapshot.activeSignalSystem
+    );
   const cardStr = formatCardToTraceString(beslissing.kaart);
 
   const trace: CardPlayTrace = {

@@ -367,6 +367,7 @@ export class RobotSpeler implements SpelerInterface {
       trickNumber:
         context?.trickNumber ??
         (context?.gespeeldeSlagen ? context.gespeeldeSlagen.length + 1 : 1),
+      geweigerdeClaimUitspel: context?.geweigerdeClaimUitspel,
     });
 
     this.laatsteSpeelTrace = trace;

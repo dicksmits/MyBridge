@@ -1086,7 +1086,11 @@ export function GameTable({
             resterendeHanden: huidigeHanden,
           });
           if (voorstel) {
-            tafel.pauzeerVoorClaim();
+            const claimendePartij: 'NS' | 'EW' =
+              voorstel.claimendeSpeler === 'north' || voorstel.claimendeSpeler === 'south'
+                ? 'NS'
+                : 'EW';
+            tafel.pauzeerVoorClaim(claimendePartij);
           }
         },
       },
@@ -2029,9 +2033,15 @@ export function GameTable({
   };
 
   const handleWeigerRobotClaim = () => {
+    const claimendePartij: 'NS' | 'EW' | undefined = actieveRobotClaim
+      ? actieveRobotClaim.claimendeSpeler === 'north' ||
+        actieveRobotClaim.claimendeSpeler === 'south'
+        ? 'NS'
+        : 'EW'
+      : undefined;
     robotClaimAfgewezenRef.current = true;
     setIsRobotClaimAfgewezen(true);
-    engineTafelRef.current?.hervatNaClaimWeigering();
+    engineTafelRef.current?.hervatNaClaimWeigering(claimendePartij);
   };
 
   const isSpelVoltooid =

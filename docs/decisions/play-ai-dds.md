@@ -415,6 +415,12 @@ Status: actief
 Bron: sessie 280
 Besluit: In SA-contracten (`!troef`) krijgt partners expliciete switchkleur uit een eerdere slag (`i >= 1`) voorrang boven blok `0b` (`encouragedSuit`) en wordt deze niet geblokkeerd door `discouragedSuits` uit latere gedwongen afwerpen, terwijl de renonce-guardrail (`!heeftSpelerRenonceGetoondInKleur`) actief blijft.
 Reden: een expliciete kleurwissel door partner aan slag weegt in 3SA zwaarder dan een bijkomend afwerpsignaal op de werkkleur van de leider; bij troefcontracten blijft blok `0b` (inclusief aftroevers) vóór `0b2`.
+
+### PLAY-S293-1
+Status: actief
+Bron: sessie 293
+Besluit: Na weigering van een claim (`hervatNaClaimWeigering`) activeert `EngineGameTable` uitsluitend voor de claimende partij en voor `<= 6` resterende kaarten de exacte eindspel-uitspelroute (`CLAIM_REJECTED_EXACT_PLAYOUT` via `evalueerKaartenMetExacteDds`, met anti-glazen-bol swapcheck over de twee verdedigershanden bij leider/dummy-claims).
+Reden: voorkomt dat de robot na een terechte maar geweigerde claim slagen weggeeft via globale Laag-2 heuristieken, zonder ooit glazen-bol-informatie toe te passen tijdens normaal spel of voor de niet-claimende partij.
 <!-- END GENERATED DECISIONS -->
 
 ---
