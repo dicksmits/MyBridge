@@ -351,5 +351,11 @@ Status: actief
 Bron: sessie 277
 Besluit: Conform B6 zijn verouderde asserties in `test/appNavigationArchitecture.test.ts`, `test/sessie206I18nHeaderVoorkeuren.test.tsx`, `test/sessie260StartschermEnFeedback.test.tsx` (`Over & Spelregels`) en `test/supportAndCredits.test.ts` (dubbele Ko-fi knop in `CreditsSection`) bewust bijgewerkt.
 Reden: de opdracht hernoemt naar `Over MyBridge & Credits` en verwijdert de dubbele Ko-fi knop.
+
+### PRC-S300-1
+Status: actief
+Bron: sessie 300
+Besluit: `ALPHA_FEEDBACK_EMAIL` (`mybridge@toughnet.net`) en publieke bron-/steun-URL's in `src/config/support.ts` blijven centrale publieke configuratie zonder omgevingsvariabelen of backend-webhook.
+Reden: de app werkt volledig lokaal/client-side zonder servergeheimen of automatische achtergrondverzending.
 <!-- END GENERATED DECISIONS -->
 

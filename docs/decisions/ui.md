@@ -1539,6 +1539,12 @@ Status: actief
 Bron: sessie 299
 Besluit: Na het afronden van een bord blijft het zittingscherm op dat zojuist gespeelde bord staan (met directe frequentiestaat) en biedt één primaire knop `Volgend spel spelen (Bord X)` om door te gaan naar het volgende ongespeelde bord.
 Reden: voorkomt dat het resultaat onzichtbaar achter een afscherming verdwijnt zonder extra klikdrempel voor het volgende spel.
+
+### UI-S300-1
+Status: actief
+Bron: sessie 300
+Besluit: De **Alpha & Privacy**-informatie is op twee vaste plekken opgenomen: als eigen tweeluik-sectie op *Over MyBridge & Credits* en als compacte toelichting direct boven de actieknoppen van *Alpha feedback*.
+Reden: maximale transparantie vóór verzending zonder extra pop-ups, trackers of wijziging van het formuliergedrag.
 <!-- END GENERATED DECISIONS -->
 
 

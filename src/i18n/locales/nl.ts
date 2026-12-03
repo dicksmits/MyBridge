@@ -1319,6 +1319,9 @@ export const nlVertalingen = {
     gekopieerdBevestiging: 'Bericht gekopieerd! Plak dit in een mail naar {email}.',
     kopieerMislukt: 'Kopiëren mislukt — mail handmatig naar {email}.',
     sluiten: 'Sluiten',
+    privacyTitel: 'Alpha & Privacy',
+    privacyToelichting:
+      'Alleen na jouw klik worden de PBN-deal, het spelverloop, het actieve biedsysteem, het versienummer en je notitie klaargezet. Spelgeschiedenis, voorkeuren en biedsystemen blijven op je apparaat; zet geen persoonsgegevens in notities.',
   },
   overScherm: {
     titel: 'Over MyBridge & Credits',
@@ -1336,6 +1339,13 @@ export const nlVertalingen = {
     punt4Titel: 'Privacyvriendelijk & Onafhankelijk',
     punt4Tekst:
       'Draait volledig lokaal in je eigen browser zonder verplichte accounts, tracking of advertenties, met ondersteuning voor Nederlands, Engels en Frans.',
+    alphaPrivacyTitel: 'Alpha & Privacy',
+    alphaPrivacyLokaalTitel: 'Lokale opslag op je apparaat',
+    alphaPrivacyLokaalTekst:
+      'Spelgeschiedenis, voorkeuren, competities en eigen biedsystemen blijven uitsluitend lokaal op jouw apparaat opgeslagen (in je browser of desktop-app). MyBridge gebruikt geen accounts, tracking of achtergrondservers.',
+    alphaPrivacyFeedbackTitel: 'Alpha feedback (alleen na jouw actie)',
+    alphaPrivacyFeedbackTekst:
+      'Alleen wanneer je zelf feedback verstuurt of kopieert, worden de PBN-deal, het spelverloop, het actieve biedsysteem, het versienummer en je eigen notitie klaargezet voor je e-mailprogramma of klembord. Zet bij voorkeur geen persoonsgegevens in notities.',
     voorbeeldsystemenTitel: 'Voorbeeldsystemen',
     precisionNaam: 'Modern Standard Precision (1♣)',
     precisionKorteInfo:

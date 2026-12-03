@@ -1325,6 +1325,9 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     gekopieerdBevestiging: 'Message copied! Paste it into an email to {email}.',
     kopieerMislukt: 'Copy failed — please email {email} manually.',
     sluiten: 'Close',
+    privacyTitel: 'Alpha & Privacy',
+    privacyToelichting:
+      'Only after your explicit action are the PBN deal, play record, active bidding system, version number, and your note prepared for sending. Deal history, preferences, and bidding systems remain local on your device; avoid putting personal data in notes.',
   },
   overScherm: {
     titel: 'About MyBridge & Credits',
@@ -1342,6 +1345,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     punt4Titel: 'Privacy-Friendly & Independent',
     punt4Tekst:
       'Runs entirely locally in your browser without mandatory accounts, tracking, or ads, with full support for Dutch, English, and French.',
+    alphaPrivacyTitel: 'Alpha & Privacy',
+    alphaPrivacyLokaalTitel: 'Local storage on your device',
+    alphaPrivacyLokaalTekst:
+      'Deal history, preferences, tournaments, and custom bidding systems remain stored exclusively locally on your device (in your browser or desktop app). MyBridge uses no accounts, tracking, or background servers.',
+    alphaPrivacyFeedbackTitel: 'Alpha feedback (explicit action only)',
+    alphaPrivacyFeedbackTekst:
+      'Only when you explicitly send or copy feedback are the PBN deal, play record, active bidding system, version number, and your own note prepared in your email client or clipboard. Please avoid putting personal data in notes.',
     voorbeeldsystemenTitel: 'Example Bidding Systems',
     precisionNaam: 'Modern Standard Precision (1♣)',
     precisionKorteInfo:

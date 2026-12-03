@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, type ReactElement } from 'react';
-import { MessageSquare, Mail, Copy, Check, X } from 'lucide-react';
+import { MessageSquare, Mail, Copy, Check, ShieldCheck, X } from 'lucide-react';
 import { useTranslation, type OndersteundeTaal } from '../../i18n';
 import { APP_VERSION } from '../../config/version';
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
@@ -436,6 +436,20 @@ export function AlphaFeedbackModal({
                   {context.profiel} · {context.versie}
                 </span>
               </div>
+            </div>
+          </div>
+
+          {/* Beknopte Alpha & Privacy-toelichting */}
+          <div
+            data-testid="alpha-feedback-privacy-notice"
+            className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 flex items-start gap-2 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                {t('alphaFeedback.privacyTitel')}:{' '}
+              </span>
+              <span>{t('alphaFeedback.privacyToelichting')}</span>
             </div>
           </div>
 

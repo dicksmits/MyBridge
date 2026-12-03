@@ -1329,6 +1329,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     gekopieerdBevestiging: 'Message copié ! Envoyez-le par e-mail à {email}.',
     kopieerMislukt: 'Échec de la copie — écrivez manuellement à {email}.',
     sluiten: 'Fermer',
+    privacyTitel: 'Alpha & Confidentialité',
+    privacyToelichting:
+      'Uniquement après votre action explicite, la donne PBN, le déroulement du jeu, le système d\'enchères actif, le numéro de version et votre note sont préparés pour l\'envoi. L\'historique, les préférences et les systèmes d\'enchères restent en local sur votre appareil ; n\'inscrivez pas de données personnelles dans les notes.',
   },
   overScherm: {
     titel: 'À propos de MyBridge & Crédits',
@@ -1346,6 +1349,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     punt4Titel: 'Respectueux de la vie privée & Indépendant',
     punt4Tekst:
       'Fonctionne entièrement en local dans votre navigateur sans compte obligatoire, pistage ni publicité, avec prise en charge du néerlandais, de l\'anglais et du français.',
+    alphaPrivacyTitel: 'Alpha & Confidentialité',
+    alphaPrivacyLokaalTitel: 'Stockage local sur votre appareil',
+    alphaPrivacyLokaalTekst:
+      'L\'historique des donnes, vos préférences, vos compétitions et vos systèmes d\'enchères restent stockés uniquement en local sur votre appareil (dans votre navigateur ou l\'application de bureau). MyBridge n\'utilise aucun compte, pistage ni serveur en arrière-plan.',
+    alphaPrivacyFeedbackTitel: 'Feedback Alpha (uniquement sur action explicite)',
+    alphaPrivacyFeedbackTekst:
+      'Uniquement lorsque vous choisissez d\'envoyer ou de copier un retour, la donne PBN, le déroulement du jeu, le système d\'enchères actif, le numéro de version et votre note sont préparés dans votre messagerie ou le presse-papiers. Évitez d\'inscrire des données personnelles dans vos notes.',
     voorbeeldsystemenTitel: 'Systèmes d\'enchères d\'exemple',
     precisionNaam: 'Modern Standard Precision (1♣)',
     precisionKorteInfo:

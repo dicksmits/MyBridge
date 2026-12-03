@@ -9,7 +9,7 @@ import { StartHub } from './ui/components/StartHub';
 import { AnalyseAndComposerView, type AnalyseSubTab } from './ui/components/AnalyseAndComposerView';
 import { PlayerPreferencesModal } from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
-import { BookOpen, CheckCircle, ChevronLeft, ExternalLink, Info, Layers, MessageSquare } from 'lucide-react';
+import { BookOpen, CheckCircle, ChevronLeft, ExternalLink, Info, Layers, MessageSquare, ShieldCheck } from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
 import { BRIDGEWIJS_URL } from './config/support';
 import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
@@ -233,6 +233,38 @@ function OverMyBridgeView(): ReactElement {
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               {t('overScherm.bridgeTvKorteInfo')}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        data-testid="over-alpha-privacy-sectie"
+        className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
+      >
+        <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+          <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+          <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            {t('overScherm.alphaPrivacyTitel')}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+            <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {t('overScherm.alphaPrivacyLokaalTitel')}
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              {t('overScherm.alphaPrivacyLokaalTekst')}
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+            <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {t('overScherm.alphaPrivacyFeedbackTitel')}
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              {t('overScherm.alphaPrivacyFeedbackTekst')}
             </p>
           </div>
         </div>

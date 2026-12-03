@@ -1,0 +1,40 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.12.03"]
+[Board "1"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "Dick"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AK9.Q753.AT2.753 876.42.Q98653.98 J3.AKJT9.J74.KT4 
+QT542.86.K.AQJ62"]
+[Declarer "N"]
+[Contract "4NT"]
+[Result "10"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) 
+(AI-robot), Zuid=Dick (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "N"]
+1C Pass 1H Pass
+1S Pass 2D Pass
+2NT Pass 3NT Pass
+4NT Pass Pass Pass
+*
+[Play "E"]
+D6 D4 DK DA
+HQ H2 H9 H8
+H3 H4 HA H6
+HK S2 H5 D3
+HJ S4 H7 D5
+HT C2 C3 S6
+D7 S5 DT DQ
+D9 DJ C6 D2
+S3 ST SA S8
+SK S7 SJ SQ
+S9 C8 C4 CJ
+C5 C9 CK CA
+CQ C7 D8 CT
+*
+{ Noord steunt Zuids kleur niet na de 4de kleur, daardoor komen NZ in SA, 
+4H is veel beter }
