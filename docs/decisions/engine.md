@@ -426,5 +426,11 @@ Status: actief
 Bron: sessie 291
 Besluit: In `src/engine/ai/playPipeline.ts` incasseert `DEC_RUFF_IN_SHORT_HAND` bij 2+ kaarten in een nevenkleur eerst een veilige vrije winnaar (`DEC_CASH_WINNING_HONORS`) voordat een kleine kaart in de korte troefhand wordt ingetroefd.
 Reden: voorkomt dat een vrije winnaar zoals `♦H` geblokkeerd of verspeeld raakt (`4♠` op `afspel/003`).
+
+### ENG-S298-1
+Status: actief
+Bron: sessie 298
+Besluit: `voegNotitieToeAlsPbnCommentaar` vervangt `{` en `}` binnen de notitie door `(` en `)` en voegt `{ notitie }` achter de PBN toe.
+Reden: voorkomt ongeldige of geneste accolades zodat `parsePBN` het commentaar probleemloos blijft herkennen.
 <!-- END GENERATED DECISIONS -->
 

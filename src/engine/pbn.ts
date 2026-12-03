@@ -908,6 +908,31 @@ export function exportNaarPbn(state: SpelState): string {
   return lines.join('\n') + '\n';
 }
 
+/**
+ * Schoont een spelernotitie op zodat deze veilig binnen PBN 2.1 `{ ... }` commentaarregels past
+ * zonder accolades te breken.
+ */
+export function saniteerPbnCommentaar(notitie: string): string {
+  return notitie
+    .replace(/\{/g, '(')
+    .replace(/\}/g, ')')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Voegt een notitie toe als PBN 2.1 commentaarregel (`{ ... }`) aan een PBN-string.
+ * Eventuele accolades binnen de notitie worden veilig omgezet naar haakjes zodat de PBN geldig blijft.
+ */
+export function voegNotitieToeAlsPbnCommentaar(pbn: string, notitie: string): string {
+  const basis = pbn.trimEnd();
+  const opgeschoond = saniteerPbnCommentaar(notitie);
+  if (!opgeschoond) {
+    return basis ? `${basis}\n` : '';
+  }
+  return basis ? `${basis}\n{ ${opgeschoond} }\n` : `{ ${opgeschoond} }\n`;
+}
+
 export function exportMeerdereNaarPbn(states: readonly SpelState[]): string {
   return (
     states

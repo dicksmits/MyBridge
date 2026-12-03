@@ -1252,6 +1252,13 @@ export const nlVertalingen = {
     openInHandwerkplaats: 'Open in Handwerkplaats',
     gekopieerd: 'Gekopieerd!',
     kopieerDebugRapport: 'Kopieer Debug-Rapport',
+    debugKeuzeMenuLabel: 'Kies export- of feedbackactie',
+    verstuurViaAlphaFeedback: 'Verstuur via Alpha feedback',
+    alphaFeedbackNotitieVereist:
+      'Voeg eerst een notitie toe om dit spel via Alpha feedback te versturen.',
+    opslaanEnVerstuurAlphaFeedback: 'Opslaan & verstuur via Alpha feedback',
+    alphaFeedbackVoorbereid:
+      'Alpha feedback geopend met PBN-inhoud en notitie voor Bord #{nr}.',
     verwijderSpelTitle: 'Verwijder dit spel uit geschiedenis',
     notitiePlaceholder: 'Bijv. "vreemd bod Noord", "slechte uitkomst"...',
     opslaan: 'Opslaan',

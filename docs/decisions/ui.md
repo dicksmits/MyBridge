@@ -1521,6 +1521,18 @@ Status: actief
 Bron: sessie 297
 Besluit: `TopTerugBalk` binnen `max-w-5xl mx-auto`, underline-tabs (`border-b-2 -mb-px`), `ChevronLeft`-terugknop en inline `BSC/HOM-vrij`-indicator (met amber kader bij waarschuwingen) vervangen dubbele koppen en pill-knoppen.
 Reden: uniforme opmaak met `AnalyseAndComposerView` en `docs/ui-standaard.md`.
+
+### UI-S298-1
+Status: actief
+Bron: sessie 298
+Besluit: `HandHistoryView` gebruikt een split-keuzeknop met een `absolute` zwevend keuzemenu en een vaste-hoogte statusregel (`min-h-[20px]`).
+Reden: behoudt 1-klik kopiëren voor bestaande workflows en voldoet aan Zero Layout Shift (`docs/ui-standaard.md`).
+
+### UI-S298-2
+Status: actief
+Bron: sessie 298
+Besluit: Verzending via Alpha feedback gebruikt de bestaande `AlphaFeedbackModal` (vooringevuld met `bidding_play` en PBN + `{ notitie }`) na verplichte notitie-check.
+Reden: één consistente feedbackflow naar `mybridge@toughnet.net` zonder nieuw verzendkanaal of ongewenste e-mail zonder toelichting.
 <!-- END GENERATED DECISIONS -->
 
 

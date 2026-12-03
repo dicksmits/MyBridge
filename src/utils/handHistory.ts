@@ -23,6 +23,7 @@ import {
   formatHandNaarPbn,
   formatKaartNaarPbn,
   spelerNaarPbnRichting,
+  voegNotitieToeAlsPbnCommentaar,
 } from '../engine/pbn';
 import {
   bidNaarPbnToken,
@@ -685,3 +686,84 @@ export function formatHandHistoryDebugReport(
 
   return lines.join('\n');
 }
+
+export interface AlphaFeedbackSpelPayload {
+  record: HandHistoryRecord;
+  notitie: string;
+  pbn: string;
+  categorie: 'bidding_play';
+  omschrijving: string;
+}
+
+export type AlphaFeedbackSpelControleResultaat =
+  | { toegestaan: false; reden: 'notitie_vereist' }
+  | {
+      toegestaan: true;
+      notitie: string;
+      pbn: string;
+      categorie: 'bidding_play';
+      omschrijving: string;
+    };
+
+/**
+ * Exporteert een HandHistoryRecord naar een PBN-string en voegt (indien aanwezig)
+ * de notitie veilig toe als PBN 2.1 `{ ... }` commentaarregel.
+ */
+export function exportHandHistoryRecordNaarPbnMetNotitie(
+  record: HandHistoryRecord,
+  notitieOverride?: string
+): string {
+  const basisPbn = exportCompletedGameNaarPbn(handHistoryRecordToCompletedGame(record));
+  const effectieveNotitie = (notitieOverride ?? record.notitie ?? '').trim();
+  if (!effectieveNotitie) {
+    return basisPbn;
+  }
+  return voegNotitieToeAlsPbnCommentaar(basisPbn, effectieveNotitie);
+}
+
+/**
+ * Bouwt een vooringevulde omschrijving voor Alpha feedback op basis van het gekozen spel en de PBN met `{ notitie }`.
+ */
+export function bouwSpelAlphaFeedbackOmschrijving(
+  record: HandHistoryRecord,
+  pbnMetNotitie: string,
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string {
+  const resultaat = formatCompactContractResult(record, taal);
+  const kop =
+    taal === 'en'
+      ? `Hand History · Board #${record.boardNumber} · ${resultaat}`
+      : taal === 'fr'
+        ? `Historique · Donne #${record.boardNumber} · ${resultaat}`
+        : `Spelgeschiedenis · Bord #${record.boardNumber} · ${resultaat}`;
+
+  return `${kop}\n\n${pbnMetNotitie.trim()}`;
+}
+
+/**
+ * Controleert of een HandHistoryRecord via Alpha feedback verstuurd mag worden.
+ * Vereist een niet-lege notitie; bij een geldige notitie wordt de PBN inclusief `{ notitie }` voorbereid.
+ */
+export function bepaalAlphaFeedbackActieVoorRecord(
+  record: HandHistoryRecord,
+  options?: { notitieOverride?: string; taal?: 'nl' | 'en' | 'fr' }
+): AlphaFeedbackSpelControleResultaat {
+  const notitie = (options?.notitieOverride ?? record.notitie ?? '').trim();
+  if (!notitie) {
+    return { toegestaan: false, reden: 'notitie_vereist' };
+  }
+  const pbn = exportHandHistoryRecordNaarPbnMetNotitie(record, notitie);
+  const omschrijving = bouwSpelAlphaFeedbackOmschrijving(
+    record,
+    pbn,
+    options?.taal ?? 'nl'
+  );
+  return {
+    toegestaan: true,
+    notitie,
+    pbn,
+    categorie: 'bidding_play',
+    omschrijving,
+  };
+}
+

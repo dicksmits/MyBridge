@@ -1262,6 +1262,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     openInHandwerkplaats: 'Ouvrir dans l\'Éditeur',
     gekopieerd: 'Copié !',
     kopieerDebugRapport: 'Copier rapport debug',
+    debugKeuzeMenuLabel: 'Choisir une action d’export ou de retour',
+    verstuurViaAlphaFeedback: 'Envoyer via Alpha feedback',
+    alphaFeedbackNotitieVereist:
+      'Ajoutez d’abord une note pour envoyer cette donne via Alpha feedback.',
+    opslaanEnVerstuurAlphaFeedback: 'Enregistrer et envoyer via Alpha feedback',
+    alphaFeedbackVoorbereid:
+      'Alpha feedback ouvert avec le contenu PBN et la note pour la donne #{nr}.',
     verwijderSpelTitle: 'Supprimer cette donne de l\'historique',
     notitiePlaceholder: 'Ex. « enchère étrange Nord », « mauvaise entame »...',
     opslaan: 'Enregistrer',

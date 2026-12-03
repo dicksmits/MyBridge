@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, useRef, type ReactElement } from 'react';
 import {
   History,
   Flag,
@@ -10,6 +10,8 @@ import {
   MessageSquarePlus,
   Filter,
   AlertTriangle,
+  ChevronDown,
+  Mail,
 } from 'lucide-react';
 import {
   usePersistentHandHistory,
@@ -19,17 +21,24 @@ import {
   clearHandHistoryStorage,
   formatCompactContractResult,
   formatHandHistoryDebugReport,
+  bepaalAlphaFeedbackActieVoorRecord,
+  type AlphaFeedbackSpelPayload,
   type HandHistoryRecord,
 } from '../../utils/handHistory';
 import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 import { useTranslation } from '../../i18n';
 import { formatKaart } from '../../i18n/bridgeFormat';
+import { AlphaFeedbackModal } from './AlphaFeedbackModal';
 
 export interface HandHistoryViewProps {
   onOpenInAnalysetafel: (record: HandHistoryRecord) => void;
   onOpenInHandwerkplaats: (record: HandHistoryRecord) => void;
   recordsOverride?: readonly HandHistoryRecord[];
   initialFilter?: 'alles' | 'debug';
+  initieelOpenKeuzeMenuId?: string;
+  initieelNotitieVereistVoorAlphaId?: string;
+  initieelAlphaFeedbackRecordId?: string;
+  onVerstuurAlphaFeedback?: (payload: AlphaFeedbackSpelPayload) => void;
 }
 
 function formatDatumKort(timestamp: number): string {
@@ -50,6 +59,10 @@ export function HandHistoryView({
   onOpenInHandwerkplaats,
   recordsOverride,
   initialFilter = 'alles',
+  initieelOpenKeuzeMenuId,
+  initieelNotitieVereistVoorAlphaId,
+  initieelAlphaFeedbackRecordId,
+  onVerstuurAlphaFeedback,
 }: HandHistoryViewProps): ReactElement {
   const { t, taal } = useTranslation();
   const persistedRecords = usePersistentHandHistory();
@@ -58,35 +71,153 @@ export function HandHistoryView({
 
   const [filterModus, setFilterModus] = useState<'alles' | 'debug'>(initialFilter);
   const [gekopieerdId, setGekopieerdId] = useState<string | null>(null);
-  const [bewerkNotitieId, setBewerkNotitieId] = useState<string | null>(null);
-  const [notitieInvoer, setNotitieInvoer] = useState<string>('');
+  const [bewerkNotitieId, setBewerkNotitieId] = useState<string | null>(
+    initieelNotitieVereistVoorAlphaId ?? null
+  );
+  const [notitieVoorAlphaFeedbackId, setNotitieVoorAlphaFeedbackId] = useState<string | null>(
+    initieelNotitieVereistVoorAlphaId ?? null
+  );
+  const [notitieInvoer, setNotitieInvoer] = useState<string>(() => {
+    if (!initieelNotitieVereistVoorAlphaId) return '';
+    const match = records.find((r) => r.id === initieelNotitieVereistVoorAlphaId);
+    return match?.notitie ?? '';
+  });
   const [bevestigWissen, setBevestigWissen] = useState<boolean>(false);
   const [kopieerFoutId, setKopieerFoutId] = useState<string | null>(null);
+  const [openKeuzeMenuId, setOpenKeuzeMenuId] = useState<string | null>(
+    initieelOpenKeuzeMenuId ?? null
+  );
+  const [alphaFeedbackPayload, setAlphaFeedbackPayload] =
+    useState<AlphaFeedbackSpelPayload | null>(() => {
+      if (!initieelAlphaFeedbackRecordId) return null;
+      const target = records.find((r) => r.id === initieelAlphaFeedbackRecordId);
+      if (!target) return null;
+      const controle = bepaalAlphaFeedbackActieVoorRecord(target, { taal });
+      if (!controle.toegestaan) return null;
+      return {
+        record: target,
+        notitie: controle.notitie,
+        pbn: controle.pbn,
+        categorie: controle.categorie,
+        omschrijving: controle.omschrijving,
+      };
+    });
+  const [alphaFeedbackStatusBoardNr, setAlphaFeedbackStatusBoardNr] = useState<number | null>(
+    null
+  );
+
+  const openMenuContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openKeuzeMenuId) return;
+    const handleOutsideMouseDown = (event: MouseEvent) => {
+      if (
+        openMenuContainerRef.current &&
+        event.target instanceof Node &&
+        !openMenuContainerRef.current.contains(event.target)
+      ) {
+        setOpenKeuzeMenuId(null);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenKeuzeMenuId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideMouseDown);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideMouseDown);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [openKeuzeMenuId]);
 
   const aantalGemarkeerd = useMemo(
-    () => records.filter((r) => Boolean(r.gemarkeerdVoorDebug) || Boolean(r.notitie?.trim())).length,
+    () =>
+      records.filter((r) => Boolean(r.gemarkeerdVoorDebug) || Boolean(r.notitie?.trim()))
+        .length,
     [records]
   );
 
   const gefilterdeRecords = useMemo(() => {
     if (filterModus === 'debug') {
-      return records.filter((r) => Boolean(r.gemarkeerdVoorDebug) || Boolean(r.notitie?.trim()));
+      return records.filter(
+        (r) => Boolean(r.gemarkeerdVoorDebug) || Boolean(r.notitie?.trim())
+      );
     }
     return records;
   }, [records, filterModus]);
 
   const handleStartBewerkNotitie = (rec: HandHistoryRecord) => {
     setBewerkNotitieId(rec.id);
+    setNotitieVoorAlphaFeedbackId(null);
     setNotitieInvoer(rec.notitie ?? '');
+    setOpenKeuzeMenuId(null);
   };
 
   const handleOpslaanNotitie = (id: string) => {
     updateHandHistoryNote(id, notitieInvoer);
     setBewerkNotitieId(null);
+    setNotitieVoorAlphaFeedbackId(null);
     setNotitieInvoer('');
   };
 
+  const openAlphaFeedbackVoorPayload = (payload: AlphaFeedbackSpelPayload) => {
+    setAlphaFeedbackPayload(payload);
+    setAlphaFeedbackStatusBoardNr(payload.record.boardNumber);
+    onVerstuurAlphaFeedback?.(payload);
+  };
+
+  const handleStartAlphaFeedback = (rec: HandHistoryRecord) => {
+    setOpenKeuzeMenuId(null);
+    const controle = bepaalAlphaFeedbackActieVoorRecord(rec, { taal });
+    if (!controle.toegestaan) {
+      setBewerkNotitieId(rec.id);
+      setNotitieVoorAlphaFeedbackId(rec.id);
+      setNotitieInvoer(rec.notitie ?? '');
+      return;
+    }
+    setBewerkNotitieId(null);
+    setNotitieVoorAlphaFeedbackId(null);
+    openAlphaFeedbackVoorPayload({
+      record: rec,
+      notitie: controle.notitie,
+      pbn: controle.pbn,
+      categorie: controle.categorie,
+      omschrijving: controle.omschrijving,
+    });
+  };
+
+  const handleOpslaanEnVerstuurAlphaFeedback = (rec: HandHistoryRecord) => {
+    const controle = bepaalAlphaFeedbackActieVoorRecord(rec, {
+      notitieOverride: notitieInvoer,
+      taal,
+    });
+    if (!controle.toegestaan) {
+      setBewerkNotitieId(rec.id);
+      setNotitieVoorAlphaFeedbackId(rec.id);
+      return;
+    }
+    updateHandHistoryNote(rec.id, notitieInvoer);
+    const bijgewerktRecord: HandHistoryRecord = {
+      ...rec,
+      notitie: notitieInvoer,
+      gemarkeerdVoorDebug: true,
+    };
+    setBewerkNotitieId(null);
+    setNotitieVoorAlphaFeedbackId(null);
+    setNotitieInvoer('');
+    openAlphaFeedbackVoorPayload({
+      record: bijgewerktRecord,
+      notitie: controle.notitie,
+      pbn: controle.pbn,
+      categorie: controle.categorie,
+      omschrijving: controle.omschrijving,
+    });
+  };
+
   const handleKopieerRapport = async (rec: HandHistoryRecord) => {
+    setOpenKeuzeMenuId(null);
     const rapport = formatHandHistoryDebugReport(rec, {
       includeBiddingTrace: devBiddingTraceEnabled,
     });
@@ -198,6 +329,21 @@ export function HandHistoryView({
         </div>
       </div>
 
+      {/* Vaste-hoogte statusregel voor Alpha feedback (Zero Layout Shift) */}
+      <div
+        data-testid="history-alpha-feedback-status"
+        aria-live="polite"
+        className={`min-h-[20px] px-1 text-xs font-semibold transition-opacity ${
+          alphaFeedbackStatusBoardNr === null
+            ? 'opacity-0 pointer-events-none select-none'
+            : 'opacity-100 text-emerald-700 dark:text-emerald-400'
+        }`}
+      >
+        {alphaFeedbackStatusBoardNr !== null
+          ? t('spelgeschiedenis.alphaFeedbackVoorbereid', { nr: alphaFeedbackStatusBoardNr })
+          : ''}
+      </div>
+
       {/* Lege staat */}
       {gefilterdeRecords.length === 0 ? (
         <div
@@ -220,6 +366,8 @@ export function HandHistoryView({
           {gefilterdeRecords.map((rec) => {
             const isDebug = Boolean(rec.gemarkeerdVoorDebug) || Boolean(rec.notitie?.trim());
             const resultaatTekst = formatCompactContractResult(rec, taal);
+            const isKeuzeMenuOpen = openKeuzeMenuId === rec.id;
+            const vereistNotitieVoorAlpha = notitieVoorAlphaFeedbackId === rec.id;
 
             return (
               <div
@@ -234,13 +382,14 @@ export function HandHistoryView({
                 {/* Compacte hoofdregel */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    <span className="font-mono text-slate-500 dark:text-slate-400">
+                    <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                       {formatDatumKort(rec.timestamp)}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    <span className="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums">
                       {(() => {
                         const modusStr = rec.modus as string;
-                        if (modusStr === 'Vrij spel') return t('spelgeschiedenis.modusLabels.vrijSpel');
+                        if (modusStr === 'Vrij spel')
+                          return t('spelgeschiedenis.modusLabels.vrijSpel');
                         if (modusStr === 'Paren') return t('spelgeschiedenis.modusLabels.paren');
                         if (
                           modusStr === 'Viertallen IMP' ||
@@ -256,7 +405,7 @@ export function HandHistoryView({
                       })()}{' '}
                       · {t('spelgeschiedenis.bordKort', { nr: rec.boardNumber })}
                     </span>
-                    <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
+                    <span className="font-mono font-bold text-sm text-slate-900 dark:text-white tabular-nums">
                       {resultaatTekst}
                     </span>
                     {rec.uitkomstKaart && (
@@ -329,30 +478,85 @@ export function HandHistoryView({
                       <span>{t('spelgeschiedenis.openInHandwerkplaats')}</span>
                     </button>
 
-                    <button
-                      type="button"
-                      data-testid={`history-copy-debug-${rec.id}`}
-                      onClick={() => {
-                        void handleKopieerRapport(rec);
-                      }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors cursor-pointer ${
-                        gekopieerdId === rec.id
-                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 text-emerald-800 dark:text-emerald-300'
-                          : 'bg-slate-900 dark:bg-slate-800 border-slate-900 dark:border-slate-700 text-white hover:bg-slate-800'
-                      }`}
+                    {/* Keuzeknop: Kopieer Debug-Rapport / Verstuur via Alpha feedback */}
+                    <div
+                      ref={isKeuzeMenuOpen ? openMenuContainerRef : null}
+                      className="relative inline-flex items-stretch rounded-lg"
                     >
-                      {gekopieerdId === rec.id ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>{t('spelgeschiedenis.gekopieerd')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>{t('spelgeschiedenis.kopieerDebugRapport')}</span>
-                        </>
+                      <button
+                        type="button"
+                        data-testid={`history-copy-debug-${rec.id}`}
+                        onClick={() => {
+                          void handleKopieerRapport(rec);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-l-lg border transition-colors cursor-pointer ${
+                          gekopieerdId === rec.id
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-slate-900 dark:bg-slate-800 border-slate-900 dark:border-slate-700 text-white hover:bg-slate-800'
+                        }`}
+                      >
+                        {gekopieerdId === rec.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>{t('spelgeschiedenis.gekopieerd')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>{t('spelgeschiedenis.kopieerDebugRapport')}</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        data-testid={`history-debug-keuze-toggle-${rec.id}`}
+                        aria-haspopup="menu"
+                        aria-expanded={isKeuzeMenuOpen}
+                        aria-label={t('spelgeschiedenis.debugKeuzeMenuLabel')}
+                        onClick={() =>
+                          setOpenKeuzeMenuId((prev) => (prev === rec.id ? null : rec.id))
+                        }
+                        className={`inline-flex items-center justify-center px-2 py-1.5 text-xs font-bold rounded-r-lg border-y border-r transition-colors cursor-pointer ${
+                          gekopieerdId === rec.id
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-slate-900 dark:bg-slate-800 border-slate-900 dark:border-slate-700 text-white hover:bg-slate-800'
+                        }`}
+                      >
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </button>
+
+                      {isKeuzeMenuOpen && (
+                        <div
+                          role="menu"
+                          data-testid={`history-debug-keuze-menu-${rec.id}`}
+                          className="absolute right-0 top-full mt-1 z-30 min-w-[235px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg py-1"
+                        >
+                          <button
+                            type="button"
+                            role="menuitem"
+                            data-testid={`history-menu-copy-debug-${rec.id}`}
+                            onClick={() => {
+                              void handleKopieerRapport(rec);
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                            <span>{t('spelgeschiedenis.kopieerDebugRapport')}</span>
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            data-testid={`history-menu-alpha-feedback-${rec.id}`}
+                            onClick={() => handleStartAlphaFeedback(rec)}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer"
+                          >
+                            <Mail className="w-3.5 h-3.5 shrink-0" />
+                            <span>{t('spelgeschiedenis.verstuurViaAlphaFeedback')}</span>
+                          </button>
+                        </div>
                       )}
-                    </button>
+                    </div>
 
                     <button
                       type="button"
@@ -368,30 +572,56 @@ export function HandHistoryView({
 
                 {/* Inline notitie editor */}
                 {bewerkNotitieId === rec.id && (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <input
-                      type="text"
-                      data-testid={`history-note-input-${rec.id}`}
-                      value={notitieInvoer}
-                      onChange={(e) => setNotitieInvoer(e.target.value)}
-                      placeholder={t('spelgeschiedenis.notitiePlaceholder')}
-                      className="flex-1 min-w-[220px] px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                    <button
-                      type="button"
-                      data-testid={`history-note-save-${rec.id}`}
-                      onClick={() => handleOpslaanNotitie(rec.id)}
-                      className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer"
-                    >
-                      {t('spelgeschiedenis.opslaan')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBewerkNotitieId(null)}
-                      className="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
-                    >
-                      {t('spelgeschiedenis.annuleer')}
-                    </button>
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                    {vereistNotitieVoorAlpha && (
+                      <p
+                        data-testid={`history-note-alpha-required-${rec.id}`}
+                        className="text-xs font-semibold text-amber-800 dark:text-amber-300"
+                      >
+                        {t('spelgeschiedenis.alphaFeedbackNotitieVereist')}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        data-testid={`history-note-input-${rec.id}`}
+                        value={notitieInvoer}
+                        onChange={(e) => setNotitieInvoer(e.target.value)}
+                        placeholder={t('spelgeschiedenis.notitiePlaceholder')}
+                        className="flex-1 min-w-[220px] px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                      {vereistNotitieVoorAlpha ? (
+                        <button
+                          type="button"
+                          data-testid={`history-note-save-and-feedback-${rec.id}`}
+                          onClick={() => handleOpslaanEnVerstuurAlphaFeedback(rec)}
+                          disabled={notitieInvoer.trim().length === 0}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg cursor-pointer"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>{t('spelgeschiedenis.opslaanEnVerstuurAlphaFeedback')}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          data-testid={`history-note-save-${rec.id}`}
+                          onClick={() => handleOpslaanNotitie(rec.id)}
+                          className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer"
+                        >
+                          {t('spelgeschiedenis.opslaan')}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBewerkNotitieId(null);
+                          setNotitieVoorAlphaFeedbackId(null);
+                        }}
+                        className="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
+                      >
+                        {t('spelgeschiedenis.annuleer')}
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -415,6 +645,19 @@ export function HandHistoryView({
             );
           })}
         </div>
+      )}
+
+      {/* Alpha feedback modal vooringevuld met PBN + { notitie } */}
+      {alphaFeedbackPayload && (
+        <AlphaFeedbackModal
+          isOpen={true}
+          onClose={() => setAlphaFeedbackPayload(null)}
+          initieleCategorie={alphaFeedbackPayload.categorie}
+          initieleOmschrijving={alphaFeedbackPayload.omschrijving}
+          onVerstuurd={() => {
+            setAlphaFeedbackStatusBoardNr(alphaFeedbackPayload.record.boardNumber);
+          }}
+        />
       )}
     </div>
   );

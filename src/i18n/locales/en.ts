@@ -1258,6 +1258,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     openInHandwerkplaats: 'Open in Hands Editor',
     gekopieerd: 'Copied!',
     kopieerDebugRapport: 'Copy Debug Report',
+    debugKeuzeMenuLabel: 'Choose export or feedback action',
+    verstuurViaAlphaFeedback: 'Send via Alpha feedback',
+    alphaFeedbackNotitieVereist:
+      'Please add a note first to send this hand via Alpha feedback.',
+    opslaanEnVerstuurAlphaFeedback: 'Save & send via Alpha feedback',
+    alphaFeedbackVoorbereid:
+      'Alpha feedback opened with PBN content and note for Board #{nr}.',
     verwijderSpelTitle: 'Remove this hand from history',
     notitiePlaceholder: 'E.g. "strange bid North", "bad opening lead"...',
     opslaan: 'Save',

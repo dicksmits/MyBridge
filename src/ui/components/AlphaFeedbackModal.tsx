@@ -183,22 +183,36 @@ export interface AlphaFeedbackModalProps {
   isOpen: boolean;
   onClose: () => void;
   contextOverride?: Partial<AlphaFeedbackContext>;
+  initieleCategorie?: AlphaFeedbackCategorie;
+  initieleOmschrijving?: string;
+  onVerstuurd?: () => void;
 }
 
 export function AlphaFeedbackModal({
   isOpen,
   onClose,
   contextOverride,
+  initieleCategorie,
+  initieleOmschrijving,
+  onVerstuurd,
 }: AlphaFeedbackModalProps): ReactElement | null {
   const { t, taal } = useTranslation();
-  const [categorie, setCategorie] = useState<AlphaFeedbackCategorie>('bug');
-  const [omschrijving, setOmschrijving] = useState<string>('');
+  const [categorie, setCategorie] = useState<AlphaFeedbackCategorie>(
+    initieleCategorie ?? 'bug'
+  );
+  const [omschrijving, setOmschrijving] = useState<string>(initieleOmschrijving ?? '');
   const [afzender, setAfzender] = useState<string>('');
   const [kopieerStatus, setKopieerStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
   useEffect(() => {
     if (!isOpen) return;
     setKopieerStatus('idle');
+    if (initieleCategorie !== undefined) {
+      setCategorie(initieleCategorie);
+    }
+    if (initieleOmschrijving !== undefined) {
+      setOmschrijving(initieleOmschrijving);
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -206,7 +220,7 @@ export function AlphaFeedbackModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, initieleCategorie, initieleOmschrijving]);
 
   const categorieOpties: readonly { id: AlphaFeedbackCategorie; label: string }[] = useMemo(
     () => [
@@ -465,6 +479,9 @@ export function AlphaFeedbackModal({
             <a
               data-testid="alpha-feedback-send-btn"
               href={mailtoUrl}
+              onClick={() => {
+                onVerstuurd?.();
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors cursor-pointer shadow-xs whitespace-nowrap"
             >
               <Mail className="w-3.5 h-3.5" />
