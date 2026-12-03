@@ -266,9 +266,9 @@ describe('Sessie 269 — Analysetafel Verfijnen (Rustige Header, Werkplek-naviga
         </I18nProvider>
       );
 
-      // Bredere Desktop-container & verhouding met meer ruimte voor het tafelkleed t.o.v. rechterkolom
+      // Bredere Desktop-container & verhouding met voldoende ruimte voor zowel tafelkleed als DDS-tabel (Sessie 294)
       expect(viewHtml).toContain('max-w-[1440px]');
-      expect(viewHtml).toContain('xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]');
+      expect(viewHtml).toContain('xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)]');
 
       // Ruimer middenvierkant met grotere, goed leesbare md-kaartsleuven (w-10 h-14)
       expect(viewHtml).toContain('md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)]');

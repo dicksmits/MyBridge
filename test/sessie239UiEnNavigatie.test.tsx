@@ -460,7 +460,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         }
 
         expect(boardHtml).toContain('data-testid="dds-optimaal-contract-sectie"');
-        expect(boardHtml).toContain('xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]');
+        expect(boardHtml).toContain('xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)]');
       }
     );
   });

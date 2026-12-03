@@ -173,7 +173,7 @@ describe('Sessie 115 — Analyse-scherm UX Overhaul: Stabiele Speeltafel, Speler
 
     const html = renderToStaticMarkup(<BoardTable />);
 
-    expect(html).toContain('xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]');
+    expect(html).toContain('xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)]');
     expect(html).toContain('overflow-y-auto');
     expect(html).toContain('data-testid="actieve-slag-arena"');
     expect(html).toContain('data-testid="naspeel-navigatiebalk"');

@@ -42,7 +42,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
-import { formatKaart, formatWindrichting } from '../i18n/bridgeFormat';
+import { formatKaart, formatLijn, formatWindrichting } from '../i18n/bridgeFormat';
 import {
   berekenSpeelplanTraceOverzicht,
   type SpeelplanTraceOverzicht,
@@ -1348,7 +1348,7 @@ export function BoardTable({
     isUitgebreideAnalyse && ddsMatrix && optimaalResultaat ? (
       <div
         data-testid="dds-optimaal-contract-sectie"
-        className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3"
+        className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
           <div>
@@ -1438,33 +1438,50 @@ export function BoardTable({
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900">
-          <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+        <div
+          data-testid="dds-slagen-tabel-wrapper"
+          className="overflow-hidden border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900"
+        >
+          <div className="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
             <span className="font-semibold">{t('analysetafel.slagenTabelKop')}</span>
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">
               {t('analysetafel.slagenTabelUitleg')}
             </span>
           </div>
-          <table className="w-full text-center border-collapse">
+          <table
+            data-testid="dds-slagen-tabel"
+            className="w-full table-fixed text-center border-collapse"
+          >
+            <colgroup>
+              <col className="w-[25%]" />
+              <col className="w-[14.5%]" />
+              <col className="w-[14.5%]" />
+              <col className="w-[14.5%]" />
+              <col className="w-[14.5%]" />
+              <col className="w-[17%]" />
+            </colgroup>
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs">
-                <th className="py-1.5 px-2 text-left font-semibold">
-                  {t('analysetafel.leiderSpelerKolom')}
+              <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px]">
+                <th
+                  className="py-1.5 px-1.5 text-left font-semibold truncate"
+                  title={t('analysetafel.leiderSpelerKolom')}
+                >
+                  {t('handWerkplaats.handView.leider')}
                 </th>
                 <th
-                  className="py-1.5 px-2 font-bold text-slate-900 dark:text-slate-100 text-sm"
+                  className="py-1.5 px-0.5 font-bold text-slate-900 dark:text-slate-100 text-sm"
                   title={t('analysetafel.speelsoortTitles.schoppen')}
                 >
                   ♠
                 </th>
                 <th
-                  className="py-1.5 px-2 font-bold text-red-600 dark:text-red-400 text-sm"
+                  className="py-1.5 px-0.5 font-bold text-red-600 dark:text-red-400 text-sm"
                   title={t('analysetafel.speelsoortTitles.harten')}
                 >
                   ♥
                 </th>
                 <th
-                  className={`py-1.5 px-2 font-bold text-sm ${
+                  className={`py-1.5 px-0.5 font-bold text-sm ${
                     fourColorActive
                       ? 'text-amber-600 dark:text-amber-400'
                       : 'text-red-600 dark:text-red-400'
@@ -1474,7 +1491,7 @@ export function BoardTable({
                   ♦
                 </th>
                 <th
-                  className={`py-1.5 px-2 font-bold text-sm ${
+                  className={`py-1.5 px-0.5 font-bold text-sm ${
                     fourColorActive
                       ? 'text-emerald-700 dark:text-emerald-400'
                       : 'text-slate-900 dark:text-slate-100'
@@ -1484,36 +1501,40 @@ export function BoardTable({
                   ♣
                 </th>
                 <th
-                  className="py-1.5 px-2 font-bold text-slate-700 dark:text-slate-200 text-sm"
+                  className="py-1.5 px-0.5 font-bold text-slate-700 dark:text-slate-200 text-xs"
                   title={t('analysetafel.speelsoortTitles.sa')}
                 >
                   {taal === 'en' ? 'NT' : 'SA'}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-xs tabular-nums">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-[11px] tabular-nums">
               {[
                 {
                   key: 'north' as const,
                   label: formatWindrichting('north', taal, { volledig: true }),
-                  partij: t('analysetafel.noordZuidNaam'),
+                  partijKort: formatLijn('NS', taal),
+                  partijVolledig: t('analysetafel.noordZuidNaam'),
                 },
                 {
                   key: 'south' as const,
                   label: formatWindrichting('south', taal, { volledig: true }),
-                  partij: t('analysetafel.noordZuidNaam'),
+                  partijKort: formatLijn('NS', taal),
+                  partijVolledig: t('analysetafel.noordZuidNaam'),
                 },
                 {
                   key: 'east' as const,
                   label: formatWindrichting('east', taal, { volledig: true }),
-                  partij: t('analysetafel.oostWestNaam'),
+                  partijKort: formatLijn('EW', taal),
+                  partijVolledig: t('analysetafel.oostWestNaam'),
                 },
                 {
                   key: 'west' as const,
                   label: formatWindrichting('west', taal, { volledig: true }),
-                  partij: t('analysetafel.oostWestNaam'),
+                  partijKort: formatLijn('EW', taal),
+                  partijVolledig: t('analysetafel.oostWestNaam'),
                 },
-              ].map(({ key, label, partij }) => {
+              ].map(({ key, label, partijKort, partijVolledig }) => {
                 const row = ddsMatrix.slagen[key];
                 const saSymbool = taal === 'en' ? 'NT' : 'SA';
                 const renderCell = (slagen: number, symbool: string) => {
@@ -1522,7 +1543,7 @@ export function BoardTable({
                     <div className="inline-flex items-baseline justify-center gap-0.5 whitespace-nowrap">
                       <span>{slagen}</span>
                       {niveau !== null && (
-                        <span className="text-[10px] font-sans font-semibold text-emerald-700/80 dark:text-emerald-300/80">
+                        <span className="text-[9px] font-sans font-semibold text-emerald-700/80 dark:text-emerald-300/80">
                           ({niveau}
                           {symbool})
                         </span>
@@ -1535,14 +1556,17 @@ export function BoardTable({
                     key={key}
                     className="hover:bg-slate-50/80 dark:hover:bg-slate-800/60"
                   >
-                    <td className="py-1.5 px-2 text-left font-sans font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <td
+                      className="py-1.5 px-1.5 text-left font-sans font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap truncate"
+                      title={`${label} (${partijVolledig})`}
+                    >
                       <span>{label}</span>{' '}
                       <span className="text-[10px] font-mono text-slate-400">
-                        ({partij})
+                        ({partijKort})
                       </span>
                     </td>
                     <td
-                      className={`py-1.5 px-2 ${
+                      className={`py-1.5 px-0.5 ${
                         row[Kleur.Schoppen] >= 7
                           ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
                           : 'text-slate-600 dark:text-slate-400'
@@ -1551,7 +1575,7 @@ export function BoardTable({
                       {renderCell(row[Kleur.Schoppen], '♠')}
                     </td>
                     <td
-                      className={`py-1.5 px-2 ${
+                      className={`py-1.5 px-0.5 ${
                         row[Kleur.Harten] >= 7
                           ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
                           : 'text-slate-600 dark:text-slate-400'
@@ -1560,7 +1584,7 @@ export function BoardTable({
                       {renderCell(row[Kleur.Harten], '♥')}
                     </td>
                     <td
-                      className={`py-1.5 px-2 ${
+                      className={`py-1.5 px-0.5 ${
                         row[Kleur.Ruiten] >= 7
                           ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
                           : 'text-slate-600 dark:text-slate-400'
@@ -1569,7 +1593,7 @@ export function BoardTable({
                       {renderCell(row[Kleur.Ruiten], '♦')}
                     </td>
                     <td
-                      className={`py-1.5 px-2 ${
+                      className={`py-1.5 px-0.5 ${
                         row[Kleur.Klaveren] >= 7
                           ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
                           : 'text-slate-600 dark:text-slate-400'
@@ -1578,7 +1602,7 @@ export function BoardTable({
                       {renderCell(row[Kleur.Klaveren], '♣')}
                     </td>
                     <td
-                      className={`py-1.5 px-2 ${
+                      className={`py-1.5 px-0.5 ${
                         row['sans_atout'] >= 7
                           ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/30'
                           : 'text-slate-600 dark:text-slate-400'
@@ -2221,10 +2245,10 @@ export function BoardTable({
         </div>
       </div>
 
-      {/* Desktop-prioriteit: ruim speelvlak naast compacte rechter analysekolom op Desktop (xl+), nette verticale stapeling op Tablet en Mobile (< xl) */}
+      {/* Desktop-prioriteit: gebalanceerd speelvlak naast ruime analysekolom (420-450px voor DDS-tabel zonder horizontale scrollbalk) op Desktop (xl+), nette verticale stapeling op Tablet en Mobile (< xl) */}
       <div
         data-testid="analyse-layout-grid"
-        className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)] gap-4 xl:gap-5 items-start"
+        className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)] gap-4 xl:gap-5 items-start"
       >
         {/* LINKERKOLOM: Rustige Groene Vilt-tafel & Strakke Slag-navigatie */}
         <div className="min-w-0 space-y-3 sm:space-y-4">
@@ -2812,7 +2836,7 @@ export function BoardTable({
           )}
         </div>
 
-        {/* RECHTERKOLOM (380-430px op Desktop xl+ / direct onder replay op Tablet & Mobile): Rolbewuste Analyse-Sidebar */}
+        {/* RECHTERKOLOM (420-450px op Desktop xl+ / direct onder replay op Tablet & Mobile): Rolbewuste Analyse-Sidebar */}
         <div className="w-full xl:sticky xl:top-20 space-y-3">
           {activeGame?.clubavondReferentie && (() => {
             let eigenResultaat: ClubavondEigenResultaatInvoer | null = null;

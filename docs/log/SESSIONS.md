@@ -311,5 +311,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 291 | Claim-begrenzing na slag 11 & vrije winnaar vóór introeven (Alpha 0.291) | engine | 5 | – |
 | 292 | Niet-blokkerende, altijd zichtbare robot-claimweergave als dock + topbar-indicator (Alpha 0.292) | ui | 5 | – |
 | 293 | Zorgvuldig eindspel-uitspelen door claimende robot na geweigerde claim (Alpha 0.293) | play-ai-dds | 6 | – |
+| 294 | Analysetafel: kleursymbolen bij OW verwijderd & DDS-tabel zonder horizontale scrollbalk (Alpha 0.294) | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

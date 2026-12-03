@@ -382,8 +382,6 @@ export function HandView({
           >
             {KLEUR_VOLGORDE.map((kleur) => {
               const kaarten = kaartenPerKleur[kleur];
-              const suitColorClass = getSuitColorClass(kleur, activeKaartSet);
-              const symbool = KLEUR_SYMBOLEN[kleur];
               const kleurNaam =
                 KLEUR_VERTALINGEN[activeTaal]?.[kleur]?.naam ??
                 KLEUR_NAMEN[kleur];
@@ -400,15 +398,10 @@ export function HandView({
                 <div
                   key={kleur}
                   data-suit-group={kleur}
-                  className={`flex items-center gap-1 sm:gap-1.5 py-0.5 px-0.5 sm:px-1 ${buitenRijMinHoogteClass} overflow-hidden`}
+                  title={kleurNaam}
+                  aria-label={kleurNaam}
+                  className={`flex items-center py-0.5 px-0.5 sm:px-1 ${buitenRijMinHoogteClass} overflow-hidden`}
                 >
-                  <span
-                    className={`w-4 shrink-0 text-center font-bold text-sm leading-none select-none ${suitColorClass}`}
-                    title={kleurNaam}
-                    aria-label={kleurNaam}
-                  >
-                    {symbool}
-                  </span>
                   <div
                     data-testid={`kleur-rij-${kleur}`}
                     data-waaier={isWaaier ? 'true' : undefined}

@@ -298,8 +298,8 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
         </I18nProvider>
       );
 
-      // Buitenste 2-kolomsverhouding xl+ (Desktop-first, Sessie 269: meer ruimte voor tafel)
-      expect(html).toContain('xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]');
+      // Buitenste 2-kolomsverhouding xl+ (Desktop-first, Sessie 294: bredere analysekolom voor DDS-tabel zonder horizontale scrollbalk)
+      expect(html).toContain('xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)]');
       // Middenrij & ruimer middenvierkant (248px / 264px)
       expect(html).toContain('md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)]');
       expect(html).toContain('max-w-[248px]');

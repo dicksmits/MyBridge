@@ -1491,6 +1491,12 @@ Status: actief
 Bron: sessie 292
 Besluit: `robot-claim-banner` in `GameTable.tsx` gebruikt een niet-blokkerende dock onder `speeltafel-stage-wrapper` met `extraOnderRuimtePx: 96` (`responsiveLayout.ts`), een `sticky bottom-2 z-30`-vangnet op Desktop/Electron en `topbar-robot-claim-indicator` in de `42px` bovenbalk; `test/sessie267ClaimFlowEnResultaatVerfijning.test.tsx`, `test/robot-claim.test.tsx` en `docs/ui-standaard.md` (§6) zijn conform B6 geactualiseerd.
 Reden: de speler ziet direct bovenaan dat een robot claimt en houdt op alle viewports vrij zicht op de 4 open handen mét direct bereikbare actieknoppen.
+
+### UI-S294-1
+Status: actief
+Bron: sessie 294
+Besluit: In `HandView.tsx` (4-rijenmodus) zijn de overbodige kleursymbolen vóór de SVG-kaarten bij Oost en West verwijderd (consistent met Noord/Zuid), in `BoardTable.tsx` is de desktop-kolomverdeling gewijzigd van `xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]` naar `xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)]` en is de DDS-tabel omgezet naar `overflow-hidden` + `table-fixed` met `<colgroup>` en compacte paarnotatie (`NZ/OW`, `NS/EW`, `NS/EO`). Conform B6 zijn de 4 oudere grid-class-asserties in `test/sessie255ProportioneleKaartschaalEnTafelverhouding.test.tsx`, `test/sessie269AnalysetafelVerfijning.test.tsx`, `test/analyse-ux-dds.test.tsx` en `test/sessie239UiEnNavigatie.test.tsx` hierop bijgewerkt.
+Reden: rustiger kaartbeeld bij Oost/West en een volledig passende DDS-tabel zonder horizontale scrollbalk op Desktop/Electron en kleinere schermen.
 <!-- END GENERATED DECISIONS -->
 
 
