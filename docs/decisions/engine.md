@@ -372,5 +372,17 @@ Status: actief
 Bron: sessie 278
 Besluit: `loadDdsWasmModule` en `isWasmAvailable` accepteren optioneel `{ ignoreNodeCheck?: boolean }` met behoud van standaard Node/Vitest-gedrag.
 Reden: compatibel met bestaande tests én maakt echte C++ WASM-audit in CLI mogelijk.
+
+### ENG-S287-1
+Status: actief
+Bron: sessie 287
+Besluit: De nieuwe competitieve antwoorder-regels gebruiken `familieId: "volgbieden"` met ID-prefix `comp-resp-` in `src/data/bidding/rules/negatief-doublet.json`.
+Reden: `volgbieden` is in alle 5 standaardsystemen (en Precision/Bridge TV) actief en `jsonBiddingEngine.ts` controleert voor `comp-resp-*` reeds automatisch `openerRol === 'partner'` zonder wijziging aan het engine-kernbestand.
+
+### ENG-S287-2
+Status: actief
+Bron: sessie 287
+Besluit: Prioriteitenhiërarchie: 5-kaart hoog (`86`) > Negatief Doublet met ongeboden 4-kaart hoog (`85`) > 2-niveau nieuwe lage kleur na `1♣`/`1♦` (`84`) > competitieve majorsteun (`79`) > competitief `1SA`/`2SA`/`3SA` met stopper (`78`), terwijl na `1♥ – (1♠)` een 5+ lage kleur (`86`) vóór het minor-georiënteerde Negatief Doublet (`85`) gaat.
+Reden: een directe 5-kaart nieuwe kleur met 10+ HCP voorkomt gissen wanneer beide hoge kleuren al geboden zijn, terwijl ongeboden 4-kaart hoge kleuren bij `1♣`/`1♦` eerst via Negatief Doublet worden onderzocht.
 <!-- END GENERATED DECISIONS -->
 

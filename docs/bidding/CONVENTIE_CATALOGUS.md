@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1366 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1373 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 589 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 769 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 705 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 786 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 625 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 596 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 776 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 712 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 793 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 632 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -1514,6 +1514,13 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `comp-3s-na-1m-3h` | **3♠** | Vrijbod 3♠ na 1♣/1♦ – (3♦/3♥) (10+ HCP, 5+ ♠) | 10–37 HCP | 5+ ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-opener-4c-na-3s-vrije` | **4♣** | Opener 4♣ na 1♣ – (3♦/3♥) – 3♠ (6+ ♣) | 12–37 HCP | 6+ ♣ · ≤2 ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-resp-5c-na-4c` | **5♣** | Antwoorder 5♣ na 1♣ – (3x) – 3♠ – 4♣ (10+ HCP, 3+ ♣) | 10–37 HCP | 3+ ♣ | Nee | `non-forcing` | — |
+| `comp-resp-2d-na-1h-1s` | **2♦** | Antwoorder Vrijbod 2♦ na 1♥ – (1♠) (10+ HCP, 5+ ♦) | 10–37 HCP | 5+ ♦ | Nee | `forcing-1-ronde` | — |
+| `comp-resp-2c-na-1h-1s` | **2♣** | Antwoorder Vrijbod 2♣ na 1♥ – (1♠) (10+ HCP, 5+ ♣) | 10–37 HCP | 5+ ♣ | Nee | `forcing-1-ronde` | — |
+| `comp-resp-2d-na-volgbod` | **2♦** | Antwoorder Vrijbod 2♦ na 1♣ – (1♥/1♠) (10+ HCP, 5+ ♦) | 10–37 HCP | 5+ ♦ | Nee | `forcing-1-ronde` | — |
+| `comp-resp-2c-na-volgbod` | **2♣** | Antwoorder Vrijbod 2♣ na 1♦ – (1♥/1♠) (10+ HCP, 5+ ♣) | 10–37 HCP | 5+ ♣ | Nee | `forcing-1-ronde` | — |
+| `comp-resp-1sa-na-volgbod` | **1SA** | Antwoorder Competitief 1SA met Stopper (8–10 HCP) | 8–10 HCP | — | Nee | `non-forcing` | — |
+| `comp-resp-2sa-na-volgbod` | **2SA** | Antwoorder Competitief 2SA Inviterend met Stopper (11–12 HCP) | 11–12 HCP | — | Nee | `inviterend` | — |
+| `comp-resp-3sa-na-volgbod` | **3SA** | Antwoorder Competitief 3SA met Stopper (13+ HCP) | 13–37 HCP | — | Nee | `non-forcing` | — |
 
 #### `zwakke-sprongvolgbiedingen` — Zwakke Sprongvolgbiedingen (2- en 3-niveau)
 
@@ -2249,3 +2256,4 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
+

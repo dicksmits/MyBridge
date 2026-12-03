@@ -304,5 +304,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 284 | Herstel speeltafel-scaling op 1920x1080, tweede monitor & vensterresize (Alpha 0.284) | ui | 9 | – |
 | 285 | Brede scherm- & terugnavigatie in MyBridge (Web + Electron, Alpha 0.285) | ui | 6 | – |
 | 286 | Compacter & logischer ontwerp voor Handwerkplaats / PBN-editor (Alpha 0.286) | ui | 5 | – |
+| 287 | Antwoorder biedt door met 10+ HCP na tussenbod (Alpha 0.287) | engine | 5 | – |
 <!-- END GENERATED SESSIONS -->
 
