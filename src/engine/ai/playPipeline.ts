@@ -1510,6 +1510,29 @@ function evalueerUitkomstOfVoorspelen(
           const handInKleur = perKleur[kleur];
           const overkantInKleur = overkantHand.filter((k) => k.kleur === kleur);
           if (handInKleur.length > 0 && overkantInKleur.length === 0) {
+            const hoogsteInKleur = handInKleur[0];
+            const isVeiligeVrijeWinnaar =
+              handInKleur.length >= 2 &&
+              isHoogsteResterendeKaartInKleur(hoogsteInKleur, context) &&
+              (resterendeVijandelijkeTroeven === 0 ||
+                (hoogsteInKleur.rang === Rang.Aas &&
+                  verzamelGespeeldeKaarten(context).every((k) => k.kleur !== kleur)));
+            if (isVeiligeVrijeWinnaar) {
+              return {
+                kaart: hoogsteInKleur,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Incasseer eerst de vrije winnaar ${formatCardToTraceString(hoogsteInKleur)} voordat je een kleine ${formatSuitSymbol(kleur)} in de korte troefhand introeft.`,
+                developerSummary: `Declarer cash free winner ${formatCardToTraceString(hoogsteInKleur)} before ruffing low ${kleur} in short trump hand.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  hoogsteInKleur,
+                  'DEC_CASH_WINNING_HONORS',
+                  'Vrije winnaar eerst incasseren vóór introeven'
+                ),
+              };
+            }
             const gekozen = handInKleur[handInKleur.length - 1];
             return {
               kaart: gekozen,

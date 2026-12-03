@@ -895,7 +895,7 @@ function evalueerSingleDummyTopKaarten(opties: {
 
 /**
  * // Law 68A (Claim of Tricks): Controleert of een robot-speler op een geldig moment
- * tussen twee slagen (2 <= R <= 6) een 100% waterdichte Single-Dummy + DDS claim kan indienen.
+ * tussen twee slagen (3 <= R <= 6) een 100% waterdichte Single-Dummy + DDS claim kan indienen.
  */
 export function detecteerRobotClaim(opties: {
   robotSpeler: Speler;
@@ -917,13 +917,18 @@ export function detecteerRobotClaim(opties: {
     huidigeSlagLengte,
   } = opties;
 
-  // a) Alleen tussen twee slagen in en alleen wanneer er 2 t/m 6 slagen resteren
+  // a) Alleen tussen twee slagen in en alleen wanneer er 3 t/m 6 slagen resteren
+  // (na slag 11 met R <= 2 worden de laatste 1–2 slagen altijd gewoon uitgespeeld).
   if (huidigeSlagLengte !== undefined && huidigeSlagLengte !== 0) {
     return null;
   }
 
   const R = (resterendeHanden[robotSpeler] ?? []).length;
-  if (R < 2 || R > 6) {
+  const resterendUitStand = berekenResterendeSlagen({
+    nz: reedsBehaaldeSlagen.ns,
+    ow: reedsBehaaldeSlagen.ew,
+  });
+  if (R < 3 || R > 6 || resterendUitStand < 3 || R > resterendUitStand) {
     return null;
   }
 

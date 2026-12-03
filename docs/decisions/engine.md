@@ -414,5 +414,17 @@ Status: actief
 Bron: sessie 290
 Besluit: De opener-herbodregels na enkelvoudige hoge-kleursteun (`1♥ – 2♥` / `1♠ – 2♠`) en responder-vervolgregels na `3♥`/`3♠`-invite in `src/data/bidding/rules/rebids.json` accepteren nu ook een vijandelijk tussenbod of doublet tussen opening en steun.
 Reden: een 16–17 HCP (invite) of 18+ HCP (manche) openerhand mag na partners competitieve steun (`1♥ – (1♠) – 2♥`) niet terugvallen op `law-18a-pas-fallback`, terwijl minimale openingshanden (12–15 HCP) veilig blijven passen.
+
+### ENG-S291-1
+Status: actief
+Bron: sessie 291
+Besluit: `detecteerRobotClaim` in `src/engine/bridge/claimEngine.ts` is begrensd tot `3 <= R <= 6` (en `resterendUitStand >= 3`, `R <= resterendUitStand`), terwijl `evalueerClaim` handmatige claims bij `R <= 2` correct blijft goedkeuren en begrenzen op `<= R` en `<= ddsGarandeertSlagen`.
+Reden: de laatste 1–2 slagen na slag 11 worden zonder onnodige robot-claimpopup uitgespeeld (WBF Law 68A/70, `afspel/003`).
+
+### ENG-S291-2
+Status: actief
+Bron: sessie 291
+Besluit: In `src/engine/ai/playPipeline.ts` incasseert `DEC_RUFF_IN_SHORT_HAND` bij 2+ kaarten in een nevenkleur eerst een veilige vrije winnaar (`DEC_CASH_WINNING_HONORS`) voordat een kleine kaart in de korte troefhand wordt ingetroefd.
+Reden: voorkomt dat een vrije winnaar zoals `♦H` geblokkeerd of verspeeld raakt (`4♠` op `afspel/003`).
 <!-- END GENERATED DECISIONS -->
 
