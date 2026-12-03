@@ -1603,6 +1603,81 @@ export function bepaalEersteOngespeeldBordIndex(state: ClubCompetitieState): num
 }
 
 /**
+ * Geeft de 0-based index terug van het laatst gespeelde bord in de huidige zitting
+ * (op basis van de hoogste spelerResultaat.timestamp, of bij gelijke timestamp het hoogste bordnummer),
+ * of `null` wanneer er nog geen bord gespeeld is.
+ */
+export function bepaalLaatstGespeeldBordIndex(state: ClubCompetitieState): number | null {
+  let besteIdx: number | null = null;
+  let hoogsteTs = -Infinity;
+  state.huidigeZitting.borden.forEach((bord, idx) => {
+    if (!bord.spelerResultaat) return;
+    const ts = bord.spelerResultaat.timestamp ?? 0;
+    if (besteIdx === null || ts >= hoogsteTs) {
+      hoogsteTs = ts;
+      besteIdx = idx;
+    }
+  });
+  return besteIdx;
+}
+
+/**
+ * Bepaalt het initieel te tonen bord op het zittingscherm:
+ * - Expliciete `initialBordIndex` krijgt altijd voorrang (geclamped).
+ * - Daarna een opgegeven `laatstGespeeldBordNummer` indien dat bord al gespeeld is.
+ * - Daarna het laatst gespeelde bord in de zitting zodat de frequentiestaat direct zichtbaar is.
+ * - Alleen wanneer nog geen enkel bord gespeeld is, valt dit terug op het eerste ongespeelde bord (0).
+ */
+export function bepaalInitieelClubBordIndex(
+  state: ClubCompetitieState,
+  options?: {
+    initialBordIndex?: number;
+    laatstGespeeldBordNummer?: number;
+  }
+): number {
+  const maxIdx = Math.max(0, state.huidigeZitting.borden.length - 1);
+  if (options?.initialBordIndex !== undefined) {
+    return Math.max(0, Math.min(maxIdx, options.initialBordIndex));
+  }
+  if (options?.laatstGespeeldBordNummer !== undefined) {
+    const matchIdx = state.huidigeZitting.borden.findIndex(
+      (b) =>
+        b.boardNumber === options.laatstGespeeldBordNummer &&
+        b.spelerResultaat !== null
+    );
+    if (matchIdx >= 0) return matchIdx;
+  }
+  const laatstGespeeldIdx = bepaalLaatstGespeeldBordIndex(state);
+  if (laatstGespeeldIdx !== null) {
+    return laatstGespeeldIdx;
+  }
+  return bepaalEersteOngespeeldBordIndex(state);
+}
+
+/**
+ * Sorteert de frequentiestaat-rijen puur (zonder input te muteren) op percentage NZ van hoog naar laag,
+ * met bij gelijk percentage achtereenvolgens score NZ (hoog naar laag), eigen tafel eerst en tafelnummer oplopend.
+ */
+export function sorteerClubTafelsOpPctNz(
+  tafels: readonly ClubTafelUitslag[]
+): ClubTafelUitslag[] {
+  return [...tafels].sort((a, b) => {
+    const pctA = a.matchpointPctNs ?? -1;
+    const pctB = b.matchpointPctNs ?? -1;
+    if (pctB !== pctA) return pctB - pctA;
+
+    const scoreA = a.scoreNs ?? Number.NEGATIVE_INFINITY;
+    const scoreB = b.scoreNs ?? Number.NEGATIVE_INFINITY;
+    if (scoreB !== scoreA) return scoreB - scoreA;
+
+    if (a.isSpelerTafel !== b.isSpelerTafel) {
+      return a.isSpelerTafel ? -1 : 1;
+    }
+    return a.tafelNummer - b.tafelNummer;
+  });
+}
+
+/**
  * Start de volgende zitting binnen de huidige competitieronde.
  */
 export function startVolgendeClubZitting(

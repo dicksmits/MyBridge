@@ -1533,6 +1533,12 @@ Status: actief
 Bron: sessie 298
 Besluit: Verzending via Alpha feedback gebruikt de bestaande `AlphaFeedbackModal` (vooringevuld met `bidding_play` en PBN + `{ notitie }`) na verplichte notitie-check.
 Reden: één consistente feedbackflow naar `mybridge@toughnet.net` zonder nieuw verzendkanaal of ongewenste e-mail zonder toelichting.
+
+### UI-S299-1
+Status: actief
+Bron: sessie 299
+Besluit: Na het afronden van een bord blijft het zittingscherm op dat zojuist gespeelde bord staan (met directe frequentiestaat) en biedt één primaire knop `Volgend spel spelen (Bord X)` om door te gaan naar het volgende ongespeelde bord.
+Reden: voorkomt dat het resultaat onzichtbaar achter een afscherming verdwijnt zonder extra klikdrempel voor het volgende spel.
 <!-- END GENERATED DECISIONS -->
 
 

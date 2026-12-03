@@ -316,5 +316,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 296 | NBB-regeling BSC & HOM (1 sep 2025): computerbridge-validator & Biedsysteem-UI (Alpha 0.296) | bidding-ai | 15 | – |
 | 297 | Biedsysteem-overzicht & detailschermen: koppen, doublures en terugknop gelijk trekken (Alpha 0.297) | ui | 6 | – |
 | 298 | Spelgeschiedenis: keuzeknop Kopieer Debug-Rapport / Alpha feedback met PBN-notitie (Alpha 0.298) | ui | 7 | – |
+| 299 | Competitie-zittingscherm: frequentiestaat direct tonen & sorteren op % NZ (Alpha 0.299) | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

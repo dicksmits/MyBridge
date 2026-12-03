@@ -524,6 +524,9 @@ export function App({
     toernooiTitel: string;
     tegenstanderSysteemId?: string;
   } | null>(null);
+  const [laatstGespeeldClubBordNummer, setLaatstGespeeldClubBordNummer] = useState<
+    number | undefined
+  >(undefined);
   const [activeClubavondContext, setActiveClubavondContext] =
     useState<ClubavondSpeelContext | null>(null);
 
@@ -885,6 +888,7 @@ export function App({
     openingLead?: string;
   }) => {
     if (activeClubBordContext) {
+      setLaatstGespeeldClubBordNummer(activeClubBordContext.boardNumber);
       setClubCompetitieState((prev) =>
         registreerClubSpelResultaat(prev, {
           boardNumber: activeClubBordContext.boardNumber,
@@ -1330,6 +1334,7 @@ export function App({
                     onSubTabChange={setActiveTournamentSubTab}
                     clubState={clubCompetitieState}
                     onClubStateChange={setClubCompetitieState}
+                    laatstGespeeldClubBordNummer={laatstGespeeldClubBordNummer}
                     onSpeelClubBordAanTafel={handleSpeelClubBord}
                     selectedClubavondLijn={selectedClubavondLijn}
                     onSelectedClubavondLijnChange={setSelectedClubavondLijn}

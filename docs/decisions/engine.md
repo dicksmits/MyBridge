@@ -432,5 +432,11 @@ Status: actief
 Bron: sessie 298
 Besluit: `voegNotitieToeAlsPbnCommentaar` vervangt `{` en `}` binnen de notitie door `(` en `)` en voegt `{ notitie }` achter de PBN toe.
 Reden: voorkomt ongeldige of geneste accolades zodat `parsePBN` het commentaar probleemloos blijft herkennen.
+
+### ENG-S299-1
+Status: actief
+Bron: sessie 299
+Besluit: `bord.tafelResultatenPerLijn[lijn]` blijft intern op `tafelNummer` `[1..6]` opgeslagen; de weergavesortering gebeurt puur via `sorteerClubTafelsOpPctNz` in de UI.
+Reden: behoudt stabiele data-opslag en compatibiliteit met bestaande engine-invariants en regressietests (`sessie216`, `sessie217`).
 <!-- END GENERATED DECISIONS -->
 

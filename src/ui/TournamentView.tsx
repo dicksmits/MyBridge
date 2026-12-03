@@ -187,6 +187,7 @@ export interface TournamentViewProps {
   onStandingChange?: (standing: RollingTournamentStanding) => void;
   activeBoardIndex?: number;
   onActiveBoardChange?: (index: number) => void;
+  laatstGespeeldClubBordNummer?: number;
 }
 
 export function TournamentView({
@@ -220,6 +221,7 @@ export function TournamentView({
   onStandingChange,
   activeBoardIndex,
   onActiveBoardChange,
+  laatstGespeeldClubBordNummer,
 }: TournamentViewProps = {}): ReactElement {
   const { taal, t } = useTranslation();
   const txt = TOERNOOI_VIEW_TEKSTEN[taal] ?? TOERNOOI_VIEW_TEKSTEN.nl;
@@ -951,6 +953,7 @@ export function TournamentView({
         <ClubCompetitieView
           clubState={clubState}
           onClubStateChange={onClubStateChange}
+          laatstGespeeldBordNummer={laatstGespeeldClubBordNummer}
           onSpeelClubBordAanTafel={onSpeelClubBordAanTafel}
           onReplayClubBordInAnalysetafel={onReplayBoardInAnalysetafel}
         />

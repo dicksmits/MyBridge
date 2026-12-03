@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, type ReactElement, type ChangeEvent } from 'react';
+import { useState, useMemo, useRef, useEffect, type ReactElement, type ChangeEvent } from 'react';
 import {
   Trophy,
   Sliders,
@@ -19,6 +19,7 @@ import {
 import {
   type ClubCompetitieConfig,
   type ClubCompetitieState,
+  type ClubZittingBord,
   type LijnLetter,
   type AantalLijnenOptie,
   type ZittingenPerRondeOptie,
@@ -31,7 +32,9 @@ import {
   promoveerEnStartVolgendeRonde,
   berekenLijnStand,
   berekenPromotieDegradatieOverzicht,
-  bepaalEersteOngespeeldBordIndex,
+  bepaalLaatstGespeeldBordIndex,
+  bepaalInitieelClubBordIndex,
+  sorteerClubTafelsOpPctNz,
   exporteerClubCompetitieJson,
   importeerClubCompetitieJson,
   clubBordNaarHistoricalBoard,
@@ -81,6 +84,10 @@ const CLUB_TEKSTEN = {
     gespeeld: 'Gespeeld',
     open: 'Open',
     speelAanSpeeltafel: 'Speel aan Speeltafel',
+    speelVolgendBord: (bordNr: number) => `Volgend spel spelen (Bord ${bordNr})`,
+    speelOpnieuw: 'Speel opnieuw',
+    bekijkFrequentiestaatBord: (bordNr: number) =>
+      `Bekijk frequentiestaat van Bord ${bordNr}`,
     naspelenAnalysetafel: 'Naspelen in Analysetafel',
     tegenstanderLabel: 'Tegen:',
     jouwSysteemLabel: 'Jouw systeem:',
@@ -174,6 +181,10 @@ const CLUB_TEKSTEN = {
     gespeeld: 'Played',
     open: 'Open',
     speelAanSpeeltafel: 'Play at Table',
+    speelVolgendBord: (bordNr: number) => `Play Next Board (Board ${bordNr})`,
+    speelOpnieuw: 'Play Again',
+    bekijkFrequentiestaatBord: (bordNr: number) =>
+      `View Frequency Sheet for Board ${bordNr}`,
     naspelenAnalysetafel: 'Replay at Analysis Table',
     tegenstanderLabel: 'Vs:',
     jouwSysteemLabel: 'Your system:',
@@ -267,6 +278,10 @@ const CLUB_TEKSTEN = {
     gespeeld: 'Jouée',
     open: 'Ouverte',
     speelAanSpeeltafel: 'Jouer à la table',
+    speelVolgendBord: (bordNr: number) => `Jouer la donne suivante (Donne ${bordNr})`,
+    speelOpnieuw: 'Rejouer',
+    bekijkFrequentiestaatBord: (bordNr: number) =>
+      `Voir la feuille de fréquences (Donne ${bordNr})`,
     naspelenAnalysetafel: 'Rejouer sur la table d’analyse',
     tegenstanderLabel: 'Contre :',
     jouwSysteemLabel: 'Votre système :',
@@ -362,6 +377,7 @@ export interface ClubCompetitieViewProps {
   clubState?: ClubCompetitieState;
   onClubStateChange?: (state: ClubCompetitieState) => void;
   initialBordIndex?: number;
+  laatstGespeeldBordNummer?: number;
   onBack?: () => void;
   onStartBord?: (boardNumber: number) => void;
   taal?: 'nl' | 'en' | 'fr';
@@ -382,6 +398,7 @@ export function ClubCompetitieView({
   clubState: externalState,
   onClubStateChange,
   initialBordIndex,
+  laatstGespeeldBordNummer,
   taal: taalProp,
   onSpeelClubBordAanTafel,
   onReplayClubBordInAnalysetafel,
@@ -402,10 +419,22 @@ export function ClubCompetitieView({
   };
 
   const [actieveBordIndex, setActieveBordIndex] = useState<number>(() =>
-    initialBordIndex !== undefined
-      ? initialBordIndex
-      : bepaalEersteOngespeeldBordIndex(state)
+    bepaalInitieelClubBordIndex(state, {
+      initialBordIndex,
+      laatstGespeeldBordNummer,
+    })
   );
+
+  useEffect(() => {
+    if (initialBordIndex !== undefined || laatstGespeeldBordNummer === undefined) return;
+    const matchIdx = state.huidigeZitting.borden.findIndex(
+      (b) => b.boardNumber === laatstGespeeldBordNummer && b.spelerResultaat !== null
+    );
+    if (matchIdx >= 0) {
+      setActieveBordIndex(matchIdx);
+    }
+  }, [laatstGespeeldBordNummer, initialBordIndex, state.huidigeZitting.borden]);
+
   const [actieveStandLijn, setActieveStandLijn] = useState<LijnLetter>(state.spelerLijn);
   const [toonSeizoenConfig, setToonSeizoenConfig] = useState<boolean>(false);
   const [configDraft, setConfigDraft] = useState<ClubCompetitieConfig>(state.config);
@@ -424,6 +453,22 @@ export function ClubCompetitieView({
     Math.min(state.huidigeZitting.borden.length - 1, actieveBordIndex)
   );
   const actiefBord = state.huidigeZitting.borden[veiligeBordIndex] ?? state.huidigeZitting.borden[0];
+  const eersteOngespeeldIndex = useMemo(() => {
+    const idx = state.huidigeZitting.borden.findIndex((b) => b.spelerResultaat === null);
+    return idx >= 0 ? idx : null;
+  }, [state.huidigeZitting.borden]);
+  const volgendOngespeeldBord =
+    eersteOngespeeldIndex !== null
+      ? state.huidigeZitting.borden[eersteOngespeeldIndex] ?? null
+      : null;
+  const laatstGespeeldIndex = useMemo(
+    () => bepaalLaatstGespeeldBordIndex(state),
+    [state]
+  );
+  const laatstGespeeldBord =
+    laatstGespeeldIndex !== null
+      ? state.huidigeZitting.borden[laatstGespeeldIndex] ?? null
+      : null;
 
   const spelerLijnStand = useMemo(
     () => berekenLijnStand(state, state.spelerLijn, taal),
@@ -499,7 +544,7 @@ export function ClubCompetitieView({
       const hersteld = importeerClubCompetitieJson(tekst);
       updateState(hersteld);
       setActieveStandLijn(hersteld.spelerLijn);
-      setActieveBordIndex(bepaalEersteOngespeeldBordIndex(hersteld));
+      setActieveBordIndex(bepaalInitieelClubBordIndex(hersteld));
       setStatusMelding(txt.importSucces);
     } catch (err) {
       setFoutMelding(err instanceof Error ? err.message : txt.importFout);
@@ -539,15 +584,27 @@ export function ClubCompetitieView({
     actiefBord.tegenstanderSysteemKaart
   );
 
-  const handleSpeelBordAanTafel = () => {
-    const histBoard = clubBordNaarHistoricalBoard(state, actiefBord.boardNumber);
+  const speelSpecifiekBordAanTafel = (doelBord: ClubZittingBord) => {
+    const tegenId =
+      doelBord.tegenstanderSysteemId ??
+      state.paren.find(
+        (p) =>
+          !p.isSpeler &&
+          p.huidigeLijn === state.spelerLijn &&
+          p.paarNummerInLijn === doelBord.tegenstanderPaarNummer
+      )?.systeemId;
+    const histBoard = clubBordNaarHistoricalBoard(state, doelBord.boardNumber);
     onSpeelClubBordAanTafel?.(histBoard, {
-      boardNumber: actiefBord.boardNumber,
+      boardNumber: doelBord.boardNumber,
       spelerPaarNummer: state.spelerPaarNummer,
-      spelerPositieNl: actiefBord.spelerPositieNl,
+      spelerPositieNl: doelBord.spelerPositieNl,
       toernooiTitel: `${txt.titel} · ${txt.lijnLabel(state.spelerLijn)}`,
-      tegenstanderSysteemId: tegenstanderSysteemIdActief,
+      tegenstanderSysteemId: tegenId,
     });
+  };
+
+  const handleSpeelBordAanTafel = () => {
+    speelSpecifiekBordAanTafel(actiefBord);
   };
 
   const handleNaspelenInAnalysetafel = () => {
@@ -555,8 +612,10 @@ export function ClubCompetitieView({
     onReplayClubBordInAnalysetafel?.(histBoard, veiligeBordIndex);
   };
 
-  const tafelsVoorActiefBord =
-    actiefBord.tafelResultatenPerLijn[state.spelerLijn] ?? [];
+  const tafelsVoorActiefBord = useMemo(
+    () => sorteerClubTafelsOpPctNz(actiefBord.tafelResultatenPerLijn[state.spelerLijn] ?? []),
+    [actiefBord.tafelResultatenPerLijn, state.spelerLijn]
+  );
 
   return (
     <div data-testid="clubcompetitie-view" className="space-y-4">
@@ -1030,7 +1089,7 @@ export function ClubCompetitieView({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {actiefBord.spelerResultaat && (
             <button
               type="button"
@@ -1043,14 +1102,36 @@ export function ClubCompetitieView({
             </button>
           )}
 
+          {actiefBord.spelerResultaat &&
+            volgendOngespeeldBord &&
+            volgendOngespeeldBord.boardNumber !== actiefBord.boardNumber && (
+              <button
+                type="button"
+                data-testid="club-speel-volgend-bord-btn"
+                onClick={() => speelSpecifiekBordAanTafel(volgendOngespeeldBord)}
+                className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <PlayCircle className="w-4 h-4" />
+                <span>{txt.speelVolgendBord(volgendOngespeeldBord.boardNumber)}</span>
+              </button>
+            )}
+
           <button
             type="button"
             data-testid="club-speel-aan-speeltafel-btn"
             onClick={handleSpeelBordAanTafel}
-            className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className={`px-3.5 py-1.5 text-xs font-bold rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+              actiefBord.spelerResultaat &&
+              volgendOngespeeldBord &&
+              volgendOngespeeldBord.boardNumber !== actiefBord.boardNumber
+                ? 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
+                : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+            }`}
           >
             <PlayCircle className="w-4 h-4" />
-            <span>{txt.speelAanSpeeltafel}</span>
+            <span>
+              {actiefBord.spelerResultaat ? txt.speelOpnieuw : txt.speelAanSpeeltafel}
+            </span>
           </button>
         </div>
       </div>
@@ -1106,7 +1187,7 @@ export function ClubCompetitieView({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
+            <table className="w-full text-xs text-left border-collapse tabular-nums">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
                   <th className="py-1.5 px-2">{txt.kolomTafel}</th>
@@ -1117,7 +1198,12 @@ export function ClubCompetitieView({
                   <th className="py-1.5 px-2">{txt.kolomUitkomst}</th>
                   <th className="py-1.5 px-2">{txt.kolomSlagen}</th>
                   <th className="py-1.5 px-2 text-right">{txt.kolomScoreNs}</th>
-                  <th className="py-1.5 px-2 text-right">{txt.kolomPctNs}</th>
+                  <th
+                    data-testid="club-frequentiestaat-pct-ns-header"
+                    className="py-1.5 px-2 text-right font-bold text-emerald-700 dark:text-emerald-400"
+                  >
+                    {txt.kolomPctNs} ↓
+                  </th>
                   <th className="py-1.5 px-2 text-right">{txt.kolomPctOw}</th>
                 </tr>
               </thead>
@@ -1196,7 +1282,7 @@ export function ClubCompetitieView({
       ) : (
         <div
           data-testid="club-frequentiestaat-afgeschermd"
-          className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs flex items-center justify-between gap-3"
+          className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
             <Lock className="w-5 h-5 text-slate-400 shrink-0" />
@@ -1209,6 +1295,16 @@ export function ClubCompetitieView({
               </p>
             </div>
           </div>
+          {laatstGespeeldBord && laatstGespeeldIndex !== null && (
+            <button
+              type="button"
+              data-testid="club-bekijk-laatst-gespeeld-btn"
+              onClick={() => setActieveBordIndex(laatstGespeeldIndex)}
+              className="px-3 py-1.5 text-xs font-bold rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer transition-colors"
+            >
+              {txt.bekijkFrequentiestaatBord(laatstGespeeldBord.boardNumber)}
+            </button>
+          )}
         </div>
       )}
 
