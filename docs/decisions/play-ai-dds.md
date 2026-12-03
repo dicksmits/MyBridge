@@ -421,6 +421,12 @@ Status: actief
 Bron: sessie 293
 Besluit: Na weigering van een claim (`hervatNaClaimWeigering`) activeert `EngineGameTable` uitsluitend voor de claimende partij en voor `<= 6` resterende kaarten de exacte eindspel-uitspelroute (`CLAIM_REJECTED_EXACT_PLAYOUT` via `evalueerKaartenMetExacteDds`, met anti-glazen-bol swapcheck over de twee verdedigershanden bij leider/dummy-claims).
 Reden: voorkomt dat de robot na een terechte maar geweigerde claim slagen weggeeft via globale Laag-2 heuristieken, zonder ooit glazen-bol-informatie toe te passen tijdens normaal spel of voor de niet-claimende partij.
+
+### PLAY-S295-1
+Status: actief
+Bron: sessie 295
+Besluit: `evalueerUitkomstOfVoorspelen` in `src/engine/ai/playPipeline.ts` sluit bewezen single-dummy dubbelrenonce-kleuren (ruff-and-sluff) uit bij signaalopvolging, meesterkaart-incassering en kandidaatselectie, en begrenst `LEAD_SINGLETON` op slag 2+ tot verdedigers met eigen troef in een niet door leider/dummy aangevallen kleur.
+Reden: voorkomt gratis introever + weggooier (`♠6`) en opzetten van leiders kleur (`♦5`) in `tegenspel/002`, zodat Zuid een harten voorspeelt.
 <!-- END GENERATED DECISIONS -->
 
 ---

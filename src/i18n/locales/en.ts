@@ -291,6 +291,34 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       fase5Subtitel:
         'RKCB 4NT, Classic Blackwood, Avarelli 4NT, Gerber 4♣, Quantitative 4NT, Mixed Cuebids and Lightner Double',
     },
+    nbbBscHom: {
+      titel: 'NBB Regulation BSC & HUM (effective 1 September 2025)',
+      badgeVrij: 'BSC/HUM-free',
+      badgeBsc: 'BSC detected',
+      badgeHom: 'HUM detected',
+      badgeBscEnHom: 'BSC & HUM detected',
+      statusVrijTekst:
+        'This bidding system contains no detected Brown Sticker Conventions (BSC) or Highly Unusual Methods (HUM) across {count} checked active rules.',
+      statusWaarschuwingTekst:
+        'Notice: {count} bidding agreement(s) detected under the NBB BSC/HUM regulation (2025):',
+      categorieHom: 'HUM',
+      categorieBsc: 'BSC',
+      eenKlaverNatuurlijkBadge: '1♣ natural (2025 criterion)',
+      eenKlaverSterkKunstmatigBadge:
+        '1♣ strong artificial (≥ 16 HCP, not HUM; non-natural under 2025 criterion)',
+      eenKlaverNietNatuurlijkBadge:
+        '1♣ non-natural (2025 criterion: allows 5+ in another suit without at least equal ♣)',
+      uitlegToggleKnop: 'NBB BSC & HUM criteria explained (1 September 2025)',
+      uitlegHomTitel: 'Highly Unusual Methods (HUM)',
+      uitlegHomTekst:
+        'Strong pass (≥ 12 HCP in opening seat), 1-level openings below 8 HCP in 1st/2nd seat, or 1-level openings promising shortness or either-suit-A-or-B. Exempt: strong artificial 1♣/1♦ (≥ 16 HCP) and natural 1-openings / balanced 1NT.',
+      uitlegBscTitel: 'Brown Sticker Conventions (BSC) & exemptions',
+      uitlegBscTekst:
+        'Weak 2- or 3-level openings (2♣–3♠) without a known 4+ suit, weak two-suited openings allowing ≤ 3 cards in a suit (standard 5+4+ Muiderberg is BSC-free), and overcalls after a natural 1-suit opening without a known 4+ suit. Exempt: Multi 2♦/2♥ provided all non-weak variants are ≥ 16 HCP, natural NT overcalls, strong cuebids (≥ 16 HCP), and jump cuebids asking for a 3NT stopper.',
+      uitlegEenKlaverTitel: '1♣ criterion (2025 update)',
+      uitlegEenKlaverTekst:
+        'Under the 2025 regulation, a 1♣ opening is natural only if it cannot contain a 5+ card ♦, ♥ or ♠ suit without at least equally long clubs (a 2+ ♣ opening on e.g. 4-4-3-2 remains natural). BSC restrictions on overcalls do not apply against a non-natural 1♣ opening (such as strong 1♣ ≥ 16 HCP or a 1♣ allowing 5♦-2♣).',
+    },
   },
   systeemkaart: {
     hoofdstuk1Titel: '1-level & Responses',

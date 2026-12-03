@@ -831,5 +831,11 @@ Status: actief
 Bron: sessie 253
 Besluit: formatBiedverloop, controleerPerspectiefRollen en bepaalBiederRol ondersteunen zowel Bieding-objecten als strings.
 Reden: robuuste evaluatie van biedverlopen ongeacht het dataformaat.
+
+### BID-S296-1
+Status: actief
+Bron: sessie 296
+Besluit: `valideerNbbBscHom2025` in `src/engine/bidding/nbbBscHomValidator.ts` filtert actieve JSON-regels op effectieve `familieKeuzes` (met fallback naar `BiedFamilie.opties[].standaard`) en toetst het 2025 1♣-criterium tegen de volledige prioriteitsgesorteerde 1-niveau openingstabel.
+Reden: voorkomt fout-positieven op inactieve Multi-opties en op standaard Better Minor / Montreal / Bridge TV 1♣-openingen waar 1♦/1♥/1♠ hogere prioriteit hebben.
 <!-- END GENERATED DECISIONS -->
 

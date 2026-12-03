@@ -312,5 +312,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 292 | Niet-blokkerende, altijd zichtbare robot-claimweergave als dock + topbar-indicator (Alpha 0.292) | ui | 5 | – |
 | 293 | Zorgvuldig eindspel-uitspelen door claimende robot na geweigerde claim (Alpha 0.293) | play-ai-dds | 6 | – |
 | 294 | Analysetafel: kleursymbolen bij OW verwijderd & DDS-tabel zonder horizontale scrollbalk (Alpha 0.294) | ui | 3 | – |
+| 295 | Tegenspel: dubbelrenonce-bewaking & kleurkeuze na ♦A in 5♣ (tegenspel/002, Alpha 0.295) | play-ai-dds | 5 | – |
+| 296 | NBB-regeling BSC & HOM (1 sep 2025): computerbridge-validator & Biedsysteem-UI (Alpha 0.296) | bidding-ai | 15 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -60,6 +60,12 @@ import {
 import { ConventieJsonEditor } from './convention/ConventieJsonEditor';
 import { ConventieBibliotheekView } from './convention/ConventieBibliotheekView';
 import {
+  NbbBscHomPanel,
+  NbbBscHomStatusBadge,
+  NbbBscHomUitlegBlok,
+} from './convention/NbbBscHomPanel';
+import { valideerNbbBscHom2025 } from '../../engine/bidding/nbbBscHomValidator';
+import {
   VOORBEELD_BIEDSYSTEMEN,
   downloadVoorbeeldBiedSysteem,
 } from '../../data/examplesRegistry';
@@ -716,6 +722,12 @@ export function ConventionManagerView({
     ALLE_BASIS_REGELS
   );
   const conflicten = detecteerSysteemConflicten(jsonSysteem);
+  const nbbBscHomRapport = valideerNbbBscHom2025({
+    systeem: jsonSysteem,
+    regels: effectieveRegels,
+    families: haalAlleSysteemFamiliesOp(jsonSysteem),
+    taal,
+  });
   const alleBeschikbareSystemen = [...INGEBOUWDE_JSON_SYSTEMEN, ...eigenSystemen];
 
   const verversEigenSystemen = () => {
@@ -1239,6 +1251,11 @@ export function ConventionManagerView({
 
     const renderSysteemKaart = (profiel: BiedSysteemProfiel) => {
       const kar = berekenSysteemKarakteristiek(profiel, taal);
+      const profielBscHomRapport = valideerNbbBscHom2025({
+        systeem: profiel,
+        families: haalAlleSysteemFamiliesOp(profiel),
+        taal,
+      });
       const isStandaard = kar.isStandaard;
       const isGeimporteerd =
         !isStandaard &&
@@ -1310,6 +1327,10 @@ export function ConventionManagerView({
                       ? t('biedsysteem.geimporteerdBadge')
                       : t('biedsysteem.eigenBadgeKort')}
                 </span>
+                <NbbBscHomStatusBadge
+                  rapport={profielBscHomRapport}
+                  testId={`nbb-bsc-hom-badge-${profiel.id}`}
+                />
                 {actiefVoorOW && (
                   <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
                     · {t('biedsysteem.kortOW')}
@@ -1902,6 +1923,10 @@ export function ConventionManagerView({
                 </div>
               </section>
             )}
+
+            <div className="pt-1">
+              <NbbBscHomUitlegBlok testId="nbb-bsc-hom-overzicht-uitleg" />
+            </div>
           </div>
         )}
       </div>
@@ -2128,6 +2153,8 @@ export function ConventionManagerView({
             ))}
           </div>
         )}
+
+        <NbbBscHomPanel rapport={nbbBscHomRapport} />
 
         {toonPrintWeergave && (
           <SysteemkaartPdfView
@@ -3476,6 +3503,8 @@ export function ConventionManagerView({
           </div>
         </div>
       )}
+
+      <NbbBscHomPanel rapport={nbbBscHomRapport} />
 
       {/* Optionele WBF / NBB Systeemkaart Printweergave */}
       {toonPrintWeergave && (

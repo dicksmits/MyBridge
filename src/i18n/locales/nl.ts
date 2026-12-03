@@ -285,6 +285,34 @@ export const nlVertalingen = {
       fase5Subtitel:
         'RKCB 4SA, Klassiek Blackwood, Avarelli 4SA, Gerber 4♣, Kwantitatieve 4SA, Gemengde Cuebids en Lightner Doublet',
     },
+    nbbBscHom: {
+      titel: 'NBB-regeling BSC & HOM (per 1 september 2025)',
+      badgeVrij: 'BSC/HOM-vrij',
+      badgeBsc: 'BSC gedetecteerd',
+      badgeHom: 'HOM gedetecteerd',
+      badgeBscEnHom: 'BSC & HOM gedetecteerd',
+      statusVrijTekst:
+        'Dit biedsysteem bevat geen gedetecteerde Bruine Stickerconventies (BSC) of Hoogst Ongebruikelijke Methoden (HOM) op basis van {count} gecontroleerde actieve regels.',
+      statusWaarschuwingTekst:
+        'Let op: er zijn {count} biedafspraken gedetecteerd die onder de NBB-regeling BSC/HOM (2025) vallen:',
+      categorieHom: 'HOM',
+      categorieBsc: 'BSC',
+      eenKlaverNatuurlijkBadge: '1♣ natuurlijk (2025-criterium)',
+      eenKlaverSterkKunstmatigBadge:
+        '1♣ sterk kunstmatig (≥ 16 HCP, geen HOM; niet-natuurlijk voor 2025-criterium)',
+      eenKlaverNietNatuurlijkBadge:
+        '1♣ niet-natuurlijk (2025-criterium: 5+-kaart andere kleur mogelijk zonder even lange ♣)',
+      uitlegToggleKnop: 'Uitleg NBB BSC & HOM-criteria (1 september 2025)',
+      uitlegHomTitel: 'Hoogst Ongebruikelijke Methoden (HOM)',
+      uitlegHomTekst:
+        'Sterke pas (≥ 12 HCP in openingspositie), 1-openingen onder 8 HCP in 1e/2e hand, of 1-openingen die lengte/kortheid of óf-de-ene-óf-de-andere kleur beloven. Uitgezonderd: sterke kunstmatige 1♣/1♦ (≥ 16 HCP) en natuurlijke 1-openingen / gebalanceerde 1SA.',
+      uitlegBscTitel: 'Bruine Stickerconventies (BSC) & uitzonderingen',
+      uitlegBscTekst:
+        'Zwakke 2- of 3-openingen (2♣ t/m 3♠) zonder bekende 4+-kaart, zwakke tweekleuren-openingen die ook met ≤ 3 kaarten in een kleur worden gedaan (standaard Muiderberg 5+4+ is BSC-vrij), en volgboden na een natuurlijke 1-kleuropening zonder bekende 4+-kaart. Uitgezonderd: Multi 2♦/2♥ mits alle niet-zwakke varianten ≥ 16 HCP zijn, natuurlijke SA-volgboden, sterke cuebids (≥ 16 HCP) en sprong-cuebids voor een 3SA-stopper.',
+      uitlegEenKlaverTitel: '1♣-criterium (wijziging 2025)',
+      uitlegEenKlaverTekst:
+        'Een 1♣-opening geldt onder de 2025-regeling alleen als natuurlijk als zij géén 5+-kaart in ♦, ♥ of ♠ kan bevatten zonder minstens even lange klaveren (een 2+ ♣-opening op bijv. 4-4-3-2 blijft natuurlijk). Tegen een niet-natuurlijke 1♣-opening (zoals sterke 1♣ ≥ 16 HCP of een 1♣ die 5♦-2♣ toestaat) gelden de BSC-beperkingen op volgboden niet.',
+    },
   },
   systeemkaart: {
     hoofdstuk1Titel: '1-niveau & Antwoorden',

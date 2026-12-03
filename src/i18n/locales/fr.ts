@@ -291,6 +291,34 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       fase5Subtitel:
         'BW 4SA (RKCB), Blackwood classique, Avarelli 4SA, Gerber 4♣, 4SA quantitatif, Contrôles et Contre Lightner',
     },
+    nbbBscHom: {
+      titel: 'Règlement NBB BSC & MHI (à compter du 1er septembre 2025)',
+      badgeVrij: 'Sans BSC/MHI',
+      badgeBsc: 'BSC détectée',
+      badgeHom: 'MHI détectée',
+      badgeBscEnHom: 'BSC & MHI détectées',
+      statusVrijTekst:
+        'Ce système d’enchères ne contient aucune Convention à Autocollant Brun (BSC) ni Méthode Hautement Inhabituelle (MHI) parmi {count} règles actives vérifiées.',
+      statusWaarschuwingTekst:
+        'Attention : {count} accord(s) d’enchères détecté(s) relevant du règlement NBB BSC/MHI (2025) :',
+      categorieHom: 'MHI',
+      categorieBsc: 'BSC',
+      eenKlaverNatuurlijkBadge: '1♣ naturel (critère 2025)',
+      eenKlaverSterkKunstmatigBadge:
+        '1♣ fort artificiel (≥ 16 H, hors MHI ; non naturel selon critère 2025)',
+      eenKlaverNietNatuurlijkBadge:
+        '1♣ non naturel (critère 2025 : autorise une 5e+ dans une autre couleur sans ♣ au moins égaux)',
+      uitlegToggleKnop: 'Critères NBB BSC & MHI expliqués (1er septembre 2025)',
+      uitlegHomTitel: 'Méthodes Hautement Inhabituelles (MHI)',
+      uitlegHomTekst:
+        'Passe fort (≥ 12 H en ouverture), ouvertures au palier de 1 sous 8 H en 1re/2e position, ou ouvertures au palier de 1 promettant une courte ou l’une ou l’autre couleur. Exceptions : 1♣/1♦ fort artificiel (≥ 16 H) et ouvertures naturelles / 1SA régulier.',
+      uitlegBscTitel: 'Conventions à Autocollant Brun (BSC) & exceptions',
+      uitlegBscTekst:
+        'Ouvertures faibles au palier de 2 ou 3 (2♣–3♠) sans couleur connue 4+, ouvertures bicolores faibles autorisant ≤ 3 cartes dans une couleur (Muiderberg 5+4+ est hors BSC), et interventions sur une ouverture naturelle d’1 couleur sans couleur connue 4+. Exceptions : 2♦/2♥ Multi si toutes les variantes non faibles sont ≥ 16 H, interventions SA naturelles, cue-bids forts (≥ 16 H) et cue-bids à saut demandant un arrêt pour 3SA.',
+      uitlegEenKlaverTitel: 'Critère 1♣ (mise à jour 2025)',
+      uitlegEenKlaverTekst:
+        'Selon le règlement 2025, une ouverture d’1♣ n’est naturelle que si elle ne peut contenir une 5e+ à ♦, ♥ ou ♠ sans trèfles au moins aussi longs (un 1♣ 2+ sur 4-4-3-2 reste naturel). Les restrictions BSC sur les interventions ne s’appliquent pas contre un 1♣ non naturel (comme 1♣ fort ≥ 16 H ou un 1♣ autorisant 5♦-2♣).',
+    },
   },
   systeemkaart: {
     hoofdstuk1Titel: 'Palier de 1 & Réponses',

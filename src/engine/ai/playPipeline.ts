@@ -1093,6 +1093,96 @@ function heeftSpelerRenonceGetoondInKleur(
   return false;
 }
 
+/**
+ * Bepaalt welke nevenkleuren (niet-troef) op basis van uitsluitend legale single-dummy
+ * tafelinformatie een bewezen dubbelrenonce (ruff-and-sluff) voor leider en dummy vormen:
+ * - open dummy heeft zichtbaar 0 kaarten in de kleur;
+ * - leider of dummy kan nog troeven (dummy heeft zichtbaar troef of leider toonde geen troefrenonce);
+ * - leider is aantoonbaar renonce in de kleur (toonde eerder renonce OF alle 13 kaarten uit de kleur
+ *   zijn reeds gespeeld + in eigen hand, zodat niemand anders nog een kaart in die kleur bezit).
+ */
+function bepaalDubbelrenonceKleuren(
+  context: SpeelContext,
+  perKleur: Record<Kleur, Kaart[]>,
+  troef: Kleur | undefined
+): Set<Kleur> {
+  const dubbelrenonce = new Set<Kleur>();
+  if (
+    !troef ||
+    (context.gespeeldeSlagen?.length ?? 0) === 0 ||
+    !context.dummy ||
+    context.dummy.length === 0
+  ) {
+    return dubbelrenonce;
+  }
+
+  const leiderSeat =
+    context.leiderPositie ??
+    (context.dummyPositie ? getPartnerSeat(context.dummyPositie) : undefined);
+  const dummyPerKleur = groepeerPerKleur(context.dummy);
+
+  const dummyHeeftTroef = dummyPerKleur[troef].length > 0;
+  const leiderMogelijkTroef = leiderSeat
+    ? !heeftSpelerRenonceGetoondInKleur(context, leiderSeat, troef)
+    : true;
+  if (!dummyHeeftTroef && !leiderMogelijkTroef) {
+    return dubbelrenonce;
+  }
+
+  const gespeeldeKaarten = verzamelGespeeldeKaarten(context);
+
+  for (const kl of ALLE_KLEUREN) {
+    if (kl === troef || perKleur[kl].length === 0) continue;
+    if (dummyPerKleur[kl].length > 0) continue;
+
+    const leiderRenonceGetoond =
+      leiderSeat !== undefined &&
+      heeftSpelerRenonceGetoondInKleur(context, leiderSeat, kl);
+    const aantalGespeeldInKleur = gespeeldeKaarten.filter(
+      (k) => k.kleur === kl
+    ).length;
+    const alleKaartenUitKleurBekend =
+      aantalGespeeldInKleur + perKleur[kl].length >= 13;
+
+    if (leiderRenonceGetoond || alleKaartenUitKleurBekend) {
+      dubbelrenonce.add(kl);
+    }
+  }
+
+  return dubbelrenonce;
+}
+
+/**
+ * Verzamelt nevenkleuren (niet-troef) die leider of dummy in eerdere slagen zelf heeft voorgespeeld.
+ */
+function bepaalDoorLeiderOfDummyAangevallenKleuren(
+  context: SpeelContext,
+  troef: Kleur | undefined
+): Set<Kleur> {
+  const aangevallen = new Set<Kleur>();
+  if (!context.gespeeldeSlagen || context.gespeeldeSlagen.length === 0) {
+    return aangevallen;
+  }
+  const leiderSeat =
+    context.leiderPositie ??
+    (context.dummyPositie ? getPartnerSeat(context.dummyPositie) : undefined);
+  const dummySeat =
+    context.dummyPositie ??
+    (leiderSeat ? getPartnerSeat(leiderSeat) : undefined);
+
+  for (const slag of context.gespeeldeSlagen) {
+    const uitkomer = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
+    if (!uitkomer) continue;
+    if (
+      (uitkomer === leiderSeat || uitkomer === dummySeat) &&
+      slag.voorgespeeldeKleur !== troef
+    ) {
+      aangevallen.add(slag.voorgespeeldeKleur);
+    }
+  }
+  return aangevallen;
+}
+
 function schatResterendeVijandelijkeTroeven(
   context: SpeelContext,
   eigenHand?: readonly Kaart[],
@@ -1965,11 +2055,14 @@ function evalueerUitkomstOfVoorspelen(
   const aanwezigeKleuren = ALLE_KLEUREN.filter((kl) => perKleur[kl].length > 0);
   const isMeerkleurigeHand = aanwezigeKleuren.length >= 2;
   const leadsCfg = losEffectieveLeadsConfigOp(context, activeSignalSystem);
+  const dubbelrenonceKleuren = bepaalDubbelrenonceKleuren(context, perKleur, troef);
+  const doorLeiderOfDummyAangevallenKleuren =
+    bepaalDoorLeiderOfDummyAangevallenKleuren(context, troef);
 
   // 0a. Lavinthal bij een aftroever (partner is bewezen renonce in nevenkleur)
   if (leadsCfg.lavinthalBijAftroever && troef) {
     const aftroever = vindPartnerRenonceAftroever(context, perKleur);
-    if (aftroever) {
+    if (aftroever && !dubbelrenonceKleuren.has(aftroever.ruffSuit)) {
       const lijst = perKleur[aftroever.ruffSuit];
       const gekozen = aftroever.useHighCard
         ? lijst[0]
@@ -2021,6 +2114,7 @@ function evalueerUitkomstOfVoorspelen(
         uitkomer === partnerSeat &&
         switchKleur !== uitkomstKleurSlag1 &&
         switchKleur !== troef &&
+        !dubbelrenonceKleuren.has(switchKleur) &&
         (!troef || !discouragedSuits.has(switchKleur)) &&
         perKleur[switchKleur].length > 0 &&
         !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, switchKleur)
@@ -2066,6 +2160,7 @@ function evalueerUitkomstOfVoorspelen(
   if (
     encouragedSuit &&
     encouragedSuit !== troef &&
+    !dubbelrenonceKleuren.has(encouragedSuit) &&
     perKleur[encouragedSuit].length > 0 &&
     (!partnerRenonceInEncouraged || kanPartnerAftroeven)
   ) {
@@ -2098,12 +2193,14 @@ function evalueerUitkomstOfVoorspelen(
   }
 
   // 0c. Vrijgespeelde meesterkaart (Heer/Vrouw/Boer/lengtekaart) in een vervolgslag direct incasseren
+  // (nooit in een bewezen dubbelrenonce, want dan geeft men leider/dummy een gratis introever + weggooier)
   if ((context.gespeeldeSlagen?.length ?? 0) > 0) {
     const vrijgespeeldeWinnaars = gesorteerdAflopend.filter(
       (k) =>
         k.rang !== Rang.Aas &&
         (!troef || k.kleur !== troef) &&
         !discouragedSuits.has(k.kleur) &&
+        !dubbelrenonceKleuren.has(k.kleur) &&
         isHoogsteResterendeKaartInKleur(k, context)
     );
     if (vrijgespeeldeWinnaars.length > 0) {
@@ -2125,13 +2222,18 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
-  const voorkeursKleuren = ALLE_KLEUREN.filter(
-    (kl) => (!troef || kl !== troef) && perKleur[kl].length > 0 && !discouragedSuits.has(kl)
+  const nietDubbelrenonceKleuren = ALLE_KLEUREN.filter(
+    (kl) => (!troef || kl !== troef) && perKleur[kl].length > 0 && !dubbelrenonceKleuren.has(kl)
+  );
+  const voorkeursKleuren = nietDubbelrenonceKleuren.filter(
+    (kl) => !discouragedSuits.has(kl)
   );
   const kandidaatKleuren =
     voorkeursKleuren.length > 0
       ? voorkeursKleuren
-      : ALLE_KLEUREN.filter((kl) => (!troef || kl !== troef) && perKleur[kl].length > 0);
+      : nietDubbelrenonceKleuren.length > 0
+        ? nietDubbelrenonceKleuren
+        : ALLE_KLEUREN.filter((kl) => (!troef || kl !== troef) && perKleur[kl].length > 0);
 
   // 1. A-H combinatie tegen troef volgens systeemafspraak (ahTegenKleur)
   if (troef) {
@@ -2284,9 +2386,23 @@ function evalueerUitkomstOfVoorspelen(
   }
 
   // 4. Singleton tegen een troefcontract (als meerkleurige hand)
-  if (troef && isMeerkleurigeHand) {
+  // Op slag 2+ alleen een singleton starten voor een aftroever wanneer de verdediger zelf nog troef heeft,
+  // dummy niet renonce is in die kleur en de kleur niet al door leider/dummy is aangevallen.
+  const isEersteSlag =
+    (context.gespeeldeSlagen?.length ?? 0) === 0 &&
+    (context.trickNumber === undefined || context.trickNumber === 1);
+  const dummyPerKleurVoorSingleton =
+    context.dummy && context.dummy.length > 0 ? groepeerPerKleur(context.dummy) : undefined;
+  const heeftEigenTroef = troef ? perKleur[troef].length > 0 : false;
+  if (troef && isMeerkleurigeHand && (isEersteSlag || heeftEigenTroef)) {
     for (const kleur of kandidaatKleuren) {
-      if (perKleur[kleur].length === 1 && perKleur[kleur][0].rang !== Rang.Aas) {
+      if (
+        perKleur[kleur].length === 1 &&
+        perKleur[kleur][0].rang !== Rang.Aas &&
+        (isEersteSlag ||
+          (!doorLeiderOfDummyAangevallenKleuren.has(kleur) &&
+            (!dummyPerKleurVoorSingleton || dummyPerKleurVoorSingleton[kleur].length > 0)))
+      ) {
         const singleton = perKleur[kleur][0];
         return {
           kaart: singleton,
@@ -2325,13 +2441,20 @@ function evalueerUitkomstOfVoorspelen(
 
   // 6. Modulaire lengte- en plaatje/kleintje-uitkomst tegen troef vs. tegen SA
   const tegenstanderKleuren = bepaalDoorTegenstandersGebodenKleuren(context);
+  const nietDoorTegenstanderOfLeiderAangevallenKleuren = kandidaatKleuren.filter(
+    (kl) =>
+      !tegenstanderKleuren.has(kl) &&
+      !doorLeiderOfDummyAangevallenKleuren.has(kl)
+  );
   const nietDoorTegenstanderGebodenKleuren = kandidaatKleuren.filter(
     (kl) => !tegenstanderKleuren.has(kl)
   );
   const basisLengteKleuren =
-    nietDoorTegenstanderGebodenKleuren.length > 0
-      ? nietDoorTegenstanderGebodenKleuren
-      : kandidaatKleuren;
+    nietDoorTegenstanderOfLeiderAangevallenKleuren.length > 0
+      ? nietDoorTegenstanderOfLeiderAangevallenKleuren
+      : nietDoorTegenstanderGebodenKleuren.length > 0
+        ? nietDoorTegenstanderGebodenKleuren
+        : kandidaatKleuren;
 
   // In een troefcontract: kom nooit onder een geïsoleerd Aas (zonder Heer) uit!
   const veiligeLengteKleuren =

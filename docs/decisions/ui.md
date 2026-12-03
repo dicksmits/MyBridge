@@ -1497,6 +1497,12 @@ Status: actief
 Bron: sessie 294
 Besluit: In `HandView.tsx` (4-rijenmodus) zijn de overbodige kleursymbolen vóór de SVG-kaarten bij Oost en West verwijderd (consistent met Noord/Zuid), in `BoardTable.tsx` is de desktop-kolomverdeling gewijzigd van `xl:grid-cols-[minmax(0,1.95fr)_minmax(340px,380px)]` naar `xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)]` en is de DDS-tabel omgezet naar `overflow-hidden` + `table-fixed` met `<colgroup>` en compacte paarnotatie (`NZ/OW`, `NS/EW`, `NS/EO`). Conform B6 zijn de 4 oudere grid-class-asserties in `test/sessie255ProportioneleKaartschaalEnTafelverhouding.test.tsx`, `test/sessie269AnalysetafelVerfijning.test.tsx`, `test/analyse-ux-dds.test.tsx` en `test/sessie239UiEnNavigatie.test.tsx` hierop bijgewerkt.
 Reden: rustiger kaartbeeld bij Oost/West en een volledig passende DDS-tabel zonder horizontale scrollbalk op Desktop/Electron en kleinere schermen.
+
+### UI-S296-1
+Status: actief
+Bron: sessie 296
+Besluit: De BSC/HOM-status en 1 september 2025-uitleg worden niet-blokkerend getoond als compacte statusbadge op overzichtskaarten en als `NbbBscHomPanel` (groen bij vrij, amber met concrete oorzaak en biedafspraak bij BSC/HOM + uitklapbare uitleg) in de systeemweergave, strikt beperkt tot computerbridge-biedcriteria (geen fysieke tafelregels of arbitrage).
+Reden: geeft direct overzicht zonder het scherm of de kaarten te blokkeren en voldoet aan Zero Layout Shift en volledige NL/EN/FR-meertaligheid.
 <!-- END GENERATED DECISIONS -->
 
 
