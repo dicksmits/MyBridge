@@ -309,5 +309,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 289 | Regelprioriteit & rol-guardrail: partnersteun vóór volgbod (Alpha 0.289) | engine | 4 | – |
 | 290 | Sterk herbod van opener (Noord) met 17 HCP na volgbod (Alpha 0.290) | engine | 4 | – |
 | 291 | Claim-begrenzing na slag 11 & vrije winnaar vóór introeven (Alpha 0.291) | engine | 5 | – |
+| 292 | Niet-blokkerende, altijd zichtbare robot-claimweergave als dock + topbar-indicator (Alpha 0.292) | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -1485,6 +1485,12 @@ Status: actief
 Bron: sessie 286
 Besluit: In de Handwerkplaats is `HandView` (SVG-kaarten) uitsluitend voor de Vierhanden Preview vervangen door het compacte symbooldiagram (`CompactDiagramHand`), terwijl `HandView` op Speeltafel en Analysetafel ongewijzigd blijft.
 Reden: alle vier handen plus biedoverzicht en actieknoppen passen zo gelijktijdig in één `1920x1080`-oogopslag.
+
+### UI-S292-1
+Status: actief
+Bron: sessie 292
+Besluit: `robot-claim-banner` in `GameTable.tsx` gebruikt een niet-blokkerende dock onder `speeltafel-stage-wrapper` met `extraOnderRuimtePx: 96` (`responsiveLayout.ts`), een `sticky bottom-2 z-30`-vangnet op Desktop/Electron en `topbar-robot-claim-indicator` in de `42px` bovenbalk; `test/sessie267ClaimFlowEnResultaatVerfijning.test.tsx`, `test/robot-claim.test.tsx` en `docs/ui-standaard.md` (§6) zijn conform B6 geactualiseerd.
+Reden: de speler ziet direct bovenaan dat een robot claimt en houdt op alle viewports vrij zicht op de 4 open handen mét direct bereikbare actieknoppen.
 <!-- END GENERATED DECISIONS -->
 
 

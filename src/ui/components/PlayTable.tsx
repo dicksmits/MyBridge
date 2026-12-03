@@ -82,6 +82,7 @@ export interface PlayTableProps {
   kaartSpeelModus?: 'twee-tik' | 'een-tik';
   eindscoreOverlayContent?: ReactElement | null;
   renderedInsideGameTable?: boolean;
+  extraOnderRuimtePx?: number;
   taal?: 'nl' | 'en' | 'fr';
 }
 
@@ -683,6 +684,7 @@ export function PlayTable({
   kaartSpeelModus = 'een-tik',
   eindscoreOverlayContent = null,
   renderedInsideGameTable = false,
+  extraOnderRuimtePx = 0,
   taal: taalProp,
 }: PlayTableProps): ReactElement {
   const effectieveContainerBreedtePx =
@@ -1054,6 +1056,7 @@ export function PlayTable({
         {
           hasOpenOwDummy: isSideOpponentsContract,
           renderedInsideGameTable,
+          extraOnderRuimtePx,
         }
       ),
     [
@@ -1061,6 +1064,7 @@ export function PlayTable({
       effectieveContainerHoogtePx,
       isSideOpponentsContract,
       renderedInsideGameTable,
+      extraOnderRuimtePx,
     ]
   );
 
@@ -1582,6 +1586,7 @@ export function PlayTable({
       <div
         data-testid="speeltafel-laken"
         data-eindscore-open-handen={eindscoreOverlayContent ? 'true' : undefined}
+        data-robot-claim-actief={extraOnderRuimtePx > 0 ? 'true' : undefined}
         onClick={() => {
           if (openSysteemkaartSpeler !== null) {
             setOpenSysteemkaartSpeler(null);

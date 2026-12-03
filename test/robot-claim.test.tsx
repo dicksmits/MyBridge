@@ -282,7 +282,8 @@ describe('Sessie 134 — Eerlijke Robot-Claims (WBF Law 68) & Single-Dummy Bewij
       />
     );
 
-    // Robot-claim banner moet zichtbaar zijn op de speeltafel
+    // Robot-claim banner en topbar-indicator moeten zichtbaar zijn op de speeltafel
+    expect(html).toContain('data-testid="topbar-robot-claim-indicator"');
     expect(html).toContain('data-testid="robot-claim-banner"');
     expect(html).toContain('data-testid="accepteer-robot-claim-btn"');
     expect(html).toContain('data-testid="weiger-robot-claim-btn"');

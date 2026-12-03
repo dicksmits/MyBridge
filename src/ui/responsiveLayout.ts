@@ -83,6 +83,7 @@ export interface ResponsiveSpeeltafelLayout {
 export interface DesktopSpeeltafelOpties {
   hasOpenOwDummy?: boolean;
   renderedInsideGameTable?: boolean;
+  extraOnderRuimtePx?: number;
 }
 
 export interface DesktopSpeeltafelMaten {
@@ -334,6 +335,7 @@ export function berekenDesktopSpeeltafelMaten(
   const hoogte = Math.max(480, Math.round(viewportHoogtePx));
   const hasOpenOwDummy = Boolean(options?.hasOpenOwDummy);
   const renderedInsideGameTable = options?.renderedInsideGameTable ?? true;
+  const extraOnderRuimtePx = Math.max(0, Math.round(options?.extraOnderRuimtePx ?? 0));
 
   // Binnen <main xl:max-w-7xl (1280px) xl:px-6 (48px)>, laken p-4/5 border-4 (~48px), binnen-container max-w-5xl (1024px)
   const lakenBinnenBreedtePx = Math.max(
@@ -347,7 +349,7 @@ export function berekenDesktopSpeeltafelMaten(
   const normaalLakenVastPx = hasOpenOwDummy ? 264 : 232;
   const aantalKaartRijen = hasOpenOwDummy ? 6 : 4;
   const ruimeTotaleHoogteMetVolleKaarten =
-    normaalBuitenLakenPx + normaalLakenVastPx + aantalKaartRijen * 128;
+    normaalBuitenLakenPx + normaalLakenVastPx + extraOnderRuimtePx + aantalKaartRijen * 128;
 
   const isCompactDesktop =
     hoogte < ruimeTotaleHoogteMetVolleKaarten || breedte < 1280;
@@ -369,7 +371,7 @@ export function berekenDesktopSpeeltafelMaten(
   const minKaartBreedte = hasOpenOwDummy ? 46 : 54;
   const beschikbareKaartHoogteTotaal = Math.max(
     aantalKaartRijen * minKaartHoogte,
-    hoogte - buitenLakenHoogtePx - lakenVastHoogtePx
+    hoogte - buitenLakenHoogtePx - lakenVastHoogtePx - extraOnderRuimtePx
   );
   const maxKaartHoogteOpHoogte = clampGetal(
     Math.floor(beschikbareKaartHoogteTotaal / aantalKaartRijen),
@@ -422,7 +424,7 @@ export function berekenDesktopSpeeltafelMaten(
 
   const handContainerExtraHoogtePx = isCompactDesktop ? 8 : 12;
   const lakenMinHoogtePx = isCompactDesktop
-    ? clampGetal(hoogte - buitenLakenHoogtePx - 12, 360, 520)
+    ? clampGetal(hoogte - buitenLakenHoogtePx - extraOnderRuimtePx - 12, 320, 520)
     : 540;
 
   // Biedfase desktop kaartmaat: 80x114 (vergroot) / 68x97 op >= 840px hoogte, proportioneel kleiner daaronder
@@ -437,7 +439,7 @@ export function berekenDesktopSpeeltafelMaten(
     biedSchaal === 1 ? 97 : clampGetal(Math.round(biddingCompactCardWidthPx * 1.426), 72, 94);
 
   const geschatteTotaleHoogtePx =
-    buitenLakenHoogtePx + lakenVastHoogtePx + aantalKaartRijen * cardHeightPx;
+    buitenLakenHoogtePx + lakenVastHoogtePx + extraOnderRuimtePx + aantalKaartRijen * cardHeightPx;
 
   return {
     isCompactDesktop,

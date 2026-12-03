@@ -400,6 +400,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
   },
   claim: {
     robotClaimTitel: 'Robot {speler} réclame les {aantal} levées restantes',
+    topbarStatusKort: 'Réclamation : {speler} ({aantal} levées)',
     uitlegZonderTroef:
       'Toutes les cartes sont maintenant étalées sur la table. {speler} encaisse les {aantal} levées restantes de tête avec des cartes maîtresses : {kaarten}.',
     uitlegMetTroef:

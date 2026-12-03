@@ -394,6 +394,7 @@ export const nlVertalingen = {
   },
   claim: {
     robotClaimTitel: 'Robot {speler} claimt de resterende {aantal} slagen',
+    topbarStatusKort: 'Claim: {speler} ({aantal} slagen)',
     uitlegZonderTroef:
       'Alle kaarten liggen nu open op tafel. {speler} incasseert de resterende {aantal} slagen van bovenaf met onverslaanbare topkaarten: {kaarten}.',
     uitlegMetTroef:

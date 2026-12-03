@@ -87,8 +87,8 @@ describe('Sessie 267 — Claim-flow & Resultaatscherm Verfijnen', () => {
     });
   });
 
-  describe('1. Robot-claim zonder tafel-verschuiving (Zero Layout Shift & rustige overlay)', () => {
-    it('plaatst de robot-claim als gecentreerde, lichte overlay zonder de tafel omlaag te duwen op Desktop, Tablet en Mobile', () => {
+  describe('1. Robot-claim zonder kaart-overlap (niet-blokkerende dock onder de speeltafel)', () => {
+    it('plaatst de robot-claim als rustige, lichte dock onder het speelveld zonder kaarten te bedekken op Desktop, Tablet en Mobile', () => {
       for (const vp of [
         { width: 1440, height: 900 },
         { width: 768, height: 1024 },
@@ -108,19 +108,27 @@ describe('Sessie 267 — Claim-flow & Resultaatscherm Verfijnen', () => {
           </I18nProvider>
         );
 
-        // Stage-wrapper moet relative zijn zodat de overlay het speelveld nooit verschuift
+        // Stage-wrapper blijft relative voor eventuele lokale overlays (zoals mobiele hint)
         const stageTag =
           html.match(/<div[^>]*data-testid="speeltafel-stage-wrapper"[^>]*>/)?.[0] ?? '';
         expect(stageTag).toContain('relative');
 
-        // Robot-claim banner is op alle viewports (incl. Desktop) een absolute, gecentreerde, rustige lichte kaart
+        // Robot-claim banner is op alle viewports (incl. Desktop) een niet-blokkerende, altijd zichtbare dock onder het speelveld (S292/292b)
         const bannerTag =
           html.match(/<div[^>]*data-testid="robot-claim-banner"[^>]*>/)?.[0] ?? '';
-        expect(bannerTag).toContain('absolute');
-        expect(bannerTag).toContain('top-1/2');
-        expect(bannerTag).toContain('-translate-y-1/2');
+        expect(bannerTag).toContain('data-claim-layout="dock"');
+        expect(bannerTag).toContain(
+          vp.width >= 1280 ? 'data-viewport-pinned="sticky"' : 'data-viewport-pinned="flex"'
+        );
         expect(bannerTag).toContain('bg-white/95');
         expect(bannerTag).not.toContain('bg-amber-950');
+        expect(bannerTag).not.toContain('fixed');
+        expect(bannerTag).not.toContain('absolute');
+        expect(bannerTag).not.toContain('top-1/2');
+        expect(html.indexOf('data-testid="robot-claim-banner"')).toBeGreaterThan(
+          html.indexOf('data-testid="speeltafel-laken"')
+        );
+        expect(html).toContain('data-testid="topbar-robot-claim-indicator"');
 
         // Beide knoppen en tabular-nums aanwezig
         expect(html).toContain('Accepteer claim &amp; naar score');

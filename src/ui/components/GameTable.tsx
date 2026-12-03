@@ -2576,6 +2576,26 @@ export function GameTable({
           )}
         </div>
 
+        {/* Midden: Zichtbare status-indicator tijdens een actieve robotclaim (0px layout-shift in vaste 42px bovenbalk) */}
+        {actieveRobotClaim && (
+          <div className="flex-1 min-w-0 flex items-center justify-center overflow-hidden px-1">
+            <div
+              data-testid="topbar-robot-claim-indicator"
+              role="status"
+              aria-live="polite"
+              className="inline-flex items-center gap-1.5 min-w-0 max-w-full h-7 px-2 sm:px-2.5 rounded-lg bg-emerald-950/90 border border-emerald-500/75 text-emerald-100 text-[11px] font-bold tabular-nums shadow-xs"
+            >
+              <Flag className="w-3 h-3 text-emerald-400 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {t('claim.topbarStatusKort', {
+                  speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                  aantal: actieveRobotClaim.geclaimdeSlagen,
+                })}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Rechts: Claim, Undo, Hint, Laatste slag, Biedverloop, Systeemkaart & Tandwiel-instellingen */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {kanClaimInTopbar ? (
@@ -3720,83 +3740,15 @@ export function GameTable({
           );
         })()}
 
-        {/* Fase 2: Slagenspel (PlayTable) + Optionele Robot-Claim Overlay (Zero Layout Shift) */}
+        {/* Fase 2: Slagenspel (PlayTable) + Optionele niet-blokkerende Robot-Claim Dock */}
         {!toonResultaatScherm &&
           !veilingStatus.isRondgepast &&
           veilingStatus.status.fase === 'playing' && (
-          <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 flex flex-col' : 'space-y-4'}>
+          <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 flex flex-col gap-1.5' : 'space-y-3'}>
             <div
               data-testid="speeltafel-stage-wrapper"
-              className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 flex flex-col' : 'relative'}
+              className={responsiveLayout.isMobielOfTablet ? 'relative flex-1 min-h-0 flex flex-col' : 'relative'}
             >
-              {actieveRobotClaim && (
-                <div
-                  data-testid="robot-claim-banner"
-                  role="dialog"
-                  aria-modal="false"
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-[min(94%,28rem)] max-h-[75%] overflow-y-auto p-3.5 sm:p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xl backdrop-blur-xs space-y-3"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <Flag className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <h4 className="font-bold text-sm tracking-tight text-slate-900 dark:text-white">
-                        {t('claim.robotClaimTitel', {
-                          speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
-                          aantal: actieveRobotClaim.geclaimdeSlagen,
-                        })}
-                      </h4>
-                    </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {t(
-                        actieveRobotClaim.redenCode === 'top_winners_trump_control'
-                          ? 'claim.uitlegMetTroef'
-                          : 'claim.uitlegZonderTroef',
-                        {
-                          speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
-                          aantal: actieveRobotClaim.geclaimdeSlagen,
-                          kaarten: (actieveRobotClaim.topKaarten ?? [])
-                            .map((kaart) => formatKaart(kaart, taal))
-                            .join(', '),
-                        }
-                      )}
-                    </p>
-                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-lg px-2.5 py-1.5 tabular-nums">
-                      {t('claim.eindstandPreview', {
-                        nz:
-                          actieveRobotClaim.claimendeSpeler === 'north' ||
-                          actieveRobotClaim.claimendeSpeler === 'south'
-                            ? slagenStand.nz + actieveRobotClaim.geclaimdeSlagen
-                            : slagenStand.nz,
-                        ow:
-                          actieveRobotClaim.claimendeSpeler === 'east' ||
-                          actieveRobotClaim.claimendeSpeler === 'west'
-                            ? slagenStand.ow + actieveRobotClaim.geclaimdeSlagen
-                            : slagenStand.ow,
-                      })}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      data-testid="weiger-robot-claim-btn"
-                      onClick={handleWeigerRobotClaim}
-                      className="px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 font-semibold rounded-xl text-xs cursor-pointer shadow-2xs transition-colors"
-                    >
-                      {t('claim.weigerKnop')}
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="accepteer-robot-claim-btn"
-                      onClick={handleAccepteerRobotClaim}
-                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs cursor-pointer shadow-xs transition-colors"
-                    >
-                      {t('claim.accepteerKnop')}
-                    </button>
-                  </div>
-                </div>
-              )}
-
               {responsiveLayout.isMobielOfTablet && actieveSpeelHint && (
                 <div
                   data-testid="learning-play-hint-card"
@@ -3875,11 +3827,94 @@ export function GameTable({
                 onOpenBiedverloop={() => setIsBiedverloopHudOpen(true)}
                 vorigeSlag={laatsteSlag}
                 renderedInsideGameTable={true}
+                extraOnderRuimtePx={actieveRobotClaim ? 96 : 0}
                 isMobielOfTablet={responsiveLayout.isMobielOfTablet}
                 containerBreedtePx={responsiveLayout.width}
                 containerHoogtePx={responsiveLayout.height}
               />
             </div>
+
+            {actieveRobotClaim && (
+              <div
+                data-testid="robot-claim-banner"
+                data-claim-layout="dock"
+                data-viewport-pinned={responsiveLayout.isMobielOfTablet ? 'flex' : 'sticky'}
+                role="region"
+                aria-label={t('claim.robotClaimTitel', {
+                  speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                  aantal: actieveRobotClaim.geclaimdeSlagen,
+                })}
+                className={`shrink-0 w-full rounded-2xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-slate-100 border-2 border-emerald-500/75 dark:border-emerald-400/75 flex flex-col lg:flex-row lg:items-center lg:justify-between ${
+                  responsiveLayout.isMobielOfTablet
+                    ? responsiveLayout.isCompactLandscape
+                      ? 'px-2.5 py-1.5 gap-1.5 shadow-lg'
+                      : 'px-3 py-2 gap-2 shadow-lg'
+                    : 'sticky bottom-2 z-30 px-4 py-2.5 gap-2.5 shadow-xl backdrop-blur-sm'
+                }`}
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <div className="inline-flex items-center gap-1.5 min-w-0">
+                      <Flag className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <h4 className="font-bold text-xs sm:text-sm tracking-tight text-slate-900 dark:text-white">
+                        {t('claim.robotClaimTitel', {
+                          speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                          aantal: actieveRobotClaim.geclaimdeSlagen,
+                        })}
+                      </h4>
+                    </div>
+                    <span className="text-slate-300 dark:text-slate-600 hidden sm:inline" aria-hidden="true">·</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+                      {t('claim.eindstandPreview', {
+                        nz:
+                          actieveRobotClaim.claimendeSpeler === 'north' ||
+                          actieveRobotClaim.claimendeSpeler === 'south'
+                            ? slagenStand.nz + actieveRobotClaim.geclaimdeSlagen
+                            : slagenStand.nz,
+                        ow:
+                          actieveRobotClaim.claimendeSpeler === 'east' ||
+                          actieveRobotClaim.claimendeSpeler === 'west'
+                            ? slagenStand.ow + actieveRobotClaim.geclaimdeSlagen
+                            : slagenStand.ow,
+                      })}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                    {t(
+                      actieveRobotClaim.redenCode === 'top_winners_trump_control'
+                        ? 'claim.uitlegMetTroef'
+                        : 'claim.uitlegZonderTroef',
+                      {
+                        speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                        aantal: actieveRobotClaim.geclaimdeSlagen,
+                        kaarten: (actieveRobotClaim.topKaarten ?? [])
+                          .map((kaart) => formatKaart(kaart, taal))
+                          .join(', '),
+                      }
+                    )}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-testid="weiger-robot-claim-btn"
+                    onClick={handleWeigerRobotClaim}
+                    className="px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 font-semibold rounded-xl text-xs cursor-pointer shadow-2xs transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                  >
+                    {t('claim.weigerKnop')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="accepteer-robot-claim-btn"
+                    onClick={handleAccepteerRobotClaim}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs cursor-pointer shadow-xs transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  >
+                    {t('claim.accepteerKnop')}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {!responsiveLayout.isMobielOfTablet && actieveSpeelHint && (
               <div
