@@ -1437,15 +1437,23 @@
   },
   {
     "id": "competitief-steun-2s-na-tussenbod",
-    "naam": "Competitieve steun 2♠ na tussenbod",
-    "beschrijving": "Partner opent 1♠, tegenstander intervenieert, antwoordende hand steunt met 3+ ♠ en 6-10 HCP",
-    "familieId": "volgbieden",
+    "naam": {
+      "nl": "Competitieve steun 2♠ na tussenbod",
+      "en": "Competitive raise 2♠ after overcall",
+      "fr": "Soutien compétitif 2♠ après intervention"
+    },
+    "beschrijving": {
+      "nl": "Partner opent 1♠, tegenstander intervenieert, antwoordende hand steunt met 3+ ♠ en 6-10 HCP",
+      "en": "Partner opens 1♠, opponent intervenes, responder raises to 2♠ with 3+ ♠ and 6-10 HCP",
+      "fr": "Le partenaire ouvre 1♠, l'adversaire intervient, le répondant soutient à 2♠ avec 3+ ♠ et 6-10 H"
+    },
+    "familieId": "herbiedingen",
     "biedFase": "competitief",
-    "prioriteit": 79,
+    "prioriteit": 88,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
       "kleurLengte": { "schoppen": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1S-(X|2C|2R|2D|2H)$"
+      "biedverloopPatroon": "^(PAS-)*1S-(2C|2R|2D|2H)$"
     },
     "bod": "2S",
     "forcingStatus": "non-forcing",
@@ -1453,15 +1461,119 @@
   },
   {
     "id": "competitief-steun-2h-na-tussenbod",
-    "naam": "Competitieve steun 2♥ na tussenbod",
-    "beschrijving": "Partner opent 1♥, tegenstander intervenieert, antwoordende hand steunt met 3+ ♥ en 6-10 HCP",
-    "familieId": "volgbieden",
+    "naam": {
+      "nl": "Competitieve steun 2♥ na tussenbod",
+      "en": "Competitive raise 2♥ after overcall",
+      "fr": "Soutien compétitif 2♥ après intervention"
+    },
+    "beschrijving": {
+      "nl": "Partner opent 1♥, tegenstander intervenieert, antwoordende hand steunt met 3+ ♥ en 6-10 HCP",
+      "en": "Partner opens 1♥, opponent intervenes, responder raises to 2♥ with 3+ ♥ and 6-10 HCP",
+      "fr": "Le partenaire ouvre 1♥, l'adversaire intervient, le répondant soutient à 2♥ avec 3+ ♥ et 6-10 H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(1S|2C|2R|2D)$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "competitief-steun-2d-na-tussenbod",
+    "naam": {
+      "nl": "Competitieve steun 2♦ na tussenbod",
+      "en": "Competitive raise 2♦ after overcall",
+      "fr": "Soutien compétitif 2♦ après intervention"
+    },
+    "beschrijving": {
+      "nl": "Partner opent 1♦, tegenstander intervenieert, antwoordende hand steunt met 4+ ♦, zonder 4-kaart hoog en 6-10 HCP",
+      "en": "Partner opens 1♦, opponent intervenes, responder raises to 2♦ with 4+ ♦, no 4-card major and 6-10 HCP",
+      "fr": "Le partenaire ouvre 1♦, l'adversaire intervient, le répondant soutient à 2♦ avec 4+ ♦, sans majeure 4e et 6-10 H"
+    },
+    "familieId": "herbiedingen",
     "biedFase": "competitief",
     "prioriteit": 79,
     "condities": {
       "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "ruiten": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(1H|1S|2C)$"
+    },
+    "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "competitief-steun-2c-na-tussenbod",
+    "naam": {
+      "nl": "Competitieve steun 2♣ na tussenbod",
+      "en": "Competitive raise 2♣ after overcall",
+      "fr": "Soutien compétitif 2♣ après intervention"
+    },
+    "beschrijving": {
+      "nl": "Partner opent 1♣, tegenstander intervenieert, antwoordende hand steunt met 4+ ♣, zonder 4-kaart hoog en 6-10 HCP",
+      "en": "Partner opens 1♣, opponent intervenes, responder raises to 2♣ with 4+ ♣, no 4-card major and 6-10 HCP",
+      "fr": "Le partenaire ouvre 1♣, l'adversaire intervient, le répondant soutient à 2♣ avec 4+ ♣, sans majeure 4e et 6-10 H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D|1H|1S)$"
+    },
+    "bod": "2C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "competitief-steun-2s-na-doublet",
+    "naam": {
+      "nl": "Competitieve steun 2♠ na doublet",
+      "en": "Competitive raise 2♠ after double",
+      "fr": "Soutien compétitif 2♠ après contre"
+    },
+    "beschrijving": {
+      "nl": "Partner opent 1♠, tegenstander doubleert, antwoordende hand steunt met 3+ ♠ en 6-9 HCP",
+      "en": "Partner opens 1♠, opponent doubles, responder raises to 2♠ with 3+ ♠ and 6-9 HCP",
+      "fr": "Le partenaire ouvre 1♠, l'adversaire contre, le répondant soutient à 2♠ avec 3+ ♠ et 6-9 H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-X$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "competitief-steun-2h-na-doublet",
+    "naam": {
+      "nl": "Competitieve steun 2♥ na doublet",
+      "en": "Competitive raise 2♥ after double",
+      "fr": "Soutien compétitif 2♥ après contre"
+    },
+    "beschrijving": {
+      "nl": "Partner opent 1♥, tegenstander doubleert, antwoordende hand steunt met 3+ ♥ en 6-9 HCP",
+      "en": "Partner opens 1♥, opponent doubles, responder raises to 2♥ with 3+ ♥ and 6-9 HCP",
+      "fr": "Le partenaire ouvre 1♥, l'adversaire contre, le répondant soutient à 2♥ avec 3+ ♥ et 6-9 H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "competitief",
+    "prioriteit": 79,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
       "kleurLengte": { "harten": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1H-(X|1S|2C|2R|2D)$"
+      "biedverloopPatroon": "^(PAS-)*1H-X$"
     },
     "bod": "2H",
     "forcingStatus": "non-forcing",

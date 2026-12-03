@@ -396,5 +396,17 @@ Status: actief
 Bron: sessie 288
 Besluit: In `examples/bridge-tv/bridge-tv.json` is `btv-2o1-1h-2c-2s` uitgebreid van alleen `2C` naar `(2C|2R|2D)`.
 Reden: in 2/1 mancheforcing moet `1♥ – 2♦ – 2♠` met 15+ HCP en 4+ ♠ op dezelfde wijze als `1♥ – 2♣ – 2♠` en `1♠ – 2♣/2♦ – 2♥` worden afgehandeld.
+
+### ENG-S289-1
+Status: actief
+Bron: sessie 289
+Besluit: `createBiddingTrace` (`src/engine/bridge/tracing.ts`) sluit veilingen waarin partner of speler zelf opende (`openerRol === 'partner' | 'eigen'`) uit van `heeftTegenstanderGeopend` en behoudt `competitief-steun-*` / `comp-resp-*` / `comp-opener-*` als `triggeringRuleId`.
+Reden: een competitieve steun na partners opening en een tussenbod mag in trace en uitleg nooit als `NBB_GROEN_3_VOLGBOD` (`Volgbod`) verschijnen.
+
+### ENG-S289-2
+Status: actief
+Bron: sessie 289
+Besluit: `competitief-steun-2h/2s-na-tussenbod` is verplaatst naar `herbiedingen` (`prioriteit: 88`) voor kleurtussenbiedingen, naast `competitief-steun-2h/2s-na-doublet` (`6–9 HCP`, `prioriteit: 79`) en `competitief-steun-2d/2c-na-tussenbod` (`6–10 HCP`, `4+` fit zonder 4-kaart hoog, `prioriteit: 79`).
+Reden: `herbiedingen` is actief in alle ingebouwde systemen en voorkomt dat partnersteun Truscott/limit-raises na `(X)` overschrijft, terwijl echte volgbieden onder `volgbieden` blijven.
 <!-- END GENERATED DECISIONS -->
 

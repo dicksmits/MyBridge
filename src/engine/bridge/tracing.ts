@@ -35,6 +35,7 @@ import {
 } from '../evaluator';
 import { resolveBiedTekst, type BiedSysteem } from '../biddingSchema';
 import {
+  bepaalBiederRol,
   bepaalBiedingMetJSON,
   heeftStopperInKleur,
   isFamilieActiefVoorSysteem,
@@ -511,11 +512,24 @@ export function createBiddingTrace(
       : 'volgbod');
   const isOpeningFase = ronde === 'opening';
 
+  const verloopVoorRol = context.biedverloop ?? [];
+  const openIndex = verloopVoorRol.findIndex((b) => b.type === BodType.Bod);
+  const openerRol =
+    openIndex >= 0
+      ? bepaalBiederRol(verloopVoorRol, openIndex, context.speler)
+      : 'onbekend';
+  const heeftPartnerGeopend = openerRol === 'partner' || openerRol === 'eigen';
   const isTegenstanderBod =
     context.laatsteBiedingTegenstander?.type === BodType.Bod ||
     (context.biedverloop?.some((b) => b.type === BodType.Bod) ?? false);
+  const isTegenstanderOpening =
+    openerRol === 'lho' ||
+    openerRol === 'rho' ||
+    (openerRol === 'onbekend' && Boolean(oppSuit || isTegenstanderBod));
   const heeftTegenstanderGeopend =
-    (ronde === 'volgbod' || ronde === 'competitief') && Boolean(oppSuit || isTegenstanderBod);
+    (ronde === 'volgbod' || ronde === 'competitief') &&
+    !heeftPartnerGeopend &&
+    isTegenstanderOpening;
 
   // --- Rule 1: NBB_GROEN_1_OPENING ---
   const kanOpen = kanOpenen(hand, opties);
@@ -745,7 +759,15 @@ export function createBiddingTrace(
         herkomstRegelId.startsWith('benji-'))
   );
 
-  if (isAdvancerOpInformatiedoublet && herkomstRegelId) {
+  const isPartnerCompetitieveRegel = Boolean(
+    herkomstRegelId &&
+      (herkomstRegelId.startsWith('competitief-steun-') ||
+        herkomstRegelId.startsWith('comp-resp-') ||
+        herkomstRegelId === 'comp-3s-na-1m-3h' ||
+        herkomstRegelId.startsWith('comp-opener-'))
+  );
+
+  if ((isAdvancerOpInformatiedoublet || isPartnerCompetitieveRegel) && herkomstRegelId) {
     triggeringRuleId = herkomstRegelId;
     humanExplanation =
       resolvedHerkomstInfo?.description ??

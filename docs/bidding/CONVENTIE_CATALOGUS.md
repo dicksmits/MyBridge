@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1373 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1377 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 596 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 776 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 712 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 793 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 632 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 600 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 780 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 716 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 797 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 636 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -1241,6 +1241,12 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `competitief-steun-2s-na-tussenbod` | **2♠** | Competitieve steun 2♠ na tussenbod | 6–10 HCP | 3+ ♠ | Nee | `non-forcing` | — |
+| `competitief-steun-2h-na-tussenbod` | **2♥** | Competitieve steun 2♥ na tussenbod | 6–10 HCP | 3+ ♥ | Nee | `non-forcing` | — |
+| `competitief-steun-2d-na-tussenbod` | **2♦** | Competitieve steun 2♦ na tussenbod | 6–10 HCP | 4+ ♦ · ≤3 ♥ · ≤3 ♠ | Nee | `non-forcing` | — |
+| `competitief-steun-2c-na-tussenbod` | **2♣** | Competitieve steun 2♣ na tussenbod | 6–10 HCP | 4+ ♣ · ≤3 ♥ · ≤3 ♠ | Nee | `non-forcing` | — |
+| `competitief-steun-2s-na-doublet` | **2♠** | Competitieve steun 2♠ na doublet | 6–9 HCP | 3+ ♠ | Nee | `non-forcing` | — |
+| `competitief-steun-2h-na-doublet` | **2♥** | Competitieve steun 2♥ na doublet | 6–9 HCP | 3+ ♥ | Nee | `non-forcing` | — |
 | `rebid-opener-2sa-18-19` | **2SA** | Opener sprongherbieding 2SA (18-19 HCP) | 18–19 HCP | — | Nee | `inviterend` | — |
 | `rebid-opener-sprongsteun-3s` | **3♠** | Opener sprongverhoging 3♠ | — | 4+ ♠ | Nee | `inviterend` | — |
 | `rebid-opener-sprongsteun-3h` | **3♥** | Opener sprongverhoging 3♥ | — | 4+ ♥ | Nee | `inviterend` | — |
@@ -1458,8 +1464,6 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `advancer-3sa` | **3SA** | Advancer 3SA met Stopper (13+ HCP) | 13–37 HCP | — | Nee | `non-forcing` | — |
 | `advancer-2sa` | **2SA** | Advancer 2SA Inviterend met Stopper (11-12 HCP) | 11–12 HCP | — | Nee | `inviterend` | — |
 | `advancer-1sa` | **1SA** | Advancer 1SA met Stopper (8-10 HCP) | 8–10 HCP | — | Nee | `non-forcing` | — |
-| `competitief-steun-2s-na-tussenbod` | **2♠** | Competitieve steun 2♠ na tussenbod | 6–10 HCP | 3+ ♠ | Nee | `non-forcing` | — |
-| `competitief-steun-2h-na-tussenbod` | **2♥** | Competitieve steun 2♥ na tussenbod | 6–10 HCP | 3+ ♥ | Nee | `non-forcing` | — |
 | `leaping-lebensohl-4c-harten` | **4♣** | Leaping Lebensohl 4♣ (♣ + andere major) | 14–37 HCP | 5+ ♣ | Ja (`[A]`) | `manche-forcing` | — |
 | `leaping-lebensohl-4d-harten` | **4♦** | Leaping Lebensohl 4♦ (♦ + andere major) | 14–37 HCP | 5+ ♦ | Ja (`[A]`) | `manche-forcing` | — |
 | `overcall-4s-na-3sa` | **4♠** | 4♠ Volgbod na vijandelijke 3SA-opening (6+ ♠, 13+ HCP) | 13–37 HCP | 6+ ♠ | Nee | `non-forcing` | — |

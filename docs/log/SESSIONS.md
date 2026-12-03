@@ -306,5 +306,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 286 | Compacter & logischer ontwerp voor Handwerkplaats / PBN-editor (Alpha 0.286) | ui | 5 | – |
 | 287 | Antwoorder biedt door met 10+ HCP na tussenbod (Alpha 0.287) | engine | 5 | – |
 | 288 | Reverse bieden (2♠ na 1♥ – 2♦) bij 16+ HCP (Alpha 0.288) | engine | 4 | – |
+| 289 | Regelprioriteit & rol-guardrail: partnersteun vóór volgbod (Alpha 0.289) | engine | 4 | – |
 <!-- END GENERATED SESSIONS -->
 
