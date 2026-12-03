@@ -1269,10 +1269,10 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-opener-noodbod-2c` | **2♣** | Opener noodbod 2♣ (forcing 1-over-1 guard) | — | 5+ ♣ | Nee | `non-forcing` | — |
 | `rebid-opener-noodbod-2d` | **2♦** | Opener noodbod 2♦ (forcing 1-over-1 guard) | — | 5+ ♦ | Nee | `non-forcing` | — |
 | `rebid-opener-1sa-15-17` | **1SA** | Opener 1SA herbieding (15-17 HCP - Acol) | 15–17 HCP | — | Nee | `non-forcing` | — |
-| `rebid-opener-trial-manche-4h` | **4♥** | Opener 4♥ na 1♥ - 2♥ (18+ HCP) | 18–22 HCP | — | Nee | `non-forcing` | — |
-| `rebid-opener-trial-manche-4s` | **4♠** | Opener 4♠ na 1♠ - 2♠ (18+ HCP) | 18–22 HCP | — | Nee | `non-forcing` | — |
-| `rebid-opener-invite-3h-na-2h` | **3♥** | Opener inviterend 3♥ na 1♥ - 2♥ (16-17 HCP) | 16–17 HCP | — | Nee | `inviterend` | — |
-| `rebid-opener-invite-3s-na-2s` | **3♠** | Opener inviterend 3♠ na 1♠ - 2♠ (16-17 HCP) | 16–17 HCP | — | Nee | `inviterend` | — |
+| `rebid-opener-trial-manche-4h` | **4♥** | Opener 4♥ na 1♥ – 2♥ (18+ HCP) | 18–22 HCP | — | Nee | `non-forcing` | — |
+| `rebid-opener-trial-manche-4s` | **4♠** | Opener 4♠ na 1♠ – 2♠ (18+ HCP) | 18–22 HCP | — | Nee | `non-forcing` | — |
+| `rebid-opener-invite-3h-na-2h` | **3♥** | Opener inviterend 3♥ na 1♥ – 2♥ (16–17 HCP) | 16–17 HCP | — | Nee | `inviterend` | — |
+| `rebid-opener-invite-3s-na-2s` | **3♠** | Opener inviterend 3♠ na 1♠ – 2♠ (16–17 HCP) | 16–17 HCP | — | Nee | `inviterend` | — |
 | `rebid-responder-manche-3sa` | **3SA** | Antwoorder 3SA manchebod (12+ HCP) | 12–17 HCP | — | Nee | `non-forcing` | — |
 | `rebid-responder-sprongsteun-3h` | **3♥** | Antwoorder sprongverhoging 3♥ | 10–11 HCP | 4+ ♥ | Nee | `inviterend` | — |
 | `rebid-responder-sprongsteun-3s` | **3♠** | Antwoorder sprongverhoging 3♠ | 10–11 HCP | 4+ ♠ | Nee | `inviterend` | — |

@@ -488,14 +488,22 @@
   },
   {
     "id": "rebid-opener-trial-manche-4h",
-    "naam": "Opener 4♥ na 1♥ - 2♥ (18+ HCP)",
-    "beschrijving": "Opener biedt direct manche 4♥ na enkelvoudige 2♥ steun met 18+ HCP",
+    "naam": {
+      "nl": "Opener 4♥ na 1♥ – 2♥ (18+ HCP)",
+      "en": "Opener 4♥ after 1♥ – 2♥ (18+ HCP)",
+      "fr": "Ouvreur 4♥ après 1♥ – 2♥ (18+ H)"
+    },
+    "beschrijving": {
+      "nl": "Opener biedt direct manche 4♥ na enkelvoudige 2♥-steun (ook na tussenbod of doublet) met 18+ HCP",
+      "en": "Opener bids game 4♥ directly after a single 2♥ raise (also after overcall or double) with 18+ HCP",
+      "fr": "L'ouvreur conclut directement à 4♥ après un soutien simple à 2♥ (y compris après intervention ou contre) avec 18+ H"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 87,
     "condities": {
       "hcp": { "min": 18, "max": 22 },
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -503,14 +511,22 @@
   },
   {
     "id": "rebid-opener-trial-manche-4s",
-    "naam": "Opener 4♠ na 1♠ - 2♠ (18+ HCP)",
-    "beschrijving": "Opener biedt direct manche 4♠ na enkelvoudige 2♠ steun met 18+ HCP",
+    "naam": {
+      "nl": "Opener 4♠ na 1♠ – 2♠ (18+ HCP)",
+      "en": "Opener 4♠ after 1♠ – 2♠ (18+ HCP)",
+      "fr": "Ouvreur 4♠ après 1♠ – 2♠ (18+ H)"
+    },
+    "beschrijving": {
+      "nl": "Opener biedt direct manche 4♠ na enkelvoudige 2♠-steun (ook na tussenbod of doublet) met 18+ HCP",
+      "en": "Opener bids game 4♠ directly after a single 2♠ raise (also after overcall or double) with 18+ HCP",
+      "fr": "L'ouvreur conclut directement à 4♠ après un soutien simple à 2♠ (y compris après intervention ou contre) avec 18+ H"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 87,
     "condities": {
       "hcp": { "min": 18, "max": 22 },
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -518,14 +534,22 @@
   },
   {
     "id": "rebid-opener-invite-3h-na-2h",
-    "naam": "Opener inviterend 3♥ na 1♥ - 2♥ (16-17 HCP)",
-    "beschrijving": "Opener nodigt uit tot 4♥ met 16-17 HCP na 1♥ - 2♥",
+    "naam": {
+      "nl": "Opener inviterend 3♥ na 1♥ – 2♥ (16–17 HCP)",
+      "en": "Opener invitational 3♥ after 1♥ – 2♥ (16–17 HCP)",
+      "fr": "Ouvreur invitant 3♥ après 1♥ – 2♥ (16–17 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener nodigt uit tot 4♥ met 16–17 HCP na enkelvoudige 2♥-steun (ook na tussenbod of doublet)",
+      "en": "Opener invites game 4♥ with 16–17 HCP after a single 2♥ raise (also after overcall or double)",
+      "fr": "L'ouvreur invite à 4♥ avec 16–17 H après un soutien simple à 2♥ (y compris après intervention ou contre)"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 86,
     "condities": {
       "hcp": { "min": 16, "max": 17 },
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H(-PAS)?$"
     },
     "bod": "3H",
     "forcingStatus": "inviterend",
@@ -533,14 +557,22 @@
   },
   {
     "id": "rebid-opener-invite-3s-na-2s",
-    "naam": "Opener inviterend 3♠ na 1♠ - 2♠ (16-17 HCP)",
-    "beschrijving": "Opener nodigt uit tot 4♠ met 16-17 HCP na 1♠ - 2♠",
+    "naam": {
+      "nl": "Opener inviterend 3♠ na 1♠ – 2♠ (16–17 HCP)",
+      "en": "Opener invitational 3♠ after 1♠ – 2♠ (16–17 HCP)",
+      "fr": "Ouvreur invitant 3♠ après 1♠ – 2♠ (16–17 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener nodigt uit tot 4♠ met 16–17 HCP na enkelvoudige 2♠-steun (ook na tussenbod of doublet)",
+      "en": "Opener invites game 4♠ with 16–17 HCP after a single 2♠ raise (also after overcall or double)",
+      "fr": "L'ouvreur invite à 4♠ avec 16–17 H après un soutien simple à 2♠ (y compris après intervention ou contre)"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 86,
     "condities": {
       "hcp": { "min": 16, "max": 17 },
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S(-PAS)?$"
     },
     "bod": "3S",
     "forcingStatus": "inviterend",
@@ -1940,7 +1972,7 @@
         { "kleurLengte": { "ruiten": { "max": 1 } } },
         { "kleurLengte": { "klaveren": { "max": 1 } } }
       ],
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -1980,7 +2012,7 @@
           ]
         }
       ],
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -2003,7 +2035,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 8, "max": 10 },
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H-(PAS-)?3H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -2026,7 +2058,7 @@
     "prioriteit": 88,
     "condities": {
       "hcp": { "min": 5, "max": 7 },
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H-(PAS-)?3H(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -2049,7 +2081,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 8, "max": 10 },
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2S-(PAS-)?3S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S-(PAS-)?3S(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -2072,7 +2104,7 @@
     "prioriteit": 88,
     "condities": {
       "hcp": { "min": 5, "max": 7 },
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2S-(PAS-)?3S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S-(PAS-)?3S(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",

@@ -408,5 +408,11 @@ Status: actief
 Bron: sessie 289
 Besluit: `competitief-steun-2h/2s-na-tussenbod` is verplaatst naar `herbiedingen` (`prioriteit: 88`) voor kleurtussenbiedingen, naast `competitief-steun-2h/2s-na-doublet` (`6–9 HCP`, `prioriteit: 79`) en `competitief-steun-2d/2c-na-tussenbod` (`6–10 HCP`, `4+` fit zonder 4-kaart hoog, `prioriteit: 79`).
 Reden: `herbiedingen` is actief in alle ingebouwde systemen en voorkomt dat partnersteun Truscott/limit-raises na `(X)` overschrijft, terwijl echte volgbieden onder `volgbieden` blijven.
+
+### ENG-S290-1
+Status: actief
+Bron: sessie 290
+Besluit: De opener-herbodregels na enkelvoudige hoge-kleursteun (`1♥ – 2♥` / `1♠ – 2♠`) en responder-vervolgregels na `3♥`/`3♠`-invite in `src/data/bidding/rules/rebids.json` accepteren nu ook een vijandelijk tussenbod of doublet tussen opening en steun.
+Reden: een 16–17 HCP (invite) of 18+ HCP (manche) openerhand mag na partners competitieve steun (`1♥ – (1♠) – 2♥`) niet terugvallen op `law-18a-pas-fallback`, terwijl minimale openingshanden (12–15 HCP) veilig blijven passen.
 <!-- END GENERATED DECISIONS -->
 
