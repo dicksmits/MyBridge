@@ -384,5 +384,17 @@ Status: actief
 Bron: sessie 287
 Besluit: Prioriteitenhiërarchie: 5-kaart hoog (`86`) > Negatief Doublet met ongeboden 4-kaart hoog (`85`) > 2-niveau nieuwe lage kleur na `1♣`/`1♦` (`84`) > competitieve majorsteun (`79`) > competitief `1SA`/`2SA`/`3SA` met stopper (`78`), terwijl na `1♥ – (1♠)` een 5+ lage kleur (`86`) vóór het minor-georiënteerde Negatief Doublet (`85`) gaat.
 Reden: een directe 5-kaart nieuwe kleur met 10+ HCP voorkomt gissen wanneer beide hoge kleuren al geboden zijn, terwijl ongeboden 4-kaart hoge kleuren bij `1♣`/`1♦` eerst via Negatief Doublet worden onderzocht.
+
+### ENG-S288-1
+Status: actief
+Bron: sessie 288
+Besluit: De ondergrens van `reverse-1h-2s`, `reverse-1d-2s` en `reverse-1d-2h-na-2c` in `src/data/bidding/rules/reverse-and-fourth-suit.json` is verlaagd van `17` naar `16` HCP.
+Reden: een 16 HCP onevenwichtige 5-4 (zoals in PBN 002) voldoet aan `NBB_BLAUW_1_REVERSE` (16–19 HCP / 15+ na 2-over-1) en voorkomt dat opener na een forcing `2♣`/`2♦` terugvalt in de foutieve `2♥`-herhaling via het forcing-vangnet.
+
+### ENG-S288-2
+Status: actief
+Bron: sessie 288
+Besluit: In `examples/bridge-tv/bridge-tv.json` is `btv-2o1-1h-2c-2s` uitgebreid van alleen `2C` naar `(2C|2R|2D)`.
+Reden: in 2/1 mancheforcing moet `1♥ – 2♦ – 2♠` met 15+ HCP en 4+ ♠ op dezelfde wijze als `1♥ – 2♣ – 2♠` en `1♠ – 2♣/2♦ – 2♥` worden afgehandeld.
 <!-- END GENERATED DECISIONS -->
 

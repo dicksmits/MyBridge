@@ -2623,14 +2623,14 @@
     {
       "id": "btv-2o1-1h-2c-2s",
       "naam": {
-        "nl": "Bridge TV 2♠ na 1♥ – 2♣ (4+ ♠, 12+ HCP)",
-        "en": "Bridge TV 2♠ over 1♥ – 2♣ (4+ ♠, 12+ HCP)",
-        "fr": "Bridge TV 2♠ après 1♥ – 2♣ (4+ ♠, 12+ H)"
+        "nl": "Bridge TV 2♠ na 1♥ – 2♣/2♦ (4+ ♠, 15+ HCP)",
+        "en": "Bridge TV 2♠ over 1♥ – 2♣/2♦ (4+ ♠, 15+ HCP)",
+        "fr": "Bridge TV 2♠ après 1♥ – 2♣/2♦ (4+ ♠, 15+ H)"
       },
       "beschrijving": {
-        "nl": "2♠: toont 4+ ♠ na 2/1 2♣ (12+ HCP, mancheforcing)",
-        "en": "2♠: shows 4+ ♠ after 2/1 2♣ (12+ HCP, game forcing)",
-        "fr": "2♠ : montre 4+ ♠ après 2/1 2♣ (12+ H, forcing de manche)"
+        "nl": "2♠: toont 4+ ♠ en extra waarden (15+ HCP) na 2/1 2♣/2♦ (mancheforcing)",
+        "en": "2♠: shows 4+ ♠ and extra values (15+ HCP) after 2/1 2♣/2♦ (game forcing)",
+        "fr": "2♠ : montre 4+ ♠ et des valeurs supplémentaires (15+ H) après 2/1 2♣/2♦ (forcing de manche)"
       },
       "familieId": "twee-over-een-gf",
       "biedFase": "herbieding",
@@ -2648,7 +2648,7 @@
             "min": 4
           }
         },
-        "biedverloopPatroon": "^(PAS-)*1H-PAS-2C(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(2C|2R|2D)(-PAS)?$"
       },
       "bod": "2S",
       "forcingStatus": "manche-forcing",

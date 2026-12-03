@@ -1321,9 +1321,9 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `reverse-1d-2h` | **2♥** | Reverse 2♥ na 1♦ - 1♠ | 17–21 HCP | 5+ ♦ · 4+ ♥ · ≤3 ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `reverse-1c-2h` | **2♥** | Reverse 2♥ na 1♣ - 1♠ | 17–21 HCP | 5+ ♣ · 4+ ♥ · ≤3 ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `reverse-1c-2d` | **2♦** | Reverse 2♦ na 1♣ - 1♥/1♠ | 17–21 HCP | 5+ ♣ · 4+ ♦ | Ja (`[A]`) | `forcing-1-ronde` | — |
-| `reverse-1h-2s` | **2♠** | Reverse 2♠ na 1♥ - 1SA/2♣/2♦ | 17–21 HCP | 5+ ♥ · 4+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
-| `reverse-1d-2s` | **2♠** | Reverse 2♠ na 1♦ - 2♣ | 17–21 HCP | 5+ ♦ · 4+ ♠ | Ja (`[A]`) | `manche-forcing` | — |
-| `reverse-1d-2h-na-2c` | **2♥** | Reverse 2♥ na 1♦ - 2♣ | 17–21 HCP | 5+ ♦ · 4+ ♥ | Ja (`[A]`) | `manche-forcing` | — |
+| `reverse-1h-2s` | **2♠** | Reverse 2♠ na 1♥ - 1SA/2♣/2♦ | 16–21 HCP | 5+ ♥ · 4+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `reverse-1d-2s` | **2♠** | Reverse 2♠ na 1♦ - 2♣ | 16–21 HCP | 5+ ♦ · 4+ ♠ | Ja (`[A]`) | `manche-forcing` | — |
+| `reverse-1d-2h-na-2c` | **2♥** | Reverse 2♥ na 1♦ - 2♣ | 16–21 HCP | 5+ ♦ · 4+ ♥ | Ja (`[A]`) | `manche-forcing` | — |
 | `reverse-jump-shift-1h-1s-3c` | **3♣** | Sprongbod nieuwe kleur 3♣ na 1♥ – 1♠ (18–21 HCP) | 18–21 HCP | 5+ ♥ · 4+ ♣ · ≤3 ♠ | Nee | `manche-forcing` | — |
 | `reverse-jump-shift-1h-1s-3c-3h` | **3♥** | Antwoorder voorkeur 3♥ na 1♥ – 1♠ – 3♣ | 6–12 HCP | 2+ ♥ | Nee | `manche-forcing` | — |
 | `reverse-jump-shift-1h-1s-3c-3h-4h` | **4♥** | Opener 4♥ na 1♥ – 1♠ – 3♣ – 3♥ | 18–19 HCP | 6+ ♥ | Nee | `non-forcing` | — |
@@ -2256,4 +2256,3 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
-

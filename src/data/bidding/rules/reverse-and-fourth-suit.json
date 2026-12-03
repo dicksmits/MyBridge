@@ -58,13 +58,21 @@
   },
   {
     "id": "reverse-1h-2s",
-    "naam": "Reverse 2♠ na 1♥ - 1SA/2♣/2♦",
-    "beschrijving": "Omkering: openaar biedt 2♠ na 1♥ en 1SA/2♣/2♦ met 17+ HCP en onevenwichtige 5♥ + 4♠ hand (1-ronde forcing)",
+    "naam": {
+      "nl": "Reverse 2♠ na 1♥ - 1SA/2♣/2♦",
+      "en": "Reverse 2♠ after 1♥ - 1NT/2♣/2♦",
+      "fr": "Bicolore cher 2♠ après 1♥ - 1SA/2♣/2♦"
+    },
+    "beschrijving": {
+      "nl": "Omkering: openaar biedt 2♠ na 1♥ en 1SA/2♣/2♦ met 16+ HCP en onevenwichtige 5♥ + 4♠ hand (1-ronde forcing)",
+      "en": "Reverse: opener bids 2♠ after 1♥ and 1NT/2♣/2♦ with 16+ HCP and unbalanced 5♥ + 4♠ hand (one-round forcing)",
+      "fr": "Bicolore cher : l'ouvreur dit 2♠ après 1♥ et 1SA/2♣/2♦ avec 16+ H et main irrégulière 5♥ + 4♠ (forcing 1 tour)"
+    },
     "familieId": "reverse",
     "biedFase": "herbieding",
     "prioriteit": 94,
     "condities": {
-      "hcp": { "min": 17, "max": 21 },
+      "hcp": { "min": 16, "max": 21 },
       "verdeling": ["ongebalanceerd"],
       "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "min": 4 } },
       "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(1SA|2C|2R|2D)(-PAS)?$"
@@ -76,13 +84,21 @@
   },
   {
     "id": "reverse-1d-2s",
-    "naam": "Reverse 2♠ na 1♦ - 2♣",
-    "beschrijving": "Omkering: openaar biedt 2♠ na 1♦ - 2♣ met 17+ HCP en onevenwichtige 5♦ + 4♠ hand (mancheforcing)",
+    "naam": {
+      "nl": "Reverse 2♠ na 1♦ - 2♣",
+      "en": "Reverse 2♠ after 1♦ - 2♣",
+      "fr": "Bicolore cher 2♠ après 1♦ - 2♣"
+    },
+    "beschrijving": {
+      "nl": "Omkering: openaar biedt 2♠ na 1♦ - 2♣ met 16+ HCP en onevenwichtige 5♦ + 4♠ hand (mancheforcing)",
+      "en": "Reverse: opener bids 2♠ after 1♦ - 2♣ with 16+ HCP and unbalanced 5♦ + 4♠ hand (game forcing)",
+      "fr": "Bicolore cher : l'ouvreur dit 2♠ après 1♦ - 2♣ avec 16+ H et main irrégulière 5♦ + 4♠ (forcing de manche)"
+    },
     "familieId": "reverse",
     "biedFase": "herbieding",
     "prioriteit": 94,
     "condities": {
-      "hcp": { "min": 17, "max": 21 },
+      "hcp": { "min": 16, "max": 21 },
       "verdeling": ["ongebalanceerd"],
       "kleurLengte": { "ruiten": { "min": 5 }, "schoppen": { "min": 4 } },
       "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?2C(-PAS)?$"
@@ -94,13 +110,21 @@
   },
   {
     "id": "reverse-1d-2h-na-2c",
-    "naam": "Reverse 2♥ na 1♦ - 2♣",
-    "beschrijving": "Omkering: openaar biedt 2♥ na 1♦ - 2♣ met 17+ HCP en onevenwichtige 5♦ + 4♥ hand (mancheforcing)",
+    "naam": {
+      "nl": "Reverse 2♥ na 1♦ - 2♣",
+      "en": "Reverse 2♥ after 1♦ - 2♣",
+      "fr": "Bicolore cher 2♥ après 1♦ - 2♣"
+    },
+    "beschrijving": {
+      "nl": "Omkering: openaar biedt 2♥ na 1♦ - 2♣ met 16+ HCP en onevenwichtige 5♦ + 4♥ hand (mancheforcing)",
+      "en": "Reverse: opener bids 2♥ after 1♦ - 2♣ with 16+ HCP and unbalanced 5♦ + 4♥ hand (game forcing)",
+      "fr": "Bicolore cher : l'ouvreur dit 2♥ après 1♦ - 2♣ avec 16+ H et main irrégulière 5♦ + 4♥ (forcing de manche)"
+    },
     "familieId": "reverse",
     "biedFase": "herbieding",
     "prioriteit": 93,
     "condities": {
-      "hcp": { "min": 17, "max": 21 },
+      "hcp": { "min": 16, "max": 21 },
       "verdeling": ["ongebalanceerd"],
       "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "min": 4 } },
       "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?2C(-PAS)?$"
