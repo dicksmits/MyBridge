@@ -6,9 +6,14 @@ import { formatBod } from '../../../i18n/bridgeFormat';
 interface NbbBscHomStatusBadgeProps {
   rapport: NbbBscHomRapport;
   testId?: string;
+  compact?: boolean;
 }
 
-export function NbbBscHomStatusBadge({ rapport, testId }: NbbBscHomStatusBadgeProps) {
+export function NbbBscHomStatusBadge({
+  rapport,
+  testId,
+  compact = false,
+}: NbbBscHomStatusBadgeProps) {
   const { t } = useTranslation();
 
   const label =
@@ -25,10 +30,12 @@ export function NbbBscHomStatusBadge({ rapport, testId }: NbbBscHomStatusBadgePr
   return (
     <span
       data-testid={testId}
-      className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap tabular-nums ${
+      className={`inline-flex items-center gap-1 text-[11px] whitespace-nowrap tabular-nums ${
         isVrij
-          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/60'
-          : 'bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-600/60'
+          ? compact
+            ? 'font-medium text-emerald-700 dark:text-emerald-400'
+            : 'font-semibold px-2 py-0.5 rounded border bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/60'
+          : 'font-semibold px-2 py-0.5 rounded border bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-600/60'
       }`}
     >
       {isVrij ? (

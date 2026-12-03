@@ -1103,8 +1103,14 @@ export function App({
           isAnalysetafelActief={isAnalysetafelActief}
           isToernooiActief={isToernooiActief}
           isStartscherm={isStartschermActief}
-          onNieuwSpel={isStartschermActief ? undefined : handleNieuwSpel}
-          onOpenPbn={isStartschermActief ? undefined : () => setIsPbnModalOpen(true)}
+          onNieuwSpel={
+            isStartschermActief || actieveTab === 'biedsystemen' ? undefined : handleNieuwSpel
+          }
+          onOpenPbn={
+            isStartschermActief || actieveTab === 'biedsystemen'
+              ? undefined
+              : () => setIsPbnModalOpen(true)
+          }
         >
           <div className="hidden xl:block">
             <Header
@@ -1114,8 +1120,14 @@ export function App({
               isSpeeltafelActief={isSpeeltafelActief}
               isAnalysetafelActief={isAnalysetafelActief}
               isToernooiActief={isToernooiActief}
-              onNieuwSpel={isStartschermActief ? undefined : handleNieuwSpel}
-              onOpenPbn={isStartschermActief ? undefined : () => setIsPbnModalOpen(true)}
+              onNieuwSpel={
+                isStartschermActief || actieveTab === 'biedsystemen' ? undefined : handleNieuwSpel
+              }
+              onOpenPbn={
+                isStartschermActief || actieveTab === 'biedsystemen'
+                  ? undefined
+                  : () => setIsPbnModalOpen(true)
+              }
             />
           </div>
 
@@ -1361,7 +1373,7 @@ export function App({
 
           {/* Pijler 3: Biedsysteem */}
           {actieveTab === 'biedsystemen' && (
-            <div className="space-y-4">
+            <div data-testid="biedsystemen-pagina-container" className="max-w-5xl mx-auto space-y-3">
               <TopTerugBalk
                 modus="biedsystemen"
                 onTerug={handleGaTerug}

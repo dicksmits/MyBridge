@@ -1503,6 +1503,24 @@ Status: actief
 Bron: sessie 296
 Besluit: De BSC/HOM-status en 1 september 2025-uitleg worden niet-blokkerend getoond als compacte statusbadge op overzichtskaarten en als `NbbBscHomPanel` (groen bij vrij, amber met concrete oorzaak en biedafspraak bij BSC/HOM + uitklapbare uitleg) in de systeemweergave, strikt beperkt tot computerbridge-biedcriteria (geen fysieke tafelregels of arbitrage).
 Reden: geeft direct overzicht zonder het scherm of de kaarten te blokkeren en voldoet aan Zero Layout Shift en volledige NL/EN/FR-meertaligheid.
+
+### UI-S297-1
+Status: actief
+Bron: sessie 297
+Besluit: `Header.tsx` (`verbergZone3Volledig`), `AppShell.tsx` en `App.tsx` verbergen systeem-pil, `Wedstrijdregels`, `Over`, `Importeer Spel` en `Nieuwe Deal` op alle Biedsystemen-schermen en subschermen.
+Reden: houdt de kop van Biedsystemen rustig en vrij van speltafel-/deal-acties.
+
+### UI-S297-2
+Status: actief
+Bron: sessie 297
+Besluit: Bestaande tests `test/pbn-import-hub.test.tsx` (`actieveTab="spelen"`) en `test/sessie277OverEnCreditsOpschonen.test.tsx` (`actieveTab="voorkeuren"` bij `AppShell`-check) zijn bewust omgezet van het willekeurig gekozen `'biedsystemen'` (B6).
+Reden: die tests testen generieke Zone-3/AppShell-labels buiten Biedsystemen, dat nu geen Zone-3-knoppen meer toont.
+
+### UI-S297-3
+Status: actief
+Bron: sessie 297
+Besluit: `TopTerugBalk` binnen `max-w-5xl mx-auto`, underline-tabs (`border-b-2 -mb-px`), `ChevronLeft`-terugknop en inline `BSC/HOM-vrij`-indicator (met amber kader bij waarschuwingen) vervangen dubbele koppen en pill-knoppen.
+Reden: uniforme opmaak met `AnalyseAndComposerView` en `docs/ui-standaard.md`.
 <!-- END GENERATED DECISIONS -->
 
 

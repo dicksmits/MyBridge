@@ -109,7 +109,7 @@ export function AppShell({
             </span>
           </button>
 
-          {!isStartscherm && actieveTab !== 'over' && (
+          {!isStartscherm && actieveTab !== 'over' && !isPijlerBiedsystemen && (
             <div className="flex items-center gap-1.5">
               {!isAnalysetafelActief && !isPijlerAnalyse && !isToernooiActief && actieveTab !== 'toernooien' && (
                 <>

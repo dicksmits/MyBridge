@@ -314,5 +314,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 294 | Analysetafel: kleursymbolen bij OW verwijderd & DDS-tabel zonder horizontale scrollbalk (Alpha 0.294) | ui | 3 | – |
 | 295 | Tegenspel: dubbelrenonce-bewaking & kleurkeuze na ♦A in 5♣ (tegenspel/002, Alpha 0.295) | play-ai-dds | 5 | – |
 | 296 | NBB-regeling BSC & HOM (1 sep 2025): computerbridge-validator & Biedsysteem-UI (Alpha 0.296) | bidding-ai | 15 | – |
+| 297 | Biedsysteem-overzicht & detailschermen: koppen, doublures en terugknop gelijk trekken (Alpha 0.297) | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

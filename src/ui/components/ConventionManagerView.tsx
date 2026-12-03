@@ -106,9 +106,9 @@ import {
   isFamilieActiefVoorSysteem,
 } from '../../engine/jsonBiddingEngine';
 import {
-  Settings2,
   ShieldCheck,
   ChevronDown,
+  ChevronLeft,
   ChevronUp,
   X,
   Database,
@@ -122,7 +122,6 @@ import {
   Printer,
   Plus,
   Sliders,
-  ArrowLeft,
   FileText,
   FolderOpen,
   Code2,
@@ -1313,12 +1312,12 @@ export function ConventionManagerView({
                         ? `badge-systeem-geimporteerd-${profiel.id}`
                         : `badge-systeem-eigen-${profiel.id}`
                   }
-                  className={`text-[11px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${
+                  className={`text-[11px] whitespace-nowrap ${
                     isStandaard
-                      ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      ? 'font-medium text-slate-500 dark:text-slate-400'
                       : isGeimporteerd
-                        ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-700/60'
-                        : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/60'
+                        ? 'font-semibold px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300'
+                        : 'font-semibold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
                   }`}
                 >
                   {isStandaard
@@ -1330,6 +1329,7 @@ export function ConventionManagerView({
                 <NbbBscHomStatusBadge
                   rapport={profielBscHomRapport}
                   testId={`nbb-bsc-hom-badge-${profiel.id}`}
+                  compact
                 />
                 {actiefVoorOW && (
                   <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
@@ -1603,85 +1603,78 @@ export function ConventionManagerView({
         data-testid="convention-manager-view"
         className="max-w-5xl mx-auto p-4 sm:p-6 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 space-y-4"
       >
-        {/* Topbalk Overzicht: Compacte titel met ?-tooltip + optionele sluitknop */}
-        <header className="flex items-center justify-between gap-4 print:hidden">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-100 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 rounded-lg border border-emerald-300 dark:border-emerald-500/30">
-              <Settings2 className="w-5 h-5" />
-            </div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                {t('biedsysteem.overzichtTitel')}
-              </h2>
-              <InfoTooltip
-                titel={t('biedsysteem.overzichtTitel')}
-                tekst={t('biedsysteem.overzichtSubtitel')}
-                testId="info-tooltip-overzicht"
-              />
-            </div>
-          </div>
-
-          {onSluiten && (
+        {/* Rustige underline-tabbalk (Biedsystemen, Conventies, Voorbeeldsystemen) + ?-tooltip */}
+        <div
+          data-testid="biedsysteem-overzicht-tabbalk"
+          className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 print:hidden"
+        >
+          <nav
+            role="tablist"
+            aria-label={t('biedsysteem.overzichtTitel')}
+            className="inline-flex flex-wrap items-center gap-1 sm:gap-2 max-w-full"
+          >
             <button
               type="button"
-              onClick={onSluiten}
-              className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-              aria-label={t('algemeen.sluiten')}
+              role="tab"
+              aria-selected={actieveOverzichtTab === 'systemen'}
+              data-testid="overzicht-tab-systemen"
+              onClick={() => setActieveOverzichtTab('systemen')}
+              className={`min-h-[40px] inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                actieveOverzichtTab === 'systemen'
+                  ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
             >
-              <X className="w-4 h-4" />
+              {t('biedsysteem.overzichtTitel')}
             </button>
-          )}
-        </header>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={actieveOverzichtTab === 'conventies'}
+              data-testid="overzicht-tab-conventies"
+              onClick={() => setActieveOverzichtTab('conventies')}
+              className={`min-h-[40px] inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                actieveOverzichtTab === 'conventies'
+                  ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
+            >
+              {t('biedsysteem.conventiesTab')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={actieveOverzichtTab === 'voorbeeldsystemen'}
+              data-testid="overzicht-tab-voorbeeldsystemen"
+              onClick={() => setActieveOverzichtTab('voorbeeldsystemen')}
+              className={`min-h-[40px] inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                actieveOverzichtTab === 'voorbeeldsystemen'
+                  ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
+            >
+              {t('biedsysteem.voorbeeldsystemenTab')}
+            </button>
+          </nav>
 
-        {/* Pill-tab navigatie (Biedsystemen, Conventies, Voorbeeldsystemen) */}
-        <nav
-          role="tablist"
-          aria-label={t('biedsysteem.overzichtTitel')}
-          className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-3 print:hidden"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={actieveOverzichtTab === 'systemen'}
-            data-testid="overzicht-tab-systemen"
-            onClick={() => setActieveOverzichtTab('systemen')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              actieveOverzichtTab === 'systemen'
-                ? 'bg-emerald-600 text-white font-semibold'
-                : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
-            }`}
-          >
-            {t('biedsysteem.overzichtTitel')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={actieveOverzichtTab === 'conventies'}
-            data-testid="overzicht-tab-conventies"
-            onClick={() => setActieveOverzichtTab('conventies')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              actieveOverzichtTab === 'conventies'
-                ? 'bg-emerald-600 text-white font-semibold'
-                : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
-            }`}
-          >
-            {t('biedsysteem.conventiesTab')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={actieveOverzichtTab === 'voorbeeldsystemen'}
-            data-testid="overzicht-tab-voorbeeldsystemen"
-            onClick={() => setActieveOverzichtTab('voorbeeldsystemen')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              actieveOverzichtTab === 'voorbeeldsystemen'
-                ? 'bg-emerald-600 text-white font-semibold'
-                : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
-            }`}
-          >
-            {t('biedsysteem.voorbeeldsystemenTab')}
-          </button>
-        </nav>
+          <div className="flex items-center gap-2 mb-1 shrink-0">
+            <InfoTooltip
+              titel={t('biedsysteem.overzichtTitel')}
+              tekst={t('biedsysteem.overzichtSubtitel')}
+              testId="info-tooltip-overzicht"
+            />
+            {onSluiten && (
+              <button
+                type="button"
+                onClick={onSluiten}
+                className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                aria-label={t('algemeen.sluiten')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Meldingen */}
         {importFout && (
@@ -1747,9 +1740,9 @@ export function ConventionManagerView({
             className="space-y-3 print:hidden"
           >
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 {t('biedsysteem.voorbeeldsystemenLadenTitel')}
-              </h3>
+              </p>
               <InfoTooltip
                 titel={t('biedsysteem.voorbeeldsystemenTooltipTitel')}
                 tekst={t('biedsysteem.voorbeeldsystemenTooltipTekst')}
@@ -1952,10 +1945,10 @@ export function ConventionManagerView({
                 setToonPrintWeergave(false);
                 setWeergave('overzicht');
               }}
-              className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              {t('biedsysteem.terugNaarOverzicht')}
+              <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('biedsysteem.terugNaarOverzicht')}</span>
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -2058,7 +2051,7 @@ export function ConventionManagerView({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1.5 flex-1">
               {isStandaardSysteem ? (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-xl font-bold text-slate-900 dark:text-white">{resolveBiedTekst(jsonSysteem.naam, taal)}</h2>
                   {jsonSysteem.beschrijving && (
                     <InfoTooltip
@@ -2067,8 +2060,8 @@ export function ConventionManagerView({
                       testId="info-tooltip-detail-systeem"
                     />
                   )}
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
-                    {t('biedsysteem.standaardBadge')}
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    · {t('biedsysteem.standaardBadge')}
                   </span>
                 </div>
               ) : (
@@ -2104,13 +2097,19 @@ export function ConventionManagerView({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-lg px-3.5 py-2">
-              <span>
+            {isStandaardSysteem ? (
+              <div className="text-xs tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                {t('biedsysteem.aantalRegels', { aantal: detailKarakteristiek.actieveRegelsAantal })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-slate-600 dark:text-slate-300">
                 <strong className="text-slate-900 dark:text-white">{detailKarakteristiek.saBereik}</strong>
-              </span>
-              <span>· {detailKarakteristiek.hogeKleuren}</span>
-              <span>· {t('biedsysteem.aantalRegels', { aantal: detailKarakteristiek.actieveRegelsAantal })}</span>
-            </div>
+                <span aria-hidden="true">·</span>
+                <span>{detailKarakteristiek.hogeKleuren}</span>
+                <span aria-hidden="true">·</span>
+                <span>{t('biedsysteem.aantalRegels', { aantal: detailKarakteristiek.actieveRegelsAantal })}</span>
+              </div>
+            )}
           </div>
         </header>
 
@@ -2174,17 +2173,10 @@ export function ConventionManagerView({
               data-testid="vast-systeem-samenvatting"
               className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 text-xs"
             >
-              <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700/60 pb-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   {t('biedsysteem.vasteSamenvattingTitel')}
                 </h3>
-                {jsonSysteem.beschrijving && (
-                  <InfoTooltip
-                    titel={jsonSysteem.naam}
-                    tekst={resolveBiedTekst(jsonSysteem.beschrijving, taal)}
-                    testId="info-tooltip-vaste-samenvatting"
-                  />
-                )}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
@@ -2430,11 +2422,11 @@ export function ConventionManagerView({
           </div>
         ) : (
           <>
-        {/* 7 Tabbladen: 6 Systeemkaart-hoofdstukken + Editor */}
+        {/* 7 Tabbladen: 6 Systeemkaart-hoofdstukken + Editor (rustige underline-stijl) */}
         <nav
           role="tablist"
           aria-label={t('biedsysteem.systeemkaart')}
-          className="flex flex-wrap gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-3 print:hidden"
+          className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800 print:hidden"
         >
           {SYSTEEMKAART_HOOFDSTUKKEN.map((h) => {
             const actief = actieveDetailTab === h.id;
@@ -2446,10 +2438,10 @@ export function ConventionManagerView({
                 aria-selected={actief}
                 data-testid={`detail-tab-${h.id}`}
                 onClick={() => setActieveDetailTab(h.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[38px] inline-flex items-center px-2.5 py-2 text-xs font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
                   actief
-                    ? 'bg-emerald-600 text-white font-semibold'
-                    : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
+                    ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                    : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
                 }`}
               >
                 {h.nummer}. {t(h.titelSleutel)}
@@ -2462,13 +2454,13 @@ export function ConventionManagerView({
             aria-selected={actieveDetailTab === 'editor'}
             data-testid="detail-tab-editor"
             onClick={() => setActieveDetailTab('editor')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
               actieveDetailTab === 'editor'
-                ? 'bg-emerald-600 text-white font-semibold'
-                : 'bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60'
+                ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
             }`}
           >
-            <Code2 className="w-3.5 h-3.5" />
+            <Code2 className="w-3.5 h-3.5 shrink-0" />
             {t('systeemkaart.editorTabTitel')}
           </button>
         </nav>
@@ -2490,10 +2482,10 @@ export function ConventionManagerView({
             />
           ) : actieveDetailTab === 'uitkomen-signaleren' ? (
             <div className="bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 text-xs">
-              <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  6. {t('systeemkaart.hoofdstuk6Titel')}
-                </h3>
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  {t('systeemkaart.hoofdstuk6Subtitel')}
+                </p>
                 <InfoTooltip
                   titel={`6. ${t('systeemkaart.hoofdstuk6Titel')}`}
                   tekst={t('systeemkaart.hoofdstuk6Subtitel')}
@@ -2933,11 +2925,11 @@ export function ConventionManagerView({
             </div>
           ) : huidigHoofdstuk ? (
             <div className="bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    {huidigHoofdstuk.nummer}. {t(huidigHoofdstuk.titelSleutel)}
-                  </h3>
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700/60 pb-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    {t(huidigHoofdstuk.subtitelSleutel)}
+                  </p>
                   <InfoTooltip
                     titel={`${huidigHoofdstuk.nummer}. ${t(huidigHoofdstuk.titelSleutel)}`}
                     tekst={t(huidigHoofdstuk.subtitelSleutel)}
@@ -2947,7 +2939,7 @@ export function ConventionManagerView({
                 <button
                   type="button"
                   onClick={() => setToonRegelDetails((v) => !v)}
-                  className="px-2.5 py-1 text-xs bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg cursor-pointer"
+                  className="px-2.5 py-1 text-xs bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg cursor-pointer shrink-0"
                 >
                   {toonRegelDetails ? t('systeemkaart.weergaveCompact') : t('systeemkaart.weergaveDetails')}
                 </button>
@@ -3107,18 +3099,13 @@ export function ConventionManagerView({
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-emerald-100 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 rounded-lg border border-emerald-300 dark:border-emerald-500/30">
-            <Settings2 className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {t('biedsysteem.volledigWeergave.titel')}
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t('biedsysteem.volledigWeergave.subtitel')}
-            </p>
-          </div>
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            {t('biedsysteem.volledigWeergave.titel')}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {t('biedsysteem.volledigWeergave.subtitel')}
+          </p>
         </div>
         {onSluiten && (
           <button

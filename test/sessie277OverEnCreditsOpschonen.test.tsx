@@ -54,7 +54,7 @@ describe('Sessie 277 — Opschonen Over- & Credits-scherm: Minder Dubbel, Nieuwe
       const shellHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal={taal}>
           <AppShell
-            actieveTab="biedsystemen"
+            actieveTab="voorkeuren"
             onTabWissel={() => {}}
             isSpeeltafelActief={false}
             isStartscherm={false}
