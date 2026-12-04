@@ -1,6 +1,6 @@
 # MyBridge
 
-[![GitHub Downloads](https://img.shields.io/github/downloads/<gebruiker>/MyBridge/total?label=Downloads&color=2ea44f)](https://github.com/dicksmits/MyBridge/releases)
+[![GitHub Downloads](https://img.shields.io/github/downloads/dicksmits/MyBridge/total?label=Downloads&color=2ea44f)](https://github.com/dicksmits/MyBridge/releases)
 
 [Nederlands](README.md) | [English](README.en.md) | [Français](README.fr.md)
 
