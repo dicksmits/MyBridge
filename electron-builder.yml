@@ -7,6 +7,16 @@ files:
   - electron/main.cjs
   - package.json
 asar: true
+extraResources:
+- from: tools
+  to: tools
+  filter:
+  - "**/*"
+  - "!bridgekaarten-generator/**"
+  - "verwijder-vertalingen.mjs"
+  - "controleer-rrs.mjs"
+- from: examples
+  to: examples
 forceCodeSigning: false
 linux:
   target:

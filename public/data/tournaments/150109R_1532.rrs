@@ -1,0 +1,1639 @@
+﻿[Tour]
+Capt=Versie 39.0.0.0 - 11-9-2014
+Event=Roy René Simultané 32
+Date=2015.01.09
+Pairs=1461
+FileID=150109R_1532.rrs
+PHP_frdon=www.bridgeplus.com/depot/sim/board.php?tr=S201532&d=
+Livret=
+...=.
+Num Board=40
+Max Board=40
+Mis Board=
+..=.
+.=.
+[Board 1]
+deal=N:KJT5.AQ4.KJT9.A5 AQ32.T.AQ73.Q732 986.KJ6.865.KT98 74.987532.42.J64
+Dealer=N
+vulnab=None
+Bidding=^^1D^p^1NT^p^3NT
+.=.
+DateScorNS=190
+ParScNS=-50
+NrTricks=8
+ParResult=-1
+played=584
+Lead=H8
+Contract=3NT
+Declarer=S
+comment=1SA = 6-10 H sans majeure quatrième.^Le déclarant prend l'entame # en main et laisse courir le 9 de $. ^En Est, vous prenez de la Dame et contre-attaquez...?^Vous savez parfaitement que votre partenaire ne peut guère avoir grand-chose, tout au plus le !V. Si vous rejouez un petit, votre camp ne fera pas de levée dans la couleur, le déclarant pouvant capturer le Valet d'Ouest puis votre Dame.^Pour faire une levée à !, vous devez rejouer la Dame. Quand vous prendrez la main, vous pourrez renvoyer un petit !, affranchissant ainsi la cinquième levée de la défense.^
+comment_FR=1SA = 6-10 H sans majeure quatrième.^Le déclarant prend l'entame ♥ en main et laisse courir le 9 de ♠. ^En Est, vous prenez de la Dame et contre-attaquez...?^Vous savez parfaitement que votre partenaire ne peut guère avoir grand-chose, tout au plus le !V. Si vous rejouez un petit, votre camp ne fera pas de levée dans la couleur, le déclarant pouvant capturer le Valet d'Ouest puis votre Dame.^Pour faire une levée à !, vous devez rejouer la Dame. Quand vous prendrez la main, vous pourrez renvoyer un petit !, affranchissant ainsi la cinquième levée de la défense.^^
+comment_NL=1SA = 6-10 punten zonder vierkaart hoge kleur.^De leider neemt de ♥-uitkomst in de hand en laat de 9 van ♠ lopen.^Als Oost neemt u met de Vrouw en speelt u na...?^U weet donders goed dat uw partner nauwelijks iets kan hebben, hooguit de ♥-Boer. Als u een kleintje naspeelt, maakt uw kant geen slag in de kleur, omdat de leider de Boer van West kan vangen en daarna uw Vrouw.^Om een slag in ♥ te maken, moet u de Vrouw naspelen. Wanneer u weer aan slag komt, kunt u een kleine ♥ naspelen, waarmee u de vijfde slag voor de verdediging vrijmaakt.^^
+comment_EN=1NT = 6-10 HCP without a four-card major.^The declarer takes the ♥ lead in hand and lets the 9 of ♠ run.^As East, you take with the Queen and shift to...?^You know perfectly well that your partner can hardly have much, at most the ♥Jack. If you return a low card, your side will not make a trick in the suit, as the declarer can capture West's Jack and then your Queen.^To make a trick in ♥, you must return the Queen. When you regain the lead, you will be able to return a low ♥, thus establishing the fifth trick for the defense.^^
+comm_short=--
+fnr=25
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp   
+fr1=   1 ^    550 ^      0 ^    100 ^      0 ^ 8 ^ -8 ^ 12 ^ -12
+fr2=   3 ^    500 ^      0 ^   99,7 ^    0,3 ^ 7 ^ -7 ^ 11 ^ -11
+fr3=   1 ^    460 ^      0 ^   99,3 ^    0,7 ^ 7 ^ -7 ^ 11 ^ -11
+fr4=  17 ^    430 ^      0 ^   97,8 ^    2,2 ^ 6 ^ -6 ^ 10 ^ -10
+fr5= 216 ^    400 ^      0 ^   77,8 ^   22,2 ^ 5 ^ -5 ^ 10 ^ -10
+fr6=   2 ^    380 ^      0 ^   59,1 ^   40,9 ^ 5 ^ -5 ^ 10 ^ -10
+fr7=   1 ^    340 ^      0 ^   58,8 ^   41,2 ^ 4 ^ -4 ^ 9 ^ -9
+fr8=   2 ^    210 ^      0 ^   58,6 ^   41,4 ^ 1 ^ -1 ^ 6 ^ -6
+fr9=   1 ^    200 ^      0 ^   58,3 ^   41,7 ^ 0 ^ 0 ^ 6 ^ -6
+fr10=   8 ^    180 ^      0 ^   57,5 ^   42,5 ^ 0 ^ 0 ^ 6 ^ -6
+fr11=  66 ^    150 ^      0 ^   51,2 ^   48,8 ^ -1 ^ 1 ^ 5 ^ -5
+fr12=   1 ^    130 ^      0 ^   45,5 ^   54,5 ^ -2 ^ 2 ^ 5 ^ -5
+fr13=  44 ^    120 ^      0 ^   41,6 ^   58,4 ^ -2 ^ 2 ^ 5 ^ -5
+fr14=   5 ^    110 ^      0 ^   37,4 ^   62,6 ^ -2 ^ 2 ^ 4 ^ -4
+fr15=  13 ^    100 ^      0 ^   35,8 ^   64,2 ^ -3 ^ 3 ^ 4 ^ -4
+fr16=  10 ^     90 ^      0 ^   33,9 ^   66,1 ^ -3 ^ 3 ^ 4 ^ -4
+fr17=   2 ^     70 ^      0 ^   32,8 ^   67,2 ^ -3 ^ 3 ^ 3 ^ -3
+fr18=  10 ^     50 ^      0 ^   31,8 ^   68,2 ^ -4 ^ 4 ^ 3 ^ -3
+fr19= 135 ^      0 ^     50 ^   19,4 ^   80,6 ^ -6 ^ 6 ^ 0 ^ 0
+fr20=  33 ^      0 ^    100 ^      5 ^     95 ^ -7 ^ 7 ^ -2 ^ 2
+fr21=   4 ^      0 ^    110 ^    1,8 ^   98,2 ^ -7 ^ 7 ^ -2 ^ 2
+fr22=   1 ^      0 ^    120 ^    1,4 ^   98,6 ^ -7 ^ 7 ^ -2 ^ 2
+fr23=   2 ^      0 ^    140 ^    1,1 ^   98,9 ^ -8 ^ 8 ^ -3 ^ 3
+fr24=   5 ^      0 ^    150 ^    0,5 ^   99,5 ^ -8 ^ 8 ^ -3 ^ 3
+fr25=   1 ^      0 ^    500 ^      0 ^    100 ^ -12 ^ 12 ^ -10 ^ 10
+fr99=........................
+..=........................
+[Board 2]
+deal=N:KT7.K4.T8754.KQ6 J9.QT932.KQ2.A82 AQ65.765.A6.J954 8432.AJ8.J93.T73
+Dealer=E
+vulnab=NS
+Bidding=^^^1H^p^2H^p^p^2S
+.=.
+DateScorNS=70
+ParScNS=140
+NrTricks=9
+ParResult=+1
+played=585
+Lead=S2
+Contract=2S
+Declarer=S
+comment=2# = 6-10 S, trois ou quatre cartes. ^2$ = Réveil normal en Tournoi Par Paires.^Séquence 2 : Ouest, avec sa main ultra mini, fait comme s'il n'était pas franchement fitté.^Prenez l'entame atout de la Dame et attaquez-vous à l'affranchissement des ! en jouant petit pour la Dame. Est laisse passer, puis prend le Roi qui suit pour rejouer atout. ^Prenez au mort, jouez ! pour le Valet puis #. Ouest laisse passer, prend le deuxième tour, et ne peut rejouer atout sous peine de voir sa levée disparaître. Il rejoue donc @. ^Laissez passer (il n'y a pas que les adversaires qui savent faire...), prenez le deuxième tour de @, et jouez # coupé et @ coupé du 6 de $ : 140 pour ce courageux Sud.^
+comment_FR=2♥ = 6-10 S, trois ou quatre cartes. ^2♠ = Réveil normal en Tournoi Par Paires.^Séquence 2 : Ouest, avec sa main ultra mini, fait comme s'il n'était pas franchement fitté.^Prenez l'entame atout de la Dame et attaquez-vous à l'affranchissement des ! en jouant petit pour la Dame. Est laisse passer, puis prend le Roi qui suit pour rejouer atout. ^Prenez au mort, jouez ! pour le Valet puis ♥. Ouest laisse passer, prend le deuxième tour, et ne peut rejouer atout sous peine de voir sa levée disparaître. Il rejoue donc ♦. ^Laissez passer (il n'y a pas que les adversaires qui savent faire...), prenez le deuxième tour de ♦, et jouez ♥ coupé et ♦ coupé du 6 de ♠ : 140 pour ce courageux Sud.^^
+comment_NL=2♥ = 6-10 punten, drie of vier kaarten. ^2♠ = Normaal bod in de uitkomstfase bij parenwedstrijden.^Sequentie 2: West doet met zijn uiterst zwakke hand alsof hij niet echt fit heeft.^Neem de troefuitkomst met de Vrouw en begin met het vrijmaken van de ♣ door klein naar de Vrouw te spelen. Oost laat lopen en neemt vervolgens de daaropvolgende Heer om troef na te spelen. ^Neem in de dummy, speel ♣ naar de Boer en daarna ♥. West laat lopen, neemt de tweede ronde en kan niet opnieuw troef spelen omdat hij anders zijn slag verliest. Hij speelt daarom ♦ na. ^Laat lopen (niet alleen de tegenstanders kunnen dat...), neem de tweede ronde ♦ en speel ♥ introeven en ♦ introeven met de 6 van ♠: 140 voor deze moedige Zuid.^^
+comment_EN=2♥ = 6-10 HCP, three or four cards. ^2♠ = Normal balancing bid in a pairs tournament.^Sequence 2: West, with his ultra-minimum hand, acts as if he does not really have a fit.^Take the trump lead with the Queen and start working on establishing the ♣ by playing small to the Queen. East ducks, then takes the subsequent King to return a trump. ^Take in dummy, play ♣ to the Jack and then ♥. West ducks, takes the second round, and cannot return a trump for fear of losing his trick. He therefore returns a ♦. ^Duck (it is not only the opponents who know how to do that...), take the second round of ♦, and play ♥ ruff and ♦ ruff with the 6 of ♠: 140 for this courageous South.^^
+comm_short=--
+fnr=20
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    720 ^      0 ^   99,9 ^    0,1 ^ 12 ^ -12 ^ 11 ^ -11
+fr2=   1 ^    600 ^      0 ^   99,7 ^    0,3 ^ 11 ^ -11 ^ 10 ^ -10
+fr3=   2 ^    500 ^      0 ^   99,4 ^    0,6 ^ 10 ^ -10 ^ 8 ^ -8
+fr4=   1 ^    240 ^      0 ^   99,1 ^    0,9 ^ 5 ^ -5 ^ 3 ^ -3
+fr5=   1 ^    210 ^      0 ^     99 ^      1 ^ 4 ^ -4 ^ 2 ^ -2
+fr6=   1 ^    170 ^      0 ^   98,8 ^    1,2 ^ 3 ^ -3 ^ 1 ^ -1
+fr7=  30 ^    150 ^      0 ^   96,1 ^    3,9 ^ 2 ^ -2 ^ 0 ^ 0
+fr8=  32 ^    140 ^      0 ^   90,8 ^    9,2 ^ 2 ^ -2 ^ 0 ^ 0
+fr9=   1 ^    130 ^      0 ^     88 ^     12 ^ 2 ^ -2 ^ 0 ^ 0
+fr10=  15 ^    120 ^      0 ^   86,6 ^   13,4 ^ 2 ^ -2 ^ -1 ^ 1
+fr11=  49 ^    110 ^      0 ^   81,2 ^   18,8 ^ 1 ^ -1 ^ -1 ^ 1
+fr12= 174 ^    100 ^      0 ^   62,1 ^   37,9 ^ 1 ^ -1 ^ -1 ^ 1
+fr13= 188 ^     50 ^      0 ^   31,1 ^   68,9 ^ -1 ^ 1 ^ -3 ^ 3
+fr14=   3 ^      0 ^      0 ^   14,7 ^   85,3 ^ -2 ^ 2 ^ -4 ^ 4
+fr15=   1 ^      0 ^     80 ^   14,4 ^   85,6 ^ -4 ^ 4 ^ -6 ^ 6
+fr16=   6 ^      0 ^     90 ^   13,8 ^   86,2 ^ -4 ^ 4 ^ -6 ^ 6
+fr17=  49 ^      0 ^    100 ^    9,1 ^   90,9 ^ -5 ^ 5 ^ -6 ^ 6
+fr18=  16 ^      0 ^    110 ^    3,5 ^   96,5 ^ -5 ^ 5 ^ -6 ^ 6
+fr19=  10 ^      0 ^    200 ^    1,3 ^   98,7 ^ -7 ^ 7 ^ -8 ^ 8
+fr20=   3 ^      0 ^    300 ^    0,2 ^   99,8 ^ -9 ^ 9 ^ -10 ^ 10
+fr99=........................
+..=........................
+[Board 3]
+deal=N:65.A72.94.K96532 942.K943.AQ72.J4 AKQJ.QT65.863.AQ T873.J8.KJT5.T87
+Dealer=S
+vulnab=EW
+Bidding=1D^p^1NT^p^3NT^p^p
+.=.
+DateScorNS=250
+ParScNS=490
+NrTricks=12
+ParResult=+3
+played=584
+Lead=H3
+Contract=3NT
+Declarer=N
+comment=1SA = 6-10 H. ^3SA = 18-19 H.^Faut-il placer le 10 ou la #D? ^Vous devez jouer la Dame pour la raison suivante : vous n'avez qu'une seule entrée en main pour encaisser les ! et vous devez débloquer les honneurs du mort avant de reprendre la main par l'#A.^Si vous placiez le 10 et qu'Ouest mette le Roi, vous auriez "fourni la bonne", mais cela vous avancerait à quoi? En mettant la Dame, vous ne perdrez que si Ouest a le Roi ; en plaçant le 10, vous perdrez quand Ouest aura le Valet ou le Roi.^Une fois cet écueil passé, vous avez la route libre pour douze levées.^
+comment_FR=1SA = 6-10 H. ^3SA = 18-19 H.^Faut-il placer le 10 ou la ♥D? ^Vous devez jouer la Dame pour la raison suivante : vous n'avez qu'une seule entrée en main pour encaisser les ! et vous devez débloquer les honneurs du mort avant de reprendre la main par l'♥A.^Si vous placiez le 10 et qu'Ouest mette le Roi, vous auriez "fourni la bonne", mais cela vous avancerait à quoi? En mettant la Dame, vous ne perdrez que si Ouest a le Roi ; en plaçant le 10, vous perdrez quand Ouest aura le Valet ou le Roi.^Une fois cet écueil passé, vous avez la route libre pour douze levées.^^
+comment_NL=1SA = 6-10 punten. ^3SA = 18-19 punten.^Moet u de 10 of de ♥V spelen? ^U moet de Vrouw spelen om de volgende reden: u heeft slechts één entree in de hand om de klaveren te innen en u moet de honneurs in de dummy ontblokken voordat u de hand terugneemt met de ♥A.^Als u de 10 zou spelen en West legt de Heer, dan heeft u "de juiste kaart gespeeld", maar wat schiet u daarmee op? Door de Vrouw te spelen, verliest u alleen als West de Heer heeft; door de 10 te spelen, verliest u wanneer West de Boer of de Heer heeft.^Zodra dit obstakel is genomen, heeft u de weg vrij voor twaalf slagen.^^
+comment_EN=1NT = 6-10 HCP. ^3NT = 18-19 HCP.^Should you play the 10 or the ♥Q? ^You must play the Queen for the following reason: you only have one entry in hand to cash the clubs and you must unblock the honors in dummy before regaining the lead with the ♥A.^If you played the 10 and West put up the King, you would have "played the right card", but what would that gain you? By playing the Queen, you only lose if West has the King; by playing the 10, you lose whenever West has the Jack or the King.^Once this hurdle is cleared, you have a clear path to twelve tricks.^^
+comm_short=--
+fnr=29
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=  35 ^    520 ^      0 ^   97,1 ^    2,9 ^ 7 ^ -7 ^ 1 ^ -1
+fr2=  89 ^    490 ^      0 ^   86,4 ^   13,6 ^ 6 ^ -6 ^ 0 ^ 0
+fr3=  78 ^    460 ^      0 ^   72,1 ^   27,9 ^ 5 ^ -5 ^ -1 ^ 1
+fr4=   1 ^    450 ^      0 ^   65,4 ^   34,6 ^ 5 ^ -5 ^ -1 ^ 1
+fr5=   5 ^    430 ^      0 ^   64,8 ^   35,2 ^ 5 ^ -5 ^ -2 ^ 2
+fr6=   8 ^    420 ^      0 ^   63,7 ^   36,3 ^ 5 ^ -5 ^ -2 ^ 2
+fr7=  59 ^    400 ^      0 ^     58 ^     42 ^ 4 ^ -4 ^ -3 ^ 3
+fr8=   3 ^    300 ^      0 ^   52,7 ^   47,3 ^ 2 ^ -2 ^ -5 ^ 5
+fr9=   1 ^    260 ^      0 ^   52,3 ^   47,7 ^ 0 ^ 0 ^ -6 ^ 6
+fr10=   8 ^    240 ^      0 ^   51,5 ^   48,5 ^ 0 ^ 0 ^ -6 ^ 6
+fr11=  20 ^    210 ^      0 ^   49,1 ^   50,9 ^ -1 ^ 1 ^ -7 ^ 7
+fr12=   9 ^    200 ^      0 ^   46,7 ^   53,3 ^ -2 ^ 2 ^ -7 ^ 7
+fr13=   5 ^    180 ^      0 ^   45,5 ^   54,5 ^ -2 ^ 2 ^ -7 ^ 7
+fr14=  27 ^    170 ^      0 ^   42,7 ^   57,3 ^ -2 ^ 2 ^ -8 ^ 8
+fr15=  33 ^    150 ^      0 ^   37,6 ^   62,4 ^ -3 ^ 3 ^ -8 ^ 8
+fr16=   8 ^    140 ^      0 ^     34 ^     66 ^ -3 ^ 3 ^ -8 ^ 8
+fr17=   6 ^    130 ^      0 ^   32,8 ^   67,2 ^ -3 ^ 3 ^ -8 ^ 8
+fr18=   6 ^    120 ^      0 ^   31,8 ^   68,2 ^ -4 ^ 4 ^ -9 ^ 9
+fr19=   4 ^    110 ^      0 ^     31 ^     69 ^ -4 ^ 4 ^ -9 ^ 9
+fr20=   1 ^    100 ^      0 ^   30,5 ^   69,5 ^ -4 ^ 4 ^ -9 ^ 9
+fr21=   7 ^     90 ^      0 ^   29,8 ^   70,2 ^ -4 ^ 4 ^ -9 ^ 9
+fr22=   1 ^     80 ^      0 ^   29,2 ^   70,8 ^ -5 ^ 5 ^ -9 ^ 9
+fr23=   5 ^     70 ^      0 ^   28,6 ^   71,4 ^ -5 ^ 5 ^ -9 ^ 9
+fr24=  87 ^      0 ^     50 ^   20,8 ^   79,2 ^ -7 ^ 7 ^ -11 ^ 11
+fr25=  73 ^      0 ^    100 ^      7 ^     93 ^ -8 ^ 8 ^ -11 ^ 11
+fr26=   2 ^      0 ^    150 ^    0,6 ^   99,4 ^ -9 ^ 9 ^ -12 ^ 12
+fr27=   1 ^      0 ^    200 ^    0,3 ^   99,7 ^ -10 ^ 10 ^ -12 ^ 12
+fr28=   1 ^      0 ^    210 ^    0,2 ^   99,8 ^ -10 ^ 10 ^ -12 ^ 12
+fr29=   1 ^      0 ^    630 ^      0 ^    100 ^ -13 ^ 13 ^ -15 ^ 15
+fr99=........................
+..=........................
+[Board 4]
+deal=N:J7643.K82.K9.963 952.A753.853.874 T8.QJT.AT642.T52 AKQ.964.QJ7.AKQJ
+Dealer=W
+vulnab=All
+Bidding=^2C^p^2D^p^2NT^p^3NT
+.=.
+DateScorNS=-400
+ParScNS=-600
+NrTricks=9
+ParResult==
+played=583
+Lead=S4
+Contract=3NT
+Declarer=W
+comment=2! = Fort indéterminé. ^2@ = Relais ^2SA = 22-23 H.^3! = Stayman Puppet.^3SA = Pas de majeure quatrième, ni cinquième.^Avec seulement une entrée au mort, vous ne pouvez espérer jouer deux fois vers vos honneurs à @. Vous devez donc vous rabattre sur les # en espérant un partage 3-3, ou que la défense ouvre les @ pour vous.^Prenez l'entame $ et donnez un coup à blanc à # : Sud rejoue $. ^Donnez un deuxième coup à blanc à # : Sud renvoie !. ^Prenez, jouez # pour l'As, puis encaissez le treizième pour réaliser neuf levées.^
+comment_FR=2♣ = Fort indéterminé. ^2♦ = Relais ^2SA = 22-23 H.^3♣ = Stayman Puppet.^3SA = Pas de majeure quatrième, ni cinquième.^Avec seulement une entrée au mort, vous ne pouvez espérer jouer deux fois vers vos honneurs à ♦. Vous devez donc vous rabattre sur les ♥ en espérant un partage 3-3, ou que la défense ouvre les ♦ pour vous.^Prenez l'entame ♠ et donnez un coup à blanc à ♥ : Sud rejoue ♠. ^Donnez un deuxième coup à blanc à ♥ : Sud renvoie !. ^Prenez, jouez ♥ pour l'As, puis encaissez le treizième pour réaliser neuf levées.^^
+comment_NL=2♣ = Sterk onbepaald.^2♦ = Relais^2SA = 22-23 punten.^3♣ = Stayman Puppet.^3SA = Geen vierkaart of vijfkaart hoge kleur.^Met slechts één entree in de dummy kunt u niet hopen twee keer naar uw honneurs in ♦ te spelen. U moet dus uitwijken naar ♥ in de hoop op een 3-3 zitsel, of dat de verdediging de ♦ voor u opent.^Neem de ♠-uitkomst en speel een coup à blanc in ♥: Zuid speelt ♠ na.^Speel een tweede coup à blanc in ♥: Zuid speelt terug!^Neem de slag, speel ♥ naar de Aas, en incasseer vervolgens de dertiende slag om negen slagen te realiseren.^^
+comment_EN=2♣ = Strong indeterminate.^2♦ = Relay^2NT = 22-23 HCP.^3♣ = Puppet Stayman.^3NT = No four-card or five-card major.^With only one entry in dummy, you cannot hope to play twice towards your honors in ♦. You must therefore fall back on ♥ hoping for a 3-3 break, or that the defense opens the ♦ for you.^Take the ♠ lead and play a coup à blanc in ♥: South returns ♠.^Play a second coup à blanc in ♥: South returns!^Take the trick, play ♥ to the Ace, then cash the thirteenth to realize nine tricks.^^
+comm_short=--
+fnr=13
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    400 ^      0 ^    100 ^      0 ^ 13 ^ -13 ^ 14 ^ -14
+fr2=  13 ^    300 ^      0 ^   98,8 ^    1,2 ^ 12 ^ -12 ^ 14 ^ -14
+fr3=  13 ^    200 ^      0 ^   96,6 ^    3,4 ^ 12 ^ -12 ^ 13 ^ -13
+fr4= 113 ^    100 ^      0 ^   85,7 ^   14,3 ^ 11 ^ -11 ^ 12 ^ -12
+fr5=   1 ^      0 ^      0 ^   75,9 ^   24,1 ^ 9 ^ -9 ^ 12 ^ -12
+fr6=   1 ^      0 ^     80 ^   75,8 ^   24,2 ^ 8 ^ -8 ^ 11 ^ -11
+fr7=   7 ^      0 ^     90 ^   75,1 ^   24,9 ^ 7 ^ -7 ^ 11 ^ -11
+fr8=   6 ^      0 ^    110 ^     74 ^     26 ^ 7 ^ -7 ^ 10 ^ -10
+fr9=  31 ^      0 ^    120 ^   70,8 ^   29,2 ^ 7 ^ -7 ^ 10 ^ -10
+fr10=   1 ^      0 ^    140 ^     68 ^     32 ^ 6 ^ -6 ^ 10 ^ -10
+fr11=  32 ^      0 ^    150 ^   65,2 ^   34,8 ^ 6 ^ -6 ^ 10 ^ -10
+fr12= 360 ^      0 ^    600 ^   31,5 ^   68,5 ^ -5 ^ 5 ^ 0 ^ 0
+fr13=   4 ^      0 ^    630 ^    0,3 ^   99,7 ^ -6 ^ 6 ^ -1 ^ 1
+fr99=........................
+..=........................
+[Board 5]
+deal=N:9643.AQT964.7.AQ T2.K32.92.T98762 AK5.J85.AK654.KJ QJ87.7.QJT83.543
+Dealer=N
+vulnab=NS
+Bidding=^^1H^p^2D^p^2H^p^3H^p^4C^p^4NT^p^5S^p^6H
+.=.
+DateScorNS=270
+ParScNS=1430
+NrTricks=12
+ParResult==
+played=585
+Lead=CT
+Contract=6H
+Declarer=N
+comment=3# = Forcing, ambition de chelem. 4! = Contrôle. 5$ = Deux clés plus la Dame d'atout.^Afin de garder le Roi comme entrée au mort, prenez l'entame ! de l'As, jouez @ pour l'As, et laissez courir le 8 de # : Est prend et rejoue !. ^Vous encaissez le @R et coupez maître un premier @. Quand Est ne fournit plus, vous devez abandonner l'affranchissement des @ et essayer de squeezer Ouest entre ses @ et ses $ en espérant qu'il en a quatre. Jouez $ pour l'As, coupez un @, puis tirez tous vos atouts sauf un.^A) Ouest défausse @ : celui du mort est maître. ^B) Il défausse $ : tirez le $R et faites les deux dernières levées par l'atout et le $ devenu maître.^
+comment_FR=3♥ = Forcing, ambition de chelem. 4♣ = Contrôle. 5♠ = Deux clés plus la Dame d'atout.^Afin de garder le Roi comme entrée au mort, prenez l'entame ! de l'As, jouez ♦ pour l'As, et laissez courir le 8 de ♥ : Est prend et rejoue !. ^Vous encaissez le ♦R et coupez maître un premier ♦. Quand Est ne fournit plus, vous devez abandonner l'affranchissement des ♦ et essayer de squeezer Ouest entre ses ♦ et ses ♠ en espérant qu'il en a quatre. Jouez ♠ pour l'As, coupez un ♦, puis tirez tous vos atouts sauf un.^A) Ouest défausse ♦ : celui du mort est maître. ^B) Il défausse ♠ : tirez le ♠R et faites les deux dernières levées par l'atout et le ♠ devenu maître.^^
+comment_NL=3♥ = Forcing, slemambitie. 4♣ = Controle. 5♠ = Twee keycards plus de troefvrouw.^Om de Heer als entree naar de dummy te behouden, neemt u de uitkomst met de Aas, speelt u ♦ naar de Aas en laat u de 8 van ♥ lopen: Oost neemt en speelt terug.^U incasseert de ♦Heer en troeft een eerste ♦ hoog. Wanneer Oost niet meer bijspeelt, moet u het vrijmaken van de ♦ opgeven en proberen West te dwingen tussen zijn ♦ en zijn ♠ in de hoop dat hij er vier heeft. Speel ♠ naar de Aas, troef een ♦ en trek daarna al uw troeven behalve één.^A) West gooit ♦ weg: die in de dummy is hoog. ^B) Hij gooit ♠ weg: trek de ♠Heer en maak de laatste twee slagen met de troef en de ♠ die hoog is geworden.^^
+comment_EN=3♥ = Forcing, slam interest. 4♣ = Control. 5♠ = Two keycards plus the trump Queen.^To keep the King as an entry to dummy, take the opening lead with the Ace, play ♦ to the Ace, and let the 8 of ♥ run: East takes and returns a lead.^You cash the ♦King and ruff a first ♦ high. When East follows no more, you must abandon establishing the ♦ and try to squeeze West between his ♦ and his ♠, hoping he has four of them. Play ♠ to the Ace, ruff a ♦, then draw all your trumps except one.^A) West discards ♦: the one in dummy is high. ^B) He discards ♠: draw the ♠King and take the last two tricks with the trump and the ♠ that has become high.^^
+comm_short=--
+fnr=14
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=  21 ^   1440 ^      0 ^   98,3 ^    1,7 ^ 15 ^ -15 ^ 0 ^ 0
+fr2= 110 ^   1430 ^      0 ^   87,1 ^   12,9 ^ 15 ^ -15 ^ 0 ^ 0
+fr3=   9 ^    690 ^      0 ^   76,9 ^   23,1 ^ 9 ^ -9 ^ -12 ^ 12
+fr4=  11 ^    680 ^      0 ^   75,2 ^   24,8 ^ 9 ^ -9 ^ -13 ^ 13
+fr5=   4 ^    660 ^      0 ^   73,9 ^   26,1 ^ 9 ^ -9 ^ -13 ^ 13
+fr6=  52 ^    650 ^      0 ^   69,1 ^   30,9 ^ 9 ^ -9 ^ -13 ^ 13
+fr7=   1 ^    620 ^      0 ^   64,6 ^   35,4 ^ 8 ^ -8 ^ -13 ^ 13
+fr8=   1 ^    450 ^      0 ^   64,4 ^   35,6 ^ 5 ^ -5 ^ -14 ^ 14
+fr9=   5 ^    200 ^      0 ^   63,9 ^   36,1 ^ -2 ^ 2 ^ -15 ^ 15
+fr10=   1 ^    120 ^      0 ^   63,4 ^   36,6 ^ -4 ^ 4 ^ -16 ^ 16
+fr11= 346 ^      0 ^    100 ^   33,6 ^   66,4 ^ -9 ^ 9 ^ -17 ^ 17
+fr12=  21 ^      0 ^    200 ^    2,2 ^   97,8 ^ -10 ^ 10 ^ -17 ^ 17
+fr13=   1 ^      0 ^    300 ^    0,3 ^   99,7 ^ -11 ^ 11 ^ -17 ^ 17
+fr14=   2 ^      0 ^    400 ^    0,1 ^   99,9 ^ -12 ^ 12 ^ -18 ^ 18
+fr99=........................
+..=........................
+[Board 6]
+deal=N:94.64.AJ97.JT943 7653.JT98.632.72 82.7532.QT84.865 AKQJT.AKQ.K5.AKQ
+Dealer=E
+vulnab=EW
+Bidding=^^^p^p^2D^p^2H^p^2NT^p^3C^p^3S^p^4S^p^6S
+.=.
+DateScorNS=-770
+ParScNS=-1430
+NrTricks=12
+ParResult==
+played=580
+Lead=CJ
+Contract=6S
+Declarer=W
+comment=2@ = Forcing de manche. ^2# = Pas d'As, pas deux Rois, pas 8 H. ^3! = Stayman Puppet. ^3$ = Cinq cartes. ^6$ = Comment l'éviter?^Pas de communication avec le mort sauf la coupe à !.^Enlevez les atouts adverses, débloquez les #, coupez le troisième !, et défaussez le @ perdant sur le #V.^
+comment_FR=2♦ = Forcing de manche. ^2♥ = Pas d'As, pas deux Rois, pas 8 H. ^3♣ = Stayman Puppet. ^3♠ = Cinq cartes. ^6♠ = Comment l'éviter?^Pas de communication avec le mort sauf la coupe à !.^Enlevez les atouts adverses, débloquez les ♥, coupez le troisième !, et défaussez le ♦ perdant sur le ♥V.^^
+comment_NL=2♦ = Mancheforcing. ^2♥ = Geen Aas, geen twee Heren, geen 8 punten. ^3♣ = Puppet Stayman. ^3♠ = Vijfkaart. ^6♠ = Hoe te vermijden?^Geen communicatie met de dummy behalve door introeven in ♣!^Trek de troeven van de tegenstanders, ontblokkeer de ♥, troef de derde ♣ in, en gooi de verliezende ♦ weg op de ♥V.^^
+comment_EN=2♦ = Game forcing. ^2♥ = No Ace, no two Kings, no 8 HCP. ^3♣ = Puppet Stayman. ^3♠ = Five-card suit. ^6♠ = How to avoid it?^No communication with dummy except by ruffing in ♣!^Draw the opponents' trumps, unblock the ♥, ruff the third ♣, and discard the losing ♦ on the ♥Q.^^
+comm_short=--
+fnr=18
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   3 ^    300 ^      0 ^   99,8 ^    0,2 ^ 14 ^ -14 ^ 17 ^ -17
+fr2=   5 ^    200 ^      0 ^   99,1 ^    0,9 ^ 14 ^ -14 ^ 17 ^ -17
+fr3= 129 ^    100 ^      0 ^   87,6 ^   12,4 ^ 13 ^ -13 ^ 17 ^ -17
+fr4=   4 ^      0 ^    170 ^   76,1 ^   23,9 ^ 12 ^ -12 ^ 15 ^ -15
+fr5=  27 ^      0 ^    200 ^   73,4 ^   26,6 ^ 11 ^ -11 ^ 15 ^ -15
+fr6=   1 ^      0 ^    210 ^     71 ^     29 ^ 11 ^ -11 ^ 15 ^ -15
+fr7=  10 ^      0 ^    230 ^     70 ^     30 ^ 11 ^ -11 ^ 15 ^ -15
+fr8=   2 ^      0 ^    260 ^     69 ^     31 ^ 11 ^ -11 ^ 15 ^ -15
+fr9=   1 ^      0 ^    600 ^   68,7 ^   31,3 ^ 5 ^ -5 ^ 13 ^ -13
+fr10=   1 ^      0 ^    620 ^   68,6 ^   31,4 ^ 4 ^ -4 ^ 13 ^ -13
+fr11=   2 ^      0 ^    630 ^   68,3 ^   31,7 ^ 4 ^ -4 ^ 13 ^ -13
+fr12=  44 ^      0 ^    650 ^   64,3 ^   35,7 ^ 3 ^ -3 ^ 13 ^ -13
+fr13=  45 ^      0 ^    660 ^   56,6 ^   43,4 ^ 3 ^ -3 ^ 13 ^ -13
+fr14=  70 ^      0 ^    680 ^   46,7 ^   53,3 ^ 3 ^ -3 ^ 13 ^ -13
+fr15=   9 ^      0 ^    690 ^   39,9 ^   60,1 ^ 2 ^ -2 ^ 12 ^ -12
+fr16= 179 ^      0 ^   1430 ^   23,7 ^   76,3 ^ -12 ^ 12 ^ 0 ^ 0
+fr17=  47 ^      0 ^   1440 ^    4,1 ^   95,9 ^ -12 ^ 12 ^ 0 ^ 0
+fr18=   1 ^      0 ^   1470 ^      0 ^    100 ^ -12 ^ 12 ^ -1 ^ 1
+fr99=........................
+..=........................
+[Board 7]
+deal=N:Q97.T5.A62.97643 AJ5.A87.KJT93.82 KT63.92.Q74.QJT5 842.KQJ643.85.AK
+Dealer=S
+vulnab=All
+Bidding=p^1H^p^2D^p^2H^p^4H
+.=.
+DateScorNS=-650
+ParScNS=100
+NrTricks=9
+ParResult=-1
+played=585
+Lead=C3
+Contract=4H
+Declarer=W
+comment=Séquence sans histoire.^Le déclarant prend du mort l'entame ! de l'As, purge les atouts en finissant en main, et joue @ pour le Valet du mort. ^Sud prend de la Dame et renvoie...? ^Un petit $. En effet, Nord a sûrement l'@A car si Ouest l'avait eu, il l'aurait joué avant de tenter l'impasse. Si Ouest a la $D, le contrat est imperdable ; mais si Nord la détient, le retour $ affranchit deux levées dans la couleur avant que les @ ne soient affranchis.^Très belle défense de Sud.^
+comment_FR=Séquence sans histoire.^Le déclarant prend du mort l'entame ! de l'As, purge les atouts en finissant en main, et joue ♦ pour le Valet du mort. ^Sud prend de la Dame et renvoie...? ^Un petit ♠. En effet, Nord a sûrement l'♦A car si Ouest l'avait eu, il l'aurait joué avant de tenter l'impasse. Si Ouest a la ♠D, le contrat est imperdable ; mais si Nord la détient, le retour ♠ affranchit deux levées dans la couleur avant que les ♦ ne soient affranchis.^Très belle défense de Sud.^^
+comment_NL=Een biedverloop zonder bijzonderheden.^De leider neemt de uitkomst met de Aas in de dummy, trekt de troeven en eindigt in de hand, en speelt ♦ naar de Boer in de dummy. ^Zuid neemt met de Vrouw en speelt...? ^Een kleine ♠. Inderdaad, Noord heeft zeker de ♦A, want als West die had, had hij die gespeeld voordat hij de snit probeerde. Als West de ♠V heeft, is het contract niet down te krijgen; maar als Noord die bezit, maakt de ♠-naspel twee slagen in de kleur vrij voordat de ♦ vrijgespeeld zijn.^Zeer fraaie verdediging van Zuid.^^
+comment_EN=A straightforward bidding sequence.^The declarer takes the opening lead with the Ace in dummy, draws trumps ending in hand, and plays ♦ to the Jack in dummy. ^South takes with the Queen and returns...? ^A small ♠. Indeed, North surely holds the ♦A because if West had it, he would have played it before attempting the finesse. If West has the ♠Q, the contract is unbeatable; but if North holds it, the ♠ return establishes two tricks in the suit before the ♦ are established.^Very fine defense by South.^^
+comm_short=--
+fnr=13
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   3 ^    200 ^      0 ^   99,8 ^    0,2 ^ 13 ^ -13 ^ 3 ^ -3
+fr2=  41 ^    100 ^      0 ^   96,1 ^    3,9 ^ 13 ^ -13 ^ 0 ^ 0
+fr3=   2 ^      0 ^    100 ^   92,4 ^    7,6 ^ 11 ^ -11 ^ -5 ^ 5
+fr4=   4 ^      0 ^    170 ^   91,9 ^    8,1 ^ 10 ^ -10 ^ -7 ^ 7
+fr5=   2 ^      0 ^    200 ^   91,4 ^    8,6 ^ 10 ^ -10 ^ -7 ^ 7
+fr6=   1 ^      0 ^    230 ^   91,1 ^    8,9 ^ 9 ^ -9 ^ -8 ^ 8
+fr7=   1 ^      0 ^    600 ^   90,9 ^    9,1 ^ 2 ^ -2 ^ -12 ^ 12
+fr8=  99 ^      0 ^    620 ^   82,4 ^   17,6 ^ 1 ^ -1 ^ -12 ^ 12
+fr9= 260 ^      0 ^    650 ^   51,6 ^   48,4 ^ 0 ^ 0 ^ -13 ^ 13
+fr10= 157 ^      0 ^    680 ^   15,9 ^   84,1 ^ -1 ^ 1 ^ -13 ^ 13
+fr11=   2 ^      0 ^    690 ^    2,3 ^   97,7 ^ -1 ^ 1 ^ -13 ^ 13
+fr12=   1 ^      0 ^    920 ^    2,1 ^   97,9 ^ -7 ^ 7 ^ -14 ^ 14
+fr13=  12 ^      0 ^   1430 ^    0,9 ^   99,1 ^ -13 ^ 13 ^ -17 ^ 17
+fr99=........................
+..=........................
+[Board 8]
+deal=N:KJ6.JT3.AQT87.Q7 98432.Q75.3.K842 QT7.A94.KJ62.T95 A5.K862.954.AJ63
+Dealer=W
+vulnab=None
+Bidding=^1C^1D^1S^2C^p^3C^p^3D
+.=.
+DateScorNS=90
+ParScNS=110
+NrTricks=9
+ParResult==
+played=583
+Lead=C4
+Contract=3D
+Declarer=N
+comment=2! = Cue-bid montrant une main positive sans enchère naturelle satisfaisante. 2@ serait insuffisant, 3@ barrage, et 1SA promettrait un arrêt !.^3! = Je veux bien une manche.^3@ = Moi, je suis mini mini.^Vous parviendrez aisément à neuf levées en tentant et renouvelant l'impasse à #. ^Comme quoi, avec 23 H dans la ligne, on n'est pas obligé de jouer la manche.^
+comment_FR=2♣ = Cue-bid montrant une main positive sans enchère naturelle satisfaisante. 2♦ serait insuffisant, 3♦ barrage, et 1SA promettrait un arrêt !.^3♣ = Je veux bien une manche.^3♦ = Moi, je suis mini mini.^Vous parviendrez aisément à neuf levées en tentant et renouvelant l'impasse à ♥. ^Comme quoi, avec 23 H dans la ligne, on n'est pas obligé de jouer la manche.^^
+comment_NL=2♣ = Cue-bid dat een positieve hand toont zonder bevredigend natuurlijk bod. 2♦ zou onvoldoende zijn, 3♦ is een barragebod, en 1SA zou een dekking beloven!^3♣ = Ik wil graag een manche.^3♦ = Ik ben echt minimaal.^U zult gemakkelijk negen slagen behalen door de snit in ♥ te proberen en te herhalen. ^Zo zie je maar, met 23 punten in de lijn ben je niet verplicht om de manche te spelen.^^
+comment_EN=2♣ = Cue-bid showing a positive hand without a satisfactory natural bid. 2♦ would be insufficient, 3♦ is a preemptive bid, and 1NT would promise a stopper!^3♣ = I would like to play in game.^3♦ = I am really minimum.^You will easily reach nine tricks by taking and repeating the finesse in ♥. ^So you see, with 23 HCP between the two hands, you are not forced to play the game.^^
+comm_short=--
+fnr=25
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    500 ^      0 ^   99,9 ^    0,1 ^ 9 ^ -9 ^ 9 ^ -9
+fr2=   1 ^    470 ^      0 ^   99,7 ^    0,3 ^ 9 ^ -9 ^ 8 ^ -8
+fr3=   1 ^    430 ^      0 ^   99,5 ^    0,5 ^ 8 ^ -8 ^ 8 ^ -8
+fr4=   5 ^    400 ^      0 ^     99 ^      1 ^ 7 ^ -7 ^ 7 ^ -7
+fr5=   2 ^    300 ^      0 ^   98,4 ^    1,6 ^ 5 ^ -5 ^ 5 ^ -5
+fr6=   1 ^    280 ^      0 ^   98,1 ^    1,9 ^ 5 ^ -5 ^ 5 ^ -5
+fr7=   1 ^    210 ^      0 ^   97,9 ^    2,1 ^ 3 ^ -3 ^ 3 ^ -3
+fr8=   1 ^    180 ^      0 ^   97,8 ^    2,2 ^ 3 ^ -3 ^ 2 ^ -2
+fr9=  29 ^    150 ^      0 ^   95,2 ^    4,8 ^ 2 ^ -2 ^ 1 ^ -1
+fr10=   9 ^    130 ^      0 ^   91,9 ^    8,1 ^ 1 ^ -1 ^ 1 ^ -1
+fr11=  19 ^    120 ^      0 ^   89,5 ^   10,5 ^ 1 ^ -1 ^ 0 ^ 0
+fr12= 307 ^    110 ^      0 ^   61,5 ^   38,5 ^ 1 ^ -1 ^ 0 ^ 0
+fr13=  23 ^    100 ^      0 ^   33,2 ^   66,8 ^ 0 ^ 0 ^ 0 ^ 0
+fr14=  46 ^     90 ^      0 ^   27,2 ^   72,8 ^ 0 ^ 0 ^ -1 ^ 1
+fr15=  22 ^     50 ^      0 ^   21,4 ^   78,6 ^ -1 ^ 1 ^ -2 ^ 2
+fr16=  69 ^      0 ^     50 ^   13,6 ^   86,4 ^ -4 ^ 4 ^ -4 ^ 4
+fr17=   1 ^      0 ^     80 ^    7,6 ^   92,4 ^ -5 ^ 5 ^ -5 ^ 5
+fr18=   1 ^      0 ^     90 ^    7,4 ^   92,6 ^ -5 ^ 5 ^ -5 ^ 5
+fr19=  19 ^      0 ^    100 ^    5,7 ^   94,3 ^ -5 ^ 5 ^ -5 ^ 5
+fr20=  14 ^      0 ^    110 ^    2,8 ^   97,2 ^ -5 ^ 5 ^ -6 ^ 6
+fr21=   1 ^      0 ^    130 ^    1,5 ^   98,5 ^ -6 ^ 6 ^ -6 ^ 6
+fr22=   3 ^      0 ^    140 ^    1,2 ^   98,8 ^ -6 ^ 6 ^ -6 ^ 6
+fr23=   3 ^      0 ^    150 ^    0,7 ^   99,3 ^ -6 ^ 6 ^ -6 ^ 6
+fr24=   1 ^      0 ^    200 ^    0,3 ^   99,7 ^ -7 ^ 7 ^ -7 ^ 7
+fr25=   2 ^      0 ^    300 ^    0,1 ^   99,9 ^ -9 ^ 9 ^ -9 ^ 9
+fr99=........................
+..=........................
+[Board 9]
+deal=N:QT9.T9642.AJ3.T5 864.K3.Q982.Q643 K75.Q875.K4.J987 AJ32.AJ.T765.AK2
+Dealer=N
+vulnab=EW
+Bidding=^^p^p^p^1NT
+.=.
+DateScorNS=-10
+ParScNS=-120
+NrTricks=8
+ParResult=+1
+played=586
+Lead=H4
+Contract=1NT
+Declarer=W
+comment=Vous possédez six levées sûres. Le partage 3-3 des ! procurerait la levée manquante, mais il sera toujours temps de l'essayer plus tard. Deux couleurs offrent des possibilités d'affranchissement : les $ et les @. ^Jouer sur les $, même s'ils sont bien répartis, serait voué à l'échec : les adversaires réaliseraient au moins trois #, deux $, et deux @. ^Une seule solution : exploiter les @ en espérant le Valet en Nord. Donc : @ pour le 9 à la deuxième levée. Sur le retour # de Sud, vous rentrez en main à ! et continuez @. Huit levées récompensent ce bon plan de jeu.^
+comment_FR=Vous possédez six levées sûres. Le partage 3-3 des ! procurerait la levée manquante, mais il sera toujours temps de l'essayer plus tard. Deux couleurs offrent des possibilités d'affranchissement : les ♠ et les ♦. ^Jouer sur les ♠, même s'ils sont bien répartis, serait voué à l'échec : les adversaires réaliseraient au moins trois ♥, deux ♠, et deux ♦. ^Une seule solution : exploiter les ♦ en espérant le Valet en Nord. Donc : ♦ pour le 9 à la deuxième levée. Sur le retour ♥ de Sud, vous rentrez en main à ! et continuez ♦. Huit levées récompensent ce bon plan de jeu.^^
+comment_NL=U bezit zes zekere slagen. Een 3-3 zitsel in ♣ zou de ontbrekende slag opleveren, maar het is altijd tijd genoeg om dat later te proberen. Twee kleuren bieden mogelijkheden om slagen vrij te maken: ♠ en ♦.^Spelen op ♠, zelfs als ze gunstig verdeeld zijn, zou gedoemd zijn te mislukken: de tegenstanders zouden ten minste drie ♥, twee ♠ en twee ♦ maken.^Slechts één oplossing: de ♦ exploiteren in de hoop op de Boer bij Noord. Dus: ♦ naar de 9 in de tweede slag. Na de ♥-naspel van Zuid, komt u met ♣ in de hand en vervolgt u met ♦. Acht slagen belonen dit goede speelplan.^^
+comment_EN=You hold six sure tricks. A 3-3 break in ♣ would provide the missing trick, but there will always be time to try that later. Two suits offer possibilities for establishing tricks: ♠ and ♦.^Playing on ♠, even if they are well distributed, would be doomed to failure: the opponents would make at least three ♥, two ♠, and two ♦.^Only one solution: exploit the ♦ hoping for the Jack in North. Therefore: ♦ to the 9 at the second trick. On the ♥ return from South, you enter your hand with ♣ and continue ♦. Eight tricks reward this good game plan.^^
+comm_short=--
+fnr=18
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    470 ^      0 ^    100 ^      0 ^ 10 ^ -10 ^ 11 ^ -11
+fr2=  15 ^    300 ^      0 ^   98,6 ^    1,4 ^ 7 ^ -7 ^ 9 ^ -9
+fr3=  21 ^    200 ^      0 ^   95,6 ^    4,4 ^ 5 ^ -5 ^ 8 ^ -8
+fr4=   1 ^    170 ^      0 ^   93,7 ^    6,3 ^ 5 ^ -5 ^ 7 ^ -7
+fr5=  17 ^    110 ^      0 ^   92,1 ^    7,9 ^ 3 ^ -3 ^ 6 ^ -6
+fr6= 214 ^    100 ^      0 ^   72,4 ^   27,6 ^ 3 ^ -3 ^ 6 ^ -6
+fr7=   3 ^      0 ^     50 ^   53,8 ^   46,2 ^ -1 ^ 1 ^ 2 ^ -2
+fr8=   1 ^      0 ^     80 ^   53,5 ^   46,5 ^ -2 ^ 2 ^ 1 ^ -1
+fr9= 120 ^      0 ^     90 ^   43,2 ^   56,8 ^ -2 ^ 2 ^ 1 ^ -1
+fr10=   3 ^      0 ^    100 ^   32,6 ^   67,4 ^ -3 ^ 3 ^ 1 ^ -1
+fr11=   1 ^      0 ^    110 ^   32,3 ^   67,7 ^ -3 ^ 3 ^ 0 ^ 0
+fr12= 160 ^      0 ^    120 ^   18,5 ^   81,5 ^ -3 ^ 3 ^ 0 ^ 0
+fr13=   1 ^      0 ^    140 ^    4,8 ^   95,2 ^ -4 ^ 4 ^ -1 ^ 1
+fr14=  22 ^      0 ^    150 ^    2,8 ^   97,2 ^ -4 ^ 4 ^ -1 ^ 1
+fr15=   3 ^      0 ^    180 ^    0,7 ^   99,3 ^ -5 ^ 5 ^ -2 ^ 2
+fr16=   1 ^      0 ^    210 ^    0,3 ^   99,7 ^ -5 ^ 5 ^ -3 ^ 3
+fr17=   1 ^      0 ^    300 ^    0,2 ^   99,8 ^ -7 ^ 7 ^ -5 ^ 5
+fr18=   1 ^      0 ^    600 ^      0 ^    100 ^ -11 ^ 11 ^ -10 ^ 10
+fr99=........................
+..=........................
+[Board 10]
+deal=N:976.J.A432.A8752 A5.AQ854.KQT8.J4 K432.9.9765.KQT6 QJT8.KT7632.J.93
+Dealer=E
+vulnab=All
+Bidding=^^^1H^p^4H
+.=.
+DateScorNS=-380
+ParScNS=100
+NrTricks=9
+ParResult=-1
+played=582
+Lead=CK
+Contract=4H
+Declarer=E
+comment=4# = Cinq atouts au moins, main distribuée, maximum 10 H.^Sud entame le !R et rejoue le 6 pour l'As de Nord. ^Que doit jouer ce dernier?^S'il tire l'@A, il vient de livrer le contrat : les $ du mort vont partir sur les @ du déclarant. ^La seule levée qui peut disparaître est une levée de $. Nord doit donc renvoyer $ à la troisième levée et... le déclarant ne pourra plus gagner.^
+comment_FR=4♥ = Cinq atouts au moins, main distribuée, maximum 10 H.^Sud entame le !R et rejoue le 6 pour l'As de Nord. ^Que doit jouer ce dernier?^S'il tire l'♦A, il vient de livrer le contrat : les ♠ du mort vont partir sur les ♦ du déclarant. ^La seule levée qui peut disparaître est une levée de ♠. Nord doit donc renvoyer ♠ à la troisième levée et... le déclarant ne pourra plus gagner.^^
+comment_NL=4♥ = Ten minste vijf troeven, een ongelijke hand, maximaal 10 punten.^Zuid komt uit met de ♦Heer en speelt de 6 na naar de Aas van Noord.^Wat moet deze laatste spelen?^Als hij de ♦Aas trekt, geeft hij het contract weg: de ♠ van de dummy kunnen worden weggeworpen op de ♦ van de leider.^De enige slag die kan verdwijnen is een ♠-slag. Noord moet dus in de derde slag ♠ naspelen en... de leider zal niet meer kunnen winnen.^^
+comment_EN=4♥ = At least five trumps, distributional hand, maximum 10 HCP.^South leads the ♦K and returns the 6 to North's Ace.^What should the latter play?^If he cashes the ♦A, he gives away the contract: dummy's ♠ can be discarded on declarer's ♦.^The only trick that can disappear is a ♠ trick. North must therefore return a ♠ at the third trick and... the declarer will no longer be able to make the contract.^^
+comm_short=--
+fnr=12
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   3 ^    500 ^      0 ^   99,8 ^    0,2 ^ 13 ^ -13 ^ 9 ^ -9
+fr2=   6 ^    300 ^      0 ^   99,1 ^    0,9 ^ 12 ^ -12 ^ 5 ^ -5
+fr3=  32 ^    200 ^      0 ^   95,8 ^    4,2 ^ 11 ^ -11 ^ 3 ^ -3
+fr4= 170 ^    100 ^      0 ^   78,4 ^   21,6 ^ 10 ^ -10 ^ 0 ^ 0
+fr5=   1 ^      0 ^    100 ^   63,7 ^   36,3 ^ 7 ^ -7 ^ -5 ^ 5
+fr6=   3 ^      0 ^    140 ^   63,3 ^   36,7 ^ 6 ^ -6 ^ -6 ^ 6
+fr7=   1 ^      0 ^    170 ^     63 ^     37 ^ 5 ^ -5 ^ -7 ^ 7
+fr8=   1 ^      0 ^    200 ^   62,8 ^   37,2 ^ 5 ^ -5 ^ -7 ^ 7
+fr9= 346 ^      0 ^    620 ^     33 ^     67 ^ -6 ^ 6 ^ -12 ^ 12
+fr10=  11 ^      0 ^    650 ^    2,2 ^   97,8 ^ -7 ^ 7 ^ -13 ^ 13
+fr11=   7 ^      0 ^    680 ^    0,7 ^   99,3 ^ -7 ^ 7 ^ -13 ^ 13
+fr12=   1 ^      0 ^    790 ^      0 ^    100 ^ -9 ^ 9 ^ -13 ^ 13
+fr99=........................
+..=........................
+[Board 11]
+deal=N:K8.K652.AJT2.AQ4 64.9843.Q976.KT8 AQJT752.A7.4.632 93.QJT.K853.J975
+Dealer=S
+vulnab=None
+Bidding=1S^p^2D^p^4S^p^4NT^p^5S^p^5NT^p^6C^p^6S
+.=.
+DateScorNS=290
+ParScNS=980
+NrTricks=12
+ParResult==
+played=583
+Lead=HQ
+Contract=6S
+Declarer=S
+comment=4SA = Blackwood cinq clés. ^5$ = Deux clés plus la Dame d'atout.^5SA = Et les Rois?^6! = Zéro.^Eliminez les # par la coupe en allant au mort une fois par le $R, enlevez les atouts adverses, et jouez @ pour le Valet... ^Est ne pourra que se jeter dans une des fourchettes du mort.^Même si un Ouest un peu futé glisse le @R, prenez de l'As et rejouez le Valet en défaussant un ! : vous en défausserez un autre sur le 10 de @.^
+comment_FR=4SA = Blackwood cinq clés. ^5♠ = Deux clés plus la Dame d'atout.^5SA = Et les Rois?^6♣ = Zéro.^Eliminez les ♥ par la coupe en allant au mort une fois par le ♠R, enlevez les atouts adverses, et jouez ♦ pour le Valet... ^Est ne pourra que se jeter dans une des fourchettes du mort.^Même si un Ouest un peu futé glisse le ♦R, prenez de l'As et rejouez le Valet en défaussant un ♣ : vous en défausserez un autre sur le 10 de ♦.^^
+comment_NL=4SA = Blackwood vijf keycards.^5♠ = Twee keycards plus de troefvrouw.^5SA = En de Heren?^6♣ = Nul.^Elimineer de ♥ door introeven terwijl je één keer naar de dummy gaat via de Schoppen Heer, trek de troeven van de tegenstanders en speel ♦ naar de Boer... ^Oost kan niet anders dan in een van de vorken van de dummy spelen.^Zelfs als een slimme West de Ruiten Heer bijspeelt, neem met de Aas en speel opnieuw de Boer terwijl je een ♣ weggooit: je zult er nog een wegwerpen op de 10 van ♦.^^
+comment_EN=4NT = Blackwood five keycards.^5♠ = Two keycards plus the trump Queen.^5NT = And the Kings?^6♣ = Zero.^Eliminate the ♥ by ruffing while entering dummy once via the ♠K, draw the opponents' trumps, and play ♦ to the Jack... ^East will have no choice but to lead into one of dummy's tenaces.^Even if a clever West plays the ♦K, take with the Ace and lead the Jack again while discarding a ♣: you will discard another one on the 10 of ♦.^^
+comm_short=--
+fnr=14
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   4 ^   1020 ^      0 ^   99,7 ^    0,3 ^ 12 ^ -12 ^ 1 ^ -1
+fr2=  27 ^    990 ^      0 ^   97,1 ^    2,9 ^ 12 ^ -12 ^ 0 ^ 0
+fr3=  45 ^    980 ^      0 ^   90,9 ^    9,1 ^ 12 ^ -12 ^ 0 ^ 0
+fr4=   1 ^    520 ^      0 ^   86,9 ^   13,1 ^ 6 ^ -6 ^ -10 ^ 10
+fr5=   6 ^    490 ^      0 ^   86,3 ^   13,7 ^ 5 ^ -5 ^ -10 ^ 10
+fr6=  39 ^    480 ^      0 ^   82,5 ^   17,5 ^ 5 ^ -5 ^ -11 ^ 11
+fr7=  24 ^    460 ^      0 ^   77,1 ^   22,9 ^ 5 ^ -5 ^ -11 ^ 11
+fr8= 206 ^    450 ^      0 ^   57,3 ^   42,7 ^ 4 ^ -4 ^ -11 ^ 11
+fr9=   5 ^    420 ^      0 ^   39,2 ^   60,8 ^ 4 ^ -4 ^ -11 ^ 11
+fr10=   2 ^    200 ^      0 ^   38,6 ^   61,4 ^ -3 ^ 3 ^ -13 ^ 13
+fr11= 208 ^      0 ^     50 ^   20,5 ^   79,5 ^ -8 ^ 8 ^ -14 ^ 14
+fr12=  13 ^      0 ^    100 ^    1,5 ^   98,5 ^ -9 ^ 9 ^ -14 ^ 14
+fr13=   2 ^      0 ^    250 ^    0,3 ^   99,7 ^ -11 ^ 11 ^ -15 ^ 15
+fr14=   1 ^      0 ^    300 ^      0 ^    100 ^ -11 ^ 11 ^ -15 ^ 15
+fr99=........................
+..=........................
+[Board 12]
+deal=N:.987.T9432.AKT92 543.J43.AK75.854 KT92.QT652.Q8.73 AQJ876.AK.J6.QJ6
+Dealer=W
+vulnab=NS
+Bidding=^1S^p^2S^p^4S
+.=.
+DateScorNS=-260
+ParScNS=50
+NrTricks=9
+ParResult=-1
+played=585
+Lead=CA
+Contract=4S
+Declarer=W
+comment=Nord fait les deux premières levées à ! et en rejoue.^A) Sud coupe : Ouest pourra rejoindre le mort par l'As et le @R pour tenter et renouveler l'impasse au $R. Il réussira son contrat.^B) Sud a la bonne idée de défausser un @ au lieu de couper : Ouest ne pourra rejoindre le mort qu'une seule fois, et le contrat sera battu.^Défense difficile, et tous nos compliments à ceux d'entre vous qui l'ont découverte.^
+comment_FR=Nord fait les deux premières levées à ! et en rejoue.^A) Sud coupe : Ouest pourra rejoindre le mort par l'As et le ♦R pour tenter et renouveler l'impasse au ♠R. Il réussira son contrat.^B) Sud a la bonne idée de défausser un ♦ au lieu de couper : Ouest ne pourra rejoindre le mort qu'une seule fois, et le contrat sera battu.^Défense difficile, et tous nos compliments à ceux d'entre vous qui l'ont découverte.^^
+comment_NL=Noord maakt de eerste twee slagen in ♠ en speelt opnieuw ♠.^A) Zuid troeft in: West kan de dummy bereiken met de Aas en de Ruiten Heer om de snit op de Schoppen Heer te proberen en te herhalen. Hij zal zijn contract maken.^B) Zuid heeft het goede idee om een ruiten weg te gooien in plaats van in te troeven: West kan de dummy slechts één keer bereiken en het contract gaat down.^Moeilijke verdediging, en al onze complimenten aan degenen onder u die haar hebben ontdekt.^^
+comment_EN=North takes the first two tricks in ♠ and plays another ♠.^A) South ruffs: West will be able to reach dummy with the Ace and the ♦K to attempt and repeat the finesse against the ♠K. He will make his contract.^B) South has the good idea to discard a ♦ instead of ruffing: West will only be able to reach dummy once, and the contract will go down.^Difficult defense, and all our compliments to those of you who discovered it.^^
+comm_short=--
+fnr=12
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    500 ^      0 ^    100 ^      0 ^ 13 ^ -13 ^ 10 ^ -10
+fr2=   1 ^    210 ^      0 ^   99,8 ^    0,2 ^ 10 ^ -10 ^ 4 ^ -4
+fr3=  16 ^    100 ^      0 ^   98,4 ^    1,6 ^ 8 ^ -8 ^ 2 ^ -2
+fr4= 176 ^     50 ^      0 ^   81,9 ^   18,1 ^ 7 ^ -7 ^ 0 ^ 0
+fr5=   1 ^      0 ^    120 ^   66,8 ^   33,2 ^ 4 ^ -4 ^ -5 ^ 5
+fr6=  17 ^      0 ^    140 ^   65,2 ^   34,8 ^ 3 ^ -3 ^ -5 ^ 5
+fr7=  18 ^      0 ^    170 ^   62,2 ^   37,8 ^ 3 ^ -3 ^ -6 ^ 6
+fr8=   1 ^      0 ^    200 ^   60,6 ^   39,4 ^ 2 ^ -2 ^ -6 ^ 6
+fr9= 342 ^      0 ^    420 ^   31,2 ^   68,8 ^ -4 ^ 4 ^ -10 ^ 10
+fr10=   1 ^      0 ^    500 ^    1,9 ^   98,1 ^ -6 ^ 6 ^ -11 ^ 11
+fr11=  10 ^      0 ^    590 ^    0,9 ^   99,1 ^ -8 ^ 8 ^ -12 ^ 12
+fr12=   1 ^      0 ^    800 ^      0 ^    100 ^ -11 ^ 11 ^ -13 ^ 13
+fr99=........................
+..=........................
+[Board 13]
+deal=N:KJ62.Q.JT53.AKQ7 Q743.A86.97.8542 AT98.752.K64.JT3 5.KJT943.AQ82.96
+Dealer=N
+vulnab=All
+Bidding=^^1D^p^1S^2H^3S^p^4S
+.=.
+DateScorNS=-50
+ParScNS=-100
+NrTricks=9
+ParResult=-1
+played=581
+Lead=HJ
+Contract=4S
+Declarer=S
+comment=3$ = Quatre cartes, 16-18 S.^Est prend l'entame # de l'As et renvoie @. ^Ouest prend de la Dame, tire l'As, et renvoie le 8 pour la coupe de son partenaire. ^Est rejoue #, coupé au mort. ^Déjà une de chute. Est-ce une raison pour ne plus réfléchir et chuter de deux?^Non, il faut trouver la $D, et "vous pouvez le faire". ^Vous savez qu'Ouest a six # et quatre @. S'il était singleton !, il l'aurait sûrement entamé. Il doit donc être singleton $ (à moins d'être chicane à !, mais alors il n'aurait pas rejoué le 8 mais le 2 de @). ^Tirez le $R et rejouez le Valet. Est fournit petit : laissez passer.^
+comment_FR=3♠ = Quatre cartes, 16-18 S.^Est prend l'entame ♥ de l'As et renvoie ♦. ^Ouest prend de la Dame, tire l'As, et renvoie le 8 pour la coupe de son partenaire. ^Est rejoue ♥, coupé au mort. ^Déjà une de chute. Est-ce une raison pour ne plus réfléchir et chuter de deux?^Non, il faut trouver la ♠D, et "vous pouvez le faire". ^Vous savez qu'Ouest a six ♥ et quatre ♦. S'il était singleton !, il l'aurait sûrement entamé. Il doit donc être singleton ♠ (à moins d'être chicane à !, mais alors il n'aurait pas rejoué le 8 mais le 2 de ♦). ^Tirez le ♠R et rejouez le Valet. Est fournit petit : laissez passer.^^
+comment_NL=3♠ = Vierkaart, 16-18 SA.^Oost neemt de ♥-uitkomst met de Aas en speelt ♦ na. ^West neemt met de Vrouw, trekt de Aas en speelt de 8 na voor de introever van zijn partner. ^Oost speelt ♥ na, ingetroefd in de dummy. ^Al één down. Is dat een reden om niet meer na te denken en twee down te gaan?^Nee, je moet de ♠V vinden, en "je kunt het". ^Je weet dat West zes ♥ en vier ♦ heeft. Als hij een singleton ♠ had, zou hij die zeker hebben uitgekomen. Hij moet dus een singleton ♠ hebben (tenzij hij een renonce in ♠ heeft, maar dan had hij niet de 8 maar de 2 van ♦ nagespeeld). ^Trek de ♠H en speel de Boer na. Oost bekent klein: laat lopen.^^
+comment_EN=3♠ = Four-card suit, 16-18 NT.^East takes the ♥ lead with the Ace and returns a ♦. ^West takes with the Queen, cashes the Ace, and returns the 8 for his partner's ruff. ^East returns a ♥, ruffed in dummy. ^Already one down. Is that a reason to stop thinking and go two down?^No, you must find the ♠Q, and "you can do it". ^You know West has six ♥ and four ♦. If he had a singleton ♠, he surely would have led it. He must therefore have a singleton ♠ (unless he is void in ♠, but then he would not have returned the 8 but the 2 of ♦). ^Cash the ♠K and play the Jack. East follows small: let it run.^^
+comm_short=--
+fnr=25
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^   1100 ^      0 ^    100 ^      0 ^ 15 ^ -15 ^ 15 ^ -15
+fr2=   2 ^    800 ^      0 ^   99,7 ^    0,3 ^ 13 ^ -13 ^ 14 ^ -14
+fr3=   5 ^    650 ^      0 ^   99,1 ^    0,9 ^ 12 ^ -12 ^ 13 ^ -13
+fr4=  27 ^    620 ^      0 ^   96,4 ^    3,6 ^ 12 ^ -12 ^ 12 ^ -12
+fr5=   6 ^    500 ^      0 ^   93,5 ^    6,5 ^ 11 ^ -11 ^ 12 ^ -12
+fr6=   1 ^    300 ^      0 ^   92,9 ^    7,1 ^ 8 ^ -8 ^ 9 ^ -9
+fr7=   7 ^    200 ^      0 ^   92,2 ^    7,8 ^ 6 ^ -6 ^ 7 ^ -7
+fr8=  25 ^    170 ^      0 ^   89,5 ^   10,5 ^ 6 ^ -6 ^ 7 ^ -7
+fr9=   1 ^    150 ^      0 ^   87,2 ^   12,8 ^ 5 ^ -5 ^ 6 ^ -6
+fr10=  81 ^    140 ^      0 ^   80,2 ^   19,8 ^ 5 ^ -5 ^ 6 ^ -6
+fr11=  32 ^    110 ^      0 ^   70,4 ^   29,6 ^ 4 ^ -4 ^ 5 ^ -5
+fr12=   6 ^    100 ^      0 ^   67,2 ^   32,8 ^ 4 ^ -4 ^ 5 ^ -5
+fr13= 214 ^      0 ^    100 ^   48,2 ^   51,8 ^ -2 ^ 2 ^ 0 ^ 0
+fr14=   1 ^      0 ^    110 ^   29,7 ^   70,3 ^ -2 ^ 2 ^ 0 ^ 0
+fr15=   5 ^      0 ^    140 ^   29,1 ^   70,9 ^ -3 ^ 3 ^ -1 ^ 1
+fr16=   4 ^      0 ^    170 ^   28,4 ^   71,6 ^ -3 ^ 3 ^ -2 ^ 2
+fr17= 132 ^      0 ^    200 ^   16,6 ^   83,4 ^ -4 ^ 4 ^ -3 ^ 3
+fr18=  18 ^      0 ^    300 ^    3,7 ^   96,3 ^ -6 ^ 6 ^ -5 ^ 5
+fr19=   2 ^      0 ^    400 ^      2 ^     98 ^ -8 ^ 8 ^ -7 ^ 7
+fr20=   3 ^      0 ^    500 ^    1,6 ^   98,4 ^ -10 ^ 10 ^ -9 ^ 9
+fr21=   1 ^      0 ^    600 ^    1,2 ^   98,8 ^ -11 ^ 11 ^ -11 ^ 11
+fr22=   3 ^      0 ^    620 ^    0,9 ^   99,1 ^ -11 ^ 11 ^ -11 ^ 11
+fr23=   2 ^      0 ^    730 ^    0,4 ^   99,6 ^ -12 ^ 12 ^ -12 ^ 12
+fr24=   1 ^      0 ^    790 ^    0,2 ^   99,8 ^ -12 ^ 12 ^ -12 ^ 12
+fr25=   1 ^      0 ^    870 ^      0 ^    100 ^ -13 ^ 13 ^ -13 ^ 13
+fr99=........................
+..=........................
+[Board 14]
+deal=N:QJ9.AK63.KQJT9.5 A87653.QT2.A4.A3 KT.75.832.KQJT98 42.J984.765.7642
+Dealer=E
+vulnab=None
+Bidding=^^^1S^p^p^x^p^3C^p^3NT
+.=.
+DateScorNS=30
+ParScNS=600
+NrTricks=9
+ParResult==
+played=578
+Lead=S6
+Contract=3NT
+Declarer=N
+comment=X = D'appel.^3! = Honorons cette superbe couleur sixième.^Si vous prenez l'entame $ au mort et jouez le !R, Ouest va pouvoir montrer son nombre de cartes, et Est prendra dès le premier tour : vous ne ferez aucune levée à !.^Si vous prenez l'entame de votre main et jouez !, Est ne saura pas encore combien vous avez de !, et il sera obligé de laisser passer pour le cas où vous en ayez deux.^Quand vous aurez fait la levée du Roi, affranchissez vos @ pour neuf levées.^
+comment_FR=X = D'appel.^3♣ = Honorons cette superbe couleur sixième.^Si vous prenez l'entame ♠ au mort et jouez le !R, Ouest va pouvoir montrer son nombre de cartes, et Est prendra dès le premier tour : vous ne ferez aucune levée à !.^Si vous prenez l'entame de votre main et jouez !, Est ne saura pas encore combien vous avez de !, et il sera obligé de laisser passer pour le cas où vous en ayez deux.^Quand vous aurez fait la levée du Roi, affranchissez vos ♦ pour neuf levées.^^
+comment_NL=X = Informatiedoublet.^3♣ = Eer deze prachtige zeskaart kleur.^Als u de ♠-uitkomst in de dummy neemt en de ♥-Heer speelt, zal West zijn lengte kunnen tonen en Oost zal direct in de eerste slag nemen: u maakt geen enkele slag in ♥.^Als u de uitkomst in uw hand neemt en ♥ speelt, weet Oost nog niet hoeveel ♥ u heeft en zal hij gedwongen zijn uit te duiken voor het geval u er twee heeft.^Wanneer u de slag met de Heer heeft gemaakt, maakt u uw ♦ vrij voor negen slagen.^^
+comment_EN=X = Takeout double.^3♣ = Honor this beautiful six-card suit.^If you take the ♠ lead in dummy and play the ♥K, West will be able to show their length and East will take the trick at the first opportunity: you will not make any tricks in ♥.^If you take the lead in your hand and play ♥, East will not yet know how many ♥ you have and will be forced to duck in case you have two.^Once you have taken the trick with the King, establish your ♦ for nine tricks.^^
+comm_short=--
+fnr=20
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    550 ^      0 ^   99,9 ^    0,1 ^ 11 ^ -11 ^ -2 ^ 2
+fr2=   1 ^    510 ^      0 ^   99,7 ^    0,3 ^ 10 ^ -10 ^ -3 ^ 3
+fr3=   1 ^    500 ^      0 ^   99,5 ^    0,5 ^ 10 ^ -10 ^ -3 ^ 3
+fr4=   3 ^    460 ^      0 ^   99,1 ^    0,9 ^ 10 ^ -10 ^ -4 ^ 4
+fr5=  10 ^    430 ^      0 ^     98 ^      2 ^ 9 ^ -9 ^ -5 ^ 5
+fr6=  80 ^    400 ^      0 ^   90,2 ^    9,8 ^ 9 ^ -9 ^ -5 ^ 5
+fr7=   2 ^    300 ^      0 ^   83,1 ^   16,9 ^ 7 ^ -7 ^ -7 ^ 7
+fr8=   3 ^    200 ^      0 ^   82,7 ^   17,3 ^ 5 ^ -5 ^ -9 ^ 9
+fr9=  15 ^    150 ^      0 ^   81,1 ^   18,9 ^ 3 ^ -3 ^ -10 ^ 10
+fr10=  65 ^    130 ^      0 ^   74,2 ^   25,8 ^ 3 ^ -3 ^ -10 ^ 10
+fr11=   7 ^    120 ^      0 ^   67,9 ^   32,1 ^ 3 ^ -3 ^ -10 ^ 10
+fr12=  43 ^    110 ^      0 ^   63,6 ^   36,4 ^ 2 ^ -2 ^ -10 ^ 10
+fr13=  11 ^    100 ^      0 ^   58,9 ^   41,1 ^ 2 ^ -2 ^ -11 ^ 11
+fr14=  10 ^     50 ^      0 ^   57,1 ^   42,9 ^ 1 ^ -1 ^ -11 ^ 11
+fr15= 141 ^      0 ^     50 ^     44 ^     56 ^ -2 ^ 2 ^ -12 ^ 12
+fr16= 169 ^      0 ^    100 ^   17,2 ^   82,8 ^ -4 ^ 4 ^ -12 ^ 12
+fr17=   2 ^      0 ^    110 ^    2,3 ^   97,7 ^ -4 ^ 4 ^ -12 ^ 12
+fr18=   7 ^      0 ^    150 ^    1,6 ^   98,4 ^ -5 ^ 5 ^ -13 ^ 13
+fr19=   2 ^      0 ^    200 ^    0,8 ^   99,2 ^ -6 ^ 6 ^ -13 ^ 13
+fr20=   4 ^      0 ^    300 ^    0,3 ^   99,7 ^ -8 ^ 8 ^ -14 ^ 14
+fr99=........................
+..=........................
+[Board 15]
+deal=N:A8.A8652.KT4.652 T632.K73.Q7.8743 9.QJT4.J9632.AKJ KQJ754.9.A85.QT9
+Dealer=S
+vulnab=NS
+Bidding=1D^1S^2H^3S^4H^4S^x
+.=.
+DateScorNS=100
+ParScNS=100
+NrTricks=9
+ParResult=-1
+played=581
+Lead=D4
+Contract=4SX
+Declarer=W
+comment=1$ = Trop de jeu pour en dire 2.^3$ = Quatre atouts et une vulnérabilité favorable plaident pour l'enchère malgré la distribution "plate".^4# = Seulement 12 H, mais quatre atouts et le singleton $ rendent l'enchère obligatoire.^4$ = Une vulnérabilité idéale pour surenchérir.^Après l'entame normale mais malheureuse à @ (mettant la Dame du mort qui tient), Ouest ne devrait concéder qu'un #, un $, et deux !.^Est-ce un bon résultat pour Est-Ouest? Pas sûr, car 4# devraient chuter si Est en main au #R, puis à la @D, joue deux fois !.^Si Est essaye une remarque désobligeante de son partenaire pour son initiative malheureuse, l'équipe du Roy René lui signera un mot d'excuse.^
+comment_FR=1♠ = Trop de jeu pour en dire 2.^3♠ = Quatre atouts et une vulnérabilité favorable plaident pour l'enchère malgré la distribution "plate".^4♥ = Seulement 12 H, mais quatre atouts et le singleton ♠ rendent l'enchère obligatoire.^4♠ = Une vulnérabilité idéale pour surenchérir.^Après l'entame normale mais malheureuse à ♦ (mettant la Dame du mort qui tient), Ouest ne devrait concéder qu'un ♥, un ♠, et deux !.^Est-ce un bon résultat pour Est-Ouest? Pas sûr, car 4♥ devraient chuter si Est en main au ♥R, puis à la ♦D, joue deux fois !.^Si Est essaye une remarque désobligeante de son partenaire pour son initiative malheureuse, l'équipe du Roy René lui signera un mot d'excuse.^^
+comment_NL=1♠ = Te veel voor 2♠.^3♠ = Vier troeven en een gunstige kwetsbaarheid pleiten voor dit bod ondanks de "platte" verdeling.^4♥ = Slechts 12 punten, maar vier troeven en de singleton ♠ maken het bod verplicht.^4♠ = Een ideale kwetsbaarheid om door te bieden.^Na de normale maar ongelukkige ♦-uitkomst (waardoor de Vrouw van de dummy standhoudt), zou West slechts één ♥, één ♠ en twee ♣ moeten verliezen.^Is dit een goed resultaat voor Oost-West? Niet zeker, want 4♥ zou down moeten gaan als Oost, aan slag met de ♥Heer en daarna de ♦Vrouw, twee keer ♣ speelt.^Als Oost probeert een onaardige opmerking over zijn partner te maken vanwege diens ongelukkige initiatief, zal het team van Roy René hem een excuusbriefje schrijven.^^
+comment_EN=1♠ = Too much to bid 2♠.^3♠ = Four trumps and favorable vulnerability argue for the bid despite the "flat" distribution.^4♥ = Only 12 HCP, but four trumps and the ♠ singleton make the bid mandatory.^4♠ = Ideal vulnerability to compete.^After the normal but unfortunate ♦ lead (setting up the dummy's Queen), West should only concede one ♥, one ♠, and two ♣.^Is this a good result for East-West? Not sure, as 4♥ should go down if East, in with the ♥King and then the ♦Queen, plays ♣ twice.^If East tries to make a snide remark about his partner for his unfortunate initiative, the Roy René team will write him an apology note.^^
+comm_short=--
+fnr=24
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^   1130 ^      0 ^    100 ^      0 ^ 14 ^ -14 ^ 14 ^ -14
+fr2=   3 ^    850 ^      0 ^   99,7 ^    0,3 ^ 13 ^ -13 ^ 13 ^ -13
+fr3=   1 ^    800 ^      0 ^   99,3 ^    0,7 ^ 12 ^ -12 ^ 12 ^ -12
+fr4=   1 ^    790 ^      0 ^   99,1 ^    0,9 ^ 12 ^ -12 ^ 12 ^ -12
+fr5=  52 ^    650 ^      0 ^   94,6 ^    5,4 ^ 11 ^ -11 ^ 11 ^ -11
+fr6=  30 ^    620 ^      0 ^   87,5 ^   12,5 ^ 11 ^ -11 ^ 11 ^ -11
+fr7=   6 ^    500 ^      0 ^   84,4 ^   15,6 ^ 9 ^ -9 ^ 9 ^ -9
+fr8=  60 ^    300 ^      0 ^   78,7 ^   21,3 ^ 5 ^ -5 ^ 5 ^ -5
+fr9=   3 ^    150 ^      0 ^   73,3 ^   26,7 ^ 2 ^ -2 ^ 2 ^ -2
+fr10=   1 ^    140 ^      0 ^   72,9 ^   27,1 ^ 1 ^ -1 ^ 1 ^ -1
+fr11= 147 ^    100 ^      0 ^   60,2 ^   39,8 ^ 0 ^ 0 ^ 0 ^ 0
+fr12= 111 ^     50 ^      0 ^   37,9 ^   62,1 ^ -2 ^ 2 ^ -2 ^ 2
+fr13=   1 ^      0 ^     90 ^   28,3 ^   71,7 ^ -5 ^ 5 ^ -5 ^ 5
+fr14=  50 ^      0 ^    100 ^   23,9 ^   76,1 ^ -5 ^ 5 ^ -5 ^ 5
+fr15=   5 ^      0 ^    110 ^   19,1 ^   80,9 ^ -5 ^ 5 ^ -5 ^ 5
+fr16=  38 ^      0 ^    140 ^   15,4 ^   84,6 ^ -6 ^ 6 ^ -6 ^ 6
+fr17=  12 ^      0 ^    170 ^   11,1 ^   88,9 ^ -7 ^ 7 ^ -7 ^ 7
+fr18=  28 ^      0 ^    200 ^    7,7 ^   92,3 ^ -7 ^ 7 ^ -7 ^ 7
+fr19=   5 ^      0 ^    300 ^    4,8 ^   95,2 ^ -9 ^ 9 ^ -9 ^ 9
+fr20=  16 ^      0 ^    420 ^      3 ^     97 ^ -11 ^ 11 ^ -11 ^ 11
+fr21=   2 ^      0 ^    500 ^    1,5 ^   98,5 ^ -12 ^ 12 ^ -12 ^ 12
+fr22=   6 ^      0 ^    590 ^    0,8 ^   99,2 ^ -12 ^ 12 ^ -12 ^ 12
+fr23=   1 ^      0 ^    630 ^    0,2 ^   99,8 ^ -12 ^ 12 ^ -12 ^ 12
+fr24=   1 ^      0 ^    790 ^      0 ^    100 ^ -13 ^ 13 ^ -13 ^ 13
+fr99=........................
+..=........................
+[Board 16]
+deal=N:QJ743.Q86.Q653.K T86.AJ974.7.QT92 A2.T5.JT2.AJ7654 K95.K32.AK984.83
+Dealer=W
+vulnab=EW
+Bidding=^1D^p^1H^2C^x^2S^3H
+.=.
+DateScorNS=-90
+ParScNS=-140
+NrTricks=9
+ParResult==
+played=572
+Lead=SA
+Contract=3H
+Declarer=E
+comment=Une intervention à 1$, de Nord, avec ce genre de main serait exagérée : 10 H, une couleur laide, et un Roi sec. ^Le contre montre un soutien à # avec trois cartes dans une main agréable.^La suite, une petite bagarre pour emporter le contrat.^Après l'entame de l'$A, qui sera souvent choisie à la table, le contrat de 3# ne présentera aucune difficulté étant donné le placement des cartes. ^Sur une autre entame, le coup sera un peu plus délicat, mais devrait aboutir à un résultat identique si vous jouez vous-même $ vers le mort.^
+comment_FR=Une intervention à 1♠, de Nord, avec ce genre de main serait exagérée : 10 H, une couleur laide, et un Roi sec. ^Le contre montre un soutien à ♥ avec trois cartes dans une main agréable.^La suite, une petite bagarre pour emporter le contrat.^Après l'entame de l'♠A, qui sera souvent choisie à la table, le contrat de 3♥ ne présentera aucune difficulté étant donné le placement des cartes. ^Sur une autre entame, le coup sera un peu plus délicat, mais devrait aboutir à un résultat identique si vous jouez vous-même ♠ vers le mort.^^
+comment_NL=Een volgbod van 1♠ door Noord met dit type hand zou overdreven zijn: 10 punten, een lelijke kleur en een singleton Heer.^Het doublet toont steun in ♥ met drie kaarten in een prettige hand.^Het vervolg is een klein gevecht om het contract binnen te halen.^Na de uitkomst van de ♠A, die aan tafel vaak gekozen zal worden, zal het contract van 3♥ geen enkele moeilijkheid opleveren gezien de ligging van de kaarten.^Bij een andere uitkomst zal het spel iets delicater zijn, maar het zou tot een identiek resultaat moeten leiden als u zelf ♠ naar de dummy speelt.^^
+comment_EN=An overcall of 1♠ by North with this type of hand would be an exaggeration: 10 HCP, a poor suit, and a singleton King.^The double shows support for ♥ with three cards in a nice hand.^The follow-up is a small fight to win the contract.^After the lead of the ♠A, which will often be chosen at the table, the 3♥ contract will present no difficulty given the lie of the cards.^On another lead, the play will be a bit more delicate, but should lead to an identical result if you play ♠ towards the dummy yourself.^^
+comm_short=--
+fnr=25
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    650 ^      0 ^   99,9 ^    0,1 ^ 12 ^ -12 ^ 13 ^ -13
+fr2=   3 ^    300 ^      0 ^   99,5 ^    0,5 ^ 9 ^ -9 ^ 10 ^ -10
+fr3=  18 ^    200 ^      0 ^   97,6 ^    2,4 ^ 7 ^ -7 ^ 8 ^ -8
+fr4=   3 ^    150 ^      0 ^   95,8 ^    4,2 ^ 6 ^ -6 ^ 7 ^ -7
+fr5=   2 ^    140 ^      0 ^   95,4 ^    4,6 ^ 6 ^ -6 ^ 7 ^ -7
+fr6=   7 ^    110 ^      0 ^   94,6 ^    5,4 ^ 5 ^ -5 ^ 6 ^ -6
+fr7=  61 ^    100 ^      0 ^   88,6 ^   11,4 ^ 5 ^ -5 ^ 6 ^ -6
+fr8=   7 ^     90 ^      0 ^   82,7 ^   17,3 ^ 5 ^ -5 ^ 6 ^ -6
+fr9=   4 ^     80 ^      0 ^   81,7 ^   18,3 ^ 5 ^ -5 ^ 6 ^ -6
+fr10=  92 ^      0 ^     50 ^   73,3 ^   26,7 ^ 1 ^ -1 ^ 3 ^ -3
+fr11=  12 ^      0 ^     90 ^   64,2 ^   35,8 ^ 0 ^ 0 ^ 2 ^ -2
+fr12= 105 ^      0 ^    100 ^   53,9 ^   46,1 ^ 0 ^ 0 ^ 1 ^ -1
+fr13=  25 ^      0 ^    110 ^   42,6 ^   57,4 ^ -1 ^ 1 ^ 1 ^ -1
+fr14=   9 ^      0 ^    120 ^   39,6 ^   60,4 ^ -1 ^ 1 ^ 1 ^ -1
+fr15=  84 ^      0 ^    140 ^   31,4 ^   68,6 ^ -2 ^ 2 ^ 0 ^ 0
+fr16=  30 ^      0 ^    150 ^   21,5 ^   78,5 ^ -2 ^ 2 ^ 0 ^ 0
+fr17=  68 ^      0 ^    170 ^   12,9 ^   87,1 ^ -2 ^ 2 ^ -1 ^ 1
+fr18=   2 ^      0 ^    180 ^    6,7 ^   93,3 ^ -3 ^ 3 ^ -1 ^ 1
+fr19=  13 ^      0 ^    200 ^    5,4 ^   94,6 ^ -3 ^ 3 ^ -2 ^ 2
+fr20=   2 ^      0 ^    210 ^    4,1 ^   95,9 ^ -3 ^ 3 ^ -2 ^ 2
+fr21=   3 ^      0 ^    250 ^    3,7 ^   96,3 ^ -4 ^ 4 ^ -3 ^ 3
+fr22=   7 ^      0 ^    300 ^    2,8 ^   97,2 ^ -5 ^ 5 ^ -4 ^ 4
+fr23=   4 ^      0 ^    500 ^    1,8 ^   98,2 ^ -9 ^ 9 ^ -8 ^ 8
+fr24=   7 ^      0 ^    620 ^    0,9 ^   99,1 ^ -11 ^ 11 ^ -10 ^ 10
+fr25=   2 ^      0 ^    800 ^    0,1 ^   99,9 ^ -12 ^ 12 ^ -12 ^ 12
+fr99=........................
+..=........................
+[Board 17]
+deal=N:AT82.AQ943.QJ3.3 K94.K6.A974.JT95 J53.JT752.T.AK42 Q76.8.K8652.Q876
+Dealer=N
+vulnab=None
+Bidding=^^1H^p^4D^p^4H
+.=.
+DateScorNS=220
+ParScNS=620
+NrTricks=10
+ParResult==
+played=581
+Lead=CJ
+Contract=4H
+Declarer=N
+comment=4@ = Cinq atouts, pas plus de 10 H, courte à @, c'est un "Splinter".^Vous avez quatre perdantes potentielles, mais comme elles ne sont pas immédiates, vous pouvez plutôt adopter le compte des levées gagnantes : un $, deux !, deux coupes à !, et au moins quatre levées d'atout. Une levée de @ suffira alors à votre bonheur.^Prenez l'entame ! et jouez le 10 de @ : Est prend et insiste à !. ^Coupez un premier ! et laissez courir la @D en défaussant $ du mort.^Ouest rejoue $ pour votre As. Tirez le @V en défaussant le dernier $, coupez un $ au mort, et laissez courir le #V. ^Est fait son Roi, mais vous faites le reste.^
+comment_FR=4♦ = Cinq atouts, pas plus de 10 H, courte à ♦, c'est un "Splinter".^Vous avez quatre perdantes potentielles, mais comme elles ne sont pas immédiates, vous pouvez plutôt adopter le compte des levées gagnantes : un ♠, deux !, deux coupes à !, et au moins quatre levées d'atout. Une levée de ♦ suffira alors à votre bonheur.^Prenez l'entame ! et jouez le 10 de ♦ : Est prend et insiste à !. ^Coupez un premier ! et laissez courir la ♦D en défaussant ♠ du mort.^Ouest rejoue ♠ pour votre As. Tirez le ♦V en défaussant le dernier ♠, coupez un ♠ au mort, et laissez courir le ♥V. ^Est fait son Roi, mais vous faites le reste.^^
+comment_NL=4♦ = Vijf troeven, niet meer dan 10 punten, renonce in ♦, dit is een "Splinter".^U heeft vier potentiële verliezers, maar aangezien deze niet direct zijn, kunt u beter het aantal winnende slagen tellen: één ♠, twee ♥, twee keer introeven in ♥, en ten minste vier troefslagen. Eén ♦-slag is dan voldoende voor uw succes.^Neem de ♥-uitkomst en speel de 10 van ♦: Oost neemt en speelt opnieuw ♥.^Troef een eerste ♥ in en laat de ♦V lopen terwijl u een ♠ van de dummy weggooit.^West speelt ♠ na naar uw Aas. Trek de ♦V terwijl u de laatste ♠ wegwerpt, troef een ♠ in de dummy en laat de ♥V lopen. ^Oost maakt zijn Heer, maar u maakt de rest.^^
+comment_EN=4♦ = Five trumps, no more than 10 HCP, singleton in ♦, this is a "Splinter".^You have four potential losers, but since they are not immediate, you can instead count your winners: one ♠, two ♥, two ruffs in ♥, and at least four trump tricks. One ♦ trick will then be enough for your success.^Take the ♥ lead and play the 10 of ♦: East takes and continues with ♥.^Ruff the first ♥ and let the ♦Q run while discarding a ♠ from dummy.^West plays ♠ to your Ace. Lead the ♦J while discarding the last ♠, ruff a ♠ in dummy, and let the ♥J run. ^East makes his King, but you make the rest.^^
+comm_short=--
+fnr=12
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   8 ^    450 ^      0 ^   99,4 ^    0,6 ^ 6 ^ -6 ^ -5 ^ 5
+fr2= 307 ^    420 ^      0 ^   72,2 ^   27,8 ^ 5 ^ -5 ^ -5 ^ 5
+fr3=   1 ^    400 ^      0 ^   45,7 ^   54,3 ^ 5 ^ -5 ^ -6 ^ 6
+fr4=   4 ^    170 ^      0 ^   45,3 ^   54,7 ^ -2 ^ 2 ^ -10 ^ 10
+fr5=   1 ^    150 ^      0 ^   44,8 ^   55,2 ^ -2 ^ 2 ^ -10 ^ 10
+fr6=   7 ^    140 ^      0 ^   44,1 ^   55,9 ^ -2 ^ 2 ^ -10 ^ 10
+fr7=   2 ^      0 ^      0 ^   43,4 ^   56,6 ^ -6 ^ 6 ^ -12 ^ 12
+fr8= 227 ^      0 ^     50 ^   23,6 ^   76,4 ^ -7 ^ 7 ^ -12 ^ 12
+fr9=  19 ^      0 ^    100 ^    2,4 ^   97,6 ^ -8 ^ 8 ^ -12 ^ 12
+fr10=   3 ^      0 ^    150 ^    0,5 ^   99,5 ^ -9 ^ 9 ^ -13 ^ 13
+fr11=   1 ^      0 ^    200 ^    0,2 ^   99,8 ^ -9 ^ 9 ^ -13 ^ 13
+fr12=   1 ^      0 ^    500 ^      0 ^    100 ^ -12 ^ 12 ^ -15 ^ 15
+fr99=........................
+..=........................
+[Board 18]
+deal=N:8432.AJ.AJ862.T2 AKQT5.Q92.7.J985 J7.K873.KT54.743 96.T654.Q93.AKQ6
+Dealer=E
+vulnab=NS
+Bidding=^^^1S^p^2C^p^2S^p^2NT^p^3C
+.=.
+DateScorNS=-30
+ParScNS=-110
+NrTricks=9
+ParResult==
+played=581
+Lead=HA
+Contract=3C
+Declarer=W
+comment=2! = 11 H et plus. ^2SA = 11 H. ^3! = Le fit, non forcing.^La défense fait les trois premières levées à # et l'@A : juste fait.^Ceux d'entre vous qui ont opté pour les SA ont perdu cinq levées de @ et deux de #...^Et si, en Nord-Sud, vous avez trouvé le contrat de 3@, et fait l'impasse à la Dame troisième, vous êtes plus fort que nous.^
+comment_FR=2♣ = 11 H et plus. ^2SA = 11 H. ^3♣ = Le fit, non forcing.^La défense fait les trois premières levées à ♥ et l'♦A : juste fait.^Ceux d'entre vous qui ont opté pour les SA ont perdu cinq levées de ♦ et deux de ♥...^Et si, en Nord-Sud, vous avez trouvé le contrat de 3♦, et fait l'impasse à la Dame troisième, vous êtes plus fort que nous.^^
+comment_NL=2♣ = 11 punten of meer. ^2SA = 11 punten. ^3♣ = De fit, niet forcing.^De verdediging maakt de eerste drie slagen in ♥ en de ♦Aas: precies gemaakt.^Degenen onder u die voor SA hebben gekozen, hebben vijf slagen in ♦ en twee in ♥ verloren...^En als u in Noord-Zuid het contract van 3♦ heeft gevonden en de snit op de derde Vrouw heeft genomen, bent u sterker dan wij.^^
+comment_EN=2♣ = 11 HCP or more. ^2NT = 11 HCP. ^3♣ = The fit, non-forcing.^The defense takes the first three tricks in ♥ and the ♦A: just made.^Those of you who opted for NT lost five tricks in ♦ and two in ♥...^And if, in North-South, you found the 3♦ contract and took the finesse against the third Queen, you are better than us.^^
+comm_short=--
+fnr=26
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    500 ^      0 ^    100 ^      0 ^ 11 ^ -11 ^ 12 ^ -12
+fr2=   1 ^    300 ^      0 ^   99,8 ^    0,2 ^ 8 ^ -8 ^ 9 ^ -9
+fr3=   1 ^    250 ^      0 ^   99,7 ^    0,3 ^ 7 ^ -7 ^ 8 ^ -8
+fr4=   6 ^    200 ^      0 ^   99,1 ^    0,9 ^ 6 ^ -6 ^ 7 ^ -7
+fr5=  84 ^    150 ^      0 ^   91,3 ^    8,7 ^ 5 ^ -5 ^ 6 ^ -6
+fr6=   2 ^    110 ^      0 ^   83,9 ^   16,1 ^ 4 ^ -4 ^ 6 ^ -6
+fr7=  86 ^    100 ^      0 ^   76,3 ^   23,7 ^ 4 ^ -4 ^ 5 ^ -5
+fr8= 106 ^     50 ^      0 ^   59,7 ^   40,3 ^ 2 ^ -2 ^ 4 ^ -4
+fr9=   4 ^      0 ^     90 ^   50,3 ^   49,7 ^ -2 ^ 2 ^ 1 ^ -1
+fr10=   7 ^      0 ^    100 ^   49,3 ^   50,7 ^ -2 ^ 2 ^ 0 ^ 0
+fr11=  39 ^      0 ^    110 ^   45,3 ^   54,7 ^ -2 ^ 2 ^ 0 ^ 0
+fr12=   9 ^      0 ^    120 ^   41,2 ^   58,8 ^ -3 ^ 3 ^ 0 ^ 0
+fr13=  35 ^      0 ^    130 ^   37,4 ^   62,6 ^ -3 ^ 3 ^ -1 ^ 1
+fr14=  66 ^      0 ^    140 ^   28,7 ^   71,3 ^ -3 ^ 3 ^ -1 ^ 1
+fr15=  17 ^      0 ^    150 ^   21,6 ^   78,4 ^ -3 ^ 3 ^ -1 ^ 1
+fr16=  38 ^      0 ^    170 ^   16,8 ^   83,2 ^ -4 ^ 4 ^ -2 ^ 2
+fr17=   6 ^      0 ^    180 ^     13 ^     87 ^ -4 ^ 4 ^ -2 ^ 2
+fr18=   4 ^      0 ^    200 ^   12,2 ^   87,8 ^ -5 ^ 5 ^ -3 ^ 3
+fr19=   1 ^      0 ^    300 ^   11,7 ^   88,3 ^ -7 ^ 7 ^ -5 ^ 5
+fr20=  12 ^      0 ^    400 ^   10,6 ^   89,4 ^ -9 ^ 9 ^ -7 ^ 7
+fr21=  33 ^      0 ^    420 ^    6,7 ^   93,3 ^ -9 ^ 9 ^ -7 ^ 7
+fr22=  17 ^      0 ^    430 ^    2,4 ^   97,6 ^ -9 ^ 9 ^ -8 ^ 8
+fr23=   2 ^      0 ^    450 ^    0,8 ^   99,2 ^ -9 ^ 9 ^ -8 ^ 8
+fr24=   2 ^      0 ^    460 ^    0,4 ^   99,6 ^ -10 ^ 10 ^ -8 ^ 8
+fr25=   1 ^      0 ^    500 ^    0,2 ^   99,8 ^ -10 ^ 10 ^ -9 ^ 9
+fr26=   1 ^      0 ^    660 ^      0 ^    100 ^ -12 ^ 12 ^ -11 ^ 11
+fr99=........................
+..=........................
+[Board 19]
+deal=N:KQ9652.94.K7.KQ3 AJ.JT62.J5.T9842 .AK753.AT9642.75 T8743.Q8.Q83.AJ6
+Dealer=S
+vulnab=EW
+Bidding=1H^p^1S^p^2D^p^3C^p^3D^p^3NT
+.=.
+DateScorNS=180
+ParScNS=400
+NrTricks=9
+ParResult==
+played=581
+Lead=CT
+Contract=3NT
+Declarer=N
+comment=1# = Bien que plus long à @, assimilez cette main à un bicolore économique 5-5.^3! = Quatrième couleur forcing.^3@ = Au moins 5-5, dénie trois cartes à $.^Ouest prend l'entame ! de l'As et rejoue le Valet.^Vous devez bien sûr jouer sur les @, mais attention à vos problèmes de communications. ^Si vous tirez trois tours de @, la défense va rejouer #, vous empêchant de réaliser votre ! maître. ^Alors, pour garder le contrôle des couleurs tout en affranchissant les @, jouez un petit des deux mains. Si la défense joue #, prenez du Roi, débloquez le @R, encaissez votre ! maître, et retournez au mort par l'#A pour bénéficier des @.^
+comment_FR=1♥ = Bien que plus long à ♦, assimilez cette main à un bicolore économique 5-5.^3♣ = Quatrième couleur forcing.^3♦ = Au moins 5-5, dénie trois cartes à ♠.^Ouest prend l'entame ! de l'As et rejoue le Valet.^Vous devez bien sûr jouer sur les ♦, mais attention à vos problèmes de communications. ^Si vous tirez trois tours de ♦, la défense va rejouer ♥, vous empêchant de réaliser votre ! maître. ^Alors, pour garder le contrôle des couleurs tout en affranchissant les ♦, jouez un petit des deux mains. Si la défense joue ♥, prenez du Roi, débloquez le ♦R, encaissez votre ! maître, et retournez au mort par l'♥A pour bénéficier des ♦.^^
+comment_NL=1♥ = Hoewel langer in ♦, beschouw deze hand als een 5-5 tweekleurenspel.^3♣ = Vierde kleur forcing.^3♦ = Minstens 5-5, ontkent een driekaart in ♠.^West neemt de uitkomst met de Aas en speelt de Boer na.^U moet natuurlijk op de ♦ spelen, maar let op uw communicatieproblemen. ^Als u drie ronden ♦ trekt, zal de verdediging ♥ naspelen, waardoor u uw ♣-meesterkaart niet kunt verzilveren. ^Dus, om de controle over de kleuren te behouden terwijl u de ♦ vrijmaakt, speelt u een kleintje uit beide handen. Als de verdediging ♥ speelt, neem met de Heer, ontblokkeer de ♦Heer, incasseer uw ♣-meesterkaart en keer terug naar de dummy met de ♥Aas om van de ♦ te profiteren.^^
+comment_EN=1♥ = Although longer in ♦, treat this hand as a 5-5 two-suiter.^3♣ = Fourth suit forcing.^3♦ = At least 5-5, denies a three-card support in ♠.^West takes the opening lead with the Ace and returns the Jack.^You must of course play on ♦, but watch out for your communication problems. ^If you draw three rounds of ♦, the defense will return ♥, preventing you from establishing your ♣ winner. ^So, to keep control of the suits while establishing the ♦, play a small one from both hands. If the defense plays ♥, take with the King, unblock the ♦King, cash your ♣ winner, and return to dummy with the ♥Ace to benefit from the ♦.^^
+comm_short=--
+fnr=17
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=  16 ^    460 ^      0 ^   98,7 ^    1,3 ^ 7 ^ -7 ^ 2 ^ -2
+fr2=   1 ^    450 ^      0 ^   97,2 ^    2,8 ^ 7 ^ -7 ^ 2 ^ -2
+fr3=  61 ^    430 ^      0 ^   91,9 ^    8,1 ^ 6 ^ -6 ^ 1 ^ -1
+fr4=  37 ^    420 ^      0 ^   83,4 ^   16,6 ^ 6 ^ -6 ^ 1 ^ -1
+fr5= 156 ^    400 ^      0 ^   66,8 ^   33,2 ^ 6 ^ -6 ^ 0 ^ 0
+fr6=   2 ^    200 ^      0 ^   53,2 ^   46,8 ^ 1 ^ -1 ^ -5 ^ 5
+fr7=   9 ^    170 ^      0 ^   52,2 ^   47,8 ^ 0 ^ 0 ^ -6 ^ 6
+fr8=   6 ^    150 ^      0 ^   50,9 ^   49,1 ^ -1 ^ 1 ^ -6 ^ 6
+fr9=  34 ^    140 ^      0 ^   47,5 ^   52,5 ^ -1 ^ 1 ^ -6 ^ 6
+fr10=   6 ^    130 ^      0 ^   44,1 ^   55,9 ^ -2 ^ 2 ^ -7 ^ 7
+fr11=   2 ^    120 ^      0 ^   43,4 ^   56,6 ^ -2 ^ 2 ^ -7 ^ 7
+fr12=   2 ^    110 ^      0 ^     43 ^     57 ^ -2 ^ 2 ^ -7 ^ 7
+fr13= 164 ^      0 ^     50 ^   28,7 ^   71,3 ^ -6 ^ 6 ^ -10 ^ 10
+fr14=  64 ^      0 ^    100 ^    9,1 ^   90,9 ^ -7 ^ 7 ^ -11 ^ 11
+fr15=  19 ^      0 ^    150 ^    1,9 ^   98,1 ^ -8 ^ 8 ^ -11 ^ 11
+fr16=   1 ^      0 ^    200 ^    0,2 ^   99,8 ^ -9 ^ 9 ^ -12 ^ 12
+fr17=   1 ^      0 ^    500 ^      0 ^    100 ^ -12 ^ 12 ^ -14 ^ 14
+fr99=........................
+..=........................
+[Board 20]
+deal=N:AT843.AT74.7.Q87 Q76.K65.A8643.A3 92.9832.K2.JT942 KJ5.QJ.QJT95.K65
+Dealer=W
+vulnab=All
+Bidding=^1D^1S^2S^p^2NT^p^3NT
+.=.
+DateScorNS=-270
+ParScNS=-630
+NrTricks=10
+ParResult=+1
+played=581
+Lead=S4
+Contract=3NT
+Declarer=W
+comment=2$ = Cue-bid, soit recherche de SA, soit fit forcing de manche à @. ^2SA = Arrêt à $, 12-14 H.^Faut-il commencer par affranchir les # ou les @?^Si vous tentez l'impasse @ et qu'elle échoue, Sud va renvoyer $, Nord va affranchir sa couleur et reprendre la main par l'#A pour la chute.^Comme toujours, il faut commencer par enlever sa rentrée à la main dangereuse, Nord, en jouant la #D. ^Si Nord prend et affranchit ses $, Sud n'en aura plus lorsqu'il sera en main à @ : +1.^Pour limiter à égal, Nord doit laisser passer "Judith". Vérifiez si vous ne nous croyez pas.^
+comment_FR=2♠ = Cue-bid, soit recherche de SA, soit fit forcing de manche à ♦. ^2SA = Arrêt à ♠, 12-14 H.^Faut-il commencer par affranchir les ♥ ou les ♦?^Si vous tentez l'impasse ♦ et qu'elle échoue, Sud va renvoyer ♠, Nord va affranchir sa couleur et reprendre la main par l'♥A pour la chute.^Comme toujours, il faut commencer par enlever sa rentrée à la main dangereuse, Nord, en jouant la ♥D. ^Si Nord prend et affranchit ses ♠, Sud n'en aura plus lorsqu'il sera en main à ♦ : +1.^Pour limiter à égal, Nord doit laisser passer "Judith". Vérifiez si vous ne nous croyez pas.^^
+comment_NL=2♠ = Cue-bid, ofwel op zoek naar SA, ofwel een mancheforcing fit in ruiten. ^2SA = Stop in ♠, 12-14 punten.^Moet men beginnen met het vrijmaken van de ♥ of de ♦?^Als u de ruitensnit probeert en deze mislukt, zal Zuid ♠ naspelen, Noord zal zijn kleur vrijmaken en de leiding heroveren met de ♥A voor het down gaan.^Zoals altijd moet men beginnen met het wegnemen van de entree van de gevaarlijke hand, Noord, door de ♥V te spelen. ^Als Noord neemt en zijn ♠ vrijmaakt, zal Zuid er geen meer hebben wanneer hij aan slag komt in ♦: +1.^Om het contract op gelijke hoogte te houden, moet Noord de ♥V laten lopen. Controleer het zelf als u ons niet gelooft.^^
+comment_EN=2♠ = Cue-bid, either looking for NT or a game-forcing fit in ♦. ^2NT = Stopper in ♠, 12-14 HCP.^Should one start by establishing the ♥ or the ♦?^If you attempt the ♦ finesse and it fails, South will return a ♠, North will establish his suit and regain the lead with the ♥A to set the contract.^As always, one must start by removing the entry from the dangerous hand, North, by playing the ♥Q. ^If North takes and establishes his ♠, South will have none left when he is on lead in ♦: +1.^To limit the contract to making, North must duck the ♥Q. Check it yourself if you do not believe us.^^
+comm_short=--
+fnr=18
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   3 ^    300 ^      0 ^   99,8 ^    0,2 ^ 11 ^ -11 ^ 14 ^ -14
+fr2=  55 ^    200 ^      0 ^   94,8 ^    5,2 ^ 10 ^ -10 ^ 13 ^ -13
+fr3=   2 ^    130 ^      0 ^   89,9 ^   10,1 ^ 9 ^ -9 ^ 13 ^ -13
+fr4= 146 ^    100 ^      0 ^   77,2 ^   22,8 ^ 9 ^ -9 ^ 12 ^ -12
+fr5=   2 ^      0 ^    100 ^   64,4 ^   35,6 ^ 5 ^ -5 ^ 11 ^ -11
+fr6=  12 ^      0 ^    110 ^   63,2 ^   36,8 ^ 4 ^ -4 ^ 11 ^ -11
+fr7=   3 ^      0 ^    120 ^   61,9 ^   38,1 ^ 4 ^ -4 ^ 11 ^ -11
+fr8=  81 ^      0 ^    130 ^   54,7 ^   45,3 ^ 4 ^ -4 ^ 11 ^ -11
+fr9=   3 ^      0 ^    150 ^   47,4 ^   52,6 ^ 3 ^ -3 ^ 10 ^ -10
+fr10=   3 ^      0 ^    180 ^   46,9 ^   53,1 ^ 3 ^ -3 ^ 10 ^ -10
+fr11=   1 ^      0 ^    200 ^   46,6 ^   53,4 ^ 2 ^ -2 ^ 10 ^ -10
+fr12=   2 ^      0 ^    300 ^   46,3 ^   53,7 ^ -1 ^ 1 ^ 8 ^ -8
+fr13= 142 ^      0 ^    600 ^   33,9 ^   66,1 ^ -8 ^ 8 ^ 1 ^ -1
+fr14= 121 ^      0 ^    630 ^   11,2 ^   88,8 ^ -8 ^ 8 ^ 0 ^ 0
+fr15=   2 ^      0 ^    660 ^    0,6 ^   99,4 ^ -9 ^ 9 ^ -1 ^ 1
+fr16=   1 ^      0 ^    710 ^    0,3 ^   99,7 ^ -10 ^ 10 ^ -2 ^ 2
+fr17=   1 ^      0 ^    800 ^    0,2 ^   99,8 ^ -11 ^ 11 ^ -5 ^ 5
+fr18=   1 ^      0 ^   1430 ^      0 ^    100 ^ -15 ^ 15 ^ -13 ^ 13
+fr99=........................
+..=........................
+[Board 21]
+deal=N:A9732.A92.982.J2 5.KQJ5.AQ6.AT854 QJT.T83.KT743.K7 K864.764.J5.Q963
+Dealer=N
+vulnab=NS
+Bidding=^^p^1C^p^1S^p^2H^p^2NT^p^3C
+.=.
+DateScorNS=-10
+ParScNS=-130
+NrTricks=10
+ParResult=+1
+played=581
+Lead=SQ
+Contract=3C
+Declarer=E
+comment=2# = Bicolore cher, 16 H et plus. ^2SA = Modérateur, demande à l'ouvreur de dire 3! s'il est minimum. ^Coupez le deuxième tour de $ et tirez l'!A suivi d'un petit !. ^Coupez le retour $ et présentez le #R. ^Nord prend et rejoue @. ^Faut-il tenter l'impasse au Roi ou espérer les # partagés?^Nord ayant déjà montré neuf points et passé d'entrée, il est plus probable que Sud possède le @R. Donc, @A, trois tours de # en défaussant le @V, et hop, dix levées.^
+comment_FR=2♥ = Bicolore cher, 16 H et plus. ^2SA = Modérateur, demande à l'ouvreur de dire 3♣ s'il est minimum. ^Coupez le deuxième tour de ♠ et tirez l'!A suivi d'un petit !. ^Coupez le retour ♠ et présentez le ♥R. ^Nord prend et rejoue ♦. ^Faut-il tenter l'impasse au Roi ou espérer les ♥ partagés?^Nord ayant déjà montré neuf points et passé d'entrée, il est plus probable que Sud possède le ♦R. Donc, ♦A, trois tours de ♥ en défaussant le ♦V, et hop, dix levées.^^
+comment_NL=2♥ = Tweekleurenspel, 16 punten of meer. ^2SA = Moderator, vraagt de openinghand om 3♣ te bieden indien hij minimaal is. ^Troef de tweede ronde ♠ en speel de ♥A gevolgd door een kleintje ♥. ^Troef de ♠-naspel en speel de ♥H. ^Noord neemt de slag en speelt ♦ na. ^Moet men de snit naar de Heer proberen of hopen op een gelijkmatig zitsel in ♥?^Aangezien Noord al negen punten heeft laten zien en gepast heeft in de eerste biedronde, is het waarschijnlijker dat Zuid de ♦H bezit. Dus, ♦A, drie ronden ♥ waarbij de ♦B wordt weggegooid, en hup, tien slagen.^^
+comment_EN=2♥ = Two-suiter, 16+ HCP. ^2NT = Moderator, asks the opener to bid 3♣ if minimum. ^Ruff the second round of ♠ and play the ♥A followed by a small ♥. ^Ruff the ♠ return and lead the ♥K. ^North wins and returns a ♦. ^Should one take the finesse for the King or hope for the ♥ to be split?^Since North has already shown nine points and passed initially, it is more likely that South holds the ♦K. Therefore, ♦A, three rounds of ♥ discarding the ♦J, and presto, ten tricks.^^
+comm_short=--
+fnr=25
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    670 ^      0 ^   99,9 ^    0,1 ^ 12 ^ -12 ^ 13 ^ -13
+fr2=   1 ^    350 ^      0 ^   99,7 ^    0,3 ^ 8 ^ -8 ^ 10 ^ -10
+fr3=   4 ^    250 ^      0 ^   99,2 ^    0,8 ^ 6 ^ -6 ^ 9 ^ -9
+fr4=  35 ^    200 ^      0 ^   95,9 ^    4,1 ^ 5 ^ -5 ^ 8 ^ -8
+fr5=  82 ^    150 ^      0 ^   85,8 ^   14,2 ^ 4 ^ -4 ^ 7 ^ -7
+fr6=   1 ^    130 ^      0 ^   78,6 ^   21,4 ^ 4 ^ -4 ^ 6 ^ -6
+fr7=   4 ^    110 ^      0 ^   78,2 ^   21,8 ^ 3 ^ -3 ^ 6 ^ -6
+fr8=  91 ^    100 ^      0 ^     70 ^     30 ^ 3 ^ -3 ^ 6 ^ -6
+fr9=   3 ^     90 ^      0 ^   61,9 ^   38,1 ^ 3 ^ -3 ^ 6 ^ -6
+fr10=   1 ^     80 ^      0 ^   61,6 ^   38,4 ^ 3 ^ -3 ^ 5 ^ -5
+fr11=  86 ^     50 ^      0 ^   54,1 ^   45,9 ^ 2 ^ -2 ^ 5 ^ -5
+fr12=   7 ^      0 ^     90 ^     46 ^     54 ^ -2 ^ 2 ^ 1 ^ -1
+fr13=   8 ^      0 ^    100 ^   44,7 ^   55,3 ^ -3 ^ 3 ^ 1 ^ -1
+fr14=  51 ^      0 ^    110 ^   39,7 ^   60,3 ^ -3 ^ 3 ^ 1 ^ -1
+fr15=  13 ^      0 ^    120 ^   34,1 ^   65,9 ^ -3 ^ 3 ^ 0 ^ 0
+fr16=  76 ^      0 ^    130 ^   26,5 ^   73,5 ^ -3 ^ 3 ^ 0 ^ 0
+fr17=  13 ^      0 ^    140 ^   18,8 ^   81,2 ^ -4 ^ 4 ^ 0 ^ 0
+fr18=  26 ^      0 ^    150 ^   15,4 ^   84,6 ^ -4 ^ 4 ^ -1 ^ 1
+fr19=   4 ^      0 ^    170 ^   12,8 ^   87,2 ^ -4 ^ 4 ^ -1 ^ 1
+fr20=  15 ^      0 ^    180 ^   11,2 ^   88,8 ^ -5 ^ 5 ^ -2 ^ 2
+fr21=   4 ^      0 ^    200 ^    9,6 ^   90,4 ^ -5 ^ 5 ^ -2 ^ 2
+fr22=   1 ^      0 ^    210 ^    9,1 ^   90,9 ^ -5 ^ 5 ^ -2 ^ 2
+fr23=  28 ^      0 ^    400 ^    6,6 ^   93,4 ^ -9 ^ 9 ^ -7 ^ 7
+fr24=  24 ^      0 ^    430 ^    2,2 ^   97,8 ^ -9 ^ 9 ^ -7 ^ 7
+fr25=   1 ^      0 ^    450 ^      0 ^    100 ^ -10 ^ 10 ^ -8 ^ 8
+fr99=........................
+..=........................
+[Board 22]
+deal=N:AKQT76.4.KJ73.J4 J53.AKT972.AQ9.2 842.65.864.T7653 9.QJ83.T52.AKQ98
+Dealer=E
+vulnab=EW
+Bidding=^^^1H^p^2C^2S^3H^p^3S^p^4D^p^4NT^p^5C^p^6H
+.=.
+DateScorNS=-760
+ParScNS=-1430
+NrTricks=12
+ParResult==
+played=580
+Lead=S2
+Contract=6H
+Declarer=E
+comment=3$ = Invitation au chelem ou recherche de tenue à $ pour jouer 3SA.^4@ = Contrôle.^4SA = Blackwood.^5! = Trois pièces sur les cinq (@A et As-#R).^Ne me dites pas que vous avez peiné pour gagner ce chelem. ^Six #, trois !, deux $ coupés, et l'@A font douze levées.^
+comment_FR=3♠ = Invitation au chelem ou recherche de tenue à ♠ pour jouer 3SA.^4♦ = Contrôle.^4SA = Blackwood.^5♣ = Trois pièces sur les cinq (♦A et As-♥R).^Ne me dites pas que vous avez peiné pour gagner ce chelem. ^Six ♥, trois !, deux ♠ coupés, et l'♦A font douze levées.^^
+comment_NL=3♠ = Slem-invitatie of zoeken naar een ♠-bezit om 3SA te spelen.^4♦ = Controle.^4SA = Blackwood.^5♣ = Drie van de vijf keycards (♦A en ♥A-H).^Zeg me niet dat u moeite heeft gehad om dit slem te maken.^Zes ♥, drie ♣, twee ♠ introeven en de ♦A zorgen voor twaalf slagen.^^
+comment_EN=3♠ = Slam invitation or search for a ♠ stopper to play 3NT.^4♦ = Control.^4NT = Blackwood.^5♣ = Three of the five keycards (♦A and ♥A-K).^Don't tell me you struggled to make this slam.^Six ♥, three ♣, two ♠ ruffs, and the ♦A provide twelve tricks.^^
+comm_short=--
+fnr=30
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^   1400 ^      0 ^    100 ^      0 ^ 19 ^ -19 ^ 21 ^ -21
+fr2=   1 ^   1100 ^      0 ^   99,8 ^    0,2 ^ 18 ^ -18 ^ 21 ^ -21
+fr3=   2 ^    500 ^      0 ^   99,6 ^    0,4 ^ 15 ^ -15 ^ 18 ^ -18
+fr4=   1 ^    400 ^      0 ^   99,3 ^    0,7 ^ 15 ^ -15 ^ 18 ^ -18
+fr5=   1 ^    300 ^      0 ^   99,1 ^    0,9 ^ 14 ^ -14 ^ 17 ^ -17
+fr6=   5 ^    200 ^      0 ^   98,6 ^    1,4 ^ 14 ^ -14 ^ 17 ^ -17
+fr7=  22 ^    100 ^      0 ^   96,3 ^    3,7 ^ 13 ^ -13 ^ 17 ^ -17
+fr8=   1 ^      0 ^     50 ^   94,3 ^    5,7 ^ 12 ^ -12 ^ 16 ^ -16
+fr9=   5 ^      0 ^    100 ^   93,8 ^    6,2 ^ 12 ^ -12 ^ 16 ^ -16
+fr10=   9 ^      0 ^    150 ^   92,6 ^    7,4 ^ 12 ^ -12 ^ 15 ^ -15
+fr11=   1 ^      0 ^    180 ^   91,7 ^    8,3 ^ 11 ^ -11 ^ 15 ^ -15
+fr12=   3 ^      0 ^    200 ^   91,4 ^    8,6 ^ 11 ^ -11 ^ 15 ^ -15
+fr13=   1 ^      0 ^    250 ^     91 ^      9 ^ 11 ^ -11 ^ 15 ^ -15
+fr14=   6 ^      0 ^    300 ^   90,4 ^    9,6 ^ 10 ^ -10 ^ 15 ^ -15
+fr15=  12 ^      0 ^    500 ^   88,9 ^   11,1 ^ 6 ^ -6 ^ 14 ^ -14
+fr16=   9 ^      0 ^    620 ^     87 ^     13 ^ 4 ^ -4 ^ 13 ^ -13
+fr17=  79 ^      0 ^    650 ^   79,4 ^   20,6 ^ 3 ^ -3 ^ 13 ^ -13
+fr18= 291 ^      0 ^    680 ^   47,5 ^   52,5 ^ 2 ^ -2 ^ 13 ^ -13
+fr19=   4 ^      0 ^    710 ^     22 ^     78 ^ 2 ^ -2 ^ 12 ^ -12
+fr20=   8 ^      0 ^    800 ^     21 ^     79 ^ -1 ^ 1 ^ 12 ^ -12
+fr21=   2 ^      0 ^    850 ^   20,1 ^   79,9 ^ -3 ^ 3 ^ 11 ^ -11
+fr22=   1 ^      0 ^    990 ^   19,9 ^   80,1 ^ -6 ^ 6 ^ 10 ^ -10
+fr23=   2 ^      0 ^   1050 ^   19,6 ^   80,4 ^ -7 ^ 7 ^ 9 ^ -9
+fr24=   4 ^      0 ^   1100 ^   19,1 ^   80,9 ^ -8 ^ 8 ^ 8 ^ -8
+fr25=   5 ^      0 ^   1190 ^   18,3 ^   81,7 ^ -10 ^ 10 ^ 6 ^ -6
+fr26=   2 ^      0 ^   1400 ^   17,7 ^   82,3 ^ -12 ^ 12 ^ 1 ^ -1
+fr27=  96 ^      0 ^   1430 ^    9,2 ^   90,8 ^ -12 ^ 12 ^ 0 ^ 0
+fr28=   1 ^      0 ^   1480 ^    0,9 ^   99,1 ^ -12 ^ 12 ^ -2 ^ 2
+fr29=   4 ^      0 ^   1660 ^    0,4 ^   99,6 ^ -14 ^ 14 ^ -6 ^ 6
+fr30=   1 ^      0 ^   1680 ^      0 ^    100 ^ -14 ^ 14 ^ -6 ^ 6
+fr99=........................
+..=........................
+[Board 23]
+deal=N:2.T9732.32.QT932 AQ6.J5.QJ5.J7654 K98754.AQ.K876.8 JT3.K864.AT94.AK
+Dealer=S
+vulnab=All
+Bidding=1S^x^p^2NT^p^3NT
+.=.
+DateScorNS=-200
+ParScNS=-600
+NrTricks=9
+ParResult==
+played=579
+Lead=S7
+Contract=3NT
+Declarer=E
+comment=X = D'appel. ^2SA = 11 H, arrêt à $.^Prenez l'entame de la Dame, vous avez besoin d'être en main, et jouez la @D.^A) Sud couvre : prenez de l'As et revenez en main par le Valet pour jouer #. Vous ferez neuf levées sans difficulté.^B) Sud ne couvre pas : vous devez faire attention à ne pas rejouer @ mais #. Vous ferez la levée du Roi et reviendrez en main à $ pour jouer le @V.^Notez que si vous ne suivez pas le bon timing, vous allez être à cours d'une entrée...^
+comment_FR=X = D'appel. ^2SA = 11 H, arrêt à ♠.^Prenez l'entame de la Dame, vous avez besoin d'être en main, et jouez la ♦D.^A) Sud couvre : prenez de l'As et revenez en main par le Valet pour jouer ♥. Vous ferez neuf levées sans difficulté.^B) Sud ne couvre pas : vous devez faire attention à ne pas rejouer ♦ mais ♥. Vous ferez la levée du Roi et reviendrez en main à ♠ pour jouer le ♦V.^Notez que si vous ne suivez pas le bon timing, vous allez être à cours d'une entrée...^^
+comment_NL=X = Informatiedoublet. ^2SA = 11 punten, stop in ♠.^Neem de uitkomst met de Vrouw, u moet in de hand komen en speel de ♦Vrouw.^A) Zuid dekt: neem met het Aas en kom terug in de hand met de Boer om ♥ te spelen. U maakt zonder problemen negen slagen.^B) Zuid dekt niet: u moet opletten dat u niet opnieuw ♦ speelt, maar ♥. U maakt de slag met de Heer en komt terug in de hand met ♠ om de ♦Boer te spelen.^Let op: als u niet het juiste tempo aanhoudt, komt u een entree tekort...^^
+comment_EN=X = Takeout double. ^2NT = 11 HCP, stopper in ♠.^Take the opening lead with the Queen, you need to be in hand, and play the ♦Queen.^A) South covers: take with the Ace and return to hand with the Jack to play ♥. You will make nine tricks without difficulty.^B) South does not cover: you must be careful not to play ♦ again but ♥. You will take the trick with the King and return to hand with ♠ to play the ♦Jack.^Note that if you do not follow the right timing, you will be short of an entry...^^
+comm_short=--
+fnr=28
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    800 ^      0 ^   99,9 ^    0,1 ^ 14 ^ -14 ^ 16 ^ -16
+fr2=   1 ^    670 ^      0 ^   99,7 ^    0,3 ^ 13 ^ -13 ^ 15 ^ -15
+fr3=   1 ^    500 ^      0 ^   99,5 ^    0,5 ^ 12 ^ -12 ^ 15 ^ -15
+fr4=   3 ^    400 ^      0 ^   99,1 ^    0,9 ^ 12 ^ -12 ^ 14 ^ -14
+fr5=  20 ^    300 ^      0 ^   97,1 ^    2,9 ^ 11 ^ -11 ^ 14 ^ -14
+fr6=  45 ^    200 ^      0 ^   91,5 ^    8,5 ^ 9 ^ -9 ^ 13 ^ -13
+fr7=   1 ^    160 ^      0 ^   87,5 ^   12,5 ^ 8 ^ -8 ^ 13 ^ -13
+fr8=   1 ^    110 ^      0 ^   87,4 ^   12,6 ^ 7 ^ -7 ^ 12 ^ -12
+fr9= 128 ^    100 ^      0 ^   76,2 ^   23,8 ^ 7 ^ -7 ^ 12 ^ -12
+fr10=   2 ^     80 ^      0 ^     65 ^     35 ^ 7 ^ -7 ^ 12 ^ -12
+fr11=  20 ^      0 ^     90 ^   63,1 ^   36,9 ^ 3 ^ -3 ^ 11 ^ -11
+fr12=  26 ^      0 ^    100 ^   59,1 ^   40,9 ^ 3 ^ -3 ^ 11 ^ -11
+fr13=  12 ^      0 ^    110 ^   55,8 ^   44,2 ^ 3 ^ -3 ^ 10 ^ -10
+fr14=  33 ^      0 ^    120 ^   51,9 ^   48,1 ^ 2 ^ -2 ^ 10 ^ -10
+fr15=   2 ^      0 ^    130 ^   48,9 ^   51,1 ^ 2 ^ -2 ^ 10 ^ -10
+fr16=  23 ^      0 ^    150 ^   46,7 ^   53,3 ^ 2 ^ -2 ^ 10 ^ -10
+fr17=   4 ^      0 ^    180 ^   44,4 ^   55,6 ^ 1 ^ -1 ^ 9 ^ -9
+fr18=  41 ^      0 ^    200 ^   40,5 ^   59,5 ^ 0 ^ 0 ^ 9 ^ -9
+fr19=   1 ^      0 ^    210 ^   36,9 ^   63,1 ^ 0 ^ 0 ^ 9 ^ -9
+fr20=  27 ^      0 ^    300 ^   34,4 ^   65,6 ^ -3 ^ 3 ^ 7 ^ -7
+fr21=   2 ^      0 ^    400 ^   31,9 ^   68,1 ^ -5 ^ 5 ^ 5 ^ -5
+fr22=   2 ^      0 ^    500 ^   31,6 ^   68,4 ^ -7 ^ 7 ^ 3 ^ -3
+fr23= 135 ^      0 ^    600 ^   19,7 ^   80,3 ^ -9 ^ 9 ^ 0 ^ 0
+fr24=  31 ^      0 ^    630 ^    5,4 ^   94,6 ^ -10 ^ 10 ^ -1 ^ 1
+fr25=  11 ^      0 ^    660 ^    1,7 ^   98,3 ^ -10 ^ 10 ^ -2 ^ 2
+fr26=   2 ^      0 ^    800 ^    0,6 ^   99,4 ^ -12 ^ 12 ^ -5 ^ 5
+fr27=   2 ^      0 ^   1100 ^    0,3 ^   99,7 ^ -14 ^ 14 ^ -11 ^ 11
+fr28=   1 ^      0 ^   2000 ^      0 ^    100 ^ -18 ^ 18 ^ -16 ^ 16
+fr99=........................
+..=........................
+[Board 24]
+deal=N:A72.A95.AQ963.KQ 863.T84.T2.87542 K95.72.KJ84.JT93 QJT4.KQJ63.75.A6
+Dealer=W
+vulnab=None
+Bidding=^1H^x^p^2D^p^2H^p^3H^p^5D
+.=.
+DateScorNS=190
+ParScNS=400
+NrTricks=11
+ParResult==
+played=567
+Lead=HK
+Contract=5D
+Declarer=S
+comment=X = D'appel. ^2# = Cue-bid, besoin d'une aide à # pour les SA.^3# = Mon 2@ était maxi, mais je n'ai pas d'arrêt #.^5@ = Plus raisonnable que 3SA avec un seul arrêt.^Prenez l'entame # de l'As, purgez les atouts, et présentez le !R. ^Ouest prend et encaisse un #, mais vous faites le reste.^Nos compliments à ceux d'entre vous qui ont su éviter le contrat de 3SA.^
+comment_FR=X = D'appel. ^2♥ = Cue-bid, besoin d'une aide à ♥ pour les SA.^3♥ = Mon 2♦ était maxi, mais je n'ai pas d'arrêt ♥.^5♦ = Plus raisonnable que 3SA avec un seul arrêt.^Prenez l'entame ♥ de l'As, purgez les atouts, et présentez le !R. ^Ouest prend et encaisse un ♥, mais vous faites le reste.^Nos compliments à ceux d'entre vous qui ont su éviter le contrat de 3SA.^^
+comment_NL=X = Informatiedoublet. ^2♥ = Cue-bid, behoefte aan hulp in ♥ voor SA.^3♥ = Mijn 2♦ was maximaal, maar ik heb geen stop in ♥.^5♦ = Verstandiger dan 3SA met slechts één stop.^Neem de ♥-uitkomst met de Aas, trek de troeven en speel de ♣Heer. ^West neemt de slag en incasseert een ♥, maar u maakt de rest.^Onze complimenten aan degenen onder u die het 3SA-contract hebben weten te vermijden.^^
+comment_EN=X = Takeout double. ^2♥ = Cue-bid, need for help in ♥ for NT.^3♥ = My 2♦ was maximum, but I have no ♥ stopper.^5♦ = More reasonable than 3NT with only one stopper.^Take the ♥ lead with the Ace, draw trumps, and play the ♣King. ^West wins and cashes a ♥, but you make the rest.^Our compliments to those of you who managed to avoid the 3NT contract.^^
+comm_short=--
+fnr=20
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    670 ^      0 ^   99,9 ^    0,1 ^ 10 ^ -10 ^ 7 ^ -7
+fr2=   3 ^    600 ^      0 ^   99,5 ^    0,5 ^ 9 ^ -9 ^ 5 ^ -5
+fr3=   2 ^    550 ^      0 ^     99 ^      1 ^ 8 ^ -8 ^ 4 ^ -4
+fr4=   8 ^    490 ^      0 ^   98,1 ^    1,9 ^ 7 ^ -7 ^ 3 ^ -3
+fr5=  27 ^    460 ^      0 ^   95,1 ^    4,9 ^ 7 ^ -7 ^ 2 ^ -2
+fr6=  16 ^    430 ^      0 ^   91,3 ^    8,7 ^ 6 ^ -6 ^ 1 ^ -1
+fr7= 156 ^    400 ^      0 ^   76,1 ^   23,9 ^ 5 ^ -5 ^ 0 ^ 0
+fr8=   5 ^    210 ^      0 ^   61,8 ^   38,2 ^ 1 ^ -1 ^ -5 ^ 5
+fr9=   4 ^    180 ^      0 ^     61 ^     39 ^ 0 ^ 0 ^ -6 ^ 6
+fr10=   2 ^    170 ^      0 ^   60,5 ^   39,5 ^ -1 ^ 1 ^ -6 ^ 6
+fr11= 120 ^    150 ^      0 ^   49,7 ^   50,3 ^ -1 ^ 1 ^ -6 ^ 6
+fr12=   2 ^    140 ^      0 ^     39 ^     61 ^ -2 ^ 2 ^ -6 ^ 6
+fr13=  18 ^    130 ^      0 ^   37,2 ^   62,8 ^ -2 ^ 2 ^ -7 ^ 7
+fr14=  45 ^    120 ^      0 ^   31,6 ^   68,4 ^ -2 ^ 2 ^ -7 ^ 7
+fr15=   5 ^    110 ^      0 ^   27,2 ^   72,8 ^ -2 ^ 2 ^ -7 ^ 7
+fr16=   6 ^     90 ^      0 ^   26,2 ^   73,8 ^ -3 ^ 3 ^ -7 ^ 7
+fr17=   6 ^     50 ^      0 ^   25,2 ^   74,8 ^ -4 ^ 4 ^ -8 ^ 8
+fr18= 128 ^      0 ^     50 ^   13,3 ^   86,7 ^ -6 ^ 6 ^ -10 ^ 10
+fr19=  10 ^      0 ^    100 ^    1,1 ^   98,9 ^ -7 ^ 7 ^ -11 ^ 11
+fr20=   2 ^      0 ^    150 ^    0,1 ^   99,9 ^ -8 ^ 8 ^ -11 ^ 11
+fr99=........................
+..=........................
+[Board 25]
+deal=N:T854.AJ75.A.KQ86 Q62.K643.KJ7532. K73.Q982.QT96.T5 AJ9.T.84.AJ97432
+Dealer=N
+vulnab=EW
+Bidding=^^1C^1D^x^p^2H
+.=.
+DateScorNS=-10
+ParScNS=-50
+NrTricks=7
+ParResult=-1
+played=590
+Lead=D5
+Contract=2H
+Declarer=N
+comment=X = Quatre cartes à # si vous jouez la "collante", sinon 1#.^2# = Quatre cartes, 12-15 S. Malgré sa distribution agréable, la force de Nord est un peu trop juste pour faire un effort (3#). ^Les Rois de # et $ mal placés pour le déclarant ainsi que la coupe ! vont le limiter à sept levées. ^Si Ouest a réveillé (courageusement?) à 3!, il va payer 200 ou 500 pour une belle bulle.^
+comment_FR=X = Quatre cartes à ♥ si vous jouez la "collante", sinon 1♥.^2♥ = Quatre cartes, 12-15 S. Malgré sa distribution agréable, la force de Nord est un peu trop juste pour faire un effort (3♥). ^Les Rois de ♥ et ♠ mal placés pour le déclarant ainsi que la coupe ! vont le limiter à sept levées. ^Si Ouest a réveillé (courageusement?) à 3♣, il va payer 200 ou 500 pour une belle bulle.^^
+comment_NL=X = Vier kaarten in ♥ als u de "collante"-conventie speelt, anders 1♥.^2♥ = Vier kaarten, 12-15 punten. Ondanks zijn prettige verdeling is de kracht van Noord net te beperkt om een poging te doen (3♥). ^De Hartenheer en Schoppenheer staan verkeerd voor de leider, evenals de troef-renonce, waardoor hij beperkt blijft tot zeven slagen. ^Als West (moedig?) heeft ingegrepen met 3♣, zal hij 200 of 500 betalen voor een mooie nulscore.^^
+comment_EN=X = Four cards in ♥ if you play the "collante" convention, otherwise 1♥.^2♥ = Four cards, 12-15 points. Despite his nice distribution, North's strength is just a bit too weak to make an effort (3♥). ^The ♥ King and ♠ King are poorly placed for the declarer, as well as the trump void, which will limit him to seven tricks. ^If West has balanced (courageously?) with 3♣, he will pay 200 or 500 for a nice bottom score.^^
+comm_short=--
+fnr=30
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^   1100 ^      0 ^   99,9 ^    0,1 ^ 15 ^ -15 ^ 15 ^ -15
+fr2=   5 ^    800 ^      0 ^   99,3 ^    0,7 ^ 13 ^ -13 ^ 13 ^ -13
+fr3=   1 ^    530 ^      0 ^   98,8 ^    1,2 ^ 11 ^ -11 ^ 11 ^ -11
+fr4=  17 ^    500 ^      0 ^   97,3 ^    2,7 ^ 11 ^ -11 ^ 11 ^ -11
+fr5=   6 ^    400 ^      0 ^   95,3 ^    4,7 ^ 9 ^ -9 ^ 10 ^ -10
+fr6=   1 ^    300 ^      0 ^   94,7 ^    5,3 ^ 7 ^ -7 ^ 8 ^ -8
+fr7=  46 ^    200 ^      0 ^   90,7 ^    9,3 ^ 5 ^ -5 ^ 6 ^ -6
+fr8=   2 ^    150 ^      0 ^   86,7 ^   13,3 ^ 4 ^ -4 ^ 5 ^ -5
+fr9=  20 ^    140 ^      0 ^   84,8 ^   15,2 ^ 4 ^ -4 ^ 5 ^ -5
+fr10=   6 ^    120 ^      0 ^   82,6 ^   17,4 ^ 4 ^ -4 ^ 5 ^ -5
+fr11=  62 ^    110 ^      0 ^   76,8 ^   23,2 ^ 3 ^ -3 ^ 4 ^ -4
+fr12=  51 ^    100 ^      0 ^   67,2 ^   32,8 ^ 3 ^ -3 ^ 4 ^ -4
+fr13=   5 ^     90 ^      0 ^   62,5 ^   37,5 ^ 3 ^ -3 ^ 4 ^ -4
+fr14= 146 ^      0 ^     50 ^   49,7 ^   50,3 ^ -1 ^ 1 ^ 0 ^ 0
+fr15=  10 ^      0 ^     90 ^   36,4 ^   63,6 ^ -2 ^ 2 ^ -1 ^ 1
+fr16= 121 ^      0 ^    100 ^   25,3 ^   74,7 ^ -3 ^ 3 ^ -2 ^ 2
+fr17=  12 ^      0 ^    110 ^     14 ^     86 ^ -3 ^ 3 ^ -2 ^ 2
+fr18=   1 ^      0 ^    120 ^   12,9 ^   87,1 ^ -3 ^ 3 ^ -2 ^ 2
+fr19=   2 ^      0 ^    130 ^   12,6 ^   87,4 ^ -3 ^ 3 ^ -2 ^ 2
+fr20=  47 ^      0 ^    150 ^    8,5 ^   91,5 ^ -4 ^ 4 ^ -3 ^ 3
+fr21=   2 ^      0 ^    180 ^    4,3 ^   95,7 ^ -5 ^ 5 ^ -4 ^ 4
+fr22=   6 ^      0 ^    200 ^    3,7 ^   96,3 ^ -5 ^ 5 ^ -4 ^ 4
+fr23=   2 ^      0 ^    250 ^      3 ^     97 ^ -6 ^ 6 ^ -5 ^ 5
+fr24=   5 ^      0 ^    300 ^    2,4 ^   97,6 ^ -7 ^ 7 ^ -6 ^ 6
+fr25=   1 ^      0 ^    380 ^    1,9 ^   98,1 ^ -9 ^ 9 ^ -8 ^ 8
+fr26=   4 ^      0 ^    500 ^    1,4 ^   98,6 ^ -10 ^ 10 ^ -10 ^ 10
+fr27=   2 ^      0 ^    600 ^    0,9 ^   99,1 ^ -11 ^ 11 ^ -11 ^ 11
+fr28=   1 ^      0 ^    630 ^    0,7 ^   99,3 ^ -12 ^ 12 ^ -11 ^ 11
+fr29=   3 ^      0 ^    670 ^    0,3 ^   99,7 ^ -12 ^ 12 ^ -12 ^ 12
+fr30=   1 ^      0 ^    800 ^      0 ^    100 ^ -13 ^ 13 ^ -13 ^ 13
+fr99=........................
+..=........................
+[Board 26]
+deal=N:K873.T64.QT853.A AQJT4.K92.7.QJT8 652.J753.AKJ4.73 9.AQ8.962.K96542
+Dealer=E
+vulnab=All
+Bidding=^^^1S^p^1NT^p^2C^p^3H^p^5C
+.=.
+DateScorNS=-110
+ParScNS=-600
+NrTricks=11
+ParResult==
+played=589
+Lead=DA
+Contract=5C
+Declarer=E
+comment=1SA = 6-10 H. ^2! = Bicolore économique, 12 -18 HL. ^3# = Force à #, gros fit à !, "enchère de rencontre".^Coupez le deuxième tour de @ et présentez la !D. ^Nord prend de l'As et rejoue $ pour votre As. ^Purgez le dernier atout et coupez le @ du mort, puis tablez pour onze levées.^
+comment_FR=1SA = 6-10 H. ^2♣ = Bicolore économique, 12 -18 HL. ^3♥ = Force à ♥, gros fit à !, "enchère de rencontre".^Coupez le deuxième tour de ♦ et présentez la !D. ^Nord prend de l'As et rejoue ♠ pour votre As. ^Purgez le dernier atout et coupez le ♦ du mort, puis tablez pour onze levées.^^
+comment_NL=1SA = 6-10 punten. ^2♣ = Tweekleur, 12-18 punten. ^3♥ = Force in ♥, goede fit in ♥, "ontmoetingsbod".^Troef de tweede ronde ♦ af en speel de ♥V. ^Noord neemt met de Aas en speelt ♠ na naar uw Aas. ^Trek de laatste troef en troef de ♦ in de dummy af, claim daarna voor elf slagen.^^
+comment_EN=1NT = 6-10 HCP. ^2♣ = Two-suiter, 12-18 HCP. ^3♥ = Force in ♥, good fit in ♥, "meeting bid".^Ruff the second round of ♦ and lead the ♥Q. ^North takes the Ace and returns a ♠ to your Ace. ^Draw the last trump and ruff the ♦ in dummy, then claim for eleven tricks.^^
+comm_short=--
+fnr=20
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    500 ^      0 ^    100 ^      0 ^ 12 ^ -12 ^ 15 ^ -15
+fr2=   2 ^    400 ^      0 ^   99,7 ^    0,3 ^ 11 ^ -11 ^ 14 ^ -14
+fr3=   8 ^    300 ^      0 ^   98,9 ^    1,1 ^ 9 ^ -9 ^ 14 ^ -14
+fr4=  23 ^    200 ^      0 ^   96,3 ^    3,7 ^ 7 ^ -7 ^ 13 ^ -13
+fr5=   2 ^    110 ^      0 ^   94,1 ^    5,9 ^ 6 ^ -6 ^ 12 ^ -12
+fr6=  61 ^    100 ^      0 ^   88,8 ^   11,2 ^ 5 ^ -5 ^ 12 ^ -12
+fr7=   4 ^     90 ^      0 ^   83,2 ^   16,8 ^ 5 ^ -5 ^ 12 ^ -12
+fr8=   1 ^      0 ^     80 ^   82,8 ^   17,2 ^ 1 ^ -1 ^ 11 ^ -11
+fr9=  62 ^      0 ^     90 ^   77,5 ^   22,5 ^ 1 ^ -1 ^ 11 ^ -11
+fr10=   9 ^      0 ^    100 ^   71,4 ^   28,6 ^ 0 ^ 0 ^ 11 ^ -11
+fr11=  30 ^      0 ^    110 ^   68,1 ^   31,9 ^ 0 ^ 0 ^ 10 ^ -10
+fr12=   1 ^      0 ^    120 ^   65,5 ^   34,5 ^ 0 ^ 0 ^ 10 ^ -10
+fr13=  28 ^      0 ^    130 ^     63 ^     37 ^ -1 ^ 1 ^ 10 ^ -10
+fr14=  11 ^      0 ^    140 ^   59,7 ^   40,3 ^ -1 ^ 1 ^ 10 ^ -10
+fr15= 278 ^      0 ^    150 ^   35,1 ^   64,9 ^ -1 ^ 1 ^ 10 ^ -10
+fr16=  10 ^      0 ^    170 ^   10,6 ^   89,4 ^ -2 ^ 2 ^ 10 ^ -10
+fr17=   7 ^      0 ^    200 ^    9,2 ^   90,8 ^ -3 ^ 3 ^ 9 ^ -9
+fr18=  49 ^      0 ^    600 ^    4,4 ^   95,6 ^ -10 ^ 10 ^ 0 ^ 0
+fr19=   1 ^      0 ^    750 ^    0,2 ^   99,8 ^ -12 ^ 12 ^ -4 ^ 4
+fr20=   1 ^      0 ^    800 ^      0 ^    100 ^ -12 ^ 12 ^ -5 ^ 5
+fr99=........................
+..=........................
+[Board 27]
+deal=N:QT43.J3.J43.J974 KJ2.Q92.872.KT32 876.AK76.KQT95.A A95.T854.A6.Q865
+Dealer=S
+vulnab=None
+Bidding=1D^p^1S^p^2H^p^2NT^p^3D
+.=.
+DateScorNS=10
+ParScNS=110
+NrTricks=9
+ParResult==
+played=534
+Lead=C6
+Contract=3D
+Declarer=S
+comment=2# = Bicolore cher, 16 H et plus. ^2SA = Modérateur, pour un retour dans la mineure d'ouverture si le bicolore cher est minimum.^Prenez le 10 de ! de l'As, coupez un premier # et un !, puis le dernier # du @V. Jouez alors atout pour pour l'As d'Ouest. ^La défense fera encore trois $, mais ce sera tout.^L'entame (peu évidente) de l'@A suivi d'un petit battait le contrat.^
+comment_FR=2♥ = Bicolore cher, 16 H et plus. ^2SA = Modérateur, pour un retour dans la mineure d'ouverture si le bicolore cher est minimum.^Prenez le 10 de ! de l'As, coupez un premier ♥ et un ♣, puis le dernier ♥ du ♦V. Jouez alors atout pour pour l'As d'Ouest. ^La défense fera encore trois ♠, mais ce sera tout.^L'entame (peu évidente) de l'♦A suivi d'un petit battait le contrat.^^
+comment_NL=2♥ = Sterke tweekleur, 16 punten of meer. ^2SA = Moderator, voor een terugkeer naar de lage kleur van de opening als de sterke tweekleur minimaal is.^Neem de 10 van ♦ met de Aas, troef een eerste ♥ en een ♣, daarna de laatste ♥ met de ♦V. Speel dan troef voor de Aas van West. ^De verdediging maakt nog drie ♠, maar dat is alles.^De (niet voor de hand liggende) uitkomst van de ♦Aas gevolgd door een kleintje versloeg het contract.^^
+comment_EN=2♥ = Strong two-suiter, 16 HCP or more. ^2NT = Moderator, for a return to the opening minor if the strong two-suiter is minimum.^Take the 10 of ♦ with the Ace, ruff a first ♥ and a ♣, then the last ♥ with the ♦Q. Then play trumps for West's Ace. ^The defense will make three more ♠, but that will be all.^The (not obvious) opening lead of the ♦Ace followed by a small one defeated the contract.^^
+comm_short=--
+fnr=22
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^   1100 ^      0 ^    100 ^      0 ^ 14 ^ -14 ^ 14 ^ -14
+fr2=   1 ^    600 ^      0 ^   99,8 ^    0,2 ^ 11 ^ -11 ^ 10 ^ -10
+fr3=   1 ^    430 ^      0 ^   99,6 ^    0,4 ^ 9 ^ -9 ^ 8 ^ -8
+fr4=   7 ^    400 ^      0 ^   98,9 ^    1,1 ^ 9 ^ -9 ^ 7 ^ -7
+fr5=   3 ^    200 ^      0 ^   97,9 ^    2,1 ^ 5 ^ -5 ^ 3 ^ -3
+fr6=   1 ^    180 ^      0 ^   97,6 ^    2,4 ^ 5 ^ -5 ^ 2 ^ -2
+fr7=  15 ^    150 ^      0 ^   96,1 ^    3,9 ^ 4 ^ -4 ^ 1 ^ -1
+fr8=   8 ^    130 ^      0 ^   93,9 ^    6,1 ^ 3 ^ -3 ^ 1 ^ -1
+fr9=  35 ^    120 ^      0 ^   89,9 ^   10,1 ^ 3 ^ -3 ^ 0 ^ 0
+fr10=  99 ^    110 ^      0 ^   77,3 ^   22,7 ^ 3 ^ -3 ^ 0 ^ 0
+fr11=   5 ^    100 ^      0 ^   67,5 ^   32,5 ^ 3 ^ -3 ^ 0 ^ 0
+fr12=  82 ^     90 ^      0 ^   59,4 ^   40,6 ^ 2 ^ -2 ^ -1 ^ 1
+fr13=   1 ^     80 ^      0 ^   51,6 ^   48,4 ^ 2 ^ -2 ^ -1 ^ 1
+fr14=  12 ^     50 ^      0 ^   50,4 ^   49,6 ^ 1 ^ -1 ^ -2 ^ 2
+fr15= 112 ^      0 ^     50 ^   38,7 ^   61,3 ^ -2 ^ 2 ^ -4 ^ 4
+fr16=   1 ^      0 ^     80 ^   28,1 ^   71,9 ^ -3 ^ 3 ^ -5 ^ 5
+fr17=   2 ^      0 ^     90 ^   27,9 ^   72,1 ^ -3 ^ 3 ^ -5 ^ 5
+fr18= 105 ^      0 ^    100 ^   17,8 ^   82,2 ^ -3 ^ 3 ^ -5 ^ 5
+fr19=   1 ^      0 ^    140 ^    7,9 ^   92,1 ^ -4 ^ 4 ^ -6 ^ 6
+fr20=  34 ^      0 ^    150 ^    4,6 ^   95,4 ^ -4 ^ 4 ^ -6 ^ 6
+fr21=   7 ^      0 ^    200 ^    0,8 ^   99,2 ^ -5 ^ 5 ^ -7 ^ 7
+fr22=   1 ^      0 ^    500 ^      0 ^    100 ^ -11 ^ 11 ^ -12 ^ 12
+fr99=........................
+..=........................
+[Board 28]
+deal=N:K9.KJ73.KT32.872 AT742.A95.95.KQ5 J86.QT62.J74.963 Q53.84.AQ86.AJT4
+Dealer=W
+vulnab=NS
+Bidding=^1D^p^1S^p^1NT^p^2C^p^2H^p^4S
+.=.
+DateScorNS=-120
+ParScNS=-420
+NrTricks=10
+ParResult==
+played=513
+Lead=H6
+Contract=4S
+Declarer=E
+comment=1SA = 12-14 H. ^2! = Roudi. ^2# = 12-13 H, fitté par trois cartes.^Laissez passer le #R de Nord afin d'empêcher l'entameur de reprendre la main et de traverser les @ du mort. ^Sur la continuation #, prenez de l'As et jouez un petit $ vers la Dame. ^Nord prend du Roi et en rejoue. ^Vous ne pouvez pas vous permettre de tenter l'impasse au Valet, car Sud pourrait prendre et rejouer atout, vous privant de la coupe à #. Donc l'As, et vous coupez un #, revenez en main par le !R, jouez atout, puis tablez en expliquant que vous défausserez votre @ sur les ! du mort.^
+comment_FR=1SA = 12-14 H. ^2♣ = Roudi. ^2♥ = 12-13 H, fitté par trois cartes.^Laissez passer le ♥R de Nord afin d'empêcher l'entameur de reprendre la main et de traverser les ♦ du mort. ^Sur la continuation ♥, prenez de l'As et jouez un petit ♠ vers la Dame. ^Nord prend du Roi et en rejoue. ^Vous ne pouvez pas vous permettre de tenter l'impasse au Valet, car Sud pourrait prendre et rejouer atout, vous privant de la coupe à ♥. Donc l'As, et vous coupez un ♥, revenez en main par le !R, jouez atout, puis tablez en expliquant que vous défausserez votre ♦ sur les ! du mort.^^
+comment_NL=1SA = 12-14 punten. ^2♣ = Roudi. ^2♥ = 12-13 punten, driekaart steun.^Laat de ♥Heer van Noord lopen om te voorkomen dat de uitkomer aan slag komt en door de ruiten van de dummy speelt. ^Op de vervolg-harten, neem met de Aas en speel een kleine schoppen naar de Vrouw. ^Noord neemt met de Heer en speelt opnieuw harten. ^U kunt het zich niet veroorloven om de snit naar de Boer te nemen, omdat Zuid zou kunnen overnemen en troef zou kunnen naspelen, waardoor u de introever in harten mist. Dus de Aas, en u troeft een harten in, komt in de hand met de ruitenheer, speelt troef, en claimt vervolgens met de uitleg dat u uw ruiten op de klaveren van de dummy zult weggooien.^^
+comment_EN=1NT = 12-14 HCP. ^2♣ = Roudi. ^2♥ = 12-13 HCP, three-card support.^Duck the ♥K from North to prevent the opening leader from regaining the lead and playing through the dummy's diamonds. ^On the heart continuation, take the Ace and play a small spade towards the Queen. ^North takes the King and plays another heart. ^You cannot afford to take the finesse against the Jack, because South could win and return a trump, depriving you of the heart ruff. Therefore, take the Ace, ruff a heart, return to hand with the diamond King, play trumps, and then claim by explaining that you will discard your diamond on the dummy's clubs.^^
+comm_short=--
+fnr=16
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   8 ^    150 ^      0 ^   99,3 ^    0,7 ^ 7 ^ -7 ^ 11 ^ -11
+fr2=  98 ^    100 ^      0 ^     89 ^     11 ^ 6 ^ -6 ^ 11 ^ -11
+fr3= 173 ^     50 ^      0 ^   62,5 ^   37,5 ^ 5 ^ -5 ^ 10 ^ -10
+fr4=   4 ^      0 ^     90 ^   45,2 ^   54,8 ^ 1 ^ -1 ^ 8 ^ -8
+fr5=   9 ^      0 ^    110 ^   43,9 ^   56,1 ^ 0 ^ 0 ^ 7 ^ -7
+fr6=   1 ^      0 ^    120 ^     43 ^     57 ^ 0 ^ 0 ^ 7 ^ -7
+fr7=  24 ^      0 ^    140 ^   40,5 ^   59,5 ^ -1 ^ 1 ^ 7 ^ -7
+fr8=   1 ^      0 ^    150 ^   38,1 ^   61,9 ^ -1 ^ 1 ^ 7 ^ -7
+fr9=  11 ^      0 ^    170 ^   36,9 ^   63,1 ^ -2 ^ 2 ^ 6 ^ -6
+fr10=   2 ^      0 ^    200 ^   35,6 ^   64,4 ^ -2 ^ 2 ^ 6 ^ -6
+fr11=  40 ^      0 ^    400 ^   31,5 ^   68,5 ^ -7 ^ 7 ^ 1 ^ -1
+fr12= 107 ^      0 ^    420 ^   17,2 ^   82,8 ^ -7 ^ 7 ^ 0 ^ 0
+fr13=  17 ^      0 ^    430 ^    5,1 ^   94,9 ^ -7 ^ 7 ^ 0 ^ 0
+fr14=  13 ^      0 ^    450 ^    2,1 ^   97,9 ^ -8 ^ 8 ^ -1 ^ 1
+fr15=   4 ^      0 ^    460 ^    0,5 ^   99,5 ^ -8 ^ 8 ^ -1 ^ 1
+fr16=   1 ^      0 ^    490 ^      0 ^    100 ^ -9 ^ 9 ^ -2 ^ 2
+fr99=........................
+..=........................
+[Board 29]
+deal=N:QJ62.A9.J752.AQ6 98.T743.K84.KJ53 AKT54.KQ6.Q93.72 73.J852.AT6.T984
+Dealer=N
+vulnab=All
+Bidding=^^1D^p^1S^p^2S^p^4S
+.=.
+DateScorNS=400
+ParScNS=620
+NrTricks=10
+ParResult==
+played=434
+Lead=CT
+Contract=4S
+Declarer=S
+comment=2$ = 12-15 S, quatre cartes.^Vous avez tenté l'impasse !?^Voici la ligne de jeu qui vous assure le contrat quel que soit l'emplacement du Roi. ^Prenez de l'!A, purgez les atouts, tirez trois tours de # en défaussant un ! du mort, et sortez à !...^La défense est obligée d'ouvrir les @ pour vous ou de jouer coupe et défausse.^
+comment_FR=2♠ = 12-15 S, quatre cartes.^Vous avez tenté l'impasse !?^Voici la ligne de jeu qui vous assure le contrat quel que soit l'emplacement du Roi. ^Prenez de l'!A, purgez les atouts, tirez trois tours de ♥ en défaussant un ♣ du mort, et sortez à !...^La défense est obligée d'ouvrir les ♦ pour vous ou de jouer coupe et défausse.^^
+comment_NL=2♠ = 12-15 punten, vierkaart.^U heeft de snit geprobeerd !?^Hier is de speelwijze die u het contract garandeert, ongeacht de plaatsing van de Heer. ^Neem met de Aas, trek de troeven, speel drie ronden ♥ waarbij u een ♣ van de dummy weggooit, en speel uit met...^De verdediging is gedwongen de ruiten voor u te openen of in de dubbelrenonce te spelen.^^
+comment_EN=2♠ = 12-15 points, four-card suit.^You attempted the finesse !?^Here is the line of play that guarantees the contract regardless of the King's location. ^Take with the Ace, draw trumps, play three rounds of ♥ discarding a ♣ from dummy, and exit with...^The defense is forced to open the ♦ for you or play a ruff and sluff.^^
+comm_short=--
+fnr=7
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=  19 ^    650 ^      0 ^   97,9 ^    2,1 ^ 6 ^ -6 ^ 1 ^ -1
+fr2= 265 ^    620 ^      0 ^   65,1 ^   34,9 ^ 6 ^ -6 ^ 0 ^ 0
+fr3=   1 ^    600 ^      0 ^   34,4 ^   65,6 ^ 5 ^ -5 ^ -1 ^ 1
+fr4=   1 ^    170 ^      0 ^   34,2 ^   65,8 ^ -6 ^ 6 ^ -10 ^ 10
+fr5= 135 ^      0 ^    100 ^   18,5 ^   81,5 ^ -11 ^ 11 ^ -12 ^ 12
+fr6=  11 ^      0 ^    200 ^    1,6 ^   98,4 ^ -12 ^ 12 ^ -13 ^ 13
+fr7=   2 ^      0 ^    300 ^    0,1 ^   99,9 ^ -12 ^ 12 ^ -14 ^ 14
+fr99=........................
+..=........................
+[Board 30]
+deal=N:Q875.86.T832.QJ9 AK6.A954.KQ9.862 JT2.JT72.J54.K73 943.KQ3.A76.AT54
+Dealer=E
+vulnab=None
+Bidding=^^^1NT^p^3NT
+.=.
+DateScorNS=-430
+ParScNS=-460
+NrTricks=11
+ParResult=+2
+played=435
+Lead=H2
+Contract=3NT
+Declarer=E
+comment=Une séquence reposante. ^L'entame du 2 de # permet à Est d'assurer onze levées, les ! étant répartis 3-3.^Un contrat où tout se joue à l'entame, celle du #V limite le déclarant à dix levées et l'entame du $V à neuf.^Moralité : Le bon jeu ne paye pas toujours...^
+comment_FR=Une séquence reposante. ^L'entame du 2 de ♥ permet à Est d'assurer onze levées, les ! étant répartis 3-3.^Un contrat où tout se joue à l'entame, celle du ♥V limite le déclarant à dix levées et l'entame du ♠V à neuf.^Moralité : Le bon jeu ne paye pas toujours...^^
+comment_NL=Een rustgevende biedverloop. ^De uitkomst van 2♥ stelt Oost in staat om elf slagen te garanderen, aangezien de ♣ 3-3 verdeeld zijn.^Een contract waarbij alles afhangt van de uitkomst; de uitkomst van ♥V beperkt de leider tot tien slagen en de uitkomst van ♠V tot negen.^Moraal: Goed spel loont niet altijd...^^
+comment_EN=A relaxing sequence. ^The lead of the 2♥ allows East to secure eleven tricks, as the ♣ are split 3-3.^A contract where everything depends on the opening lead; the lead of the ♥J limits the declarer to ten tricks and the lead of the ♠J to nine.^Moral: Good play does not always pay off...^^
+comm_short=--
+fnr=8
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    150 ^      0 ^   99,9 ^    0,1 ^ 11 ^ -11 ^ 12 ^ -12
+fr2=   1 ^    100 ^      0 ^   99,5 ^    0,5 ^ 11 ^ -11 ^ 11 ^ -11
+fr3=   4 ^     50 ^      0 ^     99 ^      1 ^ 10 ^ -10 ^ 11 ^ -11
+fr4=   1 ^      0 ^    140 ^   98,4 ^    1,6 ^ 7 ^ -7 ^ 8 ^ -8
+fr5=   3 ^      0 ^    150 ^   97,9 ^    2,1 ^ 7 ^ -7 ^ 7 ^ -7
+fr6= 134 ^      0 ^    400 ^   82,1 ^   17,9 ^ 1 ^ -1 ^ 2 ^ -2
+fr7= 179 ^      0 ^    430 ^   46,1 ^   53,9 ^ 0 ^ 0 ^ 1 ^ -1
+fr8= 111 ^      0 ^    460 ^   12,7 ^   87,3 ^ -1 ^ 1 ^ 0 ^ 0
+fr99=........................
+..=........................
+[Board 31]
+deal=N:QJ8542.QJ6.AK.QJ 7.T983.T652.7632 A6.542.QJ7.AKT94 KT93.AK7.9843.85
+Dealer=S
+vulnab=NS
+Bidding=1C^p^1S^p^1NT^p^4S
+.=.
+DateScorNS=230
+ParScNS=-100
+NrTricks=9
+ParResult=-1
+played=295
+Lead=HT
+Contract=4S
+Declarer=N
+comment=1SA = 12-14 H. ^Ouest prend l'entame # du Roi, tire l'As, et en rejoue.^Jouez $ pour l'As et $ pour la Dame. ^Est ne fournissant plus, n'abandonnez pas de suite.^Tirez As-@R, jouez ! pour le Roi, coupez un @, jouez ! pour l'As, et présentez maintenant le 10 de !. ^- Si Ouest a bien compté votre main, il devrait savoir qu'il vous reste trois atouts, et il va se contenter de défausser un @.^- S'il craint une défausse (?) et commet l'erreur de couper, votre contrat est gagné.^
+comment_FR=1SA = 12-14 H. ^Ouest prend l'entame ♥ du Roi, tire l'As, et en rejoue.^Jouez ♠ pour l'As et ♠ pour la Dame. ^Est ne fournissant plus, n'abandonnez pas de suite.^Tirez As-♦R, jouez ! pour le Roi, coupez un ♦, jouez ! pour l'As, et présentez maintenant le 10 de !. ^- Si Ouest a bien compté votre main, il devrait savoir qu'il vous reste trois atouts, et il va se contenter de défausser un ♦.^- S'il craint une défausse (?) et commet l'erreur de couper, votre contrat est gagné.^^
+comment_NL=1SA = 12-14 punten. ^West neemt de harten-uitkomst met de Heer, speelt het Aas, en speelt nog een harten na.^Speel schoppen naar het Aas en schoppen naar de Vrouw. ^Oost bekent niet meer, geef het niet direct op.^Speel Aas-Ruiten Heer, speel klaveren naar de Heer, troef een ruiten in, speel klaveren naar het Aas, en speel nu de 10 van klaveren.^ - Als West uw hand goed heeft geteld, zou hij moeten weten dat u nog drie troeven heeft, en hij zal genoegen nemen met het weggooien van een ruiten.^- Als hij bang is voor een weggooi (?) en de fout maakt om in te troeven, is uw contract gemaakt.^^
+comment_EN=1NT = 12-14 HCP. ^West takes the heart lead with the King, plays the Ace, and plays another heart.^Play spade to the Ace and spade to the Queen. ^East is out, do not give up immediately.^Play Ace-Diamond King, play club to the King, ruff a diamond, play club to the Ace, and now present the 10 of clubs.^ - If West has counted your hand correctly, he should know that you have three trumps left, and he will settle for discarding a diamond.^- If he fears a discard (?) and makes the mistake of ruffing, your contract is made.^^
+comm_short=--
+fnr=17
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^   1430 ^      0 ^    100 ^      0 ^ 15 ^ -15 ^ 17 ^ -17
+fr2=   2 ^    790 ^      0 ^   99,5 ^    0,5 ^ 11 ^ -11 ^ 13 ^ -13
+fr3=   3 ^    680 ^      0 ^   98,6 ^    1,4 ^ 10 ^ -10 ^ 13 ^ -13
+fr4=   5 ^    660 ^      0 ^   97,3 ^    2,7 ^ 10 ^ -10 ^ 13 ^ -13
+fr5=  58 ^    630 ^      0 ^   86,6 ^   13,4 ^ 9 ^ -9 ^ 12 ^ -12
+fr6=  47 ^    620 ^      0 ^   68,7 ^   31,3 ^ 9 ^ -9 ^ 12 ^ -12
+fr7=  13 ^    600 ^      0 ^   58,5 ^   41,5 ^ 9 ^ -9 ^ 12 ^ -12
+fr8=   2 ^    180 ^      0 ^     56 ^     44 ^ -2 ^ 2 ^ 7 ^ -7
+fr9=   3 ^    170 ^      0 ^   55,1 ^   44,9 ^ -2 ^ 2 ^ 7 ^ -7
+fr10=  21 ^    140 ^      0 ^     51 ^     49 ^ -3 ^ 3 ^ 6 ^ -6
+fr11=   1 ^    130 ^      0 ^   47,3 ^   52,7 ^ -3 ^ 3 ^ 6 ^ -6
+fr12=   2 ^    110 ^      0 ^   46,8 ^   53,2 ^ -3 ^ 3 ^ 5 ^ -5
+fr13= 105 ^      0 ^    100 ^   28,6 ^   71,4 ^ -8 ^ 8 ^ 0 ^ 0
+fr14=  16 ^      0 ^    200 ^      8 ^     92 ^ -10 ^ 10 ^ -3 ^ 3
+fr15=   7 ^      0 ^    300 ^    4,1 ^   95,9 ^ -11 ^ 11 ^ -5 ^ 5
+fr16=   4 ^      0 ^    500 ^    2,2 ^   97,8 ^ -12 ^ 12 ^ -9 ^ 9
+fr17=   5 ^      0 ^    800 ^    0,7 ^   99,3 ^ -14 ^ 14 ^ -12 ^ 12
+fr99=........................
+..=........................
+[Board 32]
+deal=N:A9.AKJ64.A73.A93 863.98.T982.QT75 J5.T7532.Q54.K62 KQT742.Q.KJ6.J84
+Dealer=W
+vulnab=EW
+Bidding=^1S^x^p^2H^p^2S^p^4H
+.=.
+DateScorNS=230
+ParScNS=420
+NrTricks=10
+ParResult==
+played=294
+Lead=SK
+Contract=4H
+Declarer=S
+comment=X = D'appel.^2# = 0-7 H.^2$ = Main de troisième zone et plus.^4# = Le plein de la main.^Vous avez quatre perdantes et devez préparer un jeu d'élimination.^Prenez l'entame $ de l'As, purgez les atouts et tirez trois tours de !. ^Est prend et retourne le 10 de @. ^Vous prenez de l'As et sortez maintenant par le $V... ^Ouest doit vous livrer la @D ou jouer coupe et défausse.^
+comment_FR=X = D'appel.^2♥ = 0-7 H.^2♠ = Main de troisième zone et plus.^4♥ = Le plein de la main.^Vous avez quatre perdantes et devez préparer un jeu d'élimination.^Prenez l'entame ♠ de l'As, purgez les atouts et tirez trois tours de !. ^Est prend et retourne le 10 de ♦. ^Vous prenez de l'As et sortez maintenant par le ♠V... ^Ouest doit vous livrer la ♦D ou jouer coupe et défausse.^^
+comment_NL=X = Informatief doublet.^2♥ = 0-7 punten.^2♠ = Derde zone hand of sterker.^4♥ = De gehele hand.^U heeft vier verliezers en moet een eliminatiespel voorbereiden.^Neem de ♠-uitkomst met de Aas, trek de troeven en speel drie ronden ♣.^Oost neemt de slag en speelt de 10 van ♦ na.^U neemt met de Aas en speelt nu de ♠V...^West moet u de ♦V schenken of in de dubbelrenonce spelen.^^
+comment_EN=X = Takeout double.^2♥ = 0-7 points.^2♠ = Third zone hand or stronger.^4♥ = The full hand.^You have four losers and must prepare an elimination play.^Take the ♠ lead with the Ace, draw trumps and play three rounds of ♣.^East takes the trick and returns the 10 of ♦.^You take with the Ace and exit now with the ♠Q...^West must give you the ♦Q or play a ruff and discard.^^
+comm_short=--
+fnr=15
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   5 ^    500 ^      0 ^   99,3 ^    0,7 ^ 7 ^ -7 ^ 2 ^ -2
+fr2=   1 ^    480 ^      0 ^   98,3 ^    1,7 ^ 6 ^ -6 ^ 2 ^ -2
+fr3=  16 ^    450 ^      0 ^   95,4 ^    4,6 ^ 6 ^ -6 ^ 1 ^ -1
+fr4= 127 ^    420 ^      0 ^     71 ^     29 ^ 5 ^ -5 ^ 0 ^ 0
+fr5=   2 ^    400 ^      0 ^     49 ^     51 ^ 5 ^ -5 ^ -1 ^ 1
+fr6=   5 ^    200 ^      0 ^   47,8 ^   52,2 ^ -1 ^ 1 ^ -6 ^ 6
+fr7=  18 ^    170 ^      0 ^   43,9 ^   56,1 ^ -2 ^ 2 ^ -6 ^ 6
+fr8=   1 ^    150 ^      0 ^   40,6 ^   59,4 ^ -2 ^ 2 ^ -7 ^ 7
+fr9=  16 ^    140 ^      0 ^   37,7 ^   62,3 ^ -3 ^ 3 ^ -7 ^ 7
+fr10=   3 ^    100 ^      0 ^   34,5 ^   65,5 ^ -4 ^ 4 ^ -8 ^ 8
+fr11=  87 ^      0 ^     50 ^   19,1 ^   80,9 ^ -7 ^ 7 ^ -10 ^ 10
+fr12=   9 ^      0 ^    100 ^    2,7 ^   97,3 ^ -8 ^ 8 ^ -11 ^ 11
+fr13=   1 ^      0 ^    140 ^      1 ^     99 ^ -9 ^ 9 ^ -11 ^ 11
+fr14=   2 ^      0 ^    150 ^    0,5 ^   99,5 ^ -9 ^ 9 ^ -11 ^ 11
+fr15=   1 ^      0 ^    200 ^      0 ^    100 ^ -10 ^ 10 ^ -12 ^ 12
+fr99=........................
+..=........................
+[Board 33]
+deal=N:983.T.AJT65.KT32 K.K653.K942.8765 T7.AQ974.Q7.QJ94 AQJ6542.J82.83.A
+Dealer=N
+vulnab=None
+Bidding=^^p^p^1H^1S^x^1NT^p^3S
+.=.
+DateScorNS=-120
+ParScNS=-140
+NrTricks=9
+ParResult==
+played=247
+Lead=HT
+Contract=3S
+Declarer=W
+comment=
+comment_FR=
+comm_short=--
+fnr=17
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    130 ^      0 ^    100 ^      0 ^ 6 ^ -6 ^ 7 ^ -7
+fr2=   2 ^    110 ^      0 ^   99,4 ^    0,6 ^ 6 ^ -6 ^ 6 ^ -6
+fr3=   2 ^    100 ^      0 ^   98,6 ^    1,4 ^ 6 ^ -6 ^ 6 ^ -6
+fr4=  40 ^     50 ^      0 ^     90 ^     10 ^ 5 ^ -5 ^ 5 ^ -5
+fr5=   7 ^      0 ^     50 ^   80,5 ^   19,5 ^ 2 ^ -2 ^ 3 ^ -3
+fr6=   1 ^      0 ^    100 ^   78,9 ^   21,1 ^ 1 ^ -1 ^ 1 ^ -1
+fr7=   7 ^      0 ^    110 ^   77,2 ^   22,8 ^ 0 ^ 0 ^ 1 ^ -1
+fr8= 105 ^      0 ^    140 ^   54,5 ^   45,5 ^ -1 ^ 1 ^ 0 ^ 0
+fr9=   1 ^      0 ^    150 ^   32,9 ^   67,1 ^ -1 ^ 1 ^ 0 ^ 0
+fr10=  59 ^      0 ^    170 ^   20,7 ^   79,3 ^ -2 ^ 2 ^ -1 ^ 1
+fr11=   3 ^      0 ^    200 ^    8,1 ^   91,9 ^ -2 ^ 2 ^ -2 ^ 2
+fr12=   1 ^      0 ^    400 ^    7,3 ^   92,7 ^ -7 ^ 7 ^ -6 ^ 6
+fr13=  13 ^      0 ^    420 ^    4,5 ^   95,5 ^ -7 ^ 7 ^ -7 ^ 7
+fr14=   1 ^      0 ^    430 ^    1,6 ^   98,4 ^ -7 ^ 7 ^ -7 ^ 7
+fr15=   1 ^      0 ^    450 ^    1,2 ^   98,8 ^ -8 ^ 8 ^ -7 ^ 7
+fr16=   1 ^      0 ^    530 ^    0,8 ^   99,2 ^ -9 ^ 9 ^ -9 ^ 9
+fr17=   2 ^      0 ^    630 ^    0,2 ^   99,8 ^ -11 ^ 11 ^ -10 ^ 10
+fr99=........................
+..=........................
+[Board 34]
+deal=N:T92.JT92.T2.A432 KQ.KQ6.AKQJ76.Q7 AJ543.873.93.KJ9 876.A54.854.T865
+Dealer=E
+vulnab=NS
+Bidding=^^^2C^p^2D^p^2NT^p^3NT
+.=.
+DateScorNS=-230
+ParScNS=-430
+NrTricks=10
+ParResult=+1
+played=160
+Lead=S4
+Contract=3NT
+Declarer=E
+comment=
+comment_FR=
+comm_short=--
+fnr=10
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    100 ^      0 ^   99,7 ^    0,3 ^ 8 ^ -8 ^ 11 ^ -11
+fr2=  30 ^     50 ^      0 ^   89,6 ^   10,4 ^ 7 ^ -7 ^ 10 ^ -10
+fr3=   1 ^      0 ^     90 ^   79,9 ^   20,1 ^ 4 ^ -4 ^ 8 ^ -8
+fr4=   2 ^      0 ^    110 ^   78,9 ^   21,1 ^ 3 ^ -3 ^ 8 ^ -8
+fr5=  46 ^      0 ^    130 ^   63,8 ^   36,2 ^ 3 ^ -3 ^ 7 ^ -7
+fr6=   1 ^      0 ^    140 ^   49,1 ^   50,9 ^ 3 ^ -3 ^ 7 ^ -7
+fr7=  11 ^      0 ^    180 ^   45,3 ^   54,7 ^ 2 ^ -2 ^ 6 ^ -6
+fr8=  11 ^      0 ^    400 ^   38,4 ^   61,6 ^ -5 ^ 5 ^ 1 ^ -1
+fr9=  54 ^      0 ^    430 ^   17,9 ^   82,1 ^ -5 ^ 5 ^ 0 ^ 0
+fr10=   2 ^      0 ^    460 ^    0,3 ^   99,7 ^ -6 ^ 6 ^ -1 ^ 1
+fr99=........................
+..=........................
+[Board 35]
+deal=N:Q965.KJ.AK8765.J KJ4.T8432..QT654 7.Q97.QJT943.987 AT832.A65.2.AK32
+Dealer=S
+vulnab=EW
+Bidding=p^1S^2D^2S^5D^x
+.=.
+DateScorNS=-110
+ParScNS=-100
+NrTricks=10
+ParResult=-1
+played=119
+Lead=S4
+Contract=5DX
+Declarer=N
+comment=
+comment_FR=
+comm_short=--
+fnr=20
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^   1100 ^      0 ^    100 ^      0 ^ 15 ^ -15 ^ 15 ^ -15
+fr2=   6 ^    510 ^      0 ^     97 ^      3 ^ 12 ^ -12 ^ 12 ^ -12
+fr3=   2 ^    500 ^      0 ^   93,6 ^    6,4 ^ 12 ^ -12 ^ 12 ^ -12
+fr4=   2 ^    400 ^      0 ^   91,9 ^    8,1 ^ 11 ^ -11 ^ 11 ^ -11
+fr5=   4 ^    200 ^      0 ^   89,4 ^   10,6 ^ 7 ^ -7 ^ 7 ^ -7
+fr6=   1 ^    150 ^      0 ^   87,3 ^   12,7 ^ 6 ^ -6 ^ 6 ^ -6
+fr7=   7 ^    130 ^      0 ^   83,9 ^   16,1 ^ 6 ^ -6 ^ 6 ^ -6
+fr8=   2 ^    100 ^      0 ^   80,1 ^   19,9 ^ 5 ^ -5 ^ 5 ^ -5
+fr9=  36 ^      0 ^     50 ^     64 ^     36 ^ 2 ^ -2 ^ 2 ^ -2
+fr10=  29 ^      0 ^    100 ^   36,4 ^   63,6 ^ 0 ^ 0 ^ 0 ^ 0
+fr11=   1 ^      0 ^    140 ^   23,7 ^   76,3 ^ -1 ^ 1 ^ -1 ^ 1
+fr12=   1 ^      0 ^    170 ^   22,9 ^   77,1 ^ -2 ^ 2 ^ -2 ^ 2
+fr13=   6 ^      0 ^    200 ^   19,9 ^   80,1 ^ -3 ^ 3 ^ -3 ^ 3
+fr14=   1 ^      0 ^    300 ^   16,9 ^   83,1 ^ -5 ^ 5 ^ -5 ^ 5
+fr15=   1 ^      0 ^    620 ^   16,1 ^   83,9 ^ -11 ^ 11 ^ -11 ^ 11
+fr16=   7 ^      0 ^    650 ^   12,7 ^   87,3 ^ -11 ^ 11 ^ -11 ^ 11
+fr17=   1 ^      0 ^    680 ^    9,3 ^   90,7 ^ -11 ^ 11 ^ -11 ^ 11
+fr18=   1 ^      0 ^    790 ^    8,5 ^   91,5 ^ -12 ^ 12 ^ -12 ^ 12
+fr19=   6 ^      0 ^    850 ^    5,5 ^   94,5 ^ -12 ^ 12 ^ -13 ^ 13
+fr20=   4 ^      0 ^    990 ^    1,3 ^   98,7 ^ -13 ^ 13 ^ -13 ^ 13
+fr99=........................
+..=........................
+[Board 36]
+deal=N:A864.K5.T42.Q963 T95.AT7.76.KJT87 KQJ7.Q98643.A5.2 32.J2.KQJ983.A54
+Dealer=W
+vulnab=All
+Bidding=^1D^p^1NT^2H
+.=.
+DateScorNS=120
+ParScNS=140
+NrTricks=9
+ParResult=+1
+played=119
+Lead=DK
+Contract=2H
+Declarer=S
+comment=
+comment_FR=
+comm_short=--
+fnr=14
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   4 ^    620 ^      0 ^   98,7 ^    1,3 ^ 11 ^ -11 ^ 10 ^ -10
+fr2=   2 ^    300 ^      0 ^   96,2 ^    3,8 ^ 5 ^ -5 ^ 4 ^ -4
+fr3=   9 ^    200 ^      0 ^   91,5 ^    8,5 ^ 2 ^ -2 ^ 2 ^ -2
+fr4=  21 ^    170 ^      0 ^   78,8 ^   21,2 ^ 2 ^ -2 ^ 1 ^ -1
+fr5=  46 ^    140 ^      0 ^   50,4 ^   49,6 ^ 1 ^ -1 ^ 0 ^ 0
+fr6=   7 ^    110 ^      0 ^     28 ^     72 ^ 0 ^ 0 ^ -1 ^ 1
+fr7=   8 ^    100 ^      0 ^   21,6 ^   78,4 ^ -1 ^ 1 ^ -1 ^ 1
+fr8=   1 ^      0 ^     90 ^   17,8 ^   82,2 ^ -5 ^ 5 ^ -6 ^ 6
+fr9=   9 ^      0 ^    100 ^   13,6 ^   86,4 ^ -6 ^ 6 ^ -6 ^ 6
+fr10=   6 ^      0 ^    110 ^    7,2 ^   92,8 ^ -6 ^ 6 ^ -6 ^ 6
+fr11=   1 ^      0 ^    120 ^    4,2 ^   95,8 ^ -6 ^ 6 ^ -6 ^ 6
+fr12=   2 ^      0 ^    130 ^      3 ^     97 ^ -6 ^ 6 ^ -7 ^ 7
+fr13=   2 ^      0 ^    150 ^    1,3 ^   98,7 ^ -7 ^ 7 ^ -7 ^ 7
+fr14=   1 ^      0 ^    200 ^      0 ^    100 ^ -8 ^ 8 ^ -8 ^ 8
+fr99=........................
+..=........................
+[Board 37]
+deal=N:AT2.AKQ973.86.52 KQJ73.2.K972.JT8 54.J64.QJ53.K963 986.T85.AT4.AQ74
+Dealer=N
+vulnab=NS
+Bidding=^^1H^1S^2H^2S^2NT^p^3H
+.=.
+DateScorNS=-120
+ParScNS=-100
+NrTricks=8
+ParResult=-1
+played=38
+Lead=SK
+Contract=3H
+Declarer=N
+comment=
+comment_FR=
+comm_short=--
+fnr=9
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    140 ^      0 ^    100 ^      0 ^ 6 ^ -6 ^ 6 ^ -6
+fr2=   2 ^    110 ^      0 ^   95,9 ^    4,1 ^ 6 ^ -6 ^ 5 ^ -5
+fr3=   4 ^     50 ^      0 ^   87,8 ^   12,2 ^ 5 ^ -5 ^ 4 ^ -4
+fr4=   1 ^      0 ^      0 ^   81,1 ^   18,9 ^ 3 ^ -3 ^ 3 ^ -3
+fr5=   5 ^      0 ^    100 ^     73 ^     27 ^ 1 ^ -1 ^ 0 ^ 0
+fr6=   9 ^      0 ^    140 ^   54,1 ^   45,9 ^ -1 ^ 1 ^ -1 ^ 1
+fr7=  11 ^      0 ^    170 ^     27 ^     73 ^ -2 ^ 2 ^ -2 ^ 2
+fr8=   3 ^      0 ^    200 ^    8,1 ^   91,9 ^ -2 ^ 2 ^ -3 ^ 3
+fr9=   2 ^      0 ^    420 ^    1,4 ^   98,6 ^ -7 ^ 7 ^ -8 ^ 8
+fr99=........................
+..=........................
+[Board 38]
+deal=N:AJ95.T42.KQ3.A86 KT63.J98.T5.T953 74.AQ753.9864.K7 Q82.K6.AJ72.QJ42
+Dealer=E
+vulnab=EW
+Bidding=^^^p^p^1D^x^p^3H
+.=.
+DateScorNS=80
+ParScNS=140
+NrTricks=9
+ParResult==
+played=38
+Lead=CQ
+Contract=3H
+Declarer=S
+comment=
+comment_FR=
+comm_short=--
+fnr=12
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   1 ^    420 ^      0 ^    100 ^      0 ^ 8 ^ -8 ^ 7 ^ -7
+fr2=   1 ^    300 ^      0 ^   97,3 ^    2,7 ^ 6 ^ -6 ^ 4 ^ -4
+fr3=   1 ^    200 ^      0 ^   94,6 ^    5,4 ^ 3 ^ -3 ^ 2 ^ -2
+fr4=   1 ^    150 ^      0 ^   91,9 ^    8,1 ^ 2 ^ -2 ^ 0 ^ 0
+fr5=  16 ^    140 ^      0 ^   68,9 ^   31,1 ^ 2 ^ -2 ^ 0 ^ 0
+fr6=   1 ^    120 ^      0 ^   45,9 ^   54,1 ^ 1 ^ -1 ^ -1 ^ 1
+fr7=   4 ^    110 ^      0 ^   39,2 ^   60,8 ^ 1 ^ -1 ^ -1 ^ 1
+fr8=   1 ^     80 ^      0 ^   32,4 ^   67,6 ^ 0 ^ 0 ^ -2 ^ 2
+fr9=   6 ^      0 ^     50 ^     23 ^     77 ^ -4 ^ 4 ^ -5 ^ 5
+fr10=   1 ^      0 ^     70 ^   13,5 ^   86,5 ^ -4 ^ 4 ^ -5 ^ 5
+fr11=   3 ^      0 ^    100 ^    8,1 ^   91,9 ^ -5 ^ 5 ^ -6 ^ 6
+fr12=   2 ^      0 ^    150 ^    1,4 ^   98,6 ^ -6 ^ 6 ^ -7 ^ 7
+fr99=........................
+..=........................
+[Board 39]
+deal=N:JT54.643.765.A86 K.AQ8.KJT83.J742 A862.KJ75.Q.K953 Q973.T92.A942.QT
+Dealer=S
+vulnab=All
+Bidding=1C^p^p^1D^p^2D
+.=.
+DateScorNS=-20
+ParScNS=-110
+NrTricks=9
+ParResult=+1
+played=26
+Lead=C5
+Contract=2D
+Declarer=E
+comment=
+comment_FR=
+comm_short=--
+fnr=9
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    140 ^      0 ^     98 ^      2 ^ 4 ^ -4 ^ 6 ^ -6
+fr2=   7 ^    110 ^      0 ^     80 ^     20 ^ 4 ^ -4 ^ 6 ^ -6
+fr3=   3 ^    100 ^      0 ^     60 ^     40 ^ 3 ^ -3 ^ 5 ^ -5
+fr4=   1 ^      0 ^     90 ^     52 ^     48 ^ -2 ^ 2 ^ 1 ^ -1
+fr5=   2 ^      0 ^    100 ^     46 ^     54 ^ -2 ^ 2 ^ 0 ^ 0
+fr6=   3 ^      0 ^    110 ^     36 ^     64 ^ -3 ^ 3 ^ 0 ^ 0
+fr7=   6 ^      0 ^    130 ^     18 ^     82 ^ -3 ^ 3 ^ -1 ^ 1
+fr8=   1 ^      0 ^    150 ^      4 ^     96 ^ -4 ^ 4 ^ -1 ^ 1
+fr9=   1 ^      0 ^    200 ^      0 ^    100 ^ -5 ^ 5 ^ -3 ^ 3
+fr99=........................
+..=........................
+[Board 40]
+deal=N:AT3.KJ74.J7.9642 74.A982.953.AKQJ 86.T5.AKQT864.T7 KQJ952.Q63.2.853
+Dealer=W
+vulnab=None
+Bidding=^2S^p^p^3D^p^p^3S
+.=.
+DateScorNS=-160
+ParScNS=-140
+NrTricks=9
+ParResult==
+played=26
+Lead=DJ
+Contract=3S
+Declarer=W
+comment=
+comment_FR=
+comm_short=--
+fnr=12
+fr0=Freq. ^ Score NS ^ Score EW ^ % NS ^ % EW ^ NS Dimp^ EW Dimp ^ NS Pimp^ EW Pimp 
+fr1=   2 ^    130 ^      0 ^     98 ^      2 ^ 7 ^ -7 ^ 7 ^ -7
+fr2=   1 ^    110 ^      0 ^     92 ^      8 ^ 7 ^ -7 ^ 6 ^ -6
+fr3=   2 ^     50 ^      0 ^     86 ^     14 ^ 5 ^ -5 ^ 5 ^ -5
+fr4=   3 ^      0 ^     50 ^     76 ^     24 ^ 3 ^ -3 ^ 3 ^ -3
+fr5=   4 ^      0 ^    100 ^     62 ^     38 ^ 2 ^ -2 ^ 1 ^ -1
+fr6=   2 ^      0 ^    140 ^     50 ^     50 ^ 1 ^ -1 ^ 0 ^ 0
+fr7=   4 ^      0 ^    170 ^     38 ^     62 ^ 0 ^ 0 ^ -1 ^ 1
+fr8=   1 ^      0 ^    200 ^     28 ^     72 ^ -1 ^ 1 ^ -2 ^ 2
+fr9=   1 ^      0 ^    300 ^     24 ^     76 ^ -4 ^ 4 ^ -4 ^ 4
+fr10=   4 ^      0 ^    420 ^     14 ^     86 ^ -6 ^ 6 ^ -7 ^ 7
+fr11=   1 ^      0 ^    450 ^      4 ^     96 ^ -7 ^ 7 ^ -7 ^ 7
+fr12=   1 ^      0 ^    500 ^      0 ^    100 ^ -8 ^ 8 ^ -8 ^ 8
+fr99=........................
+..=........................

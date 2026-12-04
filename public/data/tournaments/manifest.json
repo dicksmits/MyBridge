@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "sets": [
+    {
+      "id": "voorbeeld-paren-clubavond",
+      "type": "club_session",
+      "title": {
+        "nl": "Voorbeeld Paren Clubavond",
+        "en": "Sample Pairs Club Evening",
+        "fr": "Exemple Paire Soirée de Club"
+      },
+      "description": {
+        "nl": "Voorbeeldzitting paren (clubavond) met frequentiestaten.",
+        "en": "Sample pairs club session with frequency tables.",
+        "fr": "Séance exemple par paires (soirée de club) avec feuilles de fréquence."
+      },
+      "file": "voorbeeld-paren-clubavond.pbn"
+    },
+    {
+      "id": "voorbeeld-viertallen-imp",
+      "type": "tournament",
+      "title": {
+        "nl": "Voorbeeld Viertallen (IMP)",
+        "en": "Sample Teams (IMP)",
+        "fr": "Exemple Par Quatre (IMP)"
+      },
+      "description": {
+        "nl": "Voorbeeldwedstrijd viertallen op IMP-telling.",
+        "en": "Sample teams match scored in IMPs.",
+        "fr": "Match exemple par quatre en décompte IMP."
+      },
+      "file": "voorbeeld-viertallen-imp.pbn"
+    },
+    {
+      "id": "150108R_1531",
+      "type": "tournament",
+      "title": {
+        "nl": "Roy René Simultané 31 - 2015.01.08 - 2252 paren (PBN)",
+        "en": "Roy René Simultané 31 - 2015.01.08 - 2252 pairs (PBN)",
+        "fr": "Roy René Simultané 31 - 08.01.2015 - 2252 paires (PBN)"
+      },
+      "description": {
+        "nl": "Historisch toernooi, MP met frequentiestaten.",
+        "en": "Historical tournament, MP with frequency tables.",
+        "fr": "Tournoi historique, MP avec feuilles de fréquence."
+      },
+      "file": "150108R_1531.pbn"
+    },
+    {
+      "id": "150109R_1532",
+      "type": "tournament",
+      "title": {
+        "nl": "Roy René Simultané 32 - 2015.01.08 - 1461 paren (PBN)",
+        "en": "Roy René Simultané 32 - 2015.01.08 - 1461 pairs (PBN)",
+        "fr": "Roy René Simultané 32 - 08.01.2015 - 1461 paires (PBN)"
+      },
+      "description": {
+        "nl": "Historisch toernooi, MP met frequentiestaten.",
+        "en": "Historical tournament, MP with frequency tables.",
+        "fr": "Tournoi historique, MP avec feuilles de fréquence."
+      },
+      "file": "150109R_1532.pbn"
+    },
+    {
+      "id": "150108R_1531-RRS",
+      "type": "tournament",
+      "title": {
+        "nl": "Roy René Simultané 31 - 2015.01.08 - 2252 paren (RRS)",
+        "en": "Roy René Simultané 31 - 2015.01.08 - 2252 pairs (RRS)",
+        "fr": "Roy René Simultané 31 - 08.01.2015 - 2252 paires (RRS)"
+      },
+      "description": {
+        "nl": "Historisch toernooi, MP met frequentiestaten en commentaar.",
+        "en": "Historical tournament, MP with frequency tables and commentary.",
+        "fr": "Tournoi historique, MP avec feuilles de fréquence et commentaires."
+      },
+      "file": "150108R_1531.rrs"
+    },
+    {
+      "id": "150109R_1532-RRS",
+      "type": "tournament",
+      "title": {
+        "nl": "Roy René Simultané 32 - 2015.01.08 - 1461 paren (RRS)",
+        "en": "Roy René Simultané 32 - 2015.01.08 - 1461 pairs (RRS)",
+        "fr": "Roy René Simultané 32 - 08.01.2015 - 1461 paires (RRS)"
+      },
+      "description": {
+        "nl": "Historisch toernooi, MP met frequentiestaten en commentaar.",
+        "en": "Historical tournament, MP with frequency tables and commentary.",
+        "fr": "Tournoi historique, MP avec feuilles de fréquence et commentaires."
+      },
+      "file": "150109R_1532.rrs"
+    }
+  ]
+}
