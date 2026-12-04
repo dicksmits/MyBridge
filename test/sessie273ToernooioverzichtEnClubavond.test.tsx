@@ -290,8 +290,8 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
     });
   });
 
-  describe('3. Voorbeeldtoernooien subtieler maken', () => {
-    it('maakt Toernooibestand laden de prominente hoofdactie en plaatst de voorbeelden subtiel onderaan zonder grote zwarte/witte dubbele knoppen', () => {
+  describe('3. Voorbeeldtoernooien zonder dubbele voettekst', () => {
+    it('maakt Toernooibestand laden de prominente hoofdactie met SampleTournamentsList zonder grote zwarte split-knoppen of oude examples-voettekst', () => {
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <TournamentView />
@@ -300,15 +300,14 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
 
       expect(html).toContain('data-testid="btn-laad-toernooibestand"');
       expect(html).toContain('Toernooibestand laden (.pbn / .lin / .rrs / .dlm)');
-      expect(html).toContain('data-testid="toernooi-voorbeelden-voettekst"');
-      expect(html).toContain('data-testid="btn-laad-voorbeeldtoernooi"');
-      expect(html).toContain('data-testid="btn-laad-voorbeeld-viertallen"');
+      expect(html).toContain('data-testid="sample-tournaments-list"');
+      expect(html).not.toContain('data-testid="toernooi-voorbeelden-voettekst"');
+      expect(html).not.toContain('data-testid="btn-laad-voorbeeldtoernooi"');
+      expect(html).not.toContain('data-testid="btn-laad-voorbeeld-viertallen"');
 
-      // Geen grote zwarte split-knop (bg-slate-900) meer voor voorbeeldtoernooi
-      const voettekstDeel = html.split('data-testid="toernooi-voorbeelden-voettekst"')[1] ?? '';
-      expect(voettekstDeel).toContain('data-testid="btn-laad-voorbeeldtoernooi"');
-      expect(voettekstDeel).toContain('data-testid="btn-laad-voorbeeld-viertallen"');
-      expect(voettekstDeel).not.toContain('bg-slate-900');
+      // Geen grote zwarte split-knop (bg-slate-900) in de lege staat
+      const legeStaatDeel = html.split('data-testid="toernooi-lege-staat"')[1] ?? '';
+      expect(legeStaatDeel).not.toMatch(/(?:^|[\s"])bg-slate-900/);
     });
   });
 

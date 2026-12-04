@@ -1480,6 +1480,14 @@ export const nlVertalingen = {
     voorbeeldLadenFout: 'Voorbeeldtoernooi kon niet worden geladen.',
     downloadVoorbeeldParen: 'Download voorbeeld-paren-clubavond.pbn',
     downloadVoorbeeldViertallen: 'Download voorbeeld-viertallen-imp.pbn',
+    voorbeeldenSectieTitel: 'Voorbeeldtoernooien & Clubzittingen',
+    voorbeeldenSectieSubtitel:
+      'Kies een gebundelde clubzitting of historisch toernooi om direct met één klik te openen en te starten.',
+    typeClubzitting: 'Clubzitting',
+    typeToernooi: 'Toernooi',
+    openenEnStarten: 'Openen & starten',
+    voorbeeldSetLaden: 'Laden...',
+    manifestLeegHint: 'Geen gebundelde voorbeeldsets beschikbaar.',
   },
   biedInspector: {
     titel: 'Biedinspector',

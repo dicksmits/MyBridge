@@ -36,6 +36,8 @@ import {
   haalVergelijkingStatusLabel,
   haalVergelijkingStatusStijl,
 } from './ClubavondVergelijkingKaart';
+import { SampleTournamentsList } from './SampleTournamentsList';
+import type { SampleTournamentManifestEntry } from '../../engine/competition/sampleTournamentsLoader';
 
 const CLUBAVOND_TEKSTEN = {
   nl: {
@@ -169,7 +171,7 @@ export interface ClubavondReplayPanelProps {
   selectedPaarId?: string | null;
   onSelectPaarId: (paarId: string) => void;
   onTriggerBestandLaden: () => void;
-  onLaadVoorbeeldClubavond: () => void;
+  onLaadVoorbeeldClubavond?: () => void;
   onSluitToernooi: () => void;
   onSpeelBord: (board: HistoricalBoard, context: ClubavondSpeelContext) => void;
   onReplayBoardInAnalysetafel?: (board: HistoricalBoard, boardIndex?: number) => void;
@@ -179,6 +181,10 @@ export interface ClubavondReplayPanelProps {
   ) => void;
   initialPaarKiezerOpen?: boolean;
   initialOpenFreqBoard?: number | null;
+  sampleSets?: readonly SampleTournamentManifestEntry[];
+  isLoadingSampleSets?: boolean;
+  loadingSampleId?: string | null;
+  onSelectSampleSet?: (entry: SampleTournamentManifestEntry) => void;
 }
 
 export function ClubavondReplayPanel({
@@ -197,6 +203,10 @@ export function ClubavondReplayPanel({
   onReplayClubavondBordInAnalysetafel,
   initialPaarKiezerOpen,
   initialOpenFreqBoard = null,
+  sampleSets,
+  isLoadingSampleSets = false,
+  loadingSampleId = null,
+  onSelectSampleSet,
 }: ClubavondReplayPanelProps): ReactElement {
   const { taal } = useTranslation();
   const txt = CLUBAVOND_TEKSTEN[taal] ?? CLUBAVOND_TEKSTEN.nl;
@@ -282,18 +292,29 @@ export function ClubavondReplayPanel({
           </button>
         </div>
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>{txt.ofProbeer}</span>
-          <button
-            type="button"
-            data-testid="btn-laad-voorbeeld-clubavond"
-            onClick={onLaadVoorbeeldClubavond}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2 cursor-pointer transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>{txt.voorbeeldClubavond}</span>
-          </button>
-        </div>
+        {sampleSets !== undefined && onSelectSampleSet && (
+          <SampleTournamentsList
+            entries={sampleSets}
+            isLoadingManifest={isLoadingSampleSets}
+            loadingEntryId={loadingSampleId}
+            onSelectEntry={onSelectSampleSet}
+          />
+        )}
+
+        {sampleSets === undefined && onLaadVoorbeeldClubavond && (
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>{txt.ofProbeer}</span>
+            <button
+              type="button"
+              data-testid="btn-laad-voorbeeld-clubavond"
+              onClick={onLaadVoorbeeldClubavond}
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2 cursor-pointer transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span>{txt.voorbeeldClubavond}</span>
+            </button>
+          </div>
+        )}
       </div>
     );
   }

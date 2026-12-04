@@ -130,12 +130,11 @@ describe('Opdracht 176 — Examples Registry (HTTPS / Bundled)', () => {
     expect(conventionHtml).toContain('data-testid="btn-download-voorbeeld-bridge-tv"');
     expect(conventionHtml).toContain('Download JSON');
 
-    // 2. TournamentView
+    // 2. TournamentView (gebruikt sinds Sessie 301 de manifest-keuzelijst i.p.v. de dubbele voettekstknoppen)
     const tournamentHtml = renderToStaticMarkup(createElement(TournamentView));
-    expect(tournamentHtml).toContain('data-testid="btn-laad-voorbeeldtoernooi"');
-    expect(tournamentHtml).toContain('data-testid="btn-download-voorbeeld-paren"');
-    expect(tournamentHtml).toContain('data-testid="btn-laad-voorbeeld-viertallen"');
-    expect(tournamentHtml).toContain('data-testid="btn-download-voorbeeld-viertallen"');
+    expect(tournamentHtml).toContain('data-testid="sample-tournaments-list"');
+    expect(tournamentHtml).not.toContain('data-testid="btn-laad-voorbeeldtoernooi"');
+    expect(tournamentHtml).not.toContain('data-testid="btn-laad-voorbeeld-viertallen"');
 
     // 3. HandComposer
     const composerHtml = renderToStaticMarkup(createElement(HandComposer));

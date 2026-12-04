@@ -311,12 +311,11 @@ describe('Opdracht 171 — Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zui
   });
 
   describe('3. Toernooischerm schoon starten, voorbeeldtoernooien in examples/tournaments/ & compact handenoverzicht', () => {
-    it('opent het toernooischerm leeg zonder vooringevuld toernooi en biedt knop Voorbeeldtoernooi laden + bestand uploaden', () => {
+    it('opent het toernooischerm leeg zonder vooringevuld toernooi en biedt de manifest-keuzelijst + bestand uploaden', () => {
       const html = renderToStaticMarkup(<TournamentView />);
 
       expect(html).toContain('data-testid="toernooi-lege-staat"');
-      expect(html).toContain('data-testid="btn-laad-voorbeeldtoernooi"');
-      expect(html).toContain('Voorbeeldtoernooi laden');
+      expect(html).toContain('data-testid="sample-tournaments-list"');
       expect(html).toContain('data-testid="btn-laad-toernooibestand"');
       expect(html).not.toContain('Roy René Simultané 08');
       expect(html).not.toContain('data-testid="toernooi-trainingsmodus"');

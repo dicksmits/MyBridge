@@ -165,5 +165,11 @@ Status: actief
 Bron: sessie 275
 Besluit: Tweekoloms PBN `[ScoreTable]`-notaties met `Score_NS = 0` en positieve `Score_EW` (en vice versa) worden direct genormaliseerd naar getekende NZ/OW-scores (`scoreNs = -scoreEw`).
 Reden: NBB/BridgeMate-exports noteren downscores als `0` bij NZ en `+50` bij OW; zonder normalisatie werden downscores als `0` verwerkt.
+
+### IMP-S301-1
+Status: actief
+Bron: sessie 301
+Besluit: `bouwFrequentiestaatUitZaalResultaten` gebruikt `rawColumns.Multiplicity` en `createHistoricalTournamentFromPbn` valt terug op `d.comment`.
+Reden: behoudt exacte groepsfrequenties en PBN-commentaar in de Roy René-sets.
 <!-- END GENERATED DECISIONS -->
 

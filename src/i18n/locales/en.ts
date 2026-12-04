@@ -1486,6 +1486,14 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     voorbeeldLadenFout: 'Could not load sample tournament.',
     downloadVoorbeeldParen: 'Download sample-pairs-club.pbn',
     downloadVoorbeeldViertallen: 'Download sample-teams-imp.pbn',
+    voorbeeldenSectieTitel: 'Sample Tournaments & Club Sessions',
+    voorbeeldenSectieSubtitel:
+      'Choose a bundled club session or historical tournament to open and start in one click.',
+    typeClubzitting: 'Club Session',
+    typeToernooi: 'Tournament',
+    openenEnStarten: 'Open & start',
+    voorbeeldSetLaden: 'Loading...',
+    manifestLeegHint: 'No bundled sample sets available.',
   },
   biedInspector: {
     titel: 'Bidding Inspector',

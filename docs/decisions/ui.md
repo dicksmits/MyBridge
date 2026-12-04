@@ -1545,6 +1545,12 @@ Status: actief
 Bron: sessie 300
 Besluit: De **Alpha & Privacy**-informatie is op twee vaste plekken opgenomen: als eigen tweeluik-sectie op *Over MyBridge & Credits* en als compacte toelichting direct boven de actieknoppen van *Alpha feedback*.
 Reden: maximale transparantie vóór verzending zonder extra pop-ups, trackers of wijziging van het formuliergedrag.
+
+### UI-S301-1
+Status: actief
+Bron: sessie 301
+Besluit: `SampleTournamentsList` vervangt de 2 oude `examplesRegistry`-voettekstknoppen/downloads op `TournamentView` (met vaste `min-h-[104px]` en `tabular-nums`); vier verouderde voettekst-asserties in oudere tests zijn conform B6 aangepast naar `sample-tournaments-list`.
+Reden: voorkomt duplicatie van dezelfde voorbeelden en behoudt Zero Layout Shift.
 <!-- END GENERATED DECISIONS -->
 
 

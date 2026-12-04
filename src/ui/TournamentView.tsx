@@ -17,14 +17,19 @@ import {
   AlertCircle,
   FileUp,
   CheckCircle2,
-  Sparkles,
   CalendarClock,
 } from 'lucide-react';
 import { TournamentTraining } from './components/TournamentTraining';
 import { ClubCompetitieView } from './components/ClubCompetitieView';
 import { ClubavondReplayPanel } from './components/ClubavondReplayPanel';
+import { SampleTournamentsList } from './components/SampleTournamentsList';
 import type { ClubCompetitieState } from '../engine/tournament/clubChampionship';
 import type { ClubavondSpeelContext } from '../engine/tournament/clubavondReplay';
+import {
+  loadSampleTournamentsManifest,
+  loadSampleTournamentSet,
+  type SampleTournamentManifestEntry,
+} from '../engine/competition/sampleTournamentsLoader';
 import type { ToernooiSubTab } from '../utils/navigationHistory';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
 import type { ToernooiTelMethode } from '../engine/butlerScoring';
@@ -38,10 +43,6 @@ import {
   decodeRrsBytes,
 } from '../engine/rrsParser';
 import { decodeDlmBytes } from '../engine/dlm';
-import {
-  haalVoorbeeldToernooi,
-  downloadVoorbeeldBestand,
-} from '../data/examplesRegistry';
 import {
   converteerStandaardBewegingNaarLoopschema,
   genereerPaarLoopbriefje,
@@ -69,9 +70,6 @@ const TOERNOOI_VIEW_TEKSTEN = {
     geenActiefSubtitel:
       'Laad een toernooi- of zittingsbestand (.pbn, .lin, .rrs of .dlm) om de spellen mee te spelen en je score te vergelijken met het veld.',
     laadBestandBtn: 'Toernooibestand laden (.pbn / .lin / .rrs / .dlm)',
-    ofProbeerVoorbeeld: 'Of probeer een voorbeeld:',
-    laadVoorbeeldParen: 'Voorbeeldtoernooi laden (Paren)',
-    laadVoorbeeldViertallen: 'Voorbeeld Viertallen (IMP)',
     toernooiGeladen: 'Toernooi succesvol geladen:',
     spellen: 'spellen',
     telling: 'Telling:',
@@ -91,9 +89,6 @@ const TOERNOOI_VIEW_TEKSTEN = {
     geenActiefSubtitel:
       'Load a tournament or session file (.pbn, .lin, .rrs or .dlm) to play along and compare your score against the field.',
     laadBestandBtn: 'Load tournament file (.pbn / .lin / .rrs / .dlm)',
-    ofProbeerVoorbeeld: 'Or try a sample:',
-    laadVoorbeeldParen: 'Load Sample Tournament (Pairs)',
-    laadVoorbeeldViertallen: 'Sample Teams (IMP)',
     toernooiGeladen: 'Tournament loaded:',
     spellen: 'boards',
     telling: 'Scoring:',
@@ -113,9 +108,6 @@ const TOERNOOI_VIEW_TEKSTEN = {
     geenActiefSubtitel:
       'Chargez un fichier de tournoi ou de séance (.pbn, .lin, .rrs ou .dlm) pour rejouer les donnes et comparer votre score au champ.',
     laadBestandBtn: 'Charger un fichier de tournoi (.pbn / .lin / .rrs / .dlm)',
-    ofProbeerVoorbeeld: 'Ou essayez un exemple :',
-    laadVoorbeeldParen: "Charger un tournoi d'exemple (Paires)",
-    laadVoorbeeldViertallen: 'Exemple Quatre (IMP)',
     toernooiGeladen: 'Tournoi chargé avec succès :',
     spellen: 'donnes',
     telling: 'Calcul :',
@@ -188,6 +180,7 @@ export interface TournamentViewProps {
   activeBoardIndex?: number;
   onActiveBoardChange?: (index: number) => void;
   laatstGespeeldClubBordNummer?: number;
+  sampleManifestSets?: readonly SampleTournamentManifestEntry[];
 }
 
 export function TournamentView({
@@ -222,6 +215,7 @@ export function TournamentView({
   activeBoardIndex,
   onActiveBoardChange,
   laatstGespeeldClubBordNummer,
+  sampleManifestSets,
 }: TournamentViewProps = {}): ReactElement {
   const { taal, t } = useTranslation();
   const txt = TOERNOOI_VIEW_TEKSTEN[taal] ?? TOERNOOI_VIEW_TEKSTEN.nl;
@@ -400,47 +394,75 @@ export function TournamentView({
     onCloseClubzittingTournament?.();
   };
 
-  const handleLaadVoorbeeldToernooi = (type: 'paren' | 'viertallen' = 'paren') => {
-    setImportFout(null);
-    try {
-      const voorbeeld = haalVoorbeeldToernooi(type);
-      if (!voorbeeld) {
-        throw new Error(t('toernooiSimulator.voorbeeldNietGevonden', { type }));
-      }
-      const res = analyseerEnParseImportBestand(voorbeeld.pbnRaw, { bestandsnaam: voorbeeld.bestandsnaam });
-      setClosedPropTournamentId(null);
-      setSessionPaarNummer(kiesWillekeurigPaarNummer());
-      setLoadedTournament(res.tournament);
-      setScoringFormat(bepaalStandaardTelmethode(res.tournament));
-      onLoadTournament?.(res.tournament);
-    } catch (err) {
-      setImportFout(
-        err instanceof Error ? err.message : t('toernooiSimulator.voorbeeldLadenFout')
-      );
-    }
-  };
+  const [fetchedSampleSets, setFetchedSampleSets] = useState<SampleTournamentManifestEntry[]>([]);
+  const [isLoadingSampleManifest, setIsLoadingSampleManifest] = useState<boolean>(
+    () => sampleManifestSets === undefined
+  );
+  const [loadingSampleId, setLoadingSampleId] = useState<string | null>(null);
 
-  const handleLaadVoorbeeldClubzitting = () => {
+  useEffect(() => {
+    if (sampleManifestSets !== undefined) {
+      setIsLoadingSampleManifest(false);
+      return;
+    }
+    let cancelled = false;
+    setIsLoadingSampleManifest(true);
+    loadSampleTournamentsManifest().then((res) => {
+      if (cancelled) return;
+      setFetchedSampleSets(res.manifest.sets);
+      setIsLoadingSampleManifest(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sampleManifestSets]);
+
+  const effectiveSampleSets = sampleManifestSets ?? fetchedSampleSets;
+
+  const handleStartSampleSet = async (entry: SampleTournamentManifestEntry) => {
+    if (loadingSampleId) return;
+    setLoadingSampleId(entry.id);
+    setImportFout(null);
     setClubzittingImportFout(null);
     try {
-      const voorbeeld = haalVoorbeeldToernooi('paren');
-      if (!voorbeeld) {
-        throw new Error(t('toernooiSimulator.voorbeeldNietGevonden', { type: 'paren' }));
+      const res = await loadSampleTournamentSet(entry, { language: taal });
+      if (entry.type === 'club_session') {
+        setClosedPropClubzittingId(null);
+        setLoadedClubzittingTournament(res.tournament);
+        setInternalClubavondLijn(null);
+        setInternalClubavondPaarId(null);
+        onSelectedClubavondLijnChange?.(null);
+        onSelectedClubavondPaarIdChange?.(null);
+        onLoadClubzittingTournament?.(res.tournament);
+        setActiveSubTab('clubavond');
+      } else {
+        setClosedPropTournamentId(null);
+        if (res.formaat === 'rrs') {
+          setRrsBevestiging({
+            titel: res.tournament.title,
+            numBoards: res.tournament.boards.length,
+            tellingLabel:
+              res.tournament.scoringType === 'imp' ? txt.viertallenImp : txt.parenPct,
+          });
+        } else {
+          setRrsBevestiging(null);
+        }
+        setSessionPaarNummer(kiesWillekeurigPaarNummer());
+        setLoadedTournament(res.tournament);
+        setScoringFormat(bepaalStandaardTelmethode(res.tournament));
+        onLoadTournament?.(res.tournament);
+        setActiveSubTab('training');
       }
-      const res = analyseerEnParseImportBestand(voorbeeld.pbnRaw, {
-        bestandsnaam: voorbeeld.bestandsnaam,
-      });
-      setClosedPropClubzittingId(null);
-      setLoadedClubzittingTournament(res.tournament);
-      setInternalClubavondLijn(null);
-      setInternalClubavondPaarId(null);
-      onSelectedClubavondLijnChange?.(null);
-      onSelectedClubavondPaarIdChange?.(null);
-      onLoadClubzittingTournament?.(res.tournament);
     } catch (err) {
-      setClubzittingImportFout(
-        err instanceof Error ? err.message : t('toernooiSimulator.voorbeeldLadenFout')
-      );
+      const msg =
+        err instanceof Error ? err.message : t('toernooiSimulator.voorbeeldLadenFout');
+      if (entry.type === 'club_session') {
+        setClubzittingImportFout(msg);
+      } else {
+        setImportFout(msg);
+      }
+    } finally {
+      setLoadingSampleId(null);
     }
   };
 
@@ -866,63 +888,13 @@ export function TournamentView({
                 </button>
               </div>
 
-              {/* Subtiele secundaire voorbeeldlinkjes onderaan de laadkaart met hoog contrast */}
-              <div
-                data-testid="toernooi-voorbeelden-voettekst"
-                className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-700 dark:text-slate-300"
-              >
-                <span>{txt.ofProbeerVoorbeeld}</span>
-
-                <span className="inline-flex items-center gap-1">
-                  <button
-                    type="button"
-                    data-testid="btn-laad-voorbeeldtoernooi"
-                    onClick={() => handleLaadVoorbeeldToernooi('paren')}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                    <span>{txt.laadVoorbeeldParen}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="btn-download-voorbeeld-paren"
-                    onClick={() => {
-                      const ex = haalVoorbeeldToernooi('paren');
-                      if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
-                    }}
-                    title={t('toernooiSimulator.downloadVoorbeeldParen')}
-                    className="p-1 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
-                </span>
-
-                <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">·</span>
-
-                <span className="inline-flex items-center gap-1">
-                  <button
-                    type="button"
-                    data-testid="btn-laad-voorbeeld-viertallen"
-                    onClick={() => handleLaadVoorbeeldToernooi('viertallen')}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors cursor-pointer"
-                  >
-                    <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                    <span>{txt.laadVoorbeeldViertallen}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="btn-download-voorbeeld-viertallen"
-                    onClick={() => {
-                      const ex = haalVoorbeeldToernooi('viertallen');
-                      if (ex) downloadVoorbeeldBestand(ex.pbnRaw, ex.bestandsnaam, 'text/plain;charset=utf-8');
-                    }}
-                    title={t('toernooiSimulator.downloadVoorbeeldViertallen')}
-                    className="p-1 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
-                </span>
-              </div>
+              {/* Gebundelde Voorbeeldtoernooien & Clubzittingen uit public/data/tournaments/ */}
+              <SampleTournamentsList
+                entries={effectiveSampleSets}
+                isLoadingManifest={isLoadingSampleManifest}
+                loadingEntryId={loadingSampleId}
+                onSelectEntry={handleStartSampleSet}
+              />
             </div>
           )}
         </div>
@@ -937,7 +909,6 @@ export function TournamentView({
           selectedPaarId={actiefClubavondPaarId}
           onSelectPaarId={handleSelectClubavondPaarId}
           onTriggerBestandLaden={() => clubzittingBestandInputRef.current?.click()}
-          onLaadVoorbeeldClubavond={handleLaadVoorbeeldClubzitting}
           onSluitToernooi={handleSluitClubzitting}
           onSpeelBord={(board, ctx) => {
             if (onSpeelClubavondBordAanTafel) {
@@ -948,6 +919,10 @@ export function TournamentView({
           }}
           onReplayBoardInAnalysetafel={onReplayBoardInAnalysetafel}
           onReplayClubavondBordInAnalysetafel={onReplayClubavondBordInAnalysetafel}
+          sampleSets={effectiveSampleSets}
+          isLoadingSampleSets={isLoadingSampleManifest}
+          loadingSampleId={loadingSampleId}
+          onSelectSampleSet={handleStartSampleSet}
         />
       ) : activeSubTab === 'clubcompetitie' ? (
         <ClubCompetitieView

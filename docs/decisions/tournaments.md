@@ -157,5 +157,11 @@ Status: actief
 Bron: sessie 276
 Besluit: De wedstrijdstaat van Historische Toernooien en Clubzitting Naspelen wordt gemodelleerd als twee volledig onafhankelijke velden in een pure `ToernooiModusSessies`-structuur.
 Reden: een gebruiker kan tegelijk een historisch toernooi en een clubzitting open hebben en ertussen schakelen zonder elkaars stand, bestand of spelregels te overschrijven.
+
+### TRN-S301-1
+Status: actief
+Bron: sessie 301
+Besluit: De loader gebruikt vaste relatieve URL's (`./data/tournaments/manifest.json` en `./data/tournaments/<file>`) zonder `electron/main.cjs` of `vite.config.ts` te wijzigen.
+Reden: werkt zowel op GitHub Pages-subpaden als in Desktop/Electron (`loadFile`).
 <!-- END GENERATED DECISIONS -->
 

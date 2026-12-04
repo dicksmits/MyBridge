@@ -1490,6 +1490,14 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     voorbeeldLadenFout: 'Impossible de charger le tournoi d’exemple.',
     downloadVoorbeeldParen: 'Télécharger exemple-paires-club.pbn',
     downloadVoorbeeldViertallen: 'Télécharger exemple-quatre-imp.pbn',
+    voorbeeldenSectieTitel: 'Tournois d’exemple & Séances de Club',
+    voorbeeldenSectieSubtitel:
+      'Choisissez une séance de club ou un tournoi historique inclus pour l’ouvrir et démarrer en un clic.',
+    typeClubzitting: 'Séance Club',
+    typeToernooi: 'Tournoi',
+    openenEnStarten: 'Ouvrir & démarrer',
+    voorbeeldSetLaden: 'Chargement...',
+    manifestLeegHint: 'Aucun jeu d’exemple inclus disponible.',
   },
   biedInspector: {
     titel: 'Inspecteur d’enchères',

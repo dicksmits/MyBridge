@@ -297,8 +297,8 @@ describe('Sessie 276 — Opschonen Historische Toernooien: Onafhankelijke Wedstr
           <TournamentView initialSubTab="training" tournament={undefined} clubzittingTournament={null} />
         </I18nProvider>
       );
-      const voettekst = emptyHtml.split('data-testid="toernooi-voorbeelden-voettekst"')[1] ?? '';
-      expect(voettekst).toContain('text-slate-700');
+      const legeStaat = emptyHtml.split('data-testid="toernooi-lege-staat"')[1] ?? '';
+      expect(legeStaat).toContain('text-slate-700');
     });
   });
 

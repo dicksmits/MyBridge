@@ -27,7 +27,6 @@ import {
   berekenScoreUitContractEnSlagen,
   importeerAlleVanPbn,
 } from '../pbn';
-import { berekenMatchpoints } from '../tournament';
 import { bepaalOptimaalContractVanDeal } from '../ddsOptimalContract';
 import { parsePbnBiedreeksNaarBids } from '../composer/pbnWorkshop';
 
@@ -590,6 +589,13 @@ export function historicalBoardToCompletedGame(
   };
 }
 
+function parseMultiplicity(rij: PbnScoreTableRow): number {
+  const raw = rij.rawColumns?.Multiplicity;
+  if (!raw) return 1;
+  const parsed = parseInt(raw.trim(), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
 /**
  * Bouwt een RrsFrequencyRow-lijst op basis van zaalresultaten (bijv. uit PBN [ScoreTable] of BBO .lin).
  * Gebruikt de opgegeven Percentage_NS indien aanwezig, of berekent exacte matchpoint-percentages conform WBF Law 78A.
@@ -602,50 +608,53 @@ export function bouwFrequentiestaatUitZaalResultaten(
   );
   if (geldigeRijen.length === 0) return [];
 
-  const n = geldigeRijen.length;
+  const mults = geldigeRijen.map(parseMultiplicity);
+  const totaalAantal = mults.reduce((acc, m) => acc + m, 0);
   // Law 78A (Matchpoint Scoring): maxMatchpoints = 2 * (n - 1)
-  const alleScores = geldigeRijen.map((r) => r.scoreNs);
-  const mpUitslagen = berekenMatchpoints(alleScores);
-  const maxMp = 2 * (n - 1);
+  const maxMp = 2 * (totaalAantal - 1);
 
   interface Groep {
     scoreNs: number;
     freq: number;
-    explicietePctNs: number[];
-    berekendPctNs: number;
+    explicietePctSum: number;
+    explicietePctWeight: number;
   }
 
   const groepen = new Map<number, Groep>();
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < geldigeRijen.length; i++) {
     const rij = geldigeRijen[i];
-    const berekendPct =
-      maxMp > 0 ? Math.round((mpUitslagen[i].matchpoints / maxMp) * 1000) / 10 : 50.0;
+    const mult = mults[i];
 
     const bestaand = groepen.get(rij.scoreNs);
     if (bestaand) {
-      bestaand.freq += 1;
+      bestaand.freq += mult;
       if (rij.percentageNs !== undefined) {
-        bestaand.explicietePctNs.push(rij.percentageNs);
+        bestaand.explicietePctSum += rij.percentageNs * mult;
+        bestaand.explicietePctWeight += mult;
       }
     } else {
       groepen.set(rij.scoreNs, {
         scoreNs: rij.scoreNs,
-        freq: 1,
-        explicietePctNs: rij.percentageNs !== undefined ? [rij.percentageNs] : [],
-        berekendPctNs: berekendPct,
+        freq: mult,
+        explicietePctSum: rij.percentageNs !== undefined ? rij.percentageNs * mult : 0,
+        explicietePctWeight: rij.percentageNs !== undefined ? mult : 0,
       });
     }
   }
 
   const gesorteerd = Array.from(groepen.values()).sort((a, b) => b.scoreNs - a.scoreNs);
+  let cumulatieveLagereFreq = totaalAantal;
 
   return gesorteerd.map((g) => {
+    cumulatieveLagereFreq -= g.freq;
+    const mpPerPaar = 2 * cumulatieveLagereFreq + (g.freq - 1);
+    const berekendPctNs =
+      maxMp > 0 ? Math.round((mpPerPaar / maxMp) * 1000) / 10 : 50.0;
+
     const pctNs =
-      g.explicietePctNs.length > 0
-        ? Math.round(
-            (g.explicietePctNs.reduce((acc, v) => acc + v, 0) / g.explicietePctNs.length) * 10
-          ) / 10
-        : g.berekendPctNs;
+      g.explicietePctWeight > 0
+        ? Math.round((g.explicietePctSum / g.explicietePctWeight) * 10) / 10
+        : berekendPctNs;
     const pctEw = Math.round((100 - pctNs) * 10) / 10;
 
     return {
@@ -800,7 +809,9 @@ export function createHistoricalTournamentFromPbn(
     const effectieveScoreNs = scoreNs ?? frequencies[0]?.scoreNs ?? hoofdRij?.scoreNs;
     const tricksMade = parsedTricks ?? hoofdRij?.result;
 
-    if (tableResults && tableResults.length > 0) {
+    if (frequencies.length > 0) {
+      totalResultRows += frequencies.reduce((acc, f) => acc + f.freq, 0);
+    } else if (tableResults && tableResults.length > 0) {
       totalResultRows += tableResults.length;
     } else if (
       (rawContractTag && rawContractTag !== '-') ||
@@ -811,7 +822,9 @@ export function createHistoricalTournamentFromPbn(
     }
 
     const commentTag =
-      getTag('COMMENT') ?? d.tags.find((t) => t.name.toLowerCase().includes('comment'))?.value;
+      getTag('COMMENT') ??
+      d.tags.find((t) => t.name.toLowerCase().includes('comment'))?.value ??
+      d.comment;
 
     const sectionTag = getTag('SECTION') ?? getTag('LIJN') ?? getTag('LINE');
     const cleanSection =
