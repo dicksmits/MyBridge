@@ -357,5 +357,11 @@ Status: actief
 Bron: sessie 300
 Besluit: `ALPHA_FEEDBACK_EMAIL` (`mybridge@toughnet.net`) en publieke bron-/steun-URL's in `src/config/support.ts` blijven centrale publieke configuratie zonder omgevingsvariabelen of backend-webhook.
 Reden: de app werkt volledig lokaal/client-side zonder servergeheimen of automatische achtergrondverzending.
+
+### PRC-S303-1
+Status: actief
+Bron: sessie 303
+Besluit: Sessierecords vermelden vanaf Sessie 303 het opgegeven release-label (zoals `(na alpha v0.302.0)`) expliciet in de H1-titel en frontmatter-`titel` van `docs/sessions/S###.md`.
+Reden: maakt wijzigingen na een alpha-release direct traceerbaar in sessiedocumenten en `docs/log/SESSIONS.md`.
 <!-- END GENERATED DECISIONS -->
 

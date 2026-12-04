@@ -171,7 +171,7 @@ export function berekenIdealeKaartBreedte(
     return clampGetal(Math.round(Math.min(breedte * 0.068, hoogte * 0.088)), 64, 74);
   }
   if (breedte >= 640) {
-    return clampGetal(Math.round(breedte * 0.095), 66, 78);
+    return clampGetal(Math.round(Math.min(breedte * 0.095, hoogte * 0.092)), 48, 78);
   }
   return clampGetal(Math.round(breedte * 0.155), 56, 66);
 }
@@ -742,16 +742,50 @@ export function useResponsiveSpeeltafelLayout(
     if (typeof window === 'undefined') {
       return;
     }
-    const handleResize = () => {
-      setDims({ width: window.innerWidth, height: window.innerHeight });
+    const leesHuidigeViewport = (): ViewportDimensions => {
+      const vv = window.visualViewport;
+      const isPinchZoom = vv !== undefined && vv !== null && Math.abs(vv.scale - 1) > 0.05;
+      const width = isPinchZoom
+        ? window.innerWidth
+        : Math.round(vv?.width ?? window.innerWidth);
+      const height = isPinchZoom
+        ? window.innerHeight
+        : Math.round(vv?.height ?? window.innerHeight);
+      return {
+        width: Math.max(320, width || window.innerWidth),
+        height: Math.max(320, height || window.innerHeight),
+      };
     };
+
+    const handleResize = () => {
+      setDims(leesHuidigeViewport());
+    };
+
+    let rafId: number | null = null;
+    const timers: number[] = [];
+    const handleOrientationChange = () => {
+      handleResize();
+      if (typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(handleResize);
+      }
+      timers.push(window.setTimeout(handleResize, 120));
+      timers.push(window.setTimeout(handleResize, 300));
+    };
+
+    handleResize();
     window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleResize);
+    window.addEventListener('orientationchange', handleOrientationChange);
     const visualVp = window.visualViewport;
     visualVp?.addEventListener('resize', handleResize);
     return () => {
+      if (rafId !== null && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(rafId);
+      }
+      for (const timerId of timers) {
+        window.clearTimeout(timerId);
+      }
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('orientationchange', handleResize);
+      window.removeEventListener('orientationchange', handleOrientationChange);
       visualVp?.removeEventListener('resize', handleResize);
     };
   }, [viewportOverride?.width, viewportOverride?.height]);

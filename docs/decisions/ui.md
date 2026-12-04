@@ -1563,6 +1563,18 @@ Status: actief
 Bron: sessie 302
 Besluit: Handmatige `public/manifest.webmanifest` en `public/sw.js` zonder extra npm-dependency (`vite-plugin-pwa`).
 Reden: voldoet aan B3, houdt `vite.config.ts` en Electron-builds licht en blokkeert updates niet dankzij `network-first` navigatie/manifest-strategie.
+
+### UI-S303-1
+Status: actief
+Bron: sessie 303
+Besluit: `midden-symmetrie-grid` gebruikt symmetrische `1fr`-zijkolommen (`grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]`) op alle landscape-viewports en vanaf `sm:` (`>= 640px`), en behoudt de asymmetrische OW-dummy-verdeling alleen op smalle Mobile Portrait (`< 640px`).
+Reden: houdt het centrale slagvierkant op tablets en smartphones in landscape altijd exact gecentreerd zonder grote lege ruimte rechts.
+
+### UI-S303-2
+Status: actief
+Bron: sessie 303
+Besluit: `OwDummyHand` schaalt op `isCompactLandscapeMode` (`height <= 540`) met compactere rijen (`owDummyKaartDims`, max 32px hoog) en `w-fit max-w-full` gecentreerd in de zij-kolom.
+Reden: voorkomt verticale clipping van 4 gestapelde kleurrijen binnen `100dvh overflow-hidden` en voorkomt links/rechts plakken.
 <!-- END GENERATED DECISIONS -->
 
 

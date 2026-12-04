@@ -268,8 +268,8 @@ function OwDummyHand({
       data-testid="ow-dummy-4-rijen"
       className={
         isCompactMobiel
-          ? 'space-y-0.5 w-full min-w-0 px-0.5 py-0.5'
-          : 'space-y-1 w-full min-w-0 p-1'
+          ? 'space-y-0.5 w-fit max-w-full min-w-0 px-0.5 py-0.5'
+          : 'space-y-1 w-fit max-w-full min-w-0 p-1'
       }
     >
       {suits.map((kleur) => {
@@ -1100,9 +1100,10 @@ export function PlayTable({
       };
     }
     if (isCompactLandscapeMode) {
+      const maxLandscapeBreedte = isSideOpponentsContract ? 36 : 40;
       const basisLandscapeBreedte = Math.min(
-        40,
-        Math.max(34, Math.floor(((effectieveContainerHoogtePx - 150) / 4) / 1.42))
+        maxLandscapeBreedte,
+        Math.max(32, Math.floor(((effectieveContainerHoogtePx - 150) / 4) / 1.42))
       );
       const landscapeWaaier = berekenGegroepeerdeHandWaaier(
         beschikbareHandBreedtePx,
@@ -1213,20 +1214,43 @@ export function PlayTable({
   const owDummyMaxRijBreedtePx = !isMobielOfTablet
     ? desktopMaten.owDummyMaxRijBreedtePx
     : isCompactLandscapeMode
-      ? Math.max(150, Math.floor((effectieveContainerBreedtePx - 196) * 0.6))
+      ? Math.min(
+          280,
+          Math.max(130, Math.floor((effectieveContainerBreedtePx - windroosBreedtePx - 48) / 2))
+        )
       : effectieveContainerBreedtePx >= 950
         ? Math.min(
             280,
             Math.max(180, Math.floor((effectieveContainerBreedtePx - windroosBreedtePx - 72) / 2))
           )
         : effectieveContainerBreedtePx >= 640
-          ? 220
+          ? Math.min(
+              240,
+              Math.max(140, Math.floor((effectieveContainerBreedtePx - windroosBreedtePx - 56) / 2))
+            )
           : Math.max(120, effectieveContainerBreedtePx - 230);
+
+  const owDummyKaartDims = isCompactLandscapeMode
+    ? (() => {
+        const beschikbareMiddenHoogte =
+          effectieveContainerHoogtePx - 2 * speelKaartDims.heightPx - 122;
+        const rijHoogte = Math.max(
+          22,
+          Math.min(32, Math.floor(beschikbareMiddenHoogte / 4))
+        );
+        return {
+          widthPx: Math.max(16, Math.round(rijHoogte / 1.42)),
+          heightPx: rijHoogte,
+        };
+      })()
+    : speelKaartDims;
 
   const isLinksOpenOwDummy =
     isSideOpponentsContract && effectieveDummy === links && dummyIsGeopend;
   const isRechtsOpenOwDummy =
     isSideOpponentsContract && effectieveDummy === rechts && dummyIsGeopend;
+  const gebruikSymmetrischMiddenGrid =
+    !isMobielOfTablet || isCompactLandscapeMode || effectieveContainerBreedtePx >= 640;
 
   const getSeatDisplayLabel = (speler: 'Noord' | 'Oost' | 'Zuid' | 'West'): string => {
     const basisNaam = formatSpelerNaam(speler);
@@ -1256,7 +1280,7 @@ export function PlayTable({
   }, [contractKort, contract, effectieveLeider, taal]);
 
   return (
-    <div className={isMobielOfTablet ? 'h-full min-h-0 flex flex-col' : 'space-y-3'}>
+    <div className={isMobielOfTablet ? 'h-full min-h-0 w-full min-w-0 flex flex-col' : 'space-y-3 w-full min-w-0'}>
       {/* HUD & Statusbalk: uitsluitend bij standalone PlayTable (buiten GameTable) op Desktop */}
       {!isMobielOfTablet && !renderedInsideGameTable && (
       <div className="flex flex-wrap items-center justify-between gap-4 p-3 bg-white rounded-xl border border-slate-200 shadow-xs">
@@ -1596,7 +1620,7 @@ export function PlayTable({
           }
         }}
         title={isLaatsteSlag && onBekijkResultaat ? t('speeltafel.klikLakenOfKnopResultaat') : undefined}
-        className={`mybridge-laken-fluid relative ${
+        className={`mybridge-laken-fluid relative w-full min-w-0 ${
           isMobielOfTablet
             ? 'p-1.5 sm:p-2.5 flex-1 min-h-0 h-full flex flex-col border-2 sm:border-4'
             : desktopMaten.isCompactDesktop
@@ -1639,8 +1663,8 @@ export function PlayTable({
           data-testid={eindscoreOverlayContent ? 'eindscore-laken-open-handen' : undefined}
           className={
             isMobielOfTablet
-              ? `relative z-10 w-full flex-1 min-h-0 mx-auto flex flex-col justify-between items-center ${isCompactLandscapeMode ? 'gap-0.5' : 'gap-1'}`
-              : `relative z-10 max-w-5xl w-full mx-auto flex flex-col justify-between items-center ${desktopMaten.isCompactDesktop ? 'gap-1.5' : 'gap-3'}`
+              ? `relative z-10 w-full min-w-0 flex-1 min-h-0 mx-auto flex flex-col justify-between items-center ${isCompactLandscapeMode ? 'gap-0.5' : 'gap-1'}`
+              : `relative z-10 max-w-5xl w-full min-w-0 mx-auto flex flex-col justify-between items-center ${desktopMaten.isCompactDesktop ? 'gap-1.5' : 'gap-3'}`
           }
         >
           {/* Bovenste Seat (Partner van de menselijke speler / Dummy) */}
@@ -1649,7 +1673,7 @@ export function PlayTable({
             data-windrichting={boven}
             data-winnaar-seat={slagResultaat?.winnaar === boven ? 'true' : undefined}
             data-fixed-seat-row={isMobielOfTablet ? 'true' : undefined}
-            className={`text-center w-full shrink-0 ${
+            className={`text-center w-full min-w-0 shrink-0 ${
               isCompactLandscapeMode
                 ? 'space-y-0.5'
                 : isMobielOfTablet || desktopMaten.isCompactDesktop
@@ -1668,7 +1692,7 @@ export function PlayTable({
             {gefilterdeAlleHanden?.[boven] && (
               <div
                 data-testid={`${boven.toLowerCase()}-seat-hand`}
-                className={isMobielOfTablet ? 'w-full mx-auto' : 'max-w-5xl mx-auto w-full'}
+                className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0'}
               >
                 {isHandOpenOpTafel({
                   speler: boven,
@@ -1683,7 +1707,7 @@ export function PlayTable({
                     style={{
                       height: `${bovenKaartDims.heightPx + handContainerExtraHoogtePx}px`,
                     }}
-                    className={`mybridge-hand-fan flex items-center justify-center ${suitGapClass} px-1 ${
+                    className={`mybridge-hand-fan w-full min-w-0 flex items-center justify-center ${suitGapClass} px-1 ${
                       isCompactLandscapeMode ? 'py-0.5' : 'py-1'
                     } flex-nowrap overflow-x-visible`}
                   >
@@ -1767,14 +1791,16 @@ export function PlayTable({
             data-testid="midden-symmetrie-grid"
             className={
               isMobielOfTablet
-                ? `w-full flex-1 min-h-0 grid items-center gap-1 sm:gap-2 ${
-                    isLinksOpenOwDummy
-                      ? 'grid-cols-[minmax(0,1fr)_auto_auto]'
-                      : isRechtsOpenOwDummy
-                        ? 'grid-cols-[auto_auto_minmax(0,1fr)]'
-                        : 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                ? `w-full min-w-0 flex-1 min-h-0 grid items-center gap-1 sm:gap-2 ${
+                    gebruikSymmetrischMiddenGrid
+                      ? 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                      : isLinksOpenOwDummy
+                        ? 'grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                        : isRechtsOpenOwDummy
+                          ? 'grid-cols-[auto_auto_minmax(0,1fr)] sm:grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                          : 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
                   }`
-                : 'w-full grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-3'
+                : 'w-full min-w-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-3'
             }
           >
             {/* Linker Seat (tegenstander: interactieve systeemkaart-tooltip/popover op hover & tap) */}
@@ -1783,9 +1809,9 @@ export function PlayTable({
               data-windrichting={links}
               data-winnaar-seat={slagResultaat?.winnaar === links ? 'true' : undefined}
               data-compact-side-seat={isMobielOfTablet ? 'links' : undefined}
-              className={`flex flex-col justify-center min-w-0 w-full space-y-1 ${
-                isLinksOpenOwDummy ? 'items-start' : 'items-center'
-              } ${!eindscoreOverlayContent ? (isCompactLandscapeMode ? 'pb-6' : 'pb-8') : ''}`}
+              className={`flex flex-col justify-center items-center min-w-0 w-full space-y-1 ${
+                !eindscoreOverlayContent ? (isCompactLandscapeMode ? 'pb-6' : 'pb-8') : ''
+              }`}
             >
               {(() => {
                 const linksKaarten = gefilterdeAlleHanden?.[links];
@@ -1907,7 +1933,7 @@ export function PlayTable({
                           isCompactMobiel={isMobielOfTablet}
                           isCompactLandscape={isCompactLandscapeMode}
                           maxRijBreedtePx={owDummyMaxRijBreedtePx}
-                          kaartDimsOverride={speelKaartDims}
+                          kaartDimsOverride={owDummyKaartDims}
                         />
                       ) : isMobielOfTablet ? (
                         <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
@@ -1949,7 +1975,7 @@ export function PlayTable({
               <div
                 data-testid="centrale-slag-box"
                 style={{ width: `${windroosBreedtePx}px` }}
-                className="mybridge-slag-box-fluid relative flex flex-col items-center justify-center bg-transparent border-0 shadow-none shrink-0"
+                className="mybridge-slag-box-fluid relative mx-auto justify-self-center flex flex-col items-center justify-center bg-transparent border-0 shadow-none shrink-0"
               >
                 {/* Compact, niet-overlappend slag-kruis met exact dezelfde kaartmaat als Noord/Zuid (Zero Layout Shift) */}
                 <div
@@ -1958,7 +1984,7 @@ export function PlayTable({
                     width: `${windroosBreedtePx}px`,
                     height: `${windroosHoogtePx}px`,
                   }}
-                  className="mybridge-windroos-fluid relative bg-transparent border-0 shadow-none shrink-0"
+                  className="mybridge-windroos-fluid relative mx-auto bg-transparent border-0 shadow-none shrink-0"
                 >
                   {/* Boven */}
                   <div
@@ -2133,9 +2159,9 @@ export function PlayTable({
               data-windrichting={rechts}
               data-winnaar-seat={slagResultaat?.winnaar === rechts ? 'true' : undefined}
               data-compact-side-seat={isMobielOfTablet ? 'rechts' : undefined}
-              className={`flex flex-col justify-center min-w-0 w-full space-y-1 ${
-                isRechtsOpenOwDummy ? 'items-end' : 'items-center'
-              } ${!eindscoreOverlayContent ? (isCompactLandscapeMode ? 'pb-6' : 'pb-8') : ''}`}
+              className={`flex flex-col justify-center items-center min-w-0 w-full space-y-1 ${
+                !eindscoreOverlayContent ? (isCompactLandscapeMode ? 'pb-6' : 'pb-8') : ''
+              }`}
             >
               {(() => {
                 const rechtsKaarten = gefilterdeAlleHanden?.[rechts];
@@ -2257,7 +2283,7 @@ export function PlayTable({
                           isCompactMobiel={isMobielOfTablet}
                           isCompactLandscape={isCompactLandscapeMode}
                           maxRijBreedtePx={owDummyMaxRijBreedtePx}
-                          kaartDimsOverride={speelKaartDims}
+                          kaartDimsOverride={owDummyKaartDims}
                         />
                       ) : isMobielOfTablet ? (
                         <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
@@ -2294,7 +2320,7 @@ export function PlayTable({
             data-windrichting={onder}
             data-winnaar-seat={slagResultaat?.winnaar === onder ? 'true' : undefined}
             data-fixed-seat-row={isMobielOfTablet ? 'true' : undefined}
-            className={`text-center w-full shrink-0 ${
+            className={`text-center w-full min-w-0 shrink-0 ${
               isCompactLandscapeMode
                 ? 'space-y-0.5'
                 : isMobielOfTablet || desktopMaten.isCompactDesktop
@@ -2313,7 +2339,7 @@ export function PlayTable({
 
             {/* Speelbare hand van onderste speler (Zuid of West) — direct op het groene laken zonder omkaderd binnenvak */}
             <div
-              className={isMobielOfTablet ? 'w-full mx-auto' : 'max-w-5xl mx-auto w-full'}
+              className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0'}
               data-testid={`${onder.toLowerCase()}-seat-hand`}
             >
               <div
@@ -2321,7 +2347,7 @@ export function PlayTable({
                 style={{
                   height: `${onderKaartDims.heightPx + handContainerExtraHoogtePx}px`,
                 }}
-                className={`mybridge-hand-fan flex items-center justify-center ${suitGapClass} px-1 ${
+                className={`mybridge-hand-fan w-full min-w-0 flex items-center justify-center ${suitGapClass} px-1 ${
                   isCompactLandscapeMode ? 'py-0.5' : 'py-1'
                 } flex-nowrap overflow-x-visible`}
               >

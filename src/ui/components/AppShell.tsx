@@ -86,8 +86,8 @@ export function AppShell({
       data-speeltafel-fullscreen={isSpeeltafelActief ? 'true' : 'false'}
       className={
         isSpeeltafelActief
-          ? 'xl:contents flex flex-col h-[100dvh] max-h-[100dvh] overflow-hidden'
-          : 'xl:contents flex flex-col min-h-[100dvh]'
+          ? 'xl:contents flex flex-col w-full min-w-0 h-[100dvh] max-h-[100dvh] overflow-hidden'
+          : 'xl:contents flex flex-col w-full min-w-0 min-h-[100dvh]'
       }
     >
       {/* Slanke bovenbalk (< 1280px) — op actieve Speeltafel levert GameTable de enkele 42px topbalk */}
@@ -153,8 +153,8 @@ export function AppShell({
       <div
         className={
           isSpeeltafelActief
-            ? 'xl:contents flex-1 min-h-0 flex flex-col overflow-hidden'
-            : 'xl:contents flex-1 min-h-0 flex flex-col pb-[calc(54px+env(safe-area-inset-bottom,0px))]'
+            ? 'xl:contents w-full min-w-0 flex-1 min-h-0 flex flex-col overflow-hidden'
+            : 'xl:contents w-full min-w-0 flex-1 min-h-0 flex flex-col pb-[calc(54px+env(safe-area-inset-bottom,0px))]'
         }
       >
         {children}

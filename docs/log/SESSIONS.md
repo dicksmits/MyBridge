@@ -320,5 +320,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 300 | Alpha-release voorbereiding (Deel 1): In-app Alpha/Privacy-toelichting & code-check (Alpha 0.300) | ui | 2 | – |
 | 301 | Voorbeeldtoernooien & clubzittingen uit public/data/tournaments/ integreren (Alpha 0.301) | tournaments | 5 | – |
 | 302 | GitHub Pages (base: './') & PWA-ondersteuning voor smartphone/tablet (Alpha 0.302) | ui | 7 | – |
+| 303 | Tablet- & Smartphone-landscape Speeltafel-symmetrie (na alpha v0.302.0) | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

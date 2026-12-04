@@ -2930,7 +2930,7 @@ export function GameTable({
       </div>
 
       {/* Vaste speeltafel-inhoud (Rij 2 van het 100dvh grid op mobiel/tablet zodat er nul verticale verschuiving is) */}
-      <div className={responsiveLayout.isMobielOfTablet ? 'relative min-h-0 h-full overflow-hidden flex flex-col' : 'space-y-4'}>
+      <div className={responsiveLayout.isMobielOfTablet ? 'relative min-h-0 h-full w-full min-w-0 overflow-hidden flex flex-col' : 'space-y-4 w-full min-w-0'}>
         {/* Trainermodus: Korte bied- of afspeelbeslissing (in normale flow om overlap te voorkomen) */}
         {isTrainerModus && korteTrainerSamenvatting && (
           <div
@@ -2950,7 +2950,7 @@ export function GameTable({
 
         {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
         {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
-          <div className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 flex flex-col' : 'relative space-y-4'}>
+          <div className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 w-full min-w-0 flex flex-col' : 'relative space-y-4 w-full min-w-0'}>
             {actieveBiedHint && (
               <div
                 data-testid="learning-bidding-hint-card"
@@ -3754,10 +3754,10 @@ export function GameTable({
         {!toonResultaatScherm &&
           !veilingStatus.isRondgepast &&
           veilingStatus.status.fase === 'playing' && (
-          <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 flex flex-col gap-1.5' : 'space-y-3'}>
+          <div className={responsiveLayout.isMobielOfTablet ? 'h-full min-h-0 w-full min-w-0 flex flex-col gap-1.5' : 'space-y-3 w-full min-w-0'}>
             <div
               data-testid="speeltafel-stage-wrapper"
-              className={responsiveLayout.isMobielOfTablet ? 'relative flex-1 min-h-0 flex flex-col' : 'relative'}
+              className={responsiveLayout.isMobielOfTablet ? 'relative flex-1 min-h-0 w-full min-w-0 flex flex-col' : 'relative w-full min-w-0'}
             >
               {responsiveLayout.isMobielOfTablet && actieveSpeelHint && (
                 <div

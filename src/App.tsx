@@ -1130,8 +1130,8 @@ export function App({
       <div
         className={
           isSpeeltafelActief
-            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-visible bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
-            : 'min-h-[100dvh] bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
+            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-visible bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col w-full min-w-0 font-sans transition-colors'
+            : 'min-h-[100dvh] w-full bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
         }
       >
         <AppShell
@@ -1199,9 +1199,9 @@ export function App({
               <div
                 className={
                   isSpeeltafelActief
-                    ? 'flex-1 min-h-0 flex flex-col xl:block'
+                    ? 'flex-1 min-h-0 w-full min-w-0 flex flex-col xl:block'
                     : isStartschermActief
-                      ? 'flex-1 flex flex-col'
+                      ? 'flex-1 flex flex-col w-full min-w-0'
                       : undefined
                 }
               >
@@ -1236,7 +1236,7 @@ export function App({
               )}
 
               {speelModus === 'tafel' && (
-                <div className={isSpeeltafelActief ? 'flex-1 min-h-0 flex flex-col xl:block' : 'space-y-4'}>
+                <div className={isSpeeltafelActief ? 'flex-1 min-h-0 w-full min-w-0 flex flex-col xl:block' : 'space-y-4 w-full min-w-0'}>
                   <GameTable
                     key={refreshKey}
                     initialHanden={{
