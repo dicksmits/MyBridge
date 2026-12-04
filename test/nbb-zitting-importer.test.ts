@@ -12,10 +12,10 @@ import {
   verrijkPbnMetFrequenties,
   maakHelpTekst,
   importeerNbbZitting,
-} from '../examples/nbb-zitting-importer/nbb-zitting-importer.mjs';
+} from '../tools/nbb-zitting-importer.mjs';
 import { importeerAlleVanPbn } from '../src/engine/pbn';
 
-describe('NBB Zitting Importer CLI (examples/nbb-zitting-importer)', () => {
+describe('NBB Zitting Importer CLI (tools)', () => {
   describe('1. CLI-argumentparser & help', () => {
     it('parset alle ondersteunde flags inclusief = syntax', () => {
       const parsed = parseCliArgs([

@@ -9,7 +9,7 @@ Een zelfstandig lokaal command-line hulpmiddel voor clubbridgers om **één gesp
 ## Benodigdheden
 
 - **Node.js 18.17 of nieuwer** (LTS aanbevolen)
-- Eenmalige installatie van Playwright + Chromium in deze map (`examples/nbb-zitting-importer/`)
+- Eenmalige installatie van Playwright + Chromium in deze map (`tools/`)
 
 ---
 
@@ -23,7 +23,7 @@ Een zelfstandig lokaal command-line hulpmiddel voor clubbridgers om **één gesp
 
 2. **Installeer de dependencies van het voorbeeldscript**:
    ```powershell
-   cd examples\nbb-zitting-importer
+   cd tools
    npm install
    npx playwright install chromium
    ```
@@ -62,7 +62,7 @@ Een zelfstandig lokaal command-line hulpmiddel voor clubbridgers om **één gesp
 
 2. **Installeer de dependencies en uitvoeringsrechten**:
    ```bash
-   cd examples/nbb-zitting-importer
+   cd tools
    npm install
    npx playwright install chromium
    chmod +x nbb-zitting-importer.mjs
