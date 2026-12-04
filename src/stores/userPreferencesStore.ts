@@ -6,7 +6,7 @@ import {
   registreerActiefSysteemListener,
   setPaarBiedSystemen,
 } from '../engine/biddingEngine';
-import { stelActieveTaalIn, type OndersteundeTaal } from '../i18n';
+import { bepaalBrowserTaal, stelActieveTaalIn, type OndersteundeTaal } from '../i18n';
 import {
   persistentStorage,
   type PersistentStorageService,
@@ -213,7 +213,10 @@ export class UserPreferencesStore {
   private readonly biddingStore: UserBiddingSystemStore;
   private readonly debounceMs: number;
 
-  private voorkeuren: PlayerPreferences = { ...DEFAULT_USER_PREFERENCES };
+  private voorkeuren: PlayerPreferences = {
+    ...DEFAULT_USER_PREFERENCES,
+    taal: bepaalBrowserTaal(),
+  };
   private actiefSysteemId: string = STANDAard_SYSTEEM_ID;
   private systeemIdNZ: string = STANDAard_SYSTEEM_ID;
   private systeemIdOW: string = STANDAard_SYSTEEM_ID;
@@ -283,7 +286,10 @@ export class UserPreferencesStore {
         PLAYER_PREFERENCES_STORAGE_KEY
       );
       const bronVoorkeuren = uitUserPrefs ?? uitPlayerPrefs ?? getStoredPreferences();
-      this.voorkeuren = normaliseerVoorkeuren(bronVoorkeuren, DEFAULT_USER_PREFERENCES);
+      this.voorkeuren = normaliseerVoorkeuren(bronVoorkeuren, {
+        ...DEFAULT_USER_PREFERENCES,
+        taal: bepaalBrowserTaal(),
+      });
 
       const isDeveloper =
         this.voorkeuren.inspectieModus === 'developer' ||

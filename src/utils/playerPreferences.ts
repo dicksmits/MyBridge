@@ -3,6 +3,7 @@ import type { SignalSystem } from '../types/cardPlayTracing';
 import type { Dealer, Vulnerability } from '../types/dealer';
 import { bepaalGeverEnKwetsbaarheidVoorBord } from '../engine/dealer';
 import { persistentStorage } from '../services/persistentStorage';
+import { bepaalBrowserTaal } from '../i18n';
 import { isDevBiddingTraceEnabled, setDevBiddingTraceEnabled } from './devMode';
 
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
@@ -114,10 +115,37 @@ function getLocalStorage(): Storage | null {
 }
 
 /**
+ * Geeft uitsluitend een expliciet opgeslagen taalvoorkeur terug, of `null`
+ * wanneer de gebruiker nog geen voorkeur heeft vastgelegd.
+ */
+export function getOpgeslagenTaalVoorkeur(): TaalOptie | null {
+  const storage = getLocalStorage();
+  try {
+    const json = storage ? storage.getItem(STORAGE_KEY) : null;
+    const parsed: Partial<PlayerPreferences> | undefined = json
+      ? (JSON.parse(json) as Partial<PlayerPreferences>)
+      : persistentStorage.leesItemSynchroon<Partial<PlayerPreferences>>(STORAGE_KEY);
+    if (
+      parsed &&
+      (parsed.taal === 'nl' ||
+        parsed.taal === 'en' ||
+        parsed.taal === 'de' ||
+        parsed.taal === 'fr')
+    ) {
+      return parsed.taal;
+    }
+  } catch {
+    // Negeer leesfouten op storage
+  }
+  return null;
+}
+
+/**
  * Haalt opgeslagen voorkeuren op uit localStorage met veilige fallback op standaarden.
  */
 export function getStoredPreferences(): PlayerPreferences {
   const storage = getLocalStorage();
+  const standaardTaal = bepaalBrowserTaal();
   try {
     const json = storage ? storage.getItem(STORAGE_KEY) : null;
     const parsed: (Partial<PlayerPreferences> & { learningMode?: boolean }) | undefined =
@@ -127,7 +155,7 @@ export function getStoredPreferences(): PlayerPreferences {
             Partial<PlayerPreferences> & { learningMode?: boolean }
           >(STORAGE_KEY);
     if (!parsed) {
-      return { ...DEFAULT_PREFERENCES };
+      return { ...DEFAULT_PREFERENCES, taal: standaardTaal };
     }
     const wedstrijdregels =
       typeof parsed.wedstrijdregels === 'boolean'
@@ -153,9 +181,12 @@ export function getStoredPreferences(): PlayerPreferences {
           ? 'laag_naar_hoog'
           : DEFAULT_PREFERENCES.kaartRichting,
       taal:
-        parsed.taal === 'en' || parsed.taal === 'de' || parsed.taal === 'fr'
+        parsed.taal === 'nl' ||
+        parsed.taal === 'en' ||
+        parsed.taal === 'de' ||
+        parsed.taal === 'fr'
           ? parsed.taal
-          : 'nl',
+          : standaardTaal,
       kaartSet:
         parsed.kaartSet === 'set2-4color' ||
         parsed.kaartSet === 'set3-2color' ||

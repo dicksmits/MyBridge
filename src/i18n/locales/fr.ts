@@ -1686,4 +1686,18 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     iosUitleg: 'Touchez l’icône Partager dans Safari puis sélectionnez « Sur l’écran d’accueil » pour ouvrir MyBridge comme application et jouer hors ligne.',
     sluiten: 'Fermer',
   },
+  webMelding: {
+    badge: 'Version web',
+    titel: 'Bienvenue sur MyBridge dans le navigateur',
+    opslagUitleg: 'MyBridge enregistre vos données de jeu (donnes jouées ou en cours, progression et préférences) localement dans le localStorage de votre navigateur. Ces données restent uniquement sur cet appareil.',
+    opslagHint: 'Astuce : dans une fenêtre de navigation privée ou si vous effacez les données du site, ces données locales seront supprimées.',
+    akkoordKnop: 'Accepter et autoriser le stockage local',
+    sessieKnop: 'Cette session uniquement (sans enregistrer)',
+    sessieHint: 'Si vous choisissez cette session uniquement, votre progression ne sera pas conservée après la fermeture du navigateur.',
+    tabletIcoonTitel: 'Ajouter une icône sur tablette (iPad / Android)',
+    ipadLabel: 'iPad (Safari) :',
+    ipadStappen: 'Touchez le bouton Partager → Sur l’écran d’accueil → Ajouter.',
+    androidLabel: 'Tablette Android (Chrome) :',
+    androidStappen: 'Touchez le menu (⋮) → Ajouter à l’écran d’accueil / Installer l’application.',
+  },
 };

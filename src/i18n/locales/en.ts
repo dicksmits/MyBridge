@@ -1682,4 +1682,18 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     iosUitleg: 'Tap the Share icon in Safari and choose "Add to Home Screen" to launch MyBridge as an app and play offline.',
     sluiten: 'Close',
   },
+  webMelding: {
+    badge: 'Web version',
+    titel: 'Welcome to MyBridge in your browser',
+    opslagUitleg: 'MyBridge stores your game data (such as played and ongoing hands, progress, and preferences) locally in your browser’s localStorage. This data stays strictly on this device.',
+    opslagHint: 'Tip: in a private (incognito) window or when you clear browser or site data, these locally stored records will be removed.',
+    akkoordKnop: 'Agree & allow local storage',
+    sessieKnop: 'This session only (without saving)',
+    sessieHint: 'If you choose this session only, your progress will not be preserved after closing the browser.',
+    tabletIcoonTitel: 'Add an icon on your tablet (iPad / Android)',
+    ipadLabel: 'iPad (Safari):',
+    ipadStappen: 'Tap the Share button → Add to Home Screen → Add.',
+    androidLabel: 'Android tablet (Chrome):',
+    androidStappen: 'Tap the menu (⋮) → Add to Home screen / Install app.',
+  },
 };

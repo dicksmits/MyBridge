@@ -49,6 +49,98 @@ export function haalActieveTaalOp(): OndersteundeTaal {
   return actieveTaalState;
 }
 
+export interface BrowserTaalOpties {
+  hasWindow?: boolean;
+  language?: string | null;
+  languages?: readonly string[] | null;
+}
+
+export interface InitieleAppTaalOpties {
+  opgeslagenTaal?: string | null;
+  fallbackTaal?: OndersteundeTaal;
+  browserOpties?: BrowserTaalOpties;
+}
+
+/**
+ * Bepaalt de app-taal op basis van de browsertaal (Sessie 305):
+ * - Nederlands (`nl`, `nl-NL`, `nl-BE`, ...) -> `'nl'`
+ * - Frans (`fr`, `fr-FR`, `fr-BE`, `fr-CA`, ...) -> `'fr'`
+ * - Alle overige browsertalen (`en`, `de`, `es`, ...) -> `'en'`
+ *
+ * In non-browser omgevingen (SSR / Node-tests zonder expliciete taal-override)
+ * valt de functie veilig terug op `STANDAARD_TAAL` (`'nl'`).
+ */
+export function bepaalBrowserTaal(opties?: BrowserTaalOpties): OndersteundeTaal {
+  const heeftExplicieteTaal =
+    opties?.language !== undefined || opties?.languages !== undefined;
+  const hasWindow = opties?.hasWindow ?? typeof window !== 'undefined';
+
+  if (!hasWindow && !heeftExplicieteTaal) {
+    return STANDAARD_TAAL;
+  }
+
+  const kandidaten: string[] = [];
+  const talenLijst =
+    opties?.languages !== undefined
+      ? opties.languages
+      : opties?.language === undefined && typeof navigator !== 'undefined'
+        ? navigator.languages
+        : undefined;
+  if (Array.isArray(talenLijst)) {
+    for (const entry of talenLijst) {
+      if (typeof entry === 'string' && entry.trim().length > 0) {
+        kandidaten.push(entry.trim().toLowerCase());
+      }
+    }
+  }
+
+  const primaireTaal =
+    opties?.language !== undefined
+      ? opties.language
+      : opties?.languages === undefined && typeof navigator !== 'undefined'
+        ? navigator.language
+        : undefined;
+  if (typeof primaireTaal === 'string' && primaireTaal.trim().length > 0) {
+    kandidaten.push(primaireTaal.trim().toLowerCase());
+  }
+
+  const eerste = kandidaten[0];
+  if (!eerste) {
+    return 'en';
+  }
+  if (eerste === 'nl' || eerste.startsWith('nl-') || eerste.startsWith('nl_')) {
+    return 'nl';
+  }
+  if (eerste === 'fr' || eerste.startsWith('fr-') || eerste.startsWith('fr_')) {
+    return 'fr';
+  }
+  return 'en';
+}
+
+/**
+ * Bepaalt de initiële taal voor het beginscherm:
+ * 1. Expliciet opgeslagen gebruikersvoorkeur (`nl` / `en` / `fr`) wint altijd.
+ * 2. In een webbrowser zonder opgeslagen voorkeur: afgeleid van de browsertaal (`nl` / `fr` / `en`).
+ * 3. Buiten de browser (SSR / Node): `fallbackTaal` of `haalActieveTaalOp()`.
+ */
+export function bepaalInitieleAppTaal(opties?: InitieleAppTaalOpties): OndersteundeTaal {
+  const opgeslagen = opties?.opgeslagenTaal;
+  if (opgeslagen === 'nl' || opgeslagen === 'en' || opgeslagen === 'fr') {
+    return opgeslagen;
+  }
+
+  const hasWindow = opties?.browserOpties?.hasWindow ?? typeof window !== 'undefined';
+  const heeftExplicieteBrowserTaal =
+    opties?.browserOpties?.language !== undefined ||
+    opties?.browserOpties?.languages !== undefined;
+
+  if (hasWindow || heeftExplicieteBrowserTaal) {
+    return bepaalBrowserTaal(opties?.browserOpties);
+  }
+
+  return opties?.fallbackTaal ?? haalActieveTaalOp();
+}
+
 /**
  * Zoekt een geneste sleutel (bijv. `'algemeen.opslaan'`) op in een vertaalboom.
  */

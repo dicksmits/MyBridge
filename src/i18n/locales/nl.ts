@@ -1676,6 +1676,20 @@ export const nlVertalingen = {
     iosUitleg: 'Tik op het Deel-icoon in Safari en kies "Zet op beginscherm" om MyBridge als app te openen en offline te gebruiken.',
     sluiten: 'Sluiten',
   },
+  webMelding: {
+    badge: 'Webversie',
+    titel: 'Welkom bij MyBridge in de browser',
+    opslagUitleg: 'MyBridge slaat je spelgegevens (zoals gespeelde en lopende spellen, voortgang en voorkeuren) lokaal op in de localStorage van je browser. Deze gegevens blijven uitsluitend op dit apparaat.',
+    opslagHint: 'Tip: in een privévenster (incognitomodus) of wanneer je browser- of sitegegevens wist, worden deze lokaal opgeslagen gegevens verwijderd.',
+    akkoordKnop: 'Akkoord & opslaan toestaan',
+    sessieKnop: 'Alleen deze sessie (zonder opslag)',
+    sessieHint: 'Kies je voor alleen deze sessie, dan blijft je voortgang niet bewaard nadat je de browser sluit.',
+    tabletIcoonTitel: 'Icoon op tablet maken (iPad / Android)',
+    ipadLabel: 'iPad (Safari):',
+    ipadStappen: 'Tik op de Deelknop → Zet op beginscherm → Voeg toe.',
+    androidLabel: 'Android-tablet (Chrome):',
+    androidStappen: 'Tik op het menu (⋮) → Toevoegen aan startscherm / App installeren.',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

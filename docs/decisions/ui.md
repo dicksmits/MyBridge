@@ -1575,6 +1575,24 @@ Status: actief
 Bron: sessie 303
 Besluit: `OwDummyHand` schaalt op `isCompactLandscapeMode` (`height <= 540`) met compactere rijen (`owDummyKaartDims`, max 32px hoog) en `w-fit max-w-full` gecentreerd in de zij-kolom.
 Reden: voorkomt verticale clipping van 4 gestapelde kleurrijen binnen `100dvh overflow-hidden` en voorkomt links/rechts plakken.
+
+### UI-S305-1
+Status: actief
+Bron: sessie 305
+Besluit: De webgebruikers-opstartmelding is een `fixed inset-0 z-50` modal (`WebUserNoticeModal`) die uitsluitend rendert bij `isWebBrowserOmgeving() === true` zonder eerdere keuze.
+Reden: nul pixels layout shift en volledig onzichtbaar in de Electron desktop-app.
+
+### UI-S305-2
+Status: actief
+Bron: sessie 305
+Besluit: De keuze "Alleen deze sessie" bewaart de status uitsluitend in `sessionStorage` (`mybridge_web_storage_session_only = "true"`) zonder `localStorage`-consent te zetten.
+Reden: respecteert de wens zonder permanente opslag terwijl de melding binnen de sessie wegblijft.
+
+### UI-S305-3
+Status: actief
+Bron: sessie 305
+Besluit: Zonder opgeslagen taalvoorkeur volgt het beginscherm (inclusief de webmelding) de primaire browsertaal: `nl` voor Nederlandse browsers, `fr` voor Franstalige browsers en `en` voor alle overige talen (met veilige `'nl'`-fallback in SSR/Node zonder `window`).
+Reden: eerste bezoekers zien direct een begrijpelijke taal zonder extra drempel, terwijl een gekozen taalvoorkeur altijd voorrang behoudt.
 <!-- END GENERATED DECISIONS -->
 
 

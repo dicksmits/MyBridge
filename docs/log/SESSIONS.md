@@ -322,5 +322,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 302 | GitHub Pages (base: './') & PWA-ondersteuning voor smartphone/tablet (Alpha 0.302) | ui | 7 | – |
 | 303 | Tablet- & Smartphone-landscape Speeltafel-symmetrie (na alpha v0.302.0) | ui | 4 | – |
 | 304 | Biedregressie 4e kleur forcing, ♥-steun en 4SA na 3SA (na alpha v0.302.0) | engine | 8 | – |
+| 305 | Webgebruikers-melding (localStorage & tablet-icoon), browsertaal & WEB_GEBRUIKERS.md (na alpha v0.302.0) | ui | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

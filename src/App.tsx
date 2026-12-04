@@ -14,6 +14,7 @@ import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredi
 import { BRIDGEWIJS_URL } from './config/support';
 import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
 import { PWAInstallButton } from './ui/components/PWAInstallButton';
+import { WebUserNoticeModal } from './ui/components/WebUserNoticeModal';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -44,12 +45,12 @@ import { addCompletedGame, setActiveGameId, useGameHistory } from './store/gameH
 import {
   I18nProvider,
   useTranslation,
-  haalActieveTaalOp,
+  bepaalInitieleAppTaal,
   type OndersteundeTaal,
 } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
 import {
-  getStoredPreferences,
+  getOpgeslagenTaalVoorkeur,
   getFreePlayBoardNumber,
   incrementFreePlayBoardNumber,
   bepaalVrijSpelBordConfiguratie,
@@ -1106,10 +1107,16 @@ export function App({
     }[actueleSpelState.dealer ?? 'N'];
   }, [actueleSpelState.dealer]);
 
-  const opgeslagenTaal = getStoredPreferences().taal;
-  const initieleAppTaal = naOndersteundeTaal(
-    opgeslagenTaal !== 'nl' ? opgeslagenTaal : haalActieveTaalOp()
-  );
+  const opgeslagenTaal = getOpgeslagenTaalVoorkeur();
+  const effectieveOpgeslagenTaal =
+    typeof window === 'undefined' && opgeslagenTaal === 'nl'
+      ? null
+      : opgeslagenTaal
+        ? naOndersteundeTaal(opgeslagenTaal)
+        : null;
+  const initieleAppTaal = bepaalInitieleAppTaal({
+    opgeslagenTaal: effectieveOpgeslagenTaal,
+  });
 
   const isSpeeltafelActief =
     (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
@@ -1182,6 +1189,8 @@ export function App({
             isOpen={isFeedbackModalOpen}
             onClose={() => setIsFeedbackModalOpen(false)}
           />
+
+          <WebUserNoticeModal />
 
           <main
             className={
