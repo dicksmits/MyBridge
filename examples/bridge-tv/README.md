@@ -7,6 +7,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
 ## Overzicht van alle Systeemafspraken
 
 ### 1. Openingen op 1-niveau, Regel van 20 & Amersfoort (`btv-opening-1-amersfoort`)
+
 - **Openingskracht**: Vanaf 12 HCP, of een **10–11 HCP** hand die voldoet aan de **Regel van 20** (HCP + lengte van de twee langste kleuren $\ge 20$), mits het geen `4333`- of `4432`-verdeling is.
 - **5-kaart hoog**: `1♥` en `1♠` beloven altijd een 5+ kaart.
 - **Lage kleuren**:
@@ -28,11 +29,13 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
   - `2SA`: 18–19 HCP evenwichtig (met of zonder steun; hierna volgt `3♣` Checkback).
 
 ### 2. Inverted Minors (`btv-inverted-minors`)
+
 - **`1♣ – 2♣` en `1♦ – 2♦`** (alert): **forcing** (10+ HCP, 4+ steun, ontkent 4-kaart hoog).
   - Openaar biedt `2SA` met **12–14 evenwichtig** (non-forcing), `3SA` met **18–19 evenwichtig**, `3♣`/`3♦` met **12–13 HCP fit + kortheid** (of minimum onevenwichtig), een **splinter op 3-niveau** met **14+ HCP** en singleton/renonce, of een nieuwe kleur op 2-niveau (**mancheforcing**).
 - **`1♣ – 3♣` en `1♦ – 3♦`** (alert): **preëmptief** (6–9 HCP met 5+/6+ steun).
 
 ### 3. `1♥` & `1♠`, 2-over-1 Mancheforcing & Checkback (`btv-majors-2over1`)
+
 - **Antwoorden op `1♥` / `1♠`**:
   - `1SA` (alert): **semi-forcing** (6–11 HCP). Openaar **past met 12–14 HCP en `5332`-verdeling**, biedt `2SA` met `18–19` `5332`, en biedt altijd door met elke onevenwichtige hand.
   - `2♥` / `2♠`: 6–9 HCP met 3-kaart steun.
@@ -52,6 +55,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
 - **Lebensohl na een Reverse**: na een reverse (bijv. `1♦ – 1♠ – 2♥`) is `2SA` (alert) een zwak relais naar `3♣` om met 6–8 HCP af te zwaaien; alle directe biedingen tonen 9+ HCP en zijn mancheforcing.
 
 ### 4. Sans Atout-Complex: `1SA` & `2SA` (`btv-1sa-vervolgen`, `btv-2sa-vervolgen`)
+
 - **`1SA` (15–17 HCP, 5-kaart hoog toegestaan)**:
   - **Stayman & Smolen na `1SA – 2♣ – 2♦`**:
     - `2♥` (alert): zwak (0–7 HCP) met minstens 4–4 in beide hoge kleuren (pass-or-correct).
@@ -72,6 +76,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
   - `2SA – 4♥` / `4♠` (alert): **slem-inviterende transfers** naar ♣ resp. ♦ (`4♠`/`5♣` positief met controlebod, `4SA` negatief).
 
 ### 5. Zwakke 2, Preëmpts & Gambling `3SA` (`btv-preempts-gambling`)
+
 - **Zwakke 2 (`2♦`, `2♥`, `2♠`)**: 5–10 HCP met 6-kaart (niet-kwetsbaar in 1e/3e hand ook op een goede 5-kaart zonder 4-kaart in de andere hoge kleur).
   - **`2SA`-kortheidsvraag** (alert): met **minimum (5–7 HCP)** biedt openaar zijn eigen kleur op 3-niveau; met **maximum (8–10 HCP)** toont openaar zijn **singleton of renonce** (of `3SA` zonder kortheid / kortheid in de andere hoge kleur na `2♦ – 2SA`).
   - Nieuwe kleur op 2- of 3-niveau na een zwakke 2 is **niet-forcing**.
@@ -79,6 +84,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
 - **Gambling `3SA`**: dichte 7+ kaart ♣ of ♦ zonder Aas of Heer erbuiten. `4♣` (alert) is pass-or-correct; `4♦` (alert) vraagt naar **singleton/renonce** (`4♥`/`4♠`/`5♣` toont kortheid, `4SA` ontkent kortheid).
 
 ### 6. Slem & Controlebiedingen (`btv-slem`)
+
 - **Controlebiedingen**: na vastgestelde fit worden op 4-niveau **1e en 2e controles door elkaar** geboden (Aas, Heer, singleton of renonce).
   - **Specifieke uitzondering bij ♥-fit**: `3♠` na `2♥ – 3♥` is al een controlebod in ♠ (`4♣` ontkent een ♠-controle).
 - **`4SA` Kwantitatief vs. Azenvragen**:
@@ -89,6 +95,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
   - **`5SA` Herenvragen**: men biedt beurtelings van onderaf de **specifieke buitentroef-Heren** (`6♣`, `6♦`, `6♥`), of keert terug naar de troefkleur zonder verdere Heren.
 
 ### 7. Tegenpartij biedt tussen & Verdedigend bieden (`btv-verdediging-competitief`)
+
 - **Tegenpartij biedt tussen op onze opening**:
   - Na een **doublet** gelden alle eigen afspraken ongewijzigd (**system-on**), behalve **`XX` (redoublet)**: 10+ HCP, meestal zonder fit, gericht op straf.
   - Na een **kleurvolgbod** vervallen conventies: een **cuebid in de vijandelijke kleur** (`1♥ – (2♣) – 3♣` of `(1♣) – 1♥ – (pas) – 2♣`) toont **10+ HCP met 3+ troefsteun** (`2SA` is natuurlijk).
@@ -111,6 +118,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
     - Direct op 3-niveau bieden (`3♣`/`3♦`/`3♥`/`3♠`) toont een **constructieve hand (8–11 HCP)**.
 
 ### 8. Uitkomen & Signaleren
+
 - **Uitkomst tegen troefcontracten**: `1e / 3e / 5e` (`AH` sec = Heer; van series de hoogste).
 - **Uitkomst tegen SA**: kleintje plaatje, `2e` van slechte kleuren, hoogste van (interne) series.
 - **Aanloop / afwerp**: **laag = aan**, hoog = af.
@@ -125,4 +133,4 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
 3. Selecteer het bestand `examples/bridge-tv/bridge-tv.json`.
 4. Het profiel **Bridge TV Systeem (v1.12)** wordt gevalideerd en toegevoegd aan je eigen biedsystemen, klaar om te activeren voor NZ en/of OW.
 
-Zie `CREDIITS.md` in deze map voor auteursrechten en toestemming van Simon de Wijs & Tim Verbeek ([Bridgewijs.nl](https://www.bridgewijs.nl)).
+Zie `CREDITS.md` in deze map voor auteursrechten en toestemming van Simon de Wijs & Tim Verbeek ([Bridgewijs.nl](https://www.bridgewijs.nl)).
