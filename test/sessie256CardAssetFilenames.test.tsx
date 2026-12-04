@@ -38,19 +38,19 @@ describe('Sessie 256 — Uniforme Kaartbestandsnamen voor alle 4 Kaartsets', () 
   it('genereert het uniforme {Kleur}_{Rang}.svg-pad voor set3-2color en set4-4color in NL, EN, FR en DE', () => {
     expect(
       getCardAssetPath({ kleur: Kleur.Schoppen, rang: Rang.Aas }, 'set3-2color', 'nl')
-    ).toBe('/cards/set3-2color/nl/S_A.svg');
+    ).toBe('./cards/set3-2color/nl/S_A.svg');
     expect(
       getCardAssetPath({ kleur: Kleur.Harten, rang: Rang.Heer }, 'set3-2color', 'nl')
-    ).toBe('/cards/set3-2color/nl/H_H.svg');
+    ).toBe('./cards/set3-2color/nl/H_H.svg');
     expect(
       getCardAssetPath({ kleur: Kleur.Ruiten, rang: Rang.Vrouw }, 'set4-4color', 'en')
-    ).toBe('/cards/set4-4color/en/D_Q.svg');
+    ).toBe('./cards/set4-4color/en/D_Q.svg');
     expect(
       getCardAssetPath({ kleur: Kleur.Klaveren, rang: Rang.Boer }, 'set4-4color', 'de')
-    ).toBe('/cards/set4-4color/de/C_B.svg');
+    ).toBe('./cards/set4-4color/de/C_B.svg');
     expect(
       getCardAssetPath({ kleur: Kleur.Harten, rang: Rang.Heer }, 'set4-4color', 'fr')
-    ).toBe('/cards/set4-4color/fr/H_R.svg');
+    ).toBe('./cards/set4-4color/fr/H_R.svg');
   });
 
   it('verwijst voor elke combinatie van kaartset (4x), taal (4x) en kaart (52x) naar een bestaand, niet-leeg SVG-bestand in public/', () => {
@@ -62,7 +62,7 @@ describe('Sessie 256 — Uniforme Kaartbestandsnamen voor alle 4 Kaartsets', () 
         for (const kleur of ALLE_KLEUREN) {
           for (const rang of ALLE_RANGEN) {
             const relPad = getCardAssetPath({ kleur, rang }, kaartSet, taal);
-            const absPad = path.resolve(process.cwd(), 'public', relPad.replace(/^\/+/, ''));
+            const absPad = path.resolve(process.cwd(), 'public', relPad.replace(/^\.?\//, ''));
             if (!fs.existsSync(absPad)) {
               ontbrekend.push(relPad);
             } else if (fs.statSync(absPad).size === 0) {

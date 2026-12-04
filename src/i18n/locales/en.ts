@@ -1676,4 +1676,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     aantalBordenAria: 'Number of boards to play',
     openAanSpeeltafelTitle: 'Open this board directly at the Play Table to practice bidding and play',
   },
+  pwa: {
+    installeerKnop: 'Install App',
+    iosTitel: 'Install MyBridge on iPhone / iPad',
+    iosUitleg: 'Tap the Share icon in Safari and choose "Add to Home Screen" to launch MyBridge as an app and play offline.',
+    sluiten: 'Close',
+  },
 };

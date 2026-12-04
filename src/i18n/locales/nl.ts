@@ -1670,6 +1670,12 @@ export const nlVertalingen = {
     aantalBordenAria: 'Aantal te spelen borden',
     openAanSpeeltafelTitle: 'Open dit bord direct aan de Speeltafel om de veiling en het afspel te oefenen',
   },
+  pwa: {
+    installeerKnop: 'App installeren',
+    iosTitel: 'MyBridge installeren op iPhone / iPad',
+    iosUitleg: 'Tik op het Deel-icoon in Safari en kies "Zet op beginscherm" om MyBridge als app te openen en offline te gebruiken.',
+    sluiten: 'Sluiten',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

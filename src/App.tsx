@@ -13,6 +13,7 @@ import { BookOpen, CheckCircle, ChevronLeft, ExternalLink, Info, Layers, Message
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
 import { BRIDGEWIJS_URL } from './config/support';
 import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
+import { PWAInstallButton } from './ui/components/PWAInstallButton';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -321,6 +322,7 @@ function AppFooterContent({
             <span>{t('alphaFeedback.triggerKnop')}</span>
           </button>
 
+          <PWAInstallButton />
           <KofiSupportLink compact />
         </div>
       </div>

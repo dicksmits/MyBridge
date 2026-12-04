@@ -319,5 +319,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 299 | Competitie-zittingscherm: frequentiestaat direct tonen & sorteren op % NZ (Alpha 0.299) | ui | 4 | – |
 | 300 | Alpha-release voorbereiding (Deel 1): In-app Alpha/Privacy-toelichting & code-check (Alpha 0.300) | ui | 2 | – |
 | 301 | Voorbeeldtoernooien & clubzittingen uit public/data/tournaments/ integreren (Alpha 0.301) | tournaments | 5 | – |
+| 302 | GitHub Pages (base: './') & PWA-ondersteuning voor smartphone/tablet (Alpha 0.302) | ui | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -1680,4 +1680,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     aantalBordenAria: 'Nombre de donnes à jouer',
     openAanSpeeltafelTitle: 'Ouvrir cette donne directement à la Table pour s’entraîner aux enchères et au jeu',
   },
+  pwa: {
+    installeerKnop: 'Installer l’app',
+    iosTitel: 'Installer MyBridge sur iPhone / iPad',
+    iosUitleg: 'Touchez l’icône Partager dans Safari puis sélectionnez « Sur l’écran d’accueil » pour ouvrir MyBridge comme application et jouer hors ligne.',
+    sluiten: 'Fermer',
+  },
 };

@@ -182,12 +182,38 @@ interface NodePathModule {
   resolve: (...segments: string[]) => string;
 }
 
-function getWasmAssetUrl(fileName = 'dds.wasm'): string {
+export function getWasmAssetUrl(
+  fileName = 'dds.wasm',
+  overrideBaseUrl?: string
+): string {
+  if (overrideBaseUrl !== undefined) {
+    const base = overrideBaseUrl === '' || overrideBaseUrl === '/' ? './' : overrideBaseUrl;
+    const normalized = base.endsWith('/') ? base : `${base}/`;
+    return `${normalized}wasm/${fileName}`;
+  }
+
+  // Binnen een gebundelde Web Worker in `dist/assets/ddsWorker-*.js` ligt de WASM-map een niveau hoger (`../wasm/`).
+  if (
+    typeof window === 'undefined' &&
+    typeof self !== 'undefined' &&
+    typeof self.location?.href === 'string'
+  ) {
+    const workerHref = self.location.href;
+    if (workerHref.includes('/assets/')) {
+      try {
+        return new URL(`../wasm/${fileName}`, workerHref).href;
+      } catch {
+        return `../wasm/${fileName}`;
+      }
+    }
+  }
+
   const metaEnv =
     typeof import.meta !== 'undefined'
       ? (import.meta as { env?: { BASE_URL?: string } }).env
       : undefined;
-  const baseUrl = metaEnv?.BASE_URL || '/';
+  const rawBase = metaEnv?.BASE_URL;
+  const baseUrl = !rawBase || rawBase === '/' ? './' : rawBase;
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   return `${normalizedBase}wasm/${fileName}`;
 }

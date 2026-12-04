@@ -27,7 +27,7 @@ export function getCardBackPath(rug: KaartRugOptie = 'blauw_grijs'): string {
     terracotta_perzik: 'bridgekaart_rug_terracotta_perzik.png',
   };
   const filename = filenameMap[rug] || filenameMap.blauw_grijs;
-  return `/cardbacks/${filename}`;
+  return `./cardbacks/${filename}`;
 }
 
 /**
@@ -112,5 +112,5 @@ export function getCardAssetPath(
   const langMap = rangCodeMap[taal] || rangCodeMap.nl;
   const rangCode = langMap[kaart.rang] || String(kaart.rang);
 
-  return `/cards/${set}/${taal}/${kleurCode}_${rangCode}.svg`;
+  return `./cards/${set}/${taal}/${kleurCode}_${rangCode}.svg`;
 }

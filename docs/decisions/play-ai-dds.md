@@ -427,6 +427,12 @@ Status: actief
 Bron: sessie 295
 Besluit: `evalueerUitkomstOfVoorspelen` in `src/engine/ai/playPipeline.ts` sluit bewezen single-dummy dubbelrenonce-kleuren (ruff-and-sluff) uit bij signaalopvolging, meesterkaart-incassering en kandidaatselectie, en begrenst `LEAD_SINGLETON` op slag 2+ tot verdedigers met eigen troef in een niet door leider/dummy aangevallen kleur.
 Reden: voorkomt gratis introever + weggooier (`♠6`) en opzetten van leiders kleur (`♦5`) in `tegenspel/002`, zodat Zuid een harten voorspeelt.
+
+### PLAY-S302-1
+Status: actief
+Bron: sessie 302
+Besluit: `getWasmAssetUrl` lost in een gebundelde Web Worker onder `/assets/` automatisch `../wasm/dds.wasm` op.
+Reden: een Web Worker in `dist/assets/ddsWorker-*.js` resolvet relatieve URL's ten opzichte van `dist/assets/` in plaats van `index.html`.
 <!-- END GENERATED DECISIONS -->
 
 ---

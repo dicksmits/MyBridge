@@ -1551,6 +1551,18 @@ Status: actief
 Bron: sessie 301
 Besluit: `SampleTournamentsList` vervangt de 2 oude `examplesRegistry`-voettekstknoppen/downloads op `TournamentView` (met vaste `min-h-[104px]` en `tabular-nums`); vier verouderde voettekst-asserties in oudere tests zijn conform B6 aangepast naar `sample-tournaments-list`.
 Reden: voorkomt duplicatie van dezelfde voorbeelden en behoudt Zero Layout Shift.
+
+### UI-S302-1
+Status: actief
+Bron: sessie 302
+Besluit: `src/utils/cardAssets.ts` geeft voortaan `./cards/...` en `./cardbacks/...` terug en de drie verouderde testbestanden (`test/card-assets.test.tsx`, `test/sessie256CardAssetFilenames.test.tsx`, `test/sessie257CardWeergaveGelijkAanHandView.test.tsx`) zijn conform B6 bewust bijgewerkt naar `./`-paden.
+Reden: harde `/`-paden falen op GitHub Pages-subpaden zoals `/MyBridge/` en in Electron `file://`.
+
+### UI-S302-2
+Status: actief
+Bron: sessie 302
+Besluit: Handmatige `public/manifest.webmanifest` en `public/sw.js` zonder extra npm-dependency (`vite-plugin-pwa`).
+Reden: voldoet aan B3, houdt `vite.config.ts` en Electron-builds licht en blokkeert updates niet dankzij `network-first` navigatie/manifest-strategie.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -54,7 +54,7 @@ describe('Sessie 257 — Card.tsx kaartweergave gelijkgetrokken aan HandView.tsx
     expect(imgMatch).not.toBeNull();
     const imgTag = imgMatch![0];
 
-    expect(imgTag).toContain('src="/cards/set4-4color/nl/S_A.svg"');
+    expect(imgTag).toContain('src="./cards/set4-4color/nl/S_A.svg"');
     expect(imgTag).toContain('object-fill');
     expect(imgTag).toContain('bg-transparent');
     expect(imgTag).not.toContain('bg-white');
@@ -65,9 +65,9 @@ describe('Sessie 257 — Card.tsx kaartweergave gelijkgetrokken aan HandView.tsx
 
   it('behoudt aria-label op de omsluitende button en CSS-fallbacktekst in NL, EN en FR', () => {
     const cases = [
-      { taal: 'nl' as const, set: 'set3-2color' as const, label: 'Aas van Harten', rang: 'A', src: '/cards/set3-2color/nl/H_A.svg' },
-      { taal: 'en' as const, set: 'set4-4color' as const, label: 'King of Hearts', rang: 'K', src: '/cards/set4-4color/en/H_K.svg' },
-      { taal: 'fr' as const, set: 'set3-2color' as const, label: 'Roi de Cœur', rang: 'R', src: '/cards/set3-2color/fr/H_R.svg' },
+      { taal: 'nl' as const, set: 'set3-2color' as const, label: 'Aas van Harten', rang: 'A', src: './cards/set3-2color/nl/H_A.svg' },
+      { taal: 'en' as const, set: 'set4-4color' as const, label: 'King of Hearts', rang: 'K', src: './cards/set4-4color/en/H_K.svg' },
+      { taal: 'fr' as const, set: 'set3-2color' as const, label: 'Roi de Cœur', rang: 'R', src: './cards/set3-2color/fr/H_R.svg' },
     ];
 
     for (const c of cases) {

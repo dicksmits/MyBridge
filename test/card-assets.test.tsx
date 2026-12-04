@@ -45,51 +45,51 @@ describe('Sessie 61 — Visuele Kaartset & Kaartrug Selector (cardAssets)', () =
       // Schoppen Aas NL
       expect(
         getCardAssetPath({ kleur: Kleur.Schoppen, rang: Rang.Aas }, 'set1-2color', 'nl')
-      ).toBe('/cards/set1-2color/nl/S_A.svg');
+      ).toBe('./cards/set1-2color/nl/S_A.svg');
 
       // Harten Heer NL (H_H) vs EN (H_K)
       expect(
         getCardAssetPath({ kleur: Kleur.Harten, rang: Rang.Heer }, 'set1-2color', 'nl')
-      ).toBe('/cards/set1-2color/nl/H_H.svg');
+      ).toBe('./cards/set1-2color/nl/H_H.svg');
 
       expect(
         getCardAssetPath({ kleur: Kleur.Harten, rang: Rang.Heer }, 'set1-2color', 'en')
-      ).toBe('/cards/set1-2color/en/H_K.svg');
+      ).toBe('./cards/set1-2color/en/H_K.svg');
 
       // Ruiten Vrouw FR (D_D)
       expect(
         getCardAssetPath({ kleur: Kleur.Ruiten, rang: Rang.Vrouw }, 'set2-4color', 'fr')
-      ).toBe('/cards/set2-4color/fr/D_D.svg');
+      ).toBe('./cards/set2-4color/fr/D_D.svg');
 
       // Klaveren Boer DE (C_B)
       expect(
         getCardAssetPath({ kleur: Kleur.Klaveren, rang: Rang.Boer }, 'set2-4color', 'de')
-      ).toBe('/cards/set2-4color/de/C_B.svg');
+      ).toBe('./cards/set2-4color/de/C_B.svg');
     });
 
     it('1b. genereert correct pad voor Set 3 (2-kleuren klassiek) en Set 4 (4-kleuren klassiek)', () => {
       expect(
         getCardAssetPath({ kleur: Kleur.Schoppen, rang: Rang.Aas }, 'set3-2color', 'nl')
-      ).toBe('/cards/set3-2color/nl/S_A.svg');
+      ).toBe('./cards/set3-2color/nl/S_A.svg');
 
       expect(
         getCardAssetPath({ kleur: Kleur.Harten, rang: Rang.Heer }, 'set3-2color', 'nl')
-      ).toBe('/cards/set3-2color/nl/H_H.svg');
+      ).toBe('./cards/set3-2color/nl/H_H.svg');
 
       expect(
         getCardAssetPath({ kleur: Kleur.Ruiten, rang: Rang.Vrouw }, 'set4-4color', 'en')
-      ).toBe('/cards/set4-4color/en/D_Q.svg');
+      ).toBe('./cards/set4-4color/en/D_Q.svg');
 
       expect(
         getCardAssetPath({ kleur: Kleur.Klaveren, rang: Rang.Boer }, 'set4-4color', 'de')
-      ).toBe('/cards/set4-4color/de/C_B.svg');
+      ).toBe('./cards/set4-4color/de/C_B.svg');
     });
 
     it('1c. genereert correct pad voor alle 4 kaartruggen', () => {
-      expect(getCardBackPath('blauw_grijs')).toBe('/cardbacks/bridgekaart_rug_blauw_grijs.png');
-      expect(getCardBackPath('groen_salie')).toBe('/cardbacks/bridgekaart_rug_groen_salie.png');
-      expect(getCardBackPath('lila_pastel')).toBe('/cardbacks/bridgekaart_rug_lila_pastel.png');
-      expect(getCardBackPath('terracotta_perzik')).toBe('/cardbacks/bridgekaart_rug_terracotta_perzik.png');
+      expect(getCardBackPath('blauw_grijs')).toBe('./cardbacks/bridgekaart_rug_blauw_grijs.png');
+      expect(getCardBackPath('groen_salie')).toBe('./cardbacks/bridgekaart_rug_groen_salie.png');
+      expect(getCardBackPath('lila_pastel')).toBe('./cardbacks/bridgekaart_rug_lila_pastel.png');
+      expect(getCardBackPath('terracotta_perzik')).toBe('./cardbacks/bridgekaart_rug_terracotta_perzik.png');
     });
 
     it('1d. bevat canonieke namen voor kaartsets en kaartruggen', () => {

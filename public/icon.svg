@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="mybridge-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#065f46" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#mybridge-bg)" />
+  <rect x="34" y="34" width="444" height="444" rx="92" fill="none" stroke="#d1fae5" stroke-opacity="0.28" stroke-width="6" />
+  <path
+    d="M256 96 C214 148 134 214 134 278 C134 326 172 358 214 358 C230 358 242 352 248 345 C244 374 232 396 206 416 L306 416 C280 396 268 374 264 345 C270 352 282 358 298 358 C340 358 378 326 378 278 C378 214 298 148 256 96 Z"
+    fill="#ffffff"
+  />
+</svg>
