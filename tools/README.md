@@ -10,7 +10,7 @@ Command-line hulpmiddelen voor het converteren, vertalen, voorbereiden voor dupl
 
 ### Node.js installeren (eenmalig, versie 18 of hoger)
 
-Alle tools draaien onder **Node.js** zonder extra npm-packages. Kies je besturingssysteem:
+De meeste tools draaien direct onder **Node.js** zonder extra npm-packages (alleen `nbb-zitting-importer.mjs` gebruikt daarnaast eenmalig Playwright + Chromium; zie [nbb-zitting-importer.md](nbb-zitting-importer.md)). Kies je besturingssysteem:
 
 * **Windows:**
   1. Ga naar [nodejs.org](https://nodejs.org/) en download de **LTS-versie** (`.msi` installer) — of open PowerShell en voer uit:
@@ -45,6 +45,7 @@ Alle tools draaien onder **Node.js** zonder extra npm-packages. Kies je besturin
 | `pbn-naar-kaal.mjs` | Stript commentaar en extra tags uit een `.pbn` tot een schoon basisbestand | [pbn-naar-kaal.md](pbn-naar-kaal.md) |
 | `bridgeplus-naar-rrs.mjs` | Haalt één Bridge+ Roy René-toernooi op en zet het om naar `.rrs` | [bridgeplus-naar-rrs.md](bridgeplus-naar-rrs.md) |
 | `sync-bridgeplus.mjs` | Synchroniseert meerdere Bridge+ Roy René-toernooien in bulk | [sync-bridgeplus.md](sync-bridgeplus.md) |
+| `nbb-zitting-importer.mjs` | Haalt één gespeelde clubzitting van `uitslagen.bridge.nl` geanonimiseerd op naar PBN 2.1 | [nbb-zitting-importer.md](nbb-zitting-importer.md) |
 
 ---
 
@@ -54,7 +55,7 @@ Command-line utilities for converting, translating, preparing for dealing machin
 
 ### Installing Node.js (one-time setup, version 18 or higher)
 
-All tools run directly on **Node.js** with zero external npm dependencies. Choose your operating system:
+Most tools run directly on **Node.js** with zero external npm dependencies (only `nbb-zitting-importer.mjs` additionally requires a one-time Playwright + Chromium setup; see [nbb-zitting-importer.md](nbb-zitting-importer.md)). Choose your operating system:
 
 * **Windows:**
   1. Download the **LTS installer** (`.msi`) from [nodejs.org](https://nodejs.org/) — or run in PowerShell:
@@ -89,6 +90,7 @@ All tools run directly on **Node.js** with zero external npm dependencies. Choos
 | `pbn-naar-kaal.mjs` | Strips commentary and extra tags from a `.pbn` file down to bare essentials | [pbn-naar-kaal.md](pbn-naar-kaal.md) |
 | `bridgeplus-naar-rrs.mjs` | Fetches a single Bridge+ Roy René tournament and converts it to `.rrs` | [bridgeplus-naar-rrs.md](bridgeplus-naar-rrs.md) |
 | `sync-bridgeplus.mjs` | Batch-synchronizes multiple Bridge+ Roy René tournaments | [sync-bridgeplus.md](sync-bridgeplus.md) |
+| `nbb-zitting-importer.mjs` | Fetches a single club session from `uitslagen.bridge.nl` (anonymized) into PBN 2.1 | [nbb-zitting-importer.md](nbb-zitting-importer.md) |
 
 ---
 
@@ -98,7 +100,7 @@ Utilitaires en ligne de commande pour convertir, traduire, préparer pour les du
 
 ### Installer Node.js (une seule fois, version 18 ou supérieure)
 
-Tous les outils fonctionnent directement avec **Node.js**, sans paquets npm supplémentaires. Choisissez votre système :
+La plupart des outils fonctionnent directement avec **Node.js**, sans paquets npm supplémentaires (seul `nbb-zitting-importer.mjs` nécessite une installation unique de Playwright + Chromium ; voir [nbb-zitting-importer.md](nbb-zitting-importer.md)). Choisissez votre système :
 
 * **Windows :**
   1. Téléchargez la **version LTS** (`.msi`) sur [nodejs.org](https://nodejs.org/) — ou exécutez dans PowerShell :
@@ -133,3 +135,4 @@ Tous les outils fonctionnent directement avec **Node.js**, sans paquets npm supp
 | `pbn-naar-kaal.mjs` | Supprime les commentaires et balises superflues d’un fichier `.pbn` | [pbn-naar-kaal.md](pbn-naar-kaal.md) |
 | `bridgeplus-naar-rrs.mjs` | Télécharge un tournoi Bridge+ Roy René et le convertit en `.rrs` | [bridgeplus-naar-rrs.md](bridgeplus-naar-rrs.md) |
 | `sync-bridgeplus.mjs` | Synchronise en lot plusieurs tournois Bridge+ Roy René | [sync-bridgeplus.md](sync-bridgeplus.md) |
+| `nbb-zitting-importer.mjs` | Télécharge une séance de club depuis `uitslagen.bridge.nl` (anonymisée) vers PBN 2.1 | [nbb-zitting-importer.md](nbb-zitting-importer.md) |
