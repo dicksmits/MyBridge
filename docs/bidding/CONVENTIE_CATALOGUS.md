@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1377 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1389 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 600 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 780 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 716 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 797 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 636 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 602 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 792 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 728 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 809 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 648 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -1251,7 +1251,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-opener-sprongsteun-3s` | **3♠** | Opener sprongverhoging 3♠ | — | 4+ ♠ | Nee | `inviterend` | — |
 | `rebid-opener-sprongsteun-3h` | **3♥** | Opener sprongverhoging 3♥ | — | 4+ ♥ | Nee | `inviterend` | — |
 | `rebid-opener-sprongsteun-3d-na-1c` | **3♦** | Opener sprongverhoging 3♦ na 1♣ – 1♦ | 16–18 HCP | 4+ ♦ | Nee | `inviterend` | — |
-| `rebid-opener-1s-na-1d-1h` | **1♠** | Opener biedt 4-kaart ♠ (1♠) na 1♦ – 1♥ | — | 4 ♠ | Nee | `non-forcing` | — |
+| `rebid-opener-1s-na-1d-1h` | **1♠** | Opener biedt 4-kaart ♠ (1♠) na 1♦ – 1♥ | — | 4 ♠ · ≤3 ♥ | Nee | `non-forcing` | — |
 | `rebid-opener-steun-2s` | **2♠** | Opener enkelvoudige verhoging 2♠ | — | 4+ ♠ | Nee | `non-forcing` | — |
 | `rebid-opener-steun-2h` | **2♥** | Opener enkelvoudige verhoging 2♥ | — | 4+ ♥ | Nee | `non-forcing` | — |
 | `rebid-opener-steun-2d-na-1c` | **2♦** | Opener enkelvoudige verhoging 2♦ na 1♣ – 1♦ | — | 4+ ♦ | Nee | `non-forcing` | — |
@@ -1276,6 +1276,8 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-responder-manche-3sa` | **3SA** | Antwoorder 3SA manchebod (12+ HCP) | 12–17 HCP | — | Nee | `non-forcing` | — |
 | `rebid-responder-sprongsteun-3h` | **3♥** | Antwoorder sprongverhoging 3♥ | 10–11 HCP | 4+ ♥ | Nee | `inviterend` | — |
 | `rebid-responder-sprongsteun-3s` | **3♠** | Antwoorder sprongverhoging 3♠ | 10–11 HCP | 4+ ♠ | Nee | `inviterend` | — |
+| `rebid-responder-manche-4h-na-2h` | **4♥** | Antwoorder manchebod 4♥ na 2♥-steun (12–16 HCP) | 12–16 HCP | 4+ ♥ | Nee | `non-forcing` | — |
+| `rebid-responder-manche-4s-na-2s` | **4♠** | Antwoorder manchebod 4♠ na 2♠-steun (12–16 HCP) | 12–16 HCP | 4+ ♠ | Nee | `non-forcing` | — |
 | `rebid-responder-eigen-2s` | **2♠** | Antwoorder herbiedt eigen 6+ ♠ (2♠) | 6–10 HCP | 6+ ♠ | Nee | `non-forcing` | — |
 | `rebid-responder-eigen-2h` | **2♥** | Antwoorder herbiedt eigen 6+ ♥ (2♥) | 6–10 HCP | 6+ ♥ | Nee | `non-forcing` | — |
 | `rebid-responder-3c-invite-na-2c` | **3♣** | Antwoorder inviterend 3♣ na 2♣ | 10–11 HCP | 4+ ♣ | Nee | `inviterend` | — |
@@ -1373,6 +1375,16 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `fsf-resp-4d-na-1d-1h-1s-2c-3d` | **4♦** | Antwoorder 4♦ slempoging na 1♦ – 1♥ – 1♠ – 2♣ – 3♦ | 12–37 HCP | 4+ ♦ | Nee | `forcing-1-ronde` | — |
 | `fsf-resp-3d-na-1d-1h-1s-2c-2h` | **3♦** | Antwoorder 3♦ slempoging na 1♦ – 1♥ – 1♠ – 2♣ – 2♥ | 15–37 HCP | 5+ ♦ | Nee | `manche-forcing` | — |
 | `fsf-opener-4d-na-3d-ruitenfit` | **4♦** | Opener 4♦ steun na 1♦ – 1♥ – 1♠ – 2♣ – 2♥ – 3♦ | 12–37 HCP | 4+ ♦ | Nee | `forcing-1-ronde` | — |
+| `fsf-opener-2h-na-1c-1h-1s-2d` | **2♥** | Opener 2♥ na 1♣ – 1♥ – 1♠ – 2♦ (vertraagde ♥-steun) | — | 3+ ♥ | Nee | `manche-forcing` | — |
+| `fsf-opener-2sa-na-1c-1h-1s-2d` | **2SA** | Opener 2SA na 1♣ – 1♥ – 1♠ – 2♦ (♦-dekking, geen ♥-fit) | — | ≤2 ♥ | Nee | `manche-forcing` | — |
+| `fsf-opener-3h-na-2s-fsf` | **3♥** | Opener 3♥ na 4e kleur forcing 2♠ (vertraagde ♥-steun) | — | 3+ ♥ | Nee | `manche-forcing` | — |
+| `fsf-opener-2sa-na-2s-fsf` | **2SA** | Opener 2SA na 4e kleur forcing 2♠ (♠-dekking, geen ♥-fit) | — | ≤2 ♥ | Nee | `manche-forcing` | — |
+| `fsf-opener-2s-na-1cdh-1s-fsf` | **2♠** | Opener 2♠ na 4e kleur forcing (vertraagde ♠-steun) | — | 3+ ♠ | Nee | `manche-forcing` | — |
+| `fsf-opener-2sa-na-1cd-1s-fsf` | **2SA** | Opener 2SA na 4e kleur forcing 2♥ (♥-dekking, geen ♠-fit) | — | ≤2 ♠ | Nee | `manche-forcing` | — |
+| `fsf-resp-4h-na-2h-steun` | **4♥** | Antwoorder 4♥ manche na vertraagde 2♥-steun (12–15 HCP) | 12–15 HCP | 5+ ♥ | Nee | `non-forcing` | — |
+| `fsf-opener-4h-na-2sa-3sa` | **4♥** | Opener correctie 4♥ na 4e kleur – 2SA – 3SA (3+ ♥) | — | 3+ ♥ | Nee | `non-forcing` | — |
+| `fsf-opener-4s-na-2sa-3sa` | **4♠** | Opener correctie 4♠ na 4e kleur – 2SA – 3SA (3+ ♠) | — | 3+ ♠ | Nee | `non-forcing` | — |
+| `fsf-opener-pas-na-2sa-3sa-min` | **Pas** | Opener past op 3SA na 4e kleur – 2SA (minimum zonder fit) | 11–15 HCP | — | Nee | `non-forcing` | — |
 
 #### `lebensohl` — Lebensohl na 1SA
 
@@ -2260,3 +2272,4 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
+

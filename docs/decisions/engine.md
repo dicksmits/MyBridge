@@ -438,5 +438,23 @@ Status: actief
 Bron: sessie 299
 Besluit: `bord.tafelResultatenPerLijn[lijn]` blijft intern op `tafelNummer` `[1..6]` opgeslagen; de weergavesortering gebeurt puur via `sorteerClubTafelsOpPctNz` in de UI.
 Reden: behoudt stabiele data-opslag en compatibiliteit met bestaande engine-invariants en regressietests (`sessie216`, `sessie217`).
+
+### ENG-S304-1
+Status: actief
+Bron: sessie 304
+Besluit: Na 4e kleur forcing op 2-niveau krijgt 3+ kaart vertraagde steun (`prioriteit: 95`) voorrang boven `2SA` met dekking (`prioriteit: 92`).
+Reden: een 8+-kaart hoge fit wordt op het laagste niveau vastgesteld zonder terugval op `forcing-vangnet`.
+
+### ENG-S304-2
+Status: actief
+Bron: sessie 304
+Besluit: `btv-slem-kwant-4sa-na-3sa` sluit via `not.biedverloopPatroon` 4e-kleur-`2SA–3SA`-verlopen uit, terwijl `fsf-opener-4h/4s-na-2sa-3sa` (prio 98) en `fsf-opener-pas-na-2sa-3sa-min` (prio 97) openaars vervolg op `3SA` eenduidig afhandelen.
+Reden: voorkomt onterechte `4SA` met 12–15 HCP of verzwegen 3+-fit zonder geldig kwantitatief `4SA` te breken.
+
+### ENG-S304-3
+Status: actief
+Bron: sessie 304
+Besluit: `rebid-opener-1s-na-1d-1h` vereist `harten: { max: 3 }` en `rebid-responder-manche-4h/4s-na-2h/2s` vangen 12–16 HCP na `2♥`/`2♠` op.
+Reden: voorkomt gemiste directe 4-4 ♥-fits en passen op `2♥` met manchekracht.
 <!-- END GENERATED DECISIONS -->
 

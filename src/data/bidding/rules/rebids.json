@@ -146,7 +146,7 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "kleurLengte": { "schoppen": { "min": 4, "max": 4 } },
+      "kleurLengte": { "schoppen": { "min": 4, "max": 4 }, "harten": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1H(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 12, "max": 19 } },
@@ -624,6 +624,54 @@
     },
     "bod": "3S",
     "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-manche-4h-na-2h",
+    "naam": {
+      "nl": "Antwoorder manchebod 4♥ na 2♥-steun (12–16 HCP)",
+      "en": "Responder Game Bid 4♥ after 2♥ raise (12–16 HCP)",
+      "fr": "Répondant manche 4♥ après soutien 2♥ (12–16 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars directe 4-kaart steun (2♥) biedt antwoorder met 12–16 HCP en 4+ ♥ direct de manche 4♥",
+      "en": "After opener's direct 4-card raise (2♥) responder bids game 4♥ directly with 12–16 HCP and 4+ ♥",
+      "fr": "Après le soutien direct 2♥ de l'ouvreur le répondant conclut à la manche 4♥ avec 12–16 H et 4+ ♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-manche-4s-na-2s",
+    "naam": {
+      "nl": "Antwoorder manchebod 4♠ na 2♠-steun (12–16 HCP)",
+      "en": "Responder Game Bid 4♠ after 2♠ raise (12–16 HCP)",
+      "fr": "Répondant manche 4♠ après soutien 2♠ (12–16 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars directe 4-kaart steun (2♠) biedt antwoorder met 12–16 HCP en 4+ ♠ direct de manche 4♠",
+      "en": "After opener's direct 4-card raise (2♠) responder bids game 4♠ directly with 12–16 HCP and 4+ ♠",
+      "fr": "Après le soutien direct 2♠ de l'ouvreur le répondant conclut à la manche 4♠ avec 12–16 H et 4+ ♠"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {

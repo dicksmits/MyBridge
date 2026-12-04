@@ -245,6 +245,7 @@ export function controleerPerspectiefRollen(
     regel.id.startsWith('sef-2c-rebid-') ||
     regel.id.startsWith('roudi-opener-') ||
     regel.id.startsWith('3k-forcing-opener-') ||
+    regel.id.startsWith('fsf-opener-') ||
     regel.id === 'niemeijer-na-4c-4d' ||
     regel.id === 'niemeijer-na-4d-4h' ||
     regel.id === 'btv-leb-reverse-opener-3c'
@@ -255,6 +256,7 @@ export function controleerPerspectiefRollen(
     regel.id.startsWith('rebid-responder-') ||
     regel.id === 'roudi-2c-vraag' ||
     regel.id.startsWith('3k-forcing-2d-') ||
+    regel.id.startsWith('fsf-resp-') ||
     (regel.id.startsWith('btv-leb-reverse-') && regel.id !== 'btv-leb-reverse-opener-3c')
   ) {
     return openerRol === 'partner';
