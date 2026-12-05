@@ -1,0 +1,61 @@
+name: 💡 Suggest a Convention or Feature
+description: Propose a new bridge convention, bidding system improvement, or UI enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to improve **MyBridge** or missing a specific bridge convention? Share your suggestion below.
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Request Type
+      options:
+        - New Bridge Convention
+        - Existing Bidding System Adjustment (SAYC / 2/1 / Acol)
+        - UI / Usability Improvement
+        - Other Feature
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Target Platform
+      options:
+        - All Platforms (Web & Desktop)
+        - Web Version Only (Browser / Tablet)
+        - Desktop Version Only (Windows / Linux)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Current App Version (optional)
+      placeholder: "v0.305.0"
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Bridge Rules
+      description: Explain how the feature should work. For conventions, include trigger conditions (HCP, suit lengths) and follow-up responses.
+      placeholder: "E.g., Gambling 3NT opening showing a solid 7-card minor with no outside Ace or King..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: pbn
+    attributes:
+      label: Example Hand or PBN Deal (optional)
+      description: Include an example deal to illustrate the intended bidding sequence.
+      render: pgn
+      placeholder: |
+        [Dealer "N"]
+        [Deal "N:..."]
+    validations:
+      required: false

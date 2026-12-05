@@ -1,0 +1,89 @@
+name: 🐛 Report a Bug
+description: Report an issue with the bidding engine, card play, conventions, or user interface in MyBridge.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue in **MyBridge**! Please fill out the fields below so we can reproduce and fix it quickly.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Which platform are you running MyBridge on?
+      options:
+        - Web Browser (Desktop / Laptop)
+        - Web Browser (Tablet / Mobile)
+        - Windows (Desktop .exe)
+        - Linux (Desktop .AppImage)
+        - macOS
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      description: The version number shown in the app (e.g., v0.305.0).
+      placeholder: "v0.305.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Component / Area
+      description: Where did the issue occur?
+      options:
+        - Bidding / AI Bidding Engine
+        - Conventions & Alerts
+        - Card Play / AI Defense
+        - User Interface (UI) & Layout
+        - Storage / PBN Import or Export
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clearly describe what went wrong.
+      placeholder: "E.g., After 1C - 1H - 1S - 2D, North bids 2NT instead of showing heart support."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened according to bridge rules or the selected bidding system?
+      placeholder: "E.g., North holds 4-card heart support and should bid 2H (or delayed support)."
+    validations:
+      required: true
+
+  - type: textarea
+    id: pbn
+    attributes:
+      label: PBN Deal or Bidding Sequence (optional, but very helpful)
+      description: Paste the PBN deal here, or list the hands and bidding sequence.
+      render: pgn
+      placeholder: |
+        [Dealer "N"]
+        [Vulnerable "None"]
+        [Deal "N:AK9.Q753.AT2.753 876.42.Q98653.98 J3.AKJT9.J74.KT4 QT542.86.K.AQJ62"]
+        [Auction "N"]
+        1C Pass 1H Pass
+        *
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional Context or Screenshots
+      description: Drag and drop screenshots here, or mention your browser / OS version.
+    validations:
+      required: false
