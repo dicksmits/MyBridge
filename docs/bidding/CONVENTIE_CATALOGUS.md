@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1409 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1415 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 622 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 812 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 748 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 829 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 668 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 628 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 818 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 754 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 835 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 674 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -1331,6 +1331,12 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-responder-3sa-na-2o1-2h` | **3SA** | Antwoorder 3SA na 1♥ – 2♣/2♦ – 2♥ (12–16 HCP, geen ♥-fit) | 12–16 HCP | ≤2 ♥ | Nee | `non-forcing` | — |
 | `rebid-opener-accept-3s-na-2o1-2s` | **4♠** | Opener 4♠ op 3♠ na 1♠ – 2x – 2♠ (14+ HCP of 6+ ♠) | — | — | Nee | `non-forcing` | — |
 | `rebid-opener-accept-3h-na-2o1-2h` | **4♥** | Opener 4♥ op 3♥ na 1♥ – 2♣/2♦ – 2♥ (14+ HCP of 6+ ♥) | — | — | Nee | `non-forcing` | — |
+| `rebid-opener-eigen-4s-manche` | **4♠** | Opener 4♠ manche na 1♠ – 1SA (7+ ♠ 15+ HCP of 6+ ♠ 19+ HCP) | — | — | Nee | `non-forcing` | — |
+| `rebid-opener-eigen-3s-invite` | **3♠** | Opener 3♠ inviterend na 1♠ – 1SA (6+ ♠ 16–18 HCP of 7+ ♠ 13–14 HCP) | — | — | Nee | `inviterend` | — |
+| `rebid-responder-accept-3s-na-1sa` | **4♠** | Antwoorder 4♠ op 3♠-invite na 1♠ – 1SA (8+ HCP of 7+ met 2+ ♠) | — | — | Nee | `non-forcing` | — |
+| `rebid-opener-eigen-4h-manche` | **4♥** | Opener 4♥ manche na 1♥ – 1SA (7+ ♥ 15+ HCP of 6+ ♥ 19+ HCP) | — | ≤3 ♠ | Nee | `non-forcing` | — |
+| `rebid-opener-eigen-3h-invite` | **3♥** | Opener 3♥ inviterend na 1♥ – 1SA (6+ ♥ 16–18 HCP of 7+ ♥ 13–14 HCP) | — | ≤3 ♠ | Nee | `inviterend` | — |
+| `rebid-responder-accept-3h-na-1sa` | **4♥** | Antwoorder 4♥ op 3♥-invite na 1♥ – 1SA (8+ HCP of 7+ met 2+ ♥) | — | — | Nee | `non-forcing` | — |
 
 #### `reverse` — Reverse (Omkering)
 

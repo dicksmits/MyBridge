@@ -3001,5 +3001,163 @@
     "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-eigen-4s-manche",
+    "naam": {
+      "nl": "Opener 4♠ manche na 1♠ – 1SA (7+ ♠ 15+ HCP of 6+ ♠ 19+ HCP)",
+      "en": "Opener 4♠ game after 1♠ – 1NT (7+ ♠ 15+ HCP or 6+ ♠ 19+ HCP)",
+      "fr": "Ouvreur 4♠ manche après 1♠ – 1SA (7+ ♠ 15+ H ou 6+ ♠ 19+ H)"
+    },
+    "beschrijving": {
+      "nl": "Opener springt direct naar 4♠ na 1♠ – 1SA met een sterke 7+ kaart ♠ (15–21 HCP) of 6+ kaart ♠ (19–21 HCP)",
+      "en": "Opener jumps directly to 4♠ after 1♠ – 1NT with a strong 7+ card ♠ suit (15–21 HCP) or 6+ card ♠ suit (19–21 HCP)",
+      "fr": "L'ouvreur saute directement à 4♠ après 1♠ – 1SA avec une forte couleur de 7+ ♠ (15–21 H) ou 6+ ♠ (19–21 H)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-1SA(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 21 }, "kleurLengte": { "schoppen": { "min": 7 } } },
+        { "hcp": { "min": 19, "max": 21 }, "kleurLengte": { "schoppen": { "min": 6 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-eigen-3s-invite",
+    "naam": {
+      "nl": "Opener 3♠ inviterend na 1♠ – 1SA (6+ ♠ 16–18 HCP of 7+ ♠ 13–14 HCP)",
+      "en": "Opener 3♠ invitational after 1♠ – 1NT (6+ ♠ 16–18 HCP or 7+ ♠ 13–14 HCP)",
+      "fr": "Ouvreur 3♠ propositionnel après 1♠ – 1SA (6+ ♠ 16–18 H ou 7+ ♠ 13–14 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener maakt een sprongherbieding naar 3♠ na 1♠ – 1SA met 6+ ♠ en 16–18 HCP, of 7+ ♠ en 13–14 HCP",
+      "en": "Opener makes a jump rebid to 3♠ after 1♠ – 1NT with 6+ ♠ and 16–18 HCP, or 7+ ♠ and 13–14 HCP",
+      "fr": "L'ouvreur fait une redemande à saut à 3♠ après 1♠ – 1SA avec 6+ ♠ et 16–18 H, ou 7+ ♠ et 13–14 H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-1SA(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 16, "max": 18 }, "kleurLengte": { "schoppen": { "min": 6 } } },
+        { "hcp": { "min": 13, "max": 14 }, "kleurLengte": { "schoppen": { "min": 7 } } }
+      ]
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-accept-3s-na-1sa",
+    "naam": {
+      "nl": "Antwoorder 4♠ op 3♠-invite na 1♠ – 1SA (8+ HCP of 7+ met 2+ ♠)",
+      "en": "Responder 4♠ over 3♠ invite after 1♠ – 1NT (8+ HCP or 7+ with 2+ ♠)",
+      "fr": "Répondant 4♠ sur 3♠ propositionnel après 1♠ – 1SA (8+ H ou 7+ avec 2+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder neemt openers 3♠-invite na 1♠ – 1SA aan naar manche 4♠ met 8–11 HCP of 7–11 HCP met 2+ ♠",
+      "en": "Responder accepts opener's 3♠ invite after 1♠ – 1NT to game 4♠ with 8–11 HCP or 7–11 HCP with 2+ ♠",
+      "fr": "Le répondant accepte l'invitation à 3♠ après 1♠ – 1SA vers la manche 4♠ avec 8–11 H ou 7–11 H avec 2+ ♠"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-1SA-PAS-3S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 11 } },
+        { "hcp": { "min": 7, "max": 11 }, "kleurLengte": { "schoppen": { "min": 2 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-eigen-4h-manche",
+    "naam": {
+      "nl": "Opener 4♥ manche na 1♥ – 1SA (7+ ♥ 15+ HCP of 6+ ♥ 19+ HCP)",
+      "en": "Opener 4♥ game after 1♥ – 1NT (7+ ♥ 15+ HCP or 6+ ♥ 19+ HCP)",
+      "fr": "Ouvreur 4♥ manche après 1♥ – 1SA (7+ ♥ 15+ H ou 6+ ♥ 19+ H)"
+    },
+    "beschrijving": {
+      "nl": "Opener springt direct naar 4♥ na 1♥ – 1SA met een sterke 7+ kaart ♥ (15–21 HCP) of 6+ kaart ♥ (19–21 HCP)",
+      "en": "Opener jumps directly to 4♥ after 1♥ – 1NT with a strong 7+ card ♥ suit (15–21 HCP) or 6+ card ♥ suit (19–21 HCP)",
+      "fr": "L'ouvreur saute directement à 4♥ après 1♥ – 1SA avec une forte couleur de 7+ ♥ (15–21 H) ou 6+ ♥ (19–21 H)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1SA(-PAS)?$",
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 21 }, "kleurLengte": { "harten": { "min": 7 } } },
+        { "hcp": { "min": 19, "max": 21 }, "kleurLengte": { "harten": { "min": 6 } } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-eigen-3h-invite",
+    "naam": {
+      "nl": "Opener 3♥ inviterend na 1♥ – 1SA (6+ ♥ 16–18 HCP of 7+ ♥ 13–14 HCP)",
+      "en": "Opener 3♥ invitational after 1♥ – 1NT (6+ ♥ 16–18 HCP or 7+ ♥ 13–14 HCP)",
+      "fr": "Ouvreur 3♥ propositionnel après 1♥ – 1SA (6+ ♥ 16–18 H ou 7+ ♥ 13–14 H)"
+    },
+    "beschrijving": {
+      "nl": "Opener maakt een sprongherbieding naar 3♥ na 1♥ – 1SA met 6+ ♥ en 16–18 HCP, of 7+ ♥ en 13–14 HCP",
+      "en": "Opener makes a jump rebid to 3♥ after 1♥ – 1NT with 6+ ♥ and 16–18 HCP, or 7+ ♥ and 13–14 HCP",
+      "fr": "L'ouvreur fait une redemande à saut à 3♥ après 1♥ – 1SA avec 6+ ♥ et 16–18 H, ou 7+ ♥ et 13–14 H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1SA(-PAS)?$",
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "anyOf": [
+        { "hcp": { "min": 16, "max": 18 }, "kleurLengte": { "harten": { "min": 6 } } },
+        { "hcp": { "min": 13, "max": 14 }, "kleurLengte": { "harten": { "min": 7 } } }
+      ]
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-accept-3h-na-1sa",
+    "naam": {
+      "nl": "Antwoorder 4♥ op 3♥-invite na 1♥ – 1SA (8+ HCP of 7+ met 2+ ♥)",
+      "en": "Responder 4♥ over 3♥ invite after 1♥ – 1NT (8+ HCP or 7+ with 2+ ♥)",
+      "fr": "Répondant 4♥ sur 3♥ propositionnel après 1♥ – 1SA (8+ H ou 7+ avec 2+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder neemt openers 3♥-invite na 1♥ – 1SA aan naar manche 4♥ met 8–11 HCP of 7–11 HCP met 2+ ♥",
+      "en": "Responder accepts opener's 3♥ invite after 1♥ – 1NT to game 4♥ with 8–11 HCP or 7–11 HCP with 2+ ♥",
+      "fr": "Le répondant accepte l'invitation à 3♥ après 1♥ – 1SA vers la manche 4♥ avec 8–11 H ou 7–11 H avec 2+ ♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1SA-PAS-3H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 11 } },
+        { "hcp": { "min": 7, "max": 11 }, "kleurLengte": { "harten": { "min": 2 } } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

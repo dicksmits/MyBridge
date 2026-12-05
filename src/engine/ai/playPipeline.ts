@@ -1608,30 +1608,43 @@ function evalueerUitkomstOfVoorspelen(
     }
 
     // 2. Introeven in de korte hand (overkant renonce in nevenkleur met beschikbare troef)
+    //    en incasseren van vrije nevenkleurwinnaars (bijv. ♦H na ♦A) voor een nuttige afworp.
     if (troef && overkantHand.length > 0) {
-      const overkantHeeftTroef = overkantHand.some((k) => k.kleur === troef);
+      const eigenTroevenAantal = eigenHand.filter((k) => k.kleur === troef).length;
+      const overkantTroevenAantal = overkantHand.filter((k) => k.kleur === troef).length;
+      const overkantHeeftTroef = overkantTroevenAantal > 0;
+      const overkantIsLangeTroefhand =
+        eigenTroevenAantal > 0 && overkantTroevenAantal > eigenTroevenAantal + 1;
       if (overkantHeeftTroef) {
         const perKleur = groepeerPerKleur(legaleKaarten);
+        const gespeeldeKaarten = verzamelGespeeldeKaarten(context);
+        const gespeeldeSlagen = context.gespeeldeSlagen ?? [];
         for (const kleur of ALLE_KLEUREN) {
           if (kleur === troef) continue;
           const handInKleur = perKleur[kleur];
           const overkantInKleur = overkantHand.filter((k) => k.kleur === kleur);
           if (handInKleur.length > 0 && overkantInKleur.length === 0) {
             const hoogsteInKleur = handInKleur[0];
+            const gespeeldeRondenInKleur = gespeeldeSlagen.filter((s) =>
+              (s.kaarten ?? []).some((c) => c.kaart.kleur === kleur)
+            ).length;
             const isVeiligeVrijeWinnaar =
-              handInKleur.length >= 2 &&
+              (handInKleur.length >= 2 || overkantIsLangeTroefhand) &&
               isHoogsteResterendeKaartInKleur(hoogsteInKleur, context) &&
               (resterendeVijandelijkeTroeven === 0 ||
                 (hoogsteInKleur.rang === Rang.Aas &&
-                  verzamelGespeeldeKaarten(context).every((k) => k.kleur !== kleur)));
+                  gespeeldeKaarten.every((k) => k.kleur !== kleur)) ||
+                (overkantIsLangeTroefhand && gespeeldeRondenInKleur <= 1));
             if (isVeiligeVrijeWinnaar) {
               return {
                 kaart: hoogsteInKleur,
                 decisionSource: 'HEURISTIC',
                 matchedRuleId: 'DEC_CASH_WINNING_HONORS',
                 signalMeaning: 'NONE',
-                trainerExplanation: `Incasseer eerst de vrije winnaar ${formatCardToTraceString(hoogsteInKleur)} voordat je een kleine ${formatSuitSymbol(kleur)} in de korte troefhand introeft.`,
-                developerSummary: `Declarer cash free winner ${formatCardToTraceString(hoogsteInKleur)} before ruffing low ${kleur} in short trump hand.`,
+                trainerExplanation: overkantIsLangeTroefhand
+                  ? `Incasseer eerst de vrije winnaar ${formatCardToTraceString(hoogsteInKleur)} zodat de lange troefhand een verliezer kan afwerpen in plaats van in te troeven.`
+                  : `Incasseer eerst de vrije winnaar ${formatCardToTraceString(hoogsteInKleur)} voordat je een kleine ${formatSuitSymbol(kleur)} in de korte troefhand introeft.`,
+                developerSummary: `Declarer cash free winner ${formatCardToTraceString(hoogsteInKleur)} before ruffing low ${kleur} (${overkantIsLangeTroefhand ? 'discard from long trump hand' : 'short trump hand'}).`,
                 candidates: bouwKandidaten(
                   legaleKaarten,
                   hoogsteInKleur,
@@ -1639,6 +1652,9 @@ function evalueerUitkomstOfVoorspelen(
                   'Vrije winnaar eerst incasseren vóór introeven'
                 ),
               };
+            }
+            if (overkantIsLangeTroefhand) {
+              continue;
             }
             const gekozen = handInKleur[handInKleur.length - 1];
             return {
@@ -1723,6 +1739,85 @@ function evalueerUitkomstOfVoorspelen(
       const achterVorkDirect = overkantPositie
         ? volgendeSpelerKloksgewijs(overkantPositie)
         : undefined;
+
+      // 3a-0. Vanuit dummy eerst richting een gedekte zij-Heer (H-x) van de leider spelen
+      //       vóór een troefsnit op A-V wanneer er nog >= 3 vijandelijke troeven uitstaan:
+      //       bij een 3e troef-Heer laat een troefsnit alsnog een troefverliezer achter,
+      //       terwijl spelen richting een gedekte zij-Heer dummy's entree direct benut.
+      if (
+        troef &&
+        eigenPositie === context.dummyPositie &&
+        resterendeVijandelijkeTroeven !== undefined &&
+        resterendeVijandelijkeTroeven >= 3
+      ) {
+        const eigenTroeven = perKleur[troef];
+        const overkantTroeven = overkantPerKleur[troef];
+        const heeftTroefAVTenaceZonderH =
+          overkantTroeven.some((k) => k.rang === Rang.Aas) &&
+          overkantTroeven.some((k) => k.rang === Rang.Vrouw) &&
+          !overkantTroeven.some((k) => k.rang === Rang.Heer) &&
+          !eigenTroeven.some((k) => k.rang === Rang.Heer) &&
+          !isKaartReedsGespeeld(context, troef, Rang.Heer) &&
+          eigenTroeven.length + overkantTroeven.length >= 8;
+
+        const dummyHeeftNogVrijeNevenWinnaar = ALLE_KLEUREN.some((kl) => {
+          if (kl === troef) return false;
+          const klKaarten = perKleur[kl];
+          return (
+            klKaarten.length > 0 &&
+            isHoogsteResterendeKaartInKleur(klKaarten[0], context)
+          );
+        });
+
+        if (heeftTroefAVTenaceZonderH && !dummyHeeftNogVrijeNevenWinnaar) {
+          for (const kleur of ALLE_KLEUREN) {
+            if (kleur === troef) continue;
+            const handInKleur = perKleur[kleur];
+            const overkantInKleur = overkantPerKleur[kleur];
+            if (handInKleur.length === 0 || overkantInKleur.length < 2) continue;
+
+            const overkantHeeftGedekteHeer =
+              overkantInKleur.some((k) => k.rang === Rang.Heer) &&
+              !overkantInKleur.some((k) => k.rang === Rang.Aas);
+            const dummyZonderTopHonneur =
+              !handInKleur.some((k) => k.rang === Rang.Aas) &&
+              !handInKleur.some((k) => k.rang === Rang.Heer) &&
+              !handInKleur.some((k) => k.rang === Rang.Vrouw);
+
+            if (
+              overkantHeeftGedekteHeer &&
+              dummyZonderTopHonneur &&
+              !isKaartReedsGespeeld(context, kleur, Rang.Aas) &&
+              !isSnitKansloosVolgensBieding(
+                context,
+                kleur,
+                eigenHand,
+                overkantHand,
+                voorVorkDirect,
+                achterVorkDirect
+              )
+            ) {
+              const lageKaart = handInKleur[handInKleur.length - 1];
+              if (rangWaarde(lageKaart.rang) < rangWaarde(Rang.Vrouw)) {
+                return {
+                  kaart: lageKaart,
+                  decisionSource: 'HEURISTIC',
+                  matchedRuleId: 'DEC_FINESSE',
+                  signalMeaning: 'NONE',
+                  trainerExplanation: `Benut de entree in de dummy om eerst klein (${formatCardToTraceString(lageKaart)}) richting de gedekte ${formatSuitSymbol(kleur)}H te spelen vóór een troefsnit (met ${resterendeVijandelijkeTroeven} troeven uit blijft een 3e troef-Heer anders toch staan).`,
+                  developerSummary: `Declarer dummy entry priority: lead low ${kleur} (${formatCardToTraceString(lageKaart)}) toward guarded King before trump A-Q finesse with ${resterendeVijandelijkeTroeven} enemy trumps out.`,
+                  candidates: bouwKandidaten(
+                    legaleKaarten,
+                    lageKaart,
+                    'DEC_FINESSE',
+                    'Vanuit dummy richting gedekte zij-Heer spelen'
+                  ),
+                };
+              }
+            }
+          }
+        }
+      }
 
       for (const kleur of ALLE_KLEUREN) {
         const handInKleur = perKleur[kleur];

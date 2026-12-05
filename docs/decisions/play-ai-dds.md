@@ -463,6 +463,12 @@ Status: actief
 Bron: sessie 309
 Besluit: `exactPartialDds.ts` behoudt de transposition table (`st.tt`) tussen binaire-zoekstappen en geeft bij 0 vijandige troeven met resterende partnertroeven voorrang aan zijkleur-toppers en introefkleuren boven troef voorspelen.
 Reden: voorkomt exponentiële nodetoename bij 7–8 resterende slagen en respecteert de bestaande TT-grenzen (`flag` 0/1/2).
+
+### PLAY-S310-1
+Status: actief
+Bron: sessie 310
+Besluit: `DEC_RUFF_IN_SHORT_HAND` troeft nooit in de lange troefhand en incasseert eerst 2e-ronde vrije winnaars voor een verliezer-afworp; vanuit dummy zonder nevenkleurwinnaars gaat klein spelen richting een gedekte zij-Heer vóór een troef-`A-V`-snit bij `>= 3` uitstaande troeven.
+Reden: zuivere single-dummy afspeltechniek die dummy-entrees optimaal benut.
 <!-- END GENERATED DECISIONS -->
 
 ---

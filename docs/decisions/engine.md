@@ -474,5 +474,11 @@ Status: actief
 Bron: sessie 308
 Besluit: Alle 20 nieuwe patronen vereisen expliciete `-PAS-` tussen partnerbiedingen en plaatsen `rebid-opener-min-2s/2h-na-2o1` op prio `74` onder gespecialiseerde 2/1-, reverse-, 6-kaart- en 2e-kleur-regels.
 Reden: voorkomt botsingen met tussenbiedingen, Bridge TV-overrides en bestaande `1♥ – 2♣`-regels.
+
+### ENG-S310-1
+Status: actief
+Bron: sessie 310
+Besluit: Na `1M – 1SA` springt opener met `7+` hoge kleur en `15–21` HCP (of `6+` en `19–21` HCP) naar `4M` (prio `89`) en inviteert met `6+` (`16–18` HCP) of `7+` (`13–14` HCP) via `3M` (prio `87`); antwoorder verhoogt naar `4M` met `8–11` HCP of `7–11` HCP + `2+` troef (prio `88`).
+Reden: sluit het biedgat boven `15` HCP en bij sterke 7-kaarten in alle 6 systemen zonder bestaande minimum-`2M`- of `Pas`-regels te breken.
 <!-- END GENERATED DECISIONS -->
 
