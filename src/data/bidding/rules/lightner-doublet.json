@@ -8,6 +8,7 @@
     "prioriteit": 95,
     "condities": {
       "biedverloopPatroon": "^(?:.*-)?[67]S(-PAS-PAS)?$",
+      "not": { "biedverloopPatroon": "5SA(-PAS)?-6S$" },
       "anyOf": [
         { "kleurLengte": { "klaveren": { "max": 0 } } },
         { "kleurLengte": { "ruiten": { "max": 0 } } },
@@ -31,6 +32,7 @@
     "prioriteit": 95,
     "condities": {
       "biedverloopPatroon": "^(?:.*-)?[67]H(-PAS-PAS)?$",
+      "not": { "biedverloopPatroon": "5SA(-PAS)?-(6H|(6C|6R|6D)(-PAS)?-6H)$" },
       "anyOf": [
         { "kleurLengte": { "klaveren": { "max": 0 } } },
         { "kleurLengte": { "ruiten": { "max": 0 } } },
@@ -54,6 +56,7 @@
     "prioriteit": 95,
     "condities": {
       "biedverloopPatroon": "^(?:.*-)?[67](R|D)(-PAS-PAS)?$",
+      "not": { "biedverloopPatroon": "5SA(-PAS)?-6(R|D)$" },
       "anyOf": [
         { "kleurLengte": { "klaveren": { "max": 0 } } },
         { "kleurLengte": { "harten": { "max": 0 } } },
@@ -77,6 +80,7 @@
     "prioriteit": 95,
     "condities": {
       "biedverloopPatroon": "^(?:.*-)?[67]C(-PAS-PAS)?$",
+      "not": { "biedverloopPatroon": "5SA(-PAS)?-6C$" },
       "anyOf": [
         { "kleurLengte": { "ruiten": { "max": 0 } } },
         { "kleurLengte": { "harten": { "max": 0 } } },

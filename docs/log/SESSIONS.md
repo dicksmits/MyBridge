@@ -329,5 +329,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 309 | DDS / Claim-regressie na slag 5 in 4♠ (vrije troeven & kruistroef, na alpha v0.302.0) | play-ai-dds | 4 | – |
 | 310 | Bied- & afspelregressie: 1♠–1SA naar 4♠ (West leider) en ♥ naar Heer vs. ♠-snit (na alpha v0.302.0) | engine | 4 | – |
 | 311 | Analysetafel: Vrij contract & leider kiezen en overschrijven (na alpha v0.302.0) | ui | 5 | – |
+| 312 | Slem-bieding & Afspel-AI onderzoeken en verbeteren: Van 4♠ naar 7♠ en 13 slagen op Board 8 (na alpha v0.302.0) | engine | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

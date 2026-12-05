@@ -476,19 +476,33 @@
     },
     "opening-2c-sterk": {
       "naam": {
-        "nl": "Sterke 2♣ Opening (20+ kleur / 23+ SA)",
-        "en": "Strong 2♣ Opening (20+ suit / 23+ NT)",
-        "fr": "Ouverture 2♣ Forte (20+ couleur / 23+ SA)"
+        "nl": "Sterke 2♣ Opening (20+ kleur / 23+ SA / 9+ speelslagen)",
+        "en": "Strong 2♣ Opening (20+ suit / 23+ NT / 9+ playing tricks)",
+        "fr": "Ouverture 2♣ Forte (20+ couleur / 23+ SA / 9+ levées de jeu)"
       },
       "beschrijving": {
-        "nl": "20+ HCP kleurhand of 23+ HCP SA-hand, sterk en kunstmatig (mancheforcing)",
-        "en": "20+ HCP suit hand or 23+ HCP NT hand, strong and artificial (game forcing)",
-        "fr": "20+ H main à couleur ou 23+ H régulier, fort et artificiel (forcing de manche)"
+        "nl": "20+ HCP kleurhand, 23+ HCP SA-hand of 7+ hoge kleur met ≥ 9 speelslagen, ≤ 4 verliezers en ≥ 2 azen (mancheforcing)",
+        "en": "20+ HCP suit hand, 23+ HCP NT hand, or 7+ card major with ≥ 9 playing tricks, ≤ 4 losers and ≥ 2 aces (game forcing)",
+        "fr": "20+ H main à couleur, 23+ H régulier ou majeure 7e+ avec ≥ 9 levées de jeu, ≤ 4 perdantes et ≥ 2 as (forcing de manche)"
       },
       "prioriteit": 94,
       "condities": {
-        "hcp": { "min": 20, "max": 37 },
-        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          {
+            "hcp": { "min": 20, "max": 37 }
+          },
+          {
+            "hcp": { "min": 16, "max": 37 },
+            "speelslagen": { "min": 9 },
+            "verliezers": { "max": 4 },
+            "aantalAzen": { "min": 2 },
+            "anyOf": [
+              { "kleurLengte": { "schoppen": { "min": 7 } } },
+              { "kleurLengte": { "harten": { "min": 7 } } }
+            ]
+          }
+        ]
       }
     },
     "zwakke-twee-resp-2sa": {

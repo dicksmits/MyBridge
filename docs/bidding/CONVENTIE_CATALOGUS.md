@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1415 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1435 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 628 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 818 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 754 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 835 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 674 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 643 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 838 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 774 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 855 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 689 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -275,7 +275,7 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 
 | Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
-| `opening-2c-sterk` | **2♣** | 2 Klaveren Sterk | 22–37 HCP | — | Ja (`[A]`) | `manche-forcing` | — |
+| `opening-2c-sterk` | **2♣** | 2 Klaveren Sterk (22+ HCP of 9+ speelslagen) | — | — | Ja (`[A]`) | `manche-forcing` | — |
 | `antw-2c-sterk-2d-wacht` | **2♦** | 2♦ Relais/wachtbod na Sterke 2♣ | 0–7 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `antw-2c-sterk-2sa-positief` | **2SA** | 2SA Positief antwoord na Sterke 2♣ | 8–37 HCP | — | Nee | `manche-forcing` | — |
 | `antw-2c-sterk-2s-positief` | **2♠** | 2♠ Positief antwoord na Sterke 2♣ (8+ HCP, 5+ ♠) | 8–37 HCP | 5+ ♠ | Nee | `manche-forcing` | — |
@@ -285,8 +285,8 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `antw-2c-sterk-2d-wacht-ongebal` | **2♦** | 2♦ Relais/wachtbod na Sterke 2♣ (8+ HCP onevenwichtig zonder 5-kaart) | 8–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `rebid-2c-2d-2sa` | **2SA** | Opener 2SA na Sterke 2♣ – 2♦ (22–24 bal) | 22–24 HCP | — | Nee | `non-forcing` | — |
 | `rebid-2c-2d-3sa` | **3SA** | Opener 3SA na Sterke 2♣ – 2♦ (25–27 bal) | 25–27 HCP | — | Nee | `non-forcing` | — |
-| `rebid-2c-2d-2s` | **2♠** | Opener 2♠ na Sterke 2♣ – 2♦ (5+ ♠) | 20–37 HCP | 5+ ♠ | Nee | `forcing-1-ronde` | — |
-| `rebid-2c-2d-2h` | **2♥** | Opener 2♥ na Sterke 2♣ – 2♦ (5+ ♥) | 20–37 HCP | 5+ ♥ · ≤4 ♠ | Nee | `forcing-1-ronde` | — |
+| `rebid-2c-2d-2s` | **2♠** | Opener 2♠ na Sterke 2♣ – 2♦ (5+ ♠) | 16–37 HCP | 5+ ♠ | Nee | `forcing-1-ronde` | — |
+| `rebid-2c-2d-2h` | **2♥** | Opener 2♥ na Sterke 2♣ – 2♦ (5+ ♥) | 16–37 HCP | 5+ ♥ · ≤4 ♠ | Nee | `forcing-1-ronde` | — |
 | `rebid-2c-2d-3d` | **3♦** | Opener 3♦ na Sterke 2♣ – 2♦ (5+ ♦) | 20–37 HCP | 5+ ♦ · ≤4 ♥ · ≤4 ♠ | Nee | `forcing-1-ronde` | — |
 | `rebid-2c-2d-3c` | **3♣** | Opener 3♣ na Sterke 2♣ – 2♦ (5+ ♣) | 20–37 HCP | 5+ ♣ · ≤4 ♦ · ≤4 ♥ · ≤4 ♠ | Nee | `forcing-1-ronde` | — |
 | `rebid-2c-2d-2sa-3d-transfer` | **3♦** | Jacoby 3♦ na 2♣ – 2♦ – 2SA (→ ♥) | — | 5+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
@@ -310,16 +310,27 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rebid-2c-2d-2sa-3c-x-3sa` | **3SA** | Antwoorder 3SA na 2♣ Stayman zonder fit | — | — | Nee | `non-forcing` | — |
 | `rebid-2c-2d-3sa-6sa` | **6SA** | Antwoorder 6SA na 2♣ – 2♦ – 3SA (6–7 HCP bal) | 6–7 HCP | — | Nee | `non-forcing` | — |
 | `rebid-2c-2d-3sa-pas` | **Pas** | Antwoorder Pas na 2♣ – 2♦ – 3SA (0–5 HCP) | 0–5 HCP | — | Nee | `non-forcing` | — |
-| `rebid-2c-2d-2s-3s` | **3♠** | Antwoorder 3♠ na 2♣ – 2♦ – 2♠ (5–7 HCP, 3+ ♠) | 5–7 HCP | 3+ ♠ | Nee | `forcing-1-ronde` | — |
+| `rebid-2c-2d-2s-3s` | **3♠** | Antwoorder 3♠ na 2♣ – 2♦ – 2♠ (5+ HCP, 3+ ♠) | 5–37 HCP | 3+ ♠ | Nee | `forcing-1-ronde` | — |
 | `rebid-2c-2d-2s-4s` | **4♠** | Antwoorder 4♠ na 2♣ – 2♦ – 2♠ (0–4 HCP, 3+ ♠) | 0–4 HCP | 3+ ♠ | Nee | `non-forcing` | — |
 | `rebid-2c-2d-2s-3c` | **3♣** | Antwoorder 3♣ na 2♣ – 2♦ – 2♠ (geen ♠-steun) | 0–7 HCP | ≤2 ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
-| `rebid-2c-2d-2h-3h` | **3♥** | Antwoorder 3♥ na 2♣ – 2♦ – 2♥ (5–7 HCP, 3+ ♥) | 5–7 HCP | 3+ ♥ | Nee | `forcing-1-ronde` | — |
+| `rebid-2c-2d-2h-3h` | **3♥** | Antwoorder 3♥ na 2♣ – 2♦ – 2♥ (5+ HCP, 3+ ♥) | 5–37 HCP | 3+ ♥ | Nee | `forcing-1-ronde` | — |
 | `rebid-2c-2d-2h-4h` | **4♥** | Antwoorder 4♥ na 2♣ – 2♦ – 2♥ (0–4 HCP, 3+ ♥) | 0–4 HCP | 3+ ♥ | Nee | `non-forcing` | — |
 | `rebid-2c-2d-2h-3c` | **3♣** | Antwoorder 3♣ na 2♣ – 2♦ – 2♥ (geen ♥-steun) | 0–7 HCP | ≤2 ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `rebid-2c-2d-4hs-pas` | **Pas** | Opener past op zwakke fast-arrival 4♥/4♠ na 2♣ – 2♦ | 20–28 HCP | — | Nee | `non-forcing` | — |
 | `rebid-2c-2d-3d-4d` | **4♦** | Antwoorder 4♦ na 2♣ – 2♦ – 3♦ (3+ ♦ en Aas) | — | 3+ ♦ | Nee | `forcing-1-ronde` | — |
 | `rebid-2c-2d-3d-5d` | **5♦** | Antwoorder 5♦ na 2♣ – 2♦ – 3♦ (3+ ♦, 0 Azen) | — | 3+ ♦ | Nee | `non-forcing` | — |
 | `rebid-2c-2d-3d-3sa` | **3SA** | Antwoorder 3SA na 2♣ – 2♦ – 3♦ (geen ♦-steun) | — | ≤2 ♦ | Nee | `non-forcing` | — |
+| `rebid-2c-2sa-3s` | **3♠** | Opener 3♠ na Sterke 2♣ – 2SA (5+ ♠) | 16–37 HCP | 5+ ♠ | Nee | `manche-forcing` | — |
+| `rebid-2c-2sa-3h` | **3♥** | Opener 3♥ na Sterke 2♣ – 2SA (5+ ♥) | 16–37 HCP | 5+ ♥ · ≤4 ♠ | Nee | `manche-forcing` | — |
+| `rebid-2c-2sa-3s-4c-aas` | **4♣** | Antwoorder 4♣ Controle na 2♣ – 2SA – 3♠ (3+ ♠, ♣A) | — | 3+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `rebid-2c-2sa-3s-4d-aas` | **4♦** | Antwoorder 4♦ Controle na 2♣ – 2SA – 3♠ (3+ ♠, ♦A) | — | 3+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `rebid-2c-2sa-3s-4h-aas` | **4♥** | Antwoorder 4♥ Controle na 2♣ – 2SA – 3♠ (3+ ♠, ♥A) | — | 3+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `rebid-2c-2sa-3s-4s` | **4♠** | Antwoorder 4♠ Steun na 2♣ – 2SA – 3♠ (3+ ♠) | — | 3+ ♠ | Nee | `non-forcing` | — |
+| `rebid-2c-2sa-3s-3sa` | **3SA** | Antwoorder 3SA na 2♣ – 2SA – 3♠ (geen ♠-steun) | — | ≤2 ♠ | Nee | `non-forcing` | — |
+| `rebid-2c-2sa-3h-4c-aas` | **4♣** | Antwoorder 4♣ Controle na 2♣ – 2SA – 3♥ (3+ ♥, ♣A) | — | 3+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `rebid-2c-2sa-3h-4d-aas` | **4♦** | Antwoorder 4♦ Controle na 2♣ – 2SA – 3♥ (3+ ♥, ♦A) | — | 3+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `rebid-2c-2sa-3h-4h` | **4♥** | Antwoorder 4♥ Steun na 2♣ – 2SA – 3♥ (3+ ♥) | — | 3+ ♥ | Nee | `non-forcing` | — |
+| `rebid-2c-2sa-3h-3sa` | **3SA** | Antwoorder 3SA na 2♣ – 2SA – 3♥ (geen ♥-steun) | — | ≤2 ♥ | Nee | `non-forcing` | — |
 | `rebid-2c-2sa-3c` | **3♣** | Opener Stayman 3♣ na 2♣ – 2SA (4-kaart hoog) | 22–24 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `rebid-2c-2sa-3sa` | **3SA** | Opener 3SA na 2♣ – 2SA (22–24 bal zonder 4M) | 22–24 HCP | ≤3 ♥ · ≤3 ♠ | Nee | `non-forcing` | — |
 | `rebid-2c-2sa-3c-3h` | **3♥** | Antwoorder 3♥ op 3♣ na 2♣ – 2SA | — | 4+ ♥ | Nee | `forcing-1-ronde` | — |
@@ -2172,6 +2183,11 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `rkcb-7sa-na-jacoby-5sa-6c` | **7SA** | RKCB Groot Slem 7SA na 5SA Herenvraag (♥V + alle koningen) | 18–37 HCP | — | Nee | `non-forcing` | — |
 | `rkcb-7d-na-5c-groot` | **7♦** | RKCB Groot Slem 7♦ na 5♣ (5 keycards + ♦V) | 24–37 HCP | — | Nee | `non-forcing` | — |
 | `rkcb-7d-na-5sa-heren` | **7♦** | RKCB Groot Slem 7♦ na 5SA Herenvraag | 17–37 HCP | 6+ ♦ · ≤1 ♣ | Nee | `non-forcing` | — |
+| `rkcb-5sa-herenvraag-alle-keycards` | **5SA** | RKCB 5SA Herenvraag (alle 5 keycards + troef-Vrouw) | 16–37 HCP | 6+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `rkcb-6h-derde-ronde-vraag-schoppen` | **6♥** | 6♥ Groot-Slem-Vraag (derde-ronde controle in ♥) | 16–37 HCP | 6+ ♠ · 3+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `rkcb-7s-accept-na-6h-vraag` | **7♠** | Groot Slem 7♠ (acceptatie op 6♥-vraag: ♥V of ≤ 2 ♥) | — | — | Nee | `non-forcing` | — |
+| `rkcb-6s-afwijzing-na-6h-vraag` | **6♠** | Afwijzing 6♠ op 6♥-vraag (3+ ♥ zonder ♥V) | — | 3+ ♥ | Nee | `non-forcing` | — |
+| `rkcb-6s-na-5sa-heren` | **6♠** | RKCB Afronding 6♠ na 5SA Herenvraag | — | — | Nee | `non-forcing` | — |
 | `rkcb-6h-afronding-na-5cdhs` | **6♥** | RKCB Afronding 6♥ (slempunt geverifieerd) | 14–37 HCP | — | Nee | `non-forcing` | — |
 | `rkcb-6s-afronding-na-5cdhs` | **6♠** | RKCB Afronding 6♠ (slempunt geverifieerd) | 14–37 HCP | — | Nee | `non-forcing` | — |
 | `rkcb-6c-afronding-na-5cdhs` | **6♣** | RKCB Afronding 6♣ (slempunt geverifieerd) | 13–37 HCP | — | Nee | `non-forcing` | — |
@@ -2281,6 +2297,10 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `cuebid-4c-na-major-fit` | **4♣** | Gemengd Controlebod 4♣ | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `cuebid-4d-na-major-fit` | **4♦** | Gemengd Controlebod 4♦ | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `cuebid-4h-na-schoppen-fit` | **4♥** | Gemengd Controlebod 4♥ | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cuebid-vervolg-4d-na-4c` | **4♦** | Vervolg-Controlebod 4♦ na 4♣ | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cuebid-vervolg-4h-na-4cd` | **4♥** | Vervolg-Controlebod 4♥ na 4♣/4♦ (♠-fit) | — | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `cuebid-vervolg-4s-signoff` | **4♠** | Afsluiting 4♠ na Controlebod (zonder verdere controle) | 0–14 HCP | — | Nee | `non-forcing` | — |
+| `cuebid-vervolg-4h-signoff` | **4♥** | Afsluiting 4♥ na Controlebod (zonder verdere controle) | 0–14 HCP | — | Nee | `non-forcing` | — |
 
 #### `lightner-doublet` — Lightner Doublet (Slem-uitkomstdoublet)
 
@@ -2298,4 +2318,3 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
-

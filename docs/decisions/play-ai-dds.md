@@ -469,6 +469,12 @@ Status: actief
 Bron: sessie 310
 Besluit: `DEC_RUFF_IN_SHORT_HAND` troeft nooit in de lange troefhand en incasseert eerst 2e-ronde vrije winnaars voor een verliezer-afworp; vanuit dummy zonder nevenkleurwinnaars gaat klein spelen richting een gedekte zij-Heer vóór een troef-`A-V`-snit bij `>= 3` uitstaande troeven.
 Reden: zuivere single-dummy afspeltechniek die dummy-entrees optimaal benut.
+
+### PLAY-S312-1
+Status: actief
+Bron: sessie 312
+Besluit: `DEC_DRAW_TRUMPS` stelt na één verkennende troefslag (`♠H`, `♠A` blijft in dummy) verder troef trekken uit zolang de korte hand een nevenkleurverliezer (`♥5`) moet introeven, en 3e-hand renonce (`DEF_RUFF_OR_OVERRUFF`) toetst op `!partnerZekerWinnend`.
+Reden: voorkomt dat de leider dummy's introeftroef wegtrekt of dat dummy in 3e hand afwerpt terwijl de 4e hand slaat.
 <!-- END GENERATED DECISIONS -->
 
 ---

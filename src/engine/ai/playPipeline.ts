@@ -1534,7 +1534,8 @@ function evalueerUitkomstOfVoorspelen(
           const singletonKaart = eigenInKleur[0];
           const isSingletonHonneur =
             singletonKaart.rang === Rang.Heer || singletonKaart.rang === Rang.Vrouw;
-          if (!isSingletonHonneur) {
+          const isSingletonAas = singletonKaart.rang === Rang.Aas;
+          if (!isSingletonHonneur && !isSingletonAas) {
             continue;
           }
 
@@ -1544,27 +1545,55 @@ function evalueerUitkomstOfVoorspelen(
           const overkantHeeftAas = overkantInKleur.some(
             (k) => k.rang === Rang.Aas
           );
+          const overkantHeeftHeer = overkantInKleur.some(
+            (k) => k.rang === Rang.Heer
+          );
 
-          const isAxxVrijtroef = overkantHeeftAas && aantalLagerInOverkant >= 2;
+          const isAxxVrijtroef = isSingletonHonneur && overkantHeeftAas && aantalLagerInOverkant >= 2;
           const isLangeLageVrijtroef =
+            isSingletonHonneur &&
             !overkantHeeftAas &&
             overkantInKleur.length >= 5 &&
             aantalLagerInOverkant >= 4 &&
             overkantTroeven.length >= 2;
 
-          if (isAxxVrijtroef || isLangeLageVrijtroef) {
+          // Variant C: singleton Aas tegenover H-x-x(+) aan de overkant op de eerste ronde van die kleur
+          //            terwijl de leider elders een verliezer heeft om op de vrijgespeelde Heer af te werpen
+          //            en de overkant nog een troefentree bezit.
+          const kleurNogNietGespeeld = (context.gespeeldeSlagen ?? []).every(
+            (s) => s.voorgespeeldeKleur !== kleur
+          );
+          const heeftAndereZijKleurVerliezer = ALLE_KLEUREN.some((andereKleur) => {
+            if (andereKleur === troef || andereKleur === kleur) return false;
+            const eigenAndere = perKleur[andereKleur];
+            return (
+              eigenAndere.length >= 2 &&
+              !isHoogsteResterendeKaartInKleur(eigenAndere[eigenAndere.length - 1], context)
+            );
+          });
+          const isAasOpHeerDeblokkade =
+            isSingletonAas &&
+            overkantHeeftHeer &&
+            overkantInKleur.length >= 3 &&
+            overkantTroeven.length >= 1 &&
+            kleurNogNietGespeeld &&
+            heeftAndereZijKleurVerliezer;
+
+          if (isAxxVrijtroef || isLangeLageVrijtroef || isAasOpHeerDeblokkade) {
             return {
               kaart: singletonKaart,
               decisionSource: 'HEURISTIC',
               matchedRuleId: 'DEC_UNBLOCK_ENTRIES',
               signalMeaning: 'NONE',
-              trainerExplanation: `Deblokkeer eerst singleton ${formatCardToTraceString(singletonKaart)} voordat je troef trekt, zodat je de ${formatSuitSymbol(kleur)}-kleur aan de overkant kunt vrijtroeven.`,
-              developerSummary: `Declarer singleton unblock for ruff (${isAxxVrijtroef ? 'A-x-x' : 'long-low-5+'}): play ${formatCardToTraceString(singletonKaart)} before drawing trumps (${eigenTroeven.length}+${overkantTroeven.length} trumps).`,
+              trainerExplanation: isAasOpHeerDeblokkade
+                ? `Deblokkeer eerst singleton ${formatCardToTraceString(singletonKaart)} zodat de ${formatSuitSymbol(kleur)}-Heer aan de overkant vrij beschikbaar komt voor een afworp.`
+                : `Deblokkeer eerst singleton ${formatCardToTraceString(singletonKaart)} voordat je troef trekt, zodat je de ${formatSuitSymbol(kleur)}-kleur aan de overkant kunt vrijtroeven.`,
+              developerSummary: `Declarer singleton unblock (${isAasOpHeerDeblokkade ? 'A-opposite-Kxx' : isAxxVrijtroef ? 'A-x-x' : 'long-low-5+'}): play ${formatCardToTraceString(singletonKaart)} before drawing trumps (${eigenTroeven.length}+${overkantTroeven.length} trumps).`,
               candidates: bouwKandidaten(
                 legaleKaarten,
                 singletonKaart,
                 'DEC_UNBLOCK_ENTRIES',
-                'Singleton-honneur deblokkeren voor vrijtroeven'
+                'Singleton-honneur deblokkeren'
               ),
             };
           }
@@ -1573,7 +1602,8 @@ function evalueerUitkomstOfVoorspelen(
     }
 
     // 1. Troef trekken indien Plan van Aanpak dat voorschrijft én de tegenpartij nog troeven heeft
-    //    (maar stop wanneer tegenpartij nog slechts één troef heeft die hoger is dan alle troeven van leider + dummy).
+    //    (maar stop wanneer tegenpartij nog slechts één troef heeft die hoger is dan alle troeven van leider + dummy,
+    //     of stel verder troef trekken uit wanneer een noodzakelijke introef in de korte troefhand dreigt te verdwijnen).
     const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
       context,
       eigenHand,
@@ -1585,10 +1615,78 @@ function evalueerUitkomstOfVoorspelen(
       overkantHand,
       resterendeVijandelijkeTroeven
     );
+
+    let introefVoorbereidingKaart: Kaart | null = null;
+    let stelTroefTrekkenUitVoorIntroef = false;
+    if (
+      troef &&
+      overkantHand.length > 0 &&
+      resterendeVijandelijkeTroeven !== undefined &&
+      resterendeVijandelijkeTroeven > 0
+    ) {
+      const eigenTroevenAantal = eigenHand.filter((k) => k.kleur === troef).length;
+      const overkantTroevenAantal = overkantHand.filter((k) => k.kleur === troef).length;
+      if (
+        eigenTroevenAantal > overkantTroevenAantal &&
+        overkantTroevenAantal > 0 &&
+        overkantTroevenAantal <= resterendeVijandelijkeTroeven
+      ) {
+        const perKleur = groepeerPerKleur(legaleKaarten);
+        const overkantPerKleur = groepeerPerKleur(overkantHand);
+        const gespeeldeTroefRonden = (context.gespeeldeSlagen ?? []).filter(
+          (s) => s.voorgespeeldeKleur === troef
+        ).length;
+
+        for (const kleur of ALLE_KLEUREN) {
+          if (kleur === troef) continue;
+          const eigenInKleur = perKleur[kleur];
+          const overkantInKleur = overkantPerKleur[kleur];
+          if (
+            eigenInKleur.length <= overkantInKleur.length ||
+            overkantInKleur.length > 2
+          ) {
+            continue;
+          }
+          const laagsteEigen = eigenInKleur[eigenInKleur.length - 1];
+          if (isHoogsteResterendeKaartInKleur(laagsteEigen, context)) {
+            continue;
+          }
+
+          const benodigdeIntroeven = eigenInKleur.length - overkantInKleur.length;
+          // Controleer of alle voorbereidende kaarten voor het strippen van de korte hand zekere topwinnaars zijn
+          const kanVeiligStrippen =
+            overkantInKleur.length === 0 ||
+            (overkantInKleur.length === 1 &&
+              isHoogsteResterendeKaartInKleur(eigenInKleur[0], context)) ||
+            (overkantInKleur.length === 2 &&
+              eigenInKleur[0].rang === Rang.Aas &&
+              eigenInKleur[1].rang === Rang.Heer);
+
+          if (!kanVeiligStrippen) continue;
+
+          // Sta één verkennende troefronde toe (bijv. ♠H spelen en ♠A in dummy bewaren) zolang de korte hand
+          // nog extra troeven heeft bovenop de benodigde introeven en nog niet renonce is.
+          const magEenProefTroefRondeSpelen =
+            gespeeldeTroefRonden === 0 &&
+            overkantTroevenAantal > benodigdeIntroeven &&
+            overkantInKleur.length > 0;
+
+          if (!magEenProefTroefRondeSpelen) {
+            stelTroefTrekkenUitVoorIntroef = true;
+            if (overkantInKleur.length > 0) {
+              introefVoorbereidingKaart = eigenInKleur[0];
+            }
+          }
+          break;
+        }
+      }
+    }
+
     if (
       planVanAanpak?.troefTrekkenNodig &&
       troef &&
       !stopWegensHogereMeesterTroef &&
+      !stelTroefTrekkenUitVoorIntroef &&
       (resterendeVijandelijkeTroeven === undefined ||
         resterendeVijandelijkeTroeven > 0)
     ) {
@@ -1605,6 +1703,23 @@ function evalueerUitkomstOfVoorspelen(
           candidates: bouwKandidaten(legaleKaarten, gekozen, 'DEC_DRAW_TRUMPS', 'Troef trekken'),
         };
       }
+    }
+
+    if (introefVoorbereidingKaart) {
+      return {
+        kaart: introefVoorbereidingKaart,
+        decisionSource: 'HEURISTIC',
+        matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Incasseer eerst ${formatCardToTraceString(introefVoorbereidingKaart)} om de korte troefhand vrij te maken voor een introef (met behoud van troef in dummy).`,
+        developerSummary: `Declarer strip short hand for ruff: cash ${formatCardToTraceString(introefVoorbereidingKaart)} before drawing remaining trumps.`,
+        candidates: bouwKandidaten(
+          legaleKaarten,
+          introefVoorbereidingKaart,
+          'DEC_CASH_WINNING_HONORS',
+          'Korte hand voorbereiden op introef'
+        ),
+      };
     }
 
     // 2. Introeven in de korte hand (overkant renonce in nevenkleur met beschikbare troef)
@@ -3563,9 +3678,9 @@ function evalueerLaag2Beslissing(
 
     const huidigeWinnaar = bepaalHuidigeSlagWinnaar([partnerKaart, opponentKaart], troef);
     const partnerIsWinnend = !!huidigeWinnaar && zijnKaartenGelijk(huidigeWinnaar, partnerKaart);
+    let partnerZekerWinnend = false;
 
     if (partnerIsWinnend) {
-      let partnerZekerWinnend = false;
       if (partnerKaart.rang === Rang.Aas || partnerKaart.rang === Rang.Heer) {
         partnerZekerWinnend = true;
       } else if (isHoogsteResterendeKaartInKleur(partnerKaart, context)) {
@@ -3877,8 +3992,8 @@ function evalueerLaag2Beslissing(
       };
     }
 
-    // Renonce in 3e hand
-    if (troef && !partnerIsWinnend) {
+    // Renonce in 3e hand: troef in of overtroef wanneer partner niet gegarandeerd wint tegen de 4e hand
+    if (troef && !partnerZekerWinnend) {
       const tegenstanderHeeftGetroefd = opponentKaart.kleur === troef;
       const winnendeTroeven = gesorteerdOplopend.filter(
         (k) =>

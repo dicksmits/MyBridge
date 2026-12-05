@@ -67,7 +67,7 @@
     },
     "familieId": "rkcb",
     "biedFase": "slem",
-    "prioriteit": 92,
+    "prioriteit": 93,
     "condities": {
       "hcp": { "min": 15, "max": 37 },
       "not": {
@@ -927,6 +927,142 @@
       "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5H(-PAS)?-5SA(-PAS)?-(6C|6H)(-PAS)?$"
     },
     "bod": "7D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5sa-herenvraag-alle-keycards",
+    "naam": {
+      "nl": "RKCB 5SA Herenvraag (alle 5 keycards + troef-Vrouw)",
+      "en": "RKCB 5NT King Ask (all 5 keycards + trump Queen)",
+      "fr": "RKCB 5SA Demande des Rois (toutes les 5 clés + Dame d'atout)"
+    },
+    "beschrijving": {
+      "nl": "Met alle 5 keycards, troef-Vrouw en sterke speelkracht (≤ 4 verliezers of ≥ 8,5 speelslagen) onderzoekt bieder groot slem via 5SA Herenvraag",
+      "en": "With all 5 keycards, the trump Queen and strong playing strength (≤ 4 losers or ≥ 8.5 playing tricks) bidder explores grand slam via 5NT King Ask",
+      "fr": "Avec toutes les 5 clés, la Dame d'atout et une forte puissance de jeu (≤ 4 perdantes ou ≥ 8,5 levées) l'enchérisseur sonde le grand chelem par 5SA"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 100,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "verliezers": { "max": 4 },
+      "speelslagen": { "min": 8.5 },
+      "anyOf": [
+        {
+          "keycards": { "min": 3 },
+          "heeftTroefVrouw": true,
+          "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$"
+        },
+        {
+          "keycards": { "min": 3 },
+          "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "5SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6h-derde-ronde-vraag-schoppen",
+    "naam": {
+      "nl": "6♥ Groot-Slem-Vraag (derde-ronde controle in ♥)",
+      "en": "6♥ Grand Slam Try (third-round ♥ control ask)",
+      "fr": "6♥ Essai de Grand Chelem (contrôle 3e tour à ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na bevestiging van alle keycards en een buitenheer vraagt 6♥ (met ♥AHx en 6+ ♠) om ♥V of doubleton ♥ voor groot slem 7♠",
+      "en": "After confirming all keycards and an outside King, 6♥ (with ♥AKx and 6+ ♠) asks for ♥Q or a doubleton ♥ for grand slam 7♠",
+      "fr": "Après confirmation de toutes les clés et d'un Roi extérieur, 6♥ (avec ARx♥ et 6+ ♠) demande la D♥ ou un doubleton ♥ pour 7♠"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 103,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 }, "harten": { "min": 3 } },
+      "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A", "K"] } },
+      "not": { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["Q"] } } },
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D)(-(PAS|X))?$"
+    },
+    "bod": "6H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-7s-accept-na-6h-vraag",
+    "naam": {
+      "nl": "Groot Slem 7♠ (acceptatie op 6♥-vraag: ♥V of ≤ 2 ♥)",
+      "en": "Grand Slam 7♠ (accepts 6♥ ask: ♥Q or ≤ 2 ♥)",
+      "fr": "Grand Chelem 7♠ (accepte 6♥ : D♥ ou ≤ 2 ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met ♥V of ten hoogste een doubleton ♥ dekt antwoorder de derde-ronde ♥-verliezer af en biedt groot slem 7♠",
+      "en": "With ♥Q or at most a doubleton ♥ responder covers the third-round heart loser and bids grand slam 7♠",
+      "fr": "Avec D♥ ou au plus un doubleton ♥ le répondant couvre la perdante du 3e tour à cœur et conclut à 7♠"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 105,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D)(-(PAS|X))?-6H(-(PAS|X))?$",
+      "anyOf": [
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["Q"] } } },
+        { "kleurLengte": { "harten": { "max": 2 } } }
+      ]
+    },
+    "bod": "7S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6s-afwijzing-na-6h-vraag",
+    "naam": {
+      "nl": "Afwijzing 6♠ op 6♥-vraag (3+ ♥ zonder ♥V)",
+      "en": "Reject 6♠ to 6♥ ask (3+ ♥ without ♥Q)",
+      "fr": "Refus 6♠ sur essai 6♥ (3+ ♥ sans D♥)"
+    },
+    "beschrijving": {
+      "nl": "Zonder derde-ronde ♥-dekking (3+ ♥ zonder ♥V) wijst antwoorder groot slem af met 6♠",
+      "en": "Without third-round ♥ cover (3+ ♥ without ♥Q) responder declines grand slam with 6♠",
+      "fr": "Sans couverture au 3e tour à ♥ (3+ ♥ sans D♥) le répondant refuse le grand chelem par 6♠"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 104,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "not": { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["Q"] } } },
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D)(-(PAS|X))?-6H(-(PAS|X))?$"
+    },
+    "bod": "6S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6s-na-5sa-heren",
+    "naam": {
+      "nl": "RKCB Afronding 6♠ na 5SA Herenvraag",
+      "en": "RKCB Signoff 6♠ after 5NT King Ask",
+      "fr": "RKCB Conclusion 6♠ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Keert veilig terug naar klein slem 6♠ wanneer groot slem na 5SA Herenvraag niet gegarandeerd is",
+      "en": "Safely returns to small slam 6♠ when grand slam is not guaranteed after 5NT King Ask",
+      "fr": "Revient prudemment au petit chelem à 6♠ lorsque le grand chelem n'est pas garanti après 5SA"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D|6H)(-(PAS|X))?$"
+    },
+    "bod": "6S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

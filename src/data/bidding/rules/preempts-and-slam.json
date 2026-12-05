@@ -103,7 +103,7 @@
     "biedFase": "slem",
     "prioriteit": 92,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -176,7 +176,7 @@
     "biedFase": "slem",
     "prioriteit": 91,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -241,15 +241,15 @@
       "fr": "Contrôle mixte 4♥"
     },
     "beschrijving": {
-      "nl": "Gemengd controlebod (cuebid) in ♥ na 1♠ - 3♠: toont 1e/2e controle bij sleminteresse (15+ HCP of 13+ HCP met 31+ Zar-punten)",
-      "en": "Mixed cuebid in ♥ after 1♠ - 3♠: shows 1st/2nd round control with slam interest (15+ HCP or 13+ HCP with 31+ Zar points)",
-      "fr": "Contrôle mixte à ♥ après 1♠ - 3♠ : montre un contrôle de 1er/2e tour avec intérêt de chelem (15+ H ou 13+ H avec 31+ points Zar)"
+      "nl": "Gemengd controlebod (cuebid) in ♥ na ♠-fit: toont 1e/2e controle bij sleminteresse (15+ HCP of 13+ HCP met 31+ Zar-punten)",
+      "en": "Mixed cuebid in ♥ after ♠ fit: shows 1st/2nd round control with slam interest (15+ HCP or 13+ HCP with 31+ Zar points)",
+      "fr": "Contrôle mixte à ♥ après fit ♠ : montre un contrôle de 1er/2e tour avec intérêt de chelem (15+ H ou 13+ H avec 31+ points Zar)"
     },
     "familieId": "gemengde-cuebids",
     "biedFase": "slem",
     "prioriteit": 90,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -304,6 +304,130 @@
     "bod": "4H",
     "alert": true,
     "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-vervolg-4d-na-4c",
+    "naam": {
+      "nl": "Vervolg-Controlebod 4♦ na 4♣",
+      "en": "Continuation Cuebid 4♦ after 4♣",
+      "fr": "Contrôle de suite 4♦ après 4♣"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder werkt actief mee met controlebod 4♦ (♦A/♦H of kortheid) na partners 4♣-controlebod bij 10+ HCP, 2+ azen of na sterke 2♣",
+      "en": "Responder cooperates with a 4♦ control cuebid (♦A/♦K or shortness) after partner's 4♣ cuebid with 10+ HCP, 2+ aces, or after strong 2♣",
+      "fr": "Le répondant coopère avec le contrôle 4♦ (A♦/R♦ ou courte) après le contrôle 4♣ du partenaire avec 10+ H, 2+ as ou après 2♣ fort"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?-4C(-PAS)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "hcp": { "min": 10, "max": 37 } },
+            { "aantalAzen": { "min": 2 } },
+            { "hcp": { "min": 5, "max": 37 }, "biedverloopPatroon": "^(PAS-)*2C" }
+          ]
+        },
+        {
+          "anyOf": [
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-vervolg-4h-na-4cd",
+    "naam": {
+      "nl": "Vervolg-Controlebod 4♥ na 4♣/4♦ (♠-fit)",
+      "en": "Continuation Cuebid 4♥ after 4♣/4♦ (♠ fit)",
+      "fr": "Contrôle de suite 4♥ après 4♣/4♦ (fit ♠)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder werkt mee met controlebod 4♥ (♥A/♥H of kortheid) na partners 4♣- of 4♦-controlebod bij ♠-fit",
+      "en": "Responder cooperates with a 4♥ control cuebid (♥A/♥K or shortness) after partner's 4♣ or 4♦ cuebid with a ♠ fit",
+      "fr": "Le répondant coopère avec le contrôle 4♥ (A♥/R♥ ou courte) après le contrôle 4♣ ou 4♦ du partenaire sur fit ♠"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?-(4C|4R|4D)(-PAS)?$",
+      "allOf": [
+        {
+          "anyOf": [
+            { "hcp": { "min": 10, "max": 37 } },
+            { "aantalAzen": { "min": 2 } },
+            { "hcp": { "min": 5, "max": 37 }, "biedverloopPatroon": "^(PAS-)*2C" }
+          ]
+        },
+        {
+          "anyOf": [
+            { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+            { "kleurLengte": { "harten": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-vervolg-4s-signoff",
+    "naam": {
+      "nl": "Afsluiting 4♠ na Controlebod (zonder verdere controle)",
+      "en": "Signoff 4♠ after Cuebid (no further control)",
+      "fr": "Conclusion 4♠ après Contrôle (sans contrôle supplémentaire)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in 4♠ wanneer antwoorder geen controle heeft om verder te cuebieden na 4♣/4♦/4♥",
+      "en": "Signs off in 4♠ when responder lacks a further control to cuebid after 4♣/4♦/4♥",
+      "fr": "Conclut à 4♠ lorsque le répondant ne dispose pas d'un contrôle supplémentaire après 4♣/4♦/4♥"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?-(4C|4R|4D|4H)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-vervolg-4h-signoff",
+    "naam": {
+      "nl": "Afsluiting 4♥ na Controlebod (zonder verdere controle)",
+      "en": "Signoff 4♥ after Cuebid (no further control)",
+      "fr": "Conclusion 4♥ après Contrôle (sans contrôle supplémentaire)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in 4♥ wanneer antwoorder geen controle heeft om verder te cuebieden na 4♣/4♦",
+      "en": "Signs off in 4♥ when responder lacks a further control to cuebid after 4♣/4♦",
+      "fr": "Conclut à 4♥ lorsque le répondant ne dispose pas d'un contrôle supplémentaire après 4♣/4♦"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 14 },
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H)(-PAS)?-(4C|4R|4D)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {

@@ -1,14 +1,36 @@
 [
   {
     "id": "opening-2c-sterk",
-    "naam": "2 Klaveren Sterk",
-    "beschrijving": "Sterke opening 22+ HCP of mancheforcing hand",
+    "naam": {
+      "nl": "2 Klaveren Sterk (22+ HCP of 9+ speelslagen)",
+      "en": "Strong 2 Clubs (22+ HCP or 9+ playing tricks)",
+      "fr": "2 Trèfles Fort (22+ H ou 9+ levées de jeu)"
+    },
+    "beschrijving": {
+      "nl": "Sterke kunstmatige opening: 22+ HCP of een mancheforcing eenkleuren-hand met 7+ hoge kleur, ≥ 9 speelslagen, ≤ 4 verliezers en ≥ 2 azen",
+      "en": "Strong artificial opening: 22+ HCP or a game-forcing 7+ card major one-suiter with ≥ 9 playing tricks, ≤ 4 losers and ≥ 2 aces",
+      "fr": "Ouverture forte artificielle : 22+ H ou unicolore majeur 7e+ forcing de manche avec ≥ 9 levées de jeu, ≤ 4 perdantes et ≥ 2 as"
+    },
     "familieId": "sterke-2klaver",
     "biedFase": "opening",
     "prioriteit": 95,
     "condities": {
-      "hcp": { "min": 22, "max": 37 },
-      "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        {
+          "hcp": { "min": 22, "max": 37 }
+        },
+        {
+          "hcp": { "min": 16, "max": 37 },
+          "speelslagen": { "min": 9 },
+          "verliezers": { "max": 4 },
+          "aantalAzen": { "min": 2 },
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 7 } } },
+            { "kleurLengte": { "harten": { "min": 7 } } }
+          ]
+        }
+      ]
     },
     "bod": "2C",
     "alert": true,

@@ -837,5 +837,11 @@ Status: actief
 Bron: sessie 296
 Besluit: `valideerNbbBscHom2025` in `src/engine/bidding/nbbBscHomValidator.ts` filtert actieve JSON-regels op effectieve `familieKeuzes` (met fallback naar `BiedFamilie.opties[].standaard`) en toetst het 2025 1♣-criterium tegen de volledige prioriteitsgesorteerde 1-niveau openingstabel.
 Reden: voorkomt fout-positieven op inactieve Multi-opties en op standaard Better Minor / Montreal / Bridge TV 1♣-openingen waar 1♦/1♥/1♠ hogere prioriteit hebben.
+
+### BID-S312-1
+Status: actief
+Bron: sessie 312
+Besluit: `opening-2c-sterk` uitgebreid met speelkracht-tak (`hcp >= 16`, `7+ ♠/♥`, `speelslagen >= 9`, `verliezers <= 4`, `aantalAzen >= 2`), vervolg-cuebids na `4♣`/`4♦` toegevoegd en de RKCB groot-slemladder uitgebreid met `rkcb-5sa-herenvraag-alle-keycards` en `6♥` derde-ronde vraag (`7♠` bij `♥V` of `≤ 2 ♥`, anders `6♠`).
+Reden: laat sterke 1-kleurenspelers via `2♣` openen en voorkomt passieve `4♠`/`6♠`-afsluitingen.
 <!-- END GENERATED DECISIONS -->
 
