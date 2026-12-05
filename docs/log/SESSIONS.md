@@ -324,5 +324,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 304 | Biedregressie 4e kleur forcing, ♥-steun en 4SA na 3SA (na alpha v0.302.0) | engine | 8 | – |
 | 305 | Webgebruikers-melding (localStorage & tablet-icoon), browsertaal & WEB_GEBRUIKERS.md (na alpha v0.302.0) | ui | 8 | – |
 | 306 | Tegenspel-regressie: vervolgspel na slagwinst in 2SA (na alpha v0.302.0) | play-ai-dds | 4 | – |
+| 307 | Tegenspel-regressie: 3SA overnemen met ♥A & ♠B-switch tegen lopende klaveren (na alpha v0.302.0) | play-ai-dds | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

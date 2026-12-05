@@ -2279,6 +2279,153 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
+  // 0c1b. Tegen SA: acute switch tegen een lopende 5+ kaart dreiging in dummy wanneer partners
+  // slag-1 uitkomstkleur de leider direct aan slag dreigt te helpen (bijv. ♠B uit ♠B108 tegen dummy ♣AKJT95)
+  const vindDringendeDummyDreigingSwitchInSA = ():
+    | { kleur: Kleur; kaart: Kaart; reden: string }
+    | undefined => {
+    if (
+      troef ||
+      !dummyPerKleurVoorVervolg ||
+      !partnerUitkomstKleurSA ||
+      (context.gespeeldeSlagen?.length ?? 0) === 0
+    ) {
+      return undefined;
+    }
+
+    const dummyDreigingKleuren = ALLE_KLEUREN.filter((kl) => {
+      const dKaarten = dummyPerKleurVoorVervolg[kl];
+      if (dKaarten.length < 5) return false;
+      const topHonneurs = dKaarten.filter(
+        (k) => rangWaarde(k.rang) >= rangWaarde(Rang.Boer)
+      ).length;
+      const heeftAasOfHeer = dKaarten.some(
+        (k) => k.rang === Rang.Aas || k.rang === Rang.Heer
+      );
+      if (!heeftAasOfHeer || topHonneurs < 2) return false;
+
+      const eigen = perKleur[kl];
+      const heeftEigenAas = eigen.some((k) => k.rang === Rang.Aas);
+      const dummyHeeftAas = dKaarten.some((k) => k.rang === Rang.Aas);
+      const heeftBeschermdeHeer =
+        !dummyHeeftAas &&
+        eigen.length >= 2 &&
+        eigen.some((k) => k.rang === Rang.Heer);
+      return !heeftEigenAas && !heeftBeschermdeHeer;
+    });
+
+    if (dummyDreigingKleuren.length === 0) {
+      return undefined;
+    }
+
+    const eigenInUitkomst = perKleur[partnerUitkomstKleurSA];
+    const eigenHoogsteUitkomstWaarde =
+      eigenInUitkomst.length > 0 ? rangWaarde(eigenInUitkomst[0].rang) : 0;
+    const gespeeldeUitkomstRangen = new Set<number>();
+    for (const slag of context.gespeeldeSlagen ?? []) {
+      for (const item of slag.kaarten ?? []) {
+        if (item.kaart.kleur === partnerUitkomstKleurSA) {
+          gespeeldeUitkomstRangen.add(rangWaarde(item.kaart.rang));
+        }
+      }
+    }
+    for (const k of eigenInUitkomst) {
+      gespeeldeUitkomstRangen.add(rangWaarde(k.rang));
+    }
+    const slag1KaartPartner = slag1?.kaarten?.find(
+      (item) => item.speler === partnerSeat
+    )?.kaart;
+    const partnerLoochendeHeer =
+      slag1KaartPartner?.rang === Rang.Vrouw && !gespeeldeUitkomstRangen.has(13);
+    const mistHogereTopKaart =
+      partnerLoochendeHeer ||
+      (eigenHoogsteUitkomstWaarde < rangWaarde(Rang.Vrouw) &&
+        (!gespeeldeUitkomstRangen.has(14) || !gespeeldeUitkomstRangen.has(13)));
+
+    if (!mistHogereTopKaart) {
+      return undefined;
+    }
+
+    const tegenstanderGeboden = bepaalDoorTegenstandersGebodenKleuren(context);
+    const laatsteSlag = context.gespeeldeSlagen?.[context.gespeeldeSlagen.length - 1];
+    const eigenGewonnenSwitchKleur =
+      laatsteSlag &&
+      (laatsteSlag.uitkomer ?? laatsteSlag.kaarten?.[0]?.speler) === context.positie &&
+      laatsteSlag.winnaar === context.positie &&
+      laatsteSlag.voorgespeeldeKleur !== partnerUitkomstKleurSA
+        ? laatsteSlag.voorgespeeldeKleur
+        : undefined;
+
+    if (
+      eigenGewonnenSwitchKleur &&
+      perKleur[eigenGewonnenSwitchKleur].length > 0 &&
+      !dummyDreigingKleuren.includes(eigenGewonnenSwitchKleur) &&
+      !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, eigenGewonnenSwitchKleur)
+    ) {
+      const lijst = perKleur[eigenGewonnenSwitchKleur];
+      return {
+        kleur: eigenGewonnenSwitchKleur,
+        kaart: lijst[0],
+        reden: `Zet de winnende switch in ${formatSuitSymbol(eigenGewonnenSwitchKleur)} direct voort tegen dummy's lange ${formatSuitSymbol(dummyDreigingKleuren[0])}-kleur.`,
+      };
+    }
+
+    for (const kl of ALLE_KLEUREN) {
+      if (
+        kl === partnerUitkomstKleurSA ||
+        dummyDreigingKleuren.includes(kl) ||
+        tegenstanderGeboden.has(kl) ||
+        doorLeiderOfDummyAangevallenKleuren.has(kl) ||
+        discouragedSuits.has(kl) ||
+        heeftSpelerRenonceGetoondInKleur(context, partnerSeat, kl)
+      ) {
+        continue;
+      }
+      const dKaarten = dummyPerKleurVoorVervolg[kl];
+      const dummyZwakInKleur =
+        dKaarten.length > 0 && dKaarten.every((k) => rangWaarde(k.rang) <= 10);
+      if (!dummyZwakInKleur) continue;
+
+      const eigen = perKleur[kl];
+      if (eigen.length < 2) continue;
+
+      const topWaarde = rangWaarde(eigen[0].rang);
+      const tweedeWaarde = rangWaarde(eigen[1].rang);
+      const heeftAanvallendeCombinatie =
+        heeftSerieHoog(eigen) ||
+        Boolean(vindInterneSerieKaart(eigen, false)) ||
+        (topWaarde >= rangWaarde(Rang.Boer) && topWaarde - tweedeWaarde === 1);
+
+      if (heeftAanvallendeCombinatie) {
+        return {
+          kleur: kl,
+          kaart: eigen[0],
+          reden: `Schakel direct over naar ${formatCardToTraceString(eigen[0])} richting dummy's zwakke ${formatSuitSymbol(kl)} voordat dummy's lange ${formatSuitSymbol(dummyDreigingKleuren[0])}-kleur binnenloopt.`,
+        };
+      }
+    }
+
+    return undefined;
+  };
+
+  const dringendeSwitch = vindDringendeDummyDreigingSwitchInSA();
+  if (dringendeSwitch) {
+    return {
+      kaart: dringendeSwitch.kaart,
+      decisionSource: 'HEURISTIC',
+      matchedRuleId: 'DEF_LEAD_TO_WEAKNESS',
+      signalMeaning: 'NONE',
+      trainerExplanation: dringendeSwitch.reden,
+      developerSummary: `Urgent NT active switch ${formatCardToTraceString(dringendeSwitch.kaart)} into dummy weakness against running dummy suit.`,
+      candidates: bouwKandidaten(
+        legaleKaarten,
+        dringendeSwitch.kaart,
+        'DEF_LEAD_TO_WEAKNESS',
+        'Actieve switch tegen lopende dummykleur'
+      ),
+    };
+  }
+
   // 0c2. Tegen SA: partners uitkomstkleur uit slag 1 voortzetten zodra verdediger aan slag komt
   // (mits partner geen actieve switch speelde, geen renonce toonde en geen negatieve Smith-echo gaf)
   if (partnerUitkomstKleurSA) {
@@ -3344,12 +3491,23 @@ function evalueerLaag2Beslissing(
         if (alleHogereBekendBijOnsOfGevallen) {
           partnerZekerWinnend = true;
         } else if (context.dummy && context.dummy.length > 0) {
-          const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
-          const dummyKanVerslaan = dummyInKleur.some((k) =>
-            verslaatKaart(k, partnerKaart, voorgespeeld, troef)
-          );
-          if (!dummyKanVerslaan && partnerWaarde >= rangWaarde(Rang.Tien)) {
-            partnerZekerWinnend = true;
+          const dummySeat3e =
+            context.dummyPositie ??
+            (context.leiderPositie ? getPartnerSeat(context.leiderPositie) : undefined);
+          // Controleer alleen op dummy's onvermogen om te winnen wanneer dummy daadwerkelijk in 4e hand zit
+          // (en niet wanneer de leider verborgen in 4e hand zit en partners V/B/10 nog kan overnemen met H/A).
+          const dummyZitInVierdeHand =
+            !context.positie ||
+            !dummySeat3e ||
+            volgendeSpelerKloksgewijs(context.positie) === dummySeat3e;
+          if (dummyZitInVierdeHand) {
+            const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
+            const dummyKanVerslaan = dummyInKleur.some((k) =>
+              verslaatKaart(k, partnerKaart, voorgespeeld, troef)
+            );
+            if (!dummyKanVerslaan && partnerWaarde >= rangWaarde(Rang.Tien)) {
+              partnerZekerWinnend = true;
+            }
           }
         }
       }

@@ -439,6 +439,18 @@ Status: actief
 Bron: sessie 306
 Besluit: Bij vervolgspel tegen SA in `src/engine/ai/playPipeline.ts` krijgt het voortzetten van partners slag-1 uitkomstkleur prioriteit boven risicovolle switch-afwerpsignalen naar een kleur waarin dummy zichtbare honneurs (`≥ V`) bezit achter de voorspeler of die al door leider/dummy is aangevallen; bij 3+ kaarten met een top-honneur wordt die honneur gespeeld zodra nog hoogstens één hogere kaart in het spel is (`♥V` uit `♥V94` nadat `♥A` viel).
 Reden: voorkomt het weggeven van vrije ruitenslagen (`♦9` in `♦V10`) en speelt partners uitkomstkleur effectief vrij zonder actieve partner-switches of negatieve Smith-echo's te doorbreken.
+
+### PLAY-S307-1
+Status: actief
+Bron: sessie 307
+Besluit: In 3e hand (`src/engine/ai/playPipeline.ts`) mag `!dummyKanVerslaan` alleen `partnerZekerWinnend = true` zetten wanneer dummy daadwerkelijk in 4e hand zit (`volgendeSpelerKloksgewijs(positie) === dummySeat`).
+Reden: voorkomt dat 3e hand onder partners `V`/`B`/`10` duikt wanneer de leider verborgen in 4e hand nog een hogere honneur bezit.
+
+### PLAY-S307-2
+Status: actief
+Bron: sessie 307
+Besluit: Tegen SA krijgt een actieve aanvalsswitch (`vindDringendeDummyDreigingSwitchInSA`, `DEF_LEAD_TO_WEAKNESS`) voorrang op het voortzetten van partners slag-1 uitkomstkleur zodra de open dummy een lopende 5+ kaart zonder eigen stopper toont, partners uitkomstkleur een ongespeelde `A`/`H` dreigt vrij te geven en de verdediger een ongeboden honneurcombinatie (`B-10`, `V-B`, `H-V`) richting dummy's zwakte bezit.
+Reden: verovert direct het tempo met `♠B` en klopt `3SA` (`3SA -1`) in plaats van de leider naar 12 slagen te laten doorlopen.
 <!-- END GENERATED DECISIONS -->
 
 ---
