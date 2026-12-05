@@ -161,8 +161,11 @@ describe('Opdracht 157 — Extern Biedsysteem naar Speeltafel & "Terug naar toer
       })
     );
     expect(oefenTafelHtml).not.toContain('data-testid="terug-naar-toernooi-btn"');
+    expect(oefenTafelHtml).toContain('data-testid="speeltafel-terug-btn"');
+    expect(oefenTafelHtml).toContain('Terug naar Overzicht');
+    expect(oefenTafelHtml).not.toContain('Terug naar Toernooi');
 
-    // B. Actief toernooi op GameTable (isToernooiModus=true + onTerugNaarToernooi)
+    // B. Actief toernooi op GameTable (isToernooiModus=true + onTerugNaarToernooi): enkele terugknop "Terug naar Toernooi" zonder duplicaat
     const toernooiTafelHtml = renderToStaticMarkup(
       React.createElement(GameTable, {
         autoStartVeiling: false,
@@ -170,7 +173,9 @@ describe('Opdracht 157 — Extern Biedsysteem naar Speeltafel & "Terug naar toer
         onTerugNaarToernooi: vi.fn(),
       })
     );
-    expect(toernooiTafelHtml).toContain('data-testid="terug-naar-toernooi-btn"');
+    expect(toernooiTafelHtml).toContain('data-testid="speeltafel-terug-btn"');
+    expect(toernooiTafelHtml).toContain('Terug naar Toernooi');
+    expect(toernooiTafelHtml).not.toContain('data-testid="terug-naar-toernooi-btn"');
 
     // C. ScoreScreen zonder actief toernooi (isToernooiModus=false) vs met actief toernooi (isToernooiModus=true)
     const scoreZonderToernooiHtml = renderToStaticMarkup(

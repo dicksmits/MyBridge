@@ -363,5 +363,11 @@ Status: actief
 Bron: sessie 303
 Besluit: Sessierecords vermelden vanaf Sessie 303 het opgegeven release-label (zoals `(na alpha v0.302.0)`) expliciet in de H1-titel en frontmatter-`titel` van `docs/sessions/S###.md`.
 Reden: maakt wijzigingen na een alpha-release direct traceerbaar in sessiedocumenten en `docs/log/SESSIONS.md`.
+
+### PRC-S315-1
+Status: actief
+Bron: sessie 315
+Besluit: In `test/navigationAndSystemSelection.test.ts` (Opdracht 157, regel 164–174) is de controle op `GameTable` expliciet bijgewerkt van het oude duplicaat `terug-naar-toernooi-btn` naar de enkele contextgevoelige `speeltafel-terug-btn` (`Terug naar Toernooi` in toernooimodus vs. `Terug naar Overzicht` in oefenspel), met behoud van alle `ScoreScreen`-controles (Grondregel B6) —
+Reden: `terug-naar-toernooi-btn` op `GameTable` was een verouderd relikwie naast `speeltafel-terug-btn`.
 <!-- END GENERATED DECISIONS -->
 

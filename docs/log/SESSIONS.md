@@ -332,5 +332,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 312 | Slem-bieding & Afspel-AI onderzoeken en verbeteren: Van 4♠ naar 7♠ en 13 slagen op Board 8 (na alpha v0.302.0) | engine | 3 | – |
 | 313 | "Slem-bieding (4♦ Splinter → 6♥) & Afspel-AI (Eliminatie en Ingooi) onderzoeken en verbeteren op Board 9 (na alpha v0.302.0)" | engine | 5 | – |
 | 314 | "Sessie 314 (na alpha v0.302.0) — Biedregressie oplossen: Noord verzwijgt 6-kaart ♠ en blijft hangen in 2SA i.p.v. 4♠ (Board 10)" | engine | 5 | – |
+| 315 | "Sessie 315 (na alpha v0.302.0) — UI-regressie oplossen: Dubbele 'Terug naar toernooi'-knop in toernooiweergave" | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

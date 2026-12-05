@@ -40,3 +40,10 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 * **Kern:** Web App Manifest (`manifest.webmanifest`), iconen (`♠♥`), een update-vriendelijkeService Worker (geen vastgelopen oude builds) en behoud van `localStorage` en mobiele UI-weergave.
 
 📄 **Uitwerking / Prompt:** [post-alpha/pwa-mybridge-als-progressive-web-application.md](post-alpha/pwa-mybridge-als-progressive-web-application.md)
+
+---
+
+## 6. Bewijzen dat de AI af- en tegenspel pipelines echt Mnte Carlo methodes gebruiken gecombineerd met DDS amalyses
+
+**Doel** Aantonen dat het gebruikt wordt en werkt.
+**Kern** Laat AISTudio aantonen dat de robots bied info gebruiken om onbekende kaarten bij tegenspelers in een scenario neer te zetten en met partiele DDS analyse een koers kiezen

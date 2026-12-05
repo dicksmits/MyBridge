@@ -2569,21 +2569,6 @@ export function GameTable({
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline truncate max-w-[160px]">{compactTerugLabel}</span>
           </button>
-
-          {!toonResultaatScherm && kanTerugNaarToernooi && (
-            <button
-              type="button"
-              data-testid="terug-naar-toernooi-btn"
-              onClick={onTerugNaarToernooi}
-              className="hidden xl:inline-flex items-center gap-1 h-7 px-2.5 text-[11px] font-semibold text-amber-200 bg-amber-950/70 border border-amber-700/70 rounded-lg hover:bg-amber-900/70 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <span>
-                {clubavondContext
-                  ? t('scoreScreen.terugNaarClubzittingKnop')
-                  : t('speeltafel.terugNaarToernooi')}
-              </span>
-            </button>
-          )}
         </div>
 
         {/* Midden: Zichtbare status-indicator tijdens een actieve robotclaim (0px layout-shift in vaste 42px bovenbalk) */}

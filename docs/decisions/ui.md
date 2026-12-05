@@ -1599,6 +1599,12 @@ Status: actief
 Bron: sessie 311
 Besluit: De contract- en leiderkiezer in de kopstrook van `BoardTable` (met klikbaar contractlabel en `Herstel origineel`) opent als gecentreerde `fixed inset-0 z-50` dialoog met behoud van `overflow-x-hidden` op de tafel, en is altijd beschikbaar voor geladen spellen, Handwerkplaats-inspectie en vrije borden.
 Reden: voorkomt dat het dialoogvenster links buiten de tafel/viewport valt bij wrappende kopstrook en voldoet aan Zero Layout Shift (`docs/ui-standaard.md`) op alle 5 viewports.
+
+### UI-S315-1
+Status: actief
+Bron: sessie 315
+Besluit: De aparte desktop-knop `terug-naar-toernooi-btn` in `GameTable` (`speeltafel-compact-topbar`) wordt verwijderd zodat uitsluitend de contextgevoelige `speeltafel-terug-btn` (`← Terug naar Toernooi` / `← Terug naar de clubzitting` / `← Terug naar Competitie` / `← Terug naar Overzicht`) links in de `42px` bovenbalk staat —
+Reden: `speeltafel-terug-btn` roept via `handleCompactTerug` al exact `onTerugNaarToernooi` aan; de oudere tweede knop erboven naast de biedbox zorgde op `xl:`-schermen voor een verwarrende doublure in strijd met `docs/ui-standaard.md`.
 <!-- END GENERATED DECISIONS -->
 
 
