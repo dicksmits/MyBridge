@@ -2936,6 +2936,153 @@
     "bod": "5C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-2s-6kaart",
+    "naam": {
+      "nl": "Advancer Nieuwe Kleur 2♠ met 6-kaart ♠ (6–9 HCP, 6+ ♠)",
+      "en": "Advancer New Suit 2♠ with 6-card ♠ (6–9 HCP, 6+ ♠)",
+      "fr": "Nouvelle couleur 2♠ du partenaire avec 6+ ♠ (6–9 H, 6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een 6+ kaart ♠ (min. 1 honneur) en 6–9 HCP toont advancer zijn lange hoge kleur met 2♠ na partners 2-niveau volgbod",
+      "en": "With a 6+ card ♠ suit (min. 1 honour) and 6–9 HCP, advancer shows the long major with 2♠ after partner's 2-level overcall",
+      "fr": "Avec 6+ cartes à ♠ (min. 1 honneur) et 6–9 H, le partenaire de l'intervenant nomme sa longue majeure à 2♠ après une intervention au palier de 2"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(2C|2R|2D|2H)-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-nieuwe-kleur-2h-6kaart",
+    "naam": {
+      "nl": "Advancer Nieuwe Kleur 2♥ met 6-kaart ♥ (6–9 HCP, 6+ ♥)",
+      "en": "Advancer New Suit 2♥ with 6-card ♥ (6–9 HCP, 6+ ♥)",
+      "fr": "Nouvelle couleur 2♥ du partenaire avec 6+ ♥ (6–9 H, 6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met een 6+ kaart ♥ (min. 1 honneur) en 6–9 HCP toont advancer zijn lange hoge kleur met 2♥ na partners 2-niveau volgbod",
+      "en": "With a 6+ card ♥ suit (min. 1 honour) and 6–9 HCP, advancer shows the long major with 2♥ after partner's 2-level overcall",
+      "fr": "Avec 6+ cartes à ♥ (min. 1 honneur) et 6–9 H, le partenaire de l'intervenant nomme sa longue majeure à 2♥ après une intervention au palier de 2"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 78,
+    "condities": {
+      "hcp": { "min": 6, "max": 9 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1S)-(2C|2R|2D)-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-4s-na-advancer-2s",
+    "naam": {
+      "nl": "Volgbieder 4♠ Manchesteun na Advancer 2♠ (14+ HCP, 3+ ♠)",
+      "en": "Overcaller 4♠ Game Raise after Advancer 2♠ (14+ HCP, 3+ ♠)",
+      "fr": "Intervenant 4♠ Soutien de manche après 2♠ du partenaire (14+ H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een sterk 2-niveau volgbod (14+ HCP) en 3+ kaart ♠-steun verhoogt de volgbieder partners 2♠ naar de manche 4♠",
+      "en": "With a strong 2-level overcall (14+ HCP) and 3+ card ♠ support, the overcaller raises partner's 2♠ advance to 4♠ game",
+      "fr": "Avec une intervention forte au palier de 2 (14+ H) et 3+ cartes à ♠, l'intervenant porte 2♠ du partenaire à la manche 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 14, "max": 18 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(2C|2R|2D|2H)-PAS-2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-3s-na-advancer-2s",
+    "naam": {
+      "nl": "Volgbieder 3♠ Inviterende Steun na Advancer 2♠ (11–13 HCP, 3+ ♠)",
+      "en": "Overcaller 3♠ Invitational Raise after Advancer 2♠ (11–13 HCP, 3+ ♠)",
+      "fr": "Intervenant 3♠ Soutien proposant après 2♠ du partenaire (11–13 H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 11–13 HCP en 3+ kaart ♠-steun steunt de volgbieder partners 2♠ inviterend naar 3♠",
+      "en": "With 11–13 HCP and 3+ card ♠ support, the overcaller raises partner's 2♠ advance invitationally to 3♠",
+      "fr": "Avec 11–13 H et 3+ cartes à ♠, l'intervenant soutient 2♠ du partenaire à 3♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 11, "max": 13 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(2C|2R|2D|2H)-PAS-2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-sprong-3s-6kaart",
+    "naam": {
+      "nl": "Antwoord op Informatiedoublet: Sprong 3♠ met 6-kaart ♠ (6–10 HCP)",
+      "en": "Response to Takeout Double: Jump 3♠ with 6-card ♠ (6–10 HCP)",
+      "fr": "Réponse au Contre d'appel : Saut à 3♠ avec 6+ ♠ (6–10 H)"
+    },
+    "beschrijving": {
+      "nl": "Met een 6+ kaart ♠ (min. 1 honneur) en 6–10 HCP rechtvaardigt de speelkracht een inviterende sprong naar 3♠ na partners informatiedoublet",
+      "en": "With a 6+ card ♠ suit (min. 1 honour) and 6–10 HCP, the playing strength justifies an invitational jump to 3♠ after partner's takeout double",
+      "fr": "Avec 6+ cartes à ♠ (min. 1 honneur) et 6–10 H, la force de jeu justifie un saut proposant à 3♠ après le contre d'appel du partenaire"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-opener-4s-na-3s",
+    "naam": {
+      "nl": "Doubleerder 4♠ Manche na Antwoorders 3♠-sprong (13+ HCP, 3+ ♠)",
+      "en": "Doubler 4♠ Game after Responder's 3♠ Jump (13+ HCP, 3+ ♠)",
+      "fr": "Contreur 4♠ Manche après le saut à 3♠ du répondant (13+ H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders inviterende 3♠-sprong op het informatiedoublet verhoogt de doubleerder met 13+ HCP en 3+ ♠ naar 4♠",
+      "en": "After responder's invitational 3♠ jump over the takeout double, the doubler raises to 4♠ game with 13+ HCP and 3+ ♠",
+      "fr": "Après le saut proposant à 3♠ sur le contre d'appel, le contreur conclut à 4♠ avec 13+ H et 3+ ♠"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 13, "max": 22 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
 

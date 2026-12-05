@@ -849,5 +849,23 @@ Status: actief
 Bron: sessie 313
 Besluit: Na `1♥ - 4♦` (splinter) waardeert een openaar met 13–16 HCP, 6+ ♥ (Zar ≥ 30, ≤ 6 LTC), ♣-controle (`♣A`/`♣H`) en zonder verspilde `♦H`/`♦V` zijn hand op naar een `5♣`-controlebod richting `6♥`.
 Reden: alle honneurs van de openaar werken op volle kracht tegenover partners singleton ruiten, zodat klein slem `6♥` niet gemist mag worden door de 8–14 HCP afzwaai.
+
+### BID-S314-1
+Status: actief
+Bron: sessie 314
+Besluit: Na een 2-niveau volgbod (`1♥ – 2♦ – Pas`) biedt advancer met 6–9 HCP en een 6+-kaart hoog (min. 1 honneur) `2♠` of `2♥` (`advancer-nieuwe-kleur-2s-6kaart` / `2h-6kaart`), waarna de volgbieder met 14+ HCP en 3+-kaart steun naar `4♠` verhoogt (`overcall-rebid-4s-na-advancer-2s`) —
+Reden: Een 6-kaart hoge kleur heeft voldoende speelkracht om op 2-niveau getoond te worden boven passen of `2SA`.
+
+### BID-S314-2
+Status: actief
+Bron: sessie 314
+Besluit: Na een informatiedoublet (`1♣/1♦/1♥ – X – Pas`) springt antwoorder met 6–10 HCP en een 6+-kaart ♠ inviterend naar `3♠` (`info-double-antwoord-sprong-3s-6kaart`) en verhoogt de doubleerder met 13+ HCP en 3+ ♠ naar `4♠` (`info-double-opener-4s-na-3s`) —
+Reden: De speelkracht van een 6-kaart ♠ rechtvaardigt `3♠` boven een passief `1SA`-antwoord.
+
+### BID-S314-3
+Status: actief
+Bron: sessie 314
+Besluit: In `bepaalPartnerForcingStatus` en `bepaalForcingVangnetBieding` worden `openingsantwoord`-regels gefilterd als de tegenpartij opende en worden 6+-kaart kleuren uitgesloten van `isSemiGebalanceerd` —
+Reden: Voorkomt dat een niet-forcing `2♦`-volgbod als forcing 2/1-antwoord wordt behandeld en dat een `6-2-2-3`-hand in `2SA` (`forcing-vangnet-sa`) belandt.
 <!-- END GENERATED DECISIONS -->
 

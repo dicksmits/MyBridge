@@ -1593,12 +1593,27 @@ function bepaalPartnerForcingStatus(
   }
 
   // 2. Via patroon- en bod-match op het biedverloop vóór partners bod
+  const eersteBodIdx = verloop.findIndex((b) => b.type === BodType.Bod);
+  const eersteBod = eersteBodIdx !== -1 ? verloop[eersteBodIdx] : undefined;
+  const openerRol =
+    eersteBodIdx !== -1 ? bepaalBiederRol(verloop, eersteBodIdx, context.speler) : 'onbekend';
+  const onsPaarOpende =
+    openerRol === 'partner' ||
+    openerRol === 'eigen' ||
+    (openerRol === 'onbekend' && eersteBodIdx !== -1 && (verloop.length - eersteBodIdx) % 2 === 0);
+
   const verloopTotPartner = verloop.slice(0, verloop.length - 2);
   const verloopStr = formatBiedverloop(verloopTotPartner);
   const matchendeRegels = alleRegels
     .filter((r) => {
       if (disabledSet.has(r.id)) return false;
       if (!isFamilieActiefVoorSysteem(jsonSysteem, r.familieId, alleFamilies)) return false;
+      if (!onsPaarOpende && (r.biedFase === 'antwoord' || r.biedFase === 'herbieding')) {
+        return false;
+      }
+      if (onsPaarOpende && r.biedFase === 'volgbod') {
+        return false;
+      }
       const parsed = parseJsonBodNaarBieding(r.bod);
       if (!zijnBiedingenGelijk(parsed, partnerBod)) return false;
       const patroon = r.condities.biedverloopPatroon;
@@ -1611,16 +1626,19 @@ function bepaalPartnerForcingStatus(
     })
     .sort((a, b) => b.prioriteit - a.prioriteit);
 
-  for (const r of matchendeRegels) {
-    const f = r.forcingStatus;
-    if (f === 'forcing-1-ronde' || f === 'manche-forcing') {
-      return f;
-    }
-  }
   if (matchendeRegels.length > 0) {
     const topF = matchendeRegels[0].forcingStatus;
     if (topF === 'non-forcing' || topF === 'inviterend') {
       return null;
+    }
+    if (topF === 'forcing-1-ronde' || topF === 'manche-forcing') {
+      return topF;
+    }
+  }
+  for (const r of matchendeRegels) {
+    const f = r.forcingStatus;
+    if (f === 'forcing-1-ronde' || f === 'manche-forcing') {
+      return f;
     }
   }
 
@@ -1634,15 +1652,6 @@ function bepaalPartnerForcingStatus(
         partnerBod.niveau === 4) ||
       ((partnerBod.kleur === BiedKleur.Klaveren || partnerBod.kleur === BiedKleur.Ruiten) &&
         partnerBod.niveau === 5);
-
-    const eersteBodIdx = verloop.findIndex((b) => b.type === BodType.Bod);
-    const eersteBod = eersteBodIdx !== -1 ? verloop[eersteBodIdx] : undefined;
-    const openerRol =
-      eersteBodIdx !== -1 ? bepaalBiederRol(verloop, eersteBodIdx, context.speler) : 'onbekend';
-    const onsPaarOpende =
-      openerRol === 'partner' ||
-      openerRol === 'eigen' ||
-      (openerRol === 'onbekend' && (verloop.length - eersteBodIdx) % 2 === 0);
 
     // 3a. Sterke 2♣-opening of eerder manche-forcing bod door ons paar:
     // blijft manche-forcing zolang nog geen manche (3SA / 4♥ / 4♠ / 5♣ / 5♦) is bereikt
@@ -1894,7 +1903,7 @@ function bepaalForcingVangnetBieding(
   const kLengtes = Object.values(lengtes);
   const isSemiGebalanceerd =
     beoordeling.evenwichtig ||
-    (kLengtes.every((l) => l >= 2) && kLengtes.filter((l) => l === 2).length <= 2);
+    (kLengtes.every((l) => l >= 2 && l <= 5) && kLengtes.filter((l) => l === 2).length <= 2);
 
   if (isSemiGebalanceerd && beoordeling.hcp >= 6) {
     const alleKleuren: CardsKleur[] = [

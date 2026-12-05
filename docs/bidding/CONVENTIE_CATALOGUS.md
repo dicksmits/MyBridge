@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1438 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1444 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 646 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 841 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 777 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 858 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 692 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 652 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 847 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 783 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 864 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 698 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -1567,6 +1567,10 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `advancer-nieuwe-kleur-3c-na-2s` | **3♣** | Advancer 3♣ Nieuwe Kleur na (1♠) – 2♥ – (2♠) | 8–12 HCP | 6+ ♣ · ≤1 ♥ | Nee | `non-forcing` | — |
 | `comp-opener-3s-na-1s-2h-2s-3c` | **3♠** | Opener 3♠ Competitief na 1♠ – (2♥) – 2♠ – (3♣) | 12–15 HCP | 6+ ♠ · ≤1 ♣ | Nee | `non-forcing` | — |
 | `overcall-rebid-5c-na-3c-3s` | **5♣** | Volgbieder 5♣ Manche na (1♠) – 2♥ – (2♠) – 3♣ – (3♠) | 11–16 HCP | 4+ ♣ · ≤1 ♠ | Nee | `non-forcing` | — |
+| `advancer-nieuwe-kleur-2s-6kaart` | **2♠** | Advancer Nieuwe Kleur 2♠ met 6-kaart ♠ (6–9 HCP, 6+ ♠) | 6–9 HCP | 6+ ♠ | Nee | `forcing-1-ronde` | — |
+| `advancer-nieuwe-kleur-2h-6kaart` | **2♥** | Advancer Nieuwe Kleur 2♥ met 6-kaart ♥ (6–9 HCP, 6+ ♥) | 6–9 HCP | 6+ ♥ | Nee | `forcing-1-ronde` | — |
+| `overcall-rebid-4s-na-advancer-2s` | **4♠** | Volgbieder 4♠ Manchesteun na Advancer 2♠ (14+ HCP, 3+ ♠) | 14–18 HCP | 3+ ♠ | Nee | `non-forcing` | — |
+| `overcall-rebid-3s-na-advancer-2s` | **3♠** | Volgbieder 3♠ Inviterende Steun na Advancer 2♠ (11–13 HCP, 3+ ♠) | 11–13 HCP | 3+ ♠ | Nee | `inviterend` | — |
 | `comp-3s-na-1m-3h` | **3♠** | Vrijbod 3♠ na 1♣/1♦ – (3♦/3♥) (10+ HCP, 5+ ♠) | 10–37 HCP | 5+ ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-opener-4c-na-3s-vrije` | **4♣** | Opener 4♣ na 1♣ – (3♦/3♥) – 3♠ (6+ ♣) | 12–37 HCP | 6+ ♣ · ≤2 ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-resp-5c-na-4c` | **5♣** | Antwoorder 5♣ na 1♣ – (3x) – 3♠ – 4♣ (10+ HCP, 3+ ♣) | 10–37 HCP | 3+ ♣ | Nee | `non-forcing` | — |
@@ -1740,6 +1744,8 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `advancer-vrij-3s-invite-na-x` | **3♠** | Advancer Vrijbod 3♠ Invite na Doublet (9–11 HCP, 5+ ♠) | 9–11 HCP | 5+ ♠ | Nee | `inviterend` | — |
 | `advancer-vrij-3h-invite-na-x` | **3♥** | Advancer Vrijbod 3♥ Invite na Doublet (9–11 HCP, 5+ ♥) | 9–11 HCP | 5+ ♥ | Nee | `inviterend` | — |
 | `advancer-vrij-2s-na-x` | **2♠** | Advancer Vrijbod 2♠ na Doublet (6–10 HCP, 4+ ♠) | 6–10 HCP | 4+ ♠ | Nee | `non-forcing` | — |
+| `info-double-antwoord-sprong-3s-6kaart` | **3♠** | Antwoord op Informatiedoublet: Sprong 3♠ met 6-kaart ♠ (6–10 HCP) | 6–10 HCP | 6+ ♠ | Nee | `inviterend` | — |
+| `info-double-opener-4s-na-3s` | **4♠** | Doubleerder 4♠ Manche na Antwoorders 3♠-sprong (13+ HCP, 3+ ♠) | 13–22 HCP | 3+ ♠ | Nee | `non-forcing` | — |
 
 #### `negatief-doublet` — Negatief Doublet (tot gekozen niveau)
 
