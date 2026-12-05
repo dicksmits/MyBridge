@@ -475,6 +475,12 @@ Status: actief
 Bron: sessie 312
 Besluit: `DEC_DRAW_TRUMPS` stelt na één verkennende troefslag (`♠H`, `♠A` blijft in dummy) verder troef trekken uit zolang de korte hand een nevenkleurverliezer (`♥5`) moet introeven, en 3e-hand renonce (`DEF_RUFF_OR_OVERRUFF`) toetst op `!partnerZekerWinnend`.
 Reden: voorkomt dat de leider dummy's introeftroef wegtrekt of dat dummy in 3e hand afwerpt terwijl de 4e hand slaat.
+
+### PLAY-S313-1
+Status: actief
+Bron: sessie 313
+Besluit: In een troefcontract zonder resterende vijandelijke troeven krijgt volledige eliminatie van de nevenkleuren met een loser-on-loser ingooi voorrang op een directe 50%-snit op een `A-V-x` vork.
+Reden: de ingooi op de 4e kaart van de geëlimineerde kleur garandeert het contract voor 100%, ook wanneer de Heer achter de `A-V` vork zit.
 <!-- END GENERATED DECISIONS -->
 
 ---

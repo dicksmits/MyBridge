@@ -843,5 +843,11 @@ Status: actief
 Bron: sessie 312
 Besluit: `opening-2c-sterk` uitgebreid met speelkracht-tak (`hcp >= 16`, `7+ ♠/♥`, `speelslagen >= 9`, `verliezers <= 4`, `aantalAzen >= 2`), vervolg-cuebids na `4♣`/`4♦` toegevoegd en de RKCB groot-slemladder uitgebreid met `rkcb-5sa-herenvraag-alle-keycards` en `6♥` derde-ronde vraag (`7♠` bij `♥V` of `≤ 2 ♥`, anders `6♠`).
 Reden: laat sterke 1-kleurenspelers via `2♣` openen en voorkomt passieve `4♠`/`6♠`-afsluitingen.
+
+### BID-S313-1
+Status: actief
+Bron: sessie 313
+Besluit: Na `1♥ - 4♦` (splinter) waardeert een openaar met 13–16 HCP, 6+ ♥ (Zar ≥ 30, ≤ 6 LTC), ♣-controle (`♣A`/`♣H`) en zonder verspilde `♦H`/`♦V` zijn hand op naar een `5♣`-controlebod richting `6♥`.
+Reden: alle honneurs van de openaar werken op volle kracht tegenover partners singleton ruiten, zodat klein slem `6♥` niet gemist mag worden door de 8–14 HCP afzwaai.
 <!-- END GENERATED DECISIONS -->
 

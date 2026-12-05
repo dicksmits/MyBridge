@@ -402,6 +402,95 @@
     "standaardActief": true
   },
   {
+    "id": "major-splinter-opener-5c-cue-na-1h-4d",
+    "naam": {
+      "nl": "Opener 5♣ controlebod na 4♦-splinter op 1♥ (13–16 HCP, geen verspilde ♦-honneurs)",
+      "en": "Opener 5♣ control cue-bid after 4♦ splinter on 1♥ (13–16 HCP, no wasted ♦ honors)",
+      "fr": "Ouvreur 5♣ contrôle après splinter 4♦ sur 1♥ (13–16 H, sans honneurs ♦ gaspillés)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ - 4♦ (splinter) toont openaar met 13–16 HCP, 6+ ♥ (≤6 verliezers, Zar ≥30), ♣-controle en zonder verspilde ♦H/♦V sleminteresse via 5♣",
+      "en": "After 1♥ - 4♦ (splinter), opener with 13–16 HCP, 6+ ♥ (≤6 losers, Zar ≥30), ♣ control and no wasted ♦K/♦Q shows slam interest with 5♣",
+      "fr": "Après 1♥ - 4♦ (splinter), l'ouvreur avec 13–16 H, 6+ ♥ (≤6 perdantes, Zar ≥30), contrôle ♣ et sans ♦R/♦D gaspillés montre un intérêt de chelem par 5♣"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 13, "max": 16 },
+      "zarPunten": { "min": 30 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "verliezers": { "max": 6 },
+      "anyOf": [
+        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } }
+      ],
+      "not": {
+        "anyOf": [
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["Q"] } } }
+        ]
+      },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-(4R|4D)(-PAS)?$"
+    },
+    "bod": "5C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "major-splinter-resp-6h-na-5c-cue",
+    "naam": {
+      "nl": "Antwoorder 6♥ na 5♣ controlebod op splinter (3+ keycards of 2+ met troefvrouw)",
+      "en": "Responder 6♥ after 5♣ cue-bid over splinter (3+ keycards or 2+ with trump Queen)",
+      "fr": "Répondant 6♥ après contrôle 5♣ sur splinter (3+ clés ou 2+ avec Dame d'atout)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ - splinter - 5♣ biedt antwoorder met 3+ keycards (of 2+ keycards met ♥V) direct klein slem 6♥",
+      "en": "After 1♥ - splinter - 5♣ responder with 3+ keycards (or 2+ keycards with ♥Q) bids small slam 6♥",
+      "fr": "Après 1♥ - splinter - 5♣ le répondant avec 3+ clés (ou 2+ clés avec ♥D) conclut au petit chelem 6♥"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 11, "max": 16 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "anyOf": [
+        { "keycards": { "min": 3 } },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-(3S|4C|4R|4D)(-PAS)?-5C(-PAS)?$"
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "major-splinter-resp-5h-afwijzing-na-5c-cue",
+    "naam": {
+      "nl": "Antwoorder 5♥ afzwaai na 5♣ controlebod op splinter (minimum)",
+      "en": "Responder 5♥ sign-off after 5♣ cue-bid over splinter (minimum)",
+      "fr": "Répondant 5♥ arrêt après contrôle 5♣ sur splinter (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ - splinter - 5♣ zwaait een minimale splinterhand zonder voldoende keycards af naar 5♥",
+      "en": "After 1♥ - splinter - 5♣ a minimum splinter hand without sufficient keycards signs off in 5♥",
+      "fr": "Après 1♥ - splinter - 5♣ une main splinter minimale sans clés suffisantes s'arrête à 5♥"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-(3S|4C|4R|4D)(-PAS)?-5C(-PAS)?$"
+    },
+    "bod": "5H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "major-splinter-opener-4h-na-1h",
     "naam": {
       "nl": "Opener 4♥ na Splinter op 1♥ (12–14 HCP)",

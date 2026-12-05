@@ -28,9 +28,9 @@ Toekomstbestendige Alert-zichtbaarheid & Handmatige Alerts (Robotpartner + Mense
 
 ---
 
-## 4. Breikbaar malen van de tools directory voor desktop clients
+## 4. Bereikbaar maken van de tools directory voor desktop clients
 
-Deze tools zijn gebundeld maarin een appimage of exe en niet duidelik voor gebruikers hoe te gebruiken
+Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebruikers hoe ze te gebruiken
 
 ---
 

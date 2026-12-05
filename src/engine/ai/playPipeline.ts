@@ -1797,6 +1797,7 @@ function evalueerUitkomstOfVoorspelen(
       const overkantPerKleur = groepeerPerKleur(overkantHand);
 
       for (const kleur of ALLE_KLEUREN) {
+        if (kleur === troef) continue;
         const eigenInKleur = perKleur[kleur];
         const overkantInKleur = overkantPerKleur[kleur];
         if (
@@ -1837,6 +1838,157 @@ function evalueerUitkomstOfVoorspelen(
               'Blokkerende honneur vrijspelen'
             ),
           };
+        }
+      }
+    }
+
+    // 2c. Eliminatie & Ingooi (Eindspel-voorbereiding vóór A-V snit):
+    //     Wanneer alle vijandelijke troeven zijn getrokken (resterendeVijandelijkeTroeven === 0),
+    //     beide handen nog troeven bezitten, één nevenkleur al volledig is geëlimineerd (dubbelrenonce)
+    //     en één hand een A-V-x vork (zonder H) met een verliezer bevat:
+    //     elimineer eerst de overgebleven derde nevenkleur (incasseer A/H, troef de 3e kaart in) en
+    //     speel daarna de 4e kaart als loser-on-loser ingooikaart voor.
+    if (
+      troef &&
+      overkantHand.length > 0 &&
+      resterendeVijandelijkeTroeven === 0
+    ) {
+      const perKleur = groepeerPerKleur(legaleKaarten);
+      const overkantPerKleur = groepeerPerKleur(overkantHand);
+      const eigenTroeven = perKleur[troef];
+      const overkantTroeven = overkantPerKleur[troef];
+
+      if (eigenTroeven.length >= 1 && overkantTroeven.length >= 1) {
+        const nevenKleuren = ALLE_KLEUREN.filter((kl) => kl !== troef);
+        const dubbelRenonceKleuren = nevenKleuren.filter(
+          (kl) => perKleur[kl].length === 0 && overkantPerKleur[kl].length === 0
+        );
+
+        const isAVMetVerliezerInHand = (
+          handKaarten: readonly Kaart[],
+          andereHandKaarten: readonly Kaart[],
+          kl: Kleur
+        ): boolean =>
+          handKaarten.length >= 3 &&
+          handKaarten.some((k) => k.rang === Rang.Aas) &&
+          handKaarten.some((k) => k.rang === Rang.Vrouw) &&
+          handKaarten.some((k) => rangWaarde(k.rang) < rangWaarde(Rang.Vrouw)) &&
+          !handKaarten.some((k) => k.rang === Rang.Heer) &&
+          !andereHandKaarten.some((k) => k.rang === Rang.Heer) &&
+          andereHandKaarten.every((k) => rangWaarde(k.rang) < rangWaarde(Rang.Vrouw)) &&
+          !isKaartReedsGespeeld(context, kl, Rang.Heer);
+
+        const tenaceKleur = nevenKleuren.find(
+          (kl) =>
+            isAVMetVerliezerInHand(perKleur[kl], overkantPerKleur[kl], kl) ||
+            isAVMetVerliezerInHand(overkantPerKleur[kl], perKleur[kl], kl)
+        );
+
+        if (dubbelRenonceKleuren.length >= 1 && tenaceKleur) {
+          const elimKleur = nevenKleuren.find(
+            (kl) => kl !== tenaceKleur && !dubbelRenonceKleuren.includes(kl)
+          );
+          if (elimKleur) {
+            const eigenInElim = perKleur[elimKleur];
+            const overkantInElim = overkantPerKleur[elimKleur];
+
+            // Stap A: Incasseer eerst topwinnaars (A, H) in de te elimineren nevenkleur
+            if (
+              eigenInElim.length > 0 &&
+              isHoogsteResterendeKaartInKleur(eigenInElim[0], context)
+            ) {
+              const gekozen = eigenInElim[0];
+              return {
+                kaart: gekozen,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Eliminatie vóór eindspel: incasseer eerst ${formatCardToTraceString(gekozen)} om ${formatSuitSymbol(elimKleur)} te elimineren voordat ${formatSuitSymbol(tenaceKleur)} wordt aangespeeld.`,
+                developerSummary: `Declarer elimination before throw-in: cash top winner ${formatCardToTraceString(gekozen)} in ${elimKleur} before touching ${tenaceKleur} tenace.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  gekozen,
+                  'DEC_CASH_WINNING_HONORS',
+                  'Nevenkleur elimineren vóór eindspel'
+                ),
+              };
+            }
+
+            // Stap B: Troef de 3e kaart van de te elimineren kleur in zodat de vorkhand renonce is
+            if (
+              eigenInElim.length >= 2 &&
+              overkantInElim.length === 0 &&
+              overkantTroeven.length >= 2 &&
+              !isHoogsteResterendeKaartInKleur(eigenInElim[0], context)
+            ) {
+              const gekozen = eigenInElim[eigenInElim.length - 1];
+              return {
+                kaart: gekozen,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'DEC_RUFF_IN_SHORT_HAND',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Eliminatie: troef ${formatCardToTraceString(gekozen)} aan de overkant in zodat één laatste ${formatSuitSymbol(elimKleur)}-kaart overblijft voor de ingooi.`,
+                developerSummary: `Declarer elimination ruff: lead ${formatCardToTraceString(gekozen)} to ruff in opposite hand and prepare throw-in.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  gekozen,
+                  'DEC_RUFF_IN_SHORT_HAND',
+                  'Kleur verder elimineren door introef'
+                ),
+              };
+            }
+
+            // Stap C: Steek in troef over naar de hand met de laatste ingooikaart
+            if (
+              eigenInElim.length === 0 &&
+              overkantInElim.length === 1 &&
+              !isHoogsteResterendeKaartInKleur(overkantInElim[0], context) &&
+              isAVMetVerliezerInHand(perKleur[tenaceKleur], overkantPerKleur[tenaceKleur], tenaceKleur)
+            ) {
+              const laagsteEigenTroef = eigenTroeven[eigenTroeven.length - 1];
+              const hoogsteOverkantTroef = overkantTroeven[0];
+              if (rangWaarde(hoogsteOverkantTroef.rang) > rangWaarde(laagsteEigenTroef.rang)) {
+                return {
+                  kaart: laagsteEigenTroef,
+                  decisionSource: 'HEURISTIC',
+                  matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                  signalMeaning: 'NONE',
+                  trainerExplanation: `Steek in troef over met ${formatCardToTraceString(laagsteEigenTroef)} naar ${formatCardToTraceString(hoogsteOverkantTroef)} om vanuit de overkant de 4e ${formatSuitSymbol(elimKleur)} als ingooikaart te spelen.`,
+                  developerSummary: `Declarer throw-in entry: cross in trump with ${formatCardToTraceString(laagsteEigenTroef)} to lead throw-in card ${formatCardToTraceString(overkantInElim[0])}.`,
+                  candidates: bouwKandidaten(
+                    legaleKaarten,
+                    laagsteEigenTroef,
+                    'DEC_CASH_WINNING_HONORS',
+                    'In troef oversteken voor ingooi'
+                  ),
+                };
+              }
+            }
+
+            // Stap D: Speel de laatste (4e) kaart voor om de tegenstander met een loser-on-loser afworp in te gooien
+            if (
+              eigenInElim.length === 1 &&
+              overkantInElim.length === 0 &&
+              !isHoogsteResterendeKaartInKleur(eigenInElim[0], context) &&
+              isAVMetVerliezerInHand(overkantPerKleur[tenaceKleur], perKleur[tenaceKleur], tenaceKleur)
+            ) {
+              const gekozen = eigenInElim[0];
+              return {
+                kaart: gekozen,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'DEC_DEVELOP_LONG_SUIT',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Ingooi (eindspel): speel de laatste ${formatSuitSymbol(elimKleur)} (${formatCardToTraceString(gekozen)}) zodat aan de overkant een verliezende ${formatSuitSymbol(tenaceKleur)} (loser-on-loser) kan worden afgeworpen.`,
+                developerSummary: `Declarer elimination throw-in lead: play last ${elimKleur} (${formatCardToTraceString(gekozen)}) for loser-on-loser discard in opposite hand.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  gekozen,
+                  'DEC_DEVELOP_LONG_SUIT',
+                  'Ingooikaart voorspelen voor loser-on-loser'
+                ),
+              };
+            }
+          }
         }
       }
     }
@@ -3992,6 +4144,81 @@ function evalueerLaag2Beslissing(
       };
     }
 
+    // Loser-on-loser ingooi in 3e hand (Eliminatie & Ingooi):
+    // Wanneer leider/dummy vanuit 1e hand de laatste kaart van een geëlimineerde nevenkleur voorspeelt,
+    // de 2e hand niet kan overnemen (partnerIsWinnend), alle vijandelijke troeven getrokken zijn,
+    // beide handen nu renonce zijn in voorgespeeld én de andere nevenkleur, en de 3e hand een A-V-x vork
+    // (zonder H) met een verliezer bezit: troef NIET in, maar gooi de verliezer uit de vorkkleur weg
+    // zodat de 4e hand gedwongen aan slag komt en moet terugspelen in de vork of in een dubbelrenonce.
+    if (
+      (role === 'DECLARER' || role === 'DUMMY') &&
+      troef &&
+      partnerIsWinnend &&
+      !partnerZekerWinnend
+    ) {
+      const { eigenHand: eigen3e, overkantHand: overkant3e } =
+        losLeiderEnDummyHandenOp(context, role);
+      const vijandTroeven3e = schatResterendeVijandelijkeTroeven(
+        context,
+        eigen3e,
+        overkant3e
+      );
+      if (vijandTroeven3e === 0 && overkant3e.length > 0) {
+        const eigenPerKl = groepeerPerKleur(legaleKaarten);
+        const overkantPerKl = groepeerPerKleur(overkant3e);
+        const nevenKleuren = ALLE_KLEUREN.filter((kl) => kl !== troef);
+        const overkantInVoorgespeeld = overkantPerKl[voorgespeeld].filter(
+          (k) => !zijnKaartenGelijk(k, partnerKaart)
+        );
+
+        if (
+          eigenPerKl[troef].length >= 1 &&
+          overkantPerKl[troef].length >= 1 &&
+          eigenPerKl[voorgespeeld].length === 0 &&
+          overkantInVoorgespeeld.length === 0
+        ) {
+          const overigeNeven = nevenKleuren.filter((kl) => kl !== voorgespeeld);
+          const vorkKleur = overigeNeven.find((kl) => {
+            const kInHand = eigenPerKl[kl];
+            return (
+              kInHand.length >= 3 &&
+              kInHand.some((k) => k.rang === Rang.Aas) &&
+              kInHand.some((k) => k.rang === Rang.Vrouw) &&
+              kInHand.some((k) => rangWaarde(k.rang) < rangWaarde(Rang.Vrouw)) &&
+              !kInHand.some((k) => k.rang === Rang.Heer) &&
+              !overkantPerKl[kl].some((k) => k.rang === Rang.Heer) &&
+              !isKaartReedsGespeeld(context, kl, Rang.Heer)
+            );
+          });
+          const derdeNeven = overigeNeven.find((kl) => kl !== vorkKleur);
+
+          if (
+            vorkKleur &&
+            derdeNeven &&
+            eigenPerKl[derdeNeven].length === 0 &&
+            overkantPerKl[derdeNeven].length === 0
+          ) {
+            const vorkKaarten = eigenPerKl[vorkKleur];
+            const laagsteVerliezer = vorkKaarten[vorkKaarten.length - 1];
+            return {
+              kaart: laagsteVerliezer,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEF_AVOID_UNDERRUFF_DISCARD',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Loser-on-loser ingooi: troef niet in, maar gooi de verliezende ${formatCardToTraceString(laagsteVerliezer)} weg zodat de 4e hand gedwongen de slag wint en in de ${formatSuitSymbol(vorkKleur)}-vork of dubbelrenonce moet uitkomen.`,
+              developerSummary: `3rd hand loser-on-loser throw-in: discard ${formatCardToTraceString(laagsteVerliezer)} instead of ruffing ${formatCardToTraceString(partnerKaart)} to endplay 4th hand.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                laagsteVerliezer,
+                'DEF_AVOID_UNDERRUFF_DISCARD',
+                'Loser-on-loser ingooi (verliezer afwerpen i.p.v. introeven)'
+              ),
+            };
+          }
+        }
+      }
+    }
+
     // Renonce in 3e hand: troef in of overtroef wanneer partner niet gegarandeerd wint tegen de 4e hand
     if (troef && !partnerZekerWinnend) {
       const tegenstanderHeeftGetroefd = opponentKaart.kleur === troef;
@@ -4123,6 +4350,44 @@ function evalueerLaag2Beslissing(
           'Tweede man laag (geen informatie prijsgeven)'
         ),
       };
+    }
+
+    // Dubbelrenonce (introever + weggooier) in 2e hand voor leider/dummy:
+    // Wanneer een verdediger in een dubbelrenonce voorspeelt, troef dan in de 2e hand in
+    // als de 2e hand meer nevenkleur-verliezers bezit dan de 4e hand, zodat de 4e hand
+    // zijn (laatste) nevenkleur-verliezer (bijv. ♣V uit ♣AV) kan afwerpen.
+    if ((role === 'DECLARER' || role === 'DUMMY') && troef && voorgespeeld !== troef) {
+      const { eigenHand: eigen2e, overkantHand: overkant2e } =
+        losLeiderEnDummyHandenOp(context, role);
+      const eigenTroeven2e = gesorteerdOplopend.filter((k) => k.kleur === troef);
+      const overkantInVoorgespeeld = overkant2e.filter((k) => k.kleur === voorgespeeld);
+
+      if (eigenTroeven2e.length > 0 && overkant2e.length > 0 && overkantInVoorgespeeld.length === 0) {
+        const telNevenVerliezers = (handKaarten: readonly Kaart[]): number =>
+          handKaarten.filter(
+            (k) => k.kleur !== troef && !isHoogsteResterendeKaartInKleur(k, context)
+          ).length;
+        const eigenVerliezers = telNevenVerliezers(eigen2e);
+        const overkantVerliezers = telNevenVerliezers(overkant2e);
+
+        if (overkantVerliezers > 0 && eigenVerliezers > overkantVerliezers) {
+          const gekozenTroef = eigenTroeven2e[0];
+          return {
+            kaart: gekozenTroef,
+            decisionSource: 'HEURISTIC',
+            matchedRuleId: 'DEF_RUFF_OR_OVERRUFF',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Dubbelrenonce (introever + afworp): troef in 2e hand in met ${formatCardToTraceString(gekozenTroef)} zodat de 4e hand een nevenkleur-verliezer kan afwerpen.`,
+            developerSummary: `2nd hand ruff on double void with ${formatCardToTraceString(gekozenTroef)} so 4th hand can pitch a side-suit loser (${overkantVerliezers} vs ${eigenVerliezers} losers).`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              gekozenTroef,
+              'DEF_RUFF_OR_OVERRUFF',
+              'Introeven in 2e hand op dubbelrenonce voor afworp aan overkant'
+            ),
+          };
+        }
+      }
     }
 
     const afwerp = evalueerAfwerpMetSignaal(
