@@ -31,3 +31,12 @@ Toekomstbestendige Alert-zichtbaarheid & Handmatige Alerts (Robotpartner + Mense
 ## 4. Breikbaar malen van de tools directory voor desktop clients
 
 Deze tools zijn gebundeld maarin een appimage of exe en niet duidelik voor gebruikers hoe te gebruiken
+
+---
+
+## 5. PWA- MyBridge als progressive web application
+
+* **Doel:** De webversie van **MyBridge** installeerbaar maken als Progressive Web App (PWA) op telefoon, tablet en desktop met betrouwbare cache-updates naast de Electron-desktopversie.
+* **Kern:** Web App Manifest (`manifest.webmanifest`), iconen (`♠♥`), een update-vriendelijkeService Worker (geen vastgelopen oude builds) en behoud van `localStorage` en mobiele UI-weergave.
+
+📄 **Uitwerking / Prompt:** [post-alpha/pwa-mybridge-als-progressive-web-application.md](post-alpha/pwa-mybridge-als-progressive-web-application.md)

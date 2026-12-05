@@ -456,5 +456,23 @@ Status: actief
 Bron: sessie 304
 Besluit: `rebid-opener-1s-na-1d-1h` vereist `harten: { max: 3 }` en `rebid-responder-manche-4h/4s-na-2h/2s` vangen 12–16 HCP na `2♥`/`2♠` op.
 Reden: voorkomt gemiste directe 4-4 ♥-fits en passen op `2♥` met manchekracht.
+
+### ENG-S308-1
+Status: actief
+Bron: sessie 308
+Besluit: Na `1M – Pas – 2x – Pas – 2SA – Pas` krijgt 3+-kaart steun (`3M`, `manche-forcing`, prio `88`) voorrang boven `3SA` (prio `85`), waarna openaar met 5+ kaart `M` naar `4M` (prio `92`) gaat en met 4-kaart `M` (4-kaart-hoog systemen) naar `3SA` (prio `91`).
+Reden: hoge 8+-kaart fits gaan voor op SA zonder 4-3 fits op te dringen.
+
+### ENG-S308-2
+Status: actief
+Bron: sessie 308
+Besluit: Na `1M – Pas – 2x – Pas – 2M – Pas` krijgen directe steun (`4M` met 12–14 HCP prio `88`, slem-`3M` met 15+ HCP prio `90`, en `3M`-invite met 10–11 HCP prio `86`) voorrang boven `rebid-responder-2sa-invite` (prio `79`) en `3SA` zonder fit (prio `84`).
+Reden: voorkomt dat `2SA` of `Pas` een 8+-kaart hoge fit verdringt.
+
+### ENG-S308-3
+Status: actief
+Bron: sessie 308
+Besluit: Alle 20 nieuwe patronen vereisen expliciete `-PAS-` tussen partnerbiedingen en plaatsen `rebid-opener-min-2s/2h-na-2o1` op prio `74` onder gespecialiseerde 2/1-, reverse-, 6-kaart- en 2e-kleur-regels.
+Reden: voorkomt botsingen met tussenbiedingen, Bridge TV-overrides en bestaande `1♥ – 2♣`-regels.
 <!-- END GENERATED DECISIONS -->
 
