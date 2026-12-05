@@ -326,5 +326,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 306 | Tegenspel-regressie: vervolgspel na slagwinst in 2SA (na alpha v0.302.0) | play-ai-dds | 4 | – |
 | 307 | Tegenspel-regressie: 3SA overnemen met ♥A & ♠B-switch tegen lopende klaveren (na alpha v0.302.0) | play-ai-dds | 5 | – |
 | 308 | Biedregressie 5-kaart ♠ steunen naar 4♠ na 2-over-1 (na alpha v0.302.0) | engine | 6 | – |
+| 309 | DDS / Claim-regressie na slag 5 in 4♠ (vrije troeven & kruistroef, na alpha v0.302.0) | play-ai-dds | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

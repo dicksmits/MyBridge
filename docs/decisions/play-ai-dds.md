@@ -451,6 +451,18 @@ Status: actief
 Bron: sessie 307
 Besluit: Tegen SA krijgt een actieve aanvalsswitch (`vindDringendeDummyDreigingSwitchInSA`, `DEF_LEAD_TO_WEAKNESS`) voorrang op het voortzetten van partners slag-1 uitkomstkleur zodra de open dummy een lopende 5+ kaart zonder eigen stopper toont, partners uitkomstkleur een ongespeelde `A`/`H` dreigt vrij te geven en de verdediger een ongeboden honneurcombinatie (`B-10`, `V-B`, `H-V`) richting dummy's zwakte bezit.
 Reden: verovert direct het tempo met `♠B` en klopt `3SA` (`3SA -1`) in plaats van de leider naar 12 slagen te laten doorlopen.
+
+### PLAY-S309-1
+Status: actief
+Bron: sessie 309
+Besluit: Wanneer tegenstanders 0 troeven over hebben, berekent zowel `claimEngine.ts` als `exactPartialDds.ts` een waterdichte O(R) ondergrens via deterministisch strippen, kruistroeven en vrije-troef-incasso op basis van uitsluitend geaggregeerde tegenstanderskaarten (`oppMax`/`oppTotalLen`).
+Reden: bewijst 100% gegarandeerde cross-ruff claims zoals Bord 5 na slag 5 in < 1 ms zonder ooit op verborgen kaartverdelingen ("Glazen Bol") te leunen.
+
+### PLAY-S309-2
+Status: actief
+Bron: sessie 309
+Besluit: `exactPartialDds.ts` behoudt de transposition table (`st.tt`) tussen binaire-zoekstappen en geeft bij 0 vijandige troeven met resterende partnertroeven voorrang aan zijkleur-toppers en introefkleuren boven troef voorspelen.
+Reden: voorkomt exponentiële nodetoename bij 7–8 resterende slagen en respecteert de bestaande TT-grenzen (`flag` 0/1/2).
 <!-- END GENERATED DECISIONS -->
 
 ---

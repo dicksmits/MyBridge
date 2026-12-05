@@ -202,7 +202,180 @@ function berekenDirecteQuickTricks(
     }
   }
 
+  if (trumpIdx < 4 && oppTrumps === 0) {
+    const cr = berekenVrijeTroefCrossRuffQuickTricksBitmask(masks, curPlayer, trumpIdx);
+    if (cr > qt) {
+      qt = cr;
+    }
+  }
+
   return qt;
+}
+
+/**
+ * Waterdichte bitmask-simulatie voor troefposities met 0 vijandelijke troeven.
+ * Bevat geen enkele aanname over de verdeling tussen beide tegenstanders en retourneert
+ * een 100% gegarandeerde ondergrens voor het aantal resterende slagen van `curPlayer` + partner.
+ */
+function berekenVrijeTroefCrossRuffQuickTricksBitmask(
+  masks: Int32Array,
+  curPlayer: number,
+  trumpIdx: number
+): number {
+  const partner = (curPlayer + 2) & 3;
+  const opp1 = (curPlayer + 1) & 3;
+  const opp2 = (curPlayer + 3) & 3;
+
+  const baseA = curPlayer * 4;
+  const baseB = partner * 4;
+  const mA0 = masks[baseA];
+  const mA1 = masks[baseA + 1];
+  const mA2 = masks[baseA + 2];
+  const mA3 = masks[baseA + 3];
+  const R = popcount13(mA0) + popcount13(mA1) + popcount13(mA2) + popcount13(mA3);
+  if (R === 0) return 0;
+
+  // Alleen zinvol als het koppel samen nog troeven bezit
+  if ((masks[baseA + trumpIdx] | masks[baseB + trumpIdx]) === 0) return 0;
+
+  const mA = [mA0, mA1, mA2, mA3];
+  const mB = [masks[baseB], masks[baseB + 1], masks[baseB + 2], masks[baseB + 3]];
+
+  const oppMax = [-1, -1, -1, -1];
+  const oppLen = [0, 0, 0, 0];
+  const rounds = [0, 0, 0, 0];
+  for (let s = 0; s < 4; s++) {
+    const o1 = masks[opp1 * 4 + s];
+    const o2 = masks[opp2 * 4 + s];
+    const comb = o1 | o2;
+    oppMax[s] = comb === 0 ? -1 : hoogsteBit(comb);
+    oppLen[s] = popcount13(o1) + popcount13(o2);
+  }
+
+  let curIsA = true;
+  let tricks = 0;
+
+  while (tricks < R) {
+    const cur = curIsA ? mA : mB;
+    const other = curIsA ? mB : mA;
+    let voortgang = false;
+
+    // 1. Zijkleur-toppers incasseren terwijl partner kleur bekent met lagere kaart
+    let stripGedaan = true;
+    while (stripGedaan && tricks < R) {
+      stripGedaan = false;
+      for (let s = 0; s < 4; s++) {
+        if (s === trumpIdx) continue;
+        const cm = cur[s];
+        const om = other[s];
+        if (cm === 0 || om === 0) continue;
+        const hiCur = hoogsteBit(cm);
+        const loOther = laagsteBit(om);
+        if ((hiCur > oppMax[s] || rounds[s] >= oppLen[s]) && hiCur > loOther) {
+          cur[s] = cm ^ (1 << hiCur);
+          other[s] = om ^ (1 << loOther);
+          rounds[s] += 1;
+          tricks += 1;
+          stripGedaan = true;
+          voortgang = true;
+          break;
+        }
+      }
+    }
+
+    if (tricks >= R) break;
+
+    // 2. Kruistroef naar partner die renonce is in een zijkleur en nog troef heeft
+    if (other[trumpIdx] !== 0) {
+      let ruffSuit = -1;
+      for (let s = 0; s < 4; s++) {
+        if (s === trumpIdx) continue;
+        if (cur[s] !== 0 && other[s] === 0) {
+          ruffSuit = s;
+          break;
+        }
+      }
+      if (ruffSuit !== -1) {
+        cur[ruffSuit] ^= 1 << laagsteBit(cur[ruffSuit]);
+        other[trumpIdx] ^= 1 << laagsteBit(other[trumpIdx]);
+        rounds[ruffSuit] += 1;
+        tricks += 1;
+        curIsA = !curIsA;
+        continue;
+      }
+    }
+
+    // 3. Zijkleur-topper met veilige niet-troef afgooi van partner
+    let topMetAfgooi = false;
+    for (let s = 0; s < 4; s++) {
+      if (s === trumpIdx) continue;
+      const cm = cur[s];
+      if (cm === 0 || other[s] !== 0) continue;
+      const hiCur = hoogsteBit(cm);
+      if (hiCur <= oppMax[s] && rounds[s] < oppLen[s]) continue;
+
+      let discSuit = -1;
+      for (let u = 0; u < 4; u++) {
+        if (u === trumpIdx) continue;
+        if (other[u] !== 0 && cur[u] !== 0) {
+          discSuit = u;
+          break;
+        }
+      }
+      if (discSuit === -1) {
+        let bestLen = 0;
+        for (let u = 0; u < 4; u++) {
+          if (u === trumpIdx) continue;
+          if (other[u] !== 0) {
+            const len = popcount13(other[u]);
+            if (len > bestLen) {
+              bestLen = len;
+              discSuit = u;
+            }
+          }
+        }
+      }
+      if (discSuit !== -1) {
+        cur[s] = cm ^ (1 << hiCur);
+        other[discSuit] ^= 1 << laagsteBit(other[discSuit]);
+        rounds[s] += 1;
+        tricks += 1;
+        topMetAfgooi = true;
+        voortgang = true;
+        break;
+      }
+    }
+    if (topMetAfgooi) continue;
+
+    // 4. Resterende vrije troeven incasseren
+    const ct = cur[trumpIdx];
+    const ot = other[trumpIdx];
+    if (ct !== 0) {
+      if (ot === 0) {
+        tricks += popcount13(ct);
+        break;
+      }
+      const hiCur = hoogsteBit(ct);
+      const loOther = laagsteBit(ot);
+      if (hiCur > loOther) {
+        cur[trumpIdx] = ct ^ (1 << hiCur);
+        other[trumpIdx] = ot ^ (1 << loOther);
+        tricks += 1;
+        voortgang = true;
+        continue;
+      } else {
+        cur[trumpIdx] = ct ^ (1 << laagsteBit(ct));
+        other[trumpIdx] = ot ^ (1 << loOther);
+        tricks += 1;
+        curIsA = !curIsA;
+        continue;
+      }
+    }
+
+    if (!voortgang) break;
+  }
+
+  return tricks < R ? tricks : R;
 }
 
 /**
@@ -310,8 +483,9 @@ function solveNode(
   if (trickLen === 0) {
     if (remTricks === 0) return 0;
 
-    // Quick-Tricks snelle afsnijding
-    const qt = berekenDirecteQuickTricks(st.masks, curPlayer, st.trumpIdx);
+    // Quick-Tricks snelle afsnijding (begrensd op remTricks)
+    const rawQt = berekenDirecteQuickTricks(st.masks, curPlayer, st.trumpIdx);
+    const qt = rawQt < remTricks ? rawQt : remTricks;
     if (qt > 0) {
       if (isNs && qt >= beta) return qt;
       if (!isNs && remTricks - qt <= alpha) return remTricks - qt;
@@ -336,28 +510,64 @@ function solveNode(
   let moveEnd = baseIdx;
 
   if (trickLen === 0) {
-    // Voorspelen: probeer eerst master/hoge kaarten per kleur (top-of-suit eerst)
-    // Eerst kleuren waar speler de hoogste resterende kaart bezit, daarna overige
+    // Voorspelen: probeer eerst master/hoge kaarten per kleur (top-of-suit eerst).
+    // Als tegenpartij 0 troeven heeft en partner nog troeven bezit, speel dan eerst
+    // zijkleur-toppers en introefkleuren in plaats van partners troeven blind weg te trekken.
     const masks = st.masks;
-    for (let pass = 0; pass < 2; pass++) {
-      for (let s = 0; s < 4; s++) {
-        const myMask = masks[curPlayer * 4 + s];
-        if (myMask === 0) continue;
-        const otherMask =
-          (masks[s] | masks[4 + s] | masks[8 + s] | masks[12 + s]) & ~myMask;
-        const isMaster = otherMask === 0 || hoogsteBit(myMask) > hoogsteBit(otherMask);
-        if ((pass === 0) !== isMaster) continue;
-        const tMask =
-          s === 0 ? trickMask0 : s === 1 ? trickMask1 : s === 2 ? trickMask2 : trickMask3;
-        moveEnd = pushEquivMovesSuitBuf(
-          masks,
-          curPlayer,
-          s,
-          tMask,
-          buf,
-          moveEnd,
-          isMaster
-        );
+    const partner = (curPlayer + 2) & 3;
+    const opp1 = (curPlayer + 1) & 3;
+    const opp2 = (curPlayer + 3) & 3;
+    const vermijdPartnerTroefTrekken =
+      st.trumpIdx < 4 &&
+      (masks[opp1 * 4 + st.trumpIdx] | masks[opp2 * 4 + st.trumpIdx]) === 0 &&
+      masks[partner * 4 + st.trumpIdx] !== 0;
+
+    if (vermijdPartnerTroefTrekken) {
+      for (let pass = 0; pass < 3; pass++) {
+        for (let s = 0; s < 4; s++) {
+          const myMask = masks[curPlayer * 4 + s];
+          if (myMask === 0) continue;
+          const otherMask =
+            (masks[s] | masks[4 + s] | masks[8 + s] | masks[12 + s]) & ~myMask;
+          const isMaster = otherMask === 0 || hoogsteBit(myMask) > hoogsteBit(otherMask);
+          const isSideMaster = s !== st.trumpIdx && isMaster;
+          const isRuffLead = s !== st.trumpIdx && !isMaster && masks[partner * 4 + s] === 0;
+          const bucket = isSideMaster ? 0 : isRuffLead ? 1 : 2;
+          if (bucket !== pass) continue;
+          const tMask =
+            s === 0 ? trickMask0 : s === 1 ? trickMask1 : s === 2 ? trickMask2 : trickMask3;
+          moveEnd = pushEquivMovesSuitBuf(
+            masks,
+            curPlayer,
+            s,
+            tMask,
+            buf,
+            moveEnd,
+            isMaster
+          );
+        }
+      }
+    } else {
+      for (let pass = 0; pass < 2; pass++) {
+        for (let s = 0; s < 4; s++) {
+          const myMask = masks[curPlayer * 4 + s];
+          if (myMask === 0) continue;
+          const otherMask =
+            (masks[s] | masks[4 + s] | masks[8 + s] | masks[12 + s]) & ~myMask;
+          const isMaster = otherMask === 0 || hoogsteBit(myMask) > hoogsteBit(otherMask);
+          if ((pass === 0) !== isMaster) continue;
+          const tMask =
+            s === 0 ? trickMask0 : s === 1 ? trickMask1 : s === 2 ? trickMask2 : trickMask3;
+          moveEnd = pushEquivMovesSuitBuf(
+            masks,
+            curPlayer,
+            s,
+            tMask,
+            buf,
+            moveEnd,
+            isMaster
+          );
+        }
       }
     }
   } else {
@@ -649,7 +859,6 @@ function losOpMetBinarySearch(
   let lo = 0;
   let hi = remTricks;
   while (lo < hi) {
-    st.tt.clear();
     const mid = (lo + hi + 1) >> 1;
     const val = solveNode(
       st,
