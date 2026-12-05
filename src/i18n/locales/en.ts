@@ -1115,6 +1115,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       doorVerbinding: 'by',
       saKort: 'NT',
       hintOntbrekend: 'No complete auction in PBN — set contract and declarer for analysis.',
+      hintVrijOverschrijven: 'Choose another contract or declarer to analyze immediately with updated opening lead and DDS.',
+      herstelOrigineelKnop: 'Restore original',
+      origineelLabel: 'Original:',
+      aangepastBadge: 'Custom',
     },
   },
   handWerkplaats: {

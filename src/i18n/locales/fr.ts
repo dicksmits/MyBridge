@@ -1119,6 +1119,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       doorVerbinding: 'par',
       saKort: 'SA',
       hintOntbrekend: 'Enchères incomplètes dans le PBN — choisissez contrat et déclarant pour l\'analyse.',
+      hintVrijOverschrijven: 'Choisissez un autre contrat ou déclarant pour analyser immédiatement avec la nouvelle entame et le DDS.',
+      herstelOrigineelKnop: 'Rétablir l\'original',
+      origineelLabel: 'Original :',
+      aangepastBadge: 'Modifié',
     },
   },
   handWerkplaats: {

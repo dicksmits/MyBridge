@@ -16,11 +16,13 @@ type Listener = () => void;
 interface HistoryState {
   games: CompletedGame[];
   activeGameId: string | null;
+  origineleSpellen: Readonly<Record<string, CompletedGame>>;
 }
 
 let state: HistoryState = {
   games: [],
   activeGameId: null,
+  origineleSpellen: {},
 };
 
 const listeners = new Set<Listener>();
@@ -45,10 +47,12 @@ export const gameHistoryStore = {
 
 export function addCompletedGame(game: CompletedGame): void {
   // Voeg toe aan het begin zodat het meest recente spel eerst staat
+  const { [game.id]: _verwijderd, ...overigeOriginelen } = state.origineleSpellen;
   state = {
     ...state,
     games: [game, ...state.games.filter((g) => g.id !== game.id)],
     activeGameId: game.id,
+    origineleSpellen: overigeOriginelen,
   };
   activeerAnalyseNaSpel(game);
   emitChange();
@@ -96,6 +100,7 @@ export function clearGameHistory(): void {
   state = {
     games: [],
     activeGameId: null,
+    origineleSpellen: {},
   };
   resetAnalyse();
   emitChange();
@@ -115,6 +120,7 @@ export function laadPbnZittingInGameHistory(
   state = {
     games: [...importedGames],
     activeGameId: eersteSpel.id,
+    origineleSpellen: {},
   };
   laadSpelVoorAnalyse(eersteSpel, { cursor: 0 });
   emitChange();
@@ -133,8 +139,17 @@ export function selectGameForAnalysis(id: string | null): void {
 }
 
 /**
- * Past een handmatig gekozen contract en leider toe op een spel in de spelhistorie / PBN-zitting
- * en herlaadt direct de analysestore zodat alle analyse-onderdelen het nieuwe contract gebruiken.
+ * Geeft het oorspronkelijke spel terug wanneer het contract op de analysetafel is overschreven.
+ */
+export function getOrigineelSpelVoorContractHerstel(
+  gameId: string
+): CompletedGame | undefined {
+  return state.origineleSpellen[gameId];
+}
+
+/**
+ * Past een handmatig gekozen contract en leider toe op een spel in de spelhistorie / PBN-zitting,
+ * bewaart het oorspronkelijke spel voor herstel en herlaadt direct de analysestore.
  */
 export function pasContractEnLeiderToeOpActiefSpel(
   gameId: string,
@@ -144,11 +159,18 @@ export function pasContractEnLeiderToeOpActiefSpel(
   if (index === -1) {
     return undefined;
   }
-  const bijgewerkt = pasHandmatigContractToeOpSpel(state.games[index], keuze);
+  const huidigSpel = state.games[index];
+  const nieuweOriginelen =
+    gameId in state.origineleSpellen
+      ? state.origineleSpellen
+      : { ...state.origineleSpellen, [gameId]: huidigSpel };
+
+  const bijgewerkt = pasHandmatigContractToeOpSpel(huidigSpel, keuze);
   const nieuweLijst = state.games.map((g, i) => (i === index ? bijgewerkt : g));
   state = {
     ...state,
     games: nieuweLijst,
+    origineleSpellen: nieuweOriginelen,
   };
   if (state.activeGameId === gameId) {
     laadSpelVoorAnalyse(bijgewerkt, { cursor: 0 });
@@ -157,10 +179,37 @@ export function pasContractEnLeiderToeOpActiefSpel(
   return bijgewerkt;
 }
 
+/**
+ * Herstelt het oorspronkelijke contract, de oorspronkelijke leider en eventuele oorspronkelijke slagen
+ * nadat een spel op de analysetafel handmatig is overschreven.
+ */
+export function herstelOrigineelContractOpActiefSpel(
+  gameId: string
+): CompletedGame | undefined {
+  const origineel = state.origineleSpellen[gameId];
+  const index = state.games.findIndex((g) => g.id === gameId);
+  if (!origineel || index === -1) {
+    return undefined;
+  }
+  const { [gameId]: _hersteld, ...overigeOriginelen } = state.origineleSpellen;
+  const nieuweLijst = state.games.map((g, i) => (i === index ? origineel : g));
+  state = {
+    ...state,
+    games: nieuweLijst,
+    origineleSpellen: overigeOriginelen,
+  };
+  if (state.activeGameId === gameId) {
+    laadSpelVoorAnalyse(origineel, { cursor: 0 });
+  }
+  emitChange();
+  return origineel;
+}
+
 export function useGameHistory(): {
   games: CompletedGame[];
   activeGameId: string | null;
   activeGame: CompletedGame | undefined;
+  origineelActiefSpel: CompletedGame | undefined;
   setActiveGameId: (id: string | null) => void;
   clearHistory: () => void;
 } {
@@ -171,11 +220,15 @@ export function useGameHistory(): {
   );
 
   const activeGame = currentSnapshot.games.find((g) => g.id === currentSnapshot.activeGameId);
+  const origineelActiefSpel = currentSnapshot.activeGameId
+    ? currentSnapshot.origineleSpellen[currentSnapshot.activeGameId]
+    : undefined;
 
   return {
     games: currentSnapshot.games,
     activeGameId: currentSnapshot.activeGameId,
     activeGame,
+    origineelActiefSpel,
     setActiveGameId,
     clearHistory: clearGameHistory,
   };

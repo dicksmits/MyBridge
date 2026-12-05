@@ -480,5 +480,11 @@ Status: actief
 Bron: sessie 310
 Besluit: Na `1M – 1SA` springt opener met `7+` hoge kleur en `15–21` HCP (of `6+` en `19–21` HCP) naar `4M` (prio `89`) en inviteert met `6+` (`16–18` HCP) of `7+` (`13–14` HCP) via `3M` (prio `87`); antwoorder verhoogt naar `4M` met `8–11` HCP of `7–11` HCP + `2+` troef (prio `88`).
 Reden: sluit het biedgat boven `15` HCP en bij sterke 7-kaarten in alle 6 systemen zonder bestaande minimum-`2M`- of `Pas`-regels te breken.
+
+### ENG-S311-1
+Status: actief
+Bron: sessie 311
+Besluit: Bij overschrijven van leider of troefkleur wist `pasHandmatigContractToeOpSpel` incompatibele `[Play]`-slagen en traces (`cursor: 0`), terwijl `gameHistoryStore` het originele spel immutabel bewaart voor 1-klik herstel.
+Reden: borgt geldige uitkomer/slagvolgorde (Law 41A/44C) en schadeloos terugkeren naar het originele PBN-verloop.
 <!-- END GENERATED DECISIONS -->
 

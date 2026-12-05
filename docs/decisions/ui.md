@@ -1593,6 +1593,12 @@ Status: actief
 Bron: sessie 305
 Besluit: Zonder opgeslagen taalvoorkeur volgt het beginscherm (inclusief de webmelding) de primaire browsertaal: `nl` voor Nederlandse browsers, `fr` voor Franstalige browsers en `en` voor alle overige talen (met veilige `'nl'`-fallback in SSR/Node zonder `window`).
 Reden: eerste bezoekers zien direct een begrijpelijke taal zonder extra drempel, terwijl een gekozen taalvoorkeur altijd voorrang behoudt.
+
+### UI-S311-1
+Status: actief
+Bron: sessie 311
+Besluit: De contract- en leiderkiezer in de kopstrook van `BoardTable` (met klikbaar contractlabel en `Herstel origineel`) opent als gecentreerde `fixed inset-0 z-50` dialoog met behoud van `overflow-x-hidden` op de tafel, en is altijd beschikbaar voor geladen spellen, Handwerkplaats-inspectie en vrije borden.
+Reden: voorkomt dat het dialoogvenster links buiten de tafel/viewport valt bij wrappende kopstrook en voldoet aan Zero Layout Shift (`docs/ui-standaard.md`) op alle 5 viewports.
 <!-- END GENERATED DECISIONS -->
 
 

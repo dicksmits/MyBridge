@@ -1109,6 +1109,10 @@ export const nlVertalingen = {
       doorVerbinding: 'door',
       saKort: 'SA',
       hintOntbrekend: 'Geen compleet biedverloop in PBN — stel contract en leider in voor analyse.',
+      hintVrijOverschrijven: 'Kies een ander contract of andere leider om direct met aangepaste uitkomst en DDS te analyseren.',
+      herstelOrigineelKnop: 'Herstel origineel',
+      origineelLabel: 'Origineel:',
+      aangepastBadge: 'Aangepast',
     },
   },
   handWerkplaats: {

@@ -40,6 +40,7 @@ import {
   Undo2,
   Sparkles,
   Terminal,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import { formatKaart, formatLijn, formatWindrichting } from '../i18n/bridgeFormat';
@@ -50,8 +51,10 @@ import {
 import type { GespeeldeSlagInfo } from '../engine/ai/playPipeline';
 import {
   useGameHistory,
+  addCompletedGame,
   laadPbnZittingInGameHistory,
   pasContractEnLeiderToeOpActiefSpel,
+  herstelOrigineelContractOpActiefSpel,
 } from '../store/gameHistoryStore';
 import {
   useAnalyse,
@@ -158,6 +161,97 @@ function deelNieuweKaarten(): DealState {
   };
 }
 
+function parseComposedContractKeuze(
+  composed: ComposedSidebarMeta | null | undefined
+): {
+  niveau: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  troef: HandmatigContractTroef;
+  doublering: HandmatigContractDoublering;
+  leider: SpelerWindrichting;
+} | null {
+  if (!composed) return null;
+  const codeNaarNl: Readonly<Record<'N' | 'E' | 'S' | 'W', SpelerWindrichting>> = {
+    N: 'Noord',
+    E: 'Oost',
+    S: 'Zuid',
+    W: 'West',
+  };
+  const leider: SpelerWindrichting = composed.declarer
+    ? codeNaarNl[composed.declarer]
+    : 'Zuid';
+  const raw = (composed.contract ?? '').trim();
+  const match = raw.match(/^([1-7])\s*(NT|SA|♠|♥|♦|♣|S|H|D|C)(XX|X)?/i);
+  if (!match) {
+    return { niveau: 3, troef: 'SA', doublering: '-', leider };
+  }
+  const niveau = Number(match[1]) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  const suitRaw = match[2].toUpperCase();
+  const troef: HandmatigContractTroef =
+    suitRaw === 'C' || suitRaw === '♣'
+      ? 'klaveren'
+      : suitRaw === 'D' || suitRaw === '♦'
+        ? 'ruiten'
+        : suitRaw === 'H' || suitRaw === '♥'
+          ? 'harten'
+          : suitRaw === 'S' || suitRaw === '♠'
+            ? 'schoppen'
+            : 'SA';
+  const dblRaw = (match[3] ?? '').toUpperCase();
+  const doublering: HandmatigContractDoublering =
+    dblRaw === 'XX' ? 'XX' : dblRaw === 'X' ? 'X' : '-';
+  return { niveau, troef, doublering, leider };
+}
+
+function bepaalContractKeuzeUitSpel(
+  game: CompletedGame | null | undefined,
+  composed?: ComposedSidebarMeta | null
+): {
+  niveau: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  troef: HandmatigContractTroef;
+  doublering: HandmatigContractDoublering;
+  leider: SpelerWindrichting;
+} {
+  if (!game) {
+    const composedKeuze = parseComposedContractKeuze(composed);
+    if (composedKeuze) return composedKeuze;
+    return {
+      niveau: 3,
+      troef: 'SA',
+      doublering: '-',
+      leider: 'Zuid',
+    };
+  }
+  if (!game.contract) {
+    return {
+      niveau: 3,
+      troef: 'SA',
+      doublering: '-',
+      leider: game.leider ?? 'Zuid',
+    };
+  }
+  const niveau = Math.max(
+    1,
+    Math.min(7, Math.round(game.contract.level))
+  ) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  const suitToTroef: Record<string, HandmatigContractTroef> = {
+    clubs: 'klaveren',
+    diamonds: 'ruiten',
+    hearts: 'harten',
+    spades: 'schoppen',
+    notrump: 'SA',
+  };
+  const troef = suitToTroef[game.contract.suit] ?? 'SA';
+  const doublering: HandmatigContractDoublering = game.contract.isRedouble
+    ? 'XX'
+    : game.contract.isDouble
+      ? 'X'
+      : '-';
+  const leider =
+    game.leider ??
+    (game.contract.declarer ? SPELER_EN_NAAR_NL[game.contract.declarer] : 'Zuid');
+  return { niveau, troef, doublering, leider };
+}
+
 export function BoardTable({
   initialDeal,
   initialBoard,
@@ -173,8 +267,15 @@ export function BoardTable({
 }: BoardTableProps = {}): ReactElement {
   const effectiveInitialModus = initialAnalyseModus ?? userRole;
   const { t, taal } = useTranslation();
-  const { games, activeGameId, activeGame: storeActiveGame, setActiveGameId } = useGameHistory();
+  const {
+    games,
+    activeGameId,
+    activeGame: storeActiveGame,
+    origineelActiefSpel: storeOrigineelActiefSpel,
+    setActiveGameId,
+  } = useGameHistory();
   const activeGame = composedInspectie ? null : storeActiveGame;
+  const origineelActiefSpel = composedInspectie ? undefined : storeOrigineelActiefSpel;
   const analyse = useAnalyse();
 
   const [pbnMenuOpen, setPbnMenuOpen] = useState<boolean>(initialPbnMenuOpen);
@@ -184,65 +285,110 @@ export function BoardTable({
   );
   const pbnFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const toonHandmatigeContractKiezer = useMemo(
+  const heeftOnvolledigSpel = useMemo(
     () => Boolean(activeGame && heeftOnvolledigeBiedOfContractInfo(activeGame)),
     [activeGame]
   );
+  const heeftBestaandContract = Boolean(
+    (activeGame && activeGame.contract && activeGame.leider && !activeGame.isRondgepast) ||
+      (composedInspectie && composedInspectie.contract)
+  );
+  const heeftOverschrevenContract = Boolean(origineelActiefSpel);
 
   const [contractKiezerOpen, setContractKiezerOpen] = useState<boolean>(
     initieelContractKiezerOpen
   );
-  const [gekozenNiveau, setGekozenNiveau] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(3);
-  const [gekozenTroef, setGekozenTroef] = useState<HandmatigContractTroef>('SA');
+  const initieleKeuze = bepaalContractKeuzeUitSpel(activeGame, composedInspectie);
+  const [gekozenNiveau, setGekozenNiveau] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(
+    initieleKeuze.niveau
+  );
+  const [gekozenTroef, setGekozenTroef] = useState<HandmatigContractTroef>(
+    initieleKeuze.troef
+  );
   const [gekozenDoublering, setGekozenDoublering] =
-    useState<HandmatigContractDoublering>('-');
-  const [gekozenLeider, setGekozenLeider] = useState<SpelerWindrichting>('Zuid');
+    useState<HandmatigContractDoublering>(initieleKeuze.doublering);
+  const [gekozenLeider, setGekozenLeider] = useState<SpelerWindrichting>(
+    initieleKeuze.leider
+  );
 
   useEffect(() => {
-    if (!activeGame) {
-      setContractKiezerOpen(false);
-      return;
-    }
-    if (activeGame.contract) {
-      const clampedLevel = Math.max(
-        1,
-        Math.min(7, Math.round(activeGame.contract.level))
-      ) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
-      setGekozenNiveau(clampedLevel);
-      const suitToTroef: Record<string, HandmatigContractTroef> = {
-        clubs: 'klaveren',
-        diamonds: 'ruiten',
-        hearts: 'harten',
-        spades: 'schoppen',
-        notrump: 'SA',
-      };
-      setGekozenTroef(suitToTroef[activeGame.contract.suit] ?? 'SA');
-      setGekozenDoublering(
-        activeGame.contract.isRedouble
-          ? 'XX'
-          : activeGame.contract.isDouble
-            ? 'X'
-            : '-'
-      );
-    } else {
-      setGekozenNiveau(3);
-      setGekozenTroef('SA');
-      setGekozenDoublering('-');
-    }
-    setGekozenLeider(activeGame.leider ?? 'Zuid');
-  }, [activeGame?.id]);
+    const syncKeuze = bepaalContractKeuzeUitSpel(activeGame, composedInspectie);
+    setGekozenNiveau(syncKeuze.niveau);
+    setGekozenTroef(syncKeuze.troef);
+    setGekozenDoublering(syncKeuze.doublering);
+    setGekozenLeider(syncKeuze.leider);
+  }, [
+    activeGame?.id,
+    activeGame?.contractString,
+    activeGame?.leider,
+    composedInspectie?.contract,
+    composedInspectie?.declarer,
+    composedInspectie?.boardNumber,
+  ]);
+
+  useEffect(() => {
+    if (!contractKiezerOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setContractKiezerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [contractKiezerOpen]);
 
   const handlePasHandmatigContractToe = () => {
-    if (!activeGame) return;
-    pasContractEnLeiderToeOpActiefSpel(activeGame.id, {
+    const keuze = {
       niveau: gekozenNiveau,
       troef: gekozenTroef,
       doublering: gekozenDoublering,
       leider: gekozenLeider,
-    });
+    };
+
+    if (activeGame) {
+      pasContractEnLeiderToeOpActiefSpel(activeGame.id, keuze);
+    } else {
+      const nieuwSpelId = `analyse-vrij-${composedInspectie?.boardNumber ?? boardNumber}-${Date.now()}`;
+      const basisSpel: CompletedGame = {
+        id: nieuwSpelId,
+        timestamp: Date.now(),
+        boardNumber: composedInspectie?.boardNumber ?? boardNumber,
+        gever: dealerVolledig,
+        vulnerability: actieveKwetsbaarheid,
+        contract: null,
+        contractString: composedInspectie?.contract ?? '-',
+        leider: null,
+        tricksMade: 0,
+        score: 0,
+        isRondgepast: false,
+        deal: {
+          north: actieveDeal.north,
+          east: actieveDeal.east,
+          south: actieveDeal.south,
+          west: actieveDeal.west,
+        },
+        biedverloop: composedInspectie?.bids ?? biedHistorie,
+        slagen: [],
+      };
+      onClearComposedInspectie?.();
+      addCompletedGame(basisSpel);
+      pasContractEnLeiderToeOpActiefSpel(nieuwSpelId, keuze);
+    }
     setBranchReplayStep(0);
     setCustomPlayedCards(null);
     setCustomCardPlayTraces(null);
+    setGeselecteerdeKaart(null);
+    setIsAutoPlaying(false);
+    setContractKiezerOpen(false);
+  };
+
+  const handleHerstelOrigineelContract = () => {
+    if (!activeGame) return;
+    herstelOrigineelContractOpActiefSpel(activeGame.id);
+    setBranchReplayStep(0);
+    setCustomPlayedCards(null);
+    setCustomCardPlayTraces(null);
+    setGeselecteerdeKaart(null);
     setIsAutoPlaying(false);
     setContractKiezerOpen(false);
   };
@@ -1551,6 +1697,26 @@ export function BoardTable({
                     </div>
                   );
                 };
+                const isActieveContractCel = (denom: Denominatie) =>
+                  Boolean(
+                    activeGame &&
+                      !activeGame.isRondgepast &&
+                      activeGame.contract &&
+                      contractMeta.declarerKey === key &&
+                      contractMeta.troefDenom === denom
+                  );
+                const ddsKolommen: ReadonlyArray<{
+                  denom: Denominatie;
+                  slagen: number;
+                  symbool: string;
+                  isSa?: boolean;
+                }> = [
+                  { denom: Kleur.Schoppen, slagen: row[Kleur.Schoppen], symbool: '♠' },
+                  { denom: Kleur.Harten, slagen: row[Kleur.Harten], symbool: '♥' },
+                  { denom: Kleur.Ruiten, slagen: row[Kleur.Ruiten], symbool: '♦' },
+                  { denom: Kleur.Klaveren, slagen: row[Kleur.Klaveren], symbool: '♣' },
+                  { denom: 'sans_atout', slagen: row['sans_atout'], symbool: saSymbool, isSa: true },
+                ];
                 return (
                   <tr
                     key={key}
@@ -1565,51 +1731,25 @@ export function BoardTable({
                         ({partijKort})
                       </span>
                     </td>
-                    <td
-                      className={`py-1.5 px-0.5 ${
-                        row[Kleur.Schoppen] >= 7
-                          ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {renderCell(row[Kleur.Schoppen], '♠')}
-                    </td>
-                    <td
-                      className={`py-1.5 px-0.5 ${
-                        row[Kleur.Harten] >= 7
-                          ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {renderCell(row[Kleur.Harten], '♥')}
-                    </td>
-                    <td
-                      className={`py-1.5 px-0.5 ${
-                        row[Kleur.Ruiten] >= 7
-                          ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {renderCell(row[Kleur.Ruiten], '♦')}
-                    </td>
-                    <td
-                      className={`py-1.5 px-0.5 ${
-                        row[Kleur.Klaveren] >= 7
-                          ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {renderCell(row[Kleur.Klaveren], '♣')}
-                    </td>
-                    <td
-                      className={`py-1.5 px-0.5 ${
-                        row['sans_atout'] >= 7
-                          ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/30'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {renderCell(row['sans_atout'], saSymbool)}
-                    </td>
+                    {ddsKolommen.map(({ denom, slagen, symbool, isSa }) => {
+                      const actiefCel = isActieveContractCel(denom);
+                      return (
+                        <td
+                          key={denom}
+                          data-testid={`dds-cel-${key}-${denom}`}
+                          data-active-contract-cell={actiefCel ? 'true' : 'false'}
+                          className={`py-1.5 px-0.5 ${
+                            slagen >= 7
+                              ? isSa
+                                ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/30'
+                                : 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30'
+                              : 'text-slate-600 dark:text-slate-400'
+                          } ${actiefCel ? 'ring-2 ring-inset ring-amber-500' : ''}`}
+                        >
+                          {renderCell(slagen, symbool)}
+                        </td>
+                      );
+                    })}
                   </tr>
                 );
               })}
@@ -1762,9 +1902,17 @@ export function BoardTable({
                 activeGame.contractString.trim() !== '' &&
                 activeGame.contractString.trim() !== '-' ? (
                   <>
-                    <span className="font-bold text-slate-900 dark:text-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPbnMenuOpen(false);
+                        setContractKiezerOpen((prev) => !prev);
+                      }}
+                      title={t('analysetafel.contractKiezer.knopWijzigen')}
+                      className="font-bold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 underline decoration-dotted underline-offset-4 cursor-pointer"
+                    >
                       {activeGame.contractString}
-                    </span>
+                    </button>
                     {leiderNl && (
                       <>
                         <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
@@ -1864,38 +2012,46 @@ export function BoardTable({
             </button>
           )}
 
-          {toonHandmatigeContractKiezer && activeGame && (
-            <div
-              data-testid="analysetafel-contract-kiezer-groep"
-              className="relative inline-flex items-center"
+          <div
+            data-testid="analysetafel-contract-kiezer-groep"
+            className="relative inline-flex items-center"
+          >
+            <button
+              type="button"
+              data-testid="analysetafel-contract-kiezer-btn"
+              data-contract-overschreven={heeftOverschrevenContract ? 'true' : 'false'}
+              aria-expanded={contractKiezerOpen}
+              onClick={() => {
+                setPbnMenuOpen(false);
+                setContractKiezerOpen((prev) => !prev);
+              }}
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                !heeftBestaandContract
+                  ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700 shadow-2xs'
+                  : 'bg-emerald-50/70 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700'
+              } ${heeftOverschrevenContract ? 'ring-1 ring-amber-400/80' : ''}`}
             >
-              <button
-                type="button"
-                data-testid="analysetafel-contract-kiezer-btn"
-                aria-expanded={contractKiezerOpen}
-                onClick={() => {
-                  setPbnMenuOpen(false);
-                  setContractKiezerOpen((prev) => !prev);
-                }}
-                className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                  !activeGame.contract || !activeGame.leider
-                    ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700 shadow-2xs'
-                    : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
-                }`}
-              >
-                <span>
-                  {!activeGame.contract || !activeGame.leider
-                    ? t('analysetafel.contractKiezer.knopKiezen')
-                    : t('analysetafel.contractKiezer.knopWijzigen')}
-                </span>
-              </button>
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {!heeftBestaandContract
+                  ? t('analysetafel.contractKiezer.knopKiezen')
+                  : t('analysetafel.contractKiezer.knopWijzigen')}
+              </span>
+            </button>
 
-              {contractKiezerOpen && (
+            {contractKiezerOpen && (
+              <div
+                data-testid="analysetafel-contract-kiezer-backdrop"
+                onClick={() => setContractKiezerOpen(false)}
+                className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/60 backdrop-blur-[1px]"
+              >
                 <div
                   data-testid="analysetafel-contract-kiezer-popover"
                   role="dialog"
+                  aria-modal="true"
                   aria-label={t('analysetafel.contractKiezer.titel')}
-                  className="absolute right-0 top-full mt-2 z-50 w-[300px] sm:w-[340px] p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl space-y-3 text-xs"
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-[360px] max-h-[calc(100vh-2rem)] overflow-y-auto p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                     <span className="font-bold text-slate-900 dark:text-slate-100">
@@ -1912,7 +2068,9 @@ export function BoardTable({
                   </div>
 
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                    {t('analysetafel.contractKiezer.hintOntbrekend')}
+                    {heeftOnvolledigSpel
+                      ? t('analysetafel.contractKiezer.hintOntbrekend')
+                      : t('analysetafel.contractKiezer.hintVrijOverschrijven')}
                   </p>
 
                   {/* 1. Niveau (1-7) */}
@@ -2071,10 +2229,32 @@ export function BoardTable({
                       {t('analysetafel.contractKiezer.toepassenKnop')}
                     </button>
                   </div>
+
+                  {origineelActiefSpel && (
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
+                        {t('analysetafel.contractKiezer.origineelLabel')}{' '}
+                        <strong className="text-slate-700 dark:text-slate-200">
+                          {origineelActiefSpel.isRondgepast
+                            ? t('analysetafel.sidebar.rondgepast')
+                            : origineelActiefSpel.contractString || '-'}
+                        </strong>
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="contract-kiezer-herstel-btn"
+                        onClick={handleHerstelOrigineelContract}
+                        className="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 font-semibold text-[11px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>{t('analysetafel.contractKiezer.herstelOrigineelKnop')}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
 
           {/* Gecombineerde PBN-actie: Importeer PBN (enkel spel of hele zitting) + Exporteer PBN */}
           <div

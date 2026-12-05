@@ -40,10 +40,3 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelik voor gebru
 * **Kern:** Web App Manifest (`manifest.webmanifest`), iconen (`♠♥`), een update-vriendelijkeService Worker (geen vastgelopen oude builds) en behoud van `localStorage` en mobiele UI-weergave.
 
 📄 **Uitwerking / Prompt:** [post-alpha/pwa-mybridge-als-progressive-web-application.md](post-alpha/pwa-mybridge-als-progressive-web-application.md)
-
----
-
-## 6. Analysetafel naspelen met DDS
-
-**Doel** Vrij contracten kunnren naspelen
-**Kern** Momenteel kan je niet zelf een contract zetten en dat op de analysetafel spelen. Dit is nodig om alternatieven te analyseren.

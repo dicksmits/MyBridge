@@ -1961,23 +1961,70 @@ export function pasHandmatigContractToeOpSpel(
 
   const contractString = `${keuze.niveau}${info.symbool}${dblSuffix} door ${keuze.leider}`;
 
-  // Herbereken eventuele bestaande slagen met de nieuwe troefkleur (Law 44E–44G)
-  const bijgewerkteSlagen: CompletedTrick[] = game.slagen.map((slag) => {
-    const kaarten = slag.kaarten.map((c) => ({ ...c, kaart: { ...c.kaart } }));
-    const leadKleur = kaarten[0]?.kaart.kleur ?? slag.leadKleur;
-    const winnaar =
-      kaarten.length > 0
-        ? bepaalSlagWinnaarUitKaarten(kaarten, leadKleur, info.troefKleur)
-        : slag.winnaar;
+  // Controleer of bestaande slagen nog passen bij het nieuwe contract & de nieuwe uitkomer
+  // (Law 41A/44A: uitkomer links van leider; Law 44E–44G: slagwinnaar onder nieuwe troefkleur).
+  const volgendeSpelerKloksgewijsNl: Record<SpelerWindrichting, SpelerWindrichting> = {
+    Noord: 'Oost',
+    Oost: 'Zuid',
+    Zuid: 'West',
+    West: 'Noord',
+  };
+  const oudeTroefKleur: Kleur | null | undefined = game.contract
+    ? game.contract.suit === 'clubs'
+      ? Kleur.Klaveren
+      : game.contract.suit === 'diamonds'
+        ? Kleur.Ruiten
+        : game.contract.suit === 'hearts'
+          ? Kleur.Harten
+          : game.contract.suit === 'spades'
+            ? Kleur.Schoppen
+            : null
+    : undefined;
 
-    return {
-      ...slag,
-      leadKleur,
-      troefKleur: info.troefKleur,
-      winnaar,
-      kaarten,
-    };
-  });
+  const isTroefOfLeiderGewijzigdTovBestaandContract =
+    game.contract !== null &&
+    (oudeTroefKleur !== info.troefKleur ||
+      (game.leider !== null && game.leider !== keuze.leider));
+
+  let slagenCompatibel = !isTroefOfLeiderGewijzigdTovBestaandContract;
+  let verwachteUitkomer: SpelerWindrichting = volgendeSpelerKloksgewijsNl[keuze.leider];
+  const herrekendeSlagen: CompletedTrick[] = [];
+
+  if (slagenCompatibel) {
+    for (const slag of game.slagen) {
+      const kaarten = slag.kaarten.map((c) => ({ ...c, kaart: { ...c.kaart } }));
+      if (kaarten.length > 0 && kaarten[0].speler !== verwachteUitkomer) {
+        slagenCompatibel = false;
+        break;
+      }
+      let verwachteSpeler = verwachteUitkomer;
+      for (const c of kaarten) {
+        if (c.speler !== verwachteSpeler) {
+          slagenCompatibel = false;
+          break;
+        }
+        verwachteSpeler = volgendeSpelerKloksgewijsNl[verwachteSpeler];
+      }
+      if (!slagenCompatibel) break;
+
+      const leadKleur = kaarten[0]?.kaart.kleur ?? slag.leadKleur;
+      const winnaar =
+        kaarten.length > 0
+          ? bepaalSlagWinnaarUitKaarten(kaarten, leadKleur, info.troefKleur)
+          : slag.winnaar;
+      herrekendeSlagen.push({
+        ...slag,
+        uitkomst: kaarten[0]?.speler ?? slag.uitkomst,
+        leadKleur,
+        troefKleur: info.troefKleur,
+        winnaar,
+        kaarten,
+      });
+      verwachteUitkomer = winnaar;
+    }
+  }
+
+  const bijgewerkteSlagen: CompletedTrick[] = slagenCompatibel ? herrekendeSlagen : [];
 
   let tricksMade = 0;
   let score = 0;
@@ -2013,6 +2060,7 @@ export function pasHandmatigContractToeOpSpel(
     leider: keuze.leider,
     isRondgepast: false,
     slagen: bijgewerkteSlagen,
+    cardPlayTraces: slagenCompatibel ? game.cardPlayTraces : [],
     tricksMade,
     score,
   };
