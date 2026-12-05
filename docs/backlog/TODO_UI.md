@@ -6,13 +6,13 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 | Datum      | Wens | Prio |
 | ---------- | ---- | :--: |
-| 2026-11-26 | IPAD/Safari/P&L: Als NZ speelt dan kan je noet op de kaarten van N klikken. visueel worden ze niet gespeeld. In de engine wel. | 2 |
-| 2026-11-26 | Smartphone/Android/Firefox: P&L: Schermisrommelig en onleesbaar.Kaarten in een waaier half doorschijnened werkt helemaal niet. Aparteset voor mobile? | 3 |
 
 ## Klaar ✅
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-12-04 | Smartphone/Android/Firefox: P&L: Schermisrommelig en onleesbaar.Kaarten in een waaier half doorschijnened werkt helemaal niet. Aparteset voor mobile? |
+| 2026-12-04 | IPAD/Safari/P&L: Als NZ speelt dan kan je noet op de kaarten van N klikken. visueel worden ze niet gespeeld. In de engine wel. |
 | 2026-11-26 | Voorkeuren: Eigen spelersnaam instellen in Voorkeuren (NL/EN/FR) met automatische meertalige fallback `Speler (jij)` / `Player (you)` / `Joueur (vous)` bij leeg veld, weergegeven op Speeltafel, Analysetafel, Resultaatscherm, Clubcompetitie en in `[South "<Naam>"]` in PBN-export (Sessie 241) |
 | 2026-11-26 | Speeltafel: Vaste tafelhoogte (geen verspringen bij slagmelding via gereserveerde hoogte en gele banner verwijderd na slag 13 met `Bekijk resultaat` direct in topbar), Zuid/Noord altijd op 1 enkele rij met automatische dynamische waaier-overlap (`flex-nowrap`), vergrote dummy-kaarten Oost/West (48×68) met overlap pas vanaf 4 kaarten én Claim-knop conform Law 68 ingeschakeld wanneer dummy aan de beurt is (Sessie 240) |
 | 2026-11-26 | Speeltafel: Ribbons samengevoegd tot één 42px werkbalk, slagentelling geïntegreerd op het groene laken, compact transparant slag-kruis zonder dubbele labels/box, grotere kaarten op Desktop/Tablet/Smartphone én volledige browser-navigatie (`History API` + hash-routing + bevestiging bij verlaten actief spel) (Sessie 239) |

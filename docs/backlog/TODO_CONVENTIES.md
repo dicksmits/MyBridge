@@ -6,15 +6,15 @@ Prio 1 = hoog, prio 5 = laag. Open conventies staan gesorteerd op prioriteit en 
 
 | Datum      | Conventie | Categorie | Specificatie & Bridge-regels | Prio |
 | ---------- | --------- | --------- | ---------------------------- | :--: |
-| 2026-11-25 | Bridge TV systeem | Slem | Bridge TV specificeert nu Gerber, dat is fout en moet uit het voorbeeld | 3 |
-| 2026-11-22 | **Landy / Cappelletti / Multi-Landy** | Verdediging 1SA | Multilandy is aanwezig als conventie<br/><br/>Landy niet: nog te doen<br/>Cappelletti niet: nog te doen | 4 |
-| 2026-11-22 | **Drury** | Na pas | Na `1♥`/`1♠` in 3e of 4e hand door gepaste partner (nog checken in bibliotheek). | 4 |
-| 2026-11-26 | NBB Standaard hoog | Opening | De biedssystemen NBB Standaard Hoog en NBB standaard hoog voor clubspelers zijn monolitisch en opgeslagen in./bidding systems.<br/>Deze moeten worden omgezet naar modulair | 4 |
 
 ## Klaar ✅
 
 | Datum      | Conventie | Categorie | Specificatie & Bridge-regels |
 | ---------- | --------- | --------- | ---------------------------- |
+| 2026-12-04 | NBB Standaard hoog | Opening | De biedssystemen NBB Standaard Hoog en NBB standaard hoog voor clubspelers zijn monolitisch en opgeslagen in./bidding systems.<br/>Deze moeten worden omgezet naar modulair |
+| 2026-12-04 | **Drury** | Na pas | Na `1♥`/`1♠` in 3e of 4e hand door gepaste partner (nog checken in bibliotheek). |
+| 2026-12-04 | **Landy / Cappelletti / Multi-Landy** | Verdediging 1SA | Multilandy is aanwezig als conventie<br/><br/>Landy niet: nog te doen<br/>Cappelletti niet: nog te doen |
+| 2026-12-04 | Bridge TV systeem | Slem | Bridge TV specificeert nu Gerber, dat is fout en moet uit het voorbeeld |
 | 2026-11-26 | **Truscott (Jordan 2SA)** | Competitief | **Biedverloop:** `1♥`/`1♠` — `(Doublet)` — **`2SA`** (`TRUSCOTT_2NT_OVER_1H`/`1S`, gealerteerd): inviterend of sterker (10+ HCP) met 4+ troefsteun.<br/>**Overig:** `Redoublet` (`TRUSCOTT_REDOUBLE_OVER_1H`/`1S`) = 10+ HCP zonder 4-kaart steun; `2♥`/`2♠` = constructief (6–9 HCP); `3♥`/`3♠` = preëmptief (< 6 HCP, 4+ steun).<br/>**Vervolg opener:** `3♥`/`3♠` = minimum sign-off (8–14 HCP); `3♣`/`3♦`/`3♥` = trialbid (15–17 HCP, 4+ nevenkleur); `4♥`/`4♠` = manche (15+ HCP). Volledig meertalig (NL/EN/FR) incl. Systeemkaart-toggle in Hoofdstuk 4 en PDF-export (Sessie 236). |
 | 2026-11-26 | **4e kleur forcing** | Vervolgbieden | Mancheforcing na drie geboden kleuren (nog checken in bibliotheek).<br/>Is al aanwezig  in de bibliotheek |
 | 2026-11-26 | **Niemeijer / Puppet Stayman** | Na 2SA | Troefonderzoek na `2SA`-opening (nog checken in bibliotheek).<br/>Was al lang gedaan |

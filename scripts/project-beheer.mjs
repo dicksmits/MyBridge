@@ -9,6 +9,7 @@ const BUGS_ARCHIVE_PATH = path.join(ROOT, 'docs', 'archive', 'BUGS_ARCHIVE.md');
 const TODO_UI_PATH = path.join(ROOT, 'docs', 'backlog', 'TODO_UI.md');
 const TODO_CONV_PATH = path.join(ROOT, 'docs', 'backlog', 'TODO_CONVENTIES.md');
 const POST_ALPHA_PATH = path.join(ROOT, 'docs', 'backlog', 'post-alpha.md');
+const POST_ALPHA_DIR = path.join(ROOT, 'docs', 'backlog', 'post-alpha');
 const PORT = 4321;
 
 function vandaag() {
@@ -314,57 +315,141 @@ function saveTodoConventies({ open, klaar }) {
   fs.writeFileSync(TODO_CONV_PATH, lines.join('\n'), 'utf8');
 }
 
-// --- post-alpha.md PARSER & WRITER ---
+// --- post-alpha.md + docs/backlog/post-alpha/*.md PARSER & WRITER ---
+
+function slugifyTitel(titel) {
+  return (
+    String(titel ?? 'item')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'item'
+  );
+}
+
+function uniekDetailBestand(titel, gebruikteBestanden = new Set()) {
+  const basis = slugifyTitel(titel);
+  let kandidaat = `${basis}.md`;
+  let teller = 2;
+  while (gebruikteBestanden.has(kandidaat)) {
+    kandidaat = `${basis}-${teller}.md`;
+    teller++;
+  }
+  gebruikteBestanden.add(kandidaat);
+  return kandidaat;
+}
 
 function parsePostAlpha() {
   if (!fs.existsSync(POST_ALPHA_PATH)) return [];
   const content = fs.readFileSync(POST_ALPHA_PATH, 'utf8');
   const lines = content.split(/\r?\n/);
-  const items = [];
+  const rawItems = [];
   let current = null;
 
   for (const line of lines) {
     const m = line.match(/^\s*##\s+(?:(\d+)\.\s*)?(.+)$/);
     if (m) {
-      if (current) {
-        current.inhoud = current.inhoud.replace(/(?:\r?\n---\s*)+$/g, '').trim();
-        items.push(current);
-      }
+      if (current) rawItems.push(current);
       current = {
-        id: items.length,
+        id: rawItems.length,
         titel: m[2].trim(),
-        inhoud: '',
+        rawBody: '',
       };
     } else if (current) {
-      current.inhoud += (current.inhoud ? '\n' : '') + line;
+      current.rawBody += (current.rawBody ? '\n' : '') + line;
     }
   }
+  if (current) rawItems.push(current);
 
-  if (current) {
-    current.inhoud = current.inhoud.replace(/(?:\r?\n---\s*)+$/g, '').trim();
-    items.push(current);
-  }
+  return rawItems.map((item) => {
+    const cleaned = item.rawBody.replace(/(?:\r?\n---\s*)+$/g, '').trim();
+    const pointerMatch = cleaned.match(
+      /^(?:📄\s*)?\*\*Uitwerking\s*\/\s*Prompt:\*\*\s*\[[^\]]+\]\(post-alpha\/([^)]+\.md)\)\s*$/m
+    );
 
-  return items;
+    let detailBestand = pointerMatch ? pointerMatch[1].trim() : '';
+    let samenvatting = cleaned;
+    let detailInhoud = '';
+
+    if (pointerMatch) {
+      samenvatting = cleaned.replace(pointerMatch[0], '').trim();
+      const detailPad = path.join(POST_ALPHA_DIR, detailBestand);
+      if (fs.existsSync(detailPad)) {
+        detailInhoud = fs.readFileSync(detailPad, 'utf8').trim();
+      }
+    } else if (cleaned.split(/\r?\n/).length > 6 || /^###\s+/m.test(cleaned)) {
+      const regels = cleaned.split(/\r?\n/).filter((r) => r.trim() !== '');
+      samenvatting = regels.slice(0, 3).join('\n');
+      detailInhoud = cleaned;
+    }
+
+    return {
+      id: item.id,
+      titel: item.titel,
+      samenvatting,
+      detailBestand,
+      detailInhoud,
+    };
+  });
 }
 
 function savePostAlpha(items) {
+  fs.mkdirSync(path.dirname(POST_ALPHA_PATH), { recursive: true });
+  fs.mkdirSync(POST_ALPHA_DIR, { recursive: true });
+
+  const gebruikteBestanden = new Set();
+  const actievePadSet = new Set();
+
   const header = [
     '# Post-Alpha Backlog & Uitbreidingen',
     '',
-    'Dit document verzamelt gewenste functies en verbeteringen die bewust zijn geparkeerd voor **na de alpha-release**, zodat de huidige focus op stabiliteit, 3-taligheid en kernfunctionaliteit blijft.',
+    'Overzicht van geparkeerde functies voor **na de alpha-release**. Elk item bevat een korte samenvatting en verwijst voor de volledige specificatie en AI Studio-prompt naar een eigen bestand in `docs/backlog/post-alpha/`.',
   ];
 
   const blocks = items.map((item, idx) => {
     const schoneTitel = item.titel.replace(/^\d+\.\s*/, '').trim();
-    const schoneInhoud = String(item.inhoud ?? '')
+    const schoneSamenvatting = String(item.samenvatting ?? '')
       .replace(/(?:\r?\n---\s*)+$/g, '')
       .trim();
-    return ['', '---', '', `## ${idx + 1}. ${schoneTitel}`, '', schoneInhoud].join('\n');
+    const schoneDetail = String(item.detailInhoud ?? '').trim();
+
+    let bestandsNaam = item.detailBestand;
+    if (schoneDetail) {
+      if (!bestandsNaam || gebruikteBestanden.has(bestandsNaam)) {
+        bestandsNaam = uniekDetailBestand(schoneTitel, gebruikteBestanden);
+      } else {
+        gebruikteBestanden.add(bestandsNaam);
+      }
+      const detailPad = path.join(POST_ALPHA_DIR, bestandsNaam);
+      actievePadSet.add(detailPad);
+      fs.writeFileSync(detailPad, schoneDetail + '\n', 'utf8');
+    } else {
+      bestandsNaam = '';
+    }
+
+    const bodyParts = [schoneSamenvatting];
+    if (bestandsNaam) {
+      bodyParts.push('');
+      bodyParts.push(
+        `📄 **Uitwerking / Prompt:** [post-alpha/${bestandsNaam}](post-alpha/${bestandsNaam})`
+      );
+    }
+
+    return ['', '---', '', `## ${idx + 1}. ${schoneTitel}`, '', ...bodyParts].join('\n');
   });
 
+  for (const file of fs.readdirSync(POST_ALPHA_DIR)) {
+    if (file.endsWith('.md')) {
+      const full = path.join(POST_ALPHA_DIR, file);
+      if (!actievePadSet.has(full)) {
+        fs.unlinkSync(full);
+      }
+    }
+  }
+
   const output = [...header, ...blocks, ''].join('\n');
-  fs.mkdirSync(path.dirname(POST_ALPHA_PATH), { recursive: true });
   fs.writeFileSync(POST_ALPHA_PATH, output, 'utf8');
 }
 
@@ -747,11 +832,15 @@ const HTML = `<!DOCTYPE html>
         <div class="post-alpha-form">
           <div>
             <label>Titel van het onderwerp (nummering wordt automatisch bijgewerkt)</label>
-            <input type="text" id="pa-titel" placeholder="Bijv. Online multiplayer / P2P tafel" />
+            <input type="text" id="pa-titel" placeholder="Bijv. Modulaire eigen conventies via JSON" />
           </div>
           <div>
-            <label>Specificatie (Markdown: bullets, tabellen, codeblokken)</label>
-            <textarea class="md-editor" id="pa-inhoud" placeholder="* **Doel:** ...&#10;* **Beoogde uitwerking:**&#10;  * ..."></textarea>
+            <label>Korte samenvatting voor in post-alpha.md (max. 2–4 regels)</label>
+            <textarea id="pa-samenvatting" placeholder="* **Doel:** ...&#10;* **Kern:** ..."></textarea>
+          </div>
+          <div>
+            <label>Uitgebreide specificatie / AI Studio-prompt (wordt opgeslagen in docs/backlog/post-alpha/&lt;titel&gt;.md)</label>
+            <textarea class="md-editor" id="pa-detail" placeholder="Plak hier de volledige specificatie of AI Studio sessie-prompt..."></textarea>
           </div>
           <div>
             <button class="primary" onclick="addPostAlpha()">+ Toevoegen aan post-alpha.md</button>
@@ -1151,8 +1240,12 @@ const HTML = `<!DOCTYPE html>
                 <input type="text" id="edit-pa-titel-\${item.id}" value="\${escHtml(item.titel)}" />
               </div>
               <div style="margin-bottom:10px;">
-                <label>Specificatie (Markdown)</label>
-                <textarea class="md-editor" id="edit-pa-inhoud-\${item.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditPostAlpha(\${item.id})">\${escHtml(item.inhoud)}</textarea>
+                <label>Korte samenvatting (in post-alpha.md)</label>
+                <textarea id="edit-pa-sam-\${item.id}">\${escHtml(item.samenvatting)}</textarea>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label>Uitgebreide specificatie / AI Studio-prompt (\${item.detailBestand ? 'docs/backlog/post-alpha/' + escHtml(item.detailBestand) : 'nieuw detailbestand'})</label>
+                <textarea class="md-editor" id="edit-pa-det-\${item.id}" onkeydown="if(event.ctrlKey&&event.key==='Enter')saveEditPostAlpha(\${item.id})">\${escHtml(item.detailInhoud || '')}</textarea>
               </div>
               <div class="action-row">
                 <button class="primary" onclick="saveEditPostAlpha(\${item.id})">💾 Opslaan</button>
@@ -1164,7 +1257,12 @@ const HTML = `<!DOCTYPE html>
         return \`
           <div class="pa-item">
             <div class="pa-header">
-              <h4 class="pa-title">\${idx + 1}. \${escHtml(item.titel)}</h4>
+              <div>
+                <h4 class="pa-title">\${idx + 1}. \${escHtml(item.titel)}</h4>
+                \${item.detailBestand
+                  ? \`<small style="color:var(--muted);">📄 Detailbestand: <code>docs/backlog/post-alpha/\${escHtml(item.detailBestand)}</code></small>\`
+                  : \`<small style="color:var(--muted);">Alleen korte samenvatting (geen detailbestand)</small>\`}
+              </div>
               <div class="action-row">
                 \${idx > 0 ? \`<button title="Omhoog" onclick="movePostAlpha(\${item.id}, -1)">↑</button>\` : ''}
                 \${idx < items.length - 1 ? \`<button title="Omlaag" onclick="movePostAlpha(\${item.id}, 1)">↓</button>\` : ''}
@@ -1172,7 +1270,15 @@ const HTML = `<!DOCTYPE html>
                 <button class="danger" onclick="deletePostAlpha(\${item.id}, '\${escHtml(item.titel).replace(/'/g, "\\\\'")}')">🗑 Verwijderen</button>
               </div>
             </div>
-            <pre class="pa-body">\${escHtml(item.inhoud)}</pre>
+            <pre class="pa-body">\${escHtml(item.samenvatting)}</pre>
+            \${item.detailInhoud ? \`
+              <details style="margin-top:8px;">
+                <summary style="cursor:pointer; font-weight:600; color:var(--accent); font-size:0.86rem;">
+                  Volledige specificatie / AI Studio-prompt tonen (\${item.detailInhoud.split('\\n').length} regels)
+                </summary>
+                <pre class="pa-body" style="margin-top:6px;">\${escHtml(item.detailInhoud)}</pre>
+              </details>
+            \` : ''}
           </div>
         \`;
       }).join('');
@@ -1180,25 +1286,28 @@ const HTML = `<!DOCTYPE html>
 
     async function addPostAlpha() {
       const titel = document.getElementById('pa-titel').value.trim();
-      const inhoud = document.getElementById('pa-inhoud').value.trim();
+      const samenvatting = document.getElementById('pa-samenvatting').value.trim();
+      const detailInhoud = document.getElementById('pa-detail').value.trim();
       if (!titel) return toast('Vul eerst een titel in.');
-      if (!inhoud) return toast('Vul eerst een omschrijving in.');
-      await api('/api/post-alpha/add', { titel, inhoud });
+      if (!samenvatting) return toast('Vul eerst een korte samenvatting in.');
+      await api('/api/post-alpha/add', { titel, samenvatting, detailInhoud });
       document.getElementById('pa-titel').value = '';
-      document.getElementById('pa-inhoud').value = '';
+      document.getElementById('pa-samenvatting').value = '';
+      document.getElementById('pa-detail').value = '';
       await loadAll();
-      toast('Item toegevoegd aan docs/backlog/post-alpha.md');
+      toast('Item opgeslagen in post-alpha.md (+ detailbestand)');
     }
 
     async function saveEditPostAlpha(id) {
       const titel = document.getElementById(\`edit-pa-titel-\${id}\`).value.trim();
-      const inhoud = document.getElementById(\`edit-pa-inhoud-\${id}\`).value.trim();
+      const samenvatting = document.getElementById(\`edit-pa-sam-\${id}\`).value.trim();
+      const detailInhoud = document.getElementById(\`edit-pa-det-\${id}\`).value.trim();
       if (!titel) return toast('Titel mag niet leeg zijn.');
-      if (!inhoud) return toast('Specificatie mag niet leeg zijn.');
+      if (!samenvatting) return toast('Samenvatting mag niet leeg zijn.');
       editing.postAlpha = null;
-      await api('/api/post-alpha/update', { id, titel, inhoud });
+      await api('/api/post-alpha/update', { id, titel, samenvatting, detailInhoud });
       await loadAll();
-      toast('post-alpha.md bijgewerkt');
+      toast('post-alpha.md en detailbestand bijgewerkt');
     }
 
     async function movePostAlpha(id, direction) {
@@ -1212,7 +1321,7 @@ const HTML = `<!DOCTYPE html>
       if (editing.postAlpha === id) editing.postAlpha = null;
       await api('/api/post-alpha/delete', { id });
       await loadAll();
-      toast('Item verwijderd uit docs/backlog/post-alpha.md');
+      toast('Item verwijderd uit post-alpha.md');
     }
 
     loadAll();
@@ -1403,12 +1512,14 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && req.url === '/api/post-alpha/add') {
-      const { titel, inhoud } = await readBody(req);
+      const { titel, samenvatting, detailInhoud } = await readBody(req);
       const items = parsePostAlpha();
       items.push({
         id: items.length,
         titel: String(titel ?? '').trim(),
-        inhoud: String(inhoud ?? '').trim(),
+        samenvatting: String(samenvatting ?? '').trim(),
+        detailBestand: '',
+        detailInhoud: String(detailInhoud ?? '').trim(),
       });
       savePostAlpha(items);
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1417,12 +1528,17 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && req.url === '/api/post-alpha/update') {
-      const { id, titel, inhoud, direction } = await readBody(req);
+      const { id, titel, samenvatting, detailInhoud, direction } = await readBody(req);
       const items = parsePostAlpha();
       const idx = items.findIndex((item) => item.id === id);
       if (idx !== -1) {
         if (typeof titel === 'string' && titel.trim()) items[idx].titel = titel.trim();
-        if (typeof inhoud === 'string' && inhoud.trim()) items[idx].inhoud = inhoud.trim();
+        if (typeof samenvatting === 'string' && samenvatting.trim()) {
+          items[idx].samenvatting = samenvatting.trim();
+        }
+        if (typeof detailInhoud === 'string') {
+          items[idx].detailInhoud = detailInhoud.trim();
+        }
         if (typeof direction === 'number') {
           const targetIdx = idx + direction;
           if (targetIdx >= 0 && targetIdx < items.length) {
