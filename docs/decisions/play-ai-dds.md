@@ -433,6 +433,12 @@ Status: actief
 Bron: sessie 302
 Besluit: `getWasmAssetUrl` lost in een gebundelde Web Worker onder `/assets/` automatisch `../wasm/dds.wasm` op.
 Reden: een Web Worker in `dist/assets/ddsWorker-*.js` resolvet relatieve URL's ten opzichte van `dist/assets/` in plaats van `index.html`.
+
+### PLAY-S306-1
+Status: actief
+Bron: sessie 306
+Besluit: Bij vervolgspel tegen SA in `src/engine/ai/playPipeline.ts` krijgt het voortzetten van partners slag-1 uitkomstkleur prioriteit boven risicovolle switch-afwerpsignalen naar een kleur waarin dummy zichtbare honneurs (`≥ V`) bezit achter de voorspeler of die al door leider/dummy is aangevallen; bij 3+ kaarten met een top-honneur wordt die honneur gespeeld zodra nog hoogstens één hogere kaart in het spel is (`♥V` uit `♥V94` nadat `♥A` viel).
+Reden: voorkomt het weggeven van vrije ruitenslagen (`♦9` in `♦V10`) en speelt partners uitkomstkleur effectief vrij zonder actieve partner-switches of negatieve Smith-echo's te doorbreken.
 <!-- END GENERATED DECISIONS -->
 
 ---

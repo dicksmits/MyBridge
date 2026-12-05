@@ -1,0 +1,39 @@
+[Event "MyBridge Game"]
+[Site "MyBridge"]
+[Date "2026.12.05"]
+[Board "1"]
+[West "MyBridge Bot (W)"]
+[North "MyBridge Bot (N)"]
+[East "MyBridge Bot (O)"]
+[South "Speler (jij)"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:Q54.AT52.A32.AT6 J3.K763.KJ76.J85 AK872.8.QT8.Q732 T96.QJ94.954.K94"]
+[Declarer "N"]
+[Contract "2NT"]
+[Result "10"]
+[Note "Spelers: Noord=MyBridge Bot (N) (AI-robot), Oost=MyBridge Bot (O) (AI-robot), Zuid=Speler (jij) (Mens), West=MyBridge Bot (W) (AI-robot)"]
+[Auction "N"]
+1C Pass 1S Pass
+1NT Pass 2C Pass
+2NT Pass Pass Pass
+*
+[Play "E"]
+H3 H8 HJ HA
+SQ S3 S2 S6
+S4 SJ SK S9
+SA ST S5 D7
+S8 C9 H2 H6
+S7 D4 H5 C5
+D8 D5 DA D6
+CA C8 C2 C4
+C6 CJ CQ CK
+D9 D2 DK DT
+DJ DQ H4 D3
+C3 H9 CT H7
+HT HK C7 HQ
+{
+Fout: stom tegenspel
+Verwacht: Harten nadat robot aan slag komt
+Verboden: ruiten of klaveren
+}

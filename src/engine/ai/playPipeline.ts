@@ -775,12 +775,17 @@ function bouwKandidaten(
 function interpreteerPartnerSignaal(
   context: SpeelContext,
   leadsCfg: ReturnType<typeof losEffectieveLeadsConfigOp>
-): { encouragedSuit?: Kleur; discouragedSuits: Set<Kleur> } {
+): {
+  encouragedSuit?: Kleur;
+  discouragedSuits: Set<Kleur>;
+  smithDiscouragedOpeningSuit?: Kleur;
+} {
   const discouragedSuits = new Set<Kleur>();
   let encouragedSuit: Kleur | undefined;
+  let smithDiscouragedOpeningSuit: Kleur | undefined;
 
   if (!context.gespeeldeSlagen || context.gespeeldeSlagen.length === 0 || !context.positie) {
-    return { encouragedSuit, discouragedSuits };
+    return { encouragedSuit, discouragedSuits, smithDiscouragedOpeningSuit };
   }
 
   const partner = getPartnerSeat(context.positie);
@@ -883,12 +888,13 @@ function interpreteerPartnerSignaal(
           encouragedSuit = uitkomstKleurSlag1;
         } else if (w <= 5) {
           discouragedSuits.add(uitkomstKleurSlag1);
+          smithDiscouragedOpeningSuit = uitkomstKleurSlag1;
         }
       }
     }
   }
 
-  return { encouragedSuit, discouragedSuits };
+  return { encouragedSuit, discouragedSuits, smithDiscouragedOpeningSuit };
 }
 
 function vindPartnerRenonceAftroever(
@@ -2085,10 +2091,8 @@ function evalueerUitkomstOfVoorspelen(
   }
 
   // 0b. Partners signaal uit eerdere slagen uitlezen (bewaak tegen inmiddels gebleken renonce van partner)
-  const { encouragedSuit, discouragedSuits } = interpreteerPartnerSignaal(
-    context,
-    leadsCfg
-  );
+  const { encouragedSuit, discouragedSuits, smithDiscouragedOpeningSuit } =
+    interpreteerPartnerSignaal(context, leadsCfg);
   const partnerSeat = context.positie ? getPartnerSeat(context.positie) : undefined;
   const partnerRenonceInEncouraged =
     encouragedSuit !== undefined &&
@@ -2096,6 +2100,19 @@ function evalueerUitkomstOfVoorspelen(
   const kanPartnerAftroeven =
     Boolean(troef) &&
     !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, troef!);
+
+  const slag1 = context.gespeeldeSlagen?.[0];
+  const slag1Uitkomer = slag1?.uitkomer ?? slag1?.kaarten?.[0]?.speler;
+  const partnerUitkomstKleurSA: Kleur | undefined =
+    !troef &&
+    partnerSeat &&
+    slag1 &&
+    slag1Uitkomer === partnerSeat &&
+    perKleur[slag1.voorgespeeldeKleur].length > 0 &&
+    !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, slag1.voorgespeeldeKleur) &&
+    smithDiscouragedOpeningSuit !== slag1.voorgespeeldeKleur
+      ? slag1.voorgespeeldeKleur
+      : undefined;
 
   const vindActievePartnerSwitch = (): Kleur | undefined => {
     if (
@@ -2157,9 +2174,49 @@ function evalueerUitkomstOfVoorspelen(
     return bouwPartnerSwitchBeslissing(actievePartnerSwitch);
   }
 
+  const dummyPerKleurVoorVervolg =
+    context.dummy && context.dummy.length > 0
+      ? groepeerPerKleur(context.dummy)
+      : undefined;
+  const dummySeatVoorVervolg =
+    context.dummyPositie ??
+    (context.leiderPositie ? getPartnerSeat(context.leiderPositie) : undefined);
+  const dummyZitRechtsVanOns = Boolean(
+    dummySeatVoorVervolg &&
+      context.positie &&
+      volgendeSpelerKloksgewijs(dummySeatVoorVervolg) === context.positie
+  );
+
+  const isGevaarlijkeEncouragedSwitchInSA = (() => {
+    if (troef || !encouragedSuit || encouragedSuit === partnerUitkomstKleurSA) {
+      return false;
+    }
+    if (!dummyPerKleurVoorVervolg) {
+      return false;
+    }
+    const dummyInKleur = dummyPerKleurVoorVervolg[encouragedSuit];
+    const dummyHeeftSterkeHonneur = dummyInKleur.some(
+      (k) => rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw)
+    );
+    if (!dummyHeeftSterkeHonneur) {
+      return false;
+    }
+    const eigenInKleur = perKleur[encouragedSuit];
+    const isKorteZwakkeKleur =
+      eigenInKleur.length === 1 && rangWaarde(eigenInKleur[0].rang) <= 10;
+    const isAangevallenDoorLeiderOfDummy =
+      doorLeiderOfDummyAangevallenKleuren.has(encouragedSuit);
+
+    return (
+      (dummyZitRechtsVanOns && isKorteZwakkeKleur) ||
+      (isAangevallenDoorLeiderOfDummy && Boolean(partnerUitkomstKleurSA))
+    );
+  })();
+
   if (
     encouragedSuit &&
     encouragedSuit !== troef &&
+    !isGevaarlijkeEncouragedSwitchInSA &&
     !dubbelrenonceKleuren.has(encouragedSuit) &&
     perKleur[encouragedSuit].length > 0 &&
     (!partnerRenonceInEncouraged || kanPartnerAftroeven)
@@ -2220,6 +2277,52 @@ function evalueerUitkomstOfVoorspelen(
         ),
       };
     }
+  }
+
+  // 0c2. Tegen SA: partners uitkomstkleur uit slag 1 voortzetten zodra verdediger aan slag komt
+  // (mits partner geen actieve switch speelde, geen renonce toonde en geen negatieve Smith-echo gaf)
+  if (partnerUitkomstKleurSA) {
+    const lijst = perKleur[partnerUitkomstKleurSA];
+    const topKaart = lijst[0];
+    const gespeeldeOfEigenRangen = new Set<number>();
+    for (const slag of context.gespeeldeSlagen ?? []) {
+      for (const item of slag.kaarten ?? []) {
+        if (item.kaart.kleur === partnerUitkomstKleurSA) {
+          gespeeldeOfEigenRangen.add(rangWaarde(item.kaart.rang));
+        }
+      }
+    }
+    for (const k of lijst) {
+      gespeeldeOfEigenRangen.add(rangWaarde(k.rang));
+    }
+    let hogereKaartenOver = 0;
+    for (let r = rangWaarde(topKaart.rang) + 1; r <= 14; r++) {
+      if (!gespeeldeOfEigenRangen.has(r)) {
+        hogereKaartenOver++;
+      }
+    }
+
+    const gekozen =
+      lijst.length <= 2 ||
+      rangWaarde(topKaart.rang) <= 10 ||
+      hogereKaartenOver <= 1
+        ? topKaart
+        : lijst[lijst.length - 1];
+
+    return {
+      kaart: gekozen,
+      decisionSource: 'RULE_BASED',
+      matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
+      signalMeaning: 'NONE',
+      trainerExplanation: `Zet partners uitkomstkleur uit slag 1 (${formatSuitSymbol(partnerUitkomstKleurSA)}) voort met ${formatCardToTraceString(gekozen)} om de kleur tegen SA vrij te spelen.`,
+      developerSummary: `NT defense continues partner's trick-1 opening lead suit ${partnerUitkomstKleurSA} with ${formatCardToTraceString(gekozen)}.`,
+      candidates: bouwKandidaten(
+        legaleKaarten,
+        gekozen,
+        'DEF_FOLLOW_PARTNER_SIGNAL',
+        'Partners uitkomstkleur (slag 1) voortzetten'
+      ),
+    };
   }
 
   const nietDubbelrenonceKleuren = ALLE_KLEUREN.filter(
