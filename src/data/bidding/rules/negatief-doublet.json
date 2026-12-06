@@ -2024,5 +2024,162 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4s-na-3s-vrij",
+    "naam": {
+      "nl": "Antwoorder 4♠ Acceptatie na Vrijbod 2♠ – 3♠",
+      "en": "Responder 4♠ Acceptance after 2♠ Free Bid – 3♠",
+      "fr": "Répondant 4♠ Acceptation après Enchère Libre 2♠ – 3♠"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♠-steun op het 2♠-vrijbod accepteert antwoorder naar 4♠ met 11+ HCP of een sterke 6+ kaart ♠ (3 honneurs of kortheid)",
+      "en": "After opener's 3♠ raise of the 2♠ free bid, responder accepts to 4♠ with 11+ HCP or a strong 6+ card ♠ suit (3 honours or shortness)",
+      "fr": "Après le soutien à 3♠ sur l'enchère libre 2♠, le répondant accepte à 4♠ avec 11+ H ou une belle 6e+ à ♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*((1C)-(2R|2D|2H)|(1R|1D)-(2C|2H)|(1H)-(2C|2R|2D))-2S-PAS-3S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 37 } },
+        {
+          "hcp": { "min": 9, "max": 10 },
+          "kleurLengte": { "schoppen": { "min": 6 } },
+          "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+          "anyOf": [
+            { "kleurLengte": { "klaveren": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } },
+            { "kleurLengte": { "harten": { "max": 1 } } },
+            { "honourKwaliteit": { "schoppen": { "minHonneurs": 3 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-pas-3s-vrij",
+    "naam": {
+      "nl": "Antwoorder Pas op Vrijbod 2♠ – 3♠ (minimum)",
+      "en": "Responder Pass after 2♠ Free Bid – 3♠ (minimum)",
+      "fr": "Répondant Passe après Enchère Libre 2♠ – 3♠ (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Zonder extra speelkracht past antwoorder op openaars inviterende 3♠-steun",
+      "en": "Without extra playing strength, responder passes opener's invitational 3♠ raise",
+      "fr": "Sans plus-value, le répondant passe sur le soutien invitant à 3♠ de l'ouvreur"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 9, "max": 10 },
+      "biedverloopPatroon": "^(PAS-)*((1C)-(2R|2D|2H)|(1R|1D)-(2C|2H)|(1H)-(2C|2R|2D))-2S-PAS-3S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-4s-na-1c-1h-1s-2c-2s",
+    "naam": {
+      "nl": "Opener 4♠ na 1♣/1♦ – (1♥) – 1♠ – 2♣/2♦/1SA – 2♠ (16+ HCP)",
+      "en": "Opener 4♠ after 1♣/1♦ – (1♥) – 1♠ – 2♣/2♦/1NT – 2♠ (16+ HCP)",
+      "fr": "Ouvreur 4♠ après 1♣/1♦ – (1♥) – 1♠ – 2♣/2♦/1SA – 2♠ (16+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders herbieding van 6+ ♠ (2♠) verhoogt een sterke opener (16+ HCP of 15+ HCP met 2+ ♠) naar 4♠ manche",
+      "en": "After responder's 6+ ♠ rebid (2♠), a strong opener (16+ HCP or 15+ HCP with 2+ ♠) raises to 4♠ game",
+      "fr": "Après la redemande à 2♠ (6+ ♠) du répondant, un ouvreur fort (16+ H ou 15+ H avec 2+ ♠) conclut à 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-1S-PAS-(1SA|2C|2R|2D)-PAS-2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 16, "max": 37 }, "kleurLengte": { "schoppen": { "min": 1 } } },
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "schoppen": { "min": 2 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-4h-eigen-7kaart-na-2s",
+    "naam": {
+      "nl": "Antwoorder 4♥ met 7+ ♥ na 1♠ – (2x) – X – 2♠",
+      "en": "Responder 4♥ with 7+ ♥ after 1♠ – (2x) – X – 2♠",
+      "fr": "Répondant 4♥ avec 7+ ♥ après 1♠ – (2x) – X – 2♠"
+    },
+    "beschrijving": {
+      "nl": "Na negatief doublet en openaars 2♠-herbieding plaatst antwoorder met een sterke 7+ kaart ♥ (8+ HCP) direct 4♥ manche",
+      "en": "After a negative double and opener's 2♠ rebid, responder with a 7+ card ♥ suit (8+ HCP) bids 4♥ game directly",
+      "fr": "Après contre négatif et redemande 2♠ de l'ouvreur, le répondant avec 7+ ♥ (8+ H) conclut directement à 4♥"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "harten": { "min": 7 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(2C|2R|2D)-X-PAS-2S(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-3h-eigen-6kaart-na-2s",
+    "naam": {
+      "nl": "Antwoorder 3♥ met 6+ ♥ na 1♠ – (2x) – X – 2♠",
+      "en": "Responder 3♥ with 6+ ♥ after 1♠ – (2x) – X – 2♠",
+      "fr": "Répondant 3♥ avec 6+ ♥ après 1♠ – (2x) – X – 2♠"
+    },
+    "beschrijving": {
+      "nl": "Na negatief doublet en openaars 2♠-herbieding toont antwoorder met 6+ ♥ en 8–12 HCP een speelbare eigen hartenkleur",
+      "en": "After a negative double and opener's 2♠ rebid, responder with 6+ ♥ and 8–12 HCP shows a playable heart suit via 3♥",
+      "fr": "Après contre négatif et redemande 2♠ de l'ouvreur, le répondant avec 6+ ♥ et 8–12 H propose 3♥"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 8, "max": 12 },
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(2C|2R|2D)-X-PAS-2S(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-4s-eigen-7kaart-na-2h",
+    "naam": {
+      "nl": "Antwoorder 4♠ met 7+ ♠ na 1♥ – (2x) – X – 2♥",
+      "en": "Responder 4♠ with 7+ ♠ after 1♥ – (2x) – X – 2♥",
+      "fr": "Répondant 4♠ avec 7+ ♠ après 1♥ – (2x) – X – 2♥"
+    },
+    "beschrijving": {
+      "nl": "Na negatief doublet en openaars 2♥-herbieding plaatst antwoorder met een sterke 7+ kaart ♠ (8+ HCP) direct 4♠ manche",
+      "en": "After a negative double and opener's 2♥ rebid, responder with a 7+ card ♠ suit (8+ HCP) bids 4♠ game directly",
+      "fr": "Après contre négatif et redemande 2♥ de l'ouvreur, le répondant avec 7+ ♠ (8+ H) conclut directement à 4♠"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(2C|2R|2D)-X-PAS-2H(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

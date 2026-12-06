@@ -1881,10 +1881,13 @@ function bepaalForcingVangnetBieding(
       let gekozenSteun: Bieding | null = null;
       if (
         isHogeKleur &&
-        ((forcingStatus === 'manche-forcing' && beoordeling.hcp <= 4) ||
-          (!isSterke2C && beoordeling.hcp >= 12))
+        ((forcingStatus === 'manche-forcing' &&
+          (beoordeling.hcp <= 4 || (!isSterke2C && beoordeling.hcp >= 12))) ||
+          (!isSterke2C && beoordeling.hcp >= 19))
       ) {
         gekozenSteun = vindLaagstLegaalBod(pKleur, 4, 4);
+      } else if (isHogeKleur && !isSterke2C && beoordeling.hcp >= 16) {
+        gekozenSteun = vindLaagstLegaalBod(pKleur, 3, 3);
       }
       if (!gekozenSteun) {
         gekozenSteun = vindLaagstLegaalBod(pKleur, 1, 5);

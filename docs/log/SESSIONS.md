@@ -341,5 +341,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 321 | "Sessie 321 (na Alpha 0.320) — Resterende gemiste manches terugdringen & overboden contracten in balans brengen" | bidding-ai | 26 | – |
 | 322 | "Sessie 322 (na Alpha 0.321) — Verbetering van het kaartspel (afspel & tegenspel op manches, slems en deelscores)" | play-ai-dds | 13 | – |
 | 323 | "Sessie 323 (na Alpha 0.322) — Structurele verbetering van het tegenspel (uitkomsten, signalen, vervolgen & troef-/kleurverdediging)" | play-ai-dds | 15 | – |
+| 324 | "Sessie 324 (na Alpha 0.323) — Structurele biedverbetering op resterende gemiste manches & overboden contracten" | bidding-ai | 33 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -921,5 +921,17 @@ Status: actief
 Bron: sessie 321
 Besluit: `overcall-2s/2h-na-zwak` op 6+ kaart en `advancer-comp-*` zonder `X` —
 Reden: voorkomt overbieden van vlakke 5-3-3-2 handen (`BM-002`) en behoudt negatief-doublet-lijnen (`BM-021`, `BM-078`).
+
+### BID-S324-1
+Status: actief
+Bron: sessie 324
+Besluit: Sandwich-advancerregels gebruiken prefix `volg-sandwich-advancer-*` i.p.v. `advancer-*` —
+Reden: `jsonBiddingEngine.ts` vereist bij `advancer-*` dat het eerste niet-pasbod van partner komt, wat bij een sandwich-volgbod niet geldt.
+
+### BID-S324-2
+Status: actief
+Bron: sessie 324
+Besluit: `rebid-opener-accept-limit-4s/4h` behoudt `zarPunten >= 28` zonder `5332`-uitsluiting —
+Reden: behoudt de bestaande Sessie-320 systeemkaartcontracten (B6) zonder regressie op `1♠–3♠`.
 <!-- END GENERATED DECISIONS -->
 

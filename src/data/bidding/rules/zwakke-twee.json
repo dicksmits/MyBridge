@@ -612,5 +612,98 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-4s-na-x",
+    "naam": {
+      "nl": "Antwoorder 4♠ na Zwakke 2♠ – (X) (15+ HCP, 3+ ♠)",
+      "en": "Responder 4♠ after Weak Two 2♠ – (X) (15+ HCP, 3+ ♠)",
+      "fr": "Répondant 4♠ après 2♠ Faible – (X) (15+ H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na een informatiedoublet op partners zwakke 2♠ biedt antwoorder met 15+ HCP en 3+ ♠ direct 4♠ manche",
+      "en": "After a takeout double of partner's weak 2♠, responder with 15+ HCP and 3+ ♠ bids 4♠ game directly",
+      "fr": "Après un contre d'appel sur le 2♠ faible du partenaire, le répondant avec 15+ H et 3+ ♠ conclut directement à 4♠"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "competitief",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S-X$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-4h-na-x",
+    "naam": {
+      "nl": "Antwoorder 4♥ na Zwakke 2♥ – (X) (15+ HCP, 3+ ♥)",
+      "en": "Responder 4♥ after Weak Two 2♥ – (X) (15+ HCP, 3+ ♥)",
+      "fr": "Répondant 4♥ après 2♥ Faible – (X) (15+ H, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na een informatiedoublet op partners zwakke 2♥ biedt antwoorder met 15+ HCP en 3+ ♥ direct 4♥ manche",
+      "en": "After a takeout double of partner's weak 2♥, responder with 15+ HCP and 3+ ♥ bids 4♥ game directly",
+      "fr": "Après un contre d'appel sur le 2♥ faible du partenaire, le répondant avec 15+ H et 3+ ♥ conclut directement à 4♥"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "competitief",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H-X$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-xx-sterk",
+    "naam": {
+      "nl": "Antwoorder Redoublet (XX) na Zwakke Twee – (X) (14+ HCP)",
+      "en": "Responder Redouble (XX) after Weak Two – (X) (14+ HCP)",
+      "fr": "Répondant Surcontre (XX) après 2 Faible – (X) (14+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na een informatiedoublet op partners zwakke twee-opening redoubleert antwoorder met 14+ HCP voor straf of manche",
+      "en": "After a takeout double of partner's weak two opening, responder redoubles with 14+ HCP showing strength",
+      "fr": "Après un contre d'appel sur le 2 faible du partenaire, le répondant surcontre avec 14+ H pour montrer la force"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "competitief",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X$"
+    },
+    "bod": "XX",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-opener-pas-na-xx",
+    "naam": {
+      "nl": "Openaar Pas na Zwakke Twee – (X) – XX",
+      "en": "Opener Pass after Weak Two – (X) – XX",
+      "fr": "Ouvreur Passe après 2 Faible – (X) – XX"
+    },
+    "beschrijving": {
+      "nl": "Na partners redoublet op het doublet past de zwakke-twee-openaar gedisciplineerd zodat partner kan straffen of uitbieden",
+      "en": "After partner's redouble over the takeout double, the weak-two opener passes disciplinedly to let partner penalize or place the contract",
+      "fr": "Après le surcontre du partenaire sur le contre d'appel, l'ouvreur de 2 faible passe pour laisser le partenaire décider"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "competitief",
+    "prioriteit": 94,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-XX(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

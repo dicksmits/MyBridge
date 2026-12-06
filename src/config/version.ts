@@ -2,8 +2,8 @@
  * Centrale versieconfiguratie voor MyBridge (Sessie 250, Grondregel B17).
  */
 
-export const APP_SESSION = 323;
-export const APP_VERSION = 'Alpha 0.323';
+export const APP_SESSION = 324;
+export const APP_VERSION = 'Alpha 0.324';
 export const APP_BUILD_DATE = '2026-12-06';
 
 export function getFormattedVersion(lang: 'nl' | 'en' | 'fr' = 'nl'): string {
