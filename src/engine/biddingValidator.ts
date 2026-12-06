@@ -212,6 +212,41 @@ function valideerConditie(conditie: BiedConditie | undefined, regelId: string, f
     );
   }
 
+  // Valideer systeemKenmerk
+  if (conditie.systeemKenmerk) {
+    const sk = conditie.systeemKenmerk;
+    if (sk.hogeKleurLengte !== undefined && sk.hogeKleurLengte !== 4 && sk.hogeKleurLengte !== 5) {
+      fouten.push(
+        `Regel "${regelId}": Ongeldige systeemKenmerk.hogeKleurLengte "${String(sk.hogeKleurLengte)}" (gebruik 4 of 5).`
+      );
+    }
+    if (sk.eenSaBereik !== undefined && sk.eenSaBereik !== 'zwak' && sk.eenSaBereik !== 'sterk') {
+      fouten.push(
+        `Regel "${regelId}": Ongeldige systeemKenmerk.eenSaBereik "${String(sk.eenSaBereik)}" (gebruik "zwak" of "sterk").`
+      );
+    }
+    if (
+      sk.tweeOverEenForcing !== undefined &&
+      sk.tweeOverEenForcing !== 'manche-forcing' &&
+      sk.tweeOverEenForcing !== '1-ronde-forcing'
+    ) {
+      fouten.push(
+        `Regel "${regelId}": Ongeldige systeemKenmerk.tweeOverEenForcing "${String(sk.tweeOverEenForcing)}" (gebruik "manche-forcing" of "1-ronde-forcing").`
+      );
+    }
+    if (sk.sterkeEenKlaver !== undefined && typeof sk.sterkeEenKlaver !== 'boolean') {
+      fouten.push(
+        `Regel "${regelId}": Ongeldige systeemKenmerk.sterkeEenKlaver "${String(sk.sterkeEenKlaver)}" (gebruik boolean).`
+      );
+    }
+    if (sk.actieveFamilie !== undefined && (typeof sk.actieveFamilie !== 'string' || sk.actieveFamilie.trim().length === 0)) {
+      fouten.push(`Regel "${regelId}": systeemKenmerk.actieveFamilie moet een niet-lege string zijn.`);
+    }
+    if (sk.inactieveFamilie !== undefined && (typeof sk.inactieveFamilie !== 'string' || sk.inactieveFamilie.trim().length === 0)) {
+      fouten.push(`Regel "${regelId}": systeemKenmerk.inactieveFamilie moet een niet-lege string zijn.`);
+    }
+  }
+
   // Recurse sub-condities
   if (conditie.allOf) {
     for (const sub of conditie.allOf) valideerConditie(sub, regelId, fouten, waarschuwingen);

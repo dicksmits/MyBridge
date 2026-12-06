@@ -63,6 +63,16 @@
           ]
         },
         {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "klaveren": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS)?-2C(-PAS)?-3C(-PAS)?-4C(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "ruiten": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS)?-(2R|2D)(-PAS)?-(3R|3D)(-PAS)?-(4R|4D)(-PAS)?$"
+        },
+        {
           "hcp": { "min": 20, "max": 37 },
           "anyOf": [
             { "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-2H(-PAS)?$" },
@@ -300,7 +310,7 @@
     "prioriteit": 95,
     "condities": {
       "troefKleur": "ruiten",
-      "hcp": { "min": 14, "max": 37 },
+      "hcp": { "min": 12, "max": 37 },
       "anyOf": [
         { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 3 } },
         { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 2 } },
@@ -329,7 +339,7 @@
     "prioriteit": 95,
     "condities": {
       "troefKleur": "klaveren",
-      "hcp": { "min": 14, "max": 37 },
+      "hcp": { "min": 12, "max": 37 },
       "anyOf": [
         { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 3 } },
         { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 2 } },

@@ -103,8 +103,18 @@
     "biedFase": "slem",
     "prioriteit": 92,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?((-(2R|2D))?(-PAS)?-2H(-PAS)?-3H|(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S))(-PAS)?$",
       "allOf": [
+        {
+          "anyOf": [
+            {
+              "systeemKenmerk": { "actieveFamilie": "major-raises-standaard" },
+              "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$"
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*2C(-PAS)?((-(2R|2D))?(-PAS)?-2H(-PAS)?-3H|(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?$"
+            }
+          ]
+        },
         {
           "anyOf": [
             {
@@ -176,8 +186,18 @@
     "biedFase": "slem",
     "prioriteit": 91,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?((-(2R|2D))?(-PAS)?-2H(-PAS)?-3H|(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S))(-PAS)?$",
       "allOf": [
+        {
+          "anyOf": [
+            {
+              "systeemKenmerk": { "actieveFamilie": "major-raises-standaard" },
+              "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S)(-PAS)?$"
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*2C(-PAS)?((-(2R|2D))?(-PAS)?-2H(-PAS)?-3H|(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?$"
+            }
+          ]
+        },
         {
           "anyOf": [
             {
@@ -249,8 +269,18 @@
     "biedFase": "slem",
     "prioriteit": 90,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
       "allOf": [
+        {
+          "anyOf": [
+            {
+              "systeemKenmerk": { "actieveFamilie": "major-raises-standaard" },
+              "biedverloopPatroon": "^(PAS-)*1S(-PAS)?-3S(-PAS)?$"
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*2C(-PAS)?(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S(-PAS)?$"
+            }
+          ]
+        },
         {
           "anyOf": [
             {

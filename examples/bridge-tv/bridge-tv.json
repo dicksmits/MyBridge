@@ -3965,7 +3965,7 @@
         ],
         "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS|-[123][CRDHS]|-[12]SA)*-3SA(-PAS)?$",
         "not": {
-          "biedverloopPatroon": "-(2C|2R|2D|2H|2S|3C|3R|3D)-(PAS-)?2SA-(PAS-)?3SA(-PAS)?$"
+          "biedverloopPatroon": "-(2C|2R|2D|2H|2S|3C|3R|3D)-(PAS-)?(2R|2D|2H|2S|2SA)-(PAS-)?3SA(-PAS)?$"
         }
       },
       "bod": "4SA",

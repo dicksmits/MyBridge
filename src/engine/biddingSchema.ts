@@ -65,6 +65,15 @@ export type BiedFase =
   | 'competitief'
   | 'slem';
 
+export interface SysteemKenmerkConditie {
+  hogeKleurLengte?: 4 | 5;
+  eenSaBereik?: 'zwak' | 'sterk';
+  tweeOverEenForcing?: 'manche-forcing' | '1-ronde-forcing';
+  sterkeEenKlaver?: boolean;
+  actieveFamilie?: string;
+  inactieveFamilie?: string;
+}
+
 export interface BiedConditie {
   hcp?: BereikConditie;
   totaalPunten?: BereikConditie;
@@ -78,6 +87,7 @@ export interface BiedConditie {
   speelslagen?: BereikConditie;
   verliezers?: BereikConditie;
   familieOptie?: Record<string, string>;
+  systeemKenmerk?: SysteemKenmerkConditie;
   verdeling?: string[]; // Bijv. ["4333", "4432", "5332"] of "gebalanceerd" / "ongebalanceerd"
   kleurLengte?: Partial<Record<Kleur | string, BereikConditie>>;
   sterksteLageKleur?: 'klaveren' | 'ruiten';

@@ -3826,7 +3826,7 @@
       "en": "With 4+ ♥ support for partner's weak jump overcall 2♥ (at least a 10-card fit, Law of Total Tricks), advancer jumps directly to 4♥",
       "fr": "Avec 4+ ♥ sur l'intervention faible 2♥ du partenaire (fit 10e, Loi des Levées Totales), le partenaire saute à 4♥"
     },
-    "familieId": "volgbieden",
+    "familieId": "zwakke-sprongvolgbiedingen",
     "biedFase": "competitief",
     "prioriteit": 86,
     "condities": {
@@ -3850,7 +3850,7 @@
       "en": "With 4+ ♠ support for partner's weak jump overcall 2♠ (at least a 10-card fit, Law of Total Tricks), advancer jumps directly to 4♠",
       "fr": "Avec 4+ ♠ sur l'intervention faible 2♠ du partenaire (fit 10e, Loi des Levées Totales), le partenaire saute à 4♠"
     },
-    "familieId": "volgbieden",
+    "familieId": "zwakke-sprongvolgbiedingen",
     "biedFase": "competitief",
     "prioriteit": 86,
     "condities": {
@@ -3874,7 +3874,7 @@
       "en": "With 4+ ♠ support for partner's weak jump overcall 2♠, advancer extends the preempt to 4♠ even over a 3-level bid",
       "fr": "Avec 4+ ♠ sur l'intervention faible 2♠ du partenaire, le partenaire prolonge le barrage à 4♠ même sur un palier de 3"
     },
-    "familieId": "volgbieden",
+    "familieId": "zwakke-sprongvolgbiedingen",
     "biedFase": "competitief",
     "prioriteit": 86,
     "condities": {
@@ -3898,7 +3898,7 @@
       "en": "With 3-card ♥ support and 5–10 HCP, advancer raises partner's weak jump overcall to 3♥ (9-card fit)",
       "fr": "Avec 3 cartes à ♥ et 5–10 H, le partenaire prolonge l'intervention faible à 3♥ (fit 9e)"
     },
-    "familieId": "volgbieden",
+    "familieId": "zwakke-sprongvolgbiedingen",
     "biedFase": "competitief",
     "prioriteit": 84,
     "condities": {
@@ -3922,7 +3922,7 @@
       "en": "With 3-card ♠ support and 5–10 HCP, advancer raises partner's weak jump overcall to 3♠ (9-card fit)",
       "fr": "Avec 3 cartes à ♠ et 5–10 H, le partenaire prolonge l'intervention faible à 3♠ (fit 9e)"
     },
-    "familieId": "volgbieden",
+    "familieId": "zwakke-sprongvolgbiedingen",
     "biedFase": "competitief",
     "prioriteit": 84,
     "condities": {

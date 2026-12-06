@@ -454,10 +454,18 @@ export function controleerPerspectiefRollen(
   return true;
 }
 
+export interface AfgeleideSysteemKenmerken {
+  hogeKleurLengte: 4 | 5;
+  eenSaBereik: 'zwak' | 'sterk';
+  tweeOverEenForcing: 'manche-forcing' | '1-ronde-forcing';
+  sterkeEenKlaver: boolean;
+}
+
 export interface ConditieEvaluatieOpties {
   systeem?: BiedSysteem;
   regel?: BiedRegel;
   basisFamilies?: BiedFamilie[];
+  systeemKenmerken?: AfgeleideSysteemKenmerken;
 }
 
 const AZEN_VRAGEN_FAMILIE_IDS = new Set(['rkcb', 'klassiek-blackwood', 'avarelli']);
@@ -682,6 +690,134 @@ export function isFamilieActiefVoorSysteem(
   const alleFamilies = [...basisFamilies, ...(systeem.customFamilies ?? [])];
   const fam = alleFamilies.find((f) => f.id === familieId);
   return fam?.standaardActief ?? true;
+}
+
+function verzamelKleurMinLengte(conditie: BiedConditie | undefined, kleur: 'harten' | 'schoppen'): number | undefined {
+  if (!conditie) return undefined;
+  let minLen = conditie.kleurLengte?.[kleur]?.min;
+  if (conditie.allOf) {
+    for (const sub of conditie.allOf) {
+      const subMin = verzamelKleurMinLengte(sub, kleur);
+      if (subMin !== undefined && (minLen === undefined || subMin < minLen)) {
+        minLen = subMin;
+      }
+    }
+  }
+  if (conditie.anyOf) {
+    for (const sub of conditie.anyOf) {
+      const subMin = verzamelKleurMinLengte(sub, kleur);
+      if (subMin !== undefined && (minLen === undefined || subMin < minLen)) {
+        minLen = subMin;
+      }
+    }
+  }
+  return minLen;
+}
+
+/**
+ * Leidt dynamisch de fundamentele biedsysteem-kenmerken af uit de actieve families,
+ * familieKeuzes en effectieve openings-/antwoordregels — zonder enige hardcoded systeem-ID's.
+ */
+export function bepaalSysteemKenmerken(
+  systeem: BiedSysteem,
+  basisFamilies: BiedFamilie[] = [],
+  alleRegels?: BiedRegel[]
+): AfgeleideSysteemKenmerken {
+  const disabledSet = new Set(systeem.disabledRuleIds ?? []);
+  const customLijst = [...(systeem.customRegels ?? []), ...(systeem.customRules ?? [])];
+  const customIds = new Set(customLijst.map((r) => r.id));
+  const bronRegels = alleRegels ?? customLijst;
+
+  const effectieveRegels = bronRegels.filter((r) => {
+    if (disabledSet.has(r.id)) return false;
+    if (!r.standaardActief && !customIds.has(r.id)) return false;
+    return isFamilieActiefVoorSysteem(systeem, r.familieId, basisFamilies);
+  });
+
+  // 1. Minimale hoge-kleurlengte voor 1♥/1♠ openingen (4-kaart vs. 5-kaart hoog)
+  let hogeKleurLengte: 4 | 5 = 5;
+  if (isFamilieActiefVoorSysteem(systeem, 'opening-1-vierkaart-hoog', basisFamilies)) {
+    hogeKleurLengte = 4;
+  } else if (
+    isFamilieActiefVoorSysteem(systeem, 'opening-1-vijfkaart-hoog', basisFamilies) ||
+    isFamilieActiefVoorSysteem(systeem, 'opening-1-montreal-4432', basisFamilies)
+  ) {
+    hogeKleurLengte = 5;
+  } else {
+    let gevondenMin: number | undefined;
+    for (const r of effectieveRegels) {
+      if (r.biedFase !== 'opening') continue;
+      const bod = r.bod.toUpperCase();
+      if (bod === '1H') {
+        const m = verzamelKleurMinLengte(r.condities, 'harten');
+        if (m !== undefined && (gevondenMin === undefined || m < gevondenMin)) gevondenMin = m;
+      } else if (bod === '1S') {
+        const m = verzamelKleurMinLengte(r.condities, 'schoppen');
+        if (m !== undefined && (gevondenMin === undefined || m < gevondenMin)) gevondenMin = m;
+      }
+    }
+    if (gevondenMin !== undefined && gevondenMin <= 4) {
+      hogeKleurLengte = 4;
+    }
+  }
+
+  // 2. 1SA-bereik ('zwak' zoals 12–14 vs. 'sterk' zoals 14–16 / 15–17)
+  let eenSaBereik: 'zwak' | 'sterk' = 'sterk';
+  if (isFamilieActiefVoorSysteem(systeem, 'opening-1sa-12-14', basisFamilies)) {
+    eenSaBereik = 'zwak';
+  } else if (isFamilieActiefVoorSysteem(systeem, 'opening-1sa-15-17', basisFamilies)) {
+    eenSaBereik = 'sterk';
+  } else {
+    const eenSaOpeningen = effectieveRegels.filter(
+      (r) => r.biedFase === 'opening' && (r.bod.toUpperCase() === '1SA' || r.bod.toUpperCase() === '1NT')
+    );
+    if (eenSaOpeningen.length > 0) {
+      const heeftSterke1Sa = eenSaOpeningen.some(
+        (r) => r.condities.hcp?.max !== undefined && r.condities.hcp.max >= 15
+      );
+      const heeftZwakke1Sa = eenSaOpeningen.some(
+        (r) => r.condities.hcp?.max !== undefined && r.condities.hcp.max <= 14
+      );
+      if (heeftZwakke1Sa && !heeftSterke1Sa) {
+        eenSaBereik = 'zwak';
+      }
+    }
+  }
+
+  // 3. 2-over-1 forcerend-status ('manche-forcing' vs. '1-ronde-forcing')
+  let tweeOverEenForcing: 'manche-forcing' | '1-ronde-forcing' = '1-ronde-forcing';
+  if (isFamilieActiefVoorSysteem(systeem, 'twee-over-een-gf', basisFamilies)) {
+    tweeOverEenForcing =
+      systeem.familieKeuzes?.['twee-over-een-gf']?.kracht === '1-ronde-forcing'
+        ? '1-ronde-forcing'
+        : 'manche-forcing';
+  } else {
+    const heeftCustom2o1Gf = effectieveRegels.some((r) => {
+      if (r.biedFase !== 'antwoord' || r.forcingStatus !== 'manche-forcing') return false;
+      const bod = r.bod.toUpperCase();
+      if (bod !== '2C' && bod !== '2R' && bod !== '2D' && bod !== '2H') return false;
+      const patroon = r.condities.biedverloopPatroon ?? '';
+      return /1S|1H/.test(patroon);
+    });
+    if (heeftCustom2o1Gf) {
+      tweeOverEenForcing = 'manche-forcing';
+    }
+  }
+
+  // 4. Sterke kunstmatige 1♣-opening (bijv. Precision 16+ HCP zonder verplichte ♣-lengte of met alert)
+  const sterkeEenKlaver = effectieveRegels.some((r) => {
+    if (r.biedFase !== 'opening' || r.bod.toUpperCase() !== '1C') return false;
+    const minHcp = r.condities.hcp?.min ?? 0;
+    const heeftNatuurlijkeKlaverLengte = (r.condities.kleurLengte?.klaveren?.min ?? 0) >= 3;
+    return minHcp >= 16 && (r.alert === true || !heeftNatuurlijkeKlaverLengte);
+  });
+
+  return {
+    hogeKleurLengte,
+    eenSaBereik,
+    tweeOverEenForcing,
+    sterkeEenKlaver,
+  };
 }
 
 /**
@@ -928,6 +1064,7 @@ export interface ConditieEvaluatieResultaat {
     | 'speelslagen'
     | 'verliezers'
     | 'familieOptie'
+    | 'systeemKenmerk'
     | 'verdeling'
     | 'kleurLengte'
     | 'sterksteLageKleur'
@@ -1206,6 +1343,65 @@ export function evalueerConditieMetReden(
           rejectionReason: `Familie-optie ${optieKey} is '${gekozen ?? '-'}' (vereist '${verwachtWaarde}')`,
         };
       }
+    }
+  }
+
+  if (conditie.systeemKenmerk && opties?.systeem) {
+    const sk = conditie.systeemKenmerk;
+    const basisFam = opties.basisFamilies ?? [];
+    const kenmerken =
+      opties.systeemKenmerken ?? bepaalSysteemKenmerken(opties.systeem, basisFam);
+
+    if (sk.hogeKleurLengte !== undefined && kenmerken.hogeKleurLengte !== sk.hogeKleurLengte) {
+      return {
+        matched: false,
+        failedCheck: 'systeemKenmerk',
+        rejectionReason: `Systeem gebruikt ${kenmerken.hogeKleurLengte}-kaart hoog (vereist ${sk.hogeKleurLengte}-kaart hoog)`,
+      };
+    }
+    if (sk.eenSaBereik !== undefined && kenmerken.eenSaBereik !== sk.eenSaBereik) {
+      return {
+        matched: false,
+        failedCheck: 'systeemKenmerk',
+        rejectionReason: `Systeem gebruikt 1SA-bereik "${kenmerken.eenSaBereik}" (vereist "${sk.eenSaBereik}")`,
+      };
+    }
+    if (
+      sk.tweeOverEenForcing !== undefined &&
+      kenmerken.tweeOverEenForcing !== sk.tweeOverEenForcing
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'systeemKenmerk',
+        rejectionReason: `Systeem gebruikt 2-over-1 "${kenmerken.tweeOverEenForcing}" (vereist "${sk.tweeOverEenForcing}")`,
+      };
+    }
+    if (sk.sterkeEenKlaver !== undefined && kenmerken.sterkeEenKlaver !== sk.sterkeEenKlaver) {
+      return {
+        matched: false,
+        failedCheck: 'systeemKenmerk',
+        rejectionReason: `Systeem sterke 1♣ is ${String(kenmerken.sterkeEenKlaver)} (vereist ${String(sk.sterkeEenKlaver)})`,
+      };
+    }
+    if (
+      sk.actieveFamilie !== undefined &&
+      !isFamilieActiefVoorSysteem(opties.systeem, sk.actieveFamilie, basisFam)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'systeemKenmerk',
+        rejectionReason: `Vereiste conventiefamilie "${sk.actieveFamilie}" is niet actief`,
+      };
+    }
+    if (
+      sk.inactieveFamilie !== undefined &&
+      isFamilieActiefVoorSysteem(opties.systeem, sk.inactieveFamilie, basisFam)
+    ) {
+      return {
+        matched: false,
+        failedCheck: 'systeemKenmerk',
+        rejectionReason: `Uitgesloten conventiefamilie "${sk.inactieveFamilie}" is actief`,
+      };
     }
   }
 
@@ -1728,6 +1924,7 @@ export function bepaalBiedingMetJSON(
   const beoordeling = evaluerenHand(hand);
 
   const { alleRegels, customIds } = voegSysteemRegelsSamen(systeem, basisRegels);
+  const systeemKenmerken = bepaalSysteemKenmerken(systeem, _basisFamilies, alleRegels);
   const disabledRuleIdsSet = new Set(systeem.disabledRuleIds ?? []);
   const collectRules = Boolean(traceOpties?.collectEvaluatedRules);
   const actueleFase = context.ronde ?? context.fase ?? leidFaseAfUitVerloop(context.biedverloop);
@@ -1754,6 +1951,7 @@ export function bepaalBiedingMetJSON(
       systeem,
       regel,
       basisFamilies: _basisFamilies,
+      systeemKenmerken,
     });
     if (evalRes.matched) {
       kandidaatRegels.push({ regel, score: regel.prioriteit });

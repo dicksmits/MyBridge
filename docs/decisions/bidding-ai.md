@@ -897,5 +897,17 @@ Status: actief
 Bron: sessie 319
 Besluit: Alle nieuwe regels in de gedeelde modulaire regelsets geplaatst i.p.v. systeem-overrides —
 Reden: werkt uniform door over NBB Standaard Hoog en verwante 5-kaart-hoog-profielen zonder bord-specifieke hacks.
+
+### BID-S320-1
+Status: actief
+Bron: sessie 320
+Besluit: Systeemkenmerken afleiden uit de effectieve systeemkaart i.p.v. systeem-ID's —
+Reden: werkt automatisch voor elk ingebouwd en extern JSON-systeem.
+
+### BID-S320-2
+Status: actief
+Bron: sessie 320
+Besluit: `klassiek-blackwood-6c/6d-afronding` `hcp.min` verlaagd van `14` naar `12` (conform `rkcb.json`) —
+Reden: distributieve 13 HCP handen na `4♣/4♦–4SA` vallen niet stil op 5-niveau.
 <!-- END GENERATED DECISIONS -->
 
