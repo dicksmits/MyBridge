@@ -493,6 +493,18 @@ Status: actief
 Bron: sessie 322
 Besluit: 3e-hand honneur-sparen (`isSnitHonneurVanPartner`) beperkt tot handen mét `Aas` (`heeftA`) —
 Reden: met `H-10-7` zonder Aas laat duiken van partners `B` de 4e hand gratis met de `V` winnen.
+
+### PLAY-S323-1
+Status: actief
+Bron: sessie 323
+Besluit: `moetTopMeesterVoorspelen` blijft in SA met 4+-kaart (`A-x-x-x` zonder meesterserie) laag naspelen, maar speelt uit `A-V-B-x` of 3-kaart direct het Aas —
+Reden: voorkomt dat `0b` in SA onder een volle Aas-serie uitkomt terwijl ophouden met `A-x-x-x` intact blijft.
+
+### PLAY-S323-2
+Status: actief
+Bron: sessie 323
+Besluit: 2e-hand `H`-opstap uit `A-H` tegen een korte lage dummy-kaart (`<= 2`) alleen in troefcontracten —
+Reden: spaart passief 2e-man-laag in SA en voorkomt een gestolen `V`-slag tegen troef.
 <!-- END GENERATED DECISIONS -->
 
 ---

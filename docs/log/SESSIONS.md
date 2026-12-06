@@ -340,5 +340,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 320 | "Sessie 320 (na Alpha 0.319) — Audit systeemkaart-onafhankelijkheid & cross-systeem validatie (NBB Standaard Hoog, Biedermeijer & externe systemen zoals BridgeTV)" | bidding-ai | 20 | – |
 | 321 | "Sessie 321 (na Alpha 0.320) — Resterende gemiste manches terugdringen & overboden contracten in balans brengen" | bidding-ai | 26 | – |
 | 322 | "Sessie 322 (na Alpha 0.321) — Verbetering van het kaartspel (afspel & tegenspel op manches, slems en deelscores)" | play-ai-dds | 13 | – |
+| 323 | "Sessie 323 (na Alpha 0.322) — Structurele verbetering van het tegenspel (uitkomsten, signalen, vervolgen & troef-/kleurverdediging)" | play-ai-dds | 15 | – |
 <!-- END GENERATED SESSIONS -->
 

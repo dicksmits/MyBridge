@@ -47,3 +47,11 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 
 **Doel** Aantonen dat het gebruikt wordt en werkt.
 **Kern** Laat AISTudio aantonen dat de robots bied info gebruiken om onbekende kaarten bij tegenspelers in een scenario neer te zetten en met partiele DDS analyse een koers kiezen
+
+---
+
+## 7. Tijdbudget (voor Monte-Carlo/DDS berekenngen) varaibel maken om de robots sterker te maken voor wedstrijdbridge. Een gebruikerkeuze.
+
+**Doel** MyBride een serieuzere wedstrijdbridger te maken en tegelijk de gebruiker daar dekeuze te geven (hoe snel is i, hoe veel denkt ie).
+
+📄 **Uitwerking / Prompt:** [post-alpha/tijdbudget-voor-monte-carlo-dds-berekenngen-varaibel-maken-o.md](post-alpha/tijdbudget-voor-monte-carlo-dds-berekenngen-varaibel-maken-o.md)
