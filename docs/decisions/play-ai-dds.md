@@ -481,6 +481,18 @@ Status: actief
 Bron: sessie 313
 Besluit: In een troefcontract zonder resterende vijandelijke troeven krijgt volledige eliminatie van de nevenkleuren met een loser-on-loser ingooi voorrang op een directe 50%-snit op een `A-V-x` vork.
 Reden: de ingooi op de 4e kaart van de geëlimineerde kleur garandeert het contract voor 100%, ook wanneer de Heer achter de `A-V` vork zit.
+
+### PLAY-S322-1
+Status: actief
+Bron: sessie 322
+Besluit: `RobotSpeler` voorziet ook de dummy van een geactualiseerd `PlanVanAanpak` op basis van gefilterde handinformatie i.p.v. dummy zonder plan of met onbetrouwbare `troefTrekkenNodig`-fallback in `playPipeline.ts` —
+Reden: voorkomt dat dummy troef trekt uit een statische fallback in deblokkade-tests (S310) terwijl dummy in echte spellen wél gepland troeftrekt.
+
+### PLAY-S322-2
+Status: actief
+Bron: sessie 322
+Besluit: 3e-hand honneur-sparen (`isSnitHonneurVanPartner`) beperkt tot handen mét `Aas` (`heeftA`) —
+Reden: met `H-10-7` zonder Aas laat duiken van partners `B` de 4e hand gratis met de `V` winnen.
 <!-- END GENERATED DECISIONS -->
 
 ---

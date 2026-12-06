@@ -263,11 +263,16 @@ export class RobotSpeler implements SpelerInterface {
         ? (ctx) => ddsAnalytischeKiezer(ctx, this.opties?.ddsOpties)
         : undefined);
 
-    // Initialiseer of actualiseer Plan van Aanpak indien deze robot de leider is en dummy beschikbaar is
+    // Initialiseer of actualiseer Plan van Aanpak indien deze robot leider of dummy is en partnerhand beschikbaar is
     const isLeider =
       this.positie && context?.leiderPositie
         ? this.positie === context.leiderPositie
         : true;
+    const isDummy = Boolean(
+      this.positie &&
+        context?.dummyPositie &&
+        this.positie === context.dummyPositie
+    );
 
     const gespeeldeSlagenAantal =
       context?.gespeeldeSlagen?.length ??
@@ -275,49 +280,60 @@ export class RobotSpeler implements SpelerInterface {
         ? Math.max(0, context.trickNumber - 1)
         : 0);
 
+    const isKaartAlGespeeld = (k: Kaart): boolean =>
+      huidigeSlag.some((hs) => zijnKaartenGelijk(hs, k)) ||
+      (context?.gespeeldeSlagen ?? []).some(
+        (slag) =>
+          slag.kaarten?.some((item) => zijnKaartenGelijk(item.kaart, k)) ||
+          (slag.winnendeKaart
+            ? zijnKaartenGelijk(slag.winnendeKaart, k)
+            : false)
+      );
+
     const actieveHand = context?.hand
       ? context.hand
       : this.hand && this.hand.length > 0
-        ? this.hand.filter(
-            (k) =>
-              !huidigeSlag.some((hs) => zijnKaartenGelijk(hs, k)) &&
-              !(context?.gespeeldeSlagen ?? []).some(
-                (slag) =>
-                  slag.kaarten?.some((item) =>
-                    zijnKaartenGelijk(item.kaart, k)
-                  ) ||
-                  (slag.winnendeKaart
-                    ? zijnKaartenGelijk(slag.winnendeKaart, k)
-                    : false)
-              )
-          )
+        ? this.hand.filter((k) => !isKaartAlGespeeld(k))
         : [];
 
     if (
-      isLeider &&
-      context?.dummy &&
-      context.dummy.length > 0 &&
-      !context.planVanAanpak &&
+      (isLeider || isDummy) &&
+      !context?.planVanAanpak &&
       (!this.planVanAanpak ||
         this.laatstGeplandeSlagenAantal !== gespeeldeSlagenAantal)
     ) {
-      const troef = context.troef ?? this.opties?.troef;
-      const contractMatch = context.contract?.match(/^([1-7])/);
-      const contractNiveau = contractMatch ? Number(contractMatch[1]) : 4;
-      this.planVanAanpak = await genereerPlanVanAanpak({
-        contract: {
-          niveau: contractNiveau,
-          kleur: troef,
-          isSansAtout: !troef,
-          leider: context.leiderPositie ?? this.positie ?? 'south',
-        },
-        leiderHand: actieveHand.length > 0 ? actieveHand : legaleKaarten,
-        dummyHand: context.dummy,
-        dummyPositie: context.dummyPositie ?? 'north',
-        gespeeldeSlagen: context.gespeeldeSlagen,
-        gespeeldeKaarten: huidigeSlag,
-      });
-      this.laatstGeplandeSlagenAantal = gespeeldeSlagenAantal;
+      const leiderPos = context?.leiderPositie ?? this.positie ?? 'south';
+      const dummyPos = context?.dummyPositie ?? 'north';
+      const planLeiderHand = isDummy
+        ? (context?.deal?.[leiderPos] ?? []).filter((k) => !isKaartAlGespeeld(k))
+        : actieveHand.length > 0
+          ? actieveHand
+          : legaleKaarten;
+      const planDummyHand = isDummy
+        ? actieveHand.length > 0
+          ? actieveHand
+          : legaleKaarten
+        : (context?.dummy ?? []);
+
+      if (planLeiderHand.length > 0 && planDummyHand.length > 0) {
+        const troef = context?.troef ?? this.opties?.troef;
+        const contractMatch = context?.contract?.match(/^([1-7])/);
+        const contractNiveau = contractMatch ? Number(contractMatch[1]) : 4;
+        this.planVanAanpak = await genereerPlanVanAanpak({
+          contract: {
+            niveau: contractNiveau,
+            kleur: troef,
+            isSansAtout: !troef,
+            leider: leiderPos,
+          },
+          leiderHand: planLeiderHand,
+          dummyHand: planDummyHand,
+          dummyPositie: dummyPos,
+          gespeeldeSlagen: context?.gespeeldeSlagen,
+          gespeeldeKaarten: huidigeSlag,
+        });
+        this.laatstGeplandeSlagenAantal = gespeeldeSlagenAantal;
+      }
     }
 
     const effectiveLeads =
