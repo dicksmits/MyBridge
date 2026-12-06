@@ -338,5 +338,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 318 | "Sessie 318 (na alpha v0.302.0) — Geautomatiseerde 4-bots + DDS benchmark-runner bouwen (gedeelde default: NBB Standaard Hoog)" | engine | 3 | – |
 | 319 | "Sessie 319 (na v0.305.0) — Structurele verbetering van de manche-evaluatie en -bieding (NBB Standaard Hoog)" | bidding-ai | 15 | – |
 | 320 | "Sessie 320 (na Alpha 0.319) — Audit systeemkaart-onafhankelijkheid & cross-systeem validatie (NBB Standaard Hoog, Biedermeijer & externe systemen zoals BridgeTV)" | bidding-ai | 20 | – |
+| 321 | "Sessie 321 (na Alpha 0.320) — Resterende gemiste manches terugdringen & overboden contracten in balans brengen" | bidding-ai | 26 | – |
 <!-- END GENERATED SESSIONS -->
 

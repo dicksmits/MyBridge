@@ -207,7 +207,7 @@
     "beschrijving": "2-over-1 antwoord 2♥ na 1♠ met 10+ HCP en 5+ harten (forcing 1 ronde)",
     "familieId": "opening-1-vijfkaart-hoog",
     "biedFase": "antwoord",
-    "prioriteit": 74,
+    "prioriteit": 77,
     "condities": {
       "hcp": { "min": 10, "max": 37 },
       "kleurLengte": { "harten": { "min": 5 } },

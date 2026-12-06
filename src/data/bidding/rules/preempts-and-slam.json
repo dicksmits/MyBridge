@@ -461,6 +461,93 @@
     "standaardActief": true
   },
   {
+    "id": "cuebid-opener-4s-signoff-geen-klaver-controle",
+    "naam": {
+      "nl": "Openaar aftekening 4♠ na 4♦ – 4♥ (geen ♣-controle)",
+      "en": "Opener Signoff 4♠ after 4♦ – 4♥ (no ♣ control)",
+      "fr": "Ouvreur arrêt 4♠ après 4♦ – 4♥ (sans contrôle ♣)"
+    },
+    "beschrijving": {
+      "nl": "Na 3♠ – 4♦ – 4♥ (beide spelers slaan 4♣ over) tekent openaar zonder ♣-controle af in 4♠ i.p.v. door te bieden naar 5-niveau",
+      "en": "After 3♠ – 4♦ – 4♥ (neither player cuebid 4♣), opener without ♣ control signs off in 4♠ instead of pushing to the 5-level",
+      "fr": "Après 3♠ – 4♦ – 4♥ (aucun contrôle ♣ montré), l'ouvreur sans contrôle ♣ conclut à 4♠ au lieu de dépasser la manche"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?-(4R|4D)(-PAS)?-4H(-PAS)?$",
+      "kleurLengte": { "klaveren": { "min": 2 } },
+      "not": {
+        "anyOf": [
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } }
+        ]
+      }
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-opener-4s-signoff-geen-ruiten-controle",
+    "naam": {
+      "nl": "Openaar aftekening 4♠ na 4♣ – 4♥ (geen ♦-controle)",
+      "en": "Opener Signoff 4♠ after 4♣ – 4♥ (no ♦ control)",
+      "fr": "Ouvreur arrêt 4♠ après 4♣ – 4♥ (sans contrôle ♦)"
+    },
+    "beschrijving": {
+      "nl": "Na 3♠ – 4♣ – 4♥ (beide spelers slaan 4♦ over) tekent openaar zonder ♦-controle af in 4♠",
+      "en": "After 3♠ – 4♣ – 4♥ (neither player cuebid 4♦), opener without ♦ control signs off in 4♠",
+      "fr": "Après 3♠ – 4♣ – 4♥ (aucun contrôle ♦ montré), l'ouvreur sans contrôle ♦ conclut à 4♠"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?-4C(-PAS)?-4H(-PAS)?$",
+      "kleurLengte": { "ruiten": { "min": 2 } },
+      "not": {
+        "anyOf": [
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } }
+        ]
+      }
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "cuebid-opener-4h-signoff-geen-schoppen-controle",
+    "naam": {
+      "nl": "Openaar aftekening 4♥ na 4♣ – 4♦ (geen ♠-controle)",
+      "en": "Opener Signoff 4♥ after 4♣ – 4♦ (no ♠ control)",
+      "fr": "Ouvreur arrêt 4♥ après 4♣ – 4♦ (sans contrôle ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 3♥ – 4♣ – 4♦ tekent openaar zonder ♠-controle en zonder grote overwaarde af in 4♥",
+      "en": "After 3♥ – 4♣ – 4♦, opener without ♠ control signs off in 4♥",
+      "fr": "Après 3♥ – 4♣ – 4♦, l'ouvreur sans contrôle ♠ conclut à 4♥"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|2C(-PAS)?(-(2R|2D))?(-PAS)?-2H(-PAS)?-3H)(-PAS)?-4C(-PAS)?-(4R|4D)(-PAS)?$",
+      "kleurLengte": { "schoppen": { "min": 2 } },
+      "not": {
+        "anyOf": [
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } }
+        ]
+      }
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "kwantitatief-4sa",
     "naam": "Kwantitatieve 4SA na 1SA/2SA",
     "beschrijving": "Kwantitatieve 4SA: uitnodiging tot 6SA (16-18 HCP)",

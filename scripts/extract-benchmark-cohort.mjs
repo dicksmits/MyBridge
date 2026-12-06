@@ -19,27 +19,21 @@ if (!jsonPath || !pbnPath) {
 const report = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 const rawPbn = fs.readFileSync(pbnPath, 'utf8').replace(/\r\n/g, '\n').trim();
 
-// Vind recursief de langste array met spel-objecten in de JSON
-function findGamesArray(node) {
-  let best = [];
-  function walk(val) {
-    if (Array.isArray(val)) {
-      if (
-        val.length > best.length &&
-        val.some((item) => item && typeof item === 'object' && ('deal' in item || 'Deal' in item || 'board' in item || 'contract' in item || flag in item))
-      ) {
-        best = val;
+function extractGamesList(node) {
+  if (!node) return [];
+  if (Array.isArray(node)) return node;
+  if (typeof node === 'object') {
+    for (const v of Object.values(node)) {
+      if (Array.isArray(v) && v.length > 0 && typeof v[0] === 'object') {
+        return v;
       }
-      for (const item of val) walk(item);
-    } else if (val && typeof val === 'object') {
-      for (const v of Object.values(val)) walk(v);
     }
+    const entries = Object.values(node).filter((v) => v && typeof v === 'object' && !Array.isArray(v));
+    if (entries.length > 0) return entries;
   }
-  walk(node);
-  return best;
+  return [];
 }
 
-// Check of flag ergens op het object (of 1-2 niveaus dieper) true is
 function hasFlag(obj, targetFlag) {
   if (!obj || typeof obj !== 'object') return false;
   if (obj[targetFlag] === true) return true;
@@ -51,9 +45,9 @@ function hasFlag(obj, targetFlag) {
   return false;
 }
 
-const games = findGamesArray(report);
+const games = extractGamesList(report.resultaten);
 if (games.length === 0) {
-  console.error('Geen spelresultaten-array gevonden in de JSON. Top-level keys:', Object.keys(report));
+  console.error('Geen spellen gevonden in report.resultaten. Keys:', Object.keys(report.resultaten || {}));
   process.exit(1);
 }
 
@@ -77,15 +71,21 @@ const selectedBlocks = [];
 const summaryLines = [];
 
 for (const { g, idx } of selected) {
-  const deal = (g.deal || g.Deal || '').trim();
+  const deal = (g.pbnDeal || g.deal || g.Deal || '').trim();
   const block = (deal && blockByDeal.get(deal)) || pbnBlocks[idx];
   if (block) selectedBlocks.push(block);
 
-  const board = g.board ?? g.boardNumber ?? g.bord ?? idx + 1;
-  const contract = g.contract ?? g.botContract ?? '?';
-  const ref = g.refContract ?? g.referenceContract ?? g.ref ?? '-';
-  const par = g.par ?? g.parContract ?? '-';
-  const auction = Array.isArray(g.auction) ? g.auction.join(' ') : g.auction ?? '';
+  const board = g.boardNumber ?? g.board ?? g.boardNum ?? idx + 1;
+  const contract = g.contractTekst ?? g.contract ?? '?';
+  const ref =
+    (typeof g.referentie === 'string' ? g.referentie : g.referentie?.contract) ||
+    g.refContract ||
+    '-';
+  const par = g.parContractTekst ?? g.par ?? '-';
+  const auction = Array.isArray(g.biedverloop)
+    ? g.biedverloop.map((b) => (typeof b === 'string' ? b : b?.bod || b?.call || '')).filter(Boolean).join(' ')
+    : '';
+
   summaryLines.push(
     `- Bord #${board} | Bot: ${contract} | Ref: ${ref} | Par: ${par}${auction ? ` | Veiling: ${auction}` : ''} | Deal: ${deal}`
   );
@@ -97,5 +97,5 @@ fs.writeFileSync(outPbnPath, selectedBlocks.join('\n\n') + '\n', 'utf8');
 console.log(`Totaal spellen in JSON               : ${games.length}`);
 console.log(`Gevonden spellen met "${flag}: true" : ${matched.length}`);
 console.log(`Weggeschreven naar PBN               : ${selectedBlocks.length} -> ${outPbnPath}\n`);
-console.log('Overzicht:');
-console.log(summaryLines.join('\n'));
+console.log('Overzicht (eerste 10):');
+console.log(summaryLines.slice(0, 10).join('\n'));

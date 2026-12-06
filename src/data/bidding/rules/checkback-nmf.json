@@ -138,5 +138,213 @@
     "bod": "2SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-4h-na-2d-ontkenning",
+    "naam": {
+      "nl": "Antwoorder 4♥ na Checkback/NMF – 2♦/2SA (6+ ♥, manche)",
+      "en": "Responder 4♥ after Checkback/NMF – 2♦/2NT (6+ ♥, game)",
+      "fr": "Répondant 4♥ après Checkback/NMF – 2♦/2SA (6+ ♥, manche)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars ontkenning (2♦/2SA) op Checkback/NMF plaatst antwoorder met 6+ ♥ en manchekracht (12+ HCP bij sterke 1SA, 10+ HCP bij zwakke 1SA) direct 4♥",
+      "en": "After opener's denial (2♦/2NT) to Checkback/NMF, responder with 6+ ♥ and game values (12+ HCP in strong 1NT, 10+ HCP in weak 1NT) bids 4♥",
+      "fr": "Après le déni (2♦/2SA) de l'ouvreur sur Checkback/NMF, le répondant avec 6+ ♥ et force de manche (12+ H en 1SA fort, 10+ H en 1SA faible) conclut à 4♥"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?(2R|2D|2SA)(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 12, "max": 37 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 10, "max": 37 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-4s-na-2d-ontkenning",
+    "naam": {
+      "nl": "Antwoorder 4♠ na Checkback/NMF – 2♦/2SA (6+ ♠, manche)",
+      "en": "Responder 4♠ after Checkback/NMF – 2♦/2NT (6+ ♠, game)",
+      "fr": "Répondant 4♠ après Checkback/NMF – 2♦/2SA (6+ ♠, manche)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars ontkenning (2♦/2SA) op Checkback/NMF plaatst antwoorder met 6+ ♠ en manchekracht (12+ HCP bij sterke 1SA, 10+ HCP bij zwakke 1SA) direct 4♠",
+      "en": "After opener's denial (2♦/2NT) to Checkback/NMF, responder with 6+ ♠ and game values (12+ HCP in strong 1NT, 10+ HCP in weak 1NT) bids 4♠",
+      "fr": "Après le déni (2♦/2SA) de l'ouvreur sur Checkback/NMF, le répondant avec 6+ ♠ et force de manche (12+ H en 1SA fort, 10+ H en 1SA faible) conclut à 4♠"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?(2R|2D|2SA)(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 12, "max": 37 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 10, "max": 37 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-3sa-na-2d-ontkenning",
+    "naam": {
+      "nl": "Antwoorder 3SA na Checkback/NMF – 2♦/2SA (manche zonder fit)",
+      "en": "Responder 3NT after Checkback/NMF – 2♦/2NT (game without fit)",
+      "fr": "Répondant 3SA après Checkback/NMF – 2♦/2SA (manche sans fit)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars ontkenning (2♦/2SA) op Checkback/NMF plaatst antwoorder met manchekracht zonder 6-kaart hoog het contract in 3SA",
+      "en": "After opener's denial (2♦/2NT) to Checkback/NMF, responder with game values and no 6-card major bids 3NT",
+      "fr": "Après le déni (2♦/2SA) de l'ouvreur sur Checkback/NMF, le répondant avec force de manche sans majeure 6e conclut à 3SA"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?(2R|2D|2SA)(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 12, "max": 37 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 10, "max": 37 } }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-2h-na-2d-ontkenning",
+    "naam": {
+      "nl": "Antwoorder 2♥ na Checkback – 2♦ (10–11 HCP, 6+ ♥)",
+      "en": "Responder 2♥ after Checkback – 2♦ (10–11 HCP, 6+ ♥)",
+      "fr": "Répondant 2♥ après Checkback – 2♦ (10–11 H, 6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 10–11 HCP en 6+ ♥ na openaars 2♦-minimum op Checkback herhaalt antwoorder 2♥ (nooit passen op kunstmatige 2♦)",
+      "en": "With 10–11 HCP and 6+ ♥ after opener's 2♦ minimum to Checkback, responder rebids 2♥ (never pass artificial 2♦)",
+      "fr": "Avec 10–11 H et 6+ ♥ après le 2♦ minimum sur Checkback, le répondant répète 2♥ (ne jamais passer 2♦ artificiel)"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "systeemKenmerk": { "eenSaBereik": "sterk" },
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-2s-na-2d-ontkenning",
+    "naam": {
+      "nl": "Antwoorder 2♠ na Checkback – 2♦ (10–11 HCP, 6+ ♠)",
+      "en": "Responder 2♠ after Checkback – 2♦ (10–11 HCP, 6+ ♠)",
+      "fr": "Répondant 2♠ après Checkback – 2♦ (10–11 H, 6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 10–11 HCP en 6+ ♠ na openaars 2♦-minimum op Checkback herhaalt antwoorder 2♠",
+      "en": "With 10–11 HCP and 6+ ♠ after opener's 2♦ minimum to Checkback, responder rebids 2♠",
+      "fr": "Avec 10–11 H et 6+ ♠ après le 2♦ minimum sur Checkback, le répondant répète 2♠"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "systeemKenmerk": { "eenSaBereik": "sterk" },
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-2sa-na-2d-ontkenning",
+    "naam": {
+      "nl": "Antwoorder 2SA na Checkback – 2♦ (10–11 HCP, invitatie)",
+      "en": "Responder 2NT after Checkback – 2♦ (10–11 HCP, invite)",
+      "fr": "Répondant 2SA après Checkback – 2♦ (10–11 H, invitation)"
+    },
+    "beschrijving": {
+      "nl": "Met 10–11 HCP zonder 6-kaart hoog na openaars kunstmatige 2♦-minimum biedt antwoorder 2SA",
+      "en": "With 10–11 HCP and no 6-card major after opener's artificial 2♦ minimum, responder bids 2NT",
+      "fr": "Avec 10–11 H sans majeure 6e après 2♦ artificiel sur Checkback, le répondant nomme 2SA"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "systeemKenmerk": { "eenSaBereik": "sterk" },
+      "hcp": { "min": 10, "max": 11 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-4h-na-fit",
+    "naam": {
+      "nl": "Antwoorder 4♥ na Checkback/NMF – 2♥ (fit gevonden, manche)",
+      "en": "Responder 4♥ after Checkback/NMF – 2♥ (fit found, game)",
+      "fr": "Répondant 4♥ après Checkback/NMF – 2♥ (fit trouvé, manche)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2♥ op Checkback/NMF plaatst antwoorder met 4+ ♥ en manchekracht direct 4♥",
+      "en": "After opener's 2♥ to Checkback/NMF, responder with 4+ ♥ and game values bids 4♥",
+      "fr": "Après 2♥ de l'ouvreur sur Checkback/NMF, le répondant avec 4+ ♥ et force de manche conclut à 4♥"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2H(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 12, "max": 37 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 10, "max": 37 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-4s-na-fit",
+    "naam": {
+      "nl": "Antwoorder 4♠ na Checkback/NMF – 2♠ (fit gevonden, manche)",
+      "en": "Responder 4♠ after Checkback/NMF – 2♠ (fit found, game)",
+      "fr": "Répondant 4♠ après Checkback/NMF – 2♠ (fit trouvé, manche)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2♠ op Checkback/NMF plaatst antwoorder met 4+ ♠ en manchekracht direct 4♠",
+      "en": "After opener's 2♠ to Checkback/NMF, responder with 4+ ♠ and game values bids 4♠",
+      "fr": "Après 2♠ de l'ouvreur sur Checkback/NMF, le répondant avec 4+ ♠ et force de manche conclut à 4♠"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2S(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 12, "max": 37 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 10, "max": 37 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

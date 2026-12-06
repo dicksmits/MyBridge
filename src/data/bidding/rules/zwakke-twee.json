@@ -495,5 +495,122 @@
     "bod": "3S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-opener-steun-3s-na-2s",
+    "naam": {
+      "nl": "Openaar 3♠ steun na Zwakke 2♦/2♥ – 2♠ (3+ ♠)",
+      "en": "Opener 3♠ Raise after Weak Two 2♦/2♥ – 2♠ (3+ ♠)",
+      "fr": "Ouvreur soutien 3♠ après 2♦/2♥ faible – 2♠ (3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na partners forcing 2♠ op zwakke 2♦/2♥ steunt openaar met 3+ ♠ naar 3♠",
+      "en": "After partner's forcing 2♠ over weak 2♦/2♥, opener raises with 3+ ♠ to 3♠",
+      "fr": "Après 2♠ forcing du partenaire sur 2♦/2♥ faible, l'ouvreur soutient à 3♠ avec 3+ ♠"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-PAS-2S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-opener-rebid-3h-na-2s",
+    "naam": {
+      "nl": "Openaar 3♥ herbieding na Zwakke 2♥ – 2♠ (geen ♠-fit)",
+      "en": "Opener 3♥ Rebid after Weak Two 2♥ – 2♠ (no ♠ fit)",
+      "fr": "Ouvreur redemande 3♥ après 2♥ faible – 2♠ (sans fit ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na partners forcing 2♠ op zwakke 2♥ herbiedt openaar zonder 3-kaart ♠-fit de eigen 6-kaart met 3♥",
+      "en": "After partner's forcing 2♠ over weak 2♥, opener without 3-card ♠ fit rebids the 6-card suit with 3♥",
+      "fr": "Après 2♠ forcing sur 2♥ faible, l'ouvreur sans fit 3e à ♠ répète sa couleur 6e à 3♥"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-opener-rebid-3d-na-2hs",
+    "naam": {
+      "nl": "Openaar 3♦ herbieding na Zwakke 2♦ – 2♥/2♠ (geen fit)",
+      "en": "Opener 3♦ Rebid after Weak Two 2♦ – 2♥/2♠ (no fit)",
+      "fr": "Ouvreur redemande 3♦ après 2♦ faible – 2♥/2♠ (sans fit)"
+    },
+    "beschrijving": {
+      "nl": "Na partners forcing 2♥/2♠ op zwakke 2♦ herbiedt openaar zonder 3-kaart fit de eigen 6-kaart met 3♦",
+      "en": "After partner's forcing 2♥/2♠ over weak 2♦, opener without 3-card fit rebids 3♦",
+      "fr": "Après 2♥/2♠ forcing sur 2♦ faible, l'ouvreur sans fit 3e répète 3♦"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-PAS-(2H|2S)(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-4h-na-2s-3h",
+    "naam": {
+      "nl": "Antwoorder 4♥ na Zwakke 2♥ – 2♠ – 3♥ (2+ ♥, 13+ HCP)",
+      "en": "Responder 4♥ after Weak Two 2♥ – 2♠ – 3♥ (2+ ♥, 13+ HCP)",
+      "fr": "Répondant 4♥ après 2♥ faible – 2♠ – 3♥ (2+ ♥, 13+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♥-herbieding op 2♥ – 2♠ sluit antwoorder met 2+ ♥ (8-kaart fit) en 13+ HCP af in 4♥",
+      "en": "After opener's 3♥ rebid to 2♥ – 2♠, responder with 2+ ♥ (8-card fit) and 13+ HCP raises to 4♥",
+      "fr": "Après 3♥ de l'ouvreur sur 2♥ – 2♠, le répondant avec 2+ ♥ (fit 8e) et 13+ H conclut à 4♥"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-2S-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-4s-na-3s-steun",
+    "naam": {
+      "nl": "Antwoorder 4♠ na Zwakke 2♦/2♥ – 2♠ – 3♠ (13+ HCP)",
+      "en": "Responder 4♠ after Weak Two 2♦/2♥ – 2♠ – 3♠ (13+ HCP)",
+      "fr": "Répondant 4♠ après 2♦/2♥ faible – 2♠ – 3♠ (13+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♠-steun op forcing 2♠ biedt antwoorder met 13+ HCP direct 4♠",
+      "en": "After opener's 3♠ raise of forcing 2♠, responder bids 4♠ with 13+ HCP",
+      "fr": "Après le soutien à 3♠ de l'ouvreur sur 2♠ forcing, le répondant conclut à 4♠ avec 13+ H"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-PAS-2S-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

@@ -909,5 +909,17 @@ Status: actief
 Bron: sessie 320
 Besluit: `klassiek-blackwood-6c/6d-afronding` `hcp.min` verlaagd van `14` naar `12` (conform `rkcb.json`) —
 Reden: distributieve 13 HCP handen na `4♣/4♦–4SA` vallen niet stil op 5-niveau.
+
+### BID-S321-1
+Status: actief
+Bron: sessie 321
+Besluit: `rebid-2c-2d-3d-3s/3h` op prioriteit `91` (onder `4♦`-slemfit op `92`, boven `5♦` op `90`) —
+Reden: behoudt `BM-037` (`7♦`) terwijl zwakke 5-kaart ♠-handen zonder Aas niet blind `5♦` springen.
+
+### BID-S321-2
+Status: actief
+Bron: sessie 321
+Besluit: `overcall-2s/2h-na-zwak` op 6+ kaart en `advancer-comp-*` zonder `X` —
+Reden: voorkomt overbieden van vlakke 5-3-3-2 handen (`BM-002`) en behoudt negatief-doublet-lijnen (`BM-021`, `BM-078`).
 <!-- END GENERATED DECISIONS -->
 

@@ -1,0 +1,2121 @@
+[Event "Roy Rene Simultane 48"]
+[Site "bridgeplus.com"]
+[Date "2013.04.12"]
+[Board "18"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:T3.87654.A2.T874 A9876.-.K987.KJ65 QJ5.K932.QJ63.Q9 K42.AQJT.T54.A32"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Auction "E"]
+1S Pass 2C Pass
+3C Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 48"]
+[Site "bridgeplus.com"]
+[Date "2013.04.12"]
+[Board "36"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:AT2.K63.KJ64.K54 K74.AJ42.95.9762 Q9853.Q75.QT87.A J6.T98.A32.QJT83"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "9"]
+[Auction "W"]
+Pass 1D Pass 1S
+Pass 1NT Pass 2C
+Pass 2S Pass 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 50"]
+[Site "bridgeplus.com"]
+[Date "2013.04.22"]
+[Board "15"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "N:A9875.KT7.KJ.J76 QJ43.Q32.QT95.T4 K2.AJ984.762.AK2 T6.65.A843.Q9853"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Auction "S"]
+1H Pass 1S Pass
+1NT Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 51"]
+[Site "bridgeplus.com"]
+[Date "2013.05.02"]
+[Board "38"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:K3.K987.7543.A84 AJ4.A4.JT8.K9763 QT962.6.962.QT52 875.QJT532.AKQ.J"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+1C Pass 1H Pass
+1NT Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 59"]
+[Site "bridgeplus.com"]
+[Date "2013.06.18"]
+[Board "33"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AQT98.KJT9.AQ.86 J765.875.92.AK43 K3.AQ43.KJT87.QJ 42.62.6543.T9752"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "11"]
+[Auction "N"]
+1S Pass 2D Pass
+2H Pass 3H Pass
+3S Pass 4D Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 60"]
+[Site "bridgeplus.com"]
+[Date "2013.06.24"]
+[Board "24"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:8.QJT7.K763.Q865 52.AK932.92.T732 AKQJT97.5.QJT8.4 643.864.A54.AKJ9"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "W"]
+1C Pass 1H 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 01"]
+[Site "bridgeplus.com"]
+[Date "2013.07.04"]
+[Board "15"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "N:K9.J9652.T643.K7 T743.T8.7.QJT652 65.AK4.AQJ82.A93 AQJ82.Q73.K95.84"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+1D 1S X 3S
+X Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 12"]
+[Site "bridgeplus.com"]
+[Date "2013.09.10"]
+[Board "16"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "N:K954.763.J7632.3 Q87.AT8.4.KQJ874 T32.K2.QT98.AT92 AJ6.QJ954.AK5.65"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Auction "W"]
+1H Pass 2C Pass
+2NT Pass 4D Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 14"]
+[Site "bridgeplus.com"]
+[Date "2013.09.17"]
+[Board "6"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:6.T2.J954.AKJT86 A984.A75.AT63.97 72.KQJ983.82.Q43 KQJT53.64.KQ7.52"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "11"]
+[Auction "E"]
+1D 2H 2S 3C
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 22"]
+[Site "bridgeplus.com"]
+[Date "2013.11.08"]
+[Board "36"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:62.T3.JT765432.J K875.9872.9.T753 JT93.AQ5.Q8.Q964 AQ4.KJ64.AK.AK82"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Auction "W"]
+2D Pass 2H Pass
+2NT Pass 3C Pass
+3D Pass 4D Pass
+4H Pass Pass Pass
+
+[Event "Euro Masters Simultane 11"]
+[Site "bridgeplus.com"]
+[Date "2013.11.27"]
+[Board "31"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "N:962.K84.JT95.Q96 74.AJ653.Q82.A84 83.QT9.AK73.JT52 AKQJT5.72.64.K73"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "S"]
+Pass 1S Pass 2H
+Pass 2S Pass 2NT
+Pass 4S Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 27"]
+[Site "bridgeplus.com"]
+[Date "2013.12.10"]
+[Board "2"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:KQJ9865.4.863.75 T732.Q832.KT2.82 A.765.AQ54.AKT96 4.AKJT9.J97.QJ43"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "11"]
+[Auction "E"]
+Pass 1C 1H 3S
+Pass 4S Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 27"]
+[Site "bridgeplus.com"]
+[Date "2013.12.10"]
+[Board "37"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AKJT96.AQ5.AJ.J9 43.T3.KQT5.K8652 Q875.K874.642.T3 2.J962.9873.AQ74"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+2C Pass 2D Pass
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 28"]
+[Site "bridgeplus.com"]
+[Date "2013.12.13"]
+[Board "17"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AK76.K43.AQ76.K6 83.98.K984.AJ874 54.AQJT765.JT5.5 QJT92.2.32.QT932"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "12"]
+[Auction "N"]
+1D Pass 3H Pass
+4H Pass Pass Pass
+
+[Event "Euro Masters Simultane 12"]
+[Site "bridgeplus.com"]
+[Date "2013.12.18"]
+[Board "19"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:A94.KQJ74.KJ8.Q5 QJT65.T8.AQT6.T8 K.6532.74.KJ7632 8732.A9.9532.A94"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "9"]
+[Auction "S"]
+Pass Pass 1H 1S
+2H 2S 2NT Pass
+3C 3S 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 32"]
+[Site "bridgeplus.com"]
+[Date "2014.01.10"]
+[Board "3"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:AK96.AKQ4.J95.Q6 83.973.T74.A9732 QJ74.J5.K863.T84 T52.T862.AQ2.KJ5"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "S"]
+Pass Pass 1D Pass
+1S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 38"]
+[Site "bridgeplus.com"]
+[Date "2014.02.14"]
+[Board "10"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "N:2.JT432.JT2.KQT2 KJT9865.Q65.Q65.- 743.A98.A983.A73 AQ.K7.K74.J98654"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "9"]
+[Auction "E"]
+3S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 38"]
+[Site "bridgeplus.com"]
+[Date "2014.02.14"]
+[Board "38"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:2.QJT2.2.A985432 KQJ4.4.AKQ54.KQ7 A83.A9653.9863.T T9765.K87.JT7.J6"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "9"]
+[Auction "E"]
+1D Pass 1S Pass
+3C Pass 3D Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 41"]
+[Site "bridgeplus.com"]
+[Date "2014.03.06"]
+[Board "15"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "N:4.AKQ976.52.A874 7632.J85.J986.32 QJ9.T4.AKT73.K65 AKT85.32.Q4.QJT9"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+1D 1S 2H Pass
+2NT Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 51"]
+[Site "bridgeplus.com"]
+[Date "2014.04.28"]
+[Board "27"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "N:AJ7.A432.K4.K932 93.JT7.T83.T8765 K652.9865.A65.A4 QT84.KQ.QJ972.QJ"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "11"]
+[Auction "S"]
+Pass 1D X Pass
+2D Pass 2H Pass
+3H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 53"]
+[Site "bridgeplus.com"]
+[Date "2014.05.13"]
+[Board "9"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:KT2.AT2.932.KQ92 AQ865.65.AQ5.AJT 9.QJ943.T864.863 J743.K87.KJ7.754"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1C 1S Pass 2S
+Pass 4S Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 55"]
+[Site "bridgeplus.com"]
+[Date "2014.05.26"]
+[Board "14"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "N:65.AQJT93.7.KJT4 AKJT93.K.J98.985 842.872.A432.732 Q7.654.KQT65.AQ6"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Auction "E"]
+1S Pass 2D 2H
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 56"]
+[Site "bridgeplus.com"]
+[Date "2014.06.05"]
+[Board "1"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AKT987.54.763.82 Q5.AKQ982.J4.QJ7 642.J76.AKQ.AK53 J3.T3.T9852.T964"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+2S 3H 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 56"]
+[Site "bridgeplus.com"]
+[Date "2014.06.05"]
+[Board "32"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "N:QJ5.T9.KQ952.T32 A9872.Q832.T43.8 KT43.765.A8.7654 6.AKJ4.J76.AKQJ9"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "W"]
+1C Pass 1S Pass
+2H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 01"]
+[Site "bridgeplus.com"]
+[Date "2014.07.03"]
+[Board "24"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:AK6.KJT4.963.KQJ QT7432.8.QJ84.84 98.AQ652.-.T96532 J5.973.AKT752.A7"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Auction "W"]
+1D X 1S 4H
+Pass Pass Pass
+
+[Event "Euro Masters Simultane 07"]
+[Site "bridgeplus.com"]
+[Date "2014.07.23"]
+[Board "19"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:AJT7532.9753.T.K K9.KJ4.862.A9532 84.8.AQJ7543.T87 Q6.AQT62.K9.QJ64"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+3D 3H 3S 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 05"]
+[Site "bridgeplus.com"]
+[Date "2014.07.28"]
+[Board "6"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:T72.AT8742.2.QJ7 J54.Q653.K53.K82 K9.KJ9.AJ874.654 AQ863.-.QT96.AT93"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "11"]
+[Auction "E"]
+Pass 1D 1S X
+2S Pass 3C 3H
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 06"]
+[Site "bridgeplus.com"]
+[Date "2014.08.07"]
+[Board "3"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:T87.T73.75.AKJT2 J943.864.9832.86 AKQ62.95.AQ4.Q73 5.AKQJ2.KJT6.954"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "S"]
+1S 2H 2S Pass
+2NT Pass 3C Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 08"]
+[Site "bridgeplus.com"]
+[Date "2014.08.12"]
+[Board "33"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:Q984.A.QJT.K9543 75.KQ73.K763.AQ8 JT32.T82.A982.T2 AK6.J9654.54.J76"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Auction "N"]
+1C Pass 1S Pass
+2S X Pass 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 10"]
+[Site "bridgeplus.com"]
+[Date "2014.08.25"]
+[Board "33"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:5.AT874.K653.JT4 KJ92.J3.JT92.A82 AT876.KQ96.A4.Q3 Q43.52.Q87.K9765"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Auction "N"]
+Pass Pass 1S Pass
+1NT Pass 2H Pass
+4H Pass Pass Pass
+
+[Event "Euro Masters Simultane 08"]
+[Site "bridgeplus.com"]
+[Date "2014.08.27"]
+[Board "17"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AK3.T72.KQT94.Q8 T65.863.753.KJT2 J8742.A95.J.A653 Q9.KQJ4.A862.974"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1D Pass 1S Pass
+1NT Pass 2C Pass
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 13"]
+[Site "bridgeplus.com"]
+[Date "2014.09.12"]
+[Board "22"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:AK75.Q843.74.A65 QT84.AT.AQ983.73 J6.K765.65.KQJ84 932.J92.KJT2.T92"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+1D Pass 2D X
+Pass 3D Pass 3H
+Pass 4H Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 14"]
+[Site "bridgeplus.com"]
+[Date "2014.09.16"]
+[Board "30"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "N:74.K85.AQ83.9853 KJT985.4.K64.J76 A6.AQT76.75.AKT4 Q32.J932.JT92.Q2"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+2S X 3S X
+Pass 4H Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 18"]
+[Site "bridgeplus.com"]
+[Date "2014.10.14"]
+[Board "35"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:A864.K987.98.854 KJ32.32.A5432.KT T5.AQJ65.KQ6.A76 Q97.T4.JT7.QJ932"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+1H Pass 2H Pass
+2NT Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 20"]
+[Site "bridgeplus.com"]
+[Date "2014.10.27"]
+[Board "7"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "N:KJ73.Q7.83.KQJ82 52.J953.A964.963 AQT84.84.Q72.A74 96.AKT62.KJT5.T5"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "9"]
+[Auction "S"]
+1S Pass 2C Pass
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 31"]
+[Site "bridgeplus.com"]
+[Date "2015.01.08"]
+[Board "32"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "N:96.9875.9832.QT5 K.KJ2.A76.A87632 Q43.AQT6.QJT.KJ9 AJT8752.43.K54.4"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "9"]
+[Auction "W"]
+3S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 34"]
+[Site "bridgeplus.com"]
+[Date "2015.01.20"]
+[Board "8"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:AQJ6.J85.JT98.K7 72.6.K543.QJT632 -.T97432.762.A854 KT98543.AKQ.AQ.9"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "W"]
+2C Pass 2D Pass
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 43"]
+[Site "bridgeplus.com"]
+[Date "2015.03.13"]
+[Board "29"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:5.AQJT96.Q75.A53 AKJ9643.-.JT32.86 QT7.75.AK9864.K4 82.K8432.-.QJT972"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Auction "N"]
+1H 3S 3NT Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 44"]
+[Site "bridgeplus.com"]
+[Date "2015.03.17"]
+[Board "16"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "N:5.J964.K9864.K94 KQ97.Q32.AJ.AJ75 AJT832.-.T532.QT2 64.AKT875.Q7.863"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Auction "W"]
+2H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 52"]
+[Site "bridgeplus.com"]
+[Date "2015.05.12"]
+[Board "29"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:98.KQJT62.Q93.74 652.84.A82.J8532 743.73.JT76.KQT9 AKQJT.A95.K54.A6"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+2H Pass Pass X
+Pass 3C Pass 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 60"]
+[Site "bridgeplus.com"]
+[Date "2015.06.22"]
+[Board "33"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AJ96.3.AK65.QT74 KQ872.K54.72.AJ2 4.AQJT976.J943.3 T53.82.QT8.K9865"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "N"]
+1D 1S 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 02"]
+[Site "bridgeplus.com"]
+[Date "2015.07.10"]
+[Board "17"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:6.KQJ7654.Q65.54 98542.A92.A7.K82 KQ7.83.KJ4.AQJ76 AJT3.T.T9832.T93"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Auction "N"]
+3H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 04"]
+[Site "bridgeplus.com"]
+[Date "2015.07.21"]
+[Board "28"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "N:A2.J762.Q732.973 T873.KT9.A86.J65 654.Q84.J95.K842 KQJ9.A53.KT4.AQT"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "11"]
+[Auction "W"]
+1C Pass 1S Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 05"]
+[Site "bridgeplus.com"]
+[Date "2015.07.27"]
+[Board "17"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQ962.8.A62.K864 7.QJT54.T854.J95 JT5.K2.KQJ3.A732 A843.A9763.97.QT"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1S Pass 2D Pass
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 10"]
+[Site "bridgeplus.com"]
+[Date "2015.08.24"]
+[Board "6"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:QJT4.82.JT852.82 K82.T965.K74.T54 9765.A.AQ9.QJ963 A3.KQJ743.63.AK7"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+Pass 1C X Pass
+1H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 10"]
+[Site "bridgeplus.com"]
+[Date "2015.08.24"]
+[Board "28"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "N:A753.92.K864.T74 Q9.A865.Q95.J952 J8.T74.AJT3.K863 KT642.KQJ3.72.AQ"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "W"]
+1S Pass 1NT Pass
+2H Pass 3H Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 11"]
+[Site "bridgeplus.com"]
+[Date "2015.09.03"]
+[Board "37"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AKQT95.K5.T9643.- 73.AQ86.J8.KQ875 J64.T74.Q752.AT6 82.J932.AK.J9432"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1S Pass 2S Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 15"]
+[Site "bridgeplus.com"]
+[Date "2015.09.28"]
+[Board "31"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "N:AKJT6.4.K74.T874 Q97.AQ75.652.AQ3 8532.J2.JT98.J92 4.KT9863.AQ3.K65"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "11"]
+[Auction "S"]
+Pass 1H 1S 2S
+Pass 3H Pass 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 21"]
+[Site "bridgeplus.com"]
+[Date "2015.11.05"]
+[Board "5"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:754.K32.T743.K84 AQJ983.4.865.T32 K2.AJT875.KQJ.A7 T6.Q96.A92.QJ965"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Auction "N"]
+Pass 2S X Pass
+3D Pass 3H Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 27"]
+[Site "bridgeplus.com"]
+[Date "2015.12.08"]
+[Board "5"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K3.KQJ.QT94.Q872 T87.A765.A2.KJT3 542.T92.K873.964 AQJ96.843.J65.A5"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1D X Pass 2D
+Pass 2H Pass 3S
+Pass 4S Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 27"]
+[Site "bridgeplus.com"]
+[Date "2015.12.08"]
+[Board "27"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "N:T.K2.T982.J98732 K732.963.AQ75.AQ AQ9865.54.J63.54 J4.AQJT87.K4.KT6"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+2S 3H Pass 3S
+Pass 4C Pass 4D
+Pass 4H Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 35"]
+[Site "bridgeplus.com"]
+[Date "2016.01.25"]
+[Board "29"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:AKQ2.J95.6.97543 T74.T86.AKJ.AJT6 J85.32.9875432.K 963.AKQ74.QT.Q82"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "N"]
+Pass 1C Pass 1H
+Pass 1NT Pass 2C
+Pass 2H Pass 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 43"]
+[Site "bridgeplus.com"]
+[Date "2016.03.11"]
+[Board "5"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AQ8.AK754.A85.A7 J9.Q983.QJT3.KJ8 T7654.J6.K76.654 K32.T2.942.QT932"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "11"]
+[Auction "N"]
+2C Pass 2D Pass
+2NT Pass 3H Pass
+3S Pass 3NT Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 54"]
+[Site "bridgeplus.com"]
+[Date "2016.05.17"]
+[Board "8"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:JT9.AQT87.T72.AJ KQ832.KJ32.J.984 4.965.943.KQT532 A765.4.AKQ865.76"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "9"]
+[Auction "W"]
+1D 1H 1S Pass
+4H Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 56"]
+[Site "bridgeplus.com"]
+[Date "2016.06.02"]
+[Board "33"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:QJT9.6.AKQ63.QT8 AK832.92.T92.A32 65.AKQT753.J74.5 74.J84.85.KJ9764"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "9"]
+[Auction "N"]
+1D 1S 2H Pass
+2NT Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 59"]
+[Site "bridgeplus.com"]
+[Date "2016.06.21"]
+[Board "24"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:AQJ65.A4.A65.QT4 T4.KQJ65.Q97.A65 K32.32.432.KJ932 987.T987.KJT8.87"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "W"]
+Pass 1S Pass 2S
+Pass 2NT Pass 3C
+Pass 4S Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 03"]
+[Site "bridgeplus.com"]
+[Date "2016.07.12"]
+[Board "21"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K75.J852.T3.QJ62 AQJ82.T6.K7.T854 63.A7.98542.A973 T94.KQ943.AQJ6.K"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "11"]
+[Auction "N"]
+Pass Pass Pass 1H
+Pass 1S Pass 2D
+Pass 2NT Pass 3S
+Pass 4S Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 05"]
+[Site "bridgeplus.com"]
+[Date "2016.07.25"]
+[Board "5"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:543.Q.J543.KQT83 J92.T932.AK2.542 AKQT6.76.QT9.A76 87.AKJ854.876.J9"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+Pass Pass 1S Pass
+2S Pass 2NT Pass
+3C Pass 4S Pass
+Pass Pass
+
+[Event "Euro Masters Simultane 07"]
+[Site "bridgeplus.com"]
+[Date "2016.07.27"]
+[Board "28"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "N:K76.8743.QJT76.4 QJ84.KJT2.K8.Q85 32.AQ9.9432.T932 AT95.65.A5.AKJ76"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "8"]
+[Auction "W"]
+1C Pass 1H Pass
+1S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 08"]
+[Site "bridgeplus.com"]
+[Date "2016.08.12"]
+[Board "13"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K85.JT5.A94.AQT4 T743.72.6532.K87 QJ2.AKQ84.K8.932 A96.963.QJT7.J65"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Auction "N"]
+1C Pass 1H Pass
+1NT Pass 2C Pass
+2S Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 11"]
+[Site "bridgeplus.com"]
+[Date "2016.09.01"]
+[Board "10"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "N:KQJ85.JT7.K8.J93 4.865.AQJ3.T8742 T962.Q2.T654.KQ5 A73.AK943.972.A6"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "11"]
+[Auction "E"]
+Pass Pass 1H 1S
+2H 2S 2NT Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 12"]
+[Site "bridgeplus.com"]
+[Date "2016.09.09"]
+[Board "2"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:JT53.KJ962.84.JT 87.T5.Q72.K96543 AK.Q74.AK963.Q72 Q9642.A83.JT5.A8"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+Pass 1D 1S Pass
+Pass 1NT Pass 3H
+Pass 4H Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 15"]
+[Site "bridgeplus.com"]
+[Date "2016.09.26"]
+[Board "27"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "N:743.A8.Q983.KQT7 KJ965.J764.765.6 82.QT932.J2.J982 AQT.K5.AKT4.A543"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "S"]
+Pass 2NT Pass 3C
+Pass 3D Pass 3H
+Pass 3S Pass 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 16"]
+[Site "bridgeplus.com"]
+[Date "2016.10.06"]
+[Board "27"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "N:KQT6.742.QT95.KT 8.Q85.A642.98642 J9432.96.J3.AQ75 A75.AKJT3.K87.J3"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+Pass 1H Pass 2H
+Pass 2NT Pass 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 19"]
+[Site "bridgeplus.com"]
+[Date "2016.10.18"]
+[Board "29"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:AQJT73.7.984.T98 9.KQ9863.KJ6.A52 K852.AJ42.QT2.63 64.T5.A753.KQJ74"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4SX"]
+[Result "9"]
+[Auction "N"]
+2S 3H 4S X
+Pass Pass Pass
+
+[Event "Euro Masters Simultane 10"]
+[Site "bridgeplus.com"]
+[Date "2016.10.26"]
+[Board "27"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "N:9.AK8732.AT93.J6 8652.J96.J852.94 KQJ74.Q54.K6.Q83 AT3.T.Q74.AKT752"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "9"]
+[Auction "S"]
+1S 2C 2H Pass
+3H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 25"]
+[Site "bridgeplus.com"]
+[Date "2016.11.28"]
+[Board "33"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:Q53.KT6.K8632.A7 AJ72.A74.AQJ5.J6 86.QJ953.74.T842 KT94.82.T9.KQ953"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "11"]
+[Auction "N"]
+1D 1NT Pass 2C
+Pass 2S Pass 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 27"]
+[Site "bridgeplus.com"]
+[Date "2016.12.09"]
+[Board "19"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:K2.J8.982.QJ9872 976.A72.A765.AT3 53.KQT964.QJ3.65 AQJT84.53.KT4.K4"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "S"]
+2H 2S Pass 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 30"]
+[Site "bridgeplus.com"]
+[Date "2016.12.20"]
+[Board "8"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:KT2.T9.7432.T753 J875.AKJ64.J.642 AQ964.Q82.65.KQJ 3.753.AKQT98.A98"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "11"]
+[Auction "W"]
+1D Pass 1H 1S
+X Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 31"]
+[Site "bridgeplus.com"]
+[Date "2017.01.05"]
+[Board "2"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:K3.QJT86.943.K53 874.75.KJ862.Q72 2.A942.T7.AJT986 AQJT965.K3.AQ5.4"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "E"]
+Pass Pass 1S Pass
+2S 3C 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 31"]
+[Site "bridgeplus.com"]
+[Date "2017.01.05"]
+[Board "38"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:97.KJ976.65.AJT4 82.53.AKJT97.Q65 AK654.AQT4.43.82 QJT3.82.Q82.K973"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+Pass 1S Pass 1NT
+2D 2H 3D 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 34"]
+[Site "bridgeplus.com"]
+[Date "2017.01.17"]
+[Board "15"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "N:JT.AK9.JT74.AQJ5 A2.32.AK82.T8642 KQ9764.864.5.K97 853.QJT75.Q963.3"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "9"]
+[Auction "S"]
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Euro Masters Simultane 01"]
+[Site "bridgeplus.com"]
+[Date "2017.01.25"]
+[Board "19"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:K84.843.K87.KQ74 QJ92.975.JT2.JT2 AT765.AK6.A65.65 3.QJT2.Q943.A983"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "S"]
+1S Pass 3C Pass
+4S Pass Pass Pass
+
+[Event "Euro Masters Simultane 02"]
+[Site "bridgeplus.com"]
+[Date "2017.02.22"]
+[Board "9"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:AJT.K654.KQJ5.54 Q764.AJ87.AT87.6 52.92.962.KT9832 K983.QT3.43.AQJ7"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1D Pass Pass X
+Pass 2D Pass 2S
+Pass 3S Pass 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 44"]
+[Site "bridgeplus.com"]
+[Date "2017.03.21"]
+[Board "2"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:QT6.765.Q9752.Q4 A743.Q93.K3.A765 KJ2.82.JT.KJT982 985.AKJT4.A864.3"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "11"]
+[Auction "E"]
+1C Pass 1H Pass
+1S Pass 2D Pass
+2H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 47"]
+[Site "bridgeplus.com"]
+[Date "2017.04.11"]
+[Board "11"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "N:QJ86.A54.AKQJ.83 9732.K9.832.AT94 A4.QJT876.654.Q5 KT5.32.T97.KJ762"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "9"]
+[Auction "S"]
+2H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 51"]
+[Site "bridgeplus.com"]
+[Date "2017.05.04"]
+[Board "25"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:J96543.A42.J2.K6 QT.97.KQT76.AQ92 AK72.KQ53.A3.875 8.JT86.9854.JT43"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "11"]
+[Auction "N"]
+Pass 1D X Pass
+3S Pass 4S Pass
+Pass Pass
+
+[Event "Euro Masters Simultane 05"]
+[Site "bridgeplus.com"]
+[Date "2017.05.24"]
+[Board "17"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:73.T84.7632.AKJ7 JT9542.A97.AJ9.8 AKQ.KQJ62.85.Q62 86.53.KQT4.T9543"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "9"]
+[Auction "N"]
+Pass Pass 1H Pass
+2H Pass 2NT Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 57"]
+[Site "bridgeplus.com"]
+[Date "2017.06.09"]
+[Board "34"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "N:QJ96.QJ986.QJ.Q9 32.AK742.T6.AK64 T.T.K987542.JT32 AK8754.53.A3.875"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "E"]
+1H Pass 1S Pass
+2C Pass 2D Pass
+2H Pass 2S Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 58"]
+[Site "bridgeplus.com"]
+[Date "2017.06.13"]
+[Board "37"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:5.KQ974.A952.K96 AK974.J2.KT863.8 QJ62.A83.Q74.A53 T83.T65.J.QJT742"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Auction "N"]
+1H 1S X Pass
+2D Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 04"]
+[Site "bridgeplus.com"]
+[Date "2017.07.21"]
+[Board "23"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "N:QT86.KQJ65.5.K74 A7.73.AT742.8632 KJ95.A4.Q6.AQJT5 432.T982.KJ983.9"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "9"]
+[Auction "S"]
+1C Pass 1H Pass
+1S Pass 4S Pass
+Pass Pass
+
+[Event "Euro Masters Simultane 07"]
+[Site "bridgeplus.com"]
+[Date "2017.07.26"]
+[Board "1"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:2.54.9543.KQJT94 J873.QJ82.AT6.A3 AK5.AK976.Q8.875 QT964.T3.KJ72.62"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4C"]
+[Result "10"]
+[Auction "N"]
+Pass 1D 1H 1S
+2C 2S 3S Pass
+4C Pass Pass Pass
+
+[Event "Roy Rene Simultane 09"]
+[Site "bridgeplus.com"]
+[Date "2017.08.22"]
+[Board "12"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "N:87.T64.KQ84.9753 54.AK3.J952.AKQJ A6.852.AT3.T8642 KQJT932.QJ97.76.-"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "W"]
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 12"]
+[Site "bridgeplus.com"]
+[Date "2017.09.08"]
+[Board "3"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:A6.KJT764.A74.K9 J7542.Q.QJT8.AT5 QT.A985.K95.Q864 K983.32.632.J732"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "11"]
+[Auction "S"]
+Pass Pass 1H Pass
+2C Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 13"]
+[Site "bridgeplus.com"]
+[Date "2017.09.12"]
+[Board "20"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:854.53.AK7632.42 KJ6.JT98.QJ5.853 A9732.A6.9.KQJT9 QT.KQ742.T84.A76"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "W"]
+Pass Pass Pass 1S
+Pass 2S Pass 4S
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 13"]
+[Site "bridgeplus.com"]
+[Date "2017.09.12"]
+[Board "37"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AT764.8.KQJ9.652 KQ.QT952.63.QJT4 983.AK6.742.AK73 J52.J743.AT85.98"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+Pass Pass 1C Pass
+1S Pass 1NT Pass
+2C Pass 2S Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 16"]
+[Site "bridgeplus.com"]
+[Date "2017.10.05"]
+[Board "26"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "N:JT98.82.64.K9875 AKQ75.J54.AT7.J3 3.AK96.9832.T642 642.QT73.KQJ5.AQ"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "9"]
+[Auction "E"]
+1S Pass 2D Pass
+2S Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 21"]
+[Site "bridgeplus.com"]
+[Date "2017.11.02"]
+[Board "3"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:AKJT52.A8.965.92 973.QT6.J432.A86 Q6.K54.K87.KQJT4 84.J9732.AQT.753"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "9"]
+[Auction "S"]
+1C Pass 1S Pass
+1NT Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 21"]
+[Site "bridgeplus.com"]
+[Date "2017.11.02"]
+[Board "23"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "N:K976.A83.K72.KJ6 QJ42.9.T8643.983 83.QT542.AQJ.A74 AT5.KJ76.95.QT52"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+1H Pass 1S Pass
+1NT Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 23"]
+[Site "bridgeplus.com"]
+[Date "2017.11.14"]
+[Board "35"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:AJ54.98.KQJ92.Q4 KQ6.QT75.AT86.AK T98.642.74.J7653 732.AKJ3.53.T982"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "11"]
+[Auction "S"]
+Pass Pass 1D 1NT
+Pass 2C Pass 2H
+Pass 4H Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 28"]
+[Site "bridgeplus.com"]
+[Date "2017.12.12"]
+[Board "20"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:Q4.KJ4.JT752.Q64 AT8752.863.A4.53 J63.972.K83.T872 K9.AQT5.Q96.AKJ9"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Auction "W"]
+1C Pass 1S Pass
+2NT Pass 4S Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 29"]
+[Site "bridgeplus.com"]
+[Date "2017.12.18"]
+[Board "32"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "N:KQ2.AK63.K7.AT84 64.QT9.AJ852.KQJ AT9753.8.Q94.752 J8.J7542.T63.963"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "11"]
+[Auction "W"]
+Pass 1C 1D 2S
+Pass 4S Pass Pass
+Pass
+
+[Event "Roy Rene Simultane 33"]
+[Site "bridgeplus.com"]
+[Date "2018.01.12"]
+[Board "4"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:743.A875.QJT9.Q8 A82.KQ2.876.9532 65.JT94.543.KJ74 KQJT9.63.AK2.AT6"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Auction "W"]
+1S Pass 2S Pass
+2NT Pass 3NT Pass
+4S Pass Pass Pass
+
+[Event "Roy Rene Simultane 39"]
+[Site "bridgeplus.com"]
+[Date "2018.02.20"]
+[Board "20"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:62.Q932.AKT8.832 Q54.AKJT8.62.K96 T9873.6.Q743.A75 AKJ.754.J95.QJT4"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Auction "W"]
+1C Pass 1H Pass
+1NT Pass 2C Pass
+2H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 41"]
+[Site "bridgeplus.com"]
+[Date "2018.03.01"]
+[Board "8"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:QJ8.72.QT9863.T8 T93.Q986.A42.753 7542.K53.J5.KQJ9 AK6.AJT4.K7.A642"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Auction "W"]
+1C Pass 1H Pass
+4H Pass Pass Pass
+
+[Event "Roy Rene Simultane 43"]
+[Site "bridgeplus.com"]
+[Date "2018.03.13"]
+[Board "17"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQT732.82.QT2.52 5.AKJT4.K4.AQJ93 A4.Q93.J987.K764 J986.765.A653.T8"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "N"]
+2S 4C Pass 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 44"]
+[Site "bridgeplus.com"]
+[Date "2018.03.20"]
+[Board "6"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:AK5.AQT4.653.T75 432.82.Q942.9832 87.KJ965.AT7.AQ4 QJT96.73.KJ8.KJ6"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+Pass 1H 1S 2S
+Pass 3H Pass 4H
+Pass Pass Pass
+
+[Event "Euro Masters Simultane 03"]
+[Site "bridgeplus.com"]
+[Date "2018.03.28"]
+[Board "6"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:A432.2.JT9432.92 KT65.KT6.KQ5.J65 Q98.Q943.A8.A843 J7.AJ875.76.KQT7"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+1C Pass 1H Pass
+1S Pass 2D Pass
+2H Pass 4H Pass
+Pass Pass
+
+[Event "Roy Rene Simultane 48"]
+[Site "bridgeplus.com"]
+[Date "2018.04.13"]
+[Board "10"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "N:J54.Q85.AJ4.K864 AKQ972.2.983.QJ2 86.AKJ74.KQ6.A53 T3.T963.T752.T97"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "E"]
+1S 2H Pass 2S
+Pass 3S Pass 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 51"]
+[Site "bridgeplus.com"]
+[Date "2018.05.03"]
+[Board "27"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "N:K973.J84.JT83.AK 64.AKQT975.754.8 J82.32.KQ92.J932 AQT5.6.A6.QT7654"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+Pass 1C X 4H
+Pass Pass Pass
+
+[Event "Roy Rene Simultane 55"]
+[Site "bridgeplus.com"]
+[Date "2018.05.28"]
+[Board "29"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:T87.K543.AJ6.AQ4 53.A982.QT42.KT3 AKQJ92.76.K5.975 64.QJT.9873.J862"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1C Pass 1S Pass
+1NT Pass 4S Pass
+Pass Pass
+
+[Event "Euro Masters Simultane 08"]
+[Site "bridgeplus.com"]
+[Date "2018.08.22"]
+[Board "20"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:KT3.842.KQJ9.QT4 AJ75.KJ6.A84.AK3 Q9642.73.76.J985 8.AQT95.T532.762"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Auction "W"]
+Pass Pass 2NT Pass
+3D Pass 3H Pass
+4H Pass Pass Pass
+
+[Event "Simultane du Roy Rene n49"]
+[Site "bridgeplus.com"]
+[Date "2026.03.13"]
+[Board "12"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "N:QJ8.AQ.KQ2.A9873 -.K6432.AT75.JT65 AKT7632.87.J96.2 954.JT95.843.KQ4"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "12"]
+[Auction "W"]
+Pass 1C Pass 1S
+Pass 2NT Pass 4S
+Pass Pass Pass
+
+[Event "Simultane du Roy Rene n4"]
+[Site "bridgeplus.com"]
+[Date "2026.07.22"]
+[Board "15"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "N:K8.K76.T8753.J97 J972.4.AJ.AKT632 AQT54.AQJT5.Q4.5 63.9832.K962.Q84"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Auction "S"]
+1S Pass 1NT 2C
+2H Pass 2S Pass
+3H Pass 4H Pass
+Pass Pass
+
+[Event "Simultane du Roy Rene n9"]
+[Site "bridgeplus.com"]
+[Date "2026.08.24"]
+[Board "30"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "N:73.862.982.AK983 KQJT984.A5.AQJ.6 A2.JT97.T76.QJT5 65.KQ43.K543.742"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "11"]
+[Auction "E"]
+2D Pass 2NT Pass
+4S Pass Pass Pass
+
+[Event "Simultane du Roy Rene n12"]
+[Site "bridgeplus.com"]
+[Date "2026.09.08"]
+[Board "22"]
+[West "?"]
+[North "?"]
+[East "?"]
+[South "?"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:QT97.Q98.A42.A83 AKJ.2.KQJ98.KJT7 832.AKJT75.3.542 654.643.T765.Q96"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "4D"]
+[Result "10"]
+[Auction "E"]
+1D 2H Pass 3H
+Pass Pass 4D Pass
+Pass Pass

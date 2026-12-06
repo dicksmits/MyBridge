@@ -113,5 +113,119 @@
     "bod": "2SA",
     "forcingStatus": "manche-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "xy-sa-resp-4h-na-2d-2sa",
+    "naam": {
+      "nl": "XY-SA Antwoorder 4♥ na 2♦ – 2SA (6+ ♥)",
+      "en": "XY-SA Responder 4♥ after 2♦ – 2NT (6+ ♥)",
+      "fr": "XY-SA Répondant 4♥ après 2♦ – 2SA (6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2SA op XY-SA 2♦ plaatst antwoorder met een 6+ kaart ♥ direct 4♥ manche",
+      "en": "After opener's 2NT over XY-SA 2♦ responder bids 4♥ game with a 6+ card ♥ suit",
+      "fr": "Après 2SA de l'ouvreur sur XY-SA 2♦ le répondant conclut à 4♥ avec 6+ ♥"
+    },
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-resp-4s-na-2d-2sa",
+    "naam": {
+      "nl": "XY-SA Antwoorder 4♠ na 2♦ – 2SA (6+ ♠)",
+      "en": "XY-SA Responder 4♠ after 2♦ – 2NT (6+ ♠)",
+      "fr": "XY-SA Répondant 4♠ après 2♦ – 2SA (6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2SA op XY-SA 2♦ plaatst antwoorder met een 6+ kaart ♠ direct 4♠ manche",
+      "en": "After opener's 2NT over XY-SA 2♦ responder bids 4♠ game with a 6+ card ♠ suit",
+      "fr": "Après 2SA de l'ouvreur sur XY-SA 2♦ le répondant conclut à 4♠ avec 6+ ♠"
+    },
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-resp-3sa-na-2d-2sa",
+    "naam": {
+      "nl": "XY-SA Antwoorder 3SA na 2♦ – 2SA (manche)",
+      "en": "XY-SA Responder 3NT after 2♦ – 2NT (game)",
+      "fr": "XY-SA Répondant 3SA après 2♦ – 2SA (manche)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2SA op XY-SA 2♦ mancheforcing plaatst antwoorder zonder 6-kaart hoog 3SA",
+      "en": "After opener's 2NT over game-forcing XY-SA 2♦ responder bids 3NT without a 6-card major",
+      "fr": "Après 2SA de l'ouvreur sur XY-SA 2♦ forcing de manche le répondant conclut à 3SA"
+    },
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-resp-4h-na-2d-2h",
+    "naam": {
+      "nl": "XY-SA Antwoorder 4♥ na 2♦ – 2♥ (fit gevonden)",
+      "en": "XY-SA Responder 4♥ after 2♦ – 2♥ (fit found)",
+      "fr": "XY-SA Répondant 4♥ après 2♦ – 2♥ (fit trouvé)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2♥ op XY-SA 2♦ mancheforcing sluit antwoorder met 4+ ♥ af in 4♥",
+      "en": "After opener's 2♥ over game-forcing XY-SA 2♦ responder closes in 4♥ with 4+ ♥",
+      "fr": "Après 2♥ de l'ouvreur sur XY-SA 2♦ forcing de manche le répondant conclut à 4♥ avec 4+ ♥"
+    },
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?(2R|2D)-(PAS-)?2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "xy-sa-resp-4s-na-2d-2s",
+    "naam": {
+      "nl": "XY-SA Antwoorder 4♠ na 2♦ – 2♠ (fit gevonden)",
+      "en": "XY-SA Responder 4♠ after 2♦ – 2♠ (fit found)",
+      "fr": "XY-SA Répondant 4♠ après 2♦ – 2♠ (fit trouvé)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2♠ op XY-SA 2♦ mancheforcing sluit antwoorder met 4+ ♠ af in 4♠",
+      "en": "After opener's 2♠ over game-forcing XY-SA 2♦ responder closes in 4♠ with 4+ ♠",
+      "fr": "Après 2♠ de l'ouvreur sur XY-SA 2♦ forcing de manche le répondant conclut à 4♠ avec 4+ ♠"
+    },
+    "familieId": "xy-sa",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?(2R|2D)-(PAS-)?2S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

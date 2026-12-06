@@ -43,7 +43,7 @@
     "condities": {
       "hcp": { "min": 17, "max": 18 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)(-PAS)?$"
     },
     "bod": "3H",
     "forcingStatus": "inviterend",
@@ -59,7 +59,7 @@
     "condities": {
       "hcp": { "min": 17, "max": 18 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H(-PAS)?$"
     },
     "bod": "3S",
     "forcingStatus": "inviterend",
@@ -73,7 +73,7 @@
     "biedFase": "herbieding",
     "prioriteit": 92,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)(-PAS)?$"
     },
     "bod": "2H",
     "forcingStatus": "non-forcing",
@@ -87,7 +87,7 @@
     "biedFase": "herbieding",
     "prioriteit": 92,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H(-PAS)?$"
     },
     "bod": "2S",
     "forcingStatus": "non-forcing",
@@ -96,14 +96,16 @@
   {
     "id": "rebid-jacoby-na-2h-4h",
     "naam": "Antwoorder 4♥ na Jacoby 2♥ (6+ ♥, manche)",
-    "beschrijving": "Antwoorder biedt manche 4♥ met 6+ harten en 10+ HCP",
+    "beschrijving": "Antwoorder biedt manche 4♥ met 6+ harten en 10+ HCP (of 7+ harten en 8+ HCP bij sterke 1SA)",
     "familieId": "jacoby-transfers",
     "biedFase": "herbieding",
     "prioriteit": 92,
     "condities": {
-      "hcp": { "min": 10, "max": 15 },
-      "kleurLengte": { "harten": { "min": 6 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 15 }, "kleurLengte": { "harten": { "min": 6 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 15 }, "kleurLengte": { "harten": { "min": 7 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -119,7 +121,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 15 },
       "kleurLengte": { "harten": { "min": 5, "max": 5 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
     "bod": "3SA",
     "forcingStatus": "non-forcing",
@@ -135,7 +137,7 @@
     "condities": {
       "hcp": { "min": 8, "max": 9 },
       "kleurLengte": { "harten": { "min": 6 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
     "bod": "3H",
     "forcingStatus": "inviterend",
@@ -151,7 +153,7 @@
     "condities": {
       "hcp": { "min": 8, "max": 9 },
       "kleurLengte": { "harten": { "min": 5, "max": 5 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
     "bod": "2SA",
     "forcingStatus": "inviterend",
@@ -166,7 +168,7 @@
     "prioriteit": 80,
     "condities": {
       "hcp": { "min": 0, "max": 7 },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -175,14 +177,16 @@
   {
     "id": "rebid-jacoby-na-2s-4s",
     "naam": "Antwoorder 4♠ na Jacoby 2♠ (6+ ♠, manche)",
-    "beschrijving": "Antwoorder biedt manche 4♠ met 6+ schoppen en 10+ HCP",
+    "beschrijving": "Antwoorder biedt manche 4♠ met 6+ schoppen en 10+ HCP (of 7+ schoppen en 8+ HCP bij sterke 1SA)",
     "familieId": "jacoby-transfers",
     "biedFase": "herbieding",
     "prioriteit": 92,
     "condities": {
-      "hcp": { "min": 10, "max": 15 },
-      "kleurLengte": { "schoppen": { "min": 6 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 15 }, "kleurLengte": { "schoppen": { "min": 6 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 15 }, "kleurLengte": { "schoppen": { "min": 7 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -198,7 +202,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 15 },
       "kleurLengte": { "schoppen": { "min": 5, "max": 5 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },
     "bod": "3SA",
     "forcingStatus": "non-forcing",
@@ -214,7 +218,7 @@
     "condities": {
       "hcp": { "min": 8, "max": 9 },
       "kleurLengte": { "schoppen": { "min": 6 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },
     "bod": "3S",
     "forcingStatus": "inviterend",
@@ -230,7 +234,7 @@
     "condities": {
       "hcp": { "min": 8, "max": 9 },
       "kleurLengte": { "schoppen": { "min": 5, "max": 5 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },
     "bod": "2SA",
     "forcingStatus": "inviterend",
@@ -245,7 +249,7 @@
     "prioriteit": 80,
     "condities": {
       "hcp": { "min": 0, "max": 7 },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -260,7 +264,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 6, "max": 37 },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-3H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-3H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -275,7 +279,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 6, "max": 37 },
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-3S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-3S(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
