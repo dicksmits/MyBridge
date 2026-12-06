@@ -1605,6 +1605,18 @@ Status: actief
 Bron: sessie 315
 Besluit: De aparte desktop-knop `terug-naar-toernooi-btn` in `GameTable` (`speeltafel-compact-topbar`) wordt verwijderd zodat uitsluitend de contextgevoelige `speeltafel-terug-btn` (`← Terug naar Toernooi` / `← Terug naar de clubzitting` / `← Terug naar Competitie` / `← Terug naar Overzicht`) links in de `42px` bovenbalk staat —
 Reden: `speeltafel-terug-btn` roept via `handleCompactTerug` al exact `onTerugNaarToernooi` aan; de oudere tweede knop erboven naast de biedbox zorgde op `xl:`-schermen voor een verwarrende doublure in strijd met `docs/ui-standaard.md`.
+
+### UI-S317-1
+Status: actief
+Bron: sessie 317
+Besluit: Bij terugdraaien naar een `bidding`-snapshot én bij de start van `speelSpelfase` vanuit de veiling wordt de volledige speelfase-state (`handen` uit de 13-kaarten `deal`, `huidigeSlag`, `laatsteSlag`, `slagenStand` en slag-refs) expliciet gereset —
+Reden: dit voorkomt dat achtergebleven slagkaarten (`huidigeSlag.length === 4` na twee nieuwe robotkaarten) of 12-kaarten handen uit een teruggedraaide speelpoging de nieuwe speelfase blokkeren.
+
+### UI-S317-2
+Status: actief
+Bron: sessie 317
+Besluit: `annuleerActieveEngineRunRef` zet `isGeannuleerd = true` synchroon vóór het vrijgeven van `volgendeSlagResolverRef` in `handleUndo` —
+Reden: zo kan een wachtende `onSlagVoltooid`-callback van de geannuleerde speelpoging nooit meer na een undo de herstelde `huidigeSlag` overschrijven.
 <!-- END GENERATED DECISIONS -->
 
 

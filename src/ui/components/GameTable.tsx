@@ -282,6 +282,65 @@ export function planAutoSingletonTimer(
   };
 }
 
+export function maakSchoneSpeelHandenUitDeal(bronDeal: Deal): {
+  Noord: Card[];
+  Oost: Card[];
+  Zuid: Card[];
+  West: Card[];
+} {
+  return {
+    Noord: [...bronDeal.north],
+    Oost: [...bronDeal.east],
+    Zuid: [...bronDeal.south],
+    West: [...bronDeal.west],
+  };
+}
+
+export interface TafelStateNaUndo {
+  fase: 'bidding' | 'playing';
+  biedingen?: Bid[];
+  handen: {
+    Noord: Card[];
+    Oost: Card[];
+    Zuid: Card[];
+    West: Card[];
+  };
+  huidigeSlag: { speler: string; kaart: Card }[];
+  laatsteSlag: { speler: string; kaart: Card }[];
+  slagenStand: { nz: number; ow: number };
+  overrideAanDeBeurt: 'Noord' | 'Oost' | 'Zuid' | 'West' | null;
+}
+
+export function pasUndoSnapshotToeOpTafelState(
+  snapshot: LearningUndoSnapshot,
+  bronDeal: Deal
+): TafelStateNaUndo {
+  if (snapshot.type === 'bidding') {
+    return {
+      fase: 'bidding',
+      biedingen: [...snapshot.biedingen],
+      handen: maakSchoneSpeelHandenUitDeal(bronDeal),
+      huidigeSlag: [],
+      laatsteSlag: [],
+      slagenStand: { nz: 0, ow: 0 },
+      overrideAanDeBeurt: null,
+    };
+  }
+  return {
+    fase: 'playing',
+    handen: {
+      Noord: [...snapshot.handen.Noord],
+      Oost: [...snapshot.handen.Oost],
+      Zuid: [...snapshot.handen.Zuid],
+      West: [...snapshot.handen.West],
+    },
+    huidigeSlag: [...snapshot.huidigeSlag],
+    laatsteSlag: [...snapshot.laatsteSlag],
+    slagenStand: { ...snapshot.slagenStand },
+    overrideAanDeBeurt: snapshot.aanDeBeurt,
+  };
+}
+
 const SPELERS_NL: readonly ('Noord' | 'Oost' | 'Zuid' | 'West')[] = [
   'Noord',
   'Oost',
@@ -791,6 +850,7 @@ export function GameTable({
 
   const mensSpelerRef = useRef<MensSpeler | null>(null);
   const engineTafelRef = useRef<EngineGameTable | null>(engineTable ?? null);
+  const annuleerActieveEngineRunRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (engineTable) {
@@ -837,11 +897,12 @@ export function GameTable({
       uitkomstenOW
     );
 
-    if (!engineResumeState) {
+    if (!engineResumeState || engineResumeState.fase === 'bidding') {
       clearCardPlayTraces();
       resetAnalyse();
       actieveSlagKaartenRef.current = [];
       engineSlagenRef.current = [];
+      voltooideSlagenRef.current = [];
     }
 
     const bronHandenVoorBots: Deal =
@@ -1097,6 +1158,10 @@ export function GameTable({
     });
 
     engineTafelRef.current = tafel;
+    annuleerActieveEngineRunRef.current = () => {
+      isGeannuleerd = true;
+      tafel.stopSpelfaseVoorClaim(0, 0);
+    };
 
     const runTafel = async () => {
       if (engineResumeState?.fase === 'playing') {
@@ -1160,6 +1225,17 @@ export function GameTable({
           tafel.spelers.east = mens;
           tafel.spelers.west = mens;
         }
+        setHanden(maakSchoneSpeelHandenUitDeal(dealEn));
+        setHuidigeSlag([]);
+        setLaatsteSlag([]);
+        setSlagenStand({ nz: 0, ow: 0 });
+        setOverrideAanDeBeurt(null);
+        voltooideSlagenRef.current = [];
+        setGespeeldeSlagenVoorPlan([]);
+        engineSlagenRef.current = [];
+        actieveSlagKaartenRef.current = [];
+        clearCardPlayTraces();
+        resetAnalyse();
         await tafel.speelSpelfase();
       }
     };
@@ -1172,6 +1248,10 @@ export function GameTable({
 
     return () => {
       isGeannuleerd = true;
+      tafel.stopSpelfaseVoorClaim(0, 0);
+      if (annuleerActieveEngineRunRef.current) {
+        annuleerActieveEngineRunRef.current = null;
+      }
       if (bevestigStartSpelResolverRef.current) {
         bevestigStartSpelResolverRef.current();
         bevestigStartSpelResolverRef.current = null;
@@ -1602,6 +1682,11 @@ export function GameTable({
     if (!kanUndo) return;
     setIsHintOpen(false);
 
+    annuleerActieveEngineRunRef.current?.();
+    if (bevestigStartSpelResolverRef.current) {
+      bevestigStartSpelResolverRef.current();
+      bevestigStartSpelResolverRef.current = null;
+    }
     if (volgendeSlagResolverRef.current) {
       volgendeSlagResolverRef.current();
       volgendeSlagResolverRef.current = null;
@@ -1615,15 +1700,31 @@ export function GameTable({
     if (!snapshot) return;
 
     setUndoStack(gepopt.stack);
+    const hersteldeTafelState = pasUndoSnapshotToeOpTafelState(snapshot, deal);
 
     if (snapshot.type === 'bidding') {
       setBiedingen(snapshot.biedingen);
+      setHanden(hersteldeTafelState.handen);
+      setHuidigeSlag([]);
+      setLaatsteSlag([]);
+      setSlagenStand({ nz: 0, ow: 0 });
       setIsBiedingBevestigd(false);
       isBiedingBevestigdRef.current = false;
       setOverrideAanDeBeurt(null);
       setIsResultaatGeopend(false);
       setIsScoreverloopDrawerOpen(false);
       setIsClaimVoltooid(false);
+      setIsRobotClaimAfgewezen(false);
+      robotClaimAfgewezenRef.current = false;
+      setClaimMelding(null);
+      setIsClaimModalOpen(false);
+      voltooideSlagenRef.current = [];
+      setGespeeldeSlagenVoorPlan([]);
+      engineSlagenRef.current = [];
+      actieveSlagKaartenRef.current = [];
+      clearCardPlayTraces();
+      resetAnalyse();
+      heeftSpelOpgeslagenRef.current = false;
       if (autoStartVeiling && !engineTable) {
         setEngineResumeState({
           id: Date.now(),
@@ -1635,16 +1736,11 @@ export function GameTable({
     }
 
     // snapshot.type === 'playing'
-    setHanden({
-      Noord: [...snapshot.handen.Noord],
-      Oost: [...snapshot.handen.Oost],
-      Zuid: [...snapshot.handen.Zuid],
-      West: [...snapshot.handen.West],
-    });
-    setHuidigeSlag([...snapshot.huidigeSlag]);
-    setLaatsteSlag([...snapshot.laatsteSlag]);
-    setSlagenStand({ ...snapshot.slagenStand });
-    setOverrideAanDeBeurt(snapshot.aanDeBeurt);
+    setHanden(hersteldeTafelState.handen);
+    setHuidigeSlag(hersteldeTafelState.huidigeSlag);
+    setLaatsteSlag(hersteldeTafelState.laatsteSlag);
+    setSlagenStand(hersteldeTafelState.slagenStand);
+    setOverrideAanDeBeurt(hersteldeTafelState.overrideAanDeBeurt);
     setIsResultaatGeopend(false);
     setIsClaimVoltooid(false);
     setClaimMelding(null);
@@ -1738,6 +1834,7 @@ export function GameTable({
   };
 
   const startNieuweDealOpTafel = (doelBordNummer: number) => {
+    annuleerActieveEngineRunRef.current?.();
     if (bevestigStartSpelResolverRef.current) {
       bevestigStartSpelResolverRef.current();
       bevestigStartSpelResolverRef.current = null;
@@ -2420,6 +2517,17 @@ export function GameTable({
     !isSpelVoltooid;
 
   const handleBevestigStartSpelen = () => {
+    setHanden(maakSchoneSpeelHandenUitDeal(deal));
+    setHuidigeSlag([]);
+    setLaatsteSlag([]);
+    setSlagenStand({ nz: 0, ow: 0 });
+    setOverrideAanDeBeurt(null);
+    voltooideSlagenRef.current = [];
+    setGespeeldeSlagenVoorPlan([]);
+    engineSlagenRef.current = [];
+    actieveSlagKaartenRef.current = [];
+    clearCardPlayTraces();
+    resetAnalyse();
     isBiedingBevestigdRef.current = true;
     setIsBiedingBevestigd(true);
     if (bevestigStartSpelResolverRef.current) {
