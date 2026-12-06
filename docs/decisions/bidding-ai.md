@@ -885,5 +885,17 @@ Status: actief
 Bron: sessie 318
 Besluit: Centrale default voor app én benchmark-runner vastgelegd op `nbb-standaard-hoog-clubspelers` met `actiefInlineJsonSysteem = null` —
 Reden: elimineert stille divergentie tussen `actiefSysteemIdNZ` en legacy inline-systeem en zet beide op moderne 5-kaart hoog (1SA 15–17, sterke 2♣, zwakke tweeën, splinters, RKCB).
+
+### BID-S319-1
+Status: actief
+Bron: sessie 319
+Besluit: Acceptatiedrempel op onbetwiste limit-raise (`1M–3M`) op **28+ Zar** (of 14+ HCP / 6+ troef / ≤6 verliezers) gezet —
+Reden: houdt vlakke 12 HCP 5-3-3-2 handen met twee azen (27 Zar, `BM-012`) in 3M terwijl distributieve 12 HCP handen (Bord #12) wél 4M bieden.
+
+### BID-S319-2
+Status: actief
+Bron: sessie 319
+Besluit: Alle nieuwe regels in de gedeelde modulaire regelsets geplaatst i.p.v. systeem-overrides —
+Reden: werkt uniform door over NBB Standaard Hoog en verwante 5-kaart-hoog-profielen zonder bord-specifieke hacks.
 <!-- END GENERATED DECISIONS -->
 

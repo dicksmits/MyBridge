@@ -1,0 +1,306 @@
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "3"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:65.KJT.A2.AQJ986 QJT974.985.63.32 2.AQ3.KJ875.KT75 AK83.7642.QT94.4"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "6C"]
+[Result "12"]
+[Score "NS 920"]
+[Auction "S"]
+1D Pass 2C Pass
+3C Pass 3H Pass
+4S Pass 4NT Pass
+5H Pass 6C Pass
+Pass Pass
+[Play "E"]
+SQ - - -
+{3♣ = Quatre cartes, main positive. Forcing de manche.
+3♥ = Force à Cur, pour jouer 3SA si Sud arrête les Piques.
+4♠ = "Splinter", singleton Pique. Pour montrer la distribution 1.3.5.4.
+5♥ = Deux clés, sans la Dame d\'atout.
+6♣ = Il manque une clé...
+Le camp Est-Ouest fait la première levée de Pique et quel que soit le retour, Nord joue deux tours d\'atout et réalise son contrat (il suffit de couper le Pique perdant).
+Bravo pour vos bonnes enchères ♣ Mieux valait éviter le contrat de 3SA... qui chute de deux dès l\'entame.}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "5"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AKT986.T.T82.763 Q5.AJ97.J75.AK94 72.Q6432.AK93.82 J43.K85.Q64.QJT5"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "3C"]
+[Result "9"]
+[Score "NS -110"]
+[Auction "N"]
+2S Pass Pass 2NT
+Pass 3C Pass Pass
+Pass
+[Play "S"]
+DA - - -
+{2♠ = Six belles cartes, barrage.
+X = Court à Pique, au moins 13 H, un support pour les autres couleurs.
+2SA = "Mini cue-bid". Artificiel, 8-10 H.
+3♣ = Minimum avec au moins quatre cartes à Trèfle.
+Sud encaisse As-Roi de Carreau avant de contre-attaquer Pique, Nord encaisse le Roi puis l\'As, avant d\'insister dans la couleur. Vigilant, le déclarant coupe maître, retire les atouts et encaisse son Carreau maître. La distribution de Nord est connue : 6.1.3.3. (voire 6.0.4.3.*). Pour ne concéder aucun Cur, il tire l\'As et... le 10 apparaît en Nord ♣ Valet de Cur laissé filer, juste fait ♣ (* Dans ce cas, un Cur à perdre...)}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "6"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "N:QJ9.AJ32.87.KT92 765.KQ87.AKJ65.6 AK32.65.3.AQJ875 T84.T94.QT942.43"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "5C"]
+[Result "11"]
+[Score "NS 400"]
+[Auction "E"]
+1D 2C Pass 2D
+Pass 2S Pass 3C
+Pass 3D Pass 5C
+Pass Pass Pass
+[Play "W"]
+D2 - - -
+{2♣ = Six cartes, ou cinq très belles, 11-17 HL.
+2♦ = Cue-bid. Pour trouver un éventuel fit Cur ou les Sans-atout. Au moins 11 HL.
+2♠ = Quatre cartes, sans notion de force.
+3♣ = Le fit, minimum.
+3♦ = Jeu fort sans arrêt Carreau.
+5♣ = Conclusion logique.
+Sud coupe le deuxième tour de Carreau avant de jouer deux tours d\'atout. La défense fait ensuite le Roi de Cur et le déclarant marque 400 dans sa colonne.
+Félicitations si vous avez atteint le bon contrat ♣}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "12"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "N:A.J962.QJT64.JT4 862.A43.AK5.9653 43.KT75.972.KQ82 KQJT975.Q8.83.A7"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS -450"]
+[Auction "W"]
+1S Pass 2NT Pass
+4S Pass Pass Pass
+[Play "N"]
+DQ - - -
+{2SA = Trois atouts, 11-12 DH.
+4♠ = Conclusion facile, avec 18 DH.
+Après l\'As de Carreau, Ouest joue un petit Cur du mort. Vigilant, Sud plonge du Roi et insiste à Carreau pour enlever la communication avec le mort si Ouest possède la Dame seconde.
+Ouest débloque la Dame de Cur et joue le Roi de Pique, en main à l\'As, que Nord joue Carreau (Ouest coupe) ou le Valet de Trèfle (Ouest prend de l\'As) ne change rien...
+Pique pour le 8 puis l\'As de Cur, pour défausser le Trèfle perdant. Plus un.
+L\'entame Trèfle réduit à dix levées, la défense ayant alors un temps d\'avance.}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "14"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "N:J8643.82.7643.96 QT52.AQ3.2.KJT84 97.KJT97.AK.Q753 AK.654.QJT985.A2"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "3NT"]
+[Result "9"]
+[Score "NS -400"]
+[Auction "E"]
+1C 1H 2D Pass
+2S Pass 3H Pass
+3NT Pass Pass Pass
+[Play "S"]
+HJ - - -
+{2♦ = Au moins cinq cartes, 11 HL et plus.
+2♠ = Quatre cartes, sans promettre une main forte (2♠ est inférieur à 3♣).
+3♥ = Demande d\'arrêt pour jouer 3SA.
+Le Valet de Cur est pris de la Dame par le déclarant qui débloque As-Roi de Pique avant de jouer l\'As de Trèfle puis un petit Trèfle pour son Valet. En main à la Dame, Sud continue du 9 de Cur, préférentiel, pour montrer l\'As de Carreau. Neuf levées, le Valet de Pique "accroche".
+Si Est cherche plutôt à affranchir les Carreaux, une levée de chute... (Le déclarant perd la "course de vitesse".)}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "20"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "N:AKT964.A873.2.73 875.Q4.T9875.984 QJ2.652.AQ6.A652 3.KJT9.KJ43.KQJT"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 620"]
+[Auction "W"]
+1D 1S Pass 2D
+Pass 4S Pass Pass
+Pass
+[Play "E"]
+D5 - - -
+{2♦ = Trois cartes à Pique, au moins 11 DH.
+4♠ = Avec le fit acquis, la main vaut 17 DH.
+Afin de ne pas vous en remettre au partage 3-3 des Curs, prenez lentame Carreau de l\'As et jouez immédiatement As de Cur et Cur. Vous aurez ainsi le temps de couper un Cur au mort ultérieurement et même si ladversaire contre-attaque atout. Vous aurez ainsi réalisé une coupe du côté court, sans doute peu visible au premier coup dil. Juste fait.
+Si vous commencez par deux tours d\'atout, vous ne gagnerez pas votre contrat... (Sauf si Est "omet" d\'en donner un troisième tour, en main à Cur.)}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "24"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "N:AKJT86.875.532.9 3.KJ9.KT.AQJT874 Q975.A6432.74.65 42.QT.AQJ986.K32"]
+[Scoring "MP"]
+[Declarer "E"]
+[Contract "5C"]
+[Result "11"]
+[Score "NS -400"]
+[Auction "W"]
+1D 2S 3C 4S
+Pass Pass 5C Pass
+Pass Pass
+[Play "S"]
+S9 - - -
+{2♠ = Six belles cartes, barrage.
+3♣ = Au moins cinq cartes, 12 HL et plus, forcing de manche.
+Après une intervention, tout changement de couleur est forcing, sauf après Passe d\'entrée.
+4♠ = Prolongation du barrage, au nom du fit dixième.
+5♣ = Contre est plus technique mais dangereux, Ouest pouvant passer...
+En main au Roi de Pique, Nord contre-attaque Cur, pour deux raisons : Est n\'a qu\'un seul Pique (d\'où l\'importance de "barrer" au palier qui correspond au nombre d\'atouts) et les Carreaux du mort sont menaçants (soit Est a le Roi, soit il réussira l\'impasse). Bien vu, juste fait.
+Si Nord rejoue Pique à la seconde levée, plus un...
+Atout Pique, cinq levées pour la défense. Au palier de 5, contré, 500 pour Est-Ouest...}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "26"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "N:QJ9873.Q986.A.T4 AK54.3.KQT74.AQ6 T6.AKJT75.6532.2 2.42.J98.KJ98753"]
+[Scoring "MP"]
+[Declarer "W"]
+[Contract "5C"]
+[Result "10"]
+[Score "NS 100"]
+[Auction "E"]
+1D 2H Pass 4H
+Pass Pass 5C Pass
+Pass Pass
+[Play "N"]
+DA - - -
+{2♥ = Six belles cartes, Barrage.
+4♥ = Prolongation du barrage, au nom du fit dixième. Le contrat pourrait même gagner...
+X = D\'appel. Court à Cur, au moins deuxième zone (ou régulier, 18 H et plus).
+5♣ = Avec une main (très) irrégulière, on enchérit.
+(Semi) régulier, on passerait, ayant plus de chances de battre que de gagner au palier de 5.
+Nord entame de l\'As de Carreau sec car il aimerait bien profiter d\'une coupe. Sud, qui comprend la situation (sinon son partenaire aurait entamé Cur), fournit soigneusement le 2, pour montrer préférentiellement (donner le compte n\'a aucun intérêt) qu\'il possède l\'As de Cur.
+Cur pour le Roi, Carreau coupé, une levée de chute.
+Dix levées à l\'atout Cur, ne concédant que deux Piques et un Trèfle.}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "29"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:KT2.KJ72.94.KT54 75.T843.J532.876 863.A6.AK87.AQJ2 AQJ94.Q95.QT6.93"]
+[Scoring "MP"]
+[Declarer "N"]
+[Contract "3NT"]
+[Result "10"]
+[Score "NS 630"]
+[Auction "N"]
+Pass Pass 1D 1S
+Pass Pass 2S Pass
+3NT Pass Pass Pass
+[Play "E"]
+S7 - - -
+{X = "Spoutnik". Quatre cartes à Cur et au moins 8 HL.
+2♠ = Main forte sans enchère naturelle possible.
+3SA = Au moins un arrêt à Pique, maximum.
+Ouest fournit le Valet de Pique sur l\'entame et Nord, connaissant la répartition de la couleur, laisse passer, afin d\'y couper les communications adverses. L\'intervenant joue l\'As de Pique et Pique, Est défaussant un Trèfle pour conserver ses cartes rouges. Nord joue trois tours de Trèfle, en conservant le Roi - Est défausse un Carreau, afin de garder tous ses Curs (Nord a promis quatre cartes dans la couleur) - puis joue l\'As de Cur et Cur pour le Valet, qui fait la levée.
+Dix levées, onze si Est a jeté un Cur...}
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "35"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:862.AKT7.AT.AJ43 T.Q865.QJ74.QT82 AJ943.J9.K963.K5 KQ75.432.852.976"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Auction "S"]
+Pass Pass Pass Pass
+[Play "W"]
+H2 - - -
+
+[Event "Simultané du Roy René n°45"]
+[Site "BridgePlus / MyBridge"]
+[Date "2026.02.25"]
+[Board "39"]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "N:AJ2.QT82.A2.9732 K76.A65.Q98.KJT5 QT983.J97.643.84 54.K43.KJT75.AQ6"]
+[Scoring "MP"]
+[Declarer "S"]
+[Contract "3NT"]
+[Result "8"]
+[Score "NS -100"]
+[Auction "S"]
+Pass Pass Pass Pass
+[Play "W"]
+S4 - - -

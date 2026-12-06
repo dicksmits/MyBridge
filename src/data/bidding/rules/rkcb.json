@@ -29,7 +29,12 @@
         {
           "hcp": { "min": 13, "max": 37 },
           "kleurLengte": { "klaveren": { "min": 4 } },
-          "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-2C(-PAS)?-3C(-PAS)?-4C(-PAS)?$"
+          "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-PAS)?-2C(-PAS)?-3C(-PAS)?-4C(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "ruiten": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS)?-(2R|2D)(-PAS)?-(3R|3D)(-PAS)?-(4R|4D)(-PAS)?$"
         },
         {
           "hcp": { "min": 12, "max": 37 },

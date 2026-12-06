@@ -1116,5 +1116,584 @@
     "bod": "3SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-cue-2s",
+    "naam": {
+      "nl": "Opener Sterke Cuebid 2♠ na 1♣/1♦/1♥ – (1♠) – X (18+ HCP zonder ♠-stopper)",
+      "en": "Opener Strong Cuebid 2♠ after 1♣/1♦/1♥ – (1♠) – X (18+ HCP without ♠ stopper)",
+      "fr": "Ouvreur Cue-bid Fort 2♠ après 1♣/1♦/1♥ – (1♠) – X (18+ H sans arrêt ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP zonder ♠-stopper en zonder 4-kaart fit vraagt openaar via cuebid 2♠ naar een ♠-dekking voor 3SA",
+      "en": "With 18+ HCP without a ♠ stopper or 4-card fit, opener cuebids 2♠ asking partner for a ♠ stopper for 3NT",
+      "fr": "Avec 18+ H sans arrêt à ♠ ni fit 4e, l'ouvreur fait le cue-bid 2♠ pour demander un arrêt ♠ pour 3SA"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "not": { "stopperInKleur": { "laatsteTegenstanderKleur": true } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S-X-PAS$"
+    },
+    "bod": "2S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-rebid-cue-2h",
+    "naam": {
+      "nl": "Opener Sterke Cuebid 2♥ na 1♣/1♦ – (1♥) – X (18+ HCP zonder ♥-stopper)",
+      "en": "Opener Strong Cuebid 2♥ after 1♣/1♦ – (1♥) – X (18+ HCP without ♥ stopper)",
+      "fr": "Ouvreur Cue-bid Fort 2♥ après 1♣/1♦ – (1♥) – X (18+ H sans arrêt ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP zonder ♥-stopper en zonder 4-kaart ♠-fit vraagt openaar via cuebid 2♥ naar een ♥-dekking voor 3SA",
+      "en": "With 18+ HCP without a ♥ stopper or 4-card ♠ fit, opener cuebids 2♥ asking partner for a ♥ stopper for 3NT",
+      "fr": "Avec 18+ H sans arrêt à ♥ ni fit 4e à ♠, l'ouvreur fait le cue-bid 2♥ pour demander un arrêt ♥ pour 3SA"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "not": { "stopperInKleur": { "laatsteTegenstanderKleur": true } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-X-PAS$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-3sa-na-cue",
+    "naam": {
+      "nl": "Antwoorder 3SA na Openaars Cuebid op Negatief Doublet (8+ HCP, stopper)",
+      "en": "Responder 3NT after Opener's Cuebid over Negative Double (8+ HCP, stopper)",
+      "fr": "Répondant 3SA après Cue-bid de l'Ouvreur sur Contre Négatif (8+ H, arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars sterke cuebid biedt antwoorder 3SA met 8+ HCP en dekking in de vijandelijke kleur",
+      "en": "After opener's strong cuebid, responder bids 3NT with 8+ HCP and a stopper in the opponent's suit",
+      "fr": "Après le cue-bid fort de l'ouvreur, le répondant conclut à 3SA avec 8+ H et un arrêt dans la couleur adverse"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H)-1S-X-PAS-2S|(1C|1R|1D)-1H-X-PAS-2H)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-2sa-na-cue",
+    "naam": {
+      "nl": "Antwoorder 2SA na Openaars Cuebid op Negatief Doublet (6–7 HCP, stopper)",
+      "en": "Responder 2NT after Opener's Cuebid over Negative Double (6–7 HCP, stopper)",
+      "fr": "Répondant 2SA après Cue-bid de l'Ouvreur sur Contre Négatif (6–7 H, arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars sterke cuebid toont antwoorder met 6–7 HCP en een dekking 2SA",
+      "en": "After opener's strong cuebid, responder shows a stopper with 6–7 HCP via 2NT",
+      "fr": "Après le cue-bid fort de l'ouvreur, le répondant montre l'arrêt avec 6–7 H par 2SA"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 7 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*((1C|1R|1D|1H)-1S-X-PAS-2S|(1C|1R|1D)-1H-X-PAS-2H)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-3sa-na-1sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na Negatief Doublet – 1SA (12+ HCP)",
+      "en": "Responder 3NT after Negative Double – 1NT (12+ HCP)",
+      "fr": "Répondant 3SA après Contre Négatif – 1SA (12+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 1SA-herbieding (12–14 HCP met stopper) biedt antwoorder met 12+ HCP direct 3SA",
+      "en": "After opener's 1NT rebid (12–14 HCP with stopper), responder bids 3NT directly with 12+ HCP",
+      "fr": "Après la redemande à 1SA (12–14 H avec arrêt), le répondant conclut à 3SA avec 12+ H"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(1(R|D|H|S)-X|1H-1S)-PAS-1SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-2sa-na-1sa",
+    "naam": {
+      "nl": "Antwoorder 2SA Invitatie na Negatief Doublet – 1SA (10–11 HCP)",
+      "en": "Responder 2NT Invite after Negative Double – 1NT (10–11 HCP)",
+      "fr": "Répondant 2SA Invitation après Contre Négatif – 1SA (10–11 H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 1SA-herbieding (12–14 HCP met stopper) inviteert antwoorder met 10–11 HCP via 2SA",
+      "en": "After opener's 1NT rebid (12–14 HCP with stopper), responder invites with 10–11 HCP via 2NT",
+      "fr": "Après la redemande à 1SA (12–14 H avec arrêt), le répondant invite à 2SA avec 10–11 H"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(1(R|D|H|S)-X|1H-1S)-PAS-1SA(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-2s-na-1c-1h-2d",
+    "naam": {
+      "nl": "Opener 2♠ Herbieding na 1♣ – (1♥) – 2♦ (4+ ♠)",
+      "en": "Opener 2♠ Rebid after 1♣ – (1♥) – 2♦ (4+ ♠)",
+      "fr": "Ouvreur 2♠ Redemande après 1♣ – (1♥) – 2♦ (4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders forcing 2♦-vrijbod toont openaar met 4+ ♠ en 12+ HCP zijn schoppen via 2♠",
+      "en": "After responder's forcing 2♦ free bid, opener shows 4+ ♠ with 12+ HCP via 2♠",
+      "fr": "Après l'enchère libre forcing 2♦ du répondant, l'ouvreur montre 4+ ♠ (12+ H) par 2♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-1H-(2R|2D)-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3sa-na-2niveau-vrij",
+    "naam": {
+      "nl": "Opener 3SA na 1♣/1♦ – (1♥/1♠) – 2♦/2♣ (15–17 HCP, stopper)",
+      "en": "Opener 3NT after 1♣/1♦ – (1♥/1♠) – 2♦/2♣ (15–17 HCP, stopper)",
+      "fr": "Ouvreur 3SA après 1♣/1♦ – (1♥/1♠) – 2♦/2♣ (15–17 H, arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Met 15–17 HCP en dekking in de volgbodkleur biedt openaar 3SA op partners forcing vrijbod",
+      "en": "With 15–17 HCP and a stopper in the overcalled suit, opener bids 3NT over partner's forcing free bid",
+      "fr": "Avec 15–17 H et un arrêt dans la couleur adverse, l'ouvreur conclut à 3SA sur l'enchère libre forcing"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(1H|1S)-(2R|2D)|(1R|1D)-(1H|1S)-2C)-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-2sa-na-2niveau-vrij",
+    "naam": {
+      "nl": "Opener 2SA na 1♣/1♦ – (1♥/1♠) – 2♦/2♣ (12–14 HCP, stopper)",
+      "en": "Opener 2NT after 1♣/1♦ – (1♥/1♠) – 2♦/2♣ (12–14 HCP, stopper)",
+      "fr": "Ouvreur 2SA après 1♣/1♦ – (1♥/1♠) – 2♦/2♣ (12–14 H, arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Met 12–14 HCP en dekking in de volgbodkleur herbiedt openaar 2SA na partners forcing vrijbod",
+      "en": "With 12–14 HCP and a stopper in the overcalled suit, opener rebids 2NT after partner's forcing free bid",
+      "fr": "Avec 12–14 H et un arrêt dans la couleur adverse, l'ouvreur redemande à 2SA"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 14 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-(1H|1S)-(2R|2D)|(1R|1D)-(1H|1S)-2C)-PAS$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3sa-na-opener-2sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na 1♣/1♦ – (1♥/1♠) – 2♦/2♣ – 2SA (12+ HCP)",
+      "en": "Responder 3NT after 1♣/1♦ – (1♥/1♠) – 2♦/2♣ – 2NT (12+ HCP)",
+      "fr": "Répondant 3SA après 1♣/1♦ – (1♥/1♠) – 2♦/2♣ – 2SA (12+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2SA (met stopper) verhoogt antwoorder met 12+ HCP naar de manche 3SA",
+      "en": "After opener's 2NT (showing a stopper), responder raises to 3NT game with 12+ HCP",
+      "fr": "Après 2SA de l'ouvreur (avec arrêt), le répondant conclut à 3SA avec 12+ H"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(1C-(1H|1S)-(2R|2D)|(1R|1D)-(1H|1S)-2C)-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-cue-3h-na-2s-3c",
+    "naam": {
+      "nl": "Antwoorder 3♥ Stoppervraag na 1♣/1♦ – (1♥) – 2♦/2♣ – 2♠/3♣/3♦ (13+ HCP)",
+      "en": "Responder 3♥ Stopper Ask after 1♣/1♦ – (1♥) – 2♦/2♣ – 2♠/3♣/3♦ (13+ HCP)",
+      "fr": "Répondant 3♥ Demande d'arrêt après 1♣/1♦ – (1♥) – 2♦/2♣ – 2♠/3♣/3♦ (13+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met manchekracht (13+ HCP) zonder ♥-stopper vraagt antwoorder via 3♥ om een ♥-dekking voor 3SA",
+      "en": "With game-forcing values (13+ HCP) without a ♥ stopper, responder cuebids 3♥ asking for a ♥ stopper for 3NT",
+      "fr": "Avec la force de manche (13+ H) sans arrêt ♥, le répondant fait le cue-bid 3♥ pour demander l'arrêt ♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "not": { "stopperInKleur": { "laatsteTegenstanderKleur": true } },
+      "biedverloopPatroon": "^(PAS-)*(1C-1H-(2R|2D)-PAS-(2S|3C)|(1R|1D)-1H-2C-PAS-(2S|3R|3D))(-PAS)?$"
+    },
+    "bod": "3H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-cue-3s-na-3m",
+    "naam": {
+      "nl": "Antwoorder 3♠ Stoppervraag na 1♣/1♦ – (1♠) – 2♦/2♣ – 3♣/3♦ (13+ HCP)",
+      "en": "Responder 3♠ Stopper Ask after 1♣/1♦ – (1♠) – 2♦/2♣ – 3♣/3♦ (13+ HCP)",
+      "fr": "Répondant 3♠ Demande d'arrêt après 1♣/1♦ – (1♠) – 2♦/2♣ – 3♣/3♦ (13+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met manchekracht (13+ HCP) zonder ♠-stopper vraagt antwoorder via 3♠ om een ♠-dekking voor 3SA",
+      "en": "With game-forcing values (13+ HCP) without a ♠ stopper, responder cuebids 3♠ asking for a ♠ stopper for 3NT",
+      "fr": "Avec la force de manche (13+ H) sans arrêt ♠, le répondant fait le cue-bid 3♠ pour demander l'arrêt ♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "not": { "stopperInKleur": { "laatsteTegenstanderKleur": true } },
+      "biedverloopPatroon": "^(PAS-)*(1C-1S-(2R|2D)-PAS-3C|(1R|1D)-1S-2C-PAS-(3R|3D))(-PAS)?$"
+    },
+    "bod": "3S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3sa-na-resp-cue",
+    "naam": {
+      "nl": "Opener 3SA na Antwoorders 3♥/3♠ Stoppervraag (stopper)",
+      "en": "Opener 3NT after Responder's 3♥/3♠ Stopper Ask (stopper)",
+      "fr": "Ouvreur 3SA après Demande d'arrêt 3♥/3♠ du Répondant (arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders stoppervraag (3♥/3♠) plaatst openaar met dekking in de volgbodkleur het contract in 3SA",
+      "en": "After responder's stopper ask (3♥/3♠), opener places the contract in 3NT with a stopper in the overcalled suit",
+      "fr": "Après la demande d'arrêt (3♥/3♠) du répondant, l'ouvreur conclut à 3SA avec un arrêt"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C-1H-(2R|2D)-PAS-(2S|3C)-PAS-3H|(1R|1D)-1H-2C-PAS-(2S|3R|3D)-PAS-3H|1C-1S-(2R|2D)-PAS-3C-PAS-3S|(1R|1D)-1S-2C-PAS-(3R|3D)-PAS-3S)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3c-na-2niveau",
+    "naam": {
+      "nl": "Antwoorder Vrijbod 3♣ na 1♦/1♥/1♠ – (2♦/2♥/2♠) (10+ HCP, 5+ ♣)",
+      "en": "Responder Free Bid 3♣ after 1♦/1♥/1♠ – (2♦/2♥/2♠) (10+ HCP, 5+ ♣)",
+      "fr": "Répondant Enchère Libre 3♣ après 1♦/1♥/1♠ – (2♦/2♥/2♠) (10+ H, 5+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Na een 2-niveau volgbod op partners opening biedt antwoorder forcing 3♣ met 10+ HCP en een 5+ kaart ♣",
+      "en": "After a 2-level overcall over partner's opening, responder bids forcing 3♣ with 10+ HCP and a 5+ card ♣ suit",
+      "fr": "Après une intervention au palier de 2 sur l'ouverture du partenaire, le répondant nomme 3♣ forcing avec 10+ H et 5+ ♣"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*((1R|1D|1H|1S)-(2H|2S)|(1H|1S)-(2R|2D))$"
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3d-na-2niveau",
+    "naam": {
+      "nl": "Antwoorder Vrijbod 3♦ na 1♣/1♥/1♠ – (2♥/2♠) (10+ HCP, 5+ ♦)",
+      "en": "Responder Free Bid 3♦ after 1♣/1♥/1♠ – (2♥/2♠) (10+ HCP, 5+ ♦)",
+      "fr": "Répondant Enchère Libre 3♦ après 1♣/1♥/1♠ – (2♥/2♠) (10+ H, 5+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Na een 2♥/2♠-volgbod op partners opening biedt antwoorder forcing 3♦ met 10+ HCP en een 5+ kaart ♦",
+      "en": "After a 2♥/2♠ overcall over partner's opening, responder bids forcing 3♦ with 10+ HCP and a 5+ card ♦ suit",
+      "fr": "Après une intervention à 2♥/2♠ sur l'ouverture du partenaire, le répondant nomme 3♦ forcing avec 10+ H et 5+ ♦"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1H|1S)-(2H|2S)$"
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3h-na-2s",
+    "naam": {
+      "nl": "Antwoorder Vrijbod 3♥ na 1♣/1♦ – (2♠) (10+ HCP, 5+ ♥)",
+      "en": "Responder Free Bid 3♥ after 1♣/1♦ – (2♠) (10+ HCP, 5+ ♥)",
+      "fr": "Répondant Enchère Libre 3♥ après 1♣/1♦ – (2♠) (10+ H, 5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na een 2♠-volgbod op partners opening biedt antwoorder forcing 3♥ met 10+ HCP en een 5+ kaart ♥",
+      "en": "After a 2♠ overcall over partner's opening, responder bids forcing 3♥ with 10+ HCP and a 5+ card ♥ suit",
+      "fr": "Après une intervention à 2♠ sur l'ouverture du partenaire, le répondant nomme 3♥ forcing avec 10+ H et 5+ ♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-2S$"
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3sa-na-2niveau",
+    "naam": {
+      "nl": "Antwoorder 3SA na 1x – (2♦/2♥/2♠) (12+ HCP, stopper)",
+      "en": "Responder 3NT after 1x – (2♦/2♥/2♠) (12+ HCP, stopper)",
+      "fr": "Répondant 3SA après 1x – (2♦/2♥/2♠) (12+ H, arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na een 2-niveau volgbod op partners opening biedt antwoorder 3SA met 12+ HCP en dekking in de volgbodkleur",
+      "en": "After a 2-level overcall over partner's opening, responder bids 3NT with 12+ HCP and a stopper in the overcalled suit",
+      "fr": "Après une intervention au palier de 2, le répondant conclut à 3SA avec 12+ H et un arrêt"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(2R|2D|2H|2S)$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-5c-na-3c-vrij",
+    "naam": {
+      "nl": "Opener 5♣ Manche na 1x – (2♦/2♥/2♠) – 3♣ – Pas (3+ ♣, geen stopper)",
+      "en": "Opener 5♣ Game after 1x – (2♦/2♥/2♠) – 3♣ – Pass (3+ ♣, no stopper)",
+      "fr": "Ouvreur 5♣ Manche après 1x – (2♦/2♥/2♠) – 3♣ – Passe (3+ ♣, sans arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na partners forcing 3♣-vrijbod verhoogt openaar met 3+ ♣-steun en zonder SA-stopper naar 5♣",
+      "en": "After partner's forcing 3♣ free bid, opener with 3+ ♣ support and no NT stopper raises to 5♣ game",
+      "fr": "Après 3♣ forcing du partenaire, l'ouvreur avec 3+ ♣ et sans arrêt SA conclut à 5♣"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "not": { "stopperInKleur": { "laatsteTegenstanderKleur": true } },
+      "biedverloopPatroon": "^(PAS-)*((1R|1D|1H|1S)-(2H|2S)|(1H|1S)-(2R|2D))-3C-PAS$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3sa-na-3m-vrij",
+    "naam": {
+      "nl": "Opener 3SA na 1x – (2♦/2♥/2♠) – 3♣/3♦ – Pas (stopper)",
+      "en": "Opener 3NT after 1x – (2♦/2♥/2♠) – 3♣/3♦ – Pass (stopper)",
+      "fr": "Ouvreur 3SA après 1x – (2♦/2♥/2♠) – 3♣/3♦ – Passe (arrêt)"
+    },
+    "beschrijving": {
+      "nl": "Na partners forcing 3♣/3♦-vrijbod biedt openaar 3SA met dekking in de volgbodkleur",
+      "en": "After partner's forcing 3♣/3♦ free bid, opener bids 3NT with a stopper in the overcalled suit",
+      "fr": "Après 3♣/3♦ forcing du partenaire, l'ouvreur conclut à 3SA avec un arrêt"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*((1R|1D|1H|1S)-(2H|2S)|(1H|1S)-(2R|2D))-(3C|3R|3D)-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-5c-na-2s-3c-4s",
+    "naam": {
+      "nl": "Antwoorder 5♣ Competitief na 1x – (2♠) – 3♣ – (4♠) (6+ ♣, kortheid in ♠)",
+      "en": "Responder 5♣ Compete after 1x – (2♠) – 3♣ – (4♠) (6+ ♣, short ♠)",
+      "fr": "Répondant 5♣ Compétitif après 1x – (2♠) – 3♣ – (4♠) (6+ ♣, court à ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een sterke 6+/7+ kaart ♣ (13+ HCP) en kortheid in ♠ (≤1) biedt antwoorder alsnog 5♣ over vijandelijke 4♠",
+      "en": "With a strong 6+/7+ card ♣ suit (13+ HCP) and shortness in ♠ (≤1), responder competes to 5♣ over opponents' 4♠",
+      "fr": "Avec une belle couleur 6+/7+ à ♣ (13+ H) et courte à ♠ (≤1), le répondant enchérit 5♣ sur 4♠ adverse"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 6 }, "schoppen": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)-2S-3C-4S-PAS-PAS$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3s-na-3m-vrij",
+    "naam": {
+      "nl": "Opener 3♠ Herbieding na 1♠ – (2♦/2♥) – 3♣/3♦ – Pas (6+ ♠)",
+      "en": "Opener 3♠ Rebid after 1♠ – (2♦/2♥) – 3♣/3♦ – Pass (6+ ♠)",
+      "fr": "Ouvreur Redemande 3♠ après 1♠ – (2♦/2♥) – 3♣/3♦ – Passe (6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na partners forcing 3♣/3♦-vrijbod herhaalt openaar met een 6+ kaart ♠ zijn hoge kleur op 3-niveau",
+      "en": "After partner's forcing 3♣/3♦ free bid, opener rebids a 6+ card ♠ suit at the 3-level",
+      "fr": "Après 3♣/3♦ forcing du partenaire, l'ouvreur répète une couleur 6e+ à ♠ au palier de 3"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(2R|2D|2H)-(3C|3R|3D)-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3h-na-3c-vrij",
+    "naam": {
+      "nl": "Opener 3♥ Herbieding na 1♥ – (2♦) – 3♣ – Pas (6+ ♥)",
+      "en": "Opener 3♥ Rebid after 1♥ – (2♦) – 3♣ – Pass (6+ ♥)",
+      "fr": "Ouvreur Redemande 3♥ après 1♥ – (2♦) – 3♣ – Passe (6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na partners forcing 3♣-vrijbod herhaalt openaar met een 6+ kaart ♥ zijn hoge kleur op 3-niveau",
+      "en": "After partner's forcing 3♣ free bid, opener rebids a 6+ card ♥ suit at the 3-level",
+      "fr": "Après 3♣ forcing du partenaire, l'ouvreur répète une couleur 6e+ à ♥ au palier de 3"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-3C-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4s-na-3m-3s",
+    "naam": {
+      "nl": "Antwoorder 4♠ Manche na 1♠ – (2♦/2♥) – 3♣/3♦ – Pas – 3♠ (2+ ♠)",
+      "en": "Responder 4♠ Game after 1♠ – (2♦/2♥) – 3♣/3♦ – Pass – 3♠ (2+ ♠)",
+      "fr": "Répondant 4♠ Manche après 1♠ – (2♦/2♥) – 3♣/3♦ – Passe – 3♠ (2+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♠-herbieding (6+ ♠) verhoogt antwoorder met 2+ ♠ (8+ fit) en 10+ HCP naar 4♠ manche",
+      "en": "After opener's 3♠ rebid (6+ ♠), responder with 2+ ♠ (8+ fit) and 10+ HCP raises to 4♠ game",
+      "fr": "Après la redemande 3♠ de l'ouvreur (6+ ♠), le répondant avec 2+ ♠ (fit 8e+) et 10+ H conclut à 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(2R|2D|2H)-(3C|3R|3D)-PAS-3S-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4h-na-3c-3h",
+    "naam": {
+      "nl": "Antwoorder 4♥ Manche na 1♥ – (2♦) – 3♣ – Pas – 3♥ (2+ ♥)",
+      "en": "Responder 4♥ Game after 1♥ – (2♦) – 3♣ – Pass – 3♥ (2+ ♥)",
+      "fr": "Répondant 4♥ Manche après 1♥ – (2♦) – 3♣ – Passe – 3♥ (2+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♥-herbieding (6+ ♥) verhoogt antwoorder met 2+ ♥ (8+ fit) en 10+ HCP naar 4♥ manche",
+      "en": "After opener's 3♥ rebid (6+ ♥), responder with 2+ ♥ (8+ fit) and 10+ HCP raises to 4♥ game",
+      "fr": "Après la redemande 3♥ de l'ouvreur (6+ ♥), le répondant avec 2+ ♥ (fit 8e+) et 10+ H conclut à 4♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-3C-PAS-3H-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
