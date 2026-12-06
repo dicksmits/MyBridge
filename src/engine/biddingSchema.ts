@@ -74,6 +74,7 @@ export interface BiedConditie {
   keycards?: BereikConditie;
   heeftTroefHeer?: boolean;
   heeftTroefVrouw?: boolean;
+  troefKleur?: Kleur | string;
   speelslagen?: BereikConditie;
   verliezers?: BereikConditie;
   familieOptie?: Record<string, string>;

@@ -695,9 +695,12 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
     eigen: new Set<Kleur>(),
     ander: new Set<Kleur>(),
   };
+  const eigenBiedersPerKleur = new Map<Kleur, Set<'a' | 'b'>>();
+  const tweezijdigeFits = new Set<Kleur>();
   const eigenNatuurlijkeKleuren: Kleur[] = [];
   let laatsteSteunEigen: Kleur | null = null;
   let laatsteSteunAnder: Kleur | null = null;
+  let laatsteEigenBod: { niveau: number; kleur: Kleur } | null = null;
   let heeft4saOf5sa = false;
 
   const eersteBodIndex = verloop.findIndex((b) => b.type === 'bod');
@@ -762,28 +765,55 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
       }
     }
 
-    // Cuebid na 1SA – 3♥/3♠ slempoging (bijv. 1♦–1♥–1SA–3♥–4♦): de vastgestelde ♥/♠ troef blijft staan
-    if (
-      laatsteSteunEigen &&
-      (laatsteSteunEigen === Kleur.Harten || laatsteSteunEigen === Kleur.Schoppen) &&
-      b.niveau === 4 &&
-      kleur !== laatsteSteunEigen &&
-      verloop.some((x) => x.type === 'bod' && x.niveau === 1 && (x.isSansAtout || x.kleur === 'sans_atout'))
-    ) {
-      continue;
-    }
-
     let isEigenPaar: boolean;
+    let eigenZitplaats: 'a' | 'b';
     if (heeftSpelers && context.speler && b.speler) {
       const rol = bepaalBiederRol(verloop, i, context.speler);
       isEigenPaar = rol === 'eigen' || rol === 'partner';
+      eigenZitplaats = rol === 'eigen' ? 'a' : 'b';
     } else {
       isEigenPaar = (verloop.length - i) % 2 === 0;
+      eigenZitplaats = i % 4 < 2 ? 'a' : 'b';
+    }
+
+    // Cuebids op 4-niveau nadat een hoge troefkleur (♥/♠) al is vastgesteld mogen die troefkleur niet overschrijven.
+    // Een zelfstandig 4♥/4♠-bod door een hand die die hoge kleur al natuurlijk heeft geboden terwijl de andere hoge kleur
+    // géén tweezijdige fit was (bijv. 2♣ – 2♠ – 3♥ – 3♠ – 4♥) is géén cuebid maar een zelfstandige troefvaststelling.
+    // Evenzo is een 4♣/4♦-bod van partner op een eerder natuurlijk geboden ♣/♦-kleur (bijv. 1♥ – 1♠ – 2♦ – 3♣ – 3♥ – 4♦)
+    // géén cuebid voor ♥ maar een echte steun in ♦ zolang ♥ geen tweezijdige fit was.
+    if (
+      isEigenPaar &&
+      (laatsteSteunEigen === Kleur.Harten || laatsteSteunEigen === Kleur.Schoppen) &&
+      b.niveau === 4 &&
+      kleur !== laatsteSteunEigen &&
+      (((kleur === Kleur.Klaveren || kleur === Kleur.Ruiten) &&
+        (tweezijdigeFits.has(laatsteSteunEigen) ||
+          !eigenBiedersPerKleur.has(kleur) ||
+          eigenBiedersPerKleur.get(kleur)!.has(eigenZitplaats))) ||
+        (kleur === Kleur.Harten &&
+          laatsteSteunEigen === Kleur.Schoppen &&
+          (tweezijdigeFits.has(Kleur.Schoppen) || !gezieneKleuren.eigen.has(Kleur.Harten))) ||
+        (kleur === Kleur.Schoppen &&
+          laatsteSteunEigen === Kleur.Harten &&
+          laatsteEigenBod !== null &&
+          laatsteEigenBod.niveau === 4))
+    ) {
+      laatsteEigenBod = { niveau: b.niveau, kleur };
+      continue;
     }
 
     const bucket = isEigenPaar ? 'eigen' : 'ander';
     if (isEigenPaar) {
       eigenNatuurlijkeKleuren.push(kleur);
+      if (b.niveau) {
+        laatsteEigenBod = { niveau: b.niveau, kleur };
+      }
+      const bieders = eigenBiedersPerKleur.get(kleur) ?? new Set<'a' | 'b'>();
+      bieders.add(eigenZitplaats);
+      eigenBiedersPerKleur.set(kleur, bieders);
+      if (bieders.size >= 2) {
+        tweezijdigeFits.add(kleur);
+      }
     }
     if (gezieneKleuren[bucket].has(kleur)) {
       if (isEigenPaar) {
@@ -834,6 +864,35 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
     }
   }
 
+  // Impliciete troefafspraak na sterke 2♣ – 2SA – 3♥/3♠ gevolgd door controlebod (4♣/4♦/4♥)
+  if (isSterke2KlaverOpening) {
+    const na2Klaver = verloop.slice(eersteBodIndex + 1).filter((b) => b.type === 'bod');
+    const bod1 = na2Klaver[0];
+    const bod2 = na2Klaver[1];
+    const bod3 = na2Klaver[2];
+    if (
+      bod1 &&
+      bod2 &&
+      bod3 &&
+      bod1.niveau === 2 &&
+      (bod1.isSansAtout || bod1.kleur === 'sans_atout') &&
+      bod2.niveau === 3 &&
+      bod3.niveau === 4
+    ) {
+      const k2 = normalizeKleur(bod2.kleur ?? '');
+      const k3 = normalizeKleur(bod3.kleur ?? '');
+      if (
+        k2 === Kleur.Schoppen &&
+        (k3 === Kleur.Klaveren || k3 === Kleur.Ruiten || k3 === Kleur.Harten)
+      ) {
+        return Kleur.Schoppen;
+      }
+      if (k2 === Kleur.Harten && (k3 === Kleur.Klaveren || k3 === Kleur.Ruiten)) {
+        return Kleur.Harten;
+      }
+    }
+  }
+
   // Als 4SA/5SA geboden is na een natuurlijke kleur (bijv. 3♠ - 4SA, 1SA - 2♦ - 2♥ - 4SA, 2♣ - 2♦ - 2♠ - 4SA),
   // gebruik dan de laatst geboden eigen hoge kleur (of enige eigen natuurlijke kleur) als troef.
   if (heeft4saOf5sa && eigenNatuurlijkeKleuren.length > 0) {
@@ -863,6 +922,7 @@ export interface ConditieEvaluatieResultaat {
     | 'keycards'
     | 'heeftTroefHeer'
     | 'heeftTroefVrouw'
+    | 'troefKleur'
     | 'speelslagen'
     | 'verliezers'
     | 'familieOptie'
@@ -1082,6 +1142,18 @@ export function evalueerConditieMetReden(
         rejectionReason: conditie.heeftTroefVrouw
           ? `Troef-Vrouw in ${formatKleurSymbool(troef)} ontbreekt`
           : `Troef-Vrouw in ${formatKleurSymbool(troef)} niet toegestaan`,
+      };
+    }
+  }
+
+  if (conditie.troefKleur !== undefined) {
+    const troef = bepaalVastgesteldeTroef(context);
+    const verwachtTroef = normalizeKleur(String(conditie.troefKleur));
+    if (!troef || !verwachtTroef || troef !== verwachtTroef) {
+      return {
+        matched: false,
+        failedCheck: 'troefKleur',
+        rejectionReason: `Vastgestelde troefkleur is ${troef ? formatKleurSymbool(troef) : 'geen'} (vereist ${verwachtTroef ? formatKleurSymbool(verwachtTroef) : conditie.troefKleur})`,
       };
     }
   }

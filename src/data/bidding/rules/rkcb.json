@@ -22,7 +22,8 @@
             { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$" },
             { "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?-(3R|3D)(-PAS)?$" },
             { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" },
-            { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2SA-(PAS-)?3C-(PAS-)?(3H|3S)(-PAS)?$" }
+            { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2SA-(PAS-)?3C-(PAS-)?(3H|3S)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2H|2S|3C|3R|3D)-.*-(4H|4S)(-PAS)?$" }
           ]
         },
         {
@@ -75,14 +76,29 @@
           { "biedverloopPatroon": "2SA(-PAS)?-3C(-PAS)?-(3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H|3S)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?-(2C|2R|2D|2H)(-PAS)?-(2H|2S)(-PAS)?-(3H|3S)(-PAS)?$" },
-          { "biedverloopPatroon": "-(X|[1-4][CRDHS])-(3H|3S|4C|4R|4D)(-PAS)?$" }
+          { "biedverloopPatroon": "-(X|[1-4][CRDHS])-(3H|3S|4C|4R|4D)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2H|2S|3C|3R|3D)(-PAS)?-(2S|3C|3R|3D|3H)(-PAS)?-(3S|3H|4C|4R|4D)(-PAS)?$" }
         ]
       },
-      "anyOf": [
-        { "biedverloopPatroon": "^(PAS-)*.*-3S-PAS$" },
-        { "biedverloopPatroon": "^(PAS-)*.*-3H-PAS$" },
-        { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)-PAS$" },
-        { "biedverloopPatroon": "^(PAS-)*.*-3S-PAS-(4C|4R|4D)-PAS$" }
+      "allOf": [
+        {
+          "anyOf": [
+            { "troefKleur": "schoppen" },
+            { "troefKleur": "harten" },
+            { "troefKleur": "ruiten" },
+            { "troefKleur": "klaveren" }
+          ]
+        },
+        {
+          "anyOf": [
+            { "biedverloopPatroon": "^(PAS-)*.*-3S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*.*-4H(-PAS)?-4S(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*.*-3S(-PAS)?-(4C|4R|4D|4H)(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?-(3S|4C|4R|4D)(-PAS)?$" }
+          ]
+        }
       ]
     },
     "bod": "4SA",
@@ -947,24 +963,79 @@
     "prioriteit": 100,
     "condities": {
       "hcp": { "min": 16, "max": 37 },
-      "kleurLengte": { "schoppen": { "min": 6 } },
       "verliezers": { "max": 4 },
-      "speelslagen": { "min": 8.5 },
-      "anyOf": [
+      "speelslagen": { "min": 8 },
+      "allOf": [
         {
-          "keycards": { "min": 3 },
-          "heeftTroefVrouw": true,
-          "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$"
+          "anyOf": [
+            { "troefKleur": "schoppen", "kleurLengte": { "schoppen": { "min": 6 } } },
+            { "troefKleur": "harten", "kleurLengte": { "harten": { "min": 6 } } }
+          ]
         },
         {
-          "keycards": { "min": 3 },
-          "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$"
+          "anyOf": [
+            {
+              "keycards": { "min": 3 },
+              "heeftTroefVrouw": true,
+              "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$"
+            },
+            {
+              "keycards": { "min": 3 },
+              "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$"
+            }
+          ]
         }
       ]
     },
     "bod": "5SA",
     "alert": true,
     "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6h-geen-buitenheer-na-5sa",
+    "naam": {
+      "nl": "RKCB 5SA Afronding 6♥ (geen toonbare buitenheer)",
+      "en": "RKCB 5NT Signoff 6♥ (no showable outside King)",
+      "fr": "RKCB 5SA Conclusion 6♥ (aucun Roi extérieur montrable)"
+    },
+    "beschrijving": {
+      "nl": "Sluit na 5SA specifieke Herenvraag af in 6♥ wanneer antwoorder geen lagere buitenheer bezit",
+      "en": "Signs off in 6♥ after 5NT specific King Ask when responder holds no lower outside King",
+      "fr": "Conclut à 6♥ après demande des Rois 5SA lorsque le répondant n'a aucun Roi extérieur montrable"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "harten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$"
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6s-geen-buitenheer-na-5sa",
+    "naam": {
+      "nl": "RKCB 5SA Afronding 6♠ (geen toonbare buitenheer)",
+      "en": "RKCB 5NT Signoff 6♠ (no showable outside King)",
+      "fr": "RKCB 5SA Conclusion 6♠ (aucun Roi extérieur montrable)"
+    },
+    "beschrijving": {
+      "nl": "Sluit na 5SA specifieke Herenvraag af in 6♠ wanneer antwoorder geen buitenheer bezit",
+      "en": "Signs off in 6♠ after 5NT specific King Ask when responder holds no outside King",
+      "fr": "Conclut à 6♠ après demande des Rois 5SA lorsque le répondant n'a aucun Roi extérieur"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "schoppen",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?$"
+    },
+    "bod": "6S",
+    "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
@@ -1045,6 +1116,29 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-6h-na-5sa-heren",
+    "naam": {
+      "nl": "RKCB Afronding 6♥ na 5SA Herenvraag",
+      "en": "RKCB Signoff 6♥ after 5NT King Ask",
+      "fr": "RKCB Conclusion 6♥ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Keert veilig terug naar klein slem 6♥ wanneer groot slem na 5SA Herenvraag niet gegarandeerd is",
+      "en": "Safely returns to small slam 6♥ when grand slam is not guaranteed after 5NT King Ask",
+      "fr": "Revient prudemment au petit chelem à 6♥ lorsque le grand chelem n'est pas garanti après 5SA"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "troefKleur": "harten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D)(-(PAS|X))?$"
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-6s-na-5sa-heren",
     "naam": {
       "nl": "RKCB Afronding 6♠ na 5SA Herenvraag",
@@ -1060,7 +1154,8 @@
     "biedFase": "slem",
     "prioriteit": 101,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D|6H)(-(PAS|X))?$"
+      "troefKleur": "schoppen",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D|6H)(-(PAS|X))?$"
     },
     "bod": "6S",
     "forcingStatus": "non-forcing",
@@ -1082,11 +1177,12 @@
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
+      "troefKleur": "harten",
       "hcp": { "min": 14, "max": 37 },
       "anyOf": [
-        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
-        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$" },
-        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?(-(3S|4C|4R|4D)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$" }
+        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$" }
       ]
     },
     "bod": "6H",
@@ -1109,12 +1205,13 @@
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
+      "troefKleur": "schoppen",
       "hcp": { "min": 14, "max": 37 },
       "anyOf": [
-        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
-        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)+-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
-        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$" },
-        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$" }
+        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(-(4C|4R|4D|4H)(-PAS)?)+-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$" }
       ]
     },
     "bod": "6S",

@@ -486,5 +486,11 @@ Status: actief
 Bron: sessie 311
 Besluit: Bij overschrijven van leider of troefkleur wist `pasHandmatigContractToeOpSpel` incompatibele `[Play]`-slagen en traces (`cursor: 0`), terwijl `gameHistoryStore` het originele spel immutabel bewaart voor 1-klik herstel.
 Reden: borgt geldige uitkomer/slagvolgorde (Law 41A/44C) en schadeloos terugkeren naar het originele PBN-verloop.
+
+### ENG-S316-1
+Status: actief
+Bron: sessie 316
+Besluit: `bepaalVastgesteldeTroef` onderscheidt tweezijdige fits van eenzijdige herhalingen via `eigenBiedersPerKleur` en `tweezijdigeFits` —
+Reden: zo blijven zowel zelfstandige `4♥`-herbiedingen (`2♣ – 2♠ – 3♥ – 3♠ – 4♥`) als nevenkleursteun (`BM-026`) als `4♦`-controle na `2♣ – 2SA – 3♠` zuiver geïnterpreteerd.
 <!-- END GENERATED DECISIONS -->
 

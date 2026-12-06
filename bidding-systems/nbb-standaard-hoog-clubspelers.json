@@ -721,9 +721,9 @@
         "fr": "Ouverture 2♣ Forte (20+ couleur / 23+ SA / 9+ levées de jeu)"
       },
       "beschrijving": {
-        "nl": "20+ HCP kleurhand, 23+ HCP SA-hand of 7+ hoge kleur met ≥ 9 speelslagen, ≤ 4 verliezers en ≥ 2 azen (mancheforcing)",
-        "en": "20+ HCP suit hand, 23+ HCP NT hand, or 7+ card major with ≥ 9 playing tricks, ≤ 4 losers and ≥ 2 aces (game forcing)",
-        "fr": "20+ H main à couleur, 23+ H régulier ou majeure 7e+ avec ≥ 9 levées de jeu, ≤ 4 perdantes et ≥ 2 as (forcing de manche)"
+        "nl": "20+ HCP kleurhand, 23+ HCP SA-hand of 15+ HCP (7+ kaart of sterke 6-5 tweekleuren) met ≥ 9 speelslagen, ≤ 4 verliezers en ≥ 2 azen (mancheforcing)",
+        "en": "20+ HCP suit hand, 23+ HCP NT hand, or 15+ HCP (7+ suit or strong 6-5 two-suiter) with ≥ 9 playing tricks, ≤ 4 losers and ≥ 2 aces (game forcing)",
+        "fr": "20+ H main à couleur, 23+ H régulier ou 15+ H (couleur 7e+ ou bicolore 6-5) avec ≥ 9 levées de jeu, ≤ 4 perdantes et ≥ 2 as (forcing de manche)"
       },
       "prioriteit": 94,
       "condities": {
@@ -733,13 +733,35 @@
             "hcp": { "min": 20, "max": 37 }
           },
           {
-            "hcp": { "min": 16, "max": 37 },
+            "hcp": { "min": 15, "max": 37 },
             "speelslagen": { "min": 9 },
             "verliezers": { "max": 4 },
             "aantalAzen": { "min": 2 },
             "anyOf": [
               { "kleurLengte": { "schoppen": { "min": 7 } } },
-              { "kleurLengte": { "harten": { "min": 7 } } }
+              { "kleurLengte": { "harten": { "min": 7 } } },
+              { "kleurLengte": { "ruiten": { "min": 7 } } },
+              { "kleurLengte": { "klaveren": { "min": 7 } } }
+            ]
+          },
+          {
+            "hcp": { "min": 15, "max": 37 },
+            "speelslagen": { "min": 8.5 },
+            "verliezers": { "max": 3 },
+            "aantalAzen": { "min": 2 },
+            "anyOf": [
+              { "kleurLengte": { "schoppen": { "min": 6 }, "harten": { "min": 5 } } },
+              { "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "min": 5 } } },
+              { "kleurLengte": { "schoppen": { "min": 6 }, "ruiten": { "min": 5 } } },
+              { "kleurLengte": { "schoppen": { "min": 6 }, "klaveren": { "min": 5 } } },
+              { "kleurLengte": { "harten": { "min": 6 }, "ruiten": { "min": 5 } } },
+              { "kleurLengte": { "harten": { "min": 6 }, "klaveren": { "min": 5 } } },
+              { "kleurLengte": { "ruiten": { "min": 6 }, "schoppen": { "min": 5 } } },
+              { "kleurLengte": { "ruiten": { "min": 6 }, "harten": { "min": 5 } } },
+              { "kleurLengte": { "klaveren": { "min": 6 }, "schoppen": { "min": 5 } } },
+              { "kleurLengte": { "klaveren": { "min": 6 }, "harten": { "min": 5 } } },
+              { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "min": 5 } } },
+              { "kleurLengte": { "klaveren": { "min": 6 }, "ruiten": { "min": 5 } } }
             ]
           }
         ]

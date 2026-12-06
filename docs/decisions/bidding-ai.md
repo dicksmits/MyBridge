@@ -867,5 +867,17 @@ Status: actief
 Bron: sessie 314
 Besluit: In `bepaalPartnerForcingStatus` en `bepaalForcingVangnetBieding` worden `openingsantwoord`-regels gefilterd als de tegenpartij opende en worden 6+-kaart kleuren uitgesloten van `isSemiGebalanceerd` —
 Reden: Voorkomt dat een niet-forcing `2♦`-volgbod als forcing 2/1-antwoord wordt behandeld en dat een `6-2-2-3`-hand in `2SA` (`forcing-vangnet-sa`) belandt.
+
+### BID-S316-1
+Status: actief
+Bron: sessie 316
+Besluit: `opening-2c-sterk` gebruikt speelslagen en verliezers (`7+` kaart met `>= 9` PT / `<= 4` LTC of `6-5` met `>= 8.5` PT / `<= 3` LTC, `>= 2` Azen) —
+Reden: dit generaliseert sterke verdelingshanden symmetrisch naar beide hoge kleuren en voorkomt oprekken naar reguliere `18 HCP` `5/6`-kaarthanden.
+
+### BID-S316-2
+Status: actief
+Bron: sessie 316
+Besluit: `rkcb-6h/6s-geen-buitenheer-na-5sa` (`prioriteit: 95`) toegevoegd voor systemen met specifieke heren-antwoorden op `5SA` —
+Reden: in systemen die het algemene aantal heren niet op `5SA` tonen (zoals `5-kaart Hoog / 2/1` op `BM-061`), voorkomt dit dat antwoorder op het forcerende `5SA`-bod past.
 <!-- END GENERATED DECISIONS -->
 

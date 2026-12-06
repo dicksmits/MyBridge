@@ -103,7 +103,7 @@
     "biedFase": "slem",
     "prioriteit": 92,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?((-(2R|2D))?(-PAS)?-2H(-PAS)?-3H|(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S))(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -176,7 +176,7 @@
     "biedFase": "slem",
     "prioriteit": 91,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?((-(2R|2D))?(-PAS)?-2H(-PAS)?-3H|(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S))(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -249,7 +249,7 @@
     "biedFase": "slem",
     "prioriteit": 90,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -322,7 +322,7 @@
     "biedFase": "slem",
     "prioriteit": 97,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?-4C(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|1S(-PAS)?-3S|2C(-PAS)?((-(2R|2D))?(-PAS)?-2H(-PAS)?-3H|(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S))(-PAS)?-4C(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -361,7 +361,7 @@
     "biedFase": "slem",
     "prioriteit": 96,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?-(4C|4R|4D)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?-(4C|4R|4D)(-PAS)?$",
       "allOf": [
         {
           "anyOf": [
@@ -401,7 +401,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 0, "max": 14 },
-      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?-(2R|2D)(-PAS)?-2S(-PAS)?-3S)(-PAS)?-(4C|4R|4D|4H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1S(-PAS)?-3S|2C(-PAS)?(-(2R|2D))?(-PAS)?-2S(-PAS)?-3S)(-PAS)?-(4C|4R|4D|4H)(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -424,7 +424,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 0, "max": 14 },
-      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?-3H)(-PAS)?-(4C|4R|4D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H|2C(-PAS)?(-(2R|2D))?(-PAS)?-2H(-PAS)?-3H)(-PAS)?-(4C|4R|4D)(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",

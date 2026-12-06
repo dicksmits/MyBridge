@@ -1,12 +1,28 @@
 [
   {
     "id": "klassiek-blackwood-4sa",
-    "naam": "4SA Klassiek Blackwood",
-    "beschrijving": "4SA Blackwood azenvraag (0/4, 1, 2, 3 Azen) na bewezen troef-fit",
+    "naam": {
+      "nl": "4SA Klassiek Blackwood",
+      "en": "4NT Classic Blackwood",
+      "fr": "4SA Blackwood classique"
+    },
+    "beschrijving": {
+      "nl": "4SA Blackwood azenvraag (0/4, 1, 2, 3 Azen) na bewezen troef-fit of controlebod",
+      "en": "4NT Blackwood ace ask (0/4, 1, 2, 3 Aces) after an agreed trump fit or control cuebid",
+      "fr": "4SA demande d'as Blackwood (0/4, 1, 2, 3 As) après fit établi ou contrôle"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 95,
     "condities": {
+      "not": {
+        "anyOf": [
+          { "biedverloopPatroon": "2SA(-PAS)?-3C(-PAS)?-(3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H|3S)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?-(2C|2R|2D|2H)(-PAS)?-(2H|2S)(-PAS)?-(3H|3S)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2H|2S|3C|3R|3D)(-PAS)?-(2S|3C|3R|3D|3H)(-PAS)?-(3S|3H|4C|4R|4D)(-PAS)?$" }
+        ]
+      },
       "anyOf": [
         {
           "hcp": { "min": 17, "max": 37 },
@@ -20,7 +36,30 @@
             { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)(-PAS)?-1H(-PAS)?-3H(-PAS)?$" },
             { "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$" },
             { "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS)?-(3R|3D)(-PAS)?$" },
-            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" }
+            { "biedverloopPatroon": "^(PAS-)*1C(-PAS)?-3C(-PAS)?$" },
+            { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2H|2S|3C|3R|3D)-.*-(4H|4S)(-PAS)?$" }
+          ]
+        },
+        {
+          "hcp": { "min": 15, "max": 37 },
+          "allOf": [
+            {
+              "anyOf": [
+                { "troefKleur": "schoppen" },
+                { "troefKleur": "harten" },
+                { "troefKleur": "ruiten" },
+                { "troefKleur": "klaveren" }
+              ]
+            },
+            {
+              "anyOf": [
+                { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)(-PAS)?$" },
+                { "biedverloopPatroon": "^(PAS-)*.*-4H(-PAS)?-4S(-PAS)?$" },
+                { "biedverloopPatroon": "^(PAS-)*.*-3S(-PAS)?-(4C|4R|4D|4H)(-PAS)?$" },
+                { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?-(3S|4C|4R|4D)(-PAS)?$" },
+                { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2H|2S|3C|3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" }
+              ]
+            }
           ]
         },
         {
@@ -41,8 +80,16 @@
   },
   {
     "id": "klassiek-blackwood-5c",
-    "naam": "Klassiek Blackwood Antwoord: 5♣ (0 of 4 Azen)",
-    "beschrijving": "Antwoord op 4SA Blackwood: 5♣ toont 0 of 4 Azen",
+    "naam": {
+      "nl": "Klassiek Blackwood Antwoord: 5♣ (0 of 4 Azen)",
+      "en": "Classic Blackwood Response: 5♣ (0 or 4 Aces)",
+      "fr": "Réponse Blackwood classique : 5♣ (0 ou 4 As)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA Blackwood: 5♣ toont 0 of 4 Azen",
+      "en": "Response to 4NT Blackwood: 5♣ shows 0 or 4 Aces",
+      "fr": "Réponse au 4SA Blackwood : 5♣ montre 0 ou 4 As"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 98,
@@ -61,8 +108,16 @@
   },
   {
     "id": "klassiek-blackwood-5d",
-    "naam": "Klassiek Blackwood Antwoord: 5♦ (1 Aas)",
-    "beschrijving": "Antwoord op 4SA Blackwood: 5♦ toont 1 Aas",
+    "naam": {
+      "nl": "Klassiek Blackwood Antwoord: 5♦ (1 Aas)",
+      "en": "Classic Blackwood Response: 5♦ (1 Ace)",
+      "fr": "Réponse Blackwood classique : 5♦ (1 As)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA Blackwood: 5♦ toont 1 Aas",
+      "en": "Response to 4NT Blackwood: 5♦ shows 1 Ace",
+      "fr": "Réponse au 4SA Blackwood : 5♦ montre 1 As"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 98,
@@ -78,8 +133,16 @@
   },
   {
     "id": "klassiek-blackwood-5h",
-    "naam": "Klassiek Blackwood Antwoord: 5♥ (2 Azen)",
-    "beschrijving": "Antwoord op 4SA Blackwood: 5♥ toont 2 Azen",
+    "naam": {
+      "nl": "Klassiek Blackwood Antwoord: 5♥ (2 Azen)",
+      "en": "Classic Blackwood Response: 5♥ (2 Aces)",
+      "fr": "Réponse Blackwood classique : 5♥ (2 As)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA Blackwood: 5♥ toont 2 Azen",
+      "en": "Response to 4NT Blackwood: 5♥ shows 2 Aces",
+      "fr": "Réponse au 4SA Blackwood : 5♥ montre 2 As"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 98,
@@ -95,8 +158,16 @@
   },
   {
     "id": "klassiek-blackwood-5s",
-    "naam": "Klassiek Blackwood Antwoord: 5♠ (3 Azen)",
-    "beschrijving": "Antwoord op 4SA Blackwood: 5♠ toont 3 Azen",
+    "naam": {
+      "nl": "Klassiek Blackwood Antwoord: 5♠ (3 Azen)",
+      "en": "Classic Blackwood Response: 5♠ (3 Aces)",
+      "fr": "Réponse Blackwood classique : 5♠ (3 As)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 4SA Blackwood: 5♠ toont 3 Azen",
+      "en": "Response to 4NT Blackwood: 5♠ shows 3 Aces",
+      "fr": "Réponse au 4SA Blackwood : 5♠ montre 3 As"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 98,
@@ -112,8 +183,16 @@
   },
   {
     "id": "klassiek-blackwood-5sa-vraag",
-    "naam": "Klassiek Blackwood 5SA (Heren-vraag)",
-    "beschrijving": "5SA vraagt om het aantal Heren na 4SA Blackwood indien alle 4 Azen aanwezig zijn",
+    "naam": {
+      "nl": "Klassiek Blackwood 5SA (Heren-vraag)",
+      "en": "Classic Blackwood 5NT (King ask)",
+      "fr": "Blackwood classique 5SA (demande des Rois)"
+    },
+    "beschrijving": {
+      "nl": "5SA vraagt om het aantal Heren na 4SA Blackwood indien alle 4 Azen aanwezig zijn",
+      "en": "5NT asks for the number of Kings after 4NT Blackwood when all 4 Aces are held",
+      "fr": "5SA demande le nombre de Rois après 4SA Blackwood lorsque les 4 As sont présents"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 96,
@@ -147,9 +226,257 @@
     "standaardActief": true
   },
   {
+    "id": "klassiek-blackwood-6h-afronding",
+    "naam": {
+      "nl": "Klassiek Blackwood Afronding 6♥ (3+ Azen aanwezig)",
+      "en": "Classic Blackwood Signoff 6♥ (3+ Aces confirmed)",
+      "fr": "Blackwood classique Conclusion 6♥ (3+ As confirmés)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♥ wanneer samen minstens 3 Azen bevestigd zijn",
+      "en": "Places final contract in small slam 6♥ when at least 3 combined Aces are confirmed",
+      "fr": "Conclut au petit chelem à 6♥ lorsque au moins 3 As combinés sont confirmés"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "harten",
+      "hcp": { "min": 14, "max": 37 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 3 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 2 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$", "aantalAzen": { "min": 1 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$", "aantalAzen": { "min": 0 } }
+      ]
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6s-afronding",
+    "naam": {
+      "nl": "Klassiek Blackwood Afronding 6♠ (3+ Azen aanwezig)",
+      "en": "Classic Blackwood Signoff 6♠ (3+ Aces confirmed)",
+      "fr": "Blackwood classique Conclusion 6♠ (3+ As confirmés)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♠ wanneer samen minstens 3 Azen bevestigd zijn",
+      "en": "Places final contract in small slam 6♠ when at least 3 combined Aces are confirmed",
+      "fr": "Conclut au petit chelem à 6♠ lorsque au moins 3 As combinés sont confirmés"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "schoppen",
+      "hcp": { "min": 14, "max": 37 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 3 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 2 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$", "aantalAzen": { "min": 1 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$", "aantalAzen": { "min": 0 } }
+      ]
+    },
+    "bod": "6S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6d-afronding",
+    "naam": {
+      "nl": "Klassiek Blackwood Afronding 6♦ (3+ Azen aanwezig)",
+      "en": "Classic Blackwood Signoff 6♦ (3+ Aces confirmed)",
+      "fr": "Blackwood classique Conclusion 6♦ (3+ As confirmés)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♦ wanneer samen minstens 3 Azen bevestigd zijn",
+      "en": "Places final contract in small slam 6♦ when at least 3 combined Aces are confirmed",
+      "fr": "Conclut au petit chelem à 6♦ lorsque au moins 3 As combinés sont confirmés"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "ruiten",
+      "hcp": { "min": 14, "max": 37 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 3 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 2 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$", "aantalAzen": { "min": 1 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$", "aantalAzen": { "min": 0 } }
+      ]
+    },
+    "bod": "6D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6c-afronding",
+    "naam": {
+      "nl": "Klassiek Blackwood Afronding 6♣ (3+ Azen aanwezig)",
+      "en": "Classic Blackwood Signoff 6♣ (3+ Aces confirmed)",
+      "fr": "Blackwood classique Conclusion 6♣ (3+ As confirmés)"
+    },
+    "beschrijving": {
+      "nl": "Sluit af in klein slem 6♣ wanneer samen minstens 3 Azen bevestigd zijn",
+      "en": "Places final contract in small slam 6♣ when at least 3 combined Aces are confirmed",
+      "fr": "Conclut au petit chelem à 6♣ lorsque au moins 3 As combinés sont confirmés"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "klaveren",
+      "hcp": { "min": 14, "max": 37 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 3 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 2 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$", "aantalAzen": { "min": 1 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$", "aantalAzen": { "min": 0 } }
+      ]
+    },
+    "bod": "6C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-5h-signoff",
+    "naam": {
+      "nl": "Klassiek Blackwood 5♥ Signoff (onvoldoende Azen)",
+      "en": "Classic Blackwood 5♥ Signoff (insufficient Aces)",
+      "fr": "Blackwood classique Arrêt 5♥ (As insuffisants)"
+    },
+    "beschrijving": {
+      "nl": "Bij twee of meer ontbrekende Azen stopt vragensteller op 5♥",
+      "en": "When two or more Aces are missing, asker signs off in 5♥",
+      "fr": "Lorsque deux As ou plus manquent, le demandeur s'arrête à 5♥"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "troefKleur": "harten",
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 1, "max": 2 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 0, "max": 1 } }
+      ]
+    },
+    "bod": "5H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-5s-signoff",
+    "naam": {
+      "nl": "Klassiek Blackwood 5♠ Signoff (onvoldoende Azen)",
+      "en": "Classic Blackwood 5♠ Signoff (insufficient Aces)",
+      "fr": "Blackwood classique Arrêt 5♠ (As insuffisants)"
+    },
+    "beschrijving": {
+      "nl": "Bij twee of meer ontbrekende Azen stopt vragensteller op 5♠",
+      "en": "When two or more Aces are missing, asker signs off in 5♠",
+      "fr": "Lorsque deux As ou plus manquent, le demandeur s'arrête à 5♠"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "troefKleur": "schoppen",
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$", "aantalAzen": { "min": 1, "max": 2 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$", "aantalAzen": { "min": 0, "max": 1 } },
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$", "aantalAzen": { "min": 0, "max": 0 } }
+      ]
+    },
+    "bod": "5S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-pas-na-5m",
+    "naam": {
+      "nl": "Klassiek Blackwood Pas op 5♥/5♠ (onvoldoende Azen)",
+      "en": "Classic Blackwood Pass over 5♥/5♠ (insufficient Aces)",
+      "fr": "Blackwood classique Passe sur 5♥/5♠ (As insuffisants)"
+    },
+    "beschrijving": {
+      "nl": "Wanneer de troefkleur reeds op 5-niveau bereikt is zonder slemkracht, past de vragensteller",
+      "en": "When the trump suit has already been bid at the 5-level without slam values, asker passes",
+      "fr": "Lorsque la couleur d'atout est déjà nommée au palier de 5 sans force de chelem, le demandeur passe"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "anyOf": [
+        { "troefKleur": "harten", "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "troefKleur": "schoppen", "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$" }
+      ]
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6h-na-5sa",
+    "naam": {
+      "nl": "Klassiek Blackwood Afronding 6♥ na 5SA Heren-vraag",
+      "en": "Classic Blackwood Signoff 6♥ after 5NT King ask",
+      "fr": "Blackwood classique Conclusion 6♥ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Sluit na de 5SA Heren-vraag af in 6♥ wanneer ♠/♣/♦-heren niet genoeg zijn voor groot slem",
+      "en": "Signs off in 6♥ after the 5NT King ask when grand slam is not confirmed",
+      "fr": "Conclut à 6♥ après la demande des Rois à 5SA lorsque le grand chelem n'est pas garanti"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "troefKleur": "harten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D)(-(PAS|X))?$"
+    },
+    "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "klassiek-blackwood-6s-na-5sa",
+    "naam": {
+      "nl": "Klassiek Blackwood Afronding 6♠ na 5SA Heren-vraag",
+      "en": "Classic Blackwood Signoff 6♠ after 5NT King ask",
+      "fr": "Blackwood classique Conclusion 6♠ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Sluit na de 5SA Heren-vraag af in 6♠ wanneer groot slem niet gegarandeerd is",
+      "en": "Signs off in 6♠ after the 5NT King ask when grand slam is not guaranteed",
+      "fr": "Conclut à 6♠ après la demande des Rois à 5SA lorsque le grand chelem n'est pas garanti"
+    },
+    "familieId": "klassiek-blackwood",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "troefKleur": "schoppen",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D|6H)(-(PAS|X))?$"
+    },
+    "bod": "6S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "klassiek-blackwood-6c-heren",
-    "naam": "5SA Heren-vraag Antwoord: 6♣ (0 of 4 Heren)",
-    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♣ toont 0 of 4 Heren",
+    "naam": {
+      "nl": "5SA Heren-vraag Antwoord: 6♣ (0 of 4 Heren)",
+      "en": "5NT King Ask Response: 6♣ (0 or 4 Kings)",
+      "fr": "Réponse à 5SA demande des Rois : 6♣ (0 ou 4 Rois)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 5SA Heren-vraag: 6♣ toont 0 of 4 Heren",
+      "en": "Response to 5NT King ask: 6♣ shows 0 or 4 Kings",
+      "fr": "Réponse à la demande des Rois 5SA : 6♣ montre 0 ou 4 Rois"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 99,
@@ -167,8 +494,16 @@
   },
   {
     "id": "klassiek-blackwood-6d-heren",
-    "naam": "5SA Heren-vraag Antwoord: 6♦ (1 Heer)",
-    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♦ toont 1 Heer",
+    "naam": {
+      "nl": "5SA Heren-vraag Antwoord: 6♦ (1 Heer)",
+      "en": "5NT King Ask Response: 6♦ (1 King)",
+      "fr": "Réponse à 5SA demande des Rois : 6♦ (1 Roi)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 5SA Heren-vraag: 6♦ toont 1 Heer",
+      "en": "Response to 5NT King ask: 6♦ shows 1 King",
+      "fr": "Réponse à la demande des Rois 5SA : 6♦ montre 1 Roi"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 99,
@@ -183,8 +518,16 @@
   },
   {
     "id": "klassiek-blackwood-6h-heren",
-    "naam": "5SA Heren-vraag Antwoord: 6♥ (2 Heren)",
-    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♥ toont 2 Heren",
+    "naam": {
+      "nl": "5SA Heren-vraag Antwoord: 6♥ (2 Heren)",
+      "en": "5NT King Ask Response: 6♥ (2 Kings)",
+      "fr": "Réponse à 5SA demande des Rois : 6♥ (2 Rois)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 5SA Heren-vraag: 6♥ toont 2 Heren",
+      "en": "Response to 5NT King ask: 6♥ shows 2 Kings",
+      "fr": "Réponse à la demande des Rois 5SA : 6♥ montre 2 Rois"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 99,
@@ -199,8 +542,16 @@
   },
   {
     "id": "klassiek-blackwood-6s-heren",
-    "naam": "5SA Heren-vraag Antwoord: 6♠ (3 Heren)",
-    "beschrijving": "Antwoord op 5SA Heren-vraag: 6♠ toont 3 Heren",
+    "naam": {
+      "nl": "5SA Heren-vraag Antwoord: 6♠ (3 Heren)",
+      "en": "5NT King Ask Response: 6♠ (3 Kings)",
+      "fr": "Réponse à 5SA demande des Rois : 6♠ (3 Rois)"
+    },
+    "beschrijving": {
+      "nl": "Antwoord op 5SA Heren-vraag: 6♠ toont 3 Heren",
+      "en": "Response to 5NT King ask: 6♠ shows 3 Kings",
+      "fr": "Réponse à la demande des Rois 5SA : 6♠ montre 3 Rois"
+    },
     "familieId": "klassiek-blackwood",
     "biedFase": "slem",
     "prioriteit": 99,
