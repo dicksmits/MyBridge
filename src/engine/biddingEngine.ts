@@ -28,9 +28,12 @@ import {
 import {
   ALLE_BASIS_FAMILIES,
   ALLE_BASIS_REGELS,
+  DEFAULT_BIDDING_SYSTEM_ID,
   INGEBOUWDE_JSON_SYSTEMEN,
   resolveBiedSysteemRegels,
 } from '../data/bidding';
+
+export { DEFAULT_BIDDING_SYSTEM_ID };
 import { userBiddingSystemStore } from '../storage/userBiddingSystemStore';
 import {
   evaluerenHand,
@@ -1062,27 +1065,25 @@ function bridgeBiedSysteemDefinitieNaarJson(
   );
 }
 
-const STANDAARD_GROEN_JSON_ID = 'nbb-biedermeijer-groen';
-const STANDAARD_GROEN_JSON: BiedSysteem =
-  INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === STANDAARD_GROEN_JSON_ID) ??
+const STANDAARD_DEFAULT_JSON: BiedSysteem =
+  INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === DEFAULT_BIDDING_SYSTEM_ID) ??
   INGEBOUWDE_JSON_SYSTEMEN[0];
 
 let actiefBiedSysteem: BiedSysteemDefinitie = STANDAARD_BIEDERMEIJER_ROOD;
 
-let actiefSysteemIdNZ = STANDAARD_GROEN_JSON_ID;
-let actiefSysteemIdOW = STANDAARD_GROEN_JSON_ID;
-let actiefInlineJsonSysteem: BiedSysteem | null =
-  bridgeBiedSysteemDefinitieNaarJson(STANDAARD_BIEDERMEIJER_ROOD) ?? null;
+let actiefSysteemIdNZ = DEFAULT_BIDDING_SYSTEM_ID;
+let actiefSysteemIdOW = DEFAULT_BIDDING_SYSTEM_ID;
+let actiefInlineJsonSysteem: BiedSysteem | null = null;
 
 function laadEnValideerSysteemOpId(systeemId: string): BiedSysteem {
   const id = LEGACY_NAAR_JSON_SYSTEEM_ID[systeemId] ?? systeemId;
   const gevonden = userBiddingSystemStore.haalSysteemOp(id);
   if (!gevonden) {
-    return STANDAARD_GROEN_JSON;
+    return STANDAARD_DEFAULT_JSON;
   }
   const { validatie } = resolveBiedSysteemRegels(gevonden);
   if (!validatie.isGeldig) {
-    return STANDAARD_GROEN_JSON;
+    return STANDAARD_DEFAULT_JSON;
   }
   return gevonden;
 }

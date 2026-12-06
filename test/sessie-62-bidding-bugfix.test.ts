@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { Kleur, Rang, type Hand } from '../src/types/cards';
 import { BodType, Kleur as BiedKleur, type BiedContext } from '../src/types/bidding';
-import { bepaalBieding, getActiefBiedSysteem } from '../src/engine/biddingEngine';
+import {
+  STANDAARD_BIEDERMEIJER_ROOD,
+  bepaalBieding,
+  getActiefBiedSysteem,
+} from '../src/engine/biddingEngine';
 import { berekenHcp, evaluerenHand } from '../src/engine/evaluator';
 import { bepaalBiedHerkomst, genereerBiedAnalyse } from '../src/engine/biddingAnalysis';
 
@@ -91,14 +95,24 @@ describe('Sessie 62 — Bugfix Biedmotor: Zwakke Twee / Openingslogica', () => {
       { kleur: Kleur.Klaveren, rang: Rang.Twee },
     ];
 
-    const bod = bepaalBieding(handMuiderberg, legeContext).bod;
+    const bod = bepaalBieding(
+      handMuiderberg,
+      legeContext,
+      STANDAARD_BIEDERMEIJER_ROOD
+    ).bod;
 
     expect(bod.type).toBe(BodType.Bod);
     expect(bod.niveau).toBe(2);
     expect(bod.kleur).toBe(BiedKleur.Schoppen);
     expect(bod.alert).toBe(true);
 
-    const analyse = genereerBiedAnalyse(bod, handMuiderberg, legeContext, 'Noord');
+    const analyse = genereerBiedAnalyse(
+      bod,
+      handMuiderberg,
+      legeContext,
+      'Noord',
+      STANDAARD_BIEDERMEIJER_ROOD
+    );
     expect(analyse.herkomst.regelId).toBe('muiderberg_2s');
     expect(analyse.uitleg).toContain('Muiderberg 2♠');
   });

@@ -26,6 +26,7 @@ import {
 } from '../data/bidding';
 import { voegSysteemRegelsSamen, isFamilieActiefVoorSysteem } from './jsonBiddingEngine';
 import {
+  DEFAULT_BIDDING_SYSTEM_ID,
   getActiefJsonSysteem,
   getActiefSysteemIdNZ,
   getActiefSysteemIdOW,
@@ -40,7 +41,7 @@ import {
 import { t, haalActieveTaalOp, type OndersteundeTaal } from '../i18n';
 import { formatBod } from '../i18n/bridgeFormat';
 
-export const STANDAARD_FALLBACK_SYSTEEM_ID = 'nbb-biedermeijer-groen';
+export const STANDAARD_FALLBACK_SYSTEEM_ID = DEFAULT_BIDDING_SYSTEM_ID;
 
 export type SysteemkaartHoofdstukId =
   | '1-niveau-antwoorden'

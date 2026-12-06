@@ -492,5 +492,17 @@ Status: actief
 Bron: sessie 316
 Besluit: `bepaalVastgesteldeTroef` onderscheidt tweezijdige fits van eenzijdige herhalingen via `eigenBiedersPerKleur` en `tweezijdigeFits` —
 Reden: zo blijven zowel zelfstandige `4♥`-herbiedingen (`2♣ – 2♠ – 3♥ – 3♠ – 4♥`) als nevenkleursteun (`BM-026`) als `4♦`-controle na `2♣ – 2SA – 3♠` zuiver geïnterpreteerd.
+
+### ENG-S318-1
+Status: actief
+Bron: sessie 318
+Besluit: `src/engine/fullGameBenchmark.ts` is puur (geen Node-I/O) met directe WASM DDS en begrensde eindspel-DDS (`<= 7` resterende slagen) —
+Reden: testbaar en schaalbaar naar grote PBN-exports.
+
+### ENG-S318-2
+Status: actief
+Bron: sessie 318
+Besluit: `controleerPerspectiefRollen` behandelt `openerRol === 'onbekend'` met `fase: 'eerste_antwoord'` als partner-opening —
+Reden: voorkomt dat Landy 2♣ (`volgbod`) een Stayman 2♣-antwoord overstemt.
 <!-- END GENERATED DECISIONS -->
 

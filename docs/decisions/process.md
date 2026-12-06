@@ -369,5 +369,11 @@ Status: actief
 Bron: sessie 315
 Besluit: In `test/navigationAndSystemSelection.test.ts` (Opdracht 157, regel 164–174) is de controle op `GameTable` expliciet bijgewerkt van het oude duplicaat `terug-naar-toernooi-btn` naar de enkele contextgevoelige `speeltafel-terug-btn` (`Terug naar Toernooi` in toernooimodus vs. `Terug naar Overzicht` in oefenspel), met behoud van alle `ScoreScreen`-controles (Grondregel B6) —
 Reden: `terug-naar-toernooi-btn` op `GameTable` was een verouderd relikwie naast `speeltafel-terug-btn`.
+
+### PRC-S318-1
+Status: actief
+Bron: sessie 318
+Besluit: Conform B6 zijn 3 verouderde default-systeemtests bewust bijgewerkt: `test/convention-manager-ux.test.tsx` en `test/user-bidding-system-store.test.ts` verwachten nu fallback op `nbb-standaard-hoog-clubspelers` (`1♣` op 4-3-3-3 13 HCP); `test/sessie-62-bidding-bugfix.test.ts` (test 4) geeft expliciet `STANDAARD_BIEDERMEIJER_ROOD` mee voor de Muiderberg-`2♠`-test —
+Reden: de nieuwe default gebruikt 5-kaart hoog en zwakke tweeën i.p.v. 4-kaart hoog/Muiderberg.
 <!-- END GENERATED DECISIONS -->
 

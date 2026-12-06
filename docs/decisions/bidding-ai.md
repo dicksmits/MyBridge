@@ -879,5 +879,11 @@ Status: actief
 Bron: sessie 316
 Besluit: `rkcb-6h/6s-geen-buitenheer-na-5sa` (`prioriteit: 95`) toegevoegd voor systemen met specifieke heren-antwoorden op `5SA` —
 Reden: in systemen die het algemene aantal heren niet op `5SA` tonen (zoals `5-kaart Hoog / 2/1` op `BM-061`), voorkomt dit dat antwoorder op het forcerende `5SA`-bod past.
+
+### BID-S318-1
+Status: actief
+Bron: sessie 318
+Besluit: Centrale default voor app én benchmark-runner vastgelegd op `nbb-standaard-hoog-clubspelers` met `actiefInlineJsonSysteem = null` —
+Reden: elimineert stille divergentie tussen `actiefSysteemIdNZ` en legacy inline-systeem en zet beide op moderne 5-kaart hoog (1SA 15–17, sterke 2♣, zwakke tweeën, splinters, RKCB).
 <!-- END GENERATED DECISIONS -->
 

@@ -340,7 +340,7 @@ describe('Sessie 129 — Fase 7: Externe opslag gebruikerssystemen, JSON import/
       expect(resOost.analyse.herkomst.systeemNaam).toBe('NBB Biedermeijer Blauw');
     });
 
-    it('valt veilig terug op Biedermeijer Groen als een opgeslagen NZ/OW gebruikerssysteem ontbreekt of ongeldig is', () => {
+    it('valt veilig terug op NBB Standaard Hoog voor clubspelers als een opgeslagen NZ/OW gebruikerssysteem ontbreekt of ongeldig is', () => {
       setActiefSysteemIdNZ('bestaat-niet-meer');
       localStorageMock.setItem(USER_BIDDING_SYSTEMS_STORAGE_KEY, '{corrupte json');
 
@@ -352,12 +352,12 @@ describe('Sessie 129 — Fase 7: Externe opslag gebruikerssystemen, JSON import/
         speler: 'north',
       };
       const res = bepaalBieding(hand13Evenwichtig, ctxNoord);
-      // Groen (15-17 1SA, 4-kaart hoog) opent 1♠ met 4♠ en 13 HCP
+      // NBB Standaard Hoog voor clubspelers (15-17 1SA, 5-kaart hoog) opent 1♣ met 4♠-3♥-3♦-3♣ en 13 HCP
       expect(res.bod.type).toBe(BodType.Bod);
       expect(res.bod.niveau).toBe(1);
-      expect(res.bod.kleur).toBe(BiedKleur.Schoppen);
-      expect(res.analyse.herkomst.systeemId).toBe('nbb-biedermeijer-groen');
-      expect(res.analyse.herkomst.systeemNaam).toBe('NBB Biedermeijer Groen');
+      expect(res.bod.kleur).toBe(BiedKleur.Klaveren);
+      expect(res.analyse.herkomst.systeemId).toBe('nbb-standaard-hoog-clubspelers');
+      expect(res.analyse.herkomst.systeemNaam).toBe('NBB Standaard Hoog voor clubspelers');
     });
 
     it('gebruikt aparte NZ- en OW-systemen per speler in GameTable met RobotSpeler', async () => {

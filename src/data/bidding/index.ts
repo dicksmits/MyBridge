@@ -187,6 +187,12 @@ export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
   normaliseerStandaardSysteem(acolSysData),
 ];
 
+/**
+ * Centrale gedeelde default systeemkaart voor zowel de MyBridge-app als de benchmark-runner (Sessie 318):
+ * NBB Standaard Hoog voor clubspelers (5-kaart hoog, 1SA 15–17, sterke 2♣, zwakke tweeën, splinters, controlebiedingen, RKCB).
+ */
+export const DEFAULT_BIDDING_SYSTEM_ID = 'nbb-standaard-hoog-clubspelers';
+
 export interface OpgelosteSysteemRegels {
   regels: BiedRegel[];
   validatie: ValidatieResultaat;

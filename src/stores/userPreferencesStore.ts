@@ -1,6 +1,7 @@
 import type { BiedSysteemProfiel } from '../engine/biddingSchema';
 import { resolveBiedSysteemRegels } from '../data/bidding';
 import {
+  DEFAULT_BIDDING_SYSTEM_ID,
   getActiefSysteemIdNZ,
   getActiefSysteemIdOW,
   registreerActiefSysteemListener,
@@ -32,7 +33,7 @@ export const USER_PREFERENCES_STORAGE_KEY = 'mybridge_user_preferences';
 export const PLAYER_PREFERENCES_STORAGE_KEY = 'mybridge_player_preferences';
 export const ACTIVE_SYSTEM_IDS_STORAGE_KEY = 'mybridge_active_system_ids';
 
-const STANDAard_SYSTEEM_ID = 'nbb-biedermeijer-groen';
+const STANDAard_SYSTEEM_ID = DEFAULT_BIDDING_SYSTEM_ID;
 
 export const DEFAULT_USER_PREFERENCES: PlayerPreferences = {
   ...DEFAULT_PREFERENCES,

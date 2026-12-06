@@ -31,7 +31,10 @@ import {
   type WerkplaatsSpel,
 } from '../engine/composer/pbnWorkshop';
 import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
-import { bepaalBiedContext } from '../engine/biddingEngine';
+import {
+  bepaalBiedContext,
+  DEFAULT_BIDDING_SYSTEM_ID,
+} from '../engine/biddingEngine';
 import {
   createBiddingTrace,
   formatBiddingTraceText,
@@ -292,7 +295,7 @@ export function createHandHistoryRecordFromCompletedGame(
   game: CompletedGame,
   options?: CreateHandHistoryOptions
 ): HandHistoryRecord {
-  const sysIdNZ = options?.systeemIdNZ ?? game.systeemIdNZ ?? 'nbb-biedermeijer-groen';
+  const sysIdNZ = options?.systeemIdNZ ?? game.systeemIdNZ ?? DEFAULT_BIDDING_SYSTEM_ID;
   const sysIdOW = options?.systeemIdOW ?? game.systeemIdOW ?? sysIdNZ;
 
   const resolveNaam = (id: string, explicitName?: string): string => {

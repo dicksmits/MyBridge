@@ -1,0 +1,1561 @@
+/**
+ * Sessie 318 — Geautomatiseerde 4-Bots + DDS Full-Game Benchmark Runner
+ *
+ * Pure engine-module (zonder Node fs-afhankelijkheden) die een set PBN-spellen
+ * volledig laat bieden en spelen door 4 AI-robots (`RobotSpeler` + `GameTable`),
+ * elke uitkomst vergelijkt met de Double Dummy Solver (DDS) en par-score,
+ * en afspel-/tegenspelfouten per slag, biedstatistieken, Top 10 uitschieters
+ * en A/B-vergelijkingen (`--compare`) rapporteert.
+ */
+
+import {
+  ALLE_BASIS_FAMILIES,
+  DEFAULT_BIDDING_SYSTEM_ID,
+  INGEBOUWDE_JSON_SYSTEMEN,
+} from '../data/bidding';
+import bridgeTvJsonRaw from '../../examples/bridge-tv/bridge-tv.json';
+import { Kleur, type Deal, type Kaart, type Speler } from '../types/cards';
+import type { Vulnerability } from '../types/dealer';
+import type { BodKleur, FinalContract } from '../types/bidding';
+import type { Denominatie, DoubleDummyResultaat } from '../types/double-dummy';
+import {
+  getActiefSysteemIdNZ,
+  getActiefSysteemIdOW,
+  setActiefJsonSysteem,
+  setPaarBiedSystemen,
+} from './biddingEngine';
+import {
+  resolveBiedTekst,
+  type BiedSysteem,
+  type UitkomenEnSignalerenConfig,
+} from './biddingSchema';
+import { isFamilieActiefVoorSysteem } from './jsonBiddingEngine';
+import {
+  bepaalStandaardUitkomenEnSignaleren,
+  bepaalStandaardUitkomsten,
+} from './systemCardHelpers';
+import { normaliseerBenchmarkContract } from './biddingBenchmark';
+import {
+  converteerPbnDealNaarSpelState,
+  parsePBN,
+} from './pbn';
+import { GameTable, type SlagVoltooid } from './table/gameTable';
+import { RobotSpeler } from './players/robotPlayer';
+import {
+  berekenDoubleDummySlagen,
+  converteerDealNaarPbn,
+} from './double-dummy';
+import {
+  berekenViaDdsWorkerAsync,
+  setCachedDdsMatrix,
+} from './wasm/ddsLoader';
+import { bepaalOptimaalContract } from './ddsOptimalContract';
+import { berekenAnalyseDdsSlagenStatus } from './ddsCardEvaluation';
+import { berekenExactePartieleDds } from './exactPartialDds';
+import { calculateScore } from './scoring';
+import { impVerschil } from './tournament';
+
+export interface BenchmarkCliOpties {
+  file: string;
+  system?: string;
+  limit?: number;
+  board?: number;
+  jsonOut?: string;
+  mdOut?: string;
+  compare?: string;
+  gebruikWasmDds: boolean;
+  help: boolean;
+}
+
+export interface FullBenchmarkSysteemInfo {
+  systeem: BiedSysteem;
+  systeemId: string;
+  systeemNaam: string;
+  isIngebouwd: boolean;
+  actieveConventies: string[];
+  uitkomenSamenvatting: string;
+}
+
+export interface FullBenchmarkSysteemSamenvatting {
+  systeemId: string;
+  systeemNaam: string;
+  isIngebouwd: boolean;
+  actieveConventies: string[];
+  uitkomenSamenvatting: string;
+}
+
+export interface PbnReferentieResultaat {
+  contractTekst: string;
+  contractNorm: string;
+  declarer: Speler | null;
+  slagen: number | null;
+}
+
+export interface FullBenchmarkSpel {
+  boardNumber: number;
+  event?: string;
+  dealer: Speler;
+  vulnerability: Vulnerability;
+  deal: Deal;
+  pbnDeal: string;
+  referentie?: PbnReferentieResultaat;
+}
+
+export interface SlagPotentieelStap {
+  slagNummer: number;
+  potentieelVoor: number;
+  potentieelNa: number;
+  delta: number;
+  type: 'optimaal' | 'afspel_fout' | 'tegenspel_fout';
+}
+
+export type ContractCategorie = 'deelscore' | 'manche' | 'slem';
+
+export interface FullBenchmarkBordResultaat {
+  boardNumber: number;
+  event?: string;
+  dealer: Speler;
+  vulnerability: Vulnerability;
+  pbnDeal: string;
+  biedverloop: string[];
+  isRondgepast: boolean;
+  contractTekst: string;
+  contractNorm: string;
+  contractCategorie: ContractCategorie | null;
+  isTroefContract: boolean | null;
+  leider: Speler | null;
+  behaaldeSlagen: number;
+  ddsSlagenGespeeldContract: number;
+  slagVerschilLeiderVsDds: number;
+  werkelijkeScoreNs: number;
+  ddsScoreGespeeldContractNs: number;
+  parScoreNs: number;
+  parContractTekst: string;
+  biedImpTovPar: number;
+  totaalImpTovPar: number;
+  gemisteManche: boolean;
+  gemistSlem: boolean;
+  overbodenContract: boolean;
+  gemisteHogeKleurFit: boolean;
+  afspelFouten: number;
+  afspelSlagVerlies: number;
+  tegenspelFouten: number;
+  tegenspelSlagVerlies: number;
+  grootsteSlagFout: SlagPotentieelStap | null;
+  slagVerloopPotentieel: SlagPotentieelStap[];
+  referentie?: PbnReferentieResultaat;
+  referentieMatchContract: boolean | null;
+  ddsBron: 'wasm-direct' | 'cache' | 'ts-fallback';
+}
+
+export interface BiedBenchmarkStatistieken {
+  totaalSpellen: number;
+  rondgepast: number;
+  gemisteManches: number;
+  gemisteSlems: number;
+  overbodenContracten: number;
+  gemisteHogeKleurFits: number;
+  gemiddeldBiedImpTovPar: number;
+  gemiddeldAbsBiedImpTovPar: number;
+  gemiddeldTotaalImpTovPar: number;
+  gemiddeldAbsTotaalImpTovPar: number;
+  referentieSpellen: number;
+  referentieExactMatch: number;
+}
+
+export interface CategorieKaartspelStatistiek {
+  aantal: number;
+  gemiddeldSlagVerschil: number;
+}
+
+export interface KaartspelBenchmarkStatistieken {
+  gespeeldeSpellen: number;
+  gemiddeldSlagVerschilLeiderVsDds: number;
+  gemiddeldAbsSlagVerschil: number;
+  aantalTroefContracten: number;
+  gemiddeldSlagVerschilTroef: number;
+  aantalSaContracten: number;
+  gemiddeldSlagVerschilSa: number;
+  perCategorie: Record<ContractCategorie, CategorieKaartspelStatistiek>;
+  totaalAfspelFouten: number;
+  totaalAfspelSlagVerlies: number;
+  totaalTegenspelFouten: number;
+  totaalTegenspelSlagVerlies: number;
+}
+
+export interface TopUitschieterItem {
+  rang: number;
+  boardNumber: number;
+  pbnDeal: string;
+  contractTekst: string;
+  leider: Speler | null;
+  referentieContractTekst: string | null;
+  behaaldeSlagen: number;
+  ddsSlagenGespeeldContract: number;
+  parContractTekst: string;
+  biedImpTovPar: number;
+  totaalImpTovPar: number;
+  grootsteFoutSlag: number | null;
+  grootsteFoutDelta: number;
+  grootsteFoutType: 'optimaal' | 'afspel_fout' | 'tegenspel_fout' | null;
+}
+
+export interface FullGameBenchmarkRapport {
+  versie: 1;
+  gegenereerdOp: string;
+  bronBestand: string;
+  ddsBackendSamenvatting: string;
+  doorlooptijdMs: number;
+  totaalSpellen: number;
+  systeem: FullBenchmarkSysteemSamenvatting;
+  biedStatistieken: BiedBenchmarkStatistieken;
+  kaartspelStatistieken: KaartspelBenchmarkStatistieken;
+  topUitschieters: TopUitschieterItem[];
+  resultaten: FullBenchmarkBordResultaat[];
+}
+
+export interface BordVergelijkingDelta {
+  boardNumber: number;
+  vorigContract: string;
+  huidigContract: string;
+  vorigTotaalImpTovPar: number;
+  huidigTotaalImpTovPar: number;
+  deltaAbsImp: number;
+}
+
+export interface FullGameBenchmarkVergelijking {
+  vorigSysteemId: string;
+  huidigSysteemId: string;
+  vorigGegenereerdOp: string;
+  huidigGegenereerdOp: string;
+  vergelekenBorden: number;
+  deltaGemiddeldAbsImpTovPar: number;
+  deltaGemiddeldAbsBiedImpTovPar: number;
+  deltaGemisteManches: number;
+  deltaGemisteSlems: number;
+  deltaOverbodenContracten: number;
+  deltaGemisteHogeKleurFits: number;
+  deltaGemiddeldSlagVerschil: number;
+  deltaAfspelFouten: number;
+  deltaTegenspelFouten: number;
+  verbeterdeBorden: BordVergelijkingDelta[];
+  verslechterdeBorden: BordVergelijkingDelta[];
+}
+
+export interface FullBenchmarkOpties {
+  systeem?: string | BiedSysteem;
+  bronBestand?: string;
+  gebruikWasmDds?: boolean;
+  onVoortgang?: (
+    index: number,
+    totaal: number,
+    resultaat: FullBenchmarkBordResultaat
+  ) => void;
+}
+
+const BODKLEUR_NAAR_DENOM: Readonly<Record<BodKleur, Denominatie>> = {
+  spades: Kleur.Schoppen,
+  hearts: Kleur.Harten,
+  diamonds: Kleur.Ruiten,
+  clubs: Kleur.Klaveren,
+  notrump: 'sans_atout',
+};
+
+const BODKLEUR_NAAR_SYMBOOL: Readonly<Record<BodKleur, string>> = {
+  spades: '♠',
+  hearts: '♥',
+  diamonds: '♦',
+  clubs: '♣',
+  notrump: 'SA',
+};
+
+const BODKLEUR_NAAR_PBN: Readonly<Record<BodKleur, string>> = {
+  spades: 'S',
+  hearts: 'H',
+  diamonds: 'D',
+  clubs: 'C',
+  notrump: 'NT',
+};
+
+const SPELER_NAAR_KORT_NL: Readonly<Record<Speler, string>> = {
+  north: 'N',
+  east: 'O',
+  south: 'Z',
+  west: 'W',
+};
+
+const PBN_DIR_NAAR_SPELER: Readonly<Record<string, Speler>> = {
+  N: 'north',
+  E: 'east',
+  S: 'south',
+  W: 'west',
+};
+
+const PARTNER_MAP: Readonly<Record<Speler, Speler>> = {
+  north: 'south',
+  south: 'north',
+  east: 'west',
+  west: 'east',
+};
+
+function rondAf(waarde: number, decimalen = 2): number {
+  const factor = 10 ** decimalen;
+  const r = Math.round((waarde + Number.EPSILON) * factor) / factor;
+  return r === 0 ? 0 : r;
+}
+
+function gemiddelde(waarden: readonly number[]): number {
+  if (waarden.length === 0) return 0;
+  const som = waarden.reduce((acc, v) => acc + v, 0);
+  return rondAf(som / waarden.length, 2);
+}
+
+function formatteerUitkomenSamenvatting(cfg: UitkomenEnSignalerenConfig): string {
+  const kleurLead = cfg.uitkomstTegenKleur || 'Standaard';
+  const saLead = cfg.uitkomstTegenSA || 'Standaard';
+  const aanloop = cfg.aanloopSignaal || 'Standaard';
+  const tellen = cfg.tellenSignaal || 'Standaard';
+  return `Kleur: ${kleurLead} · SA: ${saLead} · Aanloop: ${aanloop} · Tellen: ${tellen}`;
+}
+
+function verzamelActieveConventies(systeem: BiedSysteem): string[] {
+  const namen: string[] = [];
+  for (const fam of ALLE_BASIS_FAMILIES) {
+    if (isFamilieActiefVoorSysteem(systeem, fam.id, ALLE_BASIS_FAMILIES)) {
+      namen.push(resolveBiedTekst(fam.naam, 'nl'));
+    }
+  }
+  if (systeem.customFamilies && systeem.customFamilies.length > 0) {
+    const alleFamilies = [...ALLE_BASIS_FAMILIES, ...systeem.customFamilies];
+    for (const cf of systeem.customFamilies) {
+      if (isFamilieActiefVoorSysteem(systeem, cf.id, alleFamilies)) {
+        namen.push(resolveBiedTekst(cf.naam, 'nl'));
+      }
+    }
+  }
+  return namen;
+}
+
+/**
+ * Lost een systeem-ID, leesbare alias of direct BiedSysteem-object op voor de benchmark-runner.
+ * Zonder expliciet systeem wordt altijd de gedeelde centrale default (`DEFAULT_BIDDING_SYSTEM_ID`,
+ * NBB Standaard Hoog voor clubspelers) gebruikt.
+ */
+export function resolveFullBenchmarkSysteem(
+  systeemOfId?: string | BiedSysteem
+): FullBenchmarkSysteemInfo {
+  const bouwInfo = (systeem: BiedSysteem, isIngebouwd: boolean): FullBenchmarkSysteemInfo => {
+    const leads = bepaalStandaardUitkomenEnSignaleren(systeem);
+    return {
+      systeem,
+      systeemId: systeem.id,
+      systeemNaam: resolveBiedTekst(systeem.naamI18n ?? systeem.naam, 'nl'),
+      isIngebouwd,
+      actieveConventies: verzamelActieveConventies(systeem),
+      uitkomenSamenvatting: formatteerUitkomenSamenvatting(leads),
+    };
+  };
+
+  if (typeof systeemOfId === 'object' && systeemOfId !== null) {
+    const isIngebouwd = INGEBOUWDE_JSON_SYSTEMEN.some((s) => s.id === systeemOfId.id);
+    return bouwInfo(systeemOfId, isIngebouwd);
+  }
+
+  const raw = (systeemOfId ?? '').trim();
+  const norm = raw.toLowerCase();
+
+  if (
+    !norm ||
+    norm === 'default' ||
+    norm === DEFAULT_BIDDING_SYSTEM_ID ||
+    norm === 'nbb standaard hoog' ||
+    norm === 'nbb-standaard-hoog' ||
+    norm === 'nbb standaard hoog voor clubspelers' ||
+    norm === 'standaard hoog'
+  ) {
+    const defaultSys =
+      INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === DEFAULT_BIDDING_SYSTEM_ID) ??
+      INGEBOUWDE_JSON_SYSTEMEN[0];
+    return bouwInfo(defaultSys, true);
+  }
+
+  const aliasMap: Record<string, string> = {
+    '5-kaart hoog': 'standaard-vijfkaart-hoog',
+    'vijfkaart hoog': 'standaard-vijfkaart-hoog',
+    'standaard vijfkaart hoog': 'standaard-vijfkaart-hoog',
+    'biedermeijer groen': 'nbb-biedermeijer-groen',
+    groen: 'nbb-biedermeijer-groen',
+    'biedermeijer blauw': 'nbb-biedermeijer-blauw',
+    blauw: 'nbb-biedermeijer-blauw',
+    acol: 'acol-standaard',
+    'acol standaard': 'acol-standaard',
+  };
+
+  const doelId = aliasMap[norm] ?? norm;
+  const ingebouwd = INGEBOUWDE_JSON_SYSTEMEN.find(
+    (s) =>
+      s.id.toLowerCase() === doelId ||
+      s.naam.toLowerCase() === norm ||
+      resolveBiedTekst(s.naamI18n ?? s.naam, 'nl').toLowerCase() === norm
+  );
+  if (ingebouwd) {
+    return bouwInfo(ingebouwd, true);
+  }
+
+  if (
+    norm === '2/1' ||
+    norm === '5-kaart hoog / 2/1' ||
+    norm === '5-kaart hoog (2/1)' ||
+    norm === 'vijfkaart-hoog-2over1' ||
+    norm === 'bridge-tv-v1-12'
+  ) {
+    const btv = bridgeTvJsonRaw as unknown as BiedSysteem;
+    return bouwInfo(btv, false);
+  }
+
+  throw new Error(
+    `Onbekend biedsysteem "${raw}". Beschikbare profielen: ${INGEBOUWDE_JSON_SYSTEMEN.map((s) => s.id).join(', ')}, 2/1, of een pad naar een geldig JSON-systeembestand.`
+  );
+}
+
+/**
+ * Parset CLI-argumenten voor `npm run benchmark -- ...`.
+ */
+export function parseBenchmarkCliArgs(
+  argv: readonly string[]
+): BenchmarkCliOpties {
+  const opties: BenchmarkCliOpties = {
+    file: 'benchmarks/referentieset.pbn',
+    gebruikWasmDds: true,
+    help: false,
+  };
+
+  const leesWaarde = (flag: string, i: number, inlineVal?: string): { val: string; nextIdx: number } => {
+    if (inlineVal !== undefined) {
+      return { val: inlineVal, nextIdx: i };
+    }
+    const next = argv[i + 1];
+    if (next === undefined || next.startsWith('--')) {
+      throw new Error(`Optie ${flag} vereist een waarde.`);
+    }
+    return { val: next, nextIdx: i + 1 };
+  };
+
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (token === '--help' || token === '-h') {
+      opties.help = true;
+      continue;
+    }
+    if (token === '--no-wasm') {
+      opties.gebruikWasmDds = false;
+      continue;
+    }
+
+    const eqIdx = token.indexOf('=');
+    const flag = eqIdx >= 0 ? token.slice(0, eqIdx) : token;
+    const inlineVal = eqIdx >= 0 ? token.slice(eqIdx + 1) : undefined;
+
+    if (flag === '--file' || flag === '-f') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.file = val;
+      i = nextIdx;
+    } else if (flag === '--system' || flag === '-s') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.system = val;
+      i = nextIdx;
+    } else if (flag === '--limit' || flag === '-l') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num) || num <= 0) {
+        throw new Error(`Ongeldige waarde voor --limit: "${val}" (verwacht positief geheel getal).`);
+      }
+      opties.limit = num;
+      i = nextIdx;
+    } else if (flag === '--board' || flag === '-b') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num) || num <= 0) {
+        throw new Error(`Ongeldige waarde voor --board: "${val}" (verwacht positief bordnummer).`);
+      }
+      opties.board = num;
+      i = nextIdx;
+    } else if (flag === '--json-out') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.jsonOut = val;
+      i = nextIdx;
+    } else if (flag === '--md-out') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.mdOut = val;
+      i = nextIdx;
+    } else if (flag === '--compare') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.compare = val;
+      i = nextIdx;
+    }
+  }
+
+  return opties;
+}
+
+/**
+ * Leest één of meerdere spellen uit PBN-tekst in voor de 4-bots + DDS benchmark-runner.
+ */
+export function laadPbnBenchmarkSpellen(
+  pbnTekst: string,
+  opties?: { limit?: number; board?: number }
+): FullBenchmarkSpel[] {
+  const pbnDeals = parsePBN(pbnTekst);
+  const spellen: FullBenchmarkSpel[] = [];
+
+  for (let idx = 0; idx < pbnDeals.length; idx++) {
+    const pbnDeal = pbnDeals[idx];
+    if (
+      !pbnDeal.hands.north &&
+      !pbnDeal.hands.east &&
+      !pbnDeal.hands.south &&
+      !pbnDeal.hands.west
+    ) {
+      continue;
+    }
+
+    const state = converteerPbnDealNaarSpelState(pbnDeal);
+    const { deal } = state;
+    if (
+      deal.north.length !== 13 ||
+      deal.east.length !== 13 ||
+      deal.south.length !== 13 ||
+      deal.west.length !== 13
+    ) {
+      continue;
+    }
+
+    const boardNumber = state.board ?? idx + 1;
+    if (opties?.board !== undefined && boardNumber !== opties.board) {
+      continue;
+    }
+
+    const dealer = PBN_DIR_NAAR_SPELER[state.dealer ?? 'N'] ?? 'north';
+    const vulnerability: Vulnerability = state.vulnerable ?? 'None';
+
+    let referentie: PbnReferentieResultaat | undefined;
+    if (state.contract && state.contract.trim() !== '' && state.contract.trim() !== '-') {
+      const contractNorm = normaliseerBenchmarkContract(state.contract);
+      const parsedResult =
+        state.result !== undefined && state.result.trim() !== ''
+          ? parseInt(state.result.trim(), 10)
+          : NaN;
+      referentie = {
+        contractTekst: state.contract.trim(),
+        contractNorm,
+        declarer: state.declarer ? (PBN_DIR_NAAR_SPELER[state.declarer] ?? null) : null,
+        slagen: Number.isNaN(parsedResult) ? null : parsedResult,
+      };
+    }
+
+    spellen.push({
+      boardNumber,
+      event: state.event,
+      dealer,
+      vulnerability,
+      deal,
+      pbnDeal: converteerDealNaarPbn(deal),
+      referentie,
+    });
+
+    if (opties?.limit !== undefined && spellen.length >= opties.limit) {
+      break;
+    }
+  }
+
+  return spellen;
+}
+
+function isContractManche(level: number, suit: BodKleur): boolean {
+  if (suit === 'notrump') return level >= 3;
+  if (suit === 'spades' || suit === 'hearts') return level >= 4;
+  return level >= 5;
+}
+
+function bepaalContractCategorie(contract: FinalContract): ContractCategorie {
+  if (contract.level >= 6) return 'slem';
+  if (isContractManche(contract.level, contract.suit)) return 'manche';
+  return 'deelscore';
+}
+
+function kanPartijMancheMaken(
+  dd: DoubleDummyResultaat,
+  partij: 'NS' | 'EW'
+): boolean {
+  const spelers: readonly Speler[] =
+    partij === 'NS' ? ['north', 'south'] : ['east', 'west'];
+  for (const sp of spelers) {
+    const rij = dd.slagen[sp];
+    if (
+      rij.sans_atout >= 9 ||
+      rij[Kleur.Schoppen] >= 10 ||
+      rij[Kleur.Harten] >= 10 ||
+      rij[Kleur.Ruiten] >= 11 ||
+      rij[Kleur.Klaveren] >= 11
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function kanPartijSlemMaken(
+  dd: DoubleDummyResultaat,
+  partij: 'NS' | 'EW'
+): boolean {
+  const spelers: readonly Speler[] =
+    partij === 'NS' ? ['north', 'south'] : ['east', 'west'];
+  for (const sp of spelers) {
+    const rij = dd.slagen[sp];
+    if (
+      rij.sans_atout >= 12 ||
+      rij[Kleur.Schoppen] >= 12 ||
+      rij[Kleur.Harten] >= 12 ||
+      rij[Kleur.Ruiten] >= 12 ||
+      rij[Kleur.Klaveren] >= 12
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function telKleurInPartij(deal: Deal, leider: Speler, kleur: Kleur): number {
+  const partner = PARTNER_MAP[leider];
+  return (
+    deal[leider].filter((k) => k.kleur === kleur).length +
+    deal[partner].filter((k) => k.kleur === kleur).length
+  );
+}
+
+function formatteerContractTekst(contract: FinalContract | null): string {
+  if (!contract) return 'Pass';
+  const sym = BODKLEUR_NAAR_SYMBOOL[contract.suit];
+  const dbl = contract.isRedouble ? 'XX' : contract.isDouble ? 'X' : '';
+  return `${contract.level}${sym}${dbl}`;
+}
+
+function formatteerContractNorm(contract: FinalContract | null): string {
+  if (!contract) return 'PASS';
+  const pbn = BODKLEUR_NAAR_PBN[contract.suit];
+  const dbl = contract.isRedouble ? 'XX' : contract.isDouble ? 'X' : '';
+  return `${contract.level}${pbn}${dbl}`;
+}
+
+function formatteerBiedCallNaarPbn(call: GameTable['biedverloop'][number]): string {
+  if (call.callType === 'pass') return 'Pass';
+  if (call.callType === 'double') return 'X';
+  if (call.callType === 'redouble') return 'XX';
+  if (call.bod) {
+    return `${call.bod.niveau}${BODKLEUR_NAAR_PBN[call.bod.kleur]}`;
+  }
+  return 'Pass';
+}
+
+function isZelfdeKaart(a: Kaart, b: Kaart): boolean {
+  return a.kleur === b.kleur && a.rang === b.rang;
+}
+
+function analyseerSlagPotentieel(
+  deal: Deal,
+  contract: FinalContract,
+  slagen: readonly SlagVoltooid[],
+  ddsInitieleSlagen: number
+): {
+  stappen: SlagPotentieelStap[];
+  afspelFouten: number;
+  afspelSlagVerlies: number;
+  tegenspelFouten: number;
+  tegenspelSlagVerlies: number;
+  grootsteSlagFout: SlagPotentieelStap | null;
+} {
+  const troefDenom = BODKLEUR_NAAR_DENOM[contract.suit];
+  const leiderIsNs =
+    contract.declarer === 'north' || contract.declarer === 'south';
+
+  const resterendeHanden: Deal = {
+    north: [...deal.north],
+    east: [...deal.east],
+    south: [...deal.south],
+    west: [...deal.west],
+  };
+
+  const stappen: SlagPotentieelStap[] = [];
+  let vorigPotentieel = ddsInitieleSlagen;
+  let reedsBehaaldLeider = 0;
+  let reedsBehaaldVerdediging = 0;
+  let afspelFouten = 0;
+  let afspelSlagVerlies = 0;
+  let tegenspelFouten = 0;
+  let tegenspelSlagVerlies = 0;
+  let grootsteSlagFout: SlagPotentieelStap | null = null;
+
+  for (let i = 0; i < slagen.length; i++) {
+    const slag = slagen[i];
+    const slagNummer = i + 1;
+    const gespeeldeKaarten =
+      slag.kaarten && slag.kaarten.length > 0
+        ? slag.kaarten
+        : (['north', 'east', 'south', 'west'] as const)
+            .filter((sp) => slag.bieders[sp] !== null)
+            .map((sp) => ({ speler: sp, kaart: slag.bieders[sp]! }));
+
+    for (const item of gespeeldeKaarten) {
+      resterendeHanden[item.speler] = resterendeHanden[item.speler].filter(
+        (k) => !isZelfdeKaart(k, item.kaart)
+      );
+    }
+
+    const winnaarIsNs = slag.winnaar === 'north' || slag.winnaar === 'south';
+    if (winnaarIsNs === leiderIsNs) {
+      reedsBehaaldLeider += 1;
+    } else {
+      reedsBehaaldVerdediging += 1;
+    }
+
+    let nieuwPotentieel: number;
+    const resterendeSlagen = Math.max(0, 13 - slagNummer);
+    if (resterendeSlagen === 0) {
+      nieuwPotentieel = reedsBehaaldLeider;
+    } else if (resterendeSlagen <= 7) {
+      const exactRes = berekenExactePartieleDds({
+        deal: resterendeHanden,
+        troef: troefDenom,
+        aanZet: slag.winnaar,
+        huidigeSlag: [],
+        maxNodes: resterendeSlagen <= 6 ? 80_000 : 25_000,
+      });
+      if (exactRes !== null) {
+        const nogTeGaan = leiderIsNs ? exactRes.nsSlagen : exactRes.ewSlagen;
+        nieuwPotentieel = reedsBehaaldLeider + nogTeGaan;
+      } else {
+        nieuwPotentieel = Math.max(
+          reedsBehaaldLeider,
+          Math.min(reedsBehaaldLeider + resterendeSlagen, vorigPotentieel)
+        );
+      }
+    } else if (resterendeSlagen >= 10) {
+      const status = berekenAnalyseDdsSlagenStatus({
+        actieveDeal: deal,
+        displayDeal: resterendeHanden,
+        troef: troefDenom,
+        declarer: contract.declarer,
+        contractLevel: contract.level,
+        reedsBehaaldLeider,
+        reedsBehaaldVerdediging,
+        currentTrickCards: [],
+        spelerAanZet: slag.winnaar,
+      });
+      nieuwPotentieel = status.totaalVerwachtLeider;
+    } else {
+      // Slag 4 en 5 (9 en 8 resterende slagen): bewaar huidige potentieel begrensd binnen [reedsBehaald, reedsBehaald + rest]
+      // zodat eventuele vroege afwijkingen direct exact zichtbaar worden bij het ingaan van de 7-slagen exacte eindspel-DDS.
+      nieuwPotentieel = Math.max(
+        reedsBehaaldLeider,
+        Math.min(reedsBehaaldLeider + resterendeSlagen, vorigPotentieel)
+      );
+    }
+
+    const delta = nieuwPotentieel - vorigPotentieel;
+    let type: SlagPotentieelStap['type'] = 'optimaal';
+    if (delta < 0) {
+      type = 'afspel_fout';
+      afspelFouten += 1;
+      afspelSlagVerlies += Math.abs(delta);
+    } else if (delta > 0) {
+      type = 'tegenspel_fout';
+      tegenspelFouten += 1;
+      tegenspelSlagVerlies += delta;
+    }
+
+    const stap: SlagPotentieelStap = {
+      slagNummer,
+      potentieelVoor: vorigPotentieel,
+      potentieelNa: nieuwPotentieel,
+      delta,
+      type,
+    };
+    stappen.push(stap);
+
+    if (
+      delta !== 0 &&
+      (grootsteSlagFout === null ||
+        Math.abs(delta) > Math.abs(grootsteSlagFout.delta))
+    ) {
+      grootsteSlagFout = stap;
+    }
+
+    vorigPotentieel = nieuwPotentieel;
+  }
+
+  return {
+    stappen,
+    afspelFouten,
+    afspelSlagVerlies,
+    tegenspelFouten,
+    tegenspelSlagVerlies,
+    grootsteSlagFout,
+  };
+}
+
+/**
+ * Voert de volledige 4-bots + DDS benchmark uit op de aangeleverde PBN-spellen.
+ */
+export async function draaiFullGameBenchmark(
+  spellen: readonly FullBenchmarkSpel[],
+  opties?: FullBenchmarkOpties
+): Promise<FullGameBenchmarkRapport> {
+  const startTijd = Date.now();
+  const resolved = resolveFullBenchmarkSysteem(opties?.systeem);
+  const gebruikWasmDds = opties?.gebruikWasmDds !== false;
+  const leads = bepaalStandaardUitkomenEnSignaleren(resolved.systeem);
+  const uitkomsten = bepaalStandaardUitkomsten(resolved.systeem);
+
+  const vorigeIdNZ = getActiefSysteemIdNZ();
+  const vorigeIdOW = getActiefSysteemIdOW();
+
+  if (!resolved.isIngebouwd) {
+    setActiefJsonSysteem(resolved.systeem);
+  }
+
+  const resultaten: FullBenchmarkBordResultaat[] = [];
+  const gebruikteDdsBronnen = new Set<string>();
+
+  try {
+    for (let i = 0; i < spellen.length; i++) {
+      const spel = spellen[i];
+      const tafelSpelers: Record<Speler, RobotSpeler> = {
+        north: new RobotSpeler('bench-n', 'Bot Noord', 'north', {
+          hand: [...spel.deal.north],
+          thinkingDelayMs: 0,
+          uitkomenEnSignaleren: leads,
+          uitkomsten,
+        }),
+        east: new RobotSpeler('bench-e', 'Bot Oost', 'east', {
+          hand: [...spel.deal.east],
+          thinkingDelayMs: 0,
+          uitkomenEnSignaleren: leads,
+          uitkomsten,
+        }),
+        south: new RobotSpeler('bench-s', 'Bot Zuid', 'south', {
+          hand: [...spel.deal.south],
+          thinkingDelayMs: 0,
+          uitkomenEnSignaleren: leads,
+          uitkomsten,
+        }),
+        west: new RobotSpeler('bench-w', 'Bot West', 'west', {
+          hand: [...spel.deal.west],
+          thinkingDelayMs: 0,
+          uitkomenEnSignaleren: leads,
+          uitkomsten,
+        }),
+      };
+
+      const tafel = new GameTable({
+        spelers: tafelSpelers,
+        dealer: spel.dealer,
+        vulnerability: spel.vulnerability,
+        deal: spel.deal,
+        ...(resolved.isIngebouwd
+          ? {
+              systeemIdNZ: resolved.systeemId,
+              systeemIdOW: resolved.systeemId,
+            }
+          : {}),
+      });
+
+      const gameRes = await tafel.speelVolledigSpel();
+      const biedverloop = tafel.biedverloop.map(formatteerBiedCallNaarPbn);
+
+      // DDS-matrix berekenen (WASM direct in Node indien toegestaan, anders deterministische TS-solver)
+      let ddMatrix: DoubleDummyResultaat | null = null;
+      let ddsBron: 'wasm-direct' | 'cache' | 'ts-fallback' = 'ts-fallback';
+      if (gebruikWasmDds) {
+        const wasmRes = await berekenViaDdsWorkerAsync(spel.pbnDeal, {
+          allowNodeWasm: true,
+        });
+        if (wasmRes.matrix) {
+          ddMatrix = wasmRes.matrix;
+          ddsBron = wasmRes.bron === 'cache' ? 'cache' : 'wasm-direct';
+        }
+      }
+      if (!ddMatrix) {
+        ddMatrix = berekenDoubleDummySlagen(spel.deal);
+        setCachedDdsMatrix(spel.pbnDeal, ddMatrix);
+        ddsBron = 'ts-fallback';
+      }
+      gebruikteDdsBronnen.add(ddsBron);
+
+      const optimaal = bepaalOptimaalContract(ddMatrix, spel.vulnerability, 'nl');
+      const parScoreNs = optimaal.algemeenOptimum.parScoreNs;
+      const parContractTekst = optimaal.algemeenOptimum.contractTekst;
+      const sterkerePartij: 'NS' | 'EW' | null =
+        parScoreNs > 0 ? 'NS' : parScoreNs < 0 ? 'EW' : null;
+
+      const isRondgepast = gameRes.isIngegooid || gameRes.contract === null;
+      const contract = isRondgepast ? null : gameRes.contract;
+      const contractTekst = formatteerContractTekst(contract);
+      const contractNorm = formatteerContractNorm(contract);
+      const contractCategorie = contract ? bepaalContractCategorie(contract) : null;
+      const isTroefContract = contract ? contract.suit !== 'notrump' : null;
+      const leider = contract ? contract.declarer : null;
+
+      let behaaldeSlagen = 0;
+      let ddsSlagenGespeeldContract = 0;
+      let slagVerschilLeiderVsDds = 0;
+      let werkelijkeScoreNs = 0;
+      let ddsScoreGespeeldContractNs = 0;
+      let overbodenContract = false;
+      let gemisteHogeKleurFit = false;
+      let afspelFouten = 0;
+      let afspelSlagVerlies = 0;
+      let tegenspelFouten = 0;
+      let tegenspelSlagVerlies = 0;
+      let grootsteSlagFout: SlagPotentieelStap | null = null;
+      let slagVerloopPotentieel: SlagPotentieelStap[] = [];
+
+      if (contract) {
+        const leiderIsNs =
+          contract.declarer === 'north' || contract.declarer === 'south';
+        behaaldeSlagen = leiderIsNs ? gameRes.slagenNs : gameRes.slagenEw;
+        const troefDenom = BODKLEUR_NAAR_DENOM[contract.suit];
+        ddsSlagenGespeeldContract = ddMatrix.slagen[contract.declarer][troefDenom];
+        slagVerschilLeiderVsDds = behaaldeSlagen - ddsSlagenGespeeldContract;
+
+        werkelijkeScoreNs = gameRes.scoreResultaat?.nsScore ?? 0;
+        ddsScoreGespeeldContractNs = calculateScore(
+          contract,
+          ddsSlagenGespeeldContract,
+          spel.vulnerability
+        ).nsScore;
+
+        const doelSlagen = contract.level + 6;
+        overbodenContract = ddsSlagenGespeeldContract < doelSlagen;
+
+        // Gemiste hoge-kleur fit: 8+ kaart ♠ of ♥ bij de spelende partij, maar eindcontract in SA of lage kleur
+        if (
+          contract.suit === 'notrump' ||
+          contract.suit === 'clubs' ||
+          contract.suit === 'diamonds'
+        ) {
+          const schoppenFit = telKleurInPartij(
+            spel.deal,
+            contract.declarer,
+            Kleur.Schoppen
+          );
+          const hartenFit = telKleurInPartij(
+            spel.deal,
+            contract.declarer,
+            Kleur.Harten
+          );
+          if (schoppenFit >= 8 || hartenFit >= 8) {
+            gemisteHogeKleurFit = true;
+          }
+        }
+
+        const slagAnalyse = analyseerSlagPotentieel(
+          spel.deal,
+          contract,
+          gameRes.slagen,
+          ddsSlagenGespeeldContract
+        );
+        slagVerloopPotentieel = slagAnalyse.stappen;
+        afspelFouten = slagAnalyse.afspelFouten;
+        afspelSlagVerlies = slagAnalyse.afspelSlagVerlies;
+        tegenspelFouten = slagAnalyse.tegenspelFouten;
+        tegenspelSlagVerlies = slagAnalyse.tegenspelSlagVerlies;
+        grootsteSlagFout = slagAnalyse.grootsteSlagFout;
+      }
+
+      const biedImpTovPar = impVerschil(ddsScoreGespeeldContractNs, parScoreNs);
+      const totaalImpTovPar = impVerschil(werkelijkeScoreNs, parScoreNs);
+
+      const leiderPartij: 'NS' | 'EW' | null =
+        leider === null
+          ? null
+          : leider === 'north' || leider === 'south'
+            ? 'NS'
+            : 'EW';
+
+      const kanSterkereManche =
+        sterkerePartij !== null && kanPartijMancheMaken(ddMatrix, sterkerePartij);
+      const kanSterkereSlem =
+        sterkerePartij !== null && kanPartijSlemMaken(ddMatrix, sterkerePartij);
+
+      const gebodenMancheDoorSterkere =
+        contract !== null &&
+        leiderPartij === sterkerePartij &&
+        isContractManche(contract.level, contract.suit);
+      const gebodenSlemDoorSterkere =
+        contract !== null &&
+        leiderPartij === sterkerePartij &&
+        contract.level >= 6;
+      const isGeldigOfferDoorZwakker =
+        contract !== null &&
+        sterkerePartij !== null &&
+        leiderPartij !== sterkerePartij &&
+        Math.abs(biedImpTovPar) <= 2;
+
+      const gemisteManche =
+        kanSterkereManche &&
+        !gebodenMancheDoorSterkere &&
+        !isGeldigOfferDoorZwakker;
+      const gemistSlem =
+        kanSterkereSlem &&
+        !gebodenSlemDoorSterkere &&
+        !isGeldigOfferDoorZwakker;
+
+      const referentieMatchContract = spel.referentie
+        ? contractNorm.replace(/X+$/, '') ===
+          spel.referentie.contractNorm.replace(/X+$/, '')
+        : null;
+
+      const bordResultaat: FullBenchmarkBordResultaat = {
+        boardNumber: spel.boardNumber,
+        event: spel.event,
+        dealer: spel.dealer,
+        vulnerability: spel.vulnerability,
+        pbnDeal: spel.pbnDeal,
+        biedverloop,
+        isRondgepast,
+        contractTekst,
+        contractNorm,
+        contractCategorie,
+        isTroefContract,
+        leider,
+        behaaldeSlagen,
+        ddsSlagenGespeeldContract,
+        slagVerschilLeiderVsDds,
+        werkelijkeScoreNs,
+        ddsScoreGespeeldContractNs,
+        parScoreNs,
+        parContractTekst,
+        biedImpTovPar,
+        totaalImpTovPar,
+        gemisteManche,
+        gemistSlem,
+        overbodenContract,
+        gemisteHogeKleurFit,
+        afspelFouten,
+        afspelSlagVerlies,
+        tegenspelFouten,
+        tegenspelSlagVerlies,
+        grootsteSlagFout,
+        slagVerloopPotentieel,
+        referentie: spel.referentie,
+        referentieMatchContract,
+        ddsBron,
+      };
+
+      resultaten.push(bordResultaat);
+      opties?.onVoortgang?.(i + 1, spellen.length, bordResultaat);
+    }
+  } finally {
+    if (!resolved.isIngebouwd) {
+      setPaarBiedSystemen({
+        systeemIdNZ: vorigeIdNZ,
+        systeemIdOW: vorigeIdOW,
+      });
+    }
+  }
+
+  const doorlooptijdMs = Date.now() - startTijd;
+
+  // Aggregeer biedstatistieken
+  const referentieResultaten = resultaten.filter((r) => r.referentie !== undefined);
+  const biedStatistieken: BiedBenchmarkStatistieken = {
+    totaalSpellen: resultaten.length,
+    rondgepast: resultaten.filter((r) => r.isRondgepast).length,
+    gemisteManches: resultaten.filter((r) => r.gemisteManche).length,
+    gemisteSlems: resultaten.filter((r) => r.gemistSlem).length,
+    overbodenContracten: resultaten.filter((r) => r.overbodenContract).length,
+    gemisteHogeKleurFits: resultaten.filter((r) => r.gemisteHogeKleurFit).length,
+    gemiddeldBiedImpTovPar: gemiddelde(resultaten.map((r) => r.biedImpTovPar)),
+    gemiddeldAbsBiedImpTovPar: gemiddelde(
+      resultaten.map((r) => Math.abs(r.biedImpTovPar))
+    ),
+    gemiddeldTotaalImpTovPar: gemiddelde(resultaten.map((r) => r.totaalImpTovPar)),
+    gemiddeldAbsTotaalImpTovPar: gemiddelde(
+      resultaten.map((r) => Math.abs(r.totaalImpTovPar))
+    ),
+    referentieSpellen: referentieResultaten.length,
+    referentieExactMatch: referentieResultaten.filter(
+      (r) => r.referentieMatchContract === true
+    ).length,
+  };
+
+  // Aggregeer kaartspelstatistieken
+  const gespeeld = resultaten.filter((r) => !r.isRondgepast);
+  const troefSpellen = gespeeld.filter((r) => r.isTroefContract === true);
+  const saSpellen = gespeeld.filter((r) => r.isTroefContract === false);
+  const perCat = (cat: ContractCategorie): CategorieKaartspelStatistiek => {
+    const subset = gespeeld.filter((r) => r.contractCategorie === cat);
+    return {
+      aantal: subset.length,
+      gemiddeldSlagVerschil: gemiddelde(
+        subset.map((r) => r.slagVerschilLeiderVsDds)
+      ),
+    };
+  };
+
+  const kaartspelStatistieken: KaartspelBenchmarkStatistieken = {
+    gespeeldeSpellen: gespeeld.length,
+    gemiddeldSlagVerschilLeiderVsDds: gemiddelde(
+      gespeeld.map((r) => r.slagVerschilLeiderVsDds)
+    ),
+    gemiddeldAbsSlagVerschil: gemiddelde(
+      gespeeld.map((r) => Math.abs(r.slagVerschilLeiderVsDds))
+    ),
+    aantalTroefContracten: troefSpellen.length,
+    gemiddeldSlagVerschilTroef: gemiddelde(
+      troefSpellen.map((r) => r.slagVerschilLeiderVsDds)
+    ),
+    aantalSaContracten: saSpellen.length,
+    gemiddeldSlagVerschilSa: gemiddelde(
+      saSpellen.map((r) => r.slagVerschilLeiderVsDds)
+    ),
+    perCategorie: {
+      deelscore: perCat('deelscore'),
+      manche: perCat('manche'),
+      slem: perCat('slem'),
+    },
+    totaalAfspelFouten: gespeeld.reduce((acc, r) => acc + r.afspelFouten, 0),
+    totaalAfspelSlagVerlies: gespeeld.reduce(
+      (acc, r) => acc + r.afspelSlagVerlies,
+      0
+    ),
+    totaalTegenspelFouten: gespeeld.reduce(
+      (acc, r) => acc + r.tegenspelFouten,
+      0
+    ),
+    totaalTegenspelSlagVerlies: gespeeld.reduce(
+      (acc, r) => acc + r.tegenspelSlagVerlies,
+      0
+    ),
+  };
+
+  // Top 10 grootste uitschieters (op totale IMP-afwijking t.o.v. Par, daarna slagverschil en slagfouten)
+  const topUitschieters: TopUitschieterItem[] = [...resultaten]
+    .sort((a, b) => {
+      const impDiff = Math.abs(b.totaalImpTovPar) - Math.abs(a.totaalImpTovPar);
+      if (impDiff !== 0) return impDiff;
+      const slagDiff =
+        Math.abs(b.slagVerschilLeiderVsDds) - Math.abs(a.slagVerschilLeiderVsDds);
+      if (slagDiff !== 0) return slagDiff;
+      const foutDiff =
+        b.afspelSlagVerlies +
+        b.tegenspelSlagVerlies -
+        (a.afspelSlagVerlies + a.tegenspelSlagVerlies);
+      if (foutDiff !== 0) return foutDiff;
+      return a.boardNumber - b.boardNumber;
+    })
+    .slice(0, 10)
+    .map((r, idx) => ({
+      rang: idx + 1,
+      boardNumber: r.boardNumber,
+      pbnDeal: r.pbnDeal,
+      contractTekst: r.contractTekst,
+      leider: r.leider,
+      referentieContractTekst: r.referentie?.contractTekst ?? null,
+      behaaldeSlagen: r.behaaldeSlagen,
+      ddsSlagenGespeeldContract: r.ddsSlagenGespeeldContract,
+      parContractTekst: r.parContractTekst,
+      biedImpTovPar: r.biedImpTovPar,
+      totaalImpTovPar: r.totaalImpTovPar,
+      grootsteFoutSlag: r.grootsteSlagFout?.slagNummer ?? null,
+      grootsteFoutDelta: r.grootsteSlagFout?.delta ?? 0,
+      grootsteFoutType: r.grootsteSlagFout?.type ?? null,
+    }));
+
+  const ddsBackendSamenvatting =
+    gebruikteDdsBronnen.has('wasm-direct') || gebruikteDdsBronnen.has('cache')
+      ? 'Bo Haglund C++ DDS (WASM)'
+      : 'TypeScript DDS-solver (fallback)';
+
+  return {
+    versie: 1,
+    gegenereerdOp: new Date().toISOString(),
+    bronBestand: opties?.bronBestand ?? '<in-memory>',
+    ddsBackendSamenvatting,
+    doorlooptijdMs,
+    totaalSpellen: resultaten.length,
+    systeem: {
+      systeemId: resolved.systeemId,
+      systeemNaam: resolved.systeemNaam,
+      isIngebouwd: resolved.isIngebouwd,
+      actieveConventies: resolved.actieveConventies,
+      uitkomenSamenvatting: resolved.uitkomenSamenvatting,
+    },
+    biedStatistieken,
+    kaartspelStatistieken,
+    topUitschieters,
+    resultaten,
+  };
+}
+
+/**
+ * Vergelijkt de huidige benchmark-run met een eerder opgeslagen JSON-rapport (`--compare`).
+ */
+export function vergelijkBenchmarkRapporten(
+  vorig: FullGameBenchmarkRapport,
+  huidig: FullGameBenchmarkRapport
+): FullGameBenchmarkVergelijking {
+  const vorigOpBord = new Map<string, FullBenchmarkBordResultaat>();
+  for (const r of vorig.resultaten) {
+    vorigOpBord.set(`${r.boardNumber}:${r.pbnDeal}`, r);
+  }
+
+  const verbeterdeBorden: BordVergelijkingDelta[] = [];
+  const verslechterdeBorden: BordVergelijkingDelta[] = [];
+  let vergelekenBorden = 0;
+
+  for (const hr of huidig.resultaten) {
+    const vr = vorigOpBord.get(`${hr.boardNumber}:${hr.pbnDeal}`);
+    if (!vr) continue;
+    vergelekenBorden += 1;
+
+    const deltaAbsImp = Math.abs(hr.totaalImpTovPar) - Math.abs(vr.totaalImpTovPar);
+    if (deltaAbsImp < 0) {
+      verbeterdeBorden.push({
+        boardNumber: hr.boardNumber,
+        vorigContract: vr.contractTekst,
+        huidigContract: hr.contractTekst,
+        vorigTotaalImpTovPar: vr.totaalImpTovPar,
+        huidigTotaalImpTovPar: hr.totaalImpTovPar,
+        deltaAbsImp,
+      });
+    } else if (deltaAbsImp > 0) {
+      verslechterdeBorden.push({
+        boardNumber: hr.boardNumber,
+        vorigContract: vr.contractTekst,
+        huidigContract: hr.contractTekst,
+        vorigTotaalImpTovPar: vr.totaalImpTovPar,
+        huidigTotaalImpTovPar: hr.totaalImpTovPar,
+        deltaAbsImp,
+      });
+    }
+  }
+
+  verbeterdeBorden.sort((a, b) => a.deltaAbsImp - b.deltaAbsImp);
+  verslechterdeBorden.sort((a, b) => b.deltaAbsImp - a.deltaAbsImp);
+
+  return {
+    vorigSysteemId: vorig.systeem.systeemId,
+    huidigSysteemId: huidig.systeem.systeemId,
+    vorigGegenereerdOp: vorig.gegenereerdOp,
+    huidigGegenereerdOp: huidig.gegenereerdOp,
+    vergelekenBorden,
+    deltaGemiddeldAbsImpTovPar: rondAf(
+      huidig.biedStatistieken.gemiddeldAbsTotaalImpTovPar -
+        vorig.biedStatistieken.gemiddeldAbsTotaalImpTovPar,
+      2
+    ),
+    deltaGemiddeldAbsBiedImpTovPar: rondAf(
+      huidig.biedStatistieken.gemiddeldAbsBiedImpTovPar -
+        vorig.biedStatistieken.gemiddeldAbsBiedImpTovPar,
+      2
+    ),
+    deltaGemisteManches:
+      huidig.biedStatistieken.gemisteManches -
+      vorig.biedStatistieken.gemisteManches,
+    deltaGemisteSlems:
+      huidig.biedStatistieken.gemisteSlems - vorig.biedStatistieken.gemisteSlems,
+    deltaOverbodenContracten:
+      huidig.biedStatistieken.overbodenContracten -
+      vorig.biedStatistieken.overbodenContracten,
+    deltaGemisteHogeKleurFits:
+      huidig.biedStatistieken.gemisteHogeKleurFits -
+      vorig.biedStatistieken.gemisteHogeKleurFits,
+    deltaGemiddeldSlagVerschil: rondAf(
+      huidig.kaartspelStatistieken.gemiddeldSlagVerschilLeiderVsDds -
+        vorig.kaartspelStatistieken.gemiddeldSlagVerschilLeiderVsDds,
+      2
+    ),
+    deltaAfspelFouten:
+      huidig.kaartspelStatistieken.totaalAfspelFouten -
+      vorig.kaartspelStatistieken.totaalAfspelFouten,
+    deltaTegenspelFouten:
+      huidig.kaartspelStatistieken.totaalTegenspelFouten -
+      vorig.kaartspelStatistieken.totaalTegenspelFouten,
+    verbeterdeBorden: verbeterdeBorden.slice(0, 10),
+    verslechterdeBorden: verslechterdeBorden.slice(0, 10),
+  };
+}
+
+function formatteerSigned(n: number, decimalen = 2): string {
+  const afgerond = rondAf(n, decimalen);
+  const str = decimalen > 0 ? afgerond.toFixed(decimalen) : String(afgerond);
+  return afgerond > 0 ? `+${str}` : str;
+}
+
+function formatteerLeiderKort(leider: Speler | null): string {
+  return leider ? SPELER_NAAR_KORT_NL[leider] : '-';
+}
+
+function formatteerFoutOmschrijving(item: TopUitschieterItem): string {
+  if (item.grootsteFoutSlag === null || item.grootsteFoutType === null) {
+    return '-';
+  }
+  const rol = item.grootsteFoutType === 'afspel_fout' ? 'afspel' : 'tegenspel';
+  return `Slag ${item.grootsteFoutSlag} (${rol} ${formatteerSigned(item.grootsteFoutDelta, 0)})`;
+}
+
+/**
+ * Formatteert het volledige benchmarkrapport als overzichtelijk terminalrapport.
+ */
+export function formatteerFullBenchmarkTerminalRapport(
+  rapport: FullGameBenchmarkRapport,
+  vergelijking?: FullGameBenchmarkVergelijking
+): string {
+  const b = rapport.biedStatistieken;
+  const k = rapport.kaartspelStatistieken;
+  const lijnen: string[] = [];
+
+  lijnen.push('================================================================================');
+  lijnen.push(' MYBRIDGE 4-BOTS + DDS BENCHMARKRAPPORT');
+  lijnen.push('================================================================================');
+  lijnen.push(`Bronbestand       : ${rapport.bronBestand}`);
+  lijnen.push(`Systeemkaart      : ${rapport.systeem.systeemNaam} (${rapport.systeem.systeemId})`);
+  lijnen.push(`Uitkomst/Signalen : ${rapport.systeem.uitkomenSamenvatting}`);
+  lijnen.push(
+    `Actieve conventies: ${rapport.systeem.actieveConventies.length} (${rapport.systeem.actieveConventies.slice(0, 10).join(', ')}${rapport.systeem.actieveConventies.length > 10 ? ', ...' : ''})`
+  );
+  lijnen.push(`Verwerkte spellen : ${rapport.totaalSpellen}`);
+  lijnen.push(`DDS-backend       : ${rapport.ddsBackendSamenvatting}`);
+  lijnen.push(`Doorlooptijd      : ${(rapport.doorlooptijdMs / 1000).toFixed(2)}s`);
+  lijnen.push('');
+
+  lijnen.push('1. Biedstatistieken');
+  lijnen.push('--------------------------------------------------------------------------------');
+  lijnen.push(`Rondgepaste spellen           : ${b.rondgepast} / ${b.totaalSpellen}`);
+  lijnen.push(`Gemiste manches               : ${b.gemisteManches}`);
+  lijnen.push(`Gemiste slems                 : ${b.gemisteSlems}`);
+  lijnen.push(`Overboden contracten (DDS)    : ${b.overbodenContracten}`);
+  lijnen.push(`Gemiste 8+ hoge-kleur fits    : ${b.gemisteHogeKleurFits}`);
+  lijnen.push(
+    `Gem. |IMP| bieden t.o.v. Par  : ${b.gemiddeldAbsBiedImpTovPar.toFixed(2)} (netto NZ: ${formatteerSigned(b.gemiddeldBiedImpTovPar)})`
+  );
+  lijnen.push(
+    `Gem. |IMP| totaal t.o.v. Par  : ${b.gemiddeldAbsTotaalImpTovPar.toFixed(2)} (netto NZ: ${formatteerSigned(b.gemiddeldTotaalImpTovPar)})`
+  );
+  if (b.referentieSpellen > 0) {
+    const pct = ((b.referentieExactMatch / b.referentieSpellen) * 100).toFixed(1);
+    lijnen.push(
+      `Match met PBN-referentie      : ${b.referentieExactMatch} / ${b.referentieSpellen} (${pct}%)`
+    );
+  }
+  lijnen.push('');
+
+  lijnen.push('2. Kaartspelstatistieken');
+  lijnen.push('--------------------------------------------------------------------------------');
+  lijnen.push(`Gespeelde contracten          : ${k.gespeeldeSpellen}`);
+  lijnen.push(
+    `Gem. slagverschil leider-DDS  : ${formatteerSigned(k.gemiddeldSlagVerschilLeiderVsDds)} (|diff|: ${k.gemiddeldAbsSlagVerschil.toFixed(2)})`
+  );
+  lijnen.push(
+    `  - Troefcontracten (${k.aantalTroefContracten})     : ${formatteerSigned(k.gemiddeldSlagVerschilTroef)}`
+  );
+  lijnen.push(
+    `  - SA-contracten (${k.aantalSaContracten})        : ${formatteerSigned(k.gemiddeldSlagVerschilSa)}`
+  );
+  lijnen.push(
+    `  - Deelscore (${k.perCategorie.deelscore.aantal}) / Manche (${k.perCategorie.manche.aantal}) / Slem (${k.perCategorie.slem.aantal}) : ${formatteerSigned(k.perCategorie.deelscore.gemiddeldSlagVerschil)} / ${formatteerSigned(k.perCategorie.manche.gemiddeldSlagVerschil)} / ${formatteerSigned(k.perCategorie.slem.gemiddeldSlagVerschil)}`
+  );
+  lijnen.push(
+    `Afspelfouten (DDS-daling)     : ${k.totaalAfspelFouten} momenten (-${k.totaalAfspelSlagVerlies} slagen)`
+  );
+  lijnen.push(
+    `Tegenspelfouten (DDS-stijging): ${k.totaalTegenspelFouten} momenten (+${k.totaalTegenspelSlagVerlies} slagen weggegeven)`
+  );
+  lijnen.push('');
+
+  lijnen.push('3. Top 10 grootste uitschieters');
+  lijnen.push('--------------------------------------------------------------------------------');
+  lijnen.push(
+    `${'#'.padEnd(3)} | ${'Bord'.padEnd(5)} | ${'Contract'.padEnd(10)} | ${'Ref'.padEnd(6)} | ${'Slag/DDS'.padEnd(8)} | ${'IMP/Par'.padStart(7)} | ${'Grootste slagfout'}`
+  );
+  lijnen.push('--------------------------------------------------------------------------------');
+  for (const item of rapport.topUitschieters) {
+    const cStr = `${item.contractTekst} (${formatteerLeiderKort(item.leider)})`;
+    const refStr = item.referentieContractTekst ?? '-';
+    const slStr =
+      item.contractTekst === 'Pass'
+        ? '-'
+        : `${item.behaaldeSlagen}/${item.ddsSlagenGespeeldContract}`;
+    const impStr = formatteerSigned(item.totaalImpTovPar, 0);
+    lijnen.push(
+      `${String(item.rang).padEnd(3)} | #${String(item.boardNumber).padEnd(4)} | ${cStr.padEnd(10)} | ${refStr.padEnd(6)} | ${slStr.padEnd(8)} | ${impStr.padStart(7)} | ${formatteerFoutOmschrijving(item)}`
+    );
+    lijnen.push(`      Par: ${item.parContractTekst} | Deal: ${item.pbnDeal}`);
+  }
+  lijnen.push('');
+
+  if (vergelijking) {
+    lijnen.push('4. Vergelijking met vorige run (--compare)');
+    lijnen.push('--------------------------------------------------------------------------------');
+    lijnen.push(
+      `Vorig systeem -> huidig       : ${vergelijking.vorigSysteemId} -> ${vergelijking.huidigSysteemId} (${vergelijking.vergelekenBorden} gedeelde borden)`
+    );
+    lijnen.push(
+      `Delta gem. |IMP| totaal/Par   : ${formatteerSigned(vergelijking.deltaGemiddeldAbsImpTovPar)} (negatief = beter)`
+    );
+    lijnen.push(
+      `Delta gem. |IMP| bieden/Par   : ${formatteerSigned(vergelijking.deltaGemiddeldAbsBiedImpTovPar)}`
+    );
+    lijnen.push(
+      `Delta gemiste manches / slems : ${formatteerSigned(vergelijking.deltaGemisteManches, 0)} / ${formatteerSigned(vergelijking.deltaGemisteSlems, 0)}`
+    );
+    lijnen.push(
+      `Delta overboden / 8+ fit mis  : ${formatteerSigned(vergelijking.deltaOverbodenContracten, 0)} / ${formatteerSigned(vergelijking.deltaGemisteHogeKleurFits, 0)}`
+    );
+    lijnen.push(
+      `Delta gem. slagverschil       : ${formatteerSigned(vergelijking.deltaGemiddeldSlagVerschil)}`
+    );
+    lijnen.push(
+      `Delta afspel- / tegenspelfout : ${formatteerSigned(vergelijking.deltaAfspelFouten, 0)} / ${formatteerSigned(vergelijking.deltaTegenspelFouten, 0)}`
+    );
+    lijnen.push('');
+  }
+
+  return lijnen.join('\n');
+}
+
+/**
+ * Formatteert het volledige benchmarkrapport als Markdown (voor `--md-out` en docs/analyses).
+ */
+export function formatteerFullBenchmarkMarkdownRapport(
+  rapport: FullGameBenchmarkRapport,
+  vergelijking?: FullGameBenchmarkVergelijking
+): string {
+  const b = rapport.biedStatistieken;
+  const k = rapport.kaartspelStatistieken;
+  const md: string[] = [];
+
+  md.push('# MyBridge 4-Bots + DDS Benchmarkrapport');
+  md.push('');
+  md.push('## Context & Systeemkaart');
+  md.push('');
+  md.push(`- **Bronbestand:** \`${rapport.bronBestand}\``);
+  md.push(
+    `- **Actieve systeemkaart:** ${rapport.systeem.systeemNaam} (\`${rapport.systeem.systeemId}\`)`
+  );
+  md.push(`- **Uitkomsten & signaleren:** ${rapport.systeem.uitkomenSamenvatting}`);
+  md.push(
+    `- **Ingeschakelde conventies (${rapport.systeem.actieveConventies.length}):** ${rapport.systeem.actieveConventies.join(', ')}`
+  );
+  md.push(`- **Verwerkte spellen:** ${rapport.totaalSpellen}`);
+  md.push(`- **DDS-backend:** ${rapport.ddsBackendSamenvatting}`);
+  md.push(`- **Doorlooptijd:** ${(rapport.doorlooptijdMs / 1000).toFixed(2)} s`);
+  md.push(`- **Gegenereerd op:** ${rapport.gegenereerdOp}`);
+  md.push('');
+
+  md.push('## Biedstatistieken');
+  md.push('');
+  md.push('| Metriek | Waarde |');
+  md.push('| --- | ---: |');
+  md.push(`| Totaal spellen | ${b.totaalSpellen} |`);
+  md.push(`| Rondgepast | ${b.rondgepast} |`);
+  md.push(`| Gemiste manches | ${b.gemisteManches} |`);
+  md.push(`| Gemiste slems | ${b.gemisteSlems} |`);
+  md.push(`| Overboden contracten (onmaakbaar volgens DDS) | ${b.overbodenContracten} |`);
+  md.push(`| Gemiste 8+ hoge-kleur fits | ${b.gemisteHogeKleurFits} |`);
+  md.push(`| Gem. \\|IMP\\| bieden t.o.v. Par | ${b.gemiddeldAbsBiedImpTovPar.toFixed(2)} |`);
+  md.push(`| Gem. \\|IMP\\| totaal t.o.v. Par | ${b.gemiddeldAbsTotaalImpTovPar.toFixed(2)} |`);
+  if (b.referentieSpellen > 0) {
+    md.push(
+      `| Match met PBN-referentiecontract | ${b.referentieExactMatch} / ${b.referentieSpellen} |`
+    );
+  }
+  md.push('');
+
+  md.push('## Kaartspelstatistieken');
+  md.push('');
+  md.push('| Metriek | Waarde |');
+  md.push('| --- | ---: |');
+  md.push(`| Gespeelde contracten | ${k.gespeeldeSpellen} |`);
+  md.push(
+    `| Gem. slagverschil leider t.o.v. DDS | ${formatteerSigned(k.gemiddeldSlagVerschilLeiderVsDds)} |`
+  );
+  md.push(`| Gem. \\|slagverschil\\| | ${k.gemiddeldAbsSlagVerschil.toFixed(2)} |`);
+  md.push(
+    `| Troefcontracten (${k.aantalTroefContracten}) | ${formatteerSigned(k.gemiddeldSlagVerschilTroef)} |`
+  );
+  md.push(
+    `| SA-contracten (${k.aantalSaContracten}) | ${formatteerSigned(k.gemiddeldSlagVerschilSa)} |`
+  );
+  md.push(
+    `| Deelscores (${k.perCategorie.deelscore.aantal}) | ${formatteerSigned(k.perCategorie.deelscore.gemiddeldSlagVerschil)} |`
+  );
+  md.push(
+    `| Manches (${k.perCategorie.manche.aantal}) | ${formatteerSigned(k.perCategorie.manche.gemiddeldSlagVerschil)} |`
+  );
+  md.push(
+    `| Slems (${k.perCategorie.slem.aantal}) | ${formatteerSigned(k.perCategorie.slem.gemiddeldSlagVerschil)} |`
+  );
+  md.push(
+    `| Afspelfouten (DDS-potentieel daalt) | ${k.totaalAfspelFouten} (-${k.totaalAfspelSlagVerlies} slagen) |`
+  );
+  md.push(
+    `| Tegenspelfouten (DDS-potentieel stijgt) | ${k.totaalTegenspelFouten} (+${k.totaalTegenspelSlagVerlies} slagen) |`
+  );
+  md.push('');
+
+  md.push('## Top 10 grootste uitschieters');
+  md.push('');
+  md.push('| # | Bord | Contract | Referentie | Slagen / DDS | Par | IMP t.o.v. Par | Grootste slagfout | Deal (PBN) |');
+  md.push('| ---: | ---: | --- | --- | :---: | --- | ---: | --- | --- |');
+  for (const item of rapport.topUitschieters) {
+    const contractCol = `${item.contractTekst} (${formatteerLeiderKort(item.leider)})`;
+    const refCol = item.referentieContractTekst ?? '-';
+    const slagenCol =
+      item.contractTekst === 'Pass'
+        ? '-'
+        : `${item.behaaldeSlagen} / ${item.ddsSlagenGespeeldContract}`;
+    md.push(
+      `| ${item.rang} | #${item.boardNumber} | ${contractCol} | ${refCol} | ${slagenCol} | ${item.parContractTekst} | ${formatteerSigned(item.totaalImpTovPar, 0)} | ${formatteerFoutOmschrijving(item)} | \`${item.pbnDeal}\` |`
+    );
+  }
+  md.push('');
+
+  if (vergelijking) {
+    md.push('## Vergelijking met vorige run');
+    md.push('');
+    md.push(
+      `- **Vorig systeem:** \`${vergelijking.vorigSysteemId}\` (${vergelijking.vorigGegenereerdOp})`
+    );
+    md.push(
+      `- **Huidig systeem:** \`${vergelijking.huidigSysteemId}\` (${vergelijking.huidigGegenereerdOp})`
+    );
+    md.push(`- **Gedeelde borden:** ${vergelijking.vergelekenBorden}`);
+    md.push('');
+    md.push('| Metriek | Delta (huidig - vorig) |');
+    md.push('| --- | ---: |');
+    md.push(
+      `| Gem. \\|IMP\\| totaal t.o.v. Par | ${formatteerSigned(vergelijking.deltaGemiddeldAbsImpTovPar)} |`
+    );
+    md.push(
+      `| Gem. \\|IMP\\| bieden t.o.v. Par | ${formatteerSigned(vergelijking.deltaGemiddeldAbsBiedImpTovPar)} |`
+    );
+    md.push(`| Gemiste manches | ${formatteerSigned(vergelijking.deltaGemisteManches, 0)} |`);
+    md.push(`| Gemiste slems | ${formatteerSigned(vergelijking.deltaGemisteSlems, 0)} |`);
+    md.push(
+      `| Overboden contracten | ${formatteerSigned(vergelijking.deltaOverbodenContracten, 0)} |`
+    );
+    md.push(
+      `| Gemiste 8+ hoge-kleur fits | ${formatteerSigned(vergelijking.deltaGemisteHogeKleurFits, 0)} |`
+    );
+    md.push(
+      `| Gem. slagverschil leider-DDS | ${formatteerSigned(vergelijking.deltaGemiddeldSlagVerschil)} |`
+    );
+    md.push(`| Afspelfouten | ${formatteerSigned(vergelijking.deltaAfspelFouten, 0)} |`);
+    md.push(`| Tegenspelfouten | ${formatteerSigned(vergelijking.deltaTegenspelFouten, 0)} |`);
+    md.push('');
+  }
+
+  return md.join('\n');
+}

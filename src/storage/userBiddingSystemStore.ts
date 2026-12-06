@@ -4,6 +4,7 @@
  */
 
 import {
+  DEFAULT_BIDDING_SYSTEM_ID,
   INGEBOUWDE_JSON_SYSTEMEN,
   resolveBiedSysteemRegels,
 } from '../data/bidding';
@@ -418,7 +419,7 @@ export class UserBiddingSystemStore {
       throw new Error(`Gebruikerssysteem "${id}" niet gevonden.`);
     }
 
-    const bronId = bestaand.bronSysteemId ?? 'nbb-biedermeijer-groen';
+    const bronId = bestaand.bronSysteemId ?? DEFAULT_BIDDING_SYSTEM_ID;
     const bron = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === bronId);
     if (!bron) {
       throw new Error(

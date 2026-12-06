@@ -101,10 +101,12 @@ export function controleerPerspectiefRollen(
   });
   if (openIndex === -1) return true;
 
-  const openerRol = bepaalBiederRol(verloop, openIndex, context.speler);
+  const ruweOpenerRol = bepaalBiederRol(verloop, openIndex, context.speler);
   const explicieteFase = context.ronde ?? context.fase;
-  const isOnbekendVolgbod = openerRol === 'onbekend' && explicieteFase === 'volgbod';
-  if (openerRol === 'onbekend' && !isOnbekendVolgbod) return true;
+  const isOnbekendVolgbod = ruweOpenerRol === 'onbekend' && explicieteFase === 'volgbod';
+  const isOnbekendAntwoord = ruweOpenerRol === 'onbekend' && explicieteFase === 'eerste_antwoord';
+  if (ruweOpenerRol === 'onbekend' && !isOnbekendVolgbod && !isOnbekendAntwoord) return true;
+  const openerRol: BiederRol = isOnbekendAntwoord ? 'partner' : ruweOpenerRol;
 
   const isTegenstanderOpening = isOnbekendVolgbod || openerRol === 'lho' || openerRol === 'rho';
 

@@ -335,5 +335,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 315 | "Sessie 315 (na alpha v0.302.0) — UI-regressie oplossen: Dubbele 'Terug naar toernooi'-knop in toernooiweergave" | ui | 3 | – |
 | 316 | "Sessie 316 (na alpha v0.302.0) — Generaliseren van sterke openingen, herbiedingen & slem-evaluatie (Board 11)" | bidding-ai | 23 | – |
 | 317 | "Sessie 317 (na alpha v0.302.0) — State-regressie oplossen: Gespeelde kaart (♣Heer) blijft in hand na 'Actie terugdraaien' en wijzigen van het bod" | ui | 2 | – |
+| 318 | "Sessie 318 (na alpha v0.302.0) — Geautomatiseerde 4-bots + DDS benchmark-runner bouwen (gedeelde default: NBB Standaard Hoog)" | engine | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -130,11 +130,11 @@ describe('Sessie 137: Biedsystemen UX Overzicht, 6-Hoofdstukken Systeemkaart, PD
       verwijderEigenSysteemVeilig(eigen.id, store);
 
       expect(store.haalSysteemOp(eigen.id)).toBeUndefined();
-      expect(getActiefSysteemIdNZ()).toBe('nbb-biedermeijer-groen');
-      expect(getActiefSysteemIdOW()).toBe('nbb-biedermeijer-groen');
+      expect(getActiefSysteemIdNZ()).toBe('nbb-standaard-hoog-clubspelers');
+      expect(getActiefSysteemIdOW()).toBe('nbb-standaard-hoog-clubspelers');
 
       expect(() =>
-        verwijderEigenSysteemVeilig('nbb-biedermeijer-groen', store)
+        verwijderEigenSysteemVeilig('nbb-standaard-hoog-clubspelers', store)
       ).toThrow(/standaardsystemen/i);
     });
 
