@@ -172,12 +172,32 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     gespeeldeSlagen
   );
 
+  const dummySeatVoorPlan =
+    leiderPositie !== undefined
+      ? dummyPositie ?? partnerVan(leiderPositie)
+      : undefined;
+  const doorVerdedigerAangevallen = new Set<Kleur>();
+  if (uitkomstKleur !== undefined) {
+    doorVerdedigerAangevallen.add(uitkomstKleur);
+  }
+  if (leiderPositie && dummySeatVoorPlan) {
+    for (const slag of gespeeldeSlagen) {
+      const uitkomer = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
+      if (uitkomer && uitkomer !== leiderPositie && uitkomer !== dummySeatVoorPlan) {
+        doorVerdedigerAangevallen.add(slag.voorgespeeldeKleur);
+      }
+    }
+  }
+
   let vasteSlagen = 0;
-  const kleurPotentieel: Record<Kleur, { vaste: number; potentieel: number; lengte: number }> = {
-    [Kleur.Schoppen]: { vaste: 0, potentieel: 0, lengte: 0 },
-    [Kleur.Harten]: { vaste: 0, potentieel: 0, lengte: 0 },
-    [Kleur.Ruiten]: { vaste: 0, potentieel: 0, lengte: 0 },
-    [Kleur.Klaveren]: { vaste: 0, potentieel: 0, lengte: 0 },
+  const kleurPotentieel: Record<
+    Kleur,
+    { vaste: number; potentieel: number; extra: number; lengte: number; maxHandLengte: number }
+  > = {
+    [Kleur.Schoppen]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
+    [Kleur.Harten]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
+    [Kleur.Ruiten]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
+    [Kleur.Klaveren]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
   };
 
   for (const kleur of ALLE_KLEUREN) {
@@ -187,6 +207,7 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     const lengte = gecombineerd.length;
     const maxHandLengte = Math.max(leiderInKleur.length, dummyInKleur.length);
     kleurPotentieel[kleur].lengte = lengte;
+    kleurPotentieel[kleur].maxHandLengte = maxHandLengte;
 
     const vaste = telVasteSlagenInKleur(
       kleur,
@@ -201,6 +222,11 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     const heeftAas = gecombineerd.some((k) => k.rang === Rang.Aas);
     const heeftHeer = gecombineerd.some((k) => k.rang === Rang.Heer);
     const heeftVrouw = gecombineerd.some((k) => k.rang === Rang.Vrouw);
+    const heeftBoer = gecombineerd.some((k) => k.rang === Rang.Boer);
+    const heeftTien = gecombineerd.some((k) => k.rang === Rang.Tien);
+    const aasGespeeld = alleGespeeld.some(
+      (k) => k.kleur === kleur && k.rang === Rang.Aas
+    );
     const heerGespeeld = alleGespeeld.some(
       (k) => k.kleur === kleur && k.rang === Rang.Heer
     );
@@ -209,12 +235,28 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
 
     let potentieel = vaste;
     if (heeftAas && heeftVrouw && !heeftHeer && !heerGespeeld) {
-      potentieel += 1; // Snit
+      potentieel += 1; // Snit op de Heer
     }
-    if (lengte >= 5 && tegenpartijOver > 0) {
-      potentieel += lengte - 4; // Lengte-ontwikkeling
+    if (!heeftAas && !aasGespeeld && heeftHeer && heeftVrouw && maxHandLengte >= 3) {
+      potentieel += heeftBoer ? 2 : 1; // Ontwikkelbare H-V(-B) door Aas uit te slaan
+    } else if (
+      !heeftAas &&
+      !aasGespeeld &&
+      !heeftHeer &&
+      !heerGespeeld &&
+      heeftVrouw &&
+      heeftBoer &&
+      heeftTien &&
+      maxHandLengte >= 3
+    ) {
+      potentieel += 1; // Ontwikkelbare V-B-10
     }
-    kleurPotentieel[kleur].potentieel = Math.min(potentieel, maxHandLengte);
+    if (lengte >= 5 && tegenpartijOver > 0 && (maxHandLengte >= 4 || lengte >= 7)) {
+      potentieel += lengte - 4; // Echte lengte-ontwikkeling (geen vlakke 3-3 verdeling)
+    }
+    const begrensdPotentieel = Math.min(potentieel, maxHandLengte);
+    kleurPotentieel[kleur].potentieel = begrensdPotentieel;
+    kleurPotentieel[kleur].extra = Math.max(0, begrensdPotentieel - vaste);
   }
 
   let reedsBehaaldeSlagen = 0;
@@ -227,13 +269,22 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
 
   const tekort = Math.max(0, benodigdeSlagen - reedsBehaaldeSlagen - vasteSlagen);
 
-  // Kies werkkleur: kleur met hoogste potentieel of lengte
+  // Kies werkkleur: kleur met hoogste ontwikkelingswaarde (extra slagen boven vaste slagen + potentieel),
+  // waarbij kleuren die door verdedigers zijn aangevallen zonder lange eigen lengte worden gemeden als er alternatieven zijn.
   let werkkleur: Kleur = Kleur.Schoppen;
-  let maxPotentieel = -1;
+  let besteScore = -Infinity;
   for (const kleur of ALLE_KLEUREN) {
-    const pot = kleurPotentieel[kleur].potentieel;
-    if (pot > maxPotentieel) {
-      maxPotentieel = pot;
+    const info = kleurPotentieel[kleur];
+    if (info.lengte === 0) continue;
+    const isVerdedigerKleurZonderLengte =
+      doorVerdedigerAangevallen.has(kleur) && info.maxHandLengte <= 3;
+    const score =
+      info.extra * 10 +
+      info.potentieel * 3 +
+      info.maxHandLengte -
+      (isVerdedigerKleurZonderLengte ? 15 : 0);
+    if (score > besteScore) {
+      besteScore = score;
       werkkleur = kleur;
     }
   }

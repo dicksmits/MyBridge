@@ -505,6 +505,18 @@ Status: actief
 Bron: sessie 323
 Besluit: 2e-hand `H`-opstap uit `A-H` tegen een korte lage dummy-kaart (`<= 2`) alleen in troefcontracten —
 Reden: spaart passief 2e-man-laag in SA en voorkomt een gestolen `V`-slag tegen troef.
+
+### PLAY-S326-1
+Status: actief
+Bron: sessie 326
+Besluit: 3e-hand leider/dummy snit zonder Aas geldt alleen in de troefkleur (`voorgespeeld === troef`) —
+Reden: behoudt meester-Heer overname in zijkleuren (Sessie 322) terwijl troefsnitten en Aas-snitten doorlopen.
+
+### PLAY-S326-2
+Status: actief
+Bron: sessie 326
+Besluit: 3e-hand deblokkade vereist aaneengesloten top-2 kaarten bij partner —
+Reden: voorkomt crashen van `♠H-7` onder `♠A` tegenover niet-lopende `♠V-6-4-2` (`#17 6♣`), terwijl `♥V-9` onder `♥H` tegenover `♥B-10-7-5` correct deblokkeert.
 <!-- END GENERATED DECISIONS -->
 
 ---
