@@ -55,3 +55,9 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 **Doel** MyBride een serieuzere wedstrijdbridger te maken en tegelijk de gebruiker daar dekeuze te geven (hoe snel is i, hoe veel denkt ie).
 
 📄 **Uitwerking / Prompt:** [post-alpha/tijdbudget-voor-monte-carlo-dds-berekenngen-varaibel-maken-o.md](post-alpha/tijdbudget-voor-monte-carlo-dds-berekenngen-varaibel-maken-o.md)
+
+---
+
+## 8. Toevoegen Le SEF Système d’Enseignement Français als standaard systeem
+
+**Doel** Franse bridgers makkelijker makenomhet systeem te gebruiken

@@ -945,5 +945,17 @@ Status: actief
 Bron: sessie 325
 Besluit: `cuebid-vervolg-4s-na-4cd` boven `4♥` vereist `11+ HCP`, `10 HCP met ≤7 verliezers`, `2+ Azen` of een `2♣`-opening —
 Reden: een controlebod boven `4♥` dwingt naar het 5-niveau en wordt met een vlakke `4333` 10 HCP minimumhand (8 verliezers) afgewezen naar `4♥`.
+
+### BID-S328-1
+Status: actief
+Bron: sessie 328
+Besluit: `tweeOverEenForcing` en `eenSaBereik` sturen de 2/1-manchegrens en Jacoby-invitatiegrens direct vanuit de actieve systeemkaart —
+Reden: volledig systeemkaart-onafhankelijk.
+
+### BID-S328-2
+Status: actief
+Bron: sessie 328
+Besluit: `takeout-double-sterk-17plus` vereist `max 4` in beide hoge kleuren en `rebid-responder-accept-3s/3h-na-1sa` behoudt `7+ HCP` met `2+` troef —
+Reden: voorkomt regressie op `BM-041` en S310.
 <!-- END GENERATED DECISIONS -->
 

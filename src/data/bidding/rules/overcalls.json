@@ -5609,9 +5609,8 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-PAS-3H(-PAS)?$",
       "anyOf": [
-        { "hcp": { "min": 13, "max": 18 } },
-        { "hcp": { "min": 11, "max": 12 }, "kleurLengte": { "harten": { "min": 6 } } },
-        { "hcp": { "min": 11, "max": 12 }, "verliezers": { "max": 5 } }
+        { "hcp": { "min": 16, "max": 37 } },
+        { "hcp": { "min": 14, "max": 15 }, "verliezers": { "max": 4 } }
       ]
     },
     "bod": "4H",
@@ -5621,14 +5620,14 @@
   {
     "id": "overcall-rebid-4s-na-3s-invite",
     "naam": {
-      "nl": "Volgbieder 4♠ Acceptatie op Advancers 3♠-Sprong (13+ HCP / ≤ 5 verliezers)",
-      "en": "Overcaller 4♠ Acceptance over Advancer's 3♠ Jump (13+ HCP / ≤ 5 losers)",
-      "fr": "Intervenant 4♠ Acceptation sur le Saut à 3♠ du Partenaire (13+ H / ≤ 5 perdantes)"
+      "nl": "Volgbieder 4♠ Acceptatie op Advancers 3♠-Sprong (16+ HCP / ≤ 4 verliezers)",
+      "en": "Overcaller 4♠ Acceptance over Advancer's 3♠ Jump (16+ HCP / ≤ 4 losers)",
+      "fr": "Intervenant 4♠ Acceptation sur le Saut à 3♠ du Partenaire (16+ H / ≤ 4 perdantes)"
     },
     "beschrijving": {
-      "nl": "Na 1♣/1♦/1♥ – 1♠ – Pas – 3♠ accepteert de volgbieder naar 4♠ met 13+ HCP, 11–12 HCP en 6+ ♠ of ≤ 5 verliezers",
-      "en": "After 1♣/1♦/1♥ – 1♠ – Pass – 3♠, the overcaller accepts to 4♠ with 13+ HCP, 11–12 HCP and 6+ ♠, or ≤ 5 losers",
-      "fr": "Après 1♣/1♦/1♥ – 1♠ – Passe – 3♠, l'intervenant accepte à 4♠ avec 13+ H, 11–12 H et 6+ ♠, ou ≤ 5 perdantes"
+      "nl": "Na 1♣/1♦/1♥ – 1♠ – Pas – 3♠ (preëmptief/constructief) biedt de volgbieder 4♠ alleen met een zeer sterk volgbod (16+ HCP of 14–15 HCP met ≤ 4 verliezers)",
+      "en": "After 1♣/1♦/1♥ – 1♠ – Pass – 3♠ (preemptive/mixed), the overcaller bids 4♠ only with a very strong overcall (16+ HCP or 14–15 HCP with ≤ 4 losers)",
+      "fr": "Après 1♣/1♦/1♥ – 1♠ – Passe – 3♠ (barrage/mixte), l'intervenant conclut à 4♠ uniquement avec une très forte intervention (16+ H ou 14–15 H avec ≤ 4 perdantes)"
     },
     "familieId": "volgbieden",
     "biedFase": "competitief",
@@ -5636,9 +5635,8 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S-PAS-3S(-PAS)?$",
       "anyOf": [
-        { "hcp": { "min": 13, "max": 18 } },
-        { "hcp": { "min": 11, "max": 12 }, "kleurLengte": { "schoppen": { "min": 6 } } },
-        { "hcp": { "min": 11, "max": 12 }, "verliezers": { "max": 5 } }
+        { "hcp": { "min": 16, "max": 37 } },
+        { "hcp": { "min": 14, "max": 15 }, "verliezers": { "max": 4 } }
       ]
     },
     "bod": "4S",
@@ -5916,6 +5914,427 @@
       "biedverloopPatroon": "^(PAS-)*1H-(2C|2R|2D)-PAS-PAS-X-PAS$"
     },
     "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-opener-4s-na-2s",
+    "naam": {
+      "nl": "Doubleerder 4♠ Manche na Antwoorders 2♠-sprong (15+ HCP of 14+ met 4♠)",
+      "en": "Doubler 4♠ Game after Responder's 2♠ Jump (15+ HCP or 14+ with 4♠)",
+      "fr": "Contreur 4♠ Manche après le Saut à 2♠ du Répondant (15+ H ou 14+ avec 4♠)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders inviterende 2♠-sprong (9–11 HCP) op het informatiedoublet verhoogt de doubleerder naar 4♠ met 15+ HCP (3+ ♠) of 14+ HCP (4+ ♠)",
+      "en": "After responder's invitational 2♠ jump (9–11 HCP) over the takeout double, the doubler raises to 4♠ with 15+ HCP (3+ ♠) or 14+ HCP (4+ ♠)",
+      "fr": "Après le saut proposant à 2♠ (9–11 H) sur le contre d'appel, le contreur conclut à 4♠ avec 15+ H (3+ ♠) ou 14+ H (4+ ♠)"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-PAS-2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "hcp": { "min": 13, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } }, "verliezers": { "max": 6 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-opener-4h-na-2h",
+    "naam": {
+      "nl": "Doubleerder 4♥ Manche na Antwoorders 2♥-sprong (15+ HCP of 14+ met 4♥)",
+      "en": "Doubler 4♥ Game after Responder's 2♥ Jump (15+ HCP or 14+ with 4♥)",
+      "fr": "Contreur 4♥ Manche après le Saut à 2♥ du Répondant (15+ H ou 14+ avec 4♥)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders inviterende 2♥-sprong (9–11 HCP) op het informatiedoublet verhoogt de doubleerder naar 4♥ met 15+ HCP (3+ ♥) of 14+ HCP (4+ ♥)",
+      "en": "After responder's invitational 2♥ jump (9–11 HCP) over the takeout double, the doubler raises to 4♥ with 15+ HCP (3+ ♥) or 14+ HCP (4+ ♥)",
+      "fr": "Après le saut proposant à 2♥ (9–11 H) sur le contre d'appel, le contreur conclut à 4♥ avec 15+ H (3+ ♥) ou 14+ H (4+ ♥)"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-X-PAS-2H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "harten": { "min": 3 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "hcp": { "min": 13, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } }, "verliezers": { "max": 6 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "takeout-double-sterk-17plus",
+    "naam": {
+      "nl": "Sterk Informatiedoublet (17+ HCP zonder dekking of 19+ HCP)",
+      "en": "Strong Takeout Double (17+ HCP without stopper or 19+ HCP)",
+      "fr": "Contre d'Appel Fort (17+ H sans arrêt ou 19+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met een sterke hand (17+ HCP zonder stopper voor 1SA, of 19+ HCP te sterk voor 1SA) doubleert de speler op een 1-kleuropening ook met 3-kaart in de openingskleur",
+      "en": "With a strong hand (17+ HCP without a stopper for 1NT, or 19+ HCP too strong for 1NT), player makes a takeout double over a 1-suit opening even with 3 cards in opener's suit",
+      "fr": "Avec une main forte (17+ H sans arrêt pour 1SA, ou 19+ H trop forte pour 1SA), le joueur contre d'appel sur une ouverture au palier de 1 même avec 3 cartes dans la couleur ouverte"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 81,
+    "condities": {
+      "kleurLengte": {
+        "schoppen": { "max": 4 },
+        "harten": { "max": 4 }
+      },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*1C(-PAS-PAS)?$",
+          "kleurLengte": { "klaveren": { "max": 3 } },
+          "hcp": { "min": 17, "max": 37 },
+          "not": { "stopperInKleur": { "klaveren": true } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-PAS)?$",
+          "kleurLengte": { "ruiten": { "max": 3 } },
+          "hcp": { "min": 17, "max": 37 },
+          "not": { "stopperInKleur": { "ruiten": true } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1H(-PAS-PAS)?$",
+          "kleurLengte": { "harten": { "max": 3 } },
+          "hcp": { "min": 17, "max": 37 },
+          "not": { "stopperInKleur": { "harten": true } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1S(-PAS-PAS)?$",
+          "kleurLengte": { "schoppen": { "max": 3 } },
+          "hcp": { "min": 17, "max": 37 },
+          "not": { "stopperInKleur": { "schoppen": true } }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS-PAS)?$",
+          "hcp": { "min": 19, "max": 37 }
+        }
+      ]
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-4h-na-1h-2h",
+    "naam": {
+      "nl": "Volgbieder 4♥ Manche na 1♥ – 2♥-Steun (sterk volgbod / ≤ 4 verliezers)",
+      "en": "Overcaller 4♥ Game after 1♥ – 2♥ Raise (strong overcall / ≤ 4 losers)",
+      "fr": "Intervenant 4♥ Manche après Soutien 1♥ – 2♥ (forte intervention / ≤ 4 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers enkelvoudige 2♥-steun op een 1♥-volgbod biedt de volgbieder direct 4♥ met 16+ HCP en 6+ ♥ of 14+ HCP met ≤ 4 verliezers",
+      "en": "After advancer's simple 2♥ raise over a 1♥ overcall, overcaller bids 4♥ directly with 16+ HCP and 6+ ♥ or 14+ HCP with ≤ 4 losers",
+      "fr": "Après le soutien simple 2♥ sur l'intervention 1♥, l'intervenant conclut directement à 4♥ avec 16+ H et 6+ ♥ ou 14+ H avec ≤ 4 perdantes"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-PAS-2H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 16, "max": 37 }, "kleurLengte": { "harten": { "min": 6 } } },
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "harten": { "min": 6 } }, "verliezers": { "max": 5 } },
+        { "hcp": { "min": 14, "max": 37 }, "verliezers": { "max": 4 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-3h-invite-na-1h-2h",
+    "naam": {
+      "nl": "Volgbieder 3♥ Invitatie na 1♥ – 2♥-Steun (15+ HCP of 6+ ♥ & ≤ 5 verliezers)",
+      "en": "Overcaller 3♥ Invite after 1♥ – 2♥ Raise (15+ HCP or 6+ ♥ & ≤ 5 losers)",
+      "fr": "Intervenant 3♥ Invitation après Soutien 1♥ – 2♥ (15+ H ou 6+ ♥ & ≤ 5 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers 2♥-steun op een 1♥-volgbod inviteert een sterk volgbod (15+ HCP of 13–14 HCP met 6+ ♥ en ≤ 5 verliezers) met 3♥",
+      "en": "After advancer's 2♥ raise over a 1♥ overcall, a strong overcall (15+ HCP or 13–14 HCP with 6+ ♥ and ≤ 5 losers) invites with 3♥",
+      "fr": "Après le soutien 2♥ sur 1♥, une forte intervention (15+ H ou 13–14 H avec 6+ ♥ et ≤ 5 perdantes) invite à 3♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-PAS-2H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        { "hcp": { "min": 13, "max": 14 }, "kleurLengte": { "harten": { "min": 6 } }, "verliezers": { "max": 5 } }
+      ]
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-accept-4h-na-1h-2h-3h",
+    "naam": {
+      "nl": "Advancer 4♥ Acceptatie na 1♥ – 2♥ – 3♥ (8–9 HCP of 7 HCP met 4+ ♥)",
+      "en": "Advancer 4♥ Acceptance after 1♥ – 2♥ – 3♥ (8–9 HCP or 7 HCP with 4+ ♥)",
+      "fr": "Partenaire 4♥ Acceptation après 1♥ – 2♥ – 3♥ (8–9 H ou 7 H avec 4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Op volgbieders inviterende 3♥ na 1♥ – 2♥ neemt advancer met een maximum (8–9 HCP of 7 HCP met 4+ ♥) aan naar 4♥",
+      "en": "Over overcaller's invitational 3♥ after 1♥ – 2♥, advancer accepts to 4♥ with a maximum (8–9 HCP or 7 HCP with 4+ ♥)",
+      "fr": "Sur le 3♥ proposant après 1♥ – 2♥, le partenaire accepte à 4♥ avec un maximum (8–9 H ou 7 H avec 4+ ♥)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-PAS-2H-PAS-3H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 37 } },
+        { "hcp": { "min": 7, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-4s-na-1s-2s",
+    "naam": {
+      "nl": "Volgbieder 4♠ Manche na 1♠ – 2♠-Steun (sterk volgbod / ≤ 4 verliezers)",
+      "en": "Overcaller 4♠ Game after 1♠ – 2♠ Raise (strong overcall / ≤ 4 losers)",
+      "fr": "Intervenant 4♠ Manche après Soutien 1♠ – 2♠ (forte intervention / ≤ 4 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers enkelvoudige 2♠-steun op een 1♠-volgbod biedt de volgbieder direct 4♠ met 16+ HCP en 6+ ♠ of 14+ HCP met ≤ 4 verliezers",
+      "en": "After advancer's simple 2♠ raise over a 1♠ overcall, overcaller bids 4♠ directly with 16+ HCP and 6+ ♠ or 14+ HCP with ≤ 4 losers",
+      "fr": "Après le soutien simple 2♠ sur l'intervention 1♠, l'intervenant conclut directement à 4♠ avec 16+ H et 6+ ♠ ou 14+ H avec ≤ 4 perdantes"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S-PAS-2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 16, "max": 37 }, "kleurLengte": { "schoppen": { "min": 6 } } },
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "schoppen": { "min": 6 } }, "verliezers": { "max": 5 } },
+        { "hcp": { "min": 14, "max": 37 }, "verliezers": { "max": 4 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-3s-invite-na-1s-2s",
+    "naam": {
+      "nl": "Volgbieder 3♠ Invitatie na 1♠ – 2♠-Steun (15+ HCP of 6+ ♠ & ≤ 5 verliezers)",
+      "en": "Overcaller 3♠ Invite after 1♠ – 2♠ Raise (15+ HCP or 6+ ♠ & ≤ 5 losers)",
+      "fr": "Intervenant 3♠ Invitation après Soutien 1♠ – 2♠ (15+ H ou 6+ ♠ & ≤ 5 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers 2♠-steun op een 1♠-volgbod inviteert een sterk volgbod (15+ HCP of 13–14 HCP met 6+ ♠ en ≤ 5 verliezers) met 3♠",
+      "en": "After advancer's 2♠ raise over a 1♠ overcall, a strong overcall (15+ HCP or 13–14 HCP with 6+ ♠ and ≤ 5 losers) invites with 3♠",
+      "fr": "Après le soutien 2♠ sur 1♠, une forte intervention (15+ H ou 13–14 H avec 6+ ♠ et ≤ 5 perdantes) invite à 3♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S-PAS-2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        { "hcp": { "min": 13, "max": 14 }, "kleurLengte": { "schoppen": { "min": 6 } }, "verliezers": { "max": 5 } }
+      ]
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-accept-4s-na-1s-2s-3s",
+    "naam": {
+      "nl": "Advancer 4♠ Acceptatie na 1♠ – 2♠ – 3♠ (8–9 HCP of 7 HCP met 4+ ♠)",
+      "en": "Advancer 4♠ Acceptance after 1♠ – 2♠ – 3♠ (8–9 HCP or 7 HCP with 4+ ♠)",
+      "fr": "Partenaire 4♠ Acceptation après 1♠ – 2♠ – 3♠ (8–9 H ou 7 H avec 4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Op volgbieders inviterende 3♠ na 1♠ – 2♠ neemt advancer met een maximum (8–9 HCP of 7 HCP met 4+ ♠) aan naar 4♠",
+      "en": "Over overcaller's invitational 3♠ after 1♠ – 2♠, advancer accepts to 4♠ with a maximum (8–9 HCP or 7 HCP with 4+ ♠)",
+      "fr": "Sur le 3♠ proposant après 1♠ – 2♠, le partenaire accepte à 4♠ avec un maximum (8–9 H ou 7 H avec 4+ ♠)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-1S-PAS-2S-PAS-3S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 37 } },
+        { "hcp": { "min": 7, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-4s-na-zwak-2dh-2s",
+    "naam": {
+      "nl": "Advancer 4♠ Manche na 2♠-Volgbod op Zwakke 2♦/2♥ (10+ HCP, 3+ ♠)",
+      "en": "Advancer 4♠ Game after 2♠ Overcall over Weak 2♦/2♥ (10+ HCP, 3+ ♠)",
+      "fr": "Partenaire 4♠ Manche après Intervention 2♠ sur 2♦/2♥ Faible (10+ H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Op partners constructieve 2♠-volgbod over een zwakke 2♦/2♥ plaatst advancer direct 4♠ met 10+ HCP en 3+ ♠ (of 8–9 HCP met 4+ ♠ en ≤ 6 verliezers)",
+      "en": "Over partner's constructive 2♠ overcall of a weak 2♦/2♥, advancer bids 4♠ directly with 10+ HCP and 3+ ♠ (or 8–9 HCP with 4+ ♠ and ≤ 6 losers)",
+      "fr": "Sur l'intervention constructive à 2♠ sur 2♦/2♥ faible, le partenaire conclut à 4♠ avec 10+ H et 3+ ♠ (ou 8–9 H avec 4+ ♠ et ≤ 6 perdantes)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-2S-PAS$",
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "hcp": { "min": 8, "max": 9 }, "kleurLengte": { "schoppen": { "min": 4 } }, "verliezers": { "max": 6 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-3s-invite-na-zwak-2dh-2s",
+    "naam": {
+      "nl": "Advancer 3♠ Inviterend na 2♠-Volgbod op Zwakke 2♦/2♥ (7–9 HCP, 3+ ♠)",
+      "en": "Advancer 3♠ Invitational after 2♠ Overcall over Weak 2♦/2♥ (7–9 HCP, 3+ ♠)",
+      "fr": "Partenaire 3♠ Invitant après Intervention 2♠ sur 2♦/2♥ Faible (7–9 H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Op partners 2♠-volgbod over een zwakke 2♦/2♥ nodigt advancer met 7–9 HCP en 3+ ♠ uit met 3♠",
+      "en": "Over partner's 2♠ overcall of a weak 2♦/2♥, advancer invites with 3♠ holding 7–9 HCP and 3+ ♠",
+      "fr": "Sur l'intervention à 2♠ sur 2♦/2♥ faible, le partenaire invite à 3♠ avec 7–9 H et 3+ ♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 7, "max": 9 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-2S-PAS$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-accept-4s-na-zwak-2dh-2s-3s",
+    "naam": {
+      "nl": "Volgbieder 4♠ Acceptatie na Zwakke 2♦/2♥ – 2♠ – 3♠ (15+ HCP of ≤ 5 verliezers)",
+      "en": "Overcaller 4♠ Acceptance after Weak 2♦/2♥ – 2♠ – 3♠ (15+ HCP or ≤ 5 losers)",
+      "fr": "Intervenant 4♠ Acceptation après 2♦/2♥ Faible – 2♠ – 3♠ (15+ H ou ≤ 5 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Op advancers inviterende 3♠ na 2♦/2♥ – 2♠ accepteert de volgbieder naar 4♠ met 15+ HCP of 6+ ♠ en ≤ 5 verliezers",
+      "en": "Over advancer's invitational 3♠ after 2♦/2♥ – 2♠, overcaller accepts to 4♠ with 15+ HCP or 6+ ♠ and ≤ 5 losers",
+      "fr": "Sur le 3♠ proposant après 2♦/2♥ – 2♠, l'intervenant accepte à 4♠ avec 15+ H ou 6+ ♠ et ≤ 5 perdantes"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-2S-PAS-3S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        { "kleurLengte": { "schoppen": { "min": 6 } }, "verliezers": { "max": 5 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-4h-na-zwak-2d-2h",
+    "naam": {
+      "nl": "Advancer 4♥ Manche na 2♥-Volgbod op Zwakke 2♦ (10+ HCP, 3+ ♥)",
+      "en": "Advancer 4♥ Game after 2♥ Overcall over Weak 2♦ (10+ HCP, 3+ ♥)",
+      "fr": "Partenaire 4♥ Manche après Intervention 2♥ sur 2♦ Faible (10+ H, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Op partners constructieve 2♥-volgbod over een zwakke 2♦ plaatst advancer direct 4♥ met 10+ HCP en 3+ ♥ (of 8–9 HCP met 4+ ♥ en ≤ 6 verliezers)",
+      "en": "Over partner's constructive 2♥ overcall of a weak 2♦, advancer bids 4♥ directly with 10+ HCP and 3+ ♥ (or 8–9 HCP with 4+ ♥ and ≤ 6 losers)",
+      "fr": "Sur l'intervention constructive à 2♥ sur 2♦ faible, le partenaire conclut à 4♥ avec 10+ H et 3+ ♥ (ou 8–9 H avec 4+ ♥ et ≤ 6 perdantes)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-2H-PAS$",
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "harten": { "min": 3 } } },
+        { "hcp": { "min": 8, "max": 9 }, "kleurLengte": { "harten": { "min": 4 } }, "verliezers": { "max": 6 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-eigen-4s-monster",
+    "naam": {
+      "nl": "Volgbieder 4♠ Zelfstandige Manche (8+ ♠ of solide 7+ ♠, ≤ 4 verliezers)",
+      "en": "Overcaller 4♠ Self-Sufficient Game (8+ ♠ or solid 7+ ♠, ≤ 4 losers)",
+      "fr": "Intervenant 4♠ Manche Autonome (8+ ♠ ou 7+ ♠ solide, ≤ 4 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Met een zeer sterke zelfspelende 8+ kaart ♠ (11+ HCP, ≤ 4 verliezers) of solide 7+ kaart ♠ (13+ HCP, ≥ 3 tophonneurs, ≤ 4 verliezers) springt de volgbieder direct naar 4♠",
+      "en": "With a powerful self-sufficient 8+ card ♠ suit (11+ HCP, ≤ 4 losers) or solid 7+ card ♠ suit (13+ HCP, ≥ 3 top honors, ≤ 4 losers), overcaller bids 4♠ directly",
+      "fr": "Avec une couleur autonome 8+ ♠ (11+ H, ≤ 4 perdantes) ou 7+ ♠ solide (13+ H, ≥ 3 gros honneurs, ≤ 4 perdantes), l'intervenant conclut directement à 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-(1R|1D|1H)-)?1S-(X|1SA|2C|2R|2D|2H)-PAS-(1SA|2C|2R|2D|2H)$",
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 8 } }, "verliezers": { "max": 4 } },
+        { "hcp": { "min": 13, "max": 37 }, "kleurLengte": { "schoppen": { "min": 7 } }, "honourKwaliteit": { "schoppen": { "minHonneurs": 3 } }, "verliezers": { "max": 4 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-eigen-4h-monster",
+    "naam": {
+      "nl": "Volgbieder 4♥ Zelfstandige Manche (8+ ♥ of solide 7+ ♥, ≤ 4 verliezers)",
+      "en": "Overcaller 4♥ Self-Sufficient Game (8+ ♥ or solid 7+ ♥, ≤ 4 losers)",
+      "fr": "Intervenant 4♥ Manche Autonome (8+ ♥ ou 7+ ♥ solide, ≤ 4 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Met een zeer sterke zelfspelende 8+ kaart ♥ (11+ HCP, ≤ 4 verliezers) of solide 7+ kaart ♥ (13+ HCP, ≥ 3 tophonneurs, ≤ 4 verliezers) springt de volgbieder direct naar 4♥",
+      "en": "With a powerful self-sufficient 8+ card ♥ suit (11+ HCP, ≤ 4 losers) or solid 7+ card ♥ suit (13+ HCP, ≥ 3 top honors, ≤ 4 losers), overcaller bids 4♥ directly",
+      "fr": "Avec une couleur autonome 8+ ♥ (11+ H, ≤ 4 perdantes) ou 7+ ♥ solide (13+ H, ≥ 3 gros honneurs, ≤ 4 perdantes), l'intervenant conclut directement à 4♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-(1R|1D)-)?1H-(X|1S|1SA|2C|2R|2D)-PAS-(1S|1SA|2C|2R|2D)$",
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 8 } }, "verliezers": { "max": 4 } },
+        { "hcp": { "min": 13, "max": 37 }, "kleurLengte": { "harten": { "min": 7 } }, "honourKwaliteit": { "harten": { "minHonneurs": 3 } }, "verliezers": { "max": 4 } }
+      ]
+    },
+    "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

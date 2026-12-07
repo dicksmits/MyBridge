@@ -151,9 +151,16 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 8, "max": 9 },
       "kleurLengte": { "harten": { "min": 5, "max": 5 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 9, "max": 9 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "verliezers": { "max": 6 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "ruiten": { "max": 1 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "klaveren": { "max": 1 } } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 11, "max": 12 } }
+      ]
     },
     "bod": "2SA",
     "forcingStatus": "inviterend",
@@ -162,12 +169,15 @@
   {
     "id": "rebid-jacoby-na-2h-pas",
     "naam": "Antwoorder Pas na Jacoby 2♥ (zwak)",
-    "beschrijving": "Antwoorder past op 2♥ met zwakke hand (0-7 HCP)",
+    "beschrijving": "Antwoorder past op 2♥ met zwakke of vlakke 8 HCP hand",
     "familieId": "jacoby-transfers",
     "biedFase": "herbieding",
     "prioriteit": 80,
     "condities": {
-      "hcp": { "min": 0, "max": 7 },
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 0, "max": 8 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 0, "max": 10 } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
     "bod": "PAS",
@@ -232,9 +242,16 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 8, "max": 9 },
       "kleurLengte": { "schoppen": { "min": 5, "max": 5 } },
-      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 9, "max": 9 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "verliezers": { "max": 6 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "harten": { "max": 1 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "ruiten": { "max": 1 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "klaveren": { "max": 1 } } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 11, "max": 12 } }
+      ]
     },
     "bod": "2SA",
     "forcingStatus": "inviterend",
@@ -243,12 +260,15 @@
   {
     "id": "rebid-jacoby-na-2s-pas",
     "naam": "Antwoorder Pas na Jacoby 2♠ (zwak)",
-    "beschrijving": "Antwoorder past op 2♠ met zwakke hand (0-7 HCP)",
+    "beschrijving": "Antwoorder past op 2♠ met zwakke of vlakke 8 HCP hand",
     "familieId": "jacoby-transfers",
     "biedFase": "herbieding",
     "prioriteit": 80,
     "condities": {
-      "hcp": { "min": 0, "max": 7 },
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 0, "max": 8 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 0, "max": 10 } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },
     "bod": "PAS",

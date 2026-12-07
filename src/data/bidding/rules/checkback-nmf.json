@@ -7,14 +7,17 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 11, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1H|1S)-(PAS-)?1SA(-PAS)?$",
       "anyOf": [
-        { "kleurLengte": { "harten": { "min": 5 } } },
-        { "kleurLengte": { "schoppen": { "min": 5 } } },
-        { "kleurLengte": { "harten": { "min": 4 } } },
-        { "kleurLengte": { "schoppen": { "min": 4 } } }
-      ],
-      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1H|1S)-(PAS-)?1SA(-PAS)?$"
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 5 } } },
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 5 } } },
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "ruiten": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 1 } } }
+      ]
     },
     "bod": "2D",
     "alert": true,
@@ -24,19 +27,22 @@
   {
     "id": "nmf-2c-na-1dh-1m-1sa",
     "naam": "New Minor Forcing 2♣ na 1♦/1♥ - 1♥/1♠ - 1SA",
-    "beschrijving": "Kunstmatig vraagbod 2♣ (11+ HCP, alert) op zoek naar 3-kaart fit of ongeboden 4-kaart hoog",
+    "beschrijving": "Kunstmatig vraagbod 2♣ (11+ HCP of 10 HCP met 5-kaart hoog + kortheid, alert) op zoek naar 3-kaart fit of ongeboden 4-kaart hoog",
     "familieId": "checkback-nmf",
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 11, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA(-PAS)?$",
       "anyOf": [
-        { "kleurLengte": { "harten": { "min": 5 } } },
-        { "kleurLengte": { "schoppen": { "min": 5 } } },
-        { "kleurLengte": { "harten": { "min": 4 } } },
-        { "kleurLengte": { "schoppen": { "min": 4 } } }
-      ],
-      "biedverloopPatroon": "^(PAS-)*(1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA(-PAS)?$"
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 5 } } },
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 5 } } },
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "ruiten": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 1 } } }
+      ]
     },
     "bod": "2C",
     "alert": true,
@@ -341,6 +347,114 @@
       "anyOf": [
         { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 12, "max": 37 } },
         { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 10, "max": 37 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-3h-invite-na-fit",
+    "naam": {
+      "nl": "Antwoorder 3♥ Invitatie na Checkback/NMF – 2♥ (fit gevonden)",
+      "en": "Responder 3♥ Invite after Checkback/NMF – 2♥ (fit found)",
+      "fr": "Répondant 3♥ Invitation après Checkback/NMF – 2♥ (fit trouvé)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2♥-fit op Checkback/NMF nodigt antwoorder uit met 3♥ (10–11 HCP bij sterke 1SA, 8–9 HCP bij zwakke 1SA)",
+      "en": "After opener's 2♥ fit to Checkback/NMF, responder invites with 3♥ (10–11 HCP in strong 1NT, 8–9 HCP in weak 1NT)",
+      "fr": "Après le fit 2♥ de l'ouvreur sur Checkback/NMF, le répondant invite à 3♥ (10–11 H en 1SA fort, 8–9 H en 1SA faible)"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2H(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 10, "max": 11 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 8, "max": 9 } }
+      ]
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-resp-3s-invite-na-fit",
+    "naam": {
+      "nl": "Antwoorder 3♠ Invitatie na Checkback/NMF – 2♠ (fit gevonden)",
+      "en": "Responder 3♠ Invite after Checkback/NMF – 2♠ (fit found)",
+      "fr": "Répondant 3♠ Invitation après Checkback/NMF – 2♠ (fit trouvé)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2♠-fit op Checkback/NMF nodigt antwoorder uit met 3♠ (10–11 HCP bij sterke 1SA, 8–9 HCP bij zwakke 1SA)",
+      "en": "After opener's 2♠ fit to Checkback/NMF, responder invites with 3♠ (10–11 HCP in strong 1NT, 8–9 HCP in weak 1NT)",
+      "fr": "Après le fit 2♠ de l'ouvreur sur Checkback/NMF, le répondant invite à 3♠ (10–11 H en 1SA fort, 8–9 H en 1SA faible)"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2S(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 10, "max": 11 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 8, "max": 9 } }
+      ]
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-accept-3h-4h",
+    "naam": {
+      "nl": "Opener 4♥ Acceptatie na Checkback/NMF – 2♥ – 3♥ (maximum)",
+      "en": "Opener 4♥ Acceptance after Checkback/NMF – 2♥ – 3♥ (maximum)",
+      "fr": "Ouvreur 4♥ Acceptation après Checkback/NMF – 2♥ – 3♥ (maximum)"
+    },
+    "beschrijving": {
+      "nl": "Met een maximum 1SA-herbieding (14+ HCP bij sterke 1SA, 16+ HCP bij zwakke 1SA of Zar ≥ 27) accepteert openaar 3♥ naar 4♥",
+      "en": "With a maximum 1NT rebid (14+ HCP in strong 1NT, 16+ HCP in weak 1NT or Zar ≥ 27), opener accepts 3♥ to 4♥",
+      "fr": "Avec une redemande 1SA maximum (14+ H en 1SA fort, 16+ H en 1SA faible ou Zar ≥ 27), l'ouvreur accepte 3♥ à 4♥"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2H-(PAS-)?3H(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 17 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 19 } },
+        { "zarPunten": { "min": 27 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-accept-3s-4s",
+    "naam": {
+      "nl": "Opener 4♠ Acceptatie na Checkback/NMF – 2♠ – 3♠ (maximum)",
+      "en": "Opener 4♠ Acceptance after Checkback/NMF – 2♠ – 3♠ (maximum)",
+      "fr": "Ouvreur 4♠ Acceptation après Checkback/NMF – 2♠ – 3♠ (maximum)"
+    },
+    "beschrijving": {
+      "nl": "Met een maximum 1SA-herbieding (14+ HCP bij sterke 1SA, 16+ HCP bij zwakke 1SA of Zar ≥ 27) accepteert openaar 3♠ naar 4♠",
+      "en": "With a maximum 1NT rebid (14+ HCP in strong 1NT, 16+ HCP in weak 1NT or Zar ≥ 27), opener accepts 3♠ to 4♠",
+      "fr": "Avec une redemande 1SA maximum (14+ H en 1SA fort, 16+ H en 1SA faible ou Zar ≥ 27), l'ouvreur accepte 3♠ à 4♠"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2S-(PAS-)?3S(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 17 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 19 } },
+        { "zarPunten": { "min": 27 } }
       ]
     },
     "bod": "4S",

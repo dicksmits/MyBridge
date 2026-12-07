@@ -1098,11 +1098,12 @@
       "biedFase": "herbieding",
       "prioriteit": 90,
       "condities": {
-        "hcp": { "min": 11, "max": 37 },
         "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$",
         "anyOf": [
-          { "kleurLengte": { "harten": { "min": 5 } } },
-          { "kleurLengte": { "schoppen": { "min": 4 } } }
+          { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 5 } } },
+          { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+          { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "max": 1 } } },
+          { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } } }
         ]
       },
       "bod": "2C",
@@ -1118,19 +1119,20 @@
         "fr": "Checkback Stayman 2♣ après 1♣/1♦/1♥ – 1♠ – 1SA (11+ H)"
       },
       "beschrijving": {
-        "nl": "Kunstmatig vraagbod 2♣ (11+ HCP, alert) op zoek naar 3-kaart ♠-steun of ongeboden 4-kaart ♥",
-        "en": "Artificial 2♣ inquiry (11+ HCP, alert) asking for 3-card ♠ support or an unbid 4-card ♥",
-        "fr": "Relais artificiel 2♣ (11+ H, alerte) demandant un soutien 3e à ♠ ou 4 cartes à ♥"
+        "nl": "Kunstmatig vraagbod 2♣ (11+ HCP of 10 HCP met 5♠ + kortheid, alert) op zoek naar 3-kaart ♠-steun of ongeboden 4-kaart ♥",
+        "en": "Artificial 2♣ inquiry (11+ HCP or 10 HCP with 5♠ + shortness, alert) asking for 3-card ♠ support or an unbid 4-card ♥",
+        "fr": "Relais artificiel 2♣ (11+ H ou 10 H avec 5♠ + courte, alerte) demandant un soutien 3e à ♠ ou 4 cartes à ♥"
       },
       "familieId": "checkback-nmf",
       "biedFase": "herbieding",
       "prioriteit": 90,
       "condities": {
-        "hcp": { "min": 11, "max": 37 },
         "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$",
         "anyOf": [
-          { "kleurLengte": { "schoppen": { "min": 5 } } },
-          { "kleurLengte": { "harten": { "min": 4 } } }
+          { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 5 } } },
+          { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
+          { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "ruiten": { "max": 1 } } },
+          { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 1 } } }
         ]
       },
       "bod": "2C",

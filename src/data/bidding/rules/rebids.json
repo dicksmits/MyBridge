@@ -692,7 +692,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 11 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-((PAS|X)-)?1H-(PAS-)?2H(-PAS)?$"
     },
     "bod": "3H",
     "forcingStatus": "inviterend",
@@ -708,7 +708,7 @@
     "condities": {
       "hcp": { "min": 10, "max": 11 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-((PAS|X)-)?1S-(PAS-)?2S(-PAS)?$"
     },
     "bod": "3S",
     "forcingStatus": "inviterend",
@@ -732,7 +732,7 @@
     "condities": {
       "hcp": { "min": 12, "max": 37 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-((PAS|X)-)?1H-(PAS-)?2H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -756,7 +756,7 @@
     "condities": {
       "hcp": { "min": 12, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-((PAS|X)-)?1S-(PAS-)?2S(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -885,7 +885,13 @@
     "condities": {
       "hcp": { "min": 6, "max": 9 },
       "kleurLengte": { "schoppen": { "min": 2 } },
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?1SA-(PAS-)?(2C|2R|2D|2H)(-PAS)?$"
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?1SA-(PAS-)?(2C|2R|2D)(-PAS)?$" },
+        {
+          "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?1SA-(PAS-)?2H(-PAS)?$",
+          "kleurLengte": { "harten": { "max": 3 } }
+        }
+      ]
     },
     "bod": "2S",
     "forcingStatus": "non-forcing",
@@ -955,7 +961,7 @@
         { "hcp": { "min": 14, "max": 17 } },
         { "zarPunten": { "min": 27 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-((PAS|X)-)?1H-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -973,7 +979,7 @@
         { "hcp": { "min": 12, "max": 13 }, "zarPunten": { "max": 26 } },
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26, "max": 26 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-((PAS|X)-)?1H-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -991,7 +997,7 @@
         { "hcp": { "min": 14, "max": 17 } },
         { "zarPunten": { "min": 27 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?2S-(PAS-)?3S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-((PAS|X)-)?1S-(PAS-)?2S-(PAS-)?3S(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -1009,7 +1015,7 @@
         { "hcp": { "min": 12, "max": 13 }, "zarPunten": { "max": 26 } },
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26, "max": 26 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?2S-(PAS-)?3S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-((PAS|X)-)?1S-(PAS-)?2S-(PAS-)?3S(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
@@ -3332,9 +3338,14 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 12, "max": 14 },
       "kleurLengte": { "schoppen": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D|2H)-PAS-2S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D|2H)-PAS-2S(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 12, "max": 14 } },
+        { "hcp": { "min": 13, "max": 14 } },
+        { "hcp": { "min": 12, "max": 12 }, "verliezers": { "max": 7 } },
+        { "hcp": { "min": 12, "max": 12 }, "kleurLengte": { "schoppen": { "min": 4 } } }
+      ]
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -3343,20 +3354,20 @@
   {
     "id": "rebid-responder-3s-invite-na-2o1-2s",
     "naam": {
-      "nl": "Antwoorder 3♠ inviterende steun na 1♠ – 2x – 2♠ (10–11 HCP, 3+ ♠)",
-      "en": "Responder 3♠ invitational raise after 1♠ – 2x – 2♠ (10–11 HCP, 3+ ♠)",
-      "fr": "Répondant 3♠ soutien invitant après 1♠ – 2x – 2♠ (10–11 H, 3+ ♠)"
+      "nl": "Antwoorder 3♠ inviterende steun na 1♠ – 2x – 2♠ (10–12 HCP, 3+ ♠)",
+      "en": "Responder 3♠ invitational raise after 1♠ – 2x – 2♠ (10–12 HCP, 3+ ♠)",
+      "fr": "Répondant 3♠ soutien invitant après 1♠ – 2x – 2♠ (10–12 H, 3+ ♠)"
     },
     "beschrijving": {
-      "nl": "Met 10–11 HCP en 3+ kaart ♠ geeft antwoorder voorrang aan 3♠-steun boven 2SA na openaars 2♠-herbieding",
-      "en": "With 10–11 HCP and 3+ card ♠ responder prefers an invitational 3♠ raise over 2NT after opener's 2♠ rebid",
-      "fr": "Avec 10–11 H et 3+ cartes à ♠ le répondant préfère le soutien invitant 3♠ à 2SA après 2♠"
+      "nl": "Met 10–11 HCP (of vlakke 12 HCP in 1-ronde-forcing 2/1) en 3+ kaart ♠ nodigt antwoorder uit met 3♠ na openaars minimum 2♠-herbieding",
+      "en": "With 10–11 HCP (or flat 12 HCP in 1-round-forcing 2/1) and 3+ card ♠ responder invites with 3♠ after opener's minimum 2♠ rebid",
+      "fr": "Avec 10–11 H (ou 12 H régulier en 2/1 forcing 1 tour) et 3+ cartes à ♠ le répondant invite à 3♠ après 2♠"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 86,
     "condities": {
-      "hcp": { "min": 10, "max": 11 },
+      "hcp": { "min": 10, "max": 12 },
       "kleurLengte": { "schoppen": { "min": 3 } },
       "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D|2H)-PAS-2S(-PAS)?$"
     },
@@ -3432,9 +3443,14 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 12, "max": 14 },
       "kleurLengte": { "harten": { "min": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1H-PAS-(2C|2R|2D)-PAS-2H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-(2C|2R|2D)-PAS-2H(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 12, "max": 14 } },
+        { "hcp": { "min": 13, "max": 14 } },
+        { "hcp": { "min": 12, "max": 12 }, "verliezers": { "max": 7 } },
+        { "hcp": { "min": 12, "max": 12 }, "kleurLengte": { "harten": { "min": 4 } } }
+      ]
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -3443,20 +3459,20 @@
   {
     "id": "rebid-responder-3h-invite-na-2o1-2h",
     "naam": {
-      "nl": "Antwoorder 3♥ inviterende steun na 1♥ – 2♣/2♦ – 2♥ (10–11 HCP, 3+ ♥)",
-      "en": "Responder 3♥ invitational raise after 1♥ – 2♣/2♦ – 2♥ (10–11 HCP, 3+ ♥)",
-      "fr": "Répondant 3♥ soutien invitant après 1♥ – 2♣/2♦ – 2♥ (10–11 H, 3+ ♥)"
+      "nl": "Antwoorder 3♥ inviterende steun na 1♥ – 2♣/2♦ – 2♥ (10–12 HCP, 3+ ♥)",
+      "en": "Responder 3♥ invitational raise after 1♥ – 2♣/2♦ – 2♥ (10–12 HCP, 3+ ♥)",
+      "fr": "Répondant 3♥ soutien invitant après 1♥ – 2♣/2♦ – 2♥ (10–12 H, 3+ ♥)"
     },
     "beschrijving": {
-      "nl": "Met 10–11 HCP en 3+ kaart ♥ geeft antwoorder voorrang aan 3♥-steun boven 2SA na openaars 2♥-herbieding",
-      "en": "With 10–11 HCP and 3+ card ♥ responder prefers an invitational 3♥ raise over 2NT after opener's 2♥ rebid",
-      "fr": "Avec 10–11 H et 3+ cartes à ♥ le répondant préfère le soutien invitant 3♥ à 2SA après 2♥"
+      "nl": "Met 10–11 HCP (of vlakke 12 HCP in 1-ronde-forcing 2/1) en 3+ kaart ♥ nodigt antwoorder uit met 3♥ na openaars minimum 2♥-herbieding",
+      "en": "With 10–11 HCP (or flat 12 HCP in 1-round-forcing 2/1) and 3+ card ♥ responder invites with 3♥ after opener's minimum 2♥ rebid",
+      "fr": "Avec 10–11 H (ou 12 H régulier en 2/1 forcing 1 tour) et 3+ cartes à ♥ le répondant invite à 3♥ après 2♥"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 86,
     "condities": {
-      "hcp": { "min": 10, "max": 11 },
+      "hcp": { "min": 10, "max": 12 },
       "kleurLengte": { "harten": { "min": 3 } },
       "biedverloopPatroon": "^(PAS-)*1H-PAS-(2C|2R|2D)-PAS-2H(-PAS)?$"
     },
@@ -5694,10 +5710,14 @@
     "biedFase": "herbieding",
     "prioriteit": 85,
     "condities": {
-      "hcp": { "min": 10, "max": 11 },
       "kleurLengte": { "schoppen": { "max": 3 } },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1S(-PAS)?$"
+      "stopperInKleur": { "vierdeKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 11, "max": 11 } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "max": 4 } } }
+      ]
     },
     "bod": "2SA",
     "forcingStatus": "inviterend",
@@ -5889,6 +5909,110 @@
       ]
     },
     "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-2h-eigen-5kaart-na-1m-1h-1s",
+    "naam": {
+      "nl": "Antwoorder 2♥ Eigen 5+ Kleur na 1♣/1♦ – 1♥ – 1♠ (6–10 HCP)",
+      "en": "Responder 2♥ Own 5+ Suit after 1♣/1♦ – 1♥ – 1♠ (6–10 HCP)",
+      "fr": "Répondant 2♥ Couleur 5+ après 1♣/1♦ – 1♥ – 1♠ (6–10 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 5+ ♥ (6–10 HCP) zonder 4-kaart ♠-steun en zonder ♣/♦-dekking voor 2SA herbiedt antwoorder veilig 2♥",
+      "en": "With 5+ ♥ (6–10 HCP), no 4-card ♠ support and no stopper for 2NT, responder safely rebids 2♥",
+      "fr": "Avec 5+ ♥ (6–10 H), sans soutien 4e à ♠ ni arrêt pour 2SA, le répondant répète prudemment 2♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 6, "max": 10 },
+      "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1S(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-tweede-kleur-2h-na-1s-1sa",
+    "naam": {
+      "nl": "Opener 2♥ Tweede Kleur na 1♠ – 1SA (4+ ♥)",
+      "en": "Opener 2♥ Second Suit after 1♠ – 1NT (4+ ♥)",
+      "fr": "Ouvreur 2♥ Seconde Couleur après 1♠ – 1SA (4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 1SA toont openaar met 5+ ♠ en 4+ ♥ (12–16 HCP of Zar ≥ 26) zijn tweede hoge kleur met 2♥",
+      "en": "After 1♠ – 1NT, opener with 5+ ♠ and 4+ ♥ (12–16 HCP or Zar ≥ 26) shows the second major via 2♥",
+      "fr": "Après 1♠ – 1SA, l'ouvreur avec 5+ ♠ et 4+ ♥ (12–16 H ou Zar ≥ 26) nomme sa seconde majeure par 2♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 82,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 17 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ],
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?1SA(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3h-invite-na-1s-1sa-2h",
+    "naam": {
+      "nl": "Antwoorder 3♥ Inviterende Steun na 1♠ – 1SA – 2♥ (4+ ♥, 8–10 HCP)",
+      "en": "Responder 3♥ Invitational Raise after 1♠ – 1NT – 2♥ (4+ ♥, 8–10 HCP)",
+      "fr": "Répondant 3♥ Soutien Invitant après 1♠ – 1SA – 2♥ (4+ ♥, 8–10 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 5+ ♥ (8–10 HCP) of 4+ ♥ met 9–10 HCP (of 8 HCP met kortheid) inviteert antwoorder naar 4♥ na 1♠ – 1SA – 2♥",
+      "en": "With 5+ ♥ (8–10 HCP) or 4+ ♥ with 9–10 HCP (or 8 HCP with shortness), responder invites 4♥ after 1♠ – 1NT – 2♥",
+      "fr": "Avec 5+ ♥ (8–10 H) ou 4+ ♥ avec 9–10 H (ou 8 H avec courte), le répondant invite à 4♥ après 1♠ – 1SA – 2♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?1SA-(PAS-)?2H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 10 }, "kleurLengte": { "harten": { "min": 5 } } },
+        { "hcp": { "min": 9, "max": 10 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "hcp": { "min": 8, "max": 10 }, "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 1 } } }
+      ]
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-accept-1s-1sa-2h-3h-4h",
+    "naam": {
+      "nl": "Opener 4♥ Acceptatie na 1♠ – 1SA – 2♥ – 3♥ (14+ HCP / Zar ≥ 27)",
+      "en": "Opener 4♥ Acceptance after 1♠ – 1NT – 2♥ – 3♥ (14+ HCP / Zar ≥ 27)",
+      "fr": "Ouvreur 4♥ Acceptation après 1♠ – 1SA – 2♥ – 3♥ (14+ H / Zar ≥ 27)"
+    },
+    "beschrijving": {
+      "nl": "Op antwoorders inviterende 3♥ na 1♠ – 1SA – 2♥ verhoogt openaar met 14+ HCP of Zar ≥ 27 naar 4♥",
+      "en": "Over responder's invitational 3♥ after 1♠ – 1NT – 2♥, opener accepts to 4♥ with 14+ HCP or Zar ≥ 27",
+      "fr": "Sur le 3♥ proposant après 1♠ – 1SA – 2♥, l'ouvreur accepte à 4♥ avec 14+ H ou Zar ≥ 27"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?1SA-(PAS-)?2H-(PAS-)?3H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 37 } },
+        { "hcp": { "min": 12, "max": 37 }, "zarPunten": { "min": 27 } }
+      ]
+    },
+    "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

@@ -427,6 +427,56 @@
     "standaardActief": true
   },
   {
+    "id": "zwakke-twee-resp-na-min-4h",
+    "naam": {
+      "nl": "Antwoorder 4♥ na Zwakke 2♥ – 2SA – 3♥ (16+ HCP, 3+ ♥, ≤ 5 verliezers)",
+      "en": "Responder 4♥ after Weak 2♥ – 2NT – 3♥ (16+ HCP, 3+ ♥, ≤ 5 losers)",
+      "fr": "Répondant 4♥ après 2♥ Faible – 2SA – 3♥ (16+ H, 3+ ♥, ≤ 5 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Met een sterke troef- en distributiehand (16+ HCP, 3+ ♥ en ≤ 5 verliezers) biedt antwoorder toch 4♥ na openaars minimum 3♥",
+      "en": "With strong trump support and distribution (16+ HCP, 3+ ♥ and ≤ 5 losers), responder still bids 4♥ over opener's minimum 3♥",
+      "fr": "Avec un fort soutien et une belle distribution (16+ H, 3+ ♥ et ≤ 5 perdantes), le répondant conclut à 4♥ sur 3♥ minimum"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?-2SA(-PAS)?-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-min-4s",
+    "naam": {
+      "nl": "Antwoorder 4♠ na Zwakke 2♠ – 2SA – 3♠ (16+ HCP, 3+ ♠, ≤ 5 verliezers)",
+      "en": "Responder 4♠ after Weak 2♠ – 2NT – 3♠ (16+ HCP, 3+ ♠, ≤ 5 losers)",
+      "fr": "Répondant 4♠ après 2♠ Faible – 2SA – 3♠ (16+ H, 3+ ♠, ≤ 5 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Met een sterke troef- en distributiehand (16+ HCP, 3+ ♠ en ≤ 5 verliezers) biedt antwoorder toch 4♠ na openaars minimum 3♠",
+      "en": "With strong trump support and distribution (16+ HCP, 3+ ♠ and ≤ 5 losers), responder still bids 4♠ over opener's minimum 3♠",
+      "fr": "Avec un fort soutien et une belle distribution (16+ H, 3+ ♠ et ≤ 5 perdantes), le répondant conclut à 4♠ sur 3♠ minimum"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?-2SA(-PAS)?-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "zwakke-twee-resp-na-min-pas",
     "naam": {
       "nl": "Antwoorder Pas na Zwakke 2 – 2SA – Minimum (15-18 HCP)",
