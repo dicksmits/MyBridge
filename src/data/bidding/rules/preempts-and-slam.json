@@ -7,55 +7,59 @@
       "fr": "Accepter 4SA quantitatif vers 6SA"
     },
     "beschrijving": {
-      "nl": "Opener accepteert kwantitatieve 4SA met 17 HCP of 16 HCP + 5-kaart (ook na Stayman 2♦)",
-      "en": "Opener accepts quantitative 4NT with 17 HCP or 16 HCP + 5-card suit (also after Stayman 2♦)",
-      "fr": "L'ouvreur accepte 4SA quantitatif avec 17 H ou 16 H + couleur 5e (y compris après Stayman 2♦)"
+      "nl": "Opener accepteert kwantitatieve 4SA met een maximum voor zijn SA-bereik (17 of 16+5k na sterke 1SA, 14 of 13+5k na zwakke 1SA, 21-22 of 20+5k na 2SA)",
+      "en": "Opener accepts quantitative 4NT with a maximum for their NT range (17 or 16+5c after strong 1NT, 14 or 13+5c after weak 1NT, 21-22 or 20+5c after 2NT)",
+      "fr": "L'ouvreur accepte 4SA quantitatif avec un maximum pour sa zone SA (17 ou 16+5e après 1SA fort, 14 ou 13+5e après 1SA faible, 21-22 ou 20+5e après 2SA)"
     },
     "familieId": "kwantitatief-4sa",
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1SA|2SA|1SA(-PAS)?-2C(-PAS)?-(2R|2D))(-PAS)?-4SA(-PAS)?$",
       "anyOf": [
         {
-          "hcp": {
-            "min": 17,
-            "max": 37
-          }
+          "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?-4SA(-PAS)?$",
+          "anyOf": [
+            { "hcp": { "min": 21, "max": 37 } },
+            {
+              "hcp": { "min": 20, "max": 20 },
+              "anyOf": [
+                { "kleurLengte": { "schoppen": { "min": 5 } } },
+                { "kleurLengte": { "harten": { "min": 5 } } },
+                { "kleurLengte": { "ruiten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
+            }
+          ]
         },
         {
-          "hcp": {
-            "min": 16,
-            "max": 16
-          },
+          "systeemKenmerk": { "eenSaBereik": "sterk" },
+          "biedverloopPatroon": "^(PAS-)*(1SA|1SA(-PAS)?-2C(-PAS)?-(2R|2D))(-PAS)?-4SA(-PAS)?$",
           "anyOf": [
+            { "hcp": { "min": 17, "max": 37 } },
             {
-              "kleurLengte": {
-                "schoppen": {
-                  "min": 5
-                }
-              }
-            },
+              "hcp": { "min": 16, "max": 16 },
+              "anyOf": [
+                { "kleurLengte": { "schoppen": { "min": 5 } } },
+                { "kleurLengte": { "harten": { "min": 5 } } },
+                { "kleurLengte": { "ruiten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "systeemKenmerk": { "eenSaBereik": "zwak" },
+          "biedverloopPatroon": "^(PAS-)*(1SA|1SA(-PAS)?-2C(-PAS)?-(2R|2D))(-PAS)?-4SA(-PAS)?$",
+          "anyOf": [
+            { "hcp": { "min": 14, "max": 37 } },
             {
-              "kleurLengte": {
-                "harten": {
-                  "min": 5
-                }
-              }
-            },
-            {
-              "kleurLengte": {
-                "ruiten": {
-                  "min": 5
-                }
-              }
-            },
-            {
-              "kleurLengte": {
-                "klaveren": {
-                  "min": 5
-                }
-              }
+              "hcp": { "min": 13, "max": 13 },
+              "anyOf": [
+                { "kleurLengte": { "schoppen": { "min": 5 } } },
+                { "kleurLengte": { "harten": { "min": 5 } } },
+                { "kleurLengte": { "ruiten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
             }
           ]
         }
@@ -548,23 +552,92 @@
     "standaardActief": true
   },
   {
+    "id": "cuebid-vervolg-4s-na-4cd",
+    "naam": {
+      "nl": "Vervolg Controlebod 4♠ na 4♣/4♦ in ♥-fit",
+      "en": "Continuation Cuebid 4♠ after 4♣/4♦ in ♥ fit",
+      "fr": "Contrôle de suivi 4♠ après 4♣/4♦ en fit ♥"
+    },
+    "beschrijving": {
+      "nl": "Vervolg-controlebod in ♠ na 4♣ of 4♦ cuebid in ♥-fit: toont 1e/2e controle in ♠ bij voldoende slemreserve",
+      "en": "Continuation cuebid in ♠ after 4♣ or 4♦ cuebid in ♥ fit: shows 1st/2nd round control in ♠ with slam interest",
+      "fr": "Contrôle de suivi à ♠ après contrôle 4♣ ou 4♦ en fit ♥ : montre un contrôle de 1er/2e tour à ♠ avec réserve de chelem"
+    },
+    "familieId": "gemengde-cuebids",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "systeemKenmerk": { "actieveFamilie": "major-raises-standaard" },
+              "biedverloopPatroon": "^(PAS-)*1H(-PAS)?-3H(-PAS)?-(4C|4R|4D|4C(-PAS)?-(4R|4D))(-PAS)?$"
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*2C(-PAS)?(-(2R|2D))?(-PAS)?-2H(-PAS)?-3H(-PAS)?-(4C|4R|4D|4C(-PAS)?-(4R|4D))(-PAS)?$"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            { "hcp": { "min": 11, "max": 37 } },
+            { "hcp": { "min": 10, "max": 10 }, "verliezers": { "max": 7 } },
+            { "aantalAzen": { "min": 2, "max": 4 } },
+            { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?.*" }
+          ]
+        },
+        {
+          "anyOf": [
+            { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } },
+            { "kleurLengte": { "schoppen": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "kwantitatief-4sa",
-    "naam": "Kwantitatieve 4SA na 1SA/2SA",
-    "beschrijving": "Kwantitatieve 4SA: uitnodiging tot 6SA (16-18 HCP)",
+    "naam": {
+      "nl": "Kwantitatieve 4SA na 1SA/2SA",
+      "en": "Quantitative 4NT after 1NT/2NT",
+      "fr": "4SA quantitatif après 1SA/2SA"
+    },
+    "beschrijving": {
+      "nl": "Kwantitatieve 4SA: uitnodiging tot 6SA met gebalanceerde hand (11-12 HCP na 2SA, 16-17 HCP na sterke 1SA, 19-20 HCP na zwakke 1SA)",
+      "en": "Quantitative 4NT: invitation to 6NT with a balanced hand (11-12 HCP after 2NT, 16-17 HCP after strong 1NT, 19-20 HCP after weak 1NT)",
+      "fr": "4SA quantitatif : invitation à 6SA avec une main régulière (11-12 H après 2SA, 16-17 H après 1SA fort, 19-20 H après 1SA faible)"
+    },
     "familieId": "kwantitatief-4sa",
     "biedFase": "slem",
     "prioriteit": 89,
     "condities": {
-      "hcp": {
-        "min": 16,
-        "max": 20
-      },
       "verdeling": [
         "4333",
         "4432",
         "5332"
       ],
-      "biedverloopPatroon": "^(PAS-)*(1SA|2SA)(-PAS)?$"
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$",
+          "hcp": { "min": 11, "max": 12 }
+        },
+        {
+          "systeemKenmerk": { "eenSaBereik": "sterk" },
+          "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$",
+          "hcp": { "min": 16, "max": 20 }
+        },
+        {
+          "systeemKenmerk": { "eenSaBereik": "zwak" },
+          "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$",
+          "hcp": { "min": 19, "max": 20 }
+        }
+      ]
     },
     "bod": "4SA",
     "forcingStatus": "inviterend",

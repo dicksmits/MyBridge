@@ -99,5 +99,33 @@
     "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-12-14-6sa-slem",
+    "naam": {
+      "nl": "6SA Slem na zwakke 1SA",
+      "en": "6NT Slam after Weak 1NT",
+      "fr": "6SA Chelem après 1SA faible"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt direct 6SA na zwakke 1SA (12-14) met 21-22 HCP gebalanceerd zonder 4-kaart hoge kleur (samen 33-36 HCP)",
+      "en": "Responder bids 6NT directly after weak 1NT (12-14) with 21-22 HCP balanced without a 4-card major (33-36 combined HCP)",
+      "fr": "Le répondant annonce 6SA directement après 1SA faible (12-14) avec 21-22 H régulier sans majeure 4e (33-36 H combinés)"
+    },
+    "familieId": "opening-1sa-12-14",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 21, "max": 22 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": {
+        "harten": { "max": 3 },
+        "schoppen": { "max": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

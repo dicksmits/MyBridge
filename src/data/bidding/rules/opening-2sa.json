@@ -200,5 +200,61 @@
     "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "antw-2sa-6sa-slem",
+    "naam": {
+      "nl": "6SA Slem na 2SA-opening",
+      "en": "6NT Slam after 2NT Opening",
+      "fr": "6SA Chelem après ouverture 2SA"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt direct 6SA met 13-16 HCP gebalanceerd zonder 4-kaart hoge kleur (samen 33-36 HCP)",
+      "en": "Responder bids 6NT directly with 13-16 HCP balanced without a 4-card major (33-36 combined HCP)",
+      "fr": "Le répondant annonce 6SA directement avec 13-16 H régulier sans majeure 4e (33-36 H combinés)"
+    },
+    "familieId": "opening-2sa",
+    "biedFase": "slem",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 13, "max": 16 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": {
+        "harten": { "max": 3 },
+        "schoppen": { "max": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-2sa-7sa-groot-slem",
+    "naam": {
+      "nl": "7SA Groot Slem na 2SA-opening",
+      "en": "7NT Grand Slam after 2NT Opening",
+      "fr": "7SA Grand Chelem après ouverture 2SA"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt direct 7SA met 17+ HCP gebalanceerd zonder 4-kaart hoge kleur (samen 37+ HCP)",
+      "en": "Responder bids 7NT directly with 17+ HCP balanced without a 4-card major (37+ combined HCP)",
+      "fr": "Le répondant annonce 7SA directement avec 17+ H régulier sans majeure 4e (37+ H combinés)"
+    },
+    "familieId": "opening-2sa",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 17, "max": 37 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": {
+        "harten": { "max": 3 },
+        "schoppen": { "max": 3 }
+      },
+      "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$"
+    },
+    "bod": "7SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

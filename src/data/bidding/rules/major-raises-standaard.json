@@ -466,12 +466,19 @@
     "prioriteit": 94,
     "condities": {
       "hcp": { "min": 13, "max": 16 },
-      "zarPunten": { "min": 30 },
-      "kleurLengte": { "harten": { "min": 6 } },
-      "verliezers": { "max": 6 },
-      "anyOf": [
-        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
-        { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } }
+      "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "harten": { "min": 6 } }, "zarPunten": { "min": 30 }, "verliezers": { "max": 6 } },
+            { "kleurLengte": { "harten": { "min": 5 } }, "keycards": { "min": 2 }, "zarPunten": { "min": 28 } }
+          ]
+        },
+        {
+          "anyOf": [
+            { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } }
+          ]
+        }
       ],
       "not": {
         "anyOf": [
@@ -494,23 +501,26 @@
       "fr": "Ouvreur 4♦ contrôle après splinter 3♠/4♣ sur 1♥ (13–16 H, sans honneurs gaspillés)"
     },
     "beschrijving": {
-      "nl": "Na 1♥ - 3♠/4♣ (splinter) toont openaar met 13–16 HCP, 6+ ♥ (≤6 verliezers, Zar ≥30), ♦-controle en zonder verspilde honneurs in de splinterkleur sleminteresse via 4♦",
-      "en": "After 1♥ - 3♠/4♣ (splinter), opener with 13–16 HCP, 6+ ♥ (≤6 losers, Zar ≥30), ♦ control and no wasted honors in the splinter suit shows slam interest with 4♦",
-      "fr": "Après 1♥ - 3♠/4♣ (splinter), l'ouvreur avec 13–16 H, 6+ ♥ (≤6 perdantes, Zar ≥30), contrôle ♦ et sans honneurs gaspillés montre un intérêt de chelem par 4♦"
+      "nl": "Na 1♥ - 3♠/4♣ (splinter) toont openaar met 13–16 HCP, 6+ ♥ (≤6 verliezers, Zar ≥30) of 5+ ♥ met ≥2 keycards (Zar ≥28), ♦-controle en zonder verspilde honneurs in de splinterkleur sleminteresse via 4♦",
+      "en": "After 1♥ - 3♠/4♣ (splinter), opener with 13–16 HCP, 6+ ♥ (≤6 losers, Zar ≥30) or 5+ ♥ with ≥2 keycards (Zar ≥28), ♦ control and no wasted honors in the splinter suit shows slam interest with 4♦",
+      "fr": "Après 1♥ - 3♠/4♣ (splinter), l'ouvreur avec 13–16 H, 6+ ♥ (≤6 perdantes, Zar ≥30) ou 5+ ♥ avec ≥2 clés (Zar ≥28), contrôle ♦ et sans honneurs gaspillés montre un intérêt de chelem par 4♦"
     },
     "familieId": "major-raises-standaard",
     "biedFase": "slem",
     "prioriteit": 93,
     "condities": {
       "hcp": { "min": 13, "max": 16 },
-      "zarPunten": { "min": 30 },
-      "kleurLengte": { "harten": { "min": 6 } },
-      "verliezers": { "max": 6 },
       "anyOf": [
         { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
         { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } }
       ],
       "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "harten": { "min": 6 } }, "zarPunten": { "min": 30 }, "verliezers": { "max": 6 } },
+            { "kleurLengte": { "harten": { "min": 5 } }, "keycards": { "min": 2 }, "zarPunten": { "min": 28 } }
+          ]
+        },
         {
           "anyOf": [
             {
@@ -693,12 +703,19 @@
     "prioriteit": 94,
     "condities": {
       "hcp": { "min": 13, "max": 16 },
-      "zarPunten": { "min": 30 },
-      "kleurLengte": { "schoppen": { "min": 6 } },
-      "verliezers": { "max": 6 },
-      "anyOf": [
-        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
-        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } }
+      "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 6 } }, "zarPunten": { "min": 30 }, "verliezers": { "max": 6 } },
+            { "kleurLengte": { "schoppen": { "min": 5 } }, "keycards": { "min": 2 }, "zarPunten": { "min": 28 } }
+          ]
+        },
+        {
+          "anyOf": [
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } }
+          ]
+        }
       ],
       "not": {
         "anyOf": [
@@ -721,23 +738,26 @@
       "fr": "Ouvreur 4♥ contrôle après splinter 4♣/4♦ sur 1♠ (13–16 H, sans honneurs gaspillés)"
     },
     "beschrijving": {
-      "nl": "Na 1♠ - 4♣/4♦ (splinter) toont openaar met 13–16 HCP, 6+ ♠ (≤6 verliezers, Zar ≥30), ♥-controle en zonder verspilde honneurs in de splinterkleur sleminteresse via 4♥",
-      "en": "After 1♠ - 4♣/4♦ (splinter), opener with 13–16 HCP, 6+ ♠ (≤6 losers, Zar ≥30), ♥ control and no wasted honors in the splinter suit shows slam interest with 4♥",
-      "fr": "Après 1♠ - 4♣/4♦ (splinter), l'ouvreur avec 13–16 H, 6+ ♠ (≤6 perdantes, Zar ≥30), contrôle ♥ et sans honneurs gaspillés montre un intérêt de chelem par 4♥"
+      "nl": "Na 1♠ - 4♣/4♦ (splinter) toont openaar met 13–16 HCP, 6+ ♠ (≤6 verliezers, Zar ≥30) of 5+ ♠ met ≥2 keycards (Zar ≥28), ♥-controle en zonder verspilde honneurs in de splinterkleur sleminteresse via 4♥",
+      "en": "After 1♠ - 4♣/4♦ (splinter), opener with 13–16 HCP, 6+ ♠ (≤6 losers, Zar ≥30) or 5+ ♠ with ≥2 keycards (Zar ≥28), ♥ control and no wasted honors in the splinter suit shows slam interest with 4♥",
+      "fr": "Après 1♠ - 4♣/4♦ (splinter), l'ouvreur avec 13–16 H, 6+ ♠ (≤6 perdantes, Zar ≥30) ou 5+ ♠ avec ≥2 clés (Zar ≥28), contrôle ♥ et sans honneurs gaspillés montre un intérêt de chelem par 4♥"
     },
     "familieId": "major-raises-standaard",
     "biedFase": "slem",
     "prioriteit": 93,
     "condities": {
       "hcp": { "min": 13, "max": 16 },
-      "zarPunten": { "min": 30 },
-      "kleurLengte": { "schoppen": { "min": 6 } },
-      "verliezers": { "max": 6 },
       "anyOf": [
         { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
         { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } }
       ],
       "allOf": [
+        {
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 6 } }, "zarPunten": { "min": 30 }, "verliezers": { "max": 6 } },
+            { "kleurLengte": { "schoppen": { "min": 5 } }, "keycards": { "min": 2 }, "zarPunten": { "min": 28 } }
+          ]
+        },
         {
           "anyOf": [
             {
@@ -942,6 +962,66 @@
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "major-splinter-resp-4sa-rkcb-na-4cue-1h",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 4♣/4♦ controlebod op splinter op 1♥ (3+ keycards of 2+ met ♥V)",
+      "en": "Responder 4NT RKCB after 4♣/4♦ cue-bid over 1♥ splinter (3+ keycards or 2+ with ♥Q)",
+      "fr": "Répondant 4SA RKCB après contrôle 4♣/4♦ sur splinter 1♥ (3+ clés ou 2+ avec ♥D)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ - splinter - 4♣/4♦ vraagt antwoorder met 3+ keycards (of 2+ keycards met ♥V) 4SA RKCB",
+      "en": "After 1♥ - splinter - 4♣/4♦ responder with 3+ keycards (or 2+ keycards with ♥Q) asks 4NT RKCB",
+      "fr": "Après 1♥ - splinter - 4♣/4♦ le répondant avec 3+ clés (ou 2+ clés avec ♥D) pose le 4SA RKCB"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "systeemKenmerk": { "actieveFamilie": "rkcb" },
+      "hcp": { "min": 11, "max": 16 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "anyOf": [
+        { "keycards": { "min": 3 } },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-(3S|4C)(-PAS)?-(4C|4R|4D)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "major-splinter-resp-4sa-rkcb-na-4cue-1s",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 4♦/4♥ controlebod op splinter op 1♠ (3+ keycards of 2+ met ♠V)",
+      "en": "Responder 4NT RKCB after 4♦/4♥ cue-bid over 1♠ splinter (3+ keycards or 2+ with ♠Q)",
+      "fr": "Répondant 4SA RKCB après contrôle 4♦/4♥ sur splinter 1♠ (3+ clés ou 2+ avec ♠D)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ - splinter - 4♦/4♥ vraagt antwoorder met 3+ keycards (of 2+ keycards met ♠V) 4SA RKCB",
+      "en": "After 1♠ - splinter - 4♦/4♥ responder with 3+ keycards (or 2+ keycards with ♠Q) asks 4NT RKCB",
+      "fr": "Après 1♠ - splinter - 4♦/4♥ le répondant avec 3+ clés (ou 2+ clés avec ♠D) pose le 4SA RKCB"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "systeemKenmerk": { "actieveFamilie": "rkcb" },
+      "hcp": { "min": 11, "max": 16 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "anyOf": [
+        { "keycards": { "min": 3 } },
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-(4C|4R|4D)(-PAS)?-(4R|4D|4H)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
     "standaardActief": true
   }
 ]

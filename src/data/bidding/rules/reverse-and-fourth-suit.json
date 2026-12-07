@@ -959,17 +959,25 @@
       "fr": "Ouvreur 2SA après 4e couleur forcing 2♥ (arrêt ♥, sans fit ♠)"
     },
     "beschrijving": {
-      "nl": "Zonder 3-kaart ♠-steun toont openaar met 2SA een dekking in de 4e kleur (♥)",
-      "en": "Without 3-card ♠ support opener bids 2NT showing a stopper in the 4th suit (♥)",
-      "fr": "Sans soutien de 3 cartes à ♠ l'ouvreur enchérit 2SA avec un arrêt dans la 4e couleur (♥)"
+      "nl": "Zonder directe fit toont openaar met 2SA een dekking in de 4e kleur (♥)",
+      "en": "Without an immediate fit opener bids 2NT showing a stopper in the 4th suit (♥)",
+      "fr": "Sans fit immédiat l'ouvreur enchérit 2SA avec un arrêt dans la 4e couleur (♥)"
     },
     "familieId": "vierde-kleur",
     "biedFase": "herbieding",
     "prioriteit": 92,
     "condities": {
-      "kleurLengte": { "schoppen": { "max": 2 } },
       "stopperInKleur": { "harten": true },
-      "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?1S-(PAS-)?(2R|2D)|(1R|1D)-(PAS-)?1S-(PAS-)?2C)-(PAS-)?2H(-PAS)?$"
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "max": 2 } },
+          "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?1S-(PAS-)?(2R|2D)|(1R|1D)-(PAS-)?1S-(PAS-)?2C)-(PAS-)?2H(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "ruiten": { "max": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)-(PAS-)?1S-(PAS-)?2H(-PAS)?$"
+        }
+      ]
     },
     "bod": "2SA",
     "forcingStatus": "manche-forcing",
@@ -1070,10 +1078,92 @@
         {
           "kleurLengte": { "schoppen": { "max": 2 } },
           "biedverloopPatroon": "^(PAS-)*(1C-(PAS-)?1S-(PAS-)?(2R|2D)-(PAS-)?2H|(1R|1D)-(PAS-)?1S-(PAS-)?2C-(PAS-)?2H|1H-(PAS-)?1S-(PAS-)?2C-(PAS-)?(2R|2D))-(PAS-)?2SA-(PAS-)?3SA(-PAS)?$"
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)-(PAS-)?1S-(PAS-)?2H-(PAS-)?2SA-(PAS-)?3SA(-PAS)?$"
         }
       ]
     },
     "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-resp-3d-na-1c-1d-1s-2h-2sa",
+    "naam": {
+      "nl": "Antwoorder 3♦ slempoging na 1♣ – 1♦ – 1♠ – 2♥ – 2SA (6+ ♦, 15+ HCP)",
+      "en": "Responder 3♦ slam try after 1♣ – 1♦ – 1♠ – 2♥ – 2NT (6+ ♦, 15+ HCP)",
+      "fr": "Répondant 3♦ essai de chelem après 1♣ – 1♦ – 1♠ – 2♥ – 2SA (6+ ♦, 15+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na 4e kleur forcing 2♥ en openaars 2SA herbiedt antwoorder met 6+ ♦ en 15+ HCP 3♦ als slempoging in ruiten",
+      "en": "After 4th suit forcing 2♥ and opener's 2NT responder rebids 3♦ with 6+ ♦ and 15+ HCP as a diamond slam try",
+      "fr": "Après la 4e couleur forcing 2♥ et 2SA de l'ouvreur le répondant répète 3♦ avec 6+ ♦ et 15+ H comme essai de chelem à carreau"
+    },
+    "familieId": "vierde-kleur",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)-(PAS-)?1S-(PAS-)?2H-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-opener-4d-na-2sa-3d",
+    "naam": {
+      "nl": "Opener 4♦ slemsteun na 4e kleur – 2SA – 3♦ (3+ ♦ met honneur of 4+ ♦)",
+      "en": "Opener 4♦ slam support after 4th suit – 2NT – 3♦ (3+ ♦ with honor or 4+ ♦)",
+      "fr": "Ouvreur 4♦ soutien de chelem après 4e couleur – 2SA – 3♦ (3+ ♦ avec honneur ou 4+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Op antwoorders 3♦ slempoging na 4e kleur forcing steunt openaar met 3+ ♦ inclusief A/H/V of 4+ ♦ naar 4♦",
+      "en": "Over responder's 3♦ slam try after 4th suit forcing opener raises to 4♦ with 3+ ♦ including A/K/Q or 4+ ♦",
+      "fr": "Sur l'essai de chelem 3♦ après 4e couleur forcing l'ouvreur soutient à 4♦ avec 3+ ♦ incluant A/R/D ou 4+ ♦"
+    },
+    "familieId": "vierde-kleur",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)-(PAS-)?1S-(PAS-)?2H-(PAS-)?2SA-(PAS-)?(3R|3D)(-PAS)?$",
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "min": 4 } } },
+        {
+          "kleurLengte": { "ruiten": { "min": 3 } },
+          "anyOf": [
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["Q"] } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "fsf-opener-3sa-na-2sa-3d",
+    "naam": {
+      "nl": "Opener 3SA na 4e kleur – 2SA – 3♦ (geen ruitenfit)",
+      "en": "Opener 3NT after 4th suit – 2NT – 3♦ (no diamond fit)",
+      "fr": "Ouvreur 3SA après 4e couleur – 2SA – 3♦ (sans fit carreau)"
+    },
+    "beschrijving": {
+      "nl": "Zonder passende ruitensteun biedt openaar 3SA op antwoorders 3♦ slempoging",
+      "en": "Without suitable diamond support opener bids 3NT over responder's 3♦ slam try",
+      "fr": "Sans soutien carreau adéquat l'ouvreur annonce 3SA sur l'essai de chelem 3♦ du répondant"
+    },
+    "familieId": "vierde-kleur",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)-(PAS-)?1S-(PAS-)?2H-(PAS-)?2SA-(PAS-)?(3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }

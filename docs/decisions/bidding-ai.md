@@ -933,5 +933,17 @@ Status: actief
 Bron: sessie 324
 Besluit: `rebid-opener-accept-limit-4s/4h` behoudt `zarPunten >= 28` zonder `5332`-uitsluiting —
 Reden: behoudt de bestaande Sessie-320 systeemkaartcontracten (B6) zonder regressie op `1♠–3♠`.
+
+### BID-S325-1
+Status: actief
+Bron: sessie 325
+Besluit: `kwantitatief-4sa` behoudt prioriteit `89` onder `gerber-4c-sa` (`90`) —
+Reden: wanneer Gerber actief is gaat `4♣` azenvraag vanaf 15 HCP voor; zonder Gerber of onder 15 HCP (na `2SA`) fungeert `4SA` als kwantitatieve slemuitnodiging.
+
+### BID-S325-2
+Status: actief
+Bron: sessie 325
+Besluit: `cuebid-vervolg-4s-na-4cd` boven `4♥` vereist `11+ HCP`, `10 HCP met ≤7 verliezers`, `2+ Azen` of een `2♣`-opening —
+Reden: een controlebod boven `4♥` dwingt naar het 5-niveau en wordt met een vlakke `4333` 10 HCP minimumhand (8 verliezers) afgewezen naar `4♥`.
 <!-- END GENERATED DECISIONS -->
 

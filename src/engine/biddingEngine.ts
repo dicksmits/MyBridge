@@ -1782,6 +1782,18 @@ function bepaalForcingVangnetBieding(
       rol = mod === 2 ? 'partner' : mod === 0 ? 'eigen' : 'rho';
     }
 
+    if (rol === 'partner' || rol === 'eigen') {
+      const eerdereWijKleuren = new Set<BiedKleur>([...partnerKleuren, ...eigenKleuren]);
+      const isVierdeKleurForcing =
+        eerdereWijKleuren.size === 3 &&
+        !eerdereWijKleuren.has(effectieveKleur) &&
+        tegenstanderKleuren.length === 0 &&
+        (b.niveau === 1 || b.niveau === 2);
+      if (isVierdeKleurForcing) {
+        continue;
+      }
+    }
+
     if (rol === 'partner') {
       partnerKleuren.push(effectieveKleur);
     } else if (rol === 'eigen') {
