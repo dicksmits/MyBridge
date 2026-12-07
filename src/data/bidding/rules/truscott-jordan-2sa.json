@@ -369,5 +369,107 @@
     "alert": false,
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_4S_OVER_PREEMPT_3S",
+    "naam": {
+      "nl": "Openaar 4♠ na Preëmptieve Truscott 1♠ – (X) – 3♠",
+      "en": "Opener 4♠ after Preemptive Truscott 1♠ – (X) – 3♠",
+      "fr": "Ouvreur 4♠ après Truscott Barrage 1♠ – (X) – 3♠"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders preëmptieve 3♠-steun (0–7 HCP) over doublet biedt openaar alleen 4♠ met een zeer sterke hand (18+ HCP of 16+ HCP met ≤4 verliezers)",
+      "en": "After responder's preemptive 3♠ raise (0–7 HCP) over double, opener bids 4♠ only with a very strong hand (18+ HCP or 16+ HCP with ≤4 losers)",
+      "fr": "Après le soutien barrage à 3♠ (0–7 H) sur contre, l'ouvreur ne nomme 4♠ qu'avec une main très forte (18+ H ou 16+ H avec ≤4 perdantes)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-X-3S-PAS$",
+      "anyOf": [
+        { "hcp": { "min": 18, "max": 37 } },
+        { "hcp": { "min": 16, "max": 37 }, "verliezers": { "max": 4 } }
+      ]
+    },
+    "bod": "4S",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_PAS_OVER_PREEMPT_3S",
+    "naam": {
+      "nl": "Openaar Pas op Preëmptieve Truscott 1♠ – (X) – 3♠",
+      "en": "Opener Pass over Preemptive Truscott 1♠ – (X) – 3♠",
+      "fr": "Ouvreur Passe sur Truscott Barrage 1♠ – (X) – 3♠"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders preëmptieve 3♠-steun (0–7 HCP) over doublet past openaar met een normale opening (≤17 HCP)",
+      "en": "After responder's preemptive 3♠ raise (0–7 HCP) over double, opener passes with a normal opening hand (≤17 HCP)",
+      "fr": "Après le soutien barrage à 3♠ (0–7 H) sur contre, l'ouvreur passe avec une ouverture normale (≤17 H)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-X-3S-PAS$",
+      "hcp": { "min": 8, "max": 17 }
+    },
+    "bod": "PAS",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_4H_OVER_PREEMPT_3H",
+    "naam": {
+      "nl": "Openaar 4♥ na Preëmptieve Truscott 1♥ – (X) – 3♥",
+      "en": "Opener 4♥ after Preemptive Truscott 1♥ – (X) – 3♥",
+      "fr": "Ouvreur 4♥ après Truscott Barrage 1♥ – (X) – 3♥"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders preëmptieve 3♥-steun (0–7 HCP) over doublet biedt openaar alleen 4♥ met een zeer sterke hand (18+ HCP of 16+ HCP met ≤4 verliezers)",
+      "en": "After responder's preemptive 3♥ raise (0–7 HCP) over double, opener bids 4♥ only with a very strong hand (18+ HCP or 16+ HCP with ≤4 losers)",
+      "fr": "Après le soutien barrage à 3♥ (0–7 H) sur contre, l'ouvreur ne nomme 4♥ qu'avec une main très forte (18+ H ou 16+ H avec ≤4 perdantes)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-X-3H-PAS$",
+      "anyOf": [
+        { "hcp": { "min": 18, "max": 37 } },
+        { "hcp": { "min": 16, "max": 37 }, "verliezers": { "max": 4 } }
+      ]
+    },
+    "bod": "4H",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "TRUSCOTT_OPENER_PAS_OVER_PREEMPT_3H",
+    "naam": {
+      "nl": "Openaar Pas op Preëmptieve Truscott 1♥ – (X) – 3♥",
+      "en": "Opener Pass over Preemptive Truscott 1♥ – (X) – 3♥",
+      "fr": "Ouvreur Passe sur Truscott Barrage 1♥ – (X) – 3♥"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders preëmptieve 3♥-steun (0–7 HCP) over doublet past openaar met een normale opening (≤17 HCP)",
+      "en": "After responder's preemptive 3♥ raise (0–7 HCP) over double, opener passes with a normal opening hand (≤17 HCP)",
+      "fr": "Après le soutien barrage à 3♥ (0–7 H) sur contre, l'ouvreur passe avec une ouverture normale (≤17 H)"
+    },
+    "familieId": "truscott-jordan-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-X-3H-PAS$",
+      "hcp": { "min": 8, "max": 17 }
+    },
+    "bod": "PAS",
+    "alert": false,
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

@@ -2574,7 +2574,13 @@
         },
         {
           "hcp": { "min": 12, "max": 17 },
-          "verliezers": { "max": 4 }
+          "verliezers": { "max": 4 },
+          "anyOf": [
+            { "kleurLengte": { "harten": { "min": 7 } } },
+            { "kleurLengte": { "schoppen": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } },
+            { "kleurLengte": { "klaveren": { "max": 1 } } }
+          ]
         }
       ],
       "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H(-PAS)?$"
@@ -2591,9 +2597,9 @@
       "fr": "Ouvreur 4♠ après 1♠ – 2♠ (16–17 H avec courte ou ≤4 perdantes)"
     },
     "beschrijving": {
-      "nl": "Met 16–17 HCP (6+ ♠/5-5 & kortheid) of een zeer distributionele hand met ≤4 verliezers biedt openaar direct 4♠ na 1♠ – 2♠",
-      "en": "With 16–17 HCP (6+ ♠/5-5 & shortness) or a highly distributional hand with ≤4 losers opener bids 4♠ directly after 1♠ – 2♠",
-      "fr": "Avec 16–17 H (6+ ♠/5-5 & courte) ou une main très distribuée avec ≤4 perdantes l'ouvreur conclut à 4♠ après 1♠ – 2♠"
+      "nl": "Met 16–17 HCP (6+ ♠/5-5 & kortheid) of een zeer distributionele hand met ≤4 verliezers (kortheid of 7+ ♠) biedt openaar direct 4♠ na 1♠ – 2♠",
+      "en": "With 16–17 HCP (6+ ♠/5-5 & shortness) or a highly distributional hand with ≤4 losers (shortness or 7+ ♠) opener bids 4♠ directly after 1♠ – 2♠",
+      "fr": "Avec 16–17 H (6+ ♠/5-5 & courte) ou une main très distribuée avec ≤4 perdantes (courte ou 7+ ♠) l'ouvreur conclut à 4♠ après 1♠ – 2♠"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
@@ -2622,7 +2628,13 @@
         },
         {
           "hcp": { "min": 12, "max": 17 },
-          "verliezers": { "max": 4 }
+          "verliezers": { "max": 4 },
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 7 } } },
+            { "kleurLengte": { "harten": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } },
+            { "kleurLengte": { "klaveren": { "max": 1 } } }
+          ]
         }
       ],
       "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S(-PAS)?$"
@@ -2634,20 +2646,24 @@
   {
     "id": "rebid-responder-accept-3h-4h",
     "naam": {
-      "nl": "Antwoorder 4♥ op 3♥-invite (8–9 HCP)",
-      "en": "Responder 4♥ on 3♥ invite (8–9 HCP)",
-      "fr": "Répondant 4♥ sur invitation 3♥ (8–9 H)"
+      "nl": "Antwoorder 4♥ op 3♥-invite (9–10 HCP of speelbare 8 HCP)",
+      "en": "Responder 4♥ on 3♥ invite (9–10 HCP or playable 8 HCP)",
+      "fr": "Répondant 4♥ sur invitation 3♥ (9–10 H ou 8 H jouable)"
     },
     "beschrijving": {
-      "nl": "Met bovengrens (8–9 HCP) accepteert antwoorder openaars inviterende 3♥ naar 4♥",
-      "en": "With a maximum (8–9 HCP) responder accepts opener's invitational 3♥ to 4♥",
-      "fr": "Avec le maximum (8–9 H) le répondant accepte l'invitation 3♥ vers 4♥"
+      "nl": "Met 9–10 HCP of 8 HCP met 4+ ♥ / verdeling (niet 4-3-3-3, ≤8 verliezers) accepteert antwoorder openaars inviterende 3♥ naar 4♥",
+      "en": "With 9–10 HCP or 8 HCP with 4+ ♥ / shape (not 4-3-3-3, ≤8 losers) responder accepts opener's invitational 3♥ to 4♥",
+      "fr": "Avec 9–10 H ou 8 H avec 4+ ♥ / distribution (hors 4-3-3-3, ≤8 perdantes) le répondant accepte l'invitation 3♥ vers 4♥"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 8, "max": 10 },
+      "anyOf": [
+        { "hcp": { "min": 9, "max": 10 } },
+        { "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "hcp": { "min": 8, "max": 8 }, "not": { "verdeling": ["4333"] }, "verliezers": { "max": 8 } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H-(PAS-)?3H(-PAS)?$"
     },
     "bod": "4H",
@@ -2657,20 +2673,24 @@
   {
     "id": "rebid-responder-pas-3h-min",
     "naam": {
-      "nl": "Antwoorder Pas op 3♥-invite (6–7 HCP)",
-      "en": "Responder Pass on 3♥ invite (6–7 HCP)",
-      "fr": "Répondant Passe sur invitation 3♥ (6–7 H)"
+      "nl": "Antwoorder Pas op 3♥-invite (minimum of vlakke 4-3-3-3 8 HCP)",
+      "en": "Responder Pass on 3♥ invite (minimum or flat 4-3-3-3 8 HCP)",
+      "fr": "Répondant Passe sur invitation 3♥ (minimum ou 4-3-3-3 plat 8 H)"
     },
     "beschrijving": {
-      "nl": "Met ondergrens (6–7 HCP) past antwoorder op openaars inviterende 3♥",
-      "en": "With a minimum (6–7 HCP) responder passes opener's invitational 3♥",
-      "fr": "Avec le minimum (6–7 H) le répondant passe sur l'invitation 3♥"
+      "nl": "Met ondergrens (5–7 HCP) of een vlakke 4-3-3-3 hand met 8 HCP en 3-kaart troef past antwoorder op openaars inviterende 3♥",
+      "en": "With a minimum (5–7 HCP) or a flat 4-3-3-3 hand with 8 HCP and 3-card trump support responder passes opener's invitational 3♥",
+      "fr": "Avec un minimum (5–7 H) ou une main 4-3-3-3 plate de 8 H à 3 atouts le répondant passe sur l'invitation 3♥"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 5, "max": 7 },
+      "anyOf": [
+        { "hcp": { "min": 5, "max": 7 } },
+        { "hcp": { "min": 8, "max": 8 }, "verdeling": ["4333"], "kleurLengte": { "harten": { "max": 3 } } },
+        { "hcp": { "min": 8, "max": 8 }, "verliezers": { "min": 9 }, "kleurLengte": { "harten": { "max": 3 } } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1H-((PAS|X|1S|2C|2R|2D)-)?2H-(PAS-)?3H(-PAS)?$"
     },
     "bod": "PAS",
@@ -2680,20 +2700,24 @@
   {
     "id": "rebid-responder-accept-3s-4s",
     "naam": {
-      "nl": "Antwoorder 4♠ op 3♠-invite (8–9 HCP)",
-      "en": "Responder 4♠ on 3♠ invite (8–9 HCP)",
-      "fr": "Répondant 4♠ sur invitation 3♠ (8–9 H)"
+      "nl": "Antwoorder 4♠ op 3♠-invite (9–10 HCP of speelbare 8 HCP)",
+      "en": "Responder 4♠ on 3♠ invite (9–10 HCP or playable 8 HCP)",
+      "fr": "Répondant 4♠ sur invitation 3♠ (9–10 H ou 8 H jouable)"
     },
     "beschrijving": {
-      "nl": "Met bovengrens (8–9 HCP) accepteert antwoorder openaars inviterende 3♠ naar 4♠",
-      "en": "With a maximum (8–9 HCP) responder accepts opener's invitational 3♠ to 4♠",
-      "fr": "Avec le maximum (8–9 H) le répondant accepte l'invitation 3♠ vers 4♠"
+      "nl": "Met 9–10 HCP of 8 HCP met 4+ ♠ / verdeling (niet 4-3-3-3, ≤8 verliezers) accepteert antwoorder openaars inviterende 3♠ naar 4♠",
+      "en": "With 9–10 HCP or 8 HCP with 4+ ♠ / shape (not 4-3-3-3, ≤8 losers) responder accepts opener's invitational 3♠ to 4♠",
+      "fr": "Avec 9–10 H ou 8 H avec 4+ ♠ / distribution (hors 4-3-3-3, ≤8 perdantes) le répondant accepte l'invitation 3♠ vers 4♠"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 8, "max": 10 },
+      "anyOf": [
+        { "hcp": { "min": 9, "max": 10 } },
+        { "hcp": { "min": 8, "max": 8 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "hcp": { "min": 8, "max": 8 }, "not": { "verdeling": ["4333"] }, "verliezers": { "max": 8 } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S-(PAS-)?3S(-PAS)?$"
     },
     "bod": "4S",
@@ -2703,20 +2727,24 @@
   {
     "id": "rebid-responder-pas-3s-min",
     "naam": {
-      "nl": "Antwoorder Pas op 3♠-invite (6–7 HCP)",
-      "en": "Responder Pass on 3♠ invite (6–7 HCP)",
-      "fr": "Répondant Passe sur invitation 3♠ (6–7 H)"
+      "nl": "Antwoorder Pas op 3♠-invite (minimum of vlakke 4-3-3-3 8 HCP)",
+      "en": "Responder Pass on 3♠ invite (minimum or flat 4-3-3-3 8 HCP)",
+      "fr": "Répondant Passe sur invitation 3♠ (minimum ou 4-3-3-3 plat 8 H)"
     },
     "beschrijving": {
-      "nl": "Met ondergrens (6–7 HCP) past antwoorder op openaars inviterende 3♠",
-      "en": "With a minimum (6–7 HCP) responder passes opener's invitational 3♠",
-      "fr": "Avec le minimum (6–7 H) le répondant passe sur l'invitation 3♠"
+      "nl": "Met ondergrens (5–7 HCP) of een vlakke 4-3-3-3 hand met 8 HCP en 3-kaart troef past antwoorder op openaars inviterende 3♠",
+      "en": "With a minimum (5–7 HCP) or a flat 4-3-3-3 hand with 8 HCP and 3-card trump support responder passes opener's invitational 3♠",
+      "fr": "Avec un minimum (5–7 H) ou une main 4-3-3-3 plate de 8 H à 3 atouts le répondant passe sur l'invitation 3♠"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 5, "max": 7 },
+      "anyOf": [
+        { "hcp": { "min": 5, "max": 7 } },
+        { "hcp": { "min": 8, "max": 8 }, "verdeling": ["4333"], "kleurLengte": { "schoppen": { "max": 3 } } },
+        { "hcp": { "min": 8, "max": 8 }, "verliezers": { "min": 9 }, "kleurLengte": { "schoppen": { "max": 3 } } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1S-((PAS|X|2C|2R|2D|2H)-)?2S-(PAS-)?3S(-PAS)?$"
     },
     "bod": "PAS",
@@ -3342,6 +3370,7 @@
       "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D|2H)-PAS-2S(-PAS)?$",
       "anyOf": [
         { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 12, "max": 14 } },
+        { "systeemKenmerk": { "tweeOverEenForcing": "1-ronde-forcing" }, "hcp": { "min": 13, "max": 37 } },
         { "hcp": { "min": 13, "max": 14 } },
         { "hcp": { "min": 12, "max": 12 }, "verliezers": { "max": 7 } },
         { "hcp": { "min": 12, "max": 12 }, "kleurLengte": { "schoppen": { "min": 4 } } }
@@ -3391,6 +3420,7 @@
     "biedFase": "slem",
     "prioriteit": 90,
     "condities": {
+      "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" },
       "anyOf": [
         { "hcp": { "min": 15, "max": 37 } },
         { "hcp": { "min": 14, "max": 14 }, "zarPunten": { "min": 30 }, "verliezers": { "max": 6 } }
@@ -3447,6 +3477,7 @@
       "biedverloopPatroon": "^(PAS-)*1H-PAS-(2C|2R|2D)-PAS-2H(-PAS)?$",
       "anyOf": [
         { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 12, "max": 14 } },
+        { "systeemKenmerk": { "tweeOverEenForcing": "1-ronde-forcing" }, "hcp": { "min": 13, "max": 37 } },
         { "hcp": { "min": 13, "max": 14 } },
         { "hcp": { "min": 12, "max": 12 }, "verliezers": { "max": 7 } },
         { "hcp": { "min": 12, "max": 12 }, "kleurLengte": { "harten": { "min": 4 } } }
@@ -3496,6 +3527,7 @@
     "biedFase": "slem",
     "prioriteit": 90,
     "condities": {
+      "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" },
       "anyOf": [
         { "hcp": { "min": 15, "max": 37 } },
         { "hcp": { "min": 14, "max": 14 }, "zarPunten": { "min": 30 }, "verliezers": { "max": 6 } }
@@ -3535,14 +3567,14 @@
   {
     "id": "rebid-opener-accept-3s-na-2o1-2s",
     "naam": {
-      "nl": "Opener 4♠ op 3♠ na 1♠ – 2x – 2♠ (14+ HCP of 6+ ♠)",
-      "en": "Opener 4♠ over 3♠ after 1♠ – 2x – 2♠ (14+ HCP or 6+ ♠)",
-      "fr": "Ouvreur 4♠ sur 3♠ après 1♠ – 2x – 2♠ (14+ H ou 6+ ♠)"
+      "nl": "Opener 4♠ op 3♠ na 1♠ – 2x – 2♠ (14+ HCP, 6+ ♠ of 2/1 MF)",
+      "en": "Opener 4♠ over 3♠ after 1♠ – 2x – 2♠ (14+ HCP, 6+ ♠ or 2/1 GF)",
+      "fr": "Ouvreur 4♠ sur 3♠ après 1♠ – 2x – 2♠ (14+ H, 6+ ♠ ou 2/1 FM)"
     },
     "beschrijving": {
-      "nl": "Opener accepteert partners 3♠ naar manche 4♠ met 14+ HCP, Zar >= 27 of een 6+ kaart ♠",
-      "en": "Opener accepts partner's 3♠ to game 4♠ with 14+ HCP, Zar >= 27, or a 6+ card ♠ suit",
-      "fr": "L'ouvreur accepte 3♠ vers la manche 4♠ avec 14+ H, Zar >= 27 ou 6+ cartes à ♠"
+      "nl": "Opener biedt 4♠ op partners 3♠ met 14+ HCP, 6+ ♠, ≤6 verliezers, verdelingswaarde (13 HCP niet-5332 met Zar ≥ 28) of altijd in 2/1 mancheforcing",
+      "en": "Opener bids 4♠ over partner's 3♠ with 14+ HCP, 6+ ♠, ≤6 losers, shape value (13 HCP non-5332 with Zar ≥ 28) or always in 2/1 game forcing",
+      "fr": "L'ouvreur nomme 4♠ sur 3♠ avec 14+ H, 6+ ♠, ≤6 perdantes, plus-value de distribution (13 H hors 5332 avec Zar ≥ 28) ou toujours en 2/1 forcing de manche"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
@@ -3550,9 +3582,11 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D|2H)-PAS-2S-PAS-3S(-PAS)?$",
       "anyOf": [
+        { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 11, "max": 37 } },
         { "hcp": { "min": 14, "max": 22 } },
-        { "zarPunten": { "min": 27 } },
-        { "kleurLengte": { "schoppen": { "min": 6 } } }
+        { "hcp": { "min": 12, "max": 13 }, "kleurLengte": { "schoppen": { "min": 6 } } },
+        { "hcp": { "min": 12, "max": 13 }, "verliezers": { "max": 6 } },
+        { "hcp": { "min": 13, "max": 13 }, "not": { "verdeling": ["5332"] }, "zarPunten": { "min": 28 } }
       ]
     },
     "bod": "4S",
@@ -3560,16 +3594,41 @@
     "standaardActief": true
   },
   {
-    "id": "rebid-opener-accept-3h-na-2o1-2h",
+    "id": "rebid-opener-pas-3s-na-2o1-2s-min",
     "naam": {
-      "nl": "Opener 4♥ op 3♥ na 1♥ – 2♣/2♦ – 2♥ (14+ HCP of 6+ ♥)",
-      "en": "Opener 4♥ over 3♥ after 1♥ – 2♣/2♦ – 2♥ (14+ HCP or 6+ ♥)",
-      "fr": "Ouvreur 4♥ sur 3♥ après 1♥ – 2♣/2♦ – 2♥ (14+ H ou 6+ ♥)"
+      "nl": "Opener Pas op 3♠-invite na 1♠ – 2x – 2♠ (vlak minimum in 1-ronde-forcing)",
+      "en": "Opener Pass over 3♠ Invite after 1♠ – 2x – 2♠ (flat minimum in 1-round forcing)",
+      "fr": "Ouvreur Passe sur Invitation 3♠ après 1♠ – 2x – 2♠ (minimum plat en 1 tour forcing)"
     },
     "beschrijving": {
-      "nl": "Opener accepteert partners 3♥ naar manche 4♥ met 14+ HCP, Zar >= 27 of een 6+ kaart ♥",
-      "en": "Opener accepts partner's 3♥ to game 4♥ with 14+ HCP, Zar >= 27, or a 6+ card ♥ suit",
-      "fr": "L'ouvreur accepte 3♥ vers la manche 4♥ avec 14+ H, Zar >= 27 ou 6+ cartes à ♥"
+      "nl": "In 1-ronde-forcing 2-over-1 past openaar met een vlakke minimumhand (10–13 HCP, ≤5 ♠) gedisciplineerd op antwoorders inviterende 3♠",
+      "en": "In 1-round-forcing 2-over-1, opener passes responder's invitational 3♠ with a flat minimum hand (10–13 HCP, ≤5 ♠)",
+      "fr": "En 2-sur-1 forcing un tour, l'ouvreur passe sur le 3♠ propositionnel avec une main minimum plate (10–13 H, ≤5 ♠)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "systeemKenmerk": { "tweeOverEenForcing": "1-ronde-forcing" },
+      "hcp": { "min": 10, "max": 13 },
+      "kleurLengte": { "schoppen": { "max": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D|2H)-PAS-2S-PAS-3S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-accept-3h-na-2o1-2h",
+    "naam": {
+      "nl": "Opener 4♥ op 3♥ na 1♥ – 2♣/2♦ – 2♥ (14+ HCP, 6+ ♥ of 2/1 MF)",
+      "en": "Opener 4♥ over 3♥ after 1♥ – 2♣/2♦ – 2♥ (14+ HCP, 6+ ♥ or 2/1 GF)",
+      "fr": "Ouvreur 4♥ sur 3♥ après 1♥ – 2♣/2♦ – 2♥ (14+ H, 6+ ♥ ou 2/1 FM)"
+    },
+    "beschrijving": {
+      "nl": "Opener biedt 4♥ op partners 3♥ met 14+ HCP, 6+ ♥, ≤6 verliezers, verdelingswaarde (13 HCP niet-5332 met Zar ≥ 28) of altijd in 2/1 mancheforcing",
+      "en": "Opener bids 4♥ over partner's 3♥ with 14+ HCP, 6+ ♥, ≤6 losers, shape value (13 HCP non-5332 with Zar ≥ 28) or always in 2/1 game forcing",
+      "fr": "L'ouvreur nomme 4♥ sur 3♥ avec 14+ H, 6+ ♥, ≤6 perdantes, plus-value de distribution (13 H hors 5332 avec Zar ≥ 28) ou toujours en 2/1 forcing de manche"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
@@ -3577,12 +3636,39 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*1H-PAS-(2C|2R|2D)-PAS-2H-PAS-3H(-PAS)?$",
       "anyOf": [
+        { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 11, "max": 37 } },
         { "hcp": { "min": 14, "max": 22 } },
-        { "zarPunten": { "min": 27 } },
-        { "kleurLengte": { "harten": { "min": 6 } } }
+        { "hcp": { "min": 12, "max": 13 }, "kleurLengte": { "harten": { "min": 6 } } },
+        { "hcp": { "min": 12, "max": 13 }, "verliezers": { "max": 6 } },
+        { "hcp": { "min": 13, "max": 13 }, "not": { "verdeling": ["5332"] }, "zarPunten": { "min": 28 } }
       ]
     },
     "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-pas-3h-na-2o1-2h-min",
+    "naam": {
+      "nl": "Opener Pas op 3♥-invite na 1♥ – 2♣/2♦ – 2♥ (vlak minimum in 1-ronde-forcing)",
+      "en": "Opener Pass over 3♥ Invite after 1♥ – 2♣/2♦ – 2♥ (flat minimum in 1-round forcing)",
+      "fr": "Ouvreur Passe sur Invitation 3♥ après 1♥ – 2♣/2♦ – 2♥ (minimum plat en 1 tour forcing)"
+    },
+    "beschrijving": {
+      "nl": "In 1-ronde-forcing 2-over-1 past openaar met een vlakke minimumhand (10–13 HCP, ≤5 ♥) gedisciplineerd op antwoorders inviterende 3♥",
+      "en": "In 1-round-forcing 2-over-1, opener passes responder's invitational 3♥ with a flat minimum hand (10–13 HCP, ≤5 ♥)",
+      "fr": "En 2-sur-1 forcing un tour, l'ouvreur passe sur le 3♥ propositionnel avec une main minimum plate (10–13 H, ≤5 ♥)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "systeemKenmerk": { "tweeOverEenForcing": "1-ronde-forcing" },
+      "hcp": { "min": 10, "max": 13 },
+      "kleurLengte": { "harten": { "max": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-(2C|2R|2D)-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
@@ -3594,9 +3680,9 @@
       "fr": "Ouvreur 4♣ contrôle sur essai de chelem 3♥ après 1♥ – 2♣/2♦ – 2♥"
     },
     "beschrijving": {
-      "nl": "Na antwoorders forcing 3♥-slempoging werkt openaar met 3+ keycards (≤7 verliezers) of 14+ HCP (2+ keycards) en ♣-controle mee via 4♣",
-      "en": "After responder's forcing 3♥ slam try, opener with 3+ keycards (≤7 losers) or 14+ HCP (2+ keycards) and ♣ control cooperates via 4♣",
-      "fr": "Après l'essai de chelem forcing 3♥ du répondant, l'ouvreur avec 3+ clés (≤7 perdantes) ou 14+ H (2+ clés) et contrôle ♣ coopère par 4♣"
+      "nl": "In 2/1 MF werkt openaar met 14+ HCP (2+ keycards) of 12–13 HCP (3+ keycards) en ♣-controle mee via 4♣; in 1-ronde-forcing alleen met slemsterkte (16+ HCP en 3+ keycards)",
+      "en": "In 2/1 GF opener cooperates via 4♣ with 14+ HCP (2+ keycards) or 12–13 HCP (3+ keycards) and ♣ control; in 1-round-forcing only with slam strength (16+ HCP and 3+ keycards)",
+      "fr": "En 2/1 FM l'ouvreur coopère par 4♣ avec 14+ H (2+ clés) ou 12–13 H (3+ clés) et contrôle ♣ ; en forcing un tour uniquement avec force de chelem (16+ H et 3+ clés)"
     },
     "familieId": "herbiedingen",
     "biedFase": "slem",
@@ -3606,8 +3692,10 @@
       "allOf": [
         {
           "anyOf": [
-            { "hcp": { "min": 14, "max": 37 }, "keycards": { "min": 2 } },
-            { "hcp": { "min": 12, "max": 13 }, "keycards": { "min": 3 } }
+            { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 14, "max": 37 }, "keycards": { "min": 2 } },
+            { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 12, "max": 13 }, "keycards": { "min": 3 } },
+            { "hcp": { "min": 16, "max": 37 }, "keycards": { "min": 3 } },
+            { "hcp": { "min": 15, "max": 37 }, "keycards": { "min": 3 }, "verliezers": { "max": 5 } }
           ]
         },
         {
@@ -3632,9 +3720,9 @@
       "fr": "Ouvreur 4♣ contrôle sur essai de chelem 3♠ après 1♠ – 2♣/2♦ – 2♠"
     },
     "beschrijving": {
-      "nl": "Na antwoorders forcing 3♠-slempoging werkt openaar met 3+ keycards (≤7 verliezers) of 14+ HCP (2+ keycards) en ♣-controle mee via 4♣",
-      "en": "After responder's forcing 3♠ slam try, opener with 3+ keycards (≤7 losers) or 14+ HCP (2+ keycards) and ♣ control cooperates via 4♣",
-      "fr": "Après l'essai de chelem forcing 3♠ du répondant, l'ouvreur avec 3+ clés (≤7 perdantes) ou 14+ H (2+ clés) et contrôle ♣ coopère par 4♣"
+      "nl": "In 2/1 MF werkt openaar met 14+ HCP (2+ keycards) of 12–13 HCP (3+ keycards) en ♣-controle mee via 4♣; in 1-ronde-forcing alleen met slemsterkte (16+ HCP en 3+ keycards)",
+      "en": "In 2/1 GF opener cooperates via 4♣ with 14+ HCP (2+ keycards) or 12–13 HCP (3+ keycards) and ♣ control; in 1-round-forcing only with slam strength (16+ HCP and 3+ keycards)",
+      "fr": "En 2/1 FM l'ouvreur coopère par 4♣ avec 14+ H (2+ clés) ou 12–13 H (3+ clés) et contrôle ♣ ; en forcing un tour uniquement avec force de chelem (16+ H et 3+ clés)"
     },
     "familieId": "herbiedingen",
     "biedFase": "slem",
@@ -3644,8 +3732,10 @@
       "allOf": [
         {
           "anyOf": [
-            { "hcp": { "min": 14, "max": 37 }, "keycards": { "min": 2 } },
-            { "hcp": { "min": 12, "max": 13 }, "keycards": { "min": 3 } }
+            { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 14, "max": 37 }, "keycards": { "min": 2 } },
+            { "systeemKenmerk": { "tweeOverEenForcing": "manche-forcing" }, "hcp": { "min": 12, "max": 13 }, "keycards": { "min": 3 } },
+            { "hcp": { "min": 16, "max": 37 }, "keycards": { "min": 3 } },
+            { "hcp": { "min": 15, "max": 37 }, "keycards": { "min": 3 }, "verliezers": { "max": 5 } }
           ]
         },
         {

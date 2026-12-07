@@ -957,5 +957,17 @@ Status: actief
 Bron: sessie 328
 Besluit: `takeout-double-sterk-17plus` vereist `max 4` in beide hoge kleuren en `rebid-responder-accept-3s/3h-na-1sa` behoudt `7+ HCP` met `2+` troef —
 Reden: voorkomt regressie op `BM-041` en S310.
+
+### BID-S329-1
+Status: actief
+Bron: sessie 329
+Besluit: `rebid-responder-3s/3h-slem-na-2o1` afschermen op `tweeOverEenForcing: "manche-forcing"` —
+Reden: in `1-ronde-forcing` blijft `3M` eenduidig inviterend zodat vlakke minima kunnen passen zonder `15+ HCP`-manches te missen.
+
+### BID-S329-2
+Status: actief
+Bron: sessie 329
+Besluit: Sterk informatiedoublet (`18+ HCP`) met 5-kaart hoog beperken tot uitpaspositie (`-PAS-PAS`) —
+Reden: verhelpt uitpas-passes na `1♣–Pas–Pas` zonder `BM-041` in directe positie te verstoren.
 <!-- END GENERATED DECISIONS -->
 

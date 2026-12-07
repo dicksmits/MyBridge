@@ -201,5 +201,145 @@
     "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-1sa-na-2sa-3s-5kaart",
+    "naam": {
+      "nl": "Openaar 3♠ na inviterend 2SA (16–17 HCP, 5-kaart ♠)",
+      "en": "Opener 3♠ after Invitational 2NT (16–17 HCP, 5-card ♠)",
+      "fr": "Ouvreur 3♠ après 2SA Propositionnel (16–17 H, 5 cartes à ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een maximum (16–17 HCP) en een 5-kaart schoppen toont de 1SA-openaar 3♠ na 1SA – 2SA zodat antwoorder tussen 4♠ (met 3-kaart ♠) en 3SA kan kiezen",
+      "en": "With a maximum (16–17 HCP) and a 5-card spade suit, the 1NT opener bids 3♠ over 1NT – 2NT so responder can choose between 4♠ (with 3-card ♠) and 3NT",
+      "fr": "Avec un maximum (16–17 H) et 5 cartes à pique, l'ouvreur d'1SA nomme 3♠ sur 1SA – 2SA pour permettre au répondant de choisir entre 4♠ (avec 3 ♠) et 3SA"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 17 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-1sa-na-2sa-3h-5kaart",
+    "naam": {
+      "nl": "Openaar 3♥ na inviterend 2SA (16–17 HCP, 5-kaart ♥)",
+      "en": "Opener 3♥ after Invitational 2NT (16–17 HCP, 5-card ♥)",
+      "fr": "Ouvreur 3♥ après 2SA Propositionnel (16–17 H, 5 cartes à ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met een maximum (16–17 HCP) en een 5-kaart harten toont de 1SA-openaar 3♥ na 1SA – 2SA zodat antwoorder tussen 4♥ (met 3-kaart ♥) en 3SA kan kiezen",
+      "en": "With a maximum (16–17 HCP) and a 5-card heart suit, the 1NT opener bids 3♥ over 1NT – 2NT so responder can choose between 4♥ (with 3-card ♥) and 3NT",
+      "fr": "Avec un maximum (16–17 H) et 5 cartes à cœur, l'ouvreur d'1SA nomme 3♥ sur 1SA – 2SA pour permettre au répondant de choisir entre 4♥ (avec 3 ♥) et 3SA"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 16, "max": 17 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-resp-1sa-2sa-3s-4s",
+    "naam": {
+      "nl": "Antwoorder 4♠ na 1SA – 2SA – 3♠ (3+ ♠ fit)",
+      "en": "Responder 4♠ after 1NT – 2NT – 3♠ (3+ ♠ fit)",
+      "fr": "Répondant 4♠ après 1SA – 2SA – 3♠ (fit 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♠ (maximum met 5-kaart ♠) kiest antwoorder met 3+ kaart ♠ voor de 8+ fit in 4♠",
+      "en": "After opener's 3♠ (maximum with 5-card ♠), responder chooses the 8+ fit in 4♠ with 3+ card ♠ support",
+      "fr": "Après 3♠ de l'ouvreur (maximum avec 5 ♠), le répondant choisit la manche à 4♠ avec 3+ cartes à ♠"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA-PAS-3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-resp-1sa-2sa-3s-3sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na 1SA – 2SA – 3♠ (≤2 ♠)",
+      "en": "Responder 3NT after 1NT – 2NT – 3♠ (≤2 ♠)",
+      "fr": "Répondant 3SA après 1SA – 2SA – 3♠ (≤2 ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♠ (5-kaart ♠) corrigeert antwoorder zonder 3-kaart ♠ naar 3SA",
+      "en": "After opener's 3♠ (5-card ♠), responder corrects to 3NT without 3-card ♠ support",
+      "fr": "Après 3♠ de l'ouvreur (5 ♠), le répondant corrige à 3SA sans soutien 3e à ♠"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA-PAS-3S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-resp-1sa-2sa-3h-4h",
+    "naam": {
+      "nl": "Antwoorder 4♥ na 1SA – 2SA – 3♥ (3+ ♥ fit)",
+      "en": "Responder 4♥ after 1NT – 2NT – 3♥ (3+ ♥ fit)",
+      "fr": "Répondant 4♥ après 1SA – 2SA – 3♥ (fit 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♥ (maximum met 5-kaart ♥) kiest antwoorder met 3+ kaart ♥ voor de 8+ fit in 4♥",
+      "en": "After opener's 3♥ (maximum with 5-card ♥), responder chooses the 8+ fit in 4♥ with 3+ card ♥ support",
+      "fr": "Après 3♥ de l'ouvreur (maximum avec 5 ♥), le répondant choisit la manche à 4♥ avec 3+ cartes à ♥"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-resp-1sa-2sa-3h-3sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na 1SA – 2SA – 3♥ (≤2 ♥)",
+      "en": "Responder 3NT after 1NT – 2NT – 3♥ (≤2 ♥)",
+      "fr": "Répondant 3SA après 1SA – 2SA – 3♥ (≤2 ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♥ (5-kaart ♥) corrigeert antwoorder zonder 3-kaart ♥ naar 3SA",
+      "en": "After opener's 3♥ (5-card ♥), responder corrects to 3NT without 3-card ♥ support",
+      "fr": "Après 3♥ de l'ouvreur (5 ♥), le répondant corrige à 3SA sans soutien 3e à ♥"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2SA-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

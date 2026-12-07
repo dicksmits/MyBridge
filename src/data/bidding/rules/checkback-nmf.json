@@ -415,9 +415,9 @@
       "fr": "Ouvreur 4♥ Acceptation après Checkback/NMF – 2♥ – 3♥ (maximum)"
     },
     "beschrijving": {
-      "nl": "Met een maximum 1SA-herbieding (14+ HCP bij sterke 1SA, 16+ HCP bij zwakke 1SA of Zar ≥ 27) accepteert openaar 3♥ naar 4♥",
-      "en": "With a maximum 1NT rebid (14+ HCP in strong 1NT, 16+ HCP in weak 1NT or Zar ≥ 27), opener accepts 3♥ to 4♥",
-      "fr": "Avec une redemande 1SA maximum (14+ H en 1SA fort, 16+ H en 1SA faible ou Zar ≥ 27), l'ouvreur accepte 3♥ à 4♥"
+      "nl": "Met een maximum 1SA-herbieding (15+ HCP of speelbare 14 HCP niet-4333 / ≤7 verliezers bij sterke 1SA; 17+ of speelbare 16 HCP bij zwakke 1SA) accepteert openaar 3♥ naar 4♥",
+      "en": "With a maximum 1NT rebid (15+ HCP or playable 14 HCP non-4333 / ≤7 losers in strong 1NT; 17+ or playable 16 HCP in weak 1NT), opener accepts 3♥ to 4♥",
+      "fr": "Avec une redemande 1SA maximum (15+ H ou 14 H jouable hors 4333 / ≤7 perdantes en 1SA fort ; 17+ ou 16 H jouable en 1SA faible), l'ouvreur accepte 3♥ à 4♥"
     },
     "familieId": "checkback-nmf",
     "biedFase": "herbieding",
@@ -425,9 +425,13 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2H-(PAS-)?3H(-PAS)?$",
       "anyOf": [
-        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 17 } },
-        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 19 } },
-        { "zarPunten": { "min": 27 } }
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 15, "max": 17 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 14 }, "not": { "verdeling": ["4333"] } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 14 }, "verliezers": { "max": 7 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 17, "max": 19 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 16 }, "not": { "verdeling": ["4333"] } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 16 }, "verliezers": { "max": 7 } },
+        { "zarPunten": { "min": 27 }, "not": { "verdeling": ["4333"] } }
       ]
     },
     "bod": "4H",
@@ -442,9 +446,9 @@
       "fr": "Ouvreur 4♠ Acceptation après Checkback/NMF – 2♠ – 3♠ (maximum)"
     },
     "beschrijving": {
-      "nl": "Met een maximum 1SA-herbieding (14+ HCP bij sterke 1SA, 16+ HCP bij zwakke 1SA of Zar ≥ 27) accepteert openaar 3♠ naar 4♠",
-      "en": "With a maximum 1NT rebid (14+ HCP in strong 1NT, 16+ HCP in weak 1NT or Zar ≥ 27), opener accepts 3♠ to 4♠",
-      "fr": "Avec une redemande 1SA maximum (14+ H en 1SA fort, 16+ H en 1SA faible ou Zar ≥ 27), l'ouvreur accepte 3♠ à 4♠"
+      "nl": "Met een maximum 1SA-herbieding (15+ HCP of speelbare 14 HCP niet-4333 / ≤7 verliezers bij sterke 1SA; 17+ of speelbare 16 HCP bij zwakke 1SA) accepteert openaar 3♠ naar 4♠",
+      "en": "With a maximum 1NT rebid (15+ HCP or playable 14 HCP non-4333 / ≤7 losers in strong 1NT; 17+ or playable 16 HCP in weak 1NT), opener accepts 3♠ to 4♠",
+      "fr": "Avec une redemande 1SA maximum (15+ H ou 14 H jouable hors 4333 / ≤7 perdantes en 1SA fort ; 17+ ou 16 H jouable en 1SA faible), l'ouvreur accepte 3♠ à 4♠"
     },
     "familieId": "checkback-nmf",
     "biedFase": "herbieding",
@@ -452,12 +456,72 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2S-(PAS-)?3S(-PAS)?$",
       "anyOf": [
-        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 17 } },
-        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 19 } },
-        { "zarPunten": { "min": 27 } }
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 15, "max": 17 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 14 }, "not": { "verdeling": ["4333"] } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 14 }, "verliezers": { "max": 7 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 17, "max": 19 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 16 }, "not": { "verdeling": ["4333"] } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 16 }, "verliezers": { "max": 7 } },
+        { "zarPunten": { "min": 27 }, "not": { "verdeling": ["4333"] } }
       ]
     },
     "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-pas-3h-min",
+    "naam": {
+      "nl": "Opener Pas na Checkback/NMF – 2♥ – 3♥ (minimum / vlak 4-3-3-3)",
+      "en": "Opener Pass after Checkback/NMF – 2♥ – 3♥ (minimum / flat 4-3-3-3)",
+      "fr": "Ouvreur Passe après Checkback/NMF – 2♥ – 3♥ (minimum / 4-3-3-3 plat)"
+    },
+    "beschrijving": {
+      "nl": "Met een minimum 1SA-herbieding of een vlakke 4-3-3-3 ondergrens van het maximum (14 HCP sterk / 16 HCP zwak) past openaar gedisciplineerd op inviterende 3♥",
+      "en": "With a minimum 1NT rebid or a flat 4-3-3-3 lower-end maximum (14 HCP strong / 16 HCP weak), opener passes invitational 3♥ disciplinedly",
+      "fr": "Avec une redemande 1SA minimum ou un 4-3-3-3 plat en bas de maximum (14 H fort / 16 H faible), l'ouvreur passe sur l'invitation à 3♥"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2H-(PAS-)?3H(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 11, "max": 13 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 14 }, "verdeling": ["4333"], "verliezers": { "min": 8 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 11, "max": 15 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 16 }, "verdeling": ["4333"], "verliezers": { "min": 8 } }
+      ]
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "nmf-opener-pas-3s-min",
+    "naam": {
+      "nl": "Opener Pas na Checkback/NMF – 2♠ – 3♠ (minimum / vlak 4-3-3-3)",
+      "en": "Opener Pass after Checkback/NMF – 2♠ – 3♠ (minimum / flat 4-3-3-3)",
+      "fr": "Ouvreur Passe après Checkback/NMF – 2♠ – 3♠ (minimum / 4-3-3-3 plat)"
+    },
+    "beschrijving": {
+      "nl": "Met een minimum 1SA-herbieding of een vlakke 4-3-3-3 ondergrens van het maximum (14 HCP sterk / 16 HCP zwak) past openaar gedisciplineerd op inviterende 3♠",
+      "en": "With a minimum 1NT rebid or a flat 4-3-3-3 lower-end maximum (14 HCP strong / 16 HCP weak), opener passes invitational 3♠ disciplinedly",
+      "fr": "Avec une redemande 1SA minimum ou un 4-3-3-3 plat en bas de maximum (14 H fort / 16 H faible), l'ouvreur passe sur l'invitation à 3♠"
+    },
+    "familieId": "checkback-nmf",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?(2C|2R|2D)-(PAS-)?2S-(PAS-)?3S(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 11, "max": 13 } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 14, "max": 14 }, "verdeling": ["4333"], "verliezers": { "min": 8 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 11, "max": 15 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 16 }, "verdeling": ["4333"], "verliezers": { "min": 8 } }
+      ]
+    },
+    "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   }
