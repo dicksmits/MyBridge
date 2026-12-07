@@ -34,6 +34,7 @@
     {
       "id": "150108R_1531",
       "type": "tournament",
+      "source": "bridgeplus",
       "title": {
         "nl": "Roy René Simultané 31 - 2015.01.08 - 2252 paren (PBN)",
         "en": "Roy René Simultané 31 - 2015.01.08 - 2252 pairs (PBN)",
@@ -49,6 +50,7 @@
     {
       "id": "150109R_1532",
       "type": "tournament",
+      "source": "bridgeplus",
       "title": {
         "nl": "Roy René Simultané 32 - 2015.01.08 - 1461 paren (PBN)",
         "en": "Roy René Simultané 32 - 2015.01.08 - 1461 pairs (PBN)",
@@ -64,6 +66,7 @@
     {
       "id": "150108R_1531-RRS",
       "type": "tournament",
+      "source": "bridgeplus",
       "title": {
         "nl": "Roy René Simultané 31 - 2015.01.08 - 2252 paren (RRS)",
         "en": "Roy René Simultané 31 - 2015.01.08 - 2252 pairs (RRS)",
@@ -79,6 +82,7 @@
     {
       "id": "150109R_1532-RRS",
       "type": "tournament",
+      "source": "bridgeplus",
       "title": {
         "nl": "Roy René Simultané 32 - 2015.01.08 - 1461 paren (RRS)",
         "en": "Roy René Simultané 32 - 2015.01.08 - 1461 pairs (RRS)",

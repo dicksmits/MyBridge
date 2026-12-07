@@ -676,6 +676,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     adrianKennardNaam: 'Adrian Kennard',
     adrianKennardRol: 'Mise à disposition des fichiers vectoriels (SVG) des cartes à jouer.',
     adrianKennardLinkLabel: 'me.uk/cards',
+    bridgePlusNaam: 'Bridge Plus',
+    bridgePlusRol:
+      'Source des données de tournoi du Simultané du Roy René incluses (donnes, feuilles de fréquence et commentaires). Avec nos chaleureux remerciements à Bridge Plus pour l’autorisation d’utiliser ces tournois dans MyBridge.',
+    bridgePlusLinkLabel: 'www.bridgeplus.com',
     dickSmitsNaam: 'Développement & Conception - Dick Smits',
     dickSmitsRol:
       'MyBridge a été conçu et développé comme un projet personnel par passion pour le bridge — pour tous ceux qui souhaitent s\'entraîner à leur rythme, jouer des tournois et approfondir leurs enchères et leur jeu de la carte.',
@@ -1502,6 +1506,18 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     openenEnStarten: 'Ouvrir & démarrer',
     voorbeeldSetLaden: 'Chargement...',
     manifestLeegHint: 'Aucun jeu d’exemple inclus disponible.',
+  },
+  bridgePlusAttributie: {
+    overzichtTitel: 'Source & remerciements — Bridge Plus',
+    overzichtTekst:
+      'Les tournois Bridge Plus (notamment le Simultané du Roy René) présentés dans cet aperçu proviennent de Bridge Plus. Nous remercions chaleureusement Bridge Plus pour l’autorisation d’utiliser ces données de tournoi dans MyBridge.',
+    toernooiBronLabel: 'Source : Bridge Plus',
+    toernooiDankwoord:
+      'Les donnes, résultats et commentaires de ce tournoi proviennent de Bridge Plus — avec nos sincères remerciements pour l’autorisation d’utiliser ces données dans MyBridge.',
+    websiteLinkLabel: 'www.bridgeplus.com',
+    websiteLinkAria: 'Visiter le site de Bridge Plus (s’ouvre dans un nouvel onglet)',
+    overzichtRegioAria: 'Mention de source et remerciements pour les tournois Bridge Plus',
+    toernooiRegioAria: 'Mention de provenance de ce tournoi Bridge Plus',
   },
   biedInspector: {
     titel: 'Inspecteur d’enchères',

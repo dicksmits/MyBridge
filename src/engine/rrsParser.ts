@@ -25,6 +25,7 @@ import {
   buildRrsMaxResult,
   opmakenEducatiefCommentaar,
 } from './tournament/historicalTournament';
+import { detectTournamentSourceFromMetadata } from './tournament/bridgePlusAttribution';
 
 /**
  * Decodeert bestandsbytes (ArrayBuffer of Uint8Array) met automatische herkenning
@@ -204,6 +205,7 @@ export function parseRrsTournament(
   let date: string | undefined;
   let numBoards: number | undefined;
   let pairsCount: number | undefined;
+  let phpFrdon: string | undefined;
 
   const boards: HistoricalBoard[] = [];
   let currentBoardNum: number | null = null;
@@ -323,6 +325,7 @@ export function parseRrsTournament(
         else if (k === 'date') date = val;
         else if (k === 'num board' || k === 'numboard') numBoards = parseInt(val, 10);
         else if (k === 'pairs') pairsCount = parseInt(val, 10);
+        else if (k === 'php_frdon') phpFrdon = val;
       } else {
         // Board data
         if (k === 'deal') {
@@ -427,14 +430,23 @@ export function parseRrsTournament(
     0
   );
 
+  const resolvedTitle = options?.title ?? event ?? 'Historisch Toernooi';
+  const source = detectTournamentSourceFromMetadata({
+    phpFrdon,
+    event,
+    title: resolvedTitle,
+  });
+
   return {
     id: options?.id ?? 'rrs-toernooi',
-    title: options?.title ?? event ?? 'Historisch Toernooi',
+    title: resolvedTitle,
     event: event ?? 'Simultaan Toernooi',
     date,
     numBoards: numBoards ?? boards.length,
     pairsCount,
     sourceFormat: 'rrs',
+    source,
+    sourceSite: phpFrdon,
     scoringType,
     heeftResultaten: totalResultRows > 0,
     totalResultRows,

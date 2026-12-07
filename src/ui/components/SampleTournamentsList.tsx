@@ -6,6 +6,8 @@ import {
   type SampleTournamentType,
 } from '../../engine/competition/sampleTournamentsLoader';
 import { useTranslation } from '../../i18n';
+import { isBridgePlusManifestEntry } from '../../engine/tournament/bridgePlusAttribution';
+import { BridgePlusAttribution } from './BridgePlusAttribution';
 
 export interface SampleTournamentsListProps {
   entries: readonly SampleTournamentManifestEntry[];
@@ -31,6 +33,7 @@ export function SampleTournamentsList({
     { version: 1, sets: [...filteredRaw] },
     taal
   );
+  const hasBridgePlusEntries = filteredRaw.some((entry) => isBridgePlusManifestEntry(entry));
 
   return (
     <section
@@ -139,6 +142,8 @@ export function SampleTournamentsList({
           })}
         </div>
       )}
+
+      {hasBridgePlusEntries && <BridgePlusAttribution variant="overview" />}
     </section>
   );
 }

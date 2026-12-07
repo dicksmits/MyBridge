@@ -676,6 +676,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     adrianKennardNaam: 'Adrian Kennard',
     adrianKennardRol: 'Provided the vector graphics (SVG) files for the playing cards.',
     adrianKennardLinkLabel: 'me.uk/cards',
+    bridgePlusNaam: 'Bridge Plus',
+    bridgePlusRol:
+      'Source of the bundled Roy René Simultané tournament data (deals, frequency tables and analyses). With sincere thanks to Bridge Plus for permission to use these tournaments in MyBridge.',
+    bridgePlusLinkLabel: 'www.bridgeplus.com',
     dickSmitsNaam: 'Development & Concept - Dick Smits',
     dickSmitsRol:
       'MyBridge was designed and built as a personal hobby project out of a passion for bridge — for anyone who wants to practice at their own pace, play tournaments, and deepen their bidding and card play.',
@@ -1498,6 +1502,18 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     openenEnStarten: 'Open & start',
     voorbeeldSetLaden: 'Loading...',
     manifestLeegHint: 'No bundled sample sets available.',
+  },
+  bridgePlusAttributie: {
+    overzichtTitel: 'Source Attribution & Acknowledgements — Bridge Plus',
+    overzichtTekst:
+      'The Bridge Plus tournaments (including Roy René Simultané) in this overview originate from Bridge Plus. Our sincere thanks to Bridge Plus for permission to use these tournament data in MyBridge.',
+    toernooiBronLabel: 'Source: Bridge Plus',
+    toernooiDankwoord:
+      'The deals, results and analyses of this tournament originate from Bridge Plus — with sincere thanks for permission to use these data in MyBridge.',
+    websiteLinkLabel: 'www.bridgeplus.com',
+    websiteLinkAria: 'Visit the Bridge Plus website (opens in a new tab)',
+    overzichtRegioAria: 'Source attribution and acknowledgements for Bridge Plus tournaments',
+    toernooiRegioAria: 'Source attribution for this Bridge Plus tournament',
   },
   biedInspector: {
     titel: 'Bidding Inspector',

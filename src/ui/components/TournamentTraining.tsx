@@ -14,6 +14,8 @@ import {
 } from '../../engine/tournament/historicalTournament';
 import { addCompletedGame, setActiveGameId } from '../../store/gameHistoryStore';
 import { useTranslation } from '../../i18n';
+import { isBridgePlusTournament } from '../../engine/tournament/bridgePlusAttribution';
+import { BridgePlusAttribution } from './BridgePlusAttribution';
 import {
   type RollingTournamentStanding,
   type RollingMatchpointStandSummary,
@@ -1620,6 +1622,10 @@ export function TournamentTraining({
             </div>
           </div>
         </div>
+      )}
+
+      {isBridgePlusTournament(tournament) && (
+        <BridgePlusAttribution variant="tournament" taal={taal} />
       )}
 
       {/* Download Modal / Dropdown Dialog */}

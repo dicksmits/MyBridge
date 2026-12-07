@@ -37,6 +37,8 @@ import {
   haalVergelijkingStatusStijl,
 } from './ClubavondVergelijkingKaart';
 import { SampleTournamentsList } from './SampleTournamentsList';
+import { BridgePlusAttribution } from './BridgePlusAttribution';
+import { isBridgePlusTournament } from '../../engine/tournament/bridgePlusAttribution';
 import type { SampleTournamentManifestEntry } from '../../engine/competition/sampleTournamentsLoader';
 
 const CLUBAVOND_TEKSTEN = {
@@ -373,6 +375,10 @@ export function ClubavondReplayPanel({
           </button>
         </div>
       </div>
+
+      {isBridgePlusTournament(tournament) && (
+        <BridgePlusAttribution variant="tournament" taal={taal} />
+      )}
 
       {/* Compacte samenvattingsregel (ingeklapt zodra paar gekozen) OF compacte paar-kiezer */}
       {!toonPaarKiezer && geselecteerdPaar ? (

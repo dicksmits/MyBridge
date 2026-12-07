@@ -670,6 +670,10 @@ export const nlVertalingen = {
     adrianKennardNaam: 'Adrian Kennard',
     adrianKennardRol: 'Beschikbaar stellen van de vectorbestanden (SVG) van de speelkaarten.',
     adrianKennardLinkLabel: 'me.uk/cards',
+    bridgePlusNaam: 'Bridge Plus',
+    bridgePlusRol:
+      'Bron van de gebundelde Roy René Simultané-toernooigegevens (spellen, frequentiestaten en analyses). Met hartelijke dank aan Bridge Plus voor de toestemming om deze toernooien in MyBridge te mogen gebruiken.',
+    bridgePlusLinkLabel: 'www.bridgeplus.com',
     dickSmitsNaam: 'Ontwikkeling & Idee - Dick Smits',
     dickSmitsRol:
       'MyBridge is ontworpen en gebouwd als persoonlijk hobbyproject uit passie voor het bridgespel — voor iedereen die rustig wil oefenen, toernooien wil spelen en zijn bied- en speelplan wil verdiepen.',
@@ -1492,6 +1496,18 @@ export const nlVertalingen = {
     openenEnStarten: 'Openen & starten',
     voorbeeldSetLaden: 'Laden...',
     manifestLeegHint: 'Geen gebundelde voorbeeldsets beschikbaar.',
+  },
+  bridgePlusAttributie: {
+    overzichtTitel: 'Bronvermelding & dankwoord — Bridge Plus',
+    overzichtTekst:
+      'De Bridge Plus-toernooien (waaronder Roy René Simultané) in dit overzicht zijn afkomstig van Bridge Plus. Onze hartelijke dank aan Bridge Plus voor de toestemming om deze toernooigegevens in MyBridge te mogen gebruiken.',
+    toernooiBronLabel: 'Bron: Bridge Plus',
+    toernooiDankwoord:
+      'De spellen, uitslagen en analyses van dit toernooi zijn afkomstig van Bridge Plus — met hartelijke dank voor de toestemming om deze gegevens in MyBridge te mogen gebruiken.',
+    websiteLinkLabel: 'www.bridgeplus.com',
+    websiteLinkAria: 'Bezoek de website van Bridge Plus (opent in een nieuw tabblad)',
+    overzichtRegioAria: 'Bronvermelding en dankwoord voor Bridge Plus-toernooien',
+    toernooiRegioAria: 'Herkomstvermelding van dit Bridge Plus-toernooi',
   },
   biedInspector: {
     titel: 'Biedinspector',

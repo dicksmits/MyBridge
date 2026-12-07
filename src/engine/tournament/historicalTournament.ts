@@ -29,6 +29,7 @@ import {
 } from '../pbn';
 import { bepaalOptimaalContractVanDeal } from '../ddsOptimalContract';
 import { parsePbnBiedreeksNaarBids } from '../composer/pbnWorkshop';
+import { detectTournamentSourceFromMetadata } from './bridgePlusAttribution';
 
 export interface ScoreFrequencyResult {
   scoreNs: number;
@@ -88,6 +89,8 @@ export interface HistoricalTournament {
   numBoards: number;
   pairsCount?: number;
   sourceFormat?: BestandsFormaat;
+  source?: string;
+  sourceSite?: string;
   heeftResultaten?: boolean;
   totalResultRows?: number;
   scoringType?: 'matchpoints' | 'butler' | 'imp';
@@ -723,14 +726,23 @@ export function createHistoricalTournamentFromRrs(
   );
   const heeftResultaten = totalResultRows > 0;
 
+  const resolvedTitle = title ?? tourData.event ?? 'Historisch Toernooi';
+  const source = detectTournamentSourceFromMetadata({
+    phpFrdon: tourData.phpFrdon,
+    event: tourData.event,
+    title: resolvedTitle,
+  });
+
   return {
     id,
-    title: title ?? tourData.event ?? 'Historisch Toernooi',
+    title: resolvedTitle,
     event: tourData.event ?? 'Simultaan Toernooi',
     date: tourData.date,
     numBoards: tourData.numBoards ?? boards.length,
     pairsCount: tourData.pairs,
     sourceFormat: 'rrs',
+    source,
+    sourceSite: tourData.phpFrdon,
     heeftResultaten,
     totalResultRows,
     boards,
@@ -870,13 +882,25 @@ export function createHistoricalTournamentFromPbn(
       ? 'imp'
       : undefined;
 
+  const firstSite =
+    deals[0]?.tags.find((t) => t.name.toUpperCase() === 'SITE')?.value ??
+    rawDeals[0]?.tags.find((t) => t.name.toUpperCase() === 'SITE')?.value;
+  const resolvedTitle = title ?? firstEvent ?? 'PBN Toernooi';
+  const source = detectTournamentSourceFromMetadata({
+    site: firstSite,
+    event: firstEvent,
+    title: resolvedTitle,
+  });
+
   return {
     id,
-    title: title ?? firstEvent ?? 'PBN Toernooi',
+    title: resolvedTitle,
     event: firstEvent ?? 'PBN Handenbestand',
     date: firstDate,
     numBoards: boards.length,
     sourceFormat: 'pbn',
+    source,
+    sourceSite: firstSite,
     heeftResultaten: totalResultRows > 0,
     totalResultRows,
     scoringType,

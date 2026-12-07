@@ -344,5 +344,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 324 | "Sessie 324 (na Alpha 0.323) — Structurele biedverbetering op resterende gemiste manches & overboden contracten" | bidding-ai | 33 | – |
 | 325 | "Sessie 325 (na Alpha 0.324) — Structurele verbetering van het slembieden (klein en groot slem)" | bidding-ai | 10 | – |
 | 326 | "Sessie 326 (na Alpha 0.325) — Kaartspelronde: afspel & tegenspel op slems, manches en vroege slagen" | play-ai-dds | 15 | – |
+| 327 | "Sessie 327 (na Alpha 0.326) — Attributie & dankwoord voor Bridge Plus-toernooien (NL / EN / FR)" | ui | 9 | – |
 <!-- END GENERATED SESSIONS -->
 

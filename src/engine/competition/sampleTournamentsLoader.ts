@@ -26,6 +26,7 @@ export type SampleLocaleText = string | Partial<Record<OndersteundeTaal, string>
 export interface SampleTournamentManifestEntry {
   id: string;
   type: SampleTournamentType;
+  source?: string;
   title: SampleLocaleText;
   description: SampleLocaleText;
   file: string;
@@ -39,6 +40,7 @@ export interface SampleTournamentManifest {
 export interface ResolvedSampleTournamentEntry {
   id: string;
   type: SampleTournamentType;
+  source?: string;
   title: string;
   description: string;
   file: string;
@@ -171,10 +173,15 @@ export function validateSampleTournamentsManifest(raw: unknown): SampleTournamen
       throw new Error(`Manifest-item "${id}" mist een geldig "file" pad.`);
     }
     const safeFile = sanitizeRelativeTournamentFile(item.file);
+    const source =
+      typeof item.source === 'string' && item.source.trim().length > 0
+        ? item.source.trim()
+        : undefined;
 
     return {
       id,
       type: item.type,
+      ...(source ? { source } : {}),
       title: item.title,
       description,
       file: safeFile,
@@ -194,6 +201,7 @@ export function resolveSampleTournamentEntries(
   return manifest.sets.map((entry) => ({
     id: entry.id,
     type: entry.type,
+    ...(entry.source ? { source: entry.source } : {}),
     title: resolveSampleLocaleText(entry.title, language),
     description: resolveSampleLocaleText(entry.description, language),
     file: entry.file,
@@ -292,6 +300,7 @@ export async function loadSampleTournamentSet(
   const tournament: HistoricalTournament = {
     ...parsed.tournament,
     title: localizedTitle || parsed.tournament.title,
+    source: entry.source ?? parsed.tournament.source,
   };
 
   return {

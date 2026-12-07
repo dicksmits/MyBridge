@@ -1617,6 +1617,12 @@ Status: actief
 Bron: sessie 317
 Besluit: `annuleerActieveEngineRunRef` zet `isGeannuleerd = true` synchroon vóór het vrijgeven van `volgendeSlagResolverRef` in `handleUndo` —
 Reden: zo kan een wachtende `onSlagVoltooid`-callback van de geannuleerde speelpoging nooit meer na een undo de herstelde `huidigeSlag` overschrijven.
+
+### UI-S327-1
+Status: actief
+Bron: sessie 327
+Besluit: Bridge Plus-attributie wordt uitsluitend op het toernooioverzicht (eenmalig blok) en op toernooiniveau (eenmalige balk direct onder de toernooibanner) getoond, nooit per los spel —
+Reden: voldoet exact aan de wens richting Euriell Quéran (*Gérante*, Bridge Plus) en houdt de Speeltafel/Analysetafel en spelkaartjes rustig conform `docs/ui-standaard.md`.
 <!-- END GENERATED DECISIONS -->
 
 

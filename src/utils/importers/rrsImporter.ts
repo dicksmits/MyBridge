@@ -42,6 +42,7 @@ export interface RrsTourData {
   date?: string;
   numBoards?: number;
   pairs?: number;
+  phpFrdon?: string;
   boards: RrsBoard[];
 }
 
@@ -116,6 +117,7 @@ export function parseRRS(rrsText: string): RrsTourData {
   let date: string | undefined;
   let numBoards: number | undefined;
   let pairs: number | undefined;
+  let phpFrdon: string | undefined;
 
   const boards: RrsBoard[] = [];
   let currentBoardNum: number | null = null;
@@ -191,6 +193,7 @@ export function parseRRS(rrsText: string): RrsTourData {
         else if (key.toLowerCase() === 'num board' || key.toLowerCase() === 'numboard') {
           numBoards = parseInt(val, 10);
         } else if (key.toLowerCase() === 'pairs') pairs = parseInt(val, 10);
+        else if (key.toLowerCase() === 'php_frdon') phpFrdon = val;
       } else {
         // Board data
         const k = key.toLowerCase();
@@ -271,6 +274,7 @@ export function parseRRS(rrsText: string): RrsTourData {
     date,
     numBoards,
     pairs,
+    phpFrdon,
     boards,
   };
 }

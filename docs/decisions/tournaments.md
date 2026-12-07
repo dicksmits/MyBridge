@@ -163,5 +163,11 @@ Status: actief
 Bron: sessie 301
 Besluit: De loader gebruikt vaste relatieve URL's (`./data/tournaments/manifest.json` en `./data/tournaments/<file>`) zonder `electron/main.cjs` of `vite.config.ts` te wijzigen.
 Reden: werkt zowel op GitHub Pages-subpaden als in Desktop/Electron (`loadFile`).
+
+### TRN-S327-1
+Status: actief
+Bron: sessie 327
+Besluit: Bronherkenning combineert het expliciete `source`-veld uit `manifest.json` met bestaande PBN/RRS-metadata (`[Site]`, `PHP_frdon`, `Event`) —
+Reden: werkt zowel voor gebundelde als lokaal geïmporteerde Bridge Plus-bestanden zonder andere bronnen verkeerd te labelen.
 <!-- END GENERATED DECISIONS -->
 

@@ -2,6 +2,7 @@ import { type ReactElement } from 'react';
 import { Coffee, HeartHandshake, BookOpen, ExternalLink } from 'lucide-react';
 import {
   ADRIAN_KENNARD_CARDS_URL,
+  BRIDGE_PLUS_URL,
   KOFI_SUPPORT_URL,
   isSupportLinkEnabled,
 } from '../../config/support';
@@ -100,8 +101,33 @@ export function CreditsSection(): ReactElement {
         </div>
 
         <div
+          data-testid="credits-kaart-bridge-plus"
+          className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {t('steunEnCredits.bridgePlusNaam')}
+            </span>
+            <a
+              data-testid="link-bridge-plus"
+              href={BRIDGE_PLUS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('bridgePlusAttributie.websiteLinkAria')}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline whitespace-nowrap"
+            >
+              <span>{t('steunEnCredits.bridgePlusLinkLabel')}</span>
+              <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            {t('steunEnCredits.bridgePlusRol')}
+          </p>
+        </div>
+
+        <div
           data-testid="credits-kaart-maker"
-          className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1"
+          className="sm:col-span-2 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1"
         >
           <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
             {t('steunEnCredits.dickSmitsNaam')}
