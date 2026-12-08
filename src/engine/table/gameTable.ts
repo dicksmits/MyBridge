@@ -44,6 +44,7 @@ import type { Vulnerability } from '../../types/dealer';
 import type { ContractScore } from '../../types/scoring';
 import type { CardPlayTrace } from '../../types/cardPlayTracing';
 import type { SpelerInterface } from '../players/player';
+import { RobotSpeler } from '../players/robotPlayer';
 
 export type SpelFase = 'klaarzetten' | 'bieden' | 'contract' | 'spelen' | 'voltooid';
 
@@ -489,6 +490,19 @@ export class GameTable {
         const dummyPos = partnerVan(this.leider);
         const dummyHand = (slagNummer > 1 || beurt > 0) ? handen[dummyPos] : undefined;
 
+        // Law 42/45: Dummy is geen zelfstandige speler; bij een AI-leider bestuurt de leider-robot
+        // beide handen vanuit één centraal PlanVanAanpak (met vangnet voor MensSpeler en test-overrides).
+        const leiderInstantie = this.spelers[this.leider];
+        const delegeerDummyNaarLeider =
+          actieveSpeler === dummyPos &&
+          leiderInstantie instanceof RobotSpeler &&
+          !leiderInstantie.heeftAangepasteKaartKiezer() &&
+          spelerInstantie instanceof RobotSpeler &&
+          !spelerInstantie.heeftAangepasteKaartKiezer();
+        const beslissendeSpeler: SpelerInterface = delegeerDummyNaarLeider
+          ? leiderInstantie
+          : spelerInstantie;
+
         const omgezetteBiedingen: Bid[] = this.biedverloop.map((c) => {
           if (c.callType === 'pass') return { type: BodType.Pas, speler: c.bieder };
           if (c.callType === 'double') return { type: BodType.Double, speler: c.bieder };
@@ -546,12 +560,13 @@ export class GameTable {
               }
             : undefined;
 
-        const gekozenKaart = await spelerInstantie.kiesSpeelKaart(
+        const gekozenKaart = await beslissendeSpeler.kiesSpeelKaart(
           huidigeSlag.map((s) => s.kaart),
           legaleKaarten,
           {
             troef: troefKleur,
             positie: actieveSpeler,
+            ...(actieveSpeler === dummyPos ? { hand: [...spelerHand] } : {}),
             deal: this.deal,
             huidigeSlagSpelers: [...huidigeSlag],
             gespeeldeSlagen: this.slagen,
@@ -581,7 +596,7 @@ export class GameTable {
         }
 
         const traceVanSpeler = (
-          spelerInstantie as SpelerInterface & {
+          beslissendeSpeler as SpelerInterface & {
             getLaatsteSpeelTrace?: () => CardPlayTrace | undefined;
           }
         ).getLaatsteSpeelTrace?.();

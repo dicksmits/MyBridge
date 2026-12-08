@@ -128,6 +128,13 @@ export class RobotSpeler implements SpelerInterface {
   }
 
   /**
+   * Geeft aan of deze robot een expliciete (test-)override voor kaartkeuze heeft.
+   */
+  heeftAangepasteKaartKiezer(): boolean {
+    return Boolean(this.opties?.kiesKaart);
+  }
+
+  /**
    * Kiest geautomatiseerd een bod tijdens de veiling (Law 17: Bidding Procedures).
    * Evalueert de hand conform de 3-laags Bied-AI (biddingEngine).
    */
@@ -263,16 +270,25 @@ export class RobotSpeler implements SpelerInterface {
         ? (ctx) => ddsAnalytischeKiezer(ctx, this.opties?.ddsOpties)
         : undefined);
 
-    // Initialiseer of actualiseer Plan van Aanpak indien deze robot leider of dummy is en partnerhand beschikbaar is
-    const isLeider =
+    // Initialiseer of actualiseer Plan van Aanpak indien deze robot leider of dummy is en partnerhand beschikbaar is.
+    // Wanneer de leider-robot namens dummy kiest (context.positie === context.dummyPositie),
+    // blijven leiderHand en dummyHand strikt gescheiden en wordt één gedeeld plan op de leider-robot gecachet.
+    const actievePositie = context?.positie ?? this.positie;
+    const isLeiderInstantie =
       this.positie && context?.leiderPositie
         ? this.positie === context.leiderPositie
         : true;
-    const isDummy = Boolean(
+    const isDummyInstantie = Boolean(
       this.positie &&
         context?.dummyPositie &&
         this.positie === context.dummyPositie
     );
+    const speeltNamensDummy = Boolean(
+      actievePositie &&
+        context?.dummyPositie &&
+        actievePositie === context.dummyPositie
+    );
+    const isGedelegeerdeDummyBeurt = speeltNamensDummy && !isDummyInstantie;
 
     const gespeeldeSlagenAantal =
       context?.gespeeldeSlagen?.length ??
@@ -290,30 +306,44 @@ export class RobotSpeler implements SpelerInterface {
             : false)
       );
 
-    const actieveHand = context?.hand
-      ? context.hand
-      : this.hand && this.hand.length > 0
+    const eigenResterendeHand =
+      this.hand && this.hand.length > 0
         ? this.hand.filter((k) => !isKaartAlGespeeld(k))
         : [];
 
+    const actieveHand = isGedelegeerdeDummyBeurt
+      ? (context?.hand ??
+          context?.dummy ??
+          (context?.dummyPositie && context?.deal?.[context.dummyPositie]
+            ? context.deal[context.dummyPositie].filter((k) => !isKaartAlGespeeld(k))
+            : legaleKaarten))
+      : (context?.hand ?? eigenResterendeHand);
+
     if (
-      (isLeider || isDummy) &&
+      (isLeiderInstantie || isDummyInstantie) &&
       !context?.planVanAanpak &&
       (!this.planVanAanpak ||
         this.laatstGeplandeSlagenAantal !== gespeeldeSlagenAantal)
     ) {
       const leiderPos = context?.leiderPositie ?? this.positie ?? 'south';
       const dummyPos = context?.dummyPositie ?? 'north';
-      const planLeiderHand = isDummy
-        ? (context?.deal?.[leiderPos] ?? []).filter((k) => !isKaartAlGespeeld(k))
+
+      const planLeiderHand = speeltNamensDummy
+        ? isLeiderInstantie && eigenResterendeHand.length > 0
+          ? eigenResterendeHand
+          : (context?.deal?.[leiderPos] ?? []).filter((k) => !isKaartAlGespeeld(k))
         : actieveHand.length > 0
           ? actieveHand
           : legaleKaarten;
-      const planDummyHand = isDummy
+
+      const planDummyHand = speeltNamensDummy
         ? actieveHand.length > 0
           ? actieveHand
-          : legaleKaarten
-        : (context?.dummy ?? []);
+          : (context?.dummy ?? legaleKaarten)
+        : (context?.dummy ??
+            (context?.deal?.[dummyPos]
+              ? context.deal[dummyPos].filter((k) => !isKaartAlGespeeld(k))
+              : []));
 
       if (planLeiderHand.length > 0 && planDummyHand.length > 0) {
         const troef = context?.troef ?? this.opties?.troef;
@@ -362,11 +392,15 @@ export class RobotSpeler implements SpelerInterface {
       legaleKaarten,
       hand:
         context?.hand ??
-        (context?.gespeeldeSlagen !== undefined && actieveHand.length > 0
-          ? actieveHand
-          : undefined),
+        (isGedelegeerdeDummyBeurt
+          ? actieveHand.length > 0
+            ? actieveHand
+            : legaleKaarten
+          : context?.gespeeldeSlagen !== undefined && actieveHand.length > 0
+            ? actieveHand
+            : undefined),
       troef: context?.troef ?? this.opties?.troef,
-      positie: context?.positie ?? this.positie,
+      positie: actievePositie,
       deal: context?.deal,
       gespeeldeSlagen: context?.gespeeldeSlagen,
       dummy: context?.dummy,

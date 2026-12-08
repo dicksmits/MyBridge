@@ -541,6 +541,18 @@ Status: actief
 Bron: sessie 331
 Besluit: Veilige entree-scoring in `DEC_FINESSE` (`3b`) verkiest schone entrees boven het onderspelen van een open snitvork (`♥H-B-9` naar `♥A-3-2`) —
 Reden: behoudt zowel de herhaalde hoofdsnit als eventuele latere snitkansen in de entreekleur.
+
+### PLAY-S332-1
+Status: actief
+Bron: sessie 332
+Besluit: Delegatie in `GameTable` strikt beperken tot `instanceof RobotSpeler` aan zowel leider- als dummy-zijde zonder `heeftAangepasteKaartKiezer()` —
+Reden: garandeert dat `MensSpeler`, custom test-mocks en expliciete `kiesKaart`-overrides nooit worden omzeild.
+
+### PLAY-S332-2
+Status: actief
+Bron: sessie 332
+Besluit: `role === 'DUMMY'` en de standalone dummy-fallback op `RobotSpeler` behouden —
+Reden: `role === 'DUMMY'` drukt de actieve stoel uit voor `losLeiderEnDummyHandenOp`, DDS/PIMC, tracing en `3a-0`, en houdt bestaande unit-tests intact.
 <!-- END GENERATED DECISIONS -->
 
 ---
