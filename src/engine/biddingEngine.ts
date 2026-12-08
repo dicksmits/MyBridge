@@ -1773,6 +1773,51 @@ function bepaalForcingVangnetBieding(
     (eersteBod.kleur === BiedKleur.SansAtout || eersteBod.isSansAtout) &&
     (eersteBod.niveau === 1 || eersteBod.niveau === 2);
 
+  const isJacoby2saOpen =
+    eersteBod?.type === BodType.Bod &&
+    eersteBod.niveau === 1 &&
+    (eersteBod.kleur === BiedKleur.Harten || eersteBod.kleur === BiedKleur.Schoppen);
+  const jacoby2saIdx = isJacoby2saOpen
+    ? (() => {
+        const naOpening = verloop
+          .map((bod, idx) => ({ bod, idx }))
+          .slice(eersteBodIdx + 1)
+          .filter((x) => x.bod.type !== BodType.Pas && x.bod.type !== BodType.Double);
+        const eersteAntw = naOpening[0];
+        if (
+          eersteAntw &&
+          eersteAntw.bod.type === BodType.Bod &&
+          eersteAntw.bod.niveau === 2 &&
+          (eersteAntw.bod.kleur === BiedKleur.SansAtout || eersteAntw.bod.isSansAtout)
+        ) {
+          return eersteAntw.idx;
+        }
+        return -1;
+      })()
+    : -1;
+  const jacobyKortteBodIdx =
+    jacoby2saIdx !== -1 && eersteBod?.kleur
+      ? (() => {
+          const na2sa = verloop
+            .map((bod, idx) => ({ bod, idx }))
+            .slice(jacoby2saIdx + 1)
+            .filter((x) => x.bod.type !== BodType.Pas && x.bod.type !== BodType.Double);
+          const openerRebid = na2sa[0];
+          if (
+            openerRebid &&
+            openerRebid.bod.type === BodType.Bod &&
+            openerRebid.bod.niveau === 3 &&
+            openerRebid.bod.kleur &&
+            openerRebid.bod.kleur !== BiedKleur.SansAtout &&
+            !openerRebid.bod.isSansAtout &&
+            openerRebid.bod.kleur !== eersteBod.kleur
+          ) {
+            return openerRebid.idx;
+          }
+          return -1;
+        })()
+      : -1;
+
   const partnerKleuren: BiedKleur[] = [];
   const eigenKleuren: BiedKleur[] = [];
   const tegenstanderKleuren: BiedKleur[] = [];
@@ -1780,6 +1825,12 @@ function bepaalForcingVangnetBieding(
   for (let i = 0; i < verloop.length; i++) {
     const b = verloop[i];
     if (b.type !== BodType.Bod || !b.kleur || b.kleur === BiedKleur.SansAtout || b.isSansAtout) {
+      continue;
+    }
+
+    // Sla het kunstmatige korttebod (3♣/3♦/3♠ na 1♥-2SA of 3♣/3♦/3♥ na 1♠-2SA) over
+    // zodat het forcing-vangnet dit nooit als natuurlijke kleur steunt (Sessie 333).
+    if (i === jacobyKortteBodIdx) {
       continue;
     }
 

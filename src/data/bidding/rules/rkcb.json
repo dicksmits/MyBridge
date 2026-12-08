@@ -83,7 +83,8 @@
           { "biedverloopPatroon": "^(PAS-)*(1H|1S)-PAS-1SA-PAS-(2C|2R|2D|2H|2S)-PAS-(3H|3S)(-PAS)?$" },
           { "biedverloopPatroon": "-(X|[1-4][CRDHS])-(3H|3S|4C|4R|4D)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2H|2S|3C|3R|3D)(-PAS)?-(2S|3C|3R|3D|3H)(-PAS)?-(3S|3H|4C|4R|4D)(-PAS)?$" },
-          { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2R|2D)(-PAS)?-(2H|2S)(-PAS)?-(3C|3R|3D)(-PAS)?-(3H|3S)(-PAS)?-(4C|4R|4D)(-PAS)?$" }
+          { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2R|2D)(-PAS)?-(2H|2S)(-PAS)?-(3C|3R|3D)(-PAS)?-(3H|3S)(-PAS)?-(4C|4R|4D)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$" }
         ]
       },
       "allOf": [

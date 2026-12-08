@@ -426,6 +426,216 @@
     "standaardActief": true
   },
   {
+    "id": "jacoby-resp-4sa-rkcb-1h",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na Jacoby 2SA-herbieding op 1♥",
+      "en": "Responder 4NT RKCB after Jacoby 2NT rebid over 1♥",
+      "fr": "Répondant 4SA RKCB après redemande sur Jacoby 2SA (1♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – 2SA – 3♣/3♦/3♠/3♥/3SA vraagt antwoorder met sleminteresse (15+ HCP of 13–14 HCP met 3+ keycards, zonder verspilde H/V in de korttekleur) 4SA RKCB voor ♥",
+      "en": "After 1♥ – 2NT – 3♣/3♦/3♠/3♥/3NT responder with slam interest (15+ HCP or 13–14 HCP with 3+ keycards, no wasted K/Q in partner's shortness) asks 4NT RKCB for ♥",
+      "fr": "Après 1♥ – 2SA – 3♣/3♦/3♠/3♥/3SA le répondant avec intérêt de chelem (15+ H ou 13–14 H avec 3+ clés, sans R/D gaspillés dans la courte) pose 4SA RKCB à ♥"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "systeemKenmerk": { "actieveFamilie": "rkcb" },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "allOf": [
+        {
+          "anyOf": [
+            { "hcp": { "min": 15, "max": 37 } },
+            { "hcp": { "min": 13, "max": 14 }, "keycards": { "min": 3 } }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-3C(-PAS)?$",
+              "anyOf": [
+                { "hcp": { "min": 17, "max": 37 } },
+                {
+                  "not": {
+                    "anyOf": [
+                      { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+                      { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["Q"] } } }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-(3R|3D)(-PAS)?$",
+              "anyOf": [
+                { "hcp": { "min": 17, "max": 37 } },
+                {
+                  "not": {
+                    "anyOf": [
+                      { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+                      { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["Q"] } } }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-3S(-PAS)?$",
+              "anyOf": [
+                { "hcp": { "min": 17, "max": 37 } },
+                {
+                  "not": {
+                    "anyOf": [
+                      { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } },
+                      { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["Q"] } } }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-(3H|3SA)(-PAS)?$"
+            }
+          ]
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "jacoby-resp-4sa-rkcb-1s",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na Jacoby 2SA-herbieding op 1♠",
+      "en": "Responder 4NT RKCB after Jacoby 2NT rebid over 1♠",
+      "fr": "Répondant 4SA RKCB après redemande sur Jacoby 2SA (1♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2SA – 3♣/3♦/3♥/3♠/3SA vraagt antwoorder met sleminteresse (15+ HCP of 13–14 HCP met 3+ keycards, zonder verspilde H/V in de korttekleur) 4SA RKCB voor ♠",
+      "en": "After 1♠ – 2NT – 3♣/3♦/3♥/3♠/3NT responder with slam interest (15+ HCP or 13–14 HCP with 3+ keycards, no wasted K/Q in partner's shortness) asks 4NT RKCB for ♠",
+      "fr": "Après 1♠ – 2SA – 3♣/3♦/3♥/3♠/3SA le répondant avec intérêt de chelem (15+ H ou 13–14 H avec 3+ clés, sans R/D gaspillés dans la courte) pose 4SA RKCB à ♠"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "systeemKenmerk": { "actieveFamilie": "rkcb" },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "allOf": [
+        {
+          "anyOf": [
+            { "hcp": { "min": 15, "max": 37 } },
+            { "hcp": { "min": 13, "max": 14 }, "keycards": { "min": 3 } }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-3C(-PAS)?$",
+              "anyOf": [
+                { "hcp": { "min": 17, "max": 37 } },
+                {
+                  "not": {
+                    "anyOf": [
+                      { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+                      { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["Q"] } } }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-(3R|3D)(-PAS)?$",
+              "anyOf": [
+                { "hcp": { "min": 17, "max": 37 } },
+                {
+                  "not": {
+                    "anyOf": [
+                      { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+                      { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["Q"] } } }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-3H(-PAS)?$",
+              "anyOf": [
+                { "hcp": { "min": 17, "max": 37 } },
+                {
+                  "not": {
+                    "anyOf": [
+                      { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+                      { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["Q"] } } }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-(3S|3SA)(-PAS)?$"
+            }
+          ]
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "jacoby-resp-4h-signoff",
+    "naam": {
+      "nl": "Antwoorder 4♥ afzwaai na Jacoby 2SA-herbieding op 1♥",
+      "en": "Responder 4♥ sign-off after Jacoby 2NT rebid over 1♥",
+      "fr": "Répondant 4♥ arrêt après redemande sur Jacoby 2SA (1♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – 2SA – 3♣/3♦/3♠/3♥/3SA keert antwoorder zonder verdere sleminteresse (of met verspilde honneurs in de korttekleur) terug naar de afgesproken ♥-fit met 4♥",
+      "en": "After 1♥ – 2NT – 3♣/3♦/3♠/3♥/3NT responder without further slam interest (or with wasted honors in opener's shortness) signs off in the agreed ♥ fit with 4♥",
+      "fr": "Après 1♥ – 2SA – 3♣/3♦/3♠/3♥/3SA le répondant sans intérêt de chelem (ou avec honneurs gaspillés dans la courte) conclut au fit ♥ convenu par 4♥"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "jacoby-resp-4s-signoff",
+    "naam": {
+      "nl": "Antwoorder 4♠ afzwaai na Jacoby 2SA-herbieding op 1♠",
+      "en": "Responder 4♠ sign-off after Jacoby 2NT rebid over 1♠",
+      "fr": "Répondant 4♠ arrêt après redemande sur Jacoby 2SA (1♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2SA – 3♣/3♦/3♥/3♠/3SA keert antwoorder zonder verdere sleminteresse (of met verspilde honneurs in de korttekleur) terug naar de afgesproken ♠-fit met 4♠",
+      "en": "After 1♠ – 2NT – 3♣/3♦/3♥/3♠/3NT responder without further slam interest (or with wasted honors in opener's shortness) signs off in the agreed ♠ fit with 4♠",
+      "fr": "Après 1♠ – 2SA – 3♣/3♦/3♥/3♠/3SA le répondant sans intérêt de chelem (ou avec honneurs gaspillés dans la courte) conclut au fit ♠ convenu par 4♠"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "major-splinter-opener-4sa-na-1h",
     "naam": {
       "nl": "Opener 4SA RKCB na Splinter op 1♥ (15+ HCP)",

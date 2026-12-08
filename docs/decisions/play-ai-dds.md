@@ -553,6 +553,12 @@ Status: actief
 Bron: sessie 332
 Besluit: `role === 'DUMMY'` en de standalone dummy-fallback op `RobotSpeler` behouden —
 Reden: `role === 'DUMMY'` drukt de actieve stoel uit voor `losLeiderEnDummyHandenOp`, DDS/PIMC, tracing en `3a-0`, en houdt bestaande unit-tests intact.
+
+### PLAY-S333-1
+Status: actief
+Bron: sessie 333
+Besluit: Dunne-troeffit-rem zowel in `planVanAanpak.ts` als in `playPipeline.ts` (incl. `winnendeTopKaarten`) verankeren —
+Reden: voorkomt dat `DEC_CASH_WINNING_HONORS` alsnog een kale `♠A` casht.
 <!-- END GENERATED DECISIONS -->
 
 ---

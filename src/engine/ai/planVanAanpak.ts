@@ -369,12 +369,12 @@ export function berekenSpeelplanTraceOverzicht(
   let remainingTrumpsEstimate: number | null = null;
   let troefTrekkenNodig = false;
   let stopWegensMeesterTroef = false;
+  let stopWegensDunneTroeffit = false;
 
   if (!isSansAtout && troef) {
-    const eigenTroeven = [
-      ...leiderHand.filter((k) => k.kleur === troef),
-      ...dummyHand.filter((k) => k.kleur === troef),
-    ];
+    const leiderTroeven = leiderHand.filter((k) => k.kleur === troef);
+    const dummyTroeven = dummyHand.filter((k) => k.kleur === troef);
+    const eigenTroeven = [...leiderTroeven, ...dummyTroeven];
     const uniekeTroefWaarden = new Set<number>(
       eigenTroeven.map((k) => RANG_WAARDE[k.rang])
     );
@@ -427,8 +427,36 @@ export function berekenSpeelplanTraceOverzicht(
       }
     }
 
+    // Sessie 333: Onderdruk troef trekken bij een dunne of zwaar ongelijke troeffit
+    // (zoals een 5-1 fit tegen 7 vijandelijke troeven met 2+ ontbrekende tophonneurs A/H/V/B)
+    // zodat eerst sterke nevenkleuren en troefcontrole worden benut.
+    const ontbrekendeTopTroeven = [14, 13, 12, 11].filter(
+      (w) => !uniekeTroefWaarden.has(w)
+    ).length;
+    const korteHandTroeven = Math.min(leiderTroeven.length, dummyTroeven.length);
+    const vijandHeeftTroefMeerderheid = remainingTrumpsEstimate > eigenTroeven.length;
+    const isZwaarOngelijk = korteHandTroeven <= 1 && eigenTroeven.length <= 7;
+    const nevenDirecteSlagenTotaal = ALLE_KLEUREN.filter((k) => k !== troef).reduce(
+      (sum, k) => sum + kleurPlannen[k].directeSlagen,
+      0
+    );
+    const heeftSterkeNevenkleur =
+      nevenDirecteSlagenTotaal >= 3 ||
+      ALLE_KLEUREN.some(
+        (k) =>
+          k !== troef &&
+          (kleurPlannen[k].directeSlagen >= 2 || kleurPlannen[k].totaleLengte >= 8)
+      );
+
+    stopWegensDunneTroeffit =
+      eigenTroeven.length > 0 &&
+      ontbrekendeTopTroeven >= 2 &&
+      (vijandHeeftTroefMeerderheid || (isZwaarOngelijk && heeftSterkeNevenkleur));
+
     troefTrekkenNodig =
-      remainingTrumpsEstimate > 0 && !stopWegensMeesterTroef;
+      remainingTrumpsEstimate > 0 &&
+      !stopWegensMeesterTroef &&
+      !stopWegensDunneTroeffit;
   }
 
   // SA-analyse voor werkkleur en hold-up advies
@@ -514,6 +542,10 @@ export function berekenSpeelplanTraceOverzicht(
   if (!isSansAtout && troef && troefTrekkenNodig && remainingTrumpsEstimate !== null) {
     stapVoorStapDoelen.push(
       `1. Trek vijandelijke troeven in ${KLEUR_SYMBOOL[troef]} (${remainingTrumpsEstimate} troeven uitstaand).`
+    );
+  } else if (stopWegensDunneTroeffit && troef && remainingTrumpsEstimate !== null) {
+    stapVoorStapDoelen.push(
+      `• Spaar troeven in ${KLEUR_SYMBOOL[troef]} (dunne/ongelijke troeffit tegen ${remainingTrumpsEstimate} vijandelijke troeven): benut eerst sterke nevenkleuren en behoud troefcontrole.`
     );
   } else if (stopWegensMeesterTroef && troef) {
     stapVoorStapDoelen.push(

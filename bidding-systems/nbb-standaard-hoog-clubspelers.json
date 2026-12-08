@@ -1909,7 +1909,7 @@
       "prioriteit": 98,
       "condities": {
         "hcp": { "min": 15, "max": 37 },
-        "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H(-PAS)?-(3S|4C|4R|4D|4C(-PAS)?-(4R|4D))|1S(-PAS)?-3S(-PAS)?-(4C|4R|4D|4H|4C(-PAS)?-(4R|4D))|1H(-PAS)?-2SA(-PAS)?-3(C|R|D|S)|1S(-PAS)?-2SA(-PAS)?-3(C|R|D|H)|2C(-PAS)?-(2R|2D)(-PAS)?-2(H|S)(-PAS)?-3(H|S)(-PAS)?-4C(-PAS)?-(4R|4D)|2C(-PAS)?-2SA(-PAS)?-3(H|S)(-PAS)?-(4C|4R|4D))(-PAS)?$"
+        "biedverloopPatroon": "^(PAS-)*(1H(-PAS)?-3H(-PAS)?-(3S|4C|4R|4D|4C(-PAS)?-(4R|4D))|1S(-PAS)?-3S(-PAS)?-(4C|4R|4D|4H|4C(-PAS)?-(4R|4D))|2C(-PAS)?-(2R|2D)(-PAS)?-2(H|S)(-PAS)?-3(H|S)(-PAS)?-4C(-PAS)?-(4R|4D)|2C(-PAS)?-2SA(-PAS)?-3(H|S)(-PAS)?-(4C|4R|4D))(-PAS)?$"
       },
       "bod": "4SA",
       "alert": true,

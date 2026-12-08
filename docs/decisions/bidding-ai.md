@@ -981,5 +981,11 @@ Status: actief
 Bron: sessie 330
 Besluit: Biedinspector-regelmatching op `selectedBid` tegen `kandidaatRegels` —
 Reden: voorkomt verkeerde toeschrijving (`4♠`) bij een afwijkend menselijk conventiebod (`2♥`).
+
+### BID-S333-1
+Status: actief
+Bron: sessie 333
+Besluit: Jacoby 2SA-kortteherbiedingen uitsluiten uit generieke RKCB-vervolgregels (`rkcb-4sa-vraag-vervolg`, `club-rkcb-4sa-na-cuebid`) —
+Reden: verspilde-honneur-controle in dedicated Jacoby-vervolgregels voorkomt overbieden met H/V tegenover partners singleton.
 <!-- END GENERATED DECISIONS -->
 

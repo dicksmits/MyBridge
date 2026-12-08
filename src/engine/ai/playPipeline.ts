@@ -1832,10 +1832,59 @@ function evalueerUitkomstOfVoorspelen(
       : [];
     const moetTroefTrekkenVolgensPlan = Boolean(planVanAanpak?.troefTrekkenNodig);
 
+    // Sessie 333: Heuristiek-rem tegen troeftrekken / Aas kaaltrekken op dunne of zwaar ongelijke
+    // troeffitten (bijv. 5-1 fit tegen 7 vijandelijke troeven met 2+ ontbrekende tophonneurs A/H/V/B).
+    let stopWegensDunneTroeffit = false;
+    if (
+      troef &&
+      overkantHand.length > 0 &&
+      resterendeVijandelijkeTroeven !== undefined &&
+      resterendeVijandelijkeTroeven > 0
+    ) {
+      const totaalEigenTroeven =
+        troevenVoorTrekken.length + overkantTroevenVoorTrekken.length;
+      const korteHandTroeven = Math.min(
+        troevenVoorTrekken.length,
+        overkantTroevenVoorTrekken.length
+      );
+      const bekendeTroefWaarden = new Set<number>([
+        ...troevenVoorTrekken.map((k) => rangWaarde(k.rang)),
+        ...overkantTroevenVoorTrekken.map((k) => rangWaarde(k.rang)),
+        ...verzamelGespeeldeKaarten(context)
+          .filter((k) => k.kleur === troef)
+          .map((k) => rangWaarde(k.rang)),
+      ]);
+      const ontbrekendeTopTroeven = [
+        rangWaarde(Rang.Aas),
+        rangWaarde(Rang.Heer),
+        rangWaarde(Rang.Vrouw),
+        rangWaarde(Rang.Boer),
+      ].filter((w) => !bekendeTroefWaarden.has(w)).length;
+      const vijandHeeftTroefMeerderheid =
+        resterendeVijandelijkeTroeven > totaalEigenTroeven;
+      const isZwaarOngelijk = korteHandTroeven <= 1 && totaalEigenTroeven <= 7;
+      const heeftSterkeNevenkleur = ALLE_KLEUREN.some((kl) => {
+        if (kl === troef) return false;
+        const eigenKl = eigenHand.filter((k) => k.kleur === kl);
+        const overkantKl = overkantHand.filter((k) => k.kleur === kl);
+        const totLen = eigenKl.length + overkantKl.length;
+        const gecombineerdeTop = [...eigenKl, ...overkantKl].filter(
+          (k) => rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw)
+        ).length;
+        return totLen >= 8 || gecombineerdeTop >= 3;
+      });
+
+      stopWegensDunneTroeffit =
+        totaalEigenTroeven > 0 &&
+        ontbrekendeTopTroeven >= 2 &&
+        (vijandHeeftTroefMeerderheid || (isZwaarOngelijk && heeftSterkeNevenkleur));
+    }
+
     if (
       moetTroefTrekkenVolgensPlan &&
       troef &&
       !stopWegensHogereMeesterTroef &&
+      !stopWegensDunneTroeffit &&
       !stelTroefTrekkenUitVoorIntroef &&
       (resterendeVijandelijkeTroeven === undefined ||
         resterendeVijandelijkeTroeven > 0)
@@ -2953,8 +3002,9 @@ function evalueerUitkomstOfVoorspelen(
       if (
         troef &&
         k.kleur === troef &&
-        resterendeVijandelijkeTroeven !== undefined &&
-        resterendeVijandelijkeTroeven <= 0
+        (stopWegensDunneTroeffit ||
+          (resterendeVijandelijkeTroeven !== undefined &&
+            resterendeVijandelijkeTroeven <= 0))
       ) {
         return false;
       }
@@ -3035,7 +3085,9 @@ function evalueerUitkomstOfVoorspelen(
     //    en vermijd het aanspelen van een korte kleur die de tegenstander zelf heeft aangevallen).
     const vermijdTroefInFallback =
       troef !== undefined &&
-      (resterendeVijandelijkeTroeven === 0 || stopWegensHogereMeesterTroef);
+      (resterendeVijandelijkeTroeven === 0 ||
+        stopWegensHogereMeesterTroef ||
+        stopWegensDunneTroeffit);
     const perKleurFallback = groepeerPerKleur(legaleKaarten);
     const overkantPerKleurFallback = groepeerPerKleur(overkantHand);
     const kandidaatFallbackKleuren = ALLE_KLEUREN.filter(

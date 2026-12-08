@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1833 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **1841 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 979 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 1207 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1139 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 1238 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1055 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 983 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 1211 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1143 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 1242 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1059 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -1090,6 +1090,10 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `jacoby-opener-3sa-midden` | **3SA** | Opener 3SA na Jacoby 2SA (15-17 HCP, geen kortte) | 15–17 HCP | — | Ja (`[A]`) | `manche-forcing` | — |
 | `jacoby-opener-4h-min` | **4♥** | Opener 4♥ na 1♥ - 2SA (minimum, geen kortte) | — | — | Nee | `non-forcing` | — |
 | `jacoby-opener-4s-min` | **4♠** | Opener 4♠ na 1♠ - 2SA (minimum, geen kortte) | — | — | Nee | `non-forcing` | — |
+| `jacoby-resp-4sa-rkcb-1h` | **4SA** | Antwoorder 4SA RKCB na Jacoby 2SA-herbieding op 1♥ | — | 4+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `jacoby-resp-4sa-rkcb-1s` | **4SA** | Antwoorder 4SA RKCB na Jacoby 2SA-herbieding op 1♠ | — | 4+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `jacoby-resp-4h-signoff` | **4♥** | Antwoorder 4♥ afzwaai na Jacoby 2SA-herbieding op 1♥ | 13–37 HCP | 4+ ♥ | Nee | `non-forcing` | — |
+| `jacoby-resp-4s-signoff` | **4♠** | Antwoorder 4♠ afzwaai na Jacoby 2SA-herbieding op 1♠ | 13–37 HCP | 4+ ♠ | Nee | `non-forcing` | — |
 | `major-splinter-opener-4sa-na-1h` | **4SA** | Opener 4SA RKCB na Splinter op 1♥ (15+ HCP) | 15–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `major-splinter-opener-4c-cue-na-1h-3s` | **4♣** | Opener 4♣ controlebod na 3♠-splinter op 1♥ (13–16 HCP, geen verspilde ♠-honneurs) | 13–16 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `major-splinter-opener-4d-cue-na-1h-splinter` | **4♦** | Opener 4♦ controlebod na 3♠/4♣-splinter op 1♥ (13–16 HCP, geen verspilde honneurs) | 13–16 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
@@ -1149,6 +1153,10 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `bergen-jacoby-opener-3sa-midden` | **3SA** | Opener 3SA na Jacoby 2SA (15-17 HCP, geen kortte) | 15–17 HCP | — | Ja (`[A]`) | `manche-forcing` | — |
 | `bergen-jacoby-opener-4h-min` | **4♥** | Opener 4♥ na 1♥ - 2SA (minimum, geen kortte) | — | — | Nee | `non-forcing` | — |
 | `bergen-jacoby-opener-4s-min` | **4♠** | Opener 4♠ na 1♠ - 2SA (minimum, geen kortte) | — | — | Nee | `non-forcing` | — |
+| `bergen-jacoby-resp-4sa-rkcb-1h` | **4SA** | Antwoorder 4SA RKCB na Jacoby 2SA-herbieding op 1♥ | — | 4+ ♥ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `bergen-jacoby-resp-4sa-rkcb-1s` | **4SA** | Antwoorder 4SA RKCB na Jacoby 2SA-herbieding op 1♠ | — | 4+ ♠ | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `bergen-jacoby-resp-4h-signoff` | **4♥** | Antwoorder 4♥ afzwaai na Jacoby 2SA-herbieding op 1♥ | 13–37 HCP | 4+ ♥ | Nee | `non-forcing` | — |
+| `bergen-jacoby-resp-4s-signoff` | **4♠** | Antwoorder 4♠ afzwaai na Jacoby 2SA-herbieding op 1♠ | 13–37 HCP | 4+ ♠ | Nee | `non-forcing` | — |
 
 #### `checkback-uit` — Natuurlijk na 1x – 1y – 1SA (Geen Checkback)
 

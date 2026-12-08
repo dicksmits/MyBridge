@@ -917,6 +917,28 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
       }
     }
 
+    // Sla het kunstmatige 3-niveau korttebod na Jacoby 2SA (1♥/1♠ - 2SA - 3♣/3♦/3♥/3♠) over
+    // zodat een later cue-bod in die kleur nooit de vastgestelde hoge troefkleur overschrijft (Sessie 333).
+    if (
+      eersteBod?.type === 'bod' &&
+      eersteBod.niveau === 1 &&
+      (normalizeKleur(eersteBod.kleur ?? '') === Kleur.Harten ||
+        normalizeKleur(eersteBod.kleur ?? '') === Kleur.Schoppen) &&
+      b.niveau === 3 &&
+      kleur !== normalizeKleur(eersteBod.kleur ?? '')
+    ) {
+      const tussenBiedingen = verloop
+        .slice(eersteBodIndex + 1, i)
+        .filter((x) => x.type === 'bod');
+      if (
+        tussenBiedingen.length === 1 &&
+        tussenBiedingen[0].niveau === 2 &&
+        (tussenBiedingen[0].isSansAtout || tussenBiedingen[0].kleur === 'sans_atout')
+      ) {
+        continue;
+      }
+    }
+
     let isEigenPaar: boolean;
     let eigenZitplaats: 'a' | 'b';
     if (heeftSpelers && context.speler && b.speler) {
