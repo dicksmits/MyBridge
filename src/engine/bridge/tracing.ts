@@ -45,6 +45,7 @@ import {
   bepaalBieding,
   getActiefJsonSysteem,
   kanOpenen,
+  parseJsonBodNaarBieding,
   type NatuurlijkBiedOpties,
 } from '../biddingEngine';
 import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
@@ -690,8 +691,20 @@ export function createBiddingTrace(
         })
       : null;
 
+  const selectedBidStr = formatBidToString(selectedBid);
+  const matchingKandidaatRegel = !selectedBid.analyse?.herkomst.regelId
+    ? jsonRes?.kandidaatRegels?.find(
+        (k) => formatBidToString(parseJsonBodNaarBieding(k.regel.bod)) === selectedBidStr
+      )?.regel
+    : undefined;
+  const chosenMatchesSelected = Boolean(
+    jsonRes?.gekozenRegel &&
+      formatBidToString(parseJsonBodNaarBieding(jsonRes.gekozenRegel.bod)) === selectedBidStr
+  );
   const herkomstRegelId =
-    selectedBid.analyse?.herkomst.regelId ?? jsonRes?.gekozenRegel?.id;
+    selectedBid.analyse?.herkomst.regelId ??
+    matchingKandidaatRegel?.id ??
+    (chosenMatchesSelected ? jsonRes?.gekozenRegel?.id : undefined);
   const resolvedHerkomstInfo = herkomstRegelId
     ? resolveBiddingRuleAndFamilyInfo(herkomstRegelId, jsonSysteem)
     : null;
@@ -756,6 +769,7 @@ export function createBiddingTrace(
         herkomstRegelId.startsWith('sef-') ||
         herkomstRegelId.startsWith('roudi-') ||
         herkomstRegelId.startsWith('3k-forcing-') ||
+        herkomstRegelId.startsWith('fsf-') ||
         herkomstRegelId.startsWith('benji-'))
   );
 

@@ -254,6 +254,20 @@ export function controleerPerspectiefRollen(
   ) {
     return openerRol === 'eigen';
   }
+  if (regel.familieId === 'vierde-kleur') {
+    const isVierSpelerVeiling = verloop.some((b) => b.type === 'pas' || Boolean(b.speler));
+    if (isVierSpelerVeiling) {
+      for (let i = openIndex + 1; i < verloop.length; i++) {
+        if (verloop[i].type !== 'pas') {
+          const rol = bepaalBiederRol(verloop, i, context.speler);
+          if (rol === 'lho' || rol === 'rho') return false;
+        }
+      }
+    }
+    if (!regel.id.startsWith('fsf-opener-')) {
+      return openerRol === 'partner';
+    }
+  }
   if (
     regel.id.startsWith('rebid-responder-') ||
     regel.id === 'roudi-2c-vraag' ||

@@ -517,6 +517,12 @@ Status: actief
 Bron: sessie 326
 Besluit: 3e-hand deblokkade vereist aaneengesloten top-2 kaarten bij partner —
 Reden: voorkomt crashen van `♠H-7` onder `♠A` tegenover niet-lopende `♠V-6-4-2` (`#17 6♣`), terwijl `♥V-9` onder `♥H` tegenover `♥B-10-7-5` correct deblokkeert.
+
+### PLAY-S330-1
+Status: actief
+Bron: sessie 330
+Besluit: `LEAD_TOP_OF_SEQUENCE` in slag 2+ overslaan tegen zichtbare `A+K` in dummy bij alternatief —
+Reden: voorkomt slagen-/tempoverlies tegen dummy's sterke zijkleur.
 <!-- END GENERATED DECISIONS -->
 
 ---

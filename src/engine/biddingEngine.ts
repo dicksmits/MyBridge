@@ -1702,6 +1702,47 @@ function bepaalPartnerForcingStatus(
         return 'manche-forcing';
       }
     }
+
+    // 3c. Vierde Kleur Forcing (FSF): 4e kleur op 2- of 3-niveau in ongestoord biedverloop
+    // nadat ons paar reeds 3 verschillende kleuren heeft geboden (zonder SA)
+    if (
+      onsPaarOpende &&
+      !isMancheOfHoger &&
+      (partnerBod.niveau === 2 || partnerBod.niveau === 3) &&
+      partnerBod.kleur &&
+      partnerBod.kleur !== BiedKleur.SansAtout &&
+      !partnerBod.isSansAtout &&
+      isFamilieActiefVoorSysteem(jsonSysteem, 'vierde-kleur', alleFamilies)
+    ) {
+      const partnerBodIdx = verloop.length - 2;
+      const eerdereWijKleuren = new Set<BiedKleur>();
+      let heeftEerderSaOfTegenbod = false;
+      for (let i = 0; i < partnerBodIdx; i++) {
+        const b = verloop[i];
+        if (b.type !== BodType.Bod || !b.kleur) continue;
+        const rol = bepaalBiederRol(verloop, i, context.speler);
+        const vanOnsPaar =
+          rol === 'partner' ||
+          rol === 'eigen' ||
+          (rol === 'onbekend' && (verloop.length - i) % 2 === 0);
+        if (!vanOnsPaar) {
+          heeftEerderSaOfTegenbod = true;
+          break;
+        }
+        if (b.kleur === BiedKleur.SansAtout || b.isSansAtout) {
+          heeftEerderSaOfTegenbod = true;
+          break;
+        }
+        eerdereWijKleuren.add(b.kleur);
+      }
+      if (
+        !heeftEerderSaOfTegenbod &&
+        eerdereWijKleuren.size === 3 &&
+        !eerdereWijKleuren.has(partnerBod.kleur)
+      ) {
+        return 'manche-forcing';
+      }
+    }
   }
 
   return null;

@@ -969,5 +969,17 @@ Status: actief
 Bron: sessie 329
 Besluit: Sterk informatiedoublet (`18+ HCP`) met 5-kaart hoog beperken tot uitpaspositie (`-PAS-PAS`) —
 Reden: verhelpt uitpas-passes na `1♣–Pas–Pas` zonder `BM-041` in directe positie te verstoren.
+
+### BID-S330-1
+Status: actief
+Bron: sessie 330
+Besluit: 2/1 Vierde Kleur beperken tot `15+ HCP` (met fitte slem-interesse) of handen zonder alternatieve manchekeuze (`12+ HCP`), plus forcing-borging in `bepaalPartnerForcingStatus` —
+Reden: behoudt snelle `4♠` bij `12–14 HCP` en voorkomt pas op `2♥`.
+
+### BID-S330-2
+Status: actief
+Bron: sessie 330
+Besluit: Biedinspector-regelmatching op `selectedBid` tegen `kandidaatRegels` —
+Reden: voorkomt verkeerde toeschrijving (`4♠`) bij een afwijkend menselijk conventiebod (`2♥`).
 <!-- END GENERATED DECISIONS -->
 

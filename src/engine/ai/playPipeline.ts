@@ -2978,6 +2978,14 @@ function evalueerUitkomstOfVoorspelen(
     }
 
     if (
+      dKaarten.some((k) => k.rang === Rang.Aas) &&
+      dKaarten.some((k) => k.rang === Rang.Heer) &&
+      (dKaarten.length >= 3 || eigen.length >= 2)
+    ) {
+      return true;
+    }
+
+    if (
       dKaarten.length >= 3 &&
       dKaarten.some((k) => k.rang === Rang.Aas) &&
       dKaarten.some(
@@ -3675,7 +3683,16 @@ function evalueerUitkomstOfVoorspelen(
   }
 
   // 2. Hoogste van een honneurserie (H-V-B, V-B-10, B-10-9, H-V-10)
+  const isVervolgMetDummyVoorSerie =
+    (context.gespeeldeSlagen?.length ?? 0) > 0 && Boolean(context.dummy);
   for (const kleur of kandidaatKleuren) {
+    if (
+      isVervolgMetDummyVoorSerie &&
+      dummyHeeftZichtbareMeesterInKleur(kleur) &&
+      heeftVeiligeAndereKleur(kleur)
+    ) {
+      continue;
+    }
     const kaarten = perKleur[kleur];
     if (heeftSerieHoog(kaarten)) {
       const top = kaarten[0];

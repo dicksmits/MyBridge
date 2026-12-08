@@ -347,5 +347,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 327 | "Sessie 327 (na Alpha 0.326) — Attributie & dankwoord voor Bridge Plus-toernooien (NL / EN / FR)" | ui | 9 | – |
 | 328 | "Sessie 328 (na Alpha 0.326) — Structurele biedverbetering: overboden contracten & gemiste manches in balans" | bidding-ai | 19 | – |
 | 329 | "Sessie 329 (na Alpha 0.328) — Structureel terugdringen van overboden contracten" | bidding-ai | 16 | – |
+| 330 | "Sessie 330 (na Alpha 0.329) — Vierde Kleur, slemruimte (1♠–2♣–2♦–2♥) & tegenspel slag 2" | bidding-ai | 7 | – |
 <!-- END GENERATED SESSIONS -->
 
