@@ -348,5 +348,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 328 | "Sessie 328 (na Alpha 0.326) — Structurele biedverbetering: overboden contracten & gemiste manches in balans" | bidding-ai | 19 | – |
 | 329 | "Sessie 329 (na Alpha 0.328) — Structureel terugdringen van overboden contracten" | bidding-ai | 16 | – |
 | 330 | "Sessie 330 (na Alpha 0.329) — Vierde Kleur, slemruimte (1♠–2♣–2♦–2♥) & tegenspel slag 2" | bidding-ai | 7 | – |
+| 331 | "Sessie 331 (na Alpha 0.330) — SA-speelplannen: snitrichting, entrees & winnaar-behoud" | play-ai-dds | 7 | – |
 <!-- END GENERATED SESSIONS -->
 

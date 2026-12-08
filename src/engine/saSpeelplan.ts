@@ -270,17 +270,24 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
   const tekort = Math.max(0, benodigdeSlagen - reedsBehaaldeSlagen - vasteSlagen);
 
   // Kies werkkleur: kleur met hoogste ontwikkelingswaarde (extra slagen boven vaste slagen + potentieel),
-  // waarbij kleuren die door verdedigers zijn aangevallen zonder lange eigen lengte worden gemeden als er alternatieven zijn.
+  // waarbij kleuren die door verdedigers zijn aangevallen zonder lange eigen lengte worden gemeden als er alternatieven zijn
+  // of zolang ze zelf geen zekere vaste slagen opleveren bij gebrek aan ontwikkeling elders.
+  const heeftEldersOntwikkeling = ALLE_KLEUREN.some(
+    (k) => kleurPotentieel[k].extra > 0 || kleurPotentieel[k].potentieel >= 2
+  );
   let werkkleur: Kleur = Kleur.Schoppen;
   let besteScore = -Infinity;
   for (const kleur of ALLE_KLEUREN) {
     const info = kleurPotentieel[kleur];
     if (info.lengte === 0) continue;
     const isVerdedigerKleurZonderLengte =
-      doorVerdedigerAangevallen.has(kleur) && info.maxHandLengte <= 3;
+      doorVerdedigerAangevallen.has(kleur) &&
+      info.maxHandLengte <= 3 &&
+      (info.vaste === 0 || heeftEldersOntwikkeling);
     const score =
       info.extra * 10 +
       info.potentieel * 3 +
+      info.vaste * 4 +
       info.maxHandLengte -
       (isVerdedigerKleurZonderLengte ? 15 : 0);
     if (score > besteScore) {

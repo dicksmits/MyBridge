@@ -523,6 +523,24 @@ Status: actief
 Bron: sessie 330
 Besluit: `LEAD_TOP_OF_SEQUENCE` in slag 2+ overslaan tegen zichtbare `A+K` in dummy bij alternatief —
 Reden: voorkomt slagen-/tempoverlies tegen dummy's sterke zijkleur.
+
+### PLAY-S331-1
+Status: actief
+Bron: sessie 331
+Besluit: `kiesBesteLeiderAfworp` expliciet beperken tot `!troef` (SA-contracten) —
+Reden: troefcontracten (zoals `4♠` op `sessie310`) vragen om het afwerpen van zijkleurverliezers onder behoud van bewaakte stoppers, terwijl SA vrije lengte- en brugkaarten vooropstelt.
+
+### PLAY-S331-2
+Status: actief
+Bron: sessie 331
+Besluit: `eigenTopIsMeester`-afworpbescherming in `kiesBesteLeiderAfworp` strikt beperken tot `tegenpartijOver <= 1` —
+Reden: voorkomt dat dode lage kaarten in een 5-kaart met slechts één losse meester (`♣B-7-6-3-2`) boven een actieve stopper (`♦H-8`) of brug naar echte winnaars (`♥6`) worden gewaardeerd.
+
+### PLAY-S331-3
+Status: actief
+Bron: sessie 331
+Besluit: Veilige entree-scoring in `DEC_FINESSE` (`3b`) verkiest schone entrees boven het onderspelen van een open snitvork (`♥H-B-9` naar `♥A-3-2`) —
+Reden: behoudt zowel de herhaalde hoofdsnit als eventuele latere snitkansen in de entreekleur.
 <!-- END GENERATED DECISIONS -->
 
 ---
